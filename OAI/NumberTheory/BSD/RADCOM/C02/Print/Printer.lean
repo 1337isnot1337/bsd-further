@@ -59,7 +59,8 @@ abbrev shuffle (D : Decor τ) (P : Slots) (A : Rows I) (L : Layout τ) :
 
 /-! ## Data -/
 
-structure Printer (S : Setup K I) (D : Decor τ) where
+/-- Deck operations shared by a printer and a table of decks. -/
+structure DeckData (K : Type) (I : Type 1) where
   /-- Plate whose elements are decks. -/
   X : Rows I → Plate
   deck (A : Rows I) : (∀ i, Gen K (A i)) → X A
@@ -67,6 +68,8 @@ structure Printer (S : Setup K I) (D : Decor τ) where
   prod {A B : Rows I} : X A → X B → X (A.prod B)
   stk (P : Slots) {A : Rows I} : (P → X A) → X (copies P A)
   mix (P : Slots) {A : Rows I} : P.GLQ → X (copies P A) → X (copies P A)
+
+structure Printer (S : Setup K I) (D : Decor τ) extends DeckData K I where
   /-- Desk in layout L (extra legs only on right). -/
   desk (A : Rows I) (L : Layout τ) : Desk (X A) (X (D.rows A L))
   W : Web (book I τ)

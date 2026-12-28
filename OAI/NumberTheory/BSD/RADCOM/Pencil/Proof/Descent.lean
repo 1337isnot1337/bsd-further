@@ -228,7 +228,7 @@ theorem hom_cone {G : Pen T C} {r : HMat ℕ → C.Arr} (hf : F.Act)
     rw [← Arr.comp_assoc, hr.natural hv hw ht, Arr.comp_assoc, hf.map_comp hu (hD hv) (hD hw) hs ht]
 
 /-- Fullness from cofinal domain. -/
-theorem hom [Steps] {G : Pen T C} {r : HMat ℕ → C.Arr}
+theorem hom {G : Pen T C} {r : HMat ℕ → C.Arr}
     (hf : F.Act) (hg : G.Lex) (hr : F.HomOn G r D)
     (hD : D ⊆ F.dom ∩ G.dom) (hc : Cofinal G.supp D) :
     ∃ b, F.Hom G b ∧ Set.EqOn b r D := by

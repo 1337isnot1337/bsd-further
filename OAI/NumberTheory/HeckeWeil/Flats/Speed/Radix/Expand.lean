@@ -20,9 +20,9 @@ open scoped Classical
 variable {I J : Type}
 
 /-- What counts as sparse. -/
-@[oom_hint] def sparse (I : Type) := Nat.card I / 2 ^ 256
+@[oom_hint] def sparse (I : Type) := Nat.card I / 2 ^ 48
 
-@[oom_hint] def richSize (I : Type) := 2 ^ shield 520 * Nat.card I
+@[oom_hint] def richSize (I : Type) := 2 ^ shield 98 * Nat.card I
 
 /-- No large rectangle avoiding these edges. -/
 def Rich (edges : Fin (richSize I) → I × I) : Prop :=
@@ -34,82 +34,60 @@ variable [Finite I]
 
 open Real
 
--- for evaluating the literal-richness factor 2^520
-set_option exponentiation.threshold 520 in
-private lemma prob_bad [Nonempty I] (a b : I → Prop) :
+-- A large rectangle has density at least 2^(-96), so the expected
+-- number of hits in the sample is at least four times the row length.
+private lemma prob_bad [Nonempty I] (a b : I → Prop)
+    (ha : sparse I < pop a) (hb : sparse I < pop b) :
     prob (fun edges : Fin (richSize I) → I × I =>
-      sparse I < pop a ∧ sparse I < pop b ∧
-      ∀ e, ¬ (a (edges e).1 ∧ b (edges e).2)) ≤ exp (-8 * Nat.card I) := by
-  by_cases he : sparse I < pop a ∧ sparse I < pop b
-  case neg =>
-    rcases not_and_or.mp he with h | h <;>
-      (simp only [h, false_and, and_false]
-       simpa [prob, pop] using (exp_pos (-8 * (Nat.card I : ℝ))).le)
-  simp only [he.1, he.2, true_and]
-  rw [prob_const (b := fun p : I × I => ¬ (a p.1 ∧ b p.2)), Nat.card_fin]
-  let x := prob (fun p : I × I => a p.1 ∧ b p.2)
+      ∀ e, ¬ (a (edges e).1 ∧ b (edges e).2)) ≤ exp (-4 * Nat.card I) := by
+  let A (p : I × I) := a p.1 ∧ b p.2
+  have density : (4 : ℝ) ≤ 2 ^ 98 * prob A := by
+    unfold sparse at ha hb
+    have := Nat.mul_le_mul ((Nat.div_lt_iff_lt_mul (by positivity)).mp ha).le
+      ((Nat.div_lt_iff_lt_mul (by positivity)).mp hb).le
+    have bound : 4 * (Nat.card I * Nat.card I) ≤ 2 ^ 98 * (pop a * pop b) := by linarith
+    have : 0 < Nat.card I := Nat.card_pos
+    rw [prob, show pop A = _ from pop_prod a b, Nat.card_prod, ← mul_div_assoc,
+      le_div_iff₀ (by positivity)]
+    exact_mod_cast bound
+  rw [prob_const (b := fun p => ¬ A p), Nat.card_fin]
   calc
-    _ ≤ exp (-x) ^ richSize I := by
+    _ ≤ exp (-prob A) ^ richSize I := by
       apply pow_le_pow_left₀ (by unfold prob; positivity)
       rw [prob_not]
-      change 1 - x ≤ _
-      linarith [add_one_le_exp (-x)]
+      linarith [add_one_le_exp (-prob A)]
     _ ≤ _ := by
-      rw [← exp_nat_mul, exp_le_exp]
-      dsimp [x, prob, richSize]
-      rw [pop_prod, Nat.card_prod]
-      unfold sparse at he
-      rw [shield_eq]
-      -- Both masks have more than `Nat.card I / 2 ^ 256` elements.
-      have ha := (Nat.div_lt_iff_lt_mul (by positivity)).mp he.1
-      have hb := (Nat.div_lt_iff_lt_mul (by positivity)).mp he.2
-      have key : (8 * Nat.card I * Nat.card I : ℝ) ≤ 2 ^ 520 * (pop a * pop b) := by
-        have := Nat.mul_le_mul ha.le hb.le
-        have : 8 * Nat.card I * Nat.card I ≤ 2 ^ 520 * (pop a * pop b) := by nlinarith
-        exact_mod_cast this
-      have hN : (0 : ℝ) < Nat.card I := by exact_mod_cast Nat.card_pos
-      have : 8 * (Nat.card I : ℝ) ≤
-          2 ^ 520 * Nat.card I * (pop a * pop b / (Nat.card I * Nat.card I)) := by
-        rw [mul_div_assoc', le_div_iff₀ (by positivity)]
-        nlinarith [mul_le_mul_of_nonneg_left key hN.le]
+      rw [← exp_nat_mul, exp_le_exp, richSize, shield_eq]
       push_cast
-      linarith
+      linarith [mul_le_mul_of_nonneg_right density (Nat.cast_nonneg (α := ℝ) (Nat.card I))]
 
 lemma rich_exists : ∃ edges, @Rich I edges := by
   cases isEmpty_or_nonempty I
-  · have z : Nat.card I = 0 := Nat.card_of_isEmpty
-    have : richSize I = 0 := by simp [richSize]
+  · have : richSize I = 0 := by simp [richSize]
     refine ⟨fun i => False.elim (by have := i.isLt; omega), ?_⟩
     intro a b ha
-    have := pop_le a
-    omega
-  let bad (p : (I → Prop) × (I → Prop)) (edges : Fin (richSize I) → I × I) :=
-    sparse I < pop p.1 ∧ sparse I < pop p.2 ∧
-      ∀ e, ¬ (p.1 (edges e).1 ∧ p.2 (edges e).2)
-  have : prob (fun f => ∃ p, bad p f) < 1 := by
-    refine lt_of_le_of_lt (prob_ex_le bad (fun p => prob_bad p.1 p.2)) ?_
-    rw [Nat.card_prod, Nat.card_fun,
-        show Nat.card Prop = 2 by rw [Nat.card_eq_fintype_card, Fintype.card_prop]]
-    -- `4 ^ n * exp (-8 * n) = (4 * exp (-8)) ^ n` and `4 < 9 ≤ exp 8`.
-    have h4 : 4 * exp (-8 : ℝ) < 1 := by
-      rw [exp_neg, ← div_eq_mul_inv, div_lt_one (exp_pos _)]
-      linarith [add_one_le_exp (8 : ℝ)]
-    calc ((2 ^ Nat.card I * 2 ^ Nat.card I : ℕ) : ℝ) * exp (-8 * Nat.card I)
-        = (4 * exp (-8)) ^ Nat.card I := by
-          rw [mul_pow, ← exp_nat_mul, mul_comm _ (-8 : ℝ)]
-          push_cast
-          rw [← mul_pow]
-          norm_num
-      _ < 1 := pow_lt_one₀ (by positivity) h4 Nat.card_pos.ne'
-  obtain ⟨f, hf⟩ := prob_lt this
-  refine ⟨f, fun a b ha hb => ?_⟩
-  by_contra h
-  exact hf ⟨(a, b), ha, hb, not_exists.mp h⟩
+    exact ((pop_le a).trans (Nat.card_of_isEmpty.le.trans (Nat.zero_le _)) |>.not_gt ha).elim
+  let Large := {a : I → Prop // sparse I < pop a}
+  let bad (p : Large × Large) (edges : Fin (richSize I) → I × I) :=
+    ∀ e, ¬ (p.1.val (edges e).1 ∧ p.2.val (edges e).2)
+  have h : prob (fun f => ∃ p, bad p f) < 1 := by
+    refine lt_of_le_of_lt (prob_ex_le bad (fun p => prob_bad _ _ p.1.2 p.2.2)) ?_
+    have size : Nat.card Large ≤ 2 ^ Nat.card I := by
+      rw [← show Nat.card Prop = 2 by rw [Nat.card_eq_fintype_card, Fintype.card_prop],
+        ← Nat.card_fun]
+      exact Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
+    rw [Nat.card_prod, neg_mul, exp_neg, ← div_eq_mul_inv, div_lt_one (exp_pos _)]
+    refine lt_of_le_of_lt (Nat.cast_le.mpr (Nat.mul_le_mul size size)) ?_
+    push_cast
+    rw [← mul_pow, mul_comm (4 : ℝ), exp_nat_mul]
+    exact pow_lt_pow_left₀ (by linarith [add_one_le_exp (4 : ℝ)]) (by positivity) Nat.card_pos.ne'
+  obtain ⟨f, hf⟩ := prob_lt h
+  exact ⟨f, fun a b ha hb => not_forall_not.mp (fun h => hf ⟨(⟨a, ha⟩, ⟨b, hb⟩), h⟩)⟩
 
 end Rich
 
 /-- Length for recursive child. -/
-@[oom_hint] def children (I : Type) := Nat.card I / 2 ^ 100
+@[oom_hint] def children (I : Type) := Nat.card I / 2 ^ 16
 
 /-- Degree-16 fan into shorter row; sparse neighborhoods almost
 16 times as big. -/
@@ -123,31 +101,27 @@ private def dimBad (s : Fin (sparse I)) (f : (I × Fin 16) → J) :=
     ∀ e, p.1.val e.1 → p.2.val (f e)
 
 /-- Source mask count × target mask count × trapping probability. -/
-private lemma sparse_rate (n m k : ℕ) (hm : m = n / 2 ^ 100)
-    (hk : 0 < k) (le : k ≤ n / 2 ^ 256) :
+private lemma sparse_rate (n m k : ℕ) (hm : m = n / 2 ^ 16)
+    (hk : 0 < k) (le : k ≤ n / 2 ^ 48) :
     ((4 * n / k : ℝ) ^ k * ((4 * m : ℝ) / (13 * k)) ^ (13 * k)) *
       ((13 * k : ℝ) / m) ^ (k * 16) ≤ (1 / 2) ^ k := by
   rw [mul_comm k 16, pow_mul, pow_mul, ← mul_pow, ← mul_pow]
   apply pow_le_pow_left₀ (by positivity)
-  -- `k ≤ m / 2 ^ 156` and `n < 2 ^ 101 * m`; the left side is `4^14 * 13^3 * (n/m) * (k/m)^2`.
-  have hkm : k * 2 ^ 156 ≤ m := by
+  -- The child has at least 2^32 places per active input.
+  have hkm : k * 2 ^ 32 ≤ m := by
     rw [← Nat.le_div_iff_mul_le (by positivity), hm, Nat.div_div_eq_div_mul]
     exact le
-  have hnm : n < 2 ^ 100 * (m + 1) := hm ▸ Nat.lt_mul_div_succ n (by positivity)
-  have hm0 : (0 : ℝ) < m := by
-    have : 0 < m := by nlinarith
-    exact_mod_cast this
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by oom)
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  have h1 : (n : ℝ) / m ≤ 2 ^ 101 := by
+  have h1 : (n : ℝ) / m ≤ 2 ^ 17 := by
     rw [div_le_iff₀ hm0]
-    have : n ≤ 2 ^ 101 * m := by nlinarith
-    exact_mod_cast this
-  have h2 : (k : ℝ) / m ≤ 1 / 2 ^ 156 := by
-    rw [div_le_div_iff₀ hm0 (by positivity)]
-    exact_mod_cast (by linarith : k * 2 ^ 156 ≤ 1 * m)
+    exact_mod_cast (show n ≤ 2 ^ 17 * m by oom)
+  have h2 : (k : ℝ) / m ≤ 1 / 2 ^ 32 := by
+    rw [div_le_div_iff₀ hm0 (by positivity), one_mul]
+    exact_mod_cast hkm
   calc 4 * (n : ℝ) / k * (4 * m / (13 * k)) ^ 13 * (13 * k / m) ^ 16
       = 4 ^ 14 * 13 ^ 3 * (n / m) * (k / m) ^ 2 := by field_simp
-    _ ≤ 4 ^ 14 * 13 ^ 3 * 2 ^ 101 * (1 / 2 ^ 156) ^ 2 := by gcongr
+    _ ≤ 4 ^ 14 * 13 ^ 3 * 2 ^ 17 * (1 / 2 ^ 32) ^ 2 := by gcongr
     _ ≤ 1 / 2 := by norm_num
 
 private lemma dimBad_prob [Finite I] [Finite J] [Nonempty J] (hm : Nat.card J = children I)

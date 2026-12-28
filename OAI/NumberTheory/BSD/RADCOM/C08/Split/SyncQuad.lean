@@ -15,9 +15,6 @@ open scoped Topology
 
 variable {A : Type*} [NormedRing A]
 
-theorem via {x y z : A} {a b : ℝ} (h : ‖x - y‖ ≤ a) (h' : ‖y - z‖ ≤ b) : ‖x - z‖ ≤ a + b :=
-  (norm_sub_le_norm_sub_add_norm_sub x y z).trans (add_le_add h h')
-
 variable [StarRing A] [CStarRing A]
 
 theorem norm_unit (u : unitary A) : ‖(u:A)‖ ≤ 1 := by
@@ -48,9 +45,9 @@ end HasAvgOn
 structure Near (g : ℕ → Bool) (x : ℕ → ℕ → A) (d : ℝ) : Prop where
   pos : ∀ {i}, g i → 0 < density g
   nonneg : 0 ≤ d
-  small : d ≤ 1 / 512
+  small : d ≤ 1 / 22
   herm : ∀ {i j}, g i → g j → star (x i j) = x j i
-  diag : ∀ {i}, g i → ‖x i i - 1‖ ≤ d
+  diag : ∀ {i}, g i → x i i = 1
   defect : ∀ {i j k}, g i → g j → g k → ‖x i k - x i j * x j k‖ ≤ d
 
 def gram (g : ℕ → Bool) (x : ℕ → ℕ → A) (i j : ℕ) : A := avgOn g (fun p => x i p * x p j)
@@ -78,8 +75,8 @@ local notation "b" i:arg => halfError (y i i)
 local notation "z" => step g x
 
 theorem norm (hi : g i) (hj : g j) : ‖x i j‖ ≤ 2 := by
-  have hdev : ‖x i j * x j i - 1‖ ≤ d + d :=
-    via (by rw [norm_sub_rev]; exact h.defect hi hj hi) (h.diag hi)
+  have hdev := h.defect hi hj hi
+  rw [h.diag hi, norm_sub_rev] at hdev
   have hh := norm_le_norm_sub_add (x i j * x j i) 1
   rw [← h.herm hi hj, CStarRing.norm_self_mul_star, h.herm hi hj] at hh
   nlinarith only [hdev, hh, h.small, (norm_id (A := A))]
@@ -103,11 +100,11 @@ theorem step_herm (hi : g i) (hj : g j) : star (z i j) = z j i := by
     star_sub, star_add, star_mul, star_one, star_smul, star_trivial, h.herm hi hj,
     h.gram_herm hi hi, h.gram_herm hi hj, h.gram_herm hj hj, add_comm]
 
-theorem halfError_le (hi : g i) : ‖b i‖ ≤ d := by
+theorem halfError_le (hi : g i) : ‖b i‖ ≤ d / 2 := by
   rw [halfError, norm_smul, Real.norm_of_nonneg (by norm_num)]
-  linarith only [via (h.gram_close hi hi) (h.diag hi)]
+  linarith only [show ‖y i i - 1‖ ≤ d by simpa only [h.diag hi] using h.gram_close hi hi]
 
-theorem movement (hi : g i) (hj : g j) : ‖z i j - x i j‖ ≤ 5 * d := by
+theorem movement (hi : g i) (hj : g j) : ‖z i j - x i j‖ ≤ 3 * d := by
   simp only [step, ite_eq_left (And.intro hi hj)]
   rw [sub_right_comm]
   have corr := (norm_add_le ..).trans (add_le_add
@@ -115,17 +112,10 @@ theorem movement (hi : g i) (hj : g j) : ‖z i j - x i j‖ ≤ 5 * d := by
     (norm_mul_le_of_le (h.norm hi hj) (h.halfError_le hj)))
   exact (norm_sub_le ..).trans ((add_le_add (h.gram_close hi hj) corr).trans_eq (by ring))
 
-/-- The diagonal error after one step is a sum of products of two errors. -/
-theorem step_diag (hi : g i) : ‖z i i - 1‖ ≤ 2 * d ^ 2 := by
-  have e : z i i - 1 = b i * (1 - x i i) + (1 - x i i) * b i := by
-    simp only [step, ite_eq_left (And.intro hi hi)]
-    rw [sub_right_comm, ← halfError_add]
-    noncomm_ring
-  have diag : ‖1 - x i i‖ ≤ d := (norm_sub_rev ..).trans_le (h.diag hi)
-  rw [e]
-  refine (norm_add_le ..).trans ?_
-  exact (add_le_add (norm_mul_le_of_le (h.halfError_le hi) diag)
-    (norm_mul_le_of_le diag (h.halfError_le hi))).trans_eq (by ring)
+/-- On the diagonal the two half corrections cancel the whole Gram error. -/
+theorem step_diag (hi : g i) : z i i = 1 := by
+  simp only [step, ite_eq_left (And.intro hi hi), h.diag hi, mul_one, one_mul,
+    halfError_add, sub_sub_cancel]
 
 /-- The Schur complement with the original entries as coefficients
 is the mean of products of two cocycle defects. -/
@@ -144,7 +134,7 @@ theorem schur (hi : g i) (hj : g j) (hk : g k) :
     norm_mul_le_of_le (h.defect hi hj hp) (h.defect hp hj hk)
 
 theorem step_defect (hi : g i) (hj : g j) (hk : g k) :
-    ‖z i k - z i j * z j k‖ ≤ 28 * d ^ 2 := by
+    ‖z i k - z i j * z j k‖ ≤ 11 * d ^ 2 := by
   let D := x i k - x i j * x j k
   -- The two corrections at the middle index add up to the full diagonal error.
   have e : z i k - z i j * z j k =
@@ -170,10 +160,10 @@ theorem step_defect (hi : g i) (hj : g j) (hk : g k) :
     moves).trans_eq (by ring)
 
 theorem next : Near g z (d / 2) := by
-  have hd : 28 * d ^ 2 ≤ d / 2 := by nlinarith only [h.nonneg, h.small]
+  have hd : 11 * d ^ 2 ≤ d / 2 := by nlinarith only [h.nonneg, h.small]
   exact ⟨h.pos, div_nonneg h.nonneg (by norm_num), (half_le_self h.nonneg).trans h.small,
     fun hi hj => h.step_herm hi hj,
-    fun hi => (h.step_diag hi).trans (by nlinarith only [hd]),
+    fun hi => h.step_diag hi,
     fun hi hj hk => (h.step_defect hi hj hk).trans hd⟩
 
 end Near
@@ -214,7 +204,7 @@ theorem iter_bound (hx : ‖x i j‖ ≤ 2) (n : ℕ) : ‖iter g x n i j‖ ≤
     exact norm_id.trans (by norm_num)
 
 theorem moves (hi : g i) (hj : g j) (n : ℕ)
-    : dist (iter g x n i j) (iter g x (n + 1) i j) ≤ 5 * d * (1 / 2) ^ n := by
+    : dist (iter g x n i j) (iter g x (n + 1) i j) ≤ 3 * d * (1 / 2) ^ n := by
   rw [dist_comm, dist_eq_norm, iter, mul_assoc]
   exact (h.iter_near n).movement hi hj
 
@@ -227,7 +217,7 @@ theorem tendsto_iter (i j : ℕ) : Tendsto (fun n => iter g x n i j) atTop (𝓝
     · exact ⟨1, tendsto_iter_out hij⟩
   exact tendsto_nhds_limUnder hc
 
-theorem fixed_close (hi : g i) (hj : g j) : ‖fixed g x i j - x i j‖ ≤ 10 * d := by
+theorem fixed_close (hi : g i) (hj : g j) : ‖fixed g x i j - x i j‖ ≤ 6 * d := by
   rw [norm_sub_rev, ← dist_eq_norm]
   exact (dist_le_of_le_geometric_of_tendsto₀ _ _ (by norm_num) (h.moves hi hj)
     (h.tendsto_iter i j)).trans_eq (by ring)
@@ -242,11 +232,9 @@ private theorem tendsto_err : Tendsto (fun n : ℕ => d * (1 / 2) ^ n) atTop (�
     (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).const_mul
       d
 
-theorem fixed_diag (hi : g i) : fixed g x i i = 1 := by
-  have hd :=
-    le_of_tendsto_of_tendsto' ((h.tendsto_iter i i).sub tendsto_const_nhds).norm tendsto_err
-      (fun n => (h.iter_near n).diag hi)
-  simpa [sub_eq_zero] using hd
+theorem fixed_diag (hi : g i) : fixed g x i i = 1 :=
+  tendsto_nhds_unique (h.tendsto_iter i i)
+    (tendsto_const_nhds.congr fun n => ((h.iter_near n).diag hi).symm)
 
 theorem fixed_cocycle (hi : g i) (hj : g j) (hk : g k)
     : fixed g x i k = fixed g x i j * fixed g x j k := by

@@ -197,7 +197,7 @@ lemma rect_width (a u z : Site) :
     ext x
     simp [Finset.mem_add, or_and_right, and_or_left, exists_or]
     grind
-  rw [he, Width.add (by simp) (by simp), width_pair, width_pair, dist_zero_left]
+  rw [he, width_add (by simp) (by simp), width_pair, width_pair, dist_zero_left]
 
 lemma diag_dist (a b : ℝ) :
     dist (hub a) (hub b + cloud 1 f.z) = √((a - b) ^ 2 + f.h ^ 2) := by

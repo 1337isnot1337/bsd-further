@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Astrolabe
 public import OAI.NumberTheory.RankCircuits.XL.EC.Beacon
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Geometry
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 
 @[expose] public section
 noncomputable section
@@ -16,14 +18,14 @@ variable {F K : Type} [Field F] [Field K] [CharZero F] [CharZero K]
   {E : WeierstrassCurve F} [E.IsShortNF] [E.IsElliptic]
 
 omit [CharZero F] [E.IsShortNF] in
-lemma Full.fill [Geometry] [IsAlgClosed K] (h : Full E)
+lemma Full.fill [IsAlgClosed K] (h : Full E)
     (i : F →+* K) {n : ℕ} (ne : n ≠ 0) (Q : Pt (E.map i)) (t : n • Q = 0) :
     ∃ P : Pt E, Pt.map i rfl P = Q := by
   obtain ⟨g,hg⟩ := h n ne
   have card : Nat.card (ZMod n × ZMod n) = n^2 := by
     simp [Nat.card_prod,Nat.card_zmod,sq]
   have tor (z : ZMod n × ZMod n) : n • z = 0 := by ext <;> simp [nsmul_eq_mul]
-  obtain ⟨z,ez⟩ := (Geometry.fibrous (E.map i)).fill ne
+  obtain ⟨z,ez⟩ := (fibrous (E.map i)).fill ne
     (fun z => Pt.map i rfl (g z)) card ((Pt.map_injective i rfl).comp hg)
     (fun z => by rw [← map_nsmul,← map_nsmul,tor,map_zero,map_zero]) t
   exact ⟨g z,ez⟩
@@ -55,7 +57,7 @@ lemma triple (i : F →+* K) (A B C : K) (z : F) (r : IsPrimitiveRoot z 5)
     ring
   exact ⟨v-x+c*z,x-c*(1+z),by simp [e,f,ec]; ring,by simp [f,ec]⟩
 
-lemma bearing [Geometry] [IsAlgClosed K] (h : Full E) (l : Lights F)
+lemma bearing [IsAlgClosed K] (h : Full E) (l : Lights F)
     (i : F →+* K) {a b : K} (p : Pose (E.map i) a b) :
     ∃ r, i r = a/b := by
   obtain ⟨z,r⟩ := l 5 (by decide)
@@ -77,7 +79,7 @@ lemma bearing [Geometry] [IsAlgClosed K] (h : Full E) (l : Lights F)
   rw [map_div₀,map_neg,e,f]
   field_simp [p.d,p.b_ne]
 
-lemma coordinate [Geometry] (h : Full E) (l : Lights F) :
+lemma coordinate (h : Full E) (l : Lights F) :
     ∃ r : F, D r 1 ≠ 0 ∧ E.j * (D r 1)^5 = (H r 1)^3 := by
   let i := algebraMap F (AlgebraicClosure F)
   obtain ⟨a,b,p⟩ := pose (E.map i)
@@ -91,7 +93,7 @@ lemma coordinate [Geometry] (h : Full E) (l : Lights F) :
   rw [map_mul,map_pow,map_pow]
   exact mul_left_cancel₀ (pow_ne_zero 60 p.b_ne) ((mul_left_comm ..).trans j)
 
-lemma quintic [Geometry] (h : Full E) (l : Lights F) :
+lemma quintic (h : Full E) (l : Lights F) :
     ∃ z : F, E.j = z^3*(z^2+5*z+40) := by
   obtain ⟨r,d,j⟩ := coordinate h l
   refine ⟨(r^12+r^11-6*r^10-20*r^9+15*r^8-24*r^7+11*r^6+

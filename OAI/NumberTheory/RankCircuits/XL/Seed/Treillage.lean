@@ -39,7 +39,7 @@ private lemma sums (s : Shunt w.E w.C w.ε) :
   rw [ω_apply,map_intCast]
   exact (sq _).symm.trans (ω_sq nz)
 
-private lemma split [Might] (s : Shunt w.E w.C w.ε) :
+private lemma split (s : Shunt w.E w.C w.ε) :
     ∀ᶠ p in cofinite, clearDay r p → w.Law p := by
   filter_upwards [w.sums s,w.twirls,w.stride_nz,eventual_nz _ w.lvl_pos,
     show ∀ᶠ p in cofinite, p ≠ trio by simp] with p sums tw m d ne day γ h bot
@@ -144,7 +144,7 @@ private lemma often_ur (r : GRes trio) : ∀ᶠ p in cofinite, r.Ur p := by
   exact (eventual_inertia _ near).mono (fun p h g hg ↦ by
     change r.rho (loc p g) = _; simpa using h g hg 1)
 
-theorem realizes [Might] [Chebot] : w.Realized := by
+theorem realizes : w.Realized := by
   have s := w.mirror.shunt w.tiara w.organic w.plays_none
   have doff : Doffs w.E.spray w.lvl := by
     apply w.doffs

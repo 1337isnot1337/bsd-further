@@ -30,7 +30,7 @@ structure Focus (s : z.Stops T) (w : ℝ) (c : z.StageDoor) (x : c.Ω → T → 
 end Scenery
 
 /-- Aperture version of the alarm volume estimates. -/
-def Sounding [Spectrum.WAPI] :=
+def Sounding :=
   ∀ (z : Scenery) [Laws z.theater.P], XEstate z.desk →
     ∀ {T I : Type} [Finite T] [Finite I] {s : z.Stops T} {w : ℝ}, 0 ≤ w →
       ∀ {c x}, z.Focus (I := I) s w c x →

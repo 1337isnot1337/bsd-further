@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Gauss
@@ -73,41 +74,9 @@ private lemma spot_weight (y : 𝓞 K) (h : ∀ x, (∑ b, spot p b y * spot p b
   exact (Finset.sum_fiberwise_of_maps_to' (g := spot (K := K) p)
     (fun _ hb ↦ Finset.mem_image_of_mem _ hb) (fun f ↦ f y * f x)).trans (h x)
 
--- Compare the "wraps" argument in North/Spot.
 private lemma spot_mult (a : Emb K) :
     (Finset.univ.filter (fun b ↦ spot p b = spot p a)).card = (post p a).e := by
-  let s := {b | spot p b = spot p a}
-  suffices s.ncard = (post p a).e by
-    simpa [s,← Set.ncard_coe_finset] using this
-  refine le_antisymm ?_ ?_
-  · obtain ⟨g,hg⟩ := exists_froben p
-    let t := {b | post p b = post p a}
-    let f : s × Fin (post p a).f → t := fun (b,i) ↦
-      ⟨loc p (g^i.val) • b.val,by
-        have e : spot p b.val = spot p a := b.prop
-        rw [Set.mem_ofPred_eq,post_loc]
-        apply IsDedekindDomain.HeightOneSpectrum.ext
-        rw [post,post,label_ideal,label_ideal,e]⟩
-    have read' (b) (i) (x) : spot p (f (b,i)).val x = spot p a x ^ p.val ^ i.val := by
-      change spot p (loc p _ • b.val) x = _
-      rw [spot_smul,map_pow,(air_eq_drift p).mpr hg,drift_pow,
-        show spot p b.val = _ from b.prop]
-    have inj : Function.Injective f := by
-      rintro ⟨b,i⟩ ⟨c,j⟩ e
-      obtain rfl : i = j := Fin.ext (spot_exponent p a i.isLt j.isLt
-        (fun x ↦ by rw [← read' b, ← read' c,e]))
-      have v := congrArg Subtype.val e
-      dsimp only [f] at v
-      exact Prod.ext (Subtype.ext (smul_left_cancel _ v)) rfl
-    have le := Nat.card_le_card_of_injective _ inj
-    rw [Nat.card_prod,Nat.card_fin,Nat.card_coe_set_eq,Nat.card_coe_set_eq,
-      (post_spec p).count _ (post_p p a)] at le
-    exact Nat.le_of_mul_le_mul_right le (post p a).f_pos
-  · rw [← (post_spec p).inertia_count a]
-    refine Set.ncard_le_ncard ?_
-    rintro _ ⟨g,hg,rfl⟩
-    change spot p _ = _
-    exact DFunLike.ext _ _ (fun _ ↦ by rw [spot_smul,(air_eq_one p).mpr hg]; rfl)
+  simpa [post, ← Set.ncard_coe_finset] using spot_fiber_card p a
 
 lemma post_order (a : Emb K) : divisor (p:K) (post p a) = (post p a).e := by
   simpa [V.ord] using ord_p (post p a)

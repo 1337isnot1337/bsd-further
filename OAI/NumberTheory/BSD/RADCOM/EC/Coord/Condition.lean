@@ -94,8 +94,6 @@ def coordOfSec (s : ι → X.Fn) : X.Fn →ₗ[KB] ι → KB :=
 def ofSec (s : ι → X.Fn) : Frame X ι :=
   ⟨s, coordOfSec s⟩
 
-@[simp] lemma ofSec_sec (s : ι → X.Fn) : (ofSec s).sec = s := rfl
-
 lemma basis_of_injective {s : ι → X.Fn} (h : Function.Injective (ofSec s).synth) :
     (ofSec s).Basis := by
   have hinv := LinearMap.exists_leftInverse_of_injective

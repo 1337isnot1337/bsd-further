@@ -19,7 +19,6 @@ variable {r : Row} {p : Primes}
 namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
-variable [CFT.Post]
 
 def note : {r : Row} → (v : Spot K r) → t.Note v
   | none, v => t.clarina v (b.tc v)

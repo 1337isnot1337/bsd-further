@@ -104,26 +104,22 @@ lemma credit :
 lemma high : beat * r ≤ (g.stencil a).credit := by
   rw [g.credit]
   have t := g.tint.tiny
-  have s : (1 - 1000*P.T.q) ≤
-      (1-2*P.T.q) * (1-20*P.T.q) * (1-600*P.T.q) := by
-    have h : 1-22*P.T.q ≤ (1-2*P.T.q)*(1-20*P.T.q) := by nlinarith
-    exact le_trans (by nlinarith [g.tint.q_pos])
-      (mul_le_mul_of_nonneg_right h (by cash))
   have nf : 0 ≤ ∑ᶠ k, (P.F k).fuel :=
     finsum_nonneg fun k => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
       ((g.facet k).wet.rate _).le
   rw [mul_assoc beat, mul_assoc beat]
   refine mul_le_mul_of_nonneg_left ?_ beat_pos.le
   apply le_of_mul_le_mul_right _ g.tint.h_pos
-  refine g.payoff.trans ?_
-  calc
-    _ ≤ ((1-2*P.T.q) * (1-20*P.T.q)) * ((P.T.n*P.T.h) * ∑ᶠ k, (P.F k).fuel) := by
-      rw [← mul_assoc _ (P.T.n*P.T.h)]
-      gcongr ?_ * _
-      refine (mul_le_mul_of_nonneg_right s (by positivity : 0 ≤ Real.log 2)).trans ?_
-      rw [mul_assoc _ (1-600*P.T.q)]
-      exact mul_le_mul_of_nonneg_left g.tint.count (by cash)
-    _ = _ := by ring
+  have h : (1-1000*P.T.q) * Real.log 2 ≤
+      (1-2*P.T.q) * (1-20*P.T.q) * (P.T.n*P.T.h) := by
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left g.tint.count (by cash))
+    rw [← mul_assoc]
+    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    have two : 1-22*P.T.q ≤ (1-2*P.T.q)*(1-20*P.T.q) := by nlinarith
+    exact le_trans (by nlinarith [g.tint.q_pos])
+      (mul_le_mul_of_nonneg_right two (by cash))
+  refine g.payoff.trans ((mul_le_mul_of_nonneg_right h nf).trans_eq ?_)
+  ring
 
 end Prism.Valid
 

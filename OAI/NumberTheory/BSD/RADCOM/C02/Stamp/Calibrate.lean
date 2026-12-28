@@ -167,8 +167,6 @@ lemma good (ht : 0 < t) : p.desk.rev.Good (p.y t) :=
 def theta (μ : Measure ℝ) (J : ℝ) := ∫ a, Real.exp (a / J) ∂μ
 def μ := displ (p.z 1) 0
 
-variable [DisplAPI.{1}]
-
 lemma theta_eq (ht : 0 < t) {H} (hH : 0 < H) :
     p.desk.R p.X.o (p.y t) H = theta p.μ (H / t) := by
   refine ((p.along.spike t ht).mgf H hH).symm.trans ?_
@@ -187,7 +185,6 @@ def bias (μ : Measure ℝ) (b l m J : ℝ) := l + b - theta μ J * b - b * m / 
 
 def adj (J t : ℝ) := (p.ride.ticket J t).adjusted (p.rb.hand (t * J))
 
-omit [DisplAPI] in
 lemma qdiff (ht : 0 < t) (hJ : 0 < J) :
     p.desk.q p.x (p.y t) (t*J) - p.desk.q p.X.o (p.y t) (t*J) = p.adj J t + p.b := by
   have hH := mul_pos ht hJ
@@ -248,8 +245,6 @@ lemma uniform (ht : 0 < t) (hJ : 0 < J) (hH : 1 ≤ t*J) :
   exact (Desk.pulse_upper p.hot.toGood (p.good ht) (by linarith [p.nonneg])
     p.low p.high hH).trans (add_le_add (p.err hH) le_rfl)
 
-variable [StrikeAPI]
-
 lemma long (ht : 0 < t) (hJ : 0 < J) (hH : 1 ≤ t*J) :
     -(theta p.μ J * loss p.b) / t ≤ p.rb.response p.ride p.cal J t + p.payoff := by
   obtain ⟨z,a,q⟩ := p.aligned ht
@@ -289,11 +284,10 @@ lemma cal_eq {c c' : Calibration} (h : c.factor = c'.factor)
     (k : c.correction = c'.correction) : c = c' := by
   cases c; cases c'; cases h; cases k; rfl
 
-lemma len_expr {Z : Type 1} [WBT Z] [LawTheory Z] (x : Z) :
+lemma len_expr {Z : Type 1} [WBT Z] (x : Z) :
     AR.len x = -(∫ t, t ∂(displ x 0)) := by simp [displ_mean]
 
 public theorem readout
-    [StrikeAPI] [DisplAPI.{1}]
     : Readout := by
   intro P _ _ ν R I _ τ D V tower F _ _ _ tested A E T h e z along μ len
   obtain ⟨b, hb, v⟩ := h.valid e

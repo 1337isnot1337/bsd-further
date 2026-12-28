@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.ConeLex
 
@@ -96,7 +97,7 @@ theorem Koszul.representable [C.Reg] (k : Koszul F F.dom u d s t)
     · rwₒ [e, Arr.snd_comp_pair]
       exact eb
 
-theorem representable [Steps] [C.Reg] (hf : F.RawLex) (hu : u.Width F.supp) :
+theorem representable [C.Reg] (hf : F.RawLex) (hu : u.Width F.supp) :
     Representable F u :=
   descend_all hf (Representable F)
     (fun he _ => representable_empty he)
@@ -114,7 +115,7 @@ structure Realization (F G : Pen T C) (r : HMat ℕ → Legs T C) : Prop where
   induce {u v : HMat ℕ} {s : T.A} : u ∈ G.dom → v ∈ G.dom → s ∈ T.H (v-u) →
     EqCone F.dom v (pre (r v) (G.map u v s)) (move (r u) s)
 
-theorem exists_realization [Steps] [C.Reg] (hf : F.RawLex) :
+theorem exists_realization [C.Reg] (hf : F.RawLex) :
     ∃ G r, Realization F G r ∧ G.EqOn F F.dom := by
   have ex : ∀ u ∈ all F.supp, ∃ X x, Rep F u X x ∧
       (u ∈ F.dom → X = F.obj u ∧ x = F.map u) := by
@@ -216,7 +217,7 @@ theorem lex [C.Reg] (h : Realization F G r) (hf : F.RawLex) : G.Lex where
 
 end Realization
 
-theorem extension_lex [Steps] [C.Reg] (hf : F.RawLex) :
+theorem extension_lex [C.Reg] (hf : F.RawLex) :
     ∃ G : Pen T C, G.supp = F.supp ∧ G.dom = all F.supp ∧ G.EqOn F F.dom ∧ G.Lex := by
   obtain ⟨G,_,h,e⟩ := exists_realization hf
   exact ⟨G,h.supp,h.dom,e,h.lex hf⟩

@@ -160,7 +160,7 @@ private theorem windows_dup (w : S.Windows) [Dup.Rich S.F] : (Dup.stage S).Windo
   gen := Web.windows_dup w.gen
   loc v := Web.windows_dup (w.loc v)
 
-private theorem refined_after [ResetAPI] [Dup.Rich S.F] (w : S.Windows) :
+private theorem refined_after [Dup.Rich S.F] (w : S.Windows) :
     (Dup.stage S).reset.trim.Refined := by
   have h := S.windows_dup w
   refine {
@@ -209,7 +209,7 @@ private theorem windows (h : ∀ i, (W i).Windows) : (web U W).Windows := by
     rw [perm_total, id_total, par_total]
     exact hx.gact _
 
-private theorem windows_stage {P : Type} {ν : P → ℝ} [ResetAPI]
+private theorem windows_stage {P : Type} {ν : P → ℝ}
     (S : ι → Stage ν) (h : ∀ i, (S i).Windows) : (stage U S).Windows where
   gen := Web.Windows.sub (windows U (fun i => (h i).gen)) _
   loc v := windows U (fun i => (h i).loc v)
@@ -251,7 +251,7 @@ private theorem windows_pinned (w : S.Windows) : S.pinned.Windows where
   gen {A} := w.gen (A := A.1)
   loc v {A} := w.loc v (A := A.1)
 
-private theorem windows_focus [ResetAPI] (w : S.Windows)
+private theorem windows_focus (w : S.Windows)
     (ht : S.Trimmed) : (S.universal.stage ht.pinned).Windows where
   gen := S.universal.gx.windows (windows_pinned S w).gen
   loc v := (S.universal.ly v).windows ((windows_pinned S w).loc v)

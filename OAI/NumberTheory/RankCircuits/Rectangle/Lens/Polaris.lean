@@ -31,7 +31,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def polaris (s t : Slot) : z.Pen p := ★[A := z.atlas p](A.polaris s t)
 

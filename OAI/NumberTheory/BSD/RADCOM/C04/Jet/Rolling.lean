@@ -73,8 +73,6 @@ lemma step (M) (p q) (hv : M.B.mass ≤ v) {s : ℝ} (hs : 0 ≤ s) :
   constructor <;> apply h.page.step_desc _ _ (fun _ => rational h.sub M.P) (M.desc _) hs
     <;> linarith
 
-variable [AngleAPI.{1, 0}]
-
 lemma concave (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v)
     {s} (hs : 0 ≤ s) : G.amt v M + G.amt (v+s+s) M ≤ 2 * G.amt (v+s) M := by
   obtain ⟨p,q,hpq⟩ := exists_pair_ne Nat.Primes

@@ -16,22 +16,9 @@ open scoped RealInnerProductSpace
 
 instance : CharZero ℍ := ⟨fun _ _ h => Nat.cast_injective (R := ℝ) (congrArg (fun q : ℍ => q.re) h)⟩
 
-def qi : ℍ := ⟨0, 1, 0, 0⟩
-def qj : ℍ := ⟨0, 0, 1, 0⟩
-def qk : ℍ := ⟨0, 0, 0, 1⟩
-
-@[simp] lemma qi_re : qi.re = 0 := rfl
-@[simp] lemma qi_imI : qi.imI = 1 := rfl
-@[simp] lemma qi_imJ : qi.imJ = 0 := rfl
-@[simp] lemma qi_imK : qi.imK = 0 := rfl
-@[simp] lemma qj_re : qj.re = 0 := rfl
-@[simp] lemma qj_imI : qj.imI = 0 := rfl
-@[simp] lemma qj_imJ : qj.imJ = 1 := rfl
-@[simp] lemma qj_imK : qj.imK = 0 := rfl
-@[simp] lemma qk_re : qk.re = 0 := rfl
-@[simp] lemma qk_imI : qk.imI = 0 := rfl
-@[simp] lemma qk_imJ : qk.imJ = 0 := rfl
-@[simp] lemma qk_imK : qk.imK = 1 := rfl
+@[simps] def qi : ℍ := ⟨0, 1, 0, 0⟩
+@[simps] def qj : ℍ := ⟨0, 0, 1, 0⟩
+@[simps] def qk : ℍ := ⟨0, 0, 0, 1⟩
 
 @[simp] lemma qi_mul_qi : qi * qi = -1 := by ext <;> simp
 @[simp] lemma qi_mul_qj : qi * qj = qk := by ext <;> simp
@@ -78,13 +65,6 @@ lemma qRe_le (p : ℍ) : |p.re| ≤ ‖p‖ := by
   map_ratCast (algebraMap ℝ ℍ) _
 
 lemma qi_mul_comm_iff (x : ℍ) : qi * x = x * qi ↔ x.imJ = 0 ∧ x.imK = 0 := by
-  constructor
-  · intro h
-    have h₁ := congrArg (fun q : ℍ => q.imJ) h
-    have h₂ := congrArg (fun q : ℍ => q.imK) h
-    simp at h₁ h₂
-    constructor <;> linarith
-  · rintro ⟨h₁, h₂⟩
-    ext <;> simp [h₁, h₂]
+  simp [QuaternionAlgebra.ext_iff, neg_eq_iff_add_eq_zero, eq_neg_iff_add_eq_zero, and_comm]
 
 end OAI.NumberTheory.BSD.RADCOM

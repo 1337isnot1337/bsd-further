@@ -21,22 +21,25 @@ namespace Grid
 lemma sizes {q P t : ℝ} (hq : 0 < q) (hq' : q ≤ 1/10^6)
     (hP : 1/q ≤ P) (ht : 0 < t) (ht' : t ≤ P) :
     ∃ U V H : ℕ, P ≤ V ∧ (1+t)*V ≤ U ∧ (0:ℝ) < H ∧
-      H * (V : ℝ) ≤ P^8 ∧
-      (1 - 3*q) * ((H+(U:ℝ))*U) ≤ (1+t) * (H*(V:ℝ)) := by
+      H * (V : ℝ) ≤ P^5 ∧
+      (1 - 2*q) * ((H+(U:ℝ))*U) ≤ (1+t) * (H*(V:ℝ)) := by
   let V := ⌈P⌉₊
   let U := ⌈(1+t)*V⌉₊
   have hv : P ≤ V ∧ (V:ℝ) ≤ P+1 := ⟨Nat.le_ceil _,(Nat.ceil_lt_add_one (by cash)).le⟩
   have hu : (1+t)*V ≤ U ∧ (U:ℝ) ≤ (1+t)*V + 1 := ⟨Nat.le_ceil _,(Nat.ceil_lt_add_one (by positivity)).le⟩
   refine ⟨U,V,U*V,hv.1,hu.1,?_,?_,?_⟩
   · cash
-  · have p : 1 ≤ P := by cash
+  · have hp : 0 < P := ht.trans_le ht'
+    have hv' : (V:ℝ) ≤ 2*P := by cash
+    have hu' : (U:ℝ) ≤ 4*P^2 := by
+      have h := mul_le_mul (add_le_add_right ht' 1) hv' (by positivity) (by positivity)
+      nlinarith only [h, hu.2, show 16 ≤ P by cash]
     rw [Nat.cast_mul]
-    rw [show P^8 = P^4*P^2*P^2 by ring]
-    have vv : V ≤ P^2 := by cash
-    have uu : U ≤ P^4 := by
-      rw [show P^4 = (P^2)^2 by ring]
-      cash
-    gcongr
+    calc
+      _ ≤ (4*P^2)*(2*P)*(2*P) := by gcongr
+      _ = 16*P^4 := by ring
+      _ ≤ P*P^4 := mul_le_mul_of_nonneg_right (by cash) (by positivity)
+      _ = P^5 := by ring
   · have u : (1-q)*U ≤ (1+t)*V := by cash
     have w : (1-q)*(U*V+(U:ℝ)) ≤ U*V := by cash
     rw [Nat.cast_mul,mul_left_comm (1+t)]
@@ -84,7 +87,7 @@ lemma exists_good (g : s.Valid) (e : B.Valid s 1) :
     unfold Block.load
     positivity
   have p1 : 1 ≤ s.P := le_trans (by norm_num) g.P_big
-  have dx : D ≤ s.P^100 := by
+  have dx : D ≤ s.P^60 := by
     refine (pow_le_pow_left₀ (by positivity) d _).trans ?_
     rw [← pow_mul]
     exact pow_le_pow_right₀ p1 (by have := g.axes_card; omega)

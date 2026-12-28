@@ -22,7 +22,7 @@ namespace Interpolated
 
 attribute [local wt] src_mult tgt_mult src_gm tgt_gm
 
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 
 lemma congr (hq : b.Fits Q d) (hm : Adm d m) (e : m =ᶠ[divFilter] n) :
     M.mult b Q d m = M.mult b Q d n := by
@@ -107,7 +107,6 @@ lemma Interpolated.marker (hq : b.Fits Q d) (he : b.slots = ∅) (hm : Adm d m) 
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
-    [Pen.Laws]
     (M : Mix T W a) [M.Interpolated]
     {b : Frame a} {Q d : HMat ℕ}
 

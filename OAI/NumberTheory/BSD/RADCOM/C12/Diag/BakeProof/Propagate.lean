@@ -18,7 +18,7 @@ variable {ι : Type 1} {U : Ultrafilter ι} {W V D : Coh}
 variable [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D} [Pack.Family F L]
 variable {Z : Type 1} [One Z] {S : Flavor F L Z}
 
-variable [S.Laws] {T : Tower} [T.Laws] [D.C.Linear KB] [Pen.Steps]
+variable [S.Laws] {T : Tower} [T.Laws] [D.C.Linear KB]
 variable {H : Z → Pen T D.C} {c : ι → ℝ} {I : Set (HMat ℕ)} {b : HMat ℕ → Lens F L Z}
 variable {u v d : HMat ℕ} {s t : T.A}
 
@@ -202,11 +202,9 @@ theorem column_lens (hu : u ∈ Ω) (a : h.Good (u+d)) : Nonempty (h.Good u) := 
   have mid (z) : ((H z).row u d s t).tgt = (r.f z).src := by
     have := r.on z
     wt
-  have exact (z) : Exact ((H z).col u d s t) (r.f z ⊚ (H z).row u d s t) :=
-    ⟨by wt, by rw [(r.mono z).ker_comp (mid z), (j.ses hu z).eq]⟩
   have ti := (r.ti 1).comp (r.mono 1) (.epi (j.ses hu 1).epi) (mid 1)
   obtain ⟨x, fit, col⟩ := (j.row a r).kernel ti (fun z => (H z).col_on ..)
-    (fun z => (j.ses hu z).mono) exact
+    (fun z => (j.ses hu z).mono) (fun z => (j.ses hu z).toExact.post (r.mono z) (mid z))
   exact j.good hu a col
 
 end Jump

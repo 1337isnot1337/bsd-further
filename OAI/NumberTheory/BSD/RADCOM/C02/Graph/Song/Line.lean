@@ -20,7 +20,7 @@ variable
   {ι : Type 1} [Nonempty ι]
   {S : Setup L ι} {D : Decor τ} {F : Printer S D} [F.Works]
   {σ : K →+* L} {C : ι → Cost K} {A : Rows ι} [∀ i, DecidableEq (A i)]
-  {x y : Strip K A} {t : ℝ} [DisplAPI.{1}]
+  {x y : Strip K A} {t : ℝ}
 
 lemma ToneAt.length (p : ToneAt C t x) (h : Studio F σ C) :
     Tendsto (fun i => 𝔼 j, (x i).wt j) S.u (𝓝 (len (x.pt F σ))) := by
@@ -153,8 +153,6 @@ lemma spec (h : Ready P F σ v hρ) {c c' : Code K I n} {d t}
   rw [h.u]
   exact P.leaf_same v hρ g ht hd
 
-variable [DisplAPI.{1}]
-
 omit [F.Works] in
 lemma dist_sq (h : Ready P F σ v hρ) (c : Code K I n)
     {s t} (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -177,7 +175,6 @@ lemma shape (h : Ready P F σ v hρ) (c : Code K I n) {t} (ht : 0 ≤ t) :
   rw [l,← dist_origin_left, ← h.zero c, h.dist_sq c le_rfl ht]
   ring
 
-omit [DisplAPI.{1}] in
 lemma strike (h : Ready P F σ v hρ) (c : Code K I n) (r : ℝ) :
     strike (displ (P.pt F σ c 1) 0) r =
       c.mass * (max (1-r) 0 - max (-r) 0) + max (-r) 0 := by

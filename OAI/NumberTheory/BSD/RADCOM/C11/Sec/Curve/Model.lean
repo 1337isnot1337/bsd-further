@@ -33,13 +33,13 @@ variable {C : Sheet} [C.Linear KB] {V : C.Ob} {I Λ : Type} (g : Grid V I Λ)
 lemma Grid.lane_eq_mask (S : Set Λ) :
     g.lane S = g.mask (Prod.fst ⁻¹' S) := rfl
 
-variable [Fintype I] (A : Atlas I Λ) (x : I → ℤ) (a : I → Γ) {H : Line M} {h : ℤ} [CodeFacts]
+variable [Fintype I] (A : Atlas I Λ) (x : I → ℤ) (a : I → Γ) {H : Line M} {h : ℤ}
 
 namespace Atlas
 
 theorem curve_separates (hH : IsTwist H h) {S : Finset Γ} (hS : ∀ i, h + A.width i x < S.card)
     : Separates (A.curveCode x a H) S := fun w _ hu ↦
-  CodeFacts.code_detect (A.curveLine_twist x a hH w) hu (hS w.1)
+  code_detect (A.curveLine_twist x a hH w) hu (hS w.1)
 
 theorem curve_separable [Finite Λ] (hH : IsTwist H h)
     : ∃ S, S.Finite ∧ Separates (A.curveCode x a H) S := by
@@ -48,7 +48,7 @@ theorem curve_separable [Finite Λ] (hH : IsTwist H h)
 
 theorem curve_finrank (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x) (w)
     : (Module.finrank KB (A.curveCode x a H w) : ℝ) = h + (A.width w.1 x : ℝ) := by
-  rw [curveCode, CodeFacts.code_finrank (A.curveLine_twist x a hH w) (hp w.1)]
+  rw [curveCode, code_finrank (A.curveLine_twist x a hH w) (hp w.1)]
   exact_mod_cast Int.toNat_of_nonneg (hp w.1).le
 
 end Atlas

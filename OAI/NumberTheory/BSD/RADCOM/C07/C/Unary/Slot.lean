@@ -105,8 +105,6 @@ theorem tau_pairwise (d)
   rw [hs.sep_sub_lo]
   exact (hs.tau_spec T).2
 
-variable [Steps]
-
 private theorem rho_spec : Dyadic T s.dir s.plan.depth (s.rho T) :=
   Classical.epsilon_spec (exists_dyadic ((s.L.dir_step s.g.color).rat_smul hs.start_pos.le) _)
 
@@ -119,12 +117,12 @@ variable
   (hp : s.L.Pair F H ℓ) (hd : s.old d ∈ F.dom)
 include hp hd
 
-omit [T.Laws] [Steps] in
+omit [T.Laws] in
 theorem hi_mem : s.hi d ∈ H.dom := by
   rw [hs.hi_ray]
   exact hp.mem hd (fee_pos hs.pos _)
 
-omit [T.Laws] [Steps] in
+omit [T.Laws] in
 theorem lo_mem : s.lo d ∈ H.dom := hp.mem hd hs.start_pos
 
 theorem rho_row [ℓ.Strict]

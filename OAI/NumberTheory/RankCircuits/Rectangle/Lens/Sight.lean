@@ -19,7 +19,7 @@ open HX
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {z} {s t : Slot} {k : ℕˢ}
 
 namespace Axis
@@ -61,18 +61,18 @@ end LensOnAir
 variable (z)
 
 /-- Projection from low slot via CRT selector. -/
-@[legal_def 3] def sightLo (s t : Slot) (p : HPrime) :
+@[legal_def 2] def sightLo (s t : Slot) (p : HPrime) :
     (z.hull s p .canon).obj ⟶ₕ (z.glass s t p).obj :=
   render (z.LensOnAir s t p) _ _ _ _ _ _ (z.polaris s t)
     (fun h _ => ⟨h.portSide.fits,h.glass⟩)
 
-@[legal_def 3] def sightAux (s t : Slot) (p : HPrime) :
+@[legal_def 2] def sightAux (s t : Slot) (p : HPrime) :
     (z.hull t p .canon).obj ⟶ₕ (z.glass s t p).obj :=
   render (z.LensOnAir s t p) _ _ _ _ _ _ (z.polaris t s)
     (fun h _ => ⟨h.starSide.fits,h.glass'⟩)
 
 /-- The high branch uses the opposite sign. -/
-@[legal_def 3] def sightHi (s t p) := -(z.sightAux s t p)
+@[legal_def 2] def sightHi (s t p) := -(z.sightAux s t p)
 
 namespace Hinge
 variable {z} (h : z.Hinge s t p k)

@@ -85,7 +85,7 @@ private theorem raw : (F.over (dpDom s)).RawLexCut X where
 theorem dp {A : HMat ℕ} (ha : A.DP s) : F.closeCut (dpDom s) X A = X A :=
   h.raw.toStable.closeCut_apply h.pd.act (diag_sub h.pd) ha
 
-variable [Laws] [C.Reg]
+variable [C.Reg]
 
 theorem lex : F.LexCut (F.closeCut (dpDom s) X) :=
   h.raw.closeCut h.pd.lex (diag_sub h.pd) (by rw [h.pd.supp]; exact dp_grid s)
@@ -156,7 +156,7 @@ theorem spec_extending
   ⟨hx.spec (hx.domCut hb he) hd, fun h => dp h⟩
 
 section
-variable [Laws] [T.Laws]
+variable [T.Laws]
 
 theorem Pattern.pec
     {L : W.G.LocLen} [L.Strict] (h : Pattern s G.gen L p x) (hg : G.PD s) (hb : G.Bun)
@@ -180,7 +180,7 @@ end
 
 /-- Transfer PEC to a pen equal on-domain, re-closing from diagonal data. -/
 theorem reclosing
-    [Steps] [T.Laws]
+    [T.Laws]
     {H : Pen T W.C} {D} {y : HMat ℕ → W.G.Cut} (h : G.PEC D x)
     (gpd : G.PD s) (pd : H.PD s) (bun : H.Bun) (he : G.EqOn H H.dom) (hy : (dpDom s).EqOn x y)
     : let z := H.gen.closeCut (dpDom s) y

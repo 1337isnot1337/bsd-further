@@ -14,7 +14,6 @@ variable
   {K : Type} [Field K] [NumberField K]
   {L : Type} [Field L] [NumberField L]
   {t : Flight K L} {S : Parcel} {b : Breath L S} {σ : Mark t b} {θ : Ide K →* Mint t b σ}
-  [Gust] [Ells]
 
 lemma Strike.size (h : Strike t b σ θ) : Nat.card (b.Mint (rotor t) σ) = Nat.card (rotor t) := by
   have m : ∀ᶠ p in cofinite, ∀ v : Spot K (some p), t.Split v → θ v.P = 1 :=
@@ -73,7 +72,6 @@ lemma Strike.character (h : Strike t b σ θ) :
     obtain ⟨x,rfl⟩ := h.onto a
     exact ⟨x, fun e => hne (i (by rw [map_one]; exact e))⟩
 
-omit [Ells] in
 lemma ready (fl : Flag t) :
     ∃ S, ClearSky L S ∧
       ∃ (b : Breath L S), ∃ σ θ, Strike t b σ θ := by

@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Approximation
 public import OAI.NumberTheory.BSD.RADCOM.C02.Produce
 public import OAI.NumberTheory.BSD.RADCOM.C02.Festival
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
-public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
+public import OAI.NumberTheory.HeckeWeil.AR.Displ
 import OAI.NumberTheory.BSD.RADCOM.C02.PadRaw
 import OAI.NumberTheory.BSD.RADCOM.C02.Width.Adjust
 
@@ -136,10 +136,10 @@ end
 end Width
 
 public theorem approximation
-    [RecognitionAPI.{1}] [DisplAPI.{1}]
+    [RecognitionAPI.{1}]
     [DigitAPI] [LiftAPI] [FestivalTheorem] :
     Approximation := by
-  let : Width.Inputs := ⟨inferInstance, inferInstance, inferInstance⟩
+  let : Width.Inputs := ⟨inferInstance, inferInstance⟩
   exact Width.assemble
 
 end OAI.NumberTheory.BSD.RADCOM.Tape

@@ -58,7 +58,7 @@ lemma sent (small : d ≤ 1/4) {c : XCfg S K α} (ok : c.Valid) (h : P.Shield d 
   simpa only [Ask, zero_add, add_zero] using t
 
 /-- Full pays In except for fees and error. -/
-lemma kept [WAPI] :
+lemma kept :
     ∃ t, (∀ i, 0 ≤ t i) ∧
       ∀ {α : Type} [Finite α] [Nonempty α] (P : Cabin C α) (c : XCfg S K α), c.Valid →
         P.Shield d c → P.Back t c →
@@ -93,7 +93,7 @@ variable {R}
 open Topology
 
 /-- Bridge Ask to Full by bank, close fee accounting by moment limit. -/
-theorem radar [WAPI] (bank : Bank R) (g : B.Good) (C : B.Coast) : Radar H v C := by
+theorem radar (bank : Bank R) (g : B.Good) (C : B.Coast) : Radar H v C := by
   let loss (d) := ∑ i, (B.depth i * (frame a).moment (g.area d i) + d)
   have lim : Tendsto (fun d => B.J.credit - loss d) (𝓝[>] 0) (𝓝 (B.J.credit - B.toll)) :=
     by

@@ -12,7 +12,7 @@ attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 namespace Run
 variable (z : Run)
 
-variable [PrismAPI] [Spectrum.WAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
 section
 variable (sale : z.NilSale) (p : Printing z.sheets)

@@ -251,7 +251,7 @@ theorem second (h : Flat F X) (hb : b ∈ F.dom) (hx : Step (m ∪ u) x)
 end Engine
 
 /-- Discharge degree expansion from cut calculus. -/
-public theorem Mixed.expansion [Pen.Steps] {T : Tower} [T.Laws]
+public theorem Mixed.expansion {T : Tower} [T.Laws]
     {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] {F : Pen T W.C} {m u t}
     (h : Mixed F m u t) (pow : Powered F m u) : Expansion F m u where
   free hX _ hy := (h.free pow hX).const hy

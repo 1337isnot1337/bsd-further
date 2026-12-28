@@ -18,7 +18,7 @@ variable (b : Bank G X) {s t : Set ι}
 
 open Amp
 
-lemma converges_clip {α : Type*} {l : Filter α} {S : α → Set ι}
+lemma converges_clip {α : Type} {l : Filter α} {S : α → Set ι}
     (A : Amp G) (h : ∀ i, ∀ᶠ a in l, i ∈ S a ↔ i ∈ s) :
     Converges l (fun a => A.push (b.clip (S a))) (A.push (b.clip s)) :=
   converges_push A (fun _ => b.continuous_clip _) (b.continuous_clip _)
@@ -65,7 +65,7 @@ lemma pad_union (s t) : b.pad (s ∪ t) = b.pad s * b.pad t := by
 lemma push_clip_pad (s t) : (b.pad t).push (b.clip s) = b.pad (s ∩ t) := by
   rw [pad, sub_push_map (b.compact_patch _) (b.continuous_clip _), map_clip_patch, pad]
 
-lemma converges_pad {α : Type*} {l : Filter α} {S : α → Set ι}
+lemma converges_pad {α : Type} {l : Filter α} {S : α → Set ι}
     (h : ∀ i, ∀ᶠ a in l, i ∈ S a ↔ i ∈ s) :
     Converges l (fun a => b.pad (S a)) (b.pad s) := by
   simpa [push_clip_pad] using b.converges_clip (b.pad Set.univ) h

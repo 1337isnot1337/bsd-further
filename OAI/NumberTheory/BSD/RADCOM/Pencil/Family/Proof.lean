@@ -38,7 +38,7 @@ public lemma r (hu : u ∈ F.dom) : W.r (F.obj u) = F.rk :=
   (h.ep_r_eq hu).symm.trans (ep_r h u)
 
 section
-variable [Laws] [W.Metric]
+variable [W.Metric]
 
 lemma mono : Monotone (F.ep W.d) := by
   refine h.shell_d.pins.monotone ?_
@@ -73,7 +73,7 @@ end
 variable {X : W.C.Ob}
 
 set_option linter.unusedSectionVars false
-variable [Laws] [W.Metric]
+variable [W.Metric]
 
 public lemma tensR (hx : W.Bundle X) : (F.tensR X).Family :=
   (h.sound.tensR_bundle hx).family h.dom
@@ -123,7 +123,7 @@ public lemma prod : (F.prod G).Family := by
   refine p.family (Set.Subset.antisymm p.subset_all ?_)
   rw [prod_dom, prod_supp]
   intro u hu
-  obtain ⟨q,-,hb⟩ := Steps.bound (show (-u).On _ from (HMat.Width.on hu).neg)
+  obtain ⟨q,-,hb⟩ := HMat.bound_diag (show (-u).On _ from (HMat.Width.on hu).neg)
   refine ⟨hu, -(q • HMat.diagId (F.supp ∪ G.supp)), ?_, neg_le.mp hb⟩
   rw [HMat.diagId_union hd, smul_add, neg_add]
   exact ⟨_, h.mem (.neg ((HMat.Width.diagId _).rat_smul _)),

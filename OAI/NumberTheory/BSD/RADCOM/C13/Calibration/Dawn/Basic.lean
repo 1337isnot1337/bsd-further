@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Defs
 import OAI.NumberTheory.BSD.RADCOM.C07.B.LegalAPI
+import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Calibration
 
 /-!
 # Pair coordinates and legal spot API
@@ -81,14 +82,12 @@ variable (b : Bank)
 
 lemma below : b.f ≤ b.B.profile := b.le.trans b.le_top
 
-variable [PhaseV.ProfileTheory]
-
-lemma profile : b.v.ProfileLaw b.y 1 := PhaseV.ProfileTheory.law b.good b.valid b.masks
+lemma profile : b.v.ProfileLaw b.y 1 := PhaseV.profile_law b.good b.valid b.masks
 
 end Bank
 
 namespace Target
-variable {b : Bank} (x : Target b) [PhaseV.ProfileTheory]
+variable {b : Bank} (x : Target b)
 
 lemma prefixes {h} (hh : h ≤ b.B.profile) :
     b.v.PrefixLaw b.y x.z b.B b.w h :=

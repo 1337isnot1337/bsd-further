@@ -22,23 +22,6 @@ lemma only_eq_single (I : Slots) [DecidableEq I] (i : I)
   funext j
   simp [Slots.only, Pi.single_apply]
 
-lemma mem_rect_only (I : Slots) [DecidableEq I] (i : I) (B : Submodule ℚ V) (x : I → V) :
-    x ∈ rect I (I.only i B ⊥) ↔ ∃ v ∈ B, Pi.single i v = x := by
-  rw [mem_rect]
-  constructor
-  · intro h
-    refine ⟨x i, by simpa [Slots.only] using h i, ?_⟩
-    funext j
-    by_cases hj : j = i
-    · subst j; simp
-    rw [Pi.single_eq_of_ne hj]
-    exact Eq.symm (by simpa [Slots.only, hj] using h j)
-  · rintro ⟨v, hv, rfl⟩ j
-    by_cases hj : j = i
-    · subst j; simpa [Slots.only] using hv
-    rw [Pi.single_eq_of_ne hj]
-    exact Submodule.zero_mem _
-
 lemma rect_map_only (I : Slots) (B : Submodule ℚ V)
     (g : I.GLQ) (i j : I) (hg : I.Single g i j) :
     (rect I (I.only i B ⊥)).map (expand V g.toLinearMap) = rect I (I.only j B ⊥) := by
@@ -49,22 +32,17 @@ lemma rect_map_only (I : Slots) (B : Submodule ℚ V)
     rintro rfl
     rw [Pi.single_zero, map_eq_zero_iff _ g.injective] at hc
     simpa using congrFun hc i
-  have h (v : V) :
-      expand V g.toLinearMap (Pi.single i v) = Pi.single j (c • v) := by
+  let put := LinearMap.single ℚ (fun _ : I => V)
+  have eq : (expand V g.toLinearMap).comp (put i) = c • put j := by
+    apply LinearMap.ext
+    intro v
     funext k
-    rw [expand_single, LinearEquiv.coe_coe, hc]
+    simp only [put, LinearMap.comp_apply, LinearMap.single_apply, LinearMap.smul_apply,
+      Pi.smul_apply, expand_single, LinearEquiv.coe_coe, hc]
     by_cases hk : k = j
     · subst k; simp
-    rw [Pi.single_eq_of_ne hk, Pi.single_eq_of_ne hk, zero_smul]
-  ext x
-  rw [Submodule.mem_map, mem_rect_only]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨v, hv, rfl⟩ := (mem_rect_only ..).mp hy
-    exact ⟨_, B.smul_mem c hv, (h v).symm⟩
-  · rintro ⟨v, hv, rfl⟩
-    refine ⟨_, (mem_rect_only ..).mpr ⟨_, B.smul_mem c⁻¹ hv, rfl⟩, ?_⟩
-    rw [h, smul_smul, mul_inv_cancel₀ cn, one_smul]
+    rw [Pi.single_eq_of_ne hk, Pi.single_eq_of_ne hk, zero_smul, smul_zero]
+  rw [rect_only, rect_only, ← Submodule.map_comp, eq, Submodule.map_smul _ _ c cn]
 
 end SlotsLA
 
@@ -80,15 +58,9 @@ theorem Win.mix_only
     (I : Slots) (g : I.GLQ) (i j : I) (hg : I.Single g i j)
     : c.mix I g (pack I (I.only i x u)) = pack I (I.only j x u) := by
   obtain ⟨V, add, mod, ⟨d⟩⟩ := w
-  have h (k) : d.rel (pack I (I.only k x u)) (rect I (I.only k ⊤ ⊥)) := by
-    refine d.rel_pack b I fun l => ?_
-    simp only [Slots.only]
-    split
-    · exact d.ceiling
-    · exact d.bottom
-  have t := d.mix I g (h i)
+  have t := d.mix I g (d.rel_only b I i)
   rw [rect_map_only _ _ _ i j hg] at t
-  exact d.uniq t (h j)
+  exact d.uniq t (d.rel_only b I j)
 
 end Cell
 end OAI.NumberTheory.BSD.RADCOM.C02

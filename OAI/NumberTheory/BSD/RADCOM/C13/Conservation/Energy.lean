@@ -74,7 +74,7 @@ private theorem recovery
   linear_combination k + opp r
 
 namespace RawSeq
-variable [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
+variable [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
 variable (w : RawSeq M B ta tw Q ν P)
 include w
 
@@ -208,12 +208,12 @@ theorem powered : Powered F m u := by
 
 end Pure
 
-public theorem Mixed.powered [Pen.Steps] {T : Tower} [T.Laws]
+public theorem Mixed.powered {T : Tower} [T.Laws]
     {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] {F : Pen T W.C} {m u t Q}
     (h : Mixed F m u t) (p : Pure F u Q) : Powered F m u :=
   p.powered h.engine
 
-public theorem RawSeq.output [Pen.Steps] {T : Tower} [T.Laws]
+public theorem RawSeq.output {T : Tower} [T.Laws]
     {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
     {d : ℕ} {M : Marks d} {B : Pen T W.C} {ta tw Q ν P}
     (w : RawSeq M B ta tw Q ν P) : EnergyOutput M B ν P :=

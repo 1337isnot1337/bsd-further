@@ -66,12 +66,6 @@ lemma _root_.Filter.Tendsto.gap {ι : Type*} {l : Filter ι}
 @[fun_prop] lemma continuous_d1 : Continuous (fun p : L × L => d1 p.1 p.2) :=
   continuous_gap.add (continuous_snd.gap continuous_fst)
 
-lemma _root_.Filter.Tendsto.d1 {ι : Type*} {l : Filter ι}
-    {f : ι → L} {g : ι → L} {a : L} {b : L}
-    (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b)) :
-    Tendsto (fun i => d1 (f i) (g i)) l (𝓝 (d1 a b)) :=
-  (continuous_d1.tendsto _).comp (hf.prodMk_nhds hg)
-
 @[fun_prop] lemma _root_.Continuous.d1 {ι : Type*} [TopologicalSpace ι]
     {f : ι → L} {g : ι → L}
     (hf : Continuous f) (hg : Continuous g) :

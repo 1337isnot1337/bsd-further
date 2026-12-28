@@ -65,7 +65,7 @@ lemma Sound.obj_stretch_of_notMem {P} (h : X.Sound P S 0) (hi : i ∉ S)
   rw [← h.rep_pen.obj (hc.stretch i ht), stretch_step, diag_step' hi, h.rep_pen.obj hc]
 
 theorem Hom.scales
-    [T.Laws] [Pen.Laws] [C.Ab]
+    [T.Laws] [C.Ab]
     {f} (h : X.Hom Y 0 f)
     (hk : Pen.KClosed (fun A => ℓ.Local A.full))
     {P} (hp : ∀ ⦃A⦄, P A → ℓ.Local A.full) (hx : X.Sound P S 0) (hy : Y.Sound P S 0)

@@ -30,6 +30,7 @@ def unique (ι : Type*) [Unique ι] (X : C.Ob) : C.Stack ι :=
     (fun i j _ => by simp [Subsingleton.elim i j])
     (fun _ => by rw [Finset.univ_unique, Finset.sum_singleton]; simp)
 
+@[simps! -fullyApplied total part inc pr]
 def single (X : C.Ob) : C.Stack Unit := unique Unit X
 
 section
@@ -41,11 +42,6 @@ variable [Unique ι] (X : C.Ob)
 @[simp] theorem unique_inc : (unique ι X).inc = fun _ => X.id := rfl
 @[simp] theorem unique_pr : (unique ι X).pr = fun _ => X.id := rfl
 
-@[simp] theorem single_total : (single X).total = X := rfl
-@[simp] theorem single_part : (single X).part = fun _ => X := rfl
-@[simp] theorem single_inc : (single X).inc = fun _ => X.id := rfl
-@[simp] theorem single_pr : (single X).pr = fun _ => X.id := rfl
-
 end
 
 /-! Binary stack -/
@@ -54,6 +50,7 @@ section
 variable (X Y : C.Ob)
 
 /-- The stack on `X ⊞ Y`, indexed by `Bool` (`false` at left). -/
+@[simps (rhsMd := .default) -fullyApplied total part inc pr]
 def pair (X Y : C.Ob) : C.Stack Bool :=
   ofElem (fun b => cond b Y X) (X ⊞ Y)
     (fun b => cond b (X.inr Y) (X.inl Y)) (fun b => cond b (X.snd Y) (X.fst Y))
@@ -63,11 +60,6 @@ def pair (X Y : C.Ob) : C.Stack Bool :=
     (fun x => by
       rw [Fintype.sum_bool, add_comm]
       exact C.pair_fst_snd X Y x)
-
-@[simp] theorem pair_total : (pair X Y).total = X ⊞ Y := rfl
-@[simp] theorem pair_part : (pair X Y).part = fun b => cond b Y X := rfl
-@[simp] theorem pair_inc : (pair X Y).inc = fun b => cond b (X.inr Y) (X.inl Y) := rfl
-@[simp] theorem pair_pr : (pair X Y).pr = fun b => cond b (X.snd Y) (X.fst Y) := rfl
 
 theorem pair_pack (x : Bool → C.El) :
     (pair X Y).pack x = X.zip Y (x false) (x true) := by
@@ -107,6 +99,7 @@ end
 variable [Finite ι] [Finite κ] (s : C.Stack ι) (t : C.Stack κ)
 
 /-- Binary sum of stacks. -/
+@[simps! -fullyApplied total part inc pr]
 def plus : C.Stack (ι ⊕ κ) :=
   let := Fintype.ofFinite ι
   let := Fintype.ofFinite κ
@@ -123,16 +116,6 @@ def plus : C.Stack (ι ⊕ κ) :=
       simp only [Sum.elim_inl, Sum.elim_inr, comp_apply]
       rw [← map_sum, sum_inc_pr_apply, ← map_sum, sum_inc_pr_apply]
       simpa using! C.pair_fst_snd s.total t.total x)
-
-@[simp] theorem plus_total : (s.plus t).total = s.total ⊞ t.total := rfl
-@[simp] theorem plus_part : (s.plus t).part = Sum.elim s.part t.part := rfl
-@[simp] theorem plus_inc :
-    (s.plus t).inc = Sum.elim (fun i => s.total.inl t.total ⊚ s.inc i)
-      (fun j => s.total.inr t.total ⊚ t.inc j) := rfl
-
-@[simp] theorem plus_pr :
-    (s.plus t).pr = Sum.elim (fun i => s.pr i ⊚ s.total.fst t.total)
-      (fun j => t.pr j ⊚ s.total.snd t.total) := rfl
 
 theorem plus_pack (x : ι ⊕ κ → C.El) :
     (s.plus t).pack x =

@@ -12,7 +12,7 @@ open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniten
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
   [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable {M : Type 1} [RankLat M] {p : Param} {L : Lodge W R}
   {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
   (b : Board M p L v t ρ err)
@@ -138,7 +138,6 @@ theorem Small.tests {η a} (sm : b.Small η) (r)
   simpa only [add_zero] using
     active.add (b.tests_zero e r a) (.refl _) ⟨by simp, by simp⟩ dj
 
-omit [BackAPI] in
 theorem code_cost (p : Param) (v x y : ℝ) (hv : v ≤ p.P^2000)
     (hx : x ≤ p.P / 2) (hy : y ≤ p.P^105) :
     bodyRate p * v + bodyTemp p * x + (dropTemp p * v + dropTemp p * y)

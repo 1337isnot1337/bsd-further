@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Woven
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
@@ -19,7 +20,7 @@ open Sheet Coh OAI.NumberTheory.HeckeWeil.AR
 attribute [local instance] Coh.blFrac
 
 variable {W : Coh} {A B : W.C.Ob} {v : W.Place} {h : ℝ}
-  [BackAPI] [BackLocal] [W.Strict]
+  [W.Strict]
   {f : W.C.Back.Arr} {X Y : W.G.Back.Cut}
 
 /-- For arrow to neutral, kernel length minus specialized kernel
@@ -135,14 +136,13 @@ variable {m : ℝ} {C : W.G.Back.Cut}
   (t : Tight V H v h m C) (x : Ready H v h X)
 include a x
 
-omit a [BackLocal] [W.Strict] in
+omit a [W.Strict] in
 private theorem cyl_len :
     len ((W.H V.obj).full * X) = W.r V.obj * len X := by
   rw [Cut.len_mul le_rfl x.le, Ob.len_full, W.rk_H]
 
 include hh
 
-omit [BackLocal] in
 include t in
 private theorem cyl_slack :
     slack m (V.obj*H.obj) ((W.H V.obj).full * X) + slack m (V.obj*H.obj) C ≤

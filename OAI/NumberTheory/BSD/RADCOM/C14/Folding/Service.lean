@@ -40,13 +40,12 @@ private theorem direct (r : Resolves A e) :
 end
 
 variable {σ : Type} [Fintype σ] {Z : σ → Zone none}
-variable {W : Coh} [W.Zonal] [BackAPI] [BackLocal]
+variable {W : Coh} [W.Zonal]
   {A L T : W.C.Ob} {x : σ → Fl W} {y : ι → Fl W}
 
 local notation "v" => Coh.place W none
 local notation "R" => red W
 
-omit [BackAPI] [BackLocal] in
 private theorem two : (0:ℝ) ≤ 2 := by norm_num
 
 omit [Fintype σ] in
@@ -80,7 +79,7 @@ private theorem by_blocks (a : W.Bundle L) {e : ι → W.C.Back.Arr}
     rw [(W.extended _).bar_rmul_sup two x a p.1 q.1]
     exact sup_le p.2 q.2⟩
 
-omit [Fintype σ] [BackAPI] [BackLocal] in
+omit [Fintype σ] in
 private theorem block_zone (D : Blocks W Z L ι) (j) :
     (D.op j).im ≤ W.zoneCut (Z (D.parent j)) (R L) := by
   rw [← D.sub j, im_comp]

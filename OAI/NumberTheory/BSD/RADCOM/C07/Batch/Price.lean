@@ -5,10 +5,11 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PlusPrice
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Finish
 
 /-!
 # Price of a trial
@@ -112,9 +113,6 @@ private theorem cost (E : Curve) (ha : t.At s A) {K : ℝ} (hk : 0 ≤ K) (hs : 
   push_cast
   exact le_of_eq (by ring)
 
-variable [CostTheory] [PacketRF.Pricing] [FrameLaw]
-  [Coh.HJetAPI] [LoomTheory]
-
 theorem priceBound {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
     {P : GoodSet} [W.RRegular P] (k : Kit T W P) (M : ℝ)
@@ -130,7 +128,7 @@ theorem priceBound {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   apply h.price_transfer hw t ht
   intro sized
   have mean :=
-    CostTheory.cone k.good h.ready.full h.ready.full.retrofit (params ha hb hm sized) 0
+    Cones.CostProof.cone_cost k.good h.ready.full h.ready.full.retrofit (params ha hb hm sized) 0
   let X := (L.v.q.rf L.A).S L.B L.B.mass * W.horiz T.E (scan {t})
   have mean' :=
     mean.mono (by positivity)

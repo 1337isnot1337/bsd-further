@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Inverse
-import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Normal
+import OAI.NumberTheory.BSD.RADCOM.C03.Strict.RoofStrict
+import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Adjust
 import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Lift
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Replace
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
@@ -86,14 +87,10 @@ def sec : P.c.Section where
   l := P.link
   src _ := P.src_link _
 
-theorem strict : P.sec.IsStrict where
-  zero := P.link_zero
-  one := P.link_one
-  plus _ _ _ _ := P.link_plus ..
-  mul _ _ _ _ := P.link_mul ..
-  tag _ _ _ := P.link_tag ..
-  sub _ _ _ _ := P.link_sub _
-  quot _ _ _ _ := P.link_quot _
+theorem eta_compare (A) : V.η.arr (P.sec.compare.app A) = P.i A := by
+  rwₒ [P.sec.compare_app]
+  change V.η.arr (P.link A).iso = _
+  rw [(P.aligned_link A).eqn, src_link]
 
 theorem ob (A) : P.sec.replace.ob A = (P.link A).tgt := rfl
 
@@ -101,31 +98,55 @@ theorem arr {A B} {f : W.C.Arr} (t : f :ₒ A ⟶ B) :
     P.sec.replace.arr f = (P.link A).arr (P.link B) f :=
   P.sec.replace_arr t (by wt) (by wt)
 
+theorem eta_ob (A) : V.η.ob (P.sec.replace.ob A) = P.g.ob (W.η.ob A) := by
+  rw [ob, (P.aligned_link A).tgt, src_link]
+
+/-- The replacement lies over `g` and preserves roofs, hence is strict. -/
+theorem roofMap : RoofMap P.sec.replace P.g where
+  ob := P.eta_ob
+  arr f := by
+    rw [P.arr (by wt : f :ₒ f.src ⟶ f.tgt)]
+    exact (P.aligned_link _).arr (P.aligned_link _) (by wt)
+  unit := by
+    have t := P.eta_ob 1
+    have u := congrArg V.η.arr P.sec.monoidal_compare.unit
+    apply (P.can.iso 1).epi.cancel (by wt) (by wt)
+    rwₒ [V.η.arr_compT, P.eta_compare, ← P.can.unit] at u
+    rwₒ [u, ← id_one, id_comp]
+  split A B := by
+    have t := P.eta_ob (A * B)
+    have u : (P.i (A * B)).tgt =
+        V.η.ob (P.sec.replace.ob A) * V.η.ob (P.sec.replace.ob B) := by
+      rw [tgt_i, W.η.ob_mulT, P.g.ob_mulT, P.eta_ob, P.eta_ob]
+    have s := congrArg V.η.arr (P.sec.monoidal_compare.split A B (by wt) (by wt))
+    apply (P.can.iso (A * B)).epi.cancel (by wt) (by wt)
+    rwₒ [V.η.arr_compT, V.η.arr_compT, V.η.arr_mulT, P.eta_compare, P.eta_compare,
+      P.eta_compare, ← P.can.split] at s
+    rwₒ [s, id_comp]
+  bundle A := by rw [ob, ← P.link_bundle, src_link]
+  roof A := by
+    change P.sec.replace.arr (Strict.roof A) = Strict.roof _
+    rw [P.arr (show Strict.roof A :ₒ (Strict.roof A).src ⟶ A from
+      ⟨rfl, Strict.roof_tgt _⟩), ob]
+    exact P.roof_link _
+
 def adjusted : W.Map V where
   c := P.sec.replace
   g := P.g
-  cs' := P.sec.strict P.strict
+  cs' := P.roofMap.strict
   rk := P.can.rk
-  eta_ob A := by rw [ob, (P.aligned_link A).tgt, src_link]
-  eta_arr f := by
-    rw [P.arr (by wt : f :ₒ f.src ⟶ f.tgt)]
-    exact (P.aligned_link _).arr (P.aligned_link _) (by wt)
+  eta_ob := P.roofMap.ob
+  eta_arr := P.roofMap.arr
   d A := by
     rw [ob, ← V.d_iso (P.link A).iso_on (P.link A).isIso, P.can.d, src_link]
-  bundle b := by rw [ob, ← P.link_bundle, src_link]; exact b
-  roof A := by
-    rw [P.arr (show W.roof A :ₒ (W.roof A).src ⟶ A from ⟨rfl, Strict.roof_tgt _⟩), ob]
-    exact P.roof_link _
+  bundle := (P.roofMap.bundle _).mpr
+  roof := P.roofMap.roof
 
 theorem adjust :
     ∃ (F : W.Map V) (τ : P.c.Trans F.c), F.Over P.g ∧ τ.IsIso ∧ τ.Monoidal ∧
       ∀ A, V.η.arr (τ.app A) = P.i A := by
   refine ⟨P.adjusted, P.sec.compare, ⟨fun _ => rfl, fun _ => rfl, fun _ => rfl⟩,
-    P.sec.isIso_compare, P.sec.monoidal_compare, fun A => ?_⟩
-  change V.η.arr (P.sec.compare.app A) = _
-  rwₒ [P.sec.compare_app]
-  change V.η.arr (P.link A).iso = _
-  rw [(P.aligned_link A).eqn, src_link]
+    P.sec.isIso_compare, P.sec.monoidal_compare, P.eta_compare⟩
 
 end Adjustment
 

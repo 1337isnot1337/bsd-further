@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Plot
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Extend
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
@@ -13,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SplitDP
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
 # Plots for vertical marker systems: nets
@@ -58,7 +59,6 @@ end
 
 namespace Setup
 
-variable [JointTheory] [LoomTheory]
 variable (h₀ : Setup v y z c K m)
 include h₀
 
@@ -76,7 +76,7 @@ theorem mem_right (hc : C.DP z) : C ∈ (W.marker T z).dom :=
   (W.marker_pd T z).mem hc.toPD
 
 theorem loom (ha : A.DP y) (hc : C.DP z) : (v.loom A C).Law P (.diag y z A C) m :=
-  LoomTheory.law _ _ h₀.valid.full h₀.good (fun _ => h₀.room.color) ha hc h₀.pairs h₀.signed
+  Cones.loom_law _ _ h₀.valid.full h₀.good (fun _ => h₀.room.color) ha hc h₀.pairs h₀.signed
 
 theorem mult (ha : A.DP y) (hc : C.DP z) :
     (v.loom A C).mult = (c * ∏ i ∈ y, A.diagonal i) * ∏ i ∈ z, C.diagonal i := by

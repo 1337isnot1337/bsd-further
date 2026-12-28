@@ -126,7 +126,7 @@ private lemma joint_gap (hu : u ∈ H.y.dom) :
     m.ω.len.gap_of_ge le, sub_sub_sub_cancel_right]
   exact m.ω.len.gap_of_ge (sup_le (c.pull_lex.le hu) le)
 
-lemma upper [T.Laws] [Pen.Steps] :
+lemma upper [T.Laws] :
     gap ((L.plus H).obj m.finish).full (L.joint H f m.finish) ≤
     200000 * m.d * s * W.r L.horiz * W.r H.horiz := by
   have hd := c.duration.le

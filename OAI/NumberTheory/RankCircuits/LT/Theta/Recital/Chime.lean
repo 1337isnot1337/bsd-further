@@ -18,19 +18,18 @@ variable {r : Row} {p : Primes}
 namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
-variable [CFT.Post]
 
 variable {b} (h : b.Clean p) (v : Spot K (some p)) (g : GL2 (Ade K))
 include h
 
-lemma Clean.sph [CFT.Global] : v.eK.act b.theta = b.theta :=
+lemma Clean.sph : v.eK.act b.theta = b.theta :=
   (v.eK_act_fixed b.continuous_theta).mpr (h.fixed v)
 
 variable (b) in
 private def tuck (z : t.J v → ℂ) (u : (Ade L)ˣ) (x : L) :=
   b.gain u * b.rest v g (u.val * Ade.diag x) * z (t.ear v (u.val * Ade.diag x))
 
-private lemma render_peal [CFT.Global] :
+private lemma render_peal :
     t.Render (det g * v.P) (b.tuck v g
       (fun y => v.rootQ⁻¹ * t.peal v (v.place.readG g) y))
       (v.T.act b.theta g) := by
@@ -79,7 +78,6 @@ private lemma render_pip (s : t.Split v) (w : t.Over v) :
   dsimp only [P]
   ring
 
-omit [CFT.Post] in
 private lemma twin_pitch (s : t.Split v) (w : t.Over v) :
     b.χ (t.twin v w).val.P = (b.χ w.val.P)⁻¹ := by
   have e : w.val.P * (t.twin v w).val.P = Ade.mapU t.i v.P := by
@@ -88,7 +86,7 @@ private lemma twin_pitch (s : t.Split v) (w : t.Over v) :
   apply mul_left_cancel₀ (b.χ_ne w.val.P)
   rw [← map_mul,e,h.res,ite_eq_left s,mul_inv_cancel₀ (b.χ_ne _)]
 
-lemma Clean.hears [CFT.Global] (w : t.Over v) :
+lemma Clean.hears (w : t.Over v) :
     v.T.act b.theta = (if t.Split v then b.χ w.val.P + (b.χ w.val.P)⁻¹ else 0) • b.theta := by
   funext x
   rw [Pi.smul_apply,smul_eq_mul]

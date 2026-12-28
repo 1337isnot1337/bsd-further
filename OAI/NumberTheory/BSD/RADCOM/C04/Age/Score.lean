@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Closure
-public import OAI.NumberTheory.HeckeWeil.AR.Scores
+public import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.BSD.RADCOM.C15.SumCut
 import Mathlib.MeasureTheory.Integral.Prod
 
@@ -92,7 +92,7 @@ lemma dil (h : C.Score z f) (ha : 0 ≤ a) : C.Score (fun r => a * z r) (dil a f
 
 /-- Rational splits suffice for the intersection of events. To identify the cut,
 compare the represented event with each real split separately. -/
-lemma has_cut_add [CutTheory X] [ScoreTheory X] (h : C.Score z f) (i : C.Score w g)
+lemma has_cut_add (h : C.Score z f) (i : C.Score w g)
     {t : ℝ} (ht : 0 < t) : C.Has {r | t ≤ z r + w r} (cut (cadd f g) t) := by
   let Q := {q : ℚ // (q : ℝ) ∈ Ioo 0 t}
   obtain ⟨q, hq, hqt⟩ := exists_rat_btwn ht
@@ -124,7 +124,7 @@ lemma has_cut_add [CutTheory X] [ScoreTheory X] (h : C.Score z f) (i : C.Score w
     exact repr.le ((h.has_cut ha).union (i.has_cut hb)) (Eventually.of_forall fun r => split r a)
   exact eq ▸ repr
 
-lemma add [CutTheory X] [ScoreTheory X] (h : C.Score z f) (i : C.Score w g) :
+lemma add (h : C.Score z f) (i : C.Score w g) :
     C.Score (fun r => z r + w r) (cadd f g) where
   lo_bot := h.lo_bot
   ae_nonneg := (h.ae_nonneg.and i.ae_nonneg).mono fun _ hx => add_nonneg hx.1 hx.2
@@ -192,8 +192,6 @@ lemma len_eq (h : C.Score z f) : len f = C.scale * ∫ r, z r ∂μ := by
       integral_indicator₀ (h.has_cut ht).nullMeasurable, setIntegral_const,
       smul_eq_mul, mul_one, h.lo_bot, len_bot, zero_add]
 
-variable [CutTheory X] [ScoreTheory X]
-
 lemma pair_ind_eq (h : C.Score z f) {A x} (hx : C.Has A x) :
     pair f (ind x) = C.scale * ∫ r, A.indicator z r ∂μ := by
   have em (r) : A.indicator z r = z r * A.indicator (fun _ => 1) r := by
@@ -221,7 +219,7 @@ lemma size_sq (h : C.Score z f) : size f ^ 2 = C.scale * ∫ r, (z r)^2 ∂μ :=
 
 end Score
 
-lemma scores_flat [IsFiniteMeasure μ] [CutTheory X] [ScoreTheory X] (hlo : C.lo = ⊥) :
+lemma scores_flat [IsFiniteMeasure μ] (hlo : C.lo = ⊥) :
     ConeFlat {x | ∃ z, C.Score z x} where
   zero_mem := ⟨_, Score.zero hlo⟩
   dil_mem := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
@@ -112,7 +113,7 @@ def panel (hs : A.Symmetric) (ht : A.Tight) (v : Flavor K) (t : ℕ+)
     classical
     rw [QPrice.pull_dist]
     change ((A.law v t).q ω).price.dist (base x) (base y) = _
-    rw [← QPrice.pull_dist, QPrice.dist_eq, ht v t ω _ (by simp), OAI.NumberTheory.HeckeWeil.T.Width.pair]
+    rw [← QPrice.pull_dist, QPrice.dist_eq, ht v t ω _ (by simp), HeckeWeil.T.width_pair]
   dom L T := (A.law v t).dom ω (L.map pack) T
   cold e := by
     subst v

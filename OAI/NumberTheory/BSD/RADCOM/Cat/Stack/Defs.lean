@@ -5,6 +5,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Tactic.Simps.Basic
 
 /-!
 # Finite biproducts in Sheets
@@ -17,7 +18,10 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet} {ι κ : Type*}
 
+initialize_simps_projections Arr (as_prefix src, as_prefix tgt)
+
 /-- Sum of arrows in a prescribed hom group. An entry with wrong type is treated as zero. -/
+@[simps! src tgt]
 def Ob.sum (X Y : C.Ob) (s : Finset ι) (f : ι → C.Arr) : C.Arr where
   src := X
   tgt := Y
@@ -25,6 +29,7 @@ def Ob.sum (X Y : C.Ob) (s : Finset ι) (f : ι → C.Arr) : C.Arr where
   good := AddSubgroup.sum_mem _ fun i _ => (Y.id ⊚ f i ⊚ X.id).good
 
 /-- `Ob.sum` over a whole finite type. -/
+@[simps! src tgt]
 def Ob.sumAll [Finite ι] (X Y : C.Ob) (f : ι → C.Arr) : C.Arr :=
   let := Fintype.ofFinite ι
   X.sum Y .univ f
@@ -47,18 +52,22 @@ namespace Stack
 variable [Finite ι] [Finite κ]
 
 /-- Vertical stacking. -/
+@[simps! src tgt]
 def lift (s : C.Stack ι) (X : C.Ob) (f : ι → C.Arr) : C.Arr :=
   X.sumAll s.total (fun i => s.inc i ⊚ f i)
 
 /-- Horizontal stacking. -/
+@[simps! src tgt]
 def desc (s : C.Stack ι) (Y : C.Ob) (f : ι → C.Arr) : C.Arr :=
   s.total.sumAll Y (fun i => f i ⊚ s.pr i)
 
 /-- Block diagonal arrow with specified source and target decompositions. -/
+@[simps! src tgt]
 def diag (s t : C.Stack ι) (f : ι → C.Arr) : C.Arr :=
   s.total.sumAll t.total (fun i => t.inc i ⊚ f i ⊚ s.pr i)
 
 /-- Matrix arrow from `s` to `t`, inputs row then column. -/
+@[simps! src tgt]
 def mat (s : C.Stack ι) (t : C.Stack κ) (f : κ → ι → C.Arr) : C.Arr :=
   t.lift s.total fun j => s.desc (t.part j) (f j)
 

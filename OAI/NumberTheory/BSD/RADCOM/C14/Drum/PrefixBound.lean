@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Receiver
 
@@ -23,7 +24,7 @@ def traceSlot (V : Thread W) (B : Box) (w : ℝ) :=
 def parcel (w s : ℝ) (X : W.G.Back.Cut) :=
   D.tape.rev.last s w X
 
-variable [W.Here] [BackAPI] {D} {B : Box} {w s : ℝ} {X : W.G.Back.Cut}
+variable [W.Here] {D} {B : Box} {w s : ℝ} {X : W.G.Back.Cut}
   {V : Thread W} {a : ℝ}
 
 section
@@ -33,7 +34,6 @@ include v h
 lemma Stitched.reg_trace (B w) : W.Regular (D.T w) (D.traceSlot V B w) :=
   h.regular_map_ev ((v.stable B).regular w)
 
-omit [BackAPI] in
 lemma Stitched.len_trace (B w) : OAI.NumberTheory.HeckeWeil.AR.len (D.traceSlot V B w) ≤ D.ρ * B.mass * a := by
   rw [←h.rank_S B w, ←v.len B w]
   exact Arr.len_map_le ..
@@ -98,7 +98,7 @@ lemma Good.cost_parcel (x : W.Regular (D.T w) X) :
   exact le_trans (le_add_of_nonneg_right
     ((x.sup (z.map (h.neutral _) (h.put_on ..)).toRegular).cost_nonneg (h.neutral _))) c
 
-lemma Good.miss_parcel [BackLocal] (x : W.Regular (D.T w) X)
+lemma Good.miss_parcel (x : W.Regular (D.T w) X)
     (v : D.Stitched V a) (B) {d} (hd : 0 ≤ d) :
     D.miss V s s B d (D.parcel w s X) ≤
       W.cost (D.T w) X + d * gap (D.traceSlot V B w) X := by
@@ -122,8 +122,6 @@ lemma Good.miss_parcel [BackLocal] (x : W.Regular (D.T w) X)
 end
 
 open Filter Topology
-
-variable [BackLocal] [DrumAPI]
 
 def dent (D : Drum W) (B : Box) := B.highDepth D.p B.mass * (D.ρ * B.mass)
 

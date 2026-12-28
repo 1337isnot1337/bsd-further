@@ -68,9 +68,16 @@ theorem pow (h : x ≼ₐ[g] y) (n : ℕ) : x^n ≼ₐ[g] y^n := by
   | zero => simpa using (refl (g := g) 1)
   | succ n ih => simpa only [pow_succ] using ih.mul h
 
+/-- A single power of the larger scale bounds the smaller one. -/
+theorem of_scale_le (h : scale x ≤ scale g) : scale x ≼ₐ[g] 1 := by
+  refine ⟨1, ?_⟩
+  rwa [abs_of_pos (scale_pos x), pow_one, abs_one, mul_one]
+
 /-- The scale is moderate relative to itself. -/
-theorem scale_self (g : K) : scale g ≼ₐ[g] 1 :=
-  ⟨1, by rw [abs_of_pos (scale_pos g), pow_one, abs_one, mul_one]; exact le_refl _⟩
+theorem scale_self (g : K) : scale g ≼ₐ[g] 1 := of_scale_le le_rfl
+
+theorem scale_two (g : K) : scale 2 ≼ₐ[g] 1 :=
+  of_scale_le (by simp [scale])
 
 theorem mono_scale (h : x ≼ₐ[g] y) (hs : scale g ≼ₐ[g'] 1) : x ≼ₐ[g'] y := by
   obtain ⟨n, hn⟩ := h
@@ -79,11 +86,7 @@ theorem mono_scale (h : x ≼ₐ[g] y) (hs : scale g ≼ₐ[g'] 1) : x ≼ₐ[g'
   exact (of_abs_le this).trans (by simpa using (hs.pow n).mul (refl y))
 
 theorem weaken (h : x ≼ y) : x ≼ₐ[g] y :=
-  h.mono_scale (by
-    have : |scale 2| ≤ |scale g| := by
-      rw [abs_of_pos (scale_pos _), abs_of_pos (scale_pos _)]
-      simp [scale]
-    exact (of_abs_le this).trans (scale_self g))
+  h.mono_scale (scale_two g)
 
 theorem add_of_abs_le (h : |x| ≤ |y|) : x+y ≼ₐ[g] y := by
   refine ⟨1, ?_⟩; rw [pow_one]

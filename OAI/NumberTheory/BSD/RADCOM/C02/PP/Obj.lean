@@ -182,9 +182,6 @@ variable (b : Bal A B) (P P' : Obj E A L) (Q Q' : Obj E B L)
 lemma sum_sup :
     sum b (P ⊔ P') (Q ⊔ Q') = sum b P Q ⊔ sum b P' Q' := ext (Form.sum_sup ..)
 
-lemma sum_inf :
-    sum b (P ⊓ P') (Q ⊓ Q') = sum b P Q ⊓ sum b P' Q' := ext (Form.sum_inf ..)
-
 lemma sum_lift (t) : sum b (P.lift t) (Q.lift t) = (sum b P Q).lift t := rfl
 
 lemma proj_sum : proj (.std b) (sum b P Q) = P := ext (Form.im_fst_sum ..)

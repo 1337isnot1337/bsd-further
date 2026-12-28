@@ -201,7 +201,7 @@ private theorem call_bot (x : Lex F X) (u) {b} (hb : b ∈ F.dom) :
   rw [icall k.bundle.reg_bot k bot_le, ← k.slope_pre]
   rfl
 
-variable [T.Laws] [W.Strict] [W.Linear KB] [Pen.Steps]
+variable [T.Laws] [W.Strict] [W.Linear KB]
 
 private theorem ruleOfRank {m u t} (h : Mixed F m u t)
     (rk : ∀ ⦃X⦄, Lex F X →
@@ -266,7 +266,7 @@ end OAI.NumberTheory.BSD.RADCOM.C13.Conservation
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Conservation
 
-public theorem Mixed.rule [Pen.Steps] {T : Tower} [T.Laws]
+public theorem Mixed.rule {T : Tower} [T.Laws]
     {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] {F : Pen T W.C} {m u t}
     (h : Mixed F m u t) : MixedRule F m u :=
   have ex : F.gen.MixedEx m u t := ⟨h.ex.gen, h.supp, h.dom⟩

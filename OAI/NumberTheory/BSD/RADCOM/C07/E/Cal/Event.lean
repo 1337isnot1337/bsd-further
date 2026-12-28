@@ -19,7 +19,7 @@ profile (so the quotient corresponds to matching both conditions).
 * Flatness of the sum and intersection.
 * Extend integral formulas from box masked pieces to all profiles;
   common argument for rank here and calibration later.
-* Rank formula: `PrefixEventLaw` in `ProfileTheory`.
+* Rank formula: `PrefixEventLaw` in `PhaseV.ProfileLaw`.
 -/
 
 public section
@@ -160,7 +160,7 @@ private lemma tail_box :
     (Pen.dpHull_mono fun _ _ hl => Event.legal_inf.mpr ⟨hl, Event.legal_box⟩)
     Event.tail_inf_left
 
-variable [Pen.Laws] [T.Laws]
+variable [T.Laws]
 
 lemma rect (hs : S ≤ B) (hu : MeasurableSet U) (ha : A ∈ (F).dom) :
     K (S.profile.piece U) A = v.maskedKer z B w p (.inf e (Event.box S)) U A := by

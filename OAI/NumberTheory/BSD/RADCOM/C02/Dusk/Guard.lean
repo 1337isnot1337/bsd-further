@@ -21,70 +21,15 @@ open Spectrum
 open scoped Pointwise
 
 namespace Fence
-variable (f : Fence E)
 
-abbrev side := half f.u f.b
+export CutFence (flip_u flip_b)
 
-lemma zero_mem : 0 ∈ f.side ↔ 0 < f.b := by simp [side]
-
-@[simps] def flip : Fence E := ⟨-f.u,-f.b, neg_ne_zero.mpr f.ne⟩
-
-omit [InnerProductSpace ℝ E] in
-@[simp] lemma flip_flip : f.flip.flip = f := by ext <;> simp
-
-lemma disjoint : Disjoint f.side f.flip.side :=
-  Set.disjoint_left.mpr (by simp [side]; exact fun _ h => h.le)
+abbrev flip (f : Fence E) : Fence E := CutFence.flip f
 
 end Fence
 
-namespace Plan
-
-variable {U V : Set E} {s t : Gates E}
-
-lemma cell (h : Plan U s) : IsCell U := by
-  cases h with
-  | start => exact .univ
-  | cut _ _ ok => exact ok.left
-
-lemma mem_iff (h : Plan U s) (q) : q ∈ U ↔ ∀ f ∈ s, q ∈ f.side := by
-  induction h with
-  | start => simp
-  | cut _ _ _ ih => simp [ih,Fence.side,and_comm]
-
-lemma away (h : Plan U s) (g : 0 ∉ U) : ∃ f ∈ s, f.b < 0 := by
-  induction h with
-  | start => simp at g
-  | @cut U s _ f ok ih =>
-    by_cases e : 0 ∈ U
-    · exact ⟨f, Finset.mem_insert_self .., lt_of_le_of_ne
-        (not_lt.mp fun h => g ⟨e, f.zero_mem.mpr h⟩) (ok.allowed e)⟩
-    obtain ⟨_,hm,k⟩ := ih e; exact ⟨_, Finset.mem_insert_of_mem hm,k⟩
-
-lemma inter (h : Plan U s) (g : Plan V t) :
-    Plan (U ∩ V) (s ∪ t) := by
-  induction g with
-  | start => simpa
-  | cut _ f ok ih =>
-    rw [← Set.inter_assoc, Finset.union_insert]
-    exact ih.cut f ⟨ih.cell, f.ne, fun e => ok.allowed e.2⟩
-
-lemma single (f : Fence E) (hf : f.b ≠ 0) : Plan f.side {f} := by
-  simpa using start.cut f ⟨.univ, f.ne, fun _ => hf⟩
-
-end Plan
-
-lemma exists_plan [Nontrivial E] {U : Set E} (h : IsCell U) : ∃ s, Plan U s := by
-  induction h with
-  | univ => exact ⟨_, .start⟩
-  | empty =>
-    obtain ⟨x,hx⟩ := exists_ne (0:E)
-    let f : Fence E := ⟨x,1,hx⟩
-    have h := (Plan.single f one_ne_zero).inter
-      (Plan.single f.flip (neg_ne_zero.mpr one_ne_zero))
-    rw [f.disjoint.inter_eq] at h
-    exact ⟨_, h⟩
-  | cut h x b hx hok ih =>
-    obtain ⟨_,g⟩ := ih; exact ⟨_, g.cut ⟨x,b,hx⟩ ⟨h,hx,hok⟩⟩
+lemma exists_plan [Nontrivial E] {U : Set E} (h : IsCell U) : ∃ s, Plan U s :=
+  CutPath.exists_of_cell h
 
 /-- Guard taps: each fence may use some anchor o for its steep tap. -/
 def Guard (c : E → S.Site) (r : Asset S p A) (s : Gates E) (x : A) :=

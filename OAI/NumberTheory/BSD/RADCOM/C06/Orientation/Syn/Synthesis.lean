@@ -15,7 +15,7 @@ We have all labels from M to M, and the label 1 from E to M.
 Use reversal and composition. -/
 
 public theorem tests_of_anchors
-    [Pen.Laws] [WordService]
+    [WordService]
     (T : Tower) [T.Laws]
     (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.Tag]
     [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat]

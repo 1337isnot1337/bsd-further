@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Check
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Linearity
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # The new vertical action
@@ -108,7 +109,7 @@ lemma box : boxDom (dpDom {p.x}) (dpDom p.passive) = dpDom p.y := by
     obtain ⟨d,b,hd,hb,rfl⟩ := dp_split p.hx ha
     exact mem_boxDom hd.mem hb.mem
 
-variable [T.Laws] [JetLaw]
+variable [T.Laws]
 
 lemma twin_valid (U : W.N.Ob) (hU : U.rk = 1) :
     (p.v.right U).toVMark.Valid p.y 1 p.K := by
@@ -124,7 +125,7 @@ private lemma passive_laws (hU : U.rk = 1) (hd : d.DP {p.x}) :
   exact ⟨(h.ex.slice (by rw [h.supp]; exact Finset.erase_subset ..) _).rawEx.over sub (dp_grid _),
     (h.linear.slice ..).over sub⟩
 
-lemma action [Laws] (h : Series Y p.r U l) : ∀ᶠ R in l, p.Action R := by
+lemma action (h : Series Y p.r U l) : ∀ᶠ R in l, p.Action R := by
   have hf : ∀ᶠ R in l, ∀ b ∈ dpDom p.passive, (p.left R b).Fine :=
     h.all fun _ => h.imp fun hb => h.fine (p.voter_valid hb)
   filter_upwards [hf, p.pairing h] with R hf hm
@@ -191,7 +192,7 @@ lemma gv_step (ha : A.DP p.y) {i} (hi : i ∈ p.y) (hix : i ≠ p.x) {q : ℚ} (
 
 lemma twin_masks : (p.v.right U).Masks p.y := p.masks.right p.valid (by rw [h.rank]; exact zero_lt_one)
 
-variable [T.Laws] [JetLaw]
+variable [T.Laws]
 
 lemma twin_valid : (p.v.right U).toVMark.Valid p.y 1 p.K := p.twin_valid U h.rank
 
@@ -236,7 +237,7 @@ private lemma masks (hf : ∀ b B w m, b ∈ dpDom p.passive → MeasurableSet m
 
 end Action
 
-lemma after_masks [T.Laws] [Laws] [JetLaw] (h : Series Y p.r U l) :
+lemma after_masks [T.Laws] (h : Series Y p.r U l) :
     ∀ᶠ R in l, (p.after R).Masks p.y := by
   refine (p.action h).mp ?_
   refine Eventually.mono ?_ (fun R hmask hr => hr.masks hmask)

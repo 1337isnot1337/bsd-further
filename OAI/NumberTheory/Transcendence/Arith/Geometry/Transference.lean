@@ -19,7 +19,7 @@ noncomputable section
 namespace OAI.NumberTheory.Transcendence.Arith
 
 open ZMod AddChar Finset
-open scoped Real Classical
+open scoped Real Classical Matrix
 
 variable {N B P R : ℕ} [NeZero N] {X I : Type} [Fintype X] [Fintype I]
 
@@ -28,52 +28,49 @@ private def kernel (B : ℕ) (y : ZMod N) := ∑ a : Fin B, stdAddChar y ^ a.val
 private lemma kernel_le (B : ℕ) (y : ZMod N) : ‖kernel B y‖ ≤ B :=
   (norm_sum_le _ _).trans (by simp [norm_pow])
 
+-- Jordan's inequality bounds the chord in terms of the shortest representative.
+private lemma chord_lower (y : ZMod N) :
+    4 * (y.valMinAbs.natAbs : ℝ) ≤ N * ‖stdAddChar y - 1‖ := by
+  have hn : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  let θ := π * (y.valMinAbs : ℝ) / N
+  have angle : |θ| = π * y.valMinAbs.natAbs / N := by
+    dsimp [θ]
+    rw [abs_div, abs_mul, abs_of_pos hn, abs_of_pos Real.pi_pos, Nat.cast_natAbs, Int.cast_abs]
+  have half : |θ| ≤ π / 2 := by
+    rw [angle, div_le_div_iff₀ hn zero_lt_two, mul_assoc]
+    apply mul_le_mul_of_nonneg_left _ Real.pi_pos.le
+    exact_mod_cast (Nat.le_div_iff_mul_le zero_lt_two).mp (natAbs_valMinAbs_le y)
+  have phase : stdAddChar y = Complex.exp (Complex.I * ((2 * θ : ℝ) : ℂ)) := by
+    conv_lhs => rw [← coe_valMinAbs y, stdAddChar_coe]
+    dsimp [θ]
+    push_cast
+    ring_nf
+  rw [phase, Complex.norm_exp_I_mul_ofReal_sub_one, mul_div_cancel_left₀ _ two_ne_zero,
+    Real.norm_eq_abs, abs_mul, abs_of_pos zero_lt_two]
+  have jordan := Real.mul_abs_le_abs_sin half
+  rw [angle] at jordan
+  field_simp at jordan
+  linarith only [jordan]
+
 private lemma kernel_small (h : N ≤ B * R) {y : ZMod N}
     (hy : R < y.valMinAbs.natAbs) : 2 * ‖kernel B y‖ < B := by
-  have hn : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
-  have hb : (0 : ℝ) < B := by
-    exact_mod_cast Nat.pos_of_mul_pos_right (lt_of_lt_of_le (NeZero.pos N) h)
-  let t := (y.valMinAbs : ℝ)
-  have ht : 2 * |t| ≤ N := by
-    have hh := natAbs_valMinAbs_le y
-    rw [Nat.le_div_iff_mul_le (by decide : 0 < 2), mul_comm] at hh
-    simpa [t] using (show (2 : ℝ) * y.valMinAbs.natAbs ≤ N by exact_mod_cast hh)
-  have lower : 4 * |t| / N ≤ ‖stdAddChar y - 1‖ := by
-    have eq : stdAddChar y = Complex.exp (Complex.I * ((2 * π * t / N : ℝ) : ℂ)) := by
-      conv_lhs => rw [← coe_valMinAbs y, stdAddChar_coe]
-      dsimp [t]; push_cast; ring_nf
-    rw [eq, Complex.norm_exp_I_mul_ofReal_sub_one, Real.norm_eq_abs, abs_mul, abs_of_pos
-      (by norm_num : (0 : ℝ) < 2)]
-    have hx : |2 * π * t / N / 2| ≤ π / 2 := by
-      rw [abs_div, abs_div, abs_mul, abs_of_pos (by positivity : 0 < 2 * π),
-        abs_of_pos hn, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-      field_simp
-      linarith
-    refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left (Real.mul_abs_le_abs_sin hx)
-      (by norm_num : (0 : ℝ) ≤ 2))
-    rw [abs_div, abs_div, abs_mul, abs_of_pos (by positivity : 0 < 2 * π),
-      abs_of_pos hn, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    field_simp
-    ring
+  have hb : 0 < B := Nat.pos_of_mul_pos_right ((NeZero.pos N).trans_le h)
   have upper : ‖kernel B y‖ * ‖stdAddChar y - 1‖ ≤ 2 := by
     rw [← norm_mul, kernel, Fin.sum_univ_eq_sum_range (fun a => stdAddChar y ^ a),
       geom_sum_mul]
-    exact (norm_sub_le ..).trans (by simp [norm_pow]; norm_num)
-  have hl : 4 / B < 4 * |t| / N := by
-    have lt : (R : ℝ) < |t| := by
-      simpa [t] using (show (R : ℝ) < y.valMinAbs.natAbs by exact_mod_cast hy)
-    rw [div_lt_div_iff₀ hb hn]
-    nlinarith [(show (N : ℝ) ≤ B * R by exact_mod_cast h)]
-  by_contra! bad
-  have := mul_lt_mul_of_pos_left (hl.trans_le lower) (show 0 < ‖kernel B y‖ by linarith)
-  rw [← mul_div_assoc, div_lt_iff₀ hb] at this
-  nlinarith
+    exact (norm_sub_le ..).trans (by norm_num [norm_pow])
+  have hd : (0 : ℝ) < y.valMinAbs.natAbs := by exact_mod_cast Nat.zero_lt_of_lt hy
+  apply (mul_lt_mul_iff_left₀ hd).mp
+  calc
+    2 * ‖kernel B y‖ * y.valMinAbs.natAbs ≤ N := by
+      linarith only [mul_le_mul_of_nonneg_left (chord_lower y) (norm_nonneg (kernel B y)),
+        mul_le_mul_of_nonneg_left upper (Nat.cast_nonneg (α := ℝ) N)]
+    _ < B * (y.valMinAbs.natAbs : ℝ) := by
+      exact_mod_cast h.trans_lt (Nat.mul_lt_mul_of_pos_left hy hb)
 
 private lemma chars {J : Type} (s : Finset J) (f : J → ZMod N) :
-    stdAddChar (∑ i ∈ s, f i) = ∏ i ∈ s, stdAddChar (f i) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [sum_insert hi, prod_insert hi, map_add_eq_mul, ih]
+    stdAddChar (∑ i ∈ s, f i) = ∏ i ∈ s, stdAddChar (f i) :=
+  map_prod stdAddChar.toMonoidHom (fun i => Multiplicative.ofAdd (f i)) s
 
 -- Pair the two kernel terms before taking powers. Each difference has size at most B - 1.
 private lemma kernel_energy (B : ℕ) (y : ZMod N) :
@@ -112,25 +109,26 @@ private lemma expansion (B P : ℕ) (z : X → ZMod N) :
   simp only [dotProduct, freq, Int.cast_sum, Int.cast_sub,
     Int.cast_natCast, Finset.sum_mul, chars]
 
-private def lin (w : I → X → ZMod N) (u : I → ZMod N) : X → ZMod N := ∑ i, u i • w i
-
-private lemma average (w : I → X → ZMod N) (t f : X → ZMod N)
+private lemma average (w : Matrix I X (ZMod N)) (t f : X → ZMod N)
     (ht : (∀ i, f ⬝ᵥ w i = 0) → f ⬝ᵥ t = 0) :
-    (∑ u, stdAddChar (f ⬝ᵥ (t + lin w u))) = ∑ u, stdAddChar (f ⬝ᵥ lin w u) := by
+    (∑ u, stdAddChar (f ⬝ᵥ (t + u ᵥ* w))) = ∑ u, stdAddChar (f ⬝ᵥ (u ᵥ* w)) := by
   simp_rw [dotProduct_add, map_add_eq_mul, ← Finset.mul_sum]
-  by_cases hw : ∀ i, f ⬝ᵥ w i = 0
-  · rw [ht hw, map_zero_eq_one, one_mul]
-  obtain ⟨i, hi⟩ := not_forall.mp hw
-  simp only [lin, dotProduct_sum, dotProduct_smul, smul_eq_mul, chars]
-  rw [← Fintype.prod_sum (fun i (j : ZMod N) => stdAddChar (j * (f ⬝ᵥ w i)))]
-  rw [Finset.prod_eq_zero (mem_univ i) ?_, mul_zero]
-  rw [sum_mulShift _ (isPrimitive_stdAddChar N), ite_eq_right hi, Nat.cast_zero]
+  by_cases hs : ∑ u, stdAddChar (f ⬝ᵥ (u ᵥ* w)) = 0
+  · rw [hs, mul_zero]
+  -- Shifting coefficient i by one preserves the sum. A nonzero sum forces the phase to be one.
+  have hw (i) : f ⬝ᵥ w i = 0 := by
+    have shift := Equiv.sum_comp (Equiv.addLeft (Pi.single i 1 : I → ZMod N))
+      (fun u => stdAddChar (f ⬝ᵥ (u ᵥ* w)))
+    simp only [Equiv.coe_addLeft, Matrix.add_vecMul, Matrix.single_one_vecMul,
+      dotProduct_add, map_add_eq_mul, ← Finset.mul_sum, mul_eq_right₀ hs] at shift
+    exact injective_stdAddChar (shift.trans (map_zero_eq_one _).symm)
+  rw [ht hw, map_zero_eq_one, one_mul]
 
-private lemma concentrated (w : I → X → ZMod N) (t : X → ZMod N)
+private lemma concentrated (w : Matrix I X (ZMod N)) (t : X → ZMod N)
     (ht : ∀ f : X → ℤ, (∀ x, |f x| ≤ (P : ℤ) * (B - 1 : ℕ)) →
       (∀ i, (fun x => (f x : ZMod N)) ⬝ᵥ w i = 0) →
       (fun x => (f x : ZMod N)) ⬝ᵥ t = 0) :
-    (∑ u, energy B P (t + lin w u)) = ∑ u, energy B P (lin w u) := by
+    (∑ u, energy B P (t + u ᵥ* w)) = ∑ u, energy B P (u ᵥ* w) := by
   apply Complex.ofReal_injective
   simp only [Complex.ofReal_sum, expansion]
   rw [Finset.sum_comm, Finset.sum_comm (s := (univ : Finset (I → ZMod N)))]
@@ -166,17 +164,17 @@ public theorem approximate (w : I → X → ZMod N) (t : X → ZMod N)
     ∃ u : I → ZMod N, ∀ x, (t x + ∑ i, u i * w i x).valMinAbs.natAbs ≤ R := by
   classical
   by_contra! bad
-  have bound (u) : 2 ^ P * energy B P (t + lin w u) < energy B P (0 : X → ZMod N) := by
-    apply small h hp
-    simpa only [lin, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using bad u
+  let W := Matrix.of w
+  have bound (u) : 2 ^ P * energy B P (t + u ᵥ* W) < energy B P (0 : X → ZMod N) :=
+    small h hp (bad u)
   have strict := Finset.sum_lt_sum_of_nonempty univ_nonempty (fun u _ => bound u)
-  rw [← Finset.mul_sum, concentrated w t ht, Finset.sum_const, Finset.card_univ,
+  rw [← Finset.mul_sum, concentrated W t ht, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul] at strict
   apply strict.not_ge
   refine mul_le_mul ?_ ?_ (energy_nonneg B P _) (by positivity)
   · exact_mod_cast (show Fintype.card (I → ZMod N) ≤ 2 ^ P by
       simpa [Fintype.card_fun, ZMod.card] using size)
-  · simpa [lin] using Finset.single_le_sum
-      (f := fun u => energy B P (lin w u)) (fun _ _ => energy_nonneg B P _) (mem_univ 0)
+  · simpa using Finset.single_le_sum
+      (f := fun u => energy B P (u ᵥ* W)) (fun _ _ => energy_nonneg B P _) (mem_univ 0)
 
 end OAI.NumberTheory.Transcendence.Arith

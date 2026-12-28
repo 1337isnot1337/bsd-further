@@ -144,16 +144,6 @@ lemma map_Up (f : F) (hf : ∀ (g : GA) (t : X), f (g • t) = g • f t) (x : X
     f (Up q x) = Up q (f x) :=
   (Hecke.upBatch q).map f hf x
 
-variable {R : Type*} [Semiring R] [Module R X] [SMulCommClass GA R X]
-
-variable (R) in
-def UpL : Module.End R X := (Hecke.upBatch q).actL R
-
-@[simp] lemma UpL_apply (x : X) :
-    UpL q R x = Up q x := rfl
-
-variable {q} {p : Primes} {U : Subgroup (Kq p)} {L : Level} {x : X} {m : ℕ}
-
 end
 
 section
@@ -185,9 +175,6 @@ variable {R : Type*} [Semiring R] [Module R X] [SMulCommClass GA R X]
 
 variable (R) in
 def LowerL : Module.End R X := (Hecke.lowerBatch q n).actL R
-
-@[simp] lemma LowerL_apply (x : X) :
-    LowerL q n R x = Lower q n x := rfl
 
 variable {q} {p : Primes} {U : Subgroup (Kq p)} {L : Level} {x : X} {m : ℕ}
 

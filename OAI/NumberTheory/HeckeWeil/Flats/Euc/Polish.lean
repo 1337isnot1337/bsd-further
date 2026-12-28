@@ -83,11 +83,12 @@ lemma polish (p : Price ℚ (Word n b)) {A : ℝ}
       d_comm q (.inr y) (.inl y), ok x, ok y]
 
 omit [Laws] in
-lemma walk (r m : ℕ) (cover : n ≤ r * m) {x : Word n b}
+lemma walk (r m : ℕ) (x y : Word n b) (cover : H x y ≤ r * m)
     {P : ℕ → Word n b → Prop} (base : P 0 x)
-    (step : ∀ i y, P i y → ∀ a : Ports n b m, P (i + 1) (y + a.val)) (y : Word n b) :
+    (step : ∀ i z, P i z → ∀ a : Ports n b m, P (i + 1) (z + a.val)) :
     P r y := by
-  obtain ⟨a, small, sum⟩ := partition (-x + y) r m ((max_wt _).trans cover)
+  rw [← add_neg_cancel_left x y, H_step] at cover
+  obtain ⟨a, small, sum⟩ := partition (-x + y) r m cover
   have path (s : Finset (Fin r)) : P s.card (x + ∑ i ∈ s, a i) := by
     induction s using Finset.induction_on with
     | empty => simpa
@@ -96,28 +97,27 @@ lemma walk (r m : ℕ) (cover : n ≤ r * m) {x : Word n b}
       exact step _ _ ih ⟨_, small i⟩
   simpa [sum] using path univ
 
-/-- Initial rough bound, within adjacency by edge cap and otherwise by diameter. -/
-lemma prepay (p : Price ℚ (Word n b)) (r m : ℕ) (rp : 0 < r)
-    (cover : n ≤ r * m)
-    (step : ∀ x (a : Ports n b m), p.d x (x + a.val) ≤ 1) (x y) :
-    hop p x y ≤ ((r : ℝ) ^ 2) ^ 2 / n * H x y + 1 := by
-  by_cases near : H x y ≤ m
-  · obtain ⟨a, rfl⟩ : ∃ a, x + a = y := ⟨_, add_neg_cancel_left x y⟩
-    rw [H_step] at near
-    apply (pow_le_pow_left₀ (d_nn ..) (step x ⟨a, near⟩) 2).trans
-    rw [one_pow]
-    exact le_add_of_nonneg_left (by positivity)
-  have diam : p.d x y ≤ r :=
-    walk r m cover (x := x) (P := fun i y => p.d x y ≤ i)
+/-- With j full blocks of differing symbols, at most one more hop is needed.
+The excess square j(j+2) is paid for by the j blocks, since j ≤ r. -/
+lemma prepay (r m : ℕ) (p : Price ℚ (Word (r * m) b)) (rp : 0 < r) (mp : 0 < m)
+    (step : ∀ x (a : Ports (r * m) b m), p.d x (x + a.val) ≤ 1) (x y) :
+    hop p x y ≤ ((r : ℝ) + 1) ^ 2 / (r * m : ℕ) * H x y + 1 := by
+  let j := H x y / m
+  have hj : j ≤ r := (Nat.div_le_div_right (max_h x y)).trans_eq (Nat.mul_div_cancel r mp)
+  have cover : H x y ≤ (j+1)*m := by
+    rw [Nat.succ_mul]
+    exact (Nat.lt_div_mul_add mp).le
+  have diam : p.d x y ≤ ((j+1 : ℕ) : ℝ) :=
+    walk _ _ x y cover (P := fun i z => p.d x z ≤ i)
       (by simp [d_self]) (fun _ z hz a => by
         rw [Nat.cast_add, Nat.cast_one]
-        exact (d_tri p x z _).trans (add_le_add hz (step z a))) y
-  have far := Nat.lt_of_not_ge near
-  have np : 0 < n := (Nat.zero_le m).trans_lt (far.trans_le (max_h ..))
+        exact (d_tri p x z _).trans (add_le_add hz (step z a)))
+  have h : ((j : ℝ) + 2) * (j * m) ≤ ((r : ℝ) + 2) * H x y := by
+    exact_mod_cast Nat.mul_le_mul (Nat.add_le_add_right hj 2) (Nat.div_mul_le_self (H x y) m)
   apply (pow_le_pow_left₀ (d_nn ..) diam 2).trans
-  apply le_add_of_le_of_nonneg _ zero_le_one
+  push_cast
   field_simp
-  exact_mod_cast cover.trans (Nat.mul_le_mul (by nlinarith) far.le)
+  linarith only [mul_le_mul_of_nonneg_left h (Nat.cast_nonneg r), Nat.cast_nonneg (α := ℝ) (H x y)]
 
 end Box
 end OAI.NumberTheory.HeckeWeil.Flats.Euc

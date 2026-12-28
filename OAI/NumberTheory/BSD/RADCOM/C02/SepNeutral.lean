@@ -35,7 +35,7 @@ theorem ClearHas.has
     refine ⟨U, ?_⟩
     rw [← hlink, W.νη.link_cut (W.νη.dom_all R) hu, e]
 
-theorem casting_proof [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] : Casting where
+theorem casting_proof [RecognitionAPI.{1}] : Casting where
   catSep h s r hr := (h.clear_aux rowBridge s r hr).has
 
 end OAI.NumberTheory.BSD.RADCOM.Sep

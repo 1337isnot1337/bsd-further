@@ -16,11 +16,6 @@ No restriction on legal domains or their universe.
 -/
 def transport {A : Sort u} (B : A → Sort v) {a b} (h : a = b) (x : B a) : B b := h ▸ x
 
-@[simp]
-theorem transport_rfl {A : Sort u} {B : A → Sort v} (a : A) (x : B a)
-    : transport B (rfl (a := a)) x = x :=
-  rfl
-
 @[legal]
 theorem plot_transport
     {I : Probe} {A : I → Sort u} (B : ∀ i, A i → Sort v)

@@ -60,7 +60,7 @@ lemma batch_clip (g) : b.batch hf l (b.read f g) = b.clip (f '' (l : Set α)) g 
   rw [b.get_batch _ _ _ ha, b.read_apply]
 
 @[fun_prop] lemma continuous_batch : Continuous (b.batch hf l) := by
-  refine b.continuous_of_late (fun i => ?_) ?_
+  refine b.rip.continuous_of_late (fun i => ?_) ?_
   · by_cases h : i ∈ f '' (l : Set α)
     · obtain ⟨a,ha,rfl⟩ := h
       simp only [b.get_batch _ _ _ ha]

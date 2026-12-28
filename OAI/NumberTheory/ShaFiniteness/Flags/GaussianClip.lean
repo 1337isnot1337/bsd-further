@@ -22,7 +22,7 @@ open scoped NNReal
 
 universe u
 
-variable {X : Type u} [Flags X] [FlagTheory.{u}]
+variable {X : Type u} [Flags X]
 
 lemma dist_sq_clip (x : X) (a b : ℝ) : dist x (clip x a b) ^ 2 =
     ∫ t, (max (min t b) a - t) ^ 2 ∂displ 0 x := by
@@ -40,7 +40,6 @@ lemma dist_sq_clip (x : X) (a b : ℝ) : dist x (clip x a b) ^ 2 =
     k.ae_anchor a, k.ae_anchor b] with ω h₁ h₂ h₃ h₄
   rw [clip, h₂, h₁, h₃, h₄]
 
-omit [FlagTheory.{u}] in
 private lemma clip_point {a : ℝ} (ha : 0 < a) (t : ℝ) :
     (max (min t a) (-a) - t) ^ 2 ≤ t ^ 8 / a ^ 6 := by
   rcases le_total |t| a with h|h
@@ -53,7 +52,6 @@ private lemma clip_point {a : ℝ} (ha : 0 < a) (t : ℝ) :
         (pow_le_pow_left₀ ha.le h 6) (by positivity) (sq_nonneg t)
       _ = t^8 := by rw [Even.pow_abs (by decide)]; ring
 
-omit [FlagTheory.{u}] in
 /-- Rescale to the standard normal law, where `t ^ 8 ≤ 8! * cosh t` has a finite mean. -/
 private lemma clip_bound (v : ℝ≥0) {a : ℝ} (ha : 0 < a) :
     ∫ t, (max (min t a) (-a) - t)^2 ∂gaussianReal 0 v ≤

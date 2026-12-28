@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 public import OAI.NumberTheory.RankCircuits.Prism
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetLength
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Equations
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 noncomputable section
 
@@ -67,7 +68,7 @@ lemma Rows.uniform_max (rs : List (Row p D)) :
 
 end
 
-variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F] [PrismAPI]
+variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
 variable (σ : F →+* Cp p) (q : ℕ) (rs : List (Row p (𝓞 F)))
 variable (hrs : ∀ r ∈ rs, r.k ≤ q)
 
@@ -184,7 +185,7 @@ lemma Row.twist_iff (r : Row p D) (j : ℤ) (f : 𝓞 F →+ D) :
   simp [W.phi_phi]
 
 variable (rs : List (Row p D)) (f : 𝓞 F →+ D)
-variable [NumberField F] [IsGalois ℚ F] [PrismAPI]
+variable [NumberField F] [IsGalois ℚ F]
 
 lemma conversion_down (hb : Attain p b)
     (h : ∀ x, ambMap p f x ∈ (Rows.uniform rs b).ker ↔ x ∈ jet σ 0 q b)
@@ -251,7 +252,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Witt
 open OAI.NumberTheory.RankCircuits NumberField
 open scoped TensorProduct
 
-public instance jetRowAPI [PrismAPI] : JetRowAPI where
+public instance jetRowAPI : JetRowAPI where
   length := jet_length
   increment σ q rs hrs _ _ := jet_increment σ q rs hrs
   conversion := conversion
@@ -296,12 +297,12 @@ lemma read_map (x : Over F (Ainf p)) :
     rw [Over.map_tmul, read_tmul, ← map_mul, r.read_tmul]
     rfl
 
-variable [NumberField F] [IsGalois ℚ F] [PrismAPI]
+variable [NumberField F] [IsGalois ℚ F]
 
 lemma generator (σ : F →+* Cp p) (q : ℕ) :
     ∃ g ∈ (W.branch σ 0 ^ q : Ideal (Over F (Ainf p))),
       ∀ y ∈ W.branch σ 0 ^ q, Over.map (W.scalar B) g ∣ y := by
-  obtain ⟨P,-⟩ := PrismAPI.fine σ 0 1 one_pos
+  obtain ⟨P,-⟩ := WPrism.fine σ 0 1 one_pos
   let i : WPrism.Node F 0 := (⟨0,le_rfl⟩,1)
   have he (x : P.T) :
       Over.map (W.scalar B) (P.overMap (Cp p) x) = P.overMap B x := by
@@ -333,7 +334,7 @@ lemma read_zero (hr : jet σ 0 q a ≤ r.ker a)
 
 end Force
 
-public theorem jetForceAPI [PrismAPI] : JetForceAPI where
+public theorem jetForceAPI : JetForceAPI where
   force x y h r a hr := by
     have h0 := Force.read_zero _ r a hr h
     simp only [map_sum, Force.read_tmul] at h0

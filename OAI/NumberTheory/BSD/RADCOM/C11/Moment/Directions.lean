@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Expected
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Main
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Incidence
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.Diagram
 
 /-!
 # Choosing directions for the chamber trials
@@ -122,7 +123,7 @@ structure System (S : Finset TBin) (ε : I → ℤ) where
   lim (t : I → S) : Realization inc (c.shift t) (wordBin t)
   neg (t : I → S) : (c.shift t).det < 0
 
-lemma system [IncidenceFacts] (hs : ∀ t : I → S, (wordBin t).IsSymm)
+lemma system (hs : ∀ t : I → S, (wordBin t).IsSymm)
     {ε : I → ℤ} (he : ∀ i, ε i ^ 2 = 1) (pos : Bool) :
     ∀ᶠ n in atTop, Nonempty ((mk pos n).System S ε) := by
   let U := insert 0 (Set.range (fun t : I → S => wordBin t))
@@ -130,7 +131,7 @@ lemma system [IncidenceFacts] (hs : ∀ t : I → S, (wordBin t).IsSymm)
   filter_upwards [(eventually_all_finite hu).mpr
     (fun T _ => signs pos ((rowProj ε)ᵀ * T * rowProj ε))] with n hn
   let c := mk pos n
-  obtain ⟨inc,h⟩ := IncidenceFacts.exists_incidence (rowProj ε) _ _
+  obtain ⟨inc,h⟩ := exists_incidence (rowProj ε) _ _
     c.coprime_pos c.coprime_neg c.d c.d_symm U hu (.inl rfl)
     (fun T hT => ⟨by rcases hT with rfl | ⟨t,rfl⟩; rfl; exact hs t, hn T hT⟩)
   refine ⟨inc, ?_, fun t => ?_, fun t => ?_⟩

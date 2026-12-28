@@ -15,24 +15,21 @@ open ProbabilityTheory MeasureTheory
 
 variable {ι κ J : Type*}
 
-/-- Expanding duals of finite real families. -/
-lemma coeffs [Fintype J] (L : StrongDual ℝ (J → ℝ)) :
-    ∃ a : J → ℝ, ∀ x, L x = ∑ j, a j * x j := by
-  classical
-  refine ⟨fun j => L fun k => if j = k then 1 else 0, fun x => ?_⟩
-  simpa [mul_comm] using L.toLinearMap.pi_apply_eq_sum_univ x
-
-/-- Projecting a finite subfamily gives the law of a single linear form. -/
+open scoped Classical in
+/-- A functional on a finite subfamily has coefficients given by its values
+on the coordinate vectors. The same coefficients work for every family. -/
 private lemma map_projection (P : Measure (Sample ι)) (X : J → RV ι) (I : Finset J)
-    (L : StrongDual ℝ (I → ℝ)) {a : I → ℝ} (ha : ∀ x, L x = ∑ j, a j * x j) :
+    (L : StrongDual ℝ (I → ℝ)) :
     (P.map (fun ω => I.restrict (fun j => X j ω))).map L =
-      P.map (RV.eval (∑ j : I, a j • X j)) := by
+      P.map (RV.eval (∑ j : I, (L fun k => if j = k then 1 else 0) • X j)) := by
   have m : Measurable (fun ω => I.restrict (fun j => X j ω)) :=
     .of_eval fun j => (X j).measurable
   rw [Measure.map_map L.continuous.measurable m]
   congr 1
   funext ω
-  simp [ha, Finset.restrict_def]
+  change L (fun j : I => X j ω) = _
+  simpa [mul_comm] using
+    L.toLinearMap.pi_apply_eq_sum_univ (fun j : I => X j ω)
 
 /-- Test the law of a family by the laws of its finite linear combinations. -/
 lemma family_ext {P : Measure (Sample ι)} {Q : Measure (Sample κ)}
@@ -48,9 +45,8 @@ lemma family_ext {P : Measure (Sample ι)} {Q : Measure (Sample κ)}
   rw [isProjectiveLimit_map (P := Q) (X := fun i => ⇑(Y i)) my.aemeasurable I]
   apply Measure.ext_of_charFunDual
   funext L
-  obtain ⟨a, ha⟩ := coeffs L
   rw [charFunDual_eq_charFun_map_one, charFunDual_eq_charFun_map_one,
-    map_projection Q Y I L ha, map_projection P X I L ha, h]
+    map_projection Q Y I L, map_projection P X I L, h]
 
 lemma sample_ext_RV {P Q : Measure (Sample ι)} [IsFiniteMeasure P] [IsFiniteMeasure Q]
     (h : ∀ X : RV ι, P.map X = Q.map X) :
@@ -66,8 +62,7 @@ lemma process (X : J → RV ι) : IsGaussianProcess (fun j => (X j : Sample ι �
   refine ⟨fun I => ⟨.of_eval (fun j => (X j).measurable.aemeasurable), ?_⟩⟩
   apply isGaussian_of_isGaussian_map
   intro L
-  obtain ⟨a, ha⟩ := coeffs L
-  rw [map_projection S.P X I L ha]
+  rw [map_projection S.P X I L]
   exact (S.normal _).gaussian.isGaussian_map
 
 /-- Families of observables have identical law if covariances match. -/

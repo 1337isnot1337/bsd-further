@@ -109,13 +109,12 @@ theorem maxY : 0 ≤ max x y - y := sub_nonneg.mpr (le_max_right ..)
 theorem minX : 0 ≤ x - min x y := sub_nonneg.mpr (min_le_left ..)
 theorem minY : 0 ≤ y - min x y := sub_nonneg.mpr (min_le_right ..)
 theorem maxComp (h : max x y - x ≠ 0) : max x y - y = 0 := by
-  rcases le_total x y with g | g
-  · rw [max_eq_right g, sub_self]
-  · rw [max_eq_left g, sub_self] at h; exact (h rfl).elim
+  rw [sub_ne_zero] at h
+  exact sub_eq_zero.mpr ((max_choice x y).resolve_left h)
+
 theorem minComp (h : x - min x y ≠ 0) : y - min x y = 0 := by
-  rcases le_total y x with g | g
-  · rw [min_eq_right g, sub_self]
-  · rw [min_eq_left g, sub_self] at h; exact (h rfl).elim
+  rw [sub_ne_zero] at h
+  exact sub_eq_zero.mpr ((min_choice x y).resolve_left h.symm).symm
 
 variable (p q : Prop)
 theorem orElim (h : p ∨ q) (n : ¬p) : q := h.resolve_left n

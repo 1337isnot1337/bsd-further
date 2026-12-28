@@ -20,7 +20,7 @@ theorem radial_density (hs : s.Good gS) (c : s.Cell x y) (u) :
       s.muOn x y * o.density u := by
   have ls := live_pin z (good_pin hs)
   by_cases e : gS.Tiny (s.muOn x y)
-  · have m := (z.main.rad_sized ls).dim_density (by trop only [hs]) c
+  · have m := (z.main.rad_sized ls).dim_density c
       (Hom.image_le_range _ ((o.Y s).cut u))
     trop -triggers only [m,e,(o.density_bound u).2.2]
   have lt : x < y := by

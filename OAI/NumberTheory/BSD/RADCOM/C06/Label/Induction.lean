@@ -55,7 +55,8 @@ end Tendsto
 
 variable {G : Set (Set α)}
 
-private lemma generator_induction
+/-- Induct on measurable sets using intersections, complements and increasing unions. -/
+lemma generator_induction
     (hG : generateFrom G = ‹MeasurableSpace α›)
     (p : Set α → Prop) (basic : ∀ s ∈ G, p s)
     (empty : p ∅)

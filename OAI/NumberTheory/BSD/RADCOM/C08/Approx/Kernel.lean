@@ -95,7 +95,8 @@ theorem mds_bound
 theorem bound
     (C : Code R t b h)
     (W : Cut R)
-    (u : R) (probe : Fin t → R) (hrow : ∀ i, As (C.cell i) u (probe i))
+    (u : R) (probe : Fin t → R)
+    (hrow : ∀ i, C.cell i * u = probe i * C.cell i)
     (away : Fin t → Set ℕ) (hc : ∀ i, h ∈ away i) (hpair : ∀ i j, i ≠ j → On (away i) (probe j))
     (hw : ∀ i, W.Local (away i))
     (hw' : W.Local {h}ᶜ)
@@ -112,7 +113,7 @@ theorem bound
     refine le_inf inf_le_left (inf_le_right.trans (Finset.le_inf ?_))
     intro i _ x hx
     unfold edge
-    rw [mem_ker, ← (hrow i).comm.eq, ← (hrow i).eq, mul_assoc, mem_ker.mp hx, mul_zero]
+    rw [mem_ker, ← hrow i, mul_assoc, mem_ker.mp hx, mul_zero]
   refine (mass_mono he).trans ?_
   have hp : 0 < (t : ℝ) := by exact_mod_cast ht
   have bdy (s : Finset (Fin t))

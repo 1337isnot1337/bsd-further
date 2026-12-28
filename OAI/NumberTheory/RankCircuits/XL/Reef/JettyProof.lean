@@ -7,7 +7,8 @@ public import OAI.NumberTheory.RankCircuits.XL.Classic.Signal
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Mast
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Cruise
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Flare
-public import OAI.NumberTheory.RankCircuits.XL.Sys.Bell
+import OAI.NumberTheory.RankCircuits.XL.Reef.LedgeProof
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Clapper
 
 @[expose] public section
 noncomputable section
@@ -22,13 +23,13 @@ private lemma puff (p : Nat.Primes) :
   exact ⟨b,Nat.cast_ne_zero.mpr h.pos.ne',fun x hx => by
     rw [Nat.cast_smul_eq_nsmul]; exact h.es x hx⟩
 
-theorem signal_of_transcendental [Geometry] [Ledge] [Sys.Bell]
+theorem signal_of_transcendental
     {E : WeierstrassCurve ℚ} [E.IsElliptic]
     (P : Pt (spread E Xcyc)) (hP : Transcendental ℚ P.x)
     {p : Nat.Primes} (hp : 2 < p.val) (W : GRep p) (hr : Realizes E W) (hi : W.Irred) :
     Classic.Signal p W.trFr := by
   obtain ⟨c⟩ := Jet.cruise P hP
-  obtain ⟨A, ha, _⟩ := Ledge.matchPoly E
+  obtain ⟨A, ha, _⟩ := exists_matching_atlas E
   have he := ha p hp W hr
   obtain ⟨r⟩ := hr
-  exact (c.braid r).signal hi (Sys.Bell.diagnostic W hp hi) he (puff p) scalar_V (loopLaw p)
+  exact (c.braid r).signal hi (Sys.diagnostic W hp hi) he (puff p) scalar_V (loopLaw p)

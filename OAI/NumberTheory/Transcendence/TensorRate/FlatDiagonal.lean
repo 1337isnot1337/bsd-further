@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.MeanWidth
-public import Mathlib.Analysis.Normed.Affine.Isometry
+import Mathlib.Analysis.Convex.StrictConvexBetween
+import Mathlib.Analysis.InnerProductSpace.Convex
 
 /-
 Modified port from OpenAI's November release,
@@ -18,35 +19,23 @@ Citations in source comments (e.g. “manuscript”) as in those originals.
 
 namespace OAI.NumberTheory.Transcendence.TensorRate
 
-/-! # Invariance of Gaussian mean width under affine isometries -/
+/-! # Gaussian mean width under isometries and scaling -/
 
-namespace DiagonalPrice
-
-noncomputable section
-open MeasureTheory ProbabilityTheory Metric
-open scoped ENNReal RealInnerProductSpace
-section
+open MeasureTheory ProbabilityTheory DiagonalPrice
 
 variable
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E]
-
-/-- Translation adds a linear function to the support. Its Gaussian expectation vanishes. -/
-theorem meanWidth_translate [DecidableEq E] (T : Finset E) (hT : T.Nonempty) (a : E)
-    : meanWidth (T.image (· + a)) (hT.image _) = meanWidth T hT := by
-  rw [← W_eq (hT.image _), ← W_eq hT]
-  simpa only [add_comm a] using W_translate T a
-
-variable
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-  [MeasurableSpace F] [BorelSpace F]
 
 /--
 Embedding the sites linearly and isometrically preserves their mean width,
 including when the ambient dimension increases.
 -/
-theorem meanWidth_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F) (T : Finset E) (hT : T.Nonempty)
-    : meanWidth (T.image i) (hT.image _) = meanWidth T hT := by
+theorem width_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F) (T : Finset E)
+    : width (T.image i) = width T := by
+  borelize E F
+  rcases T.eq_empty_or_nonempty with rfl | hT
+  · simp
   let p := ContinuousLinearMap.adjoint i.toContinuousLinearMap
   have hmap : (stdGaussian F).map p = stdGaussian E := by
     apply Measure.ext_of_charFun
@@ -63,25 +52,34 @@ theorem meanWidth_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F) (T : F
       rw [hmap]
       exact (integrable_support T hT).aestronglyMeasurable)
   rw [hmap] at h
-  simp only [meanWidth, heq, h]
+  simp only [width_eq (hT.image _), width_eq hT, heq, h]
 
-/-- The support-integral mean width is invariant under affine isometric embeddings. -/
-theorem meanWidth_affineIsometry [DecidableEq F] (i : E →ᵃⁱ[ℝ] F) (T : Finset E) (hT : T.Nonempty)
-    : meanWidth (T.image i) (hT.image _) = meanWidth T hT := by
-  have heq : T.image i = (T.image i.linearIsometry).image (· + i 0) := by
+/-- An isometry of Euclidean spaces is a linear isometry followed by a translation. -/
+theorem width_isometry [DecidableEq F] {f : E → F} (hf : Isometry f) (T : Finset E)
+    : width (T.image f) = width T := by
+  let i := hf.affineIsometryOfStrictConvexSpace
+  have heq : T.image f = (T.image i.linearIsometry).image (i 0 + ·) := by
     rw [Finset.image_image]
     apply Finset.image_congr
     intro x _
-    simpa using i.map_vadd (0 : E) x
-  rw [show meanWidth (T.image i) (hT.image _)
-        = meanWidth ((T.image i.linearIsometry).image (· + i 0)) ((hT.image _).image _) by
-      simp only [← heq],
-    meanWidth_translate _ (hT.image _) _, meanWidth_linearIsometry i.linearIsometry T hT]
+    change i x = i 0 + i.linearIsometry x
+    simpa [add_comm] using i.map_vadd (0 : E) x
+  rw [heq, width_translate, width_linearIsometry]
 
-end
+private theorem width_smul_of_nonneg [DecidableEq E] (S : Finset E) {a : ℝ} (ha : 0 ≤ a)
+    : width (S.image (a • ·)) = a * width S := by
+  rcases S.eq_empty_or_nonempty with rfl | hS
+  · simp
+  borelize E
+  simp only [width_eq (hS.image _), width_eq hS, support_smul S hS _ ha, integral_const_mul]
+  exact mul_left_comm ..
 
-end
-
-end DiagonalPrice
+theorem width_smul [DecidableEq E] (r : ℝ) (S : Finset E)
+    : width (S.image (r • ·)) = |r| * width S := by
+  rcases le_total 0 r with h | h
+  · rw [width_smul_of_nonneg _ h, abs_of_nonneg h]
+  · rw [← width_isometry (f := Neg.neg) isometry_neg, Finset.image_image,
+      show Neg.neg ∘ (r • ·) = ((-r) • · : E → E) by ext; simp,
+      width_smul_of_nonneg _ (neg_nonneg.mpr h), abs_of_nonpos h]
 
 end OAI.NumberTheory.Transcendence.TensorRate

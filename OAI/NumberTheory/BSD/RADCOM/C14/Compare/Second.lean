@@ -27,7 +27,6 @@ public structure Side (P : Packets W 1 E) (C n : ℝ) (B : Box) (X : Wing W E.dy
   beam : Nonempty (Beam P B X (C * n))
 
 variable
-  [BackAPI] [BackLocal] [DrumAPI]
   {P : Packets W 1 E} {C d n : ℝ} {A B : Box} {X Y G : Wing W E.dyadic}
 
 section econ
@@ -94,7 +93,7 @@ variable {q : Nat.Primes} (hq : q ∈ P.D.primes) {h : ℝ} (hh : 0 < h)
 include hq hh
 local notation "u" => (W.place q)
 
-omit hq [BackAPI] [BackLocal] [DrumAPI] in
+omit hq in
 private theorem vertical : ((P.wing B (width d)).bar u h).Sound u h where
   live := (t.positive g).bred (Drum.normal q) hh
   strong i r :=
@@ -136,7 +135,6 @@ local notation "v" => (W.place q)
 local notation "R_" Z:arg => (Place.bred v h Z)
 
 include g hh dn in
-omit [DrumAPI] in
 private theorem ratio {Z : Wing W E.dyadic} (b : W.Bundle Z.obj)
     : W.bmass (whole ((P.wing A (width d)).bar v h) (Z.bar v h))
       = 0.9 * W.bmass (whole ((P.wing B (width d)).bar v h) (Z.bar v h)) := by

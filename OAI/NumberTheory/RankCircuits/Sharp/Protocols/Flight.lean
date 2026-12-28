@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Bid
@@ -46,7 +47,7 @@ theorem gain_lower :
   rw [←energy,←gain_eq]
   exact mul_le_mul_of_nonneg_left (combine.right ..) (by lcash)
 
-variable [Spectrum.WAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 variable {t x g} {w : ℝ} (h : t.Fly ι w x.batch)
 include h
 
@@ -111,7 +112,7 @@ theorem Wing.eu_mass (t : Wing) (v : ℝ) :
   have d : 0 < dimℚ K := by lcash
   field_simp
 
-theorem Wing.clip [Spectrum.WAPI] [IsGalois ℚ K]
+theorem Wing.clip [IsGalois ℚ K]
     {x : Batch.On P K N} {g : Rig P (N → 𝓞 K) I V}
     {t : Wing} {w v v' V' H : ℝ} (h : t.Fly ι w x.batch)
     (p : g.Slim v H) (fits : exp v + exp v' ≤ exp V')

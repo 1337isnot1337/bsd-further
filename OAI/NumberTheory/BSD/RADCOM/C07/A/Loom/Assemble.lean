@@ -1,8 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Packet
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Shape
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Full
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Jet
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.View
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.DB
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
@@ -57,7 +60,7 @@ lemma threaded {i} (hi : i ∈ Y) :
 
 local notation "G" => (CombStage.gen : CombStage W Ps)
 
-lemma diag [PacketRF.Pricing] {i} (hi : i ∈ Y)
+lemma diag {i} (hi : i ∈ Y)
     {t : ℝ} (rt : RatReal t) (ht : 0 < t) (B : Box) (w : ℝ) :
     (((q.rf A).warp (q.axes A i) B w).frame (jetWeft G E 0 t)).Diag B (G).q (A.diagonal i) t := by
   rw [← ha.pd.span_unitRow (fun _ hij => ha.diag hij) hi]
@@ -73,9 +76,7 @@ variable {W : Coh} [W.Coords] {Ps : GoodSet} (E : Curve) (h : Color) (good : ∀
 
 include good
 
-variable [HJetAPI] [JetShortenAPI]
-
-lemma jet_shuttle [HWallsAPI] [W.TorComplete] (s : CombStage W Ps) :
+lemma jet_shuttle [W.TorComplete] (s : CombStage W Ps) :
     Shuttle (jetWeft s E 0) where
   good _ := jetWeft_zero_good E good s
   rank _ _ hc := (W.r_unary ..).trans (max_eq_left hc.le)
@@ -106,11 +107,15 @@ end Assemble
 
 open Assemble
 
-public theorem loomTheory
-    [PacketRF.Pricing] [HJetAPI] [JetShortenAPI] [HWallsAPI]
-    : LoomTheory := by
-  constructor
-  intro W _ _ Ps _ E h q Y Z A C m c K full good axes ha hc vp signed
+public theorem loom_law
+    {W : Coh} [W.Coords] [W.TorComplete]
+    {Ps : GoodSet} [W.RRegular Ps]
+    (E : Curve) (h : Color)
+    {q : PacketRF W Ps (h.curve E)} {Y Z : Finset ℕ} {A C : HMat ℕ} {m : Pairing (h.curve E).dyadic}
+    {c K : ℝ} (full : q.Full Y c K)
+    (good : ∀ p ∈ Ps, E.Good p) (axes : ∀ i ∈ Z, color i = h) (ha : A.DP Y) (hc : C.DP Z)
+    (vp : m.Valid Y Z) (signed : m.Signed)
+    : (q.loom E h A C).Law Ps (.diag Y Z A C) m := by
   have st : (q.loom E h A C).Strung Ps (.diag Y Z A C) := {
     rf := (W.isRF (q.X A)).toPeriodRF
     thread := fun _ hi => threaded full ha hi

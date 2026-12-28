@@ -91,19 +91,6 @@ lemma beam_width (I : Band) (p : Nat.Primes) :
 namespace Lamp
 variable {I : Band} (L : Lamp I)
 
-lemma error : Tendsto (fun n => (L.ψ n).error) Tape.limFilter (𝓝 0) := by
-  unfold Profile.error
-  refine Tendsto.mono_left ?_ Tape.limFilter_le
-  rw [show 0 = ∫ _ in beam I, (0 : ℝ) ∂dR by simp]
-  refine tendsto_integral_of_dominated_convergence _ (fun n =>
-    (measurable_id'.sub (L.ψ n).measurable).aestronglyMeasurable) (beam_int _) ?_ ?_
-  · intro n
-    filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
-    rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr ((L.ψ n).le hr))]
-    exact sub_le_self _ ((L.ψ n).nonneg _)
-  · filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
-    simpa using (L.tendsto hr).const_sub r
-
 lemma le_abs (n) (r) : L.ψ n r ≤ |r| := by
   by_cases h : r ∈ beam I
   · exact ((L.ψ n).le h).trans (le_abs_self _)
@@ -146,6 +133,18 @@ def side (t u : ℝ) (n : ℕ) (w : ℝ) : Side where
 
 variable {u : ℝ}
 
+private lemma pos_left_mul {a : ℝ} (ha : 0 ≤ a) (x : ℝ) :
+    a * x⁺ = (a*x)⁺ := by
+  change a * max x 0 = max _ _
+  rw [mul_max_of_nonneg _ _ ha, mul_zero]
+
+/-- Use the profile in place of the larger radius in the penalty.
+For nonnegative rates this bounds the excess by a multiple of the profile. -/
+private lemma excess_le (n : ℕ) (r a : ℝ) {x : ℝ} (hx : 0 ≤ x) :
+    (a * L.ψ n r - x * |r|)⁺ ≤ (a - x)⁺ * L.ψ n r := by
+  rw [mul_comm (a - x)⁺, pos_left_mul ((L.ψ n).nonneg r), mul_comm _ (a - x), sub_mul]
+  exact sup_le_sup (sub_le_sub_left (mul_le_mul_of_nonneg_left (L.le_abs n r) hx) _) le_rfl
+
 lemma side_good (ht : 0 ≤ t) (hu : 0 ≤ u) (n) {w} (hw : 0 ≤ w) :
     (L.side t u n w).Good := by
   have a := L.radial ht n
@@ -161,64 +160,66 @@ lemma side_good (ht : 0 ≤ t) (hu : 0 ≤ u) (n) {w} (hw : 0 ≤ w) :
     refine mul_le_mul_of_nonneg_left (sup_le_sup ?_ le_rfl) hw
     gcongr
   · intro x hx
-    apply (a.mul hw).int.mono'
-      ((mg.comp (measurable_id'.prodMk (measurable_const (a := x)))).aestronglyMeasurable)
-    filter_upwards with r
-    change ‖w * _‖ ≤ _
-    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hw (posPart_nonneg _))]
-    refine mul_le_mul_of_nonneg_left (sup_le ?_ (a.nonneg _)) hw
-    exact (sub_le_self _ (by positivity)).trans (sub_le_self _ (b.nonneg _))
+    have meas := mg.comp (measurable_id'.prodMk (measurable_const (a := x)))
+    have bound := (L.pulse n).radial.int.const_mul (Tape.n n * t - Tape.n n * u - x)⁺
+    refine (bound.const_mul w).mono_nonneg meas.aestronglyMeasurable
+      (.of_forall fun _ => mul_nonneg hw (posPart_nonneg _)) (.of_forall fun r => ?_)
+    dsimp only [side, depth]
+    apply mul_le_mul_of_nonneg_left _ hw
+    rw [← sub_mul]
+    exact L.excess_le n r _ hx
+
+/-- Directed excess on the band for height difference a and penalty rate v. -/
+private def amount (a v : ℝ) (n : ℕ) : ℝ :=
+  ∫ r in beam I, (a * L.ψ n r - v * |r|)⁺ ∂dR
+
+private lemma total_eq (t u) (n) (w) {v} (hv : 0 ≤ v) :
+    (L.side t u n w).total (Tape.n n * v) = w * Tape.n n * L.amount (t - u) v n := by
+  unfold amount Side.total
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero, ← integral_const_mul]
+  · refine integral_congr_ae (.of_forall fun r => ?_)
+    dsimp only [side, depth]
+    rw [mul_assoc w, pos_left_mul (Tape.n_pos_real n).le]
+    ring_nf
+  · intro r hr
+    rw [(L.ψ n).zero hr, mul_zero, posPart_eq_zero.mpr (sub_nonpos.mpr (by positivity))]
 
 lemma side_cutoff (ht : 0 ≤ t) (hu : 0 ≤ u) (n) (w) {v} (hv : t ≤ v) :
     (L.side t u n w).total (Tape.n n * v) = 0 := by
-  unfold Side.total
-  have h (r) : L.depth t n r - L.depth u n r - Tape.n n * v * |r| ≤ 0 := by
-    apply sub_nonpos.mpr
-    refine (sub_le_self _ ((L.radial hu n).nonneg r)).trans ?_
-    unfold depth
-    have : 0 ≤ v := ht.trans hv
-    exact mul_le_mul (by gcongr) (L.le_abs n r) ((L.ψ n).nonneg _) (by positivity)
-  simp [side, posPart_eq_zero.mpr (h _)]
+  have hv' := ht.trans hv
+  rw [L.total_eq _ _ _ _ hv', amount, setIntegral_eq_zero_of_forall_eq_zero, mul_zero]
+  intro r _
+  refine le_antisymm ((L.excess_le n r _ hv').trans ?_) (posPart_nonneg _)
+  rw [posPart_eq_zero.mpr (sub_nonpos.mpr ((sub_le_self t hu).trans hv)), zero_mul]
 
-private def amount (t u v : ℝ) (n : ℕ) : ℝ := ∫ r in beam I, ((t-u) * L.ψ n r - v * |r|)⁺ ∂dR
-
-private lemma pos_left_mul {a : ℝ} (ha : 0 ≤ a) (x : ℝ) :
-    a * x⁺ = (a*x)⁺ := by
-  change a * max x 0 = max _ _
-  rw [mul_max_of_nonneg _ _ ha, mul_zero]
-
-private lemma total_eq (t u) (n) (w) {v} (hv : 0 ≤ v) :
-    (L.side t u n w).total (Tape.n n * v) = w * Tape.n n * L.amount t u v n := by
-  unfold amount Side.total
-  rw [← integral_const_mul, ← integral_indicator measurableSet_Ioo]
-  refine integral_congr_ae (.of_forall fun r => ?_)
-  dsimp [side]
-  by_cases hr : r ∈ beam I
-  · rw [indicator_of_mem hr, mul_assoc w, Lamp.pos_left_mul (Tape.n_pos_real n).le]
-    unfold depth
-    ring_nf
-  · rw [indicator_of_notMem hr, L.depth_out t n hr, L.depth_out u n hr,
-      sub_zero, posPart_eq_zero.mpr (sub_nonpos.mpr (by positivity)), mul_zero]
-
-private lemma amount_tendsto (ht : 0 ≤ t) (hu : 0 ≤ u) {v} (hv : 0 ≤ v) :
-    Tendsto (L.amount t u v) Tape.limFilter (𝓝 ((t-u-v)⁺ * I.ell)) := by
+private lemma amount_tendsto (a : ℝ) {v} (hv : 0 ≤ v) :
+    Tendsto (L.amount a v) Tape.limFilter (𝓝 ((a - v)⁺ * I.ell)) := by
   rw [← beam_mass, ← integral_const_mul]
   unfold amount
   refine Tendsto.mono_left ?_ Tape.limFilter_le
-  refine tendsto_integral_of_dominated_convergence (fun r => t * r)
+  refine tendsto_integral_of_dominated_convergence (fun r => (a - v)⁺ * r)
     (fun n => (((measurable_const.mul (L.ψ n).measurable).sub
       (measurable_const.mul measurable_id'.norm)).posPart).aestronglyMeasurable)
     ((beam_int I).const_mul _) ?_ ?_
   · intro n
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
     rw [Real.norm_eq_abs, abs_of_nonneg (posPart_nonneg _)]
-    exact sup_le ((sub_le_self _ (by positivity)).trans
-      (mul_le_mul (sub_le_self _ hu) ((L.ψ n).le hr) ((L.ψ n).nonneg _) ht))
-      (mul_nonneg ht (beam_pos hr).le)
+    exact (L.excess_le n r _ hv).trans
+      (mul_le_mul_of_nonneg_left ((L.ψ n).le hr) (posPart_nonneg _))
   · filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
-    rw [mul_comm _ r, pos_left_mul (beam_pos hr).le,
-      show r * (t-u-v) = (t-u)*r-v*|r| by rw [abs_of_pos (beam_pos hr)]; ring]
+    rw [mul_comm _ r, pos_left_mul (beam_pos hr).le, mul_comm r,
+      sub_mul a v r, abs_of_pos (beam_pos hr)]
     exact (((L.tendsto hr).const_mul _).sub_const _).max tendsto_const_nhds
+
+-- At unit height and zero penalty the amount is the integral of the profile.
+lemma error : Tendsto (fun n => (L.ψ n).error) Tape.limFilter (𝓝 0) := by
+  have mass := L.amount_tendsto 1 (le_refl 0)
+  rw [sub_zero, posPart_eq_self.mpr zero_le_one, one_mul] at mass
+  have h := mass.const_sub I.ell
+  rw [sub_self] at h
+  refine h.congr fun n => ?_
+  rw [Profile.error, integral_sub (beam_int I) (L.pulse n).radial.int.integrableOn, beam_mass]
+  simp only [amount, sub_zero, one_mul, zero_mul, posPart_eq_self.mpr ((L.ψ n).nonneg _)]
 
 end Lamp
 
@@ -237,7 +238,7 @@ lemma lamp_runs (R : Tape.Request F M) (L : Lamp R.B.band)
       unfold Tape.Request.mass Box.mass; ring]
     have height : Tendsto (fun n => layers R.B n / (Tape.n n : ℝ))
         Tape.limFilter (𝓝 R.B.h) := Witt.tendsto_layers R.B
-    refine ((R.d.tendsto_ratio.mul height).mul (L.amount_tendsto ht hu hv)).congr' ?_
+    refine ((R.d.tendsto_ratio.mul height).mul (L.amount_tendsto (t - u) hv)).congr' ?_
     filter_upwards with n
     rw [L.total_eq _ _ _ _ hv]
     unfold candle

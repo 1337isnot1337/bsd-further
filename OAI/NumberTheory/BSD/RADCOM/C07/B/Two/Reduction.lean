@@ -6,6 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 
 /-!
 # Concluding two-pair vanishing by growth
@@ -79,7 +81,7 @@ lemma mixed (hf : F.Ex) {u d e : HMat ℕ} (hu : u ∈ F.dom)
 
 variable {y z : Finset ℕ}
 
-lemma mixed_of_growth [Pen.Steps]
+lemma mixed_of_growth
     (hf : F.Ex) {u : HMat ℕ} (hu : u ∈ F.dom)
     (p : Pair y) (q : Pair z) (hsupp : F.supp = y ∪ z)
     (hg : ∀ b, 0 < b → ∃ k : ℚ, ∃ M : ℝ, ∀ n, 0 < n → k < n →
@@ -124,7 +126,7 @@ lemma mixed_of_growth [Pen.Steps]
 open Cones
 
 /-- Input from the pencil-cut package. -/
-private lemma slotFacts [VMark.JointTheory] [VMark.PECTheory] :
+private lemma slotFacts :
   ∀ {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled] {Ps : GoodSet} [W.RRegular Ps]
     {h : Color} {v : VMark T h W Ps}
@@ -149,13 +151,25 @@ private lemma slotFacts [VMark.JointTheory] [VMark.PECTheory] :
     fun ha hc => events.dp he ha hc w⟩,
     (events.quotient he w).ex⟩
 
-theorem twoPair
-    [Pen.Steps] [LoomTheory]
-    [Coh.HJetAPI] [JetLaw] [PacketRF.Pricing] [VMark.JointTheory] [VMark.PECTheory]
-    : VMark.TwoPair := by
-  constructor
-  intro T _ _ _ W _ _ _ Ps _ h v m B e y z c K hv good room valid signed he i j hi hj ne color_eq
-    tagi tagj D hD a ha r s hr hs w
+theorem two_pair_vanish
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
+    {Ps : GoodSet} [W.RRegular Ps]
+    {h : Color} {v : VMark T h W Ps} {m : Pairing (h.curve T.E).dyadic} {B : Box} {e : Event}
+    {y z : Finset ℕ} {c K : ℝ} (hv : v.Strong y c K)
+    (good : ∀ p ∈ Ps, T.E.Good p) (room : VMark.Room h y z) (valid : m.Valid y z) (signed : m.Signed)
+    (he : e.Valid B m.s)
+    {i j : ℕ} (hi : e.Binds i) (hj : e.Binds j) (ne : i ≠ j)
+    (color_eq : OAI.NumberTheory.BSD.RADCOM.color i = OAI.NumberTheory.BSD.RADCOM.color j)
+    (tagi : ∀ g, m.tag i g = g) (tagj : ∀ g, m.tag j g = g)
+    {D : HMat ℕ} (hD : D ∈ e.tail (y ∪ z) B m)
+    {a : ℤ} (ha : a = 1 ∨ a = -1)
+    {r s : ℚ} (hr : 0 < r) (hs : 0 < s)
+    (w : ℝ)
+    : let f := fun A => ((v.eventQ z B w m e).obj A).rk
+      let dy := r • (QMat.unitRow i + a • QMat.unitRow j).sq
+      let dz := s • (QMat.unitRow (m.j i) + a • QMat.unitRow (m.j j)).sq
+      f (D + dy + dz) - f (D + dy) - f (D + dz) + f D = 0 := by
   have hi' := binds_mem he hi
   have hj' := binds_mem he hj
   let p : Pair y := ⟨i, j, a, valid.left hi', valid.left hj', ne, color_eq, ha⟩

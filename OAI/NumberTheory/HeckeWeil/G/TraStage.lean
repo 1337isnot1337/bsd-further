@@ -155,8 +155,6 @@ lemma feasible : Feasible (f.bare hd).tests (f.quotes hd) where
     rw [ex, fee_glide] at g
     exact g
 
-variable [ResetAPI]
-
 /-- The transverse stage. -/
 @[implicit_reducible] def stage : Stage ν :=
   (f.feasible hd).reset
@@ -191,7 +189,7 @@ lemma _root_.OAI.NumberTheory.HeckeWeil.AR.Tra.dense {X : Type*} [Cat X] {d : Ti
 
 namespace Focus
 
-variable (f : Focus S) (hd : S.Trimmed) [ResetAPI]
+variable (f : Focus S) (hd : S.Trimmed)
 
 lemma stage_trimmed : (f.stage hd).Trimmed := by
   intro A

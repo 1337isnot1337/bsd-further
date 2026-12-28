@@ -48,7 +48,7 @@ lemma norm_ψ (x : Ade K) : ‖ψ x‖ = 1 := by
 
 lemma ψ_diag (x : K) : ψ (diag x) = 1 := by
   obtain ⟨s,hs,h,h0⟩ := ((Flute.head (diag x).late_ψ).and
-    ((Flute.after_head (diag x).late_ψ).and (eventually_ge_atTop ({none}:Finset Row)))).exists
+    ((eventually_outside (diag x).late_ψ).and (eventually_ge_atTop ({none}:Finset Row)))).exists
   rw [ψ_rows,hs]
   simp only [diag_apply, B.ψ_diag] at h ⊢
   exact Ground.prod_ψ s (h0 (by simp)) _ (fun p hp => Ground.ψ_some_one.mp (h _ hp))

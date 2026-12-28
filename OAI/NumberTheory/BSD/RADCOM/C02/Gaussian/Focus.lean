@@ -125,7 +125,7 @@ lemma coflow {v} {x : ℝ → T.Y v (a.r A)}
   exact (lim_proj ..).congr (e.mono fun _ ht => (r.eq_flow _
     (e.mono fun _ hs => (h.loc v A hs ▸ (hx.offset hs)).le) ht).symm)
 
-variable [ResetAPI] (ht : T.Trimmed)
+variable (ht : T.Trimmed)
 
 @[instance_reducible] def full (h : Match f a) : Full s (f.stage ht) where
   r := a.r
@@ -270,7 +270,7 @@ def restore (c : Continuation (trim a) S) : Continuation a S :=
       rw [enter, dite_eq_left hf]
       exact c.solar (A := A) (x := ⟨x, T.mem_trimSet hf⟩) v hx hf hd ht }
 
-variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}]
 
 lemma builder {ok final : Stage ν → Prop} (hk : Stable ok)
     (hf : Finishable ok final) : Builder s ok final := by

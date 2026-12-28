@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Readout
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Register
@@ -70,7 +71,7 @@ theorem whole_ok : W.Register d.whole :=
 theorem pos : 0 < d.mass := d.whole_ok.pos
 end
 
-variable [BackAPI] [W.Strict]
+variable [W.Strict]
 
 theorem line_ok (b) : W.Regular d.pair (d.line b) :=
   (d.motion.regular b).mul d.lens.fst.bundle.regular_full
@@ -121,7 +122,6 @@ theorem total_le : d.total S ≤ Fintype.card I * d.mass := by
   unfold total
   simpa using Finset.sum_le_card_nsmul _ _ _ (fun i (_ : i ∈ Finset.univ) => h i)
 
-omit [BackAPI] in
 private theorem gap_core {J : Type} {L : Type*} [ValLat L] {s : Finset J} (hs : s.Nonempty)
     (u v : J → L) :
     gap (s.inf' hs u) (s.inf' hs v) ≤ ∑ i ∈ s, gap (u i) (v i) := by
@@ -195,7 +195,6 @@ theorem sample [W.Metric] [W.TensorCompat] [Finite G] (he : 0 < η) (hw : 0 < w)
 
 /-! Support by interpolation. -/
 
-omit [BackAPI] in
 private theorem square
     {C : Sheet} [C.Tensor] [C.Rectangle] [C.FlatRects]
     {A B D Q : C.Ob} {p s} {H}

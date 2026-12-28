@@ -60,9 +60,6 @@ def table (X : R.cat.Ob) : C.Table N :=
 @[simp] lemma obj_table (X : R.cat.Ob) (i) :
     (R.table X).obj i = (R.pt i).ob X := rfl
 
-@[simp] lemma arr_table (X : R.cat.Ob) (e) :
-    (R.table X).arr e = (R.edge e).app X := rfl
-
 lemma valid (X : R.cat.Ob) : (R.table X).Valid :=
   fun e => (R.edge e).on X
 

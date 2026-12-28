@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Defs
 
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -45,26 +45,26 @@ namespace Coh
 
 variable (W : Coh) [W.Coords] (E : Curve)
 
-lemma neg_deg_jet_le [JetLaw] {w b : ℝ} (hb : 0 < b) (hw : b ≤ w)
+lemma neg_deg_jet_le {w b : ℝ} (hb : 0 < b) (hw : b ≤ w)
     (t : ℝ) (P : E.Point KB) :
     -W.deg (W.unary t w) (W.jet E t w P b) ≤
       w * (w * E.jetRate P) := by
   have pos := hb.trans_le hw
-  exact le_trans (JetLaw.negative_deg_jet W E t P hb hw)
+  exact le_trans (W.negative_deg_jet E t P hb hw)
     ((mul_le_mul_of_nonneg_left (E.jetCost_le pos hb P) hb.le).trans
       (mul_le_mul_of_nonneg_right hw (mul_nonneg pos.le (E.jetRate_nonneg _))))
 
 /-- Fee bound: per rank, the cost of an axis packet is at most axis
 width times a site-dependent constant. For depths between 0 and axis
 width. -/
-lemma qdeg_hjet_le [JetLaw] [HJetAPI]
+lemma qdeg_hjet_le
     {A : HMat ℕ} {s : Finset ℕ} {i : ℕ} (ha : A.DP s) (hi : i ∈ s)
     (a : Color) (P : (a.curve E).Point KB) {b : ℝ} (hb : 0 < b) (hw : b ≤ A.diagonal i) :
     W.qdeg (W.horiz E A) (W.hjet E a A i P b) ≤
       W.r (W.horiz E A) * (A.diagonal i * (a.curve E).jetRate P) := by
   have n := W.neutral_horiz E (ha.erase hi).toPD
   rw [qdeg, (W.neutral_horiz E ha.toPD).eq, zero_sub, W.horiz_factor E ha hi, hjet,
-      (JetLaw.reg_jet ..).deg_mul_full n.bundle, n.eq, mul_zero, zero_add, ← neg_mul,
+      (W.reg_jet ..).deg_mul_full n.bundle, n.eq, mul_zero, zero_add, ← neg_mul,
       W.r_mul, W.r_unary, max_eq_left (ha.pos hi).le, mul_right_comm (A.diagonal i)]
   exact mul_le_mul_of_nonneg_right (W.neg_deg_jet_le _ hb hw _ _) (W.r_nonneg _)
 

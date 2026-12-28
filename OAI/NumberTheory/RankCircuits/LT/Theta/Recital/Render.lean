@@ -89,7 +89,7 @@ lemma Render.transmit (p : t.Render δ f a) (ε : (Ade K)ˣ) (s : (Ade L)ˣ)
     exact p.hit m'
   miss ne := p.miss (mt (n.exists_mul_iff δ).mpr ne)
 
-lemma Baton.render [CFT.Post] (b : t.Baton) (j : GL2 (Ade K)) :
+lemma Baton.render (b : t.Baton) (j : GL2 (Ade K)) :
     t.Render (det j) (b.string j) (b.theta j) where
   summable := b.summable_string j
   cont := (b.score continuous_const continuous_id').continuous

@@ -91,6 +91,15 @@ abbrev Label (α : Shape g) := g.Rep → α.Sig
 abbrev Hom (α β : Shape g) := α.Sig →ₗ[g.𝕜] β.Sig
 abbrev Iso (α β : Shape g) := α.Sig ≃ₗ[g.𝕜] β.Sig
 
+/-- Signals with the same coordinates are equal. -/
+theorem sig_ext {α : Shape g} {x y : α.Sig} (h : ∀ s, α.coord x s = α.coord y s) : x = y :=
+  α.coord.injective (funext h)
+
+/-- Maps whose values have the same coordinates are equal. -/
+theorem hom_ext {α β : Shape g} {f k : α.Hom β}
+    (h : ∀ x s, β.coord (f x) s = β.coord (k x) s) : f = k :=
+  LinearMap.ext fun x => sig_ext (h x)
+
 abbrev of (g : Grid) {S : Type} [Finite S] (cell : S → g.C) : Shape g where
   slot := S
   cell := cell

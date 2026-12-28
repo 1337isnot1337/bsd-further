@@ -47,7 +47,7 @@ class StageExit : Prop where
     (sat : W.IsoSat W.place) (book : W.Bookable) (good : ∀ pr ∈ Ps, T.E.Good pr)
     (pr : Nat.Primes) (mem : pr ∈ Ps)
     : ∃ (B f : ℕ) (h₀ : ℚ),
-      0 < B ∧ 0 < f ∧ h₀ ∈ Set.Ioo 0 0.01
+      0 < B ∧ 4 ≤ Real.log B ∧ 0 < f ∧ h₀ ∈ Set.Ioo 0 0.01
         ∧ ∀ᶠ p : Param in large, ∃ (g : Gadget W p (T.E.grid p.D))
             (b : g.book.Enc (ZMod B)), g.Spark b ∧
               Stage.Rays T.E g b f h₀ ∧ Stage.Ranges M pr p g

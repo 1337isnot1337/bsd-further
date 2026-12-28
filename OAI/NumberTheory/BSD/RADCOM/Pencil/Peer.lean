@@ -37,7 +37,7 @@ lemma symm (p : F.Peer G) : G.Peer F :=
 lemma of_eq (f : F.Fine) (e : F = G) : F.Peer G := e ▸ f.peer
 
 section
-variable [T.Laws] [Laws] {D : Set (HMat ℕ)}
+variable [T.Laws] {D : Set (HMat ℕ)}
 
 lemma of_isoOn (f : F.Fine) (g : G.Fine) (s : F.supp = G.supp) {a}
     (sub : D ⊆ F.dom ∩ G.dom) (co : Cofinal G.supp D) (e : F.IsoOn G a D) :
@@ -66,7 +66,7 @@ variable [T.BasicLaws] {s : Finset ℕ}
 
 end Pull
 
-variable [T.Laws] [Laws] [C.Tensor] {F' G' K : Pen T C}
+variable [T.Laws] [C.Tensor] {F' G' K : Pen T C}
 
 lemma joint (p : F.Peer F') (q : G.Peer G')
     (j : H.Joint F G) (j' : K.Joint F' G') (h : H.Fine) (k : K.Fine) :

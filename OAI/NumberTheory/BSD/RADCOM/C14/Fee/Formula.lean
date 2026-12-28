@@ -19,7 +19,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place.Rate
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {W : Coh} [BackAPI] [BackLocal] [W.Strict]
+variable {W : Coh} [W.Strict]
 variable {A : W.C.Ob} {v : W.Place} {T : ℝ} (r : v.Rate T A)
 variable {X : W.G.Back.Cut} {U : W.C.Back.Cut}
 include r
@@ -69,13 +69,11 @@ theorem liftPrice_formula (u : U ≤ (v.bred T A).full)
 
 variable [W.TensorCompat] {B : W.C.Ob}
 
-omit [BackAPI] [BackLocal] in
 theorem rr (b : W.Register B) : v.Rate T (A * B) := ⟨r.normal, r.tpos, r.register.mul b⟩
 
-omit [BackAPI] [BackLocal] in
 theorem ll (b : W.Register B) : v.Rate T (B * A) := ⟨r.normal, r.tpos, b.mul r.register⟩
 
-omit r [BackAPI] [BackLocal] [W.Strict] [W.TensorCompat] in
+omit r [W.Strict] [W.TensorCompat] in
 private lemma cyl_call (a : W.Bundle A) (b : W.Register B) (t : ℝ) :
     (W.slope B * W.slope A).call t = W.r B * (W.D A).H t := by
   rw [b.neutral.slope_eq, SLaw.scale, smul_mul_assoc, one_mul, ← SLaw.scale,

@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Roll
+public import Mathlib.Algebra.Polynomial.Homogenize
 
 /-!
 # Elementary symmetric powers
@@ -46,20 +47,18 @@ lemma coeffPoly_degree {j : ℕ} (h : j ≤ n) (a b c d : ℂ) :
 
 lemma grid_eq (j : Index n) (x y a b c d : ℂ) :
     mono j (x*a+y*c) (x*b+y*d) = ∑ i, grid i j a b c d * mono i x y := by
-  have one (x : ℂ) : mono j (x*a+c) (x*b+d) = ∑ i, grid i j a b c d * mono i x 1 := by
-    have h := eval_eq_sum_range' (Nat.lt_succ_of_le (coeffPoly_degree
-      (show j.val ≤ n by omega) a b c d)) x
-    rw [← Fin.sum_univ_eq_sum_range] at h
-    simpa [mono,coeffPoly,grid,mul_comm x] using h
-  let P := {y | mono j (x*a+y*c) (x*b+y*d) = ∑ i, grid i j a b c d * mono i x y}
-  have cl : IsClosed P := isClosed_eq (by unfold mono; fun_prop) (by unfold mono; fun_prop)
-  refine cl.closure_subset_iff.mpr ?_ (dense_compl_singleton 0 y)
-  intro y hy
-  simp only [P,mem_ofPred_eq]
-  have h : y * (x/y) = x := mul_div_cancel₀ _ hy
-  rw [show x*a+y*c = y*((x/y)*a+c) by rw [mul_add,← mul_assoc,h],
-    show x*b+y*d = y*((x/y)*b+d) by rw [mul_add,← mul_assoc,h], mono_scale,one, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [mul_left_comm,← mono_scale,h,mul_one]
+  -- Homogenize the product of linear factors, then evaluate at `(x, y)`.
+  have line (a c : ℂ) (k : ℕ) : ((C a * X + C c) ^ k).homogenize k =
+      (.C a * .X 0 + .C c * .X 1) ^ k := by
+    simpa using homogenize_finsetProd (s := Finset.range k) (p := fun _ => C a * X + C c)
+      (n := fun _ => 1) (fun _ _ => natDegree_linear_le)
+  have h := homogenize_mul ((C a * X + C c) ^ j.val) ((C b * X + C d) ^ (n - j.val))
+    (m := j) (n := n - j) (by compute_degree!) (by compute_degree!)
+  rw [line, line, Nat.add_sub_of_le (show j.val ≤ n by omega)] at h
+  have e := congrArg (MvPolynomial.eval ![x, y]) h
+  simpa [homogenize, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    MvPolynomial.eval_monomial, Finset.sum_range, mono, grid, coeffPoly,
+    mul_comm x, mul_comm y] using e.symm
 
 lemma eq_of_powers {a b : Index n → ℂ}
     (h : ∀ t : ℝ, ∑ i, a i * (t:ℂ)^i.val = ∑ i, b i * (t:ℂ)^i.val)
@@ -104,18 +103,12 @@ lemma eq_of_pair_powers {a b : Index n × Index n → ℂ}
     {a b c d : T → ℂ} (ha : Continuous a) (hb : Continuous b)
     (hc : Continuous c) (hd : Continuous d) :
     Continuous (fun t => grid i j (a t) (b t) (c t) (d t)) := by
-  let l : (Index n → ℂ) →ₗ[ℂ] (ℝ → ℂ) :=
-    { toFun v x := ∑ i, v i * (x:ℂ)^i.val
-      map_add' v w := _root_.funext fun _ => by simp [add_mul,Finset.sum_add_distrib]
-      map_smul' c v := _root_.funext fun _ => by simp [mul_assoc,Finset.mul_sum] }
-  have hl : Function.Injective l := fun _ _ e => _root_.funext (eq_of_powers (congrFun e))
-  suffices Continuous (fun t i => grid i j (a t) (b t) (c t) (d t)) from
-    (continuous_apply i).comp this
-  rw [(LinearMap.isClosedEmbedding_of_injective (LinearMap.ker_eq_bot.mpr hl)).isInducing.continuous_iff]
-  refine continuous_pi fun x => ?_
-  change Continuous (fun t => ∑ i, grid i j (a t) (b t) (c t) (d t) * (x:ℂ)^i.val)
-  simp only [← mono_one, ← grid_eq]
-  unfold mono; fun_prop
+  have line {a c : T → ℂ} (ha : Continuous a) (hc : Continuous c) (k m : ℕ) :
+      Continuous fun t => ((C (a t) * X + C (c t)) ^ k).coeff m := by
+    simp only [add_pow, mul_pow, finsetSum_coeff, ← C_pow, ← C_eq_natCast, coeff_mul_C, coeff_C_mul]
+    fun_prop
+  simp only [grid, coeffPoly, coeff_mul]
+  exact continuous_finsetSum _ fun _ _ => (line ha hc _ _).mul (line hb hd _ _)
 
 def cell (i j : Index n) (g : GL2 ℂ) := grid i j g.a g.b g.c g.d
 

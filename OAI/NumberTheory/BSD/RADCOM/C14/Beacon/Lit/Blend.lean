@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Action
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Generic
@@ -78,11 +79,10 @@ private lemma motionInt {X : C.Ob} {x : C.NFlag} (hx : x.host = X)
 end
 
 namespace Below
-variable [BackAPI] [W.Strict] {Z : Sector W ι} {x : ι → W.G.Back.NFlag}
+variable [W.Strict] {Z : Sector W ι} {x : ι → W.G.Back.NFlag}
   {y : W.G.Back.NFlag} (h : Below A Z x y)
 include h
 
-omit [BackAPI] in
 private lemma positive : 0 < W.r (A * Z.E) := by
   rw [r_mul]
   exact mul_pos h.pos h.even.pos
@@ -92,7 +92,7 @@ private lemma weight (q : ℝ) :
     ∑ i, q * len (Z.part i) = q * W.r Z.E := by
   rw [← Finset.mul_sum, ← rk_H, h.even.direct.rk_eq]
 
-omit [BackAPI] [W.Strict] in
+omit [W.Strict] in
 private lemma valid (i : ι) (t : ℝ) : (x i).cut t ≤ (W.H A).full := by
   rw [← h.host i]
   wt
@@ -132,7 +132,7 @@ private lemma movingInt
   rw [r_mul, mul_right_comm]
   exact hp
 
-omit h [BackAPI] in
+omit h in
 private lemma error {C : Sheet} [C.Length] (f : C.Arr) {u v : C.Cut} (h : u ≤ v) :
     |dist u (f.map u) - dist v (f.map v)| ≤ (len v - len u) * 2 := by
   have : dist u v = len v - len u := by simp [Cut.dist_eq,d1,OAI.NumberTheory.HeckeWeil.AR.gap,h]
@@ -153,7 +153,7 @@ lemma motion
   rw [← mul_assoc, ← abs_of_pos h.positive, ← abs_mul, abs_of_pos h.positive, mul_sub]
   exact ((h.movingInt hf hi hm).sub hp).error (h.defectInt.mul 2) (fun t => error _ (h.le t))
 
-omit h [BackAPI] in
+omit h in
 private lemma strip {f : ℝ → ℝ} {a b s r : ℝ} (hf : Integral f a)
     (h : ∀ t, 0 ≤ f t) (hr : 0 < r) (hb : ∀ t ∈ Set.Ioc (s-r) s, b ≤ f t) :
     b ≤ a / r := by

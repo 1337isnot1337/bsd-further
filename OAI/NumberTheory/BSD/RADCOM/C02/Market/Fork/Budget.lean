@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Behind
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -226,13 +227,8 @@ variable {S : Scene} {K X A I : Type} [Field K]
 
 lemma XMatch.sum {x y : I → XCfg S K X} {s : Finset I}
     (h : ∀ i ∈ s, XMatch (x i) (y i)) :
-    XMatch (∑ i ∈ s, x i) (∑ i ∈ s, y i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact XMatch.refl _
-  | insert i s ni ih =>
-    rw [Finset.sum_insert ni, Finset.sum_insert ni]
-    exact (h i (by simp)).add (ih (fun j hj => h j (Finset.mem_insert_of_mem hj)))
+    XMatch (∑ i ∈ s, x i) (∑ i ∈ s, y i) :=
+  sum_rel (.refl _) (fun h k => h.add k) h
 
 variable {x : XCfg S K X}
 

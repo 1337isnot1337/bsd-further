@@ -166,22 +166,6 @@ lemma good_iff :
 
 variable (t) {α : Type} (σ : M.Symbol α)
 
-lemma const (r : Ainf p) :
-    t.Good M k (σ.wval (fun _ => r)) := by
-  change t.Good M k (σ.wval (algebraMap _ _ r))
-  rw [AlgHom.commutes]
-  exact t.scalar M r
-
-def goodRing (k : ℕ) : Subring (α → Ainf p) where
-  carrier := {f | t.Good M k (σ.wval f)}
-  zero_mem' := t.const σ 0
-  one_mem' := t.const σ 1
-  add_mem' := by simp only [Set.mem_ofPred_eq, map_add]; exact fun hf hg => hf.add hg
-  neg_mem' := by
-    simp only [Set.mem_ofPred_eq, map_neg]
-    exact fun hf => (t.filtered M k).neg (h := 0) hf
-  mul_mem' := by simp only [Set.mem_ofPred_eq, map_mul]; exact fun hf hg => hf.mul hg
-
 variable [Finite α]
 
 lemma readout (x : α → ℤ)
@@ -190,15 +174,7 @@ lemma readout (x : α → ℤ)
     t.Good M n (σ.wval f) := by
   rw [good_iff]
   intro m _
-  rw [← σ.wval_iter]
-  apply interpolate (t.goodRing σ 1) (fun _ => t.const σ _)
-  intro i j h
-  obtain ⟨l,hl,u⟩ := digit_separate
-    (show ¬ x i ≡ x j [ZMOD (p.val:ℤ)^k] from fun e => h (congrArg _ (hf i j e)))
-  refine ⟨fun a => D^[l] (x a:Ainf p), ?_, u⟩
-  change t.Good ..
-  rw [σ.wval_iter]
-  exact good_iff.mp hx l hl
+  exact σ.filtered_digit (t.filtered M 1) (t.scalar M) x (good_iff.mp hx) f hf m
 
 lemma bit (x : α → ℤ)
     (hx : t.Good M k (σ.wval (fun a => (x a : Ainf p))))

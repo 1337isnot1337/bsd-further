@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Assembly
 public import OAI.NumberTheory.RankCircuits.XL.EC.Turn
 public import OAI.NumberTheory.RankCircuits.XL.EC.NorthStar
 public import OAI.NumberTheory.RankCircuits.XL.EC.Vane
@@ -17,7 +16,9 @@ public import OAI.NumberTheory.RankCircuits.XL.North.Prime
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Flower
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Twist
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Octagon
+import OAI.NumberTheory.RankCircuits.XL.Reef.LedgeProof
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Helm
+public import OAI.NumberTheory.RankCircuits.XL.Seed.Bloom
 
 @[expose] public section
 noncomputable section
@@ -26,7 +27,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.EC
 
 open North Gal Reef Classic Filter
 open Nat (Primes)
-open scoped Assembly
 
 variable {p : Primes} {V : GRep p} {E : WeierstrassCurve ℚ} {A : Atlas}
 
@@ -71,7 +71,7 @@ theorem Ready.strong (r : Ready p) (hp : 2 < p.val)
       all_goals simp [x_scale,y_scale,e]
     · refine .inr ⟨(h z hz g).2 e, fun P => Pt.ext ?_ ?_ ?_⟩
       all_goals simp [x_scale,y_scale,sneg,e,show (-z)^3 = -(z^3) by ring]
-  obtain ⟨B,mB,-⟩ := Ledge.matchPoly D
+  obtain ⟨B,mB,-⟩ := exists_matching_atlas D
   have eb := mB p hp W w
   have spot : Spot D W := ⟨w, ad a, mi, often_ur eb⟩
   have weak := weak_of_signal hp (r spot) eb.traces
@@ -93,12 +93,11 @@ theorem Ready.strong (r : Ready p) (hp : 2 < p.val)
     simp
 
 section Jump
-variable [Seed.Octagon]
 
 /-- Jumping from an Artin seed. -/
 theorem ready3 : Ready p3 := by
   intro E _ _ V s
-  obtain ⟨W,N,he,pos,bud,away⟩ := Seed.Octagon.bloom p3 rfl V.bar s.adequate
+  obtain ⟨W,N,he,pos,bud,away⟩ := Seed.octagon (p := p3) rfl V.bar s.adequate
   refine Sys.signal_of_launch ?_ bud
   exact
     { prime := .inl rfl
@@ -116,7 +115,7 @@ theorem ready3 : Ready p3 := by
 theorem ready5 : Ready p5 := by
   intro E _ _ V s
   obtain ⟨D, _, _, c, W, w, e⟩ := exists_switch s.realizes
-  obtain ⟨B,m,-⟩ := Ledge.matchPoly D
+  obtain ⟨B,m,-⟩ := exists_matching_atlas D
   have g := m p5 (by decide) W w
   obtain ⟨N,h⟩ := Ready.strong ready3 (by decide) m c
   refine Sys.signal_of_launch ?_ (h.bud g.traces)
@@ -141,7 +140,7 @@ open Analytic
 
 omit [E.IsShortNF] [E.IsElliptic] in
 theorem Beacon.spill (light : Beacon E) : Spill E Xcyc := by
-  obtain ⟨D,_,_,hj,f⟩ := @Generic.curve _ (Classical.typeDecidableEq _)
+  obtain ⟨D,_,_,hj,f⟩ := @FieldChart.generic_curve (Classical.typeDecidableEq _)
   exact light Xcyc_root D hj f
 
 omit [E.IsShortNF] in
@@ -150,8 +149,6 @@ theorem Beacon.strong (light : Beacon E) (m : Matches E A) : A.Strong := by
   obtain ⟨p,hp,-,V,v,i⟩ := dark_tate m 0
   exact Music.strong_of_weak (pervasive m)
     (weak_of_signal hp (signal_of_transcendental P h hp V v i) (m p hp V v).traces)
-
-variable [Seed.Octagon]
 
 theorem strongShort (m : Matches E A) : A.Strong := by
   by_cases h : Clear p3 E
@@ -172,5 +169,5 @@ minimality, the arithmetic conductor, modular parametrizations, etc. -/
 theorem modular (E : WeierstrassCurve ℚ) [E.IsElliptic] :
     ∃ A : Atlas, A.Strong ∧ ∀ q : Primes,
       (E.baseChange (Padic q.val)).localPolynomial (PadicInt q.val) = A.poly q := by
-  obtain ⟨A,m,h⟩ := Ledge.matchPoly E
+  obtain ⟨A,m,h⟩ := exists_matching_atlas E
   exact ⟨A,strong m,h⟩

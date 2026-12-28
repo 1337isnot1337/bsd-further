@@ -16,23 +16,18 @@ variable {S : Scene} {L : Type} [NormedField L]
 
 open Chip
 
-/-- One fence, guarding the halfspace ⟪u,k⟫ < b. -/
-@[ext] structure Fence (F : Frame S) where
-  u : F.M
-  b : ℝ
-  ne : u ≠ 0
+/-- Fences in the model space of a frame. -/
+abbrev Fence (F : Frame S) := CutFence F.M
 
 variable {F : Frame S}
 
 namespace Fence
 
-def flip (f : Fence F) : Fence F := ⟨-f.u, -f.b, neg_ne_zero.mpr f.ne⟩
+abbrev flip (f : Fence F) : Fence F := ⟨-f.u, -f.b, neg_ne_zero.mpr f.ne⟩
 
-@[simp] lemma flip_flip (f : Fence F) : f.flip.flip = f := by simp [flip]
+@[simp] lemma flip_flip (f : Fence F) : f.flip.flip = f := CutFence.flip_flip f
 
-def side (f : Fence F) := half f.u f.b
-
-lemma zero_mem (f : Fence F) : 0 ∈ f.side ↔ 0 < f.b := by simp [side]
+abbrev side (f : Fence F) := half f.u f.b
 
 end Fence
 
@@ -43,7 +38,7 @@ abbrev west (F : Frame S) (r : ℝ) := (east F r).flip
 lemma east_side (r) (k : F.M) : k ∈ (east F r).side ↔ k.fst < r := by
   simp only [east,Fence.side,mem_half, Frame.inner_H]
 lemma west_side (r) (k : F.M) : k ∈ (west F r).side ↔ r < k.fst := by
-  simp only [west,east,Fence.side,Fence.flip,mem_half,inner_neg_left, Frame.inner_H, neg_lt_neg_iff]
+  simp only [east,Fence.side,mem_half,inner_neg_left, Frame.inner_H, neg_lt_neg_iff]
 
 abbrev Gates (F : Frame S) := Finset (Fence F)
 
@@ -61,36 +56,17 @@ lemma Away.insert {s : Gates F} (h : Away s) (f) : Away (insert f s) :=
   let ⟨g,hg,h⟩ := h
   ⟨g, Finset.mem_insert_of_mem hg,h⟩
 
-/-- A regular cutting path for a cell. -/
-inductive Path : Set F.M → Gates F → Prop
-| start : Path univ ∅
-| cut {U s} (h : Path U s) (f : Fence F) (ok : IsCut U f.u f.b) :
-    Path (U ∩ f.side) (insert f s)
+abbrev Path (U : Set F.M) (s : Gates F) := CutPath U s
 
 namespace Path
 
 variable {U : Set F.M} {s : Gates F}
 
-lemma cell (h : Path U s) : IsCell U := by
-  cases h with
-  | start => exact .univ
-  | cut _ _ ok => exact ok.left
+lemma eq (h : Path U s) : region s = U := Set.ext fun x => (h.mem_iff x).symm
 
-lemma eq (h : Path U s) : region s = U := by induction h <;> simp [*]
+lemma dichotomy (h : Path U s) : 0 ∈ U ∨ Away s := or_iff_not_imp_left.mpr h.away
 
-lemma dichotomy (h : Path U s) : 0 ∈ U ∨ Away s := by
-  induction h with
-  | start => exact .inl trivial
-  | cut _ f ok ih =>
-    rcases ih with h|h
-    · rcases (ok.allowed h).lt_or_gt with hb|hb
-      · exact .inr ⟨f,by simp,hb⟩
-      · exact .inl ⟨h,f.zero_mem.mpr hb⟩
-    · exact .inr (h.insert _)
-
-
-lemma single (f : Fence F) (hb : f.b ≠ 0) : Path f.side {f} := by
-  simpa using start.cut f ⟨.univ, f.ne, fun _ => hb⟩
+lemma single (f : Fence F) (hb : f.b ≠ 0) : Path f.side {f} := CutPath.single f hb
 
 lemma append (h : Path U s) (f : Fence F) (hf : U ⊆ f.side) :
     Path U (insert f s) := by
@@ -99,23 +75,9 @@ lemma append (h : Path U s) (f : Fence F) (hf : U ⊆ f.side) :
 
 end Path
 
-lemma fence_disjoint (f : Fence F) : Disjoint f.side f.flip.side := by
-  rw [disjoint_left]
-  simp only [Fence.side,Fence.flip,mem_half,inner_neg_left,neg_lt_neg_iff]
-  exact fun _ h g => h.not_gt g
+lemma fence_disjoint (f : Fence F) : Disjoint f.side f.flip.side := f.disjoint
 
-lemma path {U : Set F.M} (h : IsCell U) : ∃ s, Path U s := by
-  induction h with
-  | univ => exact ⟨_,.start⟩
-  | empty =>
-    let f := east F 1
-    have g := Path.single f one_ne_zero
-    have p := g.cut f.flip ⟨g.cell, f.flip.ne, fun _ => neg_ne_zero.mpr one_ne_zero⟩
-    rw [(fence_disjoint f).inter_eq] at p
-    exact ⟨_,p⟩
-  | cut h u b hu hb ih =>
-    obtain ⟨s,p⟩ := ih
-    exact ⟨_,p.cut ⟨u,b,hu⟩ ⟨h,hu,hb⟩⟩
+lemma path {U : Set F.M} (h : IsCell U) : ∃ s, Path U s := CutPath.exists_of_cell h
 
 lemma core_xy (F : Frame S) (x : ℝ) :
     x • F.H = Scene.xy x 0 := by simp [Frame.H, Scene.up, Scene.xy, ← WithLp.toLp_smul]
@@ -151,7 +113,7 @@ lemma east_loc (F : Frame S) (r x n) :
     (east F r).loc x n = ((n:ℝ)+x) • F.H := (add_smul ..).symm
 lemma west_loc (F : Frame S) (r x n) :
     (west F r).loc x n = (-(n:ℝ)+x) • F.H := by
-  simp [Fence.loc,west,Fence.flip,east,add_smul]
+  simp [Fence.loc,east,add_smul]
 
 namespace World
 

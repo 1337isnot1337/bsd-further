@@ -14,6 +14,22 @@ Elimination on a finite upper-left block; trailing axes may be infinite.
 namespace OAI.NumberTheory.BSD.RADCOM
 open scoped Quaternion
 
+namespace QMat
+
+variable {ι κ : Type} [Finite ι] [Finite κ]
+
+/-- Multiply the Woodbury candidate by the matrix it inverts. -/
+theorem mul_woodbury_candidate (A P : QMat ι ι) (U : QMat ι κ) (C D T : QMat κ κ) (V : QMat κ ι)
+    (hAP : A * P = 1) (hCD : C * D = 1) (hT : (D + V * P * U) * T = 1) :
+    (A + U * C * V) * (P - P * U * T * V * P) = 1 := by
+  have h := congrArg (fun M : QMat κ κ => U * (C * (M * (V * P)))) hT
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hCD] at h
+  simp only [qmat_simp, QMat.mul_assoc, hAP, QMat.mul_assoc_of_eq hAP]
+  convert congrArg (fun M : QMat ι ι => 1 + U * (C * (V * P)) - M) h using 1
+  abel
+
+end QMat
+
 namespace HMat
 
 variable {ι κ γ : Type} [Finite ι]
@@ -114,6 +130,19 @@ theorem schur_eq_of_correction (h : IsUnit A.mat) (X : QMat ι κ)
 section Inverse
 
 variable [Finite κ]
+
+/-- Invert a scaled covariance update using the inverse on the column space. -/
+theorem inv_add_cov_smul (A : HMat ι) (b : QMat ι κ) (t : ℝ)
+    (h : IsUnit A.mat) (hR : IsUnit (1 + t • A⁻¹.pull b).mat) :
+    (A + t • b.cov)⁻¹ = A⁻¹ - t • (1 + t • A⁻¹.pull b)⁻¹.push (A⁻¹.mat * b) := by
+  apply HMat.ext
+  apply QMat.inv_eq_of_mul_eq_one
+  have he : (1 + t • A⁻¹.pull b).mat * (1 + t • A⁻¹.pull b)⁻¹.mat = 1 := QMat.mul_inv hR
+  have hT : (1 + b.adj * A⁻¹.mat * (t • b)) * (1 + t • A⁻¹.pull b)⁻¹.mat = 1 := by
+    simpa only [qmat_simp, QMat.mul_assoc] using he
+  simpa only [qmat_simp, QMat.mul_assoc] using
+    QMat.mul_woodbury_candidate A.mat A⁻¹.mat (t • b) 1 1 (1 + t • A⁻¹.pull b)⁻¹.mat b.adj
+      (QMat.mul_inv h) (QMat.one_mul _) hT
 
 theorem inv_block (h : IsUnit A.mat) (hs : IsUnit (A.schur B C).mat) :
     (A.block B C)⁻¹ =

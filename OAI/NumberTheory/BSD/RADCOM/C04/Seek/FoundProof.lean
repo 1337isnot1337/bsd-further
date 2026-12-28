@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Found
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Sound
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.CatalogProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Basic
@@ -45,7 +45,7 @@ private lemma gen_call (hf : f.Allowed e.W) (z : ℝ) {u : ℝ} (hu : 0 ≤ u) :
   rw [gap_canonical]
   exact target_gap _ hi.toBasic f hf hfit u hu
 
-variable [AngleAPI.{1,0}] [LogChebot]
+variable [LogChebot]
 
 private lemma gen_cap (hf : f.Allowed e.W) (z : ℝ) :
     (e.trial z).bounds (e.test z f) 0 1 :=
@@ -160,7 +160,7 @@ end Ok
 end Expedition
 
 /-- The search finds a common cut for every admissible input sequence. -/
-public theorem exists_found [AngleAPI.{1,0}] [LogChebot] {E : Curve} {g : ℕ} (p : ℕ → Input E g)
+public theorem exists_found [LogChebot] {E : Curve} {g : ℕ} (p : ℕ → Input E g)
     (R W C : ℝ) (hR : 1 ≤ R) (hW : 1 ≤ W)
     (hp : ∀ᶠ n in hyperfilter ℕ, (p n).Ok R W C (torStage g n))
     (ε : SeekIdx g → ℝ) (hε : ∀ i, 0 < ε i) : ∃ c, Found p W ε c :=

@@ -67,35 +67,25 @@ lemma defect_nonneg (j : ℕ) : 0 ≤ defect p j := by
   rw [defect_eq_digit_sum]
   exact div_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr (by exact_mod_cast hp.out.one_lt.le))
 
-lemma defect_div (j : ℕ) :
-    defect p j = defect p (j / p) + ((j % p : ℕ) : ℝ) / ((p : ℝ) - 1) := by
-  rw [defect_eq_digit_sum, defect_eq_digit_sum]
-  rcases Nat.eq_zero_or_pos j with rfl | hj
-  · simp
-  rw [Nat.digits_def' hp.out.one_lt hj, List.sum_cons, Nat.cast_add, add_div, add_comm]
-
-/-- Sub-linearity; no explicit logarithmic estimate needed. -/
-lemma defect_le (ε : ℝ) (hε : 0 < ε) (j : ℕ) :
-    defect p j ≤ ε * j + 2 / ε := by
-  have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.out.two_le
-  induction j using Nat.strong_induction_on with
-  | h j ih =>
-    rcases le_or_gt (j : ℝ) (2 / ε) with hj | hj
-    · refine le_trans ?_ (le_add_of_nonneg_left (mul_nonneg hε.le (Nat.cast_nonneg _)))
-      exact ((sub_le_self _ (Nat.cast_nonneg _)).trans
-        (div_le_self (Nat.cast_nonneg _) (by linarith))).trans hj
-    have hj0 : 0 < j := by exact_mod_cast lt_trans (by positivity : 0 < 2 / ε) hj
-    have hm : ((j % p : ℕ) : ℝ) + 1 ≤ p := by exact_mod_cast Nat.mod_lt j hp.out.pos
-    have hdiv : 2 * ((j / p : ℕ) : ℝ) ≤ j := by
-      refine (mul_le_mul_of_nonneg_right hp2 (Nat.cast_nonneg _)).trans ?_
-      exact_mod_cast Nat.mul_div_le j p
-    rw [defect_div]
-    calc
-      _ ≤ (ε * ((j / p : ℕ) : ℝ) + 2 / ε) + 1 :=
-        add_le_add (ih _ (Nat.div_lt_self hj0 hp.out.one_lt))
-          ((div_le_one (by linarith)).mpr (by linarith))
-      _ ≤ _ := by
-        have hk := mul_le_mul_of_nonneg_left hdiv hε.le
-        linarith only [hk, (div_lt_iff₀ hε).mp hj]
+/-- The square of the digit sum grows at most linearly.
+The factor two in the sum-of-squares bound is absorbed by the base. -/
+lemma defect_sq (j : ℕ) : defect p j ^ 2 * (p - 1) ≤ 2 * j := by
+  have bound : (p.digits j).sum ^ 2 ≤ 2 * j * (p - 1) := by
+    induction j using Nat.strong_induction_on with
+    | h j ih =>
+      rcases Nat.eq_zero_or_pos j with rfl | hj
+      · simp
+      rw [Nat.digits_def' hp.out.one_lt hj, List.sum_cons]
+      have hr : j % p ≤ p - 1 := Nat.le_pred_of_lt (Nat.mod_lt j hp.out.pos)
+      have hq := (Nat.add_le_add_left (Nat.mul_le_mul_right (j/p) hp.out.two_le) (j%p)).trans_eq
+        (Nat.mod_add_div j p)
+      refine (add_sq_le ..).trans ?_
+      nlinarith only [ih _ (Nat.div_lt_self hj hp.out.one_lt), Nat.mul_le_mul_left (j%p) hr,
+        Nat.mul_le_mul_right (p-1) hq]
+  have h : 0 < (p : ℝ) - 1 := sub_pos.mpr (by exact_mod_cast hp.out.one_lt)
+  rw [defect_eq_digit_sum, div_pow, sq ((p : ℝ) - 1), ← div_div,
+    div_mul_cancel₀ _ h.ne', div_le_iff₀ h]
+  simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one,
+    Nat.cast_sub hp.out.one_lt.le] using (Nat.cast_le (α := ℝ)).mpr bound
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData

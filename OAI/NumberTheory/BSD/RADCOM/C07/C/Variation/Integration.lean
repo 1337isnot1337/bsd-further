@@ -74,7 +74,7 @@ private theorem scale_arr
   · simp [hm]
 
 section
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 include hn hi ha hx
 
 private theorem link_rank [Fintype I] {d} (hd : d ∈ N.D) {t : ℚ} (ht : 0 < t)
@@ -94,7 +94,7 @@ private theorem link_rank [Fintype I] {d} (hd : d ∈ N.D) {t : ℚ} (ht : 0 < t
     scale_arr hy _ (by rw [((hn.f i').on hu).src]; exact hu') (.singleton e) hv,
     (ray i e).test_moment hy.test.toMoments rfl rfl, mul_comm]
 
-omit [C.Ab] [T.Laws] [Pen.Laws] in
+omit [C.Ab] [T.Laws] in
 private theorem link_mem {d} (hd : d ∈ N.D) {t : ℚ} (ht : 0 < t)
     : (ray i e).point d t ∈ (N.expand (Y {e})).D :=
   (hx.good hn.src).dom.le ((mkPair hy hn hi ha hx hn.src).mem (by rwa [hn.src.dom]) ht)
@@ -109,7 +109,7 @@ private theorem unbounded {x b c y : ℝ} (h : ∀ t : ℚ, 0 < t → t * x ≤ 
     push_cast at he
     linarith only [he]
 
-variable [C.Rectangle] [T.Laws] [Pen.Laws]
+variable [C.Rectangle] [T.Laws]
 
 theorem Input.variation (p : Input ℓ Y) : HasVariation.{u, v} ℓ Y := by
   apply hasVariation_of_steps

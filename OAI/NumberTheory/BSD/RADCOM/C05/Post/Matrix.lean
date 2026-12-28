@@ -157,55 +157,45 @@ theorem sumAll {ι : Type*} [Finite ι] {v : ι → Ev C.Arr}
 open Carrier
 
 
-theorem inl (hc : c.Valid W s) (hd : d.Valid W s) :
-    Mat W s c (c ⊞ d) (fun t F A => (c.X W t F A).inl (d.X W t F A)) := by
-  refine make hc (hc.plus hd) (by wt) ?_ ?_
+/- Left/right injections into a binary stack need the same two checks, as do
+left/right projections out of it: stack arrow and multiplication are componentwise. -/
+private theorem intoPlus (hc : c.Valid W s) (hd : d.Valid W s) (left : Bool) :
+    Mat W s (cond left c d) (c ⊞ d) (fun t F A =>
+      cond left ((c.X W t F A).inl (d.X W t F A)) ((c.X W t F A).inr (d.X W t F A))) := by
+  refine make (by cases left <;> assumption) (hc.plus hd) (by cases left <;> simp) ?_ ?_
   · intro _ _ he
     have a := hc.arrow_on he
     have b := hd.arrow_on he
-    rw [arrow_plus, plus_inl a.src b.src, a.tgt, b.tgt]
+    cases left <;> simp [arrow_plus, a.src, b.src, a.tgt, b.tgt]
   · intro _ _ _ _ _ _ h k j
     have a := hc.mul_on h k j
     have b := hd.mul_on h k j
-    rw [mul_plus, comp_assoc, Ob.plusMul_inl, plus_inl a.src b.src, a.tgt, b.tgt]
+    cases left <;> simp [mul_plus, comp_assoc, a.src, b.src, a.tgt, b.tgt]
+
+private theorem outOfPlus (hc : c.Valid W s) (hd : d.Valid W s) (left : Bool) :
+    Mat W s (c ⊞ d) (cond left c d) (fun t F A =>
+      cond left ((c.X W t F A).fst (d.X W t F A)) ((c.X W t F A).snd (d.X W t F A))) := by
+  refine make (hc.plus hd) (by cases left <;> assumption) (by cases left <;> simp) ?_ ?_
+  · intro _ _ he
+    have a := hc.arrow_on he
+    have b := hd.arrow_on he
+    cases left <;> simp [arrow_plus, a.src, b.src, a.tgt, b.tgt]
+  · intro _ _ _ _ _ _ h k j
+    have a := hc.mul_on h k j
+    have b := hd.mul_on h k j
+    cases left <;> simp [mul_plus, ← comp_assoc, a.src, b.src, a.tgt, b.tgt] <;> simp [comp_assoc]
+
+theorem inl (hc : c.Valid W s) (hd : d.Valid W s) :
+    Mat W s c (c ⊞ d) (fun t F A => (c.X W t F A).inl (d.X W t F A)) := intoPlus hc hd true
 
 theorem fst (hc : c.Valid W s) (hd : d.Valid W s) :
-    Mat W s (c ⊞ d) c (fun t F A => (c.X W t F A).fst (d.X W t F A)) := by
-  refine make (hc.plus hd) hc (by wt) ?_ ?_
-  · intro _ _ he
-    have a := hc.arrow_on he
-    have b := hd.arrow_on he
-    rw [arrow_plus, fst_plus a.tgt b.tgt, a.src, b.src]
-  · intro _ _ _ _ _ _ h k j
-    have a := hc.mul_on h k j
-    have b := hd.mul_on h k j
-    rw [mul_plus, ← comp_assoc, fst_plus a.tgt b.tgt, a.src, b.src,
-      comp_assoc, Ob.fst_plusMul]
+    Mat W s (c ⊞ d) c (fun t F A => (c.X W t F A).fst (d.X W t F A)) := outOfPlus hc hd true
 
 theorem inr (hc : c.Valid W s) (hd : d.Valid W s) :
-    Mat W s d (c ⊞ d) (fun t F A => (c.X W t F A).inr (d.X W t F A)) := by
-  refine make hd (hc.plus hd) (by wt) ?_ ?_
-  · intro _ _ he
-    have a := hc.arrow_on he
-    have b := hd.arrow_on he
-    rw [arrow_plus, plus_inr a.src b.src, a.tgt, b.tgt]
-  · intro _ _ _ _ _ _ h k j
-    have a := hc.mul_on h k j
-    have b := hd.mul_on h k j
-    rw [mul_plus, comp_assoc, Ob.plusMul_inr, plus_inr a.src b.src, a.tgt, b.tgt]
+    Mat W s d (c ⊞ d) (fun t F A => (c.X W t F A).inr (d.X W t F A)) := intoPlus hc hd false
 
 theorem snd (hc : c.Valid W s) (hd : d.Valid W s) :
-    Mat W s (c ⊞ d) d (fun t F A => (c.X W t F A).snd (d.X W t F A)) := by
-  refine make (hc.plus hd) hd (by wt) ?_ ?_
-  · intro _ _ he
-    have a := hc.arrow_on he
-    have b := hd.arrow_on he
-    rw [arrow_plus, snd_plus a.tgt b.tgt, a.src, b.src]
-  · intro _ _ _ _ _ _ h k j
-    have a := hc.mul_on h k j
-    have b := hd.mul_on h k j
-    rw [mul_plus, ← comp_assoc, snd_plus a.tgt b.tgt, a.src, b.src,
-      comp_assoc, Ob.snd_plusMul]
+    Mat W s (c ⊞ d) d (fun t F A => (c.X W t F A).snd (d.X W t F A)) := outOfPlus hc hd false
 
 
 theorem pair (hf : Mat W s q c f) (hg : Mat W s q d g) :

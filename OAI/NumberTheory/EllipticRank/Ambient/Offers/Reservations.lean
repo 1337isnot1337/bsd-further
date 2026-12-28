@@ -20,7 +20,7 @@ structure Keeps (v : View) (k : z.Ticket) (e h : ℝˢ) : Prop where
   rate : e ≤ₐ[v.level.v] (z.showing v).rate ((z.showing v).mask k)
   cost : (z.showing v).cost ((z.showing v).mask k) ≤ₐ[v.level.v] h
 
-variable [PrismAPI] [z.OffBook]
+variable [z.OffBook]
 
 @[internal] def look (e h : ℝˢ) : z.Ticket := f.index e h z.opened
 
@@ -42,12 +42,12 @@ theorem Stock.keeps {f : Advert z} {e h} (s : f.Stock e h) (v : View) :
 end Advert
 
 namespace Playhouse
-variable (z : Playhouse) [PrismAPI] [z.OffBook]
+variable (z : Playhouse) [z.OffBook]
 
-@[legal_def 3, internal] def cubeKey (x : ℝˢ) : z.Ticket :=
+@[legal_def 2, internal] def cubeKey (x : ℝˢ) : z.Ticket :=
   (z.cube x).look x 0
 
-@[legal_def 3, internal] def cardKey (s : Slot) (x y : ℝˢ) (A : z.Col) : z.Ticket :=
+@[legal_def 2, internal] def cardKey (s : Slot) (x y : ℝˢ) (A : z.Col) : z.Ticket :=
   let f := z.card s x y A
   f.look (x+y-s.mu) (f.fare z.tab)
 

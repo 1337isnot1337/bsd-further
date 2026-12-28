@@ -87,7 +87,7 @@ theorem comp_restrict :
   · have v := (hz _).mpr ((Finset.mem_union.mp x.property).resolve_left h)
     simp [matrix, v]
 
-variable {W} [C11EC.PathFacts] {L L' : Line M} {d d' : ℤ}
+variable {W} {L L' : Line M} {d d' : ℤ}
 
 theorem map_sec (h : IsTwist L d) (hd : 0 < d)
     (h' : IsTwist L' d') (hd' : 0 < d') (hu : u ∈ code (L'-L))
@@ -128,7 +128,6 @@ variable {Λ : Type} [Fintype Λ] {X : (ω : Ω) → (C ω).Ob}
 variable {gr : GrAssign X W} {ops : (ω : Ω) → GaugeOp (X ω) I}
 variable {sel : Selector W.End Λ} {T : Λ → Matrix I I ℤ}
 variable {P : GaugeOp W I}
-variable [C11EC.PathFacts]
 
 theorem aggregate {a w} {L : Line M} {d}
     (h : gr.Setup sel T) (comm : ∀ s, P.Comm (sel s))
@@ -145,7 +144,7 @@ theorem aggregate {a w} {L : Line M} {d}
 
 variable [D.Ranked]
 
-omit [C11EC.PathFacts] [D.Linear KB] in
+omit [D.Linear KB] in
 theorem eq_of_sum {f g : Λ → D.Cut} (eq : ∑ t, len (f t) = ∑ t, len (g t))
     (h : ∀ t, f t ≤ g t) (t) : f t = g t :=
   eq_of_len_eq (h t)
@@ -161,13 +160,13 @@ public theorem match_of_ge {a w} {L : Line M} {d}
       ((sel {t}).cols S).arr.map (P.sec a w (L + adj a w (T t)) (d + qval (T t) w) S) :=
   (eq_of_sum (aggregate h comm hL hs).symm ge t).symm
 
-omit [C11EC.PathFacts] [D.Ranked] [D.Length] in
+omit [D.Ranked] [D.Length] in
 theorem natural {ι κ : Type} [Finite ι] [Finite κ] (A : Matrix κ ι KB) (p : W.End) :
     W.mtrx A ⊚ (p.cols ι).arr = (p.cols κ).arr ⊚ W.mtrx A := by
   rw [Ob.Hom.arr_cols, Ob.Hom.arr_cols,
     Ob.colsMap_eq _ p.on, Ob.colsMap_eq _ p.on, W.mtrx_natural W _ p.on]
 
-public theorem cofinal_match [CodeFacts]
+public theorem cofinal_match
     (h : gr.Setup sel T) (comm : ∀ s, P.Comm (sel s)) {w : I → ℤ}
     (match_high : ∀ a t (b : ℤ), ∃ L d, b ≤ d ∧ IsTwist L d ∧ ∀ S,
       Large T w d S →
@@ -178,7 +177,7 @@ public theorem cofinal_match [CodeFacts]
   refine eq_of_sum (aggregate h comm hL hs) fun t => ?_
   have adjL := isTwist_adj (h.symm t) a w
   obtain ⟨L',d',bd,hL',high⟩ := match_high a t (d + 2)
-  obtain ⟨R,hR,dis,u,hu,hz⟩ := CodeFacts.code_boost (hL'.sub hL) (by omega) S
+  obtain ⟨R,hR,dis,u,hu,hz⟩ := code_boost (hL'.sub hL) (by omega) S
   have hs' : Large T w d' (S ∪ R) := by
     have card := Finset.card_union_of_disjoint dis.symm
     constructor
@@ -203,19 +202,18 @@ public theorem cofinal_match [CodeFacts]
 
 variable {L : Line M} {d : ℤ}
 
-omit [C11EC.PathFacts] in
-theorem exists_eval_matrix [CodeFacts] (h : IsTwist L d) (hd : 0 < d) (hs : d < S.card) :
+theorem exists_eval_matrix (h : IsTwist L d) (hd : 0 < d) (hs : d < S.card) :
     ∃ (m : Matrix S (Fin d.toNat) KB) (n : Matrix (Fin d.toNat) S KB),
       n * m = 1 ∧ ∀ j, ∃ u ∈ code L, (fun x => m x j) = fun x : S => u x := by
-  have := CodeFacts.code_finite h
-  let e := (Module.finBasisOfFinrankEq KB (code L) (CodeFacts.code_finrank h hd)).equivFun.symm
+  have := code_finite h
+  let e := (Module.finBasisOfFinrankEq KB (code L) (code_finrank h hd)).equivFun.symm
   let m : (Fin d.toNat → KB) →ₗ[KB] (S → KB) := {
     toFun v x := (e v).val x
     map_add' _ _ := by rw [map_add]; rfl
     map_smul' _ _ := by rw [map_smul]; rfl
   }
   have inj : Function.Injective m := fun v w he =>
-    e.injective (Subtype.ext (CodeFacts.code_ext h (e v).property (e w).property hs
+    e.injective (Subtype.ext (code_ext h (e v).property (e w).property hs
       (fun x hx => congrFun he ⟨x,hx⟩)))
   obtain ⟨n,hn⟩ := m.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr inj)
   refine ⟨LinearMap.toMatrix' m, LinearMap.toMatrix' n, ?_, fun j =>
@@ -236,13 +234,12 @@ theorem eval_le (h : IsTwist L d) (hd : 0 < d)
   rw [e]
   exact P.colSec h hd hu ..
 
-omit [C11EC.PathFacts] in
 theorem cut_full (h : gr.Valid KB) (ι : Type) [Finite ι] :
     gr.cut ι (fun ω => ((X ω).cols ι).full) = (W.cols ι).full :=
   eq_of_len_eq (h.ok (fun _ => le_rfl))
     ((h.rank (fun _ => le_rfl) _ (fun ω => (X ω).rk_cols ι)).trans (W.rk_cols ι).symm)
 
-public theorem zero_match [CodeFacts] (h : gr.Setup sel T) :
+public theorem zero_match (h : gr.Setup sel T) :
     gr.MatchAt ops sel T P 0 := by
   intro a L d S hL hs t
   rw [adj_path_zero (h.symm t), add_zero, qval_zero, add_zero]

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 
 /-!
 # Rig for pairing a box and a cone
@@ -79,7 +80,6 @@ end Rig
 namespace Stage
 
 variable (G : Stage C D a c w) (R : Rig a) (P : Label E k) {v : ℝ}
-variable [GeometryAPI]
 
 lemma len_brim {B} (hw : B.mass ≤ w) {d} (hd : d ∈ Icc 0 a) :
     len (G.run (brim B P d)) = G.scale * B.mass * (d/a) := by
@@ -108,19 +108,16 @@ lemma run_joint (hw : R.outer.mass ≤ w) :
     G.run (R.sail P) ⊔ G.run (bare R.B) = G.run (R.joint P) :=
   (G.X.cone.lim_sup ..).symm.trans (G.X.cone.congr (G.eq_joint R P hw))
 
-omit [GeometryAPI] in
 lemma eq_piece (hw : R.outer.mass ≤ v) :
     ∀ᶠ n in G.U, G.cut v (R.sail P) n ⊓ G.cut v (bare R.B) n = G.cut v (R.piece P) n := by
   filter_upwards [G.base] with n ⟨_,h⟩
   rw [G.cut_bare n (R.narrow hw)]
   exact h.page.event_restrict hw R.le Subset.rfl (named h.sub P) ((R.sail P).desc _)
 
-omit [GeometryAPI] in
 lemma run_piece (hw : R.outer.mass ≤ w) :
     G.run (R.sail P) ⊓ G.run (bare R.B) = G.run (R.piece P) :=
   (G.X.cone.lim_inf ..).symm.trans (G.X.cone.congr (G.eq_piece R P hw))
 
-omit [GeometryAPI] in
 lemma run_le (M N) (hp : M.P = N.P) (hle : M.B ≤ N.B) (hw : N.B.mass ≤ w)
     (ht : ∀ u ∈ Ioc 0 M.B.h, ∀ y, M.test u y → N.test u y) :
     G.run M ≤ G.run N := by
@@ -131,7 +128,6 @@ lemma run_le (M N) (hp : M.P = N.P) (hle : M.B ≤ N.B) (hw : N.B.mass ≤ w)
   exact h.page.event_le hw hle _ (named h.sub N.P) (M.desc _) (N.desc _)
     fun u hu _ _ => ht u hu _
 
-omit [GeometryAPI] in
 lemma brim_le (hw : R.B.mass ≤ w) :
     G.run (brim R.B P R.d) ≤ G.run (R.piece P) :=
   G.run_le _ _ rfl le_rfl hw fun _ hu _ => R.hit_inside hu.2

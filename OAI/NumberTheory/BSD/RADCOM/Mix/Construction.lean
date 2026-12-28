@@ -14,8 +14,6 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.TensorAction
 
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 
-variable [Pen.Laws]
-
 lemma Interpolated.core {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] {a : ℕ}
     (M : Mix T W a) [M.Interpolated] : M.Core where

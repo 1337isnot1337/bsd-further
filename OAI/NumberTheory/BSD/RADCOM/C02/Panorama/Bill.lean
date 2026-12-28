@@ -154,7 +154,7 @@ private lemma ideal0 {R : Type*} [CommRing R] (I : Ideal R) (x) : x ∈ I ^ 0 :=
 lemma powerTag_zero (σ : F →+* K) (b : OAI.NumberTheory.RankCircuits.Band) (x : Desk A α) (f : α → 𝓞 F) :
     PowerTag σ b 0 x f := fun _ _ _ _ => ideal0 _ _
 
-variable [PrismAPI] [IsGalois ℚ F]
+variable [IsGalois ℚ F]
 
 lemma Quiet.gets (o : Office A P) {x : Desk A α} {f : α → 𝓞 F} {N : Finset Base}
     (hf : Quiet x (Fan.chamber N) f) (ht : PowerTag σ b m x f)

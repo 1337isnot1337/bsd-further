@@ -147,9 +147,6 @@ lemma IsAffine.of_basic (h : X.IsAffine) {U : X.Sub} (hu : U.Basic) : U.space.Is
   obtain ⟨_,_,_,rfl⟩ := hu
   exact h.D _
 
-lemma ChartAffine'.V (hs : s ∈ L.sects) : ChartAffine' (L.V hs).ι :=
-  fun U hu => (hu.affine.V (L.comap_mem U.ι hs)).of_iso (U.swapIso (L.V hs))
-
 lemma Sub.Basic.chartAffine {U : X.Sub} (h : U.Basic) : ChartAffine' U.ι :=
   fun V hv => (hv.affine.of_basic (h.pull V.ι)).of_iso (V.swapIso U)
 
@@ -161,9 +158,6 @@ lemma Sub.Basic.admissible [X.Admissible] {U : X.Sub} (h : U.Basic) :
 
 instance Admissible.D [X.Admissible] (hs : s ∈ L.sects) : (L.D hs).space.Admissible :=
   (ChartAffine'.D hs).admissible
-
-instance Admissible.V [X.Admissible] (hs : s ∈ L.sects) : (L.V hs).space.Admissible :=
-  (ChartAffine'.V hs).admissible
 
 lemma Sub.IsChart.inf {U V : X.Sub} (h : U.IsChart) (k : V.Basic) : (U ⊓ V).IsChart :=
   ⟨h.basic.inf k,(h.affine.of_basic (k.pull U.ι)).of_iso (U.infIso V).symm⟩

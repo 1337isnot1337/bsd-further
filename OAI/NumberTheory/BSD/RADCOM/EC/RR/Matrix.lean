@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Complex
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
+import Mathlib.Algebra.Ring.Periodic
 
 /-!
 # Elementary moves on integral width matrices
@@ -39,28 +40,19 @@ private theorem det_step
     [Fintype ι] [DecidableEq ι]
     (j : ι) (M N : Matrix ι ι ℂ) (h : ∀ i k, N i k = M i k + if i = j ∧ k = j then 1 else 0)
     : N.det = M.det + (N.submatrix (Subtype.val : {i // i ≠ j} → ι) Subtype.val).det := by
-  let u : ι → ℂ := fun k => if k = j then 1 else 0
-  have L : N = M.updateRow j (M j + u) := by
-    refine Matrix.ext fun i k => ?_
-    rw [h]
+  have L : N = M.updateRow j (M j + (1 : Matrix ι ι ℂ) j) := by
+    ext i k
     by_cases hi : i = j
-    · subst i; simp [u]
-    · rw [updateRow_ne hi]
-      simp [hi]
-  have R
-      : (M.updateRow j u).submatrix (Subtype.val : {i // i ≠ j} → ι)
-          (Subtype.val : {i // i ≠ j} → ι)
-        = N.submatrix Subtype.val Subtype.val := by
-    refine Matrix.ext fun i k => ?_
-    rw [submatrix_apply, submatrix_apply, updateRow_ne i.prop, h]
-    simp [i.prop]
-  have hx : (M.updateRow j u) j j = 1 := by rw [updateRow_self]; simp [u]
-  have hz : ∀ i, i ≠ j → (M.updateRow j u) j i = 0 := by
-    intro i hi
-    rw [updateRow_self]
-    simp [u, hi]
-  conv_lhs => rw [L]
-  rw [det_updateRow_add, updateRow_eq_self, det_row _ j hz, hx, R, _root_.one_mul]
+    · subst i; simp [h, Matrix.one_apply, eq_comm]
+    · simp [h, hi]
+  conv_lhs => rw [L, det_updateRow_add, updateRow_eq_self]
+  congr 1
+  rw [det_row _ j (fun i hi => by rw [updateRow_self, Matrix.one_apply_ne (Ne.symm hi)]),
+    updateRow_self, Matrix.one_apply_eq, _root_.one_mul]
+  congr 1
+  ext i k
+  rw [submatrix_apply, submatrix_apply, updateRow_ne i.prop, h]
+  simp [i.prop]
 
 private theorem row_sq_apply [DecidableEq ι] (j i k : ι)
     : (unitRow j).sq i k = if i = j ∧ k = j then 1 else 0 := by
@@ -114,9 +106,6 @@ private theorem zsq_zero {j k : ι} (h : k ≠ j) (n : ℤ)
   rw [HMat.mat_int_smul, ← Int.cast_smul_eq_zsmul ℝ, QMat.smul_mul, HMat.mat_sq, QMat.mul_assoc,
     unitRow_mul_unitCol, ite_eq_right (Ne.symm h), QMat.mul_zero, smul_zero]
 
-private theorem sq_zero {j k : ι} (h : k ≠ j) : (unitRow j).sq.mat * unitCol k = 0 := by
-  simpa only [one_smul] using zsq_zero h 1
-
 private theorem shift_pivot {W : HMat ι} (h : W.Integral g c) (j : ι)
     : ∃ n : ℤ, (W + n • (unitRow j).sq) j j = 1 := by
   classical
@@ -128,10 +117,11 @@ private theorem shift_pivot {W : HMat ι} (h : W.Integral g c) (j : ι)
 
 variable [Finite ι]
 
+/-- At a unit pivot the involution subtracts the square of the pivot row
+and restores the unit diagonal entry. -/
 private theorem isolate {W : HMat ι} (h : W.Integral g c) (j : ι) (hj : W j j = 1)
-    : ∃ B : QMat ι ι,
-      B.Integral g c c ∧ B * B = 1 ∧ ((W.pull B) - (unitRow j).sq).mat * unitCol j = 0
-        ∧ ∀ k ≠ j, W.mat * unitCol k = 0 → ((W.pull B) - (unitRow j).sq).mat * unitCol k = 0 := by
+    : ∃ B : QMat ι ι, B.Integral g c c ∧ B * B = 1 ∧
+      W.pull B - (unitRow j).sq = W - (unitRow j * W.mat).sq := by
   classical
   let r := unitRow j * W.mat
   have hp : r * unitCol j = 1 := by
@@ -144,36 +134,28 @@ private theorem isolate {W : HMat ι} (h : W.Integral g c) (j : ι) (hj : W j j 
     rw [QMat.sub_mul, QMat.one_mul, QMat.mul_assoc, QMat.add_mul, hp, unitRow_mul_unitCol_self,
       QMat.mul_add, QMat.mul_one]
     abel
-  refine ⟨B, hB, ?_, ?_, ?_⟩
-  · calc
-      B * B = B - B * unitCol j * (unitRow j + r) := by
-        rw [QMat.mul_assoc]
-        simpa only [QMat.mul_one] using QMat.mul_sub B 1 (unitCol j * (unitRow j + r))
-      _ = 1 := by
-        rw [hb, QMat.neg_mul]
-        dsimp only [B]
-        abel
+  refine ⟨B, hB, ?_, HMat.ext ?_⟩
+  · change B * (1 - unitCol j * (unitRow j + r)) = 1
+    rw [QMat.mul_sub, QMat.mul_one, ← QMat.mul_assoc, hb, QMat.neg_mul]
+    dsimp only [B]
+    abel
   · have hr : r * B = - unitRow j := by
       dsimp only [B]
       rw [QMat.mul_sub, QMat.mul_one, ← QMat.mul_assoc, hp, QMat.one_mul]
       abel
-    have ha := congrArg QMat.adj hr
-    dsimp only [r] at ha
-    rw [adj_mul, adj_mul, W.adj_mat, adj_neg, adj_unitRow, ← QMat.mul_assoc] at ha
-    rw [HMat.mat_sub, QMat.sub_mul, HMat.mat_pull, QMat.mul_assoc, hb, QMat.mul_neg, ha,
-      HMat.mat_sq, QMat.mul_assoc, unitRow_mul_unitCol_self, QMat.mul_one, adj_unitRow, neg_neg,
-      sub_self]
-  · intro k hk hz
-    have hr : r * unitCol k = 0 := by
-      rw [show r = unitRow j * W.mat from rfl, QMat.mul_assoc, hz, QMat.mul_zero]
-    have hk' : B * unitCol k = unitCol k := by
+    have he : B.adj * W.mat = W.mat - (unitRow j + r).adj * r := by
       dsimp only [B]
-      rw [QMat.sub_mul, QMat.one_mul, QMat.mul_assoc, QMat.add_mul, hr, unitRow_mul_unitCol,
-        ite_eq_right (Ne.symm hk), add_zero, QMat.mul_zero, sub_zero]
-    rw [HMat.mat_sub, QMat.sub_mul, sq_zero hk, sub_zero, HMat.mat_pull, QMat.mul_assoc, hk',
-      QMat.mul_assoc, hz, QMat.mul_zero]
+      rw [adj_sub, adj_one, adj_mul, adj_unitCol, QMat.sub_mul, QMat.one_mul, QMat.mul_assoc]
+    have hc : W.mat * unitCol j = r.adj := by
+      dsimp only [r]
+      rw [adj_mul, adj_unitRow, W.adj_mat]
+    rw [HMat.mat_sub, HMat.mat_sub, HMat.mat_pull, he, QMat.sub_mul, QMat.mul_assoc, hr,
+      QMat.mul_neg, adj_add, QMat.add_mul, HMat.mat_sq, HMat.mat_sq]
+    change W.mat * (1 - unitCol j * (unitRow j + r)) - _ - _ = W.mat - r.adj * r
+    rw [QMat.mul_sub, QMat.mul_one, ← QMat.mul_assoc, hc, QMat.mul_add]
+    abel
 
-/-- Induction on integral width matrices: diagonal steps and involutions suffice. -/
+/-- Diagonal steps and involutions suffice for induction on integral width matrices. -/
 public theorem integral_induction
     (P : HMat ι → Prop)
     (zero : P 0) (step : ∀ W : HMat ι, W.Integral g c → ∀ j : ι, P W ↔ P (W + (unitRow j).sq))
@@ -185,15 +167,11 @@ public theorem integral_induction
   let := Fintype.ofFinite ι
   have steps (V : HMat ι) (h : V.Integral g c) (j : ι) (n : ℤ)
       : P V ↔ P (V + n • (unitRow j).sq) := by
-    have s (m : ℤ) : P (V + m • (unitRow j).sq) ↔ P (V + (m + 1) • (unitRow j).sq) := by
-      rw [add_smul, one_smul, ← add_assoc]
-      exact step _ (h.add ((sq_integral j).zsmul _)) _
-    induction n using Int.induction_on with
-    | zero => simp
-    | succ i ih => exact ih.trans (s _)
-    | pred i ih =>
-      refine ih.trans ?_
-      simpa only [sub_add_cancel] using (s (-(i : ℤ) - 1)).symm
+    have per : Function.Periodic (fun m : ℤ => P (V + m • (unitRow j).sq)) 1 := by
+      intro m
+      simpa only [add_smul, one_smul, ← add_assoc] using
+        propext (step _ (h.add ((sq_integral j).zsmul m)) j).symm
+    simpa using (iff_of_eq (per.int_mul_eq n)).symm
   suffices ∀ s : Finset ι, ∀ V : HMat ι,
       V.Integral g c → (∀ k ∉ s, V.mat * unitCol k = 0) → P V from
     this Finset.univ W hW (by simp)
@@ -210,17 +188,20 @@ public theorem integral_induction
     apply (steps V h j n).mpr
     let X := V + n • (unitRow j).sq
     have hx : X.Integral g c := h.add ((sq_integral j).zsmul _)
-    obtain ⟨B, hB, hbb, hj, ho⟩ := isolate hx j hp
+    obtain ⟨B, hB, hbb, corr⟩ := isolate hx j hp
     apply move X hx B hB hbb
     have hy := (hx.pull hB).sub (sq_integral j)
     rw [← sub_add_cancel (X.pull B) (unitRow j).sq, ← step _ hy]
     apply ih _ hy
     intro k hk
+    rw [corr, HMat.mat_sub, QMat.sub_mul, HMat.mat_sq, QMat.mul_assoc]
     by_cases he : k = j
-    · subst k; exact hj
-    apply ho k he
-    dsimp only [X]
-    rw [HMat.mat_add, QMat.add_mul, hz k (by simp [he, hk]), zsq_zero he, add_zero]
+    · subst k
+      rw [← scalar_entry, hp, scalar_one, QMat.mul_one, adj_mul, X.adj_mat, adj_unitRow, sub_self]
+    · have hz' : X.mat * unitCol k = 0 := by
+        dsimp only [X]
+        rw [HMat.mat_add, QMat.add_mul, hz k (by simp [he, hk]), zsq_zero he, add_zero]
+      rw [QMat.mul_assoc, hz', QMat.mul_zero, QMat.mul_zero, sub_zero]
 
 public theorem complexDet_move (W : HMat ι) {B : QMat ι ι} (h : B.Integral g c c) (hbb : B * B = 1)
     : (W.pull B).complexDet = W.complexDet := by

@@ -19,7 +19,8 @@ private lemma int (f : Face ι) : Integrable (fun p => |f (mom ι p)|) μ := by
 
 private lemma fee (f : Face ι) :
     rootTau * (∫ p, |f (mom ι p)| ∂μ) = 2 * ‖dual ι f‖ := by
-  simpa only [dual_inner,rootTau] using Gaussian.abs_projection (dual ι f)
+  simpa only [real_inner_comm (dual ι f),dual_inner,rootTau] using
+    Transcendence.TensorRate.DiagonalPrice.normalized_integral_abs_inner (dual ι f)
 
 private lemma compare (h : Space ι → ℝ) (hi : Integrable h μ) (h0 : ∀ p, 0 ≤ h p)
     (hf : ∀ p, mom ι p ∈ k.cone → f (mom ι p) ≤ h p) :
@@ -54,10 +55,7 @@ lemma rise_quadratic (m : k.carrier ⊆ side f) (g : Face ι) :
       generalize g (mom ι p) = b
       grind
     · intro p mp
-      have e : f (mom ι p) ≤ 0 := by
-        obtain ⟨t,t0,x,mx,w⟩ := mp
-        rw [w,map_smul]
-        exact mul_nonpos_of_nonneg_of_nonpos t0 (m mx)
+      have e := side_cone m mp
       simp only [h, add_apply, sub_apply, abs_of_nonpos e]
       generalize f (mom ι p) = a
       generalize g (mom ι p) = b

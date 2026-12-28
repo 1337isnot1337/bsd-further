@@ -69,13 +69,9 @@ lemma Centered.of_mgf [IsProbabilityMeasure P] (hm : AEMeasurable X P)
 lemma tilted_mgf (P : Measure Ω) (X Y : Ω → ℝ) (t v : ℝ) :
     mgf Y (P.tilted fun ω => t * X ω) v =
       mgf (t • X + v • Y) P 1 / mgf X P t := by
-  conv_lhs => rw [mgf, integral_tilted_mul_eq_mgf]
-  conv_rhs => lhs; rw [mgf]
-  rw [← integral_div]
-  apply integral_congr_ae
-  filter_upwards with ω
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul, exp_add]
-  ring
+  rw [mgf, integral_tilted_mul_eq_mgf]
+  simp only [mgf, Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul, exp_add,
+    div_mul_eq_mul_div, integral_div]
 
 /-- The second moment of the exponential is the MGF at twice the parameter. -/
 private lemma Centered.exp_memLp_two (h : Centered P X) (t : ℝ) :
@@ -93,10 +89,10 @@ private lemma mgf_on_line (hx : Centered P X) (hy : Centered P Y) (t : ℝ) :
     refine eq_univ_of_forall fun v => ?_
     apply (integrable_tilted_iff (hx.exp_int t) (fun ω => exp (v * Y ω))).mpr
     exact (hx.exp_memLp_two t).integrable_mul (hy.exp_memLp_two v)
-  have d : 0 < mgf X P t := mgf_pos (hx.exp_int t)
+  -- Factor t out of tX + (ts)Y to recover the MGF along the line.
   have e (s : ℝ) : mgf (X + s • Y) P t = mgf Y Q (t * s) * mgf X P t := by
-    rw [tilted_mgf, div_mul_cancel₀ _ d.ne']
-    simp only [mgf, Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul, mul_add, mul_assoc]
+    rw [tilted_mgf, mul_smul, ← smul_add, mgf_smul_left, mul_one,
+      div_mul_cancel₀ _ (mgf_pos (hx.exp_int t)).ne']
   simp_rw [e]
   intro s _
   apply AnalyticAt.mul _ analyticAt_const

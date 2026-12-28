@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Cash
 public import OAI.NumberTheory.HeckeWeil.T.Core.Times
 import OAI.NumberTheory.HeckeWeil.T.Norm.Scalar
+import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
 /-!
 # Tile expansion
@@ -50,40 +51,8 @@ private lemma fits [NumberField K] [Ports K]
 /-- Price bound, required only on nonzero tensors. -/
 def AtMost (p : Price K S) (x : Obj K S) (b : ℝ) : Prop := x ≠ 0 → p x ≤ b
 
-variable {p : Price K S} {x : Obj K S} {b : ℝ}
-  {I : Type} [Finite I] {L : Layout S X} {g : I → S}
+variable {L : Layout S X}
 
-lemma AtMost.prod {x : Y → Obj K S} {b : Y → ℝ} (h : ∀ i, AtMost p (x i) (b i)) :
-    AtMost p (∏ i, x i) (∑ i, b i) := by
-  intro hn
-  exact (p.prod_le _ _).trans
-    (Finset.sum_le_sum fun i hi => h i (Finset.prod_ne_zero_iff.mp hn i hi))
-
-lemma AtMost.pi {n : ℕ} {v : Fin n → X → K} {b : Fin n → ℝ}
-    (h : ∀ i, AtMost p (Raw.of L (v i)).obj (b i)) :
-    AtMost p (Raw.of (L.pow n) (tpi v)).obj (∑ i, b i) := by
-  change AtMost p (Raw.pi (fun i => Raw.of L (v i))).obj _
-  rw [Raw.pi_obj]
-  exact prod h
-
-variable [Laws]
-
-lemma AtMost.sum (hg : L.supp ⊆ Set.range g)
-    {v : Y → X → K} (h : ∀ i, AtMost p (Raw.of L (v i)).obj b) :
-    AtMost p (Raw.of L (∑ i, v i)).obj (b + p.width g * bits Y) := by
-  intro hn
-  obtain ⟨i, hi⟩ : ∃ i, (Raw.of L (v i)).obj ≠ 0 := by
-    by_contra! he
-    exact hn (Raw.obj_zero.mpr (Finset.sum_eq_zero fun i _ => Raw.obj_zero.mp (he i)))
-  have : Nonempty Y := ⟨i⟩
-  obtain ⟨j, hj⟩ := Laws.summation p L v g hg
-  refine hj.trans (add_le_add_left ?_ _)
-  by_cases e : (Raw.of L (v j)).obj = 0
-  · rw [e, p.zero]
-    exact (p.nonneg _).trans (h i hi)
-  · exact h j e
-
-omit [Laws] in
 private lemma tally {n : ℕ} (f : Fin n → Y) (j : Y → ℤ) :
     ∑ i, j (f i) = ∑ y, ((wordType f y).val : ℤ) * j y := by
   rw [← Fintype.sum_fiberwise f]
@@ -160,12 +129,20 @@ theorem Bond.columns [NumberField K] [Ports K]
     linarith only [mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left low (add_nonneg C.c_nonneg C.c_nonneg)) l.le]
   · intro hn k
-    have each (f : F) : AtMost (P.price k) (Raw.of (L.pow n) (word f.val)).obj
-        (n * (b k - (P.price k).width g * bits (J t)) - P.slope k * wt r) := by
-      simpa only [Finset.sum_sub_distrib, ← Finset.mul_sum, wt_eq f,
-        Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-        mul_sub, mul_left_comm ((P.price k).width g) (n : ℝ)] using AtMost.pi (fun i => (e (f.val i)).2 k)
-    have est := AtMost.sum ((L.supp_pow n).trans hg) each hn
-    linarith only [est, mul_le_mul_of_nonneg_left low ((P.price k).width_nonneg g)]
+    -- Price one live word in this histogram. Its factors must all be live.
+    have : Nonempty F := by
+      by_contra! he
+      exact hn (Raw.obj_zero.mpr (by simp))
+    obtain ⟨f, live, price⟩ := (P.price k).sum_hit (L.pow n) (fun f : F => word f.val)
+      g ((L.supp_pow n).trans hg) hn
+    let a i := (Raw.of L (w (f.val i))).obj
+    have eq : (Raw.of (L.pow n) (word f.val)).obj = ∏ i, a i :=
+      Raw.pi_obj (fun i => Raw.of L (w (f.val i)))
+    rw [eq] at live price
+    have cost := ((P.price k).prod_le Finset.univ a).trans (Finset.sum_le_sum fun i hi =>
+      (e (f.val i)).2 k (Finset.prod_ne_zero_iff.mp live i hi))
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, wt_eq f, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at cost
+    linarith only [price, cost, mul_le_mul_of_nonneg_left low ((P.price k).width_nonneg g)]
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.PlaceGrid

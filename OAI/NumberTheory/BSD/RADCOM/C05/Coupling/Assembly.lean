@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Theorem
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Iteration
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCatService
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
@@ -60,7 +60,7 @@ variable
   [C.Compatible KB]
 variable {W : World T C} [W.Good]
 
-variable [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+variable [MRP.RecordEstimate] [MRP.RecordSelection]
 
 private theorem of_world
     [C.Complete] [C.Catalytic]
@@ -87,7 +87,6 @@ private theorem of_world
   apply CanExtend.of_up (V := V)
   exact PairData.collapse ⟨_, _, _, _, hp, _, ha⟩ hs ht h
 
-variable [WallFreezeTheory]
 variable {pool : Set ℕ} {k : Kinds} {D₀ : ℕ → ℕ}
 
 private theorem of_two

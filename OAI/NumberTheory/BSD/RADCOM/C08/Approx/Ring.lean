@@ -163,43 +163,8 @@ theorem commute_idem
   unfold IsIdempotentElem
   rw [mul_assoc, cross hc.symm, tail ha, hb.eq]
 
-/-- Rank additivity on block-diagonal operators, two blocks. -/
-theorem rk_add_split
-    (f g l r : R) (lf : l * f = f) (lg : l * g = 0) (fr : f * r = f) (gr : g * r = 0)
-    : rk (f + g) = rk f + rk g := by
-  have h₁ : l * (f + g) = f := by rw [mul_add, lf, lg, add_zero]
-  have h₂ : (f + g) * (1 - r) = g := by
-    rw [mul_sub, mul_one, add_mul, fr, gr, add_zero, add_sub_cancel_left]
-  apply le_antisymm (Lab.add_le _ _)
-  simpa only [h₁, h₂] using Lab.ker_le (f + g) l (1 - r) (by rw [h₂, lg])
-
 section
 variable {I : Type*} {c : I → R}
-
-theorem rk_sum_split
-    (w : Finset I)
-    (f c : I → R) (lf : ∀ i, c i * f i = f i) (lg : ∀ ⦃i j⦄, i ≠ j → c i * f j = 0)
-    (fr : ∀ i, f i * c i = f i) (gr : ∀ ⦃i j⦄, i ≠ j → f i * c j = 0)
-    : rk (∑ i ∈ w, f i) = ∑ i ∈ w, rk (f i) := by
-  classical
-  induction w using Finset.induction_on with
-  | empty => simp
-  | @insert i w hi ih =>
-    simp only [Finset.sum_insert hi]
-    rw [← ih]
-    apply rk_add_split _ _ (c i) (c i) (lf i) _ (fr i)
-    all_goals first | rw [Finset.sum_mul] | rw [Finset.mul_sum]
-    · exact Finset.sum_eq_zero fun j hj => gr (by rintro rfl; contradiction)
-    · exact Finset.sum_eq_zero fun j hj => lg (by rintro rfl; contradiction)
-
-theorem rk_sum_blocks
-    (w : Finset I) (hc : OrthogonalIdempotents c) (f : I → R) (h : ∀ i, Commute (c i) (f i))
-    : rk (∑ i ∈ w, c i * f i) = ∑ i ∈ w, rk (c i * f i) := by
-  apply rk_sum_split _ _ c
-  · exact fun i => tail (hc.idem i) _
-  · exact fun _ _ ne => tail_zero (hc.ortho ne) _
-  · intro i; rw [(h i).eq, mul_assoc, (hc.idem i).eq]
-  · intro i j ne; rw [(h i).eq, mul_assoc, hc.ortho ne, mul_zero]
 
 variable [Fintype I]
 
@@ -210,54 +175,6 @@ theorem cell_sum (hc : CompleteOrthogonalIdempotents c) (f : I → R) (i : I)
   · exact tail (hc.idem i) _
   · exact fun j ne => tail_zero (hc.ortho ne.symm) _
 
-/-- Computing a block on one cell via a proxy value. -/
-structure As (cell f v : R) : Prop where
-  eq : cell * f = cell * v
-  comm : Commute cell v
-
-omit [Lab R] in
-theorem as_sum (hc : CompleteOrthogonalIdempotents c) (f : I → R) (i : I) (h : Commute (c i) (f i))
-    : As (c i) (∑ j, c j * f j) (f i) :=
-  ⟨cell_sum hc f i, h⟩
-
-omit [Lab R] in
-theorem sum_of_as (hc : CompleteOrthogonalIdempotents c) (v : I → R) (h : ∀ i, As (c i) f (v i))
-    : ∑ i, c i * v i = f :=
-  calc
-    _ = ∑ i, c i * f := Finset.sum_congr rfl fun i _ => (h i).eq.symm
-    _ = _ := by rw [← Finset.sum_mul, hc.complete, one_mul]
-
-theorem rk_of_as (hc : CompleteOrthogonalIdempotents c) (v : I → R) (h : ∀ i, As (c i) f (v i))
-    : rk f = ∑ i, rk (c i * v i) := by
-  rw [← sum_of_as hc v h]
-  exact rk_sum_blocks _ hc.toOrthogonalIdempotents _ (fun i => (h i).comm)
-
 end
-
-namespace As
-variable {p v w : R}
-omit [Lab R]
-
-theorem refl (h : Commute p f) : As p f f := ⟨rfl, h⟩
-
-theorem mul (hf : As p f v) (hg : As p g w) : As p (f * g) (v * w) := by
-  refine ⟨?_, hf.comm.mul_right hg.comm⟩
-  rw [tail hf.eq, hf.comm.eq, mul_assoc, hg.eq, cross hf.comm]
-
-theorem sub (hf : As p f v) (hg : As p g w) : As p (f - g) (v - w) := by
-  refine ⟨?_, hf.comm.sub_right hg.comm⟩
-  rw [mul_sub, mul_sub, hf.eq, hg.eq]
-
-end As
-
-/-- Uniform random selector formula. -/
-theorem Cells.rk_of_as
-    {I : Type*} [Fintype I]
-    {j : ℕ} (C : Cells R I j)
-    (v : I → R) (h : ∀ i, As (C.cell i) f (v i)) (hv : ∀ i, On {j}ᶜ (v i))
-    : rk f = (Fintype.card I : ℝ)⁻¹ * ∑ i, rk (v i) := by
-  rw [Approx.rk_of_as C.meas v h, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [(C.loc i).rk_mul (hv i) disjoint_compl_right, C.mass]
 
 end OAI.NumberTheory.BSD.RADCOM.C08.Approx

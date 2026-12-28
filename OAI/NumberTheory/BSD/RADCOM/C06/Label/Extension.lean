@@ -130,41 +130,26 @@ lemma meas {s} (hs : s ∈ A) : MeasurableSet s := by
   rw [← h.gen]
   exact GenerateMeasurable.basic _ hs
 
-omit [MetricSpace R] in
-private lemma dense (μ : Measure α) [IsFiniteMeasure μ] :
-    Dense {s : MeasuredSets μ | s.1 ∈ A} := by
-  rw [EMetric.dense_iff]
-  intro s r hr
-  obtain ⟨t, ht, hd⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing
-    (μ := μ) h.alg.isSetRing
-    ⟨{univ}, countable_singleton _, singleton_subset_iff.mpr h.alg.univ_mem, by simp⟩
-    h.gen.symm s.2 hr
-  exact ⟨⟨t, h.meas ht⟩, hd, ht⟩
-
 variable [RankedRing R]
-
-private lemma exists_continuous [CompleteSpace R]
-    (μ : Measure α) [IsFiniteMeasure μ]
-    (hm : ∀ s ∈ A, μ s = ENNReal.ofReal (rr (e s))) :
-    ∃ f : MeasuredSets μ → R, Continuous f ∧ (∀ s, s.1 ∈ A → f s = e s.1) := by
-  let d := {s : MeasuredSets μ | s.1 ∈ A}
-  let f : d → R := fun s ↦ e s.val.1
-  have hl : LipschitzWith 1 f := by
-    refine .of_edist_le fun s t ↦ ?_
-    rw [edist_dist]
-    change ENNReal.ofReal (dist (e _) (e _)) ≤ μ (s.val.1 ∆ t.val.1)
-    rw [h.dist_eq s.property t.property, hm]
-    exact h.alg.union_mem (h.alg.sdiff_mem s.property t.property) (h.alg.sdiff_mem t.property s.property)
-  have hd : Dense d := h.dense μ
-  exact ⟨_, (hd.uniformContinuous_extend hl.uniformContinuous).continuous,
-    fun s hs ↦ hd.extend_eq hl.continuous ⟨s, hs⟩⟩
 
 lemma exists_of_law [CompleteSpace R] (μ : Measure α)
     (hm : ∀ s ∈ A, μ s = ENNReal.ofReal (rr (e s))) :
     ∃ L : Label R α, L.law = μ ∧ ∀ s ∈ A, L.event s = e s := by
   have : IsFiniteMeasure μ := ⟨(hm _ h.alg.univ_mem).trans_lt ENNReal.ofReal_lt_top⟩
-  have hd := h.dense μ
-  obtain ⟨f, cf, ef⟩ := h.exists_continuous μ hm
+  let d := {s : MeasuredSets μ | s.1 ∈ A}
+  have hd : Dense d := dense_of_generateFrom_isSetRing (μ := μ) h.alg.isSetRing
+    ⟨{univ}, countable_singleton _, singleton_subset_iff.mpr h.alg.univ_mem, by simp⟩ h.gen.symm
+  -- Rank identifies the symmetric difference distance on generators.
+  let g : d → R := fun s ↦ e s.val.1
+  have hg : Isometry g := by
+    intro s t
+    rw [edist_dist]
+    change ENNReal.ofReal (dist (e _) (e _)) = μ (s.val.1 ∆ t.val.1)
+    rw [h.dist_eq s.property t.property, hm]
+    exact h.alg.union_mem (h.alg.sdiff_mem s.property t.property) (h.alg.sdiff_mem t.property s.property)
+  let f := hd.extend g
+  have cf : Continuous f := (hd.uniformContinuous_extend hg.uniformContinuous).continuous
+  have ef (s : MeasuredSets μ) (hs : s.1 ∈ A) : f s = e s.1 := hd.extend_eq hg.continuous ⟨s, hs⟩
   have fc (s) : f (mc s) = 1 - f s :=
     congrFun (Continuous.ext_on hd (cf.comp cont_mc) (continuous_const.sub cf)
       (fun t ht ↦ (ef _ (h.alg.compl_mem ht)).trans

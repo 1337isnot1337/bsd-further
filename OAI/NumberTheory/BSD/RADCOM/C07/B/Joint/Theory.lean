@@ -6,11 +6,12 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Linear
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Exterior pencil products via a right action
 
-Completes `JointTheory`. As for ordinary exterior products
+As for ordinary exterior products
 (`OAI.NumberTheory.BSD.RADCOM.Pencil.Product`), knit the two families of slice pens on the grid,
 then extend exactly to its upper hull. For restriction pens acted on by
 neutrals, the action is exact separately; no extra compatibility is
@@ -48,7 +49,7 @@ private theorem matching (hd : Disjoint F.supp G.supp) :
     simp only [actL_map, actR_map]
     rwₒ [← a.comp_star_comp, ← a.comp_star_comp, id_comp, id_comp, comp_id, comp_id]
 
-private theorem action [T.Laws] [Pen.Laws]
+private theorem action [T.Laws]
     [N.Rectangle] [N.PureRects]
     [R.Linear KB] [N.Linear KB] [N.Compatible KB] [a.forget.Linear KB]
     (hf : F.Fine) (hg : G.Fine) (hd : Disjoint F.supp G.supp) :
@@ -76,25 +77,38 @@ end
 private lemma fine {T : Tower} {C : Sheet} [C.Linear KB] {F : Pen T C} {s} (h : F.PD s) :
     F.Fine := ⟨h.ex, h.linear, h.nonempty⟩
 
-public theorem jointTheory [Pen.Laws] : JointTheory where
-  action hf hg hd := action _ hf hg hd
-  joint {T} _ _ _ {W} _ {P} _ {h v y z} hv hd := by
-    have hm := W.marker_pd T z
-    have hn : (W.marker T z).All W.Neutral :=
-      fun _ hu => W.neutral_horiz _ ((hm.mem_iff).mp hu)
-    have hn' : (W.nmarker T z).PD z := hm.narrow hn
-    have hv' := hv.pd
-    obtain ⟨f, p⟩ := action (W.ract P) (fine hv') (fine hn')
-      (by rwa [hv'.supp, hn'.supp])
-    have j : (v.joint z).PD (y ∪ z) := by
-      unfold joint
-      refine ⟨f.ex, f.linear, ?_, ?_⟩
-      · rw [p.supp, hv'.supp, hn'.supp]
-      · rw [p.dom, hv'.supp, hn'.supp, hv'.dom, hn'.dom, hull_boxDom_pdDom hd]
-    refine ⟨j, p, fun i => j.pushT (W.vertex P i), fun B w => ?_⟩
-    have p' := p.push (W.vertex P (.slot B w)) (W.C.narrowIncl W.Neutral)
-      (W.ob_vertex_star P _) (W.arr_vertex_star P _)
-    exact ⟨p'.restrict rfl rfl Set.Subset.rfl Set.Subset.rfl (EqOn.refl ..)
-      hn.push_narrow.symm, p'.dom⟩
+/-- General product via action on restrictions. -/
+public theorem product_action
+    {T : Tower} [T.Laws]
+    {W : Coh} [W.Coords]
+    {P : GoodSet} [W.RRegular P]
+    {F : Pen T (W.R P)} {G : Pen T W.N} (hf : F.Fine) (hg : G.Fine) (hd : Disjoint F.supp G.supp)
+    : (F.prodAct G (W.ract P)).Fine ∧ (F.prodAct G (W.ract P)).ProductAct F G (W.ract P) :=
+  action _ hf hg hd
+
+/-- Vertical markers with horizontal markers. -/
+public theorem Actions.jointLaw
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords]
+    {P : GoodSet} [W.RRegular P]
+    {h : Color} {v : VMark T h W P} {y z : Finset ℕ} (hv : v.Actions y) (hd : Disjoint y z)
+    : v.JointLaw y z := by
+  have hm := W.marker_pd T z
+  have hn : (W.marker T z).All W.Neutral :=
+    fun _ hu => W.neutral_horiz _ ((hm.mem_iff).mp hu)
+  have hn' : (W.nmarker T z).PD z := hm.narrow hn
+  have hv' := hv.pd
+  obtain ⟨f, p⟩ := action (W.ract P) (fine hv') (fine hn')
+    (by rwa [hv'.supp, hn'.supp])
+  have j : (v.joint z).PD (y ∪ z) := by
+    unfold joint
+    refine ⟨f.ex, f.linear, ?_, ?_⟩
+    · rw [p.supp, hv'.supp, hn'.supp]
+    · rw [p.dom, hv'.supp, hn'.supp, hv'.dom, hn'.dom, hull_boxDom_pdDom hd]
+  refine ⟨j, p, fun i => j.pushT (W.vertex P i), fun B w => ?_⟩
+  have p' := p.push (W.vertex P (.slot B w)) (W.C.narrowIncl W.Neutral)
+    (W.ob_vertex_star P _) (W.arr_vertex_star P _)
+  exact ⟨p'.restrict rfl rfl Set.Subset.rfl Set.Subset.rfl (EqOn.refl ..)
+    hn.push_narrow.symm, p'.dom⟩
 
 end OAI.NumberTheory.BSD.RADCOM.VMark

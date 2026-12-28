@@ -52,28 +52,20 @@ lemma chart_mono {N M : ℕ} (h : N ∣ M) : chart N ≤ chart M := by
 
 lemma chart_cover {s : Series} (hs : s ∈ chart 0) :
     ∃ N : ℕ, 0 < N ∧ s ∈ chart N := by
-  unfold chart at hs
-  induction hs using IntermediateField.adjoin_induction with
-  | mem s h =>
-      obtain ⟨m, hm, _, h⟩ := h
-      exact ⟨m, NeZero.pos m, IntermediateField.subset_adjoin _ _
-        (show s ∈ palette m from ⟨m, hm, dvd_rfl, h⟩)⟩
-  | algebraMap x => exact ⟨1, Nat.one_pos, (chart 1).algebraMap_mem x⟩
-  | inv x _ ih =>
-      obtain ⟨m, hm, hx⟩ := ih
-      exact ⟨m, hm, inv_mem hx⟩
-  | add x y _ _ ih jh =>
-      obtain ⟨m, hm, hx⟩ := ih
-      obtain ⟨n, hn, hy⟩ := jh
-      refine ⟨m*n, Nat.mul_pos hm hn, add_mem ?_ ?_⟩
-      · exact chart_mono (dvd_mul_right ..) hx
-      · exact chart_mono (dvd_mul_left ..) hy
-  | mul x y _ _ ih jh =>
-      obtain ⟨m, hm, hx⟩ := ih
-      obtain ⟨n, hn, hy⟩ := jh
-      refine ⟨m*n, Nat.mul_pos hm hn, mul_mem ?_ ?_⟩
-      · exact chart_mono (dvd_mul_right ..) hx
-      · exact chart_mono (dvd_mul_left ..) hy
+  let K (n : {n : ℕ // 0 < n}) := chart n.val
+  have dir : Directed (· ≤ ·) K := fun i j =>
+    ⟨⟨i.val*j.val, Nat.mul_pos i.2 j.2⟩,
+      chart_mono (dvd_mul_right ..), chart_mono (dvd_mul_left ..)⟩
+  have le : chart 0 ≤ ⨆ n, K n := by
+    refine IntermediateField.adjoin_le_iff.mpr ?_
+    rintro t ⟨n, hn, -, h⟩
+    exact le_iSup K ⟨n, NeZero.pos n⟩ (IntermediateField.subset_adjoin ℂ _
+      (show t ∈ palette n from ⟨n, hn, dvd_rfl, h⟩))
+  have hs' := le hs
+  let : Nonempty {n : ℕ // 0 < n} := ⟨⟨1, Nat.one_pos⟩⟩
+  rw [← SetLike.mem_coe, IntermediateField.coe_iSup_of_directed dir, Set.mem_iUnion] at hs'
+  obtain ⟨n, hn⟩ := hs'
+  exact ⟨n, n.2, hn⟩
 
 /-- Seal expensive data; equal to its input by theorem, not definitionally. -/
 opaque stopDeltaWithEq {α : Sort*} (x : α) : {y : α // y = x} := ⟨x, rfl⟩

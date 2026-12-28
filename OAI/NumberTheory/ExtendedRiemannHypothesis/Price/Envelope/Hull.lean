@@ -59,15 +59,21 @@ lemma hull_sum_le {I : Type*} (s : Finset I) (x : I → A) :
   Finset.apply_prod_le_sum_apply (α := Multiplicative A) (f := fun i => .ofAdd (x i)) s
     (fun x => hull f x.toAdd) (hull_zero hf).le (fun _ _ => hull_add_le hf ..)
 
-lemma hull_map_le_mul (hg : ∀ y, 0 ≤ g y) (e : A →+ B) {r : ℝ}
-    (hr : 0 ≤ r) (h : ∀ x, g (e x) ≤ r * f x) (x : A) :
+/-- To bound an additive map on hulls, it suffices to bound the target hull
+by the original cost on each input. This lets us take hulls one variable at a time. -/
+lemma hull_map_le_mul_of_bound (hg : ∀ y, 0 ≤ g y) (e : A →+ B) {r : ℝ}
+    (hr : 0 ≤ r) (h : ∀ x, hull g (e x) ≤ r * f x) (x : A) :
     hull g (e x) ≤ r * hull f x := by
   apply ((hull_glb hf _).mul_left hr).2
   rintro _ ⟨_, ⟨I, _, y, rfl, rfl⟩, rfl⟩
   dsimp only
   rw [map_sum, Finset.mul_sum]
-  exact (hull_sum_le hg ..).trans <| Finset.sum_le_sum fun _ _ =>
-    (hull_le hg _).trans (h _)
+  exact (hull_sum_le hg ..).trans (Finset.sum_le_sum fun _ _ => h _)
+
+lemma hull_map_le_mul (hg : ∀ y, 0 ≤ g y) (e : A →+ B) {r : ℝ}
+    (hr : 0 ≤ r) (h : ∀ x, g (e x) ≤ r * f x) (x : A) :
+    hull g (e x) ≤ r * hull f x :=
+  hull_map_le_mul_of_bound hf hg e hr (fun y => (hull_le hg _).trans (h y)) x
 
 lemma hull_map_le (hg : ∀ y, 0 ≤ g y) (e : A →+ B)
     (h : ∀ x, g (e x) ≤ f x) (x : A) :

@@ -138,7 +138,6 @@ theorem Strong.step
   exact ((h'.iterate V ha hz n hy).smul p).add ((h'.iterate V ha hz n hw).smul q)
 
 theorem vertical
-    [Steps]
     (grid : Grid S B) (V : Pair a s t) (ha : Shift S B a) (hz : Shift S B z.deg)
     (ex : G.ExactUpTo (hull S B) (z * s)) (base : ∀ u ∈ B, G.Good z a s t u)
     : ∀ u ∈ hull S B, G.Good z a s t u := by
@@ -160,8 +159,6 @@ structure Basic (G : Grading T S M) (B : Set (HMat ℕ)) (a : HMat ℕ) (s t : O
     extends Pair a s t where
   shift : Shift S B a
   surj (u : HMat ℕ) : u ∈ B → ∀ x : M, G.Here (u + a + a) x → Hit s t x
-
-variable [Steps]
 
 theorem Basic.descend
     (h : G.Basic B a s t) (grid : Grid S B) (hz : Shift S B z.deg)

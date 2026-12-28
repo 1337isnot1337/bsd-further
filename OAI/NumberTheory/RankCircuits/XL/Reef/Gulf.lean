@@ -5,6 +5,7 @@ public import OAI.NumberTheory.RankCircuits.XL.Reef.Probe
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Reduction
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
 public import OAI.Algebra.Order.MultiplicationBounds
+import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 
 @[expose] public section
 noncomputable section
@@ -142,12 +143,12 @@ private lemma link [E.IsElliptic] (h : Hosts E W) :
   congr 2
   exact DFunLike.ext _ _ (fun x => (via_loc q g x).symm)
 
-lemma Realizes.buoy [Geometry] [E.IsElliptic] (r : Realizes E V) (h : Hosts E W)
+lemma Realizes.buoy [E.IsElliptic] (r : Realizes E V) (h : Hosts E W)
     (hp : 2 < p.val) (hn : q ≠ p) : Nonempty (Buoy W V) := by
   obtain ⟨f,hf,ha⟩ := link h
   obtain ⟨r⟩ := r
   have := h.gulf_elliptic
-  refine ⟨⟨r.push (Geometry.fibrous _) (Geometry.fibrous _) f hf,hp,hn,fun g k v => ?_⟩⟩
+  refine ⟨⟨r.push (fibrous _) (fibrous _) f hf,hp,hn,fun g k v => ?_⟩⟩
   exact (ha g _).trans (congrArg f (r.action _ k v))
 
 namespace Buoy

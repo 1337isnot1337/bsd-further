@@ -73,8 +73,7 @@ public lemma reflect [Finite A] [Nonempty A] (P : Page A Y q) (f : X → Y) (hz 
       exact P.dist_le_info hr hs
   }, fun hr => read hr⟩
 
-public lemma displ_eq [StrikeAPI] [LawTheory X] [LawTheory Y]
-    {x x' : X} {y y' : Y} (h : ∀ t, call x x' t = call y y' t) :
+public lemma displ_eq {x x' : X} {y y' : Y} (h : ∀ t, call x x' t = call y y' t) :
     displ x x' = displ y y' :=
   displ_unique (displ_int ..) (fun t => (h t).trans (displ_call ..).symm)
 

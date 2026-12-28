@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Displ
@@ -24,7 +25,7 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 
-attribute [local instance] displAPI IndicatorObj.intrinsic
+attribute [local instance] IndicatorObj.intrinsic
 
 variable {X : Type*} [BTCone X] {x y : X} {t r : ℝ}
 

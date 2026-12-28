@@ -58,7 +58,7 @@ private lemma AlmostCheap.clear [V.Metric]
 end
 
 variable [W.Core] [V.Core] [W.Linear KB] [V.Linear KB]
-variable {T : OAI.NumberTheory.BSD.RADCOM.Tower} [T.Laws] [Pen.Steps]
+variable {T : OAI.NumberTheory.BSD.RADCOM.Tower} [T.Laws]
 
 open Pen in
 public lemma Clearing.limit

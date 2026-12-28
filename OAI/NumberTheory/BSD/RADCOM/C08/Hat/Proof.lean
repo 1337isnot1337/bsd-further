@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Section
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
 import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Cross
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Stable
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
@@ -64,8 +64,7 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
 set_option linter.unusedSectionVars false
 
-variable [ST.UpgradeService] [InputThm] [C08.PhasePriceTheory]
-  {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
+variable {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
   {F : PhaseRF W S G} (h : F.HatBase R) {B : Box} {L M : Profile G}
@@ -283,14 +282,14 @@ theorem law : F.HatLaw R where
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF.HatBase
 
-namespace OAI.NumberTheory.BSD.RADCOM.Renew
-open PhaseRF Coh
+namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
-public theorem hatTheory [ST.UpgradeService]
-    [InputThm] [C08.PhasePriceTheory] : HatTheory where
-  law h := by
-    let := Rotation.rotor_law h.rotation_haar
-    let := h.hasTapes
-    exact HatBase.law h
+public theorem Ready.hats
+    {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
+    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Ready R)
+    : F.HatLaw R := by
+  let := Rotation.rotor_law h.rotation_haar
+  let := h.hasTapes
+  exact HatBase.law h
 
-end OAI.NumberTheory.BSD.RADCOM.Renew
+end OAI.NumberTheory.BSD.RADCOM.PhaseRF

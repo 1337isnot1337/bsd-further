@@ -3,10 +3,11 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Price
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Diagonal
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Reduction
 
 /-!
 # Trial moments
@@ -28,7 +29,6 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
-  [FrameLaw] [Pen.Laws] [VMark.PECTheory]
   {a b : Ask} {A : Box}
 
 theorem binds_left (A a b) : (clip A (two a b)).Binds a.t.y :=
@@ -61,14 +61,12 @@ theorem add_twist
     have n : (QMat.unitRow j) x y ≠ 0 := by simpa using g
     exact QMat.cols_unitRow hj n
 
-variable [VMark.TwoPair]
-
 theorem diamond (ha : a.Live L.B D) (hb : b.Live L.B D) (hne : a.t ≠ b.t) (c : A ≤ L.B)
     : Diamond a.t b.t (k.scale L D (clip A (two a b)) ∅) (L.fieldPt D) := by
   have x : Small L.B D (clip A (two a b)) := .inf (.inf (.cone ha) (.cone hb)) (.box c)
   intro z hz
   have v :=
-    VMark.TwoPair.vanish h.ready.toStrong k.good h.room h.plays.batchPair_valid (batchPair_signed _)
+    SecondDiff.two_pair_vanish h.ready.toStrong k.good h.room h.plays.batchPair_valid (batchPair_signed _)
       x.valid (binds_left ..) (binds_right ..) (mt (h.compat.y_inj ha.mem hb.mem) hne)
       (a.t.ey.trans b.t.ey.symm)
       (fun _ => rfl)
@@ -87,9 +85,7 @@ theorem diamond (ha : a.Live L.B D) (hb : b.Live L.B D) (hne : a.t ≠ b.t) (c :
 
 end Active
 
-variable [Coh.HJetAPI] [LoomTheory] [GramTheory] [VMark.TwoPair]
-
-public theorem short [CostTheory] [PacketRF.Pricing] (k : Kit T W P) :
+public theorem short (k : Kit T W P) :
     k.engine.Short k.ready where
   one {a L} h ha := by
     change k.Active L {a.t} at h

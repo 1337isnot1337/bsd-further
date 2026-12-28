@@ -47,7 +47,7 @@ variable [Fact (0 < s)]
 
 variable (K)
 
-lemma slab : FloorAt K s := @floorAt groundFloor K _ _ s Fact.out
+lemma slab : FloorAt K s := floorAt K Fact.out
 
 lemma room_light : IsFiniteMeasure (room K s) := (slab K s).light
 lemma room_open : (room K s).IsOpenPosMeasure := (slab K s).openPos

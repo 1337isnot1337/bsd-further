@@ -35,7 +35,7 @@ public lemma Resolves.mul {C : Sheet} [C.Tensor] {A A' : C.Ob}
     rw [Resolves.sum_prod, id_mul, ← hf.sum, ← hg.sum, sumAll_mul hf.typed ⟨rfl, rfl⟩]
     exact sumAll_congr _ _ fun i => (mul_sumAll (hf.typed i) hg.typed).symm
 
-variable [BackAPI] {W : Coh} [W.Zonal]
+variable {W : Coh} [W.Zonal]
 
 public lemma red_mul (A B : W.C.Ob) : red W (A * B) = red W A * red W B := by
   unfold red Place.bred
@@ -56,7 +56,6 @@ private lemma zone_on (s : Zone none) (A : W.C.Ob) :
     zone s A :ₒ red W A ⟶ red W A := by
   unfold zone; have := W.project_on s (red W A).front; wt
 
-omit [BackAPI] in
 private lemma red_local (A : W.C.Ob) : (W.place none).Local (red W A).front := by
   rw [red, Place.front_bred]
   exact Place.local_red _ (by norm_num) _

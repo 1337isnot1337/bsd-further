@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Vertical
 
 /-!
 # The cables of a vertical pin
@@ -20,7 +21,7 @@ of the vertical pen, reduced. It has linear length by full-system
 determinant scaling on the diagonal. Crossings and local masks are
 cable maps: each step is a reduced mask-compatible RF morphism.
 The depth-one packet cable at larger widths is represented via
-`VMark.VerticalTheory`: use the quotient by the specialization of
+`VMark.PacketCuts`: use the quotient by the specialization of
 the packet cut (on the packet tail), slicing at the same frozen
 widths. These supply exactly `Strung` in the shuttle assembly.
 -/
@@ -141,7 +142,7 @@ lemma sliced_sound {F : Pen T W.C} (hex : F.Ex) (hl : F.Linear) (hs : F.supp = s
     exact ⟨_, Cable.rep_fromPen ⟨hex.slice sub _, hl.slice _ _, _, n e⟩ rfl n⟩
   all := f
 
-lemma sound [EvalFlatTheory] (B) :
+lemma sound (B) :
     (s.cable B).Sound (Γ.place.Flat Γ.d) {s.y} 0 := by
   have d := h.prep.vertical_pd B s.w
   have f := s.v.vertical_bun B s.w
@@ -167,7 +168,7 @@ lemma sliced_hom {s : Γ.Pin} {F G : Pen T W.C} {a D} (ha : F.HomOn G a D)
       rw [s.width_step' (by simpa using hi)]
       exact (Arr.id_comp (ha.on (m hc)).tgt).trans (Arr.comp_id (ha.on (m hc)).src).symm
 
-variable [EvalFlatTheory] [VMark.VerticalTheory] [W.TorComplete]
+variable [W.TorComplete]
 
 lemma packet (B g) : ∃ Q : Cable T W.C,
     Q.Sound (Γ.place.Flat Γ.d) {s.y} 1 ∧ (s.cable B).Hom Q 1 (s.proj B g) := by
@@ -207,7 +208,7 @@ lemma strung : s.Strung where
 
 end Valid
 
-public theorem hasShuttle [EvalFlatTheory] [VMark.VerticalTheory] [W.TorComplete]
+public theorem hasShuttle [W.TorComplete]
     (ports : Γ.HasPorts) : Γ.HasShuttle :=
   shuttle_of_strung (fun _ h => h.strung) ports
 

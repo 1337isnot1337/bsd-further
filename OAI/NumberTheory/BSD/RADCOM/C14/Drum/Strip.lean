@@ -32,12 +32,12 @@ def tie (B : Box) (w : ℝ) (X : W.G.Back.Cut) : Strip W :=
 def rate (B : Box) (U : Strip W) : ℝ :=
   D.cost B U 1 - D.cost B U 0
 
-variable {D} [W.Here] [BackAPI]
+variable {D} [W.Here]
 variable {A B : Box} {U V : Strip W} {u w : ℝ} {X : W.G.Back.Cut}
 
 namespace Pinned
 
-omit [W.Here] [BackAPI] in
+omit [W.Here] in
 theorem le_full (x : D.Pinned B U) : U ≤ D.full B :=
   fun w => (x.regular w).le
 
@@ -75,7 +75,7 @@ theorem inf (x : D.Pinned B U) (h : D.Good) (y : D.Pinned B V) : D.Pinned B (U �
   regular w := (x.regular w).inf (y.regular w)
   q l := by simp only [Pi.inf_apply, (h.iso_del h.q_mem B l).mono.map_inf, x.q l, y.q l]
 
-theorem map_q_bar [BackLocal] (x : D.Pinned B U) (h : D.Good)
+theorem map_q_bar (x : D.Pinned B U) (h : D.Good)
     {d} (hd : 0 ≤ d) (l : u ≤ w) :
     (D.v.bredArr d (D.bdel D.q B w u)).map (D.bar D.p d B w (U w)) =
       D.bar D.p d B u (U u) := by
@@ -158,11 +158,9 @@ theorem stable_of_tail (x : D.Pinned B U) (a : ℝ)
 
 end Good
 
-variable [DrumAPI] [BackLocal]
-
 namespace Pinned
 
-omit [W.Here] [BackAPI] [DrumAPI] [BackLocal] in
+omit [W.Here] in
 theorem cost_sub (x : D.Pinned B U) (l : u ≤ w) :
     D.cost B U w - D.cost B U u = D.drop D.q B w u (U w) := by
   rw [drop, x.q l, cost, cost]
@@ -183,7 +181,6 @@ theorem cost_sub_le (x : D.Pinned B U) (h : D.Good) (l : u ≤ w) :
   rw [x.cost_sub l]
   exact h.drop_le_high h.q_mem l (x.regular w)
 
-omit [BackLocal] in
 theorem cost_nonneg (x : D.Pinned B U) (h : D.Good) (hw : B.mass ≤ w) :
     0 ≤ D.cost B U w :=
   h.cost_nonneg hw (x.regular w)
@@ -257,7 +254,7 @@ theorem rate_le_nuHi (w) : D.rate B U ≤ B.nuHi * len (U w) := by
 
 end Stable
 
-omit [W.Here] [DrumAPI] [BackLocal] in
+omit [W.Here] in
 @[simp] theorem rate_bot (D : Drum W) (B) : D.rate B ⊥ = 0 := by
   simp [rate, cost]
 

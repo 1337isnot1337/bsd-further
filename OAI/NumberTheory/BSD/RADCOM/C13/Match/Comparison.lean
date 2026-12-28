@@ -63,7 +63,7 @@ private theorem mixed (hq : Q ∈ F.dom) : Q ∈ mixedDom m u 0 := hf.dom.subset
 private theorem bundle (hq : Q ∈ mixedDom m u 0) : W.Bundle (F.obj Q) :=
   hf.bun (hf.dom.symm.subset hq)
 
-variable [W.Strict] [T.Laws] [Pen.Steps]
+variable [W.Strict] [T.Laws]
 
 omit [W.Strict] in
 private theorem gen : System m u F.gen (Length.loc W.G) := by
@@ -138,7 +138,7 @@ end Input
 end
 
 /-- Saturate the approximate graphs simultaneously over all valid base points. -/
-public theorem comparison [Pen.Steps] : Service where
+public theorem comparison : Service where
   compare := by
     classical
     intro T _ W _ α I m u D frame v hs p F hf

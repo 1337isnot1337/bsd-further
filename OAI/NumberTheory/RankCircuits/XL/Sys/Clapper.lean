@@ -1,10 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Sys.Bell
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Chime
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Frames
 import OAI.NumberTheory.RankCircuits.XL.North.Current
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Localized
+public import OAI.NumberTheory.RankCircuits.XL.Gal.GRep
 
 @[expose] public section
 noncomputable section
@@ -21,7 +22,7 @@ lemma knows : Knows := fun h => North.cycl_frob h.symm
 
 lemma chi_Fr {q} (h : q ≠ p) : chi p (Fr q) = q.val := knows h
 
-lemma Bay.diagnostic [Chebot] (b : Bay p) :
+lemma Bay.diagnostic (b : Bay p) :
     Diagnostic p b.seed.trFr := b.clangs knows
 
 lemma Bay.supply (V : GRep p) (hp : 2 < p.val) (hi : V.Irred) :
@@ -29,7 +30,7 @@ lemma Bay.supply (V : GRep p) (hp : 2 < p.val) (hi : V.Irred) :
   obtain ⟨a,f⟩ := V.bar.exists_anchor hp hi
   exact ⟨⟨a,V,fun g => (f.tr g).symm⟩,rfl,f⟩
 
-theorem bell [Chebot] : Bell where
-  diagnostic V hp hi := by
-    obtain ⟨b, rfl, -⟩ := Bay.supply V hp hi
-    exact b.diagnostic
+/-- Chebotarev detection at irreducible labels. -/
+theorem diagnostic (V : GRep p) (hp : 2 < p.val) (h : V.Irred) : Diagnostic p V.trFr := by
+  obtain ⟨b, rfl, -⟩ := Bay.supply V hp h
+  exact b.diagnostic

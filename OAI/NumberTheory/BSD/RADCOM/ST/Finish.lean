@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
+public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Provide
+import OAI.NumberTheory.BSD.RADCOM.ST.CheapProof
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.PhaseTape
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Frame
 import OAI.NumberTheory.BSD.RADCOM.ST.Haar
@@ -12,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open PhaseRF Filter OAI.NumberTheory.HeckeWeil.AR Sheet
+open scoped Quaternion
 
 section
 
@@ -19,12 +21,12 @@ variable
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} {U : Ultrafilter ℝ}
 
-private theorem band [CheapService] (h : F.Seeded R) (hU : U.toFilter ≤ atTop) {w : ℝ} (hw : 0 < w)
+private theorem band (h : F.Seeded R) (hU : U.toFilter ≤ atTop) {w : ℝ} (hw : 0 < w)
     : R.BandKill U w (fun P => len (F.ker w P) / F.fam.ρ) :=
   Coset.bandKill_of_triple (h.tapeLaws hw)
     (Coset.tripleKill_of_cheap (h.tapeLaws hw) hU
       (fun _ => R.isOpen_excess U w)
-      (CheapService.cheap h hU hw))
+      (h.cheap hU hw))
 
 private theorem from_kill
     (h : F.Seeded R) (hU : U.toFilter ≤ atTop)
@@ -45,20 +47,24 @@ private theorem from_kill
         ((h.rf.rank_T w).trans (by rw [max_eq_right hw, mul_zero])))
       (Cut.len_nonneg _)
 
-public theorem prefull_of_haar [CheapService] (h : F.Seeded R) (r : R.Haar) : F.Prefull R := by
+public theorem prefull_of_haar (h : F.Seeded R) (r : R.Haar) : F.Prefull R := by
   have hU := Ultrafilter.of_le (atTop (α := ℝ))
   obtain ⟨-, hh, hi⟩ := from_kill h hU (fun _ hw => r.excessKill hU (band h hU hw))
   exact ⟨h, r, hh, hi⟩
 
 end
 
-public theorem finish [CheapService] [CosetService]
-    : FinishService where
-  haar {_} _ _ {_ _ _ R} h full {_} trace minimal :=
-    R.haar_iff.mpr fun _ hU =>
-      let gen := R.generates density trace minimal (CosetService.coset h full)
-      (from_kill h hU (fun _ hw =>
-        R.propagate gen hU hw (h.tapeLaws hw).r_nonneg (h.tapeLaws hw).r_subadd
-          (CheapService.cheap h hU hw) (band h hU hw))).1
+public theorem haar_of_trace
+    {W : Coh} [W.Here] [W.TorComplete]
+    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
+    (h : F.Seeded R) (full : F.fam.IsRF S)
+    {a} (trace : R.Trace a)
+    (minimal : ∀ H : QGroup, (∀ p ω, (R.h p ω : ℍ) ∈ H) → G ≤ H)
+    : R.Haar :=
+  R.haar_iff.mpr fun _ hU =>
+    let gen := R.generates density trace minimal (Coset.coset h full)
+    (from_kill h hU (fun _ hw =>
+      R.propagate gen hU hw (h.tapeLaws hw).r_nonneg (h.tapeLaws hw).r_subadd
+        (h.cheap hU hw) (band h hU hw))).1
 
 end OAI.NumberTheory.BSD.RADCOM.ST

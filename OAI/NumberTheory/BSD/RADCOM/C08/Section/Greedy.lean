@@ -44,15 +44,12 @@ private lemma minimal {P : C.Cut → Prop} (hc : IsClosed {x | P x}) (hx : P x) 
   have aux (s : Set C.Cut) (hs : s ⊆ {x | P x}) (ch : IsChain (· ≥ ·) s)
       (y : C.Cut) (hy : y ∈ s) : ∃ z, P z ∧ ∀ x ∈ s, z ≤ x := by
     have : Nonempty s := ⟨⟨y,hy⟩⟩
-    have : IsCodirectedOrder s := by
-      refine ⟨fun a b => ?_⟩
-      obtain ⟨z,hz,ha,hb⟩ := ch.directedOn a a.2 b b.2
-      exact ⟨⟨z,hz⟩,ha,hb⟩
+    have : IsCodirectedOrder s := ⟨directedOn_iff_directed.mp ch.directedOn⟩
     have glb := isGLB_csInf (s := s) ⟨y,hy⟩ (OrderBot.bddBelow s)
     exact ⟨_, hc.mem_of_tendsto
       (InfConvergenceClass.tendsto_coe_atBot_isGLB _ _ glb)
       (Eventually.of_forall fun x => hs x.2), fun _ h => glb.1 h⟩
-  obtain ⟨u,_,h⟩ := zorn_le_nonempty₀ (α := C.Cutᵒᵈ) {x | P x} aux x hx
+  obtain ⟨u,_,h⟩ := zorn_ge_nonempty₀ {x | P x} aux x hx
   exact ⟨u,h⟩
 
 namespace Setup
@@ -121,44 +118,38 @@ private lemma gap_le (hx : Limit r x c) (hy : Limit r y d) (lx : len x ≤ H) :
   rw [gap]
   linarith [s.limit_lower (s.limit_meet hx hy)]
 
-private lemma exactLimit : ∃ x, Limit r x 0 ∧ len x = H := by
-  obtain ⟨δ,-,pos,td⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
-  choose u l h _ using fun n => s.approximate s.pass_bot _ (pos n)
+/-- Start above any passing cut in the limit, since the one-sided gap tends to zero. -/
+private lemma exactLimit (hy : P y) : ∃ x, y ≤ x ∧ Limit r x 0 ∧ len x = H := by
+  obtain ⟨δ,anti,pos,td⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
+  choose u l h g using fun n => s.approximate hy _ (pos n)
   have te : Tendsto (fun n => δ n * len t) atTop (𝓝 0) := by
     simpa using td.mul_const (len t)
   have c : CauchySeq u := by
-    rw [Metric.cauchySeq_iff]
-    intro ε hε
-    obtain ⟨N,hN⟩ := eventually_atTop.mp
-      (te.eventually (gt_mem_nhds (show 0 < ε/4 by linarith)))
-    refine ⟨N, fun m hm n hn => ?_⟩
-    rw [Cut.dist_eq,d1_eq]
-    linarith [s.gap_le (h m) (h n) (l m), s.gap_le (h n) (h m) (l n), hN m hm, hN n hn]
+    refine cauchySeq_of_le_tendsto_0' (fun n => 4 * (δ n * len t)) ?_
+      (by simpa using te.const_mul 4)
+    intro m n hmn
+    rw [Cut.dist_eq, d1_eq]
+    linarith [s.gap_le (h m) (h n) (l m), s.gap_le (h n) (h m) (l n),
+      mul_le_mul_of_nonneg_right (anti.antitone hmn) t.len_nonneg]
   obtain ⟨x,-,tx⟩ := t.isComplete_Iic _ c
     (le_principal_iff.mpr <| mem_map.mpr <| Eventually.of_forall fun n => s.limit_le (h n))
   change Tendsto u atTop (𝓝 x) at tx
   have hx := closed.mem_of_tendsto (tx.prodMk_nhds te) (Eventually.of_forall h)
   have lx := le_of_tendsto tx.len (Eventually.of_forall l)
-  exact ⟨x,hx,le_antisymm lx (by simpa using s.limit_lower hx)⟩
+  refine ⟨x, gap_eq_zero.mp ?_, hx, le_antisymm lx (by simpa using s.limit_lower hx)⟩
+  exact le_antisymm (le_of_tendsto_of_tendsto' (tendsto_const_nhds.gap tx) te g) (gap_nonneg ..)
 
 lemma solve : ∃ x, P x ∧ (∀ y, P y → y ≤ x) ∧ len x = H ∧ Limit r x 0 ∧
     ∀ ⦃y c⦄, r y c → gap x y ≤ c := by
-  obtain ⟨x,hx,lx⟩ := s.exactLimit
+  obtain ⟨x,_,hx,lx⟩ := s.exactLimit s.pass_bot
   have leak {y c} (h : r y c) : gap x y ≤ c := by
     simpa using s.gap_le hx (.of h) lx.le
   have pass := s.pass 1 one_pos (s.limit_le hx) s.pass_bot
     (fun y _ h => by rw [gap_of_le bot_le,add_zero,one_mul]; exact leak h)
   refine ⟨x, pass, fun y hy => ?_, lx, hx, @leak⟩
-  apply gap_eq_zero.mp
-  suffices gap y x ≤ 0 from le_antisymm this (gap_nonneg ..)
-  have t₀ : Tendsto (fun δ : ℝ => δ * len t + δ * len t) (𝓝[>] 0) (𝓝 0) := by
-    have e := (tendsto_nhdsWithin_of_tendsto_nhds (s := Ioi (0:ℝ))
-      (a := (0:ℝ)) tendsto_id).mul_const (len t)
-    simpa using e.add e
-  apply ge_of_tendsto t₀
-  filter_upwards [self_mem_nhdsWithin] with δ hδ
-  obtain ⟨u,l,hu,g⟩ := s.approximate hy δ hδ
-  linarith [s.gap_le hu hx l, gap_triangle y u x]
+  obtain ⟨z, hyz, hz, lz⟩ := s.exactLimit hy
+  exact hyz.trans (gap_eq_zero.mp (le_antisymm (by simpa using s.gap_le hz hx lz.le)
+    (gap_nonneg ..)))
 
 end Setup
 end OAI.NumberTheory.BSD.RADCOM.C08.Greedy

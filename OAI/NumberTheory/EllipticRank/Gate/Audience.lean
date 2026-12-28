@@ -9,4 +9,4 @@ namespace OAI.NumberTheory.EllipticRank.Gate
 
 open OAI.NumberTheory.RankCircuits Spectrum
 
-public theorem fullAudience [WAPI] [PrismAPI] : Audience := audience Inv.Palette.inventory
+public theorem fullAudience : Audience := audience Inv.Palette.inventory

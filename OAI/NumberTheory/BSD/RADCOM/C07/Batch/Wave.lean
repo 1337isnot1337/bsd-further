@@ -156,7 +156,6 @@ theorem yz (k : Stereo A W p a b) (hp : p.Shell s)
 end Stereo
 
 theorem Score.dot
-    [GramTheory]
     (h : Score s W P) (g : Tuned a.t s) (f : Tuned b.t s) (e : Harmony a.t b.t)
     (k : Stereo A W (P ∅) a b) (v : Diamond a.t b.t (P ∅) W)
     : (∑ i, a.t.w.signal (fun c => b.t.w.signal (a.t.duet b.t P W i c)))

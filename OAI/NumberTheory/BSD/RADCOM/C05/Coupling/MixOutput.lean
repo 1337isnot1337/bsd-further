@@ -12,18 +12,26 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 namespace OAI.NumberTheory.BSD.RADCOM
 open C05 Sheet
 
-/-- Triangle transfers on agreement just on rational data. -/
-theorem TensorWalls.Agree.triangle
+/-- Triangle incidence only tests images of wall maps at rational widths. -/
+theorem TensorWalls.triangle_of_d_eq
     {C : Sheet} {Y Z : TensorWalls C} {pool : Set ℕ}
-    (g : Y.Agree pool WallDom.rat Z) (t : Z.Triangle pool)
-    : Y.Triangle pool := by
+    (g : ∀ {s : Finset ℕ} {A : HMat ℕ} {p : Wall ℤ},
+      ↑s ⊆ pool → (WallDom.rat s).Valid A → (WallDom.rat s).Step p →
+      Y.d s p A = Z.d s p A)
+    (t : Z.Triangle pool) : Y.Triangle pool := by
   intro i j
   refine Tri.build fun e he ↦ ?_
-  have w := g.wall (s := e.z) (fun i ↦ he i)
+  have im {p : Wall ℤ} (hp : (WallDom.rat e.z).Step p) :
+      (Y.wall e.z).im p e.A = (Z.wall e.z).im p e.A :=
+    congrArg Arr.im (g (s := e.z) (fun i ↦ he i) ((WallDom.rat_closed e.z).back e.valid hp) hp)
   unfold Tri.Holds
-  have dc := WallDom.rat_closed e.z
-  rw [w.im dc e.valid e.step_p, w.im dc e.valid e.step_q, w.im dc e.valid e.step_r]
+  rw [im e.step_p, im e.step_q, im e.step_r]
   exact e.holds (t (he _ e.left) (he _ e.right) e.ne)
+
+theorem TensorWalls.Agree.triangle
+    {C : Sheet} {Y Z : TensorWalls C} {pool : Set ℕ}
+    (g : Y.Agree pool WallDom.rat Z) (t : Z.Triangle pool) : Y.Triangle pool :=
+  TensorWalls.triangle_of_d_eq (fun hs a hp ↦ (g.wall hs).d a hp) t
 
 theorem C05.Half.image_other
     {C : Sheet} [C.Tensor] [C.Length]
@@ -99,44 +107,20 @@ theorem agree_false : M.W.toTensorWalls.Agree (side k false pool) WallDom.rat M.
       exact M.L.d_self (mono hs) a hp
   mul hs ht st a b := by
     dsimp only [W, mul]
-    have h :=
-      M.L.on_mul
-        (fun _ hi ↦ (hs hi).1)
-        (fun _ hi ↦ (ht hi).1)
-        st ((mono hs).valid a) ((mono ht).valid b)
     rw [M.R.mul_other (by decide) (mono hs) (mono ht) a b, M.R.X_other (by decide) (mono hs) a,
       M.R.X_other (by decide) (mono ht) b, mul_one, Ob.interchange_one_left, mul_one,
-      Arr.comp_id h.src]
-    exact M.L.mul_self (mono hs) (mono ht) a b
-
-theorem agree_true : M.W.toTensorWalls.Agree (side k true pool) WallDom.rat M.R.Y where
-  wall hs := by
-    constructor
-    · intro A a
-      dsimp only [W, X]
-      rw [M.L.X_other (by decide) (mono hs) a, one_mul]
-      exact M.R.X_self (mono hs) a
-    · intro A p a hp
-      dsimp only [W, d]
-      rw [M.L.d_other (by decide) (mono hs) a hp, one_mul]
-      exact M.R.d_self (mono hs) a hp
-  mul hs ht st a b := by
-    dsimp only [W, mul]
-    have h :=
-      M.R.on_mul
-        (fun _ hi ↦ (hs hi).1)
-        (fun _ hi ↦ (ht hi).1)
-        st ((mono hs).valid a) ((mono ht).valid b)
-    rw [M.L.mul_other (by decide) (mono hs) (mono ht) a b, M.L.X_other (by decide) (mono hs) a,
-      M.L.X_other (by decide) (mono ht) b, one_mul, Ob.interchange_one_right, one_mul,
-      Arr.comp_id h.src]
-    exact M.R.mul_self (mono hs) (mono ht) a b
+      M.L.mul_self (mono hs) (mono ht) a b, M.L.X_self (mono hs) a, M.L.X_self (mono ht) b]
+    exact Arr.comp_id (M.L.std.coherent.on hs ht st a b).src
 
 theorem triangles (l : M.L.Y.Triangle (side k false pool)) (r : M.R.Y.Triangle (side k true pool))
     : TensorTriangles M.W.toTensorWalls k pool := by
   rintro (_ | _)
   · exact M.agree_false.triangle l
-  · exact M.agree_true.triangle r
+  · refine TensorWalls.triangle_of_d_eq ?_ r
+    intro s A p hs a hp
+    change M.L.d s p A * M.R.d s p A = M.R.Y.d s p A
+    rw [M.L.d_other (by decide) (mono hs) a hp, one_mul]
+    exact M.R.d_self (mono hs) a hp
 
 end C05.Mix
 end OAI.NumberTheory.BSD.RADCOM

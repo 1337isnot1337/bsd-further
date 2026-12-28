@@ -18,10 +18,8 @@ variable (z : Run)
 local instance : HFinite z.high.L := z.toPlayhouse.fin
 
 open Filter HX.Obj
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
-
-variable [Spectrum.WAPI]
 
 lemma res_ev (hs : z.Lamp s) (le : t ≤ s) (hx : z.cfg.Strip x) :
     (z.res s t).comp (z.ev s x) = z.ev t x := by

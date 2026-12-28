@@ -82,7 +82,7 @@ lemma indep_packet {t} {f : ι → Box}
   simp_rw [packet_slots]
   exact ((s.tape i).indep_slot_period (h.page i).dim hf hw).prod_left
 
-variable [AngleAPI.{1, 0}] (hp : s.E.PGood p)
+variable (hp : s.E.PGood p)
 include hp
 
 lemma indep_packet_red {t} {f : ι → Box}
@@ -95,8 +95,6 @@ lemma indep_packet_red {t} {f : ι → Box}
 lemma loc {i} (σ : PrimeEmb (s.tape i).big p) (j) :
     (h.page i).Local (s.p.w x) (atEmb σ) j :=
   (h.valid i).local_laws _ _ hp (s.unram hp _) j
-
-variable [GeometryAPI]
 
 omit hp in
 private lemma red_zero (hb : B.mass ≤ s.p.w x) (hh : B.h = 0)

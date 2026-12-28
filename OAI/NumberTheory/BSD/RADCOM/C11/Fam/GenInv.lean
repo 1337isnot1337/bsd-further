@@ -36,19 +36,30 @@ def subring (s : Set R) : Subring R where
   neg_mem' := neg
   mul_mem' := mul
 
-theorem trans (h : FromInv s x) (f : ∀ a ∈ s, FromInv t a) : FromInv t x := by
+/-- An inverse-closed subring containing the generators contains every generated element. -/
+private theorem mem_of_inv_closed (h : FromInv s x) (A : Subring R) (hs : s ⊆ A)
+    (hinv : ∀ u : Rˣ, (u : R) ∈ A → ↑(u⁻¹) ∈ A) : x ∈ A := by
   induction h with
-  | of hx => exact f _ hx
-  | _ => grind [FromInv]
+  | of hx => exact hs hx
+  | zero => exact A.zero_mem
+  | one => exact A.one_mem
+  | add _ _ ih ik => exact A.add_mem ih ik
+  | neg _ ih => exact A.neg_mem ih
+  | mul _ _ ih ik => exact A.mul_mem ih ik
+  | inv u _ ih => exact hinv u ih
+
+theorem trans (h : FromInv s x) (f : ∀ a ∈ s, FromInv t a) : FromInv t x :=
+  h.mem_of_inv_closed (subring t) (fun _ hx => f _ hx) inv
 
 theorem mono (h : FromInv s x) (hst : s ⊆ t) : FromInv t x := h.trans fun _ hx => .of (hst hx)
 
 theorem comm (h : FromInv s x) {y : R} (hy : ∀ a ∈ s, Commute a y) : Commute x y := by
-  induction h with
-  | of hx => exact hy _ hx
-  | _ =>
-    grind [Commute.zero_left, Commute.one_left, Commute.add_left, Commute.neg_left,
-      Commute.mul_left, Commute.units_inv_left]
+  let A := Subring.centralizer ({y} : Set R)
+  have mem_iff (a : R) : a ∈ A ↔ Commute a y := by
+    simp only [A, Subring.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
+    exact eq_comm
+  exact (mem_iff x).mp (h.mem_of_inv_closed A (fun a ha => (mem_iff a).mpr (hy a ha))
+    (fun u hu => (mem_iff _).mpr ((mem_iff _).mp hu).units_inv_left))
 
 theorem comm₂ (h : FromInv s x) {y : R} (g : FromInv t y) (hst : ∀ a ∈ s, ∀ b ∈ t, Commute a b)
     : Commute x y :=
@@ -57,11 +68,9 @@ theorem comm₂ (h : FromInv s x) {y : R} (g : FromInv t y) (hst : ∀ a ∈ s, 
 section
 variable [FunLike F R S] [RingHomClass F R S] {v : Set S}
 
-theorem map' (h : FromInv s x) (φ : F) (f : ∀ a ∈ s, FromInv v (φ a)) : FromInv v (φ x) := by
-  induction h with
-  | of hx => exact f _ hx
-  | inv u _ a => exact inv (Units.map (φ : R →+* S).toMonoidHom u) a
-  | _ => grind [FromInv]
+theorem map' (h : FromInv s x) (φ : F) (f : ∀ a ∈ s, FromInv v (φ a)) : FromInv v (φ x) :=
+  h.mem_of_inv_closed ((subring v).comap (φ : R →+* S)) (fun _ hx => f _ hx)
+    (fun u hu => inv (Units.map (φ : R →+* S).toMonoidHom u) hu)
 
 theorem map (h : FromInv s x) (φ : F) : FromInv (φ '' s) (φ x) :=
   h.map' φ fun a ha => .of ⟨a, ha, rfl⟩
@@ -79,27 +88,13 @@ theorem lift
     (h : FromInv s x)
     (φ : F) (hφ : ∀ b, IsUnit (φ b) → IsUnit b) (hs : ∀ a ∈ s, ∃ b, FromInv v b ∧ φ b = a)
     : ∃ b, FromInv v b ∧ φ b = x := by
-  induction h with
-  | of hx => exact hs _ hx
-  | zero => exact ⟨_, .zero, map_zero _⟩
-  | one => exact ⟨_, .one, map_one _⟩
-  | add _ _ ih ik =>
-    obtain ⟨a, ha, rfl⟩ := ih
-    obtain ⟨b, hb, rfl⟩ := ik
-    exact ⟨_, .add ha hb, map_add _ _ _⟩
-  | mul _ _ ih ik =>
-    obtain ⟨a, ha, rfl⟩ := ih
-    obtain ⟨b, hb, rfl⟩ := ik
-    exact ⟨_, .mul ha hb, map_mul _ _ _⟩
-  | neg _ ih =>
-    obtain ⟨a, ha, rfl⟩ := ih
-    exact ⟨_, .neg ha, map_neg _ _⟩
-  | inv u _ ih =>
-    obtain ⟨b, hb, he⟩ := ih
-    obtain ⟨y, rfl⟩ := hφ b (he.symm ▸ u.isUnit)
-    refine ⟨_, inv y hb, ?_⟩
-    apply u.isUnit.mul_left_cancel
-    rw [Units.mul_inv, ← he, ← map_mul, Units.mul_inv, map_one]
+  refine Subring.mem_map.mp (h.mem_of_inv_closed ((subring v).map (φ : S →+* R))
+    (fun a ha => hs a ha) (fun u hu => ?_))
+  obtain ⟨b, hb, he⟩ := Subring.mem_map.mp hu
+  obtain ⟨y, rfl⟩ := hφ b (he.symm ▸ u.isUnit)
+  refine Subring.mem_map.mpr ⟨_, inv y hb, ?_⟩
+  apply u.isUnit.mul_left_cancel
+  rw [Units.mul_inv, ← he, ← map_mul, Units.mul_inv, map_one]
 
 theorem mem_range
     (h : FromInv s x) (φ : F) (hφ : ∀ b, IsUnit (φ b) → IsUnit b) (hs : s ⊆ Set.range φ)

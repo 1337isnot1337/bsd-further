@@ -2,6 +2,8 @@ module
 
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Compound
 public import Mathlib.Data.Nat.Choose.Vandermonde
+import Mathlib.RingTheory.PowerSeries.Substitution
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -25,33 +27,34 @@ variable {R : Type} [CommRing R] {N k d : ℕ}
 
 private theorem pascalSum {x : R} (hx : x ^ N = 0) (k : ℕ) :
     (1 - x) ^ (k + 1) * (∑ n ∈ range N, ((k + n).choose k : R) * x ^ n) = 1 := by
-  let f (k n : ℕ) := ((k + n).choose k : R) * x ^ n
-  have step (k) : (1 - x) * ∑ n ∈ range N, f k n =
-      1 + ∑ n ∈ range N, (f k (n + 1) - x * f k n) := by
-    have e : ∑ n ∈ range N, f k n = (∑ n ∈ range N, f k (n + 1)) + 1 := by
-      simpa [f, hx] using (sum_range_succ (f k) N).symm.trans (sum_range_succ' (f k) N)
-    rw [sub_mul, one_mul, sum_sub_distrib, ← mul_sum, ← add_sub_assoc, add_comm, ← e]
-  change _ * ∑ n ∈ range N, f k n = _
-  induction k with
-  | zero =>
-    rw [pow_one, step]
-    simp [f, pow_succ, mul_comm]
-  | succ k ih =>
-    have recu (n) : f (k + 1) (n + 1) - x * f (k + 1) n = f k (n + 1) := by
-      simp only [f, show k + 1 + (n + 1) = ((k + (n + 1)) + 1) by omega, Nat.choose_succ_succ,
-        Nat.cast_add, pow_succ, show k + 1 + n = k + (n + 1) by omega]
-      ring
-    rw [pow_succ, mul_assoc, step]
-    simp_rw [recu]
-    have e := (sum_range_succ (f k) N).symm.trans (sum_range_succ' (f k) N)
-    simp only [show f k N = 0 by simp [f, hx], show f k 0 = 1 by simp [f], add_zero] at e
-    rwa [add_comm (1 : R), ← e]
+  -- Evaluate the inverse series at x. All terms of degree at least N vanish.
+  have hC : MvPowerSeries.constantCoeff (PowerSeries.C x) = x := PowerSeries.constantCoeff_C x
+  have hsubst : PowerSeries.HasSubst (PowerSeries.C x) := by
+    change IsNilpotent (MvPowerSeries.constantCoeff (PowerSeries.C x))
+    rw [hC]
+    exact ⟨N, hx⟩
+  let eval : PowerSeries R →+* R :=
+    PowerSeries.constantCoeff.comp (PowerSeries.substAlgHom (R := R) hsubst).toRingHom
+  have eval_X : eval PowerSeries.X = x := by
+    change PowerSeries.constantCoeff (PowerSeries.substAlgHom hsubst PowerSeries.X) = x
+    rw [PowerSeries.substAlgHom_X, PowerSeries.constantCoeff_C]
+  have eval_mk (c : ℕ → R) : eval (PowerSeries.mk c) = ∑ n ∈ range N, c n * x ^ n := by
+    change MvPowerSeries.constantCoeff (PowerSeries.substAlgHom hsubst (PowerSeries.mk c)) = _
+    simp only [PowerSeries.coe_substAlgHom, PowerSeries.constantCoeff_subst hsubst,
+      PowerSeries.coeff_mk, map_pow, hC, smul_eq_mul]
+    apply finsum_eq_sum_of_support_subset
+    intro n hn
+    refine mem_coe.mpr (mem_range.mpr (lt_of_not_ge fun hN => ?_))
+    exact hn (by simp only [pow_eq_zero_of_le hN hx, mul_zero])
+  have inverse := congrArg eval (PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one R k)
+  rw [map_mul, map_pow, map_sub, map_one, eval_X, eval_mk] at inverse
+  exact (mul_comm _ _).trans inverse
 
 def C (i j : ℕ) : ℤ := (-1) ^ i * ((i + j).choose i : ℤ)
 def P (n i : ℕ) : ℤ := n.choose i
 
-/-- The cross-apex coupling after clearing the moving pole. Pascal recursion
-turns the finite sum into the inverse of the required power of 1-u⁴. -/
+/-- The cross-apex coupling after clearing the moving pole. The binomial series
+turns the finite sum into the inverse of the required power of `1 - u⁴`. -/
 private theorem pole {u : R} (hu : u ^ N = 0) (i j l : ℕ) :
     (1 - u ^ 4) ^ (i + j + 1) * (∑ n : Fin N, (C i n : R) * (u ^ (4 * n.val + l) * (P n j : R))) =
       (C i j : R) * u ^ (4 * j + l) := by
@@ -143,13 +146,11 @@ def exp (l : ℕ) (a b : Fin k → ℕ) : Slots k d → ℕ :=
 private theorem contract {u : R} (hu : u ^ N = 0) (j l : ℕ) (f : ℕ → R) :
     (∑ n : Fin N, f n.val * (u ^ (4 * n.val + l) * (δ j n.val : R))) =
       f j * u ^ (4 * j + l) := by
-  by_cases h : j < N
-  · rw [sum_eq_single (⟨j, h⟩ : Fin N)]
-    · simp [δ]
-    · exact fun n _ hn => by simp [δ, Ne.symm ((Fin.ne_iff_vne _ _).mp hn)]
-    · simp
+  rw [Fin.sum_univ_eq_sum_range (fun n ↦ f n * (u ^ (4 * n + l) * (δ j n : R)))]
+  simp only [δ, apply_ite, Int.cast_one, Int.cast_zero, mul_one, mul_zero, sum_ite_eq, mem_range]
+  split_ifs with hj
+  · rfl
   · rw [pow_eq_zero_of_le (show N ≤ 4 * j + l by omega) hu, mul_zero]
-    exact sum_eq_zero fun n _ => by simp [δ, show j ≠ n.val by omega]
 
 private theorem joined {u : R} (hu : u ^ N = 0)
     (a b : Pair k) (x y : Pair d) :

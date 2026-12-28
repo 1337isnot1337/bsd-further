@@ -1,5 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import Mathlib.Order.SupIndep
+public import Mathlib.Data.Fintype.BigOperators
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
 
 /-!
@@ -7,7 +9,7 @@ public import OAI.NumberTheory.HeckeWeil.AR.Rank
 
 * Gap from `x` to `y` subadditive on joins (in `x`) or meets (in `y`).
 * `redundancy` = defect in rank additivity on a finite family. Monotone in the
-  indexing finset; monotone in the family members.
+  indexing finset. It vanishes precisely on independent families.
 * `Nominal s x w e` for almost direct family `x` of approximate ranks `w`,
   both claims within summed error budget `e`.
 -/
@@ -72,7 +74,7 @@ def redundancy (s : Finset α) (x : α → L) := (∑ i ∈ s, len (x i)) - len 
 lemma redundancy_nonneg (s : Finset α) (x : α → L) : 0 ≤ redundancy s x :=
   sub_nonneg.mpr (len_sum ..)
 
-variable {s t : Finset α} {x y : α → L}
+variable {s : Finset α}
 
 lemma redundancy_insert [DecidableEq α] {i} (h : i ∉ s) (x : α → L) :
     redundancy (insert i s) x = redundancy s x + len (x i ⊓ s.sup x) := by
@@ -80,25 +82,65 @@ lemma redundancy_insert [DecidableEq α] {i} (h : i ∉ s) (x : α → L) :
   rw [Finset.sum_insert h, Finset.sup_insert]
   linarith [len_val (x i) (s.sup x)]
 
-lemma redundancy_mono (h : ∀ i ∈ s, x i ≤ y i) : redundancy s x ≤ redundancy s y := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [redundancy]
-  | insert i s hi ih =>
-    rw [Finset.forall_mem_insert] at h
-    rw [redundancy_insert hi, redundancy_insert hi]
-    exact add_le_add (ih h.2)
-      (len_mono (inf_le_inf h.1 (Finset.sup_mono_fun h.2)))
-
 /-- Nominal masses of almost-direct cells. -/
 def Nominal (s : Finset α) (x : α → L) (w : α → ℝ) (e : ℝ) : Prop :=
   (∑ i ∈ s, |len (x i) - w i|) + redundancy s x ≤ e
 
-namespace Nominal
+variable {ι : Type*} {x : ι → L}
 
-variable {w : α → ℝ} {e : ℝ} (h : Nominal s x w e)
-include h
+lemma supIndep_iff_redundancy {s : Finset ι} : s.SupIndep x ↔ redundancy s x = 0 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [redundancy]
+  | @insert i s hi ih =>
+    rw [redundancy_insert hi,
+      add_eq_zero_iff_of_nonneg (redundancy_nonneg ..) (len_nonneg _), ← ih, len_eq_zero,
+      ← disjoint_iff]
+    exact ⟨fun h => ⟨h.subset (Finset.subset_insert ..),
+      h (Finset.subset_insert ..) (Finset.mem_insert_self ..) hi⟩,
+      fun ⟨hs, hd⟩ => hs.insert hd⟩
 
-end Nominal
+lemma iSupIndep_iff_len [Fintype ι] :
+    iSupIndep x ↔ len (⨆ i, x i) = ∑ i, len (x i) := by
+  rw [iSupIndep_iff_supIndep_univ, supIndep_iff_redundancy, redundancy, sub_eq_zero,
+    Finset.sup_eq_iSup, eq_comm]
+  simp
 
 end OAI.NumberTheory.HeckeWeil.AR
+
+open OAI.NumberTheory.HeckeWeil.AR
+
+namespace iSupIndep
+variable {L : Type*} [RankLat L] {ι : Type*} {x y z : ι → L}
+
+lemma len_iSup [Fintype ι] (h : iSupIndep x) : len (⨆ i, x i) = ∑ i, len (x i) :=
+  iSupIndep_iff_len.mp h
+
+lemma len_iSup_of_le [Fintype ι] (h : iSupIndep z) (hx : ∀ i, x i ≤ z i) :
+    len (⨆ i, x i) = ∑ i, len (x i) :=
+  (h.mono hx).len_iSup
+
+/-- Gap between assemblies in independent blocks. -/
+lemma gap_iSup [Fintype ι] (h : iSupIndep z) (hx : ∀ i, x i ≤ z i) (hy : ∀ i, y i ≤ z i) :
+    gap (⨆ i, x i) (⨆ i, y i) = ∑ i, gap (x i) (y i) := by
+  simp only [gap_eq_sup]
+  rw [← iSup_sup_eq, h.len_iSup_of_le (fun i => sup_le (hx i) (hy i)), h.len_iSup_of_le hy,
+    Finset.sum_sub_distrib]
+
+lemma inf_iSup_iSup [Finite ι] (h : iSupIndep z) (hx : ∀ i, x i ≤ z i) (hy : ∀ i, y i ≤ z i) :
+    (⨆ i, x i) ⊓ (⨆ i, y i) = ⨆ i, x i ⊓ y i := by
+  cases nonempty_fintype ι
+  symm
+  apply eq_of_len_eq (iSup_le fun i => inf_le_inf (le_iSup x i) (le_iSup y i))
+  rw [h.len_iSup_of_le (fun i => inf_le_of_left_le (hx i))]
+  have he := h.gap_iSup hx hy
+  simp only [gap_eq] at he
+  rwa [h.len_iSup_of_le hx, Finset.sum_sub_distrib, sub_right_inj, eq_comm] at he
+
+lemma inf_iSup_component (h : iSupIndep z) (hx : ∀ i, x i ≤ z i) (i : ι) :
+    z i ⊓ (⨆ j, x j) = x i := by
+  have hd : Disjoint (⨆ j, ⨆ (_ : j ≠ i), x j) (z i) :=
+    (h i).symm.mono_left (iSup₂_mono fun j _ => hx j)
+  rw [iSup_split_single x i, inf_comm, sup_inf_assoc_of_le _ (hx i), hd.eq_bot, sup_bot_eq]
+
+end iSupIndep

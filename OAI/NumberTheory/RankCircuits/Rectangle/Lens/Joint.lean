@@ -16,7 +16,7 @@ open HX
 
 namespace Boat
 open Params
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 lemma CanDraw.plot {z : Boat} [Fair z] {X Y : z.Stage} {K L P Q : z.soil p} {r}
     (h : CanDraw X Y K L P Q r) : Plot X Y h.draw K L P Q r :=

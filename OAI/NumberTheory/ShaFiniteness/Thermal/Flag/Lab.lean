@@ -127,42 +127,5 @@ lemma zero_value : (0 : Lab p ι L).game.value ⊤ = total L := by
   rw [Game.value_diag (zero_a.trans zero_b.symm), zero_a]
   simp [Seg.d, Seg.top_fst, Seg.top_snd]
 
-omit [Nonempty ι] in
-lemma near (Y : Lab p ι L) (e : ℝ)
-    (lo : ∀ l, shift (X.x l) (-e) ≤ Y.x l)
-    (hi : ∀ l, Y.x l ≤ shift (X.x l) e) :
-    X.game.Near Y.game e := by
-  have move (l) (s : ℝ) (I : Seg L) :
-      I.d (mass (α p l) (shift (X.x l) s)) = exp (α p l * s) * I.d (X.μ l) :=
-    d_mass_shift _ (X.cap l) s I
-  constructor
-  · intro I
-    rw [game_a, game_a, show -e / ρ p = α p (none : Option ι) * e by simp [div_eq_mul_inv]; ring,
-      ← move]
-    exact d_mass_anti (α_neg p).le (Y.cap _) ((X.cap _).shift _) (hi _) _
-  · intro I
-    rw [game_a, game_a, show e / ρ p = α p (none : Option ι) * -e by simp [div_eq_mul_inv]; ring,
-      ← move]
-    exact d_mass_anti (α_neg p).le ((X.cap _).shift _) (Y.cap _) (lo _) _
-  · intro I
-    rw [d_b, d_b, Finset.mul_expect]
-    refine avg_le fun i => ?_
-    rw [show -e / θ p = α p (some i) * -e by simp [div_eq_mul_inv]; ring, ← move]
-    exact d_mass_mono (α_pos p i).le ((X.cap _).shift _) (Y.cap _) (lo _) _
-  · intro I
-    rw [d_b, d_b, Finset.mul_expect]
-    refine avg_le fun i => ?_
-    rw [show e / θ p = α p (some i) * e by simp [div_eq_mul_inv]; ring, ← move]
-    exact d_mass_mono (α_pos p i).le (Y.cap _) ((X.cap _).shift _) (hi _) _
-
-lemma exists_band (I : Seg L) : ∃ e : ℝ, X.game.Band I (-e) e := by
-  choose l u h using X.cap
-  obtain ⟨e, he⟩ := (Set.finite_range (fun i => max (-l i) (u i))).bddAbove
-  have hm (i) := max_le_iff.mp (he (Set.mem_range_self i))
-  have hn : (0 : Lab p ι L).game.Near X.game e :=
-    near 0 _ _ (fun i => (anchor_mono (neg_le.mp (hm i).1)).trans (h i).1)
-      (fun i => (h i).2.trans (anchor_mono (hm i).2))
-  exact ⟨e, by simpa using (zero_band I).perturb hn⟩
-
 end Lab
 end OAI.NumberTheory.ShaFiniteness.Thermal

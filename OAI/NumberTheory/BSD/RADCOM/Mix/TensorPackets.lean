@@ -69,8 +69,6 @@ private lemma cylinder {G : Type*} [Monoid G] (F X : Frame a → HMat ℕ → G)
 
 variable {M : Mix T W a} [W.Zonal] [M.Laws]
 
-variable [BackAPI]
-
 lemma PacketLaws.dualPacket_sum (hp : M.PacketLaws)
     (h : ∀ j ∈ s, (f j).OK (q j))
     (hd : (s : Set ι).Pairwise fun j k => (f j).Apart (f k))
@@ -102,7 +100,7 @@ section
 variable {M : Mix T W a} [W.Zonal] [M.Laws]
 variable [DecidableEq ι]
 
-lemma PacketLaws.bpacket_rays [BackAPI] (ha : M.PacketLaws) (hp : Spread p)
+lemma PacketLaws.bpacket_rays (ha : M.PacketLaws) (hp : Spread p)
     (c : ι → ℚ) (hw : 0 < w) (i : ι) (P r) :
     M.bpacket (frames p) (rays p c w) (p i).z P r =
       Finset.univ.ten (fun j =>
@@ -179,7 +177,7 @@ lemma bpacket_pure (t : Post a) (hw : 0 < w) (P r) :
 
 variable [DecidableEq ι]
 
-lemma bpacket_marks [BackAPI] (hp : Spread p) (hw : 0 < w) (i : ι) (P r) :
+lemma bpacket_marks (hp : Spread p) (hw : 0 < w) (i : ι) (P r) :
     M.bpacket (marks p) (w • HMat.diagId (frames p).mark) (p i).z P r =
       Finset.univ.ten (fun j =>
         if i = j then (W.η.ob (W.unary (p j).z w)).perp (W.jet T.E (p j).z w P r)

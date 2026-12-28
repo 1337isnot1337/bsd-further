@@ -228,62 +228,18 @@ lemma word_induction {p : ℕ → Obj K S → Prop} (h : x ∈ Words A n)
     rw [Finset.sum_insert hi,Finset.prod_insert hi]
     exact mul _ _ _ _ (atom _ _ (hl i) (hw i)) ih
 
-/-- The positive part as generators for the word monoid. -/
-def Alpha.generators (A : Alpha K S) : Set (Multiplicative ℕ × Obj K S) :=
-  (fun p => (Multiplicative.ofAdd p.1, p.2)) '' (A ∩ {p | 0 < p.1})
-
-lemma Alpha.generators_finite (h : A.Finite) : A.generators.Finite :=
-  (h.inter_of_left _).image _
-
-lemma words_iff :
-    x ∈ Words A m ↔ (Multiplicative.ofAdd m,x) ∈ Submonoid.closure A.generators := by
-  constructor
-  · intro h
-    refine word_induction h ?_ ?_ ?_
-    · exact Submonoid.one_mem _
-    · exact fun i x hi hx => Submonoid.subset_closure ⟨(i,x),⟨hx,hi⟩,rfl⟩
-    · exact fun _ _ _ _ h g => Submonoid.mul_mem _ h g
-  · intro h
-    refine Submonoid.closure_induction (motive := fun i _ => i.2 ∈ Words A i.1.toAdd) ?_ ?_ ?_ h
-    · rintro _ ⟨⟨i,x⟩,⟨hx,hi⟩,rfl⟩
-      exact word_single hx hi
-    · exact word_one
-    · exact fun _ _ _ _ h g => word_mul h g
-
-lemma words_zero (A : Alpha K S) : Words A 0 = {1} := by
-  refine Set.Subset.antisymm ?_ (Set.singleton_subset_iff.mpr word_one)
-  rintro x ⟨I,_,l,w,hl,_,h,rfl⟩
-  have : IsEmpty I :=
-    ⟨fun i => (hl i).ne' (Finset.sum_eq_zero_iff_of_nonneg
-      (fun _ _ => Nat.zero_le _)|>.mp h i (Finset.mem_univ _))⟩
-  simp
-
-lemma words_empty (hm : 0 < m) : Words (∅ : Alpha K S) m = ∅ := by
-  apply Set.eq_empty_of_forall_notMem
-  rintro x ⟨I,_,l,w,_,hw,rfl,rfl⟩
-  have : IsEmpty I := ⟨hw⟩
-  simp at hm
-
-lemma word_union (h : x ∈ Words (A ∪ B) m) :
-    ∃ i j, i+j=m ∧ x ∈ Words A i * Words B j := by
+/-- Split off all copies of the newly inserted packet in one step. -/
+lemma word_insert (h : y ∈ Words (insert (m,x) A) n) :
+    ∃ i j, m*i + j = n ∧ ∃ z ∈ Words A j, x^i * z = y := by
   refine word_induction h ?_ ?_ ?_
-  · exact ⟨_,_,zero_add _,_,word_one,_,word_one,one_mul _⟩
-  · rintro n x hn (g|g)
-    · exact ⟨_,_,add_zero _,_,word_single g hn,_,word_one,mul_one _⟩
-    · exact ⟨_,_,zero_add _,_,word_one,_,word_single g hn,one_mul _⟩
-  · rintro _ _ _ _ ⟨i,j,rfl,a,ha,b,hb,rfl⟩ ⟨k,l,rfl,c,hc,d,hd,rfl⟩
-    exact ⟨i+k,j+l,add_add_add_comm ..,_,word_mul ha hc,_,word_mul hb hd,mul_mul_mul_comm ..⟩
-
-lemma word_singleton (h : x ∈ Words {(n,y)} m) :
-    ∃ k ≤ m, m = n*k ∧ x = y^k := by
-  refine word_induction h ?_ ?_ ?_
-  · exact ⟨0,le_rfl,(mul_zero _).symm,(pow_zero _).symm⟩
-  · intro m x hm hx
-    have e := Prod.mk.inj (Set.mem_singleton_iff.mp hx)
-    rw [e.1,e.2]
-    exact ⟨1,e.1 ▸ hm,(mul_one _).symm,(pow_one _).symm⟩
-  · rintro _ _ _ _ ⟨i,hi,rfl,rfl⟩ ⟨j,hj,rfl,rfl⟩
-    exact ⟨i+j, Nat.add_le_add hi hj,(mul_add ..).symm,(pow_add ..).symm⟩
+  · exact ⟨0,0,by simp,1,word_one,by simp⟩
+  · rintro k z hk (e|hz)
+    · obtain ⟨rfl,rfl⟩ := Prod.mk.inj e
+      exact ⟨1,0,by simp,1,word_one,by simp⟩
+    · exact ⟨0,k,by simp,z,word_single hz hk,by simp⟩
+  · rintro _ _ _ _ ⟨i,j,rfl,u,hu,rfl⟩ ⟨k,l,rfl,v,hv,rfl⟩
+    exact ⟨i+k,j+l,by rw [mul_add,add_add_add_comm],_,word_mul hu hv,
+      by rw [pow_add,mul_mul_mul_comm]⟩
 
 lemma Packets.mono {U V : Set (Obj K S)} (h : U ⊆ V) : Packets U ⊆ Packets V :=
   fun _ ⟨x,hx,g⟩ => ⟨x, Set.pow_subset_pow_left h hx,g⟩

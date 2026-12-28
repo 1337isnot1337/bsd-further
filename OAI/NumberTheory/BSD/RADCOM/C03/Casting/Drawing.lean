@@ -64,7 +64,7 @@ lemma plus_link (p q : Palette X) (r s : Palette Y) :
     c.studio.plusMap (link p q) (link r s) = link (pair p r) (pair q s) :=
   c.studio.plusMap_id (obj p) (obj r)
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 open Ledger
 
@@ -128,7 +128,7 @@ def Bare (A : c.studio.Obj) := ∃ X : Shape c, X.blank = A
 
 lemma bare (X : Shape c) : Bare X.blank := ⟨X,rfl⟩
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 lemma neutral (X : Shape c) : c.carpet.Neutral X.blank where
   total := (clean_top (X := X)).deg

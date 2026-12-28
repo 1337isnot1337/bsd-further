@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Navigate
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Send
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Drive
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
@@ -107,7 +107,7 @@ private lemma aux_send :
 
 /-! ## Entering the road -/
 
-variable [AngleAPI.{1,0}] {deck : Finset (Cluster E g)}
+variable {deck : Finset (Cluster E g)}
     (ok : s.Usable Finset.univ deck)
     (tor : ∀ d ∈ deck, s.Tor d)
 include ok tor
@@ -181,7 +181,7 @@ private lemma road_box (c : Cluster E g) (a) {b : Box}
     exact ⟨le_rfl,le_rfl⟩
   · rw [(h.road_dims ..).height]; lcash only [h.huge, h.g_le, h.N_lo, thick] unfold [slack]
 
-variable [LogChebot] [AngleAPI.{1,0}] {deck : Finset (Cluster E g)}
+variable [LogChebot] {deck : Finset (Cluster E g)}
     (ok : s.Usable Finset.univ deck)
     (tor : ∀ d ∈ deck, s.Tor d)
 include ok tor
@@ -263,7 +263,7 @@ end Ready
 end Play
 
 /-- Every admissible test has a route from the panel on all groups. -/
-public theorem Play.Ready.route [AngleAPI.{1,0}] [LogChebot] {E : Curve} {g} {s : Play E g}
+public theorem Play.Ready.route [LogChebot] {E : Curve} {g} {s : Play E g}
     (h : s.Ready) {deck : Finset (Cluster E g)} (ok : s.Usable Finset.univ deck)
     (tor : ∀ c ∈ deck, ∀ i, c.P i ∈ E.grid (2 ^ s.k)) {f : Target E g} (good : f.Allowed s.W)
     (fits : f.Fits s.depth s.n) (bound : ∀ i, f.γ s.W i ≤ s.n) :

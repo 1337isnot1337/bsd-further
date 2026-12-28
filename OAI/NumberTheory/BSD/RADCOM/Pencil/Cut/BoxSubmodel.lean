@@ -58,7 +58,7 @@ lemma flatCut (hf : F.Lex) (hg : G.Ex) : F.FlatCut X :=
 end Submodel
 
 section
-variable [T.Laws] [Laws] [C.Tensor]
+variable [T.Laws] [C.Tensor]
 
 /-- Product of natural transformations (in the case of unchanged factor domains). -/
 lemma Product.jointMap_on (p : H.Product F G) (q : K.Product F' G')
@@ -90,7 +90,7 @@ lemma BoxSubmodel.flat {D E Z R c} (h : H.BoxSubmodel D E Z R K c)
   ⟨h.flatCut hh hk, h.split⟩
 
 /-- Products of submodule models. -/
-lemma Product.boxSubmodel [T.Laws] [Laws] [C.Tensor] [C.Rectangle]
+lemma Product.boxSubmodel [T.Laws] [C.Tensor] [C.Rectangle]
     (p : H.Product F G) (q : K.Product F' G')
     (df : Domain F.supp F.dom) (dg : Domain G.supp G.dom)
     (hh : H.Lex) (hk : K.Lex) (ha : F.Submodel X F' a) (hb : G.Submodel Y G' b)
@@ -117,7 +117,7 @@ lemma Product.boxSubmodel [T.Laws] [Laws] [C.Tensor] [C.Rectangle]
 
 /-! ## Rectangles -/
 
-variable [T.Laws] [Laws] [C.Reg] [C.Tensor] [C.Rectangle]
+variable [T.Laws] [C.Reg] [C.Tensor] [C.Rectangle]
 
 section
 variable [C.Biexact]

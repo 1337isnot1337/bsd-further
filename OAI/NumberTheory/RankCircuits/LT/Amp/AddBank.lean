@@ -49,14 +49,6 @@ lemma ballA_open (v : Spot K (some p)) : IsOpen (v.ballA : Set (Multiplicative v
 
 end Spot
 
-namespace B
-
-@[simp] lemma ballA_none : ballA K none = ⊥ := by simp [ballA]
-lemma ballA_some :
-    ballA K (some p) = AddSubgroup.toSubgroup (int K (some p)).toAddSubgroup := by simp [ballA]
-
-end B
-
 lemma Place.ballA_late : ∀ᶠ v : Place K in cofinite, v.ballA =
     AddSubgroup.toSubgroup v.int.toAddSubgroup :=
   Place.cofinite_iff.mpr (cofinite_row.mpr (Eventually.of_forall fun _ v => v.ballA_some))
@@ -76,7 +68,7 @@ abbrev placeA : Bank (Multiplicative (Ade K)) (fun v : Place K => Multiplicative
   get_send_of_ne h x := Place.read_send_of_ne h (toAdd x)
   ext := (placeDisplay K).extA
   fill := (placeDisplay K).fillA Place.ballA_late
-  tendsto' := (placeDisplay K).tendstoA Place.ballA_late
+  tendsto := (placeDisplay K).tendstoA Place.ballA_late
 
 end Ade
 end OAI.NumberTheory.RankCircuits.LT
