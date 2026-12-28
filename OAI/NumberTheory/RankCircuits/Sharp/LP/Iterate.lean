@@ -114,37 +114,31 @@ lemma clip (big : ∀ y ≥ G, Large C y) (hp : exp (-G) ≤ p) (hx : 0 ≤ X) (
       congr 1
       ring
 
-/-- One ascending hard step. Exponential plus polynomial potential. -/
-lemma hardFactor (h : Large C y) :
-    2*(C*(2*(y+1))^4) ≤ exp y ∧
-    C*(2*(y+1))^4 ≤ 16*((y+1)^6-y^6) := by
-  obtain ⟨ci,cy,ten,rate⟩ := h
-  have y1 : 1 ≤ y := by linarith
-  constructor
-  · have hy : 2*(y+1) ≤ y^2 := by nlinarith
-    calc
-      _ ≤ y*(y*(y^2)^4) := by gcongr; linarith
-      _ = y^10 := by ring
-      _ ≤ y^20 := by gcongr; decide
-      _ ≤ _ := rate
-  · have cy' : C ≤ y+1 := by linarith
-    have pow : y^5 ≤ (y+1)^5 := by gcongr; linarith
-    linear_combination (2*(y+1))^4*cy' + 16*y*pow
-
-def upCost (M X y : ℝ) := X - 2 * exp (-y) + 16 * y ^ 6 * M⁻¹
-
-lemma upStep (h : Large C y) (hm : 1 ≤ M) (law : Hard R M C (fun _ => 0))
-    (r : Reach R (upCost M X y) (exp (-2*y))) :
-    Reach R (upCost M X (y+1)) (exp (-2*(y+1))) := by
-  have hg : C ≤ 2*(y+1) := by linarith [h.cy,h.ten]
+/-- At scale `y + 1` the two exponential errors cost at most `exp (-y)`.
+Keep the quartic charge separate for the sum over all steps. -/
+lemma upStep (h : Large C y)
+    (law : Hard R M C (fun _ => 0)) (r : Reach R X (exp (-2 * y))) :
+    Reach R (X + exp (-y) + C * (2 * (y + 1)) ^ 4 * M⁻¹) (exp (-2 * (y + 1))) := by
+  obtain ⟨ci, cy, ten, rate⟩ := h
+  have y1 := ci.trans cy
+  have hg : C ≤ 2 * (y + 1) := by linarith
   rw [neg_mul]
-  apply (r.hard law h.ci hg (exp_pos _).le).mono _ le_rfl
-  obtain ⟨factor,dy⟩ := hardFactor h
-  have ci := h.ci
-  have he : exp (-(2*(y+1))) ≤ exp (-2*y) := exp_le_exp.mpr (by linarith)
-  have hid : exp y*exp (-2*y) = exp (-y) := by rw [← exp_add]; congr 1; ring
-  unfold upCost
-  linear_combination exp (-2*y)*factor + M⁻¹*dy + C*(2*(y+1))^4*he + hid + exp_step y
+  apply (r.hard law ci hg (exp_pos _).le).mono _ le_rfl
+  have factor : 2 * (C * (2 * (y + 1)) ^ 4) ≤ exp y := by
+    calc
+      _ ≤ y * (y * (y ^ 2) ^ 4) := by
+        have : 2 * (y + 1) ≤ y ^ 2 := by nlinarith
+        gcongr
+        linarith
+      _ = y ^ 10 := by ring
+      _ ≤ y ^ 20 := pow_le_pow_right₀ y1 (by decide)
+      _ ≤ _ := rate
+  have he : exp (-(2 * (y + 1))) ≤ exp (-2 * y) := exp_le_exp.mpr (by linarith)
+  have cancel : exp y * exp (-2 * y) = exp (-y) := by
+    rw [← exp_add]
+    congr 1
+    ring
+  linear_combination exp (-2 * y) * factor + C * (2 * (y + 1)) ^ 4 * he + cancel
 
 lemma up (big : ∀ y ≥ G, Large C y) (hm : 1 ≤ M)
     (law : Hard R M C (fun _ => 0)) (r : Reach R X (exp (-2*G))) (g : ℝ) :
@@ -153,17 +147,28 @@ lemma up (big : ∀ y ≥ G, Large C y) (hm : 1 ≤ M)
   rcases le_total g (2*G) with hg|hg
   · exact r.mono ((le_add_of_nonneg_right (by positivity : 0 ≤ 2*exp (-G))).trans
       (le_add_of_nonneg_right (by positivity))) (exp_le_exp.mpr (by linarith))
-  have iterate (n : ℕ) :
-      Reach R (upCost M (X+2*exp (-G)) (G+n)) (exp (-2*(G+n))) := by
+  have ci := (big G le_rfl).ci
+  have cg : C ≤ g := by linarith [(big G le_rfl).cy]
+  -- Reserve the geometric tail and bound each quartic charge at scale g.
+  have iterate (n : ℕ) (hn : G + n ≤ g) :
+      Reach R (X + 2 * exp (-G) - 2 * exp (-(G + n)) + n * (C * (2 * g) ^ 4 * M⁻¹))
+        (exp (-2 * (G + n))) := by
     induction n with
-    | zero =>
-      rw [Nat.cast_zero, add_zero, upCost, add_sub_cancel_right]
-      exact r.mono (le_add_of_nonneg_right (by positivity)) le_rfl
+    | zero => simpa using r
     | succ n ih =>
-      rw [Nat.cast_succ, ← add_assoc]
-      exact upStep (big _ (by simp)) hm law ih
-  have hy : G + ⌈g/2-G⌉₊ ≤ g := by
-    linarith [Nat.ceil_lt_add_one (by linarith : 0 ≤ g/2-G)]
-  refine (iterate ⌈g/2-G⌉₊).mono ?_ (exp_le_exp.mpr (by linarith [Nat.le_ceil (g/2-G)]))
-  unfold upCost
-  exact add_le_add (sub_le_self _ (by positivity)) (by gcongr)
+      rw [Nat.cast_succ, ← add_assoc] at hn ⊢
+      have step := upStep (big (G + n) (by simp)) law (ih (by linarith))
+      have charge : C * (2 * (G + n + 1)) ^ 4 * M⁻¹ ≤ C * (2 * g) ^ 4 * M⁻¹ := by
+        gcongr
+      exact step.mono (by linarith only [charge, exp_step (G + n)]) le_rfl
+  -- With g ≥ 2G, taking ⌊g / 2⌋ steps ends between g / 2 and g.
+  have hn := Nat.floor_le (by linarith : 0 ≤ g / 2)
+  have endScale : g ≤ 2 * (G + ⌊g / 2⌋₊) := by linarith [Nat.lt_floor_add_one (g / 2)]
+  refine (iterate ⌊g / 2⌋₊ (by linarith)).mono ?_ (exp_le_exp.mpr (by linarith))
+  refine add_le_add (sub_le_self _ (by positivity)) ?_
+  calc
+    _ ≤ g * (g * (2 * g) ^ 4 * M⁻¹) := by
+      have steps : (⌊g / 2⌋₊ : ℝ) ≤ g := by linarith
+      have hg0 := ci.trans cg
+      gcongr
+    _ = _ := by ring
