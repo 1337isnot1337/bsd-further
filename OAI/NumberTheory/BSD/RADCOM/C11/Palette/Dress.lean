@@ -51,11 +51,11 @@ abbrev pairInk (m : I ⊕ I → WaveMode G ι PProbe)
 namespace Works
 
 variable {p r X}
-variable [FreeUl U] {β : Beta} {w : Plane β X}
+variable {β : Beta} {w : Plane β X}
 variable (h : p.Works r M X (fun i _ _ _ => (w.chart i).Reg))
   (hr : r.Final w.words PProbe.translate)
 
-omit [FreeUl U] [D.Here] in
+omit [D.Here] in
 include h in
 theorem rank_root : (p.Root I).rk = 1 := by
   unfold Root Ob.word Finset.ten
@@ -77,7 +77,7 @@ private theorem pairForm (m : I ⊕ I → WaveMode G ι PProbe) :
   (h.pairIso hr m).form_right
     ((p.base.wordSplit_on _).mul (show (X.word (I ⊕ I)).id :ₒ _ ⟶ _ from ⟨rfl,rfl⟩)).tgt
 
-omit h hr [FreeUl U] [D.Here] in
+omit h hr [D.Here] in
 private theorem cancel {A B C : D.C.Ob} {f g k : D.G.Arr}
     (hf : D.Isom A B f) (hg : D.Isom A C g) (m : k.src = f.tgt) (e : k ⊚ f = g) :
     D.Isom B C k := by

@@ -37,7 +37,7 @@ private lemma spectator [W.Scaled] (F : W.Strong V) (L : Joint U V D)
   exact ⟨⟨b, fun _ => A, .of_ae (.of_forall fun _ => ⟨ha, F.eta_ob A⟩)⟩, ⟨.of_forall fun _ => rfl⟩,
     tendsto_nhds_unique b.r (tendsto_const_nhds.congr fun _ => ((F.r A).trans h).symm)⟩
 
-variable [FreeUl U] [D.C.Linear KB]
+variable [D.C.Linear KB]
   {l : c.FineLabel} {d : c.Condition}
   (hc : c.Good s) (hp : p.Valid R) (hl : c.FineAction l) (hw : FineWitness p l)
   (hd : d.Good l)
@@ -70,7 +70,7 @@ lemma hor_incl (Q : Pack F L) (q) (m : AG.Line c.X) :
   obtain ⟨P,e,hP⟩ := he.retract hd₂
   exact ⟨P,e,hP,hd₂.gen.mono⟩
 
-variable [F.Here] [Shifted L] [Φ.Optimal]
+variable [FreeUl U] [Φ.Optimal]
 
 lemma vert_block (q) :
     (∀ m, R.Ready (p.shift q) (p.P.pre (l.cut J))

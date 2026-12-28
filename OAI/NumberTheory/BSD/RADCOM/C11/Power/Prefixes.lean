@@ -141,7 +141,7 @@ variable
   {F : W.Strong T} {L : Joint U T D} [Shifted L]
   {G : QGroup} {P γ : Type} [Zero P] [Finite γ]
   {f : D.G.Fil γ} {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P} {w : Words f.base P}
-  {w' : Words f.gr P} [FreeUl U]
+  {w' : Words f.gr P}
 
 private lemma lift_prefix {s z : γ → ℝ} {A A' B B' : D.C.Ob} {Q Q' : Pack F L}
     {v : D.G.Cut → Prop} {a b : D.G.Cut}

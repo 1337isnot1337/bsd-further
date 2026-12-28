@@ -61,7 +61,7 @@ end Realize.Valid
 end
 
 variable
-  [W.Here] [V.Here] [D.Here] [FreeUl U]
+  [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D} {r : Realize G F L ℍ}
 
 private theorem pack_interchange (P Q R S : Pack F L)

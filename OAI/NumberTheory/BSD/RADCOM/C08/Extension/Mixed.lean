@@ -18,9 +18,6 @@ variable {ι : Type w} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here] [D.Here]
 variable {T : Tower} {G : QGroup} {L : Joint U W D}
 
-section
-variable [FreeUl U]
-
 /-- Literal target form of BakeH. -/
 theorem present {H : Pen T D.C} (h : BakeH (Strong.id W) L H) :
     ∃ P : HMat ℕ → Part L,
@@ -59,8 +56,6 @@ theorem present {H : Pen T D.C} (h : BakeH (Strong.id W) L H) :
       · rw [D.η.src_arr, D.η.tgt_arr, mid]
     · rwa [Arr.src_inv] at mid'
     · simp
-
-end
 
 variable [T.Laws] [D.Linear KB] {x y : ℕ} {K : ZSeq G ι → Pen T D.C}
 variable {A : HMat ℕ → Part L} {p : Loom L G} {F H : Pen T D.C} {g : Z G → ℝ}

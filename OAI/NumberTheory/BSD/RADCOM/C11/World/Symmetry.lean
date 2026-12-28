@@ -99,7 +99,6 @@ end Bundle
 
 section Pack
 
-variable [FreeUl U]
 variable [W.Here] [V.Here]
 variable [D.Here]
 variable {F : W.Strong V} {L : Joint U V D} {r : Realize G F L P} (h : r.Valid X)

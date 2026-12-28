@@ -67,7 +67,6 @@ variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {P γ : Type} [Zero P] [Finite γ] {f : D.G.Fil γ}
   {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P}
   {w : Words f.base P} {w' : Words f.gr P}
-  [FreeUl U]
 
 namespace PackGrade
 

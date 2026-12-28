@@ -134,8 +134,6 @@ lemma reindex (e : α ≃ γ) : PackGrade (f.reindex e) (s ∘ e) P Q :=
   let ⟨a, ha, hb⟩ := h.slicing
   ⟨h.valid.reindex e, h.base, a ∘ e, fun i => ha (e i), hb.reindex e⟩
 
-variable [FreeUl U]
-
 lemma ok (i) : P.SliceOK (f.cell i) := let ⟨_, ha, _⟩ := h.slicing; (ha i).ok
 
 lemma stable : Pack.Stable f.stack (fun i => (P.slice (f.cell i)).shift (s i)) Q :=
