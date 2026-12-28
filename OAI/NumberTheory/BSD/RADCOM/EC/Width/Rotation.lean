@@ -114,8 +114,8 @@ def proj : E.Proj A where
   normal := by
     by_cases h : IsUnit P.z
     · left
-      rw [Raw.scale_z, raw_z, factor, if_pos h, P.z_eq_one h, one_mul, ← pow_succ', u.pow_four]
-    · rw [factor, if_neg h, one_pow, Raw.scale_one]
+      rw [Raw.scale_z, raw_z, factor, ite_eq_left h, P.z_eq_one h, one_mul, ← pow_succ', u.pow_four]
+    · rw [factor, ite_eq_right h, one_pow, Raw.scale_one]
       exact .inr ⟨fun hu => h (isUnit_of_mul_isUnit_left hu), P.near h⟩
 
 theorem spec : u.raw P.toRaw = (u.proj P).scale (u.factor P) := by
@@ -124,7 +124,7 @@ theorem spec : u.raw P.toRaw = (u.proj P).scale (u.factor P) := by
 
 theorem proj_near (h : ¬ IsUnit P.z) : (u.proj P).toRaw = u.raw P.toRaw := by
   change (u.raw P.toRaw).scale (u.factor P ^ 3) = _
-  rw [factor, if_neg h, one_pow, Raw.scale_one]
+  rw [factor, ite_eq_right h, one_pow, Raw.scale_one]
 
 @[simp] theorem proj_zero [IsLocalRing A] : u.proj 0 = 0 := by
   rw [← Proj.z_eq_zero, proj_near _ _ (by simp)]
