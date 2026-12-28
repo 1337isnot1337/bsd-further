@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Matrix
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Loss
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Pi
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL
@@ -21,7 +20,7 @@ open scoped Topology
 namespace Calibrated
 variable
   {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-  [C11EC.CodeFacts] [C.Rectangle]
+  [C.Rectangle]
   {β : Beta} {G : Guard C} {u : Ultrafilter ℕ} {K : ℕ} {D : ℕ → Desk C} {p : ∀ n, Ticket (D n)}
   (h : Calibrated β G u K D p)
 include h
@@ -75,7 +74,7 @@ theorem loss
 
 end Calibrated
 
-public theorem Calibrated.exists_samples [C11EC.CodeFacts] [C11EC.PathFacts]
+public theorem Calibrated.exists_samples
     {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
     {β} {G : Guard C} {u : Ultrafilter ℕ} {K D p}
     (h : Calibrated β G u K D p) (free : (u : Filter ℕ) ≤ atTop)

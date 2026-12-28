@@ -41,17 +41,14 @@ theorem sigCol_extend [Finite I] [Finite J] (f : I ↪ J)
     {q : I → Signal} {q' : J → Signal}
     (h : ∀ i, q' (f i) = q i) (h' : ∀ j ∉ Set.range f, q' j = 0) :
     sigCol q' = (QMat.select f).adj * sigCol q := by
-  classical
-  let := Fintype.ofFinite I
-  refine QMat.ext fun j k => ?_
-  by_cases hj : j ∈ Set.range f
-  · obtain ⟨i, rfl⟩ := hj
-    nth_rw 2 [← QMat.select_mul_apply]
-    rw [← QMat.mul_assoc, QMat.select_mul_adj f.injective, QMat.one_mul,
-      sigCol_apply, h, sigCol_apply]
-  · have hn (i) : f i ≠ j := fun he => hj ⟨_, he⟩
-    rw [sigCol_apply, h' j hj, QMat.mul_apply]
-    simp [QMat.adj_apply, QMat.select_apply, hn]
+  -- Projecting onto the range of f fixes the zero-extended signal.
+  rw [← show q' ∘ f = q from funext h, sigCol_comp, ← QMat.mul_assoc,
+    QMat.adj_mul_select f.injective (Set.finite_range f).coe_toFinset.symm, eq_comm,
+    QMat.diagId_mul_eq_self]
+  intro j k hj
+  rw [Set.Finite.mem_toFinset]
+  by_contra hn
+  exact hj (by simp [h' j hn])
 
 theorem Ind.col_map [Finite I] [Finite J] (v : Ind I) (f : I ↪ J) :
     (v.map f).col = (QMat.select f).adj * v.col :=
@@ -178,23 +175,16 @@ theorem R_lift [s.PPLaw] [s.PlugLaw] {X' : HMat J} (hx : Q.Legal X')
   rw [← star_raw (hx.select e) p hb fit 0, ← Term.rk_lift hx he, lift_star, Term.rk_cast,
     star_raw hx _ hb' fit, heq]
 
-omit [s.RawPress] [s.PPRank] [Fintype ι] in
-private theorem lift_inf_finset (e : PinEmb P Q) (S : Finset ι) (f : ι → Term s P Y) :
-    (S.inf f).lift e = S.inf fun i => (f i).lift e := by
-  classical
-  induction S using Finset.induction with
-  | empty => simp
-  | insert i S _ ih => rw [Finset.inf_insert, Finset.inf_insert, Term.lift_inf, ih]
-
 omit [s.RawPress] [s.PPRank] in
 private theorem star_lift_factor (e : PinEmb P Q) (v : Ind J) (k)
     (p : Pens ι (Term s P Y)) (lo) :
     ∃ U : Term s P (Y * s.full v k),
       s.star v k (p.map (·.lift e)) lo = s.session Q v k Y ⊓ U.lift e := by
   refine ⟨Finset.univ.inf (fun i : ι => ?_), ?_⟩
-  · exact ((p.tgt i).amp (s.window v k (lo i) (lo i+p.w i))).comap _
-      (Y.id * s.project v k (lo i) (lo i+p.w i))
-  · rw [lift_inf_finset]
+  · exact ((p.tgt i).amp (s.window v k (lo i) (lo i + p.w i))).comap _
+      (Y.id * s.project v k (lo i) (lo i + p.w i))
+  · rw [Finset.apply_inf_eq_inf_comp (fun U : Term s P (Y * s.full v k) => U.lift e)
+      (Term.lift_inf e) (Term.lift_top e)]
     rfl
 
 variable [s.PPLL]
@@ -259,12 +249,7 @@ theorem R_cross {X₁ X₂ : HMat J} (hx₁ : Q.Legal X₁) (hx₂ : Q.Legal X�
   have hp' : (p.map (·.lift e)).Nonneg := hp
   obtain ⟨v, rfl, hb, lo, fit⟩ := exists_raw_setting q hp' hx₂ ht
   rw [← Ind.col_eq] at hz hlink
-  have hd' : X₁.mat = X₂.mat + (QMat.select e.anc).adj * B + B.adj * QMat.select e.anc :=
-    by rw [add_assoc, ← hd, add_sub_cancel]
-  have hza : v.col.adj * (QMat.select e.anc).adj = 0 := by
-    simpa [qmat_simp] using congrArg QMat.adj hz
-  have hla : v.col.adj * B.adj = 0 := by
-    simpa [qmat_simp] using congrArg QMat.adj hlink
+  have hd' := sub_eq_iff_eq_add'.mp hd
   have hBa : QMat.select e.anc * B.adj = 0 := by
     simpa [qmat_simp] using congrArg QMat.adj hB
   have hm : s.M X₁ v.col = s.M X₂ v.col := by

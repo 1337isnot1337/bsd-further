@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Coordinates
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 public import OAI.NumberTheory.RankCircuits.W.Branch
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 noncomputable section
 @[expose] public section
@@ -190,9 +191,9 @@ structure Generator (b : T) : Prop where
   regular : IsRegular b
   span : W.branch σ j = Ideal.span {b}
 
-lemma generator_exists [NumberField F] [IsGalois ℚ F] [PrismAPI] :
+lemma generator_exists [NumberField F] [IsGalois ℚ F] :
     ∃ b, Generator σ j b := by
-  obtain ⟨P,-⟩ := PrismAPI.fine σ j 1 one_pos
+  obtain ⟨P,-⟩ := WPrism.fine σ j 1 one_pos
   let i : WPrism.Node F j := (⟨j,le_rfl⟩,1)
   exact ⟨_, P.overMap_beta_regular i, P.branch_eq i⟩
 
@@ -264,7 +265,7 @@ def step_link (hz : W.branchEval σ j z ≠ 0) (q : ℕ)
 
 end Generator
 
-variable [NumberField F] [IsGalois ℚ F] [PrismAPI]
+variable [NumberField F] [IsGalois ℚ F]
 
 lemma Value.spray_chain (hz : Value σ j z a) (q : ℕ) :
     Chain True (sprayLat σ j q z) ⊤ (q*a) := by
@@ -337,12 +338,29 @@ lemma mem_jet_all :
 lemma L_mul (r : Ainf p) (x : T) : Over.ofL F r * x = r • x :=
   (Algebra.smul_def ..).symm
 
+/-- Once a jet lies in the sum of the branch power and (z), adjoining
+the range of multiplication by z recovers that sum. -/
+private lemma jet_sup_range (f : T →ₗ[Ainf p] T) (z : T) (hf : ∀ y, f y = z * y)
+    (h : jet σ j q a ≤ sprayLat σ j q z) :
+    jet σ j q a ⊔ LinearMap.range f = sprayLat σ j q z := by
+  refine le_antisymm (sup_le h ?_) ?_
+  · rintro _ ⟨y, rfl⟩
+    rw [hf]
+    exact Ideal.mul_mem_right _ _ (spray_last _ _ _ _)
+  · intro x hx
+    obtain ⟨y, hy⟩ := mem_spray.mp hx
+    exact Submodule.mem_sup.mpr ⟨_, branch_pow_le_jet hy, _, ⟨y, rfl⟩,
+      by rw [hf, sub_add_cancel]⟩
+
+lemma jet_add_shift (ha : Attain p a) (h : a ≤ b) :
+    jet σ j q b ⊔ shift ⊤ a = jet σ j q a := by
+  rw [shift, Submodule.map_top, jet_eq ha]
+  exact jet_sup_range _ _ (fun y => (L_mul _ y).symm)
+    ((jet_anti _ _ _ h).trans (jet_eq ha).le)
+
 lemma shift_top_le_jet (ha : Attain p a) :
-    shift ⊤ a ≤ jet σ j q a := by
-  rw [shift_le_iff]
-  intro x _
-  rw [mem_jet, jetIdeal_eq ha, ← L_mul]
-  exact Ideal.mul_mem_right _ _ (spray_last _ _ _ _)
+    shift ⊤ a ≤ jet σ j q a :=
+  le_sup_right.trans (jet_add_shift ha le_rfl).le
 
 lemma jet_nonpos (ha : a ≤ 0) : jet σ j q a = ⊤ := by
   refine eq_top_iff.mpr (le_trans ?_ (jet_anti _ _ _ ha))
@@ -353,18 +371,8 @@ lemma jet_max : jet σ j q (max a 0) = jet σ j q a := by
   · rw [max_eq_right h, jet_nonpos h, jet_nonpos le_rfl]
   · rw [max_eq_left h]
 
-lemma jet_add_shift (ha : Attain p a) (h : a ≤ b) :
-    jet σ j q b ⊔ shift ⊤ a = jet σ j q a := by
-  refine le_antisymm (sup_le (jet_anti _ _ _ h) (shift_top_le_jet ha)) ?_
-  intro x hx
-  rw [mem_jet, jetIdeal_eq ha] at hx
-  obtain ⟨y,hy⟩ := mem_spray.mp hx
-  rw [L_mul] at hy
-  exact Submodule.mem_sup.mpr ⟨_, branch_pow_le_jet hy, _, smul_mem_shift trivial,
-    sub_add_cancel _ _⟩
-
 section
-variable [NumberField F] [IsGalois ℚ F] [PrismAPI]
+variable [NumberField F] [IsGalois ℚ F]
 
 lemma smul_mem_jet (ha : Attain p a) (hb : Attain p b) :
     theta p a • x ∈ jet σ j q (a+b) ↔ x ∈ jet σ j q b := by
@@ -633,22 +641,15 @@ lemma code_ker_le_jet (hn : n = p.val^k) (ha : a ≤ pitch p j * ((k:ℝ)-q+1)) 
   exact Ideal.mul_mem_right _ _ (p_pow_mem_jet ha)
 
 /-- Exact colength loss formula before code reduction, for large depth. -/
-lemma colength_jet_pull [IsGalois ℚ F] [PrismAPI] (hn : n = p.val^k)
+lemma colength_jet_pull [IsGalois ℚ F] (hn : n = p.val^k)
     (ha : pitch p j * (q+(k:ℝ)) ≤ a) :
     colength ((jet σ j q a).comap (n • LinearMap.id)) =
       q * (a - pitch p j * k) := by
   have ha0 : 0 ≤ a := (mul_nonneg (pitch_pos ..).le (by positivity)).trans ha
   let S := sprayLat σ j q ((p.val:T)^k)
   have hsup : jet σ j q a ⊔ LinearMap.range (n • LinearMap.id) = S := by
-    rw [hn]
-    refine le_antisymm (sup_le (jet_le_p_spray ha) ?_) ?_
-    · rintro _ ⟨x,rfl⟩
-      rw [LinearMap.smul_apply, nsmul_eq_mul, Nat.cast_pow]
-      exact Ideal.mul_mem_right _ _ (spray_last _ _ _ _)
-    · intro x hx
-      obtain ⟨y,hy⟩ := mem_spray.mp hx
-      refine Submodule.mem_sup.mpr ⟨_, branch_pow_le_jet hy, _, ⟨y,rfl⟩, ?_⟩
-      rw [LinearMap.smul_apply, LinearMap.id_apply, nsmul_eq_mul, Nat.cast_pow, sub_add_cancel]
+    refine jet_sup_range _ _ (fun y => ?_) (jet_le_p_spray ha)
+    rw [hn, LinearMap.smul_apply, LinearMap.id_apply, nsmul_eq_mul, Nat.cast_pow]
   have hlen : colength S = q * (pitch p j * k) :=
     (((value_p σ j).pow k).spray_chain q).len_eq
   rw [jet_sized.colength_comap, hsup, jet_length, hlen, max_eq_left ha0, mul_sub]

@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Stack.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Hom
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Hom
-import OAI.NumberTheory.BSD.RADCOM.Selector.Finite
 
 /-!
 # Patching pencil actions
@@ -45,12 +44,12 @@ lemma on (i) : p i :ₒ X ⟶ X := by
 lemma idem (i) : p i ⊚ p i = p i := by
   obtain ⟨s, hs⟩ := hp
   rw [hs]
-  exact congrArg Ob.Hom.arr (s.orthogonal.idem i)
+  exact congrArg Ob.Hom.arr (s.mul_self {i})
 
 lemma orth {i j} (h : i ≠ j) : p i ⊚ p j = X.zero X := by
   obtain ⟨s, hs⟩ := hp
   rw [hs, hs]
-  exact congrArg Ob.Hom.arr (s.orthogonal.ortho h)
+  exact congrArg Ob.Hom.arr (s.mul_of_disjoint (Set.disjoint_singleton.mpr h))
 
 lemma push {D : Sheet} (L : C.Map D) (h : L.Dom X) :
     PointPart (L.ob X) (fun i => L.arr (p i)) := by
@@ -68,7 +67,7 @@ variable [Finite ι]
 lemma sum : X.sumAll X p = X.id := by
   let := Fintype.ofFinite ι
   obtain ⟨s, hs⟩ := hp
-  have h := congrArg Ob.Hom.arr s.coi.complete
+  have h := congrArg Ob.Hom.arr s.sum_event
   rw [Ob.Hom.arr_sumAll] at h
   exact (Ob.sumAll_congr _ _ hs).trans h
 

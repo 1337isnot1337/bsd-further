@@ -57,25 +57,17 @@ theorem seq_sorted {γ : Type*} [LinearOrder γ] {m : ℕ} (lt : n ≤ m)
     (mono : Monotone (key ∘ x ∘ σ))
     (sep : ∀ i j : Fin m, i.val < n → n ≤ j.val → key (x i) < key (x j)) :
     ∃ τ : Equiv.Perm (Fin n), ∀ i, σ (Fin.castLE lt i) = Fin.castLE lt (τ i) := by
-  have ok (i : Fin n) : (σ (Fin.castLE lt i)).val < n := by
-    by_contra! hn
-    let a (j : Fin n) := σ.symm (Fin.castLE lt j)
-    have h (j) : (a j).val < i.val := by
-      by_contra! h
-      have e := mono (show Fin.castLE lt i ≤ a j from h)
-      exact (sep _ _ j.isLt hn).not_ge (by simpa [a] using e)
-    have hinj : Function.Injective (fun j => (⟨(a j).val, h j⟩ : Fin i.val)) := by
-      intro j k e
-      have e' := congrArg Fin.val e
-      exact Fin.castLE_injective lt (σ.symm.injective (Fin.ext e'))
-    have := Fintype.card_le_of_injective _ hinj
-    simp [Nat.not_le.mpr i.isLt] at this
-  let f i := (⟨_, ok i⟩ : Fin n)
-  have hinj : Function.Injective f := by
-    intro j k e
-    have e' := congrArg Fin.val e
-    exact Fin.castLE_injective lt (σ.injective (Fin.ext e'))
-  exact ⟨Equiv.ofBijective f ((Finite.injective_iff_bijective).mp hinj), fun _ => rfl⟩
+  -- Membership in the original prefix is antitone both before and after sorting.
+  let original (i : Fin m) := i.val < n
+  have before : Antitone (original ∘ Equiv.refl (Fin m)) := by
+    intro i j hij hj
+    exact Nat.lt_of_le_of_lt hij hj
+  have after : Antitone (original ∘ σ) := by
+    intro i j hij hj
+    exact lt_of_not_ge fun hi => (sep _ _ hj hi).not_ge (mono hij)
+  have fixed (i) : original (σ i) ↔ original i :=
+    Iff.of_eq (congrFun (Tuple.unique_antitone after before) i)
+  exact ⟨(Fin.castLEquiv lt).symm.permCongr (σ.subtypePerm fixed), fun _ => rfl⟩
 
 @[oom_inline] abbrev Item (n : ℕ) (α β : Type) := Bool × α × Fin n × β
 
@@ -110,14 +102,15 @@ theorem route_data (lt : n ≤ 2 ^ h) (i : Fin n) (a : Fin n → α) (b : Fin n 
       (false, a (τ k), τ k, b (τ k)) := by
     rw [d]
     simp [x, packet]
-  have rel (k l : Fin n) (le : k ≤ l) : a (τ k) < a (τ l) ∨ a (τ k) = a (τ l) ∧ τ k ≤ τ l := by
-    have := mono (show Fin.castLE lt k ≤ Fin.castLE lt l from le)
-    simpa [early, key, Prod.Lex.toLex_le_toLex] using this
-  have : τ = Tuple.sort a := Tuple.eq_sort_iff.mpr
-    ⟨fun k l le => (rel k l le).elim le_of_lt (fun p => p.1.le),
-     fun k l lt eq => ((rel k l lt.le).resolve_left (not_lt.mpr eq.ge)).2.lt_of_ne
-        (τ.injective.ne lt.ne)⟩
-  rw [e, Function.comp_apply, early, this]
+  -- On the prefix the remaining key is exactly the ordered graph used by Tuple.sort.
+  have stable : τ = Tuple.sort a := by
+    apply Tuple.eq_sort_iff'.mpr
+    refine Monotone.strictMono_of_injective ?_ (Equiv.injective _)
+    intro k l le
+    change toLex (a (τ k), τ k) ≤ toLex (a (τ l), τ l)
+    have hkl := mono (show Fin.castLE lt k ≤ Fin.castLE lt l from le)
+    simpa [early, key, Prod.Lex.toLex_le_toLex] using hkl
+  rw [e, Function.comp_apply, early, stable]
   rfl
 
 theorem ble : Gates (fun p : Bool × Bool => p.1 < p.2) 32 := by

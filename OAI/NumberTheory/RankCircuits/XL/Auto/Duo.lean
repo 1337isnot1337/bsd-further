@@ -60,9 +60,6 @@ def baseHom : Duo χ →* B where
   map_one' := rfl
   map_mul' _ _ := rfl
 
-@[simp] lemma gaHom_apply (x) : gaHom χ x = x.ga := rfl
-@[simp] lemma baseHom_apply (x) : baseHom χ x = x.base := rfl
-
 /-- Lift of a positive rational matrix. -/
 def rat : QG →* Duo χ where
   toFun x := ⟨irat x, 1, by simp⟩
@@ -88,7 +85,6 @@ def incl : dpos.ker →* Duo χ where
   map_mul' _ _ := Duo.ext rfl (one_mul _).symm
 
 @[simp] lemma incl_ga (g) : (incl χ g).ga = g := rfl
-@[simp] lemma incl_base (g) : (incl χ g).base = 1 := rfl
 
 variable {χ}
 
@@ -113,8 +109,6 @@ def map (h : ∀ b, χ b = ψ (f b)) : Duo χ →* Duo ψ where
 
 @[simp] lemma map_rat (x) : map f h (rat χ x) = rat ψ x := Duo.ext rfl (map_one f)
 
-@[simp] lemma map_incl (g) : map f h (incl χ g) = incl ψ g := Duo.ext rfl (map_one f)
-
 lemma map_surjective (s : Function.Surjective f) : Function.Surjective (map f h) := by
   intro x
   obtain ⟨b,r⟩ := s x.base
@@ -127,9 +121,6 @@ variable [TopologicalSpace B]
 instance : TopologicalSpace (Duo χ) := .induced (fun x => (x.ga, x.base)) inferInstance
 
 lemma inducing : Topology.IsInducing (fun x : Duo χ => (x.ga,x.base)) := ⟨rfl⟩
-
-instance [IsTopologicalGroup B] : IsTopologicalGroup (Duo χ) :=
-  inducing.isTopologicalGroup ((gaHom χ).prod (baseHom χ))
 
 lemma continuous_ga : Continuous (ga (χ := χ)) := inducing.continuous.fst
 

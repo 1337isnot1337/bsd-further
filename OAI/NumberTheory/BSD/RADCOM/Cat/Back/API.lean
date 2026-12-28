@@ -7,7 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 
-/-! Duality API. Laws here assume the service ``. -/
+/-! Duality laws for the chosen dual sheet. -/
 
 public section
 noncomputable section
@@ -211,10 +211,6 @@ theorem back_copair (f g : C.Arr) : (f.copair g).back = f.back.pair g.back := by
 @[simp] theorem exact_front (f g : C.Back.Arr) :
     Exact g.front f.front ↔ Exact f g := by
   rw [← exact_back, back_front, back_front]
-
-@[simp] theorem shortExact_front (f g : C.Back.Arr) :
-    ShortExact g.front f.front ↔ ShortExact f g := by
-  rw [← shortExact_back, back_front, back_front]
 
 section
 

@@ -14,7 +14,7 @@ attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
 open Filter
-variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook]
+variable (z : Run) [z.toPlayhouse.OffBook]
     {p : HPrime} {o : Obs z.G} (hp : z.cfg.Has p)
 include hp
 
@@ -29,7 +29,7 @@ lemma sonar_blind {a : z.H.Pin o z.Sock} {m}
     z.reading z.aboard ha hp k (b.bench.short_cube z.size_master k.projects)] with D l e
   exact fun hm => e.holds.mpr (l hm)
 
-omit hp [PrismAPI] [z.toPlayhouse.OffBook] in
+omit hp [z.toPlayhouse.OffBook] in
 private lemma flip (m : z.Mask) (l : z.feed.loc) (h : l ∉ m) : l ∈ z.feed.flip m := by
   standardize with h; exact h
 

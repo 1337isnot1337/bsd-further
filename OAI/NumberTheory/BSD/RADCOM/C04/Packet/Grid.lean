@@ -21,9 +21,6 @@ variable {L ι : Type*} [Lattice L] {E : Curve}
 /-- Grid points as dyadic labels. -/
 def label {n : ℕ} : E.grid (2 ^ n) →+ E.dyadic := AddSubgroup.inclusion (E.grid_le_dyadic n)
 
-@[simp]
-theorem val_label {n : ℕ} (g : E.grid (2 ^ n)) : (label g).val = g.val := rfl
-
 theorem injective_label (E : Curve) (n : ℕ) : Function.Injective (label (E := E) (n := n)) :=
   AddSubgroup.inclusion_injective _
 

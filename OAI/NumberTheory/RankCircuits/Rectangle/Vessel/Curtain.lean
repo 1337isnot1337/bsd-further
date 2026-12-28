@@ -18,7 +18,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 lemma note_mask (f : IPred (z.k.fin p)) (s) :
     z.Note s (z.prune (z.placeFlag f)) (z.mask f) := by

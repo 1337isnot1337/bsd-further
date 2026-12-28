@@ -10,7 +10,7 @@ open OAI.NumberTheory.RankCircuits Square NSA Growth HX ScaleSeq
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
-variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook]
+variable (z : Run) [z.toPlayhouse.OffBook]
 
 lemma stitch_colored {p : Printing z.sheets} (s : z.Colored p) (h : Printing z.sheets) :
     z.Colored ((z.plates p).stitch h) where
@@ -35,7 +35,7 @@ structure Engagement where
 
 /-- Use Hall in order: span, guard, launch, regatta.
 Stitch color data through the final pages. -/
-lemma engage [Spectrum.WAPI] (hall : Hall) (supplies : Provisions z.p)
+lemma engage (hall : Hall) (supplies : Provisions z.p)
     (refund : z.NilSale) : Nonempty z.Engagement := by
   have spans := hall.span z
   obtain ⟨a, can⟩ := spans.1

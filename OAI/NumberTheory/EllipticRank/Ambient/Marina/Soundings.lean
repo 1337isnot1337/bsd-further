@@ -13,7 +13,7 @@ open OAI.NumberTheory.RankCircuits
 
 open Scenery
 
-theorem sounding [Spectrum.WAPI] : Sounding := by
+theorem sounding : Sounding := by
   intro z laws E T I _ _ s w hw c x hx p A X h v
   let := Fintype.ofFinite T
   let := Fintype.ofFinite I

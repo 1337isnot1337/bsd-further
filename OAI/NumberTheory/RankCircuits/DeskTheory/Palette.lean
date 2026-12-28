@@ -51,7 +51,7 @@ lemma Fits.unique {B} (sep : Separate e) {i i'}
 def coin (b : Band) (k : ℝ) (j : ℤ) (a : Entry K) (p : Nat.Primes) :=
   a.order * Shadow.toll p j / factor b k
 
-lemma reward_coin [PrismAPI] [IsGalois ℚ K] {x : Desk P α} {a : Entry K}
+lemma reward_coin [IsGalois ℚ K] {x : Desk P α} {a : Entry K}
     {v : FinPlace K} (hk : 1 < k)
     (h : Fits a (expand b k hk) j v.1) {σ}
     (col : frobeniusAt v.2 ^ j * σ = a.color)
@@ -68,7 +68,7 @@ lemma reward_coin [PrismAPI] [IsGalois ℚ K] {x : Desk P α} {a : Entry K}
     rw [col, dilate F _ (Model.scale_pos _ _)]
     exact tag v _ _ h.2
 
-lemma palette [PrismAPI] [IsGalois ℚ K] [Fintype I] {s : I → Finset Nat.Primes}
+lemma palette [IsGalois ℚ K] [Fintype I] {s : I → Finset Nat.Primes}
     (hk : 1 < k) (sep : Separate e)
     (fits : ∀ i, ∀ p ∈ s i, Fits (e i) (expand b k hk) j p)
     (r : ℝ) (le : r ≤ wt K * ∑ i, ∑ p ∈ s i, coin b k j (e i) p) :

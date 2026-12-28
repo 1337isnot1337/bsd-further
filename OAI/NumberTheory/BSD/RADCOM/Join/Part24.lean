@@ -139,9 +139,6 @@ import OAI.NumberTheory.BSD.RADCOM.C15.AlignProof
 import OAI.NumberTheory.BSD.RADCOM.C15.StageProof
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringService
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeProvider
-import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeProvider
-import OAI.NumberTheory.BSD.RADCOM.EC.C11.Diagram
-import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathProvider
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Detect
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Literal
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Finish
@@ -238,12 +235,12 @@ theorem Join.Dusk.CellAPI : Dusk.CellAPI :=
   from_providers Dusk.Inner.cells Witt.transferAPI
 
 theorem Join.Dusk.BranchAPI : Dusk.BranchAPI :=
-  from_providers Dusk.Down.branchService Witt.jetRowAPI Rostrum.prism Dusk.pay_api
+  from_providers Dusk.Down.branchService Witt.jetRowAPI Dusk.pay_api
     Join.Dusk.CellAPI Dusk.digit_api
 
 theorem Join.Rostrum.MarketTheorem : Rostrum.MarketTheorem :=
-  from_providers Rostrum.marketTheorem Rostrum.backend Rostrum.Winery.provide Rostrum.wapi
-    Rostrum.prism Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.jetForceAPI
+  from_providers Rostrum.marketTheorem Rostrum.backend Rostrum.Winery.provide
+    Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.jetForceAPI
     Witt.jetRowAPI Rostrum.Bureau.panorama Fan.density_service Rostrum.supplied
 
 theorem Join.CT.SlideAPI : CT.SlideAPI :=
@@ -262,7 +259,7 @@ theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
 
 theorem Join.Rays.Material : Rays.Material :=
   from_providers Rays.material_service Fan.density_service Join.Dusk.CellAPI Dusk.digit_api
-    Join.Dusk.BranchAPI Witt.digitAPI Rostrum.prism Witt.jetRowAPI Dusk.Inner.residues
+    Join.Dusk.BranchAPI Witt.digitAPI Witt.jetRowAPI Dusk.Inner.residues
     Dusk.pay_api Dusk.provideAskCopy Dusk.Down.askCostService
 
 theorem Join.C02.Opening : C02.Opening :=
@@ -292,7 +289,7 @@ theorem Join.Coh.ReturnTheory.{u} : Coh.ReturnTheory.{u} :=
 
 theorem Join.C04.Construction : C04.Construction :=
   from_providers C04.construction Join.HW.AR.RecognitionAPI logChebot
-    Tape.approximation Witt.digitAPI Rostrum.prism HeckeWeil.AR.rescaleAPI
+    Tape.approximation Witt.digitAPI HeckeWeil.AR.rescaleAPI
     C02.Gaussian.Focus.api C02.festival
     Join.C02.Opening C02.Sync.sync C02.Sync.core First.Workshop.factory
     BookData.creation C03.Casting.theory
@@ -338,14 +335,9 @@ theorem Join.C10.Spine : C10.Spine :=
     Variation.amplification MRP.recordEstimate MRP.projection MRP.recordSelection
     C11.GridRich.gridRich_service
 
-theorem Join.C11EC.CodeFacts : C11EC.CodeFacts := from_providers C11EC.provide_codeFacts
-
-theorem Join.C11EC.PathFacts : C11EC.PathFacts := from_providers C11EC.provide_pathFacts
-
 theorem Join.C11.Stage : C11.Stage :=
   from_providers C11.stage Join.Coh.Limit.Theory Coh.Limit.FlattenProof.flattenTheory
-    Diag.Padding.padTheory Join.C11EC.CodeFacts Join.C11EC.PathFacts
-    C11EC.provide_incidenceFacts
+    Diag.Padding.padTheory
 
 theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration

@@ -17,7 +17,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 lemma plays_film (p) : z.Plays (p := p) (z.rhythm 2) (z.B/2) := by
   rw [show z.B/2 = z.G.res (z.bar/2) by rtrop]

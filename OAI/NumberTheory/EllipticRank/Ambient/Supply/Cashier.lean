@@ -93,8 +93,6 @@ lemma one_prime {p : Nat.Primes} {m : ℕ} {h save : ℝ}
   rw [← mul_sub,mul_div_assoc]
   exact mul_le_mul_of_nonneg_left (steps j) (by unfold wt; positivity)
 
-variable [PrismAPI]
-
 lemma remit {primes : Finset Nat.Primes} {save : Nat.Primes → ℝ} {h : ℝ} (hh : 0 ≤ h)
     (sale : ∀ p ∈ primes, ∃ m,
       Sale.Discount P k s.toBand (s.m n) p (nilcol K L) h m (save p) ∧ m * log p.val ≤ top ∧

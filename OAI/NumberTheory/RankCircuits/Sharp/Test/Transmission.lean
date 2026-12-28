@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.SeedGate
@@ -16,7 +17,7 @@ def ConsoleSupply : Prop :=
     (K : Type) [Field K] [NumberField K] [IsGalois ℚ K],
       Games K T P
 
-theorem transmission [PrismAPI] (local_ : Local)
+theorem transmission (local_ : Local)
     (digits : DigitSupply) (layouts : Layouts) (games : ConsoleSupply) :
     ∃ C : ℝ, 1 ≤ C ∧
       ∀ (F : Type) [Field F] [NumberField F]

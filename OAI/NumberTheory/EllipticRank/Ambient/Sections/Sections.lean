@@ -15,9 +15,9 @@ attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 namespace Run
 variable (z : Run)
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
-omit [PrismAPI] [z.toPlayhouse.OffBook] in
+omit [z.toPlayhouse.OffBook] in
 lemma widthClamp (x : ℝˢ) :
     0 ≤ min z.bar (max 0 x) ∧ min z.bar (max 0 x) ≤ z.cfg.bar := by
   change 0 ≤ min z.cfg.bar (max 0 x) ∧ min z.cfg.bar (max 0 x) ≤ z.cfg.bar

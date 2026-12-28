@@ -83,7 +83,7 @@ end
 include k
 
 /-- Chorus gives ARROW commitments. -/
-theorem voice [WAPI] [PrismAPI] (h : t.toTheater.House) : t.Voice r p where
+theorem voice (h : t.toTheater.House) : t.Voice r p where
   graph _ := k.graph
   active _ _ := k.active (h.atSpace _)
   playAdd _ _ a b c := k.quiet _ _ _ a b c a (fun o => o.quiet_add)

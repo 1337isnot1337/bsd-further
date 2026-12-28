@@ -61,7 +61,7 @@ def degree (T : Trial A x) : Deg C.Cut ℝ where
   Reg Y := Y ≤ V.full
   deg := T.score g
 
-variable [C.Reg] [Fintype Λ] [CodeFacts]
+variable [C.Reg] [Fintype Λ]
 
 lemma degree_full (T : Trial A x) : (T.degree g).FullOn V.full where
   bot := bot_le
@@ -85,7 +85,7 @@ variable {J : Type} [Fintype J] (F : J → C.Cut) {a : J → ℝ}
 local notation "d" => Deg.addCuts (g.delta A x) F a
 local notation "d₀" T:max => Deg.addCuts (degree g T) F a
 
-omit [C.Complete] [C.Reg] [Fintype Λ] [CodeFacts] in
+omit [C.Complete] [C.Reg] [Fintype Λ] in
 lemma score_lower (T : Trial A x) (t) {Y} (hy : (d).Reg Y) :
     (d).score t Y ≤ (d₀ T).score t Y :=
   sub_le_sub (add_le_add ((deg_lower (show (g.delta A x).Reg Y from hy)).pay T.H T.J) le_rfl) le_rfl

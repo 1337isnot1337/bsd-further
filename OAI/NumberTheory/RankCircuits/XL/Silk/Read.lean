@@ -67,8 +67,18 @@ partial def readNat (e : Expr) : Asm Expr := do
 where
   add x y := mkApp2 (mkConst ``Nat.add) x y
 
+/-- Only use the homogeneous operation when both operands have the expected type.
+Otherwise keep the entire expression opaque, without reading either argument. -/
+private def readBinary {α : Type} (check : Expr → Asm Bool) (arg : Expr → Asm α)
+    (opaqueTerm : Asm α) (op : α → α → Asm α) (a b x y : Expr) : Asm α := do
+  if (← check a) && (← check b) then
+    op (← arg x) (← arg y)
+  else
+    opaqueTerm
+
 partial def readEl (e : Expr) : Asm El := do
   if let some x := (← get).cache.elem[e]? then return x
+  let binary := readBinary isField readEl (other e)
   let x ←
     Core.withIncRecDepth do
       match_expr e with
@@ -90,34 +100,14 @@ partial def readEl (e : Expr) : Asm El := do
         eNeg (← readEl x)
       | Inv.inv _ _ x =>
         eInv (← readEl x)
-      | HAdd.hAdd a b _ _ x y =>
-        if (← isField a) && (← isField b) then
-          eAdd (← readEl x) (← readEl y)
-        else
-          other e
-      | Add.add _ _ x y =>
-        eAdd (← readEl x) (← readEl y)
-      | HSub.hSub a b _ _ x y =>
-        if (← isField a) && (← isField b) then
-          eSub (← readEl x) (← readEl y)
-        else
-          other e
-      | Sub.sub _ _ x y =>
-        eSub (← readEl x) (← readEl y)
-      | HMul.hMul a b _ _ x y =>
-        if (← isField a) && (← isField b) then
-          eMul (← readEl x) (← readEl y)
-        else
-          other e
-      | Mul.mul _ _ x y =>
-        eMul (← readEl x) (← readEl y)
-      | HDiv.hDiv a b _ _ x y =>
-        if (← isField a) && (← isField b) then
-          eDiv (← readEl x) (← readEl y)
-        else
-          other e
-      | Div.div _ _ x y =>
-        eDiv (← readEl x) (← readEl y)
+      | HAdd.hAdd a b _ _ x y => binary eAdd a b x y
+      | Add.add _ _ x y => eAdd (← readEl x) (← readEl y)
+      | HSub.hSub a b _ _ x y => binary eSub a b x y
+      | Sub.sub _ _ x y => eSub (← readEl x) (← readEl y)
+      | HMul.hMul a b _ _ x y => binary eMul a b x y
+      | Mul.mul _ _ x y => eMul (← readEl x) (← readEl y)
+      | HDiv.hDiv a b _ _ x y => binary eDiv a b x y
+      | Div.div _ _ x y => eDiv (← readEl x) (← readEl y)
       | HPow.hPow a b _ _ x n =>
         if (← isField a) && (← isNat b) then
           ePow (← readEl x) (← readNat n)
@@ -131,6 +121,7 @@ where
 
 partial def readSpan (e : Expr) : Asm Node := do
   if let some x := (← get).cache.nodes[e]? then return x
+  let binary := readBinary isSpan readSpan (other e)
   let x ←
     Core.withIncRecDepth do
       match_expr e with
@@ -151,27 +142,12 @@ partial def readSpan (e : Expr) : Asm Node := do
         sAdd (← readSpan a) (← readSpan b)
       | Min.min _ _ a b =>
         sInf (← readSpan a) (← readSpan b)
-      | HAdd.hAdd a b _ _ x y =>
-        if (← isSpan a) && (← isSpan b) then
-          sAdd (← readSpan x) (← readSpan y)
-        else
-          other e
-      | Add.add _ _ x y =>
-        sAdd (← readSpan x) (← readSpan y)
-      | HMul.hMul a b _ _ x y =>
-        if (← isSpan a) && (← isSpan b) then
-          sMul (← readSpan x) (← readSpan y)
-        else
-          other e
-      | Mul.mul _ _ x y =>
-        sMul (← readSpan x) (← readSpan y)
-      | HDiv.hDiv a b _ _ x y =>
-        if (← isSpan a) && (← isSpan b) then
-          sDiv (← readSpan x) (← readSpan y)
-        else
-          other e
-      | Div.div _ _ x y =>
-        sDiv (← readSpan x) (← readSpan y)
+      | HAdd.hAdd a b _ _ x y => binary sAdd a b x y
+      | Add.add _ _ x y => sAdd (← readSpan x) (← readSpan y)
+      | HMul.hMul a b _ _ x y => binary sMul a b x y
+      | Mul.mul _ _ x y => sMul (← readSpan x) (← readSpan y)
+      | HDiv.hDiv a b _ _ x y => binary sDiv a b x y
+      | Div.div _ _ x y => sDiv (← readSpan x) (← readSpan y)
       | HPow.hPow a b _ _ x n =>
         if (← isSpan a) && (← isNat b) then
           sPow (← readSpan x) (← readNat n)

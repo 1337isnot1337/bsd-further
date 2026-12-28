@@ -74,43 +74,6 @@ theorem arr_zero (hx : Fits U X) (hy : Fits U Y) :
 
 /-! ## Short implies MidExact -/
 
-section
-variable [∀ i, (C i).Ab] [p.Short]
-
-private theorem epi_of_short (hf : FitsArr U f)
-    (h : ∀ᶠ i in (U : Filter ι), (f i).Epi) : (p.arr f).Epi := by
-  obtain ⟨k, hk, mk, ex⟩ := kernel_witness hf
-  exact (Short.short hk hf (h.mono fun i hi => ⟨ex i, mk i, hi⟩)).epi
-
-private theorem mono_of_short (hf : FitsArr U f)
-    (h : ∀ᶠ i in (U : Filter ι), (f i).Mono) : (p.arr f).Mono := by
-  let q i := (f i).tgt.proj (f i).im
-  have hq : FitsArr U q := hf.tgt.proj
-  exact (Short.short hf hq (h.mono fun i hi =>
-    ⟨⟨(Ob.src_proj ..).symm, (Ob.ker_proj (f i).im_le_full).symm⟩, hi, Ob.epi_proj ..⟩)).mono
-
-omit [∀ i, (C i).Ab] [p.Short] in
-private theorem exact_pair {a b c d : D.Arr} (h : Exact (b ⊚ a) (d ⊚ c))
-    (hab : a.tgt = b.src) (hcd : c.tgt = d.src) (ea : a.Epi) (md : d.Mono) :
-    Exact b c :=
-  ⟨h.mid, by rw [← ea.im_comp hab, ← md.ker_comp hcd, h.eq]⟩
-
-instance : p.MidExact where
-  mid {f g} hf hg h := by
-    obtain ⟨b, a, hb, ha, mb, hab, ea, ef⟩ := factor hf
-    obtain ⟨d, c, hd, hc, md, hcd, ec, eg⟩ := factor hg
-    have ex : ShortExact (p.arr b) (p.arr c) := by
-      apply Short.short hb hc
-      filter_upwards [h, ea, ec, ef, eg] with i hi ea' ec' ef' eg'
-      rw [← ef', ← eg'] at hi
-      exact ⟨exact_pair hi (hab i) (hcd i) ea' (md i), mb i, ec'⟩
-    rw [← p.arr_congr (hb.comp ha) ef, ← p.arr_congr (hd.comp hc) eg,
-      p.arr_comp hb ha (.of_forall hab), p.arr_comp hd hc (.of_forall hcd)]
-    exact (ex.toExact.pre (p.epi_of_short ha ea) (p.middle ha hb (.of_forall hab))).post
-      (p.mono_of_short hd (.of_forall md)) (p.middle hc hd (.of_forall hcd))
-
-end
-
 variable [p.MidExact]
 
 theorem arr_epi (hf : FitsArr U f) (h : ∀ᶠ i in (U : Filter ι), (f i).Epi) :

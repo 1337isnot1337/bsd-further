@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Flash
@@ -78,7 +79,7 @@ theorem fall_chord (x : Chamber (Port E)) :
 
 theorem Fall.retreat {d : ℕ} (hd : 1 ≤ d) {x : Chamber (Port E)} (f : Fall E d x)
     {t u : ℝˢ} {Γ : Gamma E} (ready : Ready E t Γ)
-    (ht : |t| ≤ clockCap) (hu : |u| ≤ clockCap)
+    (hu : |u| ≤ clockCap)
     (h : u = t - std (d:ℝ)) (k : ℕˢ) :
     let Γ' := drown E u k f.pilot Γ
     Ready E u Γ' ∧ MostTiles (fun b =>
@@ -97,7 +98,7 @@ theorem Fall.retreat {d : ℕ} (hd : 1 ≤ d) {x : Chamber (Port E)} (f : Fall E
     rw [e]; exact retreat_good _ _ _ _ _ hb
   intro i
   rw [e]
-  apply (ready i).retreater ht hu gap (by rw [beacon_norm]; trop) det ((f.fair E).hoist k)
+  apply (ready i).retreater hu gap (by rw [beacon_norm]; trop) det ((f.fair E).hoist k)
   have r : hexp ((u-t)/2) = std (exp (-(d:ℝ)/2)) := by
     rw [h]; standardize; congr 1; push_cast; ring
   rw [r, ← flash_lit E k, swing_flash, ← flash_smul,f.rise]

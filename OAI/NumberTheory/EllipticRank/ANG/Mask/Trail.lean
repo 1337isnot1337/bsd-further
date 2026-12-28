@@ -73,7 +73,7 @@ lemma out_eq : (fun u => F.out P u j) = ∑ᶠ x, F.strokeAt P j x := by
     rfl
   · exact fun _ h => ite_eq_right h
 
-lemma trail [WAPI] [PrismAPI] (h : t.House) :
+lemma trail (h : t.House) :
     Shaded (F.τ P) (F.test P) F.Z A.sku (cut t) (exp (room t)) (fog t)
       (fun u => F.out P u j) := by
   have q := Shaded.finsum (F.good_test P) (F.strokeAt P j) (fun x =>

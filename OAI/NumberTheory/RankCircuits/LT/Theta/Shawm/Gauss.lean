@@ -88,20 +88,17 @@ lemma stroke_master {s : Set v.F} (hs : IsCompact s) {f : t.J v → ℂ}
             t.chirp v (-a⁻¹) (t.ι v d⁻¹ * z + t.ι v c⁻¹ * y) * f y ∂(t.breath v) := by
   let b y := t.ι v d⁻¹ * z + t.ι v c⁻¹ * y
   let shift (u : v.F × t.J v) := t.ι v (-u.1) * b u.2
-  have css : Continuous shift :=
-    ((t.continuous_ι v).comp continuous_fst.neg).mul
-      (continuous_const.add (continuous_const.mul continuous_snd))
+  have css : Continuous shift := by fun_prop
   have support : IsCompact (tsupport (t.whirl v c f)) := (hf.whirl hc).supp
   refine ⟨_,support.union ((hs.prod hf.supp).image css), ?_⟩
   intro C hC sub a ha hs'
   let F x y := t.ping v d z x * (t.chirp v a x * (t.ping v c x y * f y))
   let μ := t.breath v
   let ν := μ.restrict (C : Set (t.J v))
-  have hF : Continuous (Function.uncurry F) :=
-    (t.continuous_ping v d continuous_const continuous_fst).mul
-      (((t.chirp_lc v a).continuous.comp continuous_fst).mul
-        ((t.continuous_ping v c continuous_fst continuous_snd).mul
-          (hf.cont.comp continuous_snd)))
+  have hF : Continuous (Function.uncurry F) := by
+    have := (t.chirp_lc v a).continuous
+    have := hf.cont
+    fun_prop
   have hi : Integrable (Function.uncurry F) (ν.prod μ) := by
     have i : Integrable (fun _ => (1 : ℂ)) ν := continuous_const.continuousOn.integrableOn_compact hC
     apply (i.mul_prod hf.integ).mono hF.aestronglyMeasurable
@@ -137,8 +134,7 @@ lemma stroke_stable {s : Set v.F} (hs : IsCompact s) :
       ∀ C : AddSubgroup (t.J v), IsCompact (C : Set (t.J v)) → S ⊆ C →
         ∀ a : v.F, a ≠ 0 → a⁻¹ ∈ s → t.stroke v C a = R a := by
   have h := lc_eventually (f := fun y b => v.ψ (-b * t.q v y))
-    (v.isLocallyConstant_ψ.comp_continuous <|
-      continuous_snd.neg.mul ((t.continuous_q v).comp continuous_fst)) hs 0
+    (v.isLocallyConstant_ψ.comp_continuous (by fun_prop)) hs 0
   simp only [q_zero,mul_zero,AddChar.map_zero_eq_one] at h
   obtain ⟨r,hr,hs'⟩ := Metric.nhds_basis_closedBall.mem_iff.mp h
   let D := Metric.closedBall (0 : t.J v) r

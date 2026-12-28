@@ -37,7 +37,7 @@ lemma HomOn.extend {F G : Pen T C} {a : HMat ℕ → C.Arr} {D : Set (HMat ℕ)}
 section
 variable [C.Reg]
 
-lemma RawLex.fills [C.Reg] {F : Pen T C} (h : F.RawLex) : F.fill.Fills F := by
+lemma RawLex.fills {F : Pen T C} (h : F.RawLex) : F.fill.Fills F := by
   obtain ⟨G, hS, hD, hEq, hL, hE⟩ := Proof.extension h
   have ex : ∃ G, Fills G F := ⟨G, { hEq, hL with supp := hS, dom := hD, ex := hE }⟩
   have eq : F.fill = ex.choose := by

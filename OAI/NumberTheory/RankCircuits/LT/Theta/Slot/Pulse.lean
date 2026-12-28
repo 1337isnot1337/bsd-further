@@ -127,8 +127,7 @@ lemma q_add (x y : t.J v) :
     {x y : X → t.J v} (hx : Continuous x) (hy : Continuous y) :
     Continuous (fun z => t.cross v (x z) (y z)) := by
   unfold cross
-  exact (((t.continuous_q v).comp (hx.add hy)).sub ((t.continuous_q v).comp hx)).sub
-    ((t.continuous_q v).comp hy)
+  fun_prop
 
 lemma ι_cross (x y : t.J v) :
     t.ι v (t.cross v x y) = x * t.bar v y + t.bar v x * y := by

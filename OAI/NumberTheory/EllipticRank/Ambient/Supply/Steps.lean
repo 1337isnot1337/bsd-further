@@ -41,13 +41,13 @@ theorem fresh (u : J → ℝ)
     exact Finset.sum_le_sum fun j _ => e j
   · exact (Desk.ht_pi x).trans (Finset.sum_nonpos fun j _ => h j)
 
-variable [PrismAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
-omit [PrismAPI] [IsGalois ℚ K] [Fintype L] [Nonempty L] [Fintype J] in
+omit [IsGalois ℚ K] [Fintype L] [Nonempty L] [Fintype J] in
 theorem coherent_zero : Coherent (0 : Cols K L J) 1 :=
   ⟨one_ne_zero, fun _ _ => by simp; exact integral_zero⟩
 
-omit [PrismAPI] [IsGalois ℚ K] [Nonempty L] in
+omit [IsGalois ℚ K] [Nonempty L] in
 theorem form_zero (σ) (p : Letter K L J) (i) : form 0 1 σ p i = p.2 i := by
   ext
   rw [form_value σ coherent_zero]

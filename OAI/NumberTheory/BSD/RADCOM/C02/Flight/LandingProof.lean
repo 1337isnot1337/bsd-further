@@ -255,7 +255,7 @@ lemma inverse {S : Type} {L : Loc S X} {f : X → K} (h : L.Pure f) : L.Pure (fu
   · exact fun i _ _ hi => congrArg Inv.inv (h i _ _ hi)
   · intro x; dsimp; rw [e, mul_inv, Finset.prod_inv_distrib]
 
-lemma hw_le (P : Price E C) (na : ¬ C.arch) {L : Loc E X}
+lemma hw_le (P : Price E C) {L : Loc E X}
     {s t : X → ℝ} (hs : L.view.Score s) (ht : L.view.Score t)
     {f : X → K} (hf : L.Pure f) (hf0 : ∀ x, f x ≠ 0)
     (h : ∀ x, t x + wage C (f x) ≤ s x)
@@ -263,15 +263,9 @@ lemma hw_le (P : Price E C) (na : ¬ C.arch) {L : Loc E X}
     P.score L.view t U ≤ P.score L.view s T := by
   rw [show U = mv (Matrix.diagonal f) T by rw [mv_diagonal]; ext x; rw [e,mul_comm]]
   refine (P.score_mv hs ht (.diagonal hf) T).trans (add_le_of_nonpos_right ?_)
-  rw [← WithBot.coe_zero]
-  apply C.toll_le_of_nonarch na
-  intro y x
-  by_cases hy : y = x
-  · subst y
-    rw [Matrix.diagonal_apply_eq, Tariff.scalar, Tariff.charge, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot,
-        ite_eq_right (C.abv.pos (hf0 x)).ne', OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, add_comm, zero_add, ← WithBot.coe_add]
-    exact WithBot.coe_le_coe.mpr (h x)
-  · simp [Matrix.diagonal_apply_ne _ hy]
+  refine C.toll_diagonal s t f fun x => ?_
+  rw [add_zero, C.scalar_of_ne (hf0 x), add_comm, ← WithBot.coe_add]
+  exact WithBot.coe_le_coe.mpr (h x)
 
 omit [Finite X] in
 lemma rc_le {S : Type} {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v)
@@ -283,7 +277,7 @@ lemma rc_le {S : Type} {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (Q : OAI
   Q.sector_le_of_pull_mul (f := id) hs (fun _ _ _ => id) hf e (fun x _ => h x)
 
 include hd in
-lemma bridge [IsAlgClosed K] (P : Price E C) (na : ¬ C.arch)
+lemma bridge [IsAlgClosed K] (P : Price E C)
     (large : ∃ x, 1 < C.abv x)
     {R S : Type} {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v)
     (rel : ∀ x : K, Real.log (v x) = d * wage C x)
@@ -325,11 +319,11 @@ lemma bridge [IsAlgClosed K] (P : Price E C) (na : ¬ C.arch)
     simp [r, Price.real, ← hc]
   have eq : r*d = Q.real L₂ U := matchPrice _
   have al : r + -ε ≤ a := by
-    have l := hw_le P na hs₁ (.const (-ε)) (hf.map φ) nz
+    have l := hw_le P hs₁ (.const (-ε)) (hf.map φ) nz
       (fun x => by linarith [(h x).2.2]) fwd
     rwa [P.score_const_layout, val, ← ha, ← WithBot.coe_add, WithBot.coe_le_coe] at l
   have au : a ≤ r := by
-    have l := hw_le P na (.const 0) hs₁ ((inverse hf).map φ)
+    have l := hw_le P (.const 0) hs₁ ((inverse hf).map φ)
       (fun x => inv_ne_zero (nz x)) (fun x => by rw [wage_inv]; linarith [(h x).2.1]) back
     rwa [P.score_const_layout, val, ← ha, WithBot.coe_zero, add_zero, WithBot.coe_le_coe] at l
   have bl : r*d + (-ε*d) ≤ b := by
@@ -367,7 +361,7 @@ lemma landing : p.Landing (normalized p hd j) where
     let := i.algClosed
     apply ((U.push ψ d).tendsto_price_trim p.airPrice).congr
     intro k
-    exact (bridge hd (normalized p hd j) id (NormedField.exists_lt_norm (Cp v.1) 1)
+    exact (bridge hd (normalized p hd j) (NormedField.exists_lt_norm (Cp v.1) 1)
       p.airPrice rel (U.locY k) (cloud 1) ψ (cloudCompat p hd j hg _) _ (U.isScore_Y k)
       (U.val ∘ U.inc k)).symm
 

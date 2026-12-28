@@ -8,7 +8,7 @@ public import OAI.NumberTheory.HeckeWeil.AR.WBT
 # Reading levels (elementary)
 
 Basic API for `Flags`: order, regularity from `IsFil`, comparisons to anchors,
-indicator embedding. See `CutLaw` for more.
+indicator embedding. See `CutProof` for `cut_inf`, `cut_sup` and `tail_displ`.
 -/
 
 @[expose] public section

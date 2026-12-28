@@ -3,7 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Harvest
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
+import OAI.NumberTheory.RankCircuits.W.Tag
 
 @[expose] public section
 noncomputable section
@@ -92,15 +93,15 @@ lemma Move.chain {A : Type} [Fintype A] (Q : A → Desk P α → Prop) (slip los
     · exact hz
     · exact keep c n (hy c hc)
 
-variable [IsGalois ℚ K] [WAPI]
+variable [IsGalois ℚ K]
 
 lemma carry_tagged {y : Desk P β} {f : α → 𝓞 K} {g : β → 𝓞 K} {p}
     (h : x.Carries f y g) (t : x.Tagged p f) : y.Tagged p g :=
-  fun v F j hj => World.TagRules.carries_tag (h v) (F.slab_cell j)
+  fun v F j hj => World.Carries.tag (h v) (F.slab_cell j)
     ⟨j.a,j.b,subset_rfl⟩ (t v F j hj)
 
 lemma Move.tag {f : α → 𝓞 K} (m : Move x y d g h) (t : x.Tag b f) : y.Tag b f :=
-  fun v F j hj => World.TagRules.carries_tag ((m.carry.comp f) v) (F.slab_cell j)
+  fun v F j hj => World.Carries.tag ((m.carry.comp f) v) (F.slab_cell j)
     ⟨j.a,j.b,subset_rfl⟩ (t v F j hj)
 
 lemma Move.keep (m : Move x y d g h) (t : Vineyard e x f) : Vineyard e y f :=
@@ -108,7 +109,7 @@ lemma Move.keep (m : Move x y d g h) (t : Vineyard e x f) : Vineyard e y f :=
 
 variable [DeskTheory.Laws P]
 
-omit [IsGalois ℚ K] [WAPI] in
+omit [IsGalois ℚ K] in
 lemma Offer.move (q : Offer P e b σ r) {f : α → 𝓞 K} (tag : ∀ i, x.Tagged (e i) f)
     {w} (hB : 0 ≤ B) (hw : Width f B) (wg : 1 ≤ w) (rate : d ≤ r - (B+w)/b.a) :
     ∃ y : Desk P α, y.Tag b (hue σ ∘ f) ∧

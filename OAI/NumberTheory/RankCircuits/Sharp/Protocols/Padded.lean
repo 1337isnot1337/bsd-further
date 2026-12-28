@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Plan
@@ -101,7 +102,7 @@ private theorem room_sum (p : Plan K) (i : p.I) {T : ℝ} (ht : 0 ≤ T)
   unfold room at *
   lcash only [i]
 
-variable [Spectrum.WAPI] [IsGalois ℚ K] [Laws P] [Nonempty N]
+variable [IsGalois ℚ K] [Laws P] [Nonempty N]
 variable (c : p.Comfortable P ι) {x : Desk P α}
 include c
 

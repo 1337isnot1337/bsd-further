@@ -3,8 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
-/-! Basic operations on dual local intervals. See also Local for the
-service exposing the heavier laws. -/
+/-! Basic operations on dual local intervals. See `Rules` for reduction and slice laws
+and `Local` for the prefix bounds. -/
 
 public section
 noncomputable section

@@ -34,10 +34,6 @@ variable (W) (U)
 @[simp]
 theorem sub_X (A : HMat ℕ) : (W.sub U).X A = (W.X A).sub (U A) := rfl
 
-@[simp]
-theorem sub_d (p : Wall J) (A : HMat ℕ) : (W.sub U).d p A = (W.d p A).subMap (U A) (U (A + p.wt)) :=
-  rfl
-
 /-- The componentwise inclusion. -/
 abbrev incl (A : HMat ℕ) : C.Arr := (W.X A).incl (U A)
 
@@ -64,11 +60,6 @@ variable (W) (U)
 
 @[simp]
 theorem quot_X (A : HMat ℕ) : (W.quot U).X A = (W.X A).quot (U A) := rfl
-
-@[simp]
-theorem quot_d (p : Wall J) (A : HMat ℕ)
-    : (W.quot U).d p A = (W.d p A).quotMap (U A) (U (A + p.wt)) :=
-  rfl
 
 /-- The componentwise projection. -/
 abbrev proj (A : HMat ℕ) : C.Arr := (W.X A).proj (U A)

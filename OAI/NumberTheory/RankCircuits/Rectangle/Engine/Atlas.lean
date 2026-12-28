@@ -3,6 +3,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Standard
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Depth
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 @[expose] public section
 noncomputable section
@@ -27,11 +28,11 @@ variable {k₀ : StationField} {p : Nat.Primes} {n : ℕ} {b : ℝ}
 namespace Atlas
 variable (A : Atlas k₀ p n b)
 
-instance [PrismAPI] : Nonempty (Atlas k₀ p n b) := by
+instance : Nonempty (Atlas k₀ p n b) := by
   have pos := Real.exp_pos (-n)
   obtain ⟨g,hg⟩ := Mesh.fine p pos
   obtain ⟨J,hJ⟩ := rho_high p b
-  choose P h using fun v : FinEmb k₀.K p => PrismAPI.fine v J _ pos
+  choose P h using fun v : FinEmb k₀.K p => WPrism.fine v J _ pos
   exact ⟨⟨g,J,hJ,P,hg,fun v => (h v).le⟩⟩
 
 def k (_A : Atlas k₀ p n b) := ⌈b^2*n/ell p⌉₊
@@ -65,7 +66,7 @@ lemma fits (v) {S} (E : Spectrum.Frame S) : (A.scanner v E).Fits (2*b*n) :=
 end Atlas
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def atlases := ★[k := z.k, n := z.n,b := z.bar](∀ p, Atlas k p n b)
 

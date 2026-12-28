@@ -27,13 +27,9 @@ def write (I : Slots) (ω : Ω F) : I ≃ L U (fun i => (F i).copy I) ω :=
       exact ((F i).write I (ω i)).injective e
     · intro x
       obtain ⟨a, rfl⟩ := UP.all_surjective x
-      choose f h using fun i => ((F i).write I (ω i)).surjective (a i)
-      obtain ⟨j, e⟩ := (U.map f).eq_pure_of_finite
-      have : ∀ᶠ i in U, f i = j := by
-        change {k | k = j} ∈ U.map f
-        rw [e]
-        exact Ultrafilter.mem_pure.mpr rfl
-      exact ⟨j, UP.all_eq.mpr (this.mono fun i hi => hi ▸ h i)⟩)
+      simp only [UP.all_eq]
+      apply Ultrafilter.eventually_exists_iff.mp
+      exact Eventually.of_forall fun i => ((F i).write I (ω i)).surjective (a i))
 
 lemma write_mk (p : Patch U) (I : Slots) (ω : Ω F) (j : I) :
     write I ω j = UP.mk p (fun i _ => (F i).write I (ω i) j) :=
@@ -43,7 +39,7 @@ variable {A B : Reg F}
 
 def ctrl (I : Slots) (g : I → Gs U A B)
     : Gs U (box (fun i => (F i).copy I) A) (box (fun i => (F i).copy I) B) :=
-  UP.map (fun i => (F i).ctrl I) (UP.collect g)
+  UP.mapFamily (fun i => (F i).ctrl I) g
 
 lemma ctrl_mk (p : Patch U) (I : Slots) (g : I → p.Sec (fun i => A i ⟶ᵍ B i)) :
     ctrl I (fun j => UP.mk p (g j)) = UP.mk p

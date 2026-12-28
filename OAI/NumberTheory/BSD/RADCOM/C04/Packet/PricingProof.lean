@@ -13,7 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
 import OAI.NumberTheory.BSD.RADCOM.HMat.Countable
 
 /-!
-# Proof of pricing service
+# Countable tests for packet regularity and bounds for grid and diagonal prices
 
 For countable control, test single-site grids on a countable supply
 of boxes. Regularity on these gives regularity for rational packet

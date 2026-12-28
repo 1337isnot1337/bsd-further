@@ -4,8 +4,7 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import OAI.NumberTheory.Amortize
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.Instances.RealVectorSpace
+import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -13,8 +12,10 @@ import Mathlib.Tactic.Linarith
 
 Flow degrees and costs of stable strips both have translation-invariant
 increments. After subtracting the initial value, each is a monotone additive
-map on the reals. Boundedness on a neighborhood of zero gives continuity,
-so the value at one determines the map.
+map `g` on the reals. For each real `x` and positive integer `n`, rounding
+`n * x` up to an integer gives `n * g x ≤ n * (x * g 1) + g 1`.
+Amortizing the fixed error gives `g x ≤ x * g 1`. Applying this bound
+to `-x` gives the reverse inequality.
 -/
 
 public section
@@ -91,16 +92,24 @@ theorem of_incr (mon : Monotone f)
         linarith only [e]
   }
   have gm : Monotone g := fun _ _ h => sub_le_sub_right (mon h) _
-  have gc := g.continuous_of_isBounded_nhds_zero
-    (Icc_mem_nhds (show (-1 : ℝ) < 0 by norm_num) zero_lt_one)
-    (isCompact_Icc.isBounded.subset gm.image_Icc_subset)
+  have h₁ : 0 ≤ g 1 := sub_nonneg.mpr (mon zero_le_one)
+  have upper (x : ℝ) : g x ≤ x * g 1 := by
+    refine le_of_amortized (g 1) fun n _ ↦ ?_
+    calc
+      n * g x = g (n * x) := by simpa only [nsmul_eq_mul] using (map_nsmul g n x).symm
+      _ ≤ g ⌈n * x⌉ := gm (Int.le_ceil _)
+      _ = ⌈n * x⌉ * g 1 := by
+        simpa only [zsmul_eq_mul, mul_one] using map_zsmul g ⌈n * x⌉ 1
+      _ ≤ (n * x + 1) * g 1 := mul_le_mul_of_nonneg_right (Int.ceil_lt_add_one _).le h₁
+      _ = n * (x * g 1) + g 1 := by rw [add_mul, one_mul, mul_assoc]
   intro x y
   have e : f y - f x = g (y - x) := by
     rw [map_sub]
     simp [g]
   rw [e, mul_comm]
   change g (y - x) = (y - x) * g 1
-  simpa only [smul_eq_mul, mul_one] using map_real_smul g gc (y - x) (1 : ℝ)
+  refine le_antisymm (upper (y - x)) ?_
+  simpa only [map_neg, neg_mul, neg_le_neg_iff] using upper (-(y - x))
 
 end HasRate
 

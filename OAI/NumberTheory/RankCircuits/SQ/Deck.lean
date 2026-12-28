@@ -6,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.Tally.NSA
 public import OAI.NumberTheory.RankCircuits.Cash.NSA
 public import OAI.NumberTheory.RankCircuits.Cash.L.NSA
 public import OAI.NumberTheory.RankCircuits.XTrop.Residue
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -146,10 +147,8 @@ end DeckSums
 variable {I : Type*} {G : Scale}
 
 theorem val_sum (s : Finset I) (f : I → G.R) :
-    (∑ i ∈ s, f i).val = ∑ i ∈ s, (f i).val := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert _ _ h ih => rw [Finset.sum_insert h,Finset.sum_insert h, Scale.R.val_add, ih]
+    (∑ i ∈ s, f i).val = ∑ i ∈ s, (f i).val :=
+  map_sum_of_add Scale.R.val (by simp) Scale.R.val_add s f
 
 theorem mod_finset_sum (s : Finset I) {f : I → ℝˢ} (hf : ∀ i ∈ s, G.Mod (f i)) :
     G.Mod (∑ i ∈ s, f i) :=

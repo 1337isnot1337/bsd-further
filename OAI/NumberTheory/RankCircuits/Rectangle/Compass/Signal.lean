@@ -60,7 +60,7 @@ def cable : Subring (Gal(K/ℚ) → K) where
   mul_mem' := by rintro _ _ ⟨a, h⟩ ⟨b, k⟩; exact ⟨a * b, by simp [h, k]⟩
   neg_mem' := by rintro _ ⟨a, h⟩; exact ⟨-a, by simp [h]⟩
 
-lemma cable_lift [PrismAPI] {f : Gal(K/ℚ) → K} (h : TensorLift p f) :
+lemma cable_lift {f : Gal(K/ℚ) → K} (h : TensorLift p f) :
     f ∈ cable P j := by
   apply h; intro x hx
   constructor
@@ -76,7 +76,7 @@ lemma cable_lift [PrismAPI] {f : Gal(K/ℚ) → K} (h : TensorLift p f) :
 def liftUnit (f : Gal(K/ℚ) → K) : P.Tˣ :=
   Classical.epsilon (fun u => ∀ σ, P.eval (j, σ) u = v (σ (f σ)))
 
-lemma lift_at [PrismAPI] {f : Gal(K/ℚ) → K} (h : TensorUnit p f) (σ) :
+lemma lift_at {f : Gal(K/ℚ) → K} (h : TensorUnit p f) (σ) :
     P.atX (P.β (j,σ)) (P.ι (liftUnit P j f)) = P.atX (P.β (j,σ)) (P.κ (f σ)) := by
   rw [← eval_iff]
   apply Classical.epsilon_spec (p := fun u : P.Tˣ => ∀ σ, P.eval (j,σ) u = v (σ (f σ)))

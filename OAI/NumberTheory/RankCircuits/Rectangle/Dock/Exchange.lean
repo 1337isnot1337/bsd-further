@@ -51,7 +51,7 @@ end Cabin
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 namespace Cell
 variable {z}

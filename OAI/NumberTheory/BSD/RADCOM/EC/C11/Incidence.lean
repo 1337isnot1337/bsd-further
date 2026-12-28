@@ -1,10 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.ThetaMat
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Shear
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Sigma
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathMaps
 
 @[expose] public section
 noncomputable section
@@ -125,19 +125,6 @@ abbrev Realization.H [DecidableEq Γ] {c : Incidence A p q} {B T} (r : Realizati
     : Bundle (mp I) (middle B) :=
   r.U.pull (aff 0 Aᵀ)
 
-class IncidenceFacts : Prop where
-  exists_incidence
-    {I : Type} [Fintype I] [DecidableEq Γ]
-    (A : Matrix I (Fin 2) ℤ)
-    (p q : Bool → BVec) (hp : ∀ i, IsCoprime (p i 0) (p i 1)) (hq : ∀ j, IsCoprime (q j 0) (q j 1))
-    (D : BMat) (hD : D.IsSymm)
-    (S : Set (Matrix I I ℤ)) (hS : S.Finite) (h0 : 0 ∈ S)
-    (good : ∀ T ∈ S,
-      T.IsSymm
-        ∧ let B := D + Aᵀ * T * A
-          B.det < 0 ∧ (∀ i, 0 < qval B (p i)) ∧ (∀ j, qval B (q j) < 0))
-    : ∃ c : Incidence A p q, ∀ T ∈ S, Nonempty (Realization c (D + Aᵀ * T * A) T)
-
 namespace Stack
 
 variable {w : I → ℤ} (s : Stack w)
@@ -160,12 +147,11 @@ lemma Ambient_eq_sigma : s.Ambient = Bundle.sigma s.ambientBlock := by
   · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hij]
     simp [hij]
 
-variable [PathFacts] {s} {T : Matrix I I ℤ}
+variable {s} {T : Matrix I I ℤ}
 
 lemma ValidAt.rowsBlock_mem (h : s.ValidAt T) (hs : T.IsSymm) (i : Fin s.k) :
     s.rowsBlock T i ∈ (s.Block T i).hom (s.ambientBlock i) :=
-  Bundle.mem_lines_right.mpr (fun x => PathFacts.pathRow_mem (h.isTwist hs i) (h.pos i)
-    (s.a i) w x.val)
+  Bundle.mem_lines_right.mpr (fun x => (h.isTwist hs i).row_mem (s.a i) w (h.pos i) x.val)
 
 lemma ValidAt.rows_mem (h : s.ValidAt T) (hs : T.IsSymm) :
     s.rows T ∈ (s.Src T).hom s.Ambient := by
@@ -174,11 +160,11 @@ lemma ValidAt.rows_mem (h : s.ValidAt T) (hs : T.IsSymm) :
 
 end
 
-variable [PathFacts] {s} {T : Matrix I I ℤ}
+variable {s} {T : Matrix I I ℤ}
 
 lemma ValidAt.rowsBlock_mono (h : s.ValidAt T) (hs : T.IsSymm) (i : Fin s.k) :
     Mat.SplitMono (s.rowsBlock T i) :=
-  PathFacts.pathRows_left (h.isTwist hs i) (h.pos i) (s.a i) w (h.lt i)
+  (h.isTwist hs i).rows_left (h.pos i) (s.a i) w (h.lt i)
 
 lemma ValidAt.rows_mono (h : s.ValidAt T) (hs : T.IsSymm) :
     Mat.SplitMono (s.rows T) := by

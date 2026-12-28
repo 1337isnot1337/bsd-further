@@ -82,7 +82,6 @@ def eval (q : PP) : Echo →ₗ[ℂ] ℂ where
 @[simp] lemma neg_apply (q : PP) : (-E) q = -E q := rfl
 @[simp] lemma sub_apply (q : PP) : (E-F) q = E q - F q := rfl
 @[simp] lemma smul_apply (c : ℂ) (q : PP) : (c • E) q = c * E q := rfl
-@[simp] lemma nsmul_apply (n : ℕ) (q : PP) : (n • E) q = n • E q := rfl
 @[simp] lemma sum_apply {ι : Type*} (t : Finset ι) (f : ι → Echo) (q : PP) :
     (∑ i ∈ t, f i) q = ∑ i ∈ t, f i q := map_sum (eval q) f t
 

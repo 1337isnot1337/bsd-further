@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.DES.Ideal
@@ -135,7 +136,7 @@ def Fade (P : Setup F S) (ι : K →+* F) :=
 
 variable {P : Setup F S} {ι : K →+* F}
 
-theorem fade [IsGalois ℚ K] [Laws P] [Harvest P] [Rebates P] [Spectrum.WAPI]
+theorem fade [IsGalois ℚ K] [Laws P] [Harvest P] [Rebates P]
     (h : Coarse P ι) : Fade P ι := by
   intro D M η hd hm he
   obtain ⟨C,L,hc,hl,H⟩ := ideal_master h D (2*M) η hd (by cash) he

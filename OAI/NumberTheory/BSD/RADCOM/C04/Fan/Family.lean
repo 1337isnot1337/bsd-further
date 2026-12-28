@@ -98,16 +98,6 @@ theorem subset (h : FamStable lo hi C w F u) {C' : Set ι} (hsub : C' ⊆ C)
     : FamStable lo hi C' w F u :=
   h.reindex id hsub
 
-theorem comp (h : FamStable lo hi C w F u) (p : ι → Λ' → Λ) (hp : ∀ i ∈ C, Function.Injective (p i))
-    : FamStable lo hi C w (fun i => F i ∘ p i) u :=
-  ⟨h.mem, fun hi => (h.stable hi).comp _ (hp _ hi)⟩
-
-variable [IsModularLattice L]
-
-theorem inf (h : FamStable lo hi C w F u) (k : FamStable lo hi C w F v)
-    : FamStable lo hi C w F (u ⊓ v) :=
-  ⟨⟨le_inf h.mem.1 k.mem.1, inf_le_left.trans h.mem.2⟩, fun hi => (h.stable hi).inf (k.stable hi)⟩
-
 end FamStable
 
 namespace IsFanFam
