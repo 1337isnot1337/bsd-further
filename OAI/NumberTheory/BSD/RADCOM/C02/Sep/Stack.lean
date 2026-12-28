@@ -75,12 +75,17 @@ private lemma hub_plus (x : QBox A E) (y : QBox A F) (J : ℝ) :
   let e : ∀ i : Bool, A × ((part x y i).plant f.z).X → (Σ _ : Bool, A) × g.X
     | false, (a, c, j) => (⟨false, a⟩, .inl c, .inl j)
     | true, (a, c, j) => (⟨true, a⟩, .inr c, .inr j)
-  let T (i : Bool) := (Set.range (e i)).indicator g.tensor
+  -- The first tag partitions the tensor. On the support the other tags agree.
+  let T (i : Bool) (p : (Σ _ : Bool, A) × g.X) := if p.1.1 = i then g.tensor p else 0
   have total : ∑ i, T i = g.tensor := by
     funext p
-    rw [Finset.sum_apply, Fintype.sum_bool]
-    rcases p with ⟨⟨(_|_), a⟩, c|c, j|j⟩ <;>
-      simp [T, Set.mem_range, e, part, g, Gen.tensor, plant, plus, perm, index]
+    simp [Finset.sum_apply, T]
+  have support (i p) (h : T i p ≠ 0) : p ∈ Set.range (e i) := by
+    rcases p with ⟨⟨j, a⟩, c, k⟩
+    have hj : j = i := of_not_not fun hn => h (ite_eq_right hn)
+    subst j
+    cases i <;> cases c <;> cases k <;>
+      simp [T, Set.mem_range, e, part, g, Gen.tensor, plant, plus, perm, index] at h ⊢
   have supp : (g.place 1 (hub J)).supp ⊆
       ({hub J, cloud 1 0, cloud 1 f.z} : Finset Site) := by
     rintro a ⟨p, q, h⟩
@@ -93,8 +98,8 @@ private lemma hub_plus (x : QBox A E) (y : QBox A F) (J : ℝ) :
   have sep : ∀ a ∈ ({hub J, cloud 1 0, cloud 1 f.z} : Finset Site),
       ∀ i j p q, (g.place 1 (hub J)).rel a p q → T i p ≠ 0 → T j q ≠ 0 → i = j := by
     intro a ha i j p q rel hp hq
-    obtain ⟨u, rfl⟩ := Set.mem_of_indicator_ne_zero hp
-    obtain ⟨v, rfl⟩ := Set.mem_of_indicator_ne_zero hq
+    obtain ⟨u, rfl⟩ := support i p hp
+    obtain ⟨v, rfl⟩ := support j q hq
     simp only [Finset.mem_insert, Finset.mem_singleton] at ha
     rcases ha with rfl|rfl|rfl
     · have h := rel.1 rfl
@@ -118,10 +123,8 @@ private lemma hub_plus (x : QBox A E) (y : QBox A F) (J : ℝ) :
         cases i
         · exact ⟨Sum.inl.inj, congrArg Sum.inl⟩
         · exact ⟨Sum.inr.inj, congrArg Sum.inr⟩
-  · exact fun _ hp => Set.mem_of_indicator_ne_zero hp
+  · exact support i
   · intro p
-    rw [show T i (e i p) = g.tensor (e i p) from
-      Set.indicator_of_mem (show e i p ∈ Set.range (e i) from ⟨p, rfl⟩) g.tensor]
     cases i <;> rfl
 
 lemma w_plus [Nonempty A] {x : QBox A E} {y : QBox A F} (hx : x.Full) (hy : y.Full) :
