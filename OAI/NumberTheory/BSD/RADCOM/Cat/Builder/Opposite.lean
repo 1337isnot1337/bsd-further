@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Simulation
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.DisplayAPI
+import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPullback
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Graph
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Image
@@ -11,7 +12,7 @@ public import Mathlib.Order.Interval.Set.Basic
 Opposite sheet construction
 
 Reverse arrows; dualize the cell cut lattices and exchange images and
-preimages. This seed satisfies weak pullback by element calculus.
+preimages. The modular law gives kernel excision and hence weak pullbacks.
 Barr representation thus yields an opposite sheet. Surjectivity
 on arrows is verified by graphs.
 -/
@@ -67,39 +68,25 @@ def seed (C : Sheet) : Seed (P C) L where
     rw [sub_apply (f.par g)]
     exact u.1.sub_mem hx.1.2 hx.2.2
 
+/-- Adding V leaves the preimage of U unchanged exactly when the two
+enlargements of U by the image and by V intersect in U. -/
+theorem comap_sup_eq_iff (f : C.Arr) (U V : C.Cut) :
+    f.comap (U ⊔ V) = f.comap U ↔ (U ⊔ f.im) ⊓ (U ⊔ V) = U := by
+  rw [sup_inf_assoc_of_le _ le_sup_left, ← map_comap, sup_eq_left,
+    map_le_iff_le_comap (comap_le_full ..)]
+  exact ⟨Eq.le, fun h => le_antisymm h (f.comap_mono le_sup_left)⟩
+
 theorem weakPB (C : Sheet) : (seed C).WeakPB := by
-  intro A B T f g u v h
-  change g.arr.comap v.1 ≤ f.arr.comap u.1 at h
-  let i := A.inl B
-  let j := A.inr B
-  let d := i ⊚ f.arr - j ⊚ g.arr
-  have hd : d :ₒ T ⟶ A ⊞ B := ⟨f.on.src, rfl⟩
-  let W := i.map u.1 ⊔ j.map v.1 ⊔ d.map T.full
-  refine ⟨A ⊞ B, (P C).fst A B, (P C).snd A B,
-    ⟨W, sup_le (sup_le (i.map_le_full _) (j.map_le_full _)) (d.map_le_full _)⟩, ?_, ?_, ?_⟩
-  · apply Subtype.ext
-    change i.comap W = u.1
-    refine le_antisymm ?_ ((map_le_iff_le_comap (full_le u)).mp
-      (le_sup_left.trans le_sup_left))
-    intro x hx
-    have hx' : x ∈ A.full := hx.1
-    obtain ⟨z,hz,_,⟨t,ht,rfl⟩,e⟩ := Cut.mem_sup.mp (show i x ∈ W from hx.2)
-    obtain ⟨_,⟨a,ha,rfl⟩,_,⟨b,hb,rfl⟩,rfl⟩ := Cut.mem_sup.mp hz
-    have par : (i ⊚ f.arr).Par (j ⊚ g.arr) := ⟨f.on.src.trans g.on.src.symm,rfl⟩
-    rw [show d t = i (f.arr t) - j (g.arr t) from sub_apply par t] at e
-    have e₁ : a + f.arr t = x := by
-      simpa [i,j, id_apply hx', id_apply (full_le u ha)] using congrArg (A.fst B) e
-    have e₂ : b = g.arr t := by
-      simpa [i,j, id_apply (full_le v hb), ← sub_eq_add_neg, sub_eq_zero]
-        using congrArg (A.snd B) e
-    have : t ∈ g.arr.comap v.1 := mem_comap.mpr ⟨by simpa using ht, e₂ ▸ hb⟩
-    exact e₁ ▸ u.1.add_mem ha (h this).2
-  · change v.1 ≤ j.comap W
-    exact (map_le_iff_le_comap (full_le v)).mp (le_sup_right.trans le_sup_left)
-  · apply Subtype.ext
-    change d.comap W = T.full
-    refine le_antisymm ((d.comap_le_full _).trans (congrArg Ob.full hd.src).le)
-      ((map_le_iff_le_comap (congrArg Ob.full hd.src).ge).mp le_sup_right)
+  apply Seed.Excision.weakPB
+  intro X Y Z f g u h
+  -- In the opposite seed, excision is symmetric in the two images modulo u.
+  have hf : f.arr.comap (u.1 ⊔ g.arr.map Z.full) = f.arr.comap u.1 :=
+    congrArg (fun v => v.1) h
+  apply Subtype.ext
+  change g.arr.comap (u.1 ⊔ f.arr.map Y.full) = g.arr.comap u.1
+  rw [map_full g.on.src, comap_sup_eq_iff] at hf
+  rw [map_full f.on.src, comap_sup_eq_iff, inf_comm]
+  exact hf
 
 /-- A signed, transposed graph is the kernel of the copair
 of identity and the function. -/
