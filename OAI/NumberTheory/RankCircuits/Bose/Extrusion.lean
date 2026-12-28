@@ -64,30 +64,27 @@ lemma tariff_sweep (u : Pair E) {s t : ℝ} (h : s ≤ t) (r : Pair E) :
       (t-s) * -(-u.score/L.T) by ring, mul_div_mul_left _ _ hp,mul_assoc]
   rfl
 
-omit [NormedSpace ℝ E] in
-lemma U_one_attach (p : Pair E) (h : Good r H) (hp : p.score < r.score ∨ p=r) :
-    L.U r (insert p H) ≤ L.U r H + L.tariff r p := by
-  have h' : Good r (H ∪ ({p} : Finset (Pair E)).image id) :=
-    h.union (by simpa [Good])
-  have := L.U_attach {p} r H id (fun _ => r) h' (by simp) (by simpa)
-  simpa [tariff] using this
-
-lemma U_sweep_le (hr : r ∈ F) (hf : Good r F)
+/-- Pay for the translated row once, then attach each translated point to it. -/
+lemma U_sweep_le (hf : Good r F)
     {u : Pair E} (hu : u.score < 0)
     {s t : ℝ} (hst : s ≤ t) (hh : Good (sweep u s r) H) :
     L.U (sweep u s r) (H ∪ F.image (sweep u t)) ≤
       L.U (sweep u s r) H + (t-s)*L.rate u + ∑ p ∈ F, L.tariff r p := by
-  have h := hf.sweep hu hst
-  have hr' := Finset.mem_image_of_mem (sweep u t) hr
-  have e : insert (sweep u t r) H ∪ F.image (sweep u t) = H ∪ F.image (sweep u t) := by
-    rw [Finset.insert_union,Finset.insert_eq_of_mem (Finset.mem_union_right _ hr')]
-  rw [← e,← L.tariff_sweep u hst r]
-
-  refine (L.U_attach F _ _ (sweep u t) (fun _ => sweep u t r)
-    (e.symm ▸ hh.union h) (by simp) (fun p hp => hf.sweep hu (le_refl t) _
-      (Finset.mem_image_of_mem _ hp))).trans
-      (add_le_add (L.U_one_attach _ hh (h _ hr'))
-        (Finset.sum_le_sum (fun p _ => (L.tariff_shift u t r p).le)))
+  have good := hh.union (hf.insert.sweep hu hst)
+  rw [Finset.image_insert, Finset.union_insert] at good
+  refine (L.U_mono good (Finset.subset_insert ..)).trans ?_
+  rw [← L.tariff_sweep u hst r]
+  induction F using Finset.induction_on with
+  | empty =>
+    rw [Finset.image_empty, Finset.union_empty] at good ⊢
+    rw [Finset.sum_empty, add_zero]
+    exact L.U_add_point (Finset.mem_insert_self ..) good (good _ (by simp))
+  | @insert p F hp ih =>
+    rw [Finset.image_insert, Finset.union_insert, Finset.insert_comm] at good ⊢
+    rw [Finset.sum_insert hp, add_comm (L.tariff r p), ← add_assoc, ← L.tariff_shift u t r p]
+    have hq := hf.sweep hu (le_refl t) _ (Finset.mem_image_of_mem _ (Finset.mem_insert_self p F))
+    refine (L.U_add_point (by simp) good hq).trans (add_le_add ?_ le_rfl)
+    exact ih (hf.subset (Finset.subset_insert ..)) (good.subset (Finset.subset_insert ..))
 
 lemma U_sweep_ge (hr : r ∈ F) (hf : Good r F)
     {u : Pair E} (hu : u.score < 0)
@@ -139,7 +136,7 @@ lemma extrusion (hr : r ∈ F) (hf : Good r F)
     have hi : 0 ≤ 1 / t := div_nonneg zero_le_one ht.1.le
     have hm := (L.U_sweep_mix hf hu (le_refl 0) hi ⟨ht.1.le,ht.2⟩
       (c:=1) (by field_simp [ht.1.ne']; ring) hh).trans
-      (add_le_add le_rfl (mul_le_mul_of_nonneg_left (L.U_sweep_le hr hf hu hi hh) ht.1.le))
+      (add_le_add le_rfl (mul_le_mul_of_nonneg_left (L.U_sweep_le hf hu hi hh) ht.1.le))
     rw [sweep_zero, ez, Finset.union_idempotent] at hm
     refine hm.trans_eq ?_
     dsimp [c]
@@ -158,7 +155,7 @@ lemma extrusion (hr : r ∈ F) (hf : Good r F)
     have hh : Good (sweep u s r) ∅ := by simp [Good]
     have hm := (L.U_sweep_mix hf hu hs1 (le_refl s) ⟨ht.1.le,ht.2⟩ hi hh).trans
       (add_le_add le_rfl (mul_le_mul_of_nonneg_left
-        (L.U_sweep_le hr hf hu (le_refl s) hh) ht.1.le))
+        (L.U_sweep_le hf hu (le_refl s) hh) ht.1.le))
     rw [ez,Finset.empty_union,Finset.empty_union,U_empty,sub_self,zero_mul,
       add_zero,zero_add] at hm
     have hg := mul_le_mul_of_nonneg_left (L.U_sweep_ge hr hf hu hs1) ht.1.le
