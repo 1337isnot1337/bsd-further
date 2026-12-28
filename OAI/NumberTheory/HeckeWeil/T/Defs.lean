@@ -130,14 +130,13 @@ structure Price
     : val ((Layout.atom b X).prod L) T
       ≤ val ((Layout.atom a X).prod L) T + ↑(dist a b * Real.log (Nat.card X))
 
-/-- Exact price: cold, homogeneous and translation-invariant. -/
+/-- A homogeneous cold price. Translation invariance follows from joint convexity. -/
 structure ExactPrice
     (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (K : Type) [Field K]
     extends Price E (Tariff.cold K) where
   hom {X : Type} [Finite X] (L : Layout E X) (T) {r : ℝ} (hr : 0 < r)
     : val (L.map (r • ·)) T = scaleBot r (val L T)
-  transl {X : Type} [Finite X] (L : Layout E X) (T) (e : E) : val (L.map (· + e)) T = val L T
 
 namespace Price
 

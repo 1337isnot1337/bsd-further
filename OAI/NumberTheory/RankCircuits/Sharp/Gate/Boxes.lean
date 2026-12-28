@@ -15,7 +15,6 @@ def turn (l : Line) : Bool → Line
   | false => l
   | true => -l
 
-@[simp] lemma turn_false (l) : turn l false = l := rfl
 @[simp] lemma turn_true (l) : turn l true = -l := rfl
 
 @[simp] lemma axis_turn (l k) : (turn l k).axis = l.axis := by cases k <;> rfl
@@ -127,7 +126,6 @@ lemma trans (h : R.Matches f x y) (g' : R.Matches g y z) :
 
 lemma low (h : R.Matches (R.box l a b) x y) (e : a ≤ b) : R.Slope l a y :=
   fun p => (h p).symm ▸ (p.loc x).box_lo p.pos.le e l
-
 
 lemma upper (h : R.Matches (R.box l a b) x y) (e : a ≤ b) : R.Slope (-l) (-b) y :=
   fun p => (h p).symm ▸ (p.loc x).box_hi p.pos.le e l

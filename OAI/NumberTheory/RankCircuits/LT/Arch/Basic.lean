@@ -79,11 +79,4 @@ def onPos (α : GL2 ℝ → ℂ) (g : GL2 ℝ) : ℂ := if 0 < (det g : ℝ) the
 
 end Arch
 
-namespace Knob
-
-/-- Desired total mass after normalization (not the target eigenvalue). -/
-def mass (h : Knob) : ℝ := ∫ t, Real.exp (-t / 2) * h.curve t
-
-end Knob
-
 end OAI.NumberTheory.RankCircuits.LT

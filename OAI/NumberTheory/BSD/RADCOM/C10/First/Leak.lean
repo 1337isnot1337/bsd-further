@@ -69,7 +69,7 @@ lemma ker_amp (U : Term s Q Y) (t : PinSplit P R Q) (α : R.J ↪ ℕ)
     amp_comap (s := s) _ ?_, amp_bot, cast, cast_comap]
 
   · rw [Tensor.id_mul, mul_assoc p, mul_assoc p.tgt]
-  · constructor <;> simp [hp, Tensor.src_mul, Tensor.tgt_mul] <;> rfl
+  · constructor <;> simp [hp]
 
 section
 omit [s.Law]
@@ -100,11 +100,8 @@ public lemma continuous_rate {X : HMat I} (hx : X.PosDef) : ContinuousAt (rate s
 omit [Fintype J] in
 lemma rate_map (e : I ↪ J) (X : HMat J) :
     rate s (R.map e) X = rate s R (X.select e) := by
-  have h : X.pull ((QMat.select e).adj * R.mat) = (X.select e).pull R.mat := by
-    rw [HMat.pull_mul, HMat.pull_adj]; rfl
   unfold rate
-  rw [← h]
-  rfl
+  rw [R.pull_map]
 end
 
 lemma leak {X X' : HMat I} (hx : Q.Legal X) (hle : X ≤ X')

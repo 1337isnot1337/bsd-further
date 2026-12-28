@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.GeometryDefs
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -29,8 +30,6 @@ attribute [instance] Cloud.bt
 
 namespace Cloud
 open OAI.NumberTheory.HeckeWeil.AR.Revaluation ELat
-
-attribute [local instance] extendedAPI
 
 variable {Y : Type u} [ShiftLat Y] [MetricSpace Y] [IsD1 Y]
 

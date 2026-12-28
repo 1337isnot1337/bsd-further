@@ -104,7 +104,6 @@ instance : Blocks (H.web) where
   fuse_stack I J _ a := by
     exact ((lim_stack H I fun j => st H J (a j)).gact H _).eq
       (lim_stack H (I.prod J) fun jk => (a jk.1 jk.2).lim_rep) fun _ => Blocks.fuse_stack ..
-  mix_id I _ a := (a.lim_rep.gmix H I _).eq a.lim_rep fun _ => Blocks.mix_id ..
   mix_trans I _ g h a := (a.lim_rep.gmix H I _).eq
     ((a.lim_rep.gmix H I g).gmix H I h) fun _ => Blocks.mix_trans ..
   mix_inf I _ g a b := ((a.lim_rep.inf b.lim_rep).gmix H I g).eq

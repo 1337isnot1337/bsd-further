@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Fork
+import Mathlib.Data.Matrix.Basis
 
 /-!
 # Degree on the diagonal
@@ -20,32 +21,7 @@ open OAI.NumberTheory.HeckeWeil AR G C02 Wire
 
 section
 
-variable {F : Frame} (A : F) {ι κ τ : Type} {I J : Slots}
-
-lemma rat_fwd (e : ι → κ) : ∃ x, rat A x = fwd A e := by
-  classical
-  refine ⟨Matrix.of (fun j i => if j = e i then 1 else 0), ?_⟩
-  ext j i : 1
-  simp [fwd_apply]
-
-lemma rat_back (e : ι → κ) : ∃ x, rat A x = back A e := by
-  obtain ⟨x,h⟩ := rat_fwd A e
-  exact ⟨x.transpose, congrArg Matrix.transpose h⟩
-
-lemma rat_mul [Fintype κ] (y : Matrix τ κ ℚ) (x : Matrix κ ι ℚ) :
-    rat A (y * x) = rat A y * rat A x := Matrix.map_mul
-
-lemma rat_one [DecidableEq ι] : rat A (1 : Matrix ι ι ℚ) = 1 :=
-  Matrix.map_one _ (map_zero _) (map_one _)
-
-lemma rat_add (x y : Matrix κ ι ℚ) : rat A (x + y) = rat A x + rat A y :=
-  Matrix.map_add _ (map_add _) _ _
-
-lemma rat_zero {x : Matrix κ ι ℚ} (hx : rat A x = 0) : x = 0 := by
-  ext j i
-  apply (algebraMap ℚ (Entry A)).injective
-  simp only [Matrix.zero_apply,map_zero]
-  rw [← rat_apply,hx,Matrix.zero_apply]
+variable {F : Frame} (A : F) {ι τ : Type} {I J : Slots}
 
 def mixer (I : Slots) [DecidableEq I] (g : I.GLQ) : Wire A I I :=
   rat A (LinearMap.toMatrix' g.toLinearMap)
@@ -64,7 +40,9 @@ lemma mixer_shear [DecidableEq I] (x : Matrix I I ℚ) (hx : x*x = 0) :
           add_sub_cancel_right,Matrix.toLin'_one])
   refine ⟨g,?_⟩
   change rat A (LinearMap.toMatrix' (Matrix.toLin' (1+x))) = _
-  rw [LinearMap.toMatrix'_toLin',rat_add,rat_one]
+  rw [LinearMap.toMatrix'_toLin']
+  unfold rat
+  rw [Matrix.map_add _ (map_add _), Matrix.map_one _ (map_zero _) (map_one _)]
 
 lemma cross_zero {l r : ι → τ} [Fintype ι] [Fintype τ] (h : Fork l r) :
     (fwd A r * back A l) * (fwd A r * back A l) = 0 := by
@@ -72,13 +50,26 @@ lemma cross_zero {l r : ι → τ} [Fintype ι] [Fintype τ] (h : Fork l r) :
 
 lemma mixer_cross [DecidableEq J] {l r : I → J} (h : Fork l r) :
     ∃ g, mixer A J g = 1 + fwd A r * back A l := by
-  obtain ⟨x,hx⟩ := rat_fwd A r
-  obtain ⟨y,hy⟩ := rat_back A l
-  rw [← hx,← hy,← rat_mul]
-  apply mixer_shear
-  apply rat_zero A
-  rw [rat_mul,rat_mul,hx,hy]
-  exact cross_zero A h
+  -- Every matrix unit reads on the left and writes on the right.
+  -- No output of one unit can feed the input of another.
+  let N : Matrix J J ℚ := ∑ i : I, Matrix.single (r i) (l i) 1
+  have sq : N * N = 0 := by
+    unfold N
+    rw [Finset.sum_mul]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_eq_zero fun j _ => Matrix.single_mul_single_of_ne _ _ _ _ (h.ne i j) _
+  obtain ⟨g, hg⟩ := mixer_shear A N sq
+  refine ⟨g, hg.trans (congrArg (1 + ·) ?_)⟩
+  ext j k : 1
+  rw [rat_apply, Matrix.mul_apply]
+  simp only [N, Matrix.sum_apply, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Matrix.single_apply, fwd_apply, back_apply]
+  by_cases hj : j = r i
+  · subst j
+    simp [eq_comm]
+  · simp [hj, Ne.symm hj]
 
 variable {A} [Copies F] {W : Web F} [Lat W] [Blocks W] {d : Band}
 

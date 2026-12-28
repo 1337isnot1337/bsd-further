@@ -13,7 +13,7 @@ reading positive sections at samples and applying the constant coefficient matri
 
 `Label.equation` transports this to matrices representing family maps on bundles,
 using `input` and `output` presentations for stacks. With exactness, we obtain the
-realization at any good label. Applying with simultaneous configuration gives the service.
+realization at any good label. In `exists_incidence` one configuration works for every label in `S`.
 -/
 
 @[expose] public section

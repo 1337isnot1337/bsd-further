@@ -16,6 +16,19 @@ args=(-j1 -DautoImplicit=false -Dbackward.isDefEq.respectTransparency=false
 # The endpoint now supplies both prime estimates from its own modular atlas.
 awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|RankCircuits[.]PNT[.]Effective|Lower|MainStatement|RankCircuits[.]XL[.]Modularity|ST[.]RankinService|C09[.]Energy[.]AnalyticInput)$/)}
   !skip && !/^((public )?import|module)/' "$src"/"$join"/Part*.lean > "$work/upstream"
+# Check all original Join records before rewriting proof terms. The input
+# here is the filtered text of Part01 through Part24 at 8ba50cc1611ea809033a20e2b382a9972ad6be52.
+# Projections below can hide changes by dropping arguments or merging copies.
+expected=7de1163ae7b932e1e2bef0b5185f1340465797b29319476e9b341f093f878ee1
+if command -v sha256sum >/dev/null 2>&1; then
+  digest=$(sha256sum -b < "$work/upstream")
+else
+  digest=$(shasum -a 256 -b < "$work/upstream")
+fi
+if [[ ${digest%% *} != "$expected" ]]; then
+  echo "Unexpected upstream Join records. Check the original OpenAI source and line endings." >&2
+  exit 1
+fi
 # The scalar estimate now receives the rational zero bound directly.
 echo "Comparing expanded wiring through ShortRank, excluding the old Upper, Lower and MainStatement."
 echo "Arithmetic supplies the rational zero bound and the upper bound from a given ramp law."
@@ -1004,7 +1017,7 @@ END { if (removed!=49 || users!=41) exit 1 }
 # Keep the external inputs in order of first use. The rank ultraproduct, the transverse space laws,
 # the exact window models, tensor pressure, restriction transport, slot theory,
 # the kernel laws, the profile slot laws and the evaluations have no inputs.
-# The C11 code, path and incidence facts have none either.
+# Incidence depends on the path and code facts, with no further inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
@@ -1046,6 +1059,33 @@ function expand(arg,    name,level,input,i) {
     expand(input)
   }
 }
+# Check the three upstream proof terms before removing them. Incidence uses
+# path then code, whereas Stage uses code, path and incidence in that order.
+BEGIN {
+  ec="@_root_.OAI.NumberTheory.BSD.RADCOM.C11EC."
+  split("Code Path Incidence", facts, " ")
+  for (i=1; i<=3; i++) {
+    name=facts[i] "Facts"
+    arg[i]="\n      (@_root_." j "C11EC." name ")"
+    title="public theorem " j "C11EC." name " :"
+    expected[title]=title "\n    " ec name " :=\n  " ec "provide_" tolower(facts[i]) "Facts"
+  }
+  expected[title]=expected[title] arg[2] arg[1]
+  triple=arg[1] arg[2] arg[3]
+}
+$1 in expected {
+  if ($0!=expected[$1]) exit 1
+  delete expected[$1]
+  removed++
+  next
+}
+$1=="public theorem " j "C11.Stage :" {
+  if (NF!=20 || "\n" $14 "\n" $15 "\n" $16!=triple || ++stage!=1) exit 1
+  pos=index($0,triple)
+  $0=substr($0,1,pos-1) substr($0,pos+length(triple))
+  models+=3
+}
+index($0,j "C11EC.") { exit 1 }
 index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
   index($1, "public theorem " j "C02.Cell.ExactTheory ")==1 ||
   index($1, "public theorem " j "TensorPressureTheory ")==1 ||
@@ -1055,10 +1095,6 @@ index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
   index($1, "public theorem " j "PhaseRF.PrSlotTheory ")==1 ||
   index($1, "public theorem " j "EvalTheory ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]UPTheory|C02[.]Cell[.]ExactTheory|TensorPressureTheory|RFTransport|SlotTheory|EvalTheory|PhaseRF[.](KernelTheory|PrSlotTheory))[)]", "") }
-index($1, "public theorem " j "C11EC.CodeFacts ")==1 ||
-  index($1, "public theorem " j "C11EC.PathFacts ")==1 ||
-  index($1, "public theorem " j "C11EC.IncidenceFacts ")==1 { removed++; next }
-{ models+=gsub("\n      [(]@_root_[.]" j "(C11EC[.]CodeFacts|C11EC[.]PathFacts|C11EC[.]IncidenceFacts)[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 index($1, "public theorem " j)==1 {
@@ -1085,7 +1121,10 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=47 || users!=45 || models!=123) exit 1 }
+END {
+  for (title in expected) exit 1
+  if (removed!=47 || users!=45 || models!=123 || stage!=1) exit 1
+}
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)
