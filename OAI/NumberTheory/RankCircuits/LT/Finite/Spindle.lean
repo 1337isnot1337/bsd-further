@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Bfold
-import Mathlib.Tactic.Group
 
 @[expose] public section
 noncomputable section
@@ -16,12 +15,10 @@ variable {H : Type*} [Group H]
 private theorem count_flip
     [Finite H] (f g : H →* H) (exact_f : f.ker ≤ g.range) (complex : f.range ≤ g.ker)
     : g.ker ≤ f.range := by
-  have size (h : H →* H) : Nat.card H = Nat.card h.range * Nat.card h.ker := by
-    rw [← h.ker.card_mul_index, Subgroup.index_ker, mul_comm]
   refine (Subgroup.eq_of_le_of_card_ge complex ?_).ge
-  apply (mul_le_mul_iff_right₀ (Nat.card_pos (α := g.range))).mp
-  rw [← size, size f, mul_comm _ (Nat.card f.ker)]
-  exact mul_le_mul_left (Subgroup.card_le_of_le exact_f) _
+  -- The index of the image of a finite endomorphism is the size of its kernel.
+  rw [← Subgroup.index_range (f := g), ← Subgroup.index_ker f]
+  exact Subgroup.index_antitone exact_f
 
 abbrev spool (s : H →* H) := s.eqLocus (.id H)
 
@@ -67,49 +64,46 @@ private theorem pick (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x) (h
     mul_mem' := fun hx hy a b w hw => (hx a b w hw).mul_right (hy a b w hw)
     inv_mem' := fun hx a b w hw => (hx a b w hw).inv_right
   }
-  let diff : K →* K := {
-    toFun := fun x =>
-      ⟨x.val * (s ∘ x.val)⁻¹, K.mul_mem x.property (K.inv_mem (Natural.shift x.property hs))⟩
-    map_one' := Subtype.ext (funext fun a => show 1 * (s 1)⁻¹ = 1 from by simp)
-    map_mul' := fun x y =>
-      Subtype.ext (funext fun a => by
-        change (x.val a * y.val a) * (s (x.val a * y.val a))⁻¹
-          = x.val a * (s (x.val a))⁻¹ * (y.val a * (s (y.val a))⁻¹)
-        rw [map_mul, ((commutes x.property y.property a).map s).eq, mul_inv_rev]
-        exact (commutes y.property (Natural.shift x.property hs) a).inv_right.mul_mul_mul_comm _ _)
+  -- Natural assignments commute pointwise, even when H is nonabelian.
+  letI : CommGroup K := {
+    (inferInstance : Group K) with
+    mul_comm := fun x y => Subtype.ext (funext fun a => (commutes x.property y.property a).eq)
   }
-  let norm : K →* K := {
-    toFun := fun x => ⟨_, Natural.fold x.property hs d⟩
-    map_one' :=
-      Subtype.ext (funext fun a =>
-        show bfold s d 1 = 1 from (bfold_fixed (map_one s) d).trans (one_pow _))
-    map_mul' := fun x y =>
-      Subtype.ext (funext fun a => by
-        have nat (z : K) (i : ℕ) : Natural (s^[i] ∘ z.val) := by
-          induction i with
-          | zero => exact z.property
-          | succ i ih => rw [Function.iterate_succ']; exact ih.shift hs
-        exact bfold_mul s (x.val a) (y.val a) (fun i j => commutes (nat _ i) (nat _ j) a) d)
-  }
+  let shift : K →* K := ((s.compLeft (spool s)).comp K.subtype).codRestrict K
+    (fun x => Natural.shift x.property hs)
+  let diff := MonoidHom.id K / shift
+  have fixed (x) : x ∈ diff.ker ↔ x = shift x := div_eq_one
+  let norm : K →* K := MonoidHom.mk' (bfold shift d)
+    (fun x y => bfold_mul shift x y (fun _ _ => Commute.all _ _) d)
+  have eval (x : K) (a : spool s) : (norm x).val a = bfold s d (x.val a) :=
+    map_bfold ((Pi.evalMonoidHom _ a).comp K.subtype) (σ := shift) (τ := s) (fun _ => rfl) d x
 
+  have norm_eq (x y : K) : norm x = y ↔ ∀ a, bfold s d (x.val a) = y.val a := by
+    rw [Subtype.ext_iff, funext_iff]
+    simp only [eval]
+
+  -- Every norm is fixed. The coboundary hypothesis and the index comparison
+  -- give the reverse inclusion.
   have lap : diff.ker ≤ norm.range := by
     refine count_flip norm diff ?_ ?_
     · intro x hx
-      obtain ⟨Y, hY, e⟩ :=
-        h x x.property (fun a => congrArg (fun z : K => z.val a) (show norm x = 1 from hx))
-      exact ⟨⟨Y, hY⟩, Subtype.ext (funext fun a => (eq_mul_inv_iff_mul_eq.mpr (e a)).symm)⟩
+      obtain ⟨Y, hY, e⟩ := h x x.property ((norm_eq x 1).mp hx)
+      let y : K := ⟨Y, hY⟩
+      refine ⟨y, show y / shift y = x from ?_⟩
+      exact div_eq_iff_eq_mul.mpr (Subtype.ext (funext fun a => (e a).symm))
     · rintro _ ⟨x, rfl⟩
-      change diff (norm x) = 1
+      apply (fixed _).mpr
       refine Subtype.ext (funext fun a => ?_)
-      apply mul_inv_eq_one.mpr
-      have z := bfold_rotate s d (x.val a)
-      rw [cycle] at z
-      exact (mul_left_cancel (z.trans (commutes (norm x).property x.property a).eq)).symm
+      change (norm x).val a = s ((norm x).val a)
+      have rot := bfold_rotate s d (x.val a)
+      rw [cycle, ← eval, (commutes (norm x).property x.property a).eq] at rot
+      exact (mul_left_cancel rot).symm
 
+  -- The inclusion of the fixed subgroup is itself a fixed assignment.
   let target : K := ⟨Subtype.val, fun _ _ _ => id⟩
-  have yes : diff target = 1 := Subtype.ext (funext fun a => mul_inv_eq_one.mpr a.property.symm)
-  obtain ⟨x, hx⟩ := lap yes
-  exact ⟨x, x.property, fun a => congrArg (fun z : K => z.val a) hx⟩
+  have htarget : target = shift target := Subtype.ext (funext fun a => a.property.symm)
+  obtain ⟨x, hx⟩ := lap ((fixed target).mpr htarget)
+  exact ⟨x, x.property, (norm_eq x target).mp hx⟩
 
 /-- A uniform coupling of cyclic norm with ordinary conjugacy. -/
 theorem spindle (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x) (h : Shuttle s d)
@@ -122,17 +116,19 @@ theorem spindle (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x) (h : Sh
 
   -- Coinciding outputs force a fixed intertwiner.
   have collide (a b : spool s × H) (hab : f a = f b) : b.2 * a.2⁻¹ ∈ spool s := by
-    have inter : SemiconjBy (b.2 * a.2⁻¹) a.1.val b.1.val := by
-      unfold SemiconjBy
-      calc
-        _ = b.2 * bfold s d (f a) * a.2⁻¹ := by rw [result]; group
-        _ = _ := by rw [hab, result]; group
-    change s _ = b.2 * a.2⁻¹
-    apply mul_left_cancel (a := X b.1)
-    rw [← (nat _ _ _ inter).eq, map_mul, map_inv]
-    calc
-      _ = b.2 * f b * (s a.2)⁻¹ := by unfold f; group
-      _ = _ := by rw [← hab]; unfold f; group
+    let w := b.2 * a.2⁻¹
+    have twisted : w * X a.1 = X b.1 * s w := by
+      unfold w
+      rw [map_mul, map_inv, ← mul_assoc (X b.1), eq_mul_inv_iff_mul_eq,
+        mul_assoc b.2, mul_assoc b.2]
+      change b.2 * f a = _
+      rw [hab]
+      unfold f
+      rw [← mul_assoc, mul_inv_cancel_left]
+    -- Folding converts the twisted relation into ordinary conjugacy.
+    have inter := bfold_intertwine s twisted d
+    rw [norm, norm, cycle] at inter
+    exact mul_left_cancel (twisted.symm.trans (nat _ _ w inter).eq)
 
   -- Complete to an injective permutation by recording relative to a
   -- representative.
