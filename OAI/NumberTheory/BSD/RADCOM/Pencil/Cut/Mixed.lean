@@ -4,6 +4,7 @@ import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 
 public section
 noncomputable section
@@ -57,73 +58,57 @@ private structure Wide (F : Pen T C) (d : HMat ℕ) (s t : T.A) (X : HMat ℕ �
   on_ : d.On F.supp
   step : d.Step
   pen : T.Pencil d s t
-  le {u : HMat ℕ} : u ∈ F.dom → X u ≤ (F.obj (u + d)).full
+  stable : ((F.shift d).over F.dom).Stable X
   left {u : HMat ℕ} : u ∈ F.dom → (F.map u (u + d) s).im ≤ X u
   right {u : HMat ℕ} : u ∈ F.dom → (F.map u (u + d) t).im ≤ X u
-  action {u v : HMat ℕ} {w}
-    : u ∈ F.dom → v ∈ F.dom → w ∈ T.H (v - u) → (F.map (u + d) (v + d) w).map (X u) ≤ X v
 
 variable {X : HMat ℕ → C.Cut}
-
-private lemma Wide.isLocal (h : Wide F d s t X) (hf : F.Lex) (hl : F.IsLocal ℓ)
-    (hu : u ∈ F.dom) : ℓ.Local (X u) :=
-  (hl (hf.add_step hu h.on_ h.step)).of_le (h.le hu)
 
 private lemma Wide.mono [T.Laws]
     (h : Wide F d s t X) (hf : F.Lex) (hl : F.IsLocal ℓ) :
     MonotoneOn (fun u => ℓ (X u)) F.dom := by
-  intro u hu v hv huv
-  apply hf.walk (P := fun v => ℓ (X u) ≤ ℓ (X v)) hu hv huv le_rfl
-  intro w hw e on_e he ih
-  replace hw := hf.add_step hw on_e he
-  have hw' := hf.add_step hw on_e he
-  obtain ⟨a,b,hp⟩ := T.exists_pencil he
-  have hm := hf.toSeparated.expands (hf.add_step hw h.on_ h.step)
-    on_e he hp ℓ (h.isLocal hf hl hw) (h.le hw)
-  rw [add_right_comm (w+e) d e] at hm
-  exact ih.trans (hm.trans (ℓ.mono (h.isLocal hf hl hw') (sup_le
-    (h.action hw hw' (hp.left_at _)) (h.action hw hw' (hp.right_at _)))))
+  have hD : F.dom ⊆ (F.shift d).dom :=
+    fun _ hu => ⟨hf.width hu, hf.add_step hu h.on_ h.step⟩
+  exact h.stable.rank_mono ((hf.shift d).over hD hf.toDomain).toSeparated
+    ((hl.slice F.supp d).over hD)
 
+/-- The two section images are stable on the doubled shift. Their sum
+contains the images of the squares and satisfies the row rank identity. -/
 private lemma Wide.double [T.BasicLaws]
     (h : Wide F d s t X) (hf : F.Lex) (hl : F.IsLocal ℓ) :
     ∃ Y, Wide F (d+d) (s^2) (t^2) Y ∧ ∀ u ∈ F.dom,
       ℓ (Y u) + ℓ.obj (F.obj u) = 2 * ℓ (X u) := by
-  refine ⟨(fun u => (F.map (u+d) (u+d+d) s).map (X u) ⊔
-    (F.map (u+d) (u+d+d) t).map (X u)), ⟨h.on_.add h.on_,
-    by simpa only [two_smul] using h.step.nsmul 2,
-    by simpa only [two_smul] using h.pen.pow 2, ?_, ?_, ?_, ?_⟩, ?_⟩
-  · intro u hu
-    rw [← add_assoc]
-    exact sup_le (by simpa using (F.map (u+d) (u+d+d) s).map_le_full (X u))
-      (by simpa using (F.map (u+d) (u+d+d) t).map_le_full (X u))
-  · intro u hu
-    have hv := hf.add_step hu h.on_ h.step
-    rw [← add_assoc, sq, ← hf.map_comp hu hv (hf.add_step hv h.on_ h.step)
-      (h.pen.left_at _) (h.pen.left_at _), Arr.im_comp]
-    exact le_sup_of_le_left (Arr.map_mono _ (h.left hu))
-  · intro u hu
-    have hv := hf.add_step hu h.on_ h.step
-    rw [← add_assoc, sq, ← hf.map_comp hu hv (hf.add_step hv h.on_ h.step)
-      (h.pen.right_at _) (h.pen.right_at _), Arr.im_comp]
-    exact le_sup_of_le_right (Arr.map_mono _ (h.right hu))
-  · intro u v w hu hv hw
-    rw [← add_assoc, ← add_assoc, Arr.map_sup]
-    have hu₁ := hf.add_step hu h.on_ h.step
-    have hv₁ := hf.add_step hv h.on_ h.step
-    have hu₂ := hf.add_step hu₁ h.on_ h.step
-    have hv₂ := hf.add_step hv₁ h.on_ h.step
-    have hw₁ : w ∈ T.H (v+d - (u+d)) := by simpa using hw
-    have hw₂ : w ∈ T.H (v+d+d - (u+d+d)) := by simpa using hw
-    apply sup_le_sup
-    · rw [← Arr.map_comp, hf.map_comp hu₁ hu₂ hv₂ (h.pen.left_at _) hw₂, mul_comm,
-        ← hf.map_comp hu₁ hv₁ hv₂ hw₁ (h.pen.left_at _), Arr.map_comp]
-      exact Arr.map_mono _ (h.action hu hv hw)
-    · rw [← Arr.map_comp, hf.map_comp hu₁ hu₂ hv₂ (h.pen.right_at _) hw₂, mul_comm,
-        ← hf.map_comp hu₁ hv₁ hv₂ hw₁ (h.pen.right_at _), Arr.map_comp]
-      exact Arr.map_mono _ (h.action hu hv hw)
+  let image (a : T.A) (u : HMat ℕ) := (F.map (u + d) (u + d + d) a).map (X u)
+  have next {u} (hu : u ∈ F.dom) := hf.add_step hu h.on_ h.step
+  have stable {a} (ha : a ∈ T.H d) :
+      ((F.shift (d + d)).over F.dom).Stable (image a) := by
+    refine h.stable.map (fun _ hu => hu) (a := fun u => F.map (u + d) (u + d + d) a) ?_
+    constructor
+    · intro u _
+      rw [over_obj, over_obj, slice_obj, slice_obj, ← add_assoc]
+      exact F.map_on ..
+    · intro u v w hu hv hw
+      rw [over_map, over_map, slice_map, slice_map, ← add_assoc, ← add_assoc]
+      exact hf.map_square (next hu) (next (next hu)) (next hv) (next (next hv))
+        (by simpa using ha) (T.mem_shift hw d) (by simp)
+  have square {a} (ha : a ∈ T.H d) {u} (hu : u ∈ F.dom)
+      (hin : (F.map u (u + d) a).im ≤ X u) :
+      (F.map u (u + (d + d)) (a ^ 2)).im ≤ image a u := by
+    have mem (v) : a ∈ T.H (v + d - v) := by simpa using ha
+    rw [← add_assoc, sq, ← hf.map_comp hu (next hu) (next (next hu)) (mem _) (mem _),
+      Arr.im_comp]
+    exact Arr.map_mono _ hin
+  refine ⟨image s ⊔ image t, ?_, ?_⟩
+  · exact {
+      on_ := h.on_.add h.on_
+      step := by simpa only [two_smul] using h.step.nsmul 2
+      pen := by simpa only [two_smul] using h.pen.pow 2
+      stable := (stable h.pen.left).sup (stable h.pen.right)
+      left := fun hu => le_sup_of_le_left (square h.pen.left hu (h.left hu))
+      right := fun hu => le_sup_of_le_right (square h.pen.right hu (h.right hu)) }
   · intro u hu
     exact (hf.lexAt hu h.on_ h.step h.pen).row_rank_eq
-      (h.isLocal hf hl hu) (h.le hu) (hl hu) (h.left hu) (h.right hu)
+      ((hl (next hu)).of_le (h.stable.le hu)) (h.stable.le hu) (hl hu) (h.left hu) (h.right hu)
 
 private lemma Wide.diff_mono [T.Laws]
     (h : Wide F d s t X) (hf : F.Lex) (hl : F.IsLocal ℓ) :
@@ -145,11 +130,11 @@ lemma Lex.diff_mono [T.Laws] (hf : F.Lex) (hl : F.IsLocal ℓ)
     MonotoneOn (fun u => ℓ.obj (F.obj (u+d)) - ℓ.obj (F.obj u)) F.dom := by
   obtain ⟨s,t,hp⟩ := T.exists_pencil hd
   have hw : Wide F d s t (fun u => (F.obj (u+d)).full) := by
-    refine ⟨hon, hd, hp, fun _ => le_rfl, ?_, ?_, ?_⟩
-    · intro u _; simpa using (F.map u (u+d) s).im_le_full
-    · intro u _; simpa using (F.map u (u+d) t).im_le_full
-    · intro u v w _ _ _
-      simpa using (F.map (u+d) (v+d) w).map_le_full (F.obj (u+d)).full
+    refine ⟨hon, hd, hp, ((F.shift d).over F.dom).stable_full, ?_, ?_⟩
+    · intro u _
+      simpa using (F.map u (u + d) s).im_le_full
+    · intro u _
+      simpa using (F.map u (u + d) t).im_le_full
   exact hw.diff_mono hf hl
 
 lemma LexCut.diff_mono [C.Reg] [T.Laws] {X : HMat ℕ → C.Cut}
