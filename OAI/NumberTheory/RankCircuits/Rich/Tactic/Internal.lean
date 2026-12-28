@@ -21,32 +21,25 @@ namespace Boxed
 variable {E : I → Obj}
 variable {f : ∀ i, D i → E i}
 
-/-- Packing functions in families. -/
-theorem packed_exists (hD : IsInternal D) (hE : IsInternal E)
-    (hf : Boxed (fun p : Extend D => f (Extend.index p) (hD.slot p))) :
-    ∃ g : ∀ i, D i ⟶ᵢ E i, Boxed g ∧ ∀ i k, g i k = f i k := by
-  obtain ⟨D,rfl⟩ := hD
-  obtain ⟨E,rfl⟩ := hE
-  let h := isInternal_arr D
-  obtain ⟨a,ea⟩ := hf
-
-  have ea' (i) (k : D i) : a (h.pair i k) = ibox (f i k) :=
-    (congrFun ea _).symm.trans (h.apply_pair (fun i k => ibox (f i k)) i k)
-  have m : ∀ i k, ∃ x : E i, a (h.pair i k) = ibox x := fun i k => ⟨_,ea' i k⟩
-  obtain ⟨b,hb⟩ : ∃ b : I ⟶ᵢ Dyn, ∀ i, ∃ g : ieval D i ⟶ᵢ ieval E i,
-      ibox g = b i ∧ ∀ k, a (h.pair i k) = ibox (g k) := by
-    standardize with m
-    choose g e using m
-    exact ⟨_,fun i => ⟨g i,rfl,e i⟩⟩
-  choose g box spec using hb
-  exact ⟨g,⟨b,funext box⟩,fun i k => ibox_inj ((spec i k).symm.trans (ea' i k))⟩
-
+/-- Pack a family of functions by currying its section on the extended context. -/
 theorem pack (hD : IsInternal D) (hE : IsInternal E)
     (hf : Boxed (fun p : Extend D => f (Extend.index p) (hD.slot p))) :
     Boxed (fun i => ipack (f i)) := by
-  obtain ⟨g,hg,e⟩ := packed_exists hD hE hf
-  convert hg using 1
-  exact funext fun i => by rw [← funext (e i)]; exact opack_arr ..
+  obtain ⟨D, rfl⟩ := hD
+  obtain ⟨E, rfl⟩ := hE
+  let h := isInternal_arr D
+  obtain ⟨a, u, ha⟩ := hf.sections
+  -- The section at (i, k) takes values in the fibre over the first projection.
+  have e : f = fun i k =>
+      itransport _ _ (congrArg (fun j => E j) (h.index_pair i k)) (u.sec a (h.pair i k)) := by
+    funext i k
+    apply ibox_inj
+    rw [ibox_itransport, ← congrFun ha]
+    exact (h.apply_pair (fun i k => ibox (f i k)) i k).symm
+  change Boxed (fun i => opack (f i))
+  rw [e]
+  unfold Boxed
+  is_internal
 
 /-- Packing functions is boxed if applying them to boxed inputs
 (after internal reindexing) gives boxed outputs. Requires internal
@@ -59,13 +52,9 @@ domain and codomain families. -/
 
 @[rich] theorem eq_pred {x y : ∀ i, D i} (hx : Boxed x) (hy : Boxed y) :
     IsPredicate (fun i => x i = y i) := by
-  obtain ⟨x',hx⟩ := hx
-  obtain ⟨y',hy⟩ := hy
-  have e : (fun i => x i = y i) = fun i => x' i = y' i :=
-    funext fun i => by
-      rw [← congrFun hx i, ← congrFun hy i]
-      exact propext ⟨congrArg _,ibox_inj⟩
-  rw [e]
+  obtain ⟨D, rfl⟩ := hx.family
+  obtain ⟨_, _, rfl⟩ := hx.sections
+  obtain ⟨_, _, rfl⟩ := hy.sections
   is_internal
 
 end Boxed
@@ -75,11 +64,13 @@ namespace IsPredicate
 variable {p q : I → Prop}
 
 theorem binary (hp : IsPredicate p) (hq : IsPredicate q) (f : Prop → Prop → Prop) :
-    IsPredicate (fun i => f (p i) (q i)) :=
-  have := hp.petit
-  have := hq.petit
-  have := legal_truth_binary f
-  (show Petit _ by rich).predicate
+    IsPredicate (fun i => f (p i) (q i)) := by
+  apply (predicate_iff _).mpr
+  convert RichMeta.internal_map₂ f ((predicate_iff _).mp hp) ((predicate_iff _).mp hq) using 1
+  funext i
+  rw [Lift.map₂_eq]
+  standardize
+  rfl
 
 @[rich] theorem and (hp : IsPredicate p) (hq : IsPredicate q) :
     IsPredicate (fun i => p i ∧ q i) := hp.binary hq _
