@@ -66,6 +66,7 @@ theorem im_eq_pre_bot (hs : 0 ≤ s) (l : s ≤ h) (a : W.Bundle A) :
 
 end Refill
 
+omit [W.Strict] in
 theorem refill_mono (T d A X) : Monotone (v.refill T d A X) :=
   fun _ _ h => inf_le_inf le_rfl (v.tailPre_mono _ _ _ h)
 
