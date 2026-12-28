@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
 public import OAI.NumberTheory.RankCircuits.XL.North.Chill
+import OAI.NumberTheory.RankCircuits.XL.Seed.Glassy
 
 public section
 noncomputable section
@@ -14,34 +15,9 @@ open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 variable {p : Nat.Primes}
 
-lemma via_late (x : QB) : ∀ᶠ p in cofinite, ‖via p x‖ ≤ 1 := by
-  let E := IntermediateField.adjoin ℚ {x}
-  have : FiniteDimensional ℚ E := IntermediateField.adjoin.finiteDimensional
-    (Algebra.IsIntegral.isIntegral x)
-  have : NumberField E := ⟨⟩
-  let y : E := ⟨x,IntermediateField.mem_adjoin_simple_self ℚ _⟩
-  filter_upwards [cofinite_row.mp (B.diag_late y)] with p hp
-  have h := B.norm_le_iff.mp (B.mem_int.mp hp) (E.val.toRingHom : Emb E)
-  rw [B.diag_apply, liftAir_some] at h
-  exact h
-
-lemma via_eq_late {x : QB} (hx : x ≠ 0) : ∀ᶠ p in cofinite, ‖via p x‖ = 1 := by
-  filter_upwards [via_late x, via_late x⁻¹] with p h h'
-  rw [map_inv₀, norm_inv, inv_le_one₀ (norm_pos_iff.mpr ((map_ne_zero _).mpr hx))] at h'
-  exact le_antisymm h h'
-
 lemma good_late (K : Type) [Field K] [NumberField K] : ∀ᶠ p in cofinite, Good K p := by
-  obtain ⟨x,hx⟩ := Emb.generator K
-  have he (a b : Emb K) : ∀ᶠ p in cofinite, ‖via p (b x - a x)‖ < 1 → b = a := by
-    by_cases h : b = a
-    · simp [h]
-    exact (via_eq_late (sub_ne_zero.mpr (hx.ne h))).mono fun _ he hl => (hl.ne he).elim
-  filter_upwards [cofinite_large (Module.finrank ℚ K),
-    eventually_all.mpr (fun a : Emb K => via_late (a x)),
-    eventually_all.mpr (fun a => eventually_all.mpr (he a))] with p hl ha hp
-  refine ⟨hl, fun g hg a => hp a _ ?_⟩
-  rw [Emb.smul_apply, map_sub, via_loc]
-  exact (mem_inertia_iff p).mp hg _ (ha a)
+  filter_upwards [cofinite_large (Module.finrank ℚ K), glassy K] with p hp h
+  exact ⟨hp, h⟩
 
 lemma Good.under (h : Good L p) (f : K →+* L) : Good K p where
   large := by
@@ -49,9 +25,7 @@ lemma Good.under (h : Good L p) (f : K →+* L) : Good K p where
     refine lt_of_le_of_lt ?_ h.large
     rw [← Emb.card]
     exact Fintype.card_le_of_surjective (Emb.comp · f) (fun a => a.extend f)
-  fixed g hg a := by
-    obtain ⟨b,rfl⟩ := a.extend f
-    rw [← Emb.smul_comp, h.fixed g hg b]
+  fixed := Glassy.below h.fixed f
 
 namespace Spot
 variable (v : Spot K (some p))

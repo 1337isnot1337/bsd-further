@@ -24,6 +24,37 @@ def ClearSky (K : Type) [Field K] (S : Finset Nat.Primes) : Prop := ∀ p ∉ S,
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {p : Nat.Primes}
 
+/-- If a subgroup N acts trivially and M is topologically generated
+by N and τ, the M-orbit is already the orbit of the powers of τ. -/
+lemma generated_orbit {N M : Subgroup (GLoc p)} {τ : GLoc p} (hτ : τ ∈ M)
+    (gen : ∀ H : Subgroup (GLoc p), IsClosed (H : Set (GLoc p)) → N ≤ H → τ ∈ H → M ≤ H)
+    (killed : ∀ g ∈ N, ∀ a : Emb K, loc p g • a = a) (a : Emb K) :
+    MulAction.orbit (Subgroup.zpowers (loc p τ)) a = {b | ∃ g ∈ M, loc p g • a = b} := by
+  let f := MulAction.toPermHom GQ (Emb K)
+  let j := f.comp (loc p)
+  let H := (Subgroup.zpowers (j τ)).comap j
+  have contained : M ≤ H := by
+    refine gen H ?_ ?_ (Subgroup.mem_zpowers _)
+    · refine isOpen_compl_iff.mp (isOpen_iff_mem_nhds.mpr fun x hx => ?_)
+      filter_upwards [eventually_all.mpr fun a : Emb K =>
+        ((continuous_loc p).tendsto x).eventually (a.eventually_smul _)] with y hy
+      change j y ∉ Subgroup.zpowers _
+      rw [show j y = j x from Equiv.ext hy]
+      exact hx
+    · intro x hx
+      change j x ∈ Subgroup.zpowers _
+      rw [show j x = 1 from Equiv.ext (killed x hx)]
+      exact one_mem _
+  ext b : 1
+  constructor
+  · rintro ⟨⟨g,z,rfl⟩,rfl⟩
+    exact ⟨_, M.zpow_mem hτ z, by rw [map_zpow]; rfl⟩
+  · rintro ⟨g,m,rfl⟩
+    obtain ⟨z,e⟩ : j g ∈ Subgroup.zpowers (f (loc p τ)) := contained m
+    beta_reduce at e
+    rw [← map_zpow] at e
+    exact ⟨⟨_,z,rfl⟩,congrArg (fun u ↦ u a) e⟩
+
 namespace Glassy
 
 lemma below (h : Glassy L p) (i : K →+* L) : Glassy K p := by
@@ -41,44 +72,28 @@ lemma count (h : Glassy K p) (v : V K) (hv : v.p = p) :
     Set.ncard {a | post p a = v} = v.f := by
   rw [(post_spec p).count v hv,h.e v hv,one_mul]
 
+lemma orbit (h : Glassy K p) (a : Emb K) :
+    MulAction.orbit (Subgroup.zpowers (loc p (frob p))) a = {b | ∃ g, loc p g • a = b} := by
+  simpa only [Subgroup.mem_top, true_and] using
+    generated_orbit (N := inertia p) (M := ⊤) (τ := frob p) (Subgroup.mem_top _)
+      (fun H hc hi hf => ((froben_frob p).generates H hc hi hf).ge) h a
+
 lemma fiber (h : Glassy K p) (a b : Emb K) :
     post p a = post p b ↔ ∃ z : ℤ, fr p ^ z • a = b := by
   rw [(post_spec p).fiber]
+  change b ∈ {b | ∃ g, loc p g • a = b} ↔ _
+  rw [← h.orbit]
   constructor
-  · rintro ⟨g,rfl⟩
-    let f := MulAction.toPermHom GQ (Emb K)
-    let j := f.comp (loc p)
-    let H := (Subgroup.zpowers (f (fr p))).comap j
-    have top : H = ⊤ := by
-      apply (froben_frob p).generates
-      · apply isClosed_iff_frequently.mpr
-        intro x hx
-        obtain ⟨y,hy,e⟩ := (hx.and_eventually (eventually_all.mpr fun a : Emb K ↦
-          (continuous_loc p).continuousAt.eventually (a.eventually_smul (loc p x)))).exists
-        change j x ∈ Subgroup.zpowers (f (fr p))
-        rw [show j x = j y from Equiv.ext fun a ↦ (e a).symm]
-        exact hy
-      · intro x hx
-        change j x ∈ Subgroup.zpowers (f (fr p))
-        rw [show j x = 1 from Equiv.ext (h x hx)]
-        exact one_mem _
-      · exact Subgroup.mem_zpowers _
-    have mem : g ∈ H := by rw [top]; trivial
-    obtain ⟨z,e⟩ : j g ∈ Subgroup.zpowers (f (fr p)) := mem
-    beta_reduce at e
-    rw [← map_zpow] at e
-    exact ⟨z,congrArg (fun u ↦ u a) e⟩
+  · rintro ⟨⟨g,z,rfl⟩,rfl⟩
+    exact ⟨z,rfl⟩
   · rintro ⟨z,rfl⟩
-    exact ⟨frob p ^ z, by rw [map_zpow]; rfl⟩
+    exact ⟨⟨_,z,rfl⟩,rfl⟩
 
 lemma period (h : Glassy K p) (a : Emb K) (n : ℕ) :
     fr p ^ n • a = a ↔ (post p a).f ∣ n := by
-  have eq : MulAction.orbit (Subgroup.zpowers (fr p)) a = {b | post p b = post p a} :=
-    Set.ext fun b ↦ by
-      rw [Set.mem_ofPred,eq_comm,h.fiber]
-      constructor
-      · rintro ⟨⟨g,z,rfl⟩,rfl⟩; exact ⟨z,rfl⟩
-      · rintro ⟨z,rfl⟩; exact ⟨⟨_,z,rfl⟩,rfl⟩
+  have eq : MulAction.orbit (Subgroup.zpowers (fr p)) a = {b | post p b = post p a} := by
+    rw [fr, h.orbit]
+    exact Set.ext fun b => ((post_spec p).fiber a b).symm.trans eq_comm
   rw [MulAction.pow_smul_eq_iff_minimalPeriod_dvd,MulAction.minimalPeriod_eq_card,
     ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, eq,h.count _ (post_p ..)]
 
