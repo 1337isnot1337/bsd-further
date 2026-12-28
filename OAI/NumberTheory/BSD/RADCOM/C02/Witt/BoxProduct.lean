@@ -409,11 +409,9 @@ lemma pack_surj : Function.Surjective (packMap p F d N i) :=
 
 lemma proj_pack (x : Amb p (Vec F d i)) (j : d.idx i) :
     proj j (packMap p F d N i x) = codeMap p F (N.val i) (proj j x) := by
-  induction x using TensorProduct.inductionOn with
-  | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
-  | tmul x y =>
-    rw [packMap, codeMap, ambMap_tmul, proj_tmul, proj_tmul, ambMap_tmul]
-    rfl
+  unfold proj packMap codeMap
+  rw [← ambMap_comp_apply, ← ambMap_comp_apply]
+  rfl
 
 lemma pack_mem {L : Lat p (𝓞 F)} {x : Amb p (Vec F d i)}
     (hx : x ∈ product (fun _ => L)) :
@@ -435,9 +433,11 @@ lemma packed_lift {L : Lat p (𝓞 F)} {x} (hx : x ∈ packed d N i L) :
 lemma packed_reduce (C : Op F d G e) (h : N'.val i ∣ N.val i) (x : Amb p (Vec F d i)) :
     ambMap p (C.reduce N N' i) (packMap p F d N i x) =
       packMap p G e N' i (ambMap p (C i) x) := by
-  induction x using TensorProduct.inductionOn with
-  | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
-  | tmul x y => simp only [packMap, ambMap_tmul, C.reduce_encode h]
+  have he : (C.reduce N N' i).comp (encode F d N i) =
+      (encode G e N' i).comp (C i) :=
+    AddMonoidHom.ext (C.reduce_encode h)
+  unfold packMap
+  rw [← ambMap_comp_apply, he, ambMap_comp_apply]
 
 lemma packed_map (C : Op F d G e)
     {L : Lat p (𝓞 F)} {K : Lat p (𝓞 G)}
