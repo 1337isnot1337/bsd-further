@@ -103,13 +103,18 @@ lemma ae_fiber (h : ℝ) (a : ι → ℝ) : ∀ᵐ z ∂fiber h a, z.1 ∈ Ioc 0
   (Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioc)).and
     (Measure.quasiMeasurePreserving_snd.ae (ae_indoor a))
 
+/-- The length of the initial segment clipped to the support, in units of a. -/
+lemma uniform_cdf {a : ℝ} (ha : 0 < a) (t : ℝ) :
+    (Age.uniform a).real (Iic t) = min (max (t / a) 0) 1 := by
+  rw [Measure.real, Age.uniform, Measure.smul_apply, Measure.restrict_apply measurableSet_Iic,
+    inter_comm, Ioc_inter_Iic, Real.volume_Ioc, sub_zero, smul_eq_mul, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (inv_nonneg.mpr ha.le), ENNReal.toReal_ofReal', ← div_eq_inv_mul,
+    ← max_div_div_right ha.le, zero_div, ← min_div_div_right ha.le, div_self ha.ne']
+  simp [max_min_distrib_right, min_comm]
+
 lemma uniform_real_Iic {d a : ℝ} (ha : 0 < a) (hd : d ∈ Icc 0 a) :
     (Age.uniform a).real (Iic d) = d / a := by
-  rw [Measure.real, Age.uniform, Measure.smul_apply,
-    Measure.restrict_apply measurableSet_Iic, inter_comm, Ioc_inter_Iic,
-    min_eq_right hd.2, Real.volume_Ioc, sub_zero, smul_eq_mul, ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal (inv_nonneg.mpr ha.le), ENNReal.toReal_ofReal hd.1,
-    div_eq_inv_mul]
+  rw [uniform_cdf ha, max_eq_left (div_nonneg hd.1 ha.le), min_eq_left ((div_le_one ha).mpr hd.2)]
 
 /-- Refresh one axis independently. -/
 lemma axes_refresh [DecidableEq ι] {a : ι → ℝ} {i : ι} (ha : 0 < a i) :
@@ -119,18 +124,10 @@ lemma axes_refresh [DecidableEq ι] {a : ι → ℝ} {i : ι} (ha : 0 < a i) :
   intro s hs
   have E : (fun z => Function.update z.1 i z.2) ⁻¹' univ.pi s =
       (univ.pi (Function.update s i univ)) ×ˢ (s i) := by
+    rw [Set.pi_update_of_mem (mem_univ i) s (univ : Set ℝ) (fun _ t => t)]
     ext ⟨y, v⟩
-    simp only [mem_preimage, Set.mem_pi, mem_univ, true_implies, mem_prod]
-    constructor
-    · intro h
-      refine ⟨fun j => ?_, by simpa using h i⟩
-      by_cases hj : j = i
-      · simp [hj]
-      · simpa [hj] using h j
-    · rintro ⟨h, hi⟩ j
-      by_cases hj : j = i
-      · subst j; simpa
-      · simpa [hj] using h j
+    rw [mem_preimage, Set.update_mem_pi_iff]
+    simp
   rw [Measure.map_apply measurable_update' (.pi (to_countable _) (fun j _ => hs j)),
     E, Measure.prod_prod, Measure.pi_pi]
   rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i), Function.update_self,
@@ -171,13 +168,7 @@ lemma ae_affine_ne (h : ℝ) (a : ι → ℝ) {c : ℝ} {b : ι → ℝ}
       intro r z
       simp [mul_left_comm _ r, mul_add, Finset.mul_sum]
   }
-  let s : AffineSubspace ℝ (ℝ × (ι → ℝ)) := {
-    carrier := {z | l z = t}
-    smul_vsub_vadd_mem' := by
-      simp only [mem_ofPred_eq, vsub_eq_sub, vadd_eq_add]
-      intro r x y z hx hy hz
-      rw [map_add, hz, map_smul, map_sub, hx, hy, sub_self, smul_zero, zero_add]
-  }
+  let s := ({t} : AffineSubspace ℝ ℝ).comap l.toAffineMap
   rw [ae_iff]
   simp only [not_not, ne_eq]
   have : (volume : Measure (ℝ × (ι → ℝ))).IsAddHaarMeasure := by
