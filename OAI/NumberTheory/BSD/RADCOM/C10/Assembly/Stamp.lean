@@ -112,15 +112,7 @@ theorem cyl_stamp [G.PureRects] [Nonempty J] (i : C ↪ J) (b : Bag C)
 private theorem stamp_center (R : Type) [Fintype R]
     : g.stamp (Bag.center R) = ⟨g.d.r.low g.d.pair.K g.d.pair.T R, g.d.r.high g.d.pair.T R⟩ := by
   classical
-  let f (r : R) := g.d.pair.ends.map (g.d.r.cyl (.sectR r Bool))
-  rw [stamp, Bag.center, fold_image]
-  change fold ⊤ Finset.univ f = _
-  have hh : (fold ⊤ Finset.univ f).hi = g.d.r.high g.d.pair.T R :=
-    eq_of_forall_le_iff fun x => by
-      rw [le_fold_hi, Root.high, Finset.le_inf_iff, and_iff_right le_top]
-      rfl
-  refine Ends.ext ?_ hh
-  rw [fold_lo, hh]
+  rw [stamp, Bag.center, fold_image, fold, fmeet_top]
   rfl
 
 theorem joint_eq_tile [s.Law] [G.Ranked] (R : Type) [Fintype R] [Nonempty R]
