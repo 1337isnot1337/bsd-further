@@ -112,7 +112,7 @@ lemma Good.excess_eq (k : K.Good) (l : L.Good) {H} (hp : 0 ≤ H) :
   rw [center, ← sub_eq_add_neg, ← integral_sub hi.integrableOn (integrable_const _)]
   refine setIntegral_congr_fun measurableSet_Ioi fun y hy => ?_
   have h : 0 ≤ y := le_of_lt hy
-  simp only [pair, if_pos h, total]
+  simp only [pair, ite_eq_left h, total]
   rw [integral_add k.h_int (k.g_int _ (mul_nonneg hp h)), add_sub_cancel_left]
 
 lemma Good.integral_pair (k : K.Good) (l : L.Good) {H} (hp : 0 ≤ H) :
