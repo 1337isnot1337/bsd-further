@@ -20,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration
 
 open Sheet Pen Conservation OAI.NumberTheory.HeckeWeil.AR
 
-variable {T : Tower} [T.Laws] [Laws]
+variable {T : Tower} [T.Laws]
 variable
   {C : Sheet} [C.Linear KB] [C.Tensor] [C.Compatible KB] [C.Ab] [C.Biexact] [C.Rectangle] [C.Length]
   [C.ProductLength]

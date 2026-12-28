@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Ops
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.IsoCut
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.FanTools
@@ -260,8 +260,6 @@ private lemma plus_res (r : DBTest E) (h) :
   rw [resKer,resKer,resKer,plus_rf,Table.res_plus,W.η.arr_plusT,Arr.ker_plus,
     (W.η.arr_on ((q.rf_laws _).valid.res ..)).src,
     (W.η.arr_on ((q'.rf_laws _).valid.res ..)).src]
-
-variable [JetLaw]
 
 private lemma plus_dbCut (t : q.Typed s) (t' : q'.Typed s)
     {r : DBTest E} (hr : r.Valid s) :

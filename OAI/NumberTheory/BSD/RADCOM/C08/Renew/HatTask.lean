@@ -74,20 +74,4 @@ structure HatLaw : Prop where
 
 end PhaseRF
 
-namespace Renew
-
-class HatTheory : Prop where
-  law
-    {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
-    : F.Ready R → F.HatLaw R
-
-end Renew
-
-theorem PhaseRF.Ready.hats
-    [HatTheory] [W.Scaled] [W.TorComplete]
-    {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Ready R)
-    : F.HatLaw R :=
-  HatTheory.law h
-
 end OAI.NumberTheory.BSD.RADCOM

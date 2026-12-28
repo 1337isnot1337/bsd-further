@@ -110,10 +110,8 @@ theorem scale (z : ι → ℝ) (h : Allowed C z) :
   constructor
   · apply paint C.E m
     rw [b]
-    suffices ∀ s : Finset ι, Seed C.E (∑ i ∈ s, a i • P.y i) from this _
-    intro s; induction s using Finset.induction_on with
-    | empty => simpa using seed_zero C.E
-    | @insert i s p ih => rw [Finset.sum_insert p]; exact (seed_nsmul _ (P.seed i) _).add ih
+    exact Finset.sum_induction _ _ (fun _ _ => .add) (seed_zero C.E)
+      fun i _ => seed_nsmul _ (P.seed i) _
   have d : (0:ℝ) < (n:ℝ)^2 := by
     have := C.E.ell.prop.pos; unfold n; positivity
   have g := P.gram a

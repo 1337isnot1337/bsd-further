@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Hum
@@ -42,8 +43,7 @@ private lemma find_fitting [IsTotallyComplex K] :
   by_cases b : χ.Blank
   · exact ⟨0,fun _ ↦ rfl,χ.fits_zero b⟩
   obtain ⟨S,h⟩ := off_finset χ.usual
-  have := fillElls
-  obtain ⟨n,r⟩ := (Ells.law (Finset.insert_nonempty trio S)
+  obtain ⟨n,r⟩ := (Hum.reciprocity (Finset.insert_nonempty trio S)
     (χ := χ) (fun p m ↦ h p (fun hp ↦ m (Finset.mem_insert_of_mem hp)))).smooth
   let t := over K (insert trio S)
   have sm : Smooth t χ.tint := ⟨n,fun x c ↦ congrArg Subtype.val (r x c)⟩

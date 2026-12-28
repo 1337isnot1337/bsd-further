@@ -84,12 +84,8 @@ instance (a b : ℝ) : IsFiniteMeasure (R.strip (Set.Ioc a b)) :=
 lemma strip_rot {s : Set ℝ} (hs : MeasurableSet s) (n : ℕ) :
     MeasurePreserving (fun z => (z.1,(rot (n*θ) z.2).1))
       (R.strip s) ((volume.restrict s).prod gauss) := by
-  have h := (R.rot_marginal n).restrict_preimage (hs.preimage measurable_fst)
-  rw [show (volume.prod gauss).restrict (Prod.fst ⁻¹' s)
-    = (volume.restrict s).prod gauss by
-    rw [show Prod.fst ⁻¹' s = s ×ˢ (Set.univ : Set ℝ) by ext; simp,
-      ← Measure.prod_restrict, Measure.restrict_univ]] at h
-  exact h
+  rw [Measure.restrict_prod_eq_prod_univ, Set.prod_univ]
+  exact (R.rot_marginal n).restrict_preimage (hs.preimage measurable_fst)
 
 lemma strip_marginal {s : Set ℝ} (hs : MeasurableSet s) :
     MeasurePreserving (fun z => (z.1,z.2.1))

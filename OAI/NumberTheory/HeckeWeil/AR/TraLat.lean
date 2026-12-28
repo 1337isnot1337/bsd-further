@@ -62,15 +62,9 @@ lemma Lim.len_sub (hp : Lim p a) :
     Tendsto (fun t => len (p t) - len (D t)) atTop (𝓝 (len a)) := by
   simpa using hp.len_diff lim_zero
 
-lemma proj_len (D : Tits X) (x : X) : len (proj D x) = len x := by
-  -- Distance contraction at arbitrary shift forces equality.
-  rw [← sub_eq_zero]
-  apply slope_zero (b := size x ^ 2 / 2)
-  intro s
-  have h := pow_le_pow_left₀ dist_nonneg (dist_proj_le D (shift x s) 0) 2
-  rw [proj_shift, proj_zero, dist_origin, dist_origin, size_sq_shift, size_sq_shift,
-    rate_tra] at h
-  linarith [sq_nonneg (size (proj D x))]
+lemma proj_len (D : Tits X) (x : X) : len (proj D x) = len x :=
+  len_eq_of_dist_anchor_le rate_tra fun t => by
+    simpa [anchor, proj_shift, proj_zero] using dist_proj_le D x (anchor t)
 
 end
 

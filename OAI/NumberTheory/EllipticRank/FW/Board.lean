@@ -89,23 +89,21 @@ theorem ext
   cases e₂
   rfl
 
-def grow (i : Hue) (k : ℕ) (j : Hue) := if j = i then min (s.n i + k) (p.full i) else s.n j
+def grow (d : Hue → ℕ) (j : Hue) := min (s.n j + d j) (p.full j)
 
-theorem lower (i k j) : s.n j ≤ s.grow i k j := by
-  by_cases h : j = i
-  · simp [grow, h, s.le]
-  · simp [grow, h]
+theorem lower (d j) : s.n j ≤ s.grow d j := le_min (Nat.le_add_right ..) (s.le j)
 
-theorem upper (i k j) : s.grow i k j ≤ p.full j := by by_cases h : j = i <;> simp [grow, h, s.le]
+theorem upper (d j) : s.grow d j ≤ p.full j := min_le_right _ _
 
-/-- Saturating. -/
-def push (i : Hue) (k : ℕ) : Board p where
-  n := s.grow i k
-  le := s.upper i k
+/-- Add the prescribed number of steps to each color, stopping at its limit.
+Only colors still pending keep their glyphs. -/
+def advance (d : Hue → ℕ) : Board p where
+  n := s.grow d
+  le := s.upper d
   hit := by
     obtain ⟨j, nj, e⟩ := s.hit
     exact ⟨j, nj, le_antisymm (s.upper ..) (e ▸ s.lower ..)⟩
-  glyph j := if s.grow i k j < p.full j then s.glyph j else default
+  glyph j := if s.grow d j < p.full j then s.glyph j else default
   blank j e := by simp [e]
   grey := by simp [s.grey]
   compat := by
@@ -113,19 +111,42 @@ def push (i : Hue) (k : ℕ) : Board p where
     simpa only [ite_eq_left hr, ite_eq_left ht] using
       s.compat ((s.lower ..).trans_lt hr) ((s.lower ..).trans_lt ht) ne
 
-theorem push_n (i k j) : (s.push i k).n j = if j = i then min (s.n i + k) (p.full i) else s.n j :=
-  rfl
+theorem advance_glyph (d j) (h : (s.advance d).n j < p.full j) :
+    (s.advance d).glyph j = s.glyph j :=
+  ite_eq_left h
+
+/-- Capping after the first advance has no effect on the final counts.
+Every color still pending at the end was pending after the first advance. -/
+theorem advance_add (d e) : (s.advance d).advance e = s.advance (d + e) := by
+  have counts j : ((s.advance d).advance e).n j = (s.advance (d + e)).n j := by
+    simp only [advance, grow, Pi.add_apply]
+    omega
+  apply ext counts
+  intro j h
+  have pending := ((s.advance d).lower e j).trans_lt h
+  rw [(s.advance d).advance_glyph e j h, s.advance_glyph d j pending]
+  exact (s.advance_glyph (d + e) j (by rwa [← counts])).symm
+
+/-- Saturating push along a single color. -/
+def push (i : Hue) (k : ℕ) : Board p := s.advance (Pi.single i k)
+
+theorem push_n (i k j) :
+    (s.push i k).n j = if j = i then min (s.n i + k) (p.full i) else s.n j := by
+  by_cases h : j = i
+  · simp [push, advance, grow, h]
+  · simp [push, advance, grow, h, s.le]
 
 @[simp]
 theorem push_on (i k) : (s.push i k).n i = min (s.n i + k) (p.full i) := by simp [push_n]
 
 @[simp]
-theorem push_off (i k j) (ne : j ≠ i) : (s.push i k).n j = s.n j := ite_eq_right ne
+theorem push_off (i k j) (ne : j ≠ i) : (s.push i k).n j = s.n j := by
+  rw [push_n, ite_eq_right ne]
 
-theorem n_le_push (i k j) : s.n j ≤ (s.push i k).n j := s.lower i k j
+theorem n_le_push (i k j) : s.n j ≤ (s.push i k).n j := s.lower (Pi.single i k) j
 
 theorem push_glyph (i k j) (h : (s.push i k).n j < p.full j) : (s.push i k).glyph j = s.glyph j :=
-  ite_eq_left h
+  s.advance_glyph (Pi.single i k) j h
 
 theorem push_glyph_off (i k j) (ne : j ≠ i) : (s.push i k).glyph j = s.glyph j := by
   rcases ((s.push i k).le j).eq_or_lt with h | h
@@ -135,34 +156,19 @@ theorem push_glyph_off (i k j) (ne : j ≠ i) : (s.push i k).glyph j = s.glyph j
 @[simp]
 theorem push_zero (i) : s.push i 0 = s := by
   refine ext (fun j => ?_) (s.push_glyph _ _)
-  by_cases e : j = i <;> simp [e, s.le]
+  simp [push, advance, grow, s.le]
 
 theorem push_self (i k) (h : s.n i = p.full i) : s.push i k = s := by
   refine ext (fun j => ?_) (s.push_glyph _ _)
   by_cases e : j = i <;> simp [e, h]
 
 theorem push_add (i k l) : (s.push i k).push i l = s.push i (k + l) := by
-  have e j : ((s.push i k).push i l).n j = (s.push i (k + l)).n j := by
-    simp only [push_n]; split_ifs <;> omega
-  apply ext e
-  intro j h
-  rw [push_glyph _ _ _ _ h, push_glyph _ _ _ _ ((n_le_push ..).trans_lt h),
-    push_glyph _ _ _ _ (by rwa [← e])]
+  unfold push
+  rw [advance_add, Pi.single_add]
 
 theorem push_comm (i k j l) : (s.push i k).push j l = (s.push j l).push i k := by
-  by_cases ne : i = j
-  · rw [ne, push_add, push_add, add_comm]
-  have e r : ((s.push i k).push j l).n r = ((s.push j l).push i k).n r := by
-    by_cases ei : r = i
-    · simp [ei, ne]
-    by_cases ej : r = j
-    · simp [ej, Ne.symm ne]
-    simp [ei, ej]
-  apply ext e
-  intro r h
-  have g : ((s.push j l).push i k).n r < p.full r := by rwa [← e]
-  rw [push_glyph _ _ _ _ h, push_glyph _ _ _ _ ((n_le_push ..).trans_lt h), push_glyph _ _ _ _ g,
-    push_glyph _ _ _ _ ((n_le_push ..).trans_lt g)]
+  unfold push
+  rw [advance_add, advance_add, add_comm]
 
 theorem push_move (i k) (h : s.n i + k ≤ p.full i) : s.Move (s.push i k).toShape i k where
   off j := s.push_off i k j

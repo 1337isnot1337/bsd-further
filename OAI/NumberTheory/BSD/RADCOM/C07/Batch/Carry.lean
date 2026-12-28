@@ -3,8 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Display
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.ConeFold
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
@@ -27,8 +27,6 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P] {k : Kit T W P}
   {L : Arena T W P} {D : Finset Draw}
-  [VMark.JointTheory]
-  [Coh.HJetAPI] [LoomTheory]
 open Arr
 
 namespace Active
@@ -62,7 +60,7 @@ private theorem gen_carry
 
 variable {p : Nat.Primes} {d : ℝ}
 
-private theorem spec_carry [Pen.Laws] [VMark.PECTheory] (hp : p ∈ P) (hd : 0 ≤ d)
+private theorem spec_carry (hp : p ∈ P) (hd : 0 ≤ d)
     (h : k.Active L D) (h' : k.Active L' D) (ht : t ∈ D)
     (hs : t.Shift L.B L'.B e e' l g)
     {f f' : W.C.Arr}
@@ -100,7 +98,7 @@ private theorem one_full (k : Kit T W P) (L : Arena T W P) (t) :
 
 end Active
 
-theorem natural [Pen.Laws] [VMark.PECTheory] (k : Kit T W P) :
+theorem natural (k : Kit T W P) :
     k.engine.Natural k.ready where
   le h e l i s := by
     rw [Active.one_full]

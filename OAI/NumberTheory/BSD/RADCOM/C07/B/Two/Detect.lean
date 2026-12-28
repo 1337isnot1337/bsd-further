@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Envelope
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.PairedBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
 
@@ -51,7 +51,7 @@ end Depth
 
 open HMat Sheet
 
-theorem detectSplit {T : Tower} [T.Laws] [Pen.Steps] {S : Sheet}
+theorem detectSplit {T : Tower} [T.Laws] {S : Sheet}
     {F : Pen T S} {X : HMat ℕ → S.Cut} (hf : F.Lex) (hx : F.LexCut X)
     {A C A' C' : HMat ℕ} (h₀ : A+C ∈ F.dom) (h₁ : A'+C ∈ F.dom) (h₂ : A'+C' ∈ F.dom)
     (ha : A ≤ A') (hc : C ≤ C') {K : S.Cut} (hk : K ≤ (F.obj (A+C)).full)
@@ -152,7 +152,6 @@ lemma Tracks.covered (ht : Tracks B m e p q) : ∃ r : ℚ, 0 ≤ r ∧ Covered 
      (add_le_add (ha g hg).2 (hb g hg).2).trans h.2⟩⟩
 
 variable [T.Laws] [T.Levels] [T.Bridge]
-  [Coh.HJetAPI]
 
 lemma pair_z (q : Pair z) (hq : color q.i = h)
     {C : HMat ℕ} (hb : 0 < b) (hr : 0 ≤ r) (hn : r < n)
@@ -172,7 +171,7 @@ lemma pair_z (q : Pair z) (hq : color q.i = h)
     q.map_mark_pair W T hq hb hr hn hc hle ht g (d := d)
       (by rwa [di]) (by rwa [dj]) (by rwa [di, dj])
 
-variable [W.TorComplete] [LoomTheory] [JetLaw] [PacketRF.Pricing] [Pen.Steps]
+variable [W.TorComplete]
 
 lemma growth
     (hv : v.Strong y c K)
@@ -212,7 +211,7 @@ lemma growth
   have right : W.η.arr (W.mark T (q.D b n) C t) :ₒ
       W.η.ob (W.horiz T.E (q.D b n)) ⟶ W.η.ob (W.horiz T.E C) :=
     ⟨by rw [W.η.src_arr, W.src_mark], by rw [W.η.tgt_arr, W.tgt_mark]⟩
-  have law := (LoomTheory.law T.E h hv.full good (fun _ => room.color) hA hC valid signed).generic B w
+  have law := (Cones.loom_law T.E h hv.full good (fun _ => room.color) hA hC valid signed).generic B w
   refine law.le_event (Finset.Subset.refl _) track.event ?_ ?_
   · change _ ≤ (W.η.ob (v.q.S A B w * W.horiz T.E C)).full
     rw [W.η.ob_mul (W.η.dom_all _) (W.η.dom_all _)]

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Basic
+import OAI.NumberTheory.BSD.RADCOM.Rank.On.Basic
 
 /-!
 # Rank of single cones from basic (exp-slope) upper bound
@@ -45,38 +46,44 @@ private theorem fill
     rw [Price.frac, Price.q, max_eq_left s'.le, min_comm]
     nth_rw 1 [← div_self cap'.ne']
     rw [min_div_div_right cap'.le]
-  have hk' : k < m * (d / a + ((Y₀ - 0) / a) * ((z₀ - 0) / c)) := by
+  -- Divide Y₀ into n + 1 equal parts and leave one part unused.
+  -- Each rectangle pays for its vertical depth y and leaves a further margin y.
+  let z (y : ℝ) := z₀ - Real.exp x.1 * y - y
+  let value (y : ℝ) := m * (d / a + (Y₀ - y) / a * (z y / c))
+  have hk' : k < value 0 := by
     apply hk.trans_eq
-    rw [fz, sub_zero, sub_zero]
+    simp only [value, z, mul_zero, sub_zero, fz]
     unfold Y₀ cap harm
     field_simp
-  let f' (e : ℝ) := m * (d / a + ((Y₀ - e) / a) * ((z₀ - e) / c))
-  have cont : Continuous f' := by unfold f'; fun_prop
-  obtain ⟨e, ke, ee⟩ :=
-    ((cont.continuousAt (x := 0)
-        |>.continuousWithinAt (s := Ioi 0)
-        |>.eventually (lt_mem_nhds hk')).and
-      (Ioo_mem_nhdsGT (show 0 < min Y₀ z₀ from
-        lt_min (by unfold Y₀; positivity) (lt_min s' cap')))).exists
-  let Y := Y₀ - e
-  let z := z₀ - e
-  have y' : 0 < Y := sub_pos.mpr ((lt_min_iff.mp ee.2).1)
-  have z' : 0 < z := sub_pos.mpr ((lt_min_iff.mp ee.2).2)
-  have zt : z < z₀ := sub_lt_self _ ee.1
-  have lim : Tendsto (fun n : ℕ => Y / n) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  obtain ⟨n, hn, h⟩ :=
-    ((eventually_gt_atTop 0).and
-      (lim.eventually (gt_mem_nhds (show 0 < min (a / 2) ((z₀ - z) / Real.exp x.1) from
-        lt_min (half_pos ha) (div_pos (sub_pos.mpr zt) (Real.exp_pos _)))))).exists
-  obtain ⟨ha'', he⟩ := lt_min_iff.mp h
-  have n' : (0 : ℝ) < n := by exact_mod_cast hn
-  refine ⟨n, Y / n, z, (div_pos y' n').le, ha''.le, z'.le, ?_, ?_, ?_⟩
-  · exact lt_sub_iff_add_lt.mp ((lt_div_iff₀' (Real.exp_pos _)).mp he)
-  · rw [mul_div_cancel₀ _ n'.ne']
-    exact (lt_div_iff₀' (Real.exp_pos x.1)).mp (sub_lt_self Y₀ ee.1)
-  · rw [← mul_assoc (n : ℝ), ← mul_div_assoc (n : ℝ), mul_div_cancel₀ _ n'.ne']
-    exact ke
+  have hz : 0 < z 0 := by
+    simpa only [z, mul_zero, sub_zero] using (show 0 < z₀ from lt_min s' cap')
+  have cz : Continuous z := by
+    unfold z
+    fun_prop
+  have cv : Continuous value := by
+    unfold value
+    fun_prop
+  have lim : Tendsto (fun n : ℕ => Y₀ / (n + 1 : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+  have good : ∀ᶠ y in 𝓝 (0 : ℝ), k < value y ∧ 0 < z y ∧ y < a / 2 := by
+    filter_upwards [cv.continuousAt (x := 0) (lt_mem_nhds hk'),
+      cz.continuousAt (x := 0) (lt_mem_nhds hz), gt_mem_nhds (half_pos ha)]
+      with y ky zy ya using ⟨ky, zy, ya⟩
+  obtain ⟨n, kn, zn, yn⟩ := (lim.eventually good).exists
+  let y := Y₀ / (n + 1 : ℝ)
+  have hy : 0 < y := by
+    unfold y Y₀
+    positivity
+  have total : n * y = Y₀ - y := by
+    rw [eq_sub_iff_add_eq, ← add_one_mul]
+    exact mul_div_cancel₀ _ (by positivity)
+  refine ⟨n, y, z y, hy.le, yn.le, zn.le, ?_, ?_, ?_⟩
+  · change Real.exp x.1 * y + (z₀ - Real.exp x.1 * y - y) < z₀
+    linarith only [hy]
+  · rw [total]
+    exact (lt_div_iff₀' (Real.exp_pos x.1)).mp (sub_lt_self Y₀ hy)
+  · rw [← mul_assoc (n : ℝ), ← mul_div_assoc (n : ℝ), total]
+    exact kn
 
 variable (direct : F.Direct B r m a c)
 include f direct
@@ -209,14 +216,11 @@ theorem split_cost
 
 theorem amount_le_inc (hD : D.box ≤ B)
     : F.amount r (F.cone P) D ≤ r (F.cone P D.floor) - r (F.cone P D.box) := by
-  unfold Grid.amount Grid.onCell
   have hA := D.floor_le.trans hD
-  have a' := f.grid.bound hA
-  have b' := f.nested_cone (P := P) |>.mem f.grid hD
-  have k :=
-    f.val.mono ⟨le_sup_of_le_left a'.1, sup_le a'.2 b'.2⟩ (f.nested_cone.mem f.grid hA)
-      (sup_le (f.nested_cone.bound hA).1 (f.nested_cone.anti D.floor_le hD))
-  linarith only [k, f.val.val a' b']
+  have floor := f.nested_cone (P := P) |>.bound hA
+  have box := f.nested_cone (P := P) |>.mem f.grid hD
+  rw [← rankGap_of_ge r (f.nested_cone.anti D.floor_le hD)]
+  exact f.val.gap_mono (f.grid.bound hA) box (f.nested_cone.mem f.grid hA) box floor.1 le_rfl
 
 omit f in
 private def slow (P : Price) (u : ℝ) : Price :=
@@ -257,11 +261,13 @@ private theorem compare_inc (hD : D.box ≤ B) (hp : P.Valid D.band)
     unfold Price.surplus Q slow
     dsimp
     linarith only [mul_nonneg (sub_nonneg.mpr l) (sub_nonneg.mpr v)]
-  have i := f.val.mono ⟨le_inf p.1 q.1, inf_le_of_left_le p.2⟩ (f.nested_cone.mem f.grid hD) le₂
-  have s :=
-    f.val.mono ⟨le_sup_of_le_left p.1, sup_le p.2 q.2⟩ (f.nested_cone.mem f.grid hA)
-      (sup_le le₁ (f.nested_cone.anti D.floor_le hD))
-  linarith only [i,s,f.val.val p q]
+  -- The new tests above the floor cost at most the gap to the slower cone.
+  calc
+    _ ≤ rankGap r (F.cone P D.floor) (F.cone Q D.box) :=
+      sub_le_sub_left (f.val.mono (inf_mem_Icc p q) (f.nested_cone.mem f.grid hD) le₂) _
+    _ ≤ rankGap r (F.cone Q D.floor) (F.cone Q D.box) :=
+      f.val.gap_mono p q (f.nested_cone.mem f.grid hA) q le₁ le_rfl
+    _ = _ := rankGap_of_ge r (f.nested_cone.anti D.floor_le hD)
 
 private theorem neg_inc_super (split : F.ConeSplit B) (hD : D.box ≤ B) (hp : P.Valid D.band)
     : D.Super (fun E => -(r (F.cone P E.floor) - r (F.cone P E.box))) := by
@@ -294,34 +300,29 @@ private theorem inc (split : F.ConeSplit B) (hD : D.box ≤ B) (hp : P.Valid D.b
     : r (F.cone P D.floor) - r (F.cone P D.box) ≤ m * D.integral (P.frac a c) := by
   apply neg_le_neg_iff.mp
   rw [← Cell.integral_const_mul, ← Cell.integral_neg]
-  refine Cell.integral_le_of_local (f.neg_inc_super split hD hp)
-    (((hp.frac f.a_pos f.c_pos).const_mul m).neg.continuousOn) ?_
+  have con := ((hp.frac f.a_pos f.c_pos).const_mul m).neg
+  refine Cell.integral_le_of_local (f.neg_inc_super split hD hp) con.continuousOn ?_
   intro x _ k hk
-  have coin : (slow P x.2).frac a c x = P.frac a c x := by
-    have eq : (slow P x.2).surplus x = P.surplus x := by simp only [Price.surplus, slow]; ring
-    unfold Price.frac Price.q
-    rw [eq]
-  have con : Continuous (fun p : (ℝ × ℝ) × (ℝ × ℝ) => -(m * (slow P p.1.2).frac a c p.2)) := by
-    have hl := hp.level
-    have hs := hp.slope
-    unfold Price.frac Price.q Price.surplus slow
-    refine (Continuous.neg (Continuous.const_mul
-      (continuous_const.min (Continuous.div ?_ ((continuous_cap f.a_pos f.c_pos).comp (by fun_prop))
-        (fun _ => (cap_pos f.a_pos f.c_pos _).ne')))
-      _))
-    fun_prop
-  rw [← coin] at hk
-  obtain ⟨s, hs, t, ht, sub⟩ :=
-    mem_nhds_prod_iff.mp (con.continuousAt (x := (x, x)) (lt_mem_nhds hk))
-  refine ⟨s ∩ t, inter_mem hs ht, ?_⟩
-  intro E hE _ inc
-  apply le_trans _ (neg_le_neg (f.slow_inc direct exp (hE.1.trans hD) (hp.mono hE.1.1)))
+  refine ⟨_, con.continuousAt (x := x) (lt_mem_nhds hk), ?_⟩
+  intro E hE _ sub
+  have valid := hp.mono hE.1.1
+  have hq := slow_valid valid E.u
+  apply le_trans _ (neg_le_neg (f.slow_inc direct exp (hE.1.trans hD) valid))
   rw [← Cell.integral_const_mul, ← Cell.integral_neg, ← Cell.integral_const]
   refine Cell.integral_mono continuousOn_const
-    ((((slow_valid hp E.u).frac f.a_pos f.c_pos).const_mul m).neg.continuousOn) ?_
+    (((hq.frac f.a_pos f.c_pos).const_mul m).neg.continuousOn) ?_
   intro y hy
-  have v : (y.1, E.u) ∈ E.closed := ⟨hy.1, le_rfl, E.u_le⟩
-  exact le_of_lt (sub (show ((y.1, E.u), y) ∈ s ×ˢ t from ⟨(inc v).1, (inc hy).2⟩))
+  -- The prices agree on the floor. Above it the slower surplus can only decrease.
+  have floor : (y.1, E.u) ∈ E.closed := ⟨hy.1, le_rfl, E.u_le⟩
+  have bound : (slow P E.u).surplus y ≤ P.surplus (y.1, E.u) := by
+    refine (hq.anti hy.1 hy.2.1).trans_eq ?_
+    simp only [Price.surplus, slow]
+    ring
+  apply (le_of_lt (sub floor)).trans
+  apply neg_le_neg
+  apply mul_le_mul_of_nonneg_left _ f.mass.nonneg
+  exact min_le_min le_rfl
+    (div_le_div_of_nonneg_right (max_le_max bound le_rfl) (cap_pos f.a_pos f.c_pos _).le)
 
 theorem rank_of_exp (split : F.ConeSplit B) : F.Rank B r m a c := fun _ hD _ hp =>
   ((f.amount_le_inc hD).trans (f.inc direct exp split hD hp)).antisymm (f.lower direct hD hp)
@@ -334,9 +335,8 @@ theorem generation
     (rank (D := A.cell) hA hp).trans_le (f.lower_aux direct hA hp hu (fun g _ _ => g ∈ U) (by simp))
   rw [f.nested_cone.amount_cell f.grid hA, f.nested_span.amount_cell f.grid hA, sub_le_sub_iff_left]
     at e
-  by_contra ne
-  exact e.not_gt <| f.isRank.strict (f.nested_cone.mem f.grid hA) (f.nested_span.mem f.grid hA)
-    ((f.cone_le_span hA).lt_of_ne (Ne.symm ne))
+  exact (f.isRank.eq_of_le (f.nested_cone.mem f.grid hA) (f.nested_span.mem f.grid hA)
+    (f.cone_le_span hA) e).symm
 
 end Regular
 end Frame

@@ -19,7 +19,7 @@ open NumberField WPrism
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 @[internal] abbrev Hinge (s t : Slot) (p k) := z.Pairing s t p k
 
@@ -82,7 +82,7 @@ lemma Hinge.glass_dim (h : z.Hinge s t p k) :
 variable (z)
 
 /-- Render a lens arrow from a pen. -/
-@[legal_def 3] def refract (s t r u : Slot) (p : HPrime) (a : z.Pen p) :
+@[legal_def 2] def refract (s t r u : Slot) (p : HPrime) (a : z.Pen p) :
     (z.glass s t p).obj ⟶ₕ (z.glass r u p).obj :=
   render (z.LensOnAir s t p ∧ z.LensOnAir r u p) _ _ _ _ _ _ a
     (fun h _ => ⟨h.1.glass.fits,h.2.glass⟩)

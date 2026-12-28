@@ -117,12 +117,6 @@ theorem diag_eq_mat [DecidableEq ι] (s' : C.Stack ι) {f : ι → C.Arr}
     · wt
   · wt
 
-theorem map_mat_box_le_iff (hM : ∀ i j, M i j :ₒ s.part j ⟶ t.part i)
-    (U : ι → C.Cut) (V : κ → C.Cut) :
-    (s.mat t M).map (s.box U) ≤ t.box V ↔ ∀ i j, (M i j).map (U j) ≤ V i := by
-  rw [map_box_le_box_iff _ _ rfl]
-  simp only [pr_mat_inc s t hM]
-
 end
 
 section

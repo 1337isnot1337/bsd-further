@@ -20,10 +20,6 @@ namespace Valid
 variable (hf : f.Valid)
 include hf
 
-theorem pull_sup (i : γ) (U V : C.Cut) : f.pull i (U ⊔ V) = f.pull i U ⊔ f.pull i V := by
-  rw [pull, Arr.map_sup]
-  exact (hf.cell i).pull_sup ..
-
 theorem pull_inf (i : γ) (hu : f.stack.Split U) (hv : f.stack.Split V)
     : f.pull i (U ⊓ V) = f.pull i U ⊓ f.pull i V := by
   rw [pull, ← (hu.inf hv).comap_inc, Arr.comap_inf, hu.comap_inc, hv.comap_inc]
@@ -62,16 +58,9 @@ variable
   {ι : Type*} [Finite ι] {m : ι → C.Fil γ} {a b : C.Stack ι} (h : Bundle m f a b) {W : ι → C.Cut}
 include h
 
-theorem split_box (hw : ∀ i, (m i).stack.Split (W i)) : f.stack.Split (b.box W) := by
-  classical
-  let := Fintype.ofFinite ι
-  rw [Stack.box_eq]
-  generalize (Finset.univ : Finset ι) = d
-  induction d using Finset.induction_on with
-  | empty => rw [Finset.sup_empty]; exact f.stack.split_bot
-  | @insert i d _ ih =>
-    rw [Finset.sup_insert]
-    exact ((h.inc i).split_map (hw i)).sup ih
+theorem split_box (hw : ∀ i, (m i).stack.Split (W i)) : f.stack.Split (b.box W) :=
+  b.box_induction f.stack.split_bot (fun _ hu _ hv => hu.sup hv)
+    (fun i => (h.inc i).split_map (hw i))
 
 theorem split_box_iff (hw : ∀ i, W i ≤ (m i).gr.full)
     : f.stack.Split (b.box W) ↔ ∀ i, (m i).stack.Split (W i) := by

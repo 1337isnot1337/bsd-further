@@ -4,6 +4,7 @@ public import OAI.NumberTheory.RankCircuits.XL.Classic.Signal
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Resultant
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Fan
+import OAI.NumberTheory.RankCircuits.XL.Cross.FanProof
 
 /-! From varying-depth signals to modularity. -/
 
@@ -62,14 +63,14 @@ theorem readPage
     rw [P.vanish x hx, LinearMap.zero_apply]
 
 /-- A signal whose values are almost all traces gives weak modularity. -/
-theorem weak_of_signal [Fan] (hp : 2 < p.val) (hs : Signal p t)
+theorem weak_of_signal (hp : 2 < p.val) (hs : Signal p t)
     (ht : ∀ᶠ q in cofinite, t q = A.trace q) : A.WeakMod := by
   obtain ⟨D, M, K, C, hM, sig⟩ := hs
   obtain ⟨K', hK⟩ := large_iff.mp (A.often.and (ht.and ((large_not_dvd hM).and (large_val K))))
   let B := max p.val K'
   have ge : p.val ≤ B := le_max_left ..
   have gt : K' ≤ B := le_max_right ..
-  obtain ⟨N, hN, F⟩ := Fan.detect hp M ge
+  obtain ⟨N, hN, F⟩ := Cross.detect hp M ge
   refine A.probed (B := B) (C := 10 * C) p (by omega)
     (fun q hq => (hK q (gt.trans_lt hq)).1)
     (Nat.pos_of_ne_zero hN) ?_

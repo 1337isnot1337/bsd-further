@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Hoist.Forward
 public import OAI.NumberTheory.RankCircuits.W.Depth
+import OAI.NumberTheory.RankCircuits.W.Digit
 
 @[expose] public section
 noncomputable section
@@ -33,10 +34,10 @@ open scoped Pointwise
 include ratio pos room
 
 /-- Propagation to any positive band by RC digit rule. -/
-lemma beam [WAPI] (w : World S p Bool) (fw : w.Forward)
+lemma beam (w : World S p Bool) (fw : w.Forward)
     (h : Lit F b d w.N) (j : Band) : Beam F w.N d 0 j := by
   rw [Beam,zero_sub]
-  refine World.Rules.digit fw cast b.pos 1 F pos.le ?_ id ?_ j
+  refine World.digit_readout fw cast b.pos 1 F pos.le ?_ id ?_ j
   · change w.M.Clears F (strip b.a (p.val * b.a)) 1 0 d _
     rw [← ratio]
     intro U u sub a low
@@ -58,7 +59,7 @@ lemma beam [WAPI] (w : World S p Bool) (fw : w.Forward)
 
 /-- Approximation for finite band list given long-wall hypotheses:
 argue by contradiction and pass to limit world. -/
-lemma lamp [WAPI] (model : ModelCompact S (Cp p))
+lemma lamp (model : ModelCompact S (Cp p))
     (bs : Finset Band) (he : 0 < ε) :
     ∃ t, 0 ≤ t ∧ ∀ N, Realizable.{1} N → Long N t → Lit (p := p) F b d N →
       ∀ j ∈ bs, Beam F N d ε j := by
@@ -88,7 +89,7 @@ variable {K : Type} [Field K] [NumberField K] {H : XCfg.Costs S K} {v : FinEmb K
 
 /-- Read literal bit after meeting single-band valuation target,
 given suitable wall behind. Crucially a finite wall suffices at any positive error. -/
-lemma copy [WAPI] (R : XArena H v) (he : 0 < ε) :
+lemma copy (R : XArena H v) (he : 0 < ε) :
     ∃ t, 0 ≤ t ∧ ∀ {α : Type} [Finite α] [Nonempty α] {c : XCfg S K α} {ts}, XValid c ts →
       ∀ {z : α → Bool}, c.Holds (S.core 0) z → c.Holds (S.core (-t)) z →
       Meets (R.N c ts 0) (.leaf (fun i => if z i then 1 else 0)) F (F.slab b) (d * ·) →

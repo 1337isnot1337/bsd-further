@@ -3,6 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Cols
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Basic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Cover
 
 /-!
 # Finite detection and generation
@@ -111,10 +113,10 @@ theorem step (hc : GenCover T S q d c)
 
 end GenCover
 
-theorem exists_genCover (T : Tower) [T.Laws] [Steps]
+theorem exists_genCover (T : Tower) [T.Laws]
     (hq : 0 < q) (hd : d.Width S) (hn : 0 ≤ d) :
     ∃ (ι : Type) (_ : Fintype ι) (c : ι → T.A), GenCover T S q d c := by
-  refine Steps.walk (P := fun d => ∃ (ι : Type) (_ : Fintype ι) (c : ι → T.A),
+  refine HMat.Width.walk (P := fun d => ∃ (ι : Type) (_ : Fintype ι) (c : ι → T.A),
     GenCover T S q d c) .zero hd hn hq ⟨_, inferInstance, _, GenCover.one T S hq⟩ ?_
   rintro u a _ hon hs hle _ _ ⟨ι, _, c, hc⟩
   obtain ⟨s,t,hp⟩ := T.exists_pencil hs
@@ -207,18 +209,18 @@ theorem GenCover.epi [Fintype ι] (hc : GenCover T S q d c)
 
 variable [T.Laws]
 
-theorem exists_cover (T : Tower) [T.Laws] [Laws] (hd : d.Width S) (hn : 0 ≤ d) :
+theorem exists_cover (T : Tower) [T.Laws] (hd : d.Width S) (hn : 0 ≤ d) :
     ∃ c : Fin (2 ^ S.card) → T.A, Cover T S d c :=
-  Laws.cover hd hn
+  Proof.cover hd hn
 
-theorem Lex.exists_column [Laws] (hf : F.Lex)
+theorem Lex.exists_column (hf : F.Lex)
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v) :
     ∃ c : Fin (2 ^ F.supp.card) → T.A,
       (∀ i, c i ∈ T.H (v-u)) ∧ (F.column u v c).Mono := by
   obtain ⟨c, hc⟩ := exists_cover T ((hf.width hv).sub (hf.width hu)) (sub_nonneg.mpr hle)
   exact ⟨c, hc.mem, hc.mono hf (Finset.Subset.refl _) hu rfl⟩
 
-theorem Ex.exists_spanRow [Steps] (hf : F.Ex)
+theorem Ex.exists_spanRow (hf : F.Ex)
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v) :
     ∃ (ι : Type) (_ : Fintype ι) (c : ι → T.A),
       (∀ i, c i ∈ T.H (v-u)) ∧ (F.spanRow u v c).Epi := by
@@ -227,7 +229,7 @@ theorem Ex.exists_spanRow [Steps] (hf : F.Ex)
     (sub_nonneg.mpr hle)
   exact ⟨ι, hi, c, hc.mem, hc.epi hf (Finset.Subset.refl _) hl rfl⟩
 
-theorem Ex.exists_gen [Steps] (hf : F.Ex)
+theorem Ex.exists_gen (hf : F.Ex)
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v) :
     ∃ (ι : Type) (_ : Fintype ι) (c : ι → T.A),
       (∀ i, c i ∈ T.H (v-u)) ∧ ∀ y ∈ (F.obj v).full,
@@ -235,28 +237,28 @@ theorem Ex.exists_gen [Steps] (hf : F.Ex)
   obtain ⟨ι, hi, c, hm, he⟩ := hf.exists_spanRow hu hv hle
   exact ⟨ι, hi, c, hm, spanRow_epi_iff.mp he⟩
 
-theorem Lex.eq_zero_of_map [Laws] (hf : F.Lex)
+theorem Lex.eq_zero_of_map (hf : F.Lex)
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v)
     {x : C.El} (hx : x ∈ (F.obj u).full)
     (h : ∀ s ∈ T.H (v-u), F.map u v s x = 0) : x = 0 := by
   obtain ⟨c, hm, hi⟩ := hf.exists_column hu hv hle
   exact column_mono_iff.mp hi x hx (fun i => h _ (hm i))
 
-theorem Lex.eq_of_map [Laws] (hf : F.Lex)
+theorem Lex.eq_of_map (hf : F.Lex)
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v)
     {x y : C.El} (hx : x ∈ (F.obj u).full) (hy : y ∈ (F.obj u).full)
     (h : ∀ s ∈ T.H (v-u), F.map u v s x = F.map u v s y) : x = y :=
   sub_eq_zero.mp (hf.eq_zero_of_map hu hv hle (Cut.sub_mem _ hx hy)
     (fun s hs => by rw [map_sub, h s hs, sub_self]))
 
-theorem Lex.map_ext [Laws] (hf : F.Lex)
+theorem Lex.map_ext (hf : F.Lex)
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v)
     {X : C.Ob} {f g : C.Arr} (tf : f :ₒ X ⟶ F.obj u) (tg : g :ₒ X ⟶ F.obj u)
     (h : ∀ s ∈ T.H (v-u), F.map u v s ⊚ f = F.map u v s ⊚ g) : f = g :=
   Arr.ext (by wt) (by wt) fun x =>
     hf.eq_of_map hu hv hle (by wt) (by wt) (fun s hs => Arr.congr_apply (h s hs) x)
 
-theorem Ex.ext_map [Steps] (hf : F.Ex)
+theorem Ex.ext_map (hf : F.Ex)
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v)
     {X : C.Ob} {f g : C.Arr} (tf : f :ₒ F.obj v ⟶ X) (tg : g :ₒ F.obj v ⟶ X)
     (h : ∀ s ∈ T.H (v-u), f ⊚ F.map u v s = g ⊚ F.map u v s) : f = g := by

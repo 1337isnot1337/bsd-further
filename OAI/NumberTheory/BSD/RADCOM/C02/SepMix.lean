@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Mat
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsJoin
@@ -6,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.SepJoin
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepMap
 
 /-!
-# Flattening the row layout; mixers are isomorphisms
+# Flattening the row layout
 -/
 
 @[expose] public section
@@ -44,20 +45,5 @@ def rowBridge (k D : ℕ) : RowBridge A k D where
   iso := A.iso_colsJoin _ _
   inc := A.colsJoin_inc _ _
   mix := colsJoin_rowMix A
-
-theorem mixer_isUnit (g : Mixer k D) :
-    IsUnit (LinearMap.toMatrix' g.toLinearMap) := by
-  refine ⟨⟨_, LinearMap.toMatrix' g.symm.toLinearMap, ?_, ?_⟩, rfl⟩ <;>
-    rw [← LinearMap.toMatrix'_comp] <;> simp
-
-theorem rowMix_iso (g : Mixer k D) : (rowMix A g).Iso := by
-  have h := A.iso_colsJoin (Fin k) (Fin D)
-  have h' : (A.colsJoin (Fin k) (Fin D) ⊚ rowMix A g).Iso := by
-    rw [colsJoin_rowMix]
-    exact (A.iso_mtrx (mixer_isUnit g)).comp h rfl
-  have hh := h.inv.comp h' (by simp)
-  rw [← Arr.comp_assoc, h.inv_comp, Arr.id_comp] at hh
-  · exact hh
-  · exact (rowMix_on A g).tgt
 
 end OAI.NumberTheory.BSD.RADCOM.Sep

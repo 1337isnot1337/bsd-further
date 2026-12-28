@@ -80,8 +80,6 @@ public theorem Bare.moveDiag [Shifted L] [F.Here] (h : Bare Φ c P B) {r}
     rw [one_mul]
     exact hs.align z
 
-variable [FreeUl U]
-
 public theorem Pack.linkTightNL (hp : P.NL) (hq : Q.NL)
     {fs : ι → W.G.Arr} {f}
     (a : P.g.Arr Q.g (fun i => F.g.arr (fs i)) f)

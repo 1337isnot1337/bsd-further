@@ -74,7 +74,7 @@ lemma limit (u : Ultrafilter ι) (q : ι → Ice S K) (o : S)
   rw [Layout.map_id] at a
   rw [abs_of_nonneg ((q i).nonneg ..)]
   exact a.trans (Finset.sum_le_sum fun x hx =>
-    mul_le_mul_of_nonneg_right (hi x hx) (QPrice.nn_log_card _))
+    mul_le_mul_of_nonneg_right (hi x hx) (Real.log_natCast_nonneg _))
 
 variable [MetricSpace S] [Zero S] [SMul ℝ S]
 

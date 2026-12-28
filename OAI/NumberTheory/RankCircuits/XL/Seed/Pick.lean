@@ -16,7 +16,7 @@ variable {a : Gal.Anchor p} {S : Finset Nat.Primes}
 namespace Dispatcher
 variable (d : Dispatcher a S K)
 
-private lemma allot [Chebot] (n) {C : Type} (P : C → Nat.Primes → Prop)
+private lemma allot (n) {C : Type} (P : C → Nat.Primes → Prop)
     (F : Finset C) :
     ∃ T : Finset Nat.Primes, T.card = F.card ∧
       (∀ q ∈ T, d.Good n q) ∧
@@ -44,7 +44,7 @@ def Settled (n : ℕ) (T : Finset Nat.Primes) :=
   ∀ q, d.Good n q → ∀ J : Track K S, (∀ v, v.p ≠ q → J.val v = 0) →
     s.erase T J = 0
 
-lemma settle [Chebot] (n) :
+lemma settle (n) :
     ∃ T : Finset Nat.Primes, T.card = Nat.card (s.new.Registry 1) ∧
       (∀ q ∈ T, d.Good n q) ∧ d.Settled s n T := by
   let _ := Fintype.ofFinite (s.new.Registry 1)
@@ -73,7 +73,7 @@ lemma void_smooth {F : Type} [Field F] [NumberField F] (i : F →+* K) (T) :
   rw [AddMonoidHom.comp_apply,AddMonoidHom.comp_apply,div_token,d.sky.fly_div]
   exact s.erase_ink T ⟨x.lift i,a _ (by simpa [Token.lift_raw] using hx.map i)⟩
 
-lemma dim [Chebot] [Ells] {n T} (h : d.Settled s n T) :
+lemma dim {n T} (h : d.Settled s n T) :
     d.L.Dimmed (s.fade T) := by
   intro g c t x
   obtain ⟨F,f,N,tc,i,hc,den⟩ := d.subcover (.zpowers g) (by
@@ -88,7 +88,7 @@ lemma dim [Chebot] [Ells] {n T} (h : d.Settled s n T) :
   rw [fly_val,hoist_apply,w.away.lay,Stop.pen,V.atom_apply,ite_eq_right]
   intro e; exact ne (by rw [← w.prime,e,below_p])
 
-lemma pick [Chebot] [Ells] (n) :
+lemma pick (n) :
     ∃ T : Finset Nat.Primes, T.card = Nat.card (s.new.Registry 1) ∧ a.Aux S n T ∧
       Nat.card (d.L.sil (s.twirl T)) * Nat.card (sl p) ≤ (p:ℕ) ^ (T.card+2) := by
   obtain ⟨T,card,g,h⟩ := d.settle s n

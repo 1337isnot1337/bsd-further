@@ -86,6 +86,17 @@ def TokenRack.prod (a : TokenRack α) (b : TokenRack β) : TokenRack (fun i => �
 theorem Stocked.prod (a : Stocked α) (b : Stocked β) : Stocked (fun i => α i × β i) :=
   let ⟨a⟩ := a; let ⟨b⟩ := b; ⟨a.prod b⟩
 
+/-- Every sequence in an internal set lies in the range of a legal map
+from the testable mesh. -/
+theorem cover_sequence {I : Obj} (x : ℕ → I) :
+    ∃ r : MeshIndex → I, Legal r ∧ ∀ n, ∃ j, r j = x n := by
+  obtain ⟨f, hf⟩ := extend_seq x
+  refine ⟨fun j => f (hval j), by legal, fun n => ?_⟩
+  rw [← hf n]
+  have h := horizonN_gt n
+  standardize with h
+  exact ⟨⟨n, h⟩, rfl⟩
+
 /-- A legal cost on a stocked set admits a point no more expensive than any
 member of a given sequence. Extend the sequence of tokens to a hyperfinite
 menu and minimize there. -/
@@ -94,17 +105,12 @@ theorem Stocked.listed_min {γ : Type*} {S : Space} [Law γ S] {U : RSpace} [RLa
     (Y : ℕ → γ) : ∃ Z, ∀ n, f Z ≤ f (Y n) := by
   obtain ⟨r⟩ := a
   choose t e using fun n => r.surj (std ()) (Y n)
-  obtain ⟨g,eg⟩ := extend_seq t
+  obtain ⟨g, _, hg⟩ := cover_sequence t
   have lg : Legal r.get := r.legal_get
-  have x : Legal (fun i : HFin horizonN => f (r.get (std ()) (g (hval i)))) := by legal
-  obtain ⟨i,m⟩ := x.exists_min
-  refine ⟨r.get (std ()) (g (hval i)),fun n => ?_⟩
-  obtain ⟨j,h⟩ : ∃ j : HFin horizonN, hval j = std n := by
-    have p := horizonN_gt n
-    standardize with p
-    exact ⟨⟨n,p⟩,rfl⟩
-  specialize m j
-  rw [h,eg,e] at m
-  exact m
+  have cost : Legal (fun j => f (r.get (std ()) (g j))) := by legal
+  obtain ⟨i, m⟩ := cost.exists_min
+  refine ⟨r.get (std ()) (g i), fun n => ?_⟩
+  obtain ⟨j, hj⟩ := hg n
+  simpa only [hj, e] using m j
 
 end OAI.NumberTheory.RankCircuits.NSA

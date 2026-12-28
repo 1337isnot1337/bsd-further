@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Local
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.MaskTheory
 
 /-!
 # Specialized Gram of quotients
@@ -71,7 +72,7 @@ lemma epi_ep [T.Laws] (e : v.Extended) (hd : 0 ≤ d) (ω : v.Ev)
 
 end pointwise
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
   (e : v.Extended) (hd : 0 ≤ d)
   (hf : F.Sound W.Bundle) (hx : F.gen.Stable X)
   (fg : (F.gen.quot X).Fine) (fl : (F.specQ v d X).Fine)
@@ -123,7 +124,6 @@ end OAI.NumberTheory.BSD.RADCOM.Pen
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 
 open Eul
-variable [MaskTheory] [Pen.Laws]
 
 public theorem CalPair.localCalibration {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] {P : GoodSet} [W.RRegular P]

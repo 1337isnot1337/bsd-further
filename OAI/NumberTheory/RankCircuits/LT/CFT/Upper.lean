@@ -16,7 +16,6 @@ variable
   {L : Type} [Field L] [NumberField L]
   {M : Type} [Field M] [NumberField M]
   (t : Flight K L)
-  [Gust] [Ells]
   {A : Type*} [CommGroup A]
 
 lemma cap (i : K →+* M) (tc : AllComplex M) (θ : Ide M →* A)
@@ -43,12 +42,10 @@ lemma cap (i : K →+* M) (tc : AllComplex M) (θ : Ide M →* A)
   apply incl
   rw [div_eq_mul_inv,map_mul, ← hg,e,hg, ← map_mul,mul_inv_cancel,map_one]
 
-omit [Gust] [Ells] in
 lemma NAU_diag (x : Lˣ) :
     t.NAU (Ade.diagU x) = Ade.diagU (t.NU x) :=
   Units.ext (Ade.normMap_diag ..)
 
-omit [Gust] [Ells] in
 lemma NAU_tip : Tendsto t.NAU (𝓝 1) (𝓝 1) := by
   have h : Continuous t.NAU :=
     Units.continuous_map (Ade.continuous_normMap _)

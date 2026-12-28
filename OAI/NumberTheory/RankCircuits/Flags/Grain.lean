@@ -159,8 +159,6 @@ instance : Add (Grain G) := ⟨fun s t =>
     (fun p => s.weight (ifst p) + t.weight (isnd p))
     (fun _ => (weight_mod _).add (weight_mod _))⟩
 
-@[legal] theorem legal_add : Legal (fun s t : Grain G => s+t) := by legal
-
 @[simp] theorem mem_add : x ∈ s+t ↔ ∃ a ∈ s, ∃ b ∈ t, a+b = x := by
   refine mem_image.trans ⟨fun ⟨p,e⟩ => ⟨_,weight_mem _,_,weight_mem _,e⟩, ?_⟩
   rintro ⟨a,h,b,k,rfl⟩

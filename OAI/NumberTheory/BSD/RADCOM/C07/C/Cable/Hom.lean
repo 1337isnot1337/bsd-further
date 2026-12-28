@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Check
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Cable morphisms and extension to representing pens
@@ -109,7 +110,7 @@ theorem Hom.diagLift (hf : X.Hom Y b f) (hx : X.Rep S b F) (hy : Y.Rep S b G)
     simpa only [← hx.map (hb.diagLift h) hq hs hi, ← hy.map (hb.diagLift h) hq hs hi,
       diag_diagLift h, diagLift_step h hi] using hf.natural (hb.diagLift h) hq hs
 
-theorem Hom.extend [Pen.Laws] (hf : X.Hom Y b f) (hx : X.Rep S b F) (hy : Y.Rep S b G)
+theorem Hom.extend (hf : X.Hom Y b f) (hx : X.Rep S b F) (hy : Y.Rep S b G)
     (hb : Above b base) :
     ∃ a, F.Hom G a ∧ ∀ A ∈ grid S b, a A = f (Braid.diagLift S base A) := by
   obtain ⟨h,e⟩ := (hf.diagLift hx hy hb).extend hx.act hy.lex

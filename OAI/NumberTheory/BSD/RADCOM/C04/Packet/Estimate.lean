@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.ShorteningProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.TestFacts
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
@@ -94,8 +94,6 @@ public lemma Core.price_zero' (h : q.Core s 0) {r : PRTest E} (hr : r.Valid s) :
     rw [price, gridPrice, e']
     exact W.qdeg_full _
 
-variable [Shortening]
-
 lemma Core.compare (h : q.Core s c) (a : (rat s).Valid A) (hv : PacketRow s v)
     (B : Box) (g : E.dyadic) (b) {t} (rt : RatReal t) (nt : 0 ≤ t) :
     let A' := A + t • v.sq
@@ -114,7 +112,6 @@ lemma Core.compare (h : q.Core s c) (a : (rat s).Valid A) (hv : PacketRow s v)
   exact ⟨i.reg_comap reg, (le_add_of_nonneg_right (q.qdeg_nonneg (reg.sup rim))).trans
     (i.qdeg_comap reg)⟩
 
-omit [Shortening] in
 /-- Enlarge span so that depth `b` becomes grid depth at level `n`. -/
 lemma Core.enlarge (h : q.Core s c) (a : (rat s).Valid A)
     (pd : A.PosDefOn s) (hv : PacketRow s v) (B : Box)

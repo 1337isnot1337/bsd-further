@@ -101,7 +101,7 @@ private lemma rates {I : Type} [Fintype I] {N J : ℕ}
 Its pullback is tested on the mark wires and the tile placements.
 The scale and error here are already in the units needed
 for the tile discount lemma. -/
-private lemma upper [Laws] (h : Good w s z L d)
+private lemma upper (h : Good w s z L d)
     [Finite B] (f : w.B → B) (p : Price K B)
     (off : BoundaryBound w.U (H.pull s z) w.C D C Y (p.pull f)) :
     ∃ (q' : Price K (B ⊕ d.X)) (scale : ℝ) (err : d.Tile → ℝ),
@@ -145,12 +145,12 @@ private lemma upper [Laws] (h : Good w s z L d)
     rw [← Price.pull_comp]
     refine ⟨fun i x _ => ?_, fun x => ?_⟩
     · rw [Device.place, Price.pull_apply, Obj.map_map, zero_mul, add_zero]
-      exact le_of_eq (Laws.colocate p x (f a))
+      exact le_of_eq (p.colocate x (f a))
     simp only [zero_mul, mul_zero, add_zero, Finset.sum_const_zero]
     rw [Price.width_pull, Function.comp_id] at yield
     rw [Price.d_pull, mul_comm (w.C : ℝ), mul_assoc]
     apply mul_le_mul_of_nonneg_left _ jp
-    exact (mul_le_mul_of_nonneg_left (Laws.d_width p f a (d.mark x)) (by positivity)).trans
+    exact (mul_le_mul_of_nonneg_left (p.d_width f a (d.mark x)) (by positivity)).trans
       (by linarith only [yield])
 
 end Square
@@ -158,7 +158,7 @@ end Square
 variable [NumberField K] [Ports K]
 variable {H : Price K Flat} {w : Outline H} {s : S → Flat} {D C Y : Menu K w.B}
 
-private lemma grid_finance [Laws] (sale : Discount (H.pull s))
+private lemma grid_finance (sale : Discount (H.pull s))
     (supply : ∀ t : ℕ, ∃ d, t ≤ d.N ∧ Good w s sale.tile sale.tests d)
     (off : ∀ p, BoundaryBound w.U (H.pull s sale.tile) w.C D C Y p)
     [Finite B] (f : w.B → B) :
@@ -213,7 +213,7 @@ private lemma grid_finance [Laws] (sale : Discount (H.pull s))
     exact hy.trans (q'.le_pay (Set.mem_range_self y))
 
 /-- The fence for any placement from a square price. -/
-theorem fence_square [Laws] (H : Price K Flat) (metric : H.d = dist)
+theorem fence_square (H : Price K Flat) (metric : H.d = dist)
     (sq : Square H) (s : S → Flat) :
     IsEmpty (Discount (H.pull s)) := by
   constructor

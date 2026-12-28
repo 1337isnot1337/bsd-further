@@ -3,8 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.TW
 
-import OAI.NumberTheory.RankCircuits.XL.Seed.Swoop
 import OAI.NumberTheory.RankCircuits.XL.Seed.Patch
+import OAI.NumberTheory.RankCircuits.XL.Seed.Palette
 
 /-! # The auxiliary primes theorem
 
@@ -25,7 +25,6 @@ theorem exists_auxiliary_primes
           Q.card = h ∧ a.Aux S n Q
             ∧ ∀ t : Finset ((GQ → sl p) × (S → sl p)),
               (∀ z ∈ t, a.bar.Framed S Q z.1 z.2) → t.card ≤ (p : ℕ) ^ (h + 2) := by
-  obtain ⟨_, _, _⟩ := swoop
   obtain ⟨K, f, n, ⟨d⟩⟩ := dispatch hp had hm hur
   obtain ⟨s⟩ := salvo K hm
   refine ⟨Nat.card (s.new.Registry 1), fun n _ ↦ ?_⟩

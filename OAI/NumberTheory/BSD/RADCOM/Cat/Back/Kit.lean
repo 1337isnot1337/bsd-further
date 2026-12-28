@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Mirror
+import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Mirror
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Build
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
@@ -254,12 +255,10 @@ theorem kit_laws : m.kit.Laws where
 end Mirror
 
 /-- Equipping the strict mirror. -/
-public theorem BackAPI.proved [MirrorExists] : BackAPI where
-  laws C :=
-    (BackKit.pick C).property (by
-      obtain ⟨m, h⟩ := MirrorExists.mirror C
-      let : Fact m.Laws := ⟨h⟩
-      exact ⟨_, m.kit_laws⟩)
+public theorem exists_backKit (C : Sheet) : ∃ k : C.BackKit, k.Laws := by
+  obtain ⟨m, h⟩ := Builder.exists_mirror C
+  let : Fact m.Laws := ⟨h⟩
+  exact ⟨_, m.kit_laws⟩
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Sheet

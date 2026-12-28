@@ -41,7 +41,6 @@ lemma collide_val {α : Type} {a b : Gal(K/ℚ) → α} {k : ℕ} {i j : Node K 
     exact (IsUltrametricDist.norm_add_le_max ..).trans_lt (max_lt (frob_power v k _ l) r)
   rw [e, ← cb _ j.2 m, inv_mul_cancel_right]
 
-variable [PrismAPI]
 variable {ι : Type} [Fintype ι]
 
 lemma common {a b : Gal(K/ℚ) → Matrix ι ι K} {k : ℕ}

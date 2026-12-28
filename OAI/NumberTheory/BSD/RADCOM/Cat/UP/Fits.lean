@@ -142,10 +142,6 @@ theorem FitsArr.graph (hf : FitsArr U f) :
     FitsCut U (fun i => (f i).graph) :=
   (hf.src.id.pair hf).im
 
-theorem FitsArr.inv (hf : FitsArr U f) :
-    FitsArr U (fun i => (f i).inv) :=
-  .of_on hf.tgt hf.src (.of_forall fun _ => ⟨Arr.src_inv _, Arr.tgt_inv _⟩)
-
 theorem Fits.incl [∀ i, (C i).Reg] (hx : Fits U X) :
     FitsArr U (fun i => (X i).incl (A i)) := by
   have ht : Fits U (fun i => ((X i).incl (A i)).tgt) := by simpa only [Ob.tgt_incl]

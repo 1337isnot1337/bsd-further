@@ -125,26 +125,26 @@ theorem term_lead {f : r.Node → (F.c k).Col} (h : Good k r f) (p : Equiv.Perm 
 
 theorem coeff_edge (b : F.Slot →₀ ℕ) (low : F.weight b ≤ F.weight (path k r))
     : (mat k r K).det.coeff b = (monomial (path k r) 1).coeff b := by
-  have off
-      (f : r.Node → (F.c k).Col) (h : Good k r f)
-      (p : Equiv.Perm r.Node) (ne : ¬(f = Subtype.val ∧ p = 1))
-      : ((Equiv.Perm.sign p : ℤ) • ∏ i, sel k r K f (p i) i).coeff b = 0 := by
-    rw [coeff_smul]
-    apply smul_eq_zero_of_right
-    by_contra nz
-    have cheap := ((term_lead k r K h p).lower nz).trans low
-    rw [charge, path, charge] at cheap
-    exact ne (r.priority f p h.1 h.2 cheap)
-  rw [det_sum, coeff_sum, Finset.sum_eq_single_of_mem Subtype.val (Finset.mem_univ _)]
-  · have good : Good k r Subtype.val := ⟨Subtype.val_injective, fun _ _ => rfl⟩
-    rw [det_apply, coeff_sum, Finset.sum_eq_single_of_mem 1 (Finset.mem_univ _), map_one, one_smul]
-    · exact (term_lead k r K good 1).coeff_match low
-    · exact fun p _ ne => off _ good p (fun h => ne h.2)
-  · intro f _ ne
-    by_cases h : Good k r f
-    · rw [det_apply, coeff_sum]
-      exact Finset.sum_eq_zero fun p _ => off f h p (fun e => ne e.1)
-    · rw [det_zero k r K h, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+  -- Restrict to good assignments before expanding each determinant.
+  have keep (f : r.Node → (F.c k).Col) (_ : f ∈ Finset.univ)
+      (hne : (sel k r K f).det ≠ 0) : Good k r f :=
+    by_contra fun h => hne (det_zero k r K h)
+  rw [det_sum, ← Finset.sum_filter_of_ne keep]
+  -- Priority singles out the pair (diagonal assignment, identity permutation).
+  simp_rw [det_apply]
+  have good : Good k r Subtype.val := ⟨Subtype.val_injective, fun _ _ => rfl⟩
+  rw [← Finset.sum_product', coeff_sum]
+  rw [Finset.sum_eq_single_of_mem (Subtype.val, 1) (by simp [good])]
+  · simp only [map_one, one_smul]
+    exact (term_lead k r K good 1).coeff_match low
+  rintro ⟨f, p⟩ mem ne
+  have h := (Finset.mem_filter.mp (Finset.mem_product.mp mem).1).2
+  rw [coeff_smul]
+  apply smul_eq_zero_of_right
+  by_contra nz
+  have cheap := ((term_lead k r K h p).lower nz).trans low
+  rw [charge, path, charge] at cheap
+  exact ne (Prod.ext_iff.mpr (r.priority f p h.1 h.2 cheap))
 
 /-- Route determinant leads with the route monomial (`priority`). -/
 theorem lead : Lead F.weight (mat k r K).det (path k r) where

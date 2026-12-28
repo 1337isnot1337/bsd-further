@@ -33,23 +33,16 @@ lemma socle (Y : Submodule P.R P.R)
     rw [pow_succ', box_comm, (P.baseBi.pow (d + 1)).symm.box_cancel, box_comm] at a
     rw [pow_succ' P.u, (P.baseBi.symm.pow (k + 1)).symm.box_cancel] at b
     exact ⟨a, b⟩
-  have strip (i : ℕ) : rix (I i (d + 1)) (I i d) = P.q ^ i := by
+  -- Divide the intersection by u^d modulo p^(k+1), then by p^k modulo u.
+  have size : rix (I (k + 1) (d + 1)) (I k (d + 1) ⊓ I (k + 1) d) = P.q := by
     unfold I
-    rw [pow_succ, (P.baseBi.powers i d).rix_box_mul, mult_comm,
-      P.baseBi.symm.mult_pow, mult_comm, P.baseMult]
-  have join : I k (d + 1) ⊔ I (k + 1) d = I k d := by
-    apply le_antisymm
-    · exact sup_le (box_mono dvd_rfl (pow_dvd_pow _ (Nat.le_succ d)))
-        (box_mono (pow_dvd_pow _ (Nat.le_succ k)) dvd_rfl)
-    exact box_le (Submodule.mem_sup_left (box_left _ _))
-      (Submodule.mem_sup_right (box_right _ _))
-  -- The full strip has index q^(k+1). Above the intersection the index is q^k.
-  have inside : I (k + 1) (d + 1) ≤ I k (d + 1) ⊓ I (k + 1) d :=
-    le_inf (box_mono (pow_dvd_pow _ (Nat.le_succ k)) dvd_rfl)
-      (box_mono dvd_rfl (pow_dvd_pow _ (Nat.le_succ d)))
-  have eq := rix_mul inside inf_le_right
-  rw [rix_inf, ← rix_sup (I k (d + 1)), join, strip, strip, pow_succ'] at eq
-  have size := mul_right_cancel₀ (pow_ne_zero k P.q_ne) eq
+    rw [pow_succ P.u d]
+    have hp : (p.val : P.R) ^ (k + 1) ∈ box ((p.val : P.R) ^ k) (P.u ^ d * P.u) :=
+      box_of_dvd _ (pow_dvd_pow _ (Nat.le_succ k))
+    rw [(P.baseBi.powers (k + 1) d).rix_box_inf _ hp
+      (fun _ => (P.baseBi.powers k d).box_cancel)]
+    rw [pow_succ, box_comm, box_comm _ P.u, (P.baseBi.symm.pow k).rix_box_mul,
+      mult_comm, P.baseMult]
   exact (rix_le (size.trans_ne P.q_ne) le_rfl mem).trans size.le
 
 variable [Fintype ι] {X Y : Subspace P ι}

@@ -24,18 +24,14 @@ private lemma digit_unit {i : Fin q.val} (h : i ≠ 0) : IsUnit (i.val : ℤ_[q]
   rw [padic_isUnit_natCast]
   exact Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero (fun e => h (Fin.ext e))) i.isLt
 
-private lemma add_unit_mul (a b i : ℤ_[q]) (h : ¬b ∣ a) :
-    ∃ z : ℤ_[q]ˣ, a + b * i = a * z := by
-  obtain ⟨c, rfl⟩ := (ValuationRing.dvd_total a b).resolve_right h
-  have hc : ¬IsUnit c := by
-    intro hc
-    obtain ⟨d, hd⟩ := hc.exists_right_inv
-    exact h ⟨d, by rw [mul_assoc, hd, mul_one]⟩
-  have u : IsUnit (1 + c*i) := by
-    rw [padic_isUnit, map_add, map_mul, map_one]
-    rw [padic_isUnit, not_not] at hc
-    simp [hc]
-  exact ⟨u.unit, by rw [IsUnit.unit_spec]; ring⟩
+-- Below the last level, adding a multiple of b leaves the valuation unchanged.
+private lemma associated_shift (a b i : ℤ_[q]) (h : ¬b ∣ a) :
+    Associated a (a + b * i) := by
+  have shift : ¬b ∣ a + b * i := (dvd_add_left (dvd_mul_right b i)).not.mpr h
+  have ha := (ValuationRing.dvd_total a b).resolve_right h
+  have hs := (ValuationRing.dvd_total (a + b * i) b).resolve_right shift
+  exact associated_of_dvd_dvd (dvd_add_self_left.mpr (ha.mul_right i))
+    ((dvd_add_left (hs.mul_right i)).mp dvd_rfl)
 
 private lemma summing {f : Fin q.val → A} (s : ∑ i, f i = 0)
     {x y : A} (a : f 0 = x) (b : ∀ i ≠ 0, f i = y) :
@@ -61,8 +57,8 @@ private lemma rim (t : ℤ_[q]) (ht : ¬ (q.val : ℤ_[q]) ^ (n-1) ∣ t) :
   have all (i : Fin q.val) :
       F (kin q (lower t) * kin q (lower ((q.val : ℤ_[q]) ^ (n-1) * i.val))) =
       F (kin q (lower t)) := by
-    obtain ⟨z, zt⟩ := add_unit_mul _ _ i.val ht
-    rw [← map_mul, ← lower_add, zt]
+    obtain ⟨z, zt⟩ := associated_shift _ _ i.val ht
+    rw [← map_mul, ← lower_add, ← zt]
     exact h.sym.unit h.flag _ z
   have hb := h.bot (kin q (lower t))
   simpa only [all, sum_const, card_univ, Fintype.card_fin] using hb
@@ -70,19 +66,19 @@ private lemma rim (t : ℤ_[q]) (ht : ¬ (q.val : ℤ_[q]) ^ (n-1) ∣ t) :
 private lemma rim_or (t : ℤ_[q]) (ht : ¬(q.val : ℤ_[q]) ^ n ∣ t) :
     q.val • F (kin q (lower t)) = 0 ∨
     F 1 + (q.val - 1) • F (kin q (lower t)) = 0 := by
-  by_cases hr : (q.val : ℤ_[q]) ^ (n-1) ∣ t
-  · obtain ⟨u, rfl⟩ := hr
+  by_cases hr : (q.val : ℤ_[q]) ^ (n - 1) ∣ t
+  · right
+    obtain ⟨u, rfl⟩ := hr
+    -- At the last level the quotient is a unit, or else q^n would divide t.
     have hu : IsUnit u := by
-      by_contra hh
-      rw [padic_not_isUnit] at hh
+      by_contra hn
       apply ht
-      simpa only [← pow_succ, Nat.sub_add_cancel (le_trans (by decide : 1 ≤ 2) h.hn)] using
-        (mul_dvd_mul_left ((q.val : ℤ_[q]) ^ (n-1)) hh)
-    right
+      have hn' : 1 ≤ n := le_trans (by decide : 1 ≤ 2) h.hn
+      conv_lhs => rw [← Nat.sub_add_cancel hn', pow_succ]
+      exact mul_dvd_mul_left _ ((padic_not_isUnit q u).mp hn)
     rw [← hu.unit_spec, h.sym.unit h.flag _ hu.unit]
     exact h.last
-  · left
-    exact h.rim t hr
+  · exact Or.inl (h.rim t hr)
 
 private lemma top_arc (ha : Arc F) :
     q.val • F 1 = (q.val - 1) • F (kin q (lower (q.val : ℤ_[q]))) := by
@@ -90,17 +86,14 @@ private lemma top_arc (ha : Arc F) :
   have s : F 1 + (q.val - 1) • (F 1 - y) = 0 := by
     apply summing h.top (by simp)
     intro i e
-    let z := (digit_unit e).unit
-    let d := -z⁻¹
-    rw [eq_sub_iff_add_eq]
+    -- All nonzero digits give the same upper read. Split only at 1/q.
+    have scale := h.sym.upper_unit h.flag (1 / q.val) (-(digit_unit e).unit)
+    rw [Units.val_neg, IsUnit.unit_spec, PadicInt.coe_neg, PadicInt.coe_natCast,
+      mul_one_div, neg_div] at scale
+    rw [scale, eq_sub_iff_add_eq]
     unfold y
-    rw [← h.sym.unit h.flag _ d, kin_lower]
-    apply ha.base
-    have nz : (q.val : ℚ_[q]) ≠ 0 := by exact_mod_cast q.property.ne_zero
-    simp only [d, Units.val_neg, PadicInt.coe_mul, PadicInt.coe_neg, PadicInt.coe_natCast]
-    rw [mul_neg, neg_mul_neg, ← mul_assoc, div_mul_cancel₀ _ nz]
-    have e1 : (i.val : ℤ_[q]) * (↑z⁻¹ : ℤ_[q]) = 1 := z.mul_inv
-    simpa using congrArg (fun t : ℤ_[q] => (t : ℚ_[q])) e1
+    rw [kin_lower, PadicInt.coe_natCast]
+    exact ha.base (one_div_mul_cancel (by exact_mod_cast q.property.ne_zero))
   rwa [smul_sub, ← add_sub_assoc, add_comm (F 1), ← succ_nsmul, Nat.sub_add_cancel q.property.pos,
     sub_eq_zero] at s
 
@@ -108,10 +101,9 @@ private lemma base_arc (ha : Arc F) :
     q.val ^ 2 • F 1 = 0 ∨ (q.val + 1) • F 1 = 0 := by
   have hz : (q.val : ℤ_[q]) ≠ 0 := by exact_mod_cast q.property.ne_zero
   have notdvd : ¬ (q.val : ℤ_[q]) ^ n ∣ (q.val : ℤ_[q]) := by
-    intro d
-    obtain ⟨x, hx⟩ := (pow_dvd_pow _ h.hn).trans d
-    have e : (q.val : ℤ_[q]) * x = 1 := mul_left_cancel₀ hz (by rw [mul_one, ← mul_assoc, ← sq, ← hx])
-    exact (padic_not_isUnit ..).mpr dvd_rfl (isUnit_iff_exists_inv.mpr ⟨_, e⟩)
+    have nonunit : ¬IsUnit (q.val : ℤ_[q]) := (padic_not_isUnit ..).mpr dvd_rfl
+    simpa only [pow_one] using
+      (pow_dvd_pow_iff hz nonunit (n := n) (m := 1)).not.mpr (not_le.mpr h.hn)
   rcases h.rim_or _ notdvd with hz|hz
   · left
     rw [pow_two, mul_smul, h.top_arc ha, smul_comm, hz, smul_zero]

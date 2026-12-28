@@ -110,10 +110,4 @@ structure FloorAt (s : ℝ) : Prop extends RoomSpec s (room K s) where
     : ∀ᶠ n : ℕ in atTop, ∀ y : K,
         (Ade.dial K s : Ade K) ^ n * Ade.diag y ∈ C → y = 0
 
-/-- Reduction and room measure interface. -/
-class GroundFloor : Prop where
-  floorAt (K : Type) [Field K] [NumberField K] {s : ℝ} (hs : 0 < s) : FloorAt K s
-
-export GroundFloor (floorAt)
-
 end OAI.NumberTheory.RankCircuits.LT.Kernel

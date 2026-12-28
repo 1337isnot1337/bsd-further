@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame
@@ -7,9 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Register
 
 /-!
 # Folding equivariance and padding
-
-Includes a displacement criterion for external addition of a simple-approximable
-flag (not necessarily finitely valued).
 -/
 
 public section
@@ -22,8 +20,6 @@ variable {W : Coh} [W.Metric] {σ : Type}
   {x : σ → Fl W} {y : Fl W}
 
 namespace Beacon
-
-variable [BackAPI]
 
 theorem Family.iso (hx : Family W A x) (hb : W.Register B)
     (hf : f :ₒ A.back ⟶ B.back) (i : f.Iso) :
@@ -84,41 +80,15 @@ theorem Fold.Valid.rr (h : P.Valid)
   simp_rw [fun v => eq (hx.test v).host] at e
   exact e
 
-omit [W.Strict] [W.TensorCompat] in
-theorem Fold.Valid.disp_test (h : P.Valid)
-    (hx : Family W A x)
-    (hf : f :ₒ A.back ⟶ A.back) (i : f.Iso) {τ : ℝ}
-    (bound : ∀ v, (x v).d₁ ((W.Harr f).act (x v)) ≤ τ) :
-    (P A x).d₁ ((W.Harr f).act (P A x)) ≤ τ := by
-  rw [← h.iso hx hx.reg hf i]
-  exact h.d₁ hx (hx.iso hx.reg hf i) bound
-
-theorem Fold.Valid.disp_free (h : P.Valid)
-    (hx : Family W A x) (hb : W.Register B) (hy : W.FreeF B y)
-    (hm : y.mean = 0)
+/-- Compare the folded output after adding a common test and shifting. -/
+theorem Fold.Valid.disp_mul (h : P.Valid)
+    (hx : Family W A x) (hb : W.Register B) (hy : W.TestF B y)
     (hf : f :ₒ (B*A).back ⟶ (B*A).back) (i : f.Iso) {τ : ℝ}
     (bound : ∀ v, (y*x v).d₁ ((W.Harr f).act (y*x v)) ≤ τ) :
     (y * P A x).d₁ ((W.Harr f).act (y * P A x)) ≤ τ := by
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  obtain ⟨g,hg⟩ := exists_rnd (posFlag hb hy.host) hm (show 0 < ε/4 by positivity)
-  have test := hy.rnd g
-  have err := (d₁_le_d₂ ..).trans hg.le
-  have step {u v z : Fl W} (hu : u.host = W.H B) (hv : v.host = W.H B)
-      (hz : z.host = W.H A) {t : ℝ}
-      (dist : u.d₁ v ≤ ε/4)
-      (disp : (v*z).d₁ ((W.Harr f).act (v*z)) ≤ t) :
-      (u*z).d₁ ((W.Harr f).act (u*z)) ≤ t + ε/2 := by
-    refine (d₁_disp (y := v*z) (by wt) (by wt) (by wt) (by wt)).trans
-      (add_le_add disp ?_)
-    rw [d₁_mul_right (by wt) (posFlag hx.reg hz)]
-    linarith only [dist]
-  rw [show τ + ε = (τ + ε/2) + ε/2 by ring]
-  apply step hy.host test.host (h.host hx) err
-  rw [← h.mul hb test hx]
-  apply h.disp_test (hx.mul hb test) hf i
-  intro v
-  exact step test.host hy.host (hx.test v).host
-    (by rwa [d₁_comm (by wt)]) (bound v)
+  have t := hx.mul hb hy
+  rw [← h.mul hb hy hx, ← h.iso t t.reg hf i]
+  exact h.d₁ t (t.iso t.reg hf i) bound
 
 end Beacon
 
@@ -127,7 +97,7 @@ open OAI.NumberTheory.HeckeWeil.Information OAI.NumberTheory.ShaFiniteness
 
 variable {G α γ : Type} [AddCommGroup G] {q : Param}
   {S : Pad W G}
-  [Coh.Book.Enc.Laws S.book] [BackAPI] [W.Strict]
+  [Coh.Book.Enc.Laws S.book] [W.Strict]
 
 theorem shift_scaled (e : S.book.Enc α) (q : Param) {r : α → γ}
     (hr : Uniform r) (f : α → G) :
@@ -139,14 +109,12 @@ theorem shift_scaled (e : S.book.Enc α) (q : Param) {r : α → γ}
 
 variable [W.TensorCompat]
 
-theorem Calm.fold {P : Fold W σ} {τ : ℝ}
-    (h : S.Calm q τ x) (hx : S.Plain x) (valid : P.Valid)
-    (e : S.book.Enc α) [AddCommGroup γ] {r : α → γ} (hr : Uniform r) (f : γ → G) :
-    let y := e.scaled q r * P S.sep x
-    y.d₁ ((S.shift e (f ∘ r)).act y) ≤ τ :=
-  valid.disp_free (f := S.move e (f ∘ r)) hx.toFamily e.register
-    (e.freeF_scaled q hr) (e.mean_scaled q hr) (by wt) (by wt)
-    (fun v => (d₁_le_d₂ ..).trans (h e hr f v))
+/-- Stability is needed only for the folded flag. -/
+@[expose] def Steady (S : Pad W G) (q : Param) (τ : ℝ) (z : Fl W) : Prop :=
+  ∀ {α γ : Type} [AddCommGroup γ] (e : S.book.Enc α) {r : α → γ},
+    Uniform r → ∀ f : γ → G,
+      let y := e.scaled q r * z
+      y.d₁ ((S.shift e (f ∘ r)).act y) ≤ τ
 
 variable {d : ℕ}
 

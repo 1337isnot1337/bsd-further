@@ -38,7 +38,7 @@ theorem Mixed.product_free
 theorem Base.product {d} {M : Marks d} {ta tw Q} (h : Base M A H B ta tw Q) : B.Product A H :=
   h.left.product_free h.ref.toMixed h.both h.joint
 
-variable [T.Laws] [Pen.Laws] [W.Strict]
+variable [T.Laws] [W.Strict]
 
 theorem Flat.lift
     {m u t n v s p w r} (a : Mixed A m u t) (h : Mixed H n v s) (b : Mixed B p w r)

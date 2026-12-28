@@ -4,13 +4,15 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Transfer
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Match
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
+import OAI.NumberTheory.BSD.RADCOM.C07.E.PushProof
+import OAI.NumberTheory.BSD.RADCOM.ST.Finish
 
 /-!
 # Moving phases directly to the renewed family
@@ -196,7 +198,6 @@ private lemma separates {F : PhaseRF W S G} {F' : PhaseRF D S G}
 universe u
 
 section
-variable [C08.PhasePriceTheory]
 
 section
 variable [D.Scaled] [D.TorComplete]
@@ -215,8 +216,7 @@ end
 
 /-! ### Simultaneous renewal -/
 
-variable [PushThm] [ST.UpgradeService] [HatTheory]
-  [InputThm] [RFUITheory.{u}]
+variable [RFUITheory.{u}]
 
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
@@ -257,7 +257,7 @@ private theorem Line.renew (l : Line C) (F : PhaseRF W S G) :
         have up := b.recover ⟨ht, hl⟩ w
         exact ⟨up.1, up.2.1⟩
     }
-    have h' : F'.Ready (C.R.push i) := ⟨ST.UpgradeService.prefull hs hp.rotation_haar, b.rf⟩
+    have h' : F'.Ready (C.R.push i) := ⟨ST.prefull_of_haar hs hp.rotation_haar, b.rf⟩
     have rho' : F'.fam.ρ = F.fam.ρ := b.rho
     have test P : F'.Test P ↔ F.Test P := by
       rw [h'.test_iff, ← hp.test_iff, push.test]
@@ -303,8 +303,8 @@ private theorem Line.result (l : Line C) :
 
 end
 
-public theorem abilityTheory [C08.PhasePriceTheory] [PushThm] [ST.UpgradeService]
-    [HatTheory] [InputThm] [RFUITheory.{u}] : AbilityTheory.{u} where
+public theorem abilityTheory
+    [RFUITheory.{u}] : AbilityTheory.{u} where
   ability := by
     intro ι _ U _ W D _ _ _ _ _ _ L _ i _ S G R c hc
     obtain ⟨n, hn⟩ := FreeUl.exists_tendsto (U := U)

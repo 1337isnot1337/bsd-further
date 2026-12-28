@@ -76,8 +76,6 @@ variable (x y : RankWindow h)
 theorem val_inf : (x ⊓ y).val = x.val ⊓ y.val := rfl
 @[simp]
 theorem val_sup : (x ⊔ y).val = x.val ⊔ y.val := rfl
-@[simp]
-theorem val_le_val : x.val ≤ y.val ↔ x ≤ y := Iff.rfl
 
 theorem len_eq : len x = r x.val - r a := rfl
 
@@ -96,14 +94,8 @@ theorem val_clip (hx : x ∈ Icc a b) : (h.clip x).val = x := by
   change (x ⊓ b) ⊔ a = x
   rw [inf_eq_left.mpr hx.2, sup_eq_left.mpr hx.1]
 
-theorem clip_mono : Monotone h.clip := fun _ _ hxy => sup_le_sup (inf_le_inf hxy le_rfl) le_rfl
-
 theorem len_clip (hx : x ∈ Icc a b) : len (h.clip x) = r x - r a := by
   rw [RankWindow.len_eq, h.val_clip hx]
-
-theorem dist_clip (hx : x ∈ Icc a b) (hy : y ∈ Icc a b)
-    : dist (h.clip x) (h.clip y) = rankDist r x y := by
-  rw [← RankWindow.dist_val, h.val_clip hx, h.val_clip hy]
 
 theorem scale_clip : ScaleOn a b r ⊥ ⊤ len h.clip 1 where
   lo := RankWindow.ext (h.val_clip h.left)

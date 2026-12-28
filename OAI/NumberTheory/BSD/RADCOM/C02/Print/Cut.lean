@@ -155,17 +155,17 @@ lemma cheaper_score (na : ¬ C.arch) (P : Price Site C)
     {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
     P.score (v.map (d y)) s T ≤ P.score (v.map (d x)) s T + ↑((y-x)*m) := by
   by_cases h : T = 0
-  · rw [(P.score_eq_bot (sep.map _)).mpr h]
+  · rw [(P.sc_eq_bot (sep.map _)).mpr h]
     exact bot_le
-  rw [← P.scoreReal_mk (sep.map _) s h, ← P.scoreReal_mk (sep.map _) s h,
+  rw [← P.coe_sc (sep.map _) s h, ← P.coe_sc (sep.map _) s h,
     ← WithBot.coe_add, WithBot.coe_le_coe]
   refine cheaper_slope (fun x => P.scoreReal (v.map (d x)) s T) m B ?_ ?_ hx hxy
   · intro x y a b ha hb hab
-    have := P.score_joint na sep hs hs (d x) (d y) T ha hb hab
+    have := P.real_joint na sep hs hs (d x) (d y) T ha hb hab
     rw [← add_smul, hab, one_smul, ← aff a b _ _ hab] at this
     exact this
   · intro t ht
-    rw [← WithBot.coe_le_coe, P.scoreReal_mk (sep.map _) s h]
+    rw [← WithBot.coe_le_coe, P.coe_sc (sep.map _) s h]
     exact bd t ht
 
 def locations (e : Plane) (J : ℝ) : Plane ⊕ Plane → Site :=

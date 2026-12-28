@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 
 For clipped cones the base score under diagonal shifts is the
 integral of the wave(s). This uses the event fraction formula
-in `VMark.PECTheory`, including the slot multiplier. Supports
+in `VMark.PECLaw`, including the slot multiplier. Supports
 move only on measured axes; all other diagonal factors cancel
 by normalization.
 
@@ -30,7 +30,6 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
-  [VMark.JointTheory] [Pen.Laws] [VMark.PECTheory]
   {a b : Ask} {A : Box}
 
 open MeasureTheory

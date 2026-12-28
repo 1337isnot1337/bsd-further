@@ -151,7 +151,6 @@ theorem colored_block {x : HMat I} {y : HMat J} {z : QMat I J}
 
 end Color
 
-
 variable {Ω : Samples} {a : D → C} (G : Geo Ω a)
 
 /-- Pin data for a block append. -/
@@ -165,9 +164,6 @@ structure AddPins (J : Type) where
 
 abbrev noPins (J : Type) : AddPins G J :=
   ⟨G.P.enlarge J, G.P.mapEmb .inl, _, G.half.map .inl, rfl, G.P.free_mapEmb _⟩
-
-abbrev dockPins (J : Type) [Fintype J] : AddPins G J :=
-  ⟨G.P.dock J, G.P.dockEmb J, _, G.half.dock J, rfl, G.P.free_dockEmb J⟩
 
 variable [Fintype J]
 
@@ -183,10 +179,6 @@ structure Addon (b : J → C) (p : AddPins G J) where
 
 /-- Append with no new pins. -/
 abbrev Append (b : J → C) := Addon G b (noPins G J)
-
-/-- Append with pins on all new anchors. -/
-abbrev Dock (b : J → C) := Addon G b (dockPins G J)
-
 
 namespace Addon
 
@@ -252,7 +244,6 @@ theorem legal_enlarge (c : QMat G.I J) (Y : HMat J) :
 theorem eventually_enlarge (c : QMat G.I J) (Y : HMat J) :
     ∀ᶠ t : ℝ in atTop, (G.P.enlarge J).Legal (G.X.block c (Y + t • 1)) :=
   G.legal.eventually_enlarge _ _
-
 
 theorem Append.of_large {b : J → C}
     {c : QMat G.I J} (hc : c.Colored G.c b)

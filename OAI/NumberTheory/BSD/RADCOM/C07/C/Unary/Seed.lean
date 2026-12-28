@@ -45,7 +45,7 @@ theorem sends : Set.MapsTo r.send (F.supp : Set ℕ) (H.supp : Set ℕ) :=
   r.sends (h.joint.supp ▸ Finset.subset_union_left)
     (by simp [h.joint.supp,h.supp])
 
-variable [T.Laws] [Laws] [C.Rectangle] [C.ProductLength] [C.Ranked] [C.Biexact]
+variable [T.Laws] [C.Rectangle] [C.ProductLength] [C.Ranked] [C.Biexact]
 
 private theorem eventually_exists (hd : d ∈ D) :
     ∀ᶠ n in atTop, ∃ a, Comparison (r.slot (r.stake d) n) d (F.obj d) H

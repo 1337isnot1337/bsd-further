@@ -133,44 +133,44 @@ open Ctx
 
 namespace Gets
 
-lemma k_refl (hg : g.In s) : Gets C r s 0 g g :=
+protected lemma refl (hg : g.In s) : Gets C r s 0 g g :=
   ⟨hg, hg, by intros; rw [sub_zero]⟩
 
-lemma k_mono (p : Gets C r s c g h) (le : c ≤ d) : Gets C r s d g h :=
+protected lemma mono (p : Gets C r s c g h) (le : c ≤ d) : Gets C r s d g h :=
   ⟨p.outIn, p.inIn, fun P _ _ _ _ hv hu _ _ _ ht _ =>
     (test_mono P hu (p.outIn.mono ht) (sub_le_sub_left le _) _ _).trans
       (p.bound P hv hu _ _ ht _)⟩
 
-lemma k_weaken (p : Gets C r s c g h) (hst : s ⊆ t) : Gets C r t c g h :=
+lemma weaken (p : Gets C r s c g h) (hst : s ⊆ t) : Gets C r t c g h :=
   ⟨p.outIn.mono hst, p.inIn.mono hst, fun P _ _ _ _ hv hu _ _ _ ht =>
     p.bound P hv hu _ _ (hst.trans ht)⟩
 
-lemma k_trans {i} (p : Gets C r s c g h) (q : Gets C r s d h i) :
+protected lemma trans {i} (p : Gets C r s c g h) (q : Gets C r s d h i) :
     Gets C r s (c + d) g i :=
   ⟨p.outIn, q.inIn, fun P _ _ _ _ hv hu _ _ _ ht a => by
     rw [add_comm c d, ← sub_sub]
     exact (p.bound P hv hu _ _ ht _).trans (q.bound P hv hu _ _ ht _)⟩
 
-lemma k_through {i} (p : Gets C r s c g h) (q : Gets C r s 0 h i) :
-    Gets C r s c g i := by simpa using p.k_trans q
+lemma trans_zero {i} (p : Gets C r s c g h) (q : Gets C r s 0 h i) :
+    Gets C r s c g i := by simpa using p.trans q
 
-lemma k_then {i} (p : Gets C r s 0 g h) (q : Gets C r s d h i) :
-    Gets C r s d g i := by simpa using p.k_trans q
+lemma zero_trans {i} (p : Gets C r s 0 g h) (q : Gets C r s d h i) :
+    Gets C r s d g i := by simpa using p.trans q
 
-lemma k_shift (p : Gets C r s c g h) (a b : ℝ) :
+protected lemma shift (p : Gets C r s c g h) (a b : ℝ) :
     Gets C r s (c + a - b) (g.shift a) (h.shift b) :=
   ⟨p.outIn.shift a, p.inIn.shift b, fun P _ _ _ _ hv hu _ _ _ ht x => by
     rw [test_shift, test_shift, show a + (x - (c + a - b)) = b + x - c by ring]
     exact p.bound P hv hu _ _ ht _⟩
 
-lemma k_left [Fintype R] (p : Gets C r s c g h) (N : Matrix D R K) :
+protected lemma left [Fintype R] (p : Gets C r s c g h) (N : Matrix D R K) :
     Gets C r s c (g.left N) (h.left N) :=
   ⟨p.outIn.left N, p.inIn.left N, fun P _ _ _ _ hv hu _ _ _ ht _ => by
     let := Fintype.ofFinite D
     rw [test_left, test_left]
     exact p.bound P hv hu _ _ ht _⟩
 
-lemma k_rows (p : Gets C r s c g h) (f : D → R) :
+protected lemma rows (p : Gets C r s c g h) (f : D → R) :
     Gets C r s c (g.rows f) (h.rows f) := by
   let := Fintype.ofFinite R
   let N : Matrix D R K := Matrix.of fun i j => if f i = j then 1 else 0
@@ -178,7 +178,7 @@ lemma k_rows (p : Gets C r s c g h) (f : D → R) :
     unfold rows left
     congr 1
     ext; simp [N, Matrix.mul_apply]
-  rw [eq, eq]; exact p.k_left N
+  rw [eq, eq]; exact p.left N
 
 end Gets
 
@@ -219,7 +219,7 @@ end Ctx
 
 namespace Gets
 
-lemma k_solo (p : Gets C r s c g h) (P : Price Site C)
+lemma solo (p : Gets C r s c g h) (P : Price Site C)
     {V : View Site R} {u} (hv : V.Separates) (hu : V.Score u) :
     P.score (V.prod (g.view.map (cloud r))) (fun i => u i.1 + g.s i.2) g.tensor ≤
     P.score (V.prod (h.view.map (cloud r))) (fun i => u i.1 + h.s i.2) h.tensor + ↑c := by
@@ -227,9 +227,9 @@ lemma k_solo (p : Gets C r s c g h) (P : Price Site C)
   rwa [test_solo P p.outIn r hu, test_solo P p.inIn r hu,
     sub_self, WithBot.coe_zero, add_zero] at z
 
-lemma k_hub (p : Gets C r s c g h) (P : Price Site C) (J : ℝ) :
+protected lemma hub (p : Gets C r s c g h) (P : Price Site C) (J : ℝ) :
     P.hubPrice r g J ≤ P.hubPrice r h J + ↑c := by
-  simpa using! p.k_solo P (View.separates_atom (hub J) _) .zero
+  simpa using! p.solo P (View.separates_atom (hub J) _) .zero
 
 end Gets
 

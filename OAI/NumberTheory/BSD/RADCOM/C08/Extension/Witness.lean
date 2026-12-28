@@ -38,15 +38,14 @@ variable {s : Slide (Strong.id W) L G} {t : ι → W.C.Slice} {j : L.BLink}
 variable {x y : D.G.Cut}
 local notation "b" => D.η.ob S
 
-variable [Φ.Basic] (hp : p.Valid Φ c S ρ P)
-include hp
-
-public theorem Spool.Lifts.degree (h : p.Lifts Φ c A B X)
+public theorem Spool.Lifts.degree [Φ.Basic] (hp : p.Valid Φ c S ρ P)
+    (h : p.Lifts Φ c A B X)
     : D.d X = (ℓ).bill (D.r (B 1)) (D.d (B 1)) :=
   let ⟨_, _, _, r⟩ := h
   r.hot.toPure.degree hp
 
-variable [Slide.Shows.Laws (Strong.id W) L Φ]
+variable [D.Here] [FreeUl U] [Φ.Optimal] (hp : p.Valid Φ c S ρ P)
+include hp
 
 namespace Spool.Runs
 variable (h : p.Runs s Φ c A B t j X)

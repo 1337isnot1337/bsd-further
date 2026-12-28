@@ -40,8 +40,7 @@ variable {S : D.C.Ob} {ρ : ℝ} {P : Profile G}
 local notation "ℓ" => p.loom Φ c S ρ P
 variable {A : Part L} {B : ZSeq G ι → D.C.Ob} {X : D.C.Ob}
 variable {s : Slide (Strong.id W) L G} {t : ι → W.C.Slice} {j : L.BLink}
-variable [FreeUl U] [D.Here]
-variable [Φ.Optimal]
+variable [D.Here] [Φ.Optimal]
 variable {N : Part L} (hp : p.Valid Φ c S ρ P)
 include hp
 
@@ -75,8 +74,7 @@ theorem right (hr : p.Runs s Φ c A B t j X) (hn : N.NL)
         rw [eta_rhs h n.bundle, e, mul_assoc]
   }
 
-public theorem vertical
-    [Slide.Shows.Laws (Strong.id W) L Φ]
+public theorem vertical [FreeUl U]
     (hr : p.Runs s Φ c A B t j X) (hn : N.NL)
     {x : D.G.Cut} (hx : (A * N).Wit x) (reg : D.Reg (B 1 * N.tgt) x)
     (e : D.deg (X * N.tgt) ((ℓ).base.full * x) = (ℓ).bill (len x) (D.deg (B 1 * N.tgt) x))

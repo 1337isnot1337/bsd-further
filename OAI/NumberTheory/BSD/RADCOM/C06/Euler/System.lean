@@ -34,7 +34,7 @@ lemma gram_on (W) : (F.gram Y ν W).On F.supp := Eul.gram_on ..
 end Pen
 
 namespace Tests.Tuned
-variable [T.Laws] [Pen.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB]
+variable [T.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB]
 variable {Y : Tests T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ} {J : PSys}
 variable (h : Y.Tuned J P ν) {S A : Finset Edge} {W U : HMat ℕ}
 include h
@@ -47,7 +47,7 @@ lemma prod_fine (hf : F.Fine) (hs : Fresh F.supp S) : (F.prod (Y S)).Fine := by
 lemma prod_joint (hf : F.Fine) (hs : Fresh F.supp S) : (F.prod (Y S)).Joint F (Y S) :=
   (h.ready hf hs).product.toJoint
 
-omit [T.Laws] [Pen.Laws] [C.Reg] [C.Compatible KB] in
+omit [T.Laws] [C.Reg] [C.Compatible KB] in
 lemma prod_supp (hs : Fresh F.supp S) : (F.prod (Y S)).supp = F.supp ∪ footprint S := by
   rw [Pen.prod_supp, h.supp hs.batch]
 
@@ -137,7 +137,7 @@ end
 end Tests.Tuned
 
 namespace Pen.Sound
-variable [T.Laws] [Laws] [C.Linear KB] {P : C.Ob → Prop} {ν : C.Ob → ℝ}
+variable [T.Laws] [C.Linear KB] {P : C.Ob → Prop} {ν : C.Ob → ℝ}
 
 lemma grid_ses_ep (hf : F.Sound P) (hg : G.Sound P) (hh : H.Sound P)
     {s} (ef : F.supp = s) (eg : G.supp = s) (eh : H.supp = s)
@@ -162,7 +162,7 @@ lemma grid_ses_ep (hf : F.Sound P) (hg : G.Sound P) (hh : H.Sound P)
 end Pen.Sound
 
 namespace Tests.Tuned
-variable [T.Laws] [Pen.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB]
+variable [T.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB]
 variable {Y : Tests T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ} {J : PSys} {S : Finset Edge}
 variable
   (h : Y.Tuned J P ν) (hf : F.Sound P) (hg : G.Sound P) (hh : H.Sound P) (ef : F.supp = G.supp)

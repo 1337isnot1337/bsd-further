@@ -27,7 +27,7 @@ variable {G : QGroup} {L : Joint U W D}
 variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}
 variable {S : D.C.Ob} {ρ : ℝ} {P : Profile G}
 local notation "ℓ" => p.loom Φ c S ρ P
-variable [D.Here] [FreeUl U] [Shifted L] [Φ.Optimal]
+variable [D.Here] [FreeUl U] [Φ.Optimal]
 variable (hp : p.Valid Φ c S ρ P)
 include hp
 

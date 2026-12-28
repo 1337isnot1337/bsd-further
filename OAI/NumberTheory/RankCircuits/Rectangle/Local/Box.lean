@@ -88,18 +88,28 @@ lemma mult_comm (x y : R) : mult x y = mult y x := by
 lemma mult_one (x : R) : mult x 1 = 1 :=
   rix_of_le fun a _ => box_of_dvd_right x (one_dvd a)
 
-/-- Multiplication by y identifies R/(x, z) with (x, y)/(x, yz). -/
-lemma Bi.rix_box_mul (h : Bi x y) (z : R) :
-    rix (box x (y * z)) (box x y) = mult x z := by
+/-- If L contains x and M is its preimage under multiplication by y,
+then multiplication by y carries M modulo (x, z) onto L ∩ (x, y) modulo (x, yz). -/
+lemma Bi.rix_box_inf (h : Bi x y) (z : R) {L M : Ideal R} (hx : x ∈ L)
+    (preimage : ∀ b, y * b ∈ L ↔ b ∈ M) :
+    rix (box x (y * z)) (L ⊓ box x y) = rix (box x z) M := by
   symm
   refine rix_via (y • LinearMap.id) (fun _ _ => h.box_cancel.symm)
-    (fun a _ => box_of_dvd_right _ (dvd_mul_right y a)) ?_
-  intro w hw
-  obtain ⟨a,b,rfl⟩ := mem_box.mp hw
-  refine ⟨b, trivial, ?_⟩
+    (fun a ha => ⟨(preimage a).mpr ha, box_of_dvd_right _ (dvd_mul_right y a)⟩) ?_
+  rintro w ⟨hw, hxy⟩
+  obtain ⟨a, b, rfl⟩ := mem_box.mp hxy
+  have hb : y * b ∈ L :=
+    (L.add_mem_iff_right (L.mul_mem_right a hx)).mp hw
+  refine ⟨b, (preimage b).mp hb, ?_⟩
   change x * a + y * b - y * b ∈ box x (y * z)
   rw [add_sub_cancel_right]
   exact box_of_dvd _ (dvd_mul_right ..)
+
+/-- Multiplication by y identifies R/(x, z) with (x, y)/(x, yz). -/
+lemma Bi.rix_box_mul (h : Bi x y) (z : R) :
+    rix (box x (y * z)) (box x y) = mult x z := by
+  simpa only [top_inf_eq, mult] using
+    h.rix_box_inf z (L := ⊤) (M := ⊤) Submodule.mem_top (fun _ => Iff.rfl)
 
 lemma Bi.mult_mul (h : Bi x y) (z : R) :
     mult x (y * z) = mult x y * mult x z := by

@@ -10,8 +10,8 @@ import OAI.NumberTheory.HeckeWeil.G.Probe
 /-!
 # Moment theorem
 
-We have proved that a pair of `Tilt`s must preserve length. Apply this with
-tensor probes to conclude the trivial center property, finishing the proof.
+The axis test detects tilted lengths. Apply it to tensor probes to conclude
+the trivial center property, finishing the proof.
 
 Compare the same probe argument in HW.G.PureLens for spaces revalued by
 extreme nodes. Here we cannot simply change to a single extreme node,
@@ -29,8 +29,6 @@ private structure Color (W : Web F) [Lat W] where
   val (A : F) : W A → ℝ
   continuous (A : F) : Continuous (val A)
   node : Node (W := W) (fun A x => val A x.val) 1
-  stack {A B C : F} (s : Split W A B C) (x y) :
-    val A (s.stack x y) = s.p * val B x + (1-s.p) * val C y
 
 namespace Color
 
@@ -97,10 +95,8 @@ private lemma Twin.tilt : ∃ t : Tilt W, ∀ ⦃A⦄ (x : W A), len (t.see x) =
     web := web f.prismPt
     see := fun {A} => map A
     continuous := fun A => (map A).continuous
-    stack := by intros; rw [ell, ell, ell]; exact f.stack ..
     zero := fun A => (ext A 0).trans (seeZero _)
     shift := ?_
-    inf := ?_
     sup := ?_
     ten := ?_
   }, fun _ => ell _⟩
@@ -108,10 +104,6 @@ private lemma Twin.tilt : ∃ t : Tilt W, ∀ ⦃A⦄ (x : W A), len (t.see x) =
     refine (dense W A).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun x => ?_
     rw [ext, ← seeShift]
     exact ext A (shift x t)
-  · intro A x y
-    refine (dense W A).induction_on₂ (isClosed_eq (by fun_prop) (by fun_prop)) (fun x y => ?_) x y
-    rw [ext, ext, ← seeInf]
-    exact ext _ (x ⊓ y)
   · intro A x y
     refine (dense W A).induction_on₂ (isClosed_eq (by fun_prop) (by fun_prop)) (fun x y => ?_) x y
     rw [ext, ext, ← seeSup]
@@ -123,14 +115,6 @@ private lemma Twin.tilt : ∃ t : Tilt W, ∀ ⦃A⦄ (x : W A), len (t.see x) =
     exact ext _ (cappedTen x y)
 
 end
-
-private lemma probeStack {C E : F} (s : Split W A B C) (v w : W E) (x y) :
-    probe v w (s.stack x y) = s.p * probe v w x + (1-s.p) * probe v w y := by
-  have p := s.mix 0 x 0 y v v
-  simp only [s.stack_zero, Web.dist_ten_l] at p
-  unfold probe coupling
-  rw [p, ← s.stack_zero, s.mix]
-  ring
 
 private def probed {v w : W A} {M : ℝ} (h : v ≤ w) (m : len w - len v = M) (hp : 0 < M) :
     Color W where
@@ -147,7 +131,6 @@ private def probed {v w : W A} {M : ℝ} (h : v ≤ w) (m : len w - len v = M) (
     have n' := n.smul (inv_nonneg.mpr hp.le)
     rw [m, inv_mul_cancel₀ hp.ne'] at n'
     exact n'
-  stack s x y := by rw [probeStack]; ring
 
 end Color
 
@@ -161,12 +144,6 @@ variable {t : Double X} {u : Double Y}
 variable {pt : ∀ ⦃A⦄, X A → W A} {py : ∀ ⦃A⦄, Y A → V A}
 variable (h : Pairing D t u pt py)
 include h
-
-private lemma twin {f g : Color W} (k : f.Twin g) (x : W A) : f.val A x = len x := by
-  obtain ⟨r,er⟩ := k.tilt
-  obtain ⟨s,es⟩ := k.symm.tilt
-  have e : r.Pair s := by intro _ y; rw [er, es, k]
-  rw [← er, h.tilt_len e]
 
 -- Same probe trick as HW.G.PureLens.probe_product.
 private lemma probe_diag {x : W A} (hx : Capped x) :
@@ -186,10 +163,19 @@ private lemma probe_diag {x : W A} (hx : Capped x) :
     have := hM.1
     field_simp
     ring
-  have e := h.twin k x
-  change M⁻¹ * probe _ _ _ = _ at e
-  rw [probe_end, inv_mul_eq_iff_eq_mul₀ hM.1.ne'] at e
-  linear_combination e
+  obtain ⟨u,eu⟩ := k.tilt
+  obtain ⟨v,ev⟩ := k.symm.tilt
+  have pair : u.Pair v := by intro _ z; rw [eu, ev, k]
+  refine sub_eq_zero.mp (h.left.spanning x ?_ A x)
+  intro B z hz y hy eq
+  have lim := (h.tilt_test pair hz y hy eq).const_mul M
+  rw [mul_zero] at lim
+  refine lim.congr (fun t => ?_)
+  rw [eu]
+  let w := clip (pt z) (-t) t ⊔ shift (y t) t
+  change M * (M⁻¹ * probe _ _ w - len w) = residue x w
+  rw [probe_end, mul_sub, mul_inv_cancel_left₀ hM.1.ne', residue]
+  ring
 
 private lemma center : TrivialCenter W where
   center x hx := by

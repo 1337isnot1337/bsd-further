@@ -38,25 +38,27 @@ private lemma interpolate_one {m : ℤ} (hm : 0 ≤ m) (z x : Z)
     (hz : m = 0 → pr (z + x) ≠ 0) (c : ℂ) :
     ∃ g, T.Sec (m + 1) z g ∧ g x = c := by
   lift m to ℕ using hm
-  induction m generalizing z c with
-  | zero =>
-    have ne : T.psi z x ≠ 0 := by
-      rw [Ne, psi_eq_zero, add_comm, ← map_add]
-      exact hz rfl
-    exact ⟨_, ((T.sec_psi z).const_mul (c / T.psi z x)).adjust (by simp) rfl,
-      div_mul_cancel₀ _ ne⟩
-  | succ m ih =>
-    -- Choose a factor nonzero at x and leave a label that also avoids -x.
-    obtain ⟨b, hb, h⟩ := ((generic_ne (-pr x)).and (generic_ne (pr (z + x)))).exists
-    have ne : T.psi b x ≠ 0 := by
-      rw [Ne, psi_eq_zero]
-      exact fun e => hb (eq_neg_of_add_eq_zero_right e)
-    have rest : pr (z - b + x) ≠ 0 := by
-      rw [sub_add_eq_add_sub, map_sub]
-      exact sub_ne_zero.mpr h.symm
-    obtain ⟨g, hg, eg⟩ := ih (z - b) (c / T.psi b x) (fun _ => rest)
-    refine ⟨_, (hg.mul (T.sec_psi b)).adjust (by simp) (sub_add_cancel ..), ?_⟩
-    rw [eg, div_mul_cancel₀ _ ne]
+  -- Use m equal factors and one final factor to make up the label z.
+  have factors : ∃ a : Z, T.psi a x ^ m ≠ 0 ∧ T.psi (z - m • a) x ≠ 0 := by
+    by_cases h : m = 0
+    · subst m
+      refine ⟨0, by simp, ?_⟩
+      simpa [add_comm] using hz rfl
+    let : NeZero m := ⟨h⟩
+    -- Choose the total label b of the m factors before dividing it by m.
+    obtain ⟨b, hb, hr⟩ := ((generic_ne (-(m • pr x))).and (generic_ne (pr (x + z)))).exists
+    refine ⟨Z.frac m b, pow_ne_zero m ?_, ?_⟩
+    · intro e
+      have zero : m • (pr x + pr (Z.frac m b)) = m • (0 : Pt) :=
+        congrArg (fun P : Pt => m • P) ((T.psi_eq_zero _ _).mp e)
+      rw [smul_add, ← map_nsmul pr m (Z.frac m b), Z.nsmul_frac, smul_zero] at zero
+      exact hb (eq_neg_of_add_eq_zero_right zero)
+    · rw [Z.nsmul_frac, Ne, psi_eq_zero, ← map_add, ← add_sub_assoc, map_sub]
+      exact sub_ne_zero.mpr hr.symm
+  obtain ⟨a, ha, hr⟩ := factors
+  have prod := ((T.sec_psi a).pow m).mul (T.sec_psi (z - m • a))
+  rw [mul_one, add_sub_cancel] at prod
+  exact ⟨_, prod.const_mul (c / _), div_mul_cancel₀ _ (mul_ne_zero ha hr)⟩
 
 lemma exists_sample (n : ℕ) (z : Z) (hz : n = 0 → pr z ≠ 0)
     (P : Z → Prop) (hP : ∀ᶠ x in generic, P x) :
@@ -139,59 +141,51 @@ lemma interpolation (z : Z) (hd : 0 < d) :
 
 variable {T} {e : ℤ} {z w : Z} {s t f : Z → ℂ}
 
-/-- Solve f = s * a + t * b when s and t have no common zero.
-Removing a common factor from s and f - t * g preserves the degree
-and label of a. Repeated zeros require no separate case. -/
-private lemma pencil_of_cover (ht : T.Sec d z t) (hd : 0 < d)
-    {n : ℤ} {v : Z} (hn : 0 ≤ n) (hs : T.Sec n v s)
-    (cover : ∀ x, s x ≠ 0 ∨ t x ≠ 0) (he : n ≤ e) (hne : e = n → pr w ≠ pr v)
-    (hf : T.Sec (d + e) (z + w) f) :
-    ∃ a b, T.Sec (d + e - n) (z + w - v) a ∧ T.Sec e w b ∧
+/-- Solve f = s a + t b by removing one zero of s at a time.
+The excess degree k and label u of b over s stay fixed. -/
+private lemma pencil_aux (ht : T.Sec d z t) (hd : 0 < d) {k : ℤ} (hk : 0 ≤ k) {u : Z}
+    (hu : k = 0 → pr u ≠ 0) {n : ℕ} {v : Z} (hs : T.Sec n v s) (hv : n = 0 → v = 0)
+    (cover : ∀ x, s x ≠ 0 ∨ t x ≠ 0)
+    (hf : T.Sec (d + (k + n)) (z + (u + v)) f) :
+    ∃ a b, T.Sec (d + k) (z + u) a ∧ T.Sec (k + n) (u + v) b ∧
       ∀ x, f x = s x * a x + t x * b x := by
-  induction n, hn using Int.leInduction generalizing v s e w f with
-  | base =>
-    -- A degree-zero section nonzero at a root of t is nowhere zero.
-    obtain ⟨x, hx⟩ := ht.exists_zero hd
-    have nz := (cover x).resolve_right (not_not.mpr hx)
-    rw [hs.phase_of_zero] at nz
-    have unit (y) : s y ≠ 0 := by
-      rw [hs.phase_of_zero]
-      exact mul_ne_zero (left_ne_zero_of_mul nz) (by simp)
-    refine ⟨_, _, hf.div hs unit, T.sec_zero e w, fun y => ?_⟩
-    rw [mul_div_cancel₀ _ (unit y), mul_zero, add_zero]
-  | succ n hn ih =>
-    -- In degree one the label determines the zero. Otherwise any zero works.
-    obtain ⟨p, hp, avoid⟩ : ∃ p, s (-p) = 0 ∧ (e - 1 = 0 → pr (w + -p) ≠ 0) := by
-      by_cases h : e = 1
-      · obtain rfl : n = 0 := by omega
-        rw [zero_add] at hs
-        refine ⟨v, hs.zero_of_one, fun _ => ?_⟩
-        rw [← sub_eq_add_neg, map_sub]
-        exact sub_ne_zero.mpr (hne (by omega))
-      obtain ⟨x, hx⟩ := hs.exists_zero (by omega)
-      exact ⟨-x, by simpa using hx, by omega⟩
-    -- Match f by t * g at this zero, then divide both s and f - t * g.
-    have nt := (cover (-p)).resolve_left (not_not.mpr hp)
-    obtain ⟨g, hg, eg⟩ := T.interpolate_one (m := e - 1) (by omega) w (-p)
-      avoid (f (-p) / t (-p))
-    rw [sub_add_cancel] at hg
-    obtain ⟨u, hu, eu⟩ := hs.divide_psi hp
-    rw [add_sub_cancel_right] at hu
-    obtain ⟨r, hr, er⟩ := (hf.sub (ht.mul hg)).divide_psi (a := p)
-      (by rw [eg, mul_div_cancel₀ _ nt, sub_self])
-    rw [add_sub_assoc, add_sub_assoc] at hr
-    have cover' (x) : u x ≠ 0 ∨ t x ≠ 0 := by
-      have h := cover x
-      rw [eu] at h
-      exact h.imp_left right_ne_zero_of_mul
-    have labels (h : e - 1 = n) : pr (w - p) ≠ pr (v - p) := by
-      rw [map_sub, map_sub, ne_eq, sub_left_inj]
-      exact hne (by omega)
-    obtain ⟨a, b, ha, hb, eq⟩ := ih hu cover' (by omega) labels hr
-    refine ⟨a, _, ha.adjust (by omega) (by abel),
-      ((hb.mul (T.sec_psi p)).adjust (sub_add_cancel ..) (sub_add_cancel ..)).add hg, ?_⟩
+  induction n generalizing v s f with
+  | zero =>
+    -- The cover makes the constant section nonzero at a zero of t.
+    obtain ⟨y, hy⟩ := ht.exists_zero hd
+    have ne := (cover y).resolve_right (not_not.mpr hy)
+    rw [hv rfl, Nat.cast_zero] at hs hf ⊢
+    refine ⟨_, _, (hf.div_const (s y)).adjust (by simp) (by simp), T.sec_zero _ _, ?_⟩
     intro x
-    rw [sub_eq_iff_eq_add.mp (er x), eq, eu]
+    rw [hs.constant x y, mul_div_cancel₀ _ ne, mul_zero, add_zero]
+  | succ n ih =>
+    -- At the last step use the prescribed zero, leaving label zero.
+    obtain ⟨p, hp, last⟩ : ∃ p, s (-p) = 0 ∧ (n = 0 → v - p = 0) := by
+      by_cases hn : n = 0
+      · have one : T.Sec 1 v s := hs.adjust (by omega) rfl
+        exact ⟨v, one.zero_of_one, fun _ => sub_self _⟩
+      obtain ⟨x, hx⟩ := hs.exists_zero (by omega)
+      exact ⟨-x, by simpa using hx, fun h => (hn h).elim⟩
+    obtain ⟨q, hq, eq⟩ := hs.divide_psi hp
+    rw [Nat.cast_succ, add_sub_cancel_right] at hq
+    have cover' (x) : q x ≠ 0 ∨ t x ≠ 0 := by
+      have h := cover x
+      rw [eq] at h
+      exact h.imp_left right_ne_zero_of_mul
+    -- Match f at the zero before dividing the difference by the same factor as s.
+    rw [Nat.cast_succ, ← add_assoc k] at hf ⊢
+    have avoid (h : k + n = 0) : pr (u + v + -p) ≠ 0 := by
+      rw [← sub_eq_add_neg, add_sub_assoc, last (by omega), add_zero]
+      exact hu (by omega)
+    have tp := (cover _).resolve_left (not_not.mpr hp)
+    obtain ⟨g, hg, eg⟩ := T.interpolate_one (m := k + n) (by omega) (u + v) (-p)
+      avoid (f (-p) / t (-p))
+    obtain ⟨r, hr, er⟩ := (hf.sub (ht.mul hg)).divide_psi (a := p) (by
+      rw [eg, mul_div_cancel₀ _ tp, sub_self])
+    obtain ⟨a, b, ha, hb, rep⟩ := ih hq last cover' (hr.adjust (by omega) (by abel))
+    have label : u + (v - p) + p = u + v := by abel
+    refine ⟨a, _, ha, ((hb.mul (T.sec_psi p)).adjust rfl label).add hg, fun x => ?_⟩
+    rw [sub_eq_iff_eq_add.mp (er x), rep, eq]
     ring
 
 /-- Base point free pencil trick. -/
@@ -200,8 +194,14 @@ lemma pencil_trick (hs : T.Sec d z s) (ht : T.Sec d z t)
     (he : d ≤ e) (hne : e = d → pr w ≠ pr z)
     (hf : T.Sec (d+e) (z+w) f) :
     ∃ a b, T.Sec e w a ∧ T.Sec e w b ∧ ∀ x, f x = s x * a x + t x * b x := by
-  obtain ⟨a, b, ha, hb, eq⟩ := pencil_of_cover ht hd hd.le hs cover he hne hf
-  exact ⟨a, b, ha.adjust (by omega) (by abel), hb, eq⟩
+  have hu : e - d = 0 → pr (w - z) ≠ 0 := by
+    intro h
+    rw [map_sub]
+    exact sub_ne_zero.mpr (hne (by omega))
+  lift d to ℕ using hd.le
+  simpa only [add_sub_cancel, sub_add_cancel] using
+    pencil_aux ht hd (sub_nonneg.mpr he) hu hs (by omega) cover
+      (hf.adjust (by rw [sub_add_cancel]) (by rw [sub_add_cancel]))
 
 end Theta
 end OAI.NumberTheory.RankCircuits.EC

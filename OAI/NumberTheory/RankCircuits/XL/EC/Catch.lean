@@ -71,7 +71,7 @@ lemma x_three {V : GRep p3} (t : Realization E V) {i j} {g : GQ}
   rw [e,basis]
   rcases sq_eq_one_iff.mp (z3sq u n) with rfl|rfl <;> simp
 
-theorem three_cases [Ledge] [E.IsElliptic] [E.IsShortNF] (nc : ¬ Clear p3 E)
+theorem three_cases [E.IsElliptic] [E.IsShortNF] (nc : ¬ Clear p3 E)
     : Coral E ∨ ∃ x, psi E.a₄ E.a₆ x = 0 := by
   obtain ⟨V, ⟨t⟩, fr, bad⟩ := rig (by decide) nc
   have fl (i) := flex (basis_ne t i) (basis_kill t i)
@@ -114,7 +114,7 @@ lemma x_five {V : GRep p5} (t : Realization E V) {i} {g : GQ}
   dsimp only [P] at key e
   rcases key with (k|k)|(k|k) <;> simp [k,e]
 
-theorem five_golden [Ledge] [E.IsElliptic] [E.IsShortNF] (nc : ¬ Clear p5 E) : Rich E.a₄ E.a₆ := by
+theorem five_golden [E.IsElliptic] [E.IsShortNF] (nc : ¬ Clear p5 E) : Rich E.a₄ E.a₆ := by
   obtain ⟨V, ⟨t⟩, fr, bad⟩ := rig (by decide) nc
   obtain ⟨i, h⟩ : ∃ i, ∀ g, amber g = 1 → Hits (V.bar.rho g) i i := by
     by_cases ir : V.Irred

@@ -24,7 +24,7 @@ open Ctx
 
 namespace Gets
 
-lemma k_erase (na : ¬ C.arch) (hg : g.In s) (hh : h.In s) (e : h.X → g.X)
+lemma erase (na : ¬ C.arch) (hg : g.In s) (hh : h.In s) (e : h.X → g.X)
     (rel : ∀ a i j, h.view.rel a i j → g.view.rel a (e i) (e j))
     (w : ∀ i, g.s (e i) = h.s i)
     (get : ∀ j, g.T j = View.push e (h.T j)) :
@@ -52,11 +52,11 @@ lemma k_erase (na : ¬ C.arch) (hg : g.In s) (hh : h.In s) (e : h.X → g.X)
   rw [sub_zero, test_eq, test_eq, push, ← P.sc_comap (hwgt hu (hg.mono ht) r d), eq]
   simpa using (P.flux_ultra na le).score (hwgt hu (hh.mono ht) r d) (arr A B h)
 
-lemma k_trim (na : ¬ C.arch) {I : Type} [Finite I] {g : I → Gen K R}
+lemma trim (na : ¬ C.arch) {I : Type} [Finite I] {g : I → Gen K R}
     (p : ∀ i, (g i).In s) (ht : t ⊆ s) :
     Gets C r s 0 (concat t g) (concat s g) := by
   have h := in_concat p ht
-  refine k_erase na h (in_concat p le_rfl) id ?_ (fun _ => rfl)
+  refine erase na h (in_concat p le_rfl) id ?_ (fun _ => rfl)
     (fun _ => (View.push_id _).symm)
   rintro a ⟨i, x⟩ ⟨j, y⟩ r
   by_cases ha : a ∈ live s
@@ -65,11 +65,11 @@ lemma k_trim (na : ¬ C.arch) {I : Type} [Finite I] {g : I → Gen K R}
     exact (rel_sumView ..).mpr ((rel_sumView ..).mp r)
   · exact by_contra fun n => ha (h ⟨_, _, n⟩)
 
-lemma k_merge (na : ¬ C.arch) (hg : g.In s) {I : Type} [Fintype I] (T : I → Matrix R g.X K)
+lemma merge (na : ¬ C.arch) (hg : g.In s) {I : Type} [Fintype I] (T : I → Matrix R g.X K)
     (he : g.T = ∑ i, T i) : Gets C r s 0 g (concat s fun i => g.set (T i)) := by
   let h i := g.set (T i)
   have p (i) : (h i).In s := hg
-  refine k_erase na hg (in_concat p le_rfl) (fun x => x.2) ?_ (fun _ => rfl) ?_
+  refine erase na hg (in_concat p le_rfl) (fun x => x.2) ?_ (fun _ => rfl) ?_
   · rintro a ⟨i, x⟩ ⟨j, y⟩ r
     by_cases ha : a ∈ live s
     · have : i = j := sumView_has h (by rw [tags_eq p]; exact ha) r

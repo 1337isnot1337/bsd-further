@@ -161,7 +161,7 @@ namespace Gets
 
 variable {I : Type} [Finite I]
 
-lemma k_change {g h : I → Gen K R} (hg : ∀ i, (g i).In s) (hh : ∀ i, (h i).In s) (i : I)
+protected lemma change {g h : I → Gen K R} (hg : ∀ i, (g i).In s) (hh : ∀ i, (h i).In s) (i : I)
     (p : Gets C r s 0 (g i) (h i)) (e : ∀ j, j ≠ i → g j = h j) :
     Gets C r s 0 (concat s g) (concat s h) := by
   refine ⟨in_concat hg le_rfl, in_concat hh le_rfl, ?_⟩
@@ -169,7 +169,7 @@ lemma k_change {g h : I → Gen K R} (hg : ∀ i, (g i).In s) (hh : ∀ i, (h i)
   rw [sub_zero, split_concat hg i P r ht hv, split_concat hh i P r ht hv]
   exact split_le p P ht hv hu _ _ _ _ _ (congrArg _ (funext fun j => e j j.property))
 
-lemma k_concat0 {g h : I → Gen K R} (p : ∀ i, Gets C r s 0 (g i) (h i)) :
+lemma concat0 {g h : I → Gen K R} (p : ∀ i, Gets C r s 0 (g i) (h i)) :
     Gets C r s 0 (concat s g) (concat s h) := by
   let f (u : Finset I) i := if i ∈ u then g i else h i
   have hf (u i) : (f u i).In s := by
@@ -178,33 +178,33 @@ lemma k_concat0 {g h : I → Gen K R} (p : ∀ i, Gets C r s 0 (g i) (h i)) :
     · exact (p i).inIn
   have z (u) : Gets C r s 0 (concat s (f u)) (concat s (f ∅)) := by
     induction u using Finset.induction_on with
-    | empty => exact k_refl (in_concat (hf _) le_rfl)
+    | empty => exact Gets.refl (in_concat (hf _) le_rfl)
     | insert i u hi ih =>
-        refine (k_change (hf _) (hf _) i ?_ ?_).k_then ih
+        refine (Gets.change (hf _) (hf _) i ?_ ?_).zero_trans ih
         · simpa [f, hi] using p i
         · intro j hj; simp [f, hj]
   let := Fintype.ofFinite I
   simpa [f] using z Finset.univ
 
-lemma k_pay (p : Gets C r s c g h) : Gets C r s 0 g (h.shift c) := by
+lemma pay (p : Gets C r s c g h) : Gets C r s 0 g (h.shift c) := by
   refine ⟨p.outIn, p.inIn.shift c, ?_⟩
   intro P X _ V u hv hu A B t ht a
   rw [test_shift]
   simpa [add_comm c a] using p.bound P hv hu A B ht (c + a)
 
-lemma k_paid (hh : h.In s) (c : ℝ) : Gets C r s c (h.shift c) h := by
+lemma paid (hh : h.In s) (c : ℝ) : Gets C r s c (h.shift c) h := by
   refine ⟨hh.shift c, hh, ?_⟩
   intro P X _ V u hv hu A B t ht a
   rw [test_shift, add_comm c, sub_add_cancel]
 
-lemma k_concat {g h : I → Gen K R} (p : ∀ i, Gets C r s c (g i) (h i)) :
+protected lemma concat {g h : I → Gen K R} (p : ∀ i, Gets C r s c (g i) (h i)) :
     Gets C r s c (concat s g) (concat s h) :=
-  (k_concat0 fun i => (p i).k_pay).k_then
-    (k_paid (in_concat (fun i => (p i).inIn) le_rfl) c)
+  (concat0 fun i => (p i).pay).zero_trans
+    (paid (in_concat (fun i => (p i).inIn) le_rfl) c)
 
-lemma k_of_branch {g : I → Gen K R} (p : ∀ i, (g i).In s) (i : I) (ht : t ⊆ s) :
+lemma of_branch {g : I → Gen K R} (p : ∀ i, (g i).In s) (i : I) (ht : t ⊆ s) :
     Gets C r s 0 (g i) (concat t g) := by
-  refine k_piece1 (p i) (in_concat p ht) id (fun x => ⟨i, x⟩)
+  refine piece1 (p i) (in_concat p ht) id (fun x => ⟨i, x⟩)
     (fun _ _ _ => (rel_sumView ..).symm) (fun _ _ _ => le_of_eq (add_zero _).symm)
     (fun _ _ => rfl) (fun _ x _ => ⟨x, rfl⟩) ?_
   rintro _ ⟨j, x⟩ _ k

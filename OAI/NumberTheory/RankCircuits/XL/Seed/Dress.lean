@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Footprint
@@ -128,6 +129,7 @@ lemma dress (ns : S.Nonempty) (h : χ.On S) (qf : χ.Footprint S q)
     exact ⟨_,a.neg,by simp [c,d,e]⟩
   · exact fun v hv ↦ Dress.atom ns h qf v (mt mem_over.mpr (hj.notMem hv))
 
+/-- Weak Artin reciprocity over totally complex fields. -/
 theorem reciprocity (ns : S.Nonempty) (h : χ.On S) :
     IsSmoothQuot (over K S) χ.palette := by
   obtain ⟨C,inst,c,f⟩ := footprint ns h
@@ -146,5 +148,3 @@ theorem reciprocity (ns : S.Nonempty) (h : χ.On S) :
   exact ⟨n,fun x hx ↦ by rw [AddMonoidHom.neg_apply,k x hx,neg_zero]⟩
 
 end Hum
-
-theorem fillElls : Ells := ⟨Hum.reciprocity⟩

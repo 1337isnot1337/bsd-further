@@ -16,7 +16,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12
 open CalBase Filter Topology Coh Diag
 
 public theorem calibration
-    [Pen.Laws]
     : Calibration := by
   constructor
   intro T _ _ _ ι κ U H _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ G _ _ _ _ _ M _ _ _ _ _ _ _ _ c _ ν

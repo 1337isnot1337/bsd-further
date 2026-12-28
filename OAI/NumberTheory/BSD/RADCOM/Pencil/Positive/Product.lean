@@ -38,7 +38,7 @@ variable [C.Compatible KB]
 lemma PD.tensL {X : C.Ob} (h : F.PD s) (hx : X.Flat) : (F.tensL X).PD s :=
   ⟨h.ex.tensL hx, h.linear.tensL X, h.supp, h.dom⟩
 
-variable [C.Reg] [T.Laws] [Laws]
+variable [C.Reg] [T.Laws]
 
 lemma PD.prod' (h : F.PD s) (k : G.PD t) (r : F.Ready G) :
     (F.prod G).PD (s ∪ t) := by

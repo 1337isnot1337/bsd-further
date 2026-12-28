@@ -64,7 +64,7 @@ end Product
 
 namespace Panel
 
-variable [BackAPI] [BackLocal] [W.TensorCompat] [W.Strict]
+variable [W.TensorCompat] [W.Strict]
 variable {A B : W.C.Ob} {v : W.Place} {T : ℝ} {Z : Sector W ι}
   (p : Z.Panel v T A)
 variable {x y : ι → W.G.Back.NFlag}

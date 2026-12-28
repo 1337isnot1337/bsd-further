@@ -57,12 +57,4 @@ abbrev Bare.beam (S : Bare ν) : Beam S.X S.Y where
   R_stack := S.R_stack
   R_mix := S.R_mix
 
-variable (X Y ν) in
-/-- Completing the data to a stage. -/
-structure Setup where
-  pos : ∀ v, 0 < ν v
-  beam : Beam X Y
-  h : HeightFn (beam.bare pos)
-  isHeight : IsHeight (beam.bare pos) h
-
 end OAI.NumberTheory.HeckeWeil.G

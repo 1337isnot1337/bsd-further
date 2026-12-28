@@ -15,7 +15,7 @@ namespace Challenge
 variable {K ι : Type} [Field K] [Fintype ι]
 
 omit [InnerProductSpace ℝ E] in
-lemma prep [Laws] (c : Challenge (E := E) K ι) : ∃ A r, Ready c A r := by
+lemma prep (c : Challenge (E := E) K ι) : ∃ A r, Ready c A r := by
   choose m nn move using fun W : Obj K ι => obj_motion W
   let A := max (max 1 (extent c.v)) (max (c.price c.T) (∑ W ∈ c.L, m W))
   let cost h := (Fintype.card ι : ℝ) ^ 2 * (fee ι A h + 280 * h * A) * (A / c.η)
@@ -40,7 +40,7 @@ lemma prep [Laws] (c : Challenge (E := E) K ι) : ∃ A r, Ready c A r := by
     ((single_le_sum (fun x _ => nn x) hW).trans ((le_max_right ..).trans (le_max_right ..)))
     (sum_nonneg fun _ _ => p.d_nonneg ..)) _)
 
-variable [Laws] [Geometry K] {c : Challenge (E := E) K ι} {A : ℝ} {r b : Batch}
+variable [Geometry K] {c : Challenge (E := E) K ι} {A : ℝ} {r b : Batch}
 variable {X : Type} [MetricSpace X] [Space X] {p : Price K X}
 
 /-- The lower estimate uses relative step h² and averaging radius h.
@@ -150,13 +150,11 @@ lemma Ready.lower (ok : Ready c A r) (e : p.d = dist) {a : Boundary ι r → X}
 
 variable [Nonempty ι]
 
-omit [Laws] in
 lemma tiles_real (r b : Batch) :
     (#(grid ι (N r b)) : ℝ) = N r b * (J ι r b : ℝ) := by
   rw [← Fintype.card_coe]
   exact_mod_cast tiles (ι := ι) r b
 
-omit [Laws] in
 lemma core_real (r b : Batch) :
     (#(grid ι (Cube.core r b)) : ℝ) =
       N r b * (J ι r b : ℝ) * (1 - 2 * r.h) ^ Fintype.card ι := by
@@ -282,7 +280,7 @@ lemma wins [Nontrivial E] (c : Challenge (E := E) K ι) : c.Won := by
 end Challenge
 
 public theorem square
-    [Nontrivial E] {K : Type} [Field K] [Laws] [Geometry K] {H : Price K E} (h : Base H)
+    [Nontrivial E] {K : Type} [Field K] [Geometry K] {H : Price K E} (h : Base H)
     : Square H :=
   reduction Challenge.wins h
 

@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Trim
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 @[expose] public section
 
@@ -70,14 +71,14 @@ lemma bare_form_oe {U : Set F.M} [Finite A] {x : α → A → ℤ}
   rw [Model.coord_oe,World.coord_signal,map_zero]
   exact bare_form h ((B.coord i).toAddMonoidHom.comp φ)
 
-variable [IsGalois ℚ K] [PrismAPI]
+variable [IsGalois ℚ K]
 
 -- As in `Tag.subcell` in OAI.NumberTheory.RankCircuits.W.Tag.
 lemma oe_branch {v : FinEmb K p} {n}
     {M : Model S (Cp p)} {x : Over K (W p M.A)}
     (h : x ∈ W.branch v 0 ^ n) (U : Set F.M) :
     M.oe F U x ∈ W.branch v 0 ^ n := by
-  obtain ⟨P,_⟩ := PrismAPI.fine v 0 1 one_pos
+  obtain ⟨P,_⟩ := WPrism.fine v 0 1 one_pos
   let j : WPrism.Shift 0 := ⟨0,le_rfl⟩
   obtain ⟨z,hz⟩ := (P.mem_branch_self j n _).mp h
   apply (P.mem_branch_self j n _).mpr
@@ -119,7 +120,7 @@ lemma pmix [Finite A] {φ : (A → ℤ) →+ 𝓞 K} {v : FinEmb K p} {n} {i : B
   rw [e]
   exact oe_branch (Ideal.mul_mem_left _ _ tx) _
 
-omit [NumberField K] [IsGalois ℚ K] [PrismAPI] in
+omit [NumberField K] [IsGalois ℚ K] in
 lemma shim_inside {c : Stripe K A} {r : ℝ}
     (ij : SKU.In c (r+2*δ) j) (hn : 0 ≤ δ) (hs : δ ≤ 1/2) :
     ∃ i, SKU.In c r i ∧ Shim δ i j := by

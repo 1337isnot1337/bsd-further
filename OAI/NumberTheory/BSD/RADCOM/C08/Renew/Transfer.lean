@@ -5,6 +5,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Flow
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Align
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
+import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
 
 /-!
 # Stable transfer
@@ -72,7 +73,7 @@ theorem Pin.stable {y} (h : l.Pin X w y) (hx : X.slot.Stable S x) :
   rfl
 
 namespace Build
-variable [W.Scaled] [W.TorComplete] [HatTheory]
+variable [W.Scaled] [W.TorComplete]
   {F : PhaseRF W S G} {Y : D.C.RF} {a : L.Cover (l.raw F) Y} (h : Build a)
 include h
 

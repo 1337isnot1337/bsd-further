@@ -41,8 +41,6 @@ variable [AddCommGroup G]
 variable [Coh.Book.Enc.Laws S.book]
 variable (b : S.book.Enc α) (c : S.book.Enc β)
 
-variable [BackAPI]
-
 /-! ### Typing and group laws for moves -/
 
 @[simp, wt] theorem src_move (f) : (S.move b f).src = (b.box * S.sep).back := by
@@ -53,7 +51,6 @@ variable [BackAPI]
   unfold move
   wt
 
-omit [BackAPI] in
 @[simp, wt] theorem iso_move (f) : (S.move b f).Iso := by
   unfold move
   wt

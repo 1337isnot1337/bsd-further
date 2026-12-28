@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Box
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
 public import OAI.NumberTheory.RankCircuits.Place.Frobenius
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetLength
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 noncomputable section
 @[expose] public section
@@ -62,7 +63,7 @@ variable [NumberField F]
 
 /-- Scalar with deep branch value in a jet; express the budget in
 depth at the valued place (log normalization). -/
-lemma deep_entry [PrismAPI] {r : 𝓞 F} {s : ℝ}
+lemma deep_entry {r : 𝓞 F} {s : ℝ}
     (hr : ‖σ (r : F)‖ ≤ exp (-s))
     (ha : a ≤ (p.val : ℝ)^(-j) * (s - q * Real.log p.val)) :
     Over.ofR (Ainf p) r ∈ jet σ j q a := by
@@ -83,7 +84,7 @@ lemma deep_entry [PrismAPI] {r : 𝓞 F} {s : ℝ}
       _ ≤ exp (-s) := hr
       _ ≤ exp (-((k:ℝ)*Real.log p.val)) := exp_le_exp.mpr (neg_le_neg hlo)
       _ = _ := by rw [← mul_neg, exp_nat_mul, exp_neg, exp_log (W.q_pos p)]
-  obtain ⟨u,v,hu,he⟩ := PrismAPI.local_frac σ _ hz
+  obtain ⟨u,v,hu,he⟩ := exists_local_frac σ _ hz
   have he' : u*r = v*(p.val : 𝓞 F)^k := by
     have hp : (p.val : F) ≠ 0 := by exact_mod_cast p.property.ne_zero
     rw [← mul_div_assoc, div_eq_iff (pow_ne_zero _ hp)] at he
@@ -113,12 +114,12 @@ lemma contact {J : ℤ} (P : WPrism v J) {i i' : Node F J} (hne : i ≠ i') :
   congr 1
   ring
 
-variable [IsGalois ℚ F] [PrismAPI]
+variable [IsGalois ℚ F]
 
 /-- Period independence. -/
 lemma jet_coprime (hu : Unram F p) (v : FinEmb F p) {g g' : Gal(F/ℚ)} (hne : g ≠ g') :
     jetIdeal (changeColor v g) j q a ⊔ jetIdeal (changeColor v g') j q a = ⊤ := by
-  obtain ⟨P,-⟩ := PrismAPI.fine v j 1 one_pos
+  obtain ⟨P,-⟩ := WPrism.fine v j 1 one_pos
   let i : Node F j := (⟨j,le_rfl⟩,g)
   let i' : Node F j := (⟨j,le_rfl⟩,g')
   have hc := (contact P (show i ≠ i' from fun h => hne (congrArg Prod.snd h))).pow q
@@ -126,7 +127,7 @@ lemma jet_coprime (hu : Unram F p) (v : FinEmb F p) {g g' : Gal(F/ℚ)} (hne : g
     zero_mul, mul_zero, neg_zero, exp_zero] at hc
   exact sup_unit hc (branch_pow_le_jet ((P.mem_branch_pow i' q _).mpr (dvd_refl _))) _ _
 
-omit [IsGalois ℚ F] [PrismAPI] in
+omit [IsGalois ℚ F] in
 lemma c_unram_ne (hu : Unram F p) {J : ℤ} (P : WPrism v J)
     {j j' : Shift J} (hne : j.val ≠ j'.val) (g : Gal(F/ℚ))
     (k : ℤ) (hk : j'.val = j.val + k) :
@@ -149,7 +150,7 @@ lemma branch_cross (hu : Unram F p) (v : FinEmb F p) (g : Gal(F/ℚ)) (j k : ℤ
   · rw [hk, add_zero, zpow_zero, one_mul, ← pow_one (W.branch _ _ (A := Cp p))]
     exact branch_pow_le_jet
   let J := max j (j+k)
-  obtain ⟨P,-⟩ := PrismAPI.fine v J 1 one_pos
+  obtain ⟨P,-⟩ := WPrism.fine v J 1 one_pos
   let i : Node F J := (⟨j, le_max_left _ _⟩,g)
   let i' : Node F J := (⟨j+k, le_max_right _ _⟩,frobeniusAt v ^ k * g)
   change W.branch (color v i') i'.1.val ≤ _
@@ -535,7 +536,7 @@ lemma comap_other {D : Type} [AddCommGroup D] (L : Lat p D)
     ← Nat.cast_smul_eq_nsmul (Ainf p), Nat.cast_pow]
   exact L.smul_mem_iff_of_isUnit (hu.pow k)
 
-variable [PrismAPI] [IsGalois ℚ F]
+variable [IsGalois ℚ F]
 open PrismRaw
 
 lemma packed_period (hu : Unram F p) (v : FinEmb F p) {a : ℝ} (ha : Attain p a)

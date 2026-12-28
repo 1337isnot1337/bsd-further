@@ -51,17 +51,6 @@ structure Decode (D : Anchors W r κ) (G : Geo s) where
   dist {A : Reg s} {x y : W (r A)} (hx : D.Fits x) (hy : D.Fits y) :
     dist (get x) (get y) = κ⁻¹ * dist x y
 
-/-- The fitting geometry itself. -/
-structure Total (D : Anchors W r κ) where
-  /-- Geometry representing all fitting points. -/
-  G : Geo s
-  [proj : ProjLaw G]
-  /-- Decoding onto that geometry. -/
-  d : Decode D G
-  onto {A : Reg s} (y : G A) : ∃ x, D.Fits x ∧ d.get x = y
-
-attribute [instance] Total.proj
-
 variable {A B : Reg s} {D : Anchors W r κ}
 
 namespace Anchors

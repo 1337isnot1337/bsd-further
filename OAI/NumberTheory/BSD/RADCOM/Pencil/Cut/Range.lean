@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Defs
@@ -45,7 +46,7 @@ lemma LexCut.inf_comap_eq (h : F.LexCut X)
 
 end
 
-variable [T.Laws] [Steps] {X : HMat ℕ → D.Cut} (L : C.Map D) [L.PP]
+variable [T.Laws] {X : HMat ℕ → D.Cut} (L : C.Map D) [L.PP]
 
 lemma lift_values (hd : Domain F.supp F.dom) (hl : F.All L.Dom)
     (h : (F.push L).FlatCut X)

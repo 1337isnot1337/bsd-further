@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.HomBox
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Mask action on slot pens
@@ -28,7 +29,7 @@ set_option linter.unusedSectionVars false
 variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge] {W : Coh} [W.Coords]
   {P : GoodSet} [W.RRegular P] {G : QGroup}
 
-/-- MaskTheory proof context. -/
+/-- Context for the mask theorems. -/
 structure Screen (v : PhaseV T W P G) (y z : Finset ℕ) (c : ℝ) : Prop where
   masks : v.Masks y
   actions : v.Actions y
@@ -38,8 +39,7 @@ structure Screen (v : PhaseV T W P G) (y z : Finset ℕ) (c : ℝ) : Prop where
 
 namespace Screen
 
-variable [Pen.Laws]
-  {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} (h : Screen v y z c)
+variable {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} (h : Screen v y z c)
   {A C D : HMat ℕ} {m n : Set (Z G)}
 
 include h

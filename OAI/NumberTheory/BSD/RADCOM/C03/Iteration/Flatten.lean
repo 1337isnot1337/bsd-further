@@ -62,13 +62,7 @@ structure Flatten where
   bm_of_ui {l} {b : L.BLink} {c : M.BLink}
     : Glue l b.g c.g → (∀ᶠ i in U, (K i).Pass (fun j => c.src (z i j)) (l i) (b.src i))
       → BMGlue l b c
-  bm_congr {l b c} {l'} {b' : L.BLink} {c' : M.BLink}
-    : BMGlue l b c → Glue l' b'.g c'.g → (∀ᶠ i in U, l i = l' i) → (∀ᶠ i in U, b.src i = b'.src i)
-      → (∀ᶠ ω in fubiniOn U V z, c.src ω = c'.src ω)
-      → BMGlue l' b' c'
   bm_mul {l b c l' b' c'} : BMGlue l b c → BMGlue l' b' c' → BMGlue (l * l') (b * b') (c * c')
-  bm_plus {l b c l' b' c'}
-    : BMGlue l b c → BMGlue l' b' c' → BMGlue (fun i => (l i).plus (l' i)) (b.plus b') (c.plus c')
   exists_bm_of {l m} (c : M.BLink) : Glue l m c.g → ∃ b, BMGlue l b c ∧ b.g = m
   /-- Lifting a price through inner limits, even without inner UI. -/
   bm_price {l b c}

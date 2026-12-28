@@ -28,7 +28,7 @@ lemma by_unit {d : z.G.R} {w : ℝˢ}
   rw [inv_mul_cancel_left₀ (by trop only [z.strings_spec])] at k
   rwa [div_eq_inv_mul]
 
-variable [PrismAPI] [z.toPlayhouse.OffBook] {p : HPrime}
+variable [z.toPlayhouse.OffBook] {p : HPrime}
 
 abbrev raft (X : z.cfg.soil p) := (z.lock z.mast z.halyard X).image z.pull
 abbrev raft₂ (X : z.cfg.ground p) := (z.lock z.masts z.braces X).image z.draws
@@ -39,10 +39,10 @@ private lemma legal_lock_im {I : NSA.Obj.{0}}
     (a : ∀ p, z.cfg.Land p I → z.H.Zone R) (ha : Legal a) (b : z.Via R T) :
     Legal (fun p X => (a p X).image b) := by legal
 
-@[legal] lemma legal_raft : Legal (@raft z _ _) := by
+@[legal] lemma legal_raft : Legal (@raft z _) := by
   exact z.legal_lock_im _ (z.lock_legal z.aboard z.halyard) _
 
-@[legal] lemma legal_raft₂ : Legal (@raft₂ z _ _) := by
+@[legal] lemma legal_raft₂ : Legal (@raft₂ z _) := by
   exact z.legal_lock_im _ (z.lock_legal z.together z.braces) _
 
 lemma raft_le (X : z.cfg.soil p) : z.raft X ≤ z.fleet p :=
@@ -51,7 +51,7 @@ lemma raft_le (X : z.cfg.soil p) : z.raft X ≤ z.fleet p :=
 lemma raft₂_le (X : z.cfg.ground p) : z.raft₂ X ≤ (z.fleet p).prod (z.fleet p) :=
   (Zone.image_mono _ (z.lock_le z.together ..)).trans (z.anchors p).onto.le
 
-variable [Spectrum.WAPI] (g : Provisions z.p)
+variable (g : Provisions z.p)
 include g
 
 lemma raft_earth (hp : z.cfg.Has p) : z.raft (p := p) z.cfg.earth = z.fleet p := by

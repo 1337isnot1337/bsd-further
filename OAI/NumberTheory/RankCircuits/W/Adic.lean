@@ -200,16 +200,23 @@ lemma phi_scalar (x : Ainf p) (i : ℤ) :
 lemma IsTeich.scalar {x : Ainf p} (h : IsTeich x) : IsTeich (scalar A x) := by
   rw [iff, phi_scalar, ← map_pow, iff.mp h]
 
-private lemma contract (x y : W p A) (n : ℕ) (h : pW ^ (n+1) ∣ x-y) :
-    pW ^ (n+1+1) ∣ phi (-1) x ^ p.val - phi (-1) y ^ p.val := by
-  rw [← map_pow, ← map_pow, ← map_sub, ← map_natCast (phi (-1) (p:=p) (A:=A)),
-    ← map_pow]
-  apply map_dvd
+/-- Raising to the p-th power gains one power of p when the inputs agree modulo p. -/
+lemma dvd_pow_sub_pow_succ {R : Type*} [CommRing R] {x y : R} {n : ℕ}
+    (h₁ : (p.val : R) ∣ x - y) (hn : (p.val : R) ^ n ∣ x - y) :
+    (p.val : R) ^ (n + 1) ∣ x ^ p.val - y ^ p.val := by
   nth_rw 1 [← sub_add_cancel x y]
   apply p.prop.dvd_add_pow_sub_pow_of_dvd
-  · exact (pow_dvd_pow _ (show n+1+1 ≤ (n+1)*p.val by
-      nlinarith [p.prop.two_le])).trans (by rw [pow_mul]; exact pow_dvd_pow_of_dvd h _)
-  · rw [pow_succ']; exact mul_dvd_mul_left _ h
+  · -- The pure power contains at least two factors of the difference.
+    refine dvd_trans ?_ (pow_dvd_pow (x - y) p.prop.two_le)
+    rw [pow_succ, sq]
+    exact mul_dvd_mul hn h₁
+  · rw [pow_succ']
+    exact mul_dvd_mul_left _ hn
+
+private lemma contract (x y : W p A) (n : ℕ) (h : pW ^ (n+1) ∣ x-y) :
+    pW ^ (n+1+1) ∣ phi (-1) x ^ p.val - phi (-1) y ^ p.val := by
+  have hp := (dvd_pow_self pW n.succ_ne_zero).trans h
+  simpa using map_dvd (phi (-1)) (dvd_pow_sub_pow_succ (p := p) hp h)
 
 private lemma exists_head (x : W p A) : ∃ y, IsTeich y ∧ pW ∣ x - y := by
   obtain ⟨y,e,h⟩ := fixed _ contract x

@@ -65,11 +65,8 @@ theorem mul (h : Blur R X u v) (k : Blur R X w s) : Blur R X (u*w) (v*s) := by
   exact h.times k.right
 
 theorem prod {f g : ι → C.Line} (h : ∀ i, Blur R X (f i) (g i)) :
-    Blur R X (∏ i, f i) (∏ i, g i) := by
-  generalize (Finset.univ : Finset ι) = t
-  induction t using Finset.induction_on with
-  | empty => simpa using refl (R:=R) (X:=X) C.works_one
-  | @insert i t j k => rw [Finset.prod_insert j, Finset.prod_insert j]; exact (h i).mul k
+    Blur R X (∏ i, f i) (∏ i, g i) :=
+  Finset.prod_hom_rel (.refl C.works_one) fun i _ _ => (h i).mul
 end Blur
 
 /-- Scalar and pole leakage conditions on a single loop. -/

@@ -93,13 +93,6 @@ lemma Local.masked (ha : A.Local S c) (p : 0 ≤ h) :
   · intro v hv
     exact (hp.low hb.based v).mono (outside v hv).le
 
-/-- Existence, also for formal negative durations. -/
-lemma Local.models (ha : A.Local S c) (h : ℝ) : Models S h c A (A.model S h c) := by
-  apply Classical.epsilon_spec
-  obtain ⟨B, m⟩ := ha.masked (le_max_right h 0)
-  exact ⟨B, m.gl, m.loc, fun v hv =>
-    (m.err v hv).mono (sub_le_sub_left (le_max_left h 0) c)⟩
-
 namespace Models
 variable {B B' : X.Mat Y}
 

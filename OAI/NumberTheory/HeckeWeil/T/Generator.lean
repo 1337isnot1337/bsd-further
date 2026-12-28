@@ -182,13 +182,6 @@ def place (g : Gen K R) (r : ℝ) (a : Site) : View Site (R × g.X) :=
 /-- Matrix as tensor. -/
 def tensor (g : Gen K R) : R × g.X → K := fun i => g.T i.1 i.2
 
-/-- Expand columns into the free layout. -/
-def dense (g : Gen K R) : Matrix R g.view.Space K := Matrix.of (fun i => g.view.expand (g.T i))
-
-/-- Extend score over free column layout. -/
-def Extends (g : Gen K R) (s : g.view.Space → ℝ) : Prop :=
-  g.view.layout.view.Score s ∧ s ∘ g.view.encode = g.s
-
 end Gen
 
 namespace Price

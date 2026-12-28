@@ -167,14 +167,6 @@ theorem arr_compare (d : ∀ i, F.Dom (s.part i)) (e : ∀ i, F.Dom (t.part i))
   · simp only [Stack.send_part, F.arr_id (d _)]
   · simp [h]
 
-theorem cut_stack_box [F.PP] (d : ∀ i, F.Dom (s.part i))
-    {U : ι → C.Cut} (h : ∀ i, U i ≤ (s.part i).full) :
-    F.cut (s.box U) = (s.send F d).box (fun i => F.cut (U i)) := by
-  let := Fintype.ofFinite ι
-  rw [Stack.box_eq, Stack.box_eq, F.cut_finset_sup]
-  refine Finset.sup_congr rfl (fun i _ => ?_)
-  rw [F.cut_map, Stack.send_inc] <;> simp [d, F.dom_total s d, h]
-
 theorem via_reindex (e : κ ≃ ι) (d : ∀ i, F.Dom (s.part i)) :
     (s.reindex e).via F = (s.via F).reindex e := by
   rw [s.via_eq_send F d, ← s.send_reindex, Stack.via_eq_send]

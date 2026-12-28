@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Blind
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Local
@@ -35,7 +36,7 @@ structure Window (v : W.Place) (h : ℝ) (A : W.C.Ob) : Prop where
 def ltwine (v : W.Place) (h : ℝ) (A : W.C.Ob) (r : R) (P : W.C.Back.Cut) :=
   L.Z.lsum v h fun s => (v.bredArr h (L.move A (s-r))).map P
 
-variable [BackAPI] [W.Strict] [W.Metric] [W.TensorCompat] [BackLocal]
+variable [W.Strict] [W.Metric] [W.TensorCompat]
 
 variable {L} {v : W.Place} {h : ℝ} {A B : W.C.Ob}
 variable {X Y : W.G.Back.Cut} {P Q : W.C.Back.Cut}
@@ -149,7 +150,7 @@ lemma cyl (p : P ≤ (v.bred h A).full) (r) :
   simp only [ltwine,fx]
   exact (w.frame.lsum_const w.sep (by wt)).symm
 
-omit w [BackAPI] [BackLocal] in
+omit w in
 private lemma distrib_swap {S : Type*} [Lattice S] [IsModularLattice S] {a b c : S}
     (h : (a ⊔ c) ⊓ b = a ⊓ b ⊔ c ⊓ b) : (a ⊔ b) ⊓ c = a ⊓ c ⊔ b ⊓ c := by
   calc

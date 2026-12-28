@@ -18,7 +18,7 @@ variable {ι : Type 1} {U : Ultrafilter ι} {W V D : Coh}
 variable [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D} [Pack.Family F L]
 variable {Z : Type 1} [One Z] {S : Flavor F L Z}
 
-variable [S.Laws] {T : Tower} [T.Laws] [D.C.Linear KB] [Pen.Steps]
+variable [S.Laws] {T : Tower} [T.Laws] [D.C.Linear KB]
 variable {H : Z → Pen T D.C} {c : ι → ℝ} {I : Set (HMat ℕ)} {b : HMat ℕ → Lens F L Z}
 variable {u v d : HMat ℕ} {s t : T.A}
 

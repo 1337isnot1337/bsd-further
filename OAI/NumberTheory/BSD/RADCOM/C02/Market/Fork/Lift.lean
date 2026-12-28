@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Translator
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Vanish
+import OAI.NumberTheory.RankCircuits.W.Carry
 
 @[expose] public section
 noncomputable section
@@ -84,15 +85,13 @@ private lemma ofMap {p : Nat.Primes} (w : World S p α) (f : α → β) :
   zero F U _ _ z := by rw [World.proj_map]; exact id
   xi n F U _ _ z := by unfold World.Xi; rw [World.proj_map]; exact id
 
-variable [World.Rules S v.1]
-
 lemma carries (hx : XSees R x h a w) (hy : XSees R y k b u)
     {g : Ω' → Ω} {m : ℝ}
     (grow : ∀ᶠ s in horizon, (x s).Grows g m (y s))
     {X : Type} {f : α → X} {f' : β → X}
     (e : f' ∘ b = (f ∘ a) ∘ g) :
     w.Carries f u f' :=
-  (toMap _ _).trans ((World.Rules.shift_carries
+  (toMap _ _).trans ((World.Shift.carry
     ((hx.comp f).shift (hy.comp f') e grow)).trans (ofMap _ _))
 
 /-- Expose a slower scale, so it can be fixed e.g. in a frame shift. -/
@@ -101,7 +100,7 @@ lemma carries_cons [Finite β] (hy : XSees R y k b u) (light : Light y)
     (step : ∀ t, ∀ u' : World S v.1 β, XSees R (fun s => y (Clock.cons t s)) k b u' →
       w.Carries f u' g) :
     w.Carries f u g := by
-  apply World.Rules.carries_closed
+  apply World.carries_closure
   rw [mem_closure_iff_nhds]
   intro U hU
   obtain ⟨V,hV,cV,sub⟩ := exists_mem_nhds_isClosed_subset hU
@@ -293,8 +292,6 @@ lemma Watches.vanish_residual {f : α → β} {w} (wx : (x.residual f).Watches R
   simp only [bare, residual_port,residual_cfg _ hs]
   exact holds_record.add_left
 
-variable [World.Rules S v.1]
-
 lemma Watches.inlet {w u} (wx : x.Watches R w) (wy : y.Watches R u)
     {f} (h : x.Inlet y f) :
     w.Carries id u f := by
@@ -360,7 +357,7 @@ variable {v : FinPlace K}
 
 open Flow (Test Read Ctx Request)
 open XKit
-variable [WAPI] {k : XKit C}
+variable {k : XKit C}
 
 /-- Worlds for a XKit from the sessions pricing its lab. -/
 structure XEstate (k : XKit C) where
@@ -424,7 +421,7 @@ variable {v : FinPlace K}
 
 open Flow (Test Read Ctx Request)
 open XKit
-variable [WAPI] {k : XKit C}
+variable {k : XKit C}
 
 namespace XEstate
 

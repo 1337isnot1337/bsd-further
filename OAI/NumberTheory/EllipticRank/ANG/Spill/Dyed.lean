@@ -18,7 +18,7 @@ open LEX.Env Filter
 
 variable {k : Sector ι} {f : Face ι} {m : ℕ} [NeZero m]
 
-variable [Spectrum.WAPI] {τ : E.lex.Trace} {X : Exact E.Ω}
+variable {τ : E.lex.Trace} {X : Exact E.Ω}
 
 variable [Finite A] {n : ℕ} {z : Sector ι} {T : SKU E.K A}
     {ideal : E.Ω → A → ZMod m} {x fog : E.Ω → A → ℤ}
@@ -79,7 +79,7 @@ private lemma to_shade
       simpa only [sub_zero] using (Agree.refl (proj z (readMod m i (x+fog)))).sub
         (agree_zero.mpr (proj_orthogonal ta (s.ortho p.le)))
 
-variable [PrismAPI] [IsGalois ℚ E.K] [Nonempty ι]
+variable [IsGalois ℚ E.K] [Nonempty ι]
   {l : Sector ι} {δ : ℝ} {y : E.Ω → ℤ}
 
 /-- Dial-independent single product. -/

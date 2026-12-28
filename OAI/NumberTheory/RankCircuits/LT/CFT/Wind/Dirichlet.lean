@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Gale
@@ -38,7 +39,7 @@ private lemma finds (tc : AllComplex K) {S : Parcel} (c : ClearSky K S)
   obtain ⟨z,l⟩ := t a (f _ r)
   exact ⟨a,z,l,g⟩
 
-lemma dirichlet [Gust] (tc : AllComplex K) (x : Ide K)
+lemma dirichlet (tc : AllComplex K) (x : Ide K)
     (U : Set (Ide K)) (hU : U ∈ 𝓝 1) :
     ∃ᶠ p in cofinite, ∃ v : Spot K (some p), v.deg = 1 ∧
       ∃ (a : Kˣ) (z : (B K none)ˣ), ∃ u ∈ U,

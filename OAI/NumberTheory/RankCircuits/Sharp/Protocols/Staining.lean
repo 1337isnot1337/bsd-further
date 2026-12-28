@@ -22,7 +22,7 @@ variable {α β γ A B : Type}
 
 variable {K : Type} [Field K] [NumberField K] {N : Type}
 
-variable [Fintype N] [Nonempty N] [Laws P] [IsGalois ℚ K] [Spectrum.WAPI]
+variable [Fintype N] [Nonempty N] [Laws P] [IsGalois ℚ K]
 variable {ι : K →+* F} {b : Band} {m : ℕ}
 
 /-- Apply one further tag to a payload, using an input tag-mask. -/

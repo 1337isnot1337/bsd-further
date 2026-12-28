@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Wing
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Zip
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Cells
 import OAI.NumberTheory.BSD.RADCOM.Subdivision
@@ -587,11 +586,10 @@ namespace Sky
 variable (S : Sky G a)
 
 theorem laws_raw
-    [S.Basic] [S.ShrinkLaw] [S.Wing] [S.Zip]
+    [S.Basic] [S.ShrinkLaw] [S.Layered] [S.Zip]
     (two : S.TwoRaw) (split : S.SplitRaw) (double : S.DoubleRaw) (trio : S.ThreeRaw)
     (int : S.InternalRaw)
     : S.Laws := by
-  have : S.Layered := S.wing_layered
   exact {
     zeroCenter := S.zip_zeroCenter
     projectTwo := two.projectTwo

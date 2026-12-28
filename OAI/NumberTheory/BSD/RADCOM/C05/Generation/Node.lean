@@ -70,7 +70,7 @@ theorem regular : n.wall.Regular (wd k s) ℓ where
         ((h.face.kcost.capacity_ray_const A c t).trans (h.rk a).symm)
     · exact Or.inl (h.grows b c a)
 
-variable [WallFreezeTheory] [C.Ranked]
+variable [C.Ranked]
 
 theorem lex : n.wall.Lex (wd k s) := h.regular.lex wd_closed h.laws h.cover
 

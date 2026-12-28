@@ -106,13 +106,13 @@ lemma Ctx.zone_ne (r : ℝ) (s : Finset Plane) : (zone r s).Nonempty :=
 
 namespace Gets
 
-lemma k_supply (hg : g.In s) (I : Type) [Finite I] :
+lemma supply (hg : g.In s) (I : Type) [Finite I] :
     Gets C r s ((width (zone r s) + C.c) * Real.log (Nat.card I))
       (concat s (fun _ : I => g)) g := by
   let H := fun _ : I => g
   have k := in_concat (g := H) (fun _ => hg) (t := s) le_rfl
   rcases isEmpty_or_nonempty I with hem | hne
-  · refine k_zero k hg ?_ _
+  · refine Gets.zero k hg ?_ _
     ext j x; exact isEmptyElim x.1
   refine ⟨k, hg, ?_⟩
   intro P X _ V u hv hu A B t ht a

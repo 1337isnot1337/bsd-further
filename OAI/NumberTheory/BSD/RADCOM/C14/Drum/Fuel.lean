@@ -31,7 +31,6 @@ structure Fuel (H : Strip W) (μ : ℝ) (B : Box) (w : ℝ)
         W.bmass.gap G (D.bar D.p d B w Y)
 
 variable {D}
-variable [BackAPI] [DrumAPI]
 
 theorem Good.extra_ink (h : D.Good) (B) :
     D.tape.Extra (D.ink B) B.mass :=

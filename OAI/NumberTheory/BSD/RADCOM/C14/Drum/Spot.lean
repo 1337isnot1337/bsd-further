@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Gate
 
@@ -31,34 +32,34 @@ theorem Screen.mono (x : D.Screen H N) (l : N ≤ M) : D.Screen H M :=
 
 include h
 
-theorem Good.screen_bot [BackAPI] (N) : D.Screen ⊥ N where
+theorem Good.screen_bot (N) : D.Screen ⊥ N where
   free _ := (h.neutral _).free_bot
   tree := Reel.tree_of (fun _ => bot_le) (by simp) (by simp)
   stops := by simp [Reel.Stops]
 
 omit h [W.Here] in
-theorem Screen.sup [BackAPI] (x : D.Screen H N) (y : D.Screen K N) :
+theorem Screen.sup (x : D.Screen H N) (y : D.Screen K N) :
     D.Screen (H ⊔ K) N :=
   ⟨fun w => (x.free w).sup (y.free w), x.tree.sup y.tree, x.stops.sup y.stops⟩
 
-theorem Good.screen_join [BackAPI] {ι : Type*} (S : Finset ι) (f : ι → Strip W)
+theorem Good.screen_join {ι : Type*} (S : Finset ι) (f : ι → Strip W)
     (hf : ∀ i ∈ S, D.Screen (f i) N) : D.Screen (S.sup f) N :=
   Finset.sup_induction (p := fun X => D.Screen X N)
     (h.screen_bot N) (fun _ x _ y => x.sup y) hf
 
-theorem Good.tape_bot [BackAPI] (hw : w ≤ 0) :
+theorem Good.tape_bot (hw : w ≤ 0) :
     D.tape.full w = ⊥ := by
   rw [tape_full, ← Cut.len_eq_zero, Ob.len_full, W.rk_H, h.rank_T', max_eq_right hw, mul_zero]
 
-theorem Screen.bot [BackAPI] (x : D.Screen H N) (hw : w ≤ 0) :
+theorem Screen.bot (x : D.Screen H N) (hw : w ≤ 0) :
     H w = ⊥ :=
   le_bot_iff.mp (((x.free w).le).trans_eq (h.tape_bot hw))
 
-theorem Screen.len_eq [BackAPI] (x : D.Screen H N) (hn : 0 ≤ N) (hw : N ≤ w) :
+theorem Screen.len_eq (x : D.Screen H N) (hn : 0 ≤ N) (hw : N ≤ w) :
     len (H w) = len (H N) :=
   x.stops.len_eq x.tree h.tape hn hw
 
-theorem Screen.len_le [BackAPI] (x : D.Screen H N) (hn : 0 ≤ N) (hw : N ≤ w) (u) :
+theorem Screen.len_le (x : D.Screen H N) (hn : 0 ≤ N) (hw : N ≤ w) (u) :
     len (H u) ≤ len (H w) := by
   rcases le_total u 0 with hu | hu
   · rw [x.bot h hu]; exact len_mono bot_le
@@ -88,8 +89,6 @@ theorem spot_le {X} (x : W.Free (D.T w) X) (r : ∀ B, D.Receives B (U B) w s X)
     D.spot U s w ≤ X :=
   (h.least_spot ..).2 ⟨x, r⟩
 
-variable [BackAPI]
-
 theorem spot_zero (V) : D.spot V 0 = ⊥ := by
   refine le_bot_iff.mp fun w => h.spot_le (h.neutral w).free_bot fun B d hd => ?_
   rw [h.arrival_zero]; exact bot_le
@@ -104,8 +103,6 @@ theorem spot_mono (v : ∀ B, D.Stable B (V B))
   fun w => h.spot_le (by wt) fun B d hd =>
     (h.arrival_mono hd ((v B).regular _).le (l B w) hs t').trans
       (h.receives_spot _ _ _ _ d hd)
-
-variable [BackLocal]
 
 theorem map_spot_le {A : W.C.Ob} {Y} (y : W.Free A Y)
     {f : W.C.Back.Arr} (hf : f :ₒ (D.T w).back ⟶ A.back)

@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Unfreeze
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Service
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SeedProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Cal
@@ -14,6 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.D.Realize
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Schedule
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Relabel
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
+import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Separation
 
 /-!
 # Raw masks: separator and assembly
@@ -33,7 +34,6 @@ variable
   {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {r : Rig T W P}
 
 private theorem raw
-    [SeparatorThm]
     (hb : r.Built)
     {f} (hr : r.Reads f) (hc : r.Calibrated (f 0))
     {A : HMat ℕ} (ha : A.DP (r.y 0))
@@ -45,7 +45,7 @@ private theorem raw
     rw [← show (f 0).view B = (r.cell 0 A B w).law from hr.agrees ha B w]
     exact (hc.unit B).mono fun _ h => Ink.clamp_eq h
   constructor
-  · apply SeparatorThm.separates v
+  · apply Trials.separates v
     intro M hM ℓ hℓ hℓ'
     obtain ⟨K, cheap⟩ := r.furnished.cheap M hM ℓ hℓ hℓ'
     refine ⟨K, fun B he hh => ?_⟩
@@ -79,7 +79,7 @@ private theorem raw
           v.proj_compl _ _ MeasurableSet.univ, v.proj_univ]
         exact h.sub h
   · intro G s ht
-    apply SeparatorThm.separates (v.relabel _)
+    apply Trials.separates (v.relabel _)
     intro M hM ℓ hℓ hℓ'
     obtain ⟨K, cheap⟩ := r.furnished.cheap M hM ℓ hℓ hℓ'
     refine ⟨K, fun B he hh => ?_⟩
@@ -109,8 +109,7 @@ private theorem raw
       exact W.integral h h (hf.on _) (eq B B.mass)
 
 /-- Permanent trials give markers with the separation properties. -/
-public theorem exists_raw [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
-    [WallDetTheory] [PhaseV.MaskTheory] [Pen.Laws] [SeparatorThm]
+public theorem exists_raw [BatchService] [C06.Transfer.Unfreeze]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] [W.Monster] [W.TorComplete] [W.Scaled]
     {P : GoodSet} [W.RRegular P]

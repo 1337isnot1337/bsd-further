@@ -43,8 +43,6 @@ def word (l : List (Option KB)) : LitMult E := (l.map fun α => d.ell E i α (F.
 
 abbrev tickKey : Key E := ⟨(QMat.unitRow i).sq, F.tickMult d E i⟩
 
-lemma cost_pos : 0 < cost E := by unfold cost; positivity
-
 lemma pos : 0 < F.h := F.small.h_pos
 
 lemma tick_pos : 0 < F.tick d := by

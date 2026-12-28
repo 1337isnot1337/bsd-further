@@ -73,8 +73,6 @@ lemma uniformizer {w} (hw : XPlace w) (hN : 3 ≤ N) (hK : HasRoots K N)
 
 end FieldChart
 
-lemma Pedestal.nz {b : ℕ} (h : Pedestal b) : NeZero b := ⟨by have := h.large; omega⟩
-
 open FieldChart OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
 lemma haupt_edge {b} (hb : Pedestal b) : Edge b (haupt b) := by

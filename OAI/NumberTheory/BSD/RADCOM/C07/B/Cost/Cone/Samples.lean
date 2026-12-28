@@ -111,11 +111,10 @@ theorem X_le (s : k.Sample l t) : k.X t ≤ k.xRect s := by
   exact le_trans (meets_le _ _ s.u)
     (Ob.cross_mono _ _ le_sup_left (Ob.horizontalTest_le _ _ _ _ _ _ s.ha s.nd s.hd))
 
-theorem horiz_bound [Coh.HJetAPI] (τ d) {a} (ha : a ∈ k.s) : k.horiz τ d a ≤ k.Hg.full :=
-  Ob.cross_le_full (hzRect_bound W E k.p.horiz k.p.axes ..) (k.ub ha)
+theorem horiz_bound (τ d) {a} (ha : a ∈ k.s) : k.horiz τ d a ≤ k.Hg.full :=
+  Ob.cross_le_full (hzRect_bound W E k.p.horiz ..) (k.ub ha)
 
 theorem le_X
-    [Coh.HJetAPI]
     (l)
     {x} (hx : x ≤ (k.Vg' * k.Hg).full) (h : ∀ s : k.Sample l t, x ≤ k.xRect s)
     : x ≤ k.X t := by
@@ -126,7 +125,7 @@ theorem le_X
   obtain ⟨y, hy, ry⟩ := Ob.exists_le_cross_right hx (k.vertical_bound u g)
   rw [ry (k.test_bound _)]
   exact Ob.le_horizontalTest
-    (fun _ hi _ _ => W.hjet_le E k.p.horiz hi (k.p.axes _ hi) _ _)
+    (fun _ hi _ _ => W.hjet_le E k.p.horiz hi _ _)
     (fun _ ha => k.ub ha)
     hy
     (fun a ha d nd hd => (ry (k.horiz_bound _ _ ha)).mp (h ⟨u, a, g, d, ha, nd, hd⟩))
@@ -161,7 +160,7 @@ theorem yRect_eq (s : k.Sample l t)
       = k.Vg.cross k.Hg (k.vertical k.A s.u s.g) (k.horiz (k.shift s.g + k.τ s.a) s.d s.a) := by
   rw [yRect, k.ambient_eq, k.strip_eq, Ob.cross_assoc]
 
-variable [LoomTheory] [W.TorComplete]
+variable [W.TorComplete]
 
 theorem Y_le (s : k.Sample l t) : k.Y (t + k.δ l) ≤ k.yRect s :=
   fmeet_le_of_le s.ha <| Ob.cross_mono _ _

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Strand
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Degree
+import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 
 @[expose] public section
 noncomputable section
@@ -83,12 +84,12 @@ private lemma conj (hx : P.x ∉ Set.range constX) (hn : peak P ≠ 0)
     exact follows (Q := Q) (R := R) hn s.toRingHom hs)
   exact ⟨{ s with commutes' := DFunLike.congr_fun he },hs⟩
 
-variable [E.IsElliptic] [Geometry]
+variable [E.IsElliptic]
 
 private lemma double_peak (hx : P.x ∉ Set.range constX) :
     2 • peak P ≠ 0 := by
   intro h
-  obtain ⟨A,_,ha⟩ := (Geometry.fibrous (spread E ℂ)).reflect (Geometry.fibrous _)
+  obtain ⟨A,_,ha⟩ := (fibrous (spread E ℂ)).reflect (fibrous _)
     (NeZero.ne 2) (Pt.act (algebraMap ℂ Ω)) (Pt.act_injective _) (Q := 0) (h.trans (map_zero _).symm)
   exact hx ⟨A.x,liftX.injective (by
     have he := congrArg Pt.x ha
@@ -126,6 +127,6 @@ lemma strand_nonzero (r : Realization E W) (hx : P.x ∉ Set.range constX) (hp :
     · have he : peak P = -peak P :=
         R.prop.symm.trans (by rw [hb,smul_neg,S.prop])
       exact (h2 (by rw [two_smul ℕ]; exact add_eq_zero_iff_eq_neg.mpr he)).elim
-  rw [Fleet,Geometry.fibrous _ _ (NeZero.ne _), Nat.card_coe_set_eq] at le
+  rw [Fleet,fibrous _ _ (NeZero.ne _), Nat.card_coe_set_eq] at le
   exact (not_le_of_gt hk) (((Nat.le_self_pow (by decide) _).trans le).trans
     ((f.ncard_rootSet_le Ω).trans hle))

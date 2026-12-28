@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Premises
@@ -16,8 +17,6 @@ theorem runbits_succ : runbits + 1 = Ejbits 30 := by
   have : 1 ≤ Ejbits 30 := by exact_mod_cast (show (1:ℝˢ) ≤ Ejbits 30 by trop)
   unfold runbits; standardize with this
   exact Nat.sub_add_cancel this
-
-variable [Spectrum.WAPI]
 
 /-- Finite menu design. -/
 def Choreography (P : Hy Program → Prop) : Prop :=

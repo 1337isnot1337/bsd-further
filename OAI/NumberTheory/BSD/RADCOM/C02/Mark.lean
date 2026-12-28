@@ -166,7 +166,7 @@ class Loose (W : Web 𝓡) [Lat W] extends LooseData W where
     lmix I g (lstk I (fun _ => x)) = lstk I (fun _ => x)
   lmix_shift (I : Slots) {A : 𝓡} (g : I.GLQ) (x : W (I ▤ A)) (s : ℝ) :
     lmix I g (shift x s) = shift (lmix I g x) s :=
-    map_shift_of_isometry (lmix I g) (Isometry.of_dist_eq (dist_lmix I g)) rfl
+    Isometry.map_shift (.of_dist_eq (dist_lmix I g))
       (by simpa only [lstk_const, Web.ten_zero, Web.act_zero] using lmix_const I g (0 : W A))
       (by simpa only [lstk_const, zero_ten_anchor, act_anchor] using lmix_const I g (anchor 1 : W A)) x s
   lmix_only (I : Slots) {A : 𝓡} (g : I.GLQ) (i j : I) (hg : I.Single g i j)

@@ -59,10 +59,8 @@ lemma dist_act_eq : dist (g.act x) y = dist x (g.symm.act y) := by
 @[simp] lemma len_act : len (g.act x) = len x := by
   simpa using g.pair_act x (anchor 1)
 
-lemma act_shift : g.act (shift x t) = shift (g.act x) t := by
-  apply pair_ext
-  intro y
-  rw [← g.act_symm_act y, pair_act, pair_shift_left, pair_shift_left, pair_act, g.len_act]
+lemma act_shift : g.act (shift x t) = shift (g.act x) t :=
+  g.isometry_act.map_shift g.act_zero (g.act_anchor 1) x t
 
 lemma act_chord (r : I) : g.act (chord x x' r) = chord (g.act x) (g.act x') r :=
   g.isometry_act.map_chord ..
@@ -70,16 +68,12 @@ lemma act_chord (r : I) : g.act (chord x x' r) = chord (g.act x) (g.act x') r :=
 lemma act_halfChord : g.act (halfChord x x') = halfChord (g.act x) (g.act x') :=
   g.act_chord ..
 
-lemma act_dil [Conical G] : g.act (dil t x) = dil t (g.act x) := by
-  rcases le_total t 0 with ht | ht
-  · simp [dil_nonpos ht]
-  apply pair_ext
-  intro y
-  rw [← g.act_symm_act y, pair_act, pair_dil_left ht, pair_dil_left ht, pair_act]
+lemma act_dil [Conical G] : g.act (dil t x) = dil t (g.act x) :=
+  g.isometry_act.map_dil g.act_zero x t
 
 lemma act_cadd [Conical G] :
-    g.act (cadd x x') = cadd (g.act x) (g.act x') := by
-  rw [cadd, cadd, act_dil, act_halfChord]
+    g.act (cadd x x') = cadd (g.act x) (g.act x') :=
+  g.isometry_act.map_cadd g.act_zero x x'
 
 end Gate
 
@@ -160,11 +154,12 @@ lemma size_sq_tensor :
   simpa using pair_tensor x (anchor 1) y (anchor 1)
 
 lemma shift_tensor (t : ℝ) : shift (x ⊗ₑ y) t = shift x t ⊗ₑ shift y t := by
-  apply dist_eq_zero.mp
-  apply sq_eq_zero_iff.mp
-  rw [dist_sq_shift, dist_sq_tensor, dist_sq_shift_right, dist_sq_shift_right]
-  simp only [len_tensor, dist_self, len_shift, G.rate_eq, Reg.rate_prod]
-  ring
+  symm
+  apply eq_shift
+  · simp only [len_tensor, len_shift, G.rate_eq, Reg.rate_prod]
+    ring
+  · simp only [dist_sq_tensor, dist_sq_shift, dist_self, G.rate_eq, Reg.rate_prod]
+    exact le_of_eq (by ring)
 
 lemma chord_tensor (r : I) :
     chord (x ⊗ₑ y) (x' ⊗ₑ y') r = chord x x' r ⊗ₑ chord y y' r := by
@@ -184,13 +179,10 @@ lemma dil_tensor [Conical G] (t : ℝ) :
     dil t (x ⊗ₑ y) = dil t x ⊗ₑ dil t y := by
   rcases le_total t 0 with ht | ht
   · simp [dil_nonpos ht]
-  apply dist_eq_zero.mp
-  apply sq_eq_zero_iff.mp
-  have P : pair (dil t (x ⊗ₑ y)) (dil t x ⊗ₑ dil t y) =
-      t * (t * size x ^ 2 + t * size y ^ 2) := by
-    simp [pair_dil_left ht, pair_dil_right ht]
-  rw [pair, size_dil ht, mul_pow, size_sq_tensor, size_sq_tensor, size_dil ht, size_dil ht] at P
-  linarith
+  symm
+  apply eq_dil ht
+  · simp only [mul_pow, size_sq_tensor, size_dil ht]; ring
+  · simp only [pair_tensor, pair_dil_left ht, pair_self, size_sq_tensor]; ring
 
 lemma cadd_tensor [Conical G] :
     cadd (x ⊗ₑ y) (x' ⊗ₑ y') = cadd x x' ⊗ₑ cadd y y' := by

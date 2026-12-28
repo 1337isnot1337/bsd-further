@@ -102,17 +102,25 @@ theorem patch (hk : Safe K) {S : Set (AV F)} (fin : (cutBall K '' S).Finite)
     (h : ∀ v ∈ S, ∃ x ∈ K, ∃ r : ℝ, 0 < r ∧ ∀ y ∈ K, v (y - x) < r →
       ∀ w ∈ S, Twins K v w → P w y) :
     ∃ y ∈ K, ∀ v ∈ S, P v y := by
-  obtain ⟨t,mem,get,inj⟩ := samples fin
-  choose x hx r hr loc using fun v : t => h v (mem v.property)
-  obtain ⟨y,hy⟩ := weak (v := fun v : t => restr hk v) (by
-      intro v
-      obtain ⟨z,hz,nz,sm⟩ := live v (mem v.property)
-      exact ⟨⟨z,hz⟩,fun e => nz (congrArg Subtype.val e), sm.ne⟩)
-    (fun v w hn e => hn (Subtype.ext (inj v.property w.property ((twins_restr hk).mpr e))))
-    (fun v => ⟨x v,hx v⟩) r hr
-  refine ⟨y,y.property,fun v hv => ?_⟩
-  obtain ⟨u,hu,e⟩ := get hv
-  exact loc ⟨u,hu⟩ y y.property (hy _) v hv e.symm
+  -- Index weak approximation by the distinct cut balls.
+  let I := cutBall K '' S
+  let : Finite I := fin.to_subtype
+  choose v hv eq using fun i : I => i.property
+  choose x hx r hr loc using fun i => h (v i) (hv i)
+  have sep : Pairwise fun i j => ¬(restr hk (v i)).IsEquiv (restr hk (v j)) := by
+    intro i j ne e
+    apply ne
+    apply Subtype.ext
+    rw [← eq i, ← eq j]
+    exact (twins_restr hk).mpr e
+  obtain ⟨y, hy⟩ := weak (v := fun i => restr hk (v i)) (by
+      intro i
+      obtain ⟨z, hz, nz, sm⟩ := live (v i) (hv i)
+      exact ⟨⟨z, hz⟩, fun e => nz (congrArg Subtype.val e), sm.ne⟩)
+    sep (fun i => ⟨x i, hx i⟩) r hr
+  refine ⟨y, y.property, fun w hw => ?_⟩
+  let i : I := ⟨cutBall K w, Set.mem_image_of_mem _ hw⟩
+  exact loc i y y.property (hy i) w hw (eq i)
 
 variable {G : Type*} [Group G] [MulSemiringAction G F]
 

@@ -16,13 +16,8 @@ variable {G : QGroup} {P Q R S : Profile G}
 /-- Open strict hypograph allowing negative heights. -/
 lemma Lsc.isOpen_under (h : P.Lsc) :
     IsOpen {p : Z G × ℝ | p.2 < P p.1} := by
-  rw [isOpen_iff_mem_nhds]
-  rintro p (hp : p.2 < P p.1)
-  obtain ⟨t, hp, hq⟩ := exists_between hp
-  filter_upwards [continuous_snd.continuousAt.eventually (gt_mem_nhds hp),
-    continuous_fst.continuousAt.eventually (h p.1 t hq)]
-    with q h₁ h₂
-  exact h₁.trans h₂
+  simp only [← not_le]
+  exact h.lowerSemicontinuous.isClosed_epigraph.isOpen_compl
 
 lemma mk_mem_closure_hypo {x : Z G} (h : 0 < P x) :
     (x, P x) ∈ closure P.hypo := by
@@ -110,41 +105,45 @@ lemma freq_slack (h : P ≪ₚ Q) (hl : Q.Lsc) :
 
 end CompactlyBelow
 
+private lemma R_mul_relative (x y : Z G) : x.R * (y * x⁻¹).R = y.R := by
+  rw [Z.R_mul, Z.R_inv, mul_left_comm, mul_inv_cancel₀ x.R_ne_zero, mul_one]
+
+/-- Divide by the first frequency. The coefficients now depend only on the relative position. -/
+lemma rect_iff_relative : P.Rect R S ↔
+    ∀ ⦃x y⦄, 0 < R x → 0 < S y →
+      R x + (y * x⁻¹).R * S y ≤ (y * x⁻¹).R * P (y * x⁻¹) := by
+  unfold Rect
+  refine forall_congr' fun x => forall_congr' fun y => ?_
+  conv_rhs =>
+    rw [← mul_le_mul_iff_right₀ x.R_pos, mul_add,
+      ← mul_assoc, R_mul_relative, ← mul_assoc, R_mul_relative]
+
 namespace Rect
 
 lemma rev (h : P.Rect R S) : P.rev.Rect S R := by
   intro x y hx hy
-  have hxy := h hy hx
-  rw [add_comm, show y * x⁻¹ = (x * y⁻¹)⁻¹ by simp, rev_inv,
-    ← mul_assoc, Z.R_mul, Z.R_inv]
-  rwa [show y.R * (x.R * y.R⁻¹) = x.R by rw [mul_left_comm,
-    mul_inv_cancel₀ y.R_ne_zero, mul_one]]
+  rw [add_comm, show y * x⁻¹ = (x * y⁻¹)⁻¹ by simp, rev_inv, ← mul_assoc, R_mul_relative]
+  exact h hy hx
 
 lemma rt (h : P.Rect R S) (z : Z G) : P.Rect (R.rt z) (S.rt z) := by
+  apply rect_iff_relative.mpr
   intro x y hx hy
-  suffices x.R * z⁻¹.R * R.rt z x + y.R * z⁻¹.R * S.rt z y
-      ≤ y.R * z⁻¹.R * P (y * x⁻¹) by
-    apply le_of_mul_le_mul_left _ z⁻¹.R_pos
-    convert this using 1 <;> first | rfl | ring
-  rw [← Z.R_mul, ← Z.R_mul, show y * x⁻¹ = (y*z⁻¹) * (x*z⁻¹)⁻¹ by group]
-  exact h hx hy
+  have he : y * z⁻¹ * (x * z⁻¹)⁻¹ = y * x⁻¹ := by
+    rw [mul_inv_rev, inv_inv, ← mul_assoc, inv_mul_cancel_right]
+  simpa only [rt_apply, he] using rect_iff_relative.mp h (x := x * z⁻¹) (y := y * z⁻¹) hx hy
 
 end Rect
 
 lemma CompactlyBelow.thin_rect (h : Q ≪ₚ P) (hl : P.Lsc) :
     ∃ δ > 0, ∀ ⦃z : Z G⦄ ⦃F : Profile G⦄, F.ThinAt z δ → P.Rect F (Q.rt z) := by
   obtain ⟨δ, hd, hd'⟩ := h.freq_slack hl
-  refine ⟨δ, hd, fun z F hF x y hx hy => ?_⟩
-  have hdxy : dist (y*z⁻¹) (y*x⁻¹) ≤ δ := by
+  refine ⟨δ, hd, fun z F hF => rect_iff_relative.mpr ?_⟩
+  intro x y hx hy
+  have hdxy : dist (y * z⁻¹) (y * x⁻¹) ≤ δ := by
     rw [dist_mul_left, dist_inv_inv, dist_comm]
     exact hF.dist_le hx
-  have hi :=
-    (hd' (x := y*z⁻¹) (y := y*x⁻¹) hy hdxy).2
-  have he : x.R * (y*x⁻¹).R = y.R := by
-    rw [Z.R_mul, Z.R_inv, mul_left_comm, mul_inv_cancel₀ x.R_ne_zero, mul_one]
-  have hh := mul_le_mul_of_nonneg_left hi x.R_pos.le
-  rw [mul_add, ← mul_assoc, he, ← mul_assoc, he] at hh
+  have gap := (hd' (x := y * z⁻¹) (y := y * x⁻¹) hy hdxy).2
   rw [rt_apply, add_comm]
-  exact le_trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hF.le _) x.R_pos.le)) hh
+  exact (add_le_add le_rfl (hF.le x)).trans gap
 
 end OAI.NumberTheory.BSD.RADCOM.Profile

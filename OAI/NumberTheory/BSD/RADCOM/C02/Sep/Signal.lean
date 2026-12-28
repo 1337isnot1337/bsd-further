@@ -36,20 +36,18 @@ lemma cloud_dist (x y : Plane) : dist (cloud 1 x) (cloud 1 y) = dist x y := by
 variable (f : Fare)
 
 lemma score_diagonal {X : Type} [Finite X] {V : View Site X} (hV : V.Separates)
-    {s} (hs : V.Score s) {T : X → ℚ} (x : I → X) (a b : Site)
+    {s} {T : X → ℚ} (x : I → X) (a b : Site)
     (rel : ∀ v i j, V.rel v (x i) (x j) ↔ (v = a ∨ v = b → i = j))
     (cov : ∀ l, T l ≠ 0 → l ∈ Set.range x)
     (col : ∀ i, T (x i) = 1) :
     f.price.score V s T = soft (dist a b) (fun i => ↑(s (x i))) := by
   let W := View.copies {a,b} (id : I → I)
   have hw : W.Separates := fun _ _ h => h a (by simp)
-  have ht : W.Score (s ∘ x) := .site a fun _ _ h => congrArg (s ∘ x) (h (by simp))
-  rw [Price.score_congr f.price hV hw hs ht (U := fun _ => 1) x id
+  rw [f.price.sc_match_sep hV hw (U := fun _ => 1) (t := s ∘ x) x id
     (by simp [rel, W, View.rel_copies]) cov (fun _ _ => ⟨_,rfl⟩) (fun _ => rfl) col]
   unfold W
-  rw [Price.score_ghz _ (by simp)]
+  rw [Price.ghz_score _ (by simp)]
   simp [width_pair]
-  congr! 1
 
 variable [Nonempty I]
 
@@ -70,7 +68,7 @@ private lemma w_signal (s : I → ℝ) :
   have hv : V.Separates := fun _ _ h => g.sep (fun p => h _ p rfl)
   change f.price.scoreReal V g.s (g.T ()) = _
   unfold Price.scoreReal
-  rw [f.score_diagonal hv (g.hs.map _) (fun i : I => (i,i)) (cloud 1 0) (cloud 1 f.z)]
+  rw [f.score_diagonal hv (fun i : I => (i,i)) (cloud 1 0) (cloud 1 f.z)]
   · rw [cloud_dist, dist_zero_left, soft_real (norm_pos_iff.mpr f.nz)]
     rfl
   · intro v i j

@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Knit
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Linearity
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Values
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Exterior products
@@ -163,7 +164,7 @@ end
 
 section
 
-variable [T.Laws] [Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 theorem Crosses.box_rawLex (h : F.Crosses G)
     (hf : G.All fun X => (F.tensR X).RawLex)
@@ -194,7 +195,7 @@ theorem crosses : F.Crosses G :=
 theorem box_linear [T.BasicLaws] : (F.box G).Linear :=
   h.crosses.box_linear h.linear_left
 
-variable [T.Laws] [Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 theorem box_rawLex : (F.box G).RawLex :=
   h.crosses.box_rawLex (fun _ hv => (h.fits_left hv).1.rawLex)
@@ -221,7 +222,7 @@ end Ready
 /-! ## Valuedness -/
 
 section
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem Joint.all (h : H.Joint F G) (hh : H.Lex)
     (hf : Cofinal F.supp F.dom) (hg : Cofinal G.supp G.dom)

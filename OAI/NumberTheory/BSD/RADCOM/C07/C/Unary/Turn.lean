@@ -63,7 +63,7 @@ theorem mono {D'} (sub : D' ⊆ D) : g.Turn D' F H G a where
       natural := fun hd he => h.iso.natural (sub hd) (sub he)
       isIso := fun hd => h.iso.isIso (sub hd) }
 
-variable [T.Laws] [Laws] [C.Linear KB]
+variable [T.Laws] [C.Linear KB]
   {F' H' : Pen T C} {G' : Pen T (UP u (fun _ => C))}
   {a' : HMat ℕ → ℕ → C.Arr}
 

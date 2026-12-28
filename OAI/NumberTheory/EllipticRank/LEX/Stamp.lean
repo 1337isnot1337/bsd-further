@@ -83,8 +83,6 @@ theorem four {motive : Test P Ω → Prop} (T : Test P Ω)
 @[simp] lemma retime_stamp (g) : (T.retime g).stamp a = T.stamp a :=
   retime_retime ..
 
-@[simp] lemma dil_stamp : (T.dil a).stamp b = T.stamp b := retime_stamp ..
-@[simp] lemma shift_stamp : (T.shift a).stamp b = T.stamp b := retime_stamp ..
 @[simp] lemma stamp_stamp : (T.stamp a).stamp b = T.stamp b := retime_stamp ..
 @[simp] lemma stamp_dil : (T.stamp a).dil b = T.stamp (b * a) := retime_retime ..
 

@@ -135,7 +135,7 @@ open scoped Matrix.Norms.Frobenius
 
 lemma factor_bound (n : ℕ) (hn : 0 < n) :
     basisFactor n ≤ exp (20 * (1 + log n)^2) := by
-  have hl := Divisor.log_nat_nonneg n
+  have hl := Real.log_natCast_nonneg n
   have hc : (Nat.clog 2 n : ℝ) ≤ 2 * (1 + log n) := by
     cases e : Nat.clog 2 n with
     | zero => simp only [Nat.cast_zero]; linarith

@@ -167,21 +167,12 @@ lemma SqBound.limit_memLp [l.NeBot] (hf : SqBound l μ f)
   exact (memLp_two_iff_integrable_sq hf.cont.aestronglyMeasurable).mpr
     (h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hb).1
 
-private lemma abs_sub_clip_le (t : ℝ) {R : ℝ} (hR : 0 < R) :
-    |t - max (-R) (min t R)| ≤ t ^ 2 / R := by
-  have tail (u : ℝ) : u - R ≤ u ^ 2 / R := by
-    rw [le_div_iff₀ hR]
-    nlinarith [sq_nonneg (u - R)]
-  have h0 := div_nonneg (sq_nonneg t) hR.le
-  rw [abs_sub_le_iff]
-  constructor
-  · rw [sub_le_comm]
-    exact le_max_of_le_right (le_min (sub_le_self _ h0) (sub_le_comm.mp (tail t)))
-  · rw [sub_le_iff_le_add]
-    refine max_le ?_ ((min_le_left _ _).trans (le_add_of_nonneg_left h0))
-    have lower := tail (-t)
-    rw [neg_sq] at lower
-    linarith only [lower]
+/-- For R > 0, the error of tR / (R + |t|) depends only on |t|. -/
+private lemma abs_sub_approx (t : ℝ) {R : ℝ} (hR : 0 < R) :
+    |t - t * R / (R + |t|)| = t ^ 2 / (R + |t|) := by
+  have hd : 0 < R + |t| := by positivity
+  rw [sub_div' hd.ne', mul_add, add_sub_cancel_left]
+  rw [abs_div, abs_of_pos hd, abs_mul, abs_abs, ← sq, sq_abs]
 
 lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
     Tendsto (fun i => ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν)) := by
@@ -191,14 +182,21 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
   have hn := h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hC
   have := h.finite
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨R, hR⟩ := exists_gt (max 0 (C / (ε / 3)))
-  obtain ⟨hR, hCε⟩ := max_lt_iff.mp hR
-  -- Clipping to [-R, R] costs at most the second moment divided by R.
-  let k (x) := max (-R) (min (f x) R)
-  have kc : Continuous k := continuous_const.max (hf.cont.min continuous_const)
-  have kb (x) : |k x| ≤ R :=
-    abs_le.mpr ⟨le_max_left _ _, max_le (neg_le_self_iff.mpr hR.le) (min_le_right _ _)⟩
-  have ke (x) : ‖f x - k x‖ ≤ f x ^ 2 / R := abs_sub_clip_le (f x) hR
+  obtain ⟨R, hR, hCε⟩ := exists_pos_lt_mul (by positivity : 0 < ε / 3) C
+  -- The denominator bounds |f x| for the test and R for the error.
+  let k (x) := f x * R / (R + |f x|)
+  have kc : Continuous k :=
+    (hf.cont.mul continuous_const).div (continuous_const.add hf.cont.abs) (fun _ => by positivity)
+  have kb (x) : |k x| ≤ R := by
+    have hd : 0 < R + |f x| := by positivity
+    unfold k
+    rw [abs_div, abs_of_pos hd, abs_mul, abs_of_pos hR]
+    rw [div_le_iff₀ hd, mul_comm]
+    exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hR.le) hR.le
+  have ke (x) : ‖f x - k x‖ ≤ f x ^ 2 / R := by
+    unfold k
+    rw [Real.norm_eq_abs, abs_sub_approx _ hR]
+    exact div_le_div_of_nonneg_left (sq_nonneg _) hR (le_add_of_nonneg_right (abs_nonneg _))
   have e (ρ : Measure α) [IsFiniteMeasure ρ]
       (hr : Integrable (fun x => f x ^ 2) ρ ∧ ∫ x, f x ^ 2 ∂ρ ≤ C) :
       dist (∫ x, f x ∂ρ) (∫ x, k x ∂ρ) < ε / 3 := by
@@ -207,8 +205,8 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
       (by norm_num)
     rw [dist_eq_norm, ← integral_sub fi ik]
     refine (norm_integral_le_of_norm_le (hr.1.div_const R) (Eventually.of_forall ke)).trans_lt ?_
-    rw [integral_div, div_lt_iff₀ hR]
-    exact hr.2.trans_lt ((div_lt_iff₀' (by positivity : 0 < ε / 3)).mp hCε)
+    rw [integral_div, div_lt_iff₀' hR]
+    exact hr.2.trans_lt hCε
   filter_upwards [h.eventually_finite,hC,
     Metric.tendsto_nhds.mp (h.integral kc kb) (ε / 3) (by positivity)] with i _ hi eb
   calc
@@ -227,8 +225,7 @@ lemma SqBound.exists [PolishSpace α] [BorelSpace α] {u : Ultrafilter ι} {c : 
   obtain ⟨C,hC⟩ := hf.bound
   refine exists_of_tight hm (fun _ hε => ?_)
   obtain ⟨e, _, he, he'⟩ := ENNReal.lt_iff_exists_real_btwn.mp hε
-  obtain ⟨b,hb⟩ := exists_gt (max 0 (C / e))
-  obtain ⟨hb,hb'⟩ := max_lt_iff.mp hb
+  obtain ⟨b, hb, hb'⟩ := exists_pos_lt_mul (ENNReal.ofReal_pos.mp he) C
   obtain ⟨K,hK,h⟩ := hk b
   refine ⟨_,hK,?_⟩
   filter_upwards [hm,hC,h] with i hi hr hk
@@ -241,7 +238,7 @@ lemma SqBound.exists [PolishSpace α] [BorelSpace α] {u : Ultrafilter ι} {c : 
       refine ENNReal.ofReal_le_ofReal ((mul_le_mul_iff_right₀ hb).mp ?_)
       exact (mul_meas_ge_le_integral_of_nonneg
         (Eventually.of_forall fun _ => sq_nonneg _) hr.1 b).trans
-          (hr.2.trans ((div_lt_iff₀ (ENNReal.ofReal_pos.mp he)).mp hb').le)
+          (hr.2.trans hb'.le)
     _ ≤ _ := he'.le
 
 end OAI.NumberTheory.BSD.RADCOM.WeakLimit

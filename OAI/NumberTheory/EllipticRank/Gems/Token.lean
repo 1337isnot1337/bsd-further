@@ -68,8 +68,6 @@ abbrev src (f : C.Fork) : SlotList C.Tok := .ofFamily f.arg
 
 abbrev shape (f : C.Fork) := f.src.bundle C.tokens
 
-abbrev ctx (f : C.Fork) := f.src.lot C.tokens
-
 /-- Both results. `false`: kernel. `true`: image. -/
 @[implicit_reducible]
 def child (f : C.Fork) (b : Bool) : C.Tok :=

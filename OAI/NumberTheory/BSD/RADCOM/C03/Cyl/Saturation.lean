@@ -100,10 +100,6 @@ variable [W.Strict] {X Y S T : W.G.Cut}
   rw [W.η.ob_mulT]
   exact Ob.cross_le_full hx hy
 
-@[wt] theorem Host.cyl (hx : W.Host A X) (hy : W.Host B Y) :
-    W.Host (A * B) (W.cyl A B X Y) :=
-  ⟨hx.bundle.mul hy.bundle, cyl_le hx.le hy.le⟩
-
 namespace Reg
 
 @[wt] theorem cyl (hx : W.Reg A X) (hy : W.Reg B Y) :

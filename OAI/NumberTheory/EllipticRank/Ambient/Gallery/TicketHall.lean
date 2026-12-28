@@ -11,21 +11,19 @@ open OAI.NumberTheory.RankCircuits Square
 
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
-variable [PrismAPI]
-
 namespace Run
 variable (z : Run) [z.toPlayhouse.OffBook]
 
 abbrev boat (p : Printing z.sheets) (k : Buoyant z.base) : Boat := ⟨z.plates p, k⟩
 
 /-- Target of hot semantic bridge. -/
-def Launch [Spectrum.WAPI] :=
+def Launch :=
   Provisions z.p → ∀ p : Printing z.sheets, z.Colored p → ∃ k, Fair (z.boat p k)
 
 end Run
 
 /-- Work packages assembled in endgame. -/
-structure Hall [Spectrum.WAPI] : Prop where
+structure Hall : Prop where
   regatta : Regatta
   span (z : Run) [z.toPlayhouse.OffBook] : z.Span
   guard (z : Run) [z.toPlayhouse.OffBook] : z.Guard

@@ -69,7 +69,7 @@ end Scaler
 end Pen
 
 namespace Tests.Tuned
-variable [T.Laws] [Pen.Laws] [C.Reg] [C.Linear KB] [C.Compatible KB]
+variable [T.Laws] [C.Reg] [C.Linear KB] [C.Compatible KB]
 variable {J : PSys} {Y : Tests T C} (h : Y.Tuned J P ν) {S : Finset Edge}
 include h
 

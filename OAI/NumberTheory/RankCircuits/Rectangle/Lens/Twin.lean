@@ -41,7 +41,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def SplitJoint (s t : Slot) (p : HPrime) :=
   ★[A := z.atlas p](A.SplitJoint s t)

@@ -53,61 +53,21 @@ theorem tr_split (A : QMat (ι ⊕ κ) (ι ⊕ κ)) : A.tr = A.top.left.tr + A.b
   rw [tr_of_rows h', Finset.sum_disjSum, tr_of_rows h.top.left, tr_of_rows h.bot.right]
   rfl
 
-theorem top_zero : (0 : QMat (ι ⊕ κ) γ).top = 0 := rfl
-
-theorem top_add (A B : QMat (ι ⊕ κ) γ) : (A + B).top = A.top + B.top := rfl
-
-theorem top_sub (A B : QMat (ι ⊕ κ) γ) : (A - B).top = A.top - B.top := rfl
-
-theorem top_neg (A : QMat (ι ⊕ κ) γ) : (-A).top = -A.top := rfl
-
-theorem top_smul (r : ℝ) (A : QMat (ι ⊕ κ) γ) : (r • A).top = r • A.top := rfl
-
 theorem top_mul (A : QMat (ι ⊕ κ) γ) (B : QMat γ δ) : (A * B).top = A.top * B := rfl
 
 theorem top_hcat (A : QMat (ι ⊕ κ) γ) (B : QMat (ι ⊕ κ) δ) : (hcat A B).top = hcat A.top B.top :=
   ext (by rintro i (j | j) <;> rfl)
-
-theorem bot_zero : (0 : QMat (ι ⊕ κ) γ).bot = 0 := rfl
-
-theorem bot_add (A B : QMat (ι ⊕ κ) γ) : (A + B).bot = A.bot + B.bot := rfl
-
-theorem bot_sub (A B : QMat (ι ⊕ κ) γ) : (A - B).bot = A.bot - B.bot := rfl
-
-theorem bot_neg (A : QMat (ι ⊕ κ) γ) : (-A).bot = -A.bot := rfl
-
-theorem bot_smul (r : ℝ) (A : QMat (ι ⊕ κ) γ) : (r • A).bot = r • A.bot := rfl
 
 theorem bot_mul (A : QMat (ι ⊕ κ) γ) (B : QMat γ δ) : (A * B).bot = A.bot * B := rfl
 
 theorem bot_hcat (A : QMat (ι ⊕ κ) γ) (B : QMat (ι ⊕ κ) δ) : (hcat A B).bot = hcat A.bot B.bot :=
   ext (by rintro i (j | j) <;> rfl)
 
-theorem left_zero : (0 : QMat γ (ι ⊕ κ)).left = 0 := rfl
-
-theorem left_add (A B : QMat γ (ι ⊕ κ)) : (A + B).left = A.left + B.left := rfl
-
-theorem left_sub (A B : QMat γ (ι ⊕ κ)) : (A - B).left = A.left - B.left := rfl
-
-theorem left_neg (A : QMat γ (ι ⊕ κ)) : (-A).left = -A.left := rfl
-
-theorem left_smul (r : ℝ) (A : QMat γ (ι ⊕ κ)) : (r • A).left = r • A.left := rfl
-
 theorem left_mul (A : QMat δ γ) (B : QMat γ (ι ⊕ κ)) : (A * B).left = A * B.left := rfl
 
 theorem left_vcat (A : QMat γ (ι ⊕ κ)) (B : QMat δ (ι ⊕ κ))
     : (vcat A B).left = vcat A.left B.left :=
   ext (by rintro (i | i) j <;> rfl)
-
-theorem right_zero : (0 : QMat γ (ι ⊕ κ)).right = 0 := rfl
-
-theorem right_add (A B : QMat γ (ι ⊕ κ)) : (A + B).right = A.right + B.right := rfl
-
-theorem right_sub (A B : QMat γ (ι ⊕ κ)) : (A - B).right = A.right - B.right := rfl
-
-theorem right_neg (A : QMat γ (ι ⊕ κ)) : (-A).right = -A.right := rfl
-
-theorem right_smul (r : ℝ) (A : QMat γ (ι ⊕ κ)) : (r • A).right = r • A.right := rfl
 
 theorem right_mul (A : QMat δ γ) (B : QMat γ (ι ⊕ κ)) : (A * B).right = A * B.right := rfl
 

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cover
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Propagation and anchors
@@ -56,21 +57,21 @@ variable {F G H : Pen T C} {a b : HMat ℕ → C.Arr}
 
 namespace HomOn
 
-theorem eq_down [Laws] (ha : F.HomOn G a D) (hb : F.HomOn G b D)
+theorem eq_down (ha : F.HomOn G a D) (hb : F.HomOn G b D)
     (hg : G.Lex) (hd : D ⊆ G.dom) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v)
     (he : a v = b v) : a u = b u := by
   refine hg.map_ext (hd hu) (hd hv) hle (ha.on hu) (hb.on hu) ?_
   intro s hs
   rw [ha.natural hu hv hs, he, hb.natural hu hv hs]
 
-theorem eq_up [Steps] (ha : F.HomOn G a D) (hb : F.HomOn G b D)
+theorem eq_up (ha : F.HomOn G a D) (hb : F.HomOn G b D)
     (hf : F.Ex) (hd : D ⊆ F.dom) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v)
     (he : a u = b u) : a v = b v := by
   refine hf.ext_map (hd hu) (hd hv) hle (ha.on hv) (hb.on hv) ?_
   intro s hs
   rw [← ha.natural hu hv hs, he, hb.natural hu hv hs]
 
-theorem mono_down [Laws] (ha : F.HomOn G a D)
+theorem mono_down (ha : F.HomOn G a D)
     (hf : F.Lex) (hd : D ⊆ F.dom) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v)
     (hm : (a v).Mono) : (a u).Mono := by
   rw [Arr.mono_iff, ha.src hu]
@@ -81,7 +82,7 @@ theorem mono_down [Laws] (ha : F.HomOn G a D)
   · rw [ha.src hv]; exact map_mem ..
   · rw [← ha.natural_apply hu hv hs, he, map_zero]
 
-theorem epi_up [Steps] (ha : F.HomOn G a D)
+theorem epi_up (ha : F.HomOn G a D)
     (hg : G.Ex) (hd : D ⊆ G.dom) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v)
     (he : (a u).Epi) : (a v).Epi := by
   refine le_antisymm (Arr.im_le_full _) ?_
@@ -95,8 +96,6 @@ theorem epi_up [Steps] (ha : F.HomOn G a D)
   obtain ⟨z, _, ez⟩ := he.surj hx'
   rw [← ez, ha.natural_apply hu hv (hm i)]
   exact Arr.mem_im.mpr ⟨_, by rw [ha.src hv]; exact map_mem .., rfl⟩
-
-variable [Laws]
 
 /-- If `a` is mono at `2v-u`, image membership at `u` is detected by
 mapping to `v`. -/
@@ -195,8 +194,7 @@ theorem all_mono (ha : F.HomOn G a D)
   obtain ⟨v, hv, hle, hm⟩ := hm u hu
   exact ha.mono_down hf hd hu hv hle hm
 
-omit [Laws] in
-theorem all_epi [Steps] (ha : F.HomOn G a D)
+theorem all_epi (ha : F.HomOn G a D)
     (hg : G.Ex) (hd : D ⊆ G.dom)
     (he : ∀ u ∈ D, ∃ v ∈ D, v ≤ u ∧ (a v).Epi) :
     ∀ u ∈ D, (a u).Epi := by
@@ -249,8 +247,6 @@ theorem shortExact_of_grid (ha : F.HomOn G a D) (hb : G.HomOn H b D)
     hb.epi_up hh (hd.trans Set.inter_subset_right) (hE.subset_hull hw) hu hle (hi w hw).epi⟩
 
 end HomOn
-
-variable [Laws]
 
 namespace Hom
 

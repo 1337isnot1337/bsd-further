@@ -181,11 +181,6 @@ def val (U : C.Zone A) : U.obj.El s → C.Pin s A :=
 @[simp] theorem val_view (U : C.Zone A) (p : C.Pin s A) (h : p ∈ₕ U.obj.num) :
     U.val (U.obj.view p h) = p := rfl
 
-@[legal] theorem legal_val : Legal (@val G kx C s) := by
-  legal_intro I A hA U hU x hx
-  obtain ⟨p,hp,k,rfl⟩ := Obj.plot_el hx
-  simpa only [val_view]
-
 variable (U : C.Zone A)
 
 @[simp] theorem val_mem (x : U.obj.El s) : U.val x ∈ₕ U := by

@@ -6,7 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
 /-!
 # Witness diagrams for flattened limits
 
-`flatFamily` provides the operations. Only Here on systems, FreeUl, Small.
+`flatFamily` uses the `Here` and smallness assumptions alone. Both the inner
+and outer ultrafilters may be arbitrary.
 For the vertical claim, in particular, no extra core action axioms:
 this propagation just flattens presentations literally.
 (For using nonliteral final results, we can apply pack

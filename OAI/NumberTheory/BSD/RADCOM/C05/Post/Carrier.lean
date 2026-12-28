@@ -52,9 +52,6 @@ theorem freeze_empty : l.freeze ∅ H = l.shift H := by simp [freeze, shift]
 @[simp]
 theorem shift_zero : l.shift 0 = l := by simp [shift]
 
-theorem freeze_freeze : (l.freeze F H).freeze G K = l.freeze (F ∪ G) (H + K) := by
-  simp [freeze, Finset.union_assoc, add_assoc]
-
 theorem shift_shift : (l.shift H).shift K = l.shift (H + K) := by simp [shift, add_assoc]
 
 /-- One-lane carrier. -/

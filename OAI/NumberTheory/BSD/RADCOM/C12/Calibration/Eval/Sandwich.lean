@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Koszul
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
 
 /-! Sandwiching slopes at arbitrary widths from bounds at signed
 scalar diagonal widths. -/
@@ -35,10 +36,10 @@ structure Sandwich (W : Coh) [W.C.Linear KB] (H : Ultrafilter κ) (F : κ → Pe
 
 namespace Sandwich
 
-variable {S : Finset ℕ} {u v : HMat ℕ} [Steps]
+variable {S : Finset ℕ} {u v : HMat ℕ}
 
 lemma exists_endpoint (hu : u.Width S) : ∃ m, u ≤ endpoint S m := by
-  obtain ⟨q,hq,h⟩ := Steps.bound hu.on
+  obtain ⟨q,hq,h⟩ := HMat.bound_diag hu.on
   obtain ⟨n,hn⟩ := exists_nat_gt q
   refine ⟨n,h.trans ?_⟩
   rw [endpoint, ← Nat.cast_smul_eq_nsmul ℚ]
@@ -52,7 +53,7 @@ include h
 
 lemma upper (hu : u.Width S) (hv : v.Width S) (le : u ≤ v) (b : ℝ) :
     ∀ᶠ k in H, (W.slope ((F k).obj v)).Upper b → (W.slope ((F k).obj u)).Upper b := by
-  refine Steps.walk
+  refine HMat.Width.walk
     (P := fun v => ∀ᶠ k in H, (W.slope ((F k).obj v)).Upper b → (W.slope ((F k).obj u)).Upper b)
     hu hv le zero_lt_one (.of_forall fun _ g => g) ?_
   intro x d hx hd step _ _ _ ih
@@ -68,7 +69,7 @@ lemma upper (hu : u.Width S) (hv : v.Width S) (le : u ≤ v) (b : ℝ) :
 
 lemma lower (hu : u.Width S) (hv : v.Width S) (le : u ≤ v) (b : ℝ) :
     ∀ᶠ k in H, (W.slope ((F k).obj u)).Lower b → (W.slope ((F k).obj v)).Lower b := by
-  refine Steps.walk
+  refine HMat.Width.walk
     (P := fun v => ∀ᶠ k in H, (W.slope ((F k).obj u)).Lower b → (W.slope ((F k).obj v)).Lower b)
     hu hv le zero_lt_one (.of_forall fun _ g => g) ?_
   intro x d hx hd step _ _ _ ih

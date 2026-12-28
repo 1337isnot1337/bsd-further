@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Gauge
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Total
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Hasse
+import OAI.NumberTheory.RankCircuits.LT.Kernel.Floor
 
 @[expose] public section
 noncomputable section
@@ -76,7 +77,6 @@ theorem trace
   · exact (s.missing a f h m).1
 
 theorem compare_contribution
-    [CFT.Global]
     {a : ℝ} (ground : FloorAt E a) (further : FloorAt F (t.d * a))
     {A B} (matchup : t.Matches A B)
     {f : C_c(GL2 (Ade E), ℂ)} {g : C_c(GL2 (Ade F), ℂ)}
@@ -112,9 +112,14 @@ end Side
 
 open Side
 
-theorem law [GroundFloor] [CFT.Global] : Law := by
-  constructor
-  intro F E _ _ _ _ t A B f g a ha matchup hf hg levelUp levelDown escUp escDown
+/-- Geometric comparison law (under escape of nonelliptic terms). -/
+theorem law
+    {t : Flight F E} {A : Amp (GL2 (Ade E))} {B : Amp (GL2 (Ade F))} {f : GL2 (Ade E) → ℂ}
+    {g : GL2 (Ade F) → ℂ} {a : ℝ} (ha : 0 < a) (matchup : t.Matches A B) (hf : A.Has f)
+    (hg : B.Has g) (levelUp : Ade.rightLevel E A) (levelDown : Ade.rightLevel F B)
+    (escUp : ∀ x, f x ≠ 0 → Escapes (t.castUp x))
+    (escDown : ∀ x, g x ≠ 0 → Escapes (t.castDown x)) :
+    Kernel.tr (t.d * a) id g = t.d * Kernel.tr a (GL2.map (Ade.map t.job)) f := by
   let f' : C_c(_, ℂ) := ⟨⟨f, hf.cont⟩, hf.compact⟩
   let g' : C_c(_, ℂ) := ⟨⟨g, hg.cont⟩, hg.compact⟩
   have lf : Leveled f' := leveled hf levelUp

@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Graph
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Tight
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Sat
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 
 /-!
@@ -16,6 +15,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 
 set_option linter.unusedSectionVars false
 
+public section
 namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
@@ -25,8 +25,6 @@ variable {F : W.Strong V} {L : Joint U V D}
 
 open Sheet.Arr
 
-variable [Pack.Laws F L] [Graph.Laws F L] [Tight.Laws F L]
-variable [Same.Laws F L]
 variable {I : Type} {P P' : I → Pack F L} {Q R : Pack F L}
 
 private theorem graph_sum {f : I → D.G.Arr}
@@ -45,32 +43,32 @@ private theorem sumAll {X Y} {f : I → D.G.Arr}
     Q.Graph R (X.sumAll Y f) := by
   rw [← x, ← y]; exact graph_sum h _
 
-private theorem diag (h : Stable t P Q) (k : Stable t' P' R)
-    {f : I → D.G.Arr} (g : ∀ i, (P i).Graph (P' i) (f i)) :
+public theorem Stable.diag {f : I → D.G.Arr} (h : Stable t P Q) (k : Stable t' P' R)
+    (g : ∀ i, (P i).Graph (P' i) (f i)) :
     Q.Graph R (t.diag t' f) :=
   sumAll h.total k.total fun i => (k.inc i).comp ((g i).comp (h.pr i))
 
-private theorem lift (h : Stable t P Q) {f : I → D.G.Arr}
+public theorem Stable.lift {f : I → D.G.Arr} (h : Stable t P Q)
     (g : ∀ i, R.Graph (P i) (f i)) : R.Graph Q (t.lift R.base f) :=
   sumAll rfl h.total fun i => (h.inc i).comp (g i)
 
-private theorem desc (h : Stable t P Q) {f : I → D.G.Arr}
+public theorem Stable.desc {f : I → D.G.Arr} (h : Stable t P Q)
     (g : ∀ i, (P i).Graph R (f i)) : Q.Graph R (t.desc R.base f) :=
   sumAll h.total rfl fun i => (g i).comp (h.pr i)
 
-private theorem tgt_eq (h : Stable t P Q) :
+public theorem Stable.tgt (h : Stable t P Q) :
     Q.tgt = D.total t (fun i => (P i).tgt) :=
   h.stable.total_eq.symm
 
-private theorem unique (h : Stable t P Q) (k : Stable t P R) : Q.Same R := by
-  refine ⟨(tgt_eq h).trans (tgt_eq k).symm,?_⟩
+public theorem Stable.unique (h : Stable t P Q) (k : Stable t P R) : Q.Same R := by
+  refine ⟨(Stable.tgt h).trans (Stable.tgt k).symm, ?_⟩
   rw [h.total,← t.diag_id]
-  exact diag h k fun i => by rw [← h.part i]; exact .id _
+  exact Stable.diag h k fun i => by rw [← h.part i]; exact .id _
 
 end Ops
 
-private theorem price_box [Fintype I] {t : D.G.Stack I} (h : Stable t P Q)
-    {x : I → D.G.Cut} {u : I → ℝ} (p : ∀ i, (P i).Price (x i) (u i)) :
+public theorem Stable.price_box [Fintype I] {t : D.G.Stack I} {x : I → D.G.Cut} {u : I → ℝ}
+    (h : Stable t P Q) (p : ∀ i, (P i).Price (x i) (u i)) :
     Q.Price (t.box x) (∑ i, u i) := by
   classical
   let b (s : Finset I) i := if i ∈ s then x i else ⊥
@@ -96,10 +94,10 @@ private theorem box [Finite I] {t : D.G.Stack I} (h : Stable t P Q)
     {x : I → D.G.Cut} (w : ∀ i, (P i).Wit (x i)) :
     Q.Wit (t.box x) := by
   let := Fintype.ofFinite I
-  exact (price_box h (fun i => (w i).price)).wit (h.stable.deg_box fun i => (w i).reg).le
+  exact (Stable.price_box h (fun i => (w i).price)).wit (h.stable.deg_box fun i => (w i).reg).le
 
-private theorem box_iff [Finite I] {t : D.G.Stack I} (h : Stable t P Q)
-    {x : I → D.G.Cut} (hx : ∀ i, x i ≤ (t.part i).full) :
+public theorem Stable.box_iff [Finite I] {t : D.G.Stack I} {x : I → D.G.Cut}
+    (h : Stable t P Q) (hx : ∀ i, x i ≤ (t.part i).full) :
     Q.Wit (t.box x) ↔ ∀ i, (P i).Wit (x i) := by
   classical
   let := Fintype.ofFinite I
@@ -124,20 +122,12 @@ private theorem box_iff [Finite I] {t : D.G.Stack I} (h : Stable t P Q)
   exact add_le_add (D.deg_full _).le (add_le_add le_rfl (Finset.sum_congr rfl
     (fun j hj => by rw [yj j (Finset.mem_erase.mp hj).1])).le)
 
-public theorem lawsStable : Stable.Laws F L where
-  tgt := tgt_eq
-  unique := unique
-  congr h e e' :=
-    ⟨e'.base.symm.trans h.total, fun i => (e i).base.symm.trans (h.part i),
+public theorem Stable.congr {I : Type} [Finite I] {P P' : I → Pack F L} {t Q Q'}
+    (h : Stable t P Q) (e : (∀ i, (P i).Same (P' i))) (e' : Q.Same Q') :
+    Stable t P' Q' :=
+  ⟨e'.base.symm.trans h.total, fun i => (e i).base.symm.trans (h.part i),
       fun i => (e i).graph_congr e' (h.inc i),
       fun i => e'.graph_congr (e i) (h.pr i)⟩
-  lift h := lift h
-  desc h := desc h
-  diag h k := diag h k
-  price_box h := price_box h
-  box_iff h := box_iff h
-
-variable [Sat.Laws F L] [NL.Laws F L] [Isom.Laws F L]
 
 private theorem exists_stable_fin (n : ℕ) (p : Fin n → Pack F L) :
     ∃ (t : D.G.Stack (Fin n)) (Q : Pack F L), Stable t p Q ∧ ((∀ i, (p i).NL) → Q.NL) := by
@@ -184,12 +174,34 @@ private theorem total_spec [Finite I] (s : D.G.Stack I) (he : ∀ i, (P i).base 
     · rw [← a.on.tgt,he]; wt
     · rw [t.pr_compare s e]; exact h.pr i
 
-public theorem lawsTotal : Total.Laws F L where
-  stable_total t _ h := (total_spec t h).1
-  nl_total t _ h := (total_spec t h).2
-  stable_amp P _ p h := (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).1
-  tgt_amp P _ p h := tgt_eq (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).1
-  base_amp P _ p h := (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).1.total
-  amp {P _} n p h := (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).2 (fun _ => n)
+public theorem Total.stable_total {I : Type} [Finite I] (t : D.G.Stack I) {P : I → Pack F L}
+    (h : (∀ i, (P i).base = t.part i)) :
+    Stable t P (total t P) := (total_spec t h).1
+
+public theorem Total.nl_total {I : Type} [Finite I] (t : D.G.Stack I) {P : I → Pack F L}
+    (h : (∀ i, (P i).base = t.part i)) :
+    (∀ i, (P i).NL) → (total t P).NL := (total_spec t h).2
+
+public theorem Total.stable_amp (P : Pack F L) {X : D.G.Ob} (p : X.Col) (h : P.base = X) :
+    Stable p.stack (fun _ => P) (P.amp p) :=
+  (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).1
+
+public theorem Total.tgt_amp (P : Pack F L) {X : D.G.Ob} (p : X.Col) (h : P.base = X) :
+    (P.amp p).tgt = D.amp p P.tgt :=
+  Stable.tgt (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).1
+
+public theorem Total.base_amp (P : Pack F L) {X : D.G.Ob} (p : X.Col) (h : P.base = X) :
+    (P.amp p).base = p.total :=
+  (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).1.total
+
+public theorem Total.amp {P : Pack F L} {X : D.G.Ob} (n : P.NL) (p : X.Col) (h : P.base = X) :
+    (P.amp p).NL :=
+  (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).2 (fun _ => n)
+
+export Total (stable_total nl_total stable_amp tgt_amp base_amp)
+
+namespace NL
+export Total (amp)
+end NL
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

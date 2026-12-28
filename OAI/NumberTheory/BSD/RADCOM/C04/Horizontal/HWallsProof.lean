@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.WallDomain
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
+import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ActBasic
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
@@ -116,7 +116,6 @@ private lemma isDet (act : HorizontalActs E X d)
 end Abstract
 
 variable (W : Coh) [W.Coords] (E : Curve) (a : Color) (s : Finset ℕ) {q : Nat.Primes} {b : ℝ}
-variable [WallGeometry]
 
 private lemma coverFamily (hq : E.Good q) (hb : 0 ≤ b)
     {A : HMat ℕ} (hA : A.PD s)
@@ -131,7 +130,7 @@ private lemma coverFamily (hq : E.Good q) (hb : 0 ≤ b)
     (e := fun i => r i • v.sq) (t := fun i => wall E a v (P i) (r i))
     hq hb hA (by simpa using hA) sub .one
     (fun i => hv.adm ((a.curve E).dyadic_le_tors (P i).property) (hr i))
-    (fun x _ => WallGeometry.imgLEAt_cover E x b hq hv.integral hv.cols hv.ne
+    (fun x _ => imgLEAt_cover E x b hq hv.integral hv.cols
       (fun i => (P i).property) (mt Subtype.ext hP) hr hA res)
   rw [sub_zero, W.actAt_one E q hb hA, im_id,
     W.part_zone_top ((W.place q).local_red hb _) le_rfl,
@@ -174,13 +173,13 @@ private lemma covers_generic : covers a s (W.act E) := by
   exact (f.copair g (W.extended _)).epi (W.extended _) one_pos
     (covers_local W E a s hq zero_le_one hA hp hz alt)
 
-private lemma det_generic :
+public theorem hwalls_det :
     (W.hwalls E a s).IsDet (horizontal a s) (Length.loc W.G) s 1 :=
   isDet (W.hActs E) (covers_generic W E a s) _ _ (fun _ => trivial) fun h => by
     rw [one_mul]
     exact W.r_horiz E h
 
-private lemma det_local (hq : E.Good q) (hb : 0 ≤ b) :
+public theorem hwallsAt_det (hq : E.Good q) (hb : 0 ≤ b) :
     (W.hwallsAt E a s q b).IsDet (horizontal a s) W.charge.loc s b :=
   isDet (W.hActsAt E q hb) (covers_local W E a s hq hb) _ _
     (fun _ => ((W.place q).tor_red hb _).strict) fun h => by
@@ -188,33 +187,28 @@ private lemma det_local (hq : E.Good q) (hb : 0 ≤ b) :
       rw [(W.place q).d_red hb (W.neutral_horiz E h).bundle,
         W.place_weight, one_mul, W.r_horiz E h]
 
-variable [WallDetTheory]
+variable {a s} {A : HMat ℕ} {v : QRow ℕ} {j : (a.curve E).Point KB} {r : ℚ}
 
-private lemma wall_mono_local {A : HMat ℕ} {v : QRow ℕ} {j : (a.curve E).Point KB} {r : ℚ}
-    (hq : E.Good q) (hb : 0 ≤ b) (h : A.PD s) (hv : v.HorizontalRay a s)
+public theorem act_wall_mono (h : A.PD s) (hv : v.HorizontalRay a s)
     (hj : j ∈ (a.curve E).dyadic) (hr : 0 ≤ r) :
+    (W.act E A (A + r • v.sq) (wall E a v j r)).Mono := by
+  have := (W.hwalls_det E a s).mono (horizontal_on a s) h.width (step_mk ⟨j,hj⟩ hv hr)
+  rwa [W.hwalls_d_mk E a s _ v r h] at this
+
+public theorem actAt_wall_mono (hq : E.Good q) (hb : 0 ≤ b) (h : A.PD s)
+    (hv : v.HorizontalRay a s) (hj : j ∈ (a.curve E).dyadic) (hr : 0 ≤ r) :
     (W.actAt E q b A (A + r • v.sq) (wall E a v j r)).Mono := by
-  have := (det_local W E a s hq hb).mono (horizontal_on a s) h.width
+  have := (W.hwallsAt_det E a s hq hb).mono (horizontal_on a s) h.width
     (step_mk ⟨j,hj⟩ hv hr)
   rwa [W.hwallsAt_d_mk E a s q b _ v r h] at this
 
-public theorem hwallsAPI : HWallsAPI where
-  hwalls_det W _ E a s := det_generic W E a s
-  hwallsAt_det W _ E a s := det_local W E a s
-  act_wall_mono := by
-    intro W _ E a s A v j r h hv hj hr
-    have := (det_generic W E a s).mono (horizontal_on a s) h.width
-      (step_mk ⟨j,hj⟩ hv hr)
-    rwa [W.hwalls_d_mk E a s _ v r h] at this
-  actAt_wall_mono := by
-    intro W _ E a s A v j r q b
-    exact wall_mono_local W E a s
-  spec_act_wall_im := by
-    intro W _ E a s A v j r q b hq hb h hv hj hr
-    have mono := wall_mono_local W E a s hq hb h hv hj hr
-    have spec := W.spec_act q hb h (hv.add_pd h hr) (m := wall E a v j r)
-      (by rw [add_sub_cancel_left]; exact hv.adm ((a.curve E).dyadic_le_tors hj) hr)
-    have e := spec.spec_map_of_mono (W.extended _) mono le_rfl
-    rwa [(W.place q).spec_full hb spec.left, map_full (by simp), map_full (by simp)] at e
+public theorem spec_act_wall_im (hq : E.Good q) (hb : 0 ≤ b) (h : A.PD s)
+    (hv : v.HorizontalRay a s) (hj : j ∈ (a.curve E).dyadic) (hr : 0 ≤ r) :
+    (W.place q).spec b (W.horiz E (A + r • v.sq)) (W.act E A (A + r • v.sq) (wall E a v j r)).im
+      = (W.actAt E q b A (A + r • v.sq) (wall E a v j r)).im := by
+  have spec := W.spec_act q hb h (hv.add_pd h hr) (m := wall E a v j r)
+    (by rw [add_sub_cancel_left]; exact hv.adm ((a.curve E).dyadic_le_tors hj) hr)
+  have e := spec.spec_map_of_mono (W.extended _) (W.actAt_wall_mono E hq hb h hv hj hr) le_rfl
+  rwa [(W.place q).spec_full hb spec.left, map_full (by simp), map_full (by simp)] at e
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

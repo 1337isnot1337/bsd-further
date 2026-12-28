@@ -107,18 +107,9 @@ public theorem paint_sound
   mono _ _ _ _ hx hy h := by
     rw [weigh_paint hm ht _ _ hx, weigh_paint hm ht _ _ hy]
     exact add_le_add_left (len_mono (F.paintLaws.mono _ _ _ _ hx hy h)) _
-  shift _ _ _ hx _ := by
-    rw [weigh_paint hm ht _ _ (hx.shift _), weigh_paint hm ht _ _ hx,
-      F.paintLaws.shift _ _ _ _ hx, len_shift, Lat.rate_one]
-    ring
   perm _ _ _ hx _ := by
     rw [weigh_paint hm ht _ _ (hx.perm _), weigh_paint hm ht _ _ hx,
       F.paintLaws.perm _ _ _ _ _ hx, len_act]
-  axial _ _ _ hx := by
-    rw [weigh_paint hm ht _ _ hx]
-    unfold paintDist
-    rw [F.paintLaws.shift _ _ _ _ hx, F.paintLaws.units, dist_sq_shift, len_zero, Lat.rate_one]
-    ring
   double _ _ _ _ hx hy := by
     rw [weigh_paint hm ht _ _ (good_double hx hy), weigh_paint hm ht _ _ hx,
       weigh_paint hm ht _ _ hy, hd, Stamp.double,

@@ -4,8 +4,9 @@ public import OAI.NumberTheory.RankCircuits.XL.Classic.Debut
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Match
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Euler
 import OAI.NumberTheory.RankCircuits.XL.Classic.Live
+import OAI.NumberTheory.RankCircuits.XL.DL.Wind
 
-/-! Apply Sys.Euler to lead forms. -/
+/-! Apply the local constraints to lead forms. -/
 
 @[expose] public section
 noncomputable section
@@ -21,10 +22,10 @@ namespace Lead
 
 variable {A : Atlas} {N : ℕ} [NeZero N] {f : Music} {q : Primes}
 
-private theorem clause [Euler] (hf : Lead A N f) (ne : f ≠ 0) (hA : A.Pervasive) (q : Primes)
+private theorem clause (hf : Lead A N f) (ne : f ≠ 0) (hA : A.Pervasive) (q : Primes)
     : ∃ p, ∃ V : Gal.GRep p, A.Here q V ∧ Clause V (live p f) q := by
   obtain ⟨p, hq, o, V, irr, e⟩ := hA q
-  refine ⟨p, V, e q hq.symm, Euler.clause ?_ q hq.symm⟩
+  refine ⟨p, V, e q hq.symm, DL.clause ?_ q hq.symm⟩
   refine ⟨
     o,
     irr,
@@ -34,8 +35,6 @@ private theorem clause [Euler] (hf : Lead A N f) (ne : f ≠ 0) (hA : A.Pervasiv
   ⟩
   filter_upwards [hf.riff,e.traces] with l t a b
   rw [← hf.cusp.live_hec, t, live_int, a, Int.cast_smul_eq_zsmul]
-
-variable [Euler]
 
 theorem unram (hf : Lead A N f) (ne : f ≠ 0) (hA : A.Pervasive) (he : N.factorization q.val = 0)
     : A.good q ∧ Hec q f = (A.trace q : ℂ) • f := by

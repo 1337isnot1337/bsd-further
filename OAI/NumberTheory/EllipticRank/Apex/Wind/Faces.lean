@@ -89,9 +89,6 @@ theorem add {q : Mom ι} (hp : p ∈ K.cone) (hq : q ∈ K.cone) : p + q ∈ K.c
     rw [map_add]
     exact add_nonpos (facets_le hp _ hf) (facets_le hq _ hf)
 
-theorem cone_convex (K : Sector ι) : Convex ℝ K.cone := fun _ hp _ hq _ _ ha hb _ =>
-  add (smul ha hp) (smul hb hq)
-
 end Sector
 
 theorem interior_half {f : Face ι} (hf : f ≠ 0) (r : ℝ) : interior (f ⁻¹' Iic r) = f ⁻¹' Iio r := by

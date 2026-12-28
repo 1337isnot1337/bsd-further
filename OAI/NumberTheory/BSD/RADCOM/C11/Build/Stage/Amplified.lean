@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Mean
+import OAI.NumberTheory.BSD.RADCOM.C11.Power.Power
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Length
@@ -43,7 +44,7 @@ theorem cen_phase (q : I → UQuat)
 end
 
 variable
-  [C.Length] [C.Complete] [C.Rectangle] [C.Linear KB] [C.Biexact] [C.PureRects] [C.ProductLength]
+  [C.Length] [C.Complete] [C.Rectangle] [C.Linear KB] [C.Biexact]
   [Nonempty I]
   {s}
 
@@ -53,14 +54,16 @@ variable (h : s.Valid)
 include h
 
 theorem slices_amp : (s.fil.power I).Amp (s.slices B) (s.baseCol B).stack B.stack :=
-  (h.filters.valid.powerFacts.valid I).amp_spec (fun _ => rfl) B.part
+  (h.filters.valid.power I).amp_spec (fun _ => rfl) B.part
 
 theorem slices_col : (s.fil.power I).ColAmp (s.slices B) (s.baseCol B) B :=
-  (h.filters.valid.powerFacts.valid I).colAmp_toCol B
+  (h.filters.valid.power I).colAmp_toCol B
 
 theorem slices_chain : ∃ _ : LinearOrder (I → s.chain.ι), (s.slices B).Chain :=
-  let ⟨ord, hc⟩ := h.power_chain (I := I)
+  let ⟨ord, hc⟩ := s.fil_chain.chainable.power I
   ⟨ord, (h.slices_col B).chain hc⟩
+
+variable [C.ProductLength]
 
 theorem slices_mass (x)
     : len ((s.slices B).hi x) - len ((s.slices B).lo x) = Nat.card B.I * s.weight x := by
@@ -105,6 +108,8 @@ theorem filters_words (p) : ((s.plane.words.chart p).D (s.baseCol B)).Filters (s
 
 theorem filters_phase (q) : ((s.plane.phase q).D (s.baseCol B)).Filters (s.slices B) :=
   (h.filters_col B).map (· q)
+
+variable [C.PureRects]
 
 theorem total_unc : s.unc.words.ZeroTotal := by
   intro J _ _ _ p A

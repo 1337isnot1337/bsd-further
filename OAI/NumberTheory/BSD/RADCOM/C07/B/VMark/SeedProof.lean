@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Valid
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.ShorteningProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.MarkSteps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.Complete
@@ -40,7 +40,7 @@ private theorem wide : v.Wide y where
     rw [hh.map ha ha' hs]
     simpa using hm.map_cut ha.valid (ha'.valid.sub ha.valid) hs hx trivial B w g b
 
-private theorem upgrade [T.BasicLaws] [PacketRF.Shortening] (hq : v.q.Full y c K)
+private theorem upgrade [T.BasicLaws] (hq : v.q.Full y c K)
     : v.Strong y c K where
   full := hq
   pd := hh.toPD
@@ -68,13 +68,17 @@ end VMark
 
 namespace PacketRF
 
-public theorem vMarkSeed [Pen.Laws] [WallDetTheory] [Shortening] : VMarkSeed where
-  strong hq hm := by
-    refine VMark.upgrade ?_ hm hq
-    exact hm.laws.wallPencil hm.linear hm.cover
-      (hq.wall.markLex (WallDom.markClosed_rat _ (Finset.Subset.refl _)) (WallDom.markSteps_axes ..)
-        hm.laws hm.cover)
-      hq.wall
+public theorem Full.vmark_strong
+    {T : Tower} [T.Laws]
+    {h : Color} {W : Coh} [W.Coords]
+    {P : GoodSet} [W.RRegular P]
+    {q : PacketRF W P (h.curve T.E)} {s : Finset ℕ} {m : MarkMap T (W.R P)} {c K : ℝ}
+    (hq : q.Full s c K) (hm : q.Marked s m) : (q.vmark s m).Strong s c K := by
+  refine VMark.upgrade ?_ hm hq
+  exact hm.laws.wallPencil hm.linear hm.cover
+    (hq.wall.markLex (WallDom.markClosed_rat _ (Finset.Subset.refl _)) (WallDom.markSteps_axes ..)
+      hm.laws hm.cover)
+    hq.wall
 
 end PacketRF
 end OAI.NumberTheory.BSD.RADCOM

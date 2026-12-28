@@ -104,19 +104,14 @@ theorem centeredE_word
   rw [h.weight_Q]
   simp [centeredE, Euler.word, Finset.sum_sub_distrib]
 
-variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [Nonempty I]
-
-omit [DecidableEq I] in
-theorem power_chain : ∃ _ : LinearOrder (I → s.chain.ι), (s.fil.power I).Chain :=
-  h.filters.valid.powerFacts.chain s.fil_chain I
+variable [C.Ab] [C.Biexact] [C.ProductLength] [Nonempty I]
 
 omit [DecidableEq I] in
 theorem power_mass (x : I → s.chain.ι)
     : len ((s.fil.power I).hi x) - len ((s.fil.power I).lo x) = s.weight x := by
-  simp only [h.filters.valid.powerFacts.mass, fil_hi, fil_lo]
+  simp only [h.filters.valid.power_mass, fil_hi, fil_lo]
   rfl
 
-omit [C.PureRects] in
 theorem power_degree (x : I → s.chain.ι) (p : I → PProbe)
     : (s.plane.words.chart p).row.deg ((s.fil.power I).hi x)
         - (s.plane.words.chart p).row.deg ((s.fil.power I).lo x)

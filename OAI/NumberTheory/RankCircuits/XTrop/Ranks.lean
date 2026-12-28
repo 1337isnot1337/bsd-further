@@ -81,10 +81,7 @@ private def conflict (w : Wave) : Conflict :=
     xs.filterMap (fun c => if used &&& c.out != 0 then some c.force else none)
   ⟨pick w.weak, pick w.strict⟩
 
-/--
-Each Nat is the mask of scales yet to be assigned
-(including the present layer).
--/
+/-- Disjoint masks of scales, one per layer from largest to smallest. -/
 abbrev Layers := Array Nat
 
 private partial def build (cuts : Array Cut) (left : Nat) (out : Layers) : Except Conflict Layers :=
@@ -96,7 +93,7 @@ private partial def build (cuts : Array Cut) (left : Nat) (out : Layers) : Excep
     .ok (out.push left)
   else
     let top := left ^^^ b
-    build (cuts.filter (fun c => c.deps &&& top == 0)) b (out.push left)
+    build (cuts.filter (fun c => c.deps &&& top == 0)) b (out.push top)
 
 def solve (size : Nat) (active : Array Cut) : Except Conflict Layers :=
   build active (bit size - 1) #[]

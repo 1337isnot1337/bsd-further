@@ -294,14 +294,6 @@ variable (p : Packet)
 end
 
 section
-variable (p : Packet) (c : ℝ)
-
-@[simp] lemma b_scale : (p.scale c).b = (max 0 c) * p.b := by
-  induction p <;> simp [*, mul_add]
-
-end
-
-section
 variable (p : Packet) (y : Z G)
 
 @[simp] lemma q_rt : (p.rt y).q = p.q * y.s := by

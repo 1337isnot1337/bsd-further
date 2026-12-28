@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.Linarith
-import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Comparing integrals of antitone profiles
@@ -53,18 +52,6 @@ lemma lower (hf : Antitone f) (hab : a ≤ b) :
 lemma telescope (hf : Antitone f) (a b c : ℝ) :
     (∫ u in a..b, f u) + (∫ u in b..c, f u) = ∫ u in a..c, f u :=
   intervalIntegral.integral_add_adjacent_intervals hf.intervalIntegrable hf.intervalIntegrable
-
-/-- A right endpoint lower bound on each increment pays for the entire integral.
-The left endpoint bounds the integral from above. The gap between the two
-estimates is the length times the drop of f, so it disappears by bisection. -/
-theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
-    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → (y - x) * f y ≤ ℓ y - ℓ x) :
-    (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
-  have e := le_of_drop_bound (fun x => ℓ x - ∫ u in a..x, f u) f hab (by
-    intro x y hx hxy hy
-    linarith only [upper hf hxy, h x y hx hxy hy, telescope hf a x y])
-  rw [intervalIntegral.integral_same, sub_zero] at e
-  linarith only [e]
 
 /-- For an antitone function on an interval, the change in its integral
 from a fixed base point lies between the two endpoint rectangles. -/
@@ -157,6 +144,23 @@ theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
   rw [intervalIntegral.integral_sub (hf.mono sub).intervalIntegrable (hg.mono sub).intervalIntegrable]
   simp only [D, intervalIntegral.integral_same] at bound
   linarith only [bound]
+
+/-- If each increment of ℓ dominates the right endpoint rectangle, the total
+increment dominates the integral. For every mesh bound r > 0, quadrature
+bounds the integral minus the total increment by r times the drop of f. -/
+theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
+    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → (y - x) * f y ≤ ℓ y - ℓ x) :
+    (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨r, hr, small⟩ := exists_pos_mul_lt hε (f a - f b)
+  -- The right endpoint enters quadrature with a minus sign, so integrate 0 - f.
+  have step {x y : ℝ} (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) :
+      ℓ x - ℓ y ≤ (y - x) * (0 - f y) + 0 := by
+    simpa only [zero_sub, mul_neg, add_zero, neg_sub] using neg_le_neg (h x y hx hxy hy)
+  have bound := quadrature (f := fun _ => 0) (F := ℓ) antitoneOn_const
+    (hf.antitoneOn (Icc a b)) step (le_refl 0) hr le_rfl hab le_rfl
+  simp at bound
+  linarith only [bound, small]
 
 
 end OAI.NumberTheory.BSD.RADCOM.Darboux

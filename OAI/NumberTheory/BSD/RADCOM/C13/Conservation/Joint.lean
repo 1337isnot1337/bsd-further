@@ -49,7 +49,7 @@ theorem joint {N} (hn : Amp.Joint M B ta tw N) : Amp.Conserved M ta tw (B.cutDeg
 end Run
 
 public theorem RawSeq.strong
-    [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
+    [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
     (h : RawSeq M B ta tw Q ν P) (k : EnergyOutput M B ν P) :
     Strong M B ta tw ν :=
   ⟨h.toAmbient, k.energy, (k.run h.toAmbient).joint⟩

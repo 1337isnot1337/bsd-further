@@ -70,11 +70,11 @@ class Collision : Prop where
     {g : Gadget W p G} {τ err : ℝ} (hτ : 1 / p.L ≤ τ) (good : g.Good τ)
     {Z : Sector W (p.Labels G)}
     (lodge : (g.lodge Z).Good v) (win : (g.lodge Z).WinPrice p v 0.1 (3 * τ) err)
-    : ∃ e : Fin p.d → ℤ,
-      IsEdge e
-        ∧ ∀ {α : Type} (b : g.book.Enc α) (digit : α → ℤ),
-          (∀ a, |(digit a : ℝ)| ≤ √p.P)
-            → Z.price v p.T (b.box * g.sep) (fun σ => g.out b (fun a => digit a • p.dotE e σ))
-              ≤ 10 * W.fee p.T g.sep g.X + 100 * τ + err
+    {B : ℕ} [NeZero B] (b : g.book.Enc (ZMod B))
+    (hb : B ≤ p.Pn) (lo : 4 ≤ Real.log B) :
+    ∃ e : Fin p.d → ℤ, IsEdge e ∧ ∀ k : ℤ, |k| ≤ p.Pn →
+      Z.price v p.T (b.box * g.sep)
+        (fun σ => g.out b (fun a => (a.val : ℤ) • (k • p.dotE e σ)))
+        ≤ 10 * W.fee p.T g.sep g.X + 100 * τ + err
 
 end OAI.NumberTheory.BSD.RADCOM.C14

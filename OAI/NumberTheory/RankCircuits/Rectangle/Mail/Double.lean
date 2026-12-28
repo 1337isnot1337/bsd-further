@@ -19,11 +19,11 @@ open NumberField WPrism
 open HX Params
 
 namespace Boat
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {A B : z.localMat p} {r : z.Pen p}
 
 /-- Like carry; now for the double hull. -/
-@[legal_def 3] def carry₂ (s p) (A : z.localMat p) :=
+@[legal_def 2] def carry₂ (s p) (A : z.localMat p) :=
   z.sail₂ s s p (z.poem s A)
 
 variable (hp : z.Has p) (hs : z.Live s)

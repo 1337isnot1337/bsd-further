@@ -260,8 +260,3 @@ def tame (n : ℕ) (g : GLoc p) : ZMod n := by
         ∀ x : QL p, x ^ n = (p : ℕ) → g x = via p (zeta n) ^ a.val * x
     else
       0
-
-/-- A Chebotarev interface: conjugates of Frobenii away from any finite set are dense. -/
-class Chebot : Prop where
-  often (g : GQ) (S : Set GQ) (h : S ∈ 𝓝 g) (n : ℕ)
-    : ∃ p : Nat.Primes, n < (p : ℕ) ∧ ∃ τ : GQ, τ * loc p (frob p) * τ⁻¹ ∈ S

@@ -15,7 +15,6 @@ open XCfg Spectrum Aperture XAperture Filter MeasureTheory
 variable {S : Scene} {ι : Type} [Fintype ι]
   {F : Type} [Field F] [NumberField F]
 
-section Width
 theorem weight_eq_mass (a : Chart S ι) (K : Sector ι) :
     chamberWeight (frame a) K.normals = K.mass := by
   have m := margin (frame a) K.normals K.zero_notMem_normals
@@ -32,7 +31,6 @@ theorem weight_eq_mass (a : Chart S ι) (K : Sector ι) :
   rw [show (fun x y : (frame a).E => Classical.propDecidable (x = y)) =
       (inferInstance : DecidableEq (EuclideanSpace ℝ ι)) from Subsingleton.elim ..]
   rfl
-end Width
 
 section Fresh
 variable (C : Costs S F) (a : Chart S ι) (K : Sector ι)
@@ -47,7 +45,7 @@ lemma sectorReady : (sectorReel C a K α).Ready :=
 /-- Fresh sector station, alphabet `α`. -/
 abbrev sectorStation : XStation C α := (sectorReady C a K α).box
 
-variable {C} [WAPI] {k : XKit C}
+variable {C} {k : XKit C}
 
 lemma sectorChamber (E : XEstate k) :
     Chamber (k.desk (sectorReady C a K α)) (frame a) K.normals :=

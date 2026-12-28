@@ -118,18 +118,14 @@ theorem cpull_shift
     (h : (L - M).Ready 0) (k : (P - Q).Ready 0) (hf : f.Additive) (hm : (M - Q.pull f).Ready 0)
     (hi : (translate t).comap ((M - Q.pull f).canon 0) = (M - Q.pull f).canon 0) (s : Y.Fn)
     : P.cpull f L 0 (P.shift Q (t ≫ f) s) = L.shift M t (P.cpull f L 0 s) := by
-  have hb := k.pull f hf.zero_comp
-  rw [pull_sub] at hb
-  have hl := (hb.symm.trans hm).trans h
-  have swap
-      : (M - L).canon 0 * (L - P.pull f).canon 0
-        = (M - Q.pull f).canon 0 * (Q.pull f - P.pull f).canon 0 := by
-    rw [← hl.canon_trans h.symm, hb.symm.canon_trans hm]
-  rw [cpull_def, cpull_def, shift_def', shift_def', map_mul, k.comap_canon f hf.zero_comp, pull_sub,
-    ← mul_assoc, ← hb.canon_trans hl, hm.canon_trans h, mul_assoc]
-  rw [← mul_assoc ((M - L).canon _), swap, mul_assoc ((M - Q.pull f).canon _) _ (f.comap s),
-    map_mul (translate t).comap, hi, ← comp_comap, ← hf.translate_comp, comp_comap, map_mul f.comap,
-    k.symm.comap_canon f hf.zero_comp, pull_sub]
+  -- Translation invariance lets us replace M by the pullback of Q.
+  have hQ := hm.trans h
+  have hQP : (Q.pull f - P.pull f).Ready 0 := k.symm.pull f hf.zero_comp
+  rw [← hQ.shift_eq hm hi]
+  -- Transport both changes of line across f. Only ordinary translation remains.
+  rw [shift_def', k.cpull_canon_mul (hQP.trans hQ) hf.zero_comp,
+    ← k.symm.cpull_canon_mul hQ hf.zero_comp]
+  rw [cpull_def, cpull_def, shift_canon_mul, ← comp_comap, ← comp_comap, hf.translate_comp]
 
 end Ready
 

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Scale
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.DegDefs
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTail
 
 /-!
 # Comparing intervals at conditioning scale
@@ -112,27 +113,7 @@ theorem floor_of_bound
 
 variable {σ τ : SLaw} {t s : ℝ} {a b : ℕ → L}
 
-open MeasureTheory Filter Set
-
-private theorem tail_approx (τ : SLaw) (t : ℝ) {ε : ℝ} (hε : 0 < ε)
-    : ∃ s < t, τ.μ.real (Ici s) - τ.μ.real (Ici t) ≤ ε := by
-  obtain ⟨w, hw, hlt, lim⟩ := exists_seq_strictMono_tendsto t
-  have eq : (⋂ n, Ici (w n)) = Ici t := by
-    ext z
-    rw [mem_iInter]
-    exact ⟨fun hz => le_of_tendsto' lim hz, fun hz n => (hlt n).le.trans hz⟩
-  have lim' :=
-    tendsto_measure_iInter_atTop (μ := τ.μ)
-      (s := fun n => Ici (w n))
-      (fun _ => measurableSet_Ici.nullMeasurableSet)
-      (fun _ _ le => Ici_subset_Ici.mpr (hw.monotone le))
-      ⟨0, measure_ne_top _ _⟩
-  rw [eq] at lim'
-  have tlim :=
-    ((ENNReal.tendsto_toReal (measure_ne_top _ _)).comp lim').sub_const (τ.μ (Ici t)).toReal
-  rw [sub_self] at tlim
-  obtain ⟨n, hn⟩ := (tlim.eventually (gt_mem_nhds hε)).exists
-  exact ⟨_, hlt n, hn.le⟩
+open Filter Set
 
 namespace Profile
 
@@ -160,7 +141,10 @@ theorem sort (ha : p.Peak D x y σ t a) (hb : p.Peak D x' y' τ s b) (hst : s < 
 
 theorem below_peak (ha : p.Peak D x y σ t a) (hb : p.Peak D x' y' τ t b) : p.Below a b := by
   refine Pre.of_forall_pos fun ε hε => ?_
-  obtain ⟨s, hst, hsmall⟩ := tail_approx τ t hε
+  -- Approach t from below so that atoms at t remain in both closed tails.
+  have lim := (τ.Ici_left t).sub_const (τ.μ.real (Ici t))
+  rw [sub_self] at lim
+  obtain ⟨s, hsmall, hst⟩ := (((tendsto_order.mp lim).2 ε hε).and self_mem_nhdsWithin).exists
   obtain ⟨c, hc⟩ := h'.peak s
   have hac := h.sort h' hD hx hy ha hc hst
   have hbc := h'.sort h' hD (.refl _ _) (.refl _ _) hb hc hst
@@ -168,7 +152,7 @@ theorem below_peak (ha : p.Peak D x y σ t a) (hb : p.Peak D x' y' τ t b) : p.B
   unfold mul
   linear_combination gap_triangle (a n) (c n) (b n) +
     gap_sub_rev (c n) (b n) + hc.size n - hb.size n +
-    mul_le_mul_of_nonneg_right hsmall (p.mass_pos n).le
+    mul_le_mul_of_nonneg_right hsmall.le (p.mass_pos n).le
 
 theorem near_peak (ha : p.Peak D x y σ t a) (hb : p.Peak D x' y' τ t b) : p.Near a b :=
   ⟨h.below_peak h' hD hx hy ha hb, h'.below_peak h hD hx.symm hy.symm hb ha⟩
@@ -183,9 +167,7 @@ theorem tail_le (t : ℝ) : σ.μ.real (Ici t) ≤ τ.μ.real (Ici t) := by
   exact le_of_eq (by ring)
 
 theorem compare : σ = τ :=
-  SLaw.ext (Measure.ext_of_Ici _ _ fun t =>
-    (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp
-      (le_antisymm (h.tail_le h' hD hx hy t) (h'.tail_le h hD hx.symm hy.symm t)))
+  SLaw.TailLE.antisymm (h.tail_le h' hD hx hy) (h'.tail_le h hD hx.symm hy.symm)
 
 end Profile
 end OAI.NumberTheory.BSD.RADCOM.Split.Scale

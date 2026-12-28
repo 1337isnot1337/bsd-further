@@ -24,15 +24,6 @@ def comp (m : WaveMode G Ω P) (f : ι → Ω) : WaveMode G ι P := m.map (·.co
 variable (m : WaveMode G Ω P) (f : ι → Ω)
 
 @[simp]
-theorem comp_blank : (blank : WaveMode G Ω P).comp f = blank := rfl
-
-@[simp]
-theorem comp_H (p : P) : (H p : WaveMode G Ω P).comp f = H p := rfl
-
-@[simp]
-theorem comp_V (p : P) (t : ZSeq G Ω) : (V p t).comp f = V p (t.comp f) := rfl
-
-@[simp]
 theorem isH_comp : (m.comp f).IsH ↔ m.IsH := isH_map ..
 
 end WaveCfg

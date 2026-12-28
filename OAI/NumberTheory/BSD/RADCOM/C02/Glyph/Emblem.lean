@@ -41,11 +41,15 @@ lemma rank_base {K L : Type*} [Field K] [Field L] [Algebra K L]
 
 abbrev mask (X Y : Mold) : lane (X + Y) → Bool := Sum.isLeft
 
+/-- The blocks of a matrix, from the lanes of `X` to those of `Y`. -/
+def grid (a : Form X n) (b : Form Y n) (A : X.Mat Y) : lane (X+Y) → lane (X+Y) → Bar n :=
+  Sum.elim (fun _ _ => 0) (fun i => Sum.elim (tile a b A i) (fun _ => 0))
+
 structure Emblem (a : Form X n) (b : Form Y n) (A : X.Mat Y) (c : Code F (lane (X + Y)) n)
     : Prop where
   src : c.src = mask X Y
-  rep (i j) : Represents c (Sum.inr i) (Sum.inl j) (tile a b A i j)
-  ore (i j) : Ore F (tile a b A i j)
+  rep (i j) : c.src i = false → c.src j → Represents c i j (grid a b A i j)
+  ore (i j) : Ore F (grid a b A i j)
 
 variable {A : X.Mat Y}
 open Budget
@@ -53,16 +57,14 @@ open Budget
 lemma emblem_fee (a : Form X n) (b : Form Y n) (p : A.Prim F)
     {h g : ℝ} (paid : Pays (h • Bill.atRP none) (entries A)) (l : h < g) (ng : 0 ≤ g) :
     ∃ c, Emblem (F := F) a b A c ∧ c.fee = g := by
-  let M : lane (X+Y) → lane (X+Y) → Bar n :=
-    Sum.elim (fun _ _ => 0) (fun i => Sum.elim (tile a b A i) (fun _ => 0))
-  have t i j : Ore F (M i j) ∧ PaysFee (M i j) h := by
+  have t i j : Ore F (grid a b A i j) ∧ PaysFee (grid a b A i j) h := by
     rcases i with i|i
     · exact ⟨Ore.zero,PaysFee.zero h⟩
     rcases j with j|j
     · exact ⟨tile_ore a b p i j, tile_fee a b paid i j⟩
     · exact ⟨Ore.zero,PaysFee.zero h⟩
-  obtain ⟨c,s,e,r⟩ := lift_fee (mask X Y) M (fun i j => (t i j).1) (fun i j => (t i j).2) l ng
-  exact ⟨c, ⟨s, fun _ _ => r _ _ rfl rfl, tile_ore a b p⟩, e⟩
+  obtain ⟨c,s,e,r⟩ := lift_fee (mask X Y) _ (fun i j => (t i j).1) (fun i j => (t i j).2) l ng
+  exact ⟨c, ⟨s, s ▸ r, fun i j => (t i j).1⟩, e⟩
 
 lemma emblem (a : Form X n) (b : Form Y n) (p : A.Prim F) :
     ∃ c, Emblem (F := F) a b A c := by
@@ -75,8 +77,9 @@ lemma emblem (a : Form X n) (b : Form Y n) (p : A.Prim F) :
 abbrev blank (F : NF) (X Y : Mold) (n) := axes F _ n (mask X Y)
 
 lemma emblem_blank (a : Form X n) (b : Form Y n) :
-    Emblem a b 0 (blank F X Y n) :=
-  ⟨rfl, fun _ _ => represents_axes .., fun _ _ => Ore.zero⟩
+    Emblem a b 0 (blank F X Y n) := by
+  have z i j : grid a b 0 i j = 0 := by rcases i with i|i <;> rcases j with j|j <;> rfl
+  exact ⟨rfl, fun _ _ _ _ => z .. ▸ represents_axes .., fun _ _ => z .. ▸ Ore.zero⟩
 
 variable {a : Form X n} {b : Form Y n} {c : Code F (lane (X + Y)) n}
 
@@ -94,7 +97,8 @@ def image (c : Code F (lane (X + Y)) n) (D) : Matrix (Ix (lane Y) n D) (Ix (lane
 
 lemma Emblem.image_eq (h : Emblem a b A c) :
     ∀ᶠ D in divFilter, (image c D).map (ι F) = (A D).submatrix (b.coord D) (a.coord D) := by
-  filter_upwards [eventually_all.mpr fun i => eventually_all.mpr (h.rep i)] with D e
+  filter_upwards [eventually_all.mpr fun i => eventually_all.mpr fun j =>
+    h.rep (Sum.inr i) (Sum.inl j) (by rw [h.src]; rfl) (by rw [h.src]; rfl)] with D e
   ext ⟨i,x⟩ ⟨j,y⟩
   exact congrFun (congrFun (e i j) x) y
 

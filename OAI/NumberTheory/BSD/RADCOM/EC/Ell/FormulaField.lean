@@ -7,7 +7,9 @@ import OAI.NumberTheory.RankCircuits.EC.Standard
 # Verification of the addition relation on fields
 
 For affine points, compare the columns with the chord/tangent law by
-polynomial identities using the three intersection abscissae.
+polynomial identities using the three intersection abscissae. The same
+chord gives the vanishing determinant for the two points and the negative
+of their sum.
 Primitivity is the familiar nonvanishing of the biquadratic matrix.
 -/
 
@@ -107,61 +109,85 @@ private theorem vertical_rep {p y a b : R} (hp : y ^ 2 = p ^ 3 + a * p + b) (i)
 
 end Kum
 
-public theorem Point.addRel_toProj [E.Smooth F] (P Q : E.Point F)
-    : P.toProj.AddRel Q.toProj (P + Q).toProj := by
+/-- Collinearity determinant in the cubic coordinates (xz, y, z³). -/
+@[expose] public def Col.det {R : Type} [CommRing R] (P Q T : Raw R) : R :=
+  P.x * P.z * (Q.y * T.z ^ 3 - Q.z ^ 3 * T.y) + Q.x * Q.z * (T.y * P.z ^ 3 - T.z ^ 3 * P.y)
+    + T.x * T.z * (P.y * Q.z ^ 3 - P.z ^ 3 * Q.y)
+
+private theorem Point.add_spec [E.Smooth F] (P Q : E.Point F)
+    : P.toProj.AddRel Q.toProj (P + Q).toProj ∧
+      Col.det P.toProj.toRaw Q.toProj.toRaw (-(P + Q)).toProj.toRaw = 0 := by
   induction P using E.cases (F := F) with
   | zero =>
     rw [zero_add, toProj_zero]
-    exact Q.toProj.addRel_zero.comm
+    refine ⟨Q.toProj.addRel_zero.comm, ?_⟩
+    rw [toProj_neg]
+    simp [Col.det]
+    rw [pow_succ (-Q.toProj).z 2, Proj.z_neg_sq, pow_succ Q.toProj.z 2]
+    ring
   | affine p y hp =>
     induction Q using E.cases (F := F) with
     | zero =>
       rw [add_zero, toProj_zero]
-      apply Proj.addRel_zero
+      refine ⟨Proj.addRel_zero _, ?_⟩
+      rw [neg_affine_eq]
+      simp [Col.det]
     | affine q z hq =>
       by_cases he : p = q ∧ y = -z
       · obtain ⟨rfl, rfl⟩ := he
         have hs : E.affine p (-z) hp + E.affine p z hq = 0 := by
           rw [← neg_affine_eq p z hq, neg_add_cancel]
-        intro i
-        rw [hs, toProj_zero, toProj_affine, toProj_affine, Proj.col, Proj.kum_affine,
-          Proj.kum_affine, Proj.kum_zero]
-        exact Kum.vertical_rep hq i
-      · obtain ⟨m, n, r, w, hr, hs, hm, hy, hw, hz, ha, hb⟩ := chord_exists hp hq he
-        intro i
-        rw [hs, toProj_affine, toProj_affine, toProj_affine, Proj.col, Proj.kum_affine,
-          Proj.kum_affine, Proj.kum_affine, colK, hy, hz, hw, ha, hb]
+        rw [hs, neg_zero, toProj_zero, toProj_affine, toProj_affine]
+        constructor
+        · intro i
+          rw [Proj.col, Proj.kum_affine, Proj.kum_affine, Proj.kum_zero]
+          exact Kum.vertical_rep hq i
+        · simp [Col.det]
+      obtain ⟨m, n, r, w, hr, hs, hm, hy, hw, hz, ha, hb⟩ := chord_exists hp hq he
+      rw [hs, neg_affine_eq]
+      simp only [toProj_affine]
+      constructor
+      · intro i
+        rw [Proj.col, Proj.kum_affine, Proj.kum_affine, Proj.kum_affine, colK, hy, hz, hw, ha, hb]
         exact Kum.chord_rep p q m n r hm i
+      · simp [Col.det, hy, hz, hw]
+        ring
+
+public theorem Point.addRel_toProj [E.Smooth F] (P Q : E.Point F)
+    : P.toProj.AddRel Q.toProj (P + Q).toProj :=
+  (P.add_spec Q).1
+
+public theorem Point.det_toProj [E.Smooth F] (P Q : E.Point F)
+    : Col.det P.toProj.toRaw Q.toProj.toRaw (-(P + Q)).toProj.toRaw = 0 :=
+  (P.add_spec Q).2
 
 namespace Kum
 
-private theorem prim_affine
-    (p q y z a b : F) (htwo : (2 : F) ≠ 0) (hdisc : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0)
-    : ∃ i, (col a b ⟨p, 1, y⟩ ⟨q, 1, z⟩ i).Prim := by
+open WeierstrassCurve in
+private theorem prim_affine [hs : E.Smooth F] (p q y z : F)
+    : ∃ i, (col (E.a : F) E.b ⟨p, 1, y⟩ ⟨q, 1, z⟩ i).Prim := by
   by_contra hn
   simp only [prim_iff, isUnit_iff_ne_zero, not_exists, not_or, not_ne_iff] at hn
   obtain ⟨hg, hplus⟩ := hn false
   obtain ⟨hminus, hr⟩ := hn true
   simp [col, r, sub_eq_zero] at hr
   subst q
-  have hf : p ^ 3 + a * p + b = 0 := by
-    apply (mul_eq_zero.mp (show (2 : F) ^ 2 * _ = 0 from ?_)).resolve_left (pow_ne_zero _ htwo)
+  -- Vanishing of both columns would give a singular point (p, 0).
+  have hf : p ^ 3 + E.a * p + E.b = 0 := by
+    apply (hs.two.pow 2).mul_right_eq_zero.mp
     dsimp [col, h] at hplus hminus
     linear_combination hplus + hminus
-  have hd : (3 * p ^ 2 + a) ^ 2 = 0 := by
+  have hd : (3 * p ^ 2 + E.a) ^ 2 = 0 := by
     dsimp [col, g] at hg
     linear_combination hg + 8*p*hf
-  have ha : a = -(3 * p ^ 2) := by
-    have := sq_eq_zero_iff.mp hd
-    linear_combination this
-  subst a
-  have hb : b = 2 * p ^ 3 := by linear_combination hf
-  subst b
-  exact hdisc (by ring)
+  have hon : E.On p (0 : F) := by simp [On, hf]
+  have hns := Affine.equation_iff_nonsingular.mp ((E.equation_iff ..).mpr hon)
+  have grad := ((Affine.nonsingular_iff ..).mp hns).2
+  simp [weier, integral, toAffine, sq_eq_zero_iff.mp hd] at grad
 
 end Kum
 
-public theorem Proj.col_prim_field [hs : E.Smooth F] (P Q : E.Proj F) : ∃ i, (P.col Q i).Prim := by
+public theorem Proj.col_prim_field [E.Smooth F] (P Q : E.Proj F) : ∃ i, (P.col Q i).Prim := by
   induction P using Proj.cases with
   | zero =>
     obtain ⟨i, hi⟩ := Q.col_prim_zero
@@ -171,7 +197,6 @@ public theorem Proj.col_prim_field [hs : E.Smooth F] (P Q : E.Proj F) : ∃ i, (
     | zero => apply col_prim_zero
     | affine q z hq =>
       simp only [col, kum_affine, colK]
-      apply Kum.prim_affine _ _ _ _ _ _ hs.two.ne_zero
-      simpa using hs.discr.ne_zero
+      exact Kum.prim_affine (E := E) p q y z
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

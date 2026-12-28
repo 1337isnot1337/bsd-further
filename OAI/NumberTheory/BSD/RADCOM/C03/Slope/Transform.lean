@@ -123,7 +123,6 @@ include h
 
 lemma score_le_H (t : ℝ) (hx : D.Reg x) : D.score t x ≤ D.H t := h.feasible.score_le_H t hx
 lemma H_le_iff : D.H t ≤ c ↔ ∀ x, D.Reg x → D.score t x ≤ c := h.feasible.H_le_iff
-lemma convexOn_H : ConvexOn ℝ univ D.H := h.feasible.convexOn_H
 lemma opt_iff : D.Opt t x ↔ D.Reg x ∧ ∀ y, D.Reg y → D.score t y ≤ D.score t x :=
   h.feasible.opt_iff
 

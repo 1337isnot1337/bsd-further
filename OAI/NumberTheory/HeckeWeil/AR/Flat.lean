@@ -177,37 +177,7 @@ variable
   {Y : Type*} [Cone Y]
   {f : X → Y} {c : ℝ} (hz : f 0 = 0) (hd : ∀ x y, dist (f x) (f y) = c * dist x y)
 
-open scoped unitInterval
-
-include hd in
-lemma similarity_chord (x y : X) (t : I) :
-    f (chord x y t) = chord (f x) (f y) t := by
-  apply eq_chord
-  · rw [hd, hd, dist_chord_left, mul_left_comm]
-  · rw [hd, hd, dist_chord_right, mul_left_comm]
-
 include hz hd
-
-lemma similarity_size (x : X) : size (f x) = c * size x := by
-  simpa [hz, dist_origin] using hd x 0
-
-lemma similarity_pair (x y : X) : pair (f x) (f y) = c ^ 2 * pair x y := by
-  rw [pair, similarity_size hz hd, similarity_size hz hd, hd, pair]
-  ring
-
-lemma similarity_dil (x : X) (t : ℝ) : f (dil t x) = dil t (f x) := by
-  rcases le_or_gt t 0 with h | h
-  · rw [dil_nonpos h, dil_nonpos h, hz]
-  apply eq_of_pair
-  · rw [pair_dil_right h.le, similarity_pair hz hd, pair_dil_left h.le, pair_self,
-      similarity_size hz hd, size_dil h.le]
-    exact le_of_eq (by ring)
-  · rw [pair_dil_right h.le, similarity_pair hz hd, pair_dil_left h.le, pair_self,
-      size_dil h.le, similarity_size hz hd]
-    exact le_of_eq (by ring)
-
-lemma similarity_cadd (x y : X) : f (cadd x y) = cadd (f x) (f y) := by
-  rw [cadd_eq, similarity_dil hz hd, similarity_chord hd, cadd_eq]
 
 lemma ConeFlat.image (h : ConeFlat S) : ConeFlat (f '' S) where
   zero_mem := ⟨0, h.zero_mem, hz⟩

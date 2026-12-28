@@ -40,10 +40,8 @@ def recital : Housing.Action z.env z.stock (z.booth m) :=
 abbrev act := (z.recital m).atKey
 
 private theorem link_zero (k) :
-    (z.returnTo m 0).Links (z.act m k) (z.strike m k) := by
-  unfold Hom.Links
-  ext x
-  simpa only [Hom.comp_apply,act,recital] using (z.concert m).apply_pullback _ (z.return_mono m 0) (z.stable_rect m) k x
+    (z.returnTo m 0).Links (z.act m k) (z.strike m k) :=
+  (z.concert m).pullback_links _ (z.return_mono m 0) (z.stable_rect m) k
 
 theorem link_pick (i k) :
     (z.solo m i).Links (z.strike m k) (z.act m k) :=

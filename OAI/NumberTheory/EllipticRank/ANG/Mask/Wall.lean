@@ -18,7 +18,6 @@ open DeskTheory.Proof XCfg Set
 
 variable {C : Costs S K} {L : XKit C}
 
-variable [WAPI]
 open Filter XKit
 
 lemma rims (E : XEstate L) (x : Desk L.setup α) (a : Chart S ι)

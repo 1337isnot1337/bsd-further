@@ -36,25 +36,11 @@ def shellBox : W.shell.Box W.shell W.shell where
       congrArg Arr.src (Sheet.Map.StrictMul.split_id A B (W.η.dom_all _) (W.η.dom_all _))
 
 @[simp]
-theorem shell_ok : W.shell.Ok = W.Bundle := rfl
-@[simp]
 theorem shell_eta : W.shell.η = W.η.ob := rfl
-@[simp]
-theorem shell_plus : W.shell.plus = ((· ⊞ ·) : W.C.Ob → _ → _) := rfl
 @[simp]
 theorem chart_D : W.chart.D = W.D := rfl
 @[simp]
-theorem chart_reg : W.chart.Reg = W.Reg := rfl
-@[simp]
 theorem chart_deg : W.chart.deg = W.deg := rfl
-@[simp]
-theorem chart_slope : W.chart.slope = W.slope := rfl
-@[simp]
-theorem shapes_sub : W.shapes.sub = W.pre := rfl
-@[simp]
-theorem shapes_quot : W.shapes.quot = W.post := rfl
-@[simp]
-theorem shapes_move : W.shapes.move = W.transport := rfl
 @[simp]
 theorem shellBox_box : W.shellBox.box = ((· * ·) : W.C.Ob → _ → _) := rfl
 

@@ -75,7 +75,7 @@ theorem owe0 (e : b.Ticket x y c) (e' : b.Ticket x' y' d) :
     unfold Chart.rel; layer t
     by_cases u : g.Mod t
     · right; exact ⟨L _ _ (a t) (bm t),by rtrop⟩
-    · left; rw [distant q.fits u,distant s.fits u,distant p.fits u,distant r.fits u]; simp
+    · left; rw [q.fits.far u,s.fits.far u,p.fits.far u,r.fits.far u]; simp
   rtrop [q.over s,p.over r]
 
 theorem owe (e : b.Ticket x y c) (e' : b.Ticket x' y' d) (t) :

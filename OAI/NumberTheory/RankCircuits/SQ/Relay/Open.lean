@@ -2,6 +2,7 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
+public import OAI.NumberTheory.SumRel
 public import OAI.NumberTheory.RankCircuits.SQ.Relay.Ridge
 
 @[expose] public section
@@ -23,14 +24,7 @@ variable {J K : Type*} [Field K] [LinearOrder K]
 @[implicit_reducible] def cone {P : K → K → Prop} (h : ConeRel P) (s : Finset J) : Ascend s.sum P where
   Along p := ∀ i ∈ s, p i
   surely f i _ := f i
-  lift _ {_ _} _ _ e := by
-    induction s using Finset.induction_on with
-    | empty => simp only [Finset.sum_empty]; exact h.zero
-    | @insert i s n ih =>
-      rw [Finset.sum_insert n,Finset.sum_insert n]
-      apply h.add (e i (Finset.mem_insert_self ..))
-      apply ih trivial trivial
-      exact fun j m => e j (Finset.mem_insert_of_mem m)
+  lift _ {_ _} _ _ := sum_rel h.zero h.add
 
 variable [IsStrictOrderedRing K] (s : Finset J) (k : K)
 scoped instance : Ascend s.sum (PlusBound k) := cone (PlusBound.cone k) s

@@ -125,7 +125,7 @@ lemma rho_local (o : Oct) (g : GQ) : ∀ᶠ f in 𝓝 g, o.ρ f = o.ρ g :=
   (IsLocallyConstant.iff_eventually_eq _).mp o.local_rho g
 
 /-- Diagnostic via quaternion commutator (cf. XL Sys Chime). -/
-lemma ready [Chebot] (m : Menu o t S) (l : Letters t S y) :
+lemma ready (m : Menu o t S) (l : Letters t S y) :
     Tympanum.Ready (lift y) := by
   refine ⟨by decide, fun N hN => ?_⟩
   have : NeZero N := ⟨hN⟩
@@ -165,7 +165,6 @@ end GPin
 open GPin Analytic
 
 theorem Satellite.tepee
-    [Chebot]
     (satellite : Satellite)
     : Tepee := by
   intro o

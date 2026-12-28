@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.HomBox
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Knitting
@@ -247,7 +248,7 @@ theorem of_eqOn {K : Pen T C} (eq : K.EqOn H (boxDom D E)) (h : boxDom D E ⊆ K
     (eq.map (mem_boxDom hu hv) (mem_boxDom hu hv') (right_mem _ hs)).trans
       (p.map_right hu hv hv' hs)
 
-theorem up [T.Laws] [Laws] [C.Reg] (h : H.RawLex) : H.up.Slices D E X Y :=
+theorem up [T.Laws] [C.Reg] (h : H.RawLex) : H.up.Slices D E X Y :=
   p.of_eqOn (h.up_eqOn.mono p.subset) (p.subset.trans h.toWidths.subset_up)
 
 theorem linear [T.BasicLaws] [C.Linear KB] (hd : H.dom = boxDom D E)
@@ -279,12 +280,12 @@ theorem Match.grid (h : Match S U D E X Y)
   exact (h.grid_left hv (hX _ hv)).boxDom (h.symm.grid_left hu (hY _ hu)) h.disjoint
 
 namespace Slices
-variable [T.Laws] [Laws] [C.Reg] (p : H.Slices D E X Y)
+variable [T.Laws] [C.Reg] (p : H.Slices D E X Y)
 include p
 
 open HMat
 
-omit p [Laws] in
+omit p in
 private theorem step_once (hd : Grid S D) {i} (hi : i ∈ S) (hu : u ∈ D) :
     u + diagId {i} ∈ D := by
   simpa using hd.step hu hi (show (0:ℚ) ≤ 1 by decide)
@@ -348,7 +349,7 @@ theorem linear [T.BasicLaws] [C.Linear KB] (h : Knits S U D E X Y)
     (knit S U D E X Y).Linear :=
   h.slices.linear rfl h.toMatch lx
 
-variable [T.Laws] [Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 theorem rawLex (h : Knits S U D E X Y)
     (hx : ∀ v ∈ E, (X v).RawLex) (hy : ∀ u ∈ D, (Y u).RawLex) :

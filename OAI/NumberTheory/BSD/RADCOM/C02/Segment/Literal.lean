@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Active
-import OAI.NumberTheory.HeckeWeil.AR.Rayed
 
 /-!
 # Permanence of literal rays
@@ -15,21 +14,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sep.Hall
 open OAI.NumberTheory.HeckeWeil AR G
 
 variable {H : Hall} {i j k : Slots}
-
-lemma Pattern.addSlope {x : ℝ → H.Pt i} (hx : H.Pattern i x) (c : ℝ) :
-    H.Pattern i (fun t => shift (x t) (t*c)) := by
-  induction hx with
-  | scalar i u =>
-    simpa only [mul_add, anchor, shift_shift] using Pattern.scalar (H := H) i (u+c)
-  | stack k i _ ih =>
-    simp_rw [← H.stack_shift]
-    exact .stack k i ih
-  | perm e _ ih =>
-    simp_rw [← H.perm_shift]
-    exact .perm e ih
-  | mix g _ ih =>
-    simp_rw [← H.mix_shift]
-    exact .mix g ih
 
 lemma RowMap.ray {f : H.Pt i → H.Pt j} (hf : RowMap f)
     {x} (hx : IsRay x) : IsRay (fun t => f (x t)) := by
@@ -57,19 +41,6 @@ lemma mix (hx : H.Literal i x) (g : i.GLQ) :
   obtain ⟨ray, y, hy, C, h⟩ := hx
   exact ⟨(H.mixRow g).ray ray, _, .mix g hy, C,
     fun t ht => (H.dist_mix ..).trans_le (h t ht)⟩
-
-lemma of_bounded (hx : H.Literal i x) {y : ℝ → H.Pt i} (hy : IsRay y)
-    (D : ℝ) (h : ∀ t, 0 ≤ t → dist (y t) (x t) ≤ D) : H.Literal i y :=
-  let ⟨_, u, g, C, f⟩ := hx
-  ⟨hy, u, g, D+C, fun t ht => (dist_triangle ..).trans (add_le_add (h t ht) (f t ht))⟩
-
-lemma scalar_shift (hx : H.Literal i x) (c : ℝ) :
-    H.Literal i (fun t => shift (x t) (t*c)) := by
-  obtain ⟨ray, y, hy, C, h⟩ := hx
-  refine ⟨isRay_of_radial (fun t _ s hs hst => ?_), _, hy.addSlope c, C, fun t ht => ?_⟩
-  · rw [chord_shift, ray.chord_fraction hs hst, zero_mul, mul_zero, zero_add, ← mul_assoc,
-      fraction_mul hs hst]
-  · exact (dist_shift ..).trans_le (h t ht)
 
 end Literal
 

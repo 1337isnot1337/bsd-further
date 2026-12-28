@@ -238,7 +238,7 @@ theorem match_wall {v : ℕ → Wall ℤ} (hv : Admitted g p v) :
       ← UP.arr_comp (P.r.fit fy) (P.fits_lift hx)]
     exact UP.arr_congr (.of_forall fun i => (P.lift_hom i).comm (hx.ok i) (hv.step i))
 
-variable [C.Ranked] [C'.Ranked] [WallRayTheory]
+variable [C.Ranked] [C'.Ranked]
 
 theorem match_signed (a : Leg g) (t) : P.Match (B.signed U a t) (B'.signed U a t) := by
   have pos (s : ℚ) (hs : 0 ≤ s) :

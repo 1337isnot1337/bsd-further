@@ -108,24 +108,19 @@ private theorem reconstruct
     {x y : A} {a b c d : ℝ} (ha : x + y = a • 1) (hb : x * s.i - s.i * y = b • 1)
     (hc : x * s.j - s.j * y = c • 1) (hd : x * s.k - s.k * y = d • 1)
     : x = lift s (qmk (a / 2) (-(b / 2)) (-(c / 2)) (-(d / 2))) := by
-  -- Expand x*k = x*i*j = i*y*j + b*j = i*j*x − c*i + b*j
-  have hc' : y * s.j = s.j * x - c • 1 := by
-    rw [← hc, sub_sub_eq_add_sub, ← mul_add, ha, mul_smul_comm, mul_one]
-    rw [eq_sub_iff_add_eq, ← add_mul, add_comm y, ha, smul_mul_assoc, one_mul]
-  have hx : x * s.k = b • s.j + (s.k * x - c • s.i) := by
-    rw [← s.i_mul_j, ← mul_assoc, sub_eq_iff_eq_add.mp hb, add_mul, smul_mul_assoc, one_mul,
-      mul_assoc, hc', mul_sub, ← mul_assoc, mul_smul_comm, mul_one]
-  -- But also x*k = k*y + d. Adding gives x*k explicitly.
-  have hky := congrArg (fun z => s.k * z) ha
-  rw [mul_add, mul_smul_comm, mul_one] at hky
-  apply_fun (· * s.k)
-  · rw [lift_mk]
-    simp only [add_mul, smul_mul_assoc, one_mul, s.i_mul_k, s.j_mul_k, s.k_mul_k]
-    linear_combination (norm := module)
-      (1/2:ℝ) • hx + (1/2:ℝ) • hd + (1/2:ℝ) • hky
-  · intro u v huv
-    have e := congrArg (· * s.k) huv
-    simpa [mul_assoc] using e
+  -- Expand one copy of x*k through i*j. The other cancels the k*y term via hd.
+  have twice : x * s.k + x * s.k = b • s.j + a • s.k - c • s.i + d • (1 : A) := by
+    calc
+      _ = (x * s.i - s.i * y) * s.j + s.i * (x + y) * s.j
+          - s.i * (x * s.j - s.j * y) + (x * s.k - s.k * y) := by
+        simp only [← s.i_mul_j, sub_mul, mul_add, add_mul, mul_sub, mul_assoc]
+        abel
+      _ = _ := by simp [ha, hb, hc, hd]
+  -- Right multiplication by k turns the left side into -2x.
+  have e := congrArg (· * s.k) twice
+  simp [add_mul, sub_mul, mul_assoc] at e
+  rw [lift_mk]
+  linear_combination (norm := module) (-1 / 2 : ℝ) • e
 
 private theorem algebra
     [Nontrivial A] (h : Hyp t i b d) (r : M →* A) (tr : ∀ x, r x + r (star x) = t x • 1)
@@ -153,23 +148,24 @@ private theorem algebra
     have e : r c + r (star c) = t b • 1 := by
       rw [sc_eq, c_eq, ← mul_add, ← add_mul, tr, smul_mul_assoc, one_mul, mul_smul_comm, ih]
     linear_combination (norm := abel) (tr b) - e
-  have ji : (r b - r c) * r i = -(r i * (r b - r c)) := by
-    rw [mul_sub, sub_mul, c_eq, mul_assoc, mul_assoc, hi, mul_one, ← mul_assoc (r i) (r i), i2,
-      neg_one_mul, di, mul_neg, neg_neg, neg_sub]
-  have dk : r (star (i * b)) - r (star (i * c)) = -(r (i * b) - r (i * c)) := by
-    rw [star_mul, star_mul, map_mul, map_mul, map_mul, map_mul, ← mul_sub, ← sub_mul, dj, di,
-      neg_mul_neg, ji]
   let j := d⁻¹ • (r b - r c)
+  have ji : j * r i = -(r i * j) := by
+    -- Multiplication by i swaps b and its conjugate when moved across them.
+    have ci : r c * r i = r i * r b := by simp [c_eq, mul_assoc, hi]
+    have ic : r i * r c = r b * r i := by
+      rw [c_eq, ← mul_assoc, i2, neg_one_mul, di, mul_neg, neg_neg]
+    unfold j
+    rw [smul_mul_assoc, mul_smul_comm, sub_mul, mul_sub, ci, ic, ← smul_neg, neg_sub]
   have j2 : j * j = -1 := by
+    -- Expand the product of the reversed difference with the difference.
     have jsq : -(r b - r c) * (r b - r c) = d ^ 2 • 1 := by
       have e := tr (star b * c)
       rw [star_mul, star_star, map_mul, map_mul r (star c)] at e
       rw [← dj, sub_mul, mul_sub, mul_sub, hb, hc, h.sq, sub_smul, two_smul, ← e]
       abel
-    have jsq' : (r b - r c) * (r b - r c) = -(d ^ 2 • 1) := by
-      rw [← neg_eq_iff_eq_neg, ← neg_mul, jsq]
+    rw [neg_mul, neg_eq_iff_eq_neg] at jsq
     unfold j
-    rw [smul_mul_assoc, mul_smul_comm, jsq', smul_smul, smul_neg, ← pow_two, inv_pow,
+    rw [smul_mul_assoc, mul_smul_comm, jsq, smul_smul, smul_neg, ← pow_two, inv_pow,
       inv_smul_smul₀ (pow_ne_zero 2 h.ne)]
   let s : Basis A := {
     i := r i
@@ -178,19 +174,15 @@ private theorem algebra
     i_mul_i := by simp [i2]
     j_mul_j := by simp [j2]
     i_mul_j := rfl
-    j_mul_i := by
-      unfold j
-      rw [smul_mul_assoc, mul_smul_comm, ji, smul_neg, zero_smul, zero_sub]
+    j_mul_i := by simpa using ji
   }
-  have sk : s.k = d⁻¹ • (r (i * b) - r (i * c)) := by
-    rw [map_mul, map_mul, ← mul_sub, ← mul_smul_comm]
   have flip (x y) : r x * r y + r (star y) * r (star x) = t (x * y) • 1 := by
     simpa only [star_mul, map_mul] using tr (x * y)
-  have blend (x u v : M) (hs : r (star u) - r (star v) = -(r u - r v))
-      : r x * (d⁻¹ • (r u - r v)) - (d⁻¹ • (r u - r v)) * r (star x)
-        = ((t (x * u) - t (x * v)) / d) • 1 := by
-    rw [smul_mul_assoc, mul_smul_comm, ← smul_sub, div_eq_inv_mul, ← smul_smul, sub_smul, ← flip,
-      ← flip, mul_sub, add_sub_add_comm, ← sub_mul (r (star u)), hs, neg_mul,
+  have trace_j (x) : r x * j - j * r (star x) =
+      ((t (x * b) - t (x * c)) / d) • 1 := by
+    unfold j
+    rw [smul_mul_assoc, mul_smul_comm, ← smul_sub, div_eq_inv_mul, ← smul_smul, sub_smul,
+      ← flip, ← flip, mul_sub, add_sub_add_comm, ← sub_mul (r (star b)), dj, neg_mul,
       sub_eq_add_neg (_ - _) (_ * _)]
   have eq (x) : r x = lift s (q t i b d x) := by
     simp only [q, neg_div]
@@ -198,8 +190,12 @@ private theorem algebra
     · exact tr _
     · have e := flip x i
       rwa [di, neg_mul, ← sub_eq_add_neg] at e
-    · exact blend x b c dj
-    · rw [sk]; exact blend x _ _ dk
+    · exact trace_j x
+    · -- The k coordinate is the j coordinate at x*i, since k = i*j = -j*i.
+      have e := trace_j (x * i)
+      rw [map_mul, star_mul, map_mul, di, mul_assoc, ← mul_assoc j, mul_neg,
+        ji, neg_neg, mul_assoc x, mul_assoc x] at e
+      exact e
   have inj : Function.Injective (lift s) := (lift s).injective
   constructor
   · apply inj; rw [← eq, map_one, map_one]

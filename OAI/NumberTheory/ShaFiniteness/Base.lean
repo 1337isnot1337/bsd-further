@@ -78,9 +78,7 @@ instance : NeZero u.D := ⟨u.D_pos.ne'⟩
 
 def d (u : Param) : ℕ := u.dyadic 10000
 
-theorem d_dyadic : u.d = 2 ^ (10000 * u.t) := (pow2Aux _).2
-
-/-- NB the RHS is a high power in ℕ; prefer `d_dyadic` or `d_real`
+/-- NB the RHS is a high power in ℕ; prefer `d_real`
 to avoid unification hazards. -/
 theorem d_eq : u.d = u.r ^ 10000 := u.dyadic_eq _
 
@@ -93,10 +91,6 @@ instance : NeZero u.d := ⟨u.d_pos.ne'⟩
 def W (u : Param) : ℕ := u.dyadic 6000100
 
 theorem W_dyadic : u.W = 2 ^ (6000100 * u.t) := (pow2Aux _).2
-
-/-- NB the RHS is a high power in ℕ; prefer `W_dyadic` or `W_real`
-to avoid unification hazards. -/
-theorem W_eq : u.W = u.r ^ 6000100 := u.dyadic_eq _
 
 theorem W_real : (u.W : ℝ) = u.X ^ (6000100 : ℕ) := u.dyadic_real _
 
@@ -197,7 +191,5 @@ end Param
 variable {u : Param}
 
 def IsEdge (e : Fin u.d → ℤ) : Prop := (∀ i, |e i| ≤ 1) ∧ e ≠ 0
-
-def horiz (q : Fin u.d → u.Γ) (x : u.Box) : u.Γ := ∑ i, (x i : ℤ) • q i
 
 end OAI.NumberTheory.ShaFiniteness

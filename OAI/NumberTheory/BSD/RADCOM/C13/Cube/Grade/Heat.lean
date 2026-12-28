@@ -76,7 +76,7 @@ theorem Close.heat_le {f g : Profile G} {ε q} (h : Close f g ε q) (le : f ≤ 
 end
 
 private theorem slice_prod
-    {T : Tower} [T.Laws] [Pen.Laws]
+    {T : Tower} [T.Laws]
     {W : Coh} [W.Linear KB] [W.Strict] [W.Metric]
     {U V : Pen T W.C} {s}
     (hu : U.Family) (hv : V.Family) (hd : Disjoint U.supp V.supp) (hs : s ⊆ V.supp)
@@ -104,7 +104,7 @@ theorem dH {x} (hx : x ∈ s.H.dom) : s.D.d (s.H.obj x) = ⟪x, s.Cov⟫ := by
 
 theorem dH0 : s.D.d (s.H.obj 0) = 0 := by rw [s.dH s.famH.zero_mem, inner_zero_left]
 
-theorem deltaH [Pen.Laws] {x : HMat ℕ} (hx : x.Width s.m.refs) : s.H.delta x = ⟪x, s.Cov⟫ := by
+theorem deltaH {x : HMat ℕ} (hx : x.Width s.m.refs) : s.H.delta x = ⟪x, s.Cov⟫ := by
   rw [← s.suppH] at hx
   rw [← s.dH (s.famH.mem hx), s.famH.d (s.famH.mem hx), s.dH0, zero_add]
 
@@ -120,8 +120,6 @@ theorem rkL (hf : s.Test f) : (p.L f).rk = p.rho * f.mass := by
   rw [Pen.rk, Coh.r, ((p.onLayer hf).layer .zero).eta, Sheet.Ob.rk_mul, s.i.rk, Coh.rk_eta,
     Coh.rk_eta, (s.axis.renewal.valid.event .zero).rank, mul_one, p.ready.ps.rank (p.old hf).1,
     inf_eq_left.mpr hf.le, p.ready.haar, Intensity.m_haar]
-
-variable [Pen.Laws]
 
 theorem deltaL (hf : s.Test f) {x : HMat ℕ} (hx : x.Width {va})
     : (p.L f).delta x = x.diagonal va * (p.rho * f.comass) := by
@@ -195,7 +193,6 @@ theorem deltaLR_err (hf : s.Test f) (i : Fin s.d) (q : Fin 4 → ℚ)
 
 abbrev factor := s.D.r p.z * p.rho
 
-omit [Pen.Laws] in
 theorem factor_nonneg : 0 ≤ p.factor := mul_nonneg (s.D.r_nonneg _) p.rho_pos.le
 
 theorem rk_zLR (hf : s.Test f) : (p.zLR f).rk = p.factor * f.mass := by

@@ -56,14 +56,6 @@ def refl (P : Carpet S) : P.Emb P where
   map _ _ := rfl
   right _ _ := rfl
 
-def trans (e : P.Emb Q) (f : Q.Emb R) : P.Emb R where
-  cut x := f.cut (e.cut x)
-  top _ := by rw [top, top]
-  sup _ _ := by rw [sup, sup]
-  len_cut _ := by rw [len_cut, len_cut]
-  map _ _ := by rw [map, map]
-  right _ _ := by rw [right, right]
-
 namespace Better
 variable {e} (h : e.Better)
 

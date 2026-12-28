@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateRight
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Realize
 import OAI.NumberTheory.BSD.RADCOM.C06.PP.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
@@ -38,7 +38,7 @@ private theorem strict_combo
       mul_le_mul_of_nonneg_left (le i) hr.le
     rwa [← mul_smul r (a + b), e, one_smul] at q
 
-variable [PacketRF.Pricing] {M : Meter W} {cash : Cash E M.Q} {d d' : State W P E} {a b : ℝ}
+variable {M : Meter W} {cash : Cash E M.Q} {d d' : State W P E} {a b : ℝ}
 
 theorem State.Valid.cash_zero (h : d.Valid 0) (M : Meter W) : d.cash M = 0 := by
   funext j
@@ -51,7 +51,7 @@ theorem State.Valid.cash_zero (h : d.Valid 0) (M : Meter W) : d.cash M = 0 := by
     obtain ⟨s, X, v, e⟩ := (Lane.valid l.1).occurs.exists
     rw [e, h.rk v, zero_mul, zero_mul]
 
-variable [JetLaw] [W.Scaled]
+variable [W.Scaled]
 
 theorem State.Valid.normalized (h : d.Valid a) (hc : cash ∈ attainable W P E M)
     : ∃ x ∈ attainable W P E M, d.cash M = a • x := by

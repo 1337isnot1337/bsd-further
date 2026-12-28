@@ -78,6 +78,10 @@ theorem pull_cut (i : γ) (U : C.Cut) :
   rw [pull, hf.pr_cut]
   exact (hf.cell i).pull_push' U
 
+theorem pull_sup (i : γ) (U V : C.Cut) : f.pull i (U ⊔ V) = f.pull i U ⊔ f.pull i V := by
+  rw [pull, Arr.map_sup]
+  exact (hf.cell i).pull_sup ..
+
 theorem push_pull (i : γ) (V : C.Cut) :
     (f.cell i).push (f.pull i V) = (f.stack.pr i).map V :=
   (hf.cell i).push_pull (hf.proj_le V i)

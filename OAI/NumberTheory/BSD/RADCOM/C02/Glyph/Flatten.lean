@@ -210,10 +210,11 @@ lemma cast_comp {A : X.Mat Y} {B : Y.Mat Z} (q : B.Prim F) (p : A.Prim F) :
     Stack.mat_comp_mat _ _ _ _ (S.tile_on a b A)]
   congr 1
   funext i j
-  rw [tile_comp a b, S.deck_part a, S.deck_part c, S.stroke_sum, ← Ob.sumAll_eq]
-  · exact Ob.sumAll_congr _ _ fun l =>
-      S.stroke_mul (tile_ore b c q i l) (tile_ore a b p l j)
-  exact fun l => (tile_ore b c q i l).mul (tile_ore a b p l j)
+  rw [tile_comp a b, S.deck_part a, S.deck_part c]
+  have on l := (S.stroke_on (tile b c B i l)).comp (S.stroke_on (tile a b A l j))
+  refine (S.stroke_on _).ext ⟨rfl,rfl⟩ fun x hx => ?_
+  rw [Ob.sumAll_apply on, S.stroke_dot (tile_ore b c q i) (fun l => tile_ore a b p l j) hx]
+  simp
 
 lemma cast_ten {A : X.Mat Y} {B : Z.Mat T} (p : A.Prim F) (q : B.Prim F) :
     S.cast (A.ten B) = S.cast A * S.cast B := by

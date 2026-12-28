@@ -20,7 +20,7 @@ variable {z : Scenery} {T I : Type}
 
 open Earshot Square.Tin
 
-variable [Fintype T] [Finite I] [Laws z.theater.P] [Spectrum.WAPI]
+variable [Fintype T] [Finite I] [Laws z.theater.P]
 
 /-- Fresh aperture chambers. -/
 lemma anechoic (E : XEstate z.desk) (s : z.Stops T) (w : ℝ) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Stencil
 import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Emblem
@@ -64,14 +65,11 @@ lemma act (e : Emblem a b A c) {x} (h : S.Holds c x) :
   refine (S.deck Y).el_ext ((S.cast_on A).apply_mem _) (Stack.pack_mem ..) fun i => ?_
   rw [Stack.pr_pack, S.deck_part b, Ob.id_apply (h.mem _), S.cast_form a b,
     Stack.pr_mat_pack _ _ (S.tile_on a b A)]
-  let B : lane (X+Y) → Bar n := Sum.elim (tile a b A i) (fun _ => 0)
-  have r := h.row (Sum.inr i) (by rw [e.src]; rfl) B
-    (by rintro (j|j); exact e.ore i j; exact Ore.zero)
-    (by rintro (j|j) hj; exact e.rep i j; rw [e.src] at hj; cases hj)
+  have r := h.row _ e.ore e.rep (Sum.inr i) (by rw [e.src]; rfl)
   rw [e.src] at r
   change x (Sum.inr i) = ∑ j : lane X ⊕ lane Y, _ at r
   rw [Fintype.sum_sum_type] at r
-  simpa [B,mask] using r.symm
+  simpa [grid,mask] using r.symm
 
 /-- Categorical cut transported across integral stack comparison
 is exactly the graph of the reading. -/

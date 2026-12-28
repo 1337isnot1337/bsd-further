@@ -122,7 +122,7 @@ lemma rim (hs : ¬ t.Split v) :
     rintro _ ⟨x,hx,rfl⟩
     exact mul_ne_zero ha (z _ hx))
   have P : HasCompactSupport (t.pulse v S a) :=
-    t.pulse_compact v hs (disk 1 zero_le_one) (Metric.closedBall_mem_nhds _ one_pos) ha
+    t.pulse_compact v hs (disk 1 one_pos) (Metric.closedBall_mem_nhds _ one_pos) ha
   have st : t.pulse v T a = _ := t.pulse_scale v S u a
   have Q : HasCompactSupport (t.pulse v T a) := by
     rw [st]

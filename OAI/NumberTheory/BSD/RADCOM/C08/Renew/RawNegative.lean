@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawTwo
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
+import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
 
 /-!
 # Put estimate on hatted intervals
@@ -94,7 +95,7 @@ end Renew.RawProof
 
 open Renew.RawProof
 namespace PhaseRF.Ready
-variable [W.Here] [W.Scaled] [W.TorComplete] [InputThm] [HatTheory]
+variable [W.Here] [W.Scaled] [W.TorComplete]
     {S : GoodSet} {G : QGroup} {F F' : PhaseRF W S G}
     {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
     (h : F.Ready R) {s : W.C.Slice} (c : Coded R.rotor.action s)

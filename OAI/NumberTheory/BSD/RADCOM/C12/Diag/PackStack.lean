@@ -63,16 +63,6 @@ theorem reindex (h : Stable s p P) (e : J ≃ I) :
   inc _ := h.inc _
   pr _ := h.pr _
 
-theorem sigma {κ : I → Type} [∀ i, Finite (κ i)]
-    {t : ∀ i, D.G.Stack (κ i)} {q : ∀ i, κ i → Pack F L}
-    {e : ∀ i, s.part i = (t i).total}
-    (h : Stable s p P) (k : ∀ i, Stable (t i) (q i) (p i)) :
-    Stable (s.sigma t e) (fun x => q x.1 x.2) P where
-  total := h.total
-  part x := (k x.1).part x.2
-  inc x := (h.inc _).comp ((k x.1).inc x.2)
-  pr x := ((k x.1).pr x.2).comp (h.pr _)
-
 theorem tensor (h : Stable s p P) (k : Stable t q Q) :
     Stable (s.tensor t) (fun x => p x.1 * q x.2) (P * Q) where
   total := (base_mul ..).trans (congrArg₂ _ h.total k.total)

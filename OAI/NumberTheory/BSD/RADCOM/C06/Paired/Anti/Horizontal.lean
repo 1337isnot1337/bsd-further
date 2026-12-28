@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Orient
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.WallDomain
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
@@ -48,7 +48,7 @@ structure Buffer (s t : Finset ℕ) (A : HMat ℕ) (v : QRow ℕ) (r : ℚ) : Pr
 
 section Wall
 
-variable [HWallsAPI] (good : E.Good p) (pos : 0 < b)
+variable (good : E.Good p) (pos : 0 < b)
   (ray : v.HorizontalRay a s) (nr : 0 ≤ r)
   {j j' : (a.curve E).dyadic} (ne : j ≠ j')
 
@@ -67,7 +67,7 @@ private lemma cover (room : (A - d - d).PD s) :
     W.hwallsAt_X _ _ _ _ _ (up ray nr B)] at c
   exact c
 
-private lemma cleans [WallDetTheory] (room : (A - d - d).PD s) :
+private lemma cleans (room : (A - d - d).PD s) :
     (f (A-d) A wall(j)).comap (f (A-d) A wall(j')).im =
       (f (A-d-d) (A-d) wall(j')).im := by
   have h := W.hwallsAt_det E a s good pos.le
@@ -97,8 +97,6 @@ private lemma filled_of_adm {m e : LitMult E} {D : HMat ℕ}
   exact Filled.of_cover (W.src_actAt ..) (by wt) (cover W good pos ray nr ne room)
     (c (hj j)) (c (hj j')) (c adm)
 
-variable [HJetAPI]
-
 private lemma filled {m : LitMult E} {i : ℕ} {cd : ℚ}
     (ha : A.DP s) (hi : i ∈ s) (col : color i = a)
     (cap : (cd : ℝ) < A.diagonal i)
@@ -108,7 +106,7 @@ private lemma filled {m : LitMult E} {i : ℕ} {cd : ℚ}
     Filled (f (A-d) A wall(j)) (f (A-d) A wall(j')) (f (A-d) A m)
       (W.hdyAt E a p b A i g x) := by
   have fam := W.fam_hdyAt E good pos.le ha
-    (Finset.singleton_subset_iff.mpr hi) (by simpa using col)
+    (Finset.singleton_subset_iff.mpr hi) (a := a)
   have fan := fam.fan (Finset.mem_singleton_self i)
   have strict := ((W.place p).tor_red pos.le (W.horiz E A)).strict
   let D := {q : ℚ // x ≤ q ∧ q ≤ cd}
@@ -134,7 +132,7 @@ private lemma filled {m : LitMult E} {i : ℕ} {cd : ℚ}
       exact h
 
 omit ray nr in
-private lemma orient_of_cover [WallDetTheory]
+private lemma orient_of_cover
     {t : Finset ℕ} {g : ℕ → (a.curve E).dyadic} {x : ℕ → ℝ} {m n : LitMult E}
     (buf : Buffer s t A v r)
     (mat : MatchedWall E a s t v j' r (fun i => g i) x)
@@ -167,7 +165,7 @@ private lemma orient_of_cover [WallDetTheory]
     (c hm (hj j')) (c hn (hj j')) (c hm hn)
     (cleans W good pos ray nr ne C).le ?_ (W.actAt_wall_matched E good pos.le buf.dp B mat)
     (fill hm) (fill hn)
-  have fam := W.fam_hdyAt E good pos.le buf.dp mat.sub mat.axes
+  have fam := W.fam_hdyAt E good pos.le buf.dp mat.sub (a := a)
   exact Finset.sup_le fun _ hi => (fam.fan hi).le_hi ..
 
 end Wall
@@ -194,8 +192,6 @@ private lemma eq_mark {D : HMat ℕ} {u : T.A}
   have c := ((W.place p).specializes_arr pos (W.neutral_horiz T.E B).bundle
     (W.neutral_horiz T.E ha).bundle (W.mark_on T _ _ u)).shadow
   rw [← c, W.eta_mark T B ha (by simpa), sub_sub_cancel]; rfl
-
-variable [HWallsAPI] [HJetAPI] [WallDetTheory]
 
 theorem orients (good : T.E.Good p) (pos : 0 < b)
     {t : Finset ℕ} {g : ℕ → (a.curve T.E).dyadic} {x : ℕ → ℝ}

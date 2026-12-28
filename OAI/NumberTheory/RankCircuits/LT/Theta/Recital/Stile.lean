@@ -53,7 +53,6 @@ private lemma Note.zero_lower {v : Spot K r} (n : t.Note v)
 namespace Baton
 
 variable (b : t.Baton)
-variable [CFT.Post]
 variable (g : GL2 (Ade K)) (h : (Ade L)ˣ)
 
 def lull (x : Ade L) := b.packet g (h.val * x)

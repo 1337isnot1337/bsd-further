@@ -97,7 +97,7 @@ theorem meets (one : W.r B = 1) (r : Request)
     CatMeets r (W.η.ob B) (chart (T.slots (slots r.D)) r.p x) := by
   have err (k : ℕ) [NeZero k] (g : Mixer k r.D) :
       |catDispl r (W.η.ob B) (chart (T.slots (slots r.D)) r.p x) k g -
-        Sep.displ x k g| ≤ 2 * (eps r.p / 1000) :=
+        Sep.displ x k g| ≤ 2 * (eps r.p / 1e10) :=
     error_aux T _ (join k) x one hx g
   refine {
     one := one
@@ -111,7 +111,7 @@ theorem meets (one : W.r B = 1) (r : Request)
     exact h
   · intro i
     linarith [(abs_le.mp (err _ (r.tests i).g)).2, hm.upper i, eps_pos r.p]
-  · linarith [(abs_le.mp (err _ (transpose r.D))).1, hm.lower, eps_le_one r.p]
+  · linarith [(abs_le.mp (err _ r.w.diagonal)).1, hm.lower, eps_le_one r.p]
 
 end Chart
 

@@ -175,8 +175,6 @@ theorem Pure.offset (ha : a.Pure p Φ c) (H : Part L) : ∃ l b d, (a.right H).O
       (hp.indu i).length c, (hp.indu i).deg c, (hp.indu i).rank]
     ring
 
-variable [FreeUl U] [D.Here]
-
 public theorem Sync.invoice
     (ha : a.Pure p Φ c)
     {H : Part L} (h : (a.right H).Sync p Φ x y)

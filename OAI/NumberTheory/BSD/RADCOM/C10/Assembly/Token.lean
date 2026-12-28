@@ -146,56 +146,37 @@ theorem Fits.join
     · rw [hs.eq hu hy]; exact lift_mark (hl r)
     · rw [ht.eq hu hy]; exact lift_mark (hr r)
 
-private theorem of_lift (i : C ↪ J) (s : Bag J) (h : ∀ t ∈ s, ∃ u, Token.lift i u = t)
-    : ∃ v, lift i v = s := by
-  induction s using Finset.induction_on with
-  | empty => exact ⟨∅, by simp [lift]⟩
-  | @insert t s _ ih =>
-    obtain ⟨u, rfl⟩ := h t (by simp)
-    obtain ⟨v, rfl⟩ := ih (fun x hx => h x (Finset.mem_insert_of_mem hx))
-    exact ⟨insert u v, Finset.image_insert ..⟩
-
 theorem Fits.peel [Fintype R] {s : Bag C} {a : R × Bool ↪ C} (hs : s.Fits a)
     : ∃ v, Bag.join (Rest.split a) (center R) v = s := by
-  let b := Bag.lift a (center R)
-  have hb : b ⊆ s := by
-    unfold b
-    rw [lift_center]
-    exact Finset.image_subset_iff.mpr fun r _ => hs.mem r
-  have hu : ∀ t ∈ s \ b, ∃ u, Token.lift (Rest.emb a) u = t := by
+  let b := Finset.univ.image (mark a)
+  have hb : b ⊆ s := Finset.image_subset_iff.mpr fun r _ => hs.mem r
+  have hu : ↑(s \ b) ⊆ Set.range (Token.lift (Rest.emb a)) := by
     intro t ht
     obtain ⟨ht, h⟩ := Finset.mem_sdiff.mp ht
     apply of_rest
     rintro ⟨r, x⟩ hx
     apply h
     rw [hs.eq ht hx]
-    unfold b
-    rw [lift_center]
     exact Finset.mem_image_of_mem _ (Finset.mem_univ r)
-  obtain ⟨v, hv⟩ := of_lift _ _ hu
+  obtain ⟨v, _, hv⟩ := Finset.subset_set_image_iff.mp (Set.image_univ ▸ hu)
   refine ⟨v, ?_⟩
-  change b ∪ Bag.lift (Rest.emb a) v = s
-  rw [hv, Finset.union_sdiff_of_subset hb]
+  change Bag.lift a (center R) ∪ Bag.lift (Rest.emb a) v = s
+  rw [lift_center, Bag.lift, hv, Finset.union_sdiff_of_subset hb]
 
+open Function.Embedding in
 theorem center_join
     [Fintype R] [Fintype S] [Fintype L]
     (q : R ⊕ S ≃ L) (e : (R × Bool) ⊕ (S × Bool) ≃ L × Bool)
     (hl : ∀ r x, e (.inl (r, x)) = (q (.inl r), x)) (hr : ∀ r x, e (.inr (r, x)) = (q (.inr r), x))
     : center L = join e (center R) (center S) := by
-  have fit :=
-    (fits_center R).join (fits_center S) e (c := .refl (L × Bool)) q
-      (fun r x => (hl r x).symm)
-      (fun r x => (hr r x).symm)
-  refine Finset.Subset.antisymm (Finset.image_subset_iff.mpr fun r _ => fit.mem r) ?_
-  rw [join, Finset.union_subset_iff, lift, lift, center, center, center, Finset.image_image,
-    Finset.image_image]
-  constructor
-  · exact Finset.image_subset_iff.mpr fun r _ =>
-      Finset.mem_image.mpr
-        ⟨q (.inl r), Finset.mem_univ _, (lift_mark (fun x => (hl r x).symm)).symm⟩
-  · exact Finset.image_subset_iff.mpr fun r _ =>
-      Finset.mem_image.mpr
-        ⟨q (.inr r), Finset.mem_univ _, (lift_mark (fun x => (hr r x).symm)).symm⟩
+  have left (r : R) : mark (inl.trans e.toEmbedding) r = mark (.refl _) (q (.inl r)) :=
+    lift_mark (a := .refl _) (i := inl.trans e.toEmbedding) (r := r) fun x => (hl r x).symm
+  have right (r : S) : mark (inr.trans e.toEmbedding) r = mark (.refl _) (q (.inr r)) :=
+    lift_mark (a := .refl _) (i := inr.trans e.toEmbedding) (r := r) fun x => (hr r x).symm
+  rw [join, lift_center, lift_center, center]
+  ext t
+  simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, left, right]
+  rw [← q.exists_congr_right, Sum.exists]
 
 end Bag
 

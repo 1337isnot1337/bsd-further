@@ -38,8 +38,6 @@ lemma Receiver.to_listen (x : D.Receiver V w s X) :
   · exact tendsto_const_nhds.congr' (eventually_pure.mpr
       (W.bmass.gap_of_le (x.receives B d hd)).symm)
 
-variable [BackAPI] [BackLocal]
-
 lemma Receiver.inf (x : D.Receiver V w s X) (y : D.Receiver V w s Y) :
     D.Receiver V w s (X ⊓ Y) :=
   ⟨x.free.inf y.free, fun B d hd => by
@@ -51,7 +49,6 @@ namespace Good
 variable (h : D.Good)
 include h
 
-omit [BackLocal] in
 lemma receiver_full (V w s) :
     D.Receiver V w s (W.H (D.T w)).full :=
   ⟨(h.neutral _).free_full, fun B d hd => by

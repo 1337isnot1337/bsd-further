@@ -159,14 +159,14 @@ lemma bud_le (hh : 0 ≤ h) : bud W t w p h P b ≤ ((v).red h A).full :=
   (dom_jet ..).spec_le hh
 
 lemma bud_anti (hh : 0 ≤ h) : Antitone (bud W t w p h P) :=
-  fun _ _ hbc => (dom_jet ..).mono hh (dom_jet ..) (jet_anti W t w P hbc)
+  fun _ _ hbc => (dom_jet ..).mono hh (dom_jet ..) (jet_antitone W E t w P hbc)
 
 lemma bud_bot (hh : 0 ≤ h) (hb : w ≤ b) : bud W t w p h P b = ⊥ := by
   rw [bud, jet_bot _ _ _ hb, (v).spec_bot hh (W.bundle_unary ..)]
 
 lemma bud_full (hh : 0 ≤ h) (hb : b ≤ 0) :
     bud W t w p h P b = ((v).red h A).full := by
-  rw [bud, jet_full _ _ _ _ hb, (v).spec_full hh (W.bundle_unary ..)]
+  rw [bud, jet_full _ _ _ _ _ hb, (v).spec_full hh (W.bundle_unary ..)]
 
 lemma bud_down {k : ℝ} (hk : 0 ≤ k) (hkh : k ≤ h) :
     ((v).down h k A).map (bud W t w p h P b) = bud W t w p k P b :=
@@ -174,7 +174,7 @@ lemma bud_down {k : ℝ} (hk : 0 ≤ k) (hkh : k ≤ h) :
 
 lemma charge_bud (hh : 0 ≤ h) :
     W.charge (bud W t w p h P b) = h * max (w - max b 0) 0 := by
-  rw [bud, (dom_jet ..).charge_spec hh, length_jet, W.place_weight, one_mul]
+  rw [bud, (dom_jet ..).charge_spec hh, len_jet, W.place_weight, one_mul]
 
 end
 

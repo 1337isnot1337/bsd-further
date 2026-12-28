@@ -28,7 +28,7 @@ theorem calibrates : Calibrates := by
   obtain ⟨k, h⟩ := kit K
   refine ⟨k, ?_⟩
   let x := scaleCost K
-  have hd := Divisor.log_nat_nonneg (finrank ℚ K)
+  have hd := Real.log_natCast_nonneg (finrank ℚ K)
   have hr := rdLog_nonneg K
   have hx : 2 ≤ x := by unfold x scaleCost; linarith
   calc

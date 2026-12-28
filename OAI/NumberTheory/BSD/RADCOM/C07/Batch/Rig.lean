@@ -25,7 +25,7 @@ variable
   {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
-  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [VMark.JointTheory]
+  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
 
 theorem field_bun (L : Arena T W P) (D : Finset Draw) : (L.fieldPen D).Bun := fun U _ =>
   (W.isRF ((L.fieldRF D).obj U)).bundle_S _ _

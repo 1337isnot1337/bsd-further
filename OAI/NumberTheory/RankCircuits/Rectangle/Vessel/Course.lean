@@ -21,7 +21,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 variable {r : z.Pen p}
 
@@ -69,9 +69,9 @@ variable (hp : z.Has p) (hs : z.Live s)
 variable (ha : z.Valid a) (hb : z.Valid b)
 
 /-- Restriction (single). -/
-@[legal_def 3] def clipHull (s t p a) := z.sail s t p a a 1
+@[legal_def 2] def clipHull (s t p a) := z.sail s t p a a 1
 /-- Restriction (double). -/
-@[legal_def 3] def clipHull₂ (s t p) := z.sail₂ s t p 1
+@[legal_def 2] def clipHull₂ (s t p) := z.sail₂ s t p 1
 
 include hp hs
 lemma plot_clipHull₂ (l : t ≤ s) : z.Cruise₂ (z.clipHull₂ s t p) 1 :=

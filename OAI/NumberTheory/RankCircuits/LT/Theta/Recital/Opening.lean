@@ -16,9 +16,7 @@ variable {r : Row} {p : Primes}
 namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
-variable [CFT.Post]
 
-omit [CFT.Post] in
 private lemma orth (a : K) :
     holoMean K (fun x => Ade.ψ (x * Ade.diag a)) = if Ade.diag a = 0 then 1 else 0 := by
   split
@@ -80,7 +78,6 @@ private lemma curl_sum (a : K) (m : t.Hit (det g) h) :
     next ne => rw [ite_eq_right (Ne.symm ne),zero_mul]
   · fun_prop
 
-omit [CFT.Post] in
 private lemma beat_gain :
     t.beat (fun u => b.gain u.val) = 0 := by
   let f (u : t.circle) := b.gain u.val

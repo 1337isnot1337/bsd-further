@@ -27,7 +27,7 @@ lemma carry_air {I : Type} [Finite I] {A : I → Type} (tr : E.kit.Traffic)
     (E.kit.box (x i)).Carries id (E.kit.box (piAir (F := E) x)) (· i) :=
   letI := Fintype.ofFinite I; carry_pi tr x i
 
-lemma fuel_flake [WAPI] (est : XEstate E.kit) {A : Problem ι} {R : Type} [Finite R]
+lemma fuel_flake (est : XEstate E.kit) {A : Problem ι} {R : Type} [Finite R]
     (z : E.lex.Seat (Drum.fuel E A R)) (r y) :
     Flake (A.sy y) (fun u => ((z.sym u r y).val : ℤ)) := by
   let x y := sectorStation E.C E.a (A.sy y) Dig

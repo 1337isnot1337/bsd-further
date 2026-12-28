@@ -28,14 +28,7 @@ theorem rel_finset_sup {J : Type*} (t : Finset J) (V : J → View S X) (s : S) (
   | empty => simp
   | insert j t _ ih => simp [ih]
 
-@[simp]
-theorem join_le_iff [Finite I] {V : I → View S X} {W : View S X} : join V ≤ W ↔ ∀ i, V i ≤ W :=
-  ⟨fun h i _ _ _ k => h k i, fun h _ _ _ k i => h i k⟩
-
 theorem le_join [Finite I] (V : I → View S X) (i : I) : V i ≤ join V := fun _ _ _ h => h i
-
-theorem join_le [Finite I] {V : I → View S X} {W : View S X} (h : ∀ i, V i ≤ W) : join V ≤ W :=
-  join_le_iff.mpr h
 
 /-! ## Signals held -/
 

@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Image
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Submodule
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transport
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Coupons
@@ -73,7 +74,7 @@ lemma Flat.flatCut (h : c.Flat F) : (c.pair F).FlatCut c.cut := h
 variable [G.Linear KB]
 
 section
-variable [T.Laws] [Laws] [G.Ab] [G.Biexact] [G.Compatible KB]
+variable [T.Laws] [G.Ab] [G.Biexact] [G.Compatible KB]
 
 namespace Stage
 variable (h : c.Stage F)
@@ -160,7 +161,7 @@ lemma Stage.piece (h : c.Stage F) (η : N.Map G) (v : Voter T N r) (j i) :
     (c.piece η v j i).Stage F :=
   ⟨h.left, h.right, h.disjoint, h.grid, h.nonempty, h.subset⟩
 
-variable [G.Rectangle] [G.Ab] [G.Biexact] [G.Compatible KB] [T.Laws] [Laws]
+variable [G.Rectangle] [G.Ab] [G.Biexact] [G.Compatible KB] [T.Laws]
 variable {F' : Pen T G} {U : G.Ob}
 
 omit [G.Rectangle] in
