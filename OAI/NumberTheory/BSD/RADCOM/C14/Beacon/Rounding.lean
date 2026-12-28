@@ -36,9 +36,6 @@ lemma center_dist (hr : rate X = 1) (x y : X) : dist (center x) (center y) ≤ d
 lemma rnd_len (hr : rate X = 1) (g : Levels) (x : X) : len (rnd g x) = 0 := by
   simp [rnd, center, len_shift, hr]
 
-section
-variable [FlagTheory.{u}]
-
 lemma rnd_simple (g : Levels) (x : X) : Simple (rnd g x) :=
   (g.supports_round x).simple.shift _
 
@@ -74,8 +71,6 @@ lemma rnd_error_tiny (hr : rate X = 1) (g : Levels)
   refine (gaussian_clip h (by norm_num)).trans ?_
   refine le_trans (b := 1e6*(1e-16)^4/(1/2)^6) (by gcongr) (by norm_num)
 
-end
-
 private lemma expInt (v : ℝ≥0) (a b : ℝ) :
     (∫ t, exp (a*t+b) ∂gaussianReal 0 v) = exp (v*a^2/2 + b) := by
   simp_rw [Real.exp_add, integral_mul_const]
@@ -101,7 +96,7 @@ private lemma clip_point {M : ℝ} (hM : 0 ≤ M) (t : ℝ) :
   · rw [max_eq_left h, sub_self, zero_pow (by decide)]
     positivity
 
-lemma clip_exp [FlagTheory.{u}] {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v)
+lemma clip_exp {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v)
     {M : ℝ} (hM : 0 ≤ M) :
     dist x (clip x (-M) M) ≤ 2 * exp ((v/2 - M)/2) := by
   apply le_of_sq_le_sq _ (by positivity)
@@ -114,7 +109,7 @@ lemma clip_exp [FlagTheory.{u}] {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianR
       ← exp_nat_mul, show (↑(2:ℕ) * ((v/2-M)/2)) = v/2 + -M by push_cast; ring]
     exact le_of_eq (by ring)
 
-lemma rnd_error_exp [FlagTheory.{u}] (hr : rate X = 1) (g : Levels)
+lemma rnd_error_exp (hr : rate X = 1) (g : Levels)
     {M : ℝ} (hM : 0 ≤ M) (hl : g.lo = -M) (hu : g.hi = M)
     {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v) :
     dist x (rnd g x) ≤ 2 * exp ((v/2 - M)/2) + g.mesh := by
@@ -143,8 +138,6 @@ lemma clip_call (x y : X) (a b : ℝ) {t : ℝ} (ht : 0 ≤ t) :
   rw [gap_of_le (le_shift (anchor a : X) ht), add_zero]
   refine (gap_inf_le ..).trans ?_
   rw [gap_of_le (le_shift (anchor b : X) ht), add_zero]
-
-variable [FlagTheory.{u}]
 
 lemma dist_round (hr : rate X = 1) (g : Levels) (x y : X) :
     dist (g.round x) (g.round y) ≤ 2*g.mesh + dist x y := by

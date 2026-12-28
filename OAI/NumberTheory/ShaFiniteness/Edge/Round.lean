@@ -81,7 +81,7 @@ private lemma clip_point {a : ℝ} (ha : 0 ≤ a) (t : ℝ) :
   · rw [max_eq_right h', show -a-t = -t-a by ring]
     exact (h (-t) (by linarith)).trans (le_add_of_nonneg_left (by positivity))
 
-variable [FlagTheory.{u}] {p} {x : X}
+variable {p} {x : X}
 
 structure Regular (p : Param) (x : X) : Prop where
   norm : rate X = 1
