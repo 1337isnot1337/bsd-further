@@ -106,12 +106,6 @@ include h
 theorem below_meet : W.Below C (W.meet A B) ↔ W.Below C A ∧ W.Below C B :=
   ⟨fun x => ⟨x.trans h.meet_left, x.trans h.meet_right⟩, fun x => x.1.meet x.2⟩
 
-theorem domain_eq : W.domain A B (W.η.ob A).id = W.meet A B :=
-  rfl
-
-theorem codomain_eq : W.codomain A B (W.η.ob A).id = W.join A B :=
-  rfl
-
 theorem gap_meet : W.formGap A B = W.d A - W.d (W.meet A B) :=
   h.pole_eq
 
@@ -130,13 +124,13 @@ theorem valuation : W.d (W.join A B) + W.d (W.meet A B) = W.d A + W.d B := by
 theorem integral_meet :
     W.Integral C (W.meet A B) f ↔ W.Integral C A f ∧ W.Integral C B f := by
   refine ⟨fun i => ⟨i.grow h.meet_left,i.grow h.meet_right⟩,fun ⟨i,j⟩ => ?_⟩
-  rw [← h.domain_eq, ← h.integral_comp_iff i, Arr.id_comp i.on.tgt]
+  rw [Coh.meet, ← h.integral_comp_iff i, Arr.id_comp i.on.tgt]
   exact j
 
 theorem integral_join :
     W.Integral (W.join A B) C f ↔ W.Integral A C f ∧ W.Integral B C f := by
   refine ⟨fun i => ⟨i.shrink h.join_left,i.shrink h.join_right⟩,fun ⟨i,j⟩ => ?_⟩
-  rw [← h.codomain_eq, ← h.integral_postcomp_iff j, Arr.comp_id i.on.src]
+  rw [Coh.join, ← h.integral_postcomp_iff j, Arr.comp_id i.on.src]
   exact i
 
 theorem epi_join :

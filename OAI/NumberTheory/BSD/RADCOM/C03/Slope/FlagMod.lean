@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.RFlag
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Grid
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.PanelDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Forms
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Panel
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Component
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.AtCut
