@@ -147,6 +147,14 @@ lemma fg_adj_iff (r : Box R) :
   · rintro ⟨L,g,rfl⟩
     exact g.adj r x
 
+/-- In the expansion of `(M + N) ^ (k + 1)`, separate the terms with
+a factor from `M` from the pure power of `N`. -/
+lemma Span.expand (M N : Span F) (k : ℕ) :
+    (M + N) ^ (k + 1) = M * (M + N) ^ k + N ^ (k + 1) := by
+  induction k with
+  | zero => simp
+  | succ k ih => silk
+
 lemma twist_mono (nx : x ≠ 0) (s : ⌜x⁻¹⌝ * M ≤ M) :
     Monotone fun n : ℕ => ⌜x ^ n⌝ * M := monotone_nat_of_le_succ fun _ => by silk
 
