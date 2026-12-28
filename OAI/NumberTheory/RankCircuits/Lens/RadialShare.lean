@@ -82,7 +82,7 @@ theorem Locked.close (h : P.Locked g s U) (p : P.On S.a S.b) :
 
 namespace Sized
 
-theorem tight (p : P.Sized S k) (m : S.Mod G) (r : s.RadSub S)
+theorem tight (p : P.Sized S k) (r : s.RadSub S)
     (ell : g.Mod s.ell⁻¹) (th : g.Mod s.t⁻¹)
     (h : P.Locked g s U) :
     s.TightShare g (P.hard s U).dim.val (P.spread s U).dim.val where
@@ -91,7 +91,7 @@ theorem tight (p : P.Sized S k) (m : S.Mod G) (r : s.RadSub S)
   close := h.close p.toOn
   size := by
     rw [← r.muOn]
-    exact p.dim_density m r.cell (Hom.image_le_range ..)
+    exact p.dim_density r.cell (Hom.image_le_range ..)
 
 
 theorem hl_bracket (p : P.Sized S k) (w : S.Warm d G) (gd : g ≤ d)
