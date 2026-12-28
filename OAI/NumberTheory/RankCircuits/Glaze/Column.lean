@@ -8,6 +8,7 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Glaze
 
 open Real Classical
+open scoped Matrix
 
 variable {I K : Type*} [Fintype I] [RCLike K]
 
@@ -30,42 +31,43 @@ lemma compress {h : ℝ} (hp : 0 ≤ h) (dim : (Nat.card I : ℝ) ≤ exp h) (M 
     refine ⟨WithLp.toLp 2 (Pi.single j 1), ?_⟩
     simp only [Matrix.toLpLin_apply, Matrix.mulVec_single_one]⟩
   let U := Matrix.of fun i k => if p : k ∈ t then (b ⟨k,p⟩).val i else 0
-  let V := Matrix.of fun k j => if p : k ∈ t then b.repr (x j) ⟨k,p⟩ else 0
-  have hp2 := add_nonneg hp hp
-  refine ⟨U,V,t,Guard.dense ?_ hp2 dim,Guard.dense ?_ hp2 dim,?_,ht,?_⟩
-  · intro i k
+  -- The nonzero columns of U form an orthonormal basis of the column space.
+  -- Its adjoint reads off coordinates, so the second factor is Uᴴ * M.
+  have unit (i k : I) : ‖U i k‖ ≤ exp 0 := by
+    rw [exp_zero]
     simp only [U, Matrix.of_apply]
     split
     · rename_i p
       refine (PiLp.norm_apply_le _ _).trans ?_
-      exact (b.orthonormal.norm_eq_one ⟨k,p⟩).le.trans (one_le_exp_iff.mpr hp2)
-    · simp [(exp_pos _).le]
-  · intro k j
-    simp only [V, Matrix.of_apply]
-    split
-    · refine (PiLp.norm_apply_le _ _).trans ?_
-      rw [b.repr.norm_map]
-      change ‖(x j).val‖ ≤ _
-      -- The sum of the coordinate norms already gives the required bound.
-      let e := EuclideanSpace.basisFun I K
-      rw [← e.sum_repr (x j).val]
-      have term (i : I) : ‖e.repr (x j).val i • e i‖ ≤ exp h := by
-        rw [norm_smul, e.norm_eq_one, mul_one]
-        exact hm i j
-      refine (norm_sum_le_of_le _ fun i _ => term i).trans ?_
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
-        exp_add]
-      exact mul_le_mul_of_nonneg_right dim (exp_pos h).le
-    · simp [(exp_pos _).le]
-  · intro i j p; simp [V,p]
+      exact (b.orthonormal.norm_eq_one ⟨k, p⟩).le
+    · simp
+  have adjoint : Guard h Uᴴ := by
+    rw [← zero_add h]
+    refine Guard.dense (fun k i => ?_) le_rfl dim
+    rw [Matrix.conjTranspose_apply, norm_star]
+    exact unit i k
+  have coords (k : t) (j : I) : (Uᴴ * M) k.val j = b.repr (x j) k := by
+    have row : Uᴴ k.val = star (WithLp.ofLp (b k).val) := by
+      funext i
+      simp [U, k.prop]
+    rw [Matrix.mul_apply', row, b.repr_apply_apply, Submodule.coe_inner,
+      EuclideanSpace.inner_eq_star_dotProduct]
+    exact dotProduct_comm _ (M.col j)
+  have zero (k j : I) (hk : k ∉ t) : (Uᴴ * M) k j = 0 := by
+    simp [Matrix.mul_apply, U, hk]
+  refine ⟨U, Uᴴ * M, t, (Guard.dense unit le_rfl dim).mono (by linarith), ?_, zero, ht, ?_⟩
+  · rw [add_assoc]
+    exact adjoint.mul (Guard.dense hm hp dim)
   · ext i j
-    have outside (k : I) (_ : k ∈ Finset.univ) (hk : k ∉ t) : U i k * V k j = 0 := by
-      simp [V, hk]
+    have outside (k : I) (_ : k ∈ Finset.univ) (hk : k ∉ t) : U i k * (Uᴴ * M) k j = 0 := by
+      rw [zero k j hk, mul_zero]
     rw [Matrix.mul_apply, ← Finset.sum_subset t.subset_univ outside, ← Finset.sum_coe_sort]
     change (x j).val i = _
     conv_lhs => rw [← b.sum_repr (x j)]
     simp only [Submodule.coe_sum, WithLp.ofLp_sum, Finset.sum_apply]
-    exact Finset.sum_congr rfl fun k _ => by simp [U, V, k.prop, mul_comm]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [coords]
+    simp [U, k.prop, mul_comm]
 
 /-- Convert arbitrary low-rank residual to a lantern. -/
 lemma lantern_of_rank {h δ ε : ℝ} {S : I → I → Prop} (hp : 0 ≤ h)
