@@ -50,8 +50,6 @@ def restrict (R : LR B) (f : A →+* B) : LR A where
     smul_def' := fun a x => Algebra.smul_def (f a) x
   }
 
-@[simp] lemma restrict_id (R : LR A) : R.restrict (.id A) = R := rfl
-
 end LR
 
 /-- A map from a grid of tests to one. -/
@@ -66,9 +64,6 @@ def proj (R : ι → LR A) (i : ι) : Grid R (R i) := Pi.evalAlgHom _ _ i
 @[simp] lemma proj_apply (i : ι) (x : (i : ι) → R i) : proj R i x = x i := rfl
 
 def thenMap (f : ∀ j, Grid R (S j)) (g : Grid S T) : Grid R T := g.comp (AlgHom.pi f)
-
-@[simp] lemma thenMap_apply (f : ∀ j, Grid R (S j)) (g : Grid S T) (x : ∀ i, R i) :
-    thenMap f g x = g (fun j => f j x) := rfl
 
 /-- Unary maps as grids. -/
 def one {R : LR A} (f : R →ₐ[A] T) : Grid (fun _ : Unit => R) T :=
@@ -178,11 +173,6 @@ def base (X : Space A) (φ : A →+* B) : Space B :=
     (fun {_} _ => X.map_proj _)
     (fun {_ _ _ _ _} f g => X.map_thenMap (fun j => (f j).restrict φ) (g.restrict φ))
 
-@[simp] lemma base_id (X : Space A) : X.base (.id A) = X := rfl
-
-lemma base_base (X : Space A) (φ : A →+* B) (ψ : B →+* C) :
-    (X.base φ).base ψ = X.base (ψ.comp φ) := rfl
-
 def Hom.base (f : X ⟶ Y) (φ : A →+* B) : X.base φ ⟶ Y.base φ :=
   ⟨fun {R} => @Hom.app _ _ X Y f (R.restrict φ), fun g => f.natural (g.restrict φ)⟩
 
@@ -198,8 +188,6 @@ def pt (A : Type) [CommRing A] : Space A where
   map _ _ := ()
   map_proj _ _ _ := rfl
   map_thenMap _ _ _ := rfl
-
-instance (R : LR A) : Unique (pt A R) := inferInstanceAs (Unique Unit)
 
 def toPt (X : Space A) : X ⟶ pt A := ⟨fun _ => (), fun _ _ => rfl⟩
 
@@ -227,9 +215,6 @@ def Hom.prod {W : Space A} (f : X ⟶ Y) (g : Z ⟶ W) : X.prod Z ⟶ Y.prod W :
 
 @[simp] lemma Hom.pair_apply (f : Z ⟶ X) (g : Z ⟶ Y) {R} (z : Z R) :
     f.pair g z = (f z, g z) := rfl
-
-@[simp] lemma Hom.prod_apply {W : Space A} (f : X ⟶ Y) (g : Z ⟶ W) {R} (x : X.prod Z R) :
-    f.prod g x = (f x.1, g x.2) := rfl
 
 section
 variable {ι : Type} {F : ι → Space A}
@@ -288,7 +273,6 @@ instance : SemilatticeInf X.Sub where
 
 @[simp] lemma inf_apply (U V : X.Sub) {R} (x : X R) :
     (U ⊓ V : X.Sub) x ↔ U x ∧ V x := Iff.rfl
-@[simp] lemma top_apply {R} (x : X R) : (⊤ : X.Sub) x := trivial
 
 def space (U : X.Sub) : Space A where
   pts R := {x : X R // U x}
@@ -299,18 +283,10 @@ def space (U : X.Sub) : Space A where
 /-- Inclusion. -/
 def ι (U : X.Sub) : U.space ⟶ X := ⟨fun x => x.1, fun _ _ => rfl⟩
 
-@[simp] lemma ι_apply (U : X.Sub) {R} (x : U.space R) : U.ι x = x.1 := rfl
-
 def lift (U : X.Sub) (f : Y ⟶ X) (h : ∀ {R} (y : Y R), U (f y)) : Y ⟶ U.space :=
   ⟨fun y => ⟨f y, h y⟩, fun g x => Subtype.ext (f.natural g x)⟩
 
-@[simp] lemma lift_apply (U : X.Sub) (f : Y ⟶ X) (h : ∀ {R} (y : Y R), U (f y))
-    {R} (x : Y R) : U.lift f h x = ⟨f x, h x⟩ := rfl
-
 def incl (U V : X.Sub) (h : U ≤ V) : U.space ⟶ V.space := V.lift U.ι (fun y => h _ y.2)
-
-@[simp] lemma incl_apply (U V : X.Sub) (h : U ≤ V) {R} (x : U.space R) :
-    U.incl V h x = ⟨x.1, h _ x.2⟩ := rfl
 
 def pull (U : X.Sub) (f : Y ⟶ X) : Y.Sub where
   mem y := U (f y)

@@ -92,7 +92,4 @@ theorem diag_strictData : (diag U C).StrictData :=
 instance : (diag U C).Sym := (diag_strictData U).sym
 instance : (diag U C).StrictMul := (diag_strictData U).strictMul
 
-instance [C.Tag] : (diag U C).StrictTag where
-  enter X r _ := arr_enter (Fits.const U X) r
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

@@ -20,8 +20,6 @@ variable (L : Loop p)
 
 lemma ne : L.e ≠ 0 := level_ne_zero L.tame
 
-instance : NeZero L.e := ⟨L.ne⟩
-
 lemma d_pos : 0 < L.d := Nat.pos_of_ne_zero fun h => L.ne (by rw [L.size,h,zero_mul])
 
 def cut := L.d * (p : ℕ)

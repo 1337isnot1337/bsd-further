@@ -113,17 +113,6 @@ namespace RelRow
 
 variable {L : Line (T.prod Y)} {V : Bundle Y m} {e : Matrix Unit m (T.prod Y).Fn}
 
-/-- Relativity over the ground ring. -/
-lemma base (h : RelRow L V e) (φ : A →+* R) :
-    RelRow (T := T.base φ) (Y := Y.base φ) (L.base φ) (V.base φ)
-      (e.map ((T.prod Y).extend φ)) where
-  mem := by
-    have h' := Bundle.extend_mem φ h.mem
-    exact h'
-  bijective q := by
-    have h' := h.bijective ⟨q.φ.comp φ, q.y⟩
-    exact h'
-
 /-- Relativity in parameters. -/
 lemma pull (h : RelRow L V e) (f : X ⟶ Y) :
     RelRow (L.pull (Hom.prod (𝟙 T) f)) (V.pull f)

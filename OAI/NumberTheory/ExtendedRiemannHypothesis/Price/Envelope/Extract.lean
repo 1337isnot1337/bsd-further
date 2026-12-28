@@ -10,7 +10,8 @@ public import Mathlib.Tactic.FieldSimp
 ## Multiplicative extraction
 
 Take the largest `r` with `r * u y ≤ u (x * y)` for some normalized `u` in the orbit cone. For `c > r`
-the series `∑ u (x ^ n * y) / c ^ n` converges. Normalized, it tends to an eigenvector as `c → r`.
+the series `∑ u (x ^ n * y) / c ^ n` converges. As `c` decreases to `r`, the normalized sums
+have a cluster point that is an eigenvector.
 Everything in the orbit cone of an eigenvector satisfies the same equation, so we can treat
 finitely many shifts one at a time, then use compactness for all of them.
 -/

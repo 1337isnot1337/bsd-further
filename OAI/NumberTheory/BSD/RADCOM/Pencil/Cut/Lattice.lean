@@ -36,22 +36,9 @@ lemma LexCut.map_of_epi (hx : F.LexCut X) (ha : F.HomOn G a G.dom)
     (hle : ∀ u ∈ G.dom, (a u).ker ≤ X u) :
     G.LexCut (fun u => (a u).map (X u)) where
   toStable := hx.toStable.map hd ha
-  detect {u d s t} hu hv hs hp := by
-    rw [detect_iff]
-    intro y hy hs' ht'
-    rw [← ha.tgt hu] at hy
-    obtain ⟨x,hx',rfl⟩ := (he u hu).surj hy
-    rw [ha.src hu] at hx'
-    have lift {s : T.A} (h : s ∈ T.H (u+d-u))
-        (h' : G.map u (u+d) s (a u x) ∈ (a (u+d)).map (X (u+d))) :
-        F.map u (u+d) s x ∈ X (u+d) := by
-      rw [ha.natural_apply hu hv h] at h'
-      have hh := Arr.mem_comap.mpr
-        ⟨by rw [ha.src hv]; exact (F.map_on ..).apply_mem _, h'⟩
-      rwa [Arr.comap_map, ha.src hv, inf_eq_left.mpr (hx.le (hd hv)),
-        sup_eq_right.mpr (hle _ hv)] at hh
-    exact Arr.mem_map_of_mem _ ((detect_iff.mp (hx.detect (hd hu) (hd hv) hs hp))
-      _ hx' (lift (hp.left_at _) hs') (lift (hp.right_at _) ht'))
+  detect hu hv hs hp :=
+    (hx.detect (hd hu) (hd hv) hs hp).map_of_epi ha hu hv (hp.left_at _) (hp.right_at _)
+      (he _ hu) (hle _ hv)
 
 lemma LexCut.map_proj [C.Coker] (hx : F.LexCut X) (hy : F.Stable Y)
     (hle : ∀ u ∈ F.dom, Y u ≤ X u) :

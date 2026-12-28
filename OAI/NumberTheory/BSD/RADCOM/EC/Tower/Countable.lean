@@ -28,16 +28,9 @@ instance (a : Color) : Countable a.coeff := by
   · exact inferInstanceAs (Countable qRat)
   · exact inferInstanceAs (Countable qRatI)
 
-instance (g : Prop) (a : Color) : Countable (Color.intCoeff g a) :=
-  (Set.countable_coe_iff.mp (show Countable a.coeff from inferInstance)
-    |>.mono (Color.intCoeff_subset a)).to_subtype
-
 variable {ι κ C S : Type} [Countable ι] [Countable κ] [SetLike S ℍ]
 
 namespace QMat
-
-instance (K : S) [Countable K] : Countable {A : QMat ι κ // A.EntriesIn K} :=
-  (countable_entriesIn K).to_subtype
 
 instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C) (d : κ → C)
     : Countable {A : QMat ι κ // A.Graded K c d} :=
@@ -46,9 +39,6 @@ instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C) (d : κ → C)
 end QMat
 
 namespace HMat
-
-instance (K : S) [Countable K] : Countable {A : HMat ι // A.EntriesIn K} :=
-  (countable_entriesIn K).to_subtype
 
 instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C)
     : Countable {A : HMat ι // A.Graded K c} := by

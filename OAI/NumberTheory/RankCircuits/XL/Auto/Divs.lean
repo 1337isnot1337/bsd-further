@@ -64,9 +64,6 @@ lemma reduce_zero_iff (x : ℚ_[p]) :
   rw [reduce_ker]
   exact ⟨fun ⟨y,h⟩ => h ▸ y.property, fun h => ⟨⟨x,h⟩,rfl⟩⟩
 
-@[simp] lemma reduce_coe (a : ℤ_[p]) : reduce p a = 0 :=
-  (reduce_ker p _).mpr ⟨a,rfl⟩
-
 lemma smul_reduce (a : ℤ_[p]) (x : ℚ_[p]) :
     a • reduce p x = reduce p (↑a * x) :=
   (map_smul (reduce p) a x).symm

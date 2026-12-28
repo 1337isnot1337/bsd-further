@@ -82,34 +82,28 @@ instance : Ascend S (vaeq s) full where
   Side := side
   Along := Q
   surely := t.sure
-  lift b {_ _} hf hg hp :=
-    AlmostLE.antisymm
-      (vale_of S s full hf hg b hp fun _ hi => AlmostEq.le hi)
-      (vale_of S s full hg hf b hp fun _ hi => (AlmostEq.symm hi).le)
+  lift b {_ _} hf hg hp := by
+    rcases Attains.abs_diff S full hp hf hg with eq | ⟨i, hi, bound⟩
+    · rtrop only [eq]
+    · rtrop only [bound, hi, h.elim b d.eq_mass]
 
 instance : Ascend S (vtiny s) full where
   Side := side
   Along := Q
   surely := t.sure
   lift b {f _} hf _ hp := by
-    have cert := Sums.zero S
-    have a := vale_of S s full hf cert.valid b hp (fun _ hi => by rtrop only [hi])
-    have c := vale_of S s full cert.valid hf b hp (fun _ hi => by rtrop only [hi])
-    rw [cert.eq] at a c
-    rtrop only [a,c]
+    rcases Attains.abs_bound S full hp (Sums.self S f hf) with zero | ⟨i, hi, bound⟩
+    · rtrop only [zero]
+    · rtrop only [bound, hi, h.elim b d.eq_mass]
 
 instance (k : ℝˢ) : Ascend S (vgrow s k) full where
   Side := side
   Along := Q
   surely := t.sure
   lift b {f _} hf _ hp := by
-    rcases t.bound hp hf with e | ⟨pos,i,hi,ub⟩
-    · rtrop only [e]
-    have neg := Sums.neg S (Sums.self S f hf)
-    rcases t.bound hp neg.valid with e | ⟨_,j,hj,lb⟩
-    · exact (pos.ne' e.1).elim
-    rw [neg.eq] at lb
-    rtrop only [pos,hi,ub,hj,lb,h.elim b d.eq_mass]
+    rcases Attains.abs_bound S full hp (Sums.self S f hf) with zero | ⟨i, hi, bound⟩
+    · rtrop only [zero]
+    · rtrop only [bound, hi, h.elim b d.eq_mass]
 
 end OAI.NumberTheory.RankCircuits.Tally.Val
 

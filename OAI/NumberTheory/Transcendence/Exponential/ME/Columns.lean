@@ -2,23 +2,12 @@
 module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
-public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Order.Filter.Curry
 
-/-! # Interpolation columns for ME
-In papers 3 and 4 we need the multiplicative (binomial) exclusions of
-“Multiplicative independence of e and π via elliptic interpolation”
-(ME). This file specifies shared ingredients of that argument: columns
-made out of Eisenstein series, periods, and (jets of) exponentials.
+/-! # Eisenstein series for elliptic interpolation
 
-We work at modular weight `12*k`, clearing poles compared with ME.
-In a cusp chart we evaluate the columns on
-* q in the unit disk;
-* a pair X,Y of complex numbers, corresponding to frame coordinates;
-* additionally, the exponential variable, via the test coefficients below.
-
-No period geometry needed for these definitions.
+The formal series and the analytic expansions use the same Fourier coefficients.
+The disk series for E₂ also gives the weight-two term in the Serre derivative.
 -/
 
 @[expose] public section
@@ -32,63 +21,5 @@ def eisCoeff (p : ℕ) (c : ℤ) (n : ℕ) : ℤ := if n = 0 then 1 else c * Ari
 def eis (p : ℕ) (c : ℤ) (q : ℂ) : ℂ := ∑' n : ℕ, eisCoeff p c n * q ^ n
 
 abbrev eq2 := eis 1 (-24)
-abbrev eq4 := eis 3 240
-abbrev eq6 := eis 5 (-504)
-
-/--
-Column indices: fibre degree index, second-coordinate exponent
-index, modular power index. There are `d*d*k` such columns.
--/
-abbrev Col (k d : ℕ) := Fin d × Fin d × Fin k
-
-section
-
-variable {k d L : ℕ}
-
-def fiberDegree (i : Fin d) := 4 * (d + i.val)
-
-namespace Col
-
-variable (c : Col k d)
-
-def e := 2 * c.2.1.val
-def x := fiberDegree c.1 - c.e
-def a := 2 * c.2.2.val
-def b := 3 * (k - c.2.2.val) + (d + c.1.val - c.2.1.val)
-
-/-- The column before including the exponential-polynomial factor. -/
-def val {R : Type*} [CommSemiring R] (E4 E6 X B : R) : R := E4 ^ c.b * E6 ^ c.a * X ^ c.x * B ^ c.e
-
-def cusp (q X Y : ℂ) : ℂ := c.val (eq4 q) (eq6 q) X (eq2 q * X + 12 * Y)
-
-end Col
-
-/-- `r`-th derivative at zero of `t^i exp(nt)`. -/
-def jet (r n i : ℕ) : ℕ := r.descFactorial i * n ^ (r - i)
-
-/-- Coefficients specifying an auxiliary function. -/
-abbrev ArrayCoeff (k d L : ℕ) := (Col k d × Fin L) → ℤ
-
-end
-
-open Filter
-
-/-! Parameters with iterated limits. The depth and fibre degree
-depend on the first, slow, parameter; weight and length on the second. -/
-
-abbrev Param := ℕ × ℕ
-
-namespace Param
-
-variable (p : Param)
-
-def d : ℕ := p.1 ^ 53
-
-def L : ℕ := 2 ^ p.2
-def k : ℕ := p.2 * p.L
-
-abbrev ArrayCoeff := ME.ArrayCoeff p.k p.d p.L
-
-end Param
 
 end OAI.NumberTheory.Transcendence.Exponential.ME

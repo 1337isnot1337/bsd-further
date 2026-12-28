@@ -23,14 +23,7 @@ lemma integral_dR_id {a b : ℝ} (ha : 0 < a) (hb : a ≤ b) :
     IntegrableOn (fun x => x) (Ioo a b) dR ∧
     (∫ x in Ioo a b, x ∂dR) = Real.log (b/a) := by
   rw [integrableOn_dR _ measurableSet_Ioo, setIntegral_dR _ measurableSet_Ioo]
-  have he : (fun x : ℝ => x / x^2) = (fun x => x⁻¹) := by
-    funext x; by_cases h : x = 0
-    · simp [h]
-    · field_simp
-  have nz : 0 ∉ uIcc a b := by rw [uIcc_of_le hb]; exact fun h => ha.not_ge h.1
-  rw [he, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hb,
-    integral_inv nz, ← intervalIntegrable_iff_integrableOn_Ioo_of_le hb]
-  exact ⟨intervalIntegrable_inv_iff.mpr (.inr nz), rfl⟩
+  simpa only [sq, div_self_mul_self'] using integral_inv_Ioo ha hb
 
 namespace Ap
 variable (A : Ap) (ι : Tilt)
@@ -55,10 +48,9 @@ lemma wedge_shell_inner {a b : ℝ} (ha : 0 < a) (hb : a ≤ b)
   refine shell_integral ha hb ne hS ((by fun_prop : Measurable (fun q => ⟪d,q⟫)).indicator hw)
     ((Gaussian.integ d).indicator hw) ?_
   intro t ht q
-  by_cases h : q ∈ A.wedge ι
-  · rw [indicator_of_mem ((A.smul_mem_wedge ht).mpr h), indicator_of_mem h,
-      real_inner_smul_right]
-  · rw [indicator_of_notMem (mt (A.smul_mem_wedge ht).mp h), indicator_of_notMem h, mul_zero]
+  classical
+  rw [← indicator_const_mul]
+  simp only [indicator_apply, A.smul_mem_wedge ht, real_inner_smul_right]
 
 lemma wedge_band_inner {a b : ℝ} (ha : 0 < a) (hb : a ≤ b)
     {B : Set Base} (hB : B = {q | ⟪r ι,q⟫ ∈ Ioo a b}) (d : Base) :

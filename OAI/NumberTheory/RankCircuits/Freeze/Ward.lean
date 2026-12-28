@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Purge
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -51,13 +52,8 @@ theorem Ward.pow (h : J.Ward n t x) (k : ℕ) : J.Ward (k * n) (k * t) (x ^ k) :
 theorem ward_prod
     {ι : Type*} {f : ι → J.K} {n : ι → ℕ} {t : ι → ℝ}
     (s : Finset ι) (h : ∀ i ∈ s, J.Ward (n i) (t i) (f i))
-    : J.Ward (∑ i ∈ s, n i) (∑ i ∈ s, t i) (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using J.ward_one
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, Finset.prod_insert ha]
-    exact (h _ (Finset.mem_insert_self ..)).mul (ih fun i hi => h _ (Finset.mem_insert_of_mem hi))
+    : J.Ward (∑ i ∈ s, n i) (∑ i ∈ s, t i) (∏ i ∈ s, f i) :=
+  prod_sum_sum_rel (R := fun x n t => J.Ward n t x) J.ward_one .mul h
 
 theorem Ward.arch (h : J.Ward n t x) (σ : Arch J.K) : ‖σ x‖ ≤ exp (t + n) := by
   rw [← J.floatCost_arch n t σ]; exact h.cost (.arch σ)

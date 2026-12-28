@@ -2,13 +2,13 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Livery
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Present
-import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.PreaddPlus
+import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.DisplayWires
 import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
 
 /-!
 # Construction of a model
 
-Via regular adapter.
+Use a simulation of the subobject lattice to realize the admissible arrows.
 -/
 
 noncomputable section
@@ -16,28 +16,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Envelope.Livery
 
 open Builder Sheet
-
-/-- Weak pullbacks in a preadditive category with weak kernels. -/
-theorem weak_pullback {O : Type 1} {Hom : O → O → Type 1}
-    [∀ A B, AddCommGroup (Hom A B)] (P : Preadd O Hom)
-    (kernel : ∀ ⦃A B⦄ (f : Hom A B), ∃ (K : O) (i : Hom K A),
-      P.comp f i = 0 ∧
-      ∀ ⦃D⦄ (u : Hom D A), P.comp f u = 0 → ∃ w, P.comp i w = u)
-    {A B X} (f : Hom A X) (g : Hom B X) :
-    ∃ (C : O) (p : Hom C A) (q : Hom C B), P.comp f p = P.comp g q ∧
-      ∀ ⦃D⦄ (u : Hom D A) (v : Hom D B),
-        P.comp f u = P.comp g v →
-        ∃ w, P.comp p w = u ∧ P.comp q w = v := by
-  obtain ⟨C, i, hi, h⟩ := kernel (P.copair f (-g))
-  refine ⟨C, P.comp (P.fst A B) i, P.comp (P.snd A B) i, ?_, ?_⟩
-  · rw [Preadd.copair, P.add_comp, P.comp_assoc, P.comp_assoc, P.neg_comp,
-      ← sub_eq_add_neg, sub_eq_zero] at hi
-    exact hi
-  · intro D u v huv
-    have hzero : P.comp (P.copair f (-g)) (P.pair u v) = 0 := by
-      rw [P.copair_pair, P.neg_comp, huv, add_neg_cancel]
-    obtain ⟨w, hw⟩ := h _ hzero
-    exact ⟨w, by rw [P.comp_assoc, hw, P.fst_pair], by rw [P.comp_assoc, hw, P.snd_pair]⟩
 
 variable {G : Sheet} (L : Livery G) {A B C : L.Obj}
 
@@ -144,105 +122,100 @@ def topo : L.preadd.Pretopology where
     apply Hom.ext
     rw [Hom.arr_zero, Arr.eq_zero_iff_im g.on]
     exact bot_unique (((L.comp_zero ..).mp h).trans mono.ker.le)
-  weak_pullback := weak_pullback L.preadd (fun _ _ f => L.weak_kernel f)
+  weak_kernel f := L.weak_kernel f
 
 /-! ## Pull generic structure onto the representing Sheet -/
 
-variable {L} {S : Sheet} (F : L.topo.Rep S)
+variable {L} {S : Sheet} {F : L.topo.seed.Display S} (hF : F.Simulation)
 
-def label : S.Ob ≃ L.Obj := (Equiv.ofBijective F.obj F.obj_bij).symm
+def label : S.Ob ≃ L.Obj where
+  toFun := hF.label
+  invFun := F.obj
+  left_inv := hF.obj_label
+  right_inv := hF.label_obj
 
-theorem label_obj (A) : label F (F.obj A) = A := (label F).apply_symm_apply A
-theorem obj_label (X) : F.obj (label F X) = X := (label F).symm_apply_apply X
+/-- Lift an arrow between the labels of its endpoints. -/
+def preimage (f : S.Arr) : L.Hom (hF.label f.src) (hF.label f.tgt) :=
+  (L.topo.full F hF f ⟨(hF.obj_label f.src).symm, (hF.obj_label f.tgt).symm⟩).choose
+
+theorem arr_preimage (f : S.Arr) : F.arr (preimage hF f) = f :=
+  (L.topo.full F hF f ⟨(hF.obj_label f.src).symm, (hF.obj_label f.tgt).symm⟩).choose_spec
+
+include hF in
+theorem from_any (f : S.Arr) : F.Wire f :=
+  ⟨_, _, preimage hF f, arr_preimage hF f⟩
 
 /-- Generic arrow of a Sheet arrow. -/
-def generic (f : S.Arr) : G.Arr :=
-  (F.full f ⟨(obj_label F f.src).symm, (obj_label F f.tgt).symm⟩).choose.arr
+def generic (f : S.Arr) : G.Arr := (preimage hF f).arr
 
-theorem generic_arr (u : L.Hom A B) : generic F (F.arr u) = u.arr := by
+theorem generic_arr (u : L.Hom A B) : generic hF (F.arr u) = u.arr := by
   have aux {A' B'} (v : L.Hom A' B') (h : F.arr v = F.arr u) : v.arr = u.arr := by
-    have ea : A' = A := F.obj_bij.1 (by rw [← (F.arr_on v).src, h, (F.arr_on u).src])
-    have eb : B' = B := F.obj_bij.1 (by rw [← (F.arr_on v).tgt, h, (F.arr_on u).tgt])
-    subst A' B'
-    exact congrArg Hom.arr (F.faithful h)
-  exact aux _ (F.full _ ⟨(obj_label F _).symm, (obj_label F _).symm⟩).choose_spec
-
-theorem from_any (f : S.Arr) : ∃ A B, ∃ u : L.Hom A B, F.arr u = f :=
-  ⟨_, _, F.full f ⟨(obj_label F f.src).symm, (obj_label F f.tgt).symm⟩⟩
-
-theorem from_par {f g : S.Arr} (h : f.Par g) :
-    ∃ A B, ∃ u v : L.Hom A B, F.arr u = f ∧ F.arr v = g := by
-  obtain ⟨A,B,v,rfl⟩ := from_any F g
-  obtain ⟨u,rfl⟩ := F.full f ⟨h.1.trans (F.arr_on v).src, h.2.trans (F.arr_on v).tgt⟩
-  exact ⟨_, _, u, v, rfl, rfl⟩
-
-theorem adm_generic (f : S.Arr) :
-    L.Adm (label F f.src) (label F f.tgt) (generic F f) := by
-  obtain ⟨_,_,u,rfl⟩ := from_any F f
-  rw [(F.arr_on u).src, (F.arr_on u).tgt, label_obj, label_obj, generic_arr]
-  exact u.adm
+    obtain rfl : A' = A := hF.obj_bij.1 (by simpa using congrArg Arr.src h)
+    obtain rfl : B' = B := hF.obj_bij.1 (by simpa using congrArg Arr.tgt h)
+    exact congrArg Hom.arr (L.topo.faithful F hF h)
+  exact aux _ (arr_preimage hF (F.arr u))
 
 def map : S.Map G :=
   Sheet.Map.ofTotal
-    (fun X => L.η (label F X))
-    (generic F)
-    (fun f => (L.on (adm_generic F f)).src)
-    (fun f => (L.on (adm_generic F f)).tgt)
+    (fun X => L.η (hF.label X))
+    (generic hF)
+    (fun f => (preimage hF f).src)
+    (fun f => (preimage hF f).tgt)
     (fun X => by
-      obtain ⟨A,rfl⟩ := F.obj_bij.2 X
-      rw [← F.arr_id, generic_arr, label_obj]
+      obtain ⟨A, rfl⟩ := hF.obj_bij.2 X
+      rw [← F.arr_id, generic_arr, hF.label_obj]
       rfl)
     (fun f g h => by
-      obtain ⟨_, _, u, v, rfl, rfl⟩ := from_par F h
+      obtain ⟨_, _, u, v, rfl, rfl⟩ := hF.wire_par h (from_any hF f) (from_any hF g)
       rw [← F.arr_add, generic_arr, generic_arr, generic_arr]
       rfl)
     (fun g f h => by
-      obtain ⟨_,_,u,rfl⟩ := from_any F f
-      obtain ⟨v,hv⟩ := F.full g
-        ⟨h.symm.trans (F.arr_on u).tgt, (obj_label F g.tgt).symm⟩
-      rw [← hv, ← F.arr_comp, generic_arr, generic_arr, generic_arr, arr_comp])
+      obtain ⟨_, _, _, u, v, rfl, rfl⟩ := hF.wire_mid h (from_any hF g) (from_any hF f)
+      rw [← F.arr_comp, generic_arr, generic_arr, generic_arr, arr_comp])
 
-theorem faithful : (map F).Faithful := by
+theorem faithful : (map hF).Faithful := by
   constructor
   intro f g p _ _ h
-  change generic F f = generic F g at h
-  obtain ⟨_, _, u, v, rfl, rfl⟩ := from_par F p
+  change generic hF f = generic hF g at h
+  obtain ⟨_, _, u, v, rfl, rfl⟩ := hF.wire_par p (from_any hF f) (from_any hF g)
   rw [generic_arr, generic_arr] at h
   rw [Hom.ext h]
 
-def model : L.Model (map F) where
-  label := label F
+def model : L.Model (map hF) where
+  label := label hF
   plus X Y := by
-    obtain ⟨A,rfl⟩ := F.obj_bij.2 X
-    obtain ⟨B,rfl⟩ := F.obj_bij.2 Y
-    rw [← F.obj_plus, label_obj, label_obj, label_obj]
+    obtain ⟨A, rfl⟩ := hF.obj_bij.2 X
+    obtain ⟨B, rfl⟩ := hF.obj_bij.2 Y
+    change hF.label _ = L.plus (hF.label _) (hF.label _)
+    rw [← hF.obj_plus, hF.label_obj, hF.label_obj, hF.label_obj]
     rfl
   eta _ := rfl
   fst X Y := by
-    change generic F _ = (L.η (label F X)).fst (L.η (label F Y))
-    obtain ⟨A,rfl⟩ := F.obj_bij.2 X
-    obtain ⟨B,rfl⟩ := F.obj_bij.2 Y
-    rw [← F.arr_fst, generic_arr, label_obj, label_obj]
+    change generic hF _ = (L.η (hF.label X)).fst (L.η (hF.label Y))
+    obtain ⟨A, rfl⟩ := hF.obj_bij.2 X
+    obtain ⟨B, rfl⟩ := hF.obj_bij.2 Y
+    rw [← hF.arr_fst, generic_arr, hF.label_obj, hF.label_obj]
     rfl
   snd X Y := by
-    change generic F _ = (L.η (label F X)).snd (L.η (label F Y))
-    obtain ⟨A,rfl⟩ := F.obj_bij.2 X
-    obtain ⟨B,rfl⟩ := F.obj_bij.2 Y
-    rw [← F.arr_snd, generic_arr, label_obj, label_obj]
+    change generic hF _ = (L.η (hF.label X)).snd (L.η (hF.label Y))
+    obtain ⟨A, rfl⟩ := hF.obj_bij.2 X
+    obtain ⟨B, rfl⟩ := hF.obj_bij.2 Y
+    rw [← hF.arr_snd, generic_arr, hF.label_obj, hF.label_obj]
     rfl
-  adm := adm_generic F
+  adm f := (preimage hF f).adm
   lift {X Y g} h :=
-    let u : L.Hom (label F X) (label F Y) := ⟨g,h⟩
-    ⟨F.arr u, by simpa only [obj_label] using F.arr_on u, generic_arr F u⟩
+    let u : L.Hom (hF.label X) (hF.label Y) := ⟨g, h⟩
+    ⟨F.arr u, by simpa only [hF.obj_label] using F.arr_on u, generic_arr hF u⟩
   epi {f} := by
-    obtain ⟨_,_,u,rfl⟩ := from_any F f
-    have he : (map F).arr (F.arr u) = u.arr := generic_arr F u
-    rw [(F.arr_on u).src, (F.arr_on u).tgt, label_obj, label_obj, he]
-    exact fun h e => F.epi u ⟨h,e⟩
+    obtain ⟨_, _, u, rfl⟩ := from_any hF f
+    have he : (map hF).arr (F.arr u) = u.arr := generic_arr hF u
+    change L.Tight (hF.label _) (hF.label _) _ → _
+    rw [F.src_arr, F.tgt_arr, hF.label_obj, hF.label_obj, he]
+    exact fun h e => L.topo.send_cover F u ⟨h, e⟩
 
 public theorem exists_model (L : Livery G) :
     ∃ (S : Sheet) (_ : S.Reg) (Q : S.Map G), Q.Total ∧ Q.Faithful ∧ Nonempty (L.Model Q) := by
-  obtain ⟨S,⟨r⟩,⟨F⟩⟩ := L.topo.exists_rep
-  exact ⟨S, r, map F, ⟨fun _ => trivial⟩, faithful F, ⟨model F⟩⟩
+  obtain ⟨S, F, hF, ⟨r⟩⟩ := L.topo.exists_rep
+  exact ⟨S, r, map hF, ⟨fun _ => trivial⟩, faithful hF, ⟨model hF⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Envelope.Livery

@@ -186,8 +186,7 @@ lemma scalar {ι : Type*} [Finite ι] {k : ι → W.G.Cut}
       rw [div_pow, div_eq_one_iff_eq (pow_ne_zero _ (na _))]
       unfold a
       split
-      · rw [one_pow]
-        assumption
+      · rwa [one_pow]
       · rename_i h
         rw [hy]
         exact (sq_eq_one_iff.mp (by rw [← pow_mul, ← pow_succ, hz])).resolve_left h

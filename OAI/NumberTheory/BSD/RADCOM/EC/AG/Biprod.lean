@@ -37,14 +37,6 @@ variable (f : Matrix n m R)
 @[simp] lemma row_apply (i u j) : row f i u j = f i j := rfl
 @[simp] lemma col_apply (j i u) : col f j i u = f i j := rfl
 
-@[simp] lemma rows_apply (x : n → Matrix Unit m R) (i j) : rows x i j = x i () j := rfl
-@[simp] lemma cols_apply (x : m → Matrix n Unit R) (i j) : cols x i j = x j i () := rfl
-
-@[simp] lemma rows_row : rows (row f) = f := rfl
-@[simp] lemma cols_col : cols (col f) = f := rfl
-@[simp] lemma row_rows (x : n → Matrix Unit m R) : row (rows x) = x := rfl
-@[simp] lemma col_cols (x : m → Matrix n Unit R) : col (cols x) = x := rfl
-
 lemma row_map (φ : R → S) (i) : row (f.map φ) i = (row f i).map φ := rfl
 lemma col_map (φ : R → S) (j) : col (f.map φ) j = (col f j).map φ := rfl
 

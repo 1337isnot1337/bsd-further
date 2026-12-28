@@ -31,7 +31,7 @@ variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {f : D.G.Arr} {x y : D.G.Cut}
 
-variable [Pack.Laws F L] [Graph.Laws F L]
+variable [Pack.Laws F L]
 
 section Neutral
 
@@ -80,19 +80,19 @@ public theorem lawsNL : NL.Laws F L where
     rw [a,b]
     exact (F.c.ob_mul (F.c.dom_all _) (F.c.dom_all _)).symm
   neutral := neutral
-  wit_of_cut n hc he := of_price n (price_zero n hc he)
+  wit_of_cut n hc he := (nl_wit_iff n).mpr (price_zero n hc he)
   wit_iff n :=
     ⟨fun w =>
       let ⟨_,q⟩ := w.exists_quote
       ⟨_,q.cut,q.clear⟩,
-     fun ⟨_,hc,he⟩ => of_price n (price_zero n hc he)⟩
+     fun ⟨_,hc,he⟩ => (nl_wit_iff n).mpr (price_zero n hc he)⟩
   wit_iff_price := nl_wit_iff
   closed {P} n := by
     simp only [nl_wit_iff n]
     exact P.closed_price.preimage (continuous_id.prodMk continuous_const)
   clear n w := ⟨w.reg, neutral n, ((neutral n).le w.reg).antisymm ((nl_wit_iff n).mp w).le⟩
   graph_iff n m on :=
-    ⟨Graph.wit, fun w => Graph.price_iff.mpr
+    ⟨Graph.wit, fun w => graph_price_iff.mpr
       ⟨on, by rw [(neutral n).eq]; exact (nl_wit_iff (nl_plus n m)).mp w⟩⟩
   inf n hx hy :=
     let ⟨_,_,a,_,_⟩ := price_inf_sup hx.price hy.price
@@ -100,14 +100,8 @@ public theorem lawsNL : NL.Laws F L where
   sup n hx hy :=
     let ⟨_,_,_,b,_⟩ := price_inf_sup hx.price hy.price
     of_price n b
-  map {P Q f _} _ m h hx := by
-    obtain ⟨_,_,_,b,_⟩ := graph_price h hx.price (price_bot_pf Q)
-    rw [sup_bot_eq] at b
-    exact of_price m b
-  comap {P Q f _} n _ h hy := by
-    obtain ⟨_,_,a,_,_⟩ := graph_price h (price_full_pf P) hy.price
-    rw [inf_eq_right.mpr (by rw [← h.on.src]; exact f.comap_le_full _)] at a
-    exact of_price n a
+  map _ m h hx := of_price m (h.price_map hx.price)
+  comap n _ h hy := of_price n (h.price_comap hy.price)
   tight {P Q f} n m h := by
     have k := D.chart_integral.mpr h.integral
     refine ⟨h, k.tight_of_le D.chart_law ?_⟩
@@ -140,16 +134,14 @@ private theorem domain (w : P.Wit f.im) (hf : f.tgt = P.base) (m : f.Mono) :
     rw [p.2,c.reg.eta_pre,F.g.ob_subT c.le]
   let Q : Pack F L := ⟨L.mkBLink h.adm_pre l
     (Eventually.of_forall fun i => congrFun ls.symm i), n, fit⟩
-  have e : ∀ᶠ i in U, F.g.arr (g i) = a i := by
-    filter_upwards [hx,P.ae] with i c p
+  have graph : Q.Graph P f := by
+    apply Linkable.graph
+    refine ⟨g, a, link, ?_⟩
+    filter_upwards [hx, h.ev, P.ae] with i c r p
+    refine ⟨c.reg.integral_incl, r.integral_incl, ?_⟩
     dsimp only [a]
     rw [p.2]
     exact F.g.arr_inclT c.le
-  have graph : Q.Graph P f := by
-    refine Graph.of_link (link.congr (e.mono fun _ h => h.symm))
-      (hx.mono fun _ c => c.reg.integral_incl) ?_
-    filter_upwards [e,h.ev] with i e r
-    rw [e]; exact r.integral_incl
   refine ⟨Q, ⟨graph,(D.chart_integral.mpr graph.integral).tight_mono D.chart_law m ?_⟩, ?_⟩
   · have d : D.deg P.tgt f.im = D.d Q.tgt := tendsto_nhds_unique h.lim
       (Q.b.d.congr' (h.ev.mono fun _ r => r.d_pre))
@@ -184,16 +176,14 @@ private theorem range (w : P.Wit f.ker) (hf : f.src = P.base) (m : f.Epi) :
     rw [p.2,c.reg.eta_post,F.g.ob_quotT c.le]
   let Q : Pack F L := ⟨L.mkBLink h.adm_post l
     (Eventually.of_forall fun i => congrFun ls.symm i), n, fit⟩
-  have e : ∀ᶠ i in U, F.g.arr (g i) = a i := by
-    filter_upwards [hx,P.ae] with i c p
+  have graph : P.Graph Q f := by
+    apply Linkable.graph
+    refine ⟨g, a, link, ?_⟩
+    filter_upwards [hx, h.ev, P.ae] with i c r p
+    refine ⟨c.reg.integral_proj, r.integral_proj, ?_⟩
     dsimp only [a]
     rw [p.2]
     exact F.g.arr_projT c.le
-  have graph : P.Graph Q f := by
-    refine Graph.of_link (link.congr (e.mono fun _ h => h.symm))
-      (hx.mono fun _ c => c.reg.integral_proj) ?_
-    filter_upwards [e,h.ev] with i e r
-    rw [e]; exact r.integral_proj
   refine ⟨Q, ⟨graph,(D.chart_integral.mpr graph.integral).tight_epi D.chart_law m ?_⟩, ?_⟩
   · have d : D.d P.tgt - D.deg P.tgt f.ker = D.d Q.tgt := tendsto_nhds_unique (P.b.d.sub h.lim)
       (Q.b.d.congr' (h.ev.mono fun _ r => r.d_post))

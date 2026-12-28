@@ -95,49 +95,51 @@ theorem Live.val_eq
   intro w hw ha
   rw [← eval_cons, h.eval_re (show Walk (tgt x) (x :: w) (tgt x) by simp [hw]), ht w hw ha]
 
+private theorem Live.linear_ext (h : S.Live t) {V : Type*} [AddCommMonoid V] [Module ℝ V]
+    {f g : ℍ →ₗ[ℝ] V} (ht : ∀ w, Walk M w E → f (S.eval t w) = g (S.eval t w)) :
+    f = g := by
+  apply LinearMap.ext
+  apply h.span M E
+  · exact fun w hw _ => ht w hw
+  · intro x y hx hy
+    rw [map_add, map_add, hx, hy]
+  · intro c x hx
+    rw [map_smul, map_smul, hx]
+
 theorem Live.gauge_ext
     (h : S.Live t) {g g' : Gauge} (ht : ∀ w, Walk M w E → g (S.eval t w) = g' (S.eval t w))
     : g = g' := by
-  apply LinearIsometryEquiv.ext
-  refine h.span M E _ (fun w hw _ => ht w hw) ?_ ?_
-  · intros; rw [map_add, map_add]; congr 1
-  · intros; rw [map_smul, map_smul]; congr 1
+  have e : g.toLinearEquiv.toLinearMap = g'.toLinearEquiv.toLinearMap := h.linear_ext ht
+  exact LinearIsometryEquiv.ext (LinearMap.congr_fun e)
 
 theorem gauge_exists (h : S.Live t) (k : T.Live t)
     : ∃ g : Gauge, ∀ w, Walk M w E → g (T.eval t w) = S.eval t w := by
-  have : ∀ x, ∃ y : ℍ, ∀ w, Walk M w E → ⟪y, S.eval t w⟫ = ⟪x, T.eval t w⟫ := by
-    apply k.span M E
-    · intro u hu _
-      exact ⟨S.eval t u, fun w hw => (h.eval_inner hu hw).trans (k.eval_inner hu hw).symm⟩
-    · rintro _ _ ⟨a, ha⟩ ⟨b, hb⟩
-      exact ⟨a + b, fun w hw => by rw [inner_add_left, inner_add_left, ha w hw, hb w hw]⟩
-    · rintro c _ ⟨a, ha⟩
-      exact ⟨c • a, fun w hw => by rw [real_inner_smul_left, real_inner_smul_left, ha w hw]⟩
-  choose f spec using this
-  let l : ℍ →ₗ[ℝ] ℍ := {
-    toFun := f
-    map_add' := by
-      intro x y
-      exact h.inner_ext M E fun w hw _ => by
-        rw [spec _ w hw, inner_add_left, inner_add_left, spec x w hw, spec y w hw]
-    map_smul' := by
-      intro a x
-      exact h.inner_ext M E fun w hw _ => by
-        rw [spec _ w hw, real_inner_smul_left, real_inner_smul_left, spec x w hw]
-        rfl
-  }
-  have path (w) (hw : Walk M w E) : f (T.eval t w) = S.eval t w :=
-    h.inner_ext M E fun v hv _ => by rw [spec _ v hv, h.eval_inner hw hv, k.eval_inner hw hv]
-  have iso (x : ℍ) : ∀ y, ⟪l x, l y⟫ = ⟪x,y⟫ := by
-    apply k.span M E
-    · intro w hw _
-      change ⟪f x, f _⟫ = _
-      rw [path w hw, spec _ w hw]
-    · intro _ _ a b; rw [map_add, inner_add_right, inner_add_right, a, b]
-    · intro _ _ a; rw [map_smul, real_inner_smul_right, real_inner_smul_right, a]
-  let li : ℍ →ₗᵢ[ℝ] ℍ :=
-    ⟨l, fun x => by rw [norm_eq_sqrt_real_inner (l x), norm_eq_sqrt_real_inner x, iso]⟩
-  exact ⟨li.toLinearIsometryEquiv rfl, path⟩
+  -- Inner products with paths from E to M determine a quaternion.
+  let probe (U : Token α) : ℍ →ₗ[ℝ] ({w : List α // Walk M w E} → ℝ) :=
+    LinearMap.pi fun w => (innerₗ ℍ).flip (U.eval t w.val)
+  have inj : Function.Injective (probe S) :=
+    fun _ _ e => h.inner_ext M E fun w hw _ => congrFun e ⟨w, hw⟩
+  -- The two families have the same Gram matrix, so a left inverse recovers each S-value.
+  have gram (u) (hu : Walk M u E) : probe T (T.eval t u) = probe S (S.eval t u) := by
+    funext w
+    exact (k.eval_inner hu w.property).trans (h.eval_inner hu w.property).symm
+  let f := (probe S).leftInverse.comp (probe T)
+  have path (u) (hu : Walk M u E) : f (T.eval t u) = S.eval t u := by
+    rw [LinearMap.comp_apply, gram u hu]
+    exact LinearMap.leftInverse_apply_of_inj (LinearMap.ker_eq_bot.mpr inj) _
+  -- Extend the inner product identity in each variable by linearity.
+  have spec : (probe S).comp f = probe T := by
+    apply k.linear_ext
+    intro u hu
+    rw [LinearMap.comp_apply, path u hu, gram u hu]
+  have iso (x y : ℍ) : ⟪f x, f y⟫ = ⟪x, y⟫ := by
+    have e : (innerₗ ℍ (f x)).comp f = innerₗ ℍ x := by
+      apply k.linear_ext
+      intro u hu
+      rw [LinearMap.comp_apply, path u hu]
+      exact congrFun (LinearMap.congr_fun spec x) ⟨u, hu⟩
+    exact LinearMap.congr_fun e y
+  exact ⟨(f.isometryOfInner iso).toLinearIsometryEquiv rfl, path⟩
 
 end Token
 
@@ -200,20 +202,13 @@ theorem continuousOn_transport
   ⟩
   change IsClosed {p : L × Gauge | p.2 = transport p.1.val S T}
   simp only [e, Set.ofPred_forall]
-  apply isClosed_iInter
-  intro w
-  apply isClosed_iInter
-  intro _
-  apply isClosed_eq
-  · apply continuous_snd.eval
-    apply continuous_iff_continuousAt.mpr
-    intro x
-    exact (x.1.property.2.continuousAt_eval w).comp (f := Subtype.val ∘ (@Prod.fst (↥L) Gauge))
-      (continuous_subtype_val.comp continuous_fst).continuousAt
-  · apply continuous_iff_continuousAt.mpr
-    intro x
-    exact (x.1.property.1.continuousAt_eval w).comp (f := Subtype.val ∘ (@Prod.fst (↥L) Gauge))
-      (continuous_subtype_val.comp continuous_fst).continuousAt
+  refine isClosed_iInter fun w => isClosed_iInter fun _ => ?_
+  have eval (U : Token α) (live : ∀ t ∈ L, U.Live t) :
+      Continuous (fun p : L × Gauge => U.eval p.1.val w) := by
+    have onL : ContinuousOn (fun t => U.eval t w) L :=
+      fun t ht => ((live t ht).continuousAt_eval w).continuousWithinAt
+    exact (continuousOn_iff_continuous_domRestrict.mp onL).comp continuous_fst
+  exact isClosed_eq (continuous_snd.eval (eval T fun _ ht => ht.2)) (eval S fun _ ht => ht.1)
 
 theorem isClosed_isTrace : IsClosed {t : List α → ℝ | IsTrace t} := by
   have e (t : List α → ℝ)
@@ -230,15 +225,16 @@ theorem isClosed_isTrace : IsClosed {t : List α → ℝ | IsTrace t} := by
   · repeat' apply isClosed_iInter; intro
     exact isClosed_eq ((f _).add (f _)) ((f _).mul (f _))
 
+private theorem Token.live_iff_conditions :
+    S.Live t ↔ IsTrace t ∧ t [S.i] = 0 ∧ t [rv S.i, S.i] = 2 ∧ t [rv S.b, S.b] = 2 ∧
+      t [rv S.x, S.x] = 2 ∧ S.τ t < 2 :=
+  ⟨fun h => ⟨h.toIsTrace, h.i_re, h.i_back, h.b_back, h.x_back, h.lt⟩,
+    fun ⟨g, i, hi, hb, hx, lt⟩ => ⟨g, i, hi, hb, hx, lt⟩⟩
+
 variable [Countable α]
 
 theorem Token.measurable_live (S : Token α) : MeasurableSet {t | S.Live t} := by
-  have e (t : List α → ℝ)
-      : S.Live t
-        ↔ IsTrace t ∧ t [S.i] = 0 ∧ t [rv S.i, S.i] = 2 ∧ t [rv S.b, S.b] = 2 ∧ t [rv S.x, S.x] = 2
-          ∧ t [rv S.b, S.i, S.b, rv S.i] < 2 :=
-    ⟨fun ⟨a, b, c, d, e, f⟩ => ⟨a, b, c, d, e, f⟩, fun ⟨a, b, c, d, e, f⟩ => ⟨a, b, c, d, e, f⟩⟩
-  simp only [e, Set.ofPred_and]
+  simp only [live_iff_conditions, τ, Set.ofPred_and]
   apply MeasurableSet.inter isClosed_isTrace.measurableSet
   repeat'
     apply MeasurableSet.inter (isClosed_eq (continuous_apply _) continuous_const).measurableSet
@@ -305,34 +301,13 @@ theorem tau : S'.τ t' = S.τ t := by
   rfl
 
 theorem live_iff (g : IsTrace t) (g' : IsTrace t') : S'.Live t' ↔ S.Live t := by
-  have e₀ : t' [S'.i] = t [S.i] := by rw [s.i]; exact h.trace_map S.wi
-  have ei : t' [rv S'.i, S'.i] = t [rv S.i, S.i] := by
-    rw [s.i, h.rv_map, ← h.trace_map (a := M) (by simp)]
-    rfl
-  have eb : t' [rv S'.b, S'.b] = t [rv S.b, S.b] := by
-    rw [s.b, h.rv_map, ← h.trace_map (a := M) (by simp)]
-    rfl
-  have ex : t' [rv S'.x, S'.x] = t [rv S.x, S.x] := by
-    rw [s.x, h.rv_map, ← h.trace_map (a := E) (by simp)]
-    rfl
-  exact ⟨
-    fun p => ⟨
-      g,
-      e₀.symm.trans p.i_re,
-      ei.symm.trans p.i_back,
-      eb.symm.trans p.b_back,
-      ex.symm.trans p.x_back,
-      (h.tau s).symm.trans_lt p.lt
-    ⟩,
-    fun p => ⟨
-      g',
-      e₀.trans p.i_re,
-      ei.trans p.i_back,
-      eb.trans p.b_back,
-      ex.trans p.x_back,
-      (h.tau s).trans_lt p.lt
-    ⟩
-  ⟩
+  have back (x : α) : t' [rv (f x), f x] = t [rv x, x] := by
+    rw [h.rv_map]
+    exact h.trace_map ((Walk.one x).rev.append (Walk.one x))
+  have hi : t' [f S.i] = t [S.i] := h.trace_map S.wi
+  rw [Token.live_iff_conditions, Token.live_iff_conditions, h.tau s, s.i, s.b, s.x,
+    hi, back, back, back]
+  simp only [g, g']
 
 theorem coords (hu : Walk M u M) : S'.coords t' (u.map f) = S.coords t u := by
   unfold Token.coords

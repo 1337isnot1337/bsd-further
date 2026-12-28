@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Scatter
@@ -13,7 +14,7 @@ variable {K : Type} [Field K]
 
 namespace Stage
 
-variable {R : Stage K} {x y : R.A} {l : Line} {a b c H : ℝ}
+variable {R : Stage K} {x : R.A} {l : Line} {a H : ℝ}
 
 /-- Bounded slopes. -/
 structure Bounded (R : Stage K) (l : Line) (H : ℝ) (x : R.A) : Prop where
@@ -30,23 +31,8 @@ variable {ε δ : ℝ}
 lemma Near.mono (h : R.Near l ε a x) (e : ε ≤ δ) : R.Near l δ a x :=
   ⟨h.lo.lower (by cash), h.hi.lower (by cash)⟩
 
-lemma Near.keep (h : R.Near l ε a x) (e : ε < δ) :
-    R.Matches (R.box l (a-δ) (a+δ)) x x := by
-  intro p
-  rw [box_def,h.lo.high_eq (by cash),h.hi.high_zero (by cash),sub_zero]
-
 lemma Near.flip (h : R.Near l ε a x) : R.Near (-l) ε (-a) x :=
   ⟨h.hi.lower (by cash),by rw [neg_neg]; exact h.lo.lower (by cash)⟩
-
-lemma Near.clip (h : R.Near l ε a x) (hs : R.Slope l b x) (he : 0 ≤ ε) :
-    R.Near l ε (max a b) x := by
-  rcases le_total b a with e|e
-  · rwa [max_eq_left e]
-  exact ⟨hs.lower (by cash),h.hi.lower (by cash)⟩
-
-lemma Matches.keep (h : R.Matches (R.box l a b) x y) {m} (e : m.Compatible l)
-    (hx : R.Slope m c x) : R.Slope m c y := by
-  intro p; rw [h p]; exact (hx p).box (mark_safe e) _ _
 
 end Stage
 

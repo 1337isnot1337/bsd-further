@@ -114,9 +114,6 @@ class PCIndependent : Prop where
     (d : Dim T.M) {p q : Nat.Primes} (h : p ≠ q) {s t w} (hs : 0 ≤ s) (ht : 0 ≤ t) (hw : s + t ≤ w)
     : Disjoint (T.pcut d p s w) (T.pcut d q t w)
 
-omit [Act T] [Drawing T] in
-instance [RadixLaws T] : PCIndependent T := ⟨T.disjoint_pcut⟩
-
 lemma pcIndependent_of_fill
     (hf : ∀ (d : Dim T.M) {p q : Nat.Primes}, p ≠ q →
       ∀ {w s t}, 0 ≤ s → 0 ≤ t → s+t = w →
