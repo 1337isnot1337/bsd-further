@@ -24,18 +24,19 @@ variable {K : Type*} [Field K]
 lemma av_natCast_of_not_dvd (hp : p.Prime) {v : AbsoluteValue K ℝ}
     (hv : IsNonarchimedean v) (hv' : v p < 1) {n : ℕ} (hn : ¬p ∣ n) : v n = 1 := by
   refine le_antisymm (hv.apply_natCast_le_one (by simp) (map_one v)) ?_
-  obtain ⟨a, b, hab⟩ := (hp.coprime_iff_not_dvd.mpr hn).isCoprime
-  have h : (a : K) * p + (b : K) * n = 1 := by
-    simpa using congrArg (fun z : ℤ => (z : K)) hab
-  have hmul (z : ℤ) (x : K) : v (z * x) ≤ v x := by
-    rw [map_mul]
-    exact mul_le_of_le_one_left (v.nonneg x)
-      (hv.apply_intCast_le_one (by simp) (map_one v) v.map_neg)
-  have hmax : 1 ≤ max (v p) (v n) := calc
-    1 = v ((a : K) * p + (b : K) * n) := by rw [h, map_one]
-    _ ≤ max (v ((a : K) * p)) (v ((b : K) * n)) := hv _ _
-    _ ≤ max (v p) (v n) := max_le_max (hmul a p) (hmul b n)
-  exact (le_max_iff.mp hmax).resolve_left hv'.not_ge
+  -- Choose a multiple of n of the form q * p + 1. Its absolute value is one.
+  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime
+    (hp.coprime_iff_not_dvd.mpr hn).symm hp.one_lt
+  have hsmall (q : ℕ) : v ((q : K) * p) < v 1 := by
+    rw [map_one]
+    exact (hv.nmul_le (map_zero_le v _)).trans_lt hv'
+  calc
+    1 = v ((n * m : ℕ) : K) := by
+      rw [← Nat.div_add_mod' (n * m) p, hm, Nat.cast_add, Nat.cast_mul, Nat.cast_one,
+        hv.add_eq_right_of_lt v.map_neg (hsmall _), map_one]
+    _ ≤ v n := by
+      rw [Nat.mul_comm, Nat.cast_mul]
+      exact hv.nmul_le (map_zero_le v _)
 
 variable [hp : Fact p.Prime]
 
@@ -69,19 +70,23 @@ lemma defect_nonneg (j : ℕ) : 0 ≤ defect p j := by
 
 /-- The square of the digit sum grows at most linearly.
 The factor two in the sum-of-squares bound is absorbed by the base. -/
+private lemma digit_sum_sq_le (digits : List ℕ) (hd : ∀ d ∈ digits, d < p) :
+    digits.sum ^ 2 ≤ 2 * Nat.ofDigits p digits * (p - 1) := by
+  induction digits with
+  | nil => simp
+  | cons d ds ih =>
+    obtain ⟨hd, hds⟩ := List.forall_mem_cons.mp hd
+    rw [List.sum_cons, Nat.ofDigits_cons, mul_assoc, add_mul]
+    refine (add_sq_le ..).trans (Nat.mul_le_mul_left 2 (Nat.add_le_add ?_ ?_))
+    · rw [sq]
+      exact Nat.mul_le_mul_left d (Nat.le_pred_of_lt hd)
+    · apply (ih hds).trans
+      gcongr
+      exact hp.out.two_le
+
 lemma defect_sq (j : ℕ) : defect p j ^ 2 * (p - 1) ≤ 2 * j := by
-  have bound : (p.digits j).sum ^ 2 ≤ 2 * j * (p - 1) := by
-    induction j using Nat.strong_induction_on with
-    | h j ih =>
-      rcases Nat.eq_zero_or_pos j with rfl | hj
-      · simp
-      rw [Nat.digits_def' hp.out.one_lt hj, List.sum_cons]
-      have hr : j % p ≤ p - 1 := Nat.le_pred_of_lt (Nat.mod_lt j hp.out.pos)
-      have hq := (Nat.add_le_add_left (Nat.mul_le_mul_right (j/p) hp.out.two_le) (j%p)).trans_eq
-        (Nat.mod_add_div j p)
-      refine (add_sq_le ..).trans ?_
-      nlinarith only [ih _ (Nat.div_lt_self hj hp.out.one_lt), Nat.mul_le_mul_left (j%p) hr,
-        Nat.mul_le_mul_right (p-1) hq]
+  have bound := digit_sum_sq_le (p := p) (p.digits j) fun _ => Nat.digits_lt_base hp.out.one_lt
+  rw [Nat.ofDigits_digits] at bound
   have h : 0 < (p : ℝ) - 1 := sub_pos.mpr (by exact_mod_cast hp.out.one_lt)
   rw [defect_eq_digit_sum, div_pow, sq ((p : ℝ) - 1), ← div_div,
     div_mul_cancel₀ _ h.ne', div_le_iff₀ h]
