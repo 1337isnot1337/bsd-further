@@ -104,10 +104,6 @@ theorem ShortExact.mul_id (p : ShortExact f g) (X : C.Ob) :
     ShortExact (f * X.id) (g * X.id) :=
   X.flat.shortExact_mul_id p
 
-theorem ShortExact.id_mul (p : ShortExact f g) (X : C.Ob) :
-    ShortExact (X.id * f) (X.id * g) :=
-  X.flat.shortExact_id_mul p
-
 @[wt] theorem Arr.Mono.mul (mf : f.Mono) (mg : g.Mono) : (f*g).Mono := by
   rw [mul_eq_comp]
   exact (g.tgt.flat.mono_mul_id mf).comp (f.src.flat.mono_id_mul mg) (by wt)

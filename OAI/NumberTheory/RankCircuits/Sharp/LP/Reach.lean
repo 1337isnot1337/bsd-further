@@ -17,11 +17,6 @@ lemma Reach.mono {x' d' : ℝ} (r : Reach R x d) (hx : x ≤ x') (hd : d ≤ d')
   rintro w ⟨u, hu, h, hh, hx0, hd0⟩
   exact ⟨u, hu, h, hh, hx0.trans hx, hd0.trans hd⟩
 
-lemma Reach.lower (r : Reach R x d) (seed : Seed R X K) : -1 ≤ d := by
-  obtain ⟨w, ⟨u, hu, h, hh, -, hd⟩, L, hL⟩ := (Frequently.and_eventually r seed).exists
-  obtain ⟨_, high⟩ := hL.high
-  exact ((high u hu).1 h hh).2.trans hd
-
 lemma Reach.hard {c : ℝ → ℝ} (r : Reach R x d) (law : Hard R M C c)
     (hC : 1 ≤ C) (hg : C ≤ g) (hd : 0 ≤ d) :
     Reach R (x + C*g^4*(d + exp (-g) + M⁻¹) + c g) (exp (-g)) := by

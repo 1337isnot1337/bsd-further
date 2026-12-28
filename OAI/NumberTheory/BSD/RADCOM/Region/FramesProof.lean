@@ -152,14 +152,6 @@ theorem strict_iff_posDef {ι : Type} {I W : HMat ι} (hi : 0 ≤ I)
   rw [← smul_pull, ← tle_iff (isCost_zero hi) hs hw ht] at hle
   exact ⟨ε, hε, le_iff.mpr fun _ => hle (by simp)⟩
 
-theorem strict_iff_quad {ι : Type} {I W : HMat ι} (hi : 0 ≤ I)
-    (hw : W.mat.RowLE I.mat) :
-    I.Strict W ↔ ∀ x, 0 < I.quad x → 0 < W.quad x := by
-  refine ⟨fun h _ => strict_quad h, fun h => ?_⟩
-  obtain ⟨X, hx, -⟩ := getF hi
-  exact (strict_iff_posDef hi hw hx).mpr
-    (posDef_tframe_of_quad (isTFrame_zero.mpr hx) fun x _ => h x)
-
 /-! ## Concatenation and separation -/
 
 theorem posDef_hcat (h : I.IsCost C) {X : QMat ι κ} {Y : QMat ι η}

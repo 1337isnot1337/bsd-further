@@ -211,12 +211,6 @@ end Double
 lemma flip_iso (A B) : S.IsIso (S.flip A B) :=
   (S.double B A).swap.copair_iso
 
-variable {S} in
-lemma IsIso.plusMap {f : S.Hom A B} {g : S.Hom C D}
-    (hf : S.IsIso f) (hg : S.IsIso g) :
-    S.IsIso (S.plusMap f g) :=
-  ⟨S.plusMap hf.inv hg.inv, by simp [← S.plusMap_comp], by simp [← S.plusMap_comp]⟩
-
 lemma disLeft_iso (A B C) : S.IsIso (S.disLeft A B C) :=
   ((S.double B C).whisker A).copair_iso
 

@@ -29,9 +29,6 @@ theorem y_injective : Function.Injective (@y d) := by
   omega
 
 @[simp]
-theorem y_inj {i j : Fin d} : y i = y j ↔ i = j := y_injective.eq_iff
-
-@[simp]
 theorem y_mem (j : Fin d) : y j ∈ Y d := Finset.mem_image_of_mem _ (Finset.mem_univ _)
 
 @[simp]

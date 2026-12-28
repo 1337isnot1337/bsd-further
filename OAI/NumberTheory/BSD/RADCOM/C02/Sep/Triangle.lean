@@ -73,10 +73,6 @@ lemma iso_prod_flip (x : QBox A E) (w : QBox B G) :
     (x.prod w).Iso (w.prod x) (.prodComm ..) (.prodComm ..) :=
   ⟨.prodComm .., fun _ => add_comm .., fun _ _ _ => mul_comm ..⟩
 
-lemma iso_tag_flip (x : QBox A E) (y : QBox A F) :
-    (x.tag y).Iso (y.tag x) (.refl _) (.sumComm ..) :=
-  ⟨.sumComm .., by rintro (_|_) <;> rfl, by rintro (_|_) _ (_|_) <;> rfl⟩
-
 lemma iso_tag_prod (x : QBox A E) (y : QBox A F) (w : QBox B G) :
     ((x.tag y).prod w).Iso ((x.prod w).tag (y.prod w)) (.refl _) (.sumProdDistrib ..) := by
   refine ⟨.sumProdDistrib .., by rintro ⟨(_|_),_⟩ <;> rfl, ?_⟩
@@ -194,9 +190,6 @@ lemma gain_iso {z : QBox B G} {w : QBox B H} {e i j}
 lemma gain_perm (x : QBox A E) (y : QBox A F) (e : A ≃ B) :
     f.gain (x.perm e) (y.perm e) = f.gain x y :=
   (f.gain_iso (x.iso_perm _) (y.iso_perm _)).symm
-
-lemma w_tag_flip (x : QBox A E) (y : QBox A F) : f.w (x.tag y) = f.w (y.tag x) :=
-  f.w_iso (x.iso_tag_flip _)
 
 variable [Nonempty A]
 

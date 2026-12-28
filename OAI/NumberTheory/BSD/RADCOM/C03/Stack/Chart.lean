@@ -21,10 +21,6 @@ variable {A B C : W.C.Ob} {X Y Z : W.G.Ob}
 
 /-! ## Column chart -/
 
-omit [W.Strict] in
-@[simp] theorem ampChart_D (p : X.Col) :
-    (W.ampChart X A).D p = W.D (W.amp p A) := rfl
-
 namespace Form
 variable {W} (h : W.Form A X)
 include h
@@ -43,15 +39,6 @@ theorem ampChart_integral {p q : X.Col} {f : W.G.Arr} :
 theorem ampChart_law :
     (W.ampChart X A).Law :=
   h.ampChart_restriction.law (chart_law W)
-
-theorem ampChart_columns :
-    (W.ampChart X A).Columns where
-  inc p i := by
-    rw [h.ampChart_integral, h.amp_oneCol]
-    exact (h.stable_amp p).inc i
-  pr p i := by
-    rw [h.ampChart_integral, h.amp_oneCol]
-    exact (h.stable_amp p).pr i
 
 theorem ampChart_boxed (k : W.Form B Y)
     {f : W.G.Arr} (hf : f :ₒ Z ⟶ X * Y) (hi : f.Iso)

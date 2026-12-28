@@ -27,7 +27,6 @@ variable {L M : Type*} (t : Tint L)
 
 variable [RankLat L]
 
-@[simp] lemma add_reg (D : Deg L ℝ) : (t.add D).Reg = D.Reg := rfl
 @[simp] lemma add_deg (D : Deg L ℝ) (x) : (t.add D).deg x = D.deg x + t.val x := rfl
 
 lemma val_of_w_zero (h : t.w = 0) (x) : t.val x = 0 := by rw [val, h, zero_mul]

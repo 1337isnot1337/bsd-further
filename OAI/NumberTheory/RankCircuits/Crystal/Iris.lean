@@ -79,7 +79,6 @@ abbrev Iris := k.irises.El
 variable {k}
 
 @[internal] def Iris.p (i : k.Iris) : HPrime := ★(i.p)
-@[internal] def Iris.emb (i : k.Iris) : k.fin i.p := ★(i.emb)
 @[internal] def Iris.abs (i : k.Iris) (x : k.K) : ℝˢ := ★(‖i.emb x‖)
 @[internal] def Iris.frob (i : k.Iris) : k.Gal := ★(i.frob)
 

@@ -87,9 +87,6 @@ def extend (X : Space A) (φ : A →+* B) : X.Fn →+* (X.base φ).Fn where
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
 
-lemma extend_apply (φ : A →+* B) (s : X.Fn) {R} (x : X.base φ R) :
-    X.extend φ s x = @s (R.restrict φ) x := rfl
-
 lemma extend_smul (φ : A →+* B) (s : X.Fn) (a : A) :
     X.extend φ (a • s) = φ a • X.extend φ s := rfl
 

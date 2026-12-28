@@ -105,8 +105,6 @@ instance : ProperSpace (Chamber n) where
 theorem chord_zero : p.chord q 0 = p := by simp [chord]
 @[simp]
 theorem chord_one : p.chord q 1 = q := by simp [chord]
-@[simp]
-theorem chord_self (t : ℝ) : p.chord p t = p := by simp [chord]
 
 theorem chord_chord (s t u : ℝ)
     : (p.chord q s).chord (p.chord q t) u = p.chord q ((1 - u) * s + u * t) := by

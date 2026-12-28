@@ -69,4 +69,3 @@ theorem Guard.footprint_sub : g.footprint ⊆ U ↔ g.On U := by
   exact Set.iUnion₂_subset_iff
 
 @[internal] def Expr.home (x : Expr a) := x.footprint.home
-@[internal] def Guard.home (g : Guard s) := g.footprint.home

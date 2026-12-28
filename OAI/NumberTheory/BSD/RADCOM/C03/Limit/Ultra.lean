@@ -127,7 +127,6 @@ def plus (a b : L.BLink) : L.BLink := ⟨_, _, _, L.passLaw.pass_plus a.pass b.p
 
 @[simp] theorem src_zero : (0 : L.BLink).src = 0 := rfl
 @[simp] theorem tgt_zero : (0 : L.BLink).tgt = 0 := rfl
-@[simp] theorem g_zero : (0 : L.BLink).g = 0 := rfl
 @[simp] theorem src_one : (1 : L.BLink).src = 1 := rfl
 @[simp] theorem tgt_one : (1 : L.BLink).tgt = 1 := rfl
 @[simp] theorem g_one : (1 : L.BLink).g = 1 := rfl

@@ -297,14 +297,6 @@ lemma Usc.interval [Preorder L] (h : d.Usc) (x y : L) : (d.interval x y).Usc := 
   ext p
   exact and_congr Iff.rfl le_sub_iff_add_le
 
-lemma Same.usc (he : d.Same e) (hd : d.Usc) : e.Usc := by
-  unfold Usc at *
-  convert hd using 1
-  ext p
-  change _ ∧ _ ↔ _ ∧ _
-  rw [← he.iff]
-  exact and_congr_right fun hx => by rw [he.eq hx]
-
 end Usc
 
 namespace Good

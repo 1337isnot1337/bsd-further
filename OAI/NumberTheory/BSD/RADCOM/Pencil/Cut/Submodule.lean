@@ -162,8 +162,6 @@ lemma proj_on (u) : F.proj X u :ₒ F.obj u ⟶ (F.quot X).obj u :=
 
 @[simp] lemma src_proj (u) : (F.proj X u).src = F.obj u := (F.proj_on X u).src
 
-@[simp] lemma tgt_proj (u) : (F.proj X u).tgt = (F.quot X).obj u := (F.proj_on X u).tgt
-
 lemma epi_proj (u) : (F.proj X u).Epi := Ob.epi_proj ..
 
 end

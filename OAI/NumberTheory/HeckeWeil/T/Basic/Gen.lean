@@ -130,10 +130,6 @@ lemma full_of_columns [Finite R] {h : Gen K R} (hg : g.Full) (f : g.X → h.X)
   ext x
   simpa [Matrix.vecMul, dotProduct, eqn] using congrFun e (f x)
 
-lemma full_concat [Finite R] (g : I → Gen K R) {i : I} (h : (g i).Full) (s : Finset Plane) :
-    (concat s g).Full :=
-  full_of_columns h (fun x => ⟨i, x⟩) (fun _ _ => rfl)
-
 lemma Full.iso [Finite R] (hg : g.Full) {h : Gen K R} {e} (he : Iso g h e) :
     h.Full :=
   full_of_columns hg e (fun i x => (he.tensor i x).symm)

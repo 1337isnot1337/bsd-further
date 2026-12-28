@@ -80,11 +80,6 @@ theorem inf (hu : KerStable lo hi x u) (hv : KerStable lo hi x v) : KerStable lo
   fun i => (hu.splits i).meet (hv.splits i)
 ⟩
 
-theorem kerSet
-    (hu : KerStable lo hi x u) {s : Set H} {f : H → L} (hs : ∀ i ∈ s, KerStable lo hi x (f i))
-    : KerStable lo hi x (kerSet u f s) :=
-  kerSet_mem (fun _ _ => inf) hu hs
-
 end KerStable
 
 namespace KernelPart
@@ -154,15 +149,6 @@ theorem inter (s t) : kerSet hi x (s ∩ t) = kerSet hi x s ⊔ kerSet hi x t :=
 theorem compl (s) : IsComplOn lo hi (kerSet hi x s) (kerSet hi x sᶜ) where
   inf := by rw [← kerSet_union, union_compl_self, h.univ]
   sup := by rw [← h.inter, inter_compl_self, kerSet_empty]
-
-theorem splits (hu : KerStable lo hi x u) (s) : SplitsAt (kerSet hi x s) (kerSet hi x sᶜ) u := by
-  apply (h.compl s).splits hu.mem
-  have hlo := (le_inf hu.mem.1 (h.mem_kerSet s).1).trans (le_sup_left (b := u ⊓ kerSet hi x sᶜ))
-  apply h.le_of_atom hu hlo
-  intro i
-  by_cases his : i ∈ s
-  · exact (inf_le_inf le_rfl (kerAtom_le _ _ (notMem_compl_iff.mpr his))).trans le_sup_right
-  · exact (inf_le_inf le_rfl (kerAtom_le _ _ his)).trans le_sup_left
 
 theorem upper_kerSet (hu : KerStable lo hi x u) (s)
     : kerSet hi (fun i => u ⊔ x i) s = u ⊔ kerSet hi x s := by

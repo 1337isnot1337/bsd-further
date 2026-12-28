@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
 /-!
 # Graded Hermitian matrices; width predicates
 
-* `HMat.Graded`, `Integral`, `Colored`, `Allowed`, `Tint`: per `QMat` counterparts.
+* `HMat.Graded`, `Integral`, `Allowed`, `Tint`: per `QMat` counterparts.
 * `HMat.Standard`: integral and off-diagonal even.
 * `HMat.Doubled`: even (half integral in the sense "half of the matrix is integral").
 * `HMat.Width`: allowed and supported on given axes.
@@ -27,9 +27,6 @@ namespace HMat
 
 /-- Entries vanish across colors; in each color belong to `K` of that color. -/
 def Graded (A : HMat ι) (K : C → S) (c : ι → C) : Prop := A.mat.Graded K c c
-
-/-- Entries vanish across colors (no coefficient condition). -/
-abbrev Colored (A : HMat ι) (c : ι → C) : Prop := A.Graded (fun _ => (⊤ : QField)) c
 
 /-- Integral coefficients. Gaussian allowed only for color M if `gauss` holds. -/
 abbrev Integral (A : HMat ι) (gauss : Prop) (c : ι → Color) : Prop :=

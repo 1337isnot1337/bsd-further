@@ -39,8 +39,6 @@ include hx hy hr
 
 @[rich] theorem rich_range : Richly (fun i => (R i).range) := by unfold range; rich
 
-@[rich] theorem rich_inv : Richly (fun i => (R i).inv) := by unfold inv; rich
-
 include hu in
 @[rich] theorem rich_relImage : Richly (fun i => (R i).relImage (U i)) := by unfold relImage; rich
 

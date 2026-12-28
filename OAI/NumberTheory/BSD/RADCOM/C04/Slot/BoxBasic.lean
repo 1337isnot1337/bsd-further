@@ -55,7 +55,6 @@ lemma not_disj : ¬ I.Disj J ↔ J.lo < I.hi ∧ I.lo < J.hi := by
 
 @[simp] lemma not_disj_self (I : Band) : ¬ I.Disj I := not_disj.mpr ⟨I.lo_lt_hi, I.lo_lt_hi⟩
 
-lemma Disj.not_le (h : I.Disj J) : ¬ I ≤ J := fun g ↦ not_disj_self I (h.mono_right g)
 /-- A band avoiding two endpoints is either contained in their interval or outside it. -/
 lemma le_or_disj (lo : J.lo ∉ I.carrier) (hi : J.hi ∉ I.carrier) :
     I ≤ J ∨ I.Disj J := by

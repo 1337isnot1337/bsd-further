@@ -183,14 +183,6 @@ instance : Group X.Aut where
 @[legal] theorem legal_mul : Legal (fun (X : C.Obj) (u v : X.Aut) => u*v) := by legal
 @[legal] theorem legal_inv : Legal (fun (X : C.Obj) (u : X.Aut) => u⁻¹) := by legal
 
-instance : MulAction X.Aut X.Sub where
-  smul u := u.image
-  one_smul := image_one
-  mul_smul := image_mul
-
-@[legal] theorem legal_smul : Legal (fun (X : C.Obj) (u : X.Aut) (U : X.Sub) => u • U) := by
-  legal
-
 end Obj.Iso
 
 namespace Hom

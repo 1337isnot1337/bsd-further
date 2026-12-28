@@ -15,7 +15,6 @@ variable {ι : Type 1} {U : Ultrafilter ι} {W V D : Coh}
 variable [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D} [Pack.Family F L]
 variable {Z : Type 1} [One Z] {S : Flavor F L Z}
 
-
 /-- Strictness of an arrow, i.e. cokernel is bundle. -/
 abbrev TrueImage (D : Coh) (f : D.C.Arr) := D.Saturated f.tgt f.im
 
@@ -156,13 +155,6 @@ theorem read_comp (e : w.Fits S c C)
   rwₒ [← comp_assoc, b.square e hg, comp_assoc, a.square b hf, ← comp_assoc]
 
 omit b
-
-theorem id : a.Has a (fun z => (A z).id) := by
-  refine a.shows a (fun _ => ⟨rfl,rfl⟩) (Pack.Graph.id _) fun z => ?_
-  refine ⟨(x.obj z).id,⟨rfl,rfl⟩,?_,?_⟩
-  · have := a.on z
-    rwₒ [comp_id,id_comp]
-  · rw [D.η.arr_idT, a.base]
 
 theorem has_post (h : ∀ z, f z :ₒ A z ⟶ B z) (e : ∀ z, (f z).Iso) :
     a.Has (a.post h e) f := by

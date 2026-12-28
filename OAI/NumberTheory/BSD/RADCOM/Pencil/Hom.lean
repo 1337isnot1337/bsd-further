@@ -234,9 +234,6 @@ def relabel (a : HMat ℕ → C.Arr) : Pen T C where
   map u v s := a v ⊚ F.map u v s ⊚ (a u).inv
   map_on _ _ _ := by wt
 
-@[simp] theorem relabel_supp (a) : (F.relabel a).supp = F.supp := rfl
-@[simp] theorem relabel_dom (a) : (F.relabel a).dom = F.dom := rfl
-@[simp, wt] theorem relabel_obj (a) (u) : (F.relabel a).obj u = (a u).tgt := rfl
 theorem relabel_map (a) (u v s) :
     (F.relabel a).map u v s = a v ⊚ F.map u v s ⊚ (a u).inv := rfl
 
@@ -250,11 +247,6 @@ theorem isoOn_relabel (ha : ∀ u ∈ D, (a u).src = F.obj u)
 /-- Transport to prescribed labels. -/
 def relabelTo (X : HMat ℕ → C.Ob) (a : HMat ℕ → C.Arr) : Pen T C :=
   of F.supp F.dom X (F.relabel a).map
-
-@[simp] theorem relabelTo_supp (X : _) (a : _) : (F.relabelTo X a).supp = F.supp := rfl
-@[simp] theorem relabelTo_dom (X : _) (a : _) : (F.relabelTo X a).dom = F.dom := rfl
-@[simp, wt] theorem relabelTo_obj (X : _) (a : _) (u : _) :
-    (F.relabelTo X a).obj u = X u := rfl
 
 variable {X : HMat ℕ → C.Ob}
 

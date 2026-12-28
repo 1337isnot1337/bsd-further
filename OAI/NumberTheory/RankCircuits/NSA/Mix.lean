@@ -95,8 +95,6 @@ instance : Zero (Mix G I) := ⟨⟨0, by rw [HMeasure.mass_zero]; trop, inferIns
 instance : Add (Mix G I) :=
   ⟨fun μ ν => ⟨μ.raw + ν.raw, by rw [HMeasure.mass_add]; exact μ.modest.add ν.modest, inferInstance⟩⟩
 
-@[legal] theorem legal_add : Legal (· + · : Mix G I → _ → _) := by legal
-
 theorem zero_eval {f : I → G.R} (_hf : Legal f) : eval 0 f = 0 := by
   have e := reval_approx_on (0 : Mix G I).raw (f := f) (g := fun _ => 0)
     (by legal) (by
@@ -154,9 +152,6 @@ def sum (μ : J → Mix G I) (h : Legal μ) : Mix G I :=
   letI := G.small_hFinite J
   ⟨HMeasure.sum (fun j => (μ j).raw), (modMass_bind (G := G) (HMeasure.count (HFinset.univ J))
     (ν := fun j => (μ j).raw) (by legal)).bound, HMeasure.light_sum (by legal)⟩
-
-@[legal] theorem legal_sum : Legal (fun (m : J → Mix G I) h => sum m h) := by
-  unfold sum; legal
 
 theorem sum_eval (μ : J → Mix G I) (h) {f : I → G.R} (hf : Legal f) :
     (sum μ h).eval f = Scale.sum (fun j => (μ j).eval f) := by

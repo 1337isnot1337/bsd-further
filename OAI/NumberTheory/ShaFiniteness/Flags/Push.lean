@@ -382,9 +382,6 @@ lemma toPush (e : RIso L M) : Push 1 e := e.embed.toPush
 
 @[simp] lemma mul_apply (e f : RIso L L) (x : L) : (e * f) x = e (f x) := rfl
 
-@[simp] lemma symm_apply_apply (e : RIso L M) (x : L) : e.symm (e x) = x :=
-  e.toOrderIso.symm_apply_apply _
-
 @[simp] lemma apply_symm_apply (e : RIso L M) (x : M) : e (e.symm x) = x :=
   e.toOrderIso.apply_symm_apply _
 

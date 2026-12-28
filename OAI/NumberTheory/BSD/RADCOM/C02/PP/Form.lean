@@ -309,9 +309,6 @@ lemma lift_mono (P : Form X A L) : Monotone P.lift := by
 lemma mono_lift (t : ℝ) {P Q : Form X A L} (h : P ≤ Q) :
     lift P t ≤ lift Q t := fun _ m => h (m.lift t)
 
-lemma rel_mono (r : L.Hom M) {P Q : Form X A L} (h : P ≤ Q) :
-    rel r P ≤ rel r Q := fun _ m => h (m.along r)
-
 lemma rel_id (P : Form X A L) : rel (.refl L) P = P :=
   ext fun _ => by rw [rel_eval, Model.along_id]
 

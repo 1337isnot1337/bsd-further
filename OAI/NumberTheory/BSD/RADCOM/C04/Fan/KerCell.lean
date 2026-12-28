@@ -77,12 +77,6 @@ theorem inf (hu : FamKerStable lo hi s x u) (hv : FamKerStable lo hi s x v)
   fun hi => (hu.stable hi).inf (hv.stable hi)
 ⟩
 
-theorem fmeet
-    (hu : FamKerStable lo hi s x u)
-    {S : Finset κ} {f : κ → L} (hf : ∀ i ∈ S, FamKerStable lo hi s x (f i))
-    : FamKerStable lo hi s x (fmeet u S f) :=
-  fmeet_mem (fun _ _ => inf) hu hf
-
 theorem kerSet
     [Finite κ]
     (hu : FamKerStable lo hi s x u)
@@ -110,10 +104,6 @@ theorem famStable (hj : j ∈ s) (g) : FamKerStable lo hi s x (x j g) := by
   obtain rfl | hne := eq_or_ne i j
   · exact (h.part hi).stable g
   · exact h.stable hi hj hne g
-
-omit [IsModularLattice L] in
-theorem subset (ht : t ⊆ s) : KernelPartFam lo hi t x :=
-  ⟨h.le, fun hi => h.part (ht hi), fun hi hj => h.stable (ht hi) (ht hj)⟩
 
 theorem stable_kerSet (hi' : i ∈ s) (t) : FamKerStable lo hi s x (kerSet hi (x i) t) :=
   h.stable_hi.kerSet fun g _ => h.famStable hi' g

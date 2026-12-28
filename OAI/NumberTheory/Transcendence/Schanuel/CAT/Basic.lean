@@ -180,9 +180,6 @@ variable {s u : Set X}
 
 theorem univ : Geoconvex (Set.univ : Set X) := fun _ _ _ _ _ => Set.mem_univ _
 
-theorem inter (hs : Geoconvex s) (hu : Geoconvex u) : Geoconvex (s ∩ u) := fun _ ha _ hb t =>
-  ⟨hs ha.1 hb.1 t, hu ha.2 hb.2 t⟩
-
 theorem closure (hs : Geoconvex s) : Geoconvex (closure s) := by
   intro a ha b hb t
   refine map_mem_closure₂ (f := fun x y => chord x y t) ?_ ha hb (fun _ hx _ hy => hs hx hy t)
@@ -197,15 +194,6 @@ theorem of_range
     obtain ⟨c, hc⟩ := h (Set.mem_range_self a) (Set.mem_range_self b) t
     refine ⟨c, fun z => ?_⟩
     simpa only [← hc, hf.dist_eq] using cn (f a) (f b) t (f z)
-
-theorem closedBall (x : X) (r : ℝ) : Geoconvex (Metric.closedBall x r) := by
-  intro a ha b hb t
-  rw [Metric.mem_closedBall] at *
-  have h := dist_chord_le a b x x t
-  rw [chord_same] at h
-  have h0 := unitInterval.nonneg t
-  have h1 := unitInterval.one_minus_nonneg t
-  linear_combination h + (1 - (t : ℝ)) * ha + (t : ℝ) * hb
 
 end Geoconvex
 

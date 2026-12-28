@@ -43,11 +43,8 @@ def logDiag (p : Panel n) : n → ℝ := p.c.logm.diag
 section
 omit [Fintype n]
 @[simp] theorem a_diag (a b : ℝ) (w : n → ℝ) : (diag a b w).a = a := rfl
-@[simp] theorem b_diag (a b : ℝ) (w : n → ℝ) : (diag a b w).b = b := rfl
 @[simp] theorem c_diag (a b : ℝ) (w : n → ℝ) : (diag a b w).c = SPD.diagE w := rfl
 
-@[simp] theorem diag_origin : diag 0 0 0 = (0 : Panel n) :=
-  Panel.ext rfl rfl SPD.diagE_zero
 @[simp] theorem diagonal_diag (a b : ℝ) (w : n → ℝ) : (diag a b w).Diagonal := ⟨w,rfl⟩
 end
 
@@ -136,7 +133,6 @@ namespace HChamber
 @[internal] def row (p : HChamber n) : Hy (SPD (Fin 2)) := hmap Chamber.row p
 @[internal] def c (p : HChamber n) : Hy (SPD n) := hmap Chamber.c p
 @[internal] def mk (r : Hy (SPD (Fin 2))) (d : Hy (SPD n)) : HChamber n := hmap₂ Chamber.mk r d
-@[internal] def dsq (p : HChamber n) (q : HChamber n) : ℝˢ := hmap₂ Chamber.dsq p q
 @[internal] def chord (p : HChamber n) (q : HChamber n) (t : ℝˢ) : HChamber n := hmap₃ Chamber.chord p q t
 @[internal] def panel (p : HChamber n) : HPanel n := hmap Chamber.panel p
 @[internal] def theta (p : HChamber n) : ℝˢ := hmap Chamber.theta p
@@ -247,15 +243,6 @@ theorem hdist_sq : hdist p q ^ 2 = p.dsq q := by
   standardize; exact Panel.dist_sq ..
 
 end HPanel
-
-namespace HChamber
-
-variable (p q : HChamber n)
-
-theorem hdist_sq : hdist p q ^ 2 = p.dsq q := by
-  standardize; exact Chamber.dist_sq ..
-
-end HChamber
 
 namespace HPanel
 

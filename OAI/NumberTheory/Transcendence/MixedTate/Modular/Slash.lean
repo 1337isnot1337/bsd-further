@@ -211,13 +211,6 @@ def bundle (h : Global k f) (hΓ : InvAt k Γ f) : CuspForm Γ k where
 
 theorem coe_bundle (h : Global k f) (hΓ : InvAt k Γ f) : ⇑(h.bundle hΓ) = f := rfl
 
-theorem common {ι : Type*} [Finite ι] {F : ι → ℍ → ℂ} (h : ∀ i, Global k (F i))
-    : ∃ N : ℕ, NeZero N ∧ ∀ i, InvAt k Γ(N) (F i) := by
-  choose M hM hi using fun i => (h i).inv
-  let := Fintype.ofFinite ι
-  refine ⟨∏ i, M i, ⟨Finset.prod_ne_zero_iff.mpr fun i _ => (hM i).out⟩, ?_⟩
-  exact fun i => (hi i).mono (gamma_le (Finset.dvd_prod_of_mem M (Finset.mem_univ _)))
-
 theorem common₂ (hf : Global k f) (hg : Global k g)
     : ∃ N : ℕ, NeZero N ∧ InvAt k Γ(N) f ∧ InvAt k Γ(N) g := by
   obtain ⟨M, hM, hi⟩ := hf.inv

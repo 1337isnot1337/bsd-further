@@ -110,8 +110,6 @@ lemma uncharge_scalar (a) : C.uncharge (C.scalar a) = C.abv a :=
 @[simp] lemma marks_zero_score (T : X → K) : C.marks 0 T = C.mass T := by
   simp [marks, mass]
 
-@[simp] lemma marks_zero (s : X → ℝ) : C.marks s 0 = ⊥ := by simp [marks]
-
 @[simp] lemma mass_zero : C.mass (0 : X → K) = ⊥ := by simp [mass]
 
 variable [Finite X]

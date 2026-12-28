@@ -56,10 +56,6 @@ theorem norm_mat_le (A : Subst v w) (i : B) : ‖A.mat i‖ ≤ ‖A‖ := norm_
 variable (S : Subst v w) (T : Subst w u)
 
 @[simp]
-theorem mat_id (v : Dims B) (i : B) : (id v).mat i = 1 := rfl
-@[simp]
-theorem mat_comp (i : B) : (S.comp T).mat i = S.mat i * T.mat i := rfl
-@[simp]
 theorem mat_transpose (i : B) : S.transpose.mat i = (S.mat i)ᵀ := rfl
 
 @[simp]
