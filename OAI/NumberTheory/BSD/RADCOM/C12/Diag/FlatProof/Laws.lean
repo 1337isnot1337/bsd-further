@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FubiniLimit
 
 /-!
@@ -133,13 +132,12 @@ theorem price
   exact q.price.mono (le_of_forall_lt_imp_le_of_dense (fun b hb =>
     ge_of_tendsto q.lim (lower b hb)))
 
-theorem flat_pf [D.Here] [Family F N] (h : Taut ν P m Q) : Flat ν P m Q :=
+theorem flat_pf [D.Here] (h : Taut ν P m Q) : Flat ν P m Q :=
   ⟨h.pass, Q, h, Same.refl Q⟩
 
 end Taut
 
 section
-variable [∀ i, (X i).Here] [∀ i, Family F (K i)]
 variable (ν)
 
 theorem taut_flatten_pf (mid : ∀ᶠ i in U, (P i).base = m.src i) (adm : Adm U X (fun i => (P i).tgt))
@@ -161,18 +159,13 @@ theorem taut_flatten_of_pass {A} (hp : L.Pass (fun i => (P i).tgt) m A)
     : Taut ν P m (flatten ν P m) :=
   taut_flatten_pf ν (L.passLaw.typed hp).2.1 (L.passLaw.typed hp).1
 
-public theorem intro_pf [D.Here] (fam : Limit.Flatten z (fun _ => V) K L N → Family F N)
-    : Flat.Intro F K L N where
+public theorem intro_pf [D.Here] [∀ i, (X i).Here] : Flat.Intro F K L N where
   taut_flatten ν _ _ := taut_flatten_pf ν
-  flat_flatten ν _ _ hm ha :=
-    have := fam ν
-    (taut_flatten_pf ν hm ha).flat_pf
+  flat_flatten ν _ _ hm ha := (taut_flatten_pf ν hm ha).flat_pf
   flatten_pass ν _ _ _ hp :=
-    have := fam ν
     have t := taut_flatten_of_pass ν hp
     ⟨t.flat_pf, t.pass.unique hp⟩
   flatten_nl ν P m hn hm := by
-    have := fam ν
     have adm : Adm U X (fun i => (P i).tgt) :=
       Adm.of_neutral (hn.mono fun _ hi => hi.neutral) (m.fits.congr (hm.mono fun _ hi => hi.symm))
     have t := taut_flatten_pf ν hm adm
@@ -180,7 +173,7 @@ public theorem intro_pf [D.Here] (fam : Limit.Flatten z (fun _ => V) K L N → F
 
 end
 
-variable [D.Here] [Family F N]
+variable [D.Here]
 variable {x : D.G.Cut} {r : ℝ}
 
 namespace Flat
@@ -208,7 +201,7 @@ theorem price_split (h : Flat ν P m Q) (hx : Q.Price x r)
   let ⟨_, t, s⟩ := h.exact
   t.price_split (s.symm.price hx)
 
-variable [∀ i, (X i).Here] [∀ i, Family F (K i)]
+variable [∀ i, (X i).Here]
 
 theorem nl_wit_iff_pf (h : Flat ν P m Q) (hn : ∀ᶠ i in U, (P i).NL)
     : Q.Wit x ↔ ∃ y, m.Cut y x ∧ (∀ᶠ i in U, (P i).Wit (y i)) := by

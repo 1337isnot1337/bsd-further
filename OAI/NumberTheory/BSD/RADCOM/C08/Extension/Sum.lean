@@ -134,7 +134,7 @@ variable [W.Here] [D.Here]
 variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}
 variable {S : D.C.Ob} {ρ : ℝ} {P : Profile G}
 variable {A A' : Part L} {B B' : ZSeq G ι → D.C.Ob} {X X' : D.C.Ob}
-variable [Φ.Basic] [SlideOps (Strong.id W) L Φ]
+variable [Φ.Basic]
 
 public theorem Spool.Lifts.sum (hp : p.Valid Φ c S ρ P)
     (hx : p.Lifts Φ c A B X) (hy : p.Lifts Φ c A' B' X') :
@@ -143,7 +143,7 @@ public theorem Spool.Lifts.sum (hp : p.Valid Φ c S ρ P)
   obtain ⟨s,t,j,h⟩ := hx
   obtain ⟨s',t',j',h'⟩ := hy
   have disp : Displays (s+s') Φ c (A+A') (fun z => B z ⊞ B' z) :=
-    ⟨h.toShows.plus h'.toShows,
+    ⟨h.toShows.addDiag h'.toShows,
       h.boosted.plus h'.boosted (h.sat 1) (h'.sat 1)⟩
 
   -- Slot link for sum: postcompose with inverse distributivity.

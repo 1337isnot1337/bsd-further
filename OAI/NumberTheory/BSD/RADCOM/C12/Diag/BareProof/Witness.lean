@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Bare
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Slice
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.HMap
@@ -209,7 +211,7 @@ lemma optimize_stance (g : Stance h x u v) {t : ι → ℝ} (ht : ∀ i, 0 ≤ t
     refine sat.obj.good.closedLaw.PHi_reg ?_ _
     exact fun _ => nn z i
 
-variable [FreeUl U] [Pack.Family F L] {z : ZSeq G ι}
+variable [FreeUl U] {z : ZSeq G ι}
 
 lemma optimize_recover (h : s.Shows Φ c P B) (hx : P.Wit x) (rx : D.Reg (B z) x) :
     ∃ u v, Stance h x u v ∧ (s.link z).Recover (fun i => F.g.cut (v z i)) x := by
@@ -234,15 +236,16 @@ public lemma cost (b : Bare Φ c P B) (hx : P.Wit x) (rx : D.Reg (B z) x) (w) :
   obtain ⟨_, _, g', r'⟩ := optimize_recover h hx rw
   exact ⟨rw, le.antisymm (g'.lower r' z).2⟩
 
-public theorem witnessLaws : Slide.Shows.Laws F L Φ where
-  witness h hx rx := by
-    obtain ⟨_, _, g, r⟩ := optimize_recover h hx rx
-    refine ⟨_, _, g.clear, g.cut, g.dancing, g.reg, g.shifted, fun w => ?_, fun w => ?_⟩
-    · obtain ⟨reg, eq⟩ := cost h.bare hx rx w
-      rw [← h.tgt w] at reg eq
-      refine ⟨g.represents r.cut w, reg, g.mapped w, ?_⟩
-      have l := g.lim r w
-      rwa [eq, mul_div_cancel₀ _ (w.lim U).R_pos.ne'] at l
-    · simpa only [dist_self] using g.distance_limit w (g.represents r.cut w)
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Diag.Slide.Shows.witness
+    (h : s.Shows Φ c P B) (hx : P.Wit x) (rx : D.Reg (B z) x) :
+    ∃ u v, s.Witness Φ c x u v := by
+  obtain ⟨_, _, g, r⟩ := optimize_recover h hx rx
+  refine ⟨_, _, g.clear, g.cut, g.dancing, g.reg, g.shifted, fun w => ?_, fun w => ?_⟩
+  · obtain ⟨reg, eq⟩ := cost h.bare hx rx w
+    rw [← h.tgt w] at reg eq
+    refine ⟨g.represents r.cut w, reg, g.mapped w, ?_⟩
+    have l := g.lim r w
+    rwa [eq, mul_div_cancel₀ _ (w.lim U).R_pos.ne'] at l
+  · simpa only [dist_self] using g.distance_limit w (g.represents r.cut w)
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.BareProof
