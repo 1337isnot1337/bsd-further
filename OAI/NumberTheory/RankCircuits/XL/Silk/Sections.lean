@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Adj
 
@@ -10,83 +11,76 @@ namespace OAI.NumberTheory.RankCircuits.XL.Silk
 variable {F : Type*} [Field F]
 variable {R S T K L M N I J P Q m : Span F} {x y z : F}
 
-/-- Blocks of powers through degree k. -/
-def band (L : Span F) (x : F) : ℕ → Span F
-  | 0 => L
-  | n+1 => L + ⌜x⌝ * band L x n
+/-- The factor 1 allows every degree up to n in the nth power. -/
+private lemma adj_bounded (L : Span F) (x : F) :
+    adj L x = ⨆ n : ℕ, (⌜x⌝ + 1) ^ n * L := by
+  refine le_antisymm ?_ (iSup_le fun n => ?_)
+  · rw [adj_iSup]
+    refine iSup_mono fun n => ?_
+    rw [atom_pow]
+    exact mul_le_mul_left (pow_le_pow_left₀ bot_le le_sup_left n) _
+  · silk [le_adj L x, shift_adj L x]
 
-lemma le_band (L : Span F) (x : F) (n : ℕ) : L ≤ band L x n := by
-  cases n <;> rw [band]
-  silk
+private lemma bounded_mono (L : Span F) (x : F) :
+    Monotone fun n : ℕ => (⌜x⌝ + 1) ^ n * L :=
+  fun _ _ le => mul_le_mul_left (pow_le_pow_right₀ le_sup_right le) _
 
-lemma band_succ (L : Span F) (x : F) (n : ℕ) :
-    band L x (n+1) = L + ⌜x⌝ * band L x n := by rw [band]
+private lemma bounded_succ (L : Span F) (x : F) (n : ℕ) :
+    (⌜x⌝ + 1) ^ (n + 1) * L = L + ⌜x⌝ * ((⌜x⌝ + 1) ^ n * L) := by
+  rw [Span.expand, one_pow, add_mul, one_mul, mul_assoc, add_comm]
 
-lemma band_mono (L : Span F) (x : F) : Monotone (band L x) := by
-  refine monotone_nat_of_le_succ fun n => ?_
+private lemma FG.bounded (h : FG R L) (x : F) (n : ℕ) :
+    FG R ((⌜x⌝ + 1) ^ n * L) := by
   induction n with
-  | zero => rw [band]; exact le_band ..
+  | zero => simpa
   | succ n ih =>
-    silk [band_succ L x n, band_succ L x (n+1)]
-
-lemma band_le_adj (L : Span F) (x : F) (n : ℕ) : band L x n ≤ adj L x := by
-  induction n with
-  | zero => rw [band]; exact le_adj ..
-  | succ n ih => rw [band]; silk [adj_step L x]
-
-lemma iSup_band (L : Span F) (x : F) : (⨆ n, band L x n) = adj L x := by
-  refine le_antisymm (iSup_le (band_le_adj L x)) (adj_le_of_shift ?_
-    ((le_band _ _ 0).trans (le_iSup _ _)))
-  rw [Span.mul_iSup]
-  refine iSup_le fun n => le_iSup_of_le (n+1) ?_
-  rw [band]; silk
-
-lemma FG.band (h : FG R L) (x : F) (n : ℕ) : FG R (band L x n) := by
-  induction n with
-  | zero => rw [Silk.band]; exact h
-  | succ n ih =>
-    rw [Silk.band,mul_comm]
-    exact h.add (ih.mul_atom _)
-
-lemma Over.band (h : Over R L) (x : F) (n : ℕ) : Over R (band L x n) := by
-  induction n with
-  | zero => rw [Silk.band]; exact h
-  | succ n ih => rw [Silk.band]; silk
+    rw [bounded_succ, mul_comm ⌜x⌝]
+    exact h.add (ih.mul_atom x)
 
 /-- Bounded degree for sections: two tails, one in each direction. -/
 lemma sections_bound (r : Box R) (h : Noeth R L) (x : F) :
-    ∃ k, adj L x ⊓ adj L x⁻¹ ≤ band L x k := by
-  by_cases nx : x = 0
-  · subst x
-    refine ⟨0, inf_le_left.trans (adj_le_of_shift (by silk) (le_band ..))⟩
+    ∃ k : ℕ, adj L x ⊓ adj L x⁻¹ ≤ (⌜x⌝ + 1) ^ k * L := by
   let A := adj L x
   let B := ⌜x⌝ * A
   have a : L ≤ A := le_adj ..
   have b : B ≤ A := shift_adj ..
   have oa : Over R A := by silk [le_adj R x, h.over.adj x]
-  -- Capture L ∩ B ("Bad" end of relation) at a bounded degree.
-  have g := (h.small (show Over R (L ⊓ B) by silk) inf_le_left).mul_atom x⁻¹
-  obtain ⟨k,e⟩ := g.compact r (band_mono L x).directed_le (h.over.band x)
-    (by rw [iSup_band]; silk)
-  let C := band L x k
-  have lo : L ≤ C := le_band ..
-  have hi : C ≤ A := band_le_adj ..
-  have step : C ≤ L + ⌜x⌝ * C := by
-    unfold C; rw [← band_succ]; exact band_mono _ _ (Nat.le_add_right ..)
-  -- Therefore all words in C ∩ B can be shifted down and stay in C.
+  -- Bound the degrees needed to express the constant terms in xA.
+  have g := h.small (show Over R (L ⊓ B) by silk) inf_le_left
+  have cover : L ⊓ B ≤ adj (⌜x⌝ * L) x := by
+    rw [adj, mul_assoc]
+    exact inf_le_right
+  rw [adj_bounded] at cover
+  have shifted : FG R (⌜x⌝ * L) := by
+    rw [mul_comm]
+    exact h.fg.mul_atom x
+  obtain ⟨k, e⟩ := g.compact r (bounded_mono (⌜x⌝ * L) x).directed_le
+    (fun n => (shifted.bounded x n).over r) cover
+  rw [mul_left_comm] at e
+  let C := (⌜x⌝ + 1) ^ k * L
+  have hi : C ≤ A := by
+    unfold A
+    rw [adj_bounded]
+    exact le_iSup (fun n : ℕ => (⌜x⌝ + 1) ^ n * L) k
+  -- A multiple of x in C can be shifted down without leaving C.
   have down : C ⊓ B ≤ ⌜x⌝ * C := by
-    silk [Span.modular (by silk : ⌜x⌝ * C ≤ B) L]
-  have bound n : A ⊓ band L x⁻¹ n ≤ C := by
+    have step : C ≤ ⌜x⌝ * C + L := by
+      rw [add_comm]
+      exact (bounded_mono L x (Nat.le_succ k)).trans (bounded_succ L x k).le
+    have sub : ⌜x⌝ * C ≤ B := mul_le_mul_right hi _
+    exact (Span.slide B (inf_le_left.trans step) inf_le_right sub).trans (sup_le le_rfl e)
+  -- Strip the constant term on the inverse chart, then shift the tail back.
+  have bound (n : ℕ) : A ⊓ ((⌜x⁻¹⌝ + 1) ^ n * L) ≤ C := by
     induction n with
-    | zero => rw [band]; silk
+    | zero => silk
     | succ n ih =>
-      rw [band, inf_comm, Span.modular a]
+      rw [bounded_succ, inf_comm, Span.modular a]
       silk
   refine ⟨k, fun y hy => ?_⟩
-  obtain ⟨_,q⟩ := Span.mem_inf.mp hy
-  rw [← iSup_band, Span.directed_mem_iSup (band_mono _ _).directed_le] at q
-  obtain ⟨n,_⟩ := q
-  silk [bound n]
+  obtain ⟨hy, tail⟩ := Span.mem_inf.mp hy
+  rw [adj_bounded, Span.directed_mem_iSup (bounded_mono _ _).directed_le] at tail
+  obtain ⟨n, hn⟩ := tail
+  exact bound n (Span.mem_inf.mpr ⟨hy, hn⟩)
 
 /-- Finite generation of the intersection; no overlap hypotheses required. -/
 lemma FG.sections (r : Box R) (h : Noeth R R) (f : FG (Silk.adj R x) M)
@@ -94,7 +88,7 @@ lemma FG.sections (r : Box R) (h : Noeth R R) (f : FG (Silk.adj R x) M)
   obtain ⟨U,u,hU⟩ := (fg_adj_iff r).mp f
   obtain ⟨V,v,hV⟩ := (fg_adj_iff r).mp g
   obtain ⟨k,e⟩ := sections_bound r (h.of_fg r (u.add v)) x
-  refine (h.of_fg r ((u.add v).band x k)).small ?_ (le_trans ?_ e)
+  refine (h.of_fg r ((u.add v).bounded x k)).small ?_ (le_trans ?_ e)
   · silk [f.over (r.box_adj _), g.over (r.box_adj _), le_adj R x, le_adj R x⁻¹]
   · rw [← hU, ← hV]
     exact inf_le_inf (adj_mono le_sup_left _) (adj_mono le_sup_right _)
