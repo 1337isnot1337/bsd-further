@@ -32,22 +32,12 @@ instance (l : Line S.Site) (z : A) : Token (tap p l z) :=
 section
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-@[ext]
-structure Fence (E : Type) [Zero E] where
-  u : E
-  b : ℝ
-  ne : u ≠ 0
-
+abbrev Fence (E : Type) [Zero E] := CutFence E
 abbrev Gates (E : Type) [Zero E] := Finset (Fence E)
+abbrev Plan (U : Set E) (s : Gates E) := CutPath U s
 
 def Fence.line (f : Fence E) {X : Type} (s : E → X) (h : ℝ) : Line X := fun n =>
   ⟨s ((n : ℝ) • f.u), h - n * f.b⟩
-
-open scoped Classical in
-inductive Plan : Set E → Gates E → Prop
-  | start : Plan Set.univ ∅
-  | cut {U t} (h : Plan U t) (f : Fence E) (ok : IsCut U f.u f.b)
-    : Plan (U ∩ half f.u f.b) (insert f t)
 
 /-- Tap support certificate along given fences. -/
 def HasFences (r : Asset S p A) (s : E → S.Site) (t : Gates E) (z : A) : Prop :=
