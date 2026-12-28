@@ -44,7 +44,7 @@ private lemma interpolate_one {m : ℤ} (hm : 0 ≤ m) (z x : Z)
     · subst m
       refine ⟨0, by simp, ?_⟩
       simpa [add_comm] using hz rfl
-    letI : NeZero m := ⟨h⟩
+    let : NeZero m := ⟨h⟩
     -- Choose the total label b of the m factors before dividing it by m.
     obtain ⟨b, hb, hr⟩ := ((generic_ne (-(m • pr x))).and (generic_ne (pr (x + z)))).exists
     refine ⟨Z.frac m b, pow_ne_zero m ?_, ?_⟩

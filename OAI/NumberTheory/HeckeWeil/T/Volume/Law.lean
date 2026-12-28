@@ -20,7 +20,7 @@ variable {K R D : Type} [Field K] [Finite R] [Finite D]
 
 open Gen
 
-variable {C : Tariff K} {s : Finset Plane} {g h : Gen K R} {c : ℝ}
+variable {C : Tariff K} {g h : Gen K R}
 
 lemma dist_cloud_lim (r : ℝ) (x : Plane) :
     Tendsto (fun J => dist (hub J) (cloud r x) - J) atTop (𝓝 0) := by
@@ -119,37 +119,24 @@ lemma vol_prod [Nonempty R] [Nonempty D]
     (Nat.cast_ne_zero.mpr Nat.card_pos.ne')]
   ring
 
-lemma v_bound [Nonempty R] (hg : g.Full) (hh : h.Full)
-    (p : ∀ (P : Price Site C) J, P.hubPrice r g J ≤ P.hubPrice r h J + ↑c) :
-    L.vol r g ≤ L.vol r h + c := by
-  refine le_of_tendsto_of_tendsto' (L.net_lim r hg) ((L.net_lim r hh).add_const c) fun J => ?_
-  have hp := p L.price J
-  rw [← L.price.hub_coe r hg.tensor_ne_zero, ← L.price.hub_coe r hh.tensor_ne_zero,
-    ← WithBot.coe_add, WithBot.coe_le_coe] at hp
-  unfold net hubReal; linarith
-
-lemma vol_gets {r} [Nonempty R] (p : Gets C r s c g h) (hg : g.Full) :
-    L.vol r g ≤ L.vol r h + c :=
-  L.v_bound r hg (p.k_full hg ⟨L.price⟩) (fun P => p.k_hub P)
-
-lemma v_mono (hg : g.Full) (hh : h.Full)
-    (p : ∀ (P : Price Site C) J, P.hubPrice r g J ≤ P.hubPrice r h J) :
-    L.vol r g ≤ L.vol r h := by
-  cases isEmpty_or_nonempty R
-  · rw [v_empty, v_empty]
-  simpa using L.v_bound r (c := 0) hg hh (fun P J => by simpa using p P J)
-
 lemma vol_face (hg : g.Full) {U : Matrix R g.X K} (hu : (g.set U).Full)
     (a : R → ℝ) {b} (hb : g.view.Score b)
     (nn : ∀ i x, g.T i x ≠ 0 → a i ≤ b x)
     (face : ∀ i x, U i x = if a i = b x then g.T i x else 0) :
     L.vol r (g.set U) ≤ L.vol r g := by
-  refine L.v_mono r hu hg fun P J => ?_
+  cases isEmpty_or_nonempty R
+  · rw [v_empty, v_empty]
+  refine le_of_tendsto_of_tendsto' (L.net_lim r hu) (L.net_lim r hg) fun J => ?_
+  -- Both generators pay the same rent. Compare their scores at this hub.
+  unfold net hubReal
+  refine sub_le_sub ?_ (le_refl _)
+  rw [← WithBot.coe_le_coe, L.price.hub_coe r hu.tensor_ne_zero,
+    L.price.hub_coe r hg.tensor_ne_zero]
   have hw : (g.place r (hub J)).Score (fun i => b i.2 - a i.1) := by
     simp only [sub_eq_add_neg]
     exact .add ((hb.map _).comap Prod.snd (fun _ _ _ h => h.2))
       (.site (hub J) (fun _ _ e => congrArg (fun i => -a i) (e.1 rfl)))
-  refine P.sc_face (Ctx.sc_place g r _) hw (T := g.tensor)
+  refine L.price.sc_face (Ctx.sc_place g r _) hw (T := g.tensor)
     (fun i hi => sub_nonneg.mpr (nn _ _ hi)) (U := (g.set U).tensor) ?_
   rintro ⟨i, x⟩
   simp only [tensor, Gen.set, face, sub_eq_zero, eq_comm]

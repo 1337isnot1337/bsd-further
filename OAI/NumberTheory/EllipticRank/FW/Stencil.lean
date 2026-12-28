@@ -126,16 +126,16 @@ end Pattern
 
 open Pattern
 
-/-- Cube data cannot exist: code all points in 49 copies of the sheet,
-then decode each modulo its red. By the leak properties we pack
-4096 × (~1) into 49 × (~48). -/
+/-- Encode the 4096 mark spaces in 49 copies of the sheet and decode
+each modulo its red space. The resulting lower bound from `finite_peel`
+exceeds the upper bound from `sheet_bound`. -/
 theorem Cube.absurd {p : ★(Stage)} (a : Cube p V) : False := by
   have ee : 0 ≤ 11 * a.δ := by linarith only [a.δ_pos]
   have peel := finite_peel (pages a.sheet)
-    (fun x => (encode V x).image (a.point x))
+    (fun x => (encode V x).image (a.ink M x))
     (fun x => (decode V x).preimage (a.ink R x))
     (a.signal - 20 * a.δ) _ ee
-    (fun x => (Hom.image_mono _ (a.point_in x)).trans (fits _ _))
+    (fun x => (Hom.image_mono _ (a.ink_in M x mark_nf)).trans (fits _ _))
     (fun x => by
       rw [← Hom.leak_image,Pattern.diagonal a.sep]
       exact a.diagonal x)

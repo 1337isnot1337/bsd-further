@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Face
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Defs
+import Mathlib.Tactic.Simps.Basic
 
 /-!
 # Grid diagrams
@@ -55,6 +56,12 @@ abbrev X (F : Face) (A : HMat ℕ) : C.Ob := (W.wall F).X A
 
 abbrev d (F : Face) (p : Wall ℤ) (A : HMat ℕ) : C.Arr := (W.wall F).d p A
 
+-- Keep the public field notation on the left of the generated rewrite rules.
+def Simps.X := W.X
+def Simps.d := W.d
+
+initialize_simps_projections Grid (wall_X → X, wall_d → d, -wall)
+
 /-- Left exact cutting sequence when adding one wall (without shrinking). -/
 def Cuts : Prop :=
   ∀ ⦃F A⦄ ⦃p : Wall ℤ⦄,
@@ -89,50 +96,24 @@ def arrow : Edge T → C.Arr
   | .mark F H A t => W.mark F H A t
   | .res F G A => W.res F G A
 
-@[simp] theorem srcF_wall (F p A) :
-    Edge.srcF (.wall (T := T) F p A) = F := rfl
+-- Use the constructor equations without unfolding the endpoints of a variable edge.
+@[simp] alias srcF_wall := Edge.srcF.eq_1
+@[simp] alias srcA_wall := Edge.srcA.eq_1
+@[simp] alias tgtF_wall := Edge.tgtF.eq_1
+@[simp] alias tgtA_wall := Edge.tgtA.eq_1
+@[simp] alias arrow_wall := arrow.eq_1
 
-@[simp] theorem srcA_wall (F p A) :
-    Edge.srcA (.wall (T := T) F p A) = A := rfl
+@[simp] alias srcF_mark := Edge.srcF.eq_2
+@[simp] alias srcA_mark := Edge.srcA.eq_2
+@[simp] alias tgtF_mark := Edge.tgtF.eq_2
+@[simp] alias tgtA_mark := Edge.tgtA.eq_2
+@[simp] alias arrow_mark := arrow.eq_2
 
-@[simp] theorem tgtF_wall (F p A) :
-    Edge.tgtF (.wall (T := T) F p A) = F := rfl
-
-@[simp] theorem tgtA_wall (F p A) :
-    Edge.tgtA (.wall (T := T) F p A) = A + p.wt := rfl
-
-@[simp] theorem arrow_wall (F p A) :
-    W.arrow (.wall (T := T) F p A) = W.d F p A := rfl
-
-@[simp] theorem srcF_mark (F H A t) :
-    Edge.srcF (.mark (T := T) F H A t) = F := rfl
-
-@[simp] theorem srcA_mark (F H A t) :
-    Edge.srcA (.mark (T := T) F H A t) = A := rfl
-
-@[simp] theorem tgtF_mark (F H A t) :
-    Edge.tgtF (.mark (T := T) F H A t) = F := rfl
-
-@[simp] theorem tgtA_mark (F H A t) :
-    Edge.tgtA (.mark (T := T) F H A t) = A + H := rfl
-
-@[simp] theorem arrow_mark (F H A t) :
-    W.arrow (.mark (T := T) F H A t) = W.mark F H A t := rfl
-
-@[simp] theorem srcF_res (F G A) :
-    Edge.srcF (.res (T := T) F G A) = F := rfl
-
-@[simp] theorem srcA_res (F G A) :
-    Edge.srcA (.res (T := T) F G A) = A := rfl
-
-@[simp] theorem tgtF_res (F G A) :
-    Edge.tgtF (.res (T := T) F G A) = G := rfl
-
-@[simp] theorem tgtA_res (F G A) :
-    Edge.tgtA (.res (T := T) F G A) = A := rfl
-
-@[simp] theorem arrow_res (F G A) :
-    W.arrow (.res (T := T) F G A) = W.res F G A := rfl
+@[simp] alias srcF_res := Edge.srcF.eq_3
+@[simp] alias srcA_res := Edge.srcA.eq_3
+@[simp] alias tgtF_res := Edge.tgtF.eq_3
+@[simp] alias tgtA_res := Edge.tgtA.eq_3
+@[simp] alias arrow_res := arrow.eq_3
 
 end Grid
 
@@ -184,9 +165,11 @@ def reindex (f : Face → Face) (g : HMat ℕ → HMat ℕ) : Grid T C where
   res F G A := W.res (f F) (f G) (g A)
 
 /-- Shift widths by `B`. -/
+@[simps! X d mark res]
 def shift (B : HMat ℕ) : Grid T C := W.reindex id (B + ·)
 
 /-- Freeze by adjoining fixed face and adding fixed width, on the left. -/
+@[simps! X d mark res]
 def freeze (G : Face) (B : HMat ℕ) : Grid T C := W.reindex (G ∪ ·) (B + ·)
 
 def Edge.reindex (e : Edge T) (f : Face → Face) (g : HMat ℕ → HMat ℕ) : Edge T :=

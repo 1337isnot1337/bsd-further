@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Scan
-public import OAI.NumberTheory.EllipticRank.Inv.API.DPI
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Project
 
 @[expose] public section
@@ -41,48 +40,32 @@ theorem marginal (x : Scan c) (y : Scan d) (h : c.Sound) (m : x.Marginal y) :
   have t := (y.recOne ω (h.project p)).prod ((h.project q).zero ω _)
   simpa using (x.recOne ω h).same t (by standardize with s; exact s)
 
-private theorem local_pair {W : Type} {α : W → Type} {c : Ctx α} {K : Clock}
-    {p : Db α K} (h : p.LocalCore c)
-    (x y z : Shot c.Ω) (hx : ∀ a b, y a = y b → z a = z b → x a = x b) :
-    p.ent c x ≤ p.ent c y + p.ent c z := by
-  apply h.merge (v := none) (x := .tap c 1 y) (y := .tap c 1 z) (z := .tap c 1 x)
-  apply (Tape.tap_pair _ _ _ _).down
-  rw [Tape.tap_scene c 1 x]
-  refine Test.add_le.mpr ⟨Tape.zero_le_tap ..,Test.exact_le.mpr ?_⟩
-  intro a b e
-  obtain ⟨u,v⟩ := Prod.mk.inj (e.eq (f := fun v => (y v,z v)) (Tape.tap_read ..))
-  exact hx a b u v
+/-- With zero starts, two cold tests can be stitched at their original depths. -/
+private theorem cold_add {W : Type} {α : W → Type} {c : Ctx α} {K : Clock}
+    {p : Db α K} (h : p.LocalCore c) (t u : Test Clock.dry c.Ω) :
+    p.fare none (.play c (t + u)) ≤ p.fare none (.play c t) + p.fare none (.play c u) := by
+  have starts (v : Test Clock.dry c.Ω) :
+      (0 : Tape c Clock.dry).scene ≤ (Tape.play c v).scene :=
+    (Tape.step_scene c 0).le.trans Test.fst_le
+  have left := (Tape.stitch_zero (Q := Clock.dry) (Tape.play c t)).up le_rfl (starts u)
+  have right := (Tape.zero_stitch (Tape.play c u)).up (starts t) le_rfl
+  apply h.merge
+  apply (left.add right).down
+  change c.reveals 0 + (t + u) ≤ (c.reveals 0 + t) + (c.reveals 0 + u)
+  rw [← add_assoc]
+  exact add_le_add le_rfl Test.snd_le
 
 theorem pair_le (x y z' : Scan c) (hc : c.Sound)
     (e : ★(∀ a b, y a = y b → z' a = z' b → x a = x b)) :
     x.h ω ≤ y.h ω + z'.h ω := by
   refine (x.recOne ω hc).stitch (y.recOne ω hc) (z'.recOne ω hc) ?_
-  fqstd with e; exact fun _ h => local_pair h.db.toLocalCore _ _ _ e
-
-private theorem local_many {W : Type} {α : W → Type} {c : Ctx α} {K : Clock}
-    {p : Db α K} (h : p.LocalCore c) {I : Type} (y : I → Shot c.Ω)
-    (s : Finset I) (x : Shot c.Ω)
-    (hx : ∀ a b, (∀ i ∈ s, (y i) a = (y i) b) → x a = x b) :
-    p.ent c x ≤ ∑ i ∈ s, p.ent c (y i) := by
-  classical
-  induction s using Finset.induction_on generalizing x with
-  | empty =>
-    have e := Tape.step_stitch (P := Clock.dry) (Q := Clock.dry) c 0 0 0 (by simp)
-    rw [Finset.sum_empty, show (0:ℝ) = p.fare none (0 : Tape c _) + p.fare none (0 : Tape c _) from
-      by simp [h.fare_zero]]
-    apply h.merge (z := .tap c 1 x)
-    apply e.down
-    rw [Tape.tap_scene]
-    exact Test.add_le.mpr ⟨le_rfl,Test.exact_le.mpr (fun _ _ _ => hx _ _ (by simp))⟩
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    let z : Shot c.Ω := ⟨∀ j : s, (y j).Dest, fun a j => y j a⟩
-    refine le_trans (local_pair h x (y i) z ?_) (add_le_add le_rfl (ih z ?_))
-    · intro a b u v; apply hx; intro j hj
-      rcases Finset.mem_insert.mp hj with rfl|hj
-      · exact u
-      · exact congrFun v ⟨j,hj⟩
-    · exact fun a b l => funext fun j => l _ j.property
+  fqstd with e
+  intro w hw
+  refine le_trans ?_ (cold_add hw.db.toLocalCore (Test.exact 1 y) (Test.exact 1 z'))
+  apply (F.reader.blanket w).mono
+  refine add_le_add le_rfl (Test.exact_le.mpr ?_)
+  intro a b hab
+  exact e a b (hab.eq Test.fst_le) (hab.eq Test.snd_le)
 
 variable {I : Obj.{0}} [HFinite I] [z.G.Small I]
 
@@ -98,7 +81,15 @@ theorem many_le (x : Scan c) (y : I ⟶ᵢ scans c) (hc : c.Sound)
   fqstd with e
   intro w hw
   let := Fintype.ofFinite I
-  simp; exact local_many hw.db.toLocalCore y Finset.univ x (by simpa using e)
+  simp
+  let cost (t : Test Clock.dry c.Ω) := (F.reader.table w).fare none (.play c t)
+  let tests (i : I) := Test.exact (P := Clock.dry) 1 (y i)
+  refine le_trans ?_ (Finset.le_sum_of_subadditive cost (hw.db.fare_zero none).le
+    (cold_add hw.db.toLocalCore) Finset.univ tests)
+  apply (F.reader.blanket w).mono
+  refine add_le_add le_rfl (Test.exact_le.mpr ?_)
+  intro a b hab
+  exact e a b fun i => hab.eq (Test.le_total tests i)
 
 abbrev hs (x : Scan c) (_ : Stage.Sound c) := x.h ω
 

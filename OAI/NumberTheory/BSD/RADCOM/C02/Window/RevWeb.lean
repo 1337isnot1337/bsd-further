@@ -139,9 +139,6 @@ abbrev revBlocks (w : W.Windows) : Blocks W.rev where
   ctrl_stack I _ _ g x := Rev.ext (Blocks.ctrl_stack I g (fun i => (x i).val))
   perm_stack I J _ e x := Rev.ext (Blocks.perm_stack I J e (fun i => (x i).val))
   fuse_stack I J _ x := Rev.ext (Blocks.fuse_stack I J (fun i j => (x i j).val))
-  mix_id I _ x := by
-    apply Rev.ext
-    rw [val_mix, Slots.dual_refl, Blocks.mix_id]
   mix_trans I _ g h x := by
     apply Rev.ext
     rw [val_mix, Slots.dual_trans, Blocks.mix_trans, val_mix, val_mix]

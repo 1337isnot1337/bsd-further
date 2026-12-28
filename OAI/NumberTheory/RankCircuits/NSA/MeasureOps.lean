@@ -112,30 +112,12 @@ theorem slim_iff (μ : HMeasure I) :
   rw [← HFinset.hcard_sub,← testable_iff_card]
   exact ⟨fun _ => SlimSupport.test,fun h => ⟨h⟩⟩
 
-instance : SlimSupport (0 : HMeasure I) := by
-  rw [slim_iff,supp_zero]
-  have : (HFinset.card (∅ : HFinset I) : ℝˢ) = 0 := by standardize; simp
-  trop
-
-instance (i : I) : SlimSupport (dirac i) := by
-  rw [slim_iff,supp_dirac]
-  have : (HFinset.card ({i} : HFinset I) : ℝˢ) = 1 := by standardize; simp
-  trop
-
 instance (μ ν : HMeasure I) [SlimSupport μ] [SlimSupport ν] : SlimSupport (μ+ν) := by
   rw [slim_iff,supp_add]
   have : (HFinset.card (supp μ ∪ supp ν) : ℝˢ) ≤
       (HFinset.card (supp μ) : ℝˢ) + HFinset.card (supp ν) := by
     standardize; exact_mod_cast Finset.card_union_le ..
   trop only [this,(slim_iff μ).mp inferInstance,(slim_iff ν).mp inferInstance]
-
-instance (a : ℝˢ) (μ : HMeasure I) [SlimSupport μ] : SlimSupport (scale a μ) := by
-  rw [slim_iff]
-  have e := supp_scale a μ
-  have : (HFinset.card (supp (scale a μ)) : ℝˢ) ≤ HFinset.card (supp μ) := by
-    standardize with e
-    exact_mod_cast Finset.card_le_card e
-  trop only [this,(slim_iff μ).mp inferInstance]
 
 end HMeasure
 

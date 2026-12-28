@@ -74,18 +74,6 @@ theorem move (σ : Equiv.Perm ℕ) (f : R) (U : Cut R) : out (ren σ f) (U.move 
 
 end out
 
-theorem Cells.out_of_as
-    {I : Type*} [Fintype I]
-    {j : ℕ} (C : Cells R I j)
-    (v : I → R) (h : ∀ i, As (C.cell i) f (v i)) (hv : ∀ i, On {j}ᶜ (v i))
-    (hU : U.Local {j}ᶜ)
-    : out f U = (Fintype.card I : ℝ)⁻¹ * ∑ i, out (v i) U := by
-  obtain ⟨g, hg, rfl⟩ := hU
-  simp only [out.im_eq]
-  exact C.rk_of_as _
-    (fun i => (h i).mul (.refl ((C.loc i).comm hg disjoint_compl_right)))
-    (fun i => (hv i).mul hg)
-
 namespace Cut
 variable {I : Type*} {w : Finset I} {F : I → Cut R} {x : R}
 
@@ -169,6 +157,23 @@ theorem cover [Fintype I] {a : I → R} (ha : CompleteOrthogonalIdempotents a) (
   exact sum_mem fun i hi => (Finset.le_sup (f := fun j => map (a j) U) hi) (mem_map_of_mem _ hx)
 
 end Cut
+
+/-- The images of orthogonal blocks form a direct sum. Right multiplication
+by each cell recovers its block from the sum. -/
+theorem rk_sum_blocks {I : Type*} {c : I → R}
+    (w : Finset I) (hc : OrthogonalIdempotents c) (f : I → R) (h : ∀ i, Commute (c i) (f i))
+    : rk (∑ i ∈ w, c i * f i) = ∑ i ∈ w, rk (c i * f i) := by
+  let V i := im (c i * f i)
+  have direct : Cut.Direct V := (Cut.direct_im hc).mono fun i => im_le.mpr (mul_mem_im ..)
+  have sub : w.sup V ≤ im (∑ i ∈ w, c i * f i) := by
+    refine Finset.sup_le fun i hi => im_le.mpr (mem_im.mpr ⟨c i, ?_⟩)
+    rw [Finset.sum_mul, Finset.sum_eq_single_of_mem i hi]
+    · rw [(h i).eq, mul_assoc, (hc.idem i).eq]
+    · intro j _ ne
+      rw [(h j).eq, mul_assoc, hc.ortho ne, mul_zero]
+  have lower := mass_mono sub
+  rw [direct.mass_sup] at lower
+  exact le_antisymm (rk_sum_le ..) (by simpa only [V, mass_im] using lower)
 
 theorem mass_le_sum_out
     {I : Type*} [Fintype I] {a : I → R} (ha : CompleteOrthogonalIdempotents a) (U : Cut R)

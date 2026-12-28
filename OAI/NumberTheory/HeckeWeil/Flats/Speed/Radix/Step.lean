@@ -45,7 +45,7 @@ private lemma split_cost (t m : ℕ) (pm : 0 < m) (hm : Binary m) :
   wire; oom
 
 /-- Row layout: `s` consecutive slots per bucket. -/
-lemma frame {s : ℕ} (ht : 256 ≤ t) (hb : b = t ^ 128) (pb : b = t * s)
+lemma frame {s : ℕ} (ht : 256 ≤ t) (hb : b = t ^ 32) (pb : b = t * s)
     (hB : 0 < B) (hm : m = B * s) (bm : Binary m) (hn : n = t * m) :
     Nonempty (Frame t b B m n) := by
   subst n; subst m
@@ -262,7 +262,7 @@ lemma run_verify (h : Nat.clog 2 n ≤ w) (c : Call n w) (u : Witness B b n w) :
     obtain ⟨ok, g⟩ := (f.buckets_iff c).mpr v
     exact ⟨⟨h1, h2, ok⟩, ⟨v1, v2⟩, g⟩
 
-private lemma correct_gates (ht : 256 ≤ t) (hb : b = t ^ 128)
+private lemma correct_gates (ht : 256 ≤ t) (hb : b = t ^ 32)
     (hB : 0 < B) (hn : n = B * b)
     (hw : Nat.clog 2 n ≤ w) :
     Gates (fun y : Rows B b n w => f.correct y) (2 ^ shield 1001000 * n * w) := by
@@ -271,7 +271,7 @@ private lemma correct_gates (ht : 256 ≤ t) (hb : b = t ^ 128)
   have tn : t ≤ n := by oom
   oom [prefix_size]
 
-lemma run_gates (ht : 256 ≤ t) (hb : b = t ^ 128)
+lemma run_gates (ht : 256 ≤ t) (hb : b = t ^ 32)
     (hB : 0 < B) (hn : n = B * b) (hm : n = t * m) (hw : Nat.clog 2 n ≤ w) :
     Gates (fun p : Call n w × Witness B b n w => f.run p.1 p.2) (2 ^ shield 1002000 * n * w) := by
   have bn : b ≤ n := by oom

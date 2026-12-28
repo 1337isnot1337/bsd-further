@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Brick
@@ -40,63 +41,62 @@ structure Mark (e : Env) (x y : Cell e.d) (a b : Tags) (i : Tag) : Prop where
   shift : y.tag i - x.tag i = a i
   other : b i = 0
 
-/-- Absolute displacement error estimate, at travel scale L. -/
+/-- The two endpoints contribute at most ε in total. Each ride contributes
+at most ε times its travel, including the change in vertical coordinate. -/
 private theorem drift (v : e.Valid) (h : Bridge e x y p q r z)
-    (hq : Ride e q a T) (hr : Ride e r b U)
-    (hm : Mark e x y a b i) {L : ℝ} (hl : 1 ≤ L) (ht : T ≤ L) (hu : U ≤ L) :
-    |T - 1| * |a i| ≤ e.eps / e.s * L / 2 := by
+    (hq : Ride e q a T) (hr : Ride e r b U) (hm : Mark e x y a b i) :
+    |T - 1| * |a i| ≤ (1 + T + U) * e.eps := by
   let k : Option (Axis e.d) := some (.inr i)
   have add (d) : p d + q d + r d = z d := congrFun h.add d
-  have hv : p none ≤ 1 := by cash only [add none, h.unit, hq.low, hr.low]
-  have hv' : |(p none - 1)*x.tag i| ≤ e.eps * L := by
-    rw [show p none - 1 = -(q none + r none) by linarith [add none,h.unit]]
-    housing v [hq.low, hq.high, hr.low, hr.high, h.bounded i,
-      hl, ht, hu, hq.nonneg, hr.nonneg]
-  have h₁ : |p k - p none * x.tag i| ≤ e.eps * L := by
-    cash only [h.left.tags i, hv, hl, v.eps_pos]
-  have h₂ : |q k - T * a i| ≤ e.eps * L := by
-    housing v [hq.tags i, hq.nonneg, ht, hl]
-  have h₃ : |r k| ≤ e.eps * L := by
-    have hi := hr.tags i
-    rw [hm.other, mul_zero, sub_zero] at hi
-    housing v [hi, hr.nonneg, hu, hl]
-  have h₄ : |z k - y.tag i| ≤ e.eps * L := by
-    cash only [h.right.tags i, h.unit, hl, v.eps_pos]
-  have h₅ : |(T - 1)*a i| ≤ 5 * e.eps * L := by
-    rw [abs_le] at hv' h₁ h₂ h₃ h₄ ⊢
-    constructor <;> linarith only [hv', h₁, h₂, h₃, h₄, hm.shift, add k]
-  rw [← abs_mul]
-  exact h₅.trans (by housing v [hl])
+  have height : p none + q none + r none = 1 := (add none).trans h.unit
+  have hp : |p k - p none * x.tag i| ≤ e.eps / 2 := by
+    have hv : p none ≤ 1 := by linarith only [height, hq.low, hr.low]
+    apply (h.left.tags i).trans
+    rw [sub_zero, one_mul]
+    exact mul_le_of_le_one_left (half_pos v.eps_pos).le hv
+  have hz : |z k - y.tag i| ≤ e.eps / 2 := by
+    simpa [h.unit, k] using h.right.tags i
+  -- Measure each ride relative to the starting tag.
+  have error {w : Momentum e.d} {c : Tags} {V : ℝ} (hw : Ride e w c V) :
+      |w k - V * c i - w none * x.tag i| ≤ V * e.eps := by
+    housing v [hw.tags i, hw.nonneg, hw.low, hw.high, h.bounded i]
+  have h₁ := error hq
+  have h₂ := error hr
+  rw [hm.other, mul_zero] at h₂
+  rw [← abs_mul, abs_le]
+  rw [abs_le] at hp hz h₁ h₂
+  have vertical := congrArg (· * x.tag i) height
+  constructor
+  all_goals linarith only [hp, hz, h₁, h₂, hm.shift, add k, vertical]
 
-private theorem pin_big (v : e.Valid) (h : Bridge e x y p q r z)
-    (hq : Ride e q a T) (hr : Ride e r b U)
-    (hm : Mark e x y a b i) (hu : U ≤ T) :
-    T ≤ 2 := by
-  by_contra! ht
-  have hab : T/2 ≤ |T-1| := by cash only [ht]
-  have hd := drift v h hq hr hm (by linarith : 1 ≤ T) le_rfl hu
-  housing v [hd,hm.far,ht,hab]
+/-- At a marked tag the displacement controls the travel error.
+The factor five suffices to bound both travels by two. -/
+private theorem travel_bound (v : e.Valid) (hf : e.eps / e.s ^ 3 ≤ |a i|)
+    (hd : |T - 1| * |a i| ≤ (1 + T + U) * e.eps) :
+    5 * (T - 1) ≤ 1 + T + U := by
+  have far : 5 * e.eps ≤ |a i| := le_trans (by housing v) hf
+  apply le_of_mul_le_mul_right _ v.eps_pos
+  rw [mul_comm (5 : ℝ), mul_assoc]
+  have nonneg : 0 ≤ 5 * e.eps := mul_nonneg (by norm_num) v.eps_pos.le
+  exact (mul_le_mul (le_abs_self _) far nonneg (abs_nonneg _)).trans hd
 
-private theorem pin_little (v : e.Valid) (h : Bridge e x y p q r z)
-    (hq : Ride e q a T) (hr : Ride e r b U)
-    (hm : Mark e x y a b i) (ht : T ≤ 2) (hu : U ≤ 2) :
-    Locked e a i T := by
-  refine ⟨ht, ?_⟩
-  have hd := drift v h hq hr hm one_le_two ht hu
-  linarith
+private theorem drift_budget (v : e.Valid) (ht : T ≤ 2) (hu : U ≤ 2) :
+    (1 + T + U) * e.eps ≤ e.eps / e.s := by
+  have total : 1 + T + U ≤ 5 := by linarith only [ht, hu]
+  exact (mul_le_mul_of_nonneg_right total v.eps_pos.le).trans (by housing v)
 
 /-- Two-step travel lock via distinct active markers. -/
 theorem pin_two (v : e.Valid) (h : Bridge e x y p q r z)
     (hq : Ride e q a T) (hr : Ride e r b U)
     (hm : Mark e x y a b i) (hn : Mark e x y b a j) :
     Locked e a i T ∧ Locked e b j U := by
-  obtain ⟨ht,hu⟩ : T ≤ 2 ∧ U ≤ 2 := by
-    rcases le_total U T with hu | ht
-    · have ht := pin_big v h hq hr hm hu
-      exact ⟨ht,hu.trans ht⟩
-    · have hu := pin_big v h.swap hr hq hn ht
-      exact ⟨ht.trans hu,hu⟩
-  exact ⟨pin_little v h hq hr hm ht hu, pin_little v h.swap hr hq hn hu ht⟩
+  have dt := drift v h hq hr hm
+  have du := drift v h.swap hr hq hn
+  have bt := travel_bound v hm.far dt
+  have bu := travel_bound v hn.far du
+  have ht : T ≤ 2 := by linarith only [bt, bu]
+  have hu : U ≤ 2 := by linarith only [bt, bu]
+  exact ⟨⟨ht, dt.trans (drift_budget v ht hu)⟩, ⟨hu, du.trans (drift_budget v hu ht)⟩⟩
 
 theorem pin_one (v : e.Valid) (hx : GoodCell e x)
     (hp : CellCone e x p) (hz : CellCone e y z) (ha : p + q = z) (hu : z none = 1)
@@ -106,7 +106,9 @@ theorem pin_one (v : e.Valid) (hx : GoodCell e x)
   have h : Bridge e x y p q 0 z := ⟨hx.tag_bdd, hp, hz, by simpa, hu⟩
   have hr : Ride e 0 0 0 := ⟨le_rfl, le_rfl, by simp, by simp⟩
   have hm : Mark e x y a 0 i := ⟨hf,hs,rfl⟩
-  exact pin_little v h hq hr hm (pin_big v h hq hr hm hq.nonneg) zero_le_two
+  have hd := drift v h hq hr hm
+  have ht : T ≤ 2 := by linarith only [travel_bound v hf hd]
+  exact ⟨ht, hd.trans (drift_budget v ht zero_le_two)⟩
 
 theorem Ride.small (hq : Ride e q a T) (v : e.Valid) (ht : T ≤ 2) :
     |q none| ≤ e.s ^ 9 * e.eps := by

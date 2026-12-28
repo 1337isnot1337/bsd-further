@@ -27,24 +27,19 @@ def Light (S : Type*) [Fintype S] (U : ℝ) (x : T → Divisor K) : Prop :=
 
 variable (S) {U : ℝ} {x y : T → Divisor K}
 
-lemma light_zero (up : 0 ≤ U) : Light S U (fun _ : T ↦ (0 : Divisor K)) := by
-  simp [Light]
-  positivity
-
 lemma light_disjoint (up : 0 ≤ U)
     (disjoint : ∀ t v, 0 < x t v → 0 < y t v → False) :
     Light S U (fun t ↦ x t ⊓ y t) := by
-  refine le_trans ?_ (light_zero (T := T) (K := K) S up)
-  gcongr
-  rename_i t _
-  apply Divisor.deg_mono
+  unfold Light
+  refine (mul_nonpos_of_nonneg_of_nonpos (by positivity) (Finset.sum_nonpos fun t _ ↦ ?_)).trans
+    (by positivity)
+  suffices x t ⊓ y t ≤ 0 by simpa using Divisor.deg_mono this
   intro v
   rw [Divisor.zero_apply,Divisor.inf_apply]
-  by_contra! h
-  exact disjoint t v (lt_min_iff.mp h).1 (lt_min_iff.mp h).2
+  exact not_lt.mp fun h ↦ disjoint t v (lt_min_iff.mp h).1 (lt_min_iff.mp h).2
 
 lemma light_swing [Nonempty S]
-    (xd : ∀ t, (x t).deg ≤ U) (xp : ∀ t, 0 ≤ x t) (yp : ∀ t, 0 ≤ y t)
+    (xd : ∀ t, (x t).deg ≤ U)
     (spin : S → Equiv.Perm T)
     (fixed : ∀ s t, x (spin s t) = x t)
     (rare : ∀ t v s r, 0 < y (spin s t) v → 0 < y (spin r t) v → s = r) :
@@ -52,15 +47,14 @@ lemma light_swing [Nonempty S]
   have part (t) : (∑ s, x (spin s t) ⊓ y (spin s t)) ≤ x t := by
     intro v
     obtain ⟨s,max⟩ := Finite.exists_max (fun s ↦ y (spin s t) v)
-    rw [Divisor.sum_apply,Finset.sum_eq_single_of_mem s (Finset.mem_univ _)]
-    · rw [fixed]
-      exact inf_le_left (α := Divisor K) v
+    rw [Divisor.sum_apply]
+    refine (Finset.sum_le_sum_of_subset_of_nonpos (Finset.subset_univ {s}) ?_).trans ?_
     · intro r _ ne
       rw [Divisor.inf_apply]
-      have n : y (spin r t) v = 0 :=
-        le_antisymm (not_lt.mp (fun h ↦ ne (rare t v r s h (h.trans_le (max r))))) (yp _ v)
-      rw [n]
-      exact min_eq_right (xp _ v)
+      exact min_le_of_right_le (not_lt.mp fun h ↦ ne (Finset.mem_singleton.mpr
+        (rare t v r s h (h.trans_le (max r)))))
+    · rw [Finset.sum_singleton, fixed]
+      exact inf_le_left (α := Divisor K) v
   unfold Light
   calc
     _ = ∑ s, ∑ t, (x (spin s t) ⊓ y (spin s t)).deg := by
@@ -77,57 +71,40 @@ lemma light_swing [Nonempty S]
 
 variable {I : Type*} [Fintype I]
 
-lemma light_sum (x : I → T → Divisor K) (h : ∀ i, Light S U (x i)) :
-    Light S (card I * U) (fun t ↦ ∑ i, x i t) := by
-  unfold Light
-  simp_rw [Divisor.deg_sum]
-  rw [Finset.sum_comm,Finset.mul_sum]
-  refine (Finset.sum_le_sum (fun i _ ↦ h i)).trans ?_
-  rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_left_comm]
-
-lemma pick [Nonempty S] [Nonempty T] (h : Light S U x) :
-    ∃ t, (x t).deg ≤ U / card S := by
-  obtain ⟨t,_,e⟩ := Finset.exists_le_of_sum_le Finset.univ_nonempty
-    (show (∑ t, card S * (x t).deg) ≤ ∑ _t : T, U by
-      rw [← Finset.mul_sum,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]; exact h)
+/-- One sample controls the total loss on all listed edges. -/
+lemma pick [Nonempty S] [Nonempty T] (z : I → T → Divisor K) (h : ∀ i, Light S U (z i)) :
+    ∃ t, (∑ i, z i t).deg ≤ card I * U / card S := by
+  have avg : (∑ t, card S * (∑ i, z i t).deg) ≤ ∑ _t : T, card I * U := by
+    simp_rw [Divisor.deg_sum]
+    rw [← Finset.mul_sum, Finset.sum_comm, Finset.mul_sum]
+    refine (Finset.sum_le_sum (fun i _ ↦ h i)).trans_eq ?_
+    simp [mul_left_comm]
+  obtain ⟨t,_,e⟩ := Finset.exists_le_of_sum_le Finset.univ_nonempty avg
   exact ⟨t, (le_div_iff₀' (by positivity)).mpr e⟩
 
-theorem trim
-    [Nonempty S] [Nonempty T]
-    (up : 0 ≤ U)
-    (d : I → T → Divisor K) (conflict : I → I → Prop)
-    (pos : ∀ i t, 0 ≤ d i t) (h : ∀ i j, conflict i j → Light S U (fun t ↦ d i t ⊓ d j t))
-    : ∃ (t : T) (e : I → Divisor K),
-      (∀ i, 0 ≤ e i) ∧ (∀ i, e i ≤ d i t)
-        ∧ (∀ i, (d i t).deg ≤ (e i).deg + (card I : ℝ) ^ 2 * U / card S)
-        ∧ ∀ i j, conflict i j → ∀ v, 0 < e i v → 0 < e j v → False := by
-  classical
-  let z (p : I × I) := if conflict p.1 p.2 then (fun t ↦ d p.1 t ⊓ d p.2 t) else (fun _ ↦ 0)
-  have good p : Light S U (z p) := by
-    unfold z
-    split
-    · exact h _ _ ‹_›
-    · exact light_zero S up
-
-  obtain ⟨t, ht⟩ := pick S (light_sum S z good)
-  rw [card_prod, Nat.cast_mul, ← sq] at ht
-  have zp p : 0 ≤ z p t := by
-    unfold z
-    split
-    · exact le_inf (pos _ _) (pos _ _)
-    · exact le_rfl
-  let loss := ∑ p, z p t
-  have lp : 0 ≤ loss := Finset.sum_nonneg fun p _ ↦ zp p
-  let e i := (d i t - loss) ⊔ 0
-  refine ⟨t, e, fun _ ↦ le_sup_right, fun i ↦ sup_le (sub_le_self _ lp) (pos _ _), ?_, ?_⟩
-  · intro i
-    have c : (d i t).deg ≤ (e i + loss).deg := Divisor.deg_mono (sub_le_iff_le_add.mp le_sup_left)
+/-- Only listed edges can incur a loss. The vertex type itself need not be finite. -/
+theorem trim {A : Type*} [Nonempty S] [Nonempty T]
+    (d : A → T → Divisor K) (edge : I → A × A)
+    (pos : ∀ a t, 0 ≤ d a t)
+    (h : ∀ i, Light S U (fun t ↦ d (edge i).1 t ⊓ d (edge i).2 t)) :
+    ∃ (t : T) (e : A → Divisor K),
+      (∀ a, 0 ≤ e a) ∧ (∀ a, e a ≤ d a t)
+        ∧ (∀ a, (d a t).deg ≤ (e a).deg + card I * U / card S)
+        ∧ ∀ i v, 0 < e (edge i).1 v → 0 < e (edge i).2 v → False := by
+  let z i t := d (edge i).1 t ⊓ d (edge i).2 t
+  obtain ⟨t, ht⟩ := pick S z h
+  have zp (i) : 0 ≤ z i t := le_inf (pos _ _) (pos _ _)
+  let loss := ∑ i, z i t
+  have lp : 0 ≤ loss := Finset.sum_nonneg fun i _ ↦ zp i
+  let e a := (d a t - loss) ⊔ 0
+  refine ⟨t, e, fun _ ↦ le_sup_right, fun a ↦ sup_le (sub_le_self _ lp) (pos _ _), ?_, ?_⟩
+  · intro a
+    have c : (d a t).deg ≤ (e a + loss).deg := Divisor.deg_mono (sub_le_iff_le_add.mp le_sup_left)
     rw [Divisor.deg_add] at c
     exact c.trans (add_le_add le_rfl ht)
-  intro i j g v hi hj
-  have l : z (i, j) t ≤ loss := Finset.single_le_sum (fun p _ ↦ zp p) (Finset.mem_univ _)
-  have low : min (d i t v) (d j t v) ≤ loss v := by simpa [z, g] using l v
+  intro i v hi hj
+  have l : z i t ≤ loss := Finset.single_le_sum (fun i _ ↦ zp i) (Finset.mem_univ _)
   simp [e] at hi hj
-  exact low.not_gt (lt_min hi hj)
+  exact (l v).not_gt (by simpa only [z, Divisor.inf_apply] using lt_min hi hj)
 
 end OAI.NumberTheory.RankCircuits.EC.Dilute

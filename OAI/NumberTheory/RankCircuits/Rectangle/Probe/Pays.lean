@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
 public import OAI.NumberTheory.RankCircuits.Flow.Motion
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -73,11 +74,8 @@ lemma after_free (h : Pays C v t a 0) (k : Pays C v a b s) : Pays C v t b s := b
 
 lemma sum {ι : Type*} {f : ι → Sheet S p C.Ω} {g : ι → ℝ}
     (h : ∀ i, Pays C v t (f i) (g i)) (s : Finset ι) :
-    Pays C v t (∑ i ∈ s, f i) (∑ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact free Test.nonneg
-  | insert _ _ hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi]; exact (h _).add ih
+    Pays C v t (∑ i ∈ s, f i) (∑ i ∈ s, g i) :=
+  sum_rel (free Test.nonneg) .add fun i _ => h i
 
 lemma gratis {ι : Type*} {f : ι → Sheet S p C.Ω}
     (h : ∀ i, Pays C v t (f i) 0) (s : Finset ι) :

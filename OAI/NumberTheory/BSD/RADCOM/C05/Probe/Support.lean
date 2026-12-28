@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Border
+import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 /-!
 # Probe support and kinds
@@ -52,20 +53,15 @@ private theorem coe_re_of_real {q : ℍ} (h : q ∈ qReal) : (q.re : ℍ) = q :=
 
 theorem Fits.lift_drop (hp : P.Fits k) {A} (hA : k.Valid P.axes true A)
     : P.lift (P.drop A) = A := by
-  apply HMat.ext_apply
-  intro a b
-  by_cases ha : a ∈ P.axes
-  · by_cases hb : b ∈ P.axes
-    · obtain ⟨i, x, rfl⟩ := (P.mem_axes _).mp ha
-      obtain ⟨j, y, rfl⟩ := (P.mem_axes _).mp hb
-      by_cases h : i = j
-      · subst j
-        rw [lift_apply, drop_apply]
-        exact coe_re_of_real (hA.width.mem ..)
-      · rw [lift_apply_of_ne _ _ h]
-        exact (hA.width.mat.eq_zero (by rw [hp, hp]; exact h)).symm
-    rw [(P.on_lift _).2.eq_zero hb, hA.on.2.eq_zero hb]
-  rw [(P.on_lift _).1.eq_zero ha, hA.on.1.eq_zero ha]
+  refine HMat.ext_on (P.on_lift _) hA.on fun a ha b hb ↦ ?_
+  obtain ⟨i, x, rfl⟩ := (P.mem_axes _).mp ha
+  obtain ⟨j, y, rfl⟩ := (P.mem_axes _).mp hb
+  by_cases h : i = j
+  · subst j
+    rw [lift_apply, drop_apply]
+    exact coe_re_of_real (hA.width.mem ..)
+  · rw [lift_apply_of_ne _ _ h]
+    exact (hA.width.mat.eq_zero (by rw [hp, hp]; exact h)).symm
 
 theorem Fits.col_read (hp : P.Fits k) {i : Bool} {x} (hx : k.Pin P.axes i x)
     : P.col i (P.read i x) = x := by

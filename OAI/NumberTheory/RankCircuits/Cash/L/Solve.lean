@@ -229,13 +229,7 @@ def saturate : Propagate Unit := do
       discard <| quick db i
     last := some p
 
-def signBit (r : Rat) : Nat :=
-  if r == 0 then
-    4
-  else if r < 0 then
-    2
-  else
-    1
+def signBit (r : Rat) : Nat := signRow.obs r
 
 /-! ### Branching -/
 

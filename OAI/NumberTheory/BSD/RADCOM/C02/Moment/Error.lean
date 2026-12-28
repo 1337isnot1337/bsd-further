@@ -34,29 +34,12 @@ lemma Align.v_eq (p : D.Align x y) : D.v x + D.rev.v y = 0 :=
 lemma Align.err_eq (p : D.Align x y) (hJ : 0 < J) : D.err x y J = 0 := by
   rw [err, p.v_eq, p.T_eq hJ, sub_zero, mul_zero]
 
-lemma Control.abs_v_le (hx : D.Control K x) (hy : D.rev.Control K y) :
-    |D.v x + D.rev.v y| ≤ 6*K :=
-  le_of_tendsto (hx.good.T_lim hy.good).abs
-    ((eventually_ge_atTop 2).mono fun _ => hx.abs_T_le hy)
-
-lemma Control.abs_q_le (hx : D.Control K x) (hy : D.rev.Control K y) (hJ : 2 ≤ J) :
-    |D.q x y J| ≤ 6*K :=
-  abs_le.mpr
-    ⟨(abs_le.mp (hx.abs_v_le hy)).1.trans (hx.good.le_q hy.good (zero_lt_two.trans_le hJ)),
-      (hx.good.q_le_T hy.good (zero_lt_two.trans_le hJ)).trans (abs_le.mp (hx.abs_T_le hy hJ)).2⟩
-
-lemma Control.err_add (hx : D.Control K x) (hy : D.rev.Control K y) (hJ : 2 ≤ J) :
-    |D.err x y J - (D.err x Y.o J + D.err X.o y J)| ≤ 48*K := by
-  have h := hx.abs_rect_le (D.control_o hx.one) hy (D.rev.control_o hx.one) hJ
-  rw [rect, D.align_o.err_eq (zero_lt_two.trans_le hJ), add_zero,
-    sub_sub, add_comm (D.err X.o y J)] at h
-  exact h
-
 lemma Align.err_le (p : D.Align x y) (hx : D.Control K x)
     (hy : D.rev.Control K y) (hJ : 2 ≤ J) : D.err x Y.o J ≤ 48*K := by
   have jp := zero_lt_two.trans_le hJ
-  have h := (abs_le.mp (hx.err_add hy hJ)).1
-  rw [p.err_eq jp, zero_sub, neg_le_neg_iff] at h
+  -- Put the two aligned pairs on the diagonal that gets subtracted.
+  have h := hx.rect_le (D.control_o hx.one) (D.rev.control_o hx.one) hy hJ
+  rw [rect, D.align_o.err_eq jp, p.err_eq jp, sub_zero, sub_zero] at h
   exact (le_add_of_nonneg_right (D.good_o.err_nonneg p.rev.good jp)).trans h
 
 lemma Align.gen (p : D.Align x y) : D.Gen x := by
@@ -65,54 +48,45 @@ lemma Align.gen (p : D.Align x y) : D.Gen x := by
 
 lemma gen_o (D : Desk X Y) [D.Laws] : D.Gen X.o := D.align_o.gen
 
-lemma Good.qerr_le (hx : D.Good x) (hy : D.rev.Good y) (hJ : 0 < J) :
-    J * (D.q x y J - (D.v x + D.rev.v y)) ≤ D.err x y J :=
-  mul_le_mul_of_nonneg_left (sub_le_sub (hx.q_le_T hy hJ) le_rfl) hJ.le
-
-lemma Good.T_le_R_mul_q (hx : D.Good x) (hy : D.rev.Good y) (hJ : 0 < J) :
-    D.T x y J ≤ D.R x y J * D.q x y J := by
-  have hp := hx.R_pos hy hJ
-  have h := mul_le_mul_of_nonneg_left (Real.one_sub_inv_le_log_of_pos hp) hp.le
-  rw [mul_sub, mul_one, mul_inv_cancel₀ hp.ne'] at h
-  rw [T, q, mul_left_comm (D.R x y J)]
-  exact mul_le_mul_of_nonneg_left h hJ.le
-
-lemma Good.err_le (hx : D.Good x) (hy : D.rev.Good y) (hJ : 0 < J) :
-    D.err x y J ≤ J * (D.q x y J - (D.v x + D.rev.v y)) + D.T x y J * D.q x y J := by
-  have h := mul_le_mul_of_nonneg_left (hx.T_le_R_mul_q hy hJ) hJ.le
-  rw [err,T]
-  rw [T] at h
-  linear_combination h
-
-lemma Control.err_le_qerr (hx : D.Control K x) (hy : D.rev.Control K y) (hJ : 2 ≤ J) :
-    D.err x y J ≤ J * (D.q x y J - (D.v x + D.rev.v y)) + (6*K)^2 := by
-  refine (hx.good.err_le hy.good (zero_lt_two.trans_le hJ)).trans (add_le_add le_rfl ?_)
-  apply (le_abs_self _).trans
-  rw [abs_mul, sq]
-  exact mul_le_mul (hx.abs_T_le hy hJ) (hx.abs_q_le hy hJ)
-    (abs_nonneg _) (mul_nonneg (by norm_num) hx.pos.le)
-
-lemma Gen.qerr_bounded (hx : D.Gen x) :
-    ∃ C, ∀ᶠ J in atTop, J * (D.q x Y.o J - D.v x) ≤ C := by
-  obtain ⟨c,h⟩ := hx.bounded
-  refine ⟨c, ?_⟩
-  filter_upwards [eventually_gt_atTop 0, h] with J hJ h
-  exact le_trans (by simpa only [v_o, add_zero] using hx.toGood.qerr_le D.rev.good_o hJ) h
-
-lemma Good.gen (hx : D.Good x) {C : ℝ}
-    (h : ∀ᶠ J in atTop, J * (D.q x Y.o J - D.v x) ≤ C) : D.Gen x := by
-  obtain ⟨k,hk⟩ := hx.control.exists
-  refine ⟨hx, C + (6*k)^2, ?_⟩
-  filter_upwards [eventually_ge_atTop 2, h] with J hJ h
-  have he := hk.err_le_qerr (D.rev.control_o hk.one) hJ
-  rw [v_o, add_zero] at he
-  exact he.trans (add_le_add h le_rfl)
+/-- If the contraction at the origin factors for every positive separation,
+the product inherits the two generators' residual bounds up to a convergent term. -/
+lemma Good.gen_of_R_mul {X₁ Y₁ X₂ Y₂ : Plate} {D₁ : Desk X₁ Y₁} {D₂ : Desk X₂ Y₂}
+    [D₁.Laws] [D₂.Laws] {a : X₁} {b : X₂}
+    (hx : D.Good x) (ha : D₁.Gen a) (hb : D₂.Gen b)
+    (prod : ∀ J, 0 < J → D.R x Y.o J = D₁.R a Y₁.o J * D₂.R b Y₂.o J) :
+    D.Gen x := by
+  -- Expand the product to first order before taking the limit.
+  have first (J : ℝ) (hJ : 0 < J) :
+      D.T x Y.o J = D₁.T a Y₁.o J * D₂.R b Y₂.o J + D₂.T b Y₂.o J := by
+    unfold T
+    rw [prod J hJ]
+    ring
+  have lim := (ha.toGood.T_v.mul (hb.toGood.R_lim D₂.rev.good_o)).add hb.toGood.T_v
+  rw [mul_one] at lim
+  have hv : D.v x = D₁.v a + D₂.v b :=
+    tendsto_nhds_unique_of_eventuallyEq hx.T_v lim
+      ((eventually_gt_atTop 0).mono first)
+  -- The only extra term in the residual is the product of the first-order terms.
+  obtain ⟨C, hC⟩ := ha.bounded
+  obtain ⟨E, hE⟩ := hb.bounded
+  have cross := ha.toGood.T_v.mul hb.toGood.T_v
+  obtain ⟨M, hM⟩ := exists_gt (D₁.v a * D₂.v b)
+  refine ⟨hx, C + E + M, ?_⟩
+  filter_upwards [eventually_gt_atTop 0, hC, hE, cross.eventually (gt_mem_nhds hM)]
+    with J hJ h₁ h₂ h₃
+  calc
+    D.err x Y.o J = D₁.err a Y₁.o J + D₂.err b Y₂.o J +
+        D₁.T a Y₁.o J * D₂.T b Y₂.o J := by
+      simp only [err, v_o, hv, first J hJ]
+      unfold T
+      ring
+    _ ≤ C + E + M := add_le_add (add_le_add h₁ h₂) (le_of_lt h₃)
 
 lemma Gen.lift (hx : D.Gen x) (t : ℝ) : D.Gen (X.lift x t) := by
-  obtain ⟨c,h⟩ := hx.qerr_bounded
-  apply (hx.toGood.lift t).gen (C := c)
-  filter_upwards [eventually_gt_atTop 0, h] with J hJ h
-  rwa [hx.toGood.q_lift D.rev.good_o hJ, hx.toGood.v_lift, add_sub_add_right_eq_sub]
+  -- A shift contributes the same factor as a shifted origin.
+  refine (hx.toGood.lift t).gen_of_R_mul ((D.align_o.lift t).gen) hx ?_
+  intro J hJ
+  rw [R_lift_left _ hJ, R_lift_left _ hJ, D.align_o.R_eq hJ, mul_one]
 
 /-- Directed exponential bound on all strikes (not just nonnegative). -/
 lemma Align.rawCall_le (p : D.Align x y) (ha : D.Good a) (hJ : 0 < J) (t : ℝ) :

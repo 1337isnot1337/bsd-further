@@ -156,7 +156,7 @@ structure Valid (s : Spec ι) (M : ℝ) : Prop where
   cover_x : ∀ i j, ∀ p ∈ B.bx j, G.CoverX (B.x i j) p
   cover_y : ∀ r i, ∀ p ∈ B.by' s, G.CoverY (B.y r i) p
   cover_z : ∀ r j, ∀ p ∈ B.bz s j, G.CoverZ (B.z r j) p
-  cols : s.P ^ 200 * Nat.card B.J * M ≤ Nat.card B.I
+  cols : s.P ^ 64 * Nat.card B.J * M ≤ Nat.card B.I
   rows
     : Nonempty B.J
       → (1 - s.q) * Nat.card B.I * (1 + B.t) ^ s.axes.card

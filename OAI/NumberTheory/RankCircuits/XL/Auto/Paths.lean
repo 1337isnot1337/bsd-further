@@ -28,8 +28,6 @@ instance : FunLike (Paths W) P (P → W) where
     cases h
     rfl
 
-@[simp] lemma toFun_eq_coe (f : Paths W) : f.toFun = f := rfl
-
 @[simp] lemma mk_apply (f : P → P → W) (h) (x y) :
     (⟨f,h⟩ : Paths W) x y = f x y := rfl
 
@@ -78,7 +76,6 @@ instance : AddCommGroup (Paths W) :=
 
 @[simp] lemma zero_apply : (0 : Paths W) x y = 0 := rfl
 @[simp] lemma add_apply : (f+g) x y = f x y + g x y := rfl
-@[simp] lemma neg_apply : (-f) x y = -f x y := rfl
 @[simp] lemma sub_apply : (f-g) x y = f x y - g x y := rfl
 
 def eval : Paths W →+ W where
@@ -109,8 +106,6 @@ def map (u : W →+ V) : Paths W →+ Paths V where
   map_zero' := Paths.ext fun _ _ => map_zero u
   map_add' _ _ := Paths.ext fun _ _ => map_add u _ _
 
-@[simp] lemma map_apply (u : W →+ V) : map u f x y = u (f x y) := rfl
-
 variable {R : Type*} [Semiring R] [Module R W] [Module R V]
 
 def toFunAdd : Paths W →+ (P → P → W) where
@@ -125,13 +120,6 @@ instance : SMulCommClass QG R (Paths W) where
   smul_comm _ _ _ := rfl
 
 @[simp] lemma smul_apply (r : R) : (r • f) x y = r • f x y := rfl
-
-def mapL (u : W →ₗ[R] V) : Paths W →ₗ[R] Paths V where
-  toFun := map u.toAddMonoidHom
-  map_add' := map_add _
-  map_smul' _ _ := Paths.ext fun _ _ => map_smul u _ _
-
-@[simp] lemma mapL_apply (u : W →ₗ[R] V) : mapL u f x y = u (f x y) := rfl
 
 end Paths
 

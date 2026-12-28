@@ -289,59 +289,38 @@ lemma extend_finite [Finite S] (p : Price K S) :
   · simp [z]
   simpa [Menu.base_single] using h (Menu.single x z)
 
-/-- Realize distances and auxiliary closed constraints, by
-realizing on finite supports. -/
-lemma glue [Nonempty S] (D : S → S → ℝ)
-    (C : Finset S → Set (Price K S)) (hc : ∀ s, IsClosed (C s))
-    (hm : Antitone C)
-    (he : ∀ s : Finset S, [Nonempty s] → ∃ p ∈ C s, ∀ a ∈ s, ∀ b ∈ s, p.d a b = D a b) :
-    ∃ p : Price K S, p.d = D ∧ ∀ s, p ∈ C s := by
-  have h (s) : ∃ p ∈ C s, ∀ a ∈ s, ∀ b ∈ s, p.d a b = D a b := by
-    let s' := insert (Classical.arbitrary S) s
-    have : Nonempty s' := ⟨_,Finset.mem_insert_self _ _⟩
-    have le : s ≤ s' := Finset.subset_insert _ _
-    obtain ⟨p,hp,g⟩ := he s'
-    exact ⟨_,hm le hp,fun _ ha _ hb => g _ (le ha) _ (le hb)⟩
-  choose f hf hd using h
-  obtain ⟨l,hl⟩ := Ultrafilter.exists_le (atTop : Filter (Finset S))
-  have ev (a b) : ∀ᶠ s in (l : Filter (Finset S)), (f s).d a b = D a b :=
-    ((eventually_ge_atTop ({a,b} : Finset S)).filter_mono hl).mono (fun s hs =>
-      hd s a (hs (by simp)) b (hs (by simp)))
-  obtain ⟨p,hp⟩ := Price.ultralimit D f l (fun a b => (ev a b).mono (fun _ e => e.le))
-  exact ⟨p, funext (fun a => funext (fun b =>
-    (isClosed_eq (Price.continuous_d a b) continuous_const).mem_of_tendsto hp (ev a b))),
-    fun s => (hc s).mem_of_tendsto hp
-      (((eventually_ge_atTop s).filter_mono hl).mono (fun t h => hm h (hf t)))⟩
-
 lemma extended_d (p : Price K S) (q : Price F S)
     (h : ∀ x, q (Obj.base σ x) = p x) :
     q.d = p.d := by
   funext a b
   rw [Price.d,Price.d,← h,← Raw.base_obj,Raw.base_edge]
 
+/-- Extend on finite sets of sites. For each object these prices agree with
+the original price once the set contains its support. This also gives the
+eventual bounds on edges needed to take an ultralimit. -/
 lemma extend_field (p : Price K S) :
     ∃ q : Price F S, ∀ x, q (Obj.base σ x) = p x := by
   rcases isEmpty_or_nonempty S with _|_
   · exact extend_finite σ p
-  let C (s : Finset S) : Set (Price F S) :=
-    {q | ∀ x : Obj K S, x.supp ⊆ s → q (Obj.base σ x) = p x}
-  have closed (s) : IsClosed (C s) := by
-    simp only [C,Set.ofPred_forall]
-    exact isClosed_iInter (fun _ => isClosed_iInter (fun _ =>
-      isClosed_eq (Price.continuous_eval _) continuous_const))
-  have mono : Antitone C := fun _ _ h _ hq x hx => hq x (hx.trans h)
-  obtain ⟨q,_,hq⟩ := glue p.d C closed mono (by
-    intro s _
-    let i : s → S := Subtype.val
+  have local_price (s : Finset S) :
+      ∃ q : Price F S, ∀ x : Obj K S, x.supp ⊆ s → q (Obj.base σ x) = p x := by
+    let A := insert (Classical.arbitrary S) s
+    let i : A → S := Subtype.val
+    have : Nonempty A := ⟨_,Finset.mem_insert_self _ _⟩
     obtain ⟨v,hv⟩ := extend_finite σ (p.pull i)
-    let f (a : S) : s := if h : a ∈ s then ⟨a,h⟩ else Classical.ofNonempty
-    have eq : Set.EqOn (i ∘ f) id s := fun _ ha => by simp [i,f,Finset.mem_coe.mp ha]
-    refine ⟨v.pull f, ?_, fun a ha b hb => ?_⟩
-    · intro x hx
-      rw [Price.pull_apply, Obj.map_base, hv, Price.pull_apply, Obj.map_map,
-        Obj.map_congr (eq.mono hx), Obj.map_id]
-    · rw [Price.d_pull, extended_d σ _ _ hv, Price.d_pull]
-      exact congrArg₂ p.d (eq ha) (eq hb))
-  exact ⟨q,fun x => hq x.finite_supp.toFinset x (by simp)⟩
+    refine ⟨v.pull (Function.invFun i), fun x hx => ?_⟩
+    have eq : Set.EqOn (i ∘ Function.invFun i) id x.supp :=
+      fun a ha => Function.invFun_eq ⟨⟨a, Finset.mem_insert_of_mem (hx ha)⟩, rfl⟩
+    rw [Price.pull_apply, Obj.map_base, hv, Price.pull_apply, Obj.map_map,
+      Obj.map_congr eq, Obj.map_id]
+  choose f hf using local_price
+  obtain ⟨l,hl⟩ := Ultrafilter.exists_le (atTop : Filter (Finset S))
+  have ev (x : Obj K S) : ∀ᶠ s in (l : Filter (Finset S)), f s (Obj.base σ x) = p x := by
+    filter_upwards [(eventually_ge_atTop x.finite_supp.toFinset).filter_mono hl] with s hs
+    exact hf s x (fun a ha => hs (by simpa using ha))
+  obtain ⟨q,hq⟩ := Price.ultralimit p.d f l (fun a b => by
+    simpa only [Price.d, ← Raw.base_obj, Raw.base_edge] using
+      (ev (Raw.edge K a b (Fin 2)).obj).mono (fun _ h => h.le))
+  exact ⟨q, fun x => (isClosed_eq (Price.continuous_eval _) continuous_const).mem_of_tendsto hq (ev x)⟩
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorPrice

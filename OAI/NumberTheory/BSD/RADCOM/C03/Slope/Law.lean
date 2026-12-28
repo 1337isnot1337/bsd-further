@@ -308,34 +308,14 @@ lemma put_neg_tail : Tendsto (fun t ↦ a.put (-t)) atTop (𝓝 0) := by
 lemma put_tail : Tendsto a.put atBot (𝓝 0) := by
   simpa [Function.comp_def] using a.put_neg_tail.comp tendsto_neg_atBot_atTop
 
-lemma exists_law {C P : ℝ → ℝ} {m M : ℝ} (hm : 0 ≤ m)
-    (hc0 : ∀ t, 0 ≤ C t) (hp0 : ∀ t, 0 ≤ P t)
-    (hc : Antitone C) (hp : Monotone P)
+lemma exists_law {C P : ℝ → ℝ} {m M : ℝ}
     (hpar : ∀ t, C t - P t = M - m * t)
     (hconv : ConvexOn ℝ univ C)
     (hcp : Tendsto C atTop (𝓝 0))
     (hpn : Tendsto P atBot (𝓝 0)) :
     ∃ a : SLaw, a.call = C ∧ a.put = P ∧ a.mass = m ∧ a.moment = M := by
   have h : OAI.NumberTheory.HeckeWeil.AR.PricePair C (fun t ↦ P (-t)) m M := {
-    rate := hm
-    call_nonneg := hc0
-    put_nonneg := fun _ ↦ hp0 _
-    anti_call := hc
-    anti_put := fun _ _ h ↦ hp (neg_le_neg h)
     parity := by simpa
-    cont := by
-      apply LipschitzWith.continuous (K := ⟨m, hm⟩)
-      refine LipschitzWith.of_dist_le_mul ?_
-      intro s t
-      rw [Real.dist_eq, Real.dist_eq]
-      change |C s - C t| ≤ m * |s - t|
-      rcases le_total s t with h|h
-      · rw [abs_of_nonneg (sub_nonneg.mpr (hc h)),
-          abs_of_nonpos (sub_nonpos.mpr h)]
-        linarith [hp h, hpar s, hpar t]
-      · rw [abs_of_nonpos (sub_nonpos.mpr (hc h)),
-          abs_of_nonneg (sub_nonneg.mpr h)]
-        linarith [hp h, hpar s, hpar t]
     convex := hconv
     call_tail := hcp
     put_tail := hpn.comp tendsto_neg_atTop_atBot

@@ -63,10 +63,18 @@ private lemma rate_pull {f : Y → X} (hf : M.Local L f) (T : X → K) :
     (fun T => p.val_pull_le T hf) T
 
 private lemma rate_tmul (L : Layout S X) (M : Layout S Y) (T U) :
-    rate p w (L.prod M) (tmul T U) ≤ normOut w (p.val L T) * rate p w M U :=
-  rate_map_mul p hw
-    ⟨⟨tmul T, funext fun _ => mul_zero _⟩, fun _ _ => funext fun _ => mul_add ..⟩
-    (fun U => (p.val_tmul L M T U).le) U
+    rate p w (L.prod M) (tmul T U) ≤ rate p w L T * rate p w M U := by
+  -- With U fixed, it suffices to pay the original cost for T.
+  let e : (X → K) →+ (X × Y → K) :=
+    ⟨⟨fun V => tmul V U, funext fun _ => zero_mul _⟩, fun _ _ => funext fun _ => add_mul ..⟩
+  rw [mul_comm]
+  refine hull_map_le_mul_of_bound (fun _ => normOut_nonneg ..) (fun _ => normOut_nonneg ..)
+    e (rate_nonneg p w M U) (fun V => ?_) T
+  -- Now take the hull in the other variable using multiplicativity of p.
+  rw [mul_comm]
+  exact rate_map_mul p hw
+    ⟨⟨tmul V, funext fun _ => mul_zero _⟩, fun _ _ => funext fun _ => mul_add ..⟩
+    (fun W => (p.val_tmul L M V W).le) U
 
 private lemma rate_smul (L : Layout S X) (c : K) (T : X → K) :
     rate p w L (c • T) = normOut w (logBot (v c)) * rate p w L T := by
@@ -128,15 +136,8 @@ private lemma shape : Shape (book p w) w where
   submul := by
     intro X Y _ _ L M T U
     rw [← (normOut_strictMono hw).le_iff_le, normOut_add, book_val p hw, book_val p hw,
-      book_val p hw, mul_comm]
-    apply ((hull_glb (fun x => normOut_nonneg w (p.val L x)) T).mul_left
-      (rate_nonneg p w M U)).2
-    rintro _ ⟨_, ⟨I, _, V, rfl, rfl⟩, rfl⟩
-    dsimp only
-    rw [show tmul (∑ i, V i) U = ∑ i, tmul (V i) U by ext; simp [Finset.sum_mul],
-      Finset.mul_sum]
-    exact (hull_sum_le (fun _ => normOut_nonneg ..) ..).trans <|
-      Finset.sum_le_sum fun i _ => (rate_tmul p hw L M (V i) U).trans_eq (mul_comm ..)
+      book_val p hw]
+    exact rate_tmul p hw L M T U
 
 section
 

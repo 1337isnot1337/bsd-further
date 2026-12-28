@@ -2,6 +2,7 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import OAI.NumberTheory.BSD.RADCOM.Cat.HomExtra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Primitive
@@ -14,11 +15,10 @@ reflects units; also it contains uncountably many scalars. Then
 every primitive polynomial takes a unit value (indeed all but
 countably many scalar inputs do).
 
-We argue directly on the kernels of polynomial values. Any
-family of commuting operators with all (d+1)-fold kernel meets
-trivial has only countably many nontrivial kernels. Indeed kernels
-meeting pairwise trivially are independent against the finite join
-of others, by commutation and rank; then induct on d.
+The sum of the lengths of the kernels of any finite family of
+evaluations is at most the degree times the length of the object.
+Indeed each additional common kernel lowers the permitted overlap by
+one. Thus the lengths form a summable family with countable support.
 -/
 
 public section
@@ -31,63 +31,62 @@ namespace Kernel
 
 variable {C : Sheet} [C.Length] [C.Ranked] {W : C.Ob} {U : C.Cut}
 
-private theorem surj_iff (f : W.End) (hu : U ≤ W.full) (h : f.arr.map U ≤ U)
-    : f.arr.map U = U ↔ U ⊓ f.arr.ker = ⊥ := by
-  have r : len (f.arr.map U) = len U - len (U ⊓ f.arr.ker) := Arr.len_map (by simpa using hu)
-  constructor
-  · intro he
-    rw [he] at r
-    exact Cut.len_eq_zero.mp (by linarith)
-  · intro he
-    rw [Cut.len_eq_zero.mpr he, sub_zero] at r
-    by_contra g
-    exact (Ranked.strict (h.lt_of_ne g)).ne r
-
 variable {I : Type*} (a : I → W.End)
 
 omit [C.Length] [C.Ranked] in
-private theorem stable
-    (comm : ∀ i j, Commute (a i) (a j)) (stable : ∀ i, (a i).arr.map U ≤ U) (i j : I)
-    : (a i).arr.map (U ⊓ (a j).arr.ker) ≤ U ⊓ (a j).arr.ker := by
-  refine le_inf (((a i).arr.map_mono inf_le_left).trans (stable i)) ?_
+private theorem map_le_ker (comm : ∀ i j, Commute (a i) (a j)) (i j : I)
+    (h : U ≤ (a j).arr.ker) : (a i).arr.map U ≤ (a j).arr.ker := by
   apply (Arr.map_eq_bot_iff _).mp
   · rw [← Arr.map_comp, ← Ob.Hom.arr_mul, (comm j i).eq, Ob.Hom.arr_mul, Arr.map_comp,
-      (Arr.map_eq_bot_iff (inf_le_right.trans (a j).arr.ker_le_full)).mpr inf_le_right, Arr.map_bot]
-  · simpa using (a i).arr.map_le_full (U ⊓ (a j).arr.ker)
+      (Arr.map_eq_bot_iff (h.trans (a j).arr.ker_le_full)).mpr h, Arr.map_bot]
+  · simpa using (a i).arr.map_le_full U
 
-private theorem step
-    (V : I → C.Cut) (h : ∀ i, V i ≤ W.full) (stable : ∀ i j, (a i).arr.map (V j) ≤ V j)
-    (kill : ∀ i, V i ≤ (a i).arr.ker) (cnt : ∀ j, {i | V j ⊓ (a i).arr.ker ≠ ⊥}.Countable)
-    : {i | V i ≠ ⊥}.Countable := by
+omit [C.Ranked] in
+/-- Charge each kernel by its length inside U. The indices in F already kill U,
+so they use up one unit of the overlap allowance each. Splitting U along the
+next operator gives the same allowance on its image and one less on its kernel. -/
+private theorem sum_lengths
+    (comm : ∀ i j, Commute (a i) (a j)) (d : ℕ)
+    (overlap : ∀ F : Finset I, d < F.card → ∀ U, U ≤ W.full → (∀ i ∈ F, U ≤ (a i).arr.ker) → U = ⊥)
+    (s F : Finset I) (dis : Disjoint s F) (hu : U ≤ W.full) (kill : ∀ i ∈ F, U ≤ (a i).arr.ker) :
+    ∑ i ∈ s, len (U ⊓ (a i).arr.ker) ≤ (d - (F.card : ℝ)) * len U := by
   classical
-  suffices H : ∀ ε : ℝ, 0 < ε → {i | ε < len (V i)}.Countable by
-    refine (Set.countable_iUnion (fun n : ℕ => H (1 / (n + 1)) (by positivity))).mono ?_
-    intro i hi
-    obtain ⟨n, hn⟩ :=
-      exists_nat_one_div_lt ((Cut.len_nonneg (V i)).lt_of_ne (Ne.symm (mt Cut.len_eq_zero.mp hi)))
-    exact Set.mem_iUnion.mpr ⟨n, hn⟩
-  intro ε hε
-  let s := Set.range (fun F : Finset I => len (F.sup V))
-  have hb : BddAbove s := by
-    refine ⟨len W.full, ?_⟩
-    rintro _ ⟨F, rfl⟩
-    exact len_mono (Finset.sup_le fun i _ => h i)
-  obtain ⟨_, ⟨F, rfl⟩, hF⟩ := exists_lt_of_lt_csSup (Set.range_nonempty _) (sub_lt_self (sSup s) hε)
-  refine ((F.finite_toSet.countable).biUnion (fun j _ => cnt j)).mono ?_
-  intro i (hi : ε < _)
-  by_contra ho
-  have eq : (a i).arr.map (F.sup V) = F.sup V := by
-    rw [Arr.map_finset_sup]
-    refine Finset.sup_congr rfl (fun j hj => (surj_iff _ (h j) (stable i j)).mpr ?_)
-    by_contra ne
-    exact ho (Set.mem_biUnion hj ne)
-  have disj : Disjoint (V i) (F.sup V) := by
-    rw [disjoint_comm]
-    exact (disjoint_iff.mpr ((surj_iff _ (Finset.sup_le fun j _ => h j) eq.le).mp eq)).mono_right
-      (kill i)
-  have hk : len ((insert i F).sup V) ≤ sSup s := le_csSup hb ⟨_, rfl⟩
-  rw [Finset.sup_insert, Cut.len_sup disj] at hk
-  linarith
+  induction s using Finset.induction_on generalizing F U with
+  | empty =>
+    rw [Finset.sum_empty]
+    rcases le_or_gt F.card d with h | h
+    · exact mul_nonneg (sub_nonneg.mpr (by exact_mod_cast h)) (Cut.len_nonneg _)
+    · rw [overlap F h U hu kill, Cut.len_bot, mul_zero]
+  | @insert i s hi ih =>
+    obtain ⟨hiF, hs⟩ := Finset.disjoint_insert_left.mp dis
+    let Y := U ⊓ (a i).arr.ker
+    let Z := (a i).arr.map U
+    have hY := ih (insert i F) (Finset.disjoint_insert_right.mpr ⟨hi, hs⟩)
+      (show Y ≤ W.full from inf_le_left.trans hu) (by
+        intro j hj
+        rcases Finset.mem_insert.mp hj with rfl | hj
+        · exact inf_le_right
+        · exact inf_le_left.trans (kill _ hj))
+    have hZ := ih F hs (show Z ≤ W.full by simpa [Z] using (a i).arr.map_le_full U)
+      (fun j hj => map_le_ker a comm i j (kill _ hj))
+    have split (j : I) :
+        len (U ⊓ (a j).arr.ker) ≤ len (Y ⊓ (a j).arr.ker) + len (Z ⊓ (a j).arr.ker) := by
+      have le : (a i).arr.map (U ⊓ (a j).arr.ker) ≤ Z ⊓ (a j).arr.ker :=
+        le_inf ((a i).arr.map_mono inf_le_left) (map_le_ker a comm i j inf_le_right)
+      have r : len ((a i).arr.map (U ⊓ (a j).arr.ker)) =
+          len (U ⊓ (a j).arr.ker) - len (Y ⊓ (a j).arr.ker) := by
+        unfold Y
+        rw [inf_right_comm U (a i).arr.ker]
+        exact Arr.len_map (inf_le_left.trans (by simpa using hu))
+      exact sub_le_iff_le_add'.mp (r ▸ len_mono le)
+    have r : len Z = len U - len Y := Arr.len_map (by simpa using hu)
+    rw [Finset.card_insert_of_notMem hiF, Nat.cast_add, Nat.cast_one] at hY
+    rw [r] at hZ
+    rw [Finset.sum_insert hi]
+    refine add_le_add le_rfl (Finset.sum_le_sum fun j _ => split j) |>.trans ?_
+    rw [Finset.sum_add_distrib]
+    change len Y + _ ≤ _
+    linarith only [hY, hZ]
 
 /-- Bounded kernel overlap implies countable singular locus. -/
 theorem countable_nonunits
@@ -95,51 +94,16 @@ theorem countable_nonunits
     (d : ℕ)
     (overlap : ∀ F : Finset I, d < F.card → ∀ U, U ≤ W.full → (∀ i ∈ F, U ≤ (a i).arr.ker) → U = ⊥)
     : {i | ¬ IsUnit (a i)}.Countable := by
-  classical
-  suffices H
-      : ∀ n (F : Finset I),
-        d < F.card + n
-          → ∀ U,
-            U ≤ W.full → (∀ i ∈ F, U ≤ (a i).arr.ker) → (∀ i, (a i).arr.map U ≤ U)
-              → {i | U ⊓ (a i).arr.ker ≠ ⊥}.Countable by
-    refine (H (d + 1) ∅ (by simp) W.full le_rfl (by simp)
-      (fun i => by simpa using (a i).arr.map_le_full W.full)).mono ?_
-    intro i hi
-    change ¬ W.full ⊓ _ = _
-    rw [inf_eq_right.mpr (show (a i).arr.ker ≤ W.full from by simpa using (a i).arr.ker_le_full)]
-    intro hh
-    exact hi ((a i).isUnit_iff_iso.mpr (Arr.Mono.iso_of_le hh (by simp)))
-  intro n
-  induction n with
-  | zero =>
-    intro F h U hu hk _
-    simp [overlap F (by omega) U hu hk]
-  | succ n ih =>
-    intro F h U hu hk hs
-    let V := fun i => if i ∈ F then ⊥ else U ⊓ (a i).arr.ker
-    have sub (j) : V j ≤ U := by unfold V; split <;> simp
-    have kill (j) : V j ≤ (a j).arr.ker := by unfold V; split <;> simp
-    have stab (i j) : (a i).arr.map (V j) ≤ V j := by
-      unfold V
-      split
-      · exact ((a i).arr.map_bot).le
-      · exact stable a comm hs i j
-    have cnt : {i | V i ≠ ⊥}.Countable := by
-      refine step a V (fun j => (sub j).trans hu) stab kill ?_
-      intro j
-      by_cases hj : j ∈ F
-      · simp [V, hj]
-      refine ih (insert j F) ?_ (V j) ((sub j).trans hu) ?_ (fun i => stab i j)
-      · rw [Finset.card_insert_of_notMem hj]; omega
-      · intro i hi
-        rcases Finset.mem_insert.mp hi with rfl | g
-        · exact kill _
-        · exact (sub j).trans (hk i g)
-    refine (F.finite_toSet.countable.union cnt).mono ?_
-    intro i hi
-    by_cases hh : i ∈ F
-    · exact Or.inl hh
-    · exact Or.inr (show V i ≠ ⊥ from by simpa [V, hh])
+  have le (i : I) : (a i).arr.ker ≤ W.full := by simpa using (a i).arr.ker_le_full
+  have h : Summable fun i => len (a i).arr.ker := by
+    refine summable_of_sum_le (fun i => Cut.len_nonneg _) (c := d * len W.full) fun s => ?_
+    simpa [inf_eq_right.mpr (le _)] using
+      sum_lengths a comm d overlap s ∅ (by simp) le_rfl (by simp)
+  refine h.countable_support.mono ?_
+  intro i hi
+  change len (a i).arr.ker ≠ 0
+  intro hzero
+  exact hi ((a i).isUnit_iff_iso.mpr (Arr.Mono.iso_of_le (Cut.len_eq_zero.mp hzero) (by simp)))
 
 end Kernel
 

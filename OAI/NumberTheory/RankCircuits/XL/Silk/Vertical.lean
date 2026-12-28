@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Data.Nat.Order.Lemmas
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Lace
 public import OAI.NumberTheory.RankCircuits.XL.Silk.OnRing
 
@@ -112,22 +114,18 @@ lemma peel_error (hk : 1 ≤ k) (hx : x ∈ V)
 
 lemma split (hx : x ∈ R) (nx : x ≠ 0) :
     ∃ y ∈ R, ρ y ≠ 0 ∧ ∃ k : ℕ, x = y * t ^ k := by
-  classical
   have miss : ∃ k : ℕ, x ∉ R * ⌜t ^ k⌝ := by
     have lim := v.box.krull v.noeth v.prime.pocket v.prime.proper (FG.self R)
     by_contra! bad
     refine nx (Span.mem_zero.mp (lim ▸ Span.mem_iInf.mpr ?_))
     intro k
     silk only [bad k,v.box]
-  generalize w : Nat.find miss = k
-  have g : x ∉ R * ⌜t ^ k⌝ := w ▸ Nat.find_spec miss
-  cases k with
-  | zero => exact (g (by simpa)).elim
-  | succ k =>
-    have h : x ∈ R * ⌜t ^ k⌝ := not_not.mp (Nat.find_min miss (by omega))
-    obtain ⟨y,hy,e⟩ := mem_mul_atom.mp h
-    refine ⟨y,hy,mt (v.map_zero hy).mp ?_,k,e.symm⟩
-    silk only [g,e]
+  -- At the last divisible power, the remaining factor has nonzero residue.
+  obtain ⟨k, divides, stops⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun k : ℕ => x ∉ R * ⌜t ^ k⌝) (by simpa using hx) miss
+  obtain ⟨y, hy, e⟩ := mem_mul_atom.mp (not_not.mp divides)
+  refine ⟨y, hy, mt (v.map_zero hy).mp ?_, k, e.symm⟩
+  silk only [stops, e]
 
 lemma clear_t (hx : x ∈ frac R) : ∃ k : ℕ, x * t ^ k ∈ V := by
   obtain ⟨y,hy,ny,g⟩ := v.box.mem_frac.mp hx

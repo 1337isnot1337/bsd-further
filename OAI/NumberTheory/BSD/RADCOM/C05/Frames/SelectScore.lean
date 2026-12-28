@@ -99,16 +99,12 @@ variable [A.Valid]
 
 @[fun_prop] theorem ple_cost (α) (q : Test l) :
     Pleasant (p.cost α q) := by
-  rcases q with ⟨_,_,_,_⟩
-  unfold cost
-  dsimp only [errorCov, off]
+  unfold cost errorCov off
   fun_prop
 
 @[fun_prop] theorem cont_cost (α) (q : Test l) :
     Continuous (p.cost α q) := by
-  rcases q with ⟨_,_,_,_⟩
-  unfold cost
-  dsimp only [errorCov, off]
+  unfold cost errorCov off
   fun_prop
 
 theorem eval_off (i) (s : Param l) :

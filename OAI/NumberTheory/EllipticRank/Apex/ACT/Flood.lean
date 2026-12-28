@@ -70,9 +70,9 @@ lemma flood :
     (Finset.prod_nonneg fun _ _ => (g.block.w_pos _).le))
   have tiny := g.spec.cashbox
   have scalar :
-      1 - 10^4*s.q ≤ (1 - 1000*s.q) * ((1-200*s.q) * ((1-s.q)*(1-s.q))) := by cash
+      1 - 10^4*s.q ≤ (1 - 1000*s.q) * ((1-27*s.q) * ((1-s.q)*(1-s.q))) := by cash
   refine (mul_le_mul_of_nonneg_right scalar (Nat.cast_nonneg _)).trans ?_
-  rw [mul_assoc _ ((1-200*s.q) * _), mul_right_comm (1-200*s.q)]
+  rw [mul_assoc _ ((1-27*s.q) * _), mul_right_comm (1-27*s.q)]
   have p : 0 ≤ 1 - 1000*s.q := by cash
   have q : 0 ≤ 1 - s.q := by cash
   gcongr _ * (?_ * (_ * ?_))

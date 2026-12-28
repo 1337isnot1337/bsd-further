@@ -52,15 +52,19 @@ structure WFinite (f : World → ℝ) : Prop where
   field : ∃ (K : Amb), NumberField K ∧ Over K f
   fin : ∀ᶠ p : Nat.Primes in cofinite, ∀ (w : ℂ ≃+* Cp p), f (.fin w) = 0
 
-/--
-Sum over absolute places; meaningful on `WFinite` functions.
-Uses classical choice for an arbitrary linear extension to *all* functions.
-This avoids side conditions for additivity.
--/
-def asum : (World → ℝ) →ₗ[ℝ] ℝ :=
-  Classical.epsilon fun l =>
-    ∀ (K : Amb) [NumberField K] (f : Place K → ℝ),
-      (∀ᶠ v in cofinite, f v = 0) → l (fun w ↦ f (place K w)) = psum f
+/-- Pick a world extending a place. For number fields this is a right inverse of `place`. -/
+def liftWorld {K : Amb} (v : Place K) : World :=
+  letI : Nonempty World := ⟨.inf (RingEquiv.refl ℂ)⟩
+  Classical.epsilon fun w => place K w = v
+
+open Classical in
+/-- Sum over any field of definition. Only the values on `WFinite` functions are used. -/
+def asum (f : World → ℝ) : ℝ :=
+  if hf : WFinite f then
+    let K := hf.field.choose
+    letI : NumberField K := hf.field.choose_spec.1
+    psum (fun v : Place K => f (liftWorld v))
+  else 0
 
 open Classical in
 /-- Multiplicative Green function; patched to be one at zero. -/

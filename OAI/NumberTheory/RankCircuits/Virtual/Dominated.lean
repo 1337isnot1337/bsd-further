@@ -61,18 +61,8 @@ lemma upper_integral {I : Type*} {l : Filter I} [l.IsCountablyGenerated]
 lemma wall_null {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
     {u : E} (hu : u ≠ 0) (b : ℝ) :
-    ∀ᵐ k ∂Λ E, ⟪u,k⟫ ≠ b := by
-  let wall : AffineSubspace ℝ E := ⟨{k | ⟪u,k⟫ = b}, by
-    intro c x y z hx hy hz
-    simp only [mem_ofPred_eq,vsub_eq_sub,vadd_eq_add] at *
-    rw [inner_add_right,inner_smul_right,inner_sub_right,hx,hy,hz]
-    ring⟩
-  rw [ae_iff]
-  simp only [ne_eq,not_not]
-  refine ac_Λ E (Measure.addHaar_affineSubspace _ wall ?_)
-  intro h
-  have he (k : E) : ⟪u,k⟫ = b := show k ∈ wall from by rw [h]; trivial
-  exact hu (inner_self_eq_zero.mp (by rw [he,← he 0,inner_zero_right]))
+    ∀ᵐ k ∂Λ E, ⟪u,k⟫ ≠ b :=
+  Momentum.ae_avoid_wall E hu b
 
 lemma clean (s : Gates F) :
     ∀ᵐ k ∂Λ F.M, ∀ f ∈ s, ⟪f.u,k⟫ ≠ f.b :=

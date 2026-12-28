@@ -145,12 +145,25 @@ private lemma polar (K : Matrix I I ℂ) (skew : Kᴴ = -K)
   · ext i j : 2
     rw [mul_diagonal, mul_diagonal, mul_assoc, inv_mul_cancel₀ (sn j), mul_one]
 
-private def Cut (p : I → Bool) (C : Matrix I I ℂ) : Prop :=
+/-- Nonzero entries send high coordinates to low coordinates. -/
+@[expose] public def Cut {K : Type} [Zero K] (p : I → Bool) (C : Matrix I I K) : Prop :=
   ∀ i j, C i j ≠ 0 → p i = false ∧ p j = true
 
-private lemma Cut.facts {C : Matrix I I ℂ} (m : Cut p C) :
+omit [Fintype I] in
+public lemma cut_sub_one {K : Type} [Ring K] {A : Matrix I I K}
+    (hd : ∀ i, A i i = 1)
+    (mask : ∀ i j, i ≠ j → A i j ≠ 0 → p i = false ∧ p j = true) :
+    Cut p (A - 1) := by
+  intro i j
+  by_cases h : i = j
+  · simp [h, hd]
+  rw [Matrix.sub_apply, one_apply_ne h, sub_zero]
+  exact mask i j h
+
+private lemma Cut.facts {K : Type} [CommRing K] {C : Matrix I I K} (m : Cut p C) :
     C * C = 0 ∧ (1 + C).det = 1 := by
-  let D : Matrix I I ℂ := diagonal fun i => if p i then 1 else 0
+  -- Projection onto the high coordinates fixes C on the right and kills it on the left.
+  let D : Matrix I I K := diagonal fun i => if p i then 1 else 0
   have a : C * D = C := by
     ext i j : 2
     have := m i j
@@ -163,6 +176,10 @@ private lemma Cut.facts {C : Matrix I I ℂ} (m : Cut p C) :
   · nth_rw 1 [← a]
     rw [Matrix.mul_assoc, b, mul_zero]
   rw [← a, det_one_add_mul_comm, b, add_zero, det_one]
+
+public lemma Cut.mul_one_sub {K : Type} [CommRing K] {C : Matrix I I K} (m : Cut p C) :
+    (1 + C) * (1 - C) = 1 := by
+  rw [mul_sub, mul_one, add_mul, one_mul, m.facts.1, add_zero, add_sub_cancel_right]
 
 variable {U V C : Matrix I I ℂ} {s : I → ℝ}
 
@@ -290,8 +307,7 @@ public theorem exists_nf
         norm_prod]
       at h
     simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (pos _)] using h.symm
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, v, one_mul, mul_sub, mul_one, add_mul, b.facts.1,
-      add_zero, one_mul, add_sub_cancel_right]
+  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, v, one_mul, b.mul_one_sub]
   · intro i j hi hj
     rw [add_mul, one_mul, mul_sub, mul_one, Matrix.add_apply, Matrix.sub_apply]
     have ne : p i ≠ p j := by simp [hi, hj]

@@ -91,15 +91,7 @@ theorem iso (f : B.Arr) (i : f.Iso) :
 -- As in `AdditiveOn.d_map` (generalized from Ab to Reg).
 theorem map (f : B.Arr) (U : B.Cut) :
     d (f.tgt.sub (f.map U)) + d (f.src.sub (U ⊓ f.ker)) = d (f.src.sub U) := by
-  have le : f.src.id.map (U ⊓ f.ker) ≤ U := by
-    rw [map_id]
-    exact inf_le_left.trans inf_le_left
-  have ses : ShortExact (f.src.id.subMap (U ⊓ f.ker) U) (f.subMap U (f.map U)) := by
-    refine ⟨⟨by simp, ?_⟩, f.src.mono_id.subMap le, epi_subMap rfl⟩
-    rw [im_subMap le, ker_subMap le_rfl, map_id]
-    rw [inf_right_comm, ← im_incl_inf, comap_inf, tgt_id, comap_im]
-    exact inf_of_le_right (comap_le_full ..)
-  rw [add_comm]; simpa using (h ses).symm
+  rw [add_comm]; simpa using (h (f.shortExact_subMap_map U)).symm
 
 theorem bot (X : B.Ob) : d (X.sub ⊥) = 0 := by
   simpa using h.map X.id ⊥

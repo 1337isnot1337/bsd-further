@@ -34,7 +34,7 @@ variable {S : Site} {G : Scale}
 
 theorem Wins.res {x y : ℝˢ} (w : Wins x y) (h : Low G) (m : G.Mod y) :
     y ≤ₐ[G.v] x := by
-  have d : y - x ≤ 1/precision^2 * (precision - y) := by unfold Wins at w; linarith
+  have d := wins_iff_sub_le.mp w
   trop
 
 /-- A menu with safe leaves, bounded-above values at the scale,

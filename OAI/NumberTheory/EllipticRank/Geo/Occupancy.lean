@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Apex.ACT.Knot
 public import OAI.NumberTheory.EllipticRank.Geo.Freq
+import Mathlib.Data.Finset.Fin
 
 @[expose] public section
 noncomputable section
@@ -14,37 +16,29 @@ theorem fin_occ {n : ℕ} {l u : ℝ} (h : l ≤ u) :
     let x := n * freq (fun i : Fin n => l ≤ (i.val : ℝ) ∧ (i.val : ℝ) ≤ u)
     x ≤ u-l+1 ∧ (-1 < l → u < n → u-l-1 ≤ x) := by
   dsimp only
-  let s := Icc ⌈l⌉ ⌊u⌋
-  have hs (i : ℤ) : i ∈ s ↔ l ≤ (i : ℝ) ∧ (i : ℝ) ≤ u :=
-    mem_Icc.trans (and_congr Int.ceil_le Int.le_floor)
-  have count : |(Fintype.card s : ℝ) - (u-l)| ≤ 1 := by
-    rw [Fintype.card_coe, Int.card_Icc]
-    cash
+  -- Clip the integer interval to the available indices before counting.
+  let s := Ico ⌈l⌉.toNat (min n (⌊u⌋ + 1).toNat)
+  have bound (i) (hi : i ∈ s) : i < n := (lt_min_iff.mp (mem_Ico.mp hi).2).1
   let P := fun i : Fin n => l ≤ (i.val : ℝ) ∧ (i.val : ℝ) ≤ u
+  have e : univ.filter P = s.attachFin bound := by
+    ext i
+    simp only [mem_filter, mem_univ, true_and, P, mem_attachFin, s, mem_Ico]
+    rw [← Int.cast_natCast, ← Int.ceil_le, ← Int.le_floor]
+    omega
   have hc := card_mul_freq P
-  rw [Fintype.card_fin] at hc
+  rw [Fintype.card_fin, Fintype.card_subtype, e, card_attachFin] at hc
   rw [hc]
-  let f (i : {i // P i}) : s :=
-    ⟨i.val.val,(hs _).mpr (by rw [Int.cast_natCast]; exact i.property)⟩
+  unfold s
+  rw [Nat.card_Ico]
+  have count : |((⌊u⌋ + 1 - ⌈l⌉).toNat : ℝ) - (u-l)| ≤ 1 := by cash only [h]
   constructor
-  · have := Fintype.card_le_of_injective f (by
-      intro i j eq
-      apply Subtype.ext; apply Fin.ext
-      exact Int.ofNat_inj.mp (congrArg Subtype.val eq : (f i).val = (f j).val))
-    cash only [count, this]
+  · have cut : min n (⌊u⌋ + 1).toNat - ⌈l⌉.toNat ≤ (⌊u⌋ + 1 - ⌈l⌉).toNat := by omega
+    cash only [count,cut]
   · intro hl hu
-    have hf : Function.Surjective f := by
-      rintro ⟨z,hz⟩
-      obtain ⟨a,b⟩ := (hs _).mp hz
-      have zl : -1 < z := by cash only [a,hl]
-      have zu : z < (n : ℤ) := by cash only [b,hu]
-      have : z.toNat < n := by omega
-      have e : (z.toNat : ℤ) = z := by omega
-      refine ⟨⟨⟨z.toNat,this⟩, ?_⟩, Subtype.ext e⟩
-      change _ ≤ (z.toNat : ℝ) ∧ (z.toNat : ℝ) ≤ _
-      rw [← Int.cast_natCast, e]
-      exact ⟨a,b⟩
-    cash only [count, Fintype.card_le_of_surjective f hf]
+    have left : 0 ≤ ⌈l⌉ := by cash only [hl]
+    have right : ⌊u⌋ < (n : ℤ) := by cash only [hu]
+    rw [show min n (⌊u⌋ + 1).toNat - ⌈l⌉.toNat = (⌊u⌋ + 1 - ⌈l⌉).toNat by omega]
+    cash only [count]
 
 variable {n d : ℕ} {w s e : ℝ}
 

@@ -277,12 +277,6 @@ instance : C.idMap.IsEquiv where
 
 variable (G : D.Map E)
 
-instance [F.Faithful] [G.Faithful] : (G.comp F).Faithful where
-  inj p d e h :=
-    (F.arr_inj p d.1 e.1).mp
-      ((G.arr_inj (F.arr_par p) (by rw [src_arr]; exact d.2)
-        (by rw [tgt_arr]; exact e.2)).mp h)
-
 instance [F.Full] [G.Full] : (G.comp F).Full where
   surj X Y d e g t := by
     obtain ⟨a, ta, rfl⟩ := G.arr_surj d.2 e.2 t

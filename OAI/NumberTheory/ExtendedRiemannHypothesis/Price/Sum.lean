@@ -78,15 +78,8 @@ lemma val_shared_soft [DecidableEq S] [Nonempty I]
   have hd : shared I X K = ∑ x, fun y => if y = g x then 1 else 0 := by
     funext y
     rw [Finset.sum_apply]
-    let i : I := Classical.arbitrary I
-    rw [Finset.sum_eq_single (y i)]
-    · unfold shared
-      have : (∀ i j, y i = y j) ↔ y = g (y i) :=
-        ⟨fun h => funext (fun _ => h ..),
-         fun h i j => (congrFun h i).trans (congrFun h j).symm⟩
-      simp only [this]
-    · exact fun x _ hx => ite_eq_right (fun h => hx (congrFun h i).symm)
-    · simp
+    -- Test the shared label against the indicator of y.
+    simpa [g] using Layout.sum_shared_mul (fun z : I → X => if y = z then (1 : K) else 0)
   rw [hd]
   apply P.val_label_soft (Finset.univ_nonempty.image f)
   · exact (Layout.supp_pi _).trans (Set.iUnion_subset fun i =>
@@ -98,17 +91,16 @@ lemma val_shared_soft [DecidableEq S] [Nonempty I]
 lemma val_wire_soft [DecidableEq S] (a b : S) (X : Type) [Fintype X] :
     P.val (Layout.wire a b X) (wire X K) =
       soft (W {a,b}) (fun _ : X => 0) := by
-  have hd : wire X K = ∑ x, fun y => if y = (x,x) then 1 else 0 := by
-    funext ⟨y,z⟩
-    simp [wire, ite_and, eq_comm]
-  rw [hd]
-  apply P.val_label_soft (by simp)
-  · exact (Layout.supp_prod _ _).trans (Set.union_subset
-      ((Layout.supp_atom _ _).trans (by simp))
-      ((Layout.supp_atom _ _).trans (by simp)))
-  · intro c hc x y h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    exact hc.elim h.1 h.2
+  -- A wire is a shared label with one copy at each endpoint.
+  let f (i : Bool) := if i then b else a
+  have he : P.val (Layout.shared f X) (shared Bool X K) =
+      P.val (Layout.wire a b X) (wire X K) := by
+    refine P.val_equiv (Equiv.boolArrowEquivProd X) (fun _ _ _ h => ⟨h false, h true⟩) ?_
+    intro x
+    change shared Bool X K x = wire X K (x false, x true)
+    simp [shared, wire, eq_comm]
+  rw [← he, P.val_shared_soft]
+  simp [f, Fintype.univ_bool, Finset.pair_comm]
 
 /-- Price of a shared label. -/
 lemma val_shared [DecidableEq S] [Nonempty I]

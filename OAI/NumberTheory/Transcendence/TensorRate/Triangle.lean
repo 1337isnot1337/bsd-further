@@ -69,23 +69,32 @@ lemma pull {n : ℕ} {s : Finset ℕ}
     fun e => congrArg c (h 1 e), fun e => congrArg c (h 2 e)⟩,
     fun e => congrArg d (h 2 e), fun e => congrArg d (h 0 e)⟩
 
-open Real Filter Topology
+open Real
+
+-- For t = √(log n), a positive gap gives a quadratic gain in t.
+-- Choose t large enough to cover the fixed cost and the linear Behrend loss.
+private lemma exists_scale {w D : ℝ} (gap : D < 2 * w) :
+    ∃ n : ℕ, 0 < n ∧ D * log 3 + 4 * w * √(log n) < (2 * w - D) * log n := by
+  let bound := max (D * log 3) ((1 + 4 * w) / (2 * w - D))
+  obtain ⟨n, hn⟩ := exists_nat_gt (exp (bound ^ 2))
+  have pos : 0 < (n : ℝ) := (exp_pos _).trans hn
+  refine ⟨n, Nat.cast_pos.mp pos, ?_⟩
+  have large : bound < √(log n) := lt_sqrt_of_sq_lt ((lt_log_iff_exp_lt pos).mpr hn)
+  obtain ⟨fixed, linear⟩ := max_lt_iff.mp large
+  calc
+    _ < (1 + 4 * w) * √(log n) := by
+      rw [add_mul, one_mul]
+      exact add_lt_add_left fixed _
+    _ ≤ (2 * w - D) * √(log n) * √(log n) :=
+      mul_le_mul_of_nonneg_right ((div_lt_iff₀' (sub_pos.mpr gap)).mp linear).le (sqrt_nonneg _)
+    _ = _ := by rw [mul_assoc, mul_self_sqrt (log_natCast_nonneg n)]
 
 public lemma tri (p : LabelPrice K S) (a : Fin 3 → S) :
     2 * p.width a ≤ p.d (a 0) (a 1) + p.d (a 1) (a 2) + p.d (a 2) (a 0) := by
   let D := p.d (a 0) (a 1) + p.d (a 1) (a 2) + p.d (a 2) (a 0)
   let w := p.width a
-  suffices 2*w - D ≤ 0 by exact sub_nonpos.mp this
-  have hL : Tendsto (fun n : ℕ => log n) atTop atTop :=
-    tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  -- The Behrend loss 4√(log n) vanishes after normalization by log n.
-  have hg : Tendsto (fun n : ℕ => (D * log 3 + 4*w * √(log n)) / log n) atTop (𝓝 0) := by
-    simp only [add_div, mul_div_assoc (4*w), sqrt_div_self', mul_one_div]
-    simpa using ((tendsto_const_nhds (x := D * log 3)).div_atTop hL).add
-      ((tendsto_const_nhds (x := 4*w)).div_atTop (tendsto_sqrt_atTop.comp hL))
-  refine ge_of_tendsto hg ?_
-  filter_upwards [eventually_gt_atTop 1] with n hn
-  have hn' : 0 < n := by omega
+  by_contra! gap
+  obtain ⟨n, hn', gain⟩ := exists_scale (w := w) (D := D) gap
   obtain ⟨s, hs, card, free⟩ := rothNumberNat_spec n
   have large : (n : ℝ) * exp (-4 * √(log n)) ≤ s.card := card ▸ Behrend.roth_lower_bound
   have spos : 0 < (s.card : ℝ) := lt_of_lt_of_le (by positivity) large
@@ -102,8 +111,7 @@ public lemma tri (p : LabelPrice K S) (a : Fin 3 → S) :
   rw [div_le_div_iff_of_pos_right (log_pos (by norm_num)),
     log_mul (by positivity) spos.ne', log_mul (by norm_num) (by positivity)] at h
   rw [log_mul (by positivity) (by positivity), log_exp] at logS
-  rw [le_div_iff₀ (log_pos (by exact_mod_cast hn))]
-  linarith only [h, mul_le_mul_of_nonneg_left logS (show 0 ≤ w from p.width_nonneg _)]
+  linarith only [gain, h, mul_le_mul_of_nonneg_left logS (show 0 ≤ w from p.width_nonneg _)]
 
 end Triple
 

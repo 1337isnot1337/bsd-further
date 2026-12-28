@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Thin
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Chart
@@ -25,14 +26,11 @@ theorem Amp.reindexGrades {ι : Type*} [Finite ι] {a b : C.Stack ι} {g : C.Fil
     (h : f.Amp g a b) (e : δ ≃ γ) :
     (f.reindex e).Amp (g.reindex e) a b where
   src := h.src.reindex e
-  valid _ := h.src.reindex e
   total := h.total.reindex e
   base := h.base
   gr := h.gr
-  base_part := h.base_part
-  gr_part := h.gr_part
   inc i := (h.inc i).reindex e
-  pr i := (h.pr i).reindex e
+  pr_lo i k := h.pr_lo i (e k)
 
 namespace ColAmp
 variable {g : C.Fil γ} {a : X.Col} {b : Y.Col}
@@ -50,14 +48,11 @@ theorem repart {f' : C.Fil γ} {X' Y' : C.Ob} {x y : C.Arr}
   obtain ⟨e, ha⟩ := h
   exact ⟨e, {
     src := he.1.src
-    valid _ := he.1.src
     total := ha.total
     base := ha.base
     gr := ha.gr
-    base_part _ := hx.src.symm.trans he.1.arr.src
-    gr_part _ := hy.src.symm.trans he.1.gr.src
     inc i := (ha.inc i).comp he.1
-    pr i := he.2.comp (ha.pr i)
+    pr_lo i := (he.2.comp (ha.pr i)).lo
   }⟩
 
 theorem tensor [C.Tensor] [C.Biexact] {f' g' : C.Fil δ} {X' Y' : C.Ob}

@@ -96,20 +96,18 @@ lemma real_zero (L : Layout S X) : P.real L 0 = 0 := by simp [real]
 
 lemma val_eq_real (L : Layout S X) {T : X → K} (hT : T ≠ 0) :
     P.val L T = ↑(P.real L T) := by
-  unfold real
-  have h : P.val L T ≠ ⊥ := P.val_eq_bot.not.mpr hT
-  cases e : P.val L T
-  · exact (h e).elim
-  · rfl
+  obtain ⟨r, hr⟩ := WithBot.ne_bot_iff_exists.mp (show P.val L T ≠ ⊥ from
+    P.val_eq_bot.not.mpr hT)
+  rw [real, ← hr, WithBot.unbotD_coe]
 
-lemma val_le_real (L : Layout S X) (T) : P.val L T ≤ ↑(P.real L T) := by
-  rcases eq_or_ne T 0 with rfl | h
-  · simp
-  rw [P.val_eq_real L h]
+lemma val_le_real (L : Layout S X) (T) : P.val L T ≤ ↑(P.real L T) :=
+  WithBot.le_coe_unbotD _ _
 
-lemma val_le_of_pull_mul {L : Layout S X} {M : Layout S Y} {T : X → K} {U : Y → K}
+-- For the column-sum bound, injectivity gives at most one nonzero entry per column.
+private lemma pull_mul_bound {L : Layout S X} {M : Layout S Y} {T : X → K} {U : Y → K}
     {f : Y → X} {g : Y → K}
-    (hf : M.Local L f) (hinj : Function.Injective f) (hg : M.Pure g) (hi : ∀ y, v (g y) ≤ 1)
+    (hf : M.Local L f) (hfib : Function.Injective f ∨ na = true)
+    (hg : M.Pure g) (hi : ∀ y, v (g y) ≤ 1)
     (h : ∀ y, U y = T (f y) * g y) :
     P.val M U ≤ P.val L T := by
   let := Fintype.ofFinite X
@@ -117,15 +115,26 @@ lemma val_le_of_pull_mul {L : Layout S X} {M : Layout S Y} {T : X → K} {U : Y 
   refine P.mono_kernel ((hg.pull (L.local_snd M)).mul
     (Layout.pure_eq (L.local_fst M) (hf.comp (L.local_snd M)))) ?_ ?_
   · intro x
-    refine ColumnBound.of_single zero_le_one ?_ ?_
-    · intro y
-      by_cases hxy : x = f y <;> simp [hxy, hi]
-    · intro y z hy hz
-      have ey : x = f y := by by_contra hn; simp [hn] at hy
-      have ez : x = f z := by by_contra hn; simp [hn] at hz
-      exact hinj (ey.symm.trans ez)
+    have bound (y : Y) : v (g y * (if x = f y then 1 else 0)) ≤ 1 := by
+      by_cases hxy : x = f y
+      · simpa [hxy] using hi y
+      · simp [hxy]
+    rcases hfib with hinj | rfl
+    · refine ColumnBound.of_single zero_le_one bound ?_
+      have support (y : Y) (hy : g y * (if x = f y then 1 else 0) ≠ 0) : x = f y := by
+        by_contra hn
+        simp [hn] at hy
+      exact fun y z hy hz => hinj ((support y hy).symm.trans (support z hz))
+    · exact ColumnBound.true_iff.mpr bound
   · intro y
     simp [h]
+
+lemma val_le_of_pull_mul {L : Layout S X} {M : Layout S Y} {T : X → K} {U : Y → K}
+    {f : Y → X} {g : Y → K}
+    (hf : M.Local L f) (hinj : Function.Injective f) (hg : M.Pure g) (hi : ∀ y, v (g y) ≤ 1)
+    (h : ∀ y, U y = T (f y) * g y) :
+    P.val M U ≤ P.val L T :=
+  P.pull_mul_bound hf (.inl hinj) hg hi h
 
 lemma val_le_of_pull {L : Layout S X} {M : Layout S Y} {T : X → K} {U : Y → K}
     {f : Y → X}
@@ -156,15 +165,8 @@ lemma val_le_of_pull_mul_na (P : PriceCore S v true k)
     {f : Y → X} {g : Y → K}
     (hf : M.Local L f) (hg : M.Pure g) (hi : ∀ y, v (g y) ≤ 1)
     (h : ∀ y, U y = T (f y) * g y) :
-    P.val M U ≤ P.val L T := by
-  let := Fintype.ofFinite X
-  let := Fintype.ofFinite Y
-  refine P.mono_kernel ((hg.pull (L.local_snd M)).mul
-    (Layout.pure_eq (L.local_fst M) (hf.comp (L.local_snd M)))) ?_ ?_
-  · intro x y
-    by_cases hxy : x = f y <;> simp [hxy, hi]
-  · intro y
-    simp [h]
+    P.val M U ≤ P.val L T :=
+  P.pull_mul_bound hf (.inr rfl) hg hi h
 
 end
 
@@ -206,14 +208,12 @@ lemma val_one (L : Layout S X) [Nonempty X] [Subsingleton X] :
   let T : X → K := fun _ => 1
   change P.val L T = 0
   have hT : T ≠ 0 := fun h => one_ne_zero (congrFun h (Classical.arbitrary X))
+  -- The tensor square of the unit is the unit up to reindexing.
+  let e : X × X ≃ X := equivOfSubsingletonOfSubsingleton Prod.fst (fun x => (x, x))
   have h : P.val (L.prod L) (tmul T T) = P.val L T :=
-    le_antisymm
-      (P.val_le_of_pull (L.local_fst L) (fun _ _ _ => Subsingleton.elim ..) fun _ => mul_one _)
-      (P.val_le_of_pull (L.local_id.prod L.local_id)
-        (fun _ _ _ => Subsingleton.elim ..) fun _ => (mul_one _).symm)
-  rw [P.val_tmul, P.val_eq_real L hT, ← WithBot.coe_add, WithBot.coe_eq_coe] at h
-  rw [P.val_eq_real L hT, add_eq_left.mp h]
-  rfl
+    P.val_equiv e (L.local_fst L) (fun _ => mul_one _)
+  rw [P.val_tmul] at h
+  exact WithBot.add_left_cancel (P.val_eq_bot.not.mpr hT) (h.trans (add_zero _).symm)
 
 lemma val_const (L : Layout S X) (c : K) [Nonempty X] [Subsingleton X] :
     P.val L (fun _ => c) = scaleBot k (logBot (v c)) := by
@@ -324,24 +324,6 @@ lemma val_le_of_pull_contract [Finite X] [Finite Y] [Fintype Z]
 section
 variable [Finite X]
 
-lemma val_one (L : Layout S X) [Nonempty X] :
-    P.val L (fun _ => 1) = 0 := by
-  let T : X → K := fun _ => 1
-  change P.val L T = 0
-  have hT : T ≠ 0 := fun h => one_ne_zero (congrFun h (Classical.arbitrary X))
-  have h : P.val (L.prod L) (tmul T T) = P.val L T :=
-    le_antisymm
-      (P.val_le_of_pull (L.local_fst L) fun _ => mul_one _)
-      (P.val_le_of_pull (L.local_id.prod L.local_id) fun _ => (mul_one _).symm)
-  rw [P.val_tmul, P.val_eq_real L hT, ← WithBot.coe_add, WithBot.coe_eq_coe] at h
-  rw [P.val_eq_real L hT, add_eq_left.mp h]
-  rfl
-
-lemma val_const (L : Layout S X) (c : K) [Nonempty X] :
-    P.val L (fun _ => c) = logBot (v c) := by
-  rw [show (fun _ : X => c) = c • fun _ => (1:K) from funext fun _ => (mul_one _).symm,
-    P.val_smul, P.val_one, add_zero, scaleBot_one]
-
 lemma entry_le_val (L : Layout S X) (T : X → K) (x : X) :
     logBot (v (T x)) ≤ P.val L T := by
   simpa using P.toPriceCore.entry_le_val L T x
@@ -351,18 +333,28 @@ lemma val_pure {L : Layout S X} {T : X → K} (hT : L.Pure T)
     (x : X) (hx : ∀ y, v (T y) ≤ v (T x)) :
     P.val L T = logBot (v (T x)) := by
   refine le_antisymm ?_ (P.entry_le_val ..)
-  have : Nonempty X := ⟨x⟩
   by_cases hz : T x = 0
   · have he : T = 0 := funext fun y =>
       v.eq_zero.mp (le_antisymm (by simpa [hz] using hx y) (v.nonneg _))
     exact (P.val_eq_bot.mpr he).le.trans bot_le
-  rw [← P.val_const L]
-  refine P.val_le_of_pull_mul L.local_id ((L.pure_const (T x)⁻¹).mul hT) ?_ ?_
+  -- Pull the maximal entry back from a singleton and multiply by the normalized tensor.
+  let U := Layout.subsingle S Unit
+  rw [← scaleBot_one (logBot (v (T x))), ← P.toPriceCore.val_const U]
+  refine P.val_le_of_pull_mul (L.local_const U ()) ((L.pure_const (T x)⁻¹).mul hT) ?_ ?_
   · intro y
     rw [map_mul, map_inv₀]
     exact (inv_mul_le_iff₀ (v.pos hz)).mpr (by simpa using hx y)
   · intro y
     exact (mul_inv_cancel_left₀ hz _).symm
+
+lemma val_const (L : Layout S X) (c : K) [Nonempty X] :
+    P.val L (fun _ => c) = logBot (v c) :=
+  P.val_pure (L.pure_const c) (Classical.arbitrary X) (fun _ => le_rfl)
+
+lemma val_one (L : Layout S X) [Nonempty X] :
+    P.val L (fun _ => 1) = 0 := by
+  rw [P.val_const, map_one]
+  simp [logBot]
 
 lemma val_delta [DecidableEq X] (L : Layout S X) (x : X) :
     P.val L (fun y => if y = x then 1 else 0) = 0 := by
@@ -385,8 +377,7 @@ lemma real_nonneg (P : FlexPrice S (trivAV K)) (L : Layout S X) (T) :
     0 ≤ P.real L T := by
   rcases eq_or_ne T 0 with rfl | h
   · simp
-  exact WithBot.coe_le_coe.mp (show ((0 : ℝ) : WithBot ℝ) ≤ _ from
-    (P.val_nonneg L h).trans (P.val_le_real L T))
+  exact WithBot.le_unbotD (P.val_nonneg L h)
 
 end
 

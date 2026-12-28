@@ -184,7 +184,7 @@ lemma exact_craft (hc : axis F x h ∈ T) (hf : 0 ≤ f.b) (ok : Allowed T x h f
     rw [level,Finset.image_insert] at hp
     rcases Finset.mem_insert.mp hp with rfl|h'
     · rw [Fence.line_profile,Fence.line_profile,axis_profile]
-      simp only [Fence.flip,inner_neg_left]
+      simp only [inner_neg_left]
       cash
     · exact (hnot h').elim
 

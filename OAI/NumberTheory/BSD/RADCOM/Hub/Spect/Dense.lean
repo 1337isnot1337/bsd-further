@@ -16,7 +16,7 @@ variable
   {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
   {T P : C.Ob} {D : C.Cut} {n : ℕ} {K K' : Fin n → C.Cut} {r : ℝ}
 
-private theorem cont_slice
+@[fun_prop] private theorem cont_slice
     {ι : Type*} [TopologicalSpace ι]
     {a b M : ι → C.Cut} {Z : ι → Fin n → C.Cut} (ha : Continuous a) (hb : Continuous b)
     (hM : Continuous M) (hZ : ∀ j, Continuous fun i => Z i j)
@@ -26,11 +26,10 @@ private theorem cont_slice
   induction s using Finset.cons_induction with
   | empty =>
     simp only [Finset.fold_empty]
-    exact ((continuous_const.mul hb).sup (continuous_const.mul ha)).inf (continuous_const.mul hM)
+    fun_prop
   | cons j _ _ ih =>
     simp only [Finset.fold_cons]
-    exact ((continuous_const.mul (continuous_const.mul hb)).sup (continuous_const.mul (hZ j))).inf
-      ih
+    fun_prop
 
 private theorem spect_of_closure
     {s : Set C.Cut} {a b : C.Cut} (ha : a ∈ closure s) (hb : b ∈ closure s) (ab : a ≤ b)
@@ -42,13 +41,8 @@ private theorem spect_of_closure
   let val (L : Fin n → C.Cut) (p : C.Cut × C.Cut) :=
     len (spectSlice T P D L (lo p) p.2 (cl p M) (fun j => cl p (Z j)))
   have closed : IsClosed {p | |val K p - val K' p| ≤ r*(len p.2 - len (lo p))} := by
-    have lc : Continuous lo := continuous_fst.inf continuous_snd
-    have cc (X) : Continuous fun p => cl p X :=
-      (continuous_const.mul lc).sup (continuous_const.inf (continuous_const.mul continuous_snd))
-    have c (L) : Continuous (val L) :=
-      continuous_len.comp (cont_slice lc continuous_snd (cc M) (fun j => cc (Z j)))
-    exact isClosed_le ((c K).sub (c K')).abs
-      (continuous_const.mul ((continuous_len.comp continuous_snd).sub (continuous_len.comp lc)))
+    unfold val cl lo
+    exact isClosed_le (by fun_prop) (by fun_prop)
   have hc : (a, b) ∈ closure (s ×ˢ s) := by rw [closure_prod_eq]; exact ⟨ha, hb⟩
   have h : |val K (a,b) - val K' (a,b)| ≤ r * (len b - len (lo (a, b))) := by
     refine closure_minimal ?_ closed hc

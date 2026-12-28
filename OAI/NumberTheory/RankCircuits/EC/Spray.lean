@@ -192,7 +192,7 @@ private lemma light i j s k r (ne : (j,s) ≠ (k,r)) :
     exact ne (by rw [show s = r from Subtype.ext (sub_eq_zero.mp eq)])
   rcases eq_or_ne i k with rfl|ik
   · exact light_disjoint _ g.budget (fun _ _ _ h ↦ by simp [raw] at h)
-  refine light_swing _ (g.high i j s) (g.pos i j s) (g.pos i k r) (spin k) ?_ ?_
+  refine light_swing _ (g.high i j s) (spin k) ?_ ?_
   · intro a t
     simp [raw,g.swing,ik,jk]
   intro t v a b h h'
@@ -203,11 +203,13 @@ private lemma light i j s k r (ne : (j,s) ≠ (k,r)) :
 
 private lemma weave (bi : (card I:ℝ) ≤ B) :
     ∃ t, ∃ w : P.Web I (B^50 * (1 + H / (J.d:ℝ)^2)), w.z = g.z t := by
-  obtain ⟨t,d,pos,le,lo,dis⟩ := trim (Grid J.d) g.budget
-    (fun e : I × I × P.Sheet ↦ g.raw e.1 e.2.1 e.2.2)
-    (fun e f ↦ e.1 = f.1 ∧ e.2 ≠ f.2)
-    (fun _ _ ↦ g.pos _ _ _ _)
-    (by rintro ⟨i,j,s⟩ ⟨i',k,r⟩ ⟨eq,n⟩; change i = i' at eq; subst i'; exact g.light _ _ _ _ _ n)
+  -- Only edges with the same initial vertex compete, and a label never conflicts with itself.
+  let A := I × P.Sheet
+  let Conflict := {p : I × A × A // p.2.1 ≠ p.2.2}
+  obtain ⟨t,d,pos,le,lo,dis⟩ := trim (Grid J.d)
+    (fun e : I × A ↦ g.raw e.1 e.2.1 e.2.2)
+    (fun p : Conflict ↦ ((p.val.1,p.val.2.1),(p.val.1,p.val.2.2)))
+    (fun _ _ ↦ g.pos _ _ _ _) (fun p ↦ g.light _ _ _ _ _ p.prop)
 
   refine ⟨t,{ z := g.z t, mem := g.mem t, edge := fun i j s ↦ d (i,j,s)
               diag := fun i s ↦ le_antisymm (by simpa [raw] using le (i,i,s)) (pos _)
@@ -216,15 +218,18 @@ private lemma weave (bi : (card I:ℝ) ≤ B) :
               unique := ?_, degree := ?_, meets := ?_ }, rfl⟩
   · intro i j s k r v h h'
     by_contra n
-    exact dis (i,j,s) (i,k,r) ⟨rfl,by simpa using n⟩ v h h'
+    exact dis ⟨(i,(j,s),(k,r)), fun eq ↦ n (Prod.mk.inj eq)⟩ v h h'
 
   · intro i j s
     change |(d (i,j,s)).deg - g.target i j t| ≤ _
     refine (abs_sub_le _ (g.raw i j s t).deg _).trans ?_
     rw [abs_sub_comm,abs_of_nonneg (sub_nonneg.mpr (Divisor.deg_mono (le (i,j,s))))]
     refine (add_le_add (sub_le_iff_le_add'.mpr (lo (i,j,s))) (g.err i j s t)).trans ?_
-    rw [card_prod,card_prod,Grid.card,Grid.card,mul_add,mul_one,add_comm (B^50)]
-    exact add_le_add (by lcash only [bi,g.bm,g.b100,g.big]) (by cash only [g.b100])
+    have edges : card Conflict ≤ card (I × (I × P.Sheet) × (I × P.Sheet)) :=
+      Fintype.card_subtype_le _
+    simp only [card_prod, Grid.card] at edges
+    rw [Grid.card,mul_add,mul_one,add_comm (B^50)]
+    exact add_le_add (by lcash only [edges,bi,g.bm,g.b100,g.big]) (by cash only [g.b100])
   intro i j s r v h
   have hv := h.trans_le (le (i,j,s-r) v)
   obtain ⟨f,rho⟩ := g.support hv

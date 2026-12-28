@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Lab
+import OAI.NumberTheory.BSD.RADCOM.C08.Approx.CutFacts
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsLength
 import Mathlib.LinearAlgebra.Vandermonde

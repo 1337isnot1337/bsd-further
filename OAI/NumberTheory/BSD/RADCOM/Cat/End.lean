@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
 public import Mathlib.Algebra.Algebra.Hom
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
+import OAI.NumberTheory.SumRel
 
 /-!
 # Tensor endomorphisms
@@ -46,18 +47,12 @@ section
 variable {ι : Type*}
 
 theorem tensor_sum (s : Finset ι) (a : ι → Y.Hom Y') :
-    f.tensor (∑ i ∈ s, a i) = ∑ i ∈ s, f.tensor (a i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ h ih => rw [Finset.sum_insert h, tensor_add, ih, Finset.sum_insert h]
+    f.tensor (∑ i ∈ s, a i) = ∑ i ∈ s, f.tensor (a i) :=
+  map_sum_of_add f.tensor (by simp) (fun _ _ => tensor_add ..) s a
 
 theorem sum_tensor (s : Finset ι) (a : ι → X.Hom X') :
-    (∑ i ∈ s, a i).tensor g = ∑ i ∈ s, (a i).tensor g := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ h ih => rw [Finset.sum_insert h, add_tensor, ih, Finset.sum_insert h]
+    (∑ i ∈ s, a i).tensor g = ∑ i ∈ s, (a i).tensor g :=
+  map_sum_of_add (·.tensor g) (by simp) (fun _ _ => add_tensor ..) s a
 
 end
 
@@ -89,14 +84,6 @@ def endLeft (X Y : C.Ob) : X.End →+* (Y * X).End where
   map_zero' := Hom.tensor_zero 1
   map_mul' a b := by rw [Hom.tensor_mul_tensor, mul_one]
   map_one' := Hom.one_tensor_one
-
-section
-variable (X Y)
-
-@[simp] theorem arr_endRight (a : X.End) : (X.endRight Y a).arr = a.arr * Y.id := rfl
-@[simp] theorem arr_endLeft (a : X.End) : (X.endLeft Y a).arr = Y.id * a.arr := rfl
-
-end
 
 variable {K : Type*} [Field K] [C.Linear K] [C.Compatible K]
 

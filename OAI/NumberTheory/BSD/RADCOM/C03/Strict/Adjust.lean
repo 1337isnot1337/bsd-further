@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
@@ -8,8 +9,9 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Sub
 # Adjusting a morphism: normalized link choices
 
 A link is called aligned if its identifying isomorphism goes to
-the required comparison `i` generically. We show existence and
-uniqueness of aligned links also respecting roofs.
+the required comparison `i` generically. We show that every object has
+an aligned link compatible with roofs, and that aligned links over a
+bundle are unique.
 -/
 
 @[expose] public section
@@ -85,11 +87,6 @@ theorem Aligned.arr (h : P.Aligned l) (k : P.Aligned m)
   rwₒ [← h.eqn,← Map.arr_comp,Map.Link.arr_iso,Map.arr_comp,k.eqn,
     h.eqn,← t.src,← t.tgt,P.can.natural]
 
-theorem Aligned.cut (h : P.Aligned l) {U} (hu : U ≤ l.src.full) :
-    V.η.cut (l.cut U) = P.g.cut (W.η.cut U) := by
-  obtain ⟨k,e,t⟩ := P.exists_aligned (l.src.sub U)
-  rwₒ [← im_incl hu,Map.Link.cut_im k,Map.cut_imT,e.arr h,Map.cut_imT,Map.cut_imT]
-
 theorem Aligned.cmp (h : P.Aligned l) (k : P.Aligned m) (s : l.src = m.src) :
     V.η.arr (l.cmp m) = (V.η.ob l.tgt).id := by
   rwₒ [← Map.Link.arr_id_cmp l m rfl, h.arr k,Map.arr_id,Map.arr_id,h.tgt]
@@ -97,101 +94,49 @@ theorem Aligned.cmp (h : P.Aligned l) (k : P.Aligned m) (s : l.src = m.src) :
 
 attribute [local wt] Strict.roof_tgt Strict.roof_epi
 
-theorem Aligned.unique_aux (h : P.Aligned l) (k : P.Aligned m)
-    (s : l.src = m.src)
-    (q : ¬W.Bundle l.src → l.cmp m ⊚ Strict.roof l.tgt = Strict.roof m.tgt) :
-    l = m := by
+/-- Aligned links over a bundle are unique. -/
+theorem Aligned.unique (h : P.Aligned l) (k : P.Aligned m)
+    (s : l.src = m.src) (b : W.Bundle l.src) : l = m := by
   apply Map.Link.eq_of_cmp s
   rw [← Map.Link.src_cmp l m]
   apply Strict.compare (by wt)
   · rw [h.cmp k s,Map.Link.src_cmp]
-  · rw [Map.Link.src_cmp,Map.Link.tgt_cmp,← P.link_bundle]
-    exact q
-
-theorem Aligned.unique (h : P.Aligned l) (k : P.Aligned m)
-    (s : l.src = m.src) (b : W.Bundle l.src) : l = m :=
-  h.unique_aux k s (fun nb => (nb b).elim)
+  · rw [Map.Link.src_cmp,← P.link_bundle]
+    exact fun n => (n b).elim
 
 variable (P)
 
-/-- Normalized link over A. -/
-structure Normal (A : W.C.Ob) (l : P.c.Link) : Prop where
-  src : l.src = A
-  aligned : P.Aligned l
-  matches_roof : ∃ m : P.c.Link,
-    m.src = (Strict.roof A).src ∧ P.Aligned m ∧
-    m.arr l (Strict.roof A) = Strict.roof l.tgt
-
-variable {P} {A : W.C.Ob}
-
-
-theorem Normal.roof (h : P.Normal A l)
-    (s : m.src = (Strict.roof A).src) (k : P.Aligned m) :
-    m.arr l (Strict.roof A) = Strict.roof l.tgt := by
-  obtain ⟨n,t,u,v⟩ := h.matches_roof
-  have := k.unique u (by wt) (by rw [s]; exact Strict.roof_src A)
-  rwa [this]
-
-theorem Normal.unique (h : P.Normal A l) (k : P.Normal A m) : l = m := by
-  have s := h.src
-  apply h.aligned.unique_aux k.aligned (s.trans k.src.symm)
-  obtain ⟨n,t,u,v⟩ := h.matches_roof
-  intros
-  rwₒ [← v,Map.Link.cmp_arr, k.roof t u]
-
-theorem normal (s : l.src = A) (h : P.Aligned l)
-    (k : ¬W.Bundle A → ∃ m : P.c.Link,
-      m.src = (Strict.roof A).src ∧ P.Aligned m ∧
-      m.arr l (Strict.roof A) = Strict.roof l.tgt) :
-    P.Normal A l := by
-  refine ⟨s,h,?_⟩
-  subst A
-  by_cases b : W.Bundle l.src
-  · rw [Strict.roof_id b]
-    exact ⟨l,by wt,h,by rw [Map.Link.arr_id,Strict.roof_id ((P.link_bundle l).mp b)]⟩
-  exact k b
-
-
-variable (P)
-
-theorem exists_normal (A) : ∃ l, P.Normal A l := by
+/-- Over each object there is an aligned link compatible with roofs, for
+every aligned link over the roof source. -/
+theorem exists_link (A) : ∃ l : P.c.Link, l.src = A ∧ P.Aligned l ∧
+    ∀ m : P.c.Link, m.src = (Strict.roof A).src → P.Aligned m →
+      m.arr l (Strict.roof A) = Strict.roof l.tgt := by
   obtain ⟨m,h,s⟩ := P.exists_aligned (Strict.roof A).src
-  have b : V.Bundle m.tgt := by
-    rw [← P.link_bundle,s]
-    exact Strict.roof_src A
+  have bs : W.Bundle m.src := by rw [s]; exact Strict.roof_src A
+  by_cases b : W.Bundle A
+  · rw [Strict.roof_id b,src_id] at s ⊢
+    refine ⟨m,s,h,fun n t k => ?_⟩
+    rw [k.unique h (t.trans s.symm) (by rwa [t]),Map.Link.arr_id_of _ s.symm,
+      Strict.roof_id ((P.link_bundle m).mp bs)]
   obtain ⟨f,t,j,e,r⟩ := Strict.rename
     (p := P.c.arr (Strict.roof A) ⊚ m.iso.inv) (by wt)
-    (by rw [src_comp,src_inv,Map.Link.tgt_iso]; exact b)
+    (by rw [src_comp,src_inv,Map.Link.tgt_iso]; exact (P.link_bundle m).mp bs)
     (P.can.iso A) (by wt)
   rw [tgt_comp,Map.tgt_arr,Strict.roof_tgt] at t r
-  let l : P.c.Link := ⟨A,f.tgt,by wt,f,by wt,j⟩
-  refine ⟨l, normal rfl e (fun nb => ⟨m,s,h,?_⟩)⟩
-  exact r ((P.bundle _).not.mp nb)
+  refine ⟨⟨A,f.tgt,by wt,f,by wt,j⟩,rfl,e,fun n u k => ?_⟩
+  rw [k.unique h (u.trans s.symm) (by rw [u]; exact Strict.roof_src A)]
+  exact r ((P.bundle _).not.mp b)
 
-def link (A) := (P.exists_normal A).choose
+def link (A) := (P.exists_link A).choose
 
-theorem normal_link (A) : P.Normal A (P.link A) := (P.exists_normal A).choose_spec
+@[wt] theorem src_link (A) : (P.link A).src = A := (P.exists_link A).choose_spec.1
 
-@[wt] theorem src_link (A) : (P.link A).src = A := (P.normal_link A).src
-
-theorem aligned_link (A) : P.Aligned (P.link A) := (P.normal_link A).aligned
+theorem aligned_link (A) : P.Aligned (P.link A) := (P.exists_link A).choose_spec.2.1
 
 theorem roof_link (A) :
     (P.link (Strict.roof A).src).arr (P.link A) (Strict.roof A) =
       Strict.roof (P.link A).tgt :=
-  (P.normal_link A).roof (P.src_link _) (P.aligned_link _)
-
-
-theorem eq_link (s : l.src = A) (h : P.Aligned l)
-    (k : ¬W.Bundle A → ¬V.Bundle l.tgt → ∃ m : P.c.Link,
-      m.src = (Strict.roof A).src ∧ P.Aligned m ∧
-      m.arr l (Strict.roof A) = Strict.roof l.tgt) :
-    P.link A = l :=
-  (P.normal_link A).unique <| normal s h (fun nb =>
-    k nb ((P.link_bundle l).not.mp (by rwa [s])))
-
-theorem eq_link_bundle (s : l.src = A) (h : P.Aligned l) (b : W.Bundle A) :
-    P.link A = l := P.eq_link s h (fun nb => (nb b).elim)
+  (P.exists_link A).choose_spec.2.2 _ (P.src_link _) (P.aligned_link _)
 
 end Adjustment
 end OAI.NumberTheory.BSD.RADCOM.Coh.SF

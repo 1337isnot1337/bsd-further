@@ -24,6 +24,9 @@ def s : ℚ := k.ry ^ 2
 /-- Horizontal scale. -/
 def c : ℚ := k.rz ^ 2
 
+/-- Minimum surplus divided by the vertical scale at the top of the band. -/
+def press : ℝ := (k.e - k.B.nuHi * k.B.h) / (k.B.nuHi * k.s)
+
 /-- Conditions at a finite stage. -/
 structure Good : Prop where
   mass_pos : 0 < k.B.mass
@@ -46,16 +49,17 @@ Shrinking conditions.
 Rates:
 * s,c → 0;
 * `νLo * (h / ℓ + s A)` → 0 for any fixed `A` (packet bound);
-* `νHi*s/c` → 1 (thus ratio at νLo too);
-* `(e - νHi*h)/c` → 1.
+* `press` → 1.
+
+At good stages, `0 < e - νHi*h < c ≤ νLo*s ≤ νHi*s`. Thus the
+ratios `(e - νHi*h)/c` and `c/(νHi*s)` lie between `press` and 1.
 -/
 structure Shrinks (L : Filter ℕ) (K : ℕ → Chamber) : Prop where
   good : ∀ᶠ i in L, (K i).Good
   s : Tendsto (fun i => ((K i).s : ℝ)) L (𝓝 0)
   c : Tendsto (fun i => ((K i).c : ℝ)) L (𝓝 0)
   packet (A : ℝ) : Tendsto (fun i => (K i).B.nuLo * ((K i).B.h / (K i).B.ell + (K i).s * A)) L (𝓝 0)
-  ratio : Tendsto (fun i => (K i).B.nuHi * (K i).s / (K i).c) L (𝓝 1)
-  low : Tendsto (fun i => ((K i).e - (K i).B.nuHi * (K i).B.h) / (K i).c) L (𝓝 1)
+  press : Tendsto (fun i => (K i).press) L (𝓝 1)
 
 variable {k}
 

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Defs
+import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 /-!
 # Block-pair algebra in probe coordinates
@@ -200,19 +201,14 @@ theorem tr_lift_mul (X) (A : HMat ℕ) : ((P.lift X).mat * A.mat).tr = X.dot (P.
 
 @[simp]
 theorem lift_one : P.lift 1 = HMat.diagId P.axes := by
-  apply HMat.ext_apply
-  intro a b
-  by_cases ha : a ∈ P.axes
-  · by_cases hb : b ∈ P.axes
-    · obtain ⟨i, x, rfl⟩ := (P.mem_axes _).mp ha
-      obtain ⟨j, y, rfl⟩ := (P.mem_axes _).mp hb
-      rw [HMat.mat_diagId, QMat.diagId_apply]
-      by_cases h : i = j
-      · subst j
-        simp [Matrix.one_apply, (P.axis_injective _).eq_iff, apply_ite]
-      · simp [P.lift_apply_of_ne _ h, P.axis_ne h]
-    rw [(P.on_lift _).2.eq_zero hb, HMat.mat_diagId, (QMat.cols_diagId _).eq_zero hb]
-  rw [(P.on_lift _).1.eq_zero ha, HMat.mat_diagId, (QMat.rows_diagId _).eq_zero ha]
+  refine HMat.ext_on (P.on_lift _) (HMat.on_diagId _) fun a ha b hb ↦ ?_
+  obtain ⟨i, x, rfl⟩ := (P.mem_axes _).mp ha
+  obtain ⟨j, y, rfl⟩ := (P.mem_axes _).mp hb
+  rw [HMat.mat_diagId, QMat.diagId_apply]
+  by_cases h : i = j
+  · subst j
+    simp [Matrix.one_apply, (P.axis_injective _).eq_iff, apply_ite]
+  · simp [P.lift_apply_of_ne _ h, P.axis_ne h]
 
 theorem quad_col (A) (i x) : (A : HMat ℕ).quad (P.col i x) = (P.drop A).ev i x x := by
   rw [Form.ev_eq, drop_eq, HMat.ev_real_self, HMat.push_quad, col_eq]

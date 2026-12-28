@@ -92,6 +92,7 @@ def ofElem [Fintype ι] [DecidableEq ι]
     exact hs x
 
 /-- Change the index set of a decomposition. -/
+@[simps! -fullyApplied total part inc pr]
 def reindex [Finite ι] [Finite κ] (s : C.Stack ι) (e : κ ≃ ι) : C.Stack κ :=
   let := Fintype.ofFinite ι
   let := Fintype.ofFinite κ

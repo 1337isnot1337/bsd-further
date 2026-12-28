@@ -70,27 +70,11 @@ lemma ys_fee (t) : ∃ B : ℝ, w.ys D p t ≤ w.ys D p (-1) + cash B := by
 variable {v : FinPlace F} {g : Day D.S v.1}
 variable {P : Pouch D v.1 Ω} {L : Pouch D v.1 ξ} {z l b h : ℝ}
 
-omit [Nonempty ξ] in
-lemma upo {x y : Pouch D v.1 ξ} {r B : ℝ}
-    (hx : tab g x ≤ r) (hy : y ≤ x + cash B) : tab g y ≤ ↑(r+B) := by
-  refine ((tab g).monotone hy).trans ?_
-  rw [tab_cash, EReal.coe_add]
-  exact add_le_add_left hx _
-
-omit [Nonempty ξ] in
-lemma priceBetween {x y : Pouch D v.1 ξ} {r s : ℝ}
-    (hx : tab g x = r) (hl : x ≤ y) (hu : tab g y ≤ s) :
-    ∃ b : ℝ, tab g y = b ∧ r ≤ b := by
-  have h := hx.symm.trans_le ((tab g).monotone hl)
-  have e := EReal.coe_toReal ((lt_of_le_of_lt hu (by simp)).ne)
-    ((lt_of_lt_of_le (by simp) h).ne')
-  exact ⟨_,e.symm,EReal.coe_le_coe_iff.mp (h.trans_eq e.symm)⟩
-
 omit [Finite ξ] [Nonempty ξ] in
 lemma ys_price (hP : tab g P = z) (hb : tab g (P + w.ys D v.1 (-1)) ≤ b) (t) :
     ∃ c : ℝ, tab g (P + w.ys D v.1 t) = c := by
   obtain ⟨B,hB⟩ := ys_fee (D:=D) (p:=v.1) w t
-  have u := upo hb ((add_le_add_right hB P).trans_eq (add_assoc ..).symm)
+  have u := cash_test ((add_le_add_right hB P).trans_eq (add_assoc ..).symm) hb
   obtain ⟨c,e,_⟩ := priceBetween hP (le_add_of_nonneg_right (by unfold Wind.ys; exact token_nn _)) u
   exact ⟨c,e⟩
 
@@ -98,7 +82,7 @@ omit [Nonempty Ω] [Nonempty ξ] in
 lemma lift_tip {H : Pouch D v.1 ξ} {e : ℝ} (hH : H ≤ L + cash e)
     (tip : tab g (grab Prod.fst P + grab Prod.snd L + w.mixes D v.1 1) ≤ h) :
     tab g (grab Prod.fst P + grab Prod.snd H + w.mixes D v.1 1) ≤ ↑(h+e) := by
-  apply upo tip
+  refine cash_test ?_ tip
   have hh : grab (Prod.snd (α:=Ω)) H ≤ grab Prod.snd (L + cash e) :=
     (grab _).monotone' hH
   apply (add_le_add_left (add_le_add_right hh _) _).trans_eq
@@ -145,7 +129,8 @@ public theorem secant (ward : Ward v g)
   have hH : H ≤ L + cash (δ*K) := by
     apply (add_le_add_right (hK δ hd.1) L).trans_eq
     rw [← add_assoc, hold.eq]
-  obtain ⟨l',hl',ll⟩ := priceBetween hL (le_add_of_nonneg_right (token_nn _)) (upo hL.le hH)
+  obtain ⟨l', hl', ll, _⟩ := priceBetween hL (le_add_of_nonneg_right (token_nn _))
+    (cash_test hH hL.le)
   have couple (t) (ht : Free (w.xs D v.1 t) H) :
       tab g (grab Prod.fst P + grab Prod.snd H + w.mixes D v.1 t) =
         tab g (P + w.ys D v.1 t) + l' := by

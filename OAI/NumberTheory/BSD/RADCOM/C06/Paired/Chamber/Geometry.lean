@@ -36,15 +36,16 @@ abbrev price : Price := .const k.e k.B.nuHi
 
 lemma valid : k.price.Valid k.B.band := Price.valid_const le_rfl
 
-/-- Squeeze factor for occupation. -/
-def press : ℝ := (k.e - k.B.nuHi * k.B.h) / (k.B.nuHi * k.s)
-
 namespace Good
 variable {k} (g : k.Good)
 include g
 
 lemma c_le_exp_mul {t} (ht : t ∈ k.B.cc) : k.c ≤ Real.exp t * k.s :=
   g.scale.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ht.1) g.s_pos'.le)
+
+lemma exp_mul_le_nuHi_mul {t} (ht : t ∈ k.B.cc) :
+    Real.exp t * k.s ≤ k.B.nuHi * k.s :=
+  mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ht.2) g.s_pos'.le
 
 lemma c_le_nuHi_mul : k.c ≤ k.B.nuHi * k.s :=
   g.c_le_exp_mul Band.hi_mem_cc
@@ -65,9 +66,7 @@ lemma upper_cap {t} (ht : t ∈ k.B.cc) :
   rw [← harm_mul, cap, ← mul_assoc]
   apply harm_mono (mul_pos (mul_pos (Real.exp_pos _) g.s_pos') h.left)
       (mul_pos g.c_pos' h.right)
-  · exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ht.2) g.s_pos'.le)
-      h.left.le
+  · exact mul_le_mul_of_nonneg_right (g.exp_mul_le_nuHi_mul ht) h.left.le
   · exact mul_le_mul_of_nonneg_right g.c_le_nuHi_mul h.right.le
 
 lemma legal {t} (ht : t ∈ k.B.cc) :
@@ -104,26 +103,29 @@ namespace Shrinks
 variable {L : Filter ℕ} {K : ℕ → Chamber} (h : Shrinks L K)
 include h
 
-lemma press : Tendsto (fun i => (K i).press) L (𝓝 1) := by
-  rw [← one_div_one]
-  refine (h.low.div h.ratio one_ne_zero).congr' ?_
-  filter_upwards [h.good] with i g
-  exact div_div_div_cancel_right₀ g.c_pos'.ne' _ _
+/-- For fixed `u < v`, the top vertical scale times `u` is eventually
+at most the minimum surplus times `v`. -/
+lemma budget {u v : ℝ} (lt : u < v) :
+    ∀ᶠ i in L, (K i).B.nuHi * (K i).s * u ≤
+      ((K i).e - (K i).B.nuHi * (K i).B.h) * v := by
+  have limit := h.press.mul_const v
+  rw [one_mul] at limit
+  filter_upwards [h.good, limit.eventually (lt_mem_nhds lt)] with i g bound
+  rw [← le_div_iff₀' (mul_pos (K i).B.nuHi_pos g.s_pos'), ← div_mul_eq_mul_div]
+  exact bound.le
 
 lemma paid {α β : ℝ} (ha : 0 ≤ α) (hb : 0 ≤ β) (hs : α + β < 1) :
     ∀ᶠ i in L, Single.Paid (K i).price ((K i).s * α) ((K i).c * β) (K i).B := by
-  filter_upwards [h.good, h.press.eventually (lt_mem_nhds hs)] with i g p
+  filter_upwards [h.good, h.budget hs] with i g low
   refine
     { y_nonneg := mul_nonneg g.s_pos'.le ha
       z_nonneg := mul_nonneg g.c_pos'.le hb
       le := ?_ }
   intro t ht
   rw [← mul_assoc]
-  have low := (le_div_iff₀' (mul_pos (K i).B.nuHi_pos g.s_pos')).mp p.le
-  rw [mul_add] at low
+  rw [mul_one, mul_add] at low
   exact le_trans (add_le_add
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-      (Real.exp_le_exp.mpr ht.2) g.s_pos'.le) ha)
+    (mul_le_mul_of_nonneg_right (g.exp_mul_le_nuHi_mul ht) ha)
     (mul_le_mul_of_nonneg_right g.c_le_nuHi_mul hb)) low
 
 lemma pack {x y : ℝ} (b : Balance x y) {Λ : Type*} (sites : Finset Λ)
@@ -132,10 +134,8 @@ lemma pack {x y : ℝ} (b : Balance x y) {Λ : Type*} (sites : Finset Λ)
     (cost : sites.card * α < x+y) :
     ∀ᶠ i in L, Single.Pack (K i).B.band ((K i).s * x) ((K i).c * y) 0 sites
       (fun _ => (K i).s * α) (fun _ => (K i).c * β) := by
-  have r := h.ratio.mul_const ((sites.card : ℝ) * α)
-  rw [one_mul] at r
-  filter_upwards [h.good, h.paid ha hb hs, r.eventually (gt_mem_nhds cost)]
-    with i g p l
+  filter_upwards [h.good, h.paid ha hb hs, h.budget cost] with i g p total
+  have floor_le := sub_le_self (K i).e (mul_nonneg (K i).B.nuHi_pos.le (K i).B.h_nonneg)
   refine
     { d_nonneg := le_rfl
       d_le := (half_pos (mul_pos g.s_pos' b.left)).le
@@ -148,17 +148,14 @@ lemma pack {x y : ℝ} (b : Balance x y) {Λ : Type*} (sites : Finset Λ)
       total := ?_ }
   · intro t ht _ _
     rw [sub_zero]
-    exact (p.le t ht).trans ((sub_le_self _
-      (mul_nonneg (K i).B.nuHi_pos.le (K i).B.h_nonneg)).trans (g.legal b ht).le)
+    exact (p.le t ht).trans (floor_le.trans (g.legal b ht).le)
   · intro t ht
     rw [Finset.sum_const, nsmul_eq_mul, mul_left_comm (sites.card : ℝ),
         ← mul_assoc, sub_zero, ← mul_assoc (Real.exp t) _ x]
-    have q : (K i).B.nuHi * (K i).s * (sites.card * α) ≤ (K i).c * (x+y) := by
-      rw [← div_le_iff₀' g.c_pos', ← div_mul_eq_mul_div]
-      exact l.le
+    have low := floor_le.trans g.level.le
+    have q := total.trans (mul_le_mul_of_nonneg_right low (add_pos b.left b.right).le)
     apply le_trans _ (le_trans q _)
-    · exact mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ht.2) g.s_pos'.le) (by positivity)
+    · exact mul_le_mul_of_nonneg_right (g.exp_mul_le_nuHi_mul ht) (by positivity)
     · rw [mul_add]
       exact add_le_add (mul_le_mul_of_nonneg_right (g.c_le_exp_mul ht) b.left.le) le_rfl
 
@@ -183,23 +180,22 @@ lemma Shrinks.amplitudes
     exists_between (max_lt zero_lt_one ((div_lt_one m0).mpr tm))
   obtain ⟨b0,tb⟩ := max_lt_iff.mp hbmin
   rw [div_lt_iff₀' m0] at tb
-  have small : Tendsto (fun n : ℕ => m / n) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  obtain ⟨n, npos, ax, ab⟩ := ((eventually_gt_atTop (0 : ℕ)).and
-    ((small.eventually (gt_mem_nhds (half_pos b.left))).and
-      (small.eventually (gt_mem_nhds (sub_pos.mpr hb))))).exists
+  -- Split m evenly so each share fits both the half-width and the remaining price.
+  have room := lt_min (half_pos b.left) (sub_pos.mpr hb)
+  obtain ⟨n, hn⟩ := exists_nat_gt (m / min (x / 2) (1 - β))
+  have npos := (div_pos m0 room).trans hn
+  obtain ⟨ax, ab⟩ := lt_min_iff.mp ((div_lt_comm₀ room npos).mp hn)
   let α := m / n
-  have a0 : 0 < α := div_pos m0 (by positivity)
+  have a0 : 0 < α := div_pos m0 npos
   have sum : α + β < 1 := lt_sub_iff_add_lt.mp ab
   obtain ⟨s,card⟩ := Infinite.exists_subset_card_eq Λ n
   have e : s.card * α = m := by
     rw [card]
-    unfold α
-    field_simp
+    exact mul_div_cancel₀ _ npos.ne'
   have cost : s.card * α < x+y := e.trans_lt hm
   refine ⟨α, β, s, a0, ax.le.trans (half_le_self b.left.le), b0,
     hb.le.trans (b.harm.trans (harm_lt_right b.left b.right).le),
-    Finset.card_pos.mp (card.symm ▸ npos), ?_, ?_⟩
+    Finset.card_pos.mp (card.symm ▸ Nat.cast_pos.mp npos), ?_, ?_⟩
   · rw [div_mul_div_comm, ← mul_div_assoc, ← mul_assoc, e]
     exact (lt_div_iff₀ (mul_pos b.left b.right)).mpr tb
   · exact (h.paid a0.le b0.le sum).and (h.pack b s a0.le b0.le sum ax.le cost)
