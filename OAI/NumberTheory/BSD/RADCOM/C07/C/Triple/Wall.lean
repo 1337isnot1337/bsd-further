@@ -53,7 +53,7 @@ structure Stage (T : Tower) (W : Coh) [W.Coords] (p : Nat.Primes) where
   e : Motor d ω Y
 
 variable [Coh.HWallsAPI]
-    [Pen.Laws] [EvalFlatTheory] [Coh.HJetAPI]
+    [Pen.Laws] [Coh.HJetAPI]
     {s t : Finset ℕ} (P : Stage T W p)
 local notation "v" => W.place p
 

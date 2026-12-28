@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Inc
@@ -104,14 +105,15 @@ private theorem posWeave (g : w.Good) (h : ∀ i, 0 < (w.obj {i}).rk)
     rw [← k]
     exact mul_pos (h i) ih
 
-public theorem venue_provider : VenueTask where
-  finite X h := by
-    obtain ⟨V, e⟩ := finiteVenue (Weave.of_good X)
-      (posWeave (Weave.of_good X) (by simpa))
-    exact ⟨V, by simp [e]⟩
-  countable X h c := by
-    obtain ⟨V, e⟩ := countableVenue (Weave.of_good X) c
-      (posWeave (Weave.of_good X) (by simpa))
-    exact ⟨V, by simp [e]⟩
+public theorem exists_venue [Finite ι] (X : ι → C.Ob) (h : ∀ i, 0 < (X i).rk) :
+    ∃ V : Venue C ι, ∀ i, X i = V.w.obj {i} := by
+  obtain ⟨V, e⟩ := finiteVenue (Weave.of_good X) (posWeave (Weave.of_good X) (by simpa))
+  exact ⟨V, by simp [e]⟩
+
+public theorem exists_countable_venue [Countable ι] (X : ι → C.Ob)
+    (h : ∀ i, 0 < (X i).rk) (c : Tail C) :
+    ∃ V : Venue C ι, ∀ i, X i = V.w.obj {i} := by
+  obtain ⟨V, e⟩ := countableVenue (Weave.of_good X) c (posWeave (Weave.of_good X) (by simpa))
+  exact ⟨V, by simp [e]⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Split

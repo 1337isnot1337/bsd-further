@@ -155,7 +155,7 @@ lemma beta (d w B g v) {t} (ht : 0 ≤ t) :
 lemma radial (A : IMat d e) (w v t) :
     E.T.radial A w v t = Workshop.radial S K A w v t := rfl
 
-lemma act [CutAPI.{1}] : E.T.Act where
+lemma act : E.T.Act where
   total_L d w := (total_ar S K d _).trans (congrArg _ (ws w))
   mat_congr h _ _ := arr_congr S (op_congr h) _ _
   map_drop_same x := by rw [E.drop, arr_id]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Separation
@@ -66,18 +67,21 @@ structure Tile (r : Resolution) (K Ω : Type) [Field K] where
   t : r.Triangle
   x : Trio (Ω → K)
   int j : Integer (10^25*r.p) (x j)
-  raw : Trio Cuts
-  length_raw j : (raw j).length = 4
+  cut : Trio Cuts
+  length j : (cut j).length = 4
+  bounds {w : Watch K Ω} {X Y : Trio (Ω → K)} :
+    (∀ j, w.Reads (cut j) (X j) (Y j)) → t.Fits w Y
 
 structure Tile.Sound (e : r.Tile K Ω) (w : Watch K Ω) (v : Ω → K) : Prop where
-  read_raw j : w.Reads (e.raw j) v (e.x j)
-  left : e.t.left.Near r.eta w e.x
-  right : e.t.right.Near r.eta w e.x
+  read j : w.Reads (e.cut j) v (e.x j)
+
+lemma Tile.fits {e : r.Tile K Ω} {w : Watch K Ω} {X Y : Trio (Ω → K)}
+    (h : ∀ j, w.Reads (e.cut j) (X j) (Y j)) : e.t.Fits w Y :=
+  e.bounds h
 
 lemma Tile.Sound.fits {e : r.Tile K Ω} {w v} (h : e.Sound w v) :
     e.t.Fits w e.x :=
-  ⟨fun i => (h.left i).mono (by cash [r.eta_pos]),
-    fun i => (h.right i).mono (by cash [r.eta_pos])⟩
+  e.bounds (X := fun _ => v) h.read
 
 def Stencil.shift {axis} (c : r.Stencil axis) (j : Fin 3) : r.Stencil axis :=
   { c with s := c.s.shift j, bound := fun _ => c.bound _ }
@@ -91,7 +95,7 @@ lemma index_size : Fintype.card r.Index ≤ exp (2*10^11*r.p) := by
 variable (G : Game K) [G.Live]
 
 /-- Separate the second coordinate. -/
-lemma second {c : r.Row K G.Ω 0} (hc : c.Spec 1 0 (10^6*(10^11*r.p)) 2) :
+lemma second {c : r.Row K G.Ω 0} (hc : c.Fine 1 0 (10^6*(10^11*r.p))) :
     G.Get (10^18*r.p) (fun U => ∃ e : r.RowIndex → r.Tile K G.Ω,
       Total c.x (fun i => (e i).x) ∧
       ∀ w ∈ U, ∀ v, c.Sound w (fun _ => v) → r.Prepared 1 (w.e v) →
@@ -106,17 +110,43 @@ lemma second {c : r.Row K G.Ω 0} (hc : c.Spec 1 0 (10^6*(10^11*r.p)) 2) :
     { t := ⟨f, (d i).toStencil, pick _ (hd i).separation⟩
       x := (d i).x
       int := fun j => ((hd i).int j).mono (by cash)
-      raw := fun j => (c.cut (k+j)).thenDo ((d i).cut j)
-      length_raw := by simp [Cuts.length,hc.length,(hd i).length] }
+      cut := fun j => (c.cut (k+j)).thenDo ((d i).cut j)
+      length := by simp [Cuts.length, hc.length, (hd i).length]
+      bounds := by
+        intro w X Y read
+        -- The second axis preserves the marks imposed by the first.
+        have hl : c.l.axis ≠ 1 := by
+          rw [c.axis_eq]
+          decide
+        have rate j (p : w.R.Point) := p.loc (w.e (X j))
+        have left j (p : w.R.Point) := hc.bounds (k+j) p.pos (rate j p)
+        have right j (p : w.R.Point) := (hd i).bounds j p.pos ((c.cut (k+j)).rate (rate j p))
+        have widen : r.eta ≤ 2 * r.eta := by cash [r.eta_pos]
+        constructor
+        · intro j
+          refine Stage.Near.mono ?_ widen
+          constructor
+          · intro p
+            rw [read j p]
+            exact ((d i).over j).mark hl (left j p).1
+          · intro p
+            rw [read j p]
+            exact ((d i).over j).mark (l := -c.l) hl (left j p).2
+        · intro j
+          refine Stage.Near.mono ?_ widen
+          constructor
+          · intro p
+            rw [read j p]
+            exact (right j p).1
+          · intro p
+            rw [read j p]
+            exact (right j p).2 }
 
   refine ⟨e, fun w n p => (total w n p).trans (w.tri_shift n p c.x k), ?_⟩
   intro w hw v g prep i
   have h' := h w hw (fun j =>
     prep.take (g.read (k+j)) (c.over _) (by decide)) i
-  refine ⟨fun j => (g.read (k+j)).chain (h'.read j),fun j => ?_,h'.near⟩
-  have hl : c.l.axis ≠ 1 := by rw [c.axis_eq]; decide
-  exact ⟨(h'.read j).mark ((d i).over j) hl (g.near (k+j)).lo,
-    (h'.read j).mark ((d i).over j) (l := -c.l) hl (g.near (k+j)).hi⟩
+  exact ⟨fun j => (g.read (k+j)).chain (h'.read j)⟩
 
 /-- Decompose the triform on a small signal into terms,
 each labelled by a separated triangle. -/
@@ -138,43 +168,5 @@ theorem decompose (r : Resolution) {v : G.Signal} (hv : Integer r.p v) :
     fun w hw i => g i.1 w hw v (s w (sv hw) (fun _ => p0 w (su hw)) i.1)
       (p1 w (su hw)) i.2⟩
 
-/-! ## Reinforced tile cuts -/
-
-def Stencil.cap {a} (c : r.Stencil a) (j) :=
-  Cuts.box c.l (c.s j - 2*r.eta) (c.s j + 2*r.eta)
-
-namespace Tile
-
-/-- Cuts that enforce the slope bounds on both stencils. -/
-def cut (e : r.Tile K Ω) (j) :=
-  ((e.raw j).thenDo (e.t.left.cap j)).thenDo (e.t.right.cap j)
-
-lemma length (e : r.Tile K Ω) (j) : (e.cut j).length = 6 := by
-  simp [cut,Cuts.length,length_raw,Stencil.cap]
-
-variable {e : r.Tile K Ω} {w : Watch K Ω}
-
-lemma Sound.read {v} (h : e.Sound w v) (j) :
-    w.Reads (e.cut j) v (e.x j) :=
-  have a : r.eta < 2*r.eta := by cash [r.eta_pos]
-  ((h.read_raw j).chain (v := e.t.left.cap j) ((h.left j).keep a)).chain
-    (v := e.t.right.cap j) ((h.right j).keep a)
-
-lemma fits {X Y : Trio (Ω → K)} (h : ∀ j, w.Reads (e.cut j) (X j) (Y j)) :
-    e.t.Fits w Y := by
-  have le (a : ℝ) : a - 2*r.eta ≤ a + 2*r.eta := by cash [r.eta_pos]
-  have f j (p : w.R.Point) := (e.raw j).rate (p.loc (w.e (X j)))
-  have g j p := (e.t.left.cap j).rate (f j p)
-  constructor
-  · intro j
-    constructor <;> intro p <;> rw [h j p]
-    · exact ((f j p).box_lo p.pos.le (le _) _).box (mark_safe e.t.compat) _ _
-    · exact ((f j p).box_hi p.pos.le (le _) _).box (mark_safe e.t.compat.neg) _ _
-  · intro j
-    constructor <;> intro p <;> rw [h j p]
-    · exact (g j p).box_lo p.pos.le (le _) _
-    · exact (g j p).box_hi p.pos.le (le _) _
-
-end Tile
 end Resolution
 end OAI.NumberTheory.RankCircuits.Sharp

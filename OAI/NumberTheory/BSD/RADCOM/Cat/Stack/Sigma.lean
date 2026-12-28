@@ -14,7 +14,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet} {ι κ : Type*}
 open scoped Classical
 
-
 open Ob Arr Cut
 namespace Stack
 
@@ -49,10 +48,6 @@ def sigma (h : ∀ i, s.part i = (t i).total) : C.Stack (Σ i, J i) :=
 
 variable (h : ∀ i, s.part i = (t i).total)
 
-
-@[simp, wt] theorem sigma_total : (s.sigma t h).total = s.total := rfl
-@[simp, wt] theorem sigma_part (p : Σ i, J i) :
-    (s.sigma t h).part p = (t p.1).part p.2 := rfl
 @[simp] theorem sigma_inc (p : Σ i, J i) :
     (s.sigma t h).inc p = s.inc p.1 ⊚ (t p.1).inc p.2 := rfl
 @[simp] theorem sigma_pr (p : Σ i, J i) :
@@ -81,9 +76,6 @@ def prod (h : ∀ i, s.part i = (t i).total) : C.Stack (ι × κ) :=
 
 variable (h : ∀ i, s.part i = (t i).total)
 
-@[simp, wt] theorem prod_total : (s.prod t h).total = s.total := rfl
-@[simp, wt] theorem prod_part (p : ι × κ) :
-    (s.prod t h).part p = (t p.1).part p.2 := rfl
 @[simp] theorem prod_inc (p : ι × κ) :
     (s.prod t h).inc p = s.inc p.1 ⊚ (t p.1).inc p.2 := rfl
 @[simp] theorem prod_pr (p : ι × κ) :
@@ -99,12 +91,6 @@ theorem prod_box (U : (ι × κ) → C.Cut) :
     (s.prod t h).box U = s.box fun i => (t i).box fun j => U ⟨i,j⟩ :=
   eq_of_forall_ge_iff fun W => by
     simp only [box_le_iff, map_box_le_iff, prod_inc, Prod.forall]
-
-theorem prod_diag (s' : C.Stack ι) (t' : ι → C.Stack κ)
-    (h' : ∀ i, s'.part i = (t' i).total) (f : (ι × κ) → C.Arr) :
-    (s.prod t h).diag (s'.prod t' h') f =
-      s.diag s' fun i => (t i).diag (t' i) fun j => f ⟨i,j⟩ :=
-  Arr.ext rfl rfl fun x => by simp only [diag_apply, prod_pack, prod_pr, comp_apply]
 
 end
 

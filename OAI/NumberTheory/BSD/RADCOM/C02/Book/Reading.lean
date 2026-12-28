@@ -60,15 +60,15 @@ lemma send_zero : e.send 0 = (W.H e.box).anchor 0 := by
   rwₒ [send, flip_zero (rk_bit ..), e.iso_Harr_link.push.anchor]
   congr 1; wt
 
-lemma send_cadd [StrikeAPI] (x y) :
+lemma send_cadd (x y) :
     e.send (cadd x y) = e.send x + e.send y := by
   rwₒ [send, flip_cadd (rk_bit ..), e.iso_Harr_link.push.add]; rfl
 
-lemma send_displ [StrikeAPI] (x y) :
+lemma send_displ (x y) :
     (e.send x).displ (e.send y) = displ y x := by
   rwₒ [send, send, e.iso_Harr_link.push.displ, flip_displ (rk_bit ..)]
 
-lemma send_d₂ [StrikeAPI] (x y) :
+lemma send_d₂ (x y) :
     (e.send x).d₂ (e.send y) = dist x y := by
   rwₒ [send, send, e.iso_Harr_link.push.d₂, flip_dist (rk_bit ..)]
 
@@ -90,7 +90,7 @@ lemma send_free [W.Strict] [W.TensorCompat] {x} (h : W.BookClear (B.bit ^ e.n) x
 
 open ProbabilityTheory
 
-lemma send_law [StrikeAPI] {x v} (h : displ 0 x = gaussianReal 0 v) :
+lemma send_law {x v} (h : displ 0 x = gaussianReal 0 v) :
     (e.send x).law = gaussianReal 0 v := by
   have a : (e.send x).law = (e.send 0).displ (e.send x) := by
     rw [send_zero]
@@ -179,8 +179,6 @@ public lemma read_map' {r : α → β} (hr : Uniform r) (g : β ≃ γ) :
   rw [read_send, read_send]
   exact congrArg _ ((B.page e.n).read_map (e.uniform_label hr) g)
 
-variable [StrikeAPI]
-
 public lemma read_joint' {r : α → β} {s : α → γ}
     (hrs : Uniform (fun a => (r a, s a))) :
     e.read (fun a => (r a, s a)) = e.read r + e.read s := by
@@ -216,7 +214,6 @@ public lemma d₂_le_info' [AddCommGroup β] {r s : α → β} (hr : Uniform r) 
 
 variable [W.Strict] [W.TensorCompat]
 
-omit [StrikeAPI] in
 public lemma freeF_read' {r : α → β} (hr : Uniform r) : W.FreeF e.box (e.read r) := by
   rw [read_send]
   exact send_free e ((B.page e.n).read_ok (e.uniform_label hr))

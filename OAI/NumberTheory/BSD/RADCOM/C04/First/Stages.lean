@@ -2,8 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 import OAI.NumberTheory.BSD.RADCOM.C04.First.CanvasProof
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Charge
 import OAI.NumberTheory.BSD.RADCOM.C04.First.DigitProof
@@ -17,7 +17,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.First.SlotProof
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [LogChebot] [AngleAPI.{1, 0}] [CutAPI.{1}] (T : First) [T.Seed]
+variable [LogChebot] (T : First) [T.Seed]
 
 /-- Maximal rank and other component laws. -/
 public theorem valid_of_seed : T.Valid :=

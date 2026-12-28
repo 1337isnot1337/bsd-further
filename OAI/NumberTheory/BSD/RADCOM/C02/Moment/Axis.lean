@@ -32,7 +32,7 @@ variable {X Y : F → Plate} {V : Web F} [Lat V] [AllTight V] [AllTight W]
 variable {D : ∀ A, Desk (X A) (Y A)} {t : Double X} {u : Double Y}
 variable {pt : ∀ ⦃A⦄, X A → W A} {py : ∀ ⦃A⦄, Y A → V A}
 variable (h : Pairing D t u pt py)
-variable [DisplAPI.{1}] [RevalAPI.{1}] [ProductDisplAPI.{1}] [∀ A, (D A).Laws]
+variable [RevalAPI.{1}] [∀ A, (D A).Laws]
 variable {f g : Tilt W} (e : f.Pair g)
 include h e
 

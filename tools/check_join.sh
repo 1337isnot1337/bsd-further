@@ -16,6 +16,19 @@ args=(-j1 -DautoImplicit=false -Dbackward.isDefEq.respectTransparency=false
 # The endpoint now supplies both prime estimates from its own modular atlas.
 awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|RankCircuits[.]PNT[.]Effective|Lower|MainStatement|RankCircuits[.]XL[.]Modularity|ST[.]RankinService|C09[.]Energy[.]AnalyticInput)$/)}
   !skip && !/^((public )?import|module)/' "$src"/"$join"/Part*.lean > "$work/upstream"
+# Check all original Join records before rewriting proof terms. The input
+# here is the filtered text of Part01 through Part24 at 8ba50cc1611ea809033a20e2b382a9972ad6be52.
+# Projections below can hide changes by dropping arguments or merging copies.
+expected=7de1163ae7b932e1e2bef0b5185f1340465797b29319476e9b341f093f878ee1
+if command -v sha256sum >/dev/null 2>&1; then
+  digest=$(sha256sum -b < "$work/upstream")
+else
+  digest=$(shasum -a 256 -b < "$work/upstream")
+fi
+if [[ ${digest%% *} != "$expected" ]]; then
+  echo "Unexpected upstream Join records. Check the original OpenAI source and line endings." >&2
+  exit 1
+fi
 # The scalar estimate now receives the rational zero bound directly.
 echo "Comparing expanded wiring through ShortRank, excluding the old Upper, Lower and MainStatement."
 echo "Arithmetic supplies the rational zero bound and the upper bound from a given ramp law."
@@ -1004,10 +1017,14 @@ END { if (removed!=49 || users!=41) exit 1 }
 # Keep the external inputs in order of first use. The rank ultraproduct, the transverse space laws,
 # the exact window models, tensor pressure, restriction transport, slot theory,
 # the kernel laws, the profile slot laws and the evaluations have no inputs.
+# Incidence depends on the path and code facts, with no further inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
+echo "Applying the C11 code, path and incidence facts directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
+echo "Applying the cut, displacement, score, angle and reset laws, Gram and page geometry, Witt rows, local flatness and record laws directly."
+echo "Applying free replacement, the cheap and coset theorems, the reel entropy theorem, the frame law and the venue construction directly."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -1044,6 +1061,108 @@ function expand(arg,    name,level,input,i) {
     expand(input)
   }
 }
+# This is the fixed upstream Join grammar. Check these providers before
+# expansion can hide an omitted argument or merge two equal arguments.
+# Each use is named by the calling theorem and its one-based record line.
+function input(name) { return "\n      (@_root_." j name ")" }
+function provider(name, proof, arityCount, sites,    prefix,suffix,decl,actual,ty,k,n,loc) {
+  direct[name]=1
+  prefix="@_root_.OAI.NumberTheory.BSD.RADCOM."
+  suffix=name
+  if (sub(/^HW[.]/, "", suffix)) prefix="@_root_.OAI.NumberTheory.HeckeWeil."
+  decl=arityCount==2 ? ".{jv0, jv1}" : (arityCount==1 ? ".{jv0}" : "")
+  actual=arityCount==2 ? ".{(0 + 1), 0}" : (arityCount==1 ? ".{(0 + 1)}" : "")
+  ty=prefix suffix decl
+  if (name=="EvalFlatTheory" || name=="ST.CheapService" || name=="ST.CosetService")
+    ty=ty input("EvalTheory")
+  original[name]="public theorem " j name decl " :\n    " ty " :=\n  " prefix proof decl
+  n=split(sites,loc," ")
+  for (k=1; k<=n; k++) required[loc[k]]=substr(input(name actual),2)
+}
+BEGIN {
+  provider("HW.AR.StrikeAPI", "AR.strikeAPI", 0,
+    "C02.LiftAPI:10 Stamp.Readout:4 CT.Radio:6 CT.LocalRays:6 Print.LatticeGoal:4 " \
+    "Graph.SampleGoal:5 BookData.Creation:4 C04.Company:6 C04.PairSupply:6 BookData.Casting:5 " \
+    "BookData.Compact:4 Coh.Book.EncAPI:5")
+  provider("HW.AR.DisplAPI", "AR.displAPI", 1,
+    "C02.LiftAPI:11 Moment.Goal:4 Stamp.Readout:5 CT.Radio:4 CT.LocalRays:7 " \
+    "Print.LatticeGoal:5 Graph.SampleGoal:4 C02.Opening:12 Tape.Approximation:6 " \
+    "BookData.Creation:5 C04.Company:8")
+  provider("HW.AR.CutAPI", "AR.cutAPI", 1,
+    "Jet.GeometryAPI:4 First.Factory:7 C04.Company:9 C03.Casting.Theory:5 Sep.Casting:5")
+  provider("HW.AR.ScoreAPI", "AR.scoreAPI", 1, "C04.Company:7 Sep.Casting:6")
+  provider("HW.AR.AngleAPI", "AR.instAngleAPI", 2, "First.Factory:8 C04.PairSupply:7")
+  provider("HW.AR.ProductDisplAPI", "AR.productDisplAPI", 1,
+    "Moment.Goal:6 CT.Radio:5 CT.LocalRays:8 BookData.Creation:6")
+  provider("HW.G.ResetAPI", "G.resetAPI", 0, "C02.LiftAPI:4 C02.LiftAPI:8 C02.Sync.Core:4")
+  provider("Eul.GramTheory", "Eul.gramTheory", 0,
+    "Trials.BatchService:9 C07.RawThm:10 PhaseV.CrossingTheory:16 Rot.UnaryTheory:6 " \
+    "PhaseV.RebaseTheory:7 C12.Stage:7 PhaseV.ProfileTheory:5 C13.Cube.Grade:14")
+  provider("Jet.GeometryAPI", "Jet.geometryAPI", 0, "C04.PairSupply:9")
+  provider("EvalFlatTheory", "Coh.Place.Evaluation.evalFlat", 0, "PhaseV.CrossingTheory:12")
+  provider("Witt.RowAPI", "Witt.rowAPI", 0,
+    "Dusk.CellAPI:4 Dusk.PayAPI:5 Dusk.AskCostAPI:4 Rays.Material:7")
+  provider("Sheet.FreeReplacement", "Sheet.freeReplacement", 0,
+    "Carpet.RealizationTheory:5 Coh.Alias.Base:4 Coh.Limit.Theory:5")
+  provider("ST.CheapService", "ST.cheapProof", 0,
+    "ST.UpgradeService:8 ST.CosetService:7 ST.FinishService:7")
+  provider("ST.CosetService", "ST.Coset.provide", 0, "ST.FinishService:8 C07.Stage:9")
+  provider("C14.Reel.Entropy", "C14.Reel.entropy", 0,
+    "C14.Drum.TapeComparison:9 C14.Simultaneous:9 C14.OneTest:9")
+  provider("Trials.Kit.FrameLaw", "Trials.Kit.frameLaw", 0, "Trials.BatchService:4")
+  provider("Split.VenueTask", "Split.venue_provider", 0, "Split.Theory:6")
+  provider("MRP.RecordLaws", "MRP.recordLaws", 0, "MRP.RecordSelection:4 C05.Coupling:9 C10.Spine:19")
+  extra["Jet.GeometryAPI"]=input("HW.AR.CutAPI.{(0 + 1)}")
+  extra["Trials.Kit.FrameLaw"]=input("VMark.JointTheory")
+  extra["EvalFlatTheory"]=input("EvalTheory")
+  extra["ST.CheapService"]=input("EvalTheory") input("SlotTheory") \
+    input("PhaseRF.KernelTheory") input("PhaseRF.PrSlotTheory")
+  extra["ST.CosetService"]=input("EvalTheory") input("PhaseRF.KernelTheory") input("ST.CheapService")
+  # The remaining Gaussian input occurs in both the type and the proof.
+  required["C02.LiftAPI:3"]=required["C02.LiftAPI:7"]=substr(input("HW.AR.RescaleAPI.{(0 + 1)}"),2)
+}
+index($1, "public theorem " j)==1 {
+  key=substr($1,length("public theorem " j)+1)
+  sub(/([.]\{.*)? :$/,"",key)
+  if (key in original) {
+    if (++found[key]!=1 || $0!=original[key] extra[key]) exit 1
+  }
+  for (i=2; i<=NF; i++) {
+    slot=key ":" i
+    if (slot in required) {
+      if ($i!=required[slot]) exit 1
+      delete required[slot]
+    } else if (bare($i) in original ||
+        (key=="C02.LiftAPI" && bare($i)=="HW.AR.RescaleAPI")) exit 1
+  }
+}
+# Check the three upstream proof terms before removing them. Incidence uses
+# path then code, whereas Stage uses code, path and incidence in that order.
+BEGIN {
+  ec="@_root_.OAI.NumberTheory.BSD.RADCOM.C11EC."
+  split("Code Path Incidence", facts, " ")
+  for (i=1; i<=3; i++) {
+    name=facts[i] "Facts"
+    arg[i]="\n      (@_root_." j "C11EC." name ")"
+    title="public theorem " j "C11EC." name " :"
+    expected[title]=title "\n    " ec name " :=\n  " ec "provide_" tolower(facts[i]) "Facts"
+  }
+  expected[title]=expected[title] arg[2] arg[1]
+  triple=arg[1] arg[2] arg[3]
+}
+$1 in expected {
+  if ($0!=expected[$1]) exit 1
+  delete expected[$1]
+  removed++
+  next
+}
+$1=="public theorem " j "C11.Stage :" {
+  if (NF!=20 || "\n" $14 "\n" $15 "\n" $16!=triple || ++stage!=1) exit 1
+  pos=index($0,triple)
+  $0=substr($0,1,pos-1) substr($0,pos+length(triple))
+  models+=3
+}
+index($0,j "C11EC.") { exit 1 }
 index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
   index($1, "public theorem " j "C02.Cell.ExactTheory ")==1 ||
   index($1, "public theorem " j "TensorPressureTheory ")==1 ||
@@ -1055,6 +1174,10 @@ index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
 { models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]UPTheory|C02[.]Cell[.]ExactTheory|TensorPressureTheory|RFTransport|SlotTheory|EvalTheory|PhaseRF[.](KernelTheory|PrSlotTheory))[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
+# The statement of the Gaussian lift no longer takes the reset theorem.
+index($1, "public theorem " j "C02.LiftAPI ")==1 {
+  lifts+=sub("\n      [(]@_root_[.]" j "HW[.]G[.]ResetAPI[)] :=", " :=")
+}
 index($1, "public theorem " j)==1 {
   key=substr($1,length("public theorem " j)+1)
   sub(/([.]\{.*)? :$/,"",key)
@@ -1079,7 +1202,12 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=44 || users!=45 || models!=120) exit 1 }
+END {
+  for (key in original) if (!found[key]) exit 1
+  for (slot in required) exit 1
+  for (title in expected) exit 1
+  if (removed!=65 || users!=76 || models!=123 || stage!=1 || lifts!=1) exit 1
+}
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

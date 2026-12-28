@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Trial
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
@@ -6,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Restrict
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Site
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-!
 # Picking the record
@@ -236,7 +238,7 @@ private theorem active_width (law : d.Laws) {R : Record (S × I)}
   rw [Fintype.card_fin, ← card_live R]
   exact mul_le_mul_of_nonneg_right (sub_le_sub_left ht' _) hi.le
 
-variable [C.Linear ℚ] [C.Catalytic] [RecordLaws]
+variable [C.Linear ℚ] [C.Catalytic]
   {N : Sheet} [N.Length] [N.Complete]
 
 private theorem draft_aux {m δ}
@@ -254,8 +256,8 @@ private theorem draft_aux {m δ}
   have l := Φ.linkedStack_send Q.X (fun _ => by wt)
   let P : PermObj C Λ I := Q.send (Q.X.send Φ (fun _ => by wt)) (Φ.link Q.X.total)
   have pw : P.GoodSep k w n := hQ.send l Φ.scaleLen_one zero_lt_one
-  obtain ⟨d,valid⟩ := RecordLaws.exists_display (g.valid _) P.X (stretch S P.π)
-  have law := RecordLaws.laws valid
+  obtain ⟨d,valid⟩ := (g.valid _).exists_display P.X (stretch S P.π)
+  have law := valid.laws
   obtain ⟨R,width,hc,close⟩ := pick_record g sel hn he se he' ht sf pw.toGoodWidth valid law
     (work pw (test_live g _) ap valid)
   obtain ⟨hl,r,hr,a,width'⟩ := active_width law width hK hg (hc.trans_lt t₁) (hc.trans t₂)

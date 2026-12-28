@@ -41,14 +41,6 @@ variable (s : C.Stack ι) (t : C.Stack κ) (M : Matrix κ ι W.End) (r : ι → 
 theorem opMat_on : s.opMat t M :ₒ s.total ⟶ t.total := ⟨rfl, rfl⟩
 @[simp] theorem src_opMat : (s.opMat t M).src = s.total := rfl
 @[simp] theorem tgt_opMat : (s.opMat t M).tgt = t.total := rfl
-@[simp] theorem src_opRow : (s.opRow r).src = s.total := rfl
-@[simp] theorem tgt_opRow : (s.opRow r).tgt = W := rfl
-@[simp] theorem src_opCol : (s.opCol r).src = W := rfl
-@[simp] theorem tgt_opCol : (s.opCol r).tgt = s.total := rfl
-
-@[simp] theorem arr_toOpMat (hs : ∀ i, s.part i = W) (ht : ∀ j, t.part j = W)
-    (f : C.Arr) (j i) :
-    (s.toOpMat t hs ht f j i).arr = t.pr j ⊚ f ⊚ s.inc i := rfl
 
 end Stack
 
@@ -62,10 +54,6 @@ abbrev opRow (W : C.Ob) (r : ι → W.End) : C.Arr :=
 
 abbrev opCol (W : C.Ob) (r : ι → W.End) : C.Arr :=
   (W.colsStack ι).opCol r
-
-abbrev toOpMat (W : C.Ob) (κ ι : Type*) [Finite κ] [Finite ι] (f : C.Arr) :
-    Matrix κ ι W.End :=
-  (W.colsStack ι).toOpMat (W.colsStack κ) (fun _ => rfl) (fun _ => rfl) f
 
 theorem opMat_on (W : C.Ob) (M : Matrix κ ι W.End) :
     W.opMat M :ₒ W.cols ι ⟶ W.cols κ := ⟨rfl, rfl⟩
@@ -82,14 +70,6 @@ structure Part (W : C.Ob) (ι : Type*) [Finite ι] where
 namespace Part
 
 instance : CoeFun (Part W ι) (fun _ => ι → W.End) := ⟨e⟩
-
-@[ext (iff := false)] theorem ext {P Q : Part W ι} (h : ∀ i, P i = Q i) : P = Q := by
-  cases P; cases Q
-  cases funext h
-  rfl
-
-def Stable (P : Part W ι) (U : C.Cut) : Prop :=
-  ∀ i, (P i).arr.map U ≤ U
 
 end Part
 

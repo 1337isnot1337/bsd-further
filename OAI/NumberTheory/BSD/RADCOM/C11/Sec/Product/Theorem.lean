@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Product
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Inclusion
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Total
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Transfer
@@ -47,7 +46,7 @@ lemma cell_readout {I L₁ L₂ L : Type*} [RankLat L₁] [RankLat L₂] [RankLa
 
 open Sheet C11EC Set
 
-public theorem Grid.IsProd.cellLaw [CodeFacts]
+public theorem Grid.IsProd.cellLaw
     {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ab] [C.Biexact] [C.ProductLength]
     [C.Complete] [C.Linear KB]
     {V₁ V₂ V : C.Ob} {I₁ I₂ I Λ₁ Λ₂ Λ : Type} [Fintype I₁] [DecidableEq I₁] [Fintype Λ₁]

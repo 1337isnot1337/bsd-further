@@ -33,20 +33,6 @@ theorem reflect_arr [T.Total] [T.Faithful] {l m : F.UPLink} {f g}
   ⟨hs, Map.Faithful.inj (by wt) (by wt) (by wt)
     ((q.arr (show l.Arr m f _ from ⟨hs, rfl⟩)).unique h)⟩
 
-section
-variable [∀ i, (S i).StrictAdd] [T.StrictAdd]
-
-@[simp] theorem send_zero : q.send 0 = 0 :=
-  eq_zero (funext fun i => (S i).ob_zero) T.ob_zero
-
-@[simp] theorem send_plus [∀ i, (S i).Total] [T.Total] (l m : F.UPLink) :
-    q.send (l.plus m) = (q.send l).plus (q.send m) := by
-  refine eq_plus (funext fun i => (S i).ob_plusT ..) ?_ ?_
-  · simpa only [Map.arr_fstT] using! q.arr (Map.UPLink.Arr.fst l m)
-  · simpa only [Map.arr_sndT] using! q.arr (Map.UPLink.Arr.snd l m)
-
-end
-
 variable [∀ i, (S i).Total]
 variable {l m : F.UPLink}
 

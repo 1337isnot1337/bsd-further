@@ -91,7 +91,7 @@ def mirror (x : T.A) :=
 end
 
 variable {k} [T.Laws] [T.Levels] [T.Bridge] [W.Scaled] [W.TorComplete]
-  [FrameLaw] {L : Arena T W P} {D : Finset Draw} {p : Probe}
+  [VMark.JointTheory] {L : Arena T W P} {D : Finset Draw} {p : Probe}
 
 namespace Active
 variable (h : k.Active L D)

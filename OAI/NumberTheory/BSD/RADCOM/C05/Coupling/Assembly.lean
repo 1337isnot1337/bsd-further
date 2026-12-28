@@ -60,7 +60,7 @@ variable
   [C.Compatible KB]
 variable {W : World T C} [W.Good]
 
-variable [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+variable [MRP.RecordEstimate] [MRP.RecordSelection]
 
 private theorem of_world
     [C.Complete] [C.Catalytic]

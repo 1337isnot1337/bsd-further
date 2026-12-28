@@ -100,7 +100,7 @@ theorem hit (hp : p ∈ S) :
     ≼ n.dim L H p * n.error L H := by
   have e := a.cross.hit hp
   obtain ⟨_,sz⟩ := a.sized
-  have h := (a.prices hp).hit (a.cross.pairing hp) a.cross.high (n.high_sub ..)
+  have h := (a.prices hp).hit (a.cross.pairing hp) (n.high_sub ..)
     sz (a.reads.hit e) (a.locked p)
   rw [← HitSide.dim] at h
   trop only [h,e.high_error]

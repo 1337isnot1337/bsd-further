@@ -44,8 +44,8 @@ variable (nat : ∀ f : C.Arr, j.Dom f.src → j.Dom f.tgt →
     K.arr (j.arr f) ⊚ a f.src = a f.tgt ⊚ H.arr (j.arr f))
 variable (cuts : ∀ X, j.Dom X → ∀ U, U ≤ (j.ob X).full →
     (a X).map (H.cut U) ≤ K.cut U)
-include on nat cuts
 
+include on cuts in
 private lemma atPresentation (P : Presentation j) :
     ∃ g, Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) g := by
   refine Span.exists_over ⟨P.valid.map H, P.valid.map K, ?_, ?_, ?_⟩
@@ -56,6 +56,7 @@ private lemma atPresentation (P : Presentation j) :
   · rw [P.valid.hi_map H, P.valid.hi_map K]
     exact cuts _ P.dom _ (P.host_eq ▸ P.valid.hi_le)
 
+include nat in
 private lemma natural_induced {P Q : Presentation j} {f} (hf : P.Induced Q f) {b c}
     (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
     (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
@@ -67,23 +68,25 @@ private lemma natural_induced {P Q : Presentation j} {f} (hf : P.Induced Q f) {b
   rw [e] at lhs
   exact lhs.unique (hc.comp (o.map H))
 
+include on nat cuts
+
 private lemma natural_local [D.Reg] {P Q : Presentation j} {f} (hf : f :ₒ P.obj ⟶ Q.obj)
     {b c} (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
     (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
     K.arr f ⊚ b = c ⊚ H.arr f := by
   obtain ⟨R,e,l,r⟩ := Presentation.fork hf
-  obtain ⟨g,hg⟩ := atPresentation on nat cuts R
+  obtain ⟨g,hg⟩ := atPresentation on cuts R
   have t : g.tgt = K.ob P.obj := hg.obj.tgt.trans (congrArg K.ob e)
-  have eq := natural_induced on nat cuts l hg hb
+  have eq := natural_induced nat l hg hb
   rw [H.arr_idT, K.arr_idT, id_comp t, comp_id (show b.src = H.ob P.obj from hb.obj.src)] at eq
-  exact eq ▸ natural_induced on nat cuts r hg hc
+  exact eq ▸ natural_induced nat r hg hc
 
 lemma extend_of [D.Reg] [j.Spans] :
     ∃ η : H.Trans K, (∀ X, j.Dom X → η.app (j.ob X) = a X) ∧
       ∀ Y, ∃ P : Presentation j, P.obj = Y ∧
         Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) (η.app Y) := by
   choose P ep using Presentation.exists_obj j
-  choose b hb using fun Y => atPresentation on nat cuts (P Y)
+  choose b hb using fun Y => atPresentation on cuts (P Y)
   have on' (Y) : b Y :ₒ H.ob Y ⟶ K.ob Y := by
     have e := (hb Y).obj
     rw [H.obj_slice, K.obj_slice, ep] at e

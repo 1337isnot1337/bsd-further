@@ -84,7 +84,6 @@ theorem Valid.exists_fire
 
 /-- Spectator coupon, with mixed Gram law. -/
 theorem Fire.accepts
-    [Eul.GramTheory]
     (h : g.Fire F G) (hg : g.Valid) (hu : (u : Filter ℕ) ≤ atTop)
     {c : Coupon T C} (hc : c.Stage F) (flat : c.Flat F) (ha : r.a ∉ c.Z.supp) (hnb : r.b ∉ c.Z.supp)
     : ((c.spect g.U).push (UP.diag u C)).Accepts (g.Y.push (UP.diag u C)) r.x G

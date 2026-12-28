@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Ledger
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
@@ -43,8 +44,6 @@ abbrev Model (X : Shape c) := WProd (L X) (weight X)
 
 def repr (x : Ledger X) : Model X :=
   WProd.mk fun a => cut (row x a) 1
-
-variable [CutAPI.{1}]
 
 lemma ind_repr (x : Ledger X) (a) :
     ind (repr x a) = row x a :=

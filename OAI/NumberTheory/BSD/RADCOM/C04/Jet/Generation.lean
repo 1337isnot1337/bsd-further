@@ -119,7 +119,7 @@ lemma cone_generation (G : Set X) (hG : IsClosed G)
     · simp
     have hba : 0 < b - a := sub_pos.mpr hab
     let z := dil (b - a) (ind (cut f b))
-    have zlen : len z = (b - a) * len (cut f b) := by rw [len_dil hba.le, ind_len]
+    have zlen : len z = (b - a) * len (cut f b) := by rw [len_dil hba.le, len_ind]
     have zcap : InCap 0 (b-a) z := by
       simpa [z] using (inCap_ind (cut f b)).dil hba.le
     have zle : z ≤ shift (f ⊔ anchor a) (-a) := by
@@ -158,7 +158,7 @@ lemma cone_cost_le {g : X → WithTop ℝ} (hg : ConeCost g)
     g f ≤ ↑(len f * B : ℝ) := by
   apply cone_generation {x | g x ≤ ↑(len x * B : ℝ)} _ _ _ hT hf
   · intro b hb hbT t ht
-    simp only [Set.mem_ofPred_eq, hg.homog ht, len_dil ht, ind_len]
+    simp only [Set.mem_ofPred_eq, hg.homog ht, len_dil ht, len_ind]
     rw [mul_assoc, WithTop.coe_mul]
     exact WT.mul_le ht (h b hb hbT)
   · exact hg.lsc.isClosed_epigraph.preimage

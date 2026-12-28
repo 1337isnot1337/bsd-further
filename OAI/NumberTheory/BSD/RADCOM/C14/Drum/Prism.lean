@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Reserve
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Mesh
@@ -26,7 +27,7 @@ variable {W : Coh} [W.Here] (D : Drum W)
 def prism (F : ℝ → Thread W) (d m : ℝ) : ℝ → Thread W :=
   fun s => D.reserve F (threshold d m s)
 
-variable [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy]
+variable [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival]
 variable {D} (h : D.Good) {F G : ℝ → Thread W}
 
 namespace Bright
@@ -75,7 +76,7 @@ end Bright
 
 variable {d m a b : ℝ}
 
-omit [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy] in
+omit [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] in
 theorem le_threshold (hd : 0 < d) (m s) : s ≤ threshold d m s :=
   (le_sub_iff_add_le.mpr (le_rises hd _)).trans (le_max_right ..)
 

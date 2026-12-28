@@ -93,12 +93,7 @@ theorem sum_spread_le
   rw [Finset.sum_congr rfl (fun i _ => eq i)]
   rcases z with ⟨l, x⟩
   have cl : IsClosed {x | ∑ i, O.pay (k i) (A i) (U i) ⟨l,x⟩ (t i ⟨l,x⟩) ≤ r ⟨l,x⟩} :=
-    isClosed_le
-      (continuous_finsetSum _ fun i _ =>
-        (Form.continuous_dot (Form.continuous_sq v l) continuous_const).add
-          ((Form.continuous_dot (Form.continuous_sq v l) continuous_const).neg.mul
-            continuous_const))
-      (cr l)
+    isClosed_le (by simp only [t, Orchard.pay, Probe.sq]; fun_prop) (cr l)
   refine closure_minimal ?_ cl (TopologicalSpace.denseRange_denseSeq _ x)
   intro y hy
   exact (Finset.sum_le_sum fun i _ => c.pay_le (h i) (hk i) (fresh i) (ua i) (uc i)).trans

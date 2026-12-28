@@ -30,7 +30,7 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
-  [FrameLaw] [Pen.Laws] [VMark.PECTheory]
+  [VMark.JointTheory] [Pen.Laws] [VMark.PECTheory]
   {a b : Ask} {A : Box}
 
 open MeasureTheory

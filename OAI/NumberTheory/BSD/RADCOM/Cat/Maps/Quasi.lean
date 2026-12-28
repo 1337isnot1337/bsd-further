@@ -30,8 +30,6 @@ variable [F.Full] [F.Faithful]
 
 abbrev quasi : D.Map C := F.quasiData.lift
 
-instance : (F.comp F.quasi).Total := ⟨fun _ => by wt⟩
-
 def quasiTarget : (F.comp F.quasi).Trans D.idMap := F.quasiData.compare
 
 theorem isIso_quasiTarget : F.quasiTarget.IsIso :=

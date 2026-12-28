@@ -59,7 +59,6 @@ variable (x y : B K r) (a : Emb K)
 @[simp] lemma zero_apply : (0:B K r) a = 0 := by rfl
 @[simp] lemma add_apply : (x+y) a = x a + y a := by rfl
 @[simp] lemma sub_apply : (x-y) a = x a - y a := by rfl
-@[simp] lemma neg_apply : (-x) a = -x a := by rfl
 @[simp] lemma one_apply : (1:B K r) a = 1 := by rfl
 @[simp] lemma mul_apply : (x*y) a = x a * y a := by rfl
 
@@ -71,19 +70,12 @@ def eval (r : Row) (a : Emb K) : B K r →+* Air r where
   map_add' x y := add_apply x y a
   map_mul' x y := mul_apply x y a
 
-@[simp] lemma eval_apply : eval r a x = x a := by rfl
-
 instance : Nontrivial (B K r) := (eval r (Classical.arbitrary _)).domain_nontrivial
 instance : NormOneClass (B K r) := by
   constructor
   change ‖(1 : Emb K → Air r)‖ = 1
   exact norm_one
 instance : CharZero (B K r) := (eval r (Classical.arbitrary _)).charZero
-
-@[simp] lemma natCast_apply (n : ℕ) : (n : B K r) a = n := map_natCast (eval r a) n
-@[simp] lemma intCast_apply (n : ℤ) : (n : B K r) a = n := map_intCast (eval r a) n
-
-@[simp] lemma pow_apply (n : ℕ) : (x^n) a = x a ^ n := map_pow (eval r a) x n
 
 @[simp] lemma sum_apply {ι : Type*} (s : Finset ι) (f : ι → B K r) :
     (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := map_sum (eval r a) _ _
@@ -101,13 +93,8 @@ lemma norm_apply_le : ‖x a‖ ≤ ‖x‖ := norm_le_iff.mp le_rfl a
 
 @[simp] lemma algebraMap_apply_none (c : ℝ) :
     (algebraMap ℝ (B K none) c) a = algebraMap _ _ c := by rfl
-@[simp] lemma smul_apply_none (c : ℝ) (x : B K none) : (c • x) a = c • x a := by rfl
-@[simp] lemma eval_apply_none (x : B K none) : eval none a x = x a := rfl
 
-@[simp] lemma algebraMap_apply_some (c : ℚ_[p]) :
-    (algebraMap ℚ_[p] (B K (some p)) c) a = algebraMap _ _ c := by rfl
 @[simp] lemma smul_apply_some (c : ℚ_[p]) (x : B K (some p)) : (c • x) a = c • x a := by rfl
-@[simp] lemma eval_apply_some (x : B K (some p)) : eval (some p) a x = x a := rfl
 
 instance : IsUltrametricDist (B K (some p)) := by
   constructor

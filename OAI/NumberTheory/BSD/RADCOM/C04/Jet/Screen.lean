@@ -16,7 +16,7 @@ open OAI.NumberTheory.HeckeWeil.AR Set First
 
 universe u v
 
-variable {ι : Type v} {ν : ι → ℝ} [AngleAPI.{u, v}] (A : Arith.{u} ν) (i : ι) {t : ℝ}
+variable {ι : Type v} {ν : ι → ℝ} (A : Arith.{u} ν) (i : ι) {t : ℝ}
 
 /-- Specialization of a bounded nonnegative flag in a local rank window. -/
 def screen (ht : 0 ≤ t) {x : A.X} (hx : InCap 0 t x) : Win (A.Y i) t := ⟨
@@ -64,7 +64,6 @@ lemma screen_map (r : Arrow A B) {y : B.X} (hy : InCap 0 t y)
   refine le_trans ?_ ((screen_le_iff B i ht hy _).mp le_rfl s hs h)
   exact (Win.widen_le_widen ..).mpr ((r.loc_red ..).trans (B.red_mono i s (map _ hs h)))
 
-omit [AngleAPI] in
 private lemma kernel_loss {L L' : Type*} [RankLat L] [RankLat L']
     (r : Pull L L') {u v} (h : u ≤ v) :
     len u - len (r.map u) ≤ len v - len (r.map v) := by

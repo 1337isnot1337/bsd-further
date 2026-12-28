@@ -35,7 +35,7 @@ variable
   {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
-  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [FrameLaw] [Pen.Laws]
+  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [VMark.JointTheory] [Pen.Laws]
 
 open OAI.NumberTheory.HeckeWeil.AR
 
@@ -207,7 +207,7 @@ variable
   {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
-  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [FrameLaw] [Pen.Laws]
+  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [VMark.JointTheory] [Pen.Laws]
 
 open OAI.NumberTheory.HeckeWeil.AR
 

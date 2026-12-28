@@ -60,10 +60,8 @@ lemma Pay.add (h : C.Pay x a) (g : C.Pay y a) : C.Pay (x + y) a := by
   exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le h g)
 
 lemma pay_sum {I : Type*} {x : I → K} (s : Finset I) (h : ∀ i, C.Pay (x i) a) :
-    C.Pay (∑ i ∈ s, x i) a := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ hi ih => rw [Finset.sum_insert hi]; exact (h _).add ih
+    C.Pay (∑ i ∈ s, x i) a :=
+  Finset.sum_induction _ (C.Pay · a) (fun _ _ => .add) (by simp) fun i _ => h i
 lemma pay_prod {I : Type*} {x : I → K} {a : I → ℝ} (s : Finset I)
     (h : ∀ i, C.Pay (x i) (a i)) : C.Pay (∏ i ∈ s, x i) (∑ i ∈ s, a i) :=
   prod_sum_rel (by simp) .mul fun i _ => h i

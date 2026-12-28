@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sound
 public import OAI.NumberTheory.HeckeWeil.G.WebConvolution
@@ -32,14 +33,14 @@ structure Tone (x : ∀ i : σ, ℝ → X i) : Prop where
   ray (i) : IsRay (x i)
   common (i j) : displ (x i 1) 0 = displ (x j 1) 0
 
-lemma rev_common {A B : Type*} [WBT A] [WBT B] [LawTheory A] [LawTheory B]
+lemma rev_common {A B : Type*} [WBT A] [WBT B]
     {x y : A} {x' y' : B} (h : displ x y = displ x' y') : displ y x = displ y' x' := by
   rw [← displ_rev x y, h, displ_rev]
 
 end Common
 
 section Tails
-variable {X : σ → Type*} [∀ i, WBT (X i)] [∀ i, LawTheory (X i)]
+variable {X : σ → Type*} [∀ i, WBT (X i)]
 
 -- Need not assume all points tight if inputs are.
 
@@ -78,7 +79,7 @@ lemma tails_common (z : ∀ i : σ, X i) (common : ∀ i j, displ 0 (z i) = disp
 
 end Tails
 
-lemma ray_displ_left {Z : Type*} [WBT Z] [LawTheory Z]
+lemma ray_displ_left {Z : Type*} [WBT Z]
     {z : ℝ → Z} (hr : IsRay z) (h0 : z 0 = 0) {t} (ht : 0 ≤ t) :
     displ 0 (z t) = (displ 0 (z 1)).map (t * ·) := by
   rcases le_total t 1 with h | h
@@ -91,7 +92,7 @@ lemma ray_displ_left {Z : Type*} [WBT Z] [LawTheory Z]
     rw [Function.comp_apply, ← mul_assoc, mul_comm t, fraction_mul zero_le_one h, one_mul]
     rfl
 
-lemma ray_displ_right {Z : Type*} [WBT Z] [LawTheory Z]
+lemma ray_displ_right {Z : Type*} [WBT Z]
     {z : ℝ → Z} (hr : IsRay z) (h0 : z 0 = 0) {t} (ht : 0 ≤ t) :
     displ (z t) 0 = (displ (z 1) 0).map (t * ·) := by
   rw [← displ_rev 0, ray_displ_left hr h0 ht, ← displ_rev 0 (z 1),
@@ -102,7 +103,7 @@ lemma ray_displ_right {Z : Type*} [WBT Z] [LawTheory Z]
 
 namespace Tone
 section
-variable {X : σ → Type*} [∀ i, WBT (X i)] [∀ i, LawTheory (X i)] {x : ∀ i, ℝ → X i}
+variable {X : σ → Type*} [∀ i, WBT (X i)] {x : ∀ i, ℝ → X i}
 
 
 lemma common_all (hx : Tone x) (i j) {t} (ht : 0 ≤ t) :
@@ -129,7 +130,7 @@ lemma sound_of_tight (hx : Tone x) (tight : ∀ i, Tight (x i 1)) : Sound x wher
 
 end
 
-lemma sound {X : σ → Type*} [∀ i, BT (X i)] [∀ i, LawTheory (X i)]
+lemma sound {X : σ → Type*} [∀ i, BT (X i)]
     {x : ∀ i, ℝ → X i} (hx : Tone x) : Sound x :=
   hx.sound_of_tight (fun _ => bt_tight _)
 
@@ -151,8 +152,6 @@ lemma _root_.OAI.NumberTheory.HeckeWeil.G.call_mix (I : Slots) (g : I.GLQ) (x y 
     call (mix I g x) (mix I g y) s = call x y s := by
   rw [call, gap, ← Blocks.mix_shift, ← Blocks.mix_inf, len_mix, len_mix]
   rfl
-
-variable [DisplAPI.{1}] [StrikeAPI]
 
 lemma _root_.OAI.NumberTheory.HeckeWeil.G.displ_mix (I : Slots) (g : I.GLQ) (x y : W (F.copy I ▣ A)) :
     displ (mix I g x) (mix I g y) = displ x y :=
@@ -186,7 +185,7 @@ namespace Tone
 
 variable {W : σ → Web F} [∀ i, Lat (W i)]
 
-lemma ten [ProductDisplAPI.{1}] [∀ i, AllTight (W i)] [∀ i, TrivialCenter (W i)]
+lemma ten [∀ i, AllTight (W i)] [∀ i, TrivialCenter (W i)]
     {x : ∀ i, ℝ → W i A} {y : ∀ i, ℝ → W i B}
     (hx : Tone x) (hy : Tone y) : Tone (fun i t => x i t ⊗ᵍ y i t) where
   zero i := by rw [hx.zero, hy.zero, Web.ten_zero]
@@ -195,13 +194,11 @@ lemma ten [ProductDisplAPI.{1}] [∀ i, AllTight (W i)] [∀ i, TrivialCenter (W
     rw [← Web.ten_zero, ← Web.ten_zero (W j), displ_ten_pair, displ_ten_pair,
       hx.common i j, hy.common i j]
 
-lemma scalar [DisplAPI.{1}] (W : σ → Web F) [∀ i, Lat (W i)] (A : F) (s : ℝ) :
+lemma scalar (W : σ → Web F) [∀ i, Lat (W i)] (A : F) (s : ℝ) :
     Tone (fun i t => (anchor (t*s) : W i A)) where
   zero _ := by simp
   ray i := (Sound.scalar W A s).ray i
   common i j := rev_common (by simp [anchor, displ_shift_right, displ_self, Lat.rate_one])
-
-variable [DisplAPI.{1}] [StrikeAPI]
 
 lemma act (g : A ⟶ᵍ B) {x : ∀ i, ℝ → W i A} (hx : Tone x) :
     Tone (fun i t => g ▷ᵍ x i t) where
@@ -234,7 +231,7 @@ end Tone
 
 lemma Cue.tone [Copies F] (W : σ → Web F) [∀ i, Lat (W i)] [∀ i, AllTight (W i)]
     [∀ i, TrivialCenter (W i)] [∀ i, Blocks (W i)]
-    [StrikeAPI] [DisplAPI.{1}] [ProductDisplAPI.{1}] (m : Cue A) :
+    (m : Cue A) :
     Tone (fun i => m.run (W i)) := by
   induction m with
   | anchor => exact Tone.scalar ..

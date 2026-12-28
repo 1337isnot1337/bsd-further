@@ -78,7 +78,7 @@ theorem pair_layer (h : x.host = X) (hx : x.InCap a b) (hu : U ≤ X.full) :
   rw [he]
   have hac : X.rk * (X.anchor a).pair (X.indic U) = a * len U := by
     flag_at X
-    rw [pair_anchor_left, indic, CutTheory.len_ind, mul_left_comm,
+    rw [pair_anchor_left, indic, len_ind, mul_left_comm,
       ← NC.len_val_mul, val_nc hu]
   rw [hac, add_sub_cancel]
 

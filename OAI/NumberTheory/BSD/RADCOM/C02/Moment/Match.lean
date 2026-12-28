@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Desk
 public import OAI.NumberTheory.HeckeWeil.G.Probe
-public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
+public import OAI.NumberTheory.HeckeWeil.AR.Displ
 
 @[expose] public section
 noncomputable section

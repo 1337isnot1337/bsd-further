@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Lower
@@ -103,7 +104,7 @@ lemma continuous_bill (c : J → ℝ) : Continuous (fun w ↦ p.bill g A F w c) 
   unfold bill
   fun_prop
 
-variable [C.Reg] [CodeFacts]
+variable [C.Reg]
 
 def strip (n i : ℕ) : ℝ :=
   𝖤 (fun b ↦ len ((P n).slice g A (fun j ↦ F j.1) b i)) / vol n

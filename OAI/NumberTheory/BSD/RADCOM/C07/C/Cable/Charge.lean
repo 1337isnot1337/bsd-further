@@ -53,7 +53,7 @@ theorem charge_eq (h : X.Sound (v.Flat d) S b) (hf : X.Rep S b F) (hc : Above b 
     e.iso (h.killed_sound e.pos.le h.rep_pen) (h.killed_sound e.pos.le hf)
       (h.rep_pen.supp.trans hf.supp.symm) (h.rep_pen.iso hf) (h.rep_pen.mem hc) (hf.mem hc)]
 
-variable [EvalFlatTheory] [W.C.Compatible KB]
+variable [W.C.Compatible KB]
 
 private theorem charge_joint
     (hx : X.Sound (v.Flat d) S b) (hz : Z.Sound (v.Flat d) U b) (hd : Disjoint S U)
