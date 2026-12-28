@@ -101,7 +101,7 @@ private theorem unit_relation {y : QL p} (hy : Reduces y 1) :
   obtain ⟨q, monic, root⟩ := hi
   refine ⟨q.reverse, ?_, ?_⟩
   · rw [← coeff_zero_eq_eval_zero, coeff_zero_reverse, monic.leadingCoeff]
-  · letI := invertibleOfNonzero (inv_ne_zero (hy.ne one_ne_zero))
+  · let := invertibleOfNonzero (inv_ne_zero (hy.ne one_ne_zero))
     have hr := (eval₂_reverse_eq_zero_iff (algebraMap ℤ_[p] (QL p)) y⁻¹ q).mpr root
     simpa only [invOf_eq_inv, inv_inv, aeval_def] using hr
 
