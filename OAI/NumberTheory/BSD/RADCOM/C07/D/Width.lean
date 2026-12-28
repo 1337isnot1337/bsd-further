@@ -122,8 +122,6 @@ public lemma axis_dp {s : Finset ℕ} (ha : A.DP s) {i} (hi : i ∈ s)
   simp only [QMat.sq_unitRow, Rat.cast_smul_eq_qsmul]
   exact ha.step hi (Rat.cast_nonneg.mp hx')
 
-variable [WallDetTheory]
-
 /-- The critical split of a width A into widths S,U. -/
 private structure Split (j : ℕ) (A S U : HMat ℕ) (p q : Wall ℤ) : Prop where
   a : A.DP (r.y j)
@@ -137,7 +135,6 @@ private structure Split (j : ℕ) (A S U : HMat ℕ) (p q : Wall ℤ) : Prop whe
   eq : p.t + q.t = A.span (r.y j) p.v
 
 
-omit [WallDetTheory] in
 private lemma split {i} (hi : i ∈ r.y j) {D : HMat ℕ} (hd : D.DP ((r.y j).erase i))
     {x y : ℚ} (hx : 0 < x) (hy : 0 < y) :
     ∃ p q, r.Split j (line D i (x+y)) (line D i x) (line D i y) p q := by

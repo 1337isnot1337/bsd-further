@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open CT C02 Enlarge
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [Records] [Material] [StrikeAPI] [DisplAPI.{1}] [ProductDisplAPI.{1}]
+variable [Records] [Material]
 
 omit [Material] in
 private lemma hold {F : NF} {M : Tape.WeightPlan} {S : Finset Nat.Primes}

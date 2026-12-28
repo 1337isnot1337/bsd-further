@@ -23,14 +23,13 @@ theorem Leeward.stitched {a} (x : Leeward D U) (rate : ∀ B w, len (U B w) = W.
     : D.Stitched U a :=
   ⟨x.stable, x.up, rate⟩
 
-variable [BackAPI] [DrumAPI] (h : D.Good)
+variable (h : D.Good)
 include h
 
 theorem Leeward.sup (x : Leeward D U) (y : Leeward D V) : Leeward D (U ⊔ V) where
   toCalm := x.toCalm.sup h y.toCalm
   up l w := by simp only [Pi.sup_apply, Arr.map_sup]; exact sup_le_sup (x.up l w) (y.up l w)
 
-omit [DrumAPI] in
 theorem leeward_bot : Leeward D ⊥ where
   toCalm := h.calm_bot
   up _ _ := by simp
@@ -67,7 +66,6 @@ theorem crown_mean : D.mean Z.crown = ∑ r, pay (fun s => D.frac (Z.tier r s)) 
   rw [← pay_sum]
   exact pay_congr fun s => by rw [Drum.frac, len_crown z, Finset.sum_div]; rfl
 
-variable [BackAPI] [DrumAPI]
 include h
 
 theorem crown_leeward (s) : Leeward D (Z.crown s) := leeward_sup h (fun r => leeward z r s)
@@ -85,8 +83,6 @@ theorem le_bar {p : Nat.Primes} {d} (hd : 0 ≤ d) (s B w r)
   (W.extended p).bar_mono hd (crown_host z h s B w) (by
     rw [crown_apply]
     exact Finset.le_sup (f := fun r => Z.tier r s B w) (Finset.mem_univ r))
-
-variable [BackLocal]
 
 theorem bar_crown
     {p : Nat.Primes} {d} (hd : 0 ≤ d)

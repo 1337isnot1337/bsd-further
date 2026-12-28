@@ -188,7 +188,6 @@ def make (obj : ℝ → C.Ob) (rad : Nat.Primes → ℝ → ℝ → C.Arr) : C.R
 
 variable (x : ℝ → C.Ob) (r : Nat.Primes → ℝ → ℝ → C.Arr)
 
-@[simp] theorem obj_make : (make x r).obj = x := rfl
 @[simp] theorem rad_make (p : Nat.Primes) (u v : ℝ) : (make x r).rad p u v = r p u v := rfl
 
 end Radial
@@ -206,16 +205,6 @@ def make (tape : C.Radial) (slot : Box → C.Radial) (eval : Box → ℝ → C.A
     | .slot B e => (slot B).arr e
     | .eval B w => eval B w
     | .res B A w => res B A w
-
-variable (t : C.Radial) (s : Box → C.Radial) (e : Box → ℝ → C.Arr)
-    (r : Box → Box → ℝ → C.Arr)
-
-@[simp] theorem tape_make : (make t s e r).tape = t := rfl
-@[simp] theorem slot_make (B : Box) : (make t s e r).slot B = s B := rfl
-@[simp] theorem T_make (w : ℝ) : (make t s e r).T w = t.obj w := rfl
-@[simp] theorem S_make (B : Box) (w : ℝ) : (make t s e r).S B w = (s B).obj w := rfl
-@[simp] theorem eval_make (B : Box) (w : ℝ) : (make t s e r).eval B w = e B w := rfl
-@[simp] theorem res_make (B A : Box) (w : ℝ) : (make t s e r).res B A w = r B A w := rfl
 
 end RF
 end Sheet

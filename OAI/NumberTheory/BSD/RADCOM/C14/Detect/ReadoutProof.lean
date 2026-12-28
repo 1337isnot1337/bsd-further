@@ -28,7 +28,6 @@ structure Low (Z : Sector W Λ) (v : W.Place) (h : ℝ) (A : W.C.Ob)
   le : Z.price v h A X ≤ r
 
 variable [W.Strict] [W.Metric] [W.TensorCompat]
-variable [BackAPI] [Coh.BackLocal]
 
 namespace Low
 
@@ -177,7 +176,7 @@ end Setup
 end
 
 /-- Uniform small-budget criterion for reading out a cheap echo. -/
-public theorem readout [BackAPI] [Coh.BackLocal]
+public theorem readout
     {I : Type} [Fintype I] [Nonempty I] (ray : I → ℤ)
     {η w δ : ℝ} (he : 0 < η) (hw : 0 < w) (hd : 0 < δ) :
     ∃ ε : ℝ, 0 < ε ∧

@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Basic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerWidth
-import OAI.NumberTheory.BSD.RADCOM.HMat.Scale
+import OAI.NumberTheory.BSD.RADCOM.HMat.PDExtend
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Mask
 
 /-!
@@ -48,7 +48,7 @@ lemma OK.add_nonneg (h : b.OK Q) (hw : R.Width b.axes) (hr : 0 ≤ R) :
   h.of_le (h.width.add hw) (le_add_of_nonneg_right hr)
 
 lemma OK.pd_mark (h : b.OK Q) : (Q.onSet b.mark).PosDefOn b.mark :=
-  (HMat.posDefOn_onSet _ _ subset_rfl).mpr h.pd
+  h.pd.onSet_self
 
 lemma OK.width_mark (h : b.OK Q) : (Q.onSet b.mark).Width b.mark :=
   ⟨h.allowed.onSet _, HMat.on_onSet_coe ..⟩
@@ -66,7 +66,7 @@ lemma OK.aux (h : b.OK Q) :
 
 lemma OK.of_mark_le (h : b.OK Q) (hw : R.Width b.axes)
     (hle : Q.onSet b.mark ≤ R.onSet b.mark) : b.OK R :=
-  ⟨h.valid, hw, (HMat.posDefOn_onSet _ _ subset_rfl).mp (h.pd_mark.of_le hle)⟩
+  ⟨h.valid, hw, h.pd.of_onSet_le hle⟩
 
 lemma OK.add_zero_mark (h : b.OK Q) (hw : R.Width b.axes) (hz : R.onSet b.mark = 0) :
     b.OK (Q+R) :=
@@ -123,16 +123,19 @@ lemma Fits.add_aux (hd : b.Fits Q d) (hw : R.Width b.aux) :
 
 section Apart
 
-private lemma onSet_union_eq_left (h : Q.On b.axes)
-    (I : Finset ℕ) {J : Finset ℕ} (hd : Disjoint b.axes J) :
-    Q.onSet ((I ∪ J : Finset ℕ) : Set ℕ) = Q.onSet I := by
-  rw [← h.onSet_eq, HMat.onSet_onSet, HMat.onSet_onSet,
-    Finset.coe_union, Set.inter_union_distrib_left,
+/-- For a matrix supported on a subframe, enlarging to a valid frame preserves
+the marker block. No auxiliary axis of the subframe can become a marker. -/
+lemma Valid.onSet_mark (hc : c.Valid) (hle : b ≤ c) (h : Q.On b.axes) :
+    Q.onSet c.mark = Q.onSet b.mark := by
+  have hd : Disjoint b.aux c.mark := hc.disj.symm.mono_left (aux_mono hle)
+  conv_lhs => rw [← h.onSet_eq, HMat.onSet_onSet]
+  rw [axes, Finset.coe_union, Set.union_inter_distrib_right,
+    Set.inter_eq_left.mpr (Finset.coe_subset.mpr hle.1),
     Set.disjoint_iff_inter_eq_empty.mp (Finset.disjoint_coe.mpr hd), Set.union_empty]
 
 lemma Apart.mark_sup_left (hd : b.Apart c) (h : Q.On b.axes) :
     Q.onSet (b⊔c).mark = Q.onSet b.mark :=
-  onSet_union_eq_left h _ (hd.disj.mono_right c.mark_sub)
+  hd.valid.onSet_mark le_sup_left h
 
 lemma Apart.mark_sup (hd : b.Apart c) (h : Q.On b.axes) (k : R.On c.axes) :
     (Q + R).onSet (b⊔c).mark = Q.onSet b.mark + R.onSet c.mark := by
@@ -142,21 +145,8 @@ lemma OK.add (h : b.OK Q) (k : c.OK R) (hd : b.Apart c) :
     (b⊔c).OK (Q+R) := by
   refine ⟨hd.valid, (h.width.mono (axes_mono le_sup_left)).add
     (k.width.mono (axes_mono le_sup_right)), ?_⟩
-  rw [← HMat.posDefOn_onSet _ _ subset_rfl, hd.mark_sup h.on k.on]
-  intro x hx hne
-  rw [HMat.add_quad]
-  obtain ⟨i,j,hn⟩ : ∃ i j, x i j ≠ 0 := by
-    by_contra! hz
-    exact hne (QMat.ext hz)
-  rcases Finset.mem_union.mp (hx hn) with hi|hi
-  · apply add_pos_of_pos_of_nonneg _ (HMat.nonneg_iff.mp (k.pd_mark.nonneg k.width_mark.on) _)
-    rw [HMat.quad_onSet]
-    refine h.pd (QMat.rows_rowsOn_coe ..) fun he => ?_
-    exact (QMat.rowsOn_ne_zero_iff (b.mark : Set ℕ) ..).mpr ⟨hi,hn⟩ (by rw [he]; rfl)
-  · apply add_pos_of_nonneg_of_pos (HMat.nonneg_iff.mp (h.pd_mark.nonneg h.width_mark.on) _) _
-    rw [HMat.quad_onSet]
-    refine k.pd (QMat.rows_rowsOn_coe ..) fun he => ?_
-    exact (QMat.rowsOn_ne_zero_iff (c.mark : Set ℕ) ..).mpr ⟨hi,hn⟩ (by rw [he]; rfl)
+  rw [← HMat.posDefOn_onSet_self, hd.mark_sup h.on k.on, mark_sup]
+  exact h.pd_mark.add_union k.pd_mark h.width_mark.on k.width_mark.on
 
 lemma Fits.add (h : b.Fits Q d) (k : c.Fits R e) (hd : b.Apart c) :
     (b⊔c).Fits (Q+R) (d+e) :=
@@ -199,23 +189,20 @@ lemma Fits.sum {d : ι → HMat ℕ} (h : ∀ i ∈ s, (f i).Fits (q i) (d i))
   · exact (HMat.Width.sum (fun i hi =>
       (h i hi).width.mono (Finset.le_sup (f := f) hi).1)).on
 
+/-- For matrices supported on subframes of a common valid frame, the marker
+block of the sum is the sum of the individual marker blocks. -/
+lemma Valid.onSet_sum (hc : c.Valid) (hle : ∀ i ∈ s, f i ≤ c)
+    (h : ∀ i ∈ s, (q i).On (f i).axes) :
+    (∑ i ∈ s, q i).onSet c.mark = ∑ i ∈ s, (q i).onSet (f i).mark := by
+  rw [HMat.onSet_sum]
+  exact Finset.sum_congr rfl fun i hi => hc.onSet_mark (hle i hi) (h i hi)
+
 lemma OK.mark_finset_sup (h : ∀ i ∈ s, (f i).OK (q i))
     (hd : (s : Set ι).Pairwise fun i j => (f i).Apart (f j)) :
     (∑ i ∈ s, q i).onSet (s.sup f).mark =
       ∑ i ∈ s, (q i).onSet (f i).mark := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | @insert i s hi ih =>
-    have hs := hd.mono (show (s : Set ι) ⊆ ↑(insert i s) from Finset.subset_insert ..)
-    have hi' := h i (Finset.mem_insert_self ..)
-    have hr : ∀ j ∈ s, (f j).OK (q j) := fun j hj => h j (Finset.mem_insert_of_mem hj)
-    have hd' : (f i).Apart (s.sup f) :=
-      apart_finset_sup hi'.valid (fun j hj =>
-        hd (Finset.mem_insert_self ..) (Finset.mem_insert_of_mem hj)
-          (ne_of_mem_of_not_mem hj hi).symm) hs
-    rw [Finset.sup_insert, Finset.sum_insert hi, Finset.sum_insert hi,
-      hd'.mark_sup hi'.on (OK.sum hr hs).on, ih hr hs]
+  have hv := valid_finset_sup (fun i hi => (h i hi).valid) hd
+  exact hv.onSet_sum (fun _ hi => Finset.le_sup hi) (fun i hi => (h i hi).on)
 
 end
 

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Chime
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Frame
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tools
 
@@ -21,7 +21,7 @@ namespace Score
 variable (h : Score s W P) (g : Tuned t s)
 include h g
 
-theorem mixed [GramTheory] : ∑ i, t.w.signal (t.tone P W i) • axis i = gram s P W t.y t.z := by
+theorem mixed : ∑ i, t.w.signal (t.tone P W i) • axis i = gram s P W t.y t.z := by
   obtain ⟨J, j, x⟩ := h.system
   let q := gram s P W t.y t.z
   change _ = q

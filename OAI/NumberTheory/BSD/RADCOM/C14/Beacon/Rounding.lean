@@ -59,7 +59,7 @@ lemma rnd_error (hr : rate X = 1) (g : Levels) (x : X) (hx : len x = 0) :
   simpa only [hr, sqrt_one, one_mul] using g.dist_round_clip x
 
 lemma gauss_len {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v) : len x = 0 := by
-  have hx := @displ_mean X inferInstance _ 0 x
+  have hx := displ_mean 0 x
   rw [h, integral_id_gaussianReal, len_zero, sub_zero] at hx
   exact hx.symm
 

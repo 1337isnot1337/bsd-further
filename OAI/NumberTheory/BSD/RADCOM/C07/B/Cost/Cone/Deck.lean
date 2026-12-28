@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
@@ -47,10 +47,10 @@ def hzRect (τ : ℕ → E.dyadic) (d : ℕ → ℝ) : W.G.Cut :=
   fjoin ⊥ z fun i => W.hdy E .E C i (τ i) (d i)
 
 variable {C z} in
-theorem hzRect_bound [Coh.HJetAPI]
+theorem hzRect_bound
     (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E) (τ d) :
     hzRect W E C z τ d ≤ (W.η.ob (W.horiz E C)).full :=
-  fjoin_le bot_le fun _ hi => W.hjet_le E hc hi (hz _ hi) _ _
+  fjoin_le bot_le fun _ hi => W.hjet_le E hc hi _ _
 
 open CategoryTheory AG.Space
 variable (M : W.C.Ob)
@@ -77,8 +77,6 @@ private lemma deck_nsmul (hc : C.DP z) (hx : IsOfFinAddOrder x) (n : ℕ) :
   induction n with
   | zero => rw [zero_smul, deck_zero W E M hc, pow_zero]
   | succ n ih => rw [succ_nsmul, deck_add W E M hc hx.nsmul hx, ih, pow_succ]
-
-variable [Coh.HJetAPI]
 
 private lemma comap_hzRect (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
     (hx : IsOfFinAddOrder x)

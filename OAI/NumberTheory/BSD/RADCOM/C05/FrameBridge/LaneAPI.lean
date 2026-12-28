@@ -145,7 +145,6 @@ theorem errorScale_eq (z u) : d.errorScale z u = d.fee (z.1, u.2) + d.fee (u.1, 
 @[fun_prop]
 theorem continuous_moment (j : ℕ) : Continuous (d.moment j) := by
   unfold moment
-  have := d.read.continuous_of_finiteDimensional
   fun_prop
 
 omit [Fintype Λ] in

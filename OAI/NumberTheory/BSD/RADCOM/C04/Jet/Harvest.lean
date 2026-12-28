@@ -31,7 +31,7 @@ private def Pick (T : First) {d : Dim T.M} {w v : ℝ} (x : T.L d v) (y : κ →
     (∀ j, u j ≤ x) ∧ (∀ j, (T.mat (A j) v w).map (u j) = y j) ∧ (∀ j, (T.mat (A j) v w).map x ≤ y j)
       ∧ ∀ j i, i ≠ j → (T.mat (A j) v w).map (u i) = ⊥
 
-private lemma pull_fees [AngleAPI.{1,0}] {Ω : Type} {U : Ultrafilter Ω} {T : Ω → First}
+private lemma pull_fees {Ω : Type} {U : Ultrafilter Ω} {T : Ω → First}
     {d : ∀ n, Dim (T n).M} {w v : ℝ}
     (x : ∀ n, (T n).L (d n) v) (y : κ → ∀ n, (T n).L (d n) w)
     (h : ∀ᶠ n in U, Pick (T n) (x n) (fun j => y j n)) :
@@ -195,7 +195,7 @@ private lemma pick_packet {T : First} [T.Valid]
     exact allocation (κ := κ) (p.slot m) i (hp.pos i) e (by simpa [Page.sizes] using! hm.le)
   · exact fun _ _ _ hx => mask_neg _ hx
 
-lemma Stage.harvest [AngleAPI.{1,0}] (G : Stage C D a c w)
+lemma Stage.harvest (G : Stage C D a c w)
     (B : Box) (hw : B.mass ≤ w) (P : κ → Label E k)
     {e d s} (hs : 0 ≤ s) (hr : ∀ j, Jet.rate E a (P j) d ≤ s)
     (he : 0 ≤ e) (hed : e ≤ d) (hd : d ≤ a)

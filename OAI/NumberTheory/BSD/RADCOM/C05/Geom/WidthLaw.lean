@@ -95,12 +95,8 @@ theorem width_indicator (U : L) (A : Set ι)
   ring
 
 theorem width_sum_le {κ : Type*} (s : Finset κ) (p : κ → ι → ℝ)
-    : b.width x (∑ i ∈ s, p i) ≤ ∑ i ∈ s, b.width x (p i) := by
-  induction s using Finset.induction with
-  | empty => simp
-  | insert i s h ih =>
-    rw [Finset.sum_insert h, Finset.sum_insert h]
-    exact (b.width_add_le ..).trans (by gcongr)
+    : b.width x (∑ i ∈ s, p i) ≤ ∑ i ∈ s, b.width x (p i) :=
+  Finset.le_sum_of_subadditive _ (by simp) (fun _ _ => b.width_add_le ..) s p
 
 theorem width_le_sum : b.width x c ≤ ∑ i, |c i| * b.width x (({i} : Set ι).indicator 1) := by
   conv_lhs =>

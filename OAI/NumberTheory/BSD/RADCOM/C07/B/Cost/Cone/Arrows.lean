@@ -24,8 +24,6 @@ open Sheet
 variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps] {E : Curve} {ι : Type}
   (k : Case W Ps E ι)
 
-  [Coh.HJetAPI]
-
 private theorem switched (l : ℕ) :
     ∃ f, W.Rational (k.V' * k.H) (k.V' * k.H) f ∧
       W.pole (k.V' * k.H) (k.V' * k.H) f ≤ W.r (k.V' * k.H) * k.P * (l+1 : ℝ)^2 ∧
@@ -55,8 +53,6 @@ private theorem switched (l : ℕ) :
     comap_right on (k.vertical_bound ..) (k.horiz_bound _ _ s.ha), tr]
   rw [xRect, k.vertical_eq]
   exact le_trans (mul_le_mul_left le_sup_right _) le_sup_left
-
-variable [PacketRF.Shortening]
 
 private theorem arrow (l : ℕ) :
     ∃ f, W.Rational (k.V * k.H) (k.V' * k.H) f ∧

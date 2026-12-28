@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Compat
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetMap
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
@@ -89,7 +89,7 @@ lemma scaleNet (A B w) :
     scale hx := by simpa using h _ _ hx.2
   }
 
-private lemma carries [Coh.HJetAPI] (hv : v.Valid y c K) (ha : A.DP y)
+private lemma carries (hv : v.Valid y c K) (ha : A.DP y)
     (room : VMark.Room .E y z) (B w) :
     ((v.loom A C).net B w).Carries ((u.loom A C).net B w) B (.diag y z A C)
       ((φ (v.q.gS A B w) (hz W T C)).map ∘ L.cut) where
@@ -108,7 +108,7 @@ private lemma carries [Coh.HJetAPI] (hv : v.Valid y c K) (ha : A.DP y)
     rfl
   z i hi g b := by
     have h : W.hdy T.E .E C i g b ≤ (hz W T C).full :=
-      W.hjet_le T.E hc hi (room.color hi) _ _
+      W.hjet_le T.E hc hi _ _
     change (φ _ _).map (L.cut ((v.q.gS A B w).full * W.hdy T.E .E C i g b)) = _
     rw [t.mul le_rfl h, t.jet hc hi (room.color hi), L.cut_fullT, f.ob]
     rfl
@@ -118,7 +118,7 @@ end
 attribute [local wt] src_proj tgt_proj
 
 lemma masked [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [U.TorComplete]
-    [VMark.PECTheory] [MaskTheory] [Coh.HJetAPI]
+    [VMark.PECTheory] [MaskTheory]
     (t : Tail T L M φ) (f : Fiber L v.q u.q)
     (hv : v.Valid y c K) (hu : u.Valid y c' K') (hm : v.Masks y) (hm' : u.Masks y)
     (good : ∀ p ∈ P, T.E.Good p) (room : VMark.Room .E y z)
@@ -178,7 +178,7 @@ lemma fiber_right (N : W.N.Ob) (v : PhaseV T W P G) :
     rfl
   axes _ _ _ _ _ _ := rfl
 
-lemma tail_push [Coh.HJetAPI] (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
+lemma tail_push (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
     (f : W.Strong U) [f.Coords] :
     Tail T f.g f.g (fun X Y => (f.g.ob (X*Y)).id) where
   on X Y := by rw [← f.g.ob_mulT]; wt
@@ -190,7 +190,7 @@ lemma tail_push [Coh.HJetAPI] (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
   hz_ob hc := (f.eta_ob _).symm.trans (congrArg _ (f.ob_horiz T.E hc.toPD))
   hz_arr h₁ h₂ ht :=
     (f.eta_arr _).symm.trans (congrArg _ (f.arr_mark T h₁.toPD h₂.toPD ht))
-  jet hc hi ci g b := f.cut_hjet T.E hc hi ci g b
+  jet hc hi _ g b := f.cut_hjet T.E hc hi (a := .E) g b
 
 lemma fiber_push (f : W.Strong U) [f.Coords] (v : PhaseV T W P G) :
     Fiber f.g v.q (v.push f).q where
@@ -206,7 +206,7 @@ lemma fiber_push (f : W.Strong U) [f.Coords] (v : PhaseV T W P G) :
 
 /-- Masked kernels are compatible with tensoring a neutral through vertically,
 even as marker actions change. -/
-theorem spectator [VMark.JointTheory] [VMark.PECTheory] [MaskTheory] [Coh.HJetAPI]
+theorem spectator [VMark.JointTheory] [VMark.PECTheory] [MaskTheory]
     [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
     {v : PhaseV T W P G} {u : PhaseV T W P G'} {y z c c' K K'}
     (hv : v.Valid y c K) (hu : u.Valid y c' K') (hm : v.Masks y) (hm' : u.Masks y)

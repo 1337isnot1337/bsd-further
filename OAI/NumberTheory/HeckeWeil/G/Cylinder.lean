@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.WebConvolution
-public import OAI.NumberTheory.HeckeWeil.AR.Scores
+public import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.HeckeWeil.AR.ProductProof
 
 @[expose] public section
@@ -16,11 +16,10 @@ variable {F : Frame} {W : Web F} [Lat W] {A B : F} [AllTight W]
 /-- Displacement from the origin is the case of two zero starting points. -/
 lemma displ_ten [TrivialCenter W] (x : W A) (y : W B) :
     displ 0 (x ⊗ᵍ y) = (displ 0 x).conv (displ 0 y) := by
-  let := productDisplAPI.{1}
   rw [← ten_zero, displ_ten_pair]
 
 variable [Conic W]
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 attribute [local instance] recognized
 
 lemma ind_cut_ten_zero (x : W A) (a : ℝ) :

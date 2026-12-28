@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Motion
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueBuild
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Sync
 
 /-!
@@ -111,9 +112,9 @@ structure Arena (B H : C.Ob) where
 namespace Arena
 variable {B H : C.Ob}
 
-theorem nonempty [VenueTask] [C.ProductLength] (tail : Tail C)
+theorem nonempty [C.ProductLength] (tail : Tail C)
     (hb : 0 < B.rk) (hh : 0 < H.rk) : Nonempty (Arena B H) := by
-  obtain ⟨V, e⟩ := VenueTask.countable (Cell.color B H)
+  obtain ⟨V, e⟩ := exists_countable_venue (Cell.color B H)
     (by rintro (_|_|_); exact hb; exact hb; exact hh) tail
   exact ⟨⟨V, e⟩⟩
 

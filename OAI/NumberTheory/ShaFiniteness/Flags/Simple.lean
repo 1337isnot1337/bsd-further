@@ -53,8 +53,6 @@ theorem Simple.dil (h : Simple x) (a : ℝ) : Simple (dil a x) := by
   · rw [dil_nonpos ha]; exact simple_zero
   · exact h.finite.subset (by rintro _ ⟨t, rfl⟩; rw [cut_dil ha]; exact mem_range_self _)
 
-variable [CutTheory X]
-
 theorem Simple.inf (hx : Simple x) (hy : Simple y) : Simple (x ⊓ y) :=
   (hx.finite.image2 (· ⊓ ·) hy.finite).subset (by
     rintro _ ⟨t, rfl⟩
@@ -106,7 +104,6 @@ theorem Simple.integrable (hx : Simple x) {f : Obj X → ℝ} (hb : f ⊥ = 0) (
     : Integrable (fun t => f (cut x t)) :=
   hx.integrable₂ hx (f := fun a _ => f a) hb ht
 
-omit [CutTheory X] in
 theorem layer_eq {f : Obj X → ℝ} (hb : f ⊥ = 0) (x : X) (t : ℝ)
     : layer f x t = f (cut x t) - f (cut 0 t) := by
   simp [layer, cut_zero, apply_ite f, hb]

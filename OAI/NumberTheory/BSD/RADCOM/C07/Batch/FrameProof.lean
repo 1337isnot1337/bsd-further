@@ -24,7 +24,7 @@ variable
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [VMark.JointTheory]
 
-private theorem frame (h : k.Active L D) : k.Frame L D := by
+theorem Active.frame (h : k.Active L D) : k.Frame L D := by
   let v := W.vertex P (.slot L.B L.w)
   have vp := h.ready.pd
   have j := h.ready.jointLaw h.plays.apart
@@ -47,9 +47,6 @@ private theorem frame (h : k.Active L D) : k.Frame L D := by
     bench := ⟨bf.toEx.pushT v, bf.toLinear.pushT v, bf.nonempty⟩
     product := prod.push v W.NIncl (W.ob_vertex_star P _) (W.arr_vertex_star P _)
   }
-
-theorem frameLaw : FrameLaw where
-  get := frame
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials

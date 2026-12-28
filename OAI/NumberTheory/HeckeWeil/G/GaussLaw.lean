@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Gaussian
-public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
+public import OAI.NumberTheory.HeckeWeil.AR.Displ
 public import Mathlib.Probability.CentralLimitTheorem
 public import Mathlib.MeasureTheory.Measure.LevyConvergence
 
@@ -119,11 +119,11 @@ variable {X : Type*} [WBT X] {x : X}
 
 lemma normal_iff : Normal x ↔ ∀ t, call 0 x t = strike (gauss (size x)) t := Iff.rfl
 
-lemma Normal.displ_eq [LawTheory X] [StrikeAPI] (h : Normal x) :
+lemma Normal.displ_eq (h : Normal x) :
     displ 0 x = gauss (size x) :=
   displ_unique (gauss_int _) h
 
-lemma Normal.tight [LawTheory X] [StrikeAPI] (h : Normal x) : Tight x := by
+lemma Normal.tight (h : Normal x) : Tight x := by
   rw [tight_iff_second, h.displ_eq, gauss_second]
 
 /-- Characteristic function convergence, using Mathlib.Probability.CentralLimitTheorem. -/

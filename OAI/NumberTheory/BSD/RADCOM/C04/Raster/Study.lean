@@ -8,6 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.First.Weak
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankConeExist
 import OAI.NumberTheory.BSD.RADCOM.C04.First.ProjectionProof
 import OAI.NumberTheory.BSD.RADCOM.C04.First.WorldProjection
+import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 
 /-!
 # Projections to residual pages
@@ -185,7 +186,7 @@ lemma digit (d : DI) (hd : 0 ≤ d) :
     h.p.map (s.X.dcut (x.2 + d)) = h.Y.dcut d :=
   h.law.dcut d hd
 
-lemma delta_comap [AngleAPI.{1, 0}] {F : NF} {q} (v : Sector F (some q))
+lemma delta_comap {F : NF} {q} (v : Sector F (some q))
     {t} (ht : 0 ≤ t) (y z : h.Y.L) :
     s.X.delta q F v t (h.p.comap y) (h.p.comap z) =
       t * len h.p.ker + h.Y.delta q F v t y z :=

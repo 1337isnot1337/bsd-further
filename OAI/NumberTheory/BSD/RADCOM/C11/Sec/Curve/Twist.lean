@@ -128,12 +128,10 @@ lemma Step.trans [DecidableEq Γ] {K} {D E}
     obtain ⟨v,hv,zv⟩ := g.code
     exact ⟨_, code_mul hu hv, fun t ↦ by simp [zu,zv]⟩
 
-variable [CodeFacts]
-
 lemma step_avoid (h : H.deg + 2 ≤ G.deg) (S : Finset Γ) :
     ∃ D, H.Step G D ∧ Disjoint D S := by
   obtain ⟨D, e, hd, hu⟩ :=
-    CodeFacts.code_boost (G.isTwist.sub H.isTwist) (by omega) S
+    code_boost (G.isTwist.sub H.isTwist) (by omega) S
   exact ⟨D, ⟨by omega, hu⟩, hd⟩
 
 lemma exists_step (h : H.deg + 2 ≤ G.deg) : ∃ D, H.Step G D :=

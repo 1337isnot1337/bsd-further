@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Plant
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Paste
+import OAI.NumberTheory.BSD.RADCOM.C02.Window.Transfer
 import OAI.NumberTheory.HeckeWeil.AR.AreaCat
 import OAI.NumberTheory.HeckeWeil.AR.Escape
 
@@ -24,12 +25,6 @@ namespace Garden
 
 variable {F : Frame} [Copies F] {S : Signals F}
   {τ : Type} {σ : Type 1} {r : σ → Meter S τ}
-
-lemma tiny_unit (F : Frame) [Copies F] [Full F] : Tiny F.unit := by
-  let I := Slots.of Unit
-  obtain ⟨g,-⟩ := Full.realize (F.copy I) F.unit (fun ω => (F.write I ω).symm.trans
-    ⟨fun _ => F.dot ω, fun _ => (), fun _ => rfl, fun _ => Subsingleton.elim ..⟩)
-  exact ⟨I,⟨g⟩⟩
 
 structure Zone (r : σ → Meter S τ) where
   k : Fixed r
@@ -110,20 +105,10 @@ lemma win {s t : ℝ} (h : s < t) :
     (rows d).Win (fun _ => anchor s) (fun _ => anchor t) := by
   have w := d.win (root d) (anchor s) (anchor t) (monotone_shift _ h.le)
   simp only [lstk_anchor] at w
-  obtain ⟨V, _, _, c⟩ := w
-  obtain ⟨c⟩ := c
-  exact ⟨V, _, _, ⟨{
-    rel x B := c.rel (x.ev d.here) B
-    total x h k := c.total _ (h d.here) (k d.here)
-    uniq h k := ev_injective d.here (c.uniq h k)
-    bot := c.bot
-    top := c.top
-    inf h k := c.inf h k
-    sup h k := c.sup h k
-    stack K I {x} _ hx := c.stack K I (x := fun j => (x j).ev d.here) hx
-    perm I J e _ _ h := c.perm I J e h
-    mix I g _ _ h := c.mix I g h
-  }⟩⟩
+  exact Cell.Win.of_injective (e := looseCell (r d.here).W (root d))
+    (fun _ x => x.ev d.here) w (fun _ => ev_injective d.here)
+    (fun _ _ _ => rfl) (fun _ _ _ => rfl)
+    (fun _ _ _ => rfl) (fun _ _ _ _ => rfl) (fun _ _ _ => rfl)
 
 @[instance_reducible] def hall : Sep.Hall where
   Pt := Pt d
@@ -309,7 +294,7 @@ public theorem exists_plant
       k.has y ∧ (∀ a, Capped (y a)) ∧ (ok t → Nonempty (Sprout k (req t) y)) := by
     by_cases ht : ok t
     · obtain ⟨a, ha⟩ := j.wins t ht
-      let d : Zone r := ⟨k, .one t, a, j.tight a, j.win a, tiny_unit F⟩
+      let d : Zone r := ⟨k, .one t, a, j.tight a, j.win a, Tiny.unit F⟩
       obtain ⟨w⟩ := witness (q := req t) d hk j.box (by convert ha using 1)
       refine ⟨w.i, Pt.ev w.y, Pt.fixed w.y, fun b => ?_, fun _ => ⟨sprout w j.fuse⟩⟩
       obtain ⟨_, _, lo, hi⟩ := w.capped

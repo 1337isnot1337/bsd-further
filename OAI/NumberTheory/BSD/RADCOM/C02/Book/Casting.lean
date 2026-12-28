@@ -110,7 +110,7 @@ lemma castPages [W.G.Linear ℚ] (h : S.Paged) (supply : Supply S sh) : W.Bookab
     rw [b.read_pad h hf, ind_cut_act, ind_cut_ten_zero]
     exact p.raw_right _ _ _ _ (isInd_ind _)
 
-public theorem casting [StrikeAPI] : Casting where
+public theorem casting : Casting where
   rev := rev
   scaled h c := scaled c h
   cast h _ _ _ _ supply := castPages h supply

@@ -57,8 +57,6 @@ theorem Good.logCard (h : g.Good τ) :
 
 variable [Coh.Book.Enc.Laws g.book]
 
-variable [BackAPI]
-
 section
 omit [AddCommGroup G]
 
@@ -74,7 +72,6 @@ theorem read_rk (b : g.book.Enc α) (t : α → β) : 0 < (b.read t).host.rk := 
   rw [b.host_read, W.rk_H]
   exact b.register.pos
 
-omit [BackAPI] in
 theorem log_digit (hb : B ≤ p.Pn) : Real.log (Nat.card (ZMod B)) ≤ p.L := by
   rw [Nat.card_eq_fintype_card, ZMod.card, ← p.log_P, ← p.Pn_real]
   exact Real.log_le_log (Nat.cast_pos.mpr (NeZero.pos _)) (by exact_mod_cast hb)
@@ -163,7 +160,7 @@ theorem Good.tags (hτ : 1/p.L ≤ τ) (Z : Sector W (p.Labels G)) :
 
 end Tags
 
-omit [AddCommGroup G] [BackAPI] in
+omit [AddCommGroup G] in
 theorem rare_read (b : g.book.Enc α) {t s : α → β} (ht : Uniform t) (hs : Uniform s)
     (hc : Real.log (Nat.card β) ≤ 1e9 * p.L)
     (hp : prob (fun a => t a ≠ s a) ≤ 1 / p.P ^ 59000) :

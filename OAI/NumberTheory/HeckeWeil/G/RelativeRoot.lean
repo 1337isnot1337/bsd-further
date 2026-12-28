@@ -24,13 +24,13 @@ lemma both_scale {s : ℝ} (hs : 0 ≤ s) (t : ℝ) :
   have h : (gauss 1).map (s * ·) = gauss s := by rw [gauss_scale, mul_one]
   rw [← h, strike_scale hs, mul_div_cancel_left₀ _ hs.ne', mul_add]
 
-lemma both_displ {X : Type*} [WBT X] [LawTheory X] (x y : X) (t : ℝ) :
+lemma both_displ {X : Type*} [WBT X] (x y : X) (t : ℝ) :
     both (displ x y) t = call x y t + call y x t := by
   rw [both, displ_rev, displ_call, displ_call]
 
 /-- Use the triangle inequality through the origin, splitting
 strike `t` in proportion to the Gaussian scales. -/
-lemma Normal.both_le {X : Type*} [WBT X] [LawTheory X] [StrikeAPI] {x y : X}
+lemma Normal.both_le {X : Type*} [WBT X] {x y : X}
     (hx : Normal x) (hy : Normal y) (t : ℝ) :
     both (displ x y) t ≤ both (gauss (size x + size y)) t := by
   rcases (add_nonneg (size_nonneg x) (size_nonneg y)).eq_or_lt with e | p
@@ -47,11 +47,7 @@ lemma Normal.both_le {X : Type*} [WBT X] [LawTheory X] [StrikeAPI] {x y : X}
 
 variable {F : Frame} {W : Web F} [Lat W] {A : F}
 
-variable [AllTight W] [TrivialCenter W] [ProductDisplAPI.{1}]
-
-variable [DisplAPI.{1}]
-
-variable [StrikeAPI]
+variable [AllTight W] [TrivialCenter W]
 
 lemma relative_of_roots {x y : W A}
     (h : ∀ n : ℕ, 0 < n → ∃ (B : F) (g : powReg B n ⟶ᵍ A) (u v : W B),

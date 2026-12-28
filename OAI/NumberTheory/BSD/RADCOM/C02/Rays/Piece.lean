@@ -81,10 +81,10 @@ def Good (C : ℝ) (l : Piece p G) : Prop := ∀ r ∈ l, Control p C r.2
 
 /-- The directed length subtracts a nonnegative colength from the left height.
 This bound holds for every displacement, including negative ones. -/
-lemma g_le_ht [RowAPI] (r x : ℝ) : (l.side m).g r x ≤ l.ht r := by
+lemma g_le_ht (r x : ℝ) : (l.side m).g r x ≤ l.ht r := by
   change (l.eval r).dir (m.eval r) (x * |r|) ≤ (l.eval r).len
   rw [Witt.Rows.dir_eq]
-  exact sub_le_self _ ((RowAPI.mk_sized (l.eval r)).up le_sup_left).colength_nonneg
+  exact sub_le_self _ ((Rows.sized (l.eval r)).up le_sup_left).colength_nonneg
 
 namespace Good
 variable {l m}
@@ -120,8 +120,6 @@ lemma eval_le (k : Good C l) (r : ℝ) : ∀ z ∈ l.eval r, z.2 ≤ C := by
 lemma eval_zero (k : Good C l) {r} (hr : r ∉ dial p) :
     ∀ z ∈ l.eval r, z.2 ≤ 0 := by
   intro _ hz; obtain ⟨z,hx,rfl⟩ := List.mem_map.mp hz; exact ((k z hx).zero r hr).le
-
-variable [RowAPI]
 
 lemma ht_meas (k : Good C l) : Measurable l.ht :=
   Folio.len_measurable (fun r hr => (k r hr).meas.posPart)
@@ -185,7 +183,7 @@ lemma side (k : Good C l) (k' : Good C' m) : (l.side m).Good where
   h_int := k'.ht_int
   g_meas := k.g_meas k'
   g_nn _ _ _ := Witt.Rows.dir_nonneg ..
-  g_anti := fun _ _ hx _ _ h => sub_nonneg.mp (RowAPI.dir_step hG _ _
+  g_anti := fun _ _ hx _ _ h => sub_nonneg.mp (Rows.dir_step hG _ _
     (mul_nonneg hx (abs_nonneg _)) (mul_le_mul_of_nonneg_right h (abs_nonneg _))).1
   g_int x _ := k.g_integrable k' x
 

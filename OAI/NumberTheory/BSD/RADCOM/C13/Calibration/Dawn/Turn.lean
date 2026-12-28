@@ -3,7 +3,7 @@ module
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Slot
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
@@ -38,7 +38,7 @@ structure Turn (t : b.Shift) (j : ℕ) (Δ : b.Λ) : Prop where
   jet {d : HMat ℕ} (hd : d.DP {j}) (g : b.Λ) (h) :
     (b.deck t d).map (b.jet d j g h) = b.jet d j (g + Δ) h
 
-theorem turn [Coh.HJetAPI] {j : ℕ} (hc : color j = .E) (Δ : b.Λ) :
+theorem turn {j : ℕ} (hc : color j = .E) (Δ : b.Λ) :
     ∃ t, b.Turn t j Δ := by
   have tor (g : b.Λ) : IsOfFinAddOrder g.val := b.T.E.dyadic_le_tors g.property
   obtain ⟨t,ht,e⟩ := b.T.E.exists_unitRow_torsion (a := .E) (-Δ).val hc (tor (-Δ))
@@ -136,15 +136,13 @@ lemma y (g h) : b.swing t a d c ((b.net a d).y i g h) = (b.net a (d+c)).y i g h 
   obtain ⟨_,hu,k⟩ := b.y_cyl ha hi g h
   rw [k,k,turn.cyl hd hc dis hu]
 
-variable [Coh.HJetAPI]
-
 lemma z (g : b.Λ) (h) :
     b.swing t a d c ((b.net a d).z j g h) = (b.net a (d+c)).z j (g+Δ) h := by
   have hj := Finset.mem_singleton_self j
-  have hv : b.jet d j g h ≤ (b.O d).full := b.W.hjet_le _ hd hj turn.color _ _
+  have hv : b.jet d j g h ≤ (b.O d).full := b.W.hjet_le _ hd hj _ _
   rw [z_eq, z_eq, b.swing_mul _ _ _ _ le_rfl hv, turn.jet hd]
   congr 1
-  exact (b.W.hjet_add_left _ hd hc dis hj turn.color _ _).symm
+  exact (b.W.hjet_add_left _ hd hc dis hj _ _).symm
 
 include ha hi
 

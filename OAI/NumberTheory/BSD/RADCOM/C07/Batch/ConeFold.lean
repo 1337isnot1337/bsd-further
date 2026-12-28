@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Movement
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Fold
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Period
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
@@ -66,11 +66,9 @@ theorem clk_le (L : Arena T W P) (b : Box) : L.clk b ≤ L.gslot.full := by
 theorem packet_le (h : k.Active L D) (ht : t ∈ D) (i d) : L.packet t i d ≤ L.gslot.full :=
   h.ready.full.le h.dp.wallPD.valid (.axis (h.plays.each ht).y) ..
 
-variable [Coh.HJetAPI]
-
 theorem litPacket_le (T : Tower) (W : Coh) [W.Coords] (ht : t ∈ D) (i d)
     : litPacket T W D t i d ≤ (W.η.ob (litSeat T W D)).full :=
-  W.hjet_le T.E (scan_dp D) (in_legs ht) (color_leg (in_legs ht)) i d
+  W.hjet_le T.E (scan_dp D) (in_legs ht) (a := .E) i d
 
 variable [W.TorComplete] [LoomTheory]
 
@@ -136,7 +134,7 @@ theorem litPacket_union
     {S : Finset Draw} (T : Tower) (W : Coh) [W.Coords] (sep : Separate S D) (ht : t ∈ S) (i d)
     : litPacket T W (S ∪ D) t i d = litPacket T W S t i d * (W.η.ob (litSeat T W D)).full := by
   rw [litPacket, scan_union sep]
-  exact W.hjet_add_left T.E (scan_dp S) (scan_dp D) sep.legs (in_legs ht) (color_leg (in_legs ht)) i
+  exact W.hjet_add_left T.E (scan_dp S) (scan_dp D) sep.legs (in_legs ht) (a := .E) i
     d
 
 theorem cone_union

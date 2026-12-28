@@ -87,8 +87,6 @@ lemma feasible : Feasible (B).tests (quotes U S) where
     exact le_of_tendsto (lim_fee s hx hy hy.gR) (h.mono fun i p =>
       (S i).feasible.fee_le p (Finset.empty_subset s) ⟨k i, rfl⟩)
 
-variable [ResetAPI]
-
 /-- Ultralimit stage (tight generic, full locals, reset height). -/
 @[implicit_reducible]
 def stage : Stage ν := (feasible U S).reset

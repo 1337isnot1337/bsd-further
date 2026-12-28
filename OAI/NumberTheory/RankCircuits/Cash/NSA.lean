@@ -120,12 +120,6 @@ instance : Embedding ℝ ℝˢ where
 @[cash_rule] theorem real_pow (x : ℝ) (n : ℕ) :
     (std (x ^ n) : ℝˢ) = std x ^ n := std_pow x n
 
-@[cash_rule] theorem real_max (x y : ℝ) :
-    (std (max x y) : ℝˢ) = max (std x) (std y) := by standardize; rfl
-
-@[cash_rule] theorem real_min (x y : ℝ) :
-    (std (min x y) : ℝˢ) = min (std x) (std y) := by standardize; rfl
-
 @[cash_rule] theorem real_abs (x : ℝ) :
     (std |x| : ℝˢ) = |std x| := std_abs x
 
@@ -168,9 +162,6 @@ local instance : Proof.Setup ℝ := ⟨inferInstance, inferInstance, inferInstan
 @[cash_rule] theorem real_inv (x : ℝ) :
     std (x⁻¹) = (std x)⁻¹ := std_inv x
 
-@[cash_rule] theorem real_sqrt (x : ℝ) :
-    std (√x) = hsqrt (std x) := by standardize; rfl
-
 @[cash_rule rhs] theorem hyper_sqrt (x : ℝˢ) :
     0 ≤ hsqrt x ∧
     x ≤ hsqrt x^2 ∧
@@ -197,9 +188,6 @@ local instance : Proof.Setup ℝ := ⟨inferInstance, inferInstance, inferInstan
 
 @[cash_rule] theorem hyper_powCast (x : ℝˢ) (n : ℕ) :
     x ^ (n : ℕˢ) = x ^ n := by standardize; rfl
-
-@[cash_rule] theorem hyper_powStd (x : ℝˢ) (n : ℕ) :
-    x ^ (std n) = x ^ n := by standardize; rfl
 
 @[cash_rule] theorem hyper_powNum (x : ℝˢ) (n : ℕ) [n.AtLeastTwo] :
     x ^ (ofNat(n) : ℕˢ) = x ^ n := hyper_powCast x n

@@ -133,4 +133,36 @@ lemma sc_transl (hc : ¬ C.arch) {V : View E X} (hv : V.Separates)
 
 end Price
 
+namespace ExactPrice
+
+open OAI.NumberTheory.ExtendedRiemannHypothesis (scaleBot scaleBot_le_scaleBot scaleBot_add)
+
+variable (H : ExactPrice E K) {X : Type} [Finite X]
+
+/-- A layout with score zero has its ordinary price, so scored translation applies. -/
+lemma transl (L : Layout E X) (T : X → K) (e : E) :
+    H.val (L.map (· + e)) T = H.val L T := by
+  have hs : L.view.Separates := fun _ _ => L.separate
+  have h : H.score (L.map (· + e)).view (fun _ => 0) T = H.score L.view (fun _ => 0) T :=
+    H.sc_transl not_false hs (.const 0) T e
+  simp only [H.sc_const, H.rules.vval_view, WithBot.coe_zero, add_zero] at h
+  exact h
+
+/-- Homogeneity turns convexity at the midpoint into subadditivity of placement. -/
+lemma placement_add {I : Type} (L : Layout I X) (T : X → K) (f g : I → E) :
+    H.book.real (L.map (f + g)) T ≤ H.book.real (L.map f) T + H.book.real (L.map g) T := by
+  by_cases hz : T = 0
+  · simp [hz, Book.real, H.rules.val_zero]
+  have h := H.val_joint not_false L f g T (a := 2⁻¹) (b := 2⁻¹)
+    (by norm_num) (by norm_num) (by norm_num)
+  have half : H.book.val (L.map ((2 : ℝ)⁻¹ • (f + g))) T =
+      scaleBot 2⁻¹ (H.book.val (L.map (f + g)) T) := by
+    rw [show (2 : ℝ)⁻¹ • (f + g) = ((2 : ℝ)⁻¹ • ·) ∘ (f + g) from rfl, Layout.map_comp]
+    exact H.hom _ _ (by norm_num)
+  rw [← smul_add, half, Price.mix, ← scaleBot_add, scaleBot_le_scaleBot (by norm_num : (0 : ℝ) < 2⁻¹)] at h
+  rwa [← WithBot.coe_le_coe, WithBot.coe_add, H.rules.coe_real _ hz,
+    H.rules.coe_real _ hz, H.rules.coe_real _ hz]
+
+end ExactPrice
+
 end OAI.NumberTheory.HeckeWeil.T

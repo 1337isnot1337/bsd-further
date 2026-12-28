@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Delta
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Place
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Bill
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankConeAPI
 
@@ -69,7 +69,7 @@ namespace OAI.NumberTheory.HeckeWeil.AR.Arith
 
 variable {K : NF} {ν : FinPlace K → ℝ}
 variable (A : Arith.{u} ν) {p : Nat.Primes} {F : NF} (s : Sector F (some p))
-variable [AngleAPI.{u, 0}] {t : ℝ}
+variable {t : ℝ}
 
 theorem delta_nonneg (t : ℝ) (x y) : 0 ≤ A.delta p F s t x y :=
   Finset.expect_nonneg fun v _ =>
@@ -149,7 +149,6 @@ theorem tendsto_delta
 end General
 
 variable {K : ι → NF} {ν : ∀ i, FinPlace (K i) → ℝ} {A : ∀ i, Arith.{u} (ν i)}
-variable [AngleAPI.{u, 0}]
 
 theorem tendsto_delta_arith
     (c : RankCone U (fun i => (A i).L) M r) (s : Sector F (some p)) (hK : ∀ᶠ i in U, F ≤ K i)

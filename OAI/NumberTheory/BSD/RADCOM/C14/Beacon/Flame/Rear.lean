@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Family
@@ -25,7 +26,7 @@ def rear (g : β → G) : W.G.Back.Arr :=
 def cross : W.G.Back.Arr :=
   (W.H a.box).id * (W.H S.sep).swap (W.H b.box)
 
-variable [BackAPI] [W.Strict]
+variable [W.Strict]
 
 section
 omit [AddCommGroup G]
@@ -38,7 +39,7 @@ omit [AddCommGroup G]
     (S.cross a b).tgt = W.H a.box * W.H b.box * W.H S.sep := by
   unfold cross; wt
 
-omit [BackAPI] [W.Strict] in
+omit [W.Strict] in
 @[wt] theorem iso_cross : (S.cross a b).Iso := by
   unfold cross; wt
 

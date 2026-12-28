@@ -73,7 +73,6 @@ variable (k : NF)
 @[internal] def irises : Obj := ★(Focus k.K)
 abbrev Iris := k.irises.El
 
-@[internal] def here {p : HPri} (v : k.fin p) : k.Iris := ★(Focus.here v)
 @[internal] def see {p : HPri} (v : k.fin p) (σ : k.Gal) : k.Iris := ★(Focus.see v σ)
 
 variable {k}
@@ -82,11 +81,6 @@ variable {k}
 @[internal] def Iris.emb (i : k.Iris) : k.fin i.p := ★(i.emb)
 @[internal] def Iris.abs (i : k.Iris) (x : k.K) : ℝˢ := ★(‖i.emb x‖)
 @[internal] def Iris.frob (i : k.Iris) : k.Gal := ★(i.frob)
-
-@[simp] theorem here_p {p : HPri} (v : k.fin p) : (k.here v).p = p := by standardize; rfl
-
-@[simp] theorem see_p {p : HPri} (v : k.fin p) (σ) :
-    (k.see v σ).p = p := by standardize; rfl
 
 @[simp] theorem see_high {p : HPri} (v : k.fin p) (σ) :
     k.see v (k.asHigh v 1 σ) = k.see v σ := by

@@ -123,7 +123,7 @@ end OAI.NumberTheory.BSD.RADCOM.Pen
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 
 open Eul
-variable [MaskTheory] [Pen.Laws] [GramTheory]
+variable [MaskTheory] [Pen.Laws]
 
 public theorem CalPair.localCalibration {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] {P : GoodSet} [W.RRegular P]

@@ -34,12 +34,6 @@ theorem InCap.floor (cap : x.InCap a b) (h : x.host = X) :
 theorem InCap.ceil (cap : x.InCap a b) : Ceil x.cut b :=
   fun _ => cap.cut_bot
 
-theorem Simple.cap (hx : x.Simple) (h : x.host = X)
-    (lo : x.cut a = X.full) (hi : Ceil x.cut b) : x.InCap a b := by
-  rwₒ [inCap_iff h, le_iff_cut, le_iff_cut]
-  simp_rw [cut_anchor]
-  exact ⟨(hx.ladder h).rung_le lo, (hx.ladder h).le_rung hi⟩
-
 theorem Simple.pay_inf (hx : x.Simple) (h : x.host = X) {U} (hu : U ≤ X.full) :
     pay (fun t => len (x.cut t ⊓ U)) = X.rk * x.pair (X.indic U) := by
   obtain ⟨a,b,cap⟩ := hx.inCap
@@ -66,7 +60,7 @@ theorem cut_flag (f : Ladder X.full F) : (X.flag F).cut = F := by
   have hg : IsFil g := by
     obtain ⟨a, ha⟩ := eventually_atBot.mp f.full
     obtain ⟨b, hb⟩ := eventually_atTop.mp f.nil
-    apply isFil_bounded (X := OAI.NumberTheory.ShaFiniteness.F (NC X)) g f.anti _ a b
+    apply isFil_bounded g f.anti _ a b
     · exact fun t ht => NC.ext (ha t ht)
     · exact fun t ht => NC.ext (hb t ht.le)
     · intro t

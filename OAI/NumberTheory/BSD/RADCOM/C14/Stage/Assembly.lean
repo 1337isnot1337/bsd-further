@@ -34,7 +34,7 @@ lemma tag {E : Curve} (hk : Spread k) (s : Labels E p) (i : Fin p.d) (r : E.dyad
   change r + off k s (mate k (y i)) = _
   rw [eq, off_spike hk]
 
-variable [Duo.API] [BackAPI]
+variable [Duo.API]
 
 lemma test {E : Curve} {V : Vt W p E.dyadic} {H : Hz W p E.dyadic} {l : Loom W E.dyadic}
     (hv : V.Good) (hh : H.Good) (hk : Spread k) (link : Duo.Link V H l y (spike k))
@@ -100,7 +100,7 @@ lemma summit {V : Vt W p T.E.dyadic} {l : Loom W T.E.dyadic}
     rw [cost]
     exact amplified p hc
 
-variable [PacketAPI] [DrumAPI] [BackLocal]
+variable [PacketAPI]
 
 lemma run {i : Fin a} (hk : PostsOK k i) (noon : Noon T.E p L)
     (h : Secure M p k t pr L) (translation : At M Ps C)
@@ -122,8 +122,8 @@ lemma run {i : Fin a} (hk : PostsOK k i) (noon : Noon T.E p L)
 end
 
 public theorem assembly
-    [Duo.API] [Duo.Advance] [BackAPI] [PacketAPI] [DrumAPI] [BackLocal] [Shelf]
-    [Book.EncAPI] [Affordable.API] [JetLaw]
+    [Duo.API] [Duo.Advance] [PacketAPI] [Shelf]
+    [Book.EncAPI] [Affordable.API]
     : StageExit := by
   constructor
   intro T _ _ _ W _ a M _ _ _ Ps _ sat book good pr mem

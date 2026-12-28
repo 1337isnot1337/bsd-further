@@ -30,7 +30,7 @@ public structure Match (V X : Pane W Λ) (A : W.C.Ob) (b : ℝ) (F : Frame Λ W.
 
 namespace Match
 
-variable {V X : Pane W Λ} {A : W.C.Ob} {b : ℝ} {F : Frame Λ W.C.Cut} [BackAPI] (k : Match V X A b F)
+variable {V X : Pane W Λ} {A : W.C.Ob} {b : ℝ} {F : Frame Λ W.C.Cut} (k : Match V X A b F)
 
 include k
 

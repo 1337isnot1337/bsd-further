@@ -1,71 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Ray
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayProof
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Sheet.Arr Sheet.Ob
 open Filter
-
-class WallFreezeTheory : Prop extends WallRayTheory where
-  /-- Factorization through a freeze. -/
-  lift {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom}
-      [Nontrivial J] {p : Wall J} {f : HMat ℕ → C.Arr}
-      {V : WallRep C J} {g : HMat ℕ → C.Arr}
-      (fz : W.Freeze D p W' f)
-      (dc : D.Closed) (hp : D.Step p) (l : W.Laws D) (l' : W'.Laws D)
-      (lv : V.Laws D) (kv : V.Kills D p) (hg : W.Hom D V g) :
-      ∃ i, W'.Hom D V i ∧ ∀ ⦃A⦄, D.Valid A → i A ⊚ f A = g A
-  /-- Uniqueness (on valid widths). -/
-  uniq {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom}
-      [Nontrivial J] {p : Wall J} {f : HMat ℕ → C.Arr}
-      {V : WallRep C J} {i j : HMat ℕ → C.Arr}
-      (fz : W.Freeze D p W' f)
-      (dc : D.Closed) (hp : D.Step p) (l : W.Laws D) (l' : W'.Laws D)
-      (lv : V.Laws D) (kv : V.Kills D p)
-      (hi : W'.Hom D V i) (hj : W'.Hom D V j)
-      (e : ∀ ⦃A⦄, D.Valid A → i A ⊚ f A = j A ⊚ f A) :
-      ∀ ⦃A⦄, D.Valid A → i A = j A
-  freeze_cover {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom}
-      [Nontrivial J] {p : Wall J} {f : HMat ℕ → C.Arr}
-      (fz : W.Freeze D p W' f)
-      (dc : D.Closed) (hp : D.Step p) (l : W.Laws D) (l' : W'.Laws D)
-      (cv : W.Cover D) : W'.Cover D
-  keeps {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom}
-      [Nontrivial J] {p : Wall J} {f : HMat ℕ → C.Arr}
-      {q : Wall J}
-      (fz : W.Freeze D p W' f)
-      (dc : D.Closed) (hp : D.Step p) (l : W.Laws D) (l' : W'.Laws D)
-      (hq : D.Step q) (k : W.Kills D q) :
-      W'.Kills D q
-  /-- Descent of marker through any freeze. -/
-  mark {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom}
-      [Nontrivial J] {p : Wall J} {f : HMat ℕ → C.Arr}
-      {T : Tower} {P : HMat ℕ → Prop} {m : MarkMap T C} [T.BasicLaws]
-      (fz : W.Freeze D p W' f)
-      (dc : D.Closed) (hp : D.Step p) (l : W.Laws D) (l' : W'.Laws D)
-      (pc : D.MarkClosed P) (ml : W.MarkLaws D P m) :
-      ∃ m', W'.MarkLaws D P m' ∧ m.Intertwine D P m' f ∧
-        (W.MarkCover D P m → W'.MarkCover D P m') ∧
-        (∀ [C.Linear KB], W.MarkLinear D m → W'.MarkLinear D m')
-  exists_freeze {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} [ℓ.Strict]
-      [Nontrivial J] [C.Coker] {p : Wall J}
-      (g : W.Grows D ℓ p.v)
-      (dc : D.Closed) (loc : W.IsLocal D ℓ) (l : W.Laws D) (cv : W.Cover D)
-      (hp : D.Step p) :
-      ∃ W' f, W.Freeze D p W' f ∧ W'.Laws D
-
-namespace WallRep
-
-alias Freeze.lift := WallFreezeTheory.lift
-alias Freeze.uniq := WallFreezeTheory.uniq
-alias Freeze.cover := WallFreezeTheory.freeze_cover
-alias Freeze.keeps := WallFreezeTheory.keeps
-alias Freeze.mark := WallFreezeTheory.mark
-alias Grows.exists_freeze := WallFreezeTheory.exists_freeze
-
-end WallRep
 
 namespace WallDom
 
@@ -169,7 +110,7 @@ theorem isLocal {ℓ : C.LocLen} (t' : W'.Typed D) (loc : W.IsLocal D ℓ) :
 
 section
 
-variable {ℓ : C.LocLen} [ℓ.Strict] [WallRayTheory]
+variable {ℓ : C.LocLen} [ℓ.Strict]
 variable (loc : W.IsLocal D ℓ) (l : W.Laws D) (cv : W.Cover D)
 include loc l cv
 

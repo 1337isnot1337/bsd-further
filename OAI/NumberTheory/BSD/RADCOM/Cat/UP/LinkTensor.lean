@@ -35,11 +35,6 @@ theorem Arr.sca (l : F.UPLink) (c : K) :
   rw [UP.arr_sca l.fits]
   exact Link.arr_sca ..
 
-theorem Arr.smul (h : l.Arr m f a) (c : K) :
-    l.Arr m (fun i => c • f i) (c • a) := by
-  refine arr_of _ _ (h.host.mono fun i hi => by wt) ?_
-  rw [UP.arr_smul h.fits, Link.arr_smul _ _ _ h.up_on, h.transport]
-
 end
 
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
@@ -72,12 +67,5 @@ def tag (l : F.UPLink) (r : ℝ) : F.UPLink where
 
 @[simp, wt] theorem src_tag (l : F.UPLink) (r : ℝ) :
     (l.tag r).src = fun i => (l.src i).tag r := rfl
-
-@[simp, wt] theorem tgt_tag (l : F.UPLink) (r : ℝ) :
-    (l.tag r).tgt = l.tgt.tag r := rfl
-
-@[simp] theorem toLink_tag (l : F.UPLink) (r : ℝ) :
-    (l.tag r).toLink = l.toLink.tag r :=
-  Link.ext (by simp [UP.ob_tag l.fits]) rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

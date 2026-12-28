@@ -153,7 +153,7 @@ include h
 
 variable {g : T.Color}
 
-lemma beta_zero [AngleAPI.{1,0}] (hw : 0 ≤ w) (I g z) :
+lemma beta_zero (hw : 0 ≤ w) (I g z) :
     T.beta p.dim w (Band.box I 0) g v z = ⊥ := by
   have m : (I.box 0).mass = 0 := by simp [Box.mass]
   apply le_bot_iff.mp
@@ -166,7 +166,7 @@ local notation "β" => (fun b => T.beta p.dim w (B.band.box b) g v z)
 /-- Mesh argument: an input matrix D with the property that keeping columns
 still excluded by the target at age b maps rays into a strictly earlier age
 (b−δ or zero). Feeding through target frame lands in accumulated target rays. -/
-lemma sweep [AngleAPI.{1,0}] (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
+lemma sweep (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
     (Q : ι → E.Point KB) {D : IMat p.dim p.dim} (hd : D.IntegralAt T.K v.1)
     (R : ℝ → ∀ k, Set (p.dim.idx k)) {δ} (hδ : 0 < δ)
     (exc : ∀ b c, 0 ≤ c → c < b → b ≤ a → b-c ≤ δ →
@@ -193,8 +193,6 @@ lemma sweep [AngleAPI.{1,0}] (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
   · rw [← T.radial_mul v (columns_int hd S) (p.slice_int ..), columns_slice,
       T.radial_mul v (columns_int hd _) (p.frame_int ..)]
     exact ih _ (exc b c hc hcb hb hbc S)
-
-variable [AngleAPI.{1, 0}]
 
 lemma contact_ray (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
     (hP : ∀ j, P j ∈ E.rational T.K) (hQ : ∀ j, Q j ∈ E.rational T.K)
@@ -229,7 +227,6 @@ lemma contact_ray (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
   · rw [Band.h_box,Band.h_box,max_eq_left ha.1,max_eq_left hd]
     exact hu'
 
-omit [AngleAPI] in
 lemma ray_after (hc : 0 ≤ c) (hs : s ≤ a) (P g w B z) :
     p.ray w B g v z Finset.univ P (p.pick (levelTest c s) a) = ⊥ := by
   have none (k) : p.pick (levelTest c s) a k = ∅ :=

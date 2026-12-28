@@ -180,9 +180,6 @@ def box (x y : Slope ι) (h : ∀ i, x i < y i) : Sector ι where
     simp only [interior_Icc]
     exact ⟨by linarith only [h i], by linarith only [h i]⟩
 
-@[simp]
-theorem coe_box (x y : Slope ι) (h) : (box x y h : Set (Slope ι)) = Icc x y := rfl
-
 instance : Nonempty (Sector ι) := ⟨box 0 1 (fun _ => zero_lt_one)⟩
 
 end Sector

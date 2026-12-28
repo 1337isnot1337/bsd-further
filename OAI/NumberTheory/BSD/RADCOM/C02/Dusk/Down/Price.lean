@@ -20,14 +20,13 @@ open scoped RealInnerProductSpace
 open Witt
 
 variable {p : Nat.Primes} {D : Type} [AddCommGroup D]
-variable [RowAPI]
 
 lemma sat_dom (l k : Rows p D) :
     |k.len - (Rows.len (l ++ k) - l.len)| ≤ l.len := by
-  have h := RowAPI.len_append l k
+  have h := Rows.len_append l k
   have le : l.ker ≤ l.ker ⊔ k.ker := le_sup_left
   rw [show k.len - (Rows.len (l ++ k) - l.len) = colength (l.ker ⊔ k.ker) by linarith]
-  have s := RowAPI.mk_sized l
+  have s := Rows.sized l
   rw [abs_of_nonneg (s.up le).colength_nonneg]
   exact s.colength_le le
 
@@ -38,7 +37,7 @@ lemma sat_tail (l : Rows p D) :
       Rows.len (l ++ Rows.full p D a) = (Rows.full p D a).len := by
   obtain ⟨R,hR⟩ := ((List.finite_toSet l).image Prod.snd).bddAbove
   refine ⟨R, fun a ha => ?_⟩
-  rw [Rows.len, Rows.ker_append, inf_eq_right.mpr (RowAPI.ker_full_le hd _ _
+  rw [Rows.len, Rows.ker_append, inf_eq_right.mpr (Rows.full_le hd _ _
     (fun _ hr => (hR ⟨_,hr,rfl⟩).trans ha))]
   rfl
 
@@ -64,7 +63,7 @@ lemma purchase {k : Folio p D F.M} (ik : k.OK) (wk : k.On Ω) :
 
 lemma upperAsk :
     cost d (ask F x id l) ≤ ↑(∫ u in Ω, (l.eval u).len ∂Λ _) := by
-  simpa only [ask_nil, List.nil_append, Folio.eval_nil, RowAPI.len_nil,
+  simpa only [ask_nil, List.nil_append, Folio.eval_nil, Rows.len_nil,
     sub_zero, cost_cash, cost_stamp_id, zero_add] using cost_mono d
     (purchase F x Folio.OK_nil Folio.On_nil ok w)
 end
@@ -79,7 +78,7 @@ lemma buyHalf (y : F.M) {h} (i : Licit h) (b : ∀ u, arrow Ω (y-x) u ≤ h u) 
   refine ask_weaken F x id (.full i) (.full (sh.arrow_ok _)) ?_
   filter_upwards with u
   rw [Folio.eval_full, Folio.eval_full]
-  refine RowAPI.ker_full_le hd _ _ ?_
+  refine Rows.full_le hd _ _ ?_
   intro r hr
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp hr
   exact b _
@@ -112,12 +111,12 @@ lemma lowerAsk :
       rw [sub_eq_add_neg x, add_sub_cancel_left]
       exact le_max_right ..
   · intro v u hu
-    simpa only [Folio.eval_append, same v u hu, RowAPI.len_full hd,
+    simpa only [Folio.eval_append, same v u hu, Rows.len_full hd,
       max_eq_left (abs_nonneg ⟪v,u⟫)] using sat_dom (l.eval u) ((k v).eval u)
   · intro u hu
     obtain ⟨R,hR⟩ := sat_tail hd (l.eval u)
     refine ⟨R, fun v hv => ?_⟩
-    rw [Folio.eval_append, same v u hu, hR _ hv, RowAPI.len_full hd, max_eq_left (abs_nonneg ⟪v,u⟫)]
+    rw [Folio.eval_append, same v u hu, hR _ hv, Rows.len_full hd, max_eq_left (abs_nonneg ⟪v,u⟫)]
     abel
 
 omit hd sh ok w in

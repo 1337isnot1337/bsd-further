@@ -123,7 +123,7 @@ lemma dcut_len (hd : 0 ≤ d) :
   rw [len_dcut _ _ hd s.Wpos.le]
   exact congrArg (· * _) (s.source_rho _).symm
 
-lemma cost_top [AngleAPI.{1,0}] : s.X.cost ⊤ = 0 := by
+lemma cost_top : s.X.cost ⊤ = 0 := by
   rw [← s.X.cone.lim_top, s.X.cost_lim]
   exact fee_top _
 
@@ -144,8 +144,6 @@ lemma dcut_le_ker :
     s.X.dcut x.2 ≤ h.p.ker := by
   have hd := h.digit 0 le_rfl
   rwa [add_zero, h.dcut_zero, Pull.map_eq_bot_iff] at hd
-
-variable [AngleAPI.{1, 0}]
 
 lemma cost_bot : h.Y.cost ⊥ = 0 := by
   rw [← h.Y.cone.lim_bot, h.Y.cost_lim]
