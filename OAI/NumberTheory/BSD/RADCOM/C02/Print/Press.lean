@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Tiles
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Glue
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Goal
+import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Environment
 import OAI.NumberTheory.BSD.RADCOM.C02.PP.MatBasic
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Ctrl
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Warmth
@@ -113,10 +114,9 @@ private theorem monitor : (machine G p).Monitor := by
 
 public theorem Press.realize [Glue.API] (h : Press r G)
     : ∃ F : Printer S D, F.Works ∧ F.Tested r := by
-  have a := Glue.API.full h.laws
-  have b := Glue.API.full a.rev
-  have := b.env
-  obtain ⟨W, lat, tight, loose, p, w, center, moments, cube⟩ := b.realize
+  have a := h.laws
+  have := a.rev.env
+  obtain ⟨W, lat, tight, loose, p, w, center, moments, cube⟩ := Glue.API.realize a.rev
   have ink : (machine G p).Ink := ⟨
     T.repr,
     T.deck_le_iff,

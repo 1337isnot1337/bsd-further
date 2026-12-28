@@ -77,18 +77,11 @@ private theorem suitable (w : Works D.env pt) : Suitable (dk D) (dbl X) (atPt pt
 
 end
 
-private theorem full (mg : Moment.Goal) [PP.Goal] : D.Full where
-  rev := h.rev
-  desk := h.desk
-  env := h.env
-  Q_iso := h.Q_iso
-  Q_gate := h.Q_gate
-  Q_stack := h.Q_stack
-  align_rel g _ _ p := h.align_rel g p
-  align_gate g _ _ p := h.align_gate g p
-  align_ten := h.align_ten
-  align_stack := h.align_stack
+end Laws
+
+public theorem api (mg : Moment.Goal) [PP.Goal] : API where
   realize := by
+    intro ι _ τ X Y D h
     have := h.env
     have := h.rev.env
     have := h.laws
@@ -96,12 +89,5 @@ private theorem full (mg : Moment.Goal) [PP.Goal] : D.Full where
     obtain ⟨V, _, _, _, py, v⟩ := PP.Goal.realizes D.rev.env
     obtain ⟨c, m, k⟩ := mg (h.suitable w) (h.rev.suitable v) h.squares
     exact ⟨W, l, t, r, pt, w, c, fun A L => m (row A L), k⟩
-
-end Laws
-
-public theorem api (mg : Moment.Goal) [PP.Goal] : API where
-  rev h := h.rev
-  isRank h := h.isRank
-  full h := h.full mg
 
 end OAI.NumberTheory.BSD.RADCOM.Moment.Glue
