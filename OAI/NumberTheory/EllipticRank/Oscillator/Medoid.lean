@@ -20,42 +20,37 @@ variable [Testable (Dice n)]
 
 @[legal] theorem legal_bill : Legal (bill (n:=n) (X:=X)) := by unfold bill; legal
 
+/-- Average over XOR shifts by exchanging the two averages and translating each row. -/
 private theorem shuffle {f : Dice n → Dice n → G.R} (lf : Legal f) :
     ravg (fun x => ravg (f x)) =
       ravg (fun z => ravg (fun x => f x (turn z x))) := by
-  let τ (p : Dice n ×ᵢ Dice n) := ipair (isnd p) (turn (ifst p) (isnd p))
-  have e : Function.Bijective τ := by
-    unfold τ Function.Bijective Function.Injective Function.Surjective
-    standardize
-    constructor
-    · rintro ⟨a,b⟩ ⟨c,d⟩ h
-      obtain ⟨rfl,g⟩ := Prod.mk.inj h
-      congr 1
-      funext i
-      simpa using congrFun g i
-    · rintro ⟨a,b⟩
-      exact ⟨⟨fun i => b i ^^ a i,a⟩,by simp⟩
-  have : Legal τ := by unfold τ; legal
-  let pne : Nonempty (Dice n ×ᵢ Dice n) := ⟨ipair blank blank⟩
-  have g := ravg_reindex τ this e (f:=fun p => f (ifst p) (isnd p)) (by legal)
-  rw [ravg_prod (I:=Dice n) (J:=Dice n) (by legal),ravg_prod (f:=fun p : Dice n ×ᵢ Dice n => f (ifst p) (isnd p)) (by legal)] at g
-  simpa [τ] using g.symm
+  symm
+  apply Eq.trans (reval_comm _ _ (by legal))
+  change (ravg fun x => ravg fun z => f x (turn z x)) = _
+  apply congrArg ravg
+  funext x
+  simp_rw [turn_comm _ x]
+  exact ravg_reindex (turn x) (by legal) (turn_inv x).bijective (by legal)
 
 theorem medoid (A : Row) (same : ∀ z, A.loss (A.roll (turn z)) = 0)
     {x} (best : ∀ y, bill A x ≤ bill A y) :
     A.Like (flat _ (A.val x)) := by
-  have rev (z) : (A.roll (turn z)).loss A = 0 := by
-    have v := volume_balance A (A.roll (turn z))
-    rw [same,roll_vol _ (turn_inv z).bijective] at v
-    exact (add_right_cancel v).symm
+  let leak x y := (A.val x).leak (A.val y)
+  have legal_leak : Legal leak := by
+    unfold leak
+    legal
+  have mean : ravg (fun x => ravg (leak x)) = 0 := by
+    rw [shuffle legal_leak]
+    change (ravg fun z => A.loss (A.roll (turn z))) = 0
+    simp [same]
+  -- The second half of the bill averages the same pairs in the opposite order.
   have zero : ravg (bill A) = 0 := by
     unfold bill
-    rw [ravg_add (I:=Dice n)] <;> try legal
-    simp only [loss,flat_val]
-    rw [shuffle (f:=fun x y => (A.val x).leak (A.val y)) (by legal),
-        shuffle (f:=fun x y => (A.val y).leak (A.val x)) (by legal)]
-    simp only [loss,roll_val] at same rev
-    simp [same,rev]
+    rw [ravg_add (I := Dice n) (by legal) (by legal)]
+    change ravg (fun x => ravg (leak x)) + ravg (fun y => ravg fun x => leak x y) = 0
+    have swap : ravg (fun x => ravg (leak x)) = ravg (fun y => ravg fun x => leak x y) :=
+      reval_comm _ _ legal_leak
+    rw [← swap, mean, add_zero]
   have b : bill A x ≤ 0 := by
     rw [← zero]
     exact (ravg_const (I:=Dice n) (bill A x)).symm.trans_le (lift_avg_le best)
