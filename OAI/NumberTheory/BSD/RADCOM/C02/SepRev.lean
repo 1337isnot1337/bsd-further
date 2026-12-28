@@ -23,16 +23,17 @@ def Request.dual (r : Request) : Request := {
   tests := fun i => { r.tests i with g := dualMixer (r.tests i).g }
 }
 
-theorem dual_transpose (D : ℕ) [NeZero D] : dualMixer (transpose D) = transpose D := by
+theorem dual_mark (r : Request) : dualMixer r.w.diagonal = r.w.diagonal := by
   unfold dualMixer
   apply LinearEquiv.toLinearMap_injective
   apply LinearMap.toMatrix'.injective
   rw [Slots.toMatrix'_dual]
   ext i j
   rw [Matrix.transpose_apply, LinearMap.toMatrix'_apply, LinearMap.toMatrix'_apply]
-  simp [transpose, Pi.single_apply, Prod.swap_eq_iff_eq_swap]
-  congr 1
-  exact propext (Prod.swap_eq_iff_eq_swap.symm.trans eq_comm)
+  change Permutations.phase _ * _ = Permutations.phase _ * _
+  by_cases e : i = j
+  · rw [e]
+  · simp [e, Ne.symm e]
 
 theorem StageSep.rev
     {P : Type} {ν : P → ℝ} {D₀ : ℕ → ℕ} {S : Stage ν} (h : StageSep D₀ S) (w : S.Windows)
@@ -42,8 +43,8 @@ theorem StageSep.rev
   refine ⟨A, revPt X, ?_, lo, h0, fun _ => hm.upper _, ?_⟩
   · change X ≤ shift 0 (- -20)
     simpa using hi
-  · change _ ≤ displ X _ (dualMixer (transpose r.dual.D))
-    rw [dual_transpose]
+  · change _ ≤ displ X _ (dualMixer r.w.diagonal)
+    rw [dual_mark]
     exact hm.lower
 
 end OAI.NumberTheory.BSD.RADCOM.Sep

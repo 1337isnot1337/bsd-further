@@ -20,7 +20,7 @@ variable {n g h D : ℕ}
 local notation "I" => Positions g h
 
 /-! `ptest`, `btest` are the two sign families we request small motion for.
-`rateA`, `rateB` check the sizes and corresponding bounds. -/
+`rate_le` checks their sizes and the corresponding bounds. -/
 
 abbrev ATests (g h : ℕ) := Select g h × Signs (Positions g h)
 abbrev Bits (g n : ℕ) := Fin g × Fin (nbits n)
@@ -34,39 +34,15 @@ def bit (s : Select g h) (i : Fin D) (j : Bits g n) : ZMod 2 := L.label i (j.1, 
 
 def btest (a : BTests g h n) (i : Fin D) : ZMod 2 := ∑ j, a.2 j * bit L a.1 i j
 
-theorem card_select (g h : ℕ) : Fintype.card (Select g h) ≤ 2 ^ Fintype.card (Slots g h) := by
-  simpa [Select, Slots, mul_comm g h, pow_mul] using
-    (Nat.pow_le_pow_left (Nat.lt_two_pow_self (n := h)).le g)
-
-theorem cardA (g h : ℕ) : Fintype.card (ATests g h) ≤ 2 ^ (5 * Fintype.card (Slots g h)) := by
-  unfold ATests
-  rw [Fintype.card_prod]
-  apply (Nat.mul_le_mul_right _ (card_select g h)).trans
-  simp [Signs, Positions, ZMod.card, count, ← pow_add]
-  exact Nat.pow_le_pow_right (by decide) (by omega)
-
-include L in
-theorem cardB : Fintype.card (BTests g h n) ≤ 2 ^ (9 * bits n * g) := by
-  unfold BTests
-  rw [Fintype.card_prod]
-  apply (Nat.mul_le_mul_right _ (card_select g h)).trans
-  rw [Fintype.card_fun, show Fintype.card (Bits g n) = g * nbits n by simp [Bits]]
-  simp [ZMod.card, Slots, nbits, ← pow_add]
-  refine Nat.pow_le_pow_right (by decide) ?_
-  calc
-    _ ≤ g * bits n + g * (8 * bits n) := Nat.add_le_add_right (Nat.mul_le_mul_left g L.bits_ge) _
-    _ = _ := by ring
-
-theorem rate_le
-    {k m N : ℕ}
-    (z b : ℕ)
-    (d : 2 ≤ D) (hd : D = 2 ^ N) (hk : 0 < k) (small : k ≤ 2 ^ m) (pos : 0 < z) (lo : b ≤ z)
-    (hi : z ≤ n) (mul : z * m ≤ b * N)
-    : k ≤ D ∧ z * rateSq D n k ≤ 1 + (b : ℝ) := by
-  constructor
-  · rw [hd]
-    exact small.trans (Nat.pow_le_pow_right (by decide)
-      (Nat.le_of_mul_le_mul_left (mul.trans (Nat.mul_le_mul_right _ lo)) pos))
+theorem rate_le {k m N : ℕ} (z b : ℕ) (d : 2 ≤ D) (hd : D = 2 ^ N) (hk : k = 2 ^ m)
+    (lo : 10 ^ 14 * b ≤ z) (hi : z ≤ n) (pos : 0 < b) (mul : z * m ≤ b * N) :
+    k ≤ D ∧ (∃ t : ℕ, k = 2 ^ t ∧ 10 ^ 14 * t ≤ N) ∧ z * rateSq D n k ≤ 1 + (b : ℝ) := by
+  have sm : 10 ^ 14 * m ≤ N := by
+    apply Nat.le_of_mul_le_mul_left _ pos
+    nlinarith only [Nat.mul_le_mul_right m lo, mul]
+  refine ⟨?_, ⟨m, hk, sm⟩, ?_⟩
+  · rw [hd, hk]
+    exact Nat.pow_le_pow_right (by decide) (by omega)
   unfold rateSq
   rw [mul_add]
   apply add_le_add
@@ -74,37 +50,10 @@ theorem rate_le
     exact (div_le_one (by positivity)).mpr (by exact_mod_cast hi.trans (Nat.le_succ n))
   · rw [← mul_div_assoc]
     apply (div_le_iff₀ (log_pos (by exact_mod_cast (show 1 < D from d)))).mpr
-    have a : log k ≤ log ((2 : ℝ) ^ m) := log_le_log (by positivity) (by exact_mod_cast small)
-    apply (mul_le_mul_of_nonneg_left a (Nat.cast_nonneg z)).trans
-    rw [hd]
+    rw [hd, hk]
     push_cast
     rw [log_pow, log_pow, ← mul_assoc, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast mul) (log_pos (by norm_num)).le
-
-section Rates
-
-variable [NeZero h]
-include L
-
-theorem rateA (d : 2 ≤ D)
-    : Fintype.card (ATests g h) ≤ D ∧ n * rateSq D n (Fintype.card (ATests g h)) ≤ 641 := by
-  have hn : 640 ≤ n := by have := L.plenty; have := L.large; omega
-  convert rate_le n 640 d L.rows Fintype.card_pos (cardA g h) (by omega) hn (le_refl n) ?_
-    using 1
-  · norm_num
-  · apply (Nat.mul_le_mul_right _ L.bits_lower).trans
-    exact le_of_eq (by ring)
-
-theorem rateB (d : 2 ≤ D)
-    : Fintype.card (BTests g h n) ≤ D ∧ h * rateSq D n (Fintype.card (BTests g h n)) ≤ 10 := by
-  have hh := L.large
-  have hn := L.plenty
-  convert rate_le h 9 d L.rows Fintype.card_pos (cardB L) (by omega) (by omega)
-    (show h ≤ n by omega) ?_ using 1
-  · norm_num
-  · simp [Slots]; exact le_of_eq (by ring)
-
-end Rates
 
 /-! `clean` softens for all selected event signs. Thus low deletion influence
 by the soft projection cost inequality. It gives the shift estimate first
@@ -231,15 +180,15 @@ theorem width_clean (nt : C.NoTwo) (cap : InCap (-0.5) 0.5 x) (a : Fin D → ZMo
 
 theorem avg_width_clean
     (nt : C.NoTwo) (cap : InCap (-0.5) 0.5 x)
-    (a : Fin D → ZMod 2) (large : 0.00005 ^ 2 * S.total.rk ≤ S.dispSign x a ^ 2)
+    (a : Fin D → ZMod 2) (large : 2e-11 ^ 2 * S.total.rk ≤ S.dispSign x a ^ 2)
     (small : h * (𝔼 j, S.dispSign x (btest L j) ^ 2) ≤ 10 * S.total.rk)
-    : S.total.rk / 10 ^ 10 ≤ 𝔼 s, S.width (clean L S x s) (signVec a) := by
+    : S.total.rk / 10 ^ 24 ≤ 𝔼 s, S.width (clean L S x s) (signVec a) := by
   have b := le_expect univ_nonempty (fun s _ => width_clean L S x nt cap a s)
   rw [expect_add_distrib, ← mul_expect, ← mul_expect, ← expect_product', univ_product_univ] at b
   let E := 𝔼 j, S.dispSign x (btest L j) ^ 2
-  have sm : 10 ^ 16 * E ≤ 10 * S.total.rk :=
+  have sm : 10 ^ 36 * E ≤ 10 * S.total.rk :=
     le_trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast L.large : (10 : ℝ) ^ 16 ≤ h)
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast L.large : (10 : ℝ) ^ 36 ≤ h)
         (expect_nonneg fun _ _ => sq_nonneg _))
       small
   change S.dispSign x a ^ 2 ≤ _ + 32 * E at b
@@ -296,7 +245,7 @@ theorem one_le_shiftRate (h : ℕ) [NeZero h] : 1 ≤ shiftRate h := by
 
 theorem select_candidate
     (nt : C.NoTwo) (pos : 0 < S.total.rk) (sx : Simple x) (cap : InCap (-0.5) 0.5 x)
-    (a : Fin D → ZMod 2) (large : 0.00005 ^ 2 * S.total.rk ≤ S.dispSign x a ^ 2)
+    (a : Fin D → ZMod 2) (large : 2e-11 ^ 2 * S.total.rk ≤ S.dispSign x a ^ 2)
     (sp : n * (𝔼 j, S.dispSign x (ptest L j) ^ 2) ≤ 1000 * S.total.rk)
     (sb : h * (𝔼 j, S.dispSign x (btest L j) ^ 2) ≤ 10 * S.total.rk)
     : ∃ s, (candidate L S x s).GoodSep (shiftRate h) (1 / clipRate h) n := by
@@ -318,31 +267,46 @@ theorem select_candidate
 variable [C.Linear ℚ] {D₀ : ℕ → ℕ}
 
 include L in
-theorem produce (sep : CatSep D₀ C) (big : D₀ n ≤ D) (d : 2 ≤ D)
+theorem produce (dy : ∃ j : ℕ, h = 2 ^ j) (sep : CatSep D₀ C) (big : D₀ n ≤ D) (d : 2 ≤ D)
     : ∃ Q : PermObj C (Fin D) I,
       Q.GoodSep (shiftRate h) (1 / clipRate h) n ∧ ∀ i, 0 < (Q.X.part i).rk := by
-  have nlarge : 1000 ≤ n := by have := L.large; have := L.plenty; omega
-  obtain ⟨cp, rp⟩ := rateA L d
-  obtain ⟨cb, rb⟩ := rateB L d
-  obtain ⟨A, x, one, sx, cap, sp, sb, a, large⟩ :=
-    three sep nlarge big d L.rows (ptest L) (btest L) cp cb
+  obtain ⟨j, rfl⟩ := dy
+  have large := L.large
+  have plenty := L.plenty
+  have ge : j ≤ 2 ^ j := Nat.lt_two_pow_self.le
+  obtain ⟨cp, spow, rp⟩ := rate_le (n := n) (k := Fintype.card (ATests g (2 ^ j)))
+    (m := j * g + 2 * count g (2 ^ j)) n 640 d L.rows
+    (by simp [ATests, Select, Signs, Positions, ZMod.card, pow_add, pow_mul, two_mul])
+    (by omega) le_rfl (by decide) (by
+      simp only [count, Slots, Fintype.card_prod, Fintype.card_fin]
+      nlinarith only [Nat.mul_le_mul_right (g * n) ge,
+        Nat.mul_le_mul_right (g * 2 ^ j) L.bits_lower])
+  obtain ⟨cb, bpow, rb⟩ := rate_le (n := n) (k := Fintype.card (BTests g (2 ^ j) n))
+    (m := j * g + g * nbits n) (2 ^ j) 9 d L.rows
+    (by simp [BTests, Bits, Select, ZMod.card, pow_add, pow_mul])
+    (by omega) (by omega) (by decide) (by
+      simp only [Slots, Fintype.card_prod, Fintype.card_fin, nbits]
+      nlinarith only [Nat.mul_le_mul_right (g * 2 ^ j) (ge.trans L.bits_ge)])
+  obtain ⟨A, x, one, sx, cap, sp, sb, a, moved⟩ :=
+    separate sep big d L.rows (ptest L) (btest L) cp cb spow bpow
   have part (i) : ((row A D).part i).rk = 1 := one
   have rk : (row A D).total.rk = D := by simp [Stack.rk_total, one]
   have pos : 0 < (row A D).total.rk := by
     rw [rk]
     exact_mod_cast (show 0 < D by omega)
-  rw [← rk] at large
-  refine (select_candidate L _ x (C.noTwo_of_linear ℚ) pos sx cap a large ?_ ?_).elim fun s good =>
+  rw [← rk] at moved
+  refine (select_candidate L _ x (C.noTwo_of_linear ℚ) pos sx cap a moved ?_ ?_).elim fun s good =>
     ⟨_, good, fun i => (part i).symm ▸ zero_lt_one⟩
   · refine (mul_le_mul_of_nonneg_left sp (Nat.cast_nonneg _)).trans ?_
     rw [rk, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right (rp.trans (by norm_num)) (Nat.cast_nonneg _)
   · refine (mul_le_mul_of_nonneg_left sb (Nat.cast_nonneg _)).trans ?_
     rw [rk, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right rb (Nat.cast_nonneg _)
+    exact mul_le_mul_of_nonneg_right (rb.trans (by norm_num)) (Nat.cast_nonneg _)
 
 public theorem hasPerm (sep : CatSep D₀ C) : HasPerm C := by
-  obtain ⟨h, hh⟩ : ∃ h : ℕ, 10 ^ 16 ≤ h := ⟨_, le_rfl⟩
+  let h := 2 ^ 128
+  have hh : 10 ^ 36 ≤ h := by norm_num [h]
   have : NeZero h := ⟨by omega⟩
   refine ⟨_, one_le_shiftRate h, 1 / clipRate h, one_div_pos.mpr (clipRate_pos h), ?_⟩
   filter_upwards [Filter.eventually_ge_atTop (64*h)] with n hn
@@ -354,7 +318,7 @@ public theorem hasPerm (sep : CatSep D₀ C) : HasPerm C := by
     count_pos g h,
     Fin D,
     inferInstance,
-    produce L sep (le_of_max_le_left d) (le_of_max_le_right d)
+    produce L ⟨128, rfl⟩ sep (le_of_max_le_left d) (le_of_max_le_right d)
   ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Permutations
