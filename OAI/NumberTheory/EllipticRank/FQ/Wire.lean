@@ -39,18 +39,10 @@ instance : z.knobs.Coherent where
   legal_pair := by legal
   legal_fst := by legal
   legal_snd := by legal
-  legal_inl := by legal
-  legal_inr := by legal
   legal_pi := by legal
   legal_tuple := by legal
   legal_eval := by legal
-  legal_diag := by legal
-  legal_single := by legal
   legal_subtotal := by legal
-  fst_inl := by intros; standardize; rfl
-  fst_inr := by intros; standardize; rfl
-  snd_inl := by intros; standardize; rfl
-  snd_inr := by intros; standardize; rfl
   sum_id := by
     intro a b
     standardize
@@ -59,13 +51,6 @@ instance : z.knobs.Coherent where
     simp
   fst_pair := by intros; standardize; rfl
   snd_pair := by intros; standardize; rfl
-  eval_diag := by
-    intro I ai a i
-    have sm : z.G.Small I := ai.size
-    obtain ⟨a,h⟩ := a
-    std_named [pw := z.packs (fun _ : I => ⟨a,h⟩)]
-    rcases pw with ⟨fin,rfl⟩
-    simp
   subtotal_empty := by
     intro I ai a
     have sm : z.G.Small I := ai.size
@@ -99,39 +84,6 @@ instance : z.knobs.Coherent where
     std_named [pw := z.packs (z.reg w h)] with he
     rcases pw with ⟨fin,rfl⟩
     simp
-  eval_single_self := by
-    intro I ai w i hw
-    have sm : z.G.Small I := ai.size
-    obtain ⟨w,h,rfl⟩ := z.unpack hw
-    std_named [pw := z.packs (z.reg w h)]
-    rcases pw with ⟨fin,rfl⟩
-    ext; simp
-  eval_single_of_ne := by
-    intro I ai w i j ne hw
-    have sm : z.G.Small I := ai.size
-    obtain ⟨w,h,rfl⟩ := z.unpack hw
-    std_named [pw := z.packs (z.reg w h)] with ne
-    rcases pw with ⟨fin,rfl⟩
-    ext; simp [ne]
-  codiag_single := by
-    intro I ai a i
-    have sm : z.G.Small I := ai.size
-    obtain ⟨a,h⟩ := a
-    std_named [pw := z.packs (fun _ : I => ⟨a,h⟩)]
-    rcases pw with ⟨fin,rfl⟩
-    let := Fintype.ofFinite I
-    ext; simp [finsum_eq_sum_of_fintype]
-  comp_codiag := by
-    intro I ai a b f
-    have sm : z.G.Small I := ai.size
-    obtain ⟨a,h⟩ := a
-    obtain ⟨b,k⟩ := b
-    std_named [pa := z.packs (fun _ : I => ⟨a,h⟩), pb := z.packs (fun _ : I => ⟨b,k⟩)]
-    rcases pa with ⟨fin,rfl⟩
-    rcases pb with ⟨_,rfl⟩
-    let := Fintype.ofFinite I
-    apply LinearMap.ext
-    intro x; simp [finsum_eq_sum_of_fintype]
 
 /-- The FQ shape wire signature. -/
 abbrev sig : HX.Sig z.G where

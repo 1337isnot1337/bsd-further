@@ -76,12 +76,14 @@ theorem sum_view {p : I → C.Pin s X.wire} {k : ∀ i, p i ∈ₕ X.num}
 @[simp] theorem fst_sum {z : I → (X ×ₕ Y).El s} (hz : Legal z := by legal) :
     (∑ₑ i, z i).fst = ∑ₑ i, (z i).fst := by
   obtain ⟨p,hp,k,rfl⟩ := lift_view hz
-  simp (disch := licit) [sum_view]
+  have e : (∑ₚ i, p i).fst = ∑ₚ i, (p i).fst := Pin.act_sum (f := Knobs.fst ..) k hp
+  simp (disch := licit) [sum_view, e]
 
 @[simp] theorem snd_sum {z : I → (X ×ₕ Y).El s} (hz : Legal z := by legal) :
     (∑ₑ i, z i).snd = ∑ₑ i, (z i).snd := by
   obtain ⟨p,hp,k,rfl⟩ := lift_view hz
-  simp (disch := licit) [sum_view]
+  have e : (∑ₚ i, p i).snd = ∑ₚ i, (p i).snd := Pin.act_sum (f := Knobs.snd ..) k hp
+  simp (disch := licit) [sum_view, e]
 
 end Obj.El
 
