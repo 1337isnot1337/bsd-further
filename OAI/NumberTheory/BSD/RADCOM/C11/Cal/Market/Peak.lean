@@ -27,9 +27,10 @@ structure State (m : Menu) (P : Lot → Time → Prop) (K a C : ℝ) (l : Lot) (
   safe : t B ≤ t A
   fourth (r) : l.fourth (test r) ≤ bound (t A) (slope a C)
 
+/-- Before rounding, only the two spots in mode `none` can have nonzero time. -/
 private structure Main (m : Menu) (P : Lot → Time → Prop) (K a C : ℝ) (l : Lot) (t : Time) : Prop
     extends State m P K a C l t where
-  second (i r) : l.gram i i (test r) (test r) ≤ bound (t A) C
+  unspent (r b) : t (some r, b) = 0
 
 variable {m : Menu} {P : Lot → Time → Prop} {K a C : ℝ} {l : Lot} {t : Time}
 
@@ -110,13 +111,23 @@ private theorem bound_grow {x y p} (hn : 0 ≤ C) (hy : x + p / 2 ≤ y)
     _ = bound (x + p / 2) C := by unfold bound; ring
     _ ≤ _ := bound_mono hy hn
 
+-- The Gram identity has only two terms before rounding. Each time is at most t A.
+private theorem Main.second (u : Main m P K a C l t) {δ} (hb : m.Bounds C δ)
+    (hn : 0 ≤ C) (i r) : l.gram i i (test r) (test r) ≤ bound (t A) C := by
+  rw [u.gram, bill, Fintype.sum_prod_type, Fintype.sum_option]
+  simp only [u.unspent, zero_mul, Finset.sum_const_zero, add_zero]
+  rw [Fintype.sum_bool, bound, two_mul, add_mul]
+  exact add_le_add
+    (mul_le_mul_of_nonneg_left (hb.upper true i r) (u.nonneg A))
+    (mul_le_mul_of_nonneg u.safe (hb.upper false i r) (u.nonneg B) hn)
+
 private theorem Main.grow
     (u : Main m P K a C l t) (hop : m.Open P) (hm : m.Valid)
     {δ} (hb : m.Bounds C δ)
     (ha : 0 < a) (hn : 0 ≤ C) (large : side a C ≤ K)
     {d q} (size : Size m d q) (hd : d ≤ 1) (room : t A + d ≤ a)
     : ∃ l' t', Main m P K a C l' t' ∧ t A + (q : ℝ) ^ 4 / 2 ≤ t' A := by
-  have gm (i r) := (u.second i r).trans (bound_mono u.cap hn)
+  have gm (i r) := (u.second hb hn i r).trans (bound_mono u.cap hn)
   obtain ⟨b, inside, lo, hi, bias⟩ := active u.valid (bound_nonneg ha hn) (gm true) large hd
   obtain ⟨l', u', adds⟩ := u.step hm hop size none b (fun o h r _ => inside o h r)
   let t' := l.pay t (fun o => (none, b o)) q
@@ -134,11 +145,8 @@ private theorem Main.grow
     rw [slope, ← mul_assoc]
     exact mul_le_mul_of_nonneg_left
       (add_le_add (mul_le_mul_of_nonneg_left (gm false _) (by norm_num)) le_rfl) (mul_nonneg pos hn)
-  · intro i r
-    rw [adds.gram hm]
-    refine le_trans (add_le_add (u.second i r) ?_) (bound_grow hn gain)
-    exact mul_le_mul_of_nonneg_left
-      ((u.valid.mono fun _ => hb.upper _ _ _).trans (u.valid.const C).le) pos
+  · intro r j
+    simp [t', Lot.pay, u.unspent, u.valid.const]
 
 theorem reach
     (hop : m.Open P) (hm : m.Valid)
@@ -148,9 +156,7 @@ theorem reach
     : ∃ l t, State m P K a C l t ∧ a - ε ≤ t A := by
   have ne : ∃ l t, Main m P K a C l t := by
     obtain ⟨l, u, w⟩ := start hop hK
-    refine ⟨l, 0, ⟨u, ha.le, le_rfl, fun r => by simp [w, bound]⟩, ?_⟩
-    intros
-    simp [u.gram, bill, bound]
+    exact ⟨l, 0, ⟨u, ha.le, le_rfl, fun r => by simp [w, bound]⟩, fun _ _ => rfl⟩
   obtain ⟨q, size⟩ := small m (lt_min he zero_lt_one)
   have pos : 0 < (q : ℝ) ^ 4 / 2 := by have := size.pos; positivity
   obtain ⟨l, t, s, top⟩ := best _ ne (fun _ t => t A) (fun _ _ h => h.cap) pos
