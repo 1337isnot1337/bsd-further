@@ -49,34 +49,28 @@ theorem sat (z x y : K) (h : x + y = z)
     : rZ.obs z &&& rX.obs x &&& rY.obs y &&& rG.obs (log x - (log z - 1))
         &&& rH.obs (log y - (log z - 1)) &&& rS.obs (z * (x - y))
       ≠ 0 := by
-  unfold Row.obs
-  rcases lt_trichotomy 0 z with hz | hz | hz
-  · rw [ite_eq_left hz]
-    rcases lt_or_ge x y with a | a
-    · obtain ⟨p, q⟩ := gap_pos (x := y) hz (by linarith)
-      have ht := mul_neg_of_pos_of_neg hz (sub_neg.mpr a)
-      rw [ite_eq_right ht.not_gt, ite_eq_left ht]
-      rw [ite_eq_left p, ite_eq_left q]
-      split_ifs <;> decide
-    · obtain ⟨p, q⟩ := gap_pos (x := x) hz (by linarith)
-      have ht := mul_nonneg hz.le (sub_nonneg.mpr a)
-      rw [ite_eq_right ht.not_gt]
-      rw [ite_eq_left p, ite_eq_left q]
-      split_ifs <;> decide
-  · rw [← hz, zero_mul, ite_eq_right (lt_irrefl _), ite_eq_right (lt_irrefl _)]
-    split_ifs <;> decide
-  rw [ite_eq_right hz.not_gt, ite_eq_left hz]
-  rcases lt_or_ge y x with a | a
-  · obtain ⟨p, q⟩ := gap_neg (x := y) hz (by linarith)
-    have ht := mul_neg_of_neg_of_pos hz (sub_pos.mpr a)
-    rw [ite_eq_right ht.not_gt, ite_eq_left ht]
-    rw [ite_eq_right p.not_gt, ite_eq_left p, ite_eq_left q]
-    split_ifs <;> decide
-  · obtain ⟨p, q⟩ := gap_neg (x := x) hz (by linarith)
-    have ht := mul_nonneg_of_nonpos_of_nonpos hz.le (sub_nonpos.mpr a)
-    rw [ite_eq_right ht.not_gt]
-    rw [ite_eq_right p.not_gt, ite_eq_left p, ite_eq_left q]
-    split_ifs <;> decide
+  simp only [Row.obs, rZ, rX, rY, rG, rH, rS]
+  by_cases hz : z = 0
+  · simp only [hz, zero_mul, lt_self_iff_false, ↓reduceIte]
+    split_ifs
+    all_goals decide
+  -- The selector picks the larger summand for positive z and the smaller
+  -- summand for negative z. Its magnitude is at least half the magnitude of z.
+  have winner (a b : K) (sum : a + b = z) (sel : 0 ≤ z * (a - b)) :
+      (0 < z ∧ 0 < a ∧ 0 < log a - (log z - 1)) ∨
+      (z < 0 ∧ a < 0 ∧ 0 < log a - (log z - 1)) := by
+    rcases lt_or_gt_of_ne hz with hn | hp
+    · have hab := nonpos_of_mul_nonneg_right sel hn
+      exact Or.inr ⟨hn, gap_neg hn (by linarith only [sum, hab])⟩
+    · have hab := nonneg_of_mul_nonneg_right sel hp
+      exact Or.inl ⟨hp, gap_pos hp (by linarith only [sum, hab])⟩
+  by_cases hs : z * (x - y) < 0
+  · have hy := winner y x ((add_comm y x).trans h) (by
+      rw [← neg_sub x y, mul_neg]
+      exact neg_nonneg.mpr hs.le)
+    grind only
+  · have hx := winner x y h (le_of_not_gt hs)
+    grind only
 
 theorem conflict
     (z x y l m n d g h e sel : K)
