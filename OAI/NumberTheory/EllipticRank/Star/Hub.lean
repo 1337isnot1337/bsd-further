@@ -101,9 +101,9 @@ instance : MetricSpace (Hub ρ) where
       sub_le_iff_le_add.mp ((le_abs_self _).trans (abs_le_dist a b))
     by_cases h : x.dir = y.dir
     · have f : y.dir ≠ z.dir := h ▸ hz
-      rw [dist_eq y z, if_neg f, ← add_assoc]
+      rw [dist_eq y z, ite_eq_right f, ← add_assoc]
       exact add_le_add (radial x y) le_rfl
-    · rw [dist_eq x y, if_neg h, add_assoc, add_comm y.radius, dist_swap y z]
+    · rw [dist_eq x y, ite_eq_right h, add_assoc, add_comm y.radius, dist_swap y z]
       exact add_le_add le_rfl (radial z y)
   eq_of_dist_eq_zero {x y} := by
     rw [dist_eq]
