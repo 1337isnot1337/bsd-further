@@ -51,7 +51,7 @@ structure Grid.Good (L : Grid s B) : Prop where
   r_lt : L.r < 1
   trim : 1-s.q ≤ L.r ^ dim ι
   yield : 0 < Nat.card B.J →
-    (1 - 200*s.q) * Nat.card B.I ≤ (L.H * (L.V : ℝ)) ^ s.axes.card * L.l
+    (1 - 27*s.q) * Nat.card B.I ≤ (L.H * (L.V : ℝ)) ^ s.axes.card * L.l
   size : Nat.card B.J ≤ s.q^2 * L.l
   rows : 0 < Nat.card B.J → (1+B.load)*L.l ≤ L.m
 
@@ -76,9 +76,9 @@ lemma round {D F X Y q b : ℝ} {J : ℕ}
     (hD : 0 < D) (hF : 0 < F) (hX : 0 ≤ X) (hY : 0 ≤ Y)
     (hb : 0 ≤ b)
     (hx : J*D ≤ q^3*X)
-    (hy : 0 < J → (1-50*q)*(1+b)*(X/D) ≤ Y/F) :
+    (hy : 0 < J → (1-25*q)*(1+b)*(X/D) ≤ Y/F) :
     ∃ l m : ℕ, D*l ≤ X ∧ F*m ≤ Y ∧
-      (0 < J → (1-200*q)*X ≤ D*l) ∧
+      (0 < J → (1-27*q)*X ≤ D*l) ∧
       J ≤ q^2*l ∧
       (0 < J → (1+b)*l ≤ m) := by
   rcases J.eq_zero_or_pos with rfl | hJ
@@ -87,56 +87,52 @@ lemma round {D F X Y q b : ℝ} {J : ℕ}
   rw [← le_div_iff₀ hD,mul_div_assoc] at hx
   simp_rw [← div_le_iff₀' hD,← le_div_iff₀' hD,← le_div_iff₀' hF,mul_div_assoc]
   generalize X/D = x, Y/F = y at *
-  refine ⟨⌊(1-100*q)*x⌋₊,⌊y⌋₊,?_⟩
+  let l := ⌊(1-26*q)*x⌋₊
   have : 1 ≤ q*x := by cash
-  simp only [hJ,true_implies]
-  refine ⟨?_,?_,?_,?_,?_⟩
-  · cash
-  · cash
-  · cash
-  · cash
-  · cash
+  refine ⟨l,⌈(1+b)*l⌉₊,?_,?_,fun _ => ?_,?_,fun _ => Nat.le_ceil _⟩
+  · cash unfold [l]
+  · cash [Nat.ceil_lt_add_one (show 0 ≤ (1+b)*l by positivity)] unfold [l]
+  · cash unfold [l]
+  · cash unfold [l]
 
 lemma columns {P q D X J : ℝ}
     (hq : 0 < q) (hP : 1 ≤ P) (hbig : 1/q ≤ P)
-    (hD : D ≤ P^100) (hJ : 0 ≤ J)
-    (h : P^200 * J * 1 ≤ X) :
+    (hD : D ≤ P^60) (hJ : 0 ≤ J)
+    (h : P^64 * J * 1 ≤ X) :
     J*D ≤ q^3*X := by
   rw [mul_one] at h
   calc
-    _ ≤ (P*q)^3*(P^100*J) := by
-      rw [mul_comm (P^100)]
+    _ ≤ (P*q)^3*(P^60*J) := by
+      rw [mul_comm (P^60)]
       refine (mul_le_mul_of_nonneg_left hD hJ).trans ?_
       exact le_mul_of_one_le_left (by positivity) (one_le_pow₀ ((div_le_iff₀ hq).mp hbig))
-    _ = q^3 * (P^103 * J) := by ring
+    _ = q^3 * (P^63 * J) := by ring
     _ ≤ q^3 * X := mul_le_mul_of_nonneg_left (le_trans (by gcongr; norm_num) h)
       (by positivity)
 
 lemma fraction {q T d f : ℝ} {n : ℕ}
     (hq : 0 < q) (hq' : q ≤ 1/10^6)
     (hf : 0 < f) (hn : n ≤ 12)
-    (h : (1 - 3*q)*f ≤ T*d) :
-    (1 - 50*q)*f^n ≤ (1-q)*T^n*d^n := by
-  have nstep : 1 - 36*q ≤ (1-3*q)^n := by
-    rw [sub_eq_add_neg 1 (3*q)]
+    (h : (1 - 2*q)*f ≤ T*d) :
+    (1 - 25*q)*f^n ≤ (1-q)*T^n*d^n := by
+  have nstep : 1 - 24*q ≤ (1-2*q)^n := by
+    rw [sub_eq_add_neg 1 (2*q)]
     exact le_trans (by cash) (one_add_mul_le_pow (by linarith) n)
   rw [mul_assoc, ← mul_pow]
   calc
-    _ ≤ ((1-q)*(1-3*q)^n)*f^n := mul_le_mul_of_nonneg_right (by cash) (by positivity)
+    _ ≤ ((1-q)*(1-2*q)^n)*f^n := mul_le_mul_of_nonneg_right (by cash) (by positivity)
     _ ≤ (1-q)*(T*d)^n := by
       rw [mul_assoc, ← mul_pow]
-      have hq1 : 0 ≤ 1-q := by cash
-      have hq3 : 0 ≤ 1-3*q := by cash
-      gcongr
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by cash) h _) (by cash)
 
 lemma rows {q D F X Y b T : ℝ} (hD : 0 < D) (hF : 0 < F)
     (hx : 0 ≤ X) (hb : 0 ≤ b)
-    (e : (1-50*q)*F ≤ (1-q)*T*D)
+    (e : (1-25*q)*F ≤ (1-q)*T*D)
     (h : (1-q)*X*T*(1+b) ≤ Y) :
-    (1-50*q)*(1+b)*(X/D) ≤ Y/F := by
+    (1-25*q)*(1+b)*(X/D) ≤ Y/F := by
   rw [← mul_div_assoc, div_le_div_iff₀ hD hF]
   calc
-    _ = ((1-50*q)*F)*(X*(1+b)) := by ring
+    _ = ((1-25*q)*F)*(X*(1+b)) := by ring
     _ ≤ ((1-q)*T*D)*(X*(1+b)) := by gcongr
     _ = ((1-q)*X*T*(1+b))*D := by ring
     _ ≤ Y*D := by gcongr
