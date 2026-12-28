@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
 
 @[expose] public section
@@ -83,14 +84,10 @@ def reduce (h : ℝ) (A : W.C.Ob) : W.C.Arr := v.tapeProj h * A.id
 /-- Shorten at the low end. For k ≤ h, projects reduction h to reduction k. -/
 def down (h k : ℝ) (A : W.C.Ob) : W.C.Arr := v.reduce k (v.red h A)
 
-/-- Include at the low end, h ≤ k. From shift (h-k) of
-reduction h, to reduction k. -/
+/-- For `0 ≤ h ≤ k`, include the `(h-k)`-shift of reduction `h` into reduction `k`.
+Factor the incoming map followed by reduction through the shifted quotient. -/
 def up (h k : ℝ) (A : W.C.Ob) : W.C.Arr :=
-  have : Nonempty W.C.Arr := ⟨A.id⟩
-  Classical.epsilon fun f =>
-    (f :ₒ v.shift (h-k) (v.red h A) ⟶ v.red k A) ∧
-    f ⊚ v.shiftArr (h-k) (v.reduce h A) =
-      v.reduce k A ⊚ v.incoming (k-h) A
+  (v.reduce k A ⊚ v.incoming (k - h) A).outOf (v.shiftArr (h - k) (v.reduce h A))
 
 /-! ## Windows as shifts of reductions -/
 

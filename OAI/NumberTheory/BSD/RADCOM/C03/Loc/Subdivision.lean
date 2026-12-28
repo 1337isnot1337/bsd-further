@@ -81,39 +81,35 @@ convenient typing and tensor identities.
 
 variable (h k)
 
+private theorem map_incoming_power {h k} (p : 0 ≤ h) (le : h ≤ k) (A) :
+    (v.incoming (k - h) A).map (v.shiftCut (h - k) (v.power h A)) = v.power k A := by
+  rw [← neg_sub k h, power, shiftCut_im, ← im_comp,
+    ← v.incoming_add (sub_nonneg.mpr le) p, sub_add_cancel, power]
+
 private theorem up_ker (A) :
     (v.shiftArr (h-k) (v.reduce h A)).ker ≤
       (v.reduce k A ⊚ v.incoming (k-h) A).ker := by
   rw [← v.shiftCut_ker, ker_reduce]
-  rcases lt_or_ge h 0 with n|p
+  rcases lt_or_ge h 0 with n | p
   · rw [v.power_of_neg n, shiftCut_bot]
     exact bot_le
-  have d : -(k-h) = h-k := neg_sub ..
-  rwₒ [ker_comp, ker_reduce, ← map_le_iff_le_comap, ← d,
-      v.map_incoming_shift _ (v.power_le ..)]
-  rcases lt_or_ge k h with n|le
-  · rw [v.power_of_neg (sub_neg.mpr n), Cut.bot_mul_cut]
+  have d : -(k - h) = h - k := neg_sub ..
+  rwₒ [ker_comp, ker_reduce, ← map_le_iff_le_comap]
+  rcases lt_or_ge k h with n | le
+  · rw [v.incoming_of_neg (sub_neg.mpr n), map_zero_arr]
     exact bot_le
-  rw [← v.power_add (sub_nonneg.mpr le) p, sub_add_cancel]
+  exact (v.map_incoming_power p le A).le
 
 omit [W.Strict] in
 @[wt] theorem epi_shiftArr_of_epi {f : W.C.Arr} (e : f.Epi) :
     (v.shiftArr h f).Epi := (v.epi_shiftArr h).mpr e
 
-private theorem up_rule (A) :
-    (v.up h k A :ₒ v.shift (h-k) (v.red h A) ⟶ v.red k A) ∧
-      v.up h k A ⊚ v.shiftArr (h-k) (v.reduce h A) =
-        v.reduce k A ⊚ v.incoming (k-h) A := by
-  have d : -(k-h) = h-k := neg_sub ..
-  unfold up
-  exact Classical.epsilon_spec (show ∃ f,
-      (f :ₒ v.shift (h-k) (v.red h A) ⟶ v.red k A) ∧
-      f ⊚ v.shiftArr (h-k) (v.reduce h A) =
-        v.reduce k A ⊚ v.incoming (k-h) A from
-    ⟨_, by wt, outOf_comp (by wt) (by wt) (v.up_ker ..)⟩)
-
 theorem up_on (A) :
-    v.up h k A :ₒ v.shift (h-k) (v.red h A) ⟶ v.red k A := (up_rule ..).1
+    v.up h k A :ₒ v.shift (h-k) (v.red h A) ⟶ v.red k A := by
+  unfold up
+  constructor
+  · rw [src_outOf, tgt_shiftArr, tgt_reduce]
+  · rw [tgt_outOf, tgt_comp, tgt_reduce]
 
 @[simp, wt] theorem src_up (A) :
     (v.up h k A).src = v.shift (h-k) (v.red h A) := (up_on ..).src
@@ -123,7 +119,9 @@ theorem up_on (A) :
 
 theorem up_reduce (A) :
     v.up h k A ⊚ v.shiftArr (h-k) (v.reduce h A) =
-      v.reduce k A ⊚ v.incoming (k-h) A := (up_rule ..).2
+      v.reduce k A ⊚ v.incoming (k-h) A := by
+  have d : -(k - h) = h - k := neg_sub ..
+  exact outOf_comp (by wt) (by wt) (v.up_ker h k A)
 
 theorem up_redArr (hf : f :ₒ A ⟶ B) :
     v.up h k B ⊚ v.shiftArr (h-k) (v.redArr h f) =
@@ -171,16 +169,12 @@ theorem exact_up_down (p : 0 ≤ h) (le : h ≤ k) (A) :
 
 @[wt] theorem mono_up (p : 0 ≤ h) (le : h ≤ k) (a : W.Bundle A) :
     (v.up h k A).Mono := by
-  have ti := v.tor_red p A
-  have t : W.Tor (v.up h k A).src := by wt
-  by_contra n
-  have pos := W.charge_pos (ker_le_full _) (t.cut (ker_le_full _)) n
-  have e := W.d_epi_eq (v.down_on (sub_nonneg.mpr le) (sub_le_self _ p) A) (v.epi_down ..)
-  rw [← (v.exact_up_down p le A).eq, W.charge.im,
-    v.d_red (p.trans le) a, v.d_red (sub_nonneg.mpr le) a] at e
-  have f := W.charge.arr_add_ker (v.up h k A)
-  rw [src_up, W.charge_obj, ti.d_shift, v.d_red p a] at f
-  linarith only [e, f, pos]
+  have d : -(k - h) = h - k := neg_sub ..
+  -- Pull the power at k back along the monic incoming map.
+  unfold up
+  refine mono_outOf (by wt) (by wt) ?_
+  rwₒ [ker_comp, ker_reduce, ← shiftCut_ker, ker_reduce, ← v.map_incoming_power p le,
+    (v.mono_incoming (sub_nonneg.mpr le) a).comap_map]
 
 theorem shortExact_up_down (p : 0 ≤ h) (le : h ≤ k) (a : W.Bundle A) :
     ShortExact (v.up h k A) (v.down k (k-h) A) :=
