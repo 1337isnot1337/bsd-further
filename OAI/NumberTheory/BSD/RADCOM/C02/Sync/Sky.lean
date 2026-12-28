@@ -186,7 +186,6 @@ instance : Blocks (sky W) where
     Blocks.perm_stack I J e (fun i => atTime t (x i))
   fuse_stack I J {_} x := sky_ext fun t =>
     Blocks.fuse_stack I J (fun i j => atTime t (x i j))
-  mix_id I {_} x := sky_ext fun t => Blocks.mix_id I (atTime t x)
   mix_trans I {_} g h x := sky_ext fun t => Blocks.mix_trans I g h (atTime t x)
   mix_inf I {_} g x y := (((seen x).inf (seen y)).mix I g).eq
     (((seen x).mix I g).inf ((seen y).mix I g)) (fun _ => Blocks.mix_inf ..)
