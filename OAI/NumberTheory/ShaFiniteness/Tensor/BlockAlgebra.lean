@@ -102,13 +102,20 @@ lemma interchange (h : Disjoint A B)
   cadd_interchange (S.rotates h hx hx' hy) (S.rotates h hx hx' hy')
     (S.rotates h.symm hy hy' hx) (S.rotates h.symm hy hy' (hx.cadd hx'))
 
+lemma size_sq_rect (h : Disjoint A B) (hx : S.On A x) (hy : S.On B y) :
+    size (cadd x y) ^ 2 = size x ^ 2 + size y ^ 2 + 2 * (len x * len y) := by
+  rw [size_sq_cadd, S.pair_eq h hx hy]
+
 lemma pair_rect (h : Disjoint A B)
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :
     pair (cadd x y) (cadd x' y') =
       pair x x' + pair y y' + len x * len y' + len y * len x' := by
-  rw [pair_cadd_cadd (S.rotates h hx hx' hy) (S.rotates h hx hx' hy')
-      (S.rotates h.symm hy hy' hx) (S.rotates h.symm hy hy' (hx.cadd hx')),
-    S.pair_eq h hx hy', S.pair_eq h.symm hy hx']
+  -- Polarize by expanding the squared size of the same sum in both orders.
+  have e := congrArg (fun z => size z ^ 2) (S.interchange h hx hy hx' hy')
+  rw [size_sq_cadd, S.size_sq_rect h hx hy, S.size_sq_rect h hx' hy',
+    S.size_sq_rect h (hx.cadd hx') (hy.cadd hy'), size_sq_cadd, size_sq_cadd,
+    len_cadd, len_cadd] at e
+  linear_combination e / 2
 
 /-- Squared distances add if the two flags in the first block have the same mean.
 No hypothesis on the means of the second block. -/
@@ -116,9 +123,8 @@ lemma dist_sq_add (h : Disjoint A B)
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y')
     (hxx' : len x = len x') :
     dist (cadd x y) (cadd x' y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 := by
-  rw [dist_sq_eq, dist_sq_eq, dist_sq_eq,
-    S.pair_rect h hx hy hx' hy', size_sq_cadd, size_sq_cadd,
-    S.pair_eq h hx hy, S.pair_eq h hx' hy', hxx']
+  rw [dist_sq_eq, dist_sq_eq, dist_sq_eq, S.size_sq_rect h hx hy,
+    S.size_sq_rect h hx' hy', S.pair_rect h hx hy hx' hy', hxx']
   ring
 
 lemma chord_add (h : Disjoint A B)
