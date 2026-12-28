@@ -105,85 +105,80 @@ theorem origin (hg : IsCanonical L g) (v : Abs r) : g.weight v 0 = 1 := by
   rw [← pow_add, mul_one]
   exact h
 
-variable [X.ProperConnected]
+open Line in
+/-- Use a rigidified unit as a frame and give it norm one. -/
+private theorem exists_rigid (hs : s ∈ L.sects) (u : IsUnit s) (e : s (0 : X (LR.self KB)) = 1) :
+    ∃ k, IsCanonical L k ∧ ∀ {r} (v : Abs r) x, v.abs (s x) * k.weight v x = 1 := by
+  obtain ⟨t, ht⟩ := u.exists_right_inv
+  have ut : IsUnit t := IsUnit.of_mul_eq_one _ ((mul_comm ..).trans ht)
+  have et : t (0 : X (LR.self KB)) = 1 := by
+    rw [Gauge.IsCanonical.recip ht, e]
+    exact inv_one
+  let k : Gauge X := fun _ v x => Real.log (v.abs (t x))
+  have hk {r} (v : Abs r) x : k.weight v x = v.abs (t x) :=
+    Real.exp_log (v.abs.pos ((ut.map (Fn.eval x)).ne_zero))
+  have h1 {r} (v : Abs r) x : v.abs (s x) * k.weight v x = 1 := by
+    rw [hk, ← map_mul, ← Fn.mul_apply, ht, Fn.one_apply, map_one]
+  have u₂ := u.pow 2
+  refine ⟨k, ⟨?_, ?_⟩, h1⟩
+  · apply Gauge.Tame.pencil
+    refine
+      ⟨Line.pow_mem hs 2, Line.pow_mem hs 2, fun _ x => .inl (u₂.map (Fn.eval x)), 1, by decide, ?_⟩
+    intro r v x
+    rw [max_self, Fn.pow_apply, map_pow, ← mul_pow, h1]
+    simp
 
-private theorem agree
-    (hs : s ∈ L.sects) (ht : t ∈ L.sects) (ut : IsUnit t) (e : s (0 : X (LR.self KB)) = t 0)
-    (x : X (LR.self KB))
-    : s x = t x := by
-  obtain ⟨u, hu⟩ := ut.exists_right_inv
-  have h := Line.mul_mem hs (Line.inv_mem_of_mul ht hu)
-  rw [add_neg_cancel, Line.mem_zero] at h
-  have h' := reg_const h x 0
-  rw [Fn.mul_apply, Fn.mul_apply, e, ← Fn.mul_apply t, hu, Fn.one_apply] at h'
-  have hu' := congrArg (fun z : X.Fn => z x) hu
-  change t x * u x = 1 at hu'
-  exact (IsUnit.of_mul_eq_one _ ((mul_comm ..).trans hu')).mul_right_cancel (h'.trans hu'.symm)
+  · refine
+      ⟨s ^ 8 * (2 • 𝟙 X).comap (t ^ 2), ?_, (u.pow _).mul ((ut.pow _).map _), by simp [e, et], ?_⟩
+    · rw [sub_eq_add_neg, ← pull_neg, ← smul_neg]
+      exact Line.mul_mem (pow_mem hs _) (comap_mem _ _ (pow_mem (inv_mem_of_mul hs ht) _))
+    · intro r v x
+      rw [Fn.mul_apply, Fn.pow_apply, Hom.comap_apply, Hom.nsmul_apply, Space.id_apply,
+        Fn.pow_apply, map_mul, map_pow, map_pow, mul_right_comm, ← mul_pow, h1, one_pow, one_mul,
+        hk]
 
-private theorem unit_double
-    (hg : IsCanonical L g) (hs : s ∈ L.sects) (u : IsUnit s) (e : s (0 : X (LR.self KB)) = 1)
-    (v : Abs r) (x : X (LR.self KB))
-    : (v.abs (s x) * g.weight v x) ^ 4 = v.abs (s (2 • x)) * g.weight v (2 • x) := by
+variable [X.ProperConnected] [X.ValProper]
+
+/-- On the zero line the logarithmic weight quadruples under doubling.
+Its finite supremum is therefore at most a quarter of itself. -/
+private theorem nonpos (hg : IsCanonical (0 : Line X) g) (v : Abs r) (x : X (LR.self KB)) :
+    g r v x ≤ 0 := by
+  obtain ⟨N, hN, bound⟩ := hg.tame.bound Line.one_mem
+  have hb : BddAbove (Set.range (g r v)) := by
+    refine ⟨Real.log (kCost r N), ?_⟩
+    rintro _ ⟨y, rfl⟩
+    rw [Real.le_log_iff_exp_le (kCost_pos r hN)]
+    simpa only [Fn.one_apply, map_one, one_mul, weight] using bound v y
   obtain ⟨d, hd, -, ed, wd⟩ := hg.double
-  have hd' := Line.mul_mem hd (Line.comap_mem _ (2 • 𝟙 X) (Line.pow_mem hs 2))
-  rw [sub_add_cancel] at hd'
-  have ha := agree hd' (Line.pow_mem hs 8) (u.pow _) (by simp [ed, e]) x
-  rw [Fn.mul_apply, Hom.comap_apply, Hom.nsmul_apply, Space.id_apply, Fn.pow_apply, Fn.pow_apply]
-    at ha
-  have h0 (y) := mul_nonneg (v.abs.nonneg (s y)) (g.pos v y).le
-  apply (pow_left_inj₀ (pow_nonneg (h0 x) _) (h0 _) (n := 2) (by decide)).mp
-  rw [← pow_mul, show 4 * 2 = 8 from rfl, mul_pow, ← map_pow, ← ha, map_mul, map_pow,
-    mul_comm (v.abs (d x)), mul_assoc, wd, ← mul_pow]
+  rw [smul_zero, smul_zero, Line.pull_zero, sub_zero, Line.mem_zero] at hd
+  let B := ⨆ y, g r v y
+  have hB : B ≤ B / 4 := by
+    apply ciSup_le
+    intro y
+    have eq := wd v y
+    rw [reg_const hd y 0, ed, map_one, one_mul, weight, weight, ← Real.exp_nat_mul,
+      ← Real.exp_nat_mul, Real.exp_eq_exp] at eq
+    norm_num at eq
+    have upper : g r v (2 • y) ≤ B := le_ciSup hb _
+    linarith only [eq, upper]
+  exact (le_ciSup hb x).trans (show B ≤ 0 by linarith only [hB])
 
-private theorem le_one_of_quartic
-    {α : Type} (w : α → ℝ) (d : α → α) (hd : ∀ x, (w x) ^ 4 = w (d x))
-    {B : ℝ} (hb : ∀ x, w x ≤ B)
-    (x : α)
-    : w x ≤ 1 := by
-  by_contra! h
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt B h
-  obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt n (show 1 < 4 by decide)
-  have hpow (i : ℕ) : (w x) ^ (4 ^ i) = w (d^[i] x) := by
-    induction i with
-    | zero => simp
-    | succ i ih => rw [pow_succ, pow_mul, ih, hd, Function.iterate_succ_apply']
-  exact (hn.trans (pow_lt_pow_right₀ h hm)).not_ge ((hpow m).trans_le (hb _))
-
-variable [X.ValProper]
-
-private theorem unit_le
-    (hg : IsCanonical L g) (hs : s ∈ L.sects) (u : IsUnit s) (e : s (0 : X (LR.self KB)) = 1)
-    (v : Abs r) (x : X (LR.self KB))
-    : v.abs (s x) * g.weight v x ≤ 1 := by
-  obtain ⟨N, -, h⟩ := hg.tame.bound hs
-  exact le_one_of_quartic
-    (fun y => v.abs (s y) * g.weight v y)
-    (fun y => 2 • y)
-    (hg.unit_double hs u e v) (h v) x
+theorem unique (hg : IsCanonical L g) (hh : IsCanonical L h) : g = h := by
+  have le {a b : Gauge X} (ha : IsCanonical L a) (hb : IsCanonical L b)
+      (r : RP) (v : Abs r) (x : X (LR.self KB)) : a r v x ≤ b r v x := by
+    have diff := ha.sub hb
+    rw [sub_self] at diff
+    exact sub_nonpos.mp (diff.nonpos v x)
+  exact funext fun r => funext fun v => funext fun x => (le hg hh r v x).antisymm (le hh hg r v x)
 
 /-- Any rigidified unit section has norm identically one. -/
 theorem unit
     (hg : IsCanonical L g) (hs : s ∈ L.sects) (u : IsUnit s) (e : s (0 : X (LR.self KB)) = 1)
     (v : Abs r) (x : X (LR.self KB))
     : v.abs (s x) * g.weight v x = 1 := by
-  refine (hg.unit_le hs u e v x).antisymm ?_
-  obtain ⟨t, ht⟩ := u.exists_right_inv
-  have h :=
-    hg.neg.unit_le (Line.inv_mem_of_mul hs ht) (IsUnit.of_mul_eq_one _ ((mul_comm ..).trans ht))
-      (by rw [recip ht, e]; exact inv_one) v x
-  calc
-    _ = (v.abs (s x) * g.weight v x) * (v.abs (t x) * (-g).weight v x) := by
-      rw [mul_mul_mul_comm, weight_neg, mul_inv_cancel₀ (g.pos v x).ne', mul_one, ← map_mul,
-        ← Fn.mul_apply, ht, Fn.one_apply, map_one]
-    _ ≤ _ := mul_le_of_le_one_right (mul_nonneg (v.abs.nonneg _) (g.pos v x).le) h
-
-theorem unique (hg : IsCanonical L g) (hh : IsCanonical L h) : g = h := by
-  refine Gauge.ext fun _ v x => ?_
-  have w := hg.sub hh
-  rw [sub_self] at w
-  have h' := w.unit Line.one_mem isUnit_one rfl v x
-  rw [Fn.one_apply, map_one, one_mul, weight_sub] at h'
-  exact (div_eq_one_iff_eq (h.pos v x).ne').mp h'
+  obtain ⟨k, hk, h⟩ := exists_rigid hs u e
+  rw [hg.unique hk]
+  exact h v x
 
 end IsCanonical
 end Gauge
@@ -226,33 +221,8 @@ theorem Canonical.sum {ι : Type*} {S : Finset ι} {L : ι → Line X} (h : ∀ 
 
 theorem Canonical.of_rigid (hs : s ∈ L.sects) (u : IsUnit s) (e : s (0 : X (LR.self KB)) = 1)
     : L.Canonical := by
-  obtain ⟨t, ht⟩ := u.exists_right_inv
-  have ut : IsUnit t := IsUnit.of_mul_eq_one _ ((mul_comm ..).trans ht)
-  have et : t (0 : X (LR.self KB)) = 1 := by
-    rw [Gauge.IsCanonical.recip ht, e]
-    exact inv_one
-  let k : Gauge X := fun _ v x => Real.log (v.abs (t x))
-  have hk {r} (v : Abs r) x : k.weight v x = v.abs (t x) :=
-    Real.exp_log (v.abs.pos ((ut.map (Fn.eval x)).ne_zero))
-  have h1 {r} (v : Abs r) x : v.abs (s x) * k.weight v x = 1 := by
-    rw [hk, ← map_mul, ← Fn.mul_apply, ht, Fn.one_apply, map_one]
-  have u₂ := u.pow 2
-  refine ⟨k, ?_, ?_⟩
-  · apply Gauge.Tame.pencil
-    refine
-      ⟨Line.pow_mem hs 2, Line.pow_mem hs 2, fun _ x => .inl (u₂.map (Fn.eval x)), 1, by decide, ?_⟩
-    intro r v x
-    rw [max_self, Fn.pow_apply, map_pow, ← mul_pow, h1]
-    simp
-
-  · refine
-      ⟨s ^ 8 * (2 • 𝟙 X).comap (t ^ 2), ?_, (u.pow _).mul ((ut.pow _).map _), by simp [e, et], ?_⟩
-    · rw [sub_eq_add_neg, ← pull_neg, ← smul_neg]
-      exact Line.mul_mem (pow_mem hs _) (comap_mem _ _ (pow_mem (inv_mem_of_mul hs ht) _))
-    · intro r v x
-      rw [Fn.mul_apply, Fn.pow_apply, Hom.comap_apply, Hom.nsmul_apply, Space.id_apply,
-        Fn.pow_apply, map_mul, map_pow, map_pow, mul_right_comm, ← mul_pow, h1, one_pow, one_mul,
-        hk]
+  obtain ⟨k, hk, -⟩ := Gauge.IsCanonical.exists_rigid hs u e
+  exact ⟨k, hk⟩
 
 omit [X.Group] in
 private theorem normalize (hs : s ∈ L.sects) (u : IsUnit s) (o : X (LR.self KB))
