@@ -48,8 +48,7 @@ lemma Law.still (h : t.Law v d F) (a : v.F)
 lemma Reed.gag {f : t.J v → ℂ} (hf : t.Reed v f) (b : v.F) :
     ∀ᶠ a in 𝓝 0, ∀ x, f x ≠ 0 → t.chirp v (a / b) x = 1 := by
   have g := lc_eventually (f := fun a x => t.chirp v (a / b) x)
-    (v.isLocallyConstant_ψ.comp_continuous
-      ((continuous_fst.div_const b).mul ((t.continuous_q v).comp continuous_snd))) hf.supp 0
+    (v.isLocallyConstant_ψ.comp_continuous (by fun_prop)) hf.supp 0
   filter_upwards [g] with a ha x hx
   rw [ha x (subset_tsupport _ hx)]
   simp [chirp]

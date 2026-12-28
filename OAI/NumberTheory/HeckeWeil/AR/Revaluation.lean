@@ -95,70 +95,55 @@ omit [IsD1 X] in
 
 local instance : Lattice (Completion X) := by
   apply Lattice.mk'
-  · refine fun x y => induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [sup_coe, sup_coe, sup_comm]
-  · refine fun x y z => induction_on₃ x y z ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [sup_coe, sup_coe, sup_coe, sup_coe, sup_assoc]
-  · refine fun x y => induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [inf_coe, inf_coe, inf_comm]
-  · refine fun x y z => induction_on₃ x y z ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [inf_coe, inf_coe, inf_coe, inf_coe, inf_assoc]
-  · refine fun x y => induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [inf_coe, sup_coe, sup_inf_self]
-  · refine fun x y => induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [sup_coe, inf_coe, inf_sup_self]
+  · exact fun x y => induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ => by rw [sup_coe, sup_coe, sup_comm]
+  · exact fun x y z => induction_on₃ x y z (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ _ => by rw [sup_coe, sup_coe, sup_coe, sup_coe, sup_assoc]
+  · exact fun x y => induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ => by rw [inf_coe, inf_coe, inf_comm]
+  · exact fun x y z => induction_on₃ x y z (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ _ => by rw [inf_coe, inf_coe, inf_coe, inf_coe, inf_assoc]
+  · exact fun x y => induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ => by rw [inf_coe, sup_coe, sup_inf_self]
+  · exact fun x y => induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ => by rw [sup_coe, inf_coe, inf_sup_self]
 
 local instance : ShiftLat (Completion X) where
   len_mono := by
     have k (x y : Completion X) : len (x ⊓ y) ≤ len y := by
-      refine induction_on₂ x y ?_ ?_
-      · apply isClosed_le <;> fun_prop
-      · intro a b; rw [inf_coe, len_coe, len_coe]; exact len_mono inf_le_right
+      refine induction_on₂ x y (isClosed_le (by fun_prop) (by fun_prop)) fun a b => ?_
+      rw [inf_coe, len_coe, len_coe]; exact len_mono inf_le_right
     intro x y h
     simpa only [inf_eq_left.mpr h] using k x y
   len_val x y := by
-    refine induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · simp only [inf_coe, sup_coe, len_coe, len_val, implies_true]
+    refine induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+    simp only [inf_coe, sup_coe, len_coe, len_val, implies_true]
   rate_nonneg := rate_nonneg (X := X)
   shift_zero x := by
-    refine induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a; rw [shift_coe, shift_zero]
+    refine induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+    rw [shift_coe, shift_zero]
   shift_shift x s t := by
-    refine induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a; rw [shift_coe, shift_coe, shift_coe, shift_shift]
+    refine induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+    rw [shift_coe, shift_coe, shift_coe, shift_shift]
   len_zero := (len_coe (0 : X)).trans len_zero
   len_shift x s := by
-    refine induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a; rw [shift_coe, len_coe, len_coe]; exact len_shift a s
+    refine induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+    rw [shift_coe, len_coe, len_coe]; exact len_shift a s
   shift_mono s := by
     have k (x y : Completion X) : shift (x ⊓ y) s = shift x s ⊓ shift y s := by
-      refine induction_on₂ x y ?_ ?_
-      · apply isClosed_eq <;> fun_prop
-      · intro a b; rw [inf_coe, shift_coe, shift_coe, shift_coe, inf_coe, shift_inf]
+      refine induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop)) fun a b => ?_
+      rw [inf_coe, shift_coe, shift_coe, shift_coe, inf_coe, shift_inf]
     intro x y h
     exact inf_eq_left.mp ((k x y).symm.trans (by rw [inf_eq_left.mpr h]))
   monotone_shift x s t h := by
     rw [← inf_eq_left]
-    refine induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a; rw [shift_coe, shift_coe, inf_coe, inf_eq_left.mpr (monotone_shift a h)]
+    refine induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+    rw [shift_coe, shift_coe, inf_coe, inf_eq_left.mpr (monotone_shift a h)]
 
 local instance : IsD1 (Completion X) where
   dist_d1 x y := by
-    refine induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a b
-      rw [Completion.dist_eq, dist_d1, d1_eq_sub, d1_eq_sub, sup_coe, inf_coe, len_coe, len_coe]
+    refine induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop)) fun a b => ?_
+    rw [Completion.dist_eq, dist_d1, d1_eq_sub, d1_eq_sub, sup_coe, inf_coe, len_coe, len_coe]
 
 lemma coe_hom : PoolHom ((↑) : X → Completion X) :=
   ⟨rfl, fun _ _ => (inf_coe ..).symm, fun _ _ => (sup_coe ..).symm, len_coe,
