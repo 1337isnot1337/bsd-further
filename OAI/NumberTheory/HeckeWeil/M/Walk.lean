@@ -116,7 +116,7 @@ lemma shift_reject (hw : w.Brownian S) (α : ℝ) (hk : k ∈ w.ticks) :
   apply congrArg (fun f => f ⁻¹' A)
   funext ω j
   obtain ⟨j, hj, hjk⟩ := j
-  simp only [Function.comp_apply, Y, S.eval_shift, S.c_smul_right,
+  simp only [Y, S.eval_shift, S.c_smul_right,
     hw _ hj _ w.last (w.mem_ticks.mp hj).2, hw _ hj _ hk hjk]
 
 /-- The rejection probabilities under shifts stopped at each rejection tick
