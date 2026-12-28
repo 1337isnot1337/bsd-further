@@ -55,22 +55,19 @@ theorem Good.logCard (h : g.Good τ) :
   push_cast
   ring
 
-variable [Coh.Book.Enc.Laws g.book]
-
 section
 omit [AddCommGroup G]
+
+theorem read_rk (b : g.book.Enc α) (t : α → β) : 0 < (b.read t).host.rk := by
+  rw [b.host_read]
+  exact b.box_rk_pos
 
 theorem caps_close (b : g.book.Enc α) {t : α → β}
     (ht : Uniform t) (hn : Real.log (Nat.card β) ≤ 400e6 * p.L) :
     (b.read t).d₂ ((b.read t).rnd (caps p)) ≤ 1 / p.P ^ 50000 := by
-  apply caps_error p (by rw [b.host_read, W.rk_H]; exact b.register.pos)
-    (b.law_read ht)
+  apply caps_error p (read_rk (g := g) b t) (b.law_read ht)
   rw [Real.coe_toNNReal']
   exact max_le hn (mul_nonneg (by norm_num) p.L_pos.le)
-
-theorem read_rk (b : g.book.Enc α) (t : α → β) : 0 < (b.read t).host.rk := by
-  rw [b.host_read, W.rk_H]
-  exact b.register.pos
 
 theorem log_digit (hb : B ≤ p.Pn) : Real.log (Nat.card (ZMod B)) ≤ p.L := by
   rw [Nat.card_eq_fintype_card, ZMod.card, ← p.log_P, ← p.Pn_real]
@@ -106,6 +103,8 @@ theorem gen_size (hb : B ≤ p.Pn) (lo : 4 ≤ Real.log B) :
     linarith
 
 end
+
+variable [Coh.Book.Enc.Laws g.book]
 
 section Tags
 
@@ -160,7 +159,7 @@ theorem Good.tags (hτ : 1/p.L ≤ τ) (Z : Sector W (p.Labels G)) :
 
 end Tags
 
-omit [AddCommGroup G] in
+omit [AddCommGroup G] [Coh.Book.Enc.Laws g.book] in
 theorem rare_read (b : g.book.Enc α) {t s : α → β} (ht : Uniform t) (hs : Uniform s)
     (hc : Real.log (Nat.card β) ≤ 1e9 * p.L)
     (hp : prob (fun a => t a ≠ s a) ≤ 1 / p.P ^ 59000) :
@@ -190,7 +189,7 @@ theorem rare_read (b : g.book.Enc α) {t s : α → β} (ht : Uniform t) (hs : U
 section Tests
 variable [Finite G]
 
-omit [AddCommGroup G] in
+omit [AddCommGroup G] [Coh.Book.Enc.Laws g.book] in
 private theorem hits [Nonempty G] {t : Word p G B → β} (ht : Uniform t)
     (hc : Real.log (Nat.card β) ≤ 1e9 * p.L)
     (i j : Equiv.Perm (Word p G B)) (e : β ≃ β)
@@ -240,8 +239,8 @@ theorem Good.near (h : g.Good τ) (r : p.Labels G)
   have a := caps_close (g := g) g.pkt (uniform_snd _ _) h.logCard.le
   have b := caps_close (g := g) g.pkt (uniform_label r) h.logCard.le
   have ht : (g.tag r).host = W.H g.pkt.box := by unfold tag; wt
-  have hr : 0 < x.host.rk := by rw [hx, W.rk_H]; exact c.register.pos
-  have hs : 0 < (g.tag r).host.rk := by rw [ht, W.rk_H]; exact g.pkt.register.pos
+  have hr : 0 < x.host.rk := by rw [hx]; exact c.box_rk_pos
+  have hs : 0 < (g.tag r).host.rk := by rw [ht]; exact g.pkt.box_rk_pos
   rwₒ [eq, g.pkt.read_fst c (uniform_snd _ _), ← hx, rr_add_mul]
   refine (d₂_triangle (y := g.tag r * x) (by wt) (by wt)).trans ?_
   rwₒ [d₂_mul_right _ hr, d₂_mul_left hs, tag]

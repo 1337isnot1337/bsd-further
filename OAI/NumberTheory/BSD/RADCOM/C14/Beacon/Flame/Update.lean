@@ -33,7 +33,7 @@ def update (S : Pad W G) (b : S.book.Enc β)
     (g : β → G) (Q p : Fl W) (z : σ → Fl W) (v : σ) : Fl W :=
   anneal (S.rear b g) Q p (z v)
 
-variable [W.Strict] [W.TensorCompat] [Coh.Book.EncAPI]
+variable [W.Strict]
 
 /-! ### The guard -/
 
@@ -46,6 +46,8 @@ theorem Guard.both (h : S.Guard q x z δ)
     funext; simp
   rwₒ [e, shift_add, Arr.act_comp, (S.iso_shift ..).push.d₂]
   exact h a hs _ _
+
+variable [W.TensorCompat] [Coh.Book.EncAPI]
 
 theorem Guard.joint (h : S.Guard q x z δ)
     (v : σ) (hx : (x v).host = W.H S.sep) (hz : (z v).host = W.H S.sep)
@@ -109,6 +111,7 @@ theorem Plain.update (hz : S.Plain z) {g : β → G}
   small v := law.inCap (hz.test v).host (hz.small v)
   mean v := (law.mean (hz.test v).host).trans (hz.mean v)
 
+omit [W.TensorCompat] [Coh.Book.EncAPI] in
 theorem aimed_update (hz : S.Plain z) {g : β → G}
     (law : Anneal (W.H S.sep) (W.H b.box) (S.rear b g) Q p)
     {d : ℕ} (w : α → Fin d → ℤ) (u : Fin d → G) (v : σ) :
