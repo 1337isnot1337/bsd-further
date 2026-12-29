@@ -22,12 +22,12 @@ lemma exists_zone_view (h : s.Finite) (x : ∀ i : s, X i) :
     ∃ g : b.zone s, b.view s g = x := by
   classical
   let y (i : ι) : X i := if hi : i ∈ s then x ⟨i, hi⟩ else 1
-  have outside (i) (hi : i ∉ s) : y i = 1 := dif_neg hi
+  have outside (i) (hi : i ∉ s) : y i = 1 := dite_eq_right hi
   obtain ⟨g, hg⟩ := b.fill y (h.eventually_cofinite_notMem.mono fun i hi => by
     rw [outside i hi]
     exact one_mem _)
   refine ⟨⟨g, fun i hi => (hg i).trans (outside i hi)⟩, ?_⟩
-  exact funext fun i => (hg i).trans (dif_pos i.property)
+  exact funext fun i => (hg i).trans (dite_eq_left i.property)
 
 /-- Restriction to a finite set identifies its zone with the coordinate product. -/
 def zoneView (h : s.Finite) : b.zone s ≃ₜ* (∀ i : s, X i) := by
