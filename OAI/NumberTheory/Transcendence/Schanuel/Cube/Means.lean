@@ -159,7 +159,7 @@ private lemma carry_dist (hb : 0 < b) (hR : b ≤ R) {M : ℝ} (hM : 0 ≤ M)
       · rw [min_eq_left k, dist_self]
         positivity
       have := mem_grid.mp hy i
-      rw [min_eq_right (le_of_not_ge k), Nat.add_sub_of_le this.le, if_pos rfl]
+      rw [min_eq_right (le_of_not_ge k), Nat.add_sub_of_le this.le, ite_eq_left rfl]
       refine (dist_triangle _ (f y) _).trans ?_
       rw [dist_comm _ (f y), two_mul]
       exact le_add_of_nonneg_of_le (by positivity)
