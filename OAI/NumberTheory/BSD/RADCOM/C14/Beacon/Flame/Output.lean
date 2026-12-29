@@ -28,8 +28,7 @@ def make (S : Pad W G) (p : Param) (y : Fl W) (s : ℝ) : Gadget W p G where
   X := y.cut s
 
 variable [AddCommGroup G] {S : Pad W G} {α : Type}
-  [Coh.Book.Enc.Laws S.book] [W.Strict]
-  {y : Fl W} {s : ℝ}
+  [W.Strict] {y : Fl W} {s : ℝ}
 
 theorem make_out (hy : y.host = W.H S.sep)
     (e : S.book.Enc α) (f : α → G) :
@@ -52,7 +51,8 @@ theorem ll_len (hy : y.host = W.H S.sep)
   have h := frac_ll e.box_rk_pos y s
   rwa [host_ll, hy, ← W.H_mul, W.rk_H, W.rk_H] at h
 
-variable {σ : Type} {P : Polar W G p.D σ} {x : σ → Fl W} [W.TensorCompat]
+variable {σ : Type} {P : Polar W G p.D σ} {x : σ → Fl W}
+  [Coh.Book.Enc.Laws S.book] [W.TensorCompat]
 
 theorem flare {m} (valid : P.P.Valid) (hx : S.Bright q P x m)
     (hs : -1 ≤ s) (thin : (P.P S.sep x).Thin s (1e-21)⁻¹) :

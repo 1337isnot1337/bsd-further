@@ -53,8 +53,6 @@ end
     (S.rear b g).tgt = W.H S.sep * W.H b.box := by
   unfold rear; wt
 
-variable [Coh.Book.Enc.Laws S.book]
-
 @[wt] theorem iso_rear (g) : (S.rear b g).Iso := by
   unfold rear; wt
 
@@ -109,7 +107,7 @@ theorem rear_fixed (hy : y.host = W.H b.box)
   apply ((W.H S.sep).iso_swap (W.H b.box)).push.inj (by wt) (by wt)
   rwₒ [swap_act_rear, ll_eq, act_swap, ← rr_eq, h]
 
-omit [AddCommGroup G] [Coh.Book.Enc.Laws S.book] in
+omit [AddCommGroup G] in
 theorem act_cross (hx : x.host = W.H a.box) (hy : y.host = W.H S.sep)
     (hz : z.host = W.H b.box) :
     (S.cross a b).act (x*y*z) = x*z*y := by
