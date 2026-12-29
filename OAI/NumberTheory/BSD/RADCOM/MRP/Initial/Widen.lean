@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Widen
+import Mathlib.Tactic.MkIffOfInductiveProp
 
 public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -48,25 +49,13 @@ theorem widen_pooledWidth (n : ℕ)
 theorem widen_dispersion : (mk s.widen π F).dispersion = (mk s (fun i => π i) F).dispersion := by
   simp only [dispersion, Sheet.Stack.widen_dispSign]
 
+mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PermObj.GoodWidth
+  OAI.NumberTheory.BSD.RADCOM.PermObj.goodWidth_iff
+
 theorem widen_goodWidth (K γ : ℝ) (n : ℕ)
     : (mk s.widen π F).GoodWidth K γ n ↔ (mk s (fun i => π i) F).GoodWidth K γ n := by
-  constructor
-  · intro h
-    exact ⟨
-      h.pos,
-      h.simple,
-      h.bound,
-      (widen_dispersion ..).symm.le.trans h.dispersion_le,
-      h.width_ge.trans (widen_pooledWidth ..).le
-    ⟩
-  · intro h
-    exact ⟨
-      h.pos,
-      h.simple,
-      h.bound,
-      (widen_dispersion ..).le.trans h.dispersion_le,
-      h.width_ge.trans (widen_pooledWidth ..).symm.le
-    ⟩
+  rw [goodWidth_iff, goodWidth_iff, widen_dispersion, widen_pooledWidth]
+  rfl
 
 end PermObj
 end OAI.NumberTheory.BSD.RADCOM
