@@ -1482,7 +1482,7 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 
 Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/a7215d7a70e397207f95dac1a8206ca7ed47ce31>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`. Both checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. One used the actual inputs and the other used abstract inputs.
 
-All 13,285 project modules were reachable from the theorem. Lake compiled 213 modules in this build and reused 13,072. Lean reported warnings in 2 files unchanged since <https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436>.
+All 13,285 project modules were reachable from the theorem. Lake compiled 213 modules in this build and reused 13,072. Lean reported unused variables in `RankCircuits.Pool.Tiny` and `RankCircuits.Freeze.ClickSlope`. Both files are unchanged since <https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436>.
 
 At <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e>, Comparator matched the solution to the separately compiled challenge. Lean’s built-in kernel accepted the proof. The configuration disables Nanoda. The exporter ran on a host without Landlock sandboxing. The comparison covers that earlier revision only.
 
