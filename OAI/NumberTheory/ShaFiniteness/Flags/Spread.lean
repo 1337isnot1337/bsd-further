@@ -31,36 +31,17 @@ theorem spread_zero (hf : f ⊥ = 0) : spread f 0 = 0 := by simp [spread, layer_
 theorem spread_eq_integral (ht : f ⊤ = 0) (x : X) : spread f x = ∫ t, f (cut x t) := by
   simp [spread, layer, ht]
 
-theorem spread_neg (f : Obj X → ℝ) (x : X) : spread (fun a => - f a) x = - spread f x := by
-  rw [spread, spread, ← integral_neg]
-  congr 1
-  funext t
-  simp only [layer]
-  split_ifs <;> ring
-
 theorem spread_mul (c : ℝ) (f : Obj X → ℝ) (x : X)
     : spread (fun a => c * f a) x = c * spread f x := by
-  rw [spread, spread, ← integral_const_mul]
-  congr 1
-  funext t
-  simp only [layer]
-  split_ifs <;> ring
+  simp only [spread, ← integral_const_mul, layer, mul_sub, mul_ite, mul_zero]
+
+theorem spread_neg (f : Obj X → ℝ) (x : X) : spread (fun a => - f a) x = - spread f x := by
+  simpa using spread_mul (-1) f x
 
 theorem spread_anchor (hf : f ⊥ = 0) (a : ℝ) : spread f (anchor a) = a * f ⊤ := by
-  unfold spread
-  rcases le_total 0 a with ha | ha
-  · have e : layer f (anchor a) = (Ioc 0 a).indicator (fun _ => f ⊤) := by
-      funext t
-      simp only [layer, cut_anchor, indicator_apply, mem_Ioc]
-      split_ifs <;> grind
-    rw [e, integral_indicator_const _ measurableSet_Ioc, Real.volume_real_Ioc]
-    simp [ha]
-  · have e : layer f (anchor a) = (Ioc a 0).indicator (fun _ => - f ⊤) := by
-      funext t
-      simp only [layer, cut_anchor, indicator_apply, mem_Ioc]
-      split_ifs <;> grind
-    rw [e, integral_indicator_const _ measurableSet_Ioc, Real.volume_real_Ioc]
-    simp [ha]
+  -- The anchor layer is the oriented interval from zero to a.
+  simpa [spread, layer, cut_anchor, apply_ite f, hf, Layers.ker] using
+    (Layers.ker_integral (f := fun _ => f ⊤) continuous_const a).2
 
 theorem spread_dil (hf : f ⊥ = 0) (ha : 0 ≤ a) (x : X) : spread f (dil a x) = a * spread f x := by
   rcases ha.eq_or_lt with e | h
@@ -106,10 +87,7 @@ theorem Simple.spread_add (hx : Simple x) (hf : f ⊥ = 0) (hg : g ⊥ = 0)
     : spread (fun a => f a + g a) x = spread f x + spread g x := by
   unfold spread
   rw [← integral_add (hx.integrable_layer hf) (hx.integrable_layer hg)]
-  congr 1
-  funext t
-  simp only [layer]
-  split_ifs <;> ring
+  simp only [layer, sub_add_sub_comm, ite_add_ite, add_zero]
 
 theorem Simple.spread_mono
     (hx : Simple x) (hf : f ⊥ = 0) (hg : g ⊥ = 0) (ht : f ⊤ = g ⊤)
