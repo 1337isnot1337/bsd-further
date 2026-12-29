@@ -63,32 +63,6 @@ private lemma primitive_bounds {s : Set ℝ} [hs : OrdConnected s] {c : ℝ}
   rw [intervalIntegral.integral_interval_sub_left (int hc hb) (int hc ha)]
   exact integral_bounds (hf.mono (hs.out ha hb)) hab
 
-/-- Compare two antitone families against the drop of a fixed antitone profile.
-On each short interval the error is bounded by the mesh times the drop,
-plus the endpoint tolerance times the length. Both quantities telescope. -/
-theorem integral_sub_lt {ι : Type*} {L : Filter ι} {u v : ι → ℝ → ℝ} {f : ℝ → ℝ}
-    (hab : a ≤ b) (hf : AntitoneOn f (Ici a))
-    (hu : ∀ᶠ i in L, AntitoneOn (u i) (Ici a))
-    (hv : ∀ᶠ i in L, AntitoneOn (v i) (Ici a))
-    (point : ∀ x y, a ≤ x → x ≤ y → ∀ z, f x - f y < z → ∀ᶠ i in L, u i x - v i y ≤ z)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ i in L, (∫ t in a..b, u i t) - (∫ t in a..b, v i t) < ε := by
-  obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hε (f a - f b + (b - a))
-  -- Keep the base point fixed so each new increment adds to the previous bound.
-  let P (x : ℝ) := ∀ᶠ i in L, (∫ t in a..x, u i t) - (∫ t in a..x, v i t) ≤
-    (f a - f x + (x - a)) * d
-  suffices P b from this.mono fun _ h => h.trans_lt small
-  refine Subdivision.advance (P := P) hd hab (by simp [P]) ?_
-  intro x y hx hxy _ width prev
-  filter_upwards [hu, hv, prev, point x y hx hxy.le _ (lt_add_of_pos_right _ hd)]
-    with i h k left gap
-  have hy := hx.trans hxy.le
-  have top := (primitive_bounds h self_mem_Ici hx hy hxy.le).2
-  have bot := (primitive_bounds k self_mem_Ici hx hy hxy.le).1
-  have drop := sub_nonneg.mpr (hf hx hy hxy.le)
-  linarith only [left, top, bot, mul_le_mul_of_nonneg_left gap (sub_nonneg.mpr hxy.le),
-    mul_le_mul_of_nonneg_right width drop]
-
 /-- Pointwise limits commute with integration on a finite interval for eventually
 antitone profiles. A single finite subdivision works for the whole filter. -/
 theorem tendsto_integral {ι : Type*} {f : ι → ℝ → ℝ} {g : ℝ → ℝ} {l : Filter ι} [l.NeBot]
@@ -99,17 +73,26 @@ theorem tendsto_integral {ι : Type*} {f : ι → ℝ → ℝ} {g : ℝ → ℝ}
     fun _ hx _ hy h => le_of_tendsto_of_tendsto (ht _ hy) (ht _ hx)
       (hm.mono (fun _ hm => hm hx hy h))
   refine Metric.tendsto_nhds.mpr fun ε hp => ?_
-  -- Apply the same endpoint comparison in both directions.
-  have fixed : ∀ᶠ _ in l, AntitoneOn g (Ici a) := Eventually.of_forall fun _ => gm
-  have upper := integral_sub_lt (u := f) (v := fun _ => g) hab gm hm fixed
-    (fun x y hx _ z hz => (((ht x hx).sub_const (g y)).eventually_lt_const hz).mono
-      fun _ hi => hi.le) hp
-  have lower := integral_sub_lt (u := fun _ => g) (v := f) hab gm fixed hm
-    (fun x y hx hxy z hz => (((ht y (hx.trans hxy)).const_sub (g x)).eventually_lt_const hz).mono
-      fun _ hi => hi.le) hp
-  filter_upwards [upper, lower] with i up lo
-  rw [Real.dist_eq, abs_lt]
-  exact ⟨by linarith only [lo], up⟩
+  obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hp (g a - g b + (b - a))
+  -- Track the absolute error. On each subinterval the endpoint errors
+  -- cost at most d times the length, and the drops of g telescope.
+  let P (x : ℝ) := ∀ᶠ i in l, |(∫ t in a..x, f i t) - (∫ t in a..x, g t)| ≤
+    (g a - g x + (x - a)) * d
+  simp only [Real.dist_eq]
+  suffices P b from this.mono fun _ h => h.trans_lt small
+  refine Subdivision.advance (P := P) hd hab (by simp [P]) ?_
+  intro x y hx hxy _ width prev
+  have hy := hx.trans hxy.le
+  filter_upwards [hm, prev, Metric.tendsto_nhds.mp (ht x hx) d hd,
+    Metric.tendsto_nhds.mp (ht y hy) d hd] with i hi h ex ey
+  rw [Real.dist_eq, abs_lt] at ex ey
+  have u := primitive_bounds hi self_mem_Ici hx hy hxy.le
+  have v := primitive_bounds gm self_mem_Ici hx hy hxy.le
+  have drop := mul_le_mul_of_nonneg_right width (sub_nonneg.mpr (gm hx hy hxy.le))
+  rw [abs_le] at h ⊢
+  constructor
+  · linarith only [h.1, u.1, v.2, drop, mul_le_mul_of_nonneg_left ey.1.le (sub_nonneg.mpr hxy.le)]
+  · linarith only [h.2, u.2, v.1, drop, mul_le_mul_of_nonneg_left ex.2.le (sub_nonneg.mpr hxy.le)]
 
 theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
     (hf : AntitoneOn f (Icc a b)) (hg : AntitoneOn g (Icc a b))

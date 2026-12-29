@@ -32,29 +32,24 @@ lemma ind_pair_call (x : X) (u : Obj X) (t : ℝ) :
   obtain ⟨μ, sc⟩ := h.scores
   have := sc.finite
   have hj := h.shift_mem hx (-t)
-  have hk := h.sup_mem hj h.flat.zero_mem
   have hi := sc.integral_mul hu hj
+  have law : μ.map (fun ω => ω x) = displ 0 x := by simpa using sc.map_eval hx
   rw [one_mul, pair_shift_right, len_ind, neg_mul, ← sub_eq_add_neg] at hi
-  rw [← sub_le_iff_le_add, ← sub_eq_iff_eq_add, ← hi, call_left, gap_eq_sup,
-    len_zero, sub_zero, ← one_mul (len _), ← sc.integral hk]
+  rw [← sub_le_iff_le_add, ← sub_eq_iff_eq_add, ← hi, ← displ_call, ← law,
+    strike, integral_map (measurable_pi_apply x).aemeasurable (by fun_prop)]
+  -- The indicator can select at most the positive part, and the upper cut selects it exactly.
   constructor
-  · refine integral_mono_ae ((sc.lp hu).integrable_mul (sc.lp hj))
-      ((sc.lp hk).integrable (by norm_num)) ?_
-    filter_upwards [sc.ae_sup hj h.flat.zero_mem, sc.ae_zero, sc.ae_ind hu] with ω he he' hb
-    rw [he, he']
-    rcases hb with h0 | h1
-    · rw [h0, zero_mul]; exact le_max_right ..
-    · rw [h1, one_mul]; exact le_max_left ..
+  · refine integral_mono_ae (sc.integrable_mul hu hj)
+      (((sc.integrable hx).sub (integrable_const t)).sup (integrable_const 0)) ?_
+    filter_upwards [sc.ae_shift hx (-t), sc.ae_ind hu] with ω e hb
+    rw [e, ← sub_eq_add_neg]
+    rcases hb with e | e <;> simp [e]
   · rintro rfl
     apply integral_congr_ae
-    filter_upwards [sc.ae_sup hj h.flat.zero_mem, sc.ae_zero, sc.ae_shift hx (-t),
-      sc.ae_ind hu, sc.seen_cut hx t] with ω he he' hs hb heq
-    rw [he, he', hs]
-    replace heq : ω (ind (cut x t)) = 1 ↔ t ≤ ω x := iff_of_eq heq
-    rcases hb with h0 | h1
-    · have : ω x < t := lt_of_not_ge fun h => zero_ne_one (h0.symm.trans (heq.mpr h))
-      rw [h0, zero_mul, max_eq_right (by linarith)]
-    · rw [h1, one_mul, max_eq_left (by linarith [heq.mp h1])]
+    filter_upwards [sc.ae_shift hx (-t), sc.ae_ind hu, sc.seen_cut hx t] with ω e hb he
+    have : ω (ind (cut x t)) = 1 ↔ t ≤ ω x := iff_of_eq he
+    rw [e]
+    grind
 
 end
 

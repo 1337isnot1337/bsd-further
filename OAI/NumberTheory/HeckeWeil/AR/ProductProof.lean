@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Slab
 public import OAI.NumberTheory.HeckeWeil.AR.Displ
+import OAI.NumberTheory.HeckeWeil.AR.Sun
 
 @[expose] public section
 noncomputable section
@@ -37,21 +38,9 @@ lemma lengths (x y : X) : len (f y) - len (f x) = len y - len x := by
 
 lemma sort (x y : X) :
     f (x ⊓ y) = f x ⊓ f y ∧ f (x ⊔ y) = f x ⊔ f y := by
-  have a := le_inf (k.mono (inf_le_left (a := x) (b := y))) (k.mono inf_le_right)
-  have b : f x ⊓ f y ≤ f x ⊔ f y := inf_le_left.trans le_sup_left
-  have c : f x ⊔ f y ≤ f (x ⊔ y) := sup_le (k.mono le_sup_left) (k.mono le_sup_right)
-  have p := dist_sq_chain a (b.trans c)
-  have q := dist_sq_chain b c
-  rw [dist_inf_sup, k.iso] at q
-  rw [k.iso, dist_inf_sup] at p
-  rw [← dist_eq_zero, eq_comm (a := f (x ⊔ y)), ← dist_eq_zero (x := _ ⊔ _)]
-  constructor
-  · apply sq_eq_zero_iff.mp
-    linarith [sq_nonneg (dist (f x ⊔ f y) (f (x ⊔ y))),
-      sq_nonneg (dist (f (x ⊓ y)) (f x ⊓ f y))]
-  · apply sq_eq_zero_iff.mp
-    linarith [sq_nonneg (dist (f x ⊔ f y) (f (x ⊔ y))),
-      sq_nonneg (dist (f (x ⊓ y)) (f x ⊓ f y))]
+  have h (a b : X) : dist (f a) (f b) = dist a b :=
+    (sq_eq_sq₀ dist_nonneg dist_nonneg).mp (k.iso a b)
+  exact sort_map_of_dist k.mono (fun a b => (h a b).le) (h x y)
 
 lemma clip (o x : X) (a b : ℝ) :
     f (clipTo o a b x) = clipTo (f o) a b (f x) := by

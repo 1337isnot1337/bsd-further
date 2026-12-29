@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Panel
 public import OAI.NumberTheory.EllipticRank.Housing.Sums
+import Mathlib.Algebra.Order.Group.Indicator
 
 @[expose] public section
 noncomputable section
@@ -34,22 +35,15 @@ include hf v
 theorem payload_pos (x) : 0 < (S.place x).payload := (hf.cells _).payload_pos v
 
 theorem indicator_nonneg (X : Set S.slot) (x)
-    : 0 ≤ X.indicator (fun x => (S.place x).payload) x := by
-  by_cases hx : x ∈ X
-  · rw [Set.indicator_of_mem hx]
-    exact (hf.payload_pos v x).le
-  rw [Set.indicator_of_notMem hx]
+    : 0 ≤ X.indicator (fun x => (S.place x).payload) x :=
+  Set.indicator_nonneg (fun i _ => (hf.payload_pos v i).le) x
 
 theorem weight_nonneg (X : Set S.slot) : 0 ≤ S.weight X := FS.nonneg (hf.indicator_nonneg v X)
 
 theorem weight_mono : Monotone S.weight := by
   intro X Y h
   apply FS.le
-  intro x
-  by_cases hx : x ∈ X
-  · rw [Set.indicator_of_mem hx, Set.indicator_of_mem (h hx)]
-  rw [Set.indicator_of_notMem hx]
-  exact hf.indicator_nonneg v _ _
+  exact Set.indicator_le_indicator_of_subset h (fun x => (hf.payload_pos v x).le)
 
 theorem weight_cover
     {ι : Type*} [Finite ι] {X : Set S.slot} {Y : ι → Set S.slot} (h : ∀ x ∈ X, ∃ i, x ∈ Y i)
@@ -58,14 +52,11 @@ theorem weight_cover
   rw [FS.comm]
   apply FS.le
   intro x
-  by_cases hx : x ∈ X
-  · obtain ⟨i, hi⟩ := h x hx
-    have hi' := FS.single_le (fun j => hf.indicator_nonneg v (Y j) x) i
-    rw [Set.indicator_of_mem hi] at hi'
-    rw [Set.indicator_of_mem hx]
-    exact hi'
-  rw [Set.indicator_of_notMem hx]
-  exact FS.nonneg fun j => hf.indicator_nonneg v _ _
+  have nonneg (i) := hf.indicator_nonneg v (Y i) x
+  refine Set.indicator_apply_le' ?_ (fun _ => FS.nonneg nonneg)
+  intro hx
+  obtain ⟨i, hi⟩ := h x hx
+  simpa only [Set.indicator_of_mem hi] using FS.single_le nonneg i
 
 end Fits
 end OAI.NumberTheory.EllipticRank.Housing

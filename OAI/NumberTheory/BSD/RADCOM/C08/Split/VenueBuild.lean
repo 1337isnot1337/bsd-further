@@ -65,55 +65,37 @@ private theorem chain (g : w.Good) (c : Tail C) (h : ∀ s, 0 < (w.obj s).rk)
     rw [← inc_trans g (mono e) (mono (Nat.le_succ j))]
     exact (congrArg (fun s => ((T j).comp s).comp (inc g (mono e))) (ht j)).trans ih
 
-private theorem countableVenue [Countable ι] (g : w.Good) (c : Tail C)
-    (h : ∀ s, 0 < (w.obj s).rk) :
-    ∃ V : Venue C ι, V.w = w := by
-  obtain ⟨f, mf, t⟩ := Filter.exists_seq_monotone_tendsto_atTop_atTop (Finset ι)
-  obtain ⟨Z, pos, k, hk⟩ := chain g c h f mf
-  have (s : Finset ι) : ∃ i, s ⊆ f i := (t.eventually (Filter.eventually_ge_atTop s)).exists
-  choose i hi using this
-  let atSet s := (k (i s)).comp (inc g (hi s))
-  refine ⟨⟨Z, pos, w, g, atSet, ?_⟩, rfl⟩
-  have ex (s : Finset ι) {j} (e : i s ≤ j) :
-      atSet s = (k j).comp (inc g ((hi s).trans (mf e))) := by
-    rw [← inc_trans g (hi s) (mf e), ← Slot.comp_assoc, hk _ _ e]
-  intro s t d
-  let j := max (i (s ∪ t)) (i s)
-  rw [← inc_union g d, ex _ (show i (s ∪ t) ≤ j from le_max_left ..),
-    ex _ (show i s ≤ j from le_max_right ..), Slot.comp_assoc, inc_trans]
-
-omit [C.ProductLength] in
-private theorem finiteVenue [Finite ι] (g : w.Good) (h : ∀ s, 0 < (w.obj s).rk) :
-    ∃ V : Venue C ι, V.w = w := by
-  let := Fintype.ofFinite ι
-  refine ⟨⟨_, h Finset.univ, w, g, fun s => inc g (Finset.subset_univ s), ?_⟩, rfl⟩
-  intro s t d
-  rw [← inc_union g d, inc_trans]
-
-private theorem posWeave (g : w.Good) (h : ∀ i, 0 < (w.obj {i}).rk)
-    (s : Finset ι) : 0 < (w.obj s).rk := by
-  induction s using Finset.induction_on with
-  | empty =>
-    have k := g.unit_iso.rk_eq
-    rw [g.unit_on.src, g.unit_on.tgt, rk_one] at k
-    rw [← k]; exact zero_lt_one
-  | @insert i s hi ih =>
-    have d : Disjoint ({i} : Finset ι) s := Finset.disjoint_singleton_left.mpr hi
-    have k := (g.mul_iso d).rk_eq
-    rw [(g.mul_on _ _).src, (g.mul_on _ _).tgt, rk_mul,
-      Finset.singleton_union] at k
-    rw [← k]
-    exact mul_pos (h i) ih
+private theorem posWeave {X : ι → C.Ob} (h : ∀ i, 0 < (X i).rk) (s : Finset ι) :
+    0 < ((Weave.of X).obj s).rk := by
+  rw [Weave.of_obj]
+  exact Finset.ten_induction (fun A : C.Ob => 0 < A.rk)
+    (fun _ _ ha hb => by rw [rk_mul]; exact mul_pos ha hb)
+    (by rw [rk_one]; exact one_pos) (fun i _ => h i)
 
 public theorem exists_venue [Finite ι] (X : ι → C.Ob) (h : ∀ i, 0 < (X i).rk) :
     ∃ V : Venue C ι, ∀ i, X i = V.w.obj {i} := by
-  obtain ⟨V, e⟩ := finiteVenue (Weave.of_good X) (posWeave (Weave.of_good X) (by simpa))
-  exact ⟨V, by simp [e]⟩
+  let := Fintype.ofFinite ι
+  have g := Weave.of_good X
+  refine ⟨⟨_, posWeave h Finset.univ, Weave.of X, g, fun s => inc g (Finset.subset_univ s), ?_⟩,
+    by simp⟩
+  intro s t d
+  rw [← inc_union g d, inc_trans]
 
 public theorem exists_countable_venue [Countable ι] (X : ι → C.Ob)
     (h : ∀ i, 0 < (X i).rk) (c : Tail C) :
     ∃ V : Venue C ι, ∀ i, X i = V.w.obj {i} := by
-  obtain ⟨V, e⟩ := countableVenue (Weave.of_good X) c (posWeave (Weave.of_good X) (by simpa))
-  exact ⟨V, by simp [e]⟩
+  have g := Weave.of_good X
+  obtain ⟨f, mf, t⟩ := Filter.exists_seq_monotone_tendsto_atTop_atTop (Finset ι)
+  obtain ⟨Z, pos, k, hk⟩ := chain g c (posWeave h) f mf
+  have covers (s : Finset ι) : ∃ i, s ⊆ f i := (t.eventually (Filter.eventually_ge_atTop s)).exists
+  -- Choosing the first covering stage makes the index monotone in the set.
+  let i s := Nat.find (covers s)
+  have hi (s) : s ⊆ f (i s) := Nat.find_spec (covers s)
+  have mi : Monotone i := fun s t h => Nat.find_min' (covers s) (h.trans (hi t))
+  refine ⟨⟨Z, pos, Weave.of X, g, fun s => (k (i s)).comp (inc g (hi s)), ?_⟩, by simp⟩
+  intro s u d
+  have e : i s ≤ i (s ∪ u) := mi Finset.subset_union_left
+  rw [← inc_union g d, ← hk _ _ e,
+    Slot.comp_assoc, inc_trans, Slot.comp_assoc, inc_trans]
 
 end OAI.NumberTheory.BSD.RADCOM.Split

@@ -194,56 +194,39 @@ lemma Regular.good_ker (r : Regular g) (hv : V.Good) (f : Hom U V)
     (inj : ∀ {B} [CommRing B] (φ : A →+* B), Injective (f.app φ)) (ex : ExactAll f g) :
     U.Good := by
   obtain ⟨b,hb⟩ := r
-  have h {B} [CommRing B] (φ : A →+* B) (y : V.fiber φ) :
-      ∃ x, f.app φ x = y - b.app φ (g.app φ y) :=
-    (ex φ _).mp (by rw [map_sub, hb, sub_self])
-  choose k hk using @h
-  let a : Hom V U :=
-    { app := fun φ =>
-        { toFun := k φ
-          map_add' := fun x y => inj φ (by
-            simp only [map_add,hk]
-            abel)
-          map_smul' := fun c y => inj φ (by rw [hk,map_smul,map_smul,map_smul,hk]; exact (smul_sub ..).symm) }
-      comm := fun φ y => inj φ (by
-        change f.app φ (k _ _) = f.app φ (U.send φ (k _ _))
-        rw [f.comm,hk,hk,g.comm,b.comm,map_sub]) }
-  refine hv.retract f a (fun φ x => inj φ ?_)
-  change f.app φ (k _ _) = _
-  rw [hk, (ex φ _).mpr ⟨x,rfl⟩, map_zero, sub_zero]
+  -- The complementary projection lands in the image of f on every fiber.
+  let k {B} [CommRing B] (φ : A →+* B) :=
+    (LinearMap.id - (b.app φ).comp (g.app φ)).codRestrictOfInjective (f.app φ) (inj φ)
+      (fun y => (ex φ _).mp (by rw [LinearMap.sub_apply, LinearMap.id_apply,
+        LinearMap.comp_apply, map_sub, hb, sub_self]))
+  have hk {B} [CommRing B] (φ : A →+* B) (y) :
+      f.app φ (k φ y) = y - b.app φ (g.app φ y) :=
+    LinearMap.codRestrictOfInjective_comp_apply ..
+  refine hv.retract f ⟨fun φ => k φ, fun φ y => inj φ ?_⟩ (fun φ x => inj φ ?_)
+  · rw [f.comm, hk, hk, g.comm, b.comm, map_sub]
+  · change f.app φ (k φ (f.app φ x)) = _
+    rw [hk, (ex φ _).mpr ⟨x,rfl⟩, map_zero, sub_zero]
 
 lemma Regular.good_coker (r : Regular f) (hv : V.Good) (g : Hom V W)
     (surj : ∀ {B} [CommRing B] (φ : A →+* B), Surjective (g.app φ)) (ex : ExactAll f g) :
     W.Good := by
   obtain ⟨a,ha⟩ := r
-  have h := @surj
-  choose k hk using @h
-  let b {B} [CommRing B] (φ : A →+* B) (z) := k φ z - f.app φ (a.app φ (k φ z))
+  -- The complementary projection kills the image of f, so descends to its cokernel.
+  let b {B} [CommRing B] (φ : A →+* B) : W.fiber φ →ₗ[B] V.fiber φ :=
+    ((LinearMap.range (f.app φ)).liftQ (LinearMap.id - (f.app φ).comp (a.app φ))
+      (by
+        rintro _ ⟨x, rfl⟩
+        exact sub_eq_zero.mpr (ha φ x).symm)).comp
+      ((ex φ).linearEquivOfSurjective (surj φ)).symm.toLinearMap
   have e {B} [CommRing B] (φ : A →+* B) (y) :
       b φ (g.app φ y) = y - f.app φ (a.app φ y) := by
-    obtain ⟨x,hx⟩ := (ex φ (k φ (g.app φ y) - y)).mp (by rw [map_sub,hk,sub_self])
-    dsimp only [b]
-    rw [← sub_eq_sub_iff_sub_eq_sub, ← map_sub, ← map_sub, ← hx, ha]
-  let s : Hom W V :=
-    { app := fun φ =>
-        { toFun := b φ
-          map_add' := by
-            intro w z
-            obtain ⟨x,rfl⟩ := surj φ w
-            obtain ⟨y,rfl⟩ := surj φ z
-            rw [← map_add, e, e, e, map_add, map_add]
-            abel
-          map_smul' := by
-            intro c w
-            obtain ⟨x,rfl⟩ := surj φ w
-            rw [← map_smul, e, e, map_smul, map_smul]
-            exact (smul_sub ..).symm }
-      comm := fun φ z => by
-        obtain ⟨y,rfl⟩ := surj _ z
-        change b _ _ = V.send φ (b _ _)
-        rw [← g.comm, e, e, a.comm, f.comm, map_sub] }
-  refine hv.retract s g (fun φ z => ?_)
-  change g.app φ (_ - f.app φ _) = _
-  rw [map_sub, hk, (ex φ _).mpr ⟨_,rfl⟩, sub_zero]
+    simp [b]
+  refine hv.retract ⟨fun φ => b φ, ?_⟩ g (fun φ z => ?_)
+  · intro B _ φ z
+    obtain ⟨y,rfl⟩ := surj _ z
+    rw [← g.comm, e, e, a.comm, f.comm, map_sub]
+  · obtain ⟨y,rfl⟩ := surj φ z
+    change g.app φ (b φ (g.app φ y)) = _
+    rw [e, map_sub, (ex φ _).mpr ⟨_,rfl⟩, sub_zero]
 
 end OAI.NumberTheory.BSD.RADCOM.AG.Web

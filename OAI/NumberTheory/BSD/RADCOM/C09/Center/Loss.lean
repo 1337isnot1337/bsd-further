@@ -86,16 +86,7 @@ lemma many_steps {M : Type} [AddCommMonoid M] [Fintype ι] (f : (ι → M) → �
     (q : ι → M) (c : ι → ℝ)
     (h : ∀ p i, f (p + atOne i (q i)) ≤ f p + c i) (p : ι → M) :
     f (p + q) ≤ f p + ∑ i, c i := by
-  classical
-  have aux (s : Finset ι) :
-      f (p + ∑ i ∈ s, atOne i (q i)) ≤ f p + ∑ i ∈ s, c i := by
-    induction s using Finset.induction with
-    | empty => simp
-    | @insert i s hi ih =>
-      rw [Finset.sum_insert hi, Finset.sum_insert hi, add_comm (atOne i (q i)), ← add_assoc,
-        add_comm (c i), ← add_assoc]
-      exact (h _ _).trans (add_le_add_left ih _)
-  simpa [sum_atOne] using aux Finset.univ
+  simpa only [sum_atOne] using sum_steps f (fun i => atOne i (q i)) c h p Finset.univ
 
 public lemma sqrt_probeLoss_add [Fintype ι] (B : Edges ι Packet) (k : ι → ℝ)
     (p q : ι → Packet) {t : ℝ} (ht : 0 ≤ t) :

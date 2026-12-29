@@ -88,10 +88,6 @@ lemma drift_heat (x : G (A ×ₑ B)) (t : ℝ) :
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with d hd
   rw [readDir_apply _ _ _ hd]
 
-lemma tendsto_heat (x : G (A ×ₑ B)) (t : ℝ) :
-    Tendsto (fun d => chord x (reading G A B d) (fraction t d)) atTop (𝓝 (heat x t)) :=
-  drift_heat x t
-
 lemma dist_heat (x y : G (A ×ₑ B)) (t : ℝ) :
     dist (heat x t) (heat y t) ≤ dist x y :=
   (drift_heat x t).dist_le (drift_heat y t)
@@ -112,14 +108,6 @@ lemma heat_nonpos (ht : t ≤ 0) : heat x t = x := by
 lemma heat_add (ht : 0 ≤ t) (hu : 0 ≤ u) : heat x (t + u) = heat (heat x t) u := by
   simp only [heat_eq_flow]
   exact flow_add _ _ ht hu
-
-lemma len_heat (ht : 0 ≤ t) : len (heat x t) = len x + A.rate * t := by
-  apply tendsto_nhds_unique ((axialLen_lipschitz.continuous.tendsto _).comp (tendsto_heat x t))
-  have h : Tendsto (fun d => (1 - (fraction t d : ℝ)) * len x) atTop (𝓝 (len x)) := by
-    simpa using ((tendsto_fraction t).const_sub 1).mul_const (len x)
-  refine (h.add_const _).congr' ?_
-  filter_upwards [eventually_ge_atTop t] with d hd
-  rw [Function.comp_apply, len_chord, len_reading, mul_left_comm _ A.rate, fraction_mul ht hd]
 
 end
 

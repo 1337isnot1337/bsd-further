@@ -79,21 +79,12 @@ theorem weak_v_sum : (R.v (∑ i ∈ s, (x i).cov)).Weak where
       (g.full (x i)).supermod ((show R.OK a from ha).reg _) ((show R.OK b from hb).reg _)
   bdd := ⟨0, fun _ ha => g.vdeg_nonpos_sum s x ha⟩
   host := ⟨host, fun _ ha => g.ok_le ha⟩
-  usc := by
-    classical
-    have he (J : Finset ι)
-        : UpperSemicontinuousOn (fun a => ∑ i ∈ J, (R.h (x i)).deg a) {a | R.OK a} := by
-      induction J using Finset.induction_on with
-      | empty =>
-        simp only [Finset.sum_empty]
-        exact continuous_const.continuousOn.upperSemicontinuousOn
-      | @insert i J hij ih =>
-        simp only [Finset.sum_insert hij]
-        exact ((g.full (x i)).weak.usc.mono (fun a (ha : R.OK a) => ha.reg _)).add ih
-    intro a ha b hb
-    rw [g.vdeg_sum s x ha] at hb
-    exact ((he s a ha b hb).and self_mem_nhdsWithin).mono fun _ ⟨hx, h⟩ =>
-      (g.vdeg_sum s x h).trans_lt hx
+  usc a ha := by
+    have hi (i) : UpperSemicontinuousOn (R.h (x i)).deg {b | R.OK b} :=
+      (g.full (x i)).weak.usc.mono (fun _ hb => hb.reg _)
+    refine UpperSemicontinuousWithinAt.congr_of_eventuallyEq
+      (upperSemicontinuousOn_sum (a := s) (fun i _ => hi i) a ha) ha ?_
+    filter_upwards [self_mem_nhdsWithin] with b hb using (g.vdeg_sum s x hb).symm
 
 end Law
 

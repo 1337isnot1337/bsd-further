@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Calib
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Split
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.BoardProducts
+import OAI.NumberTheory.BSD.RADCOM.C10.PP.JointCuts
 
 /-!
 # Individual atoms
@@ -128,35 +129,11 @@ def emb : AtomEmb f A.atom B.atom where
   verts := h.ind
   edges := h.bg
 
-def adjoin (d : Desk) (g : I' ↪ d.I) :
-    AtomEmb (.refl _) (A.adjoin d (f.trans g)) (B.adjoin d g) where
-  spr := .refl _
-  ind := e
-  cols := (PinEmb.refl d.P).compat
-  verts k := by
-    change (B.ind (e k)).map g = ((A.ind k).map (f.trans g)).map (.refl _)
-    rw [h.ind, Ind.map_refl, Ind.map_trans]
-  edges := h.bg
-
-omit [Fintype I] [Fintype I'] in
-theorem preserving (d : Desk) (g : I' ↪ d.I) :
-    (h.adjoin d g).Preserving := ⟨fun _ => rfl, h.ink⟩
-
 variable (s)
 
 theorem tray_eq [s.PlugLaw] :
     A.tray s * s.trayOn B.atom (offRange e) = B.tray s :=
   (s.tray_emb h.emb h.ink).symm
-
-omit [Fintype I] in
-theorem boardRest (d : Desk) (g : I' ↪ d.I) :
-    s.boardRest d.shade (h.adjoin d g) = s.trayOn B.atom (offRange e) := by
-  rw [Kit.boardRest, Kit.panelRest,
-    offRange_empty (f := .refl d.I) Function.surjective_id,
-    offRange_empty (f := (h.adjoin d g).spr) Function.surjective_id,
-    Kit.ancOn, Kit.plateOn, Finset.ten_empty, Finset.ten_empty, one_mul, one_mul,
-    Kit.trayOn, Kit.trayOn]
-  exact Finset.ten_congr rfl fun i _ => s.full_map _ _ _
 
 variable [s.AtomLaw] [s.PPLaw]
 
@@ -166,8 +143,14 @@ theorem eval_le {P : Pins I} {Q : Pins I'} (g : PinEmb P Q) (hf : g.anc = f)
       (A.term s P).eval (c.restrict g) * (s.trayOn B.atom (offRange e)).full := by
   subst f
   rw [eval_term, eval_term]
-  have k := s.atom_emb c.shade (h.preserving c.toDesk c.incl.anc)
-  rwa [boardRest] at k
+  let j := A.joint c.toDesk (g.anc.trans c.incl.anc)
+  let j' := B.joint c.toDesk c.incl.anc
+  have hp : h.emb.Preserving := ⟨fun _ => rfl, h.ink⟩
+  have k := s.atom_emb c.shade (j.preserving_extendAtom j' hp)
+  rw [j.boardRest_extendAtom s j', Kit.panelRest,
+    offRange_empty (f := h.emb.spr) Function.surjective_id,
+    Kit.plateOn, Finset.ten_empty, one_mul] at k
+  exact k
 
 end Sub
 

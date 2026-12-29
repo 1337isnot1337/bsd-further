@@ -99,31 +99,22 @@ private theorem max_gap
 private theorem hinge
     (hh : Profile h) (M : ℝ) (hM : ∀ t : ℚ, 0 < t → gap h t ≤ M) (hf : FlatHeight h)
     : ∃ κ ≥ (0 : ℝ), ∀ t : ℚ, 0 < t → h t = max ((t : ℝ) - κ) 0 / t := by
-  obtain ⟨q, hq⟩ := exists_rat_gt (max M 0)
-  obtain ⟨hq, hq0⟩ := max_lt_iff.mp hq
-  have hq' : 0 < q := by exact_mod_cast hq0
-  have hq'' : 0 < height h q := by
-    have hmq := hM q hq'
-    unfold gap at hmq
-    linarith only [hq, hmq]
-  refine ⟨gap h q, hh.gap_nonneg hq', ?_⟩
+  -- The breakpoint is the supremum of the gaps, attained whenever the height is positive.
+  let G := gap h '' Set.Ioi 0
+  have hG : BddAbove G := ⟨M, by rintro _ ⟨t, ht, rfl⟩; exact hM t ht⟩
+  have le (t : ℚ) (ht : 0 < t) : gap h t ≤ sSup G := le_csSup hG ⟨t, ht, rfl⟩
+  refine ⟨sSup G, (hh.gap_nonneg zero_lt_one).trans (le 1 zero_lt_one), ?_⟩
   intro t ht
-  have ht' := hh.height_nonneg ht
   rw [eq_div_iff (by exact_mod_cast ht.ne'), mul_comm]
   change height h t = _
-  apply le_antisymm
-  · rcases ht'.eq_or_lt with hz | hp
-    · exact hz.symm.trans_le (le_max_right ..)
-    · exact le_max_of_le_left (by
-        have hle := max_gap hh M hM hf t ht hp q hq'
-        unfold gap at *
-        linarith only [hle])
-  · exact max_le
-      (by
-        have hle := max_gap hh M hM hf q hq' hq'' t ht
-        unfold gap at *
-        linarith only [hle])
-      ht'
+  refine le_antisymm ?_ (max_le (sub_le_comm.mp (le t ht)) (hh.height_nonneg ht))
+  rcases (hh.height_nonneg ht).eq_or_lt with hz | hp
+  · exact hz.symm.trans_le (le_max_right ..)
+  · apply le_max_of_le_left
+    rw [le_sub_comm]
+    refine csSup_le ⟨gap h t, t, ht, rfl⟩ ?_
+    rintro _ ⟨q, hq, rfl⟩
+    exact max_gap hh M hM hf t ht hp q hq
 
 /-- Testing rounds becoming arbitrarily fine. -/
 structure Refine (u : Filter ℕ) (r : ℕ → Round) : Prop where

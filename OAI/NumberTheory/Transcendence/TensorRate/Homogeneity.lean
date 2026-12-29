@@ -41,34 +41,6 @@ variable {E : Type*} [NormedAddCommGroup E] [DecidableEq E]
 
 variable [NormedSpace ℝ E]
 
-/-- Moving one extra site gives a convex price sublevel set. -/
-private theorem price_union_of_subset_convexHull {δ : Finset E → ℝ}
-    (hj : JointlyConvexPrice δ)
-    (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
-    (S T : Finset E) (hS : S.Nonempty) (hT : (T : Set E) ⊆ convexHull ℝ (S : Set E)) :
-    δ (S ∪ T) = δ S := by
-  induction T using Finset.induction_on with
-  | empty => simp
-  | @insert z T hz ih =>
-    rw [Finset.union_insert, ← ih (fun _ hy ↦ hT (Finset.mem_insert_of_mem hy))]
-    let U := S ∪ T
-    let L := {w : E | δ (insert w U) ≤ δ U}
-    have hSL : (S : Set E) ⊆ L := fun x hx ↦ by
-      simp [L, Finset.insert_eq_of_mem (show x ∈ U from Finset.mem_union_left T hx)]
-    refine le_antisymm ?_ (hmono (hS.mono Finset.subset_union_left) (Finset.subset_insert ..))
-    suffices hCL : Convex ℝ L from convexHull_min hSL hCL (hT (Finset.mem_insert_self z T))
-    intro x hx y hy a b ha hb hab
-    let P := U.image (fun s ↦ (s, s))
-    have h := hj (insert (x, y) P) (Finset.insert_nonempty _ _) a b ha hb hab
-    have hid (s : E) : a • s + b • s = s := by rw [← add_smul, hab, one_smul]
-    simp [P, Finset.image_image, Function.comp_def, hid] at h
-    change δ (insert (a • x + b • y) U) ≤ δ U
-    calc
-      _ ≤ a * δ (insert x U) + b * δ (insert y U) := h
-      _ ≤ a * δ U + b * δ U :=
-        add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)
-      _ = _ := by rw [← add_mul, hab, one_mul]
-
 /--
 For a translation-invariant, monotone, intersecting-submodular price which is
 subadditive for Minkowski addition and agrees with distance on pairs, adding
@@ -190,8 +162,8 @@ end DiagonalPrice
 
 /-! # Inclusion from support order
 
-The price only needs to respect the order on support functions. We obtain this
-from monotonicity on finite sets and invariance under adding interior or boundary points.
+Support order puts each point of P in the convex hull of Q. Joint convexity
+lets us apply this simultaneously to the tuple of all points of P.
 -/
 
 namespace DiagonalPrice
@@ -205,43 +177,37 @@ open Metric
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-private theorem mem_hull_of_forall_unit
-    (T : Finset E) (hT : T.Nonempty)
-    (x : E) (h : ∀ u : E, ‖u‖ = 1 → ∃ y ∈ convexHull ℝ (T : Set E), ⟪u, x⟫ ≤ ⟪u, y⟫)
-    : x ∈ convexHull ℝ (T : Set E) := by
-  -- The closed convex hull is the intersection of the half-spaces containing it,
-  -- so it suffices to test `x` against every continuous linear functional `f`.
-  rw [← iInter_halfSpaces_eq (convex_convexHull ℝ _) (T.finite_toSet.isClosed_convexHull ℝ),
-    Set.mem_iInter]
-  intro f
-  -- Write `f` as the inner product with a vector `w`.
-  let w := (InnerProductSpace.toDual ℝ E).symm f
-  have hw (y : E) : f y = ⟪w, y⟫ := InnerProductSpace.toDual_symm_apply.symm
-  simp only [Set.mem_ofPred_eq, hw]
-  rcases eq_or_ne w 0 with hw0 | hw0
-  · -- The zero functional is tested by any vertex.
-    obtain ⟨t, ht⟩ := hT
-    exact ⟨t, subset_convexHull ℝ _ ht, by simp [hw0]⟩
-  · -- Otherwise test against the unit vector in the direction of `w`.
-    have hpos : 0 < ‖w‖ := norm_pos_iff.mpr hw0
-    obtain ⟨y, hy, hxy⟩ := h (‖w‖⁻¹ • w) (by simp [norm_smul, hpos.ne'])
-    simp only [real_inner_smul_left] at hxy
-    exact ⟨y, hy, le_of_mul_le_mul_left hxy (inv_pos.mpr hpos)⟩
-
 private theorem price_le_of_support_le
     {δ : Finset E → ℝ} (hj : JointlyConvexPrice δ)
     (hm : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty)
     (h : sphereSupport P hP ≤ sphereSupport Q hQ) : δ P ≤ δ Q := by
-  refine (hm hP (Finset.subset_union_right (s₁ := Q))).trans_eq
-    (price_union_of_subset_convexHull hj hm Q P hQ ?_)
-  intro x hx
-  apply mem_hull_of_forall_unit _ hQ
-  intro u hu
-  obtain ⟨y, hy, he⟩ := Finset.exists_mem_eq_sup' hQ (fun y ↦ ⟪u, y⟫)
+  -- Tuples with price at most δ Q form a convex set containing Q^P.
+  let L : Set (P → E) := {f | δ (P.attach.image f) ≤ δ Q}
+  have hL : Convex ℝ L := by
+    intro f hf g hg a b ha hb hab
+    have hc := hj _ (hP.attach.image fun i ↦ (f i, g i)) a b ha hb hab
+    simp only [Finset.image_image, Function.comp_def] at hc
+    exact hc.trans ((add_le_add (mul_le_mul_of_nonneg_left hf ha)
+      (mul_le_mul_of_nonneg_left hg hb)).trans_eq (by rw [← add_mul, hab, one_mul]))
+  have sub : (Set.univ : Set P).pi (fun _ ↦ (Q : Set E)) ⊆ L := by
+    intro f hf
+    exact hm (hP.attach.image f) (Finset.image_subset_iff.mpr fun i _ ↦ hf i (Set.mem_univ _))
+  rw [← Finset.attach_image_val (s := P)]
+  change (Subtype.val : P → E) ∈ L
+  apply convexHull_min sub hL
+  refine mem_convexHull_pi fun i _ ↦ ?_
+  -- Test membership in the closed convex hull by every linear functional.
+  rw [← iInter_halfSpaces_eq (convex_convexHull ℝ _) (Q.finite_toSet.isClosed_convexHull ℝ),
+    Set.mem_iInter]
+  intro f
+  let w := (InnerProductSpace.toDual ℝ E).symm f
+  have hw (y : E) : f y = ⟪w, y⟫ := InnerProductSpace.toDual_symm_apply.symm
+  obtain ⟨y, hy, he⟩ := Finset.exists_mem_eq_sup' hQ (fun y ↦ ⟪w, y⟫)
   refine ⟨y, subset_convexHull ℝ _ hy, ?_⟩
-  exact (P.le_sup' (fun y ↦ ⟪u, y⟫) hx).trans
-    ((h ⟨u, by simpa using hu⟩).trans_eq he)
+  rw [hw, hw]
+  exact (P.le_sup' (fun y ↦ ⟪w, y⟫) i.property).trans
+    ((support_le_of_sphereSupport_le h w).trans_eq he)
 
 end
 

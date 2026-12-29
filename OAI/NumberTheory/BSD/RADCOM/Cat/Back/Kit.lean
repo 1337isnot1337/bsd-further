@@ -70,52 +70,37 @@ variable [Fact m.Laws]
 
 local instance tensorInst : m.cat.Tensor where
   braid := m.braid
-  src_mul f g := by
-    obtain ⟨f, rfl⟩ := m.arr.surjective f
-    obtain ⟨g, rfl⟩ := m.arr.surjective g
-    rw [mul_arr, m.laws.src_back, m.laws.src_back, m.laws.src_back, Tensor.tgt_mul, mul_ob]
-  tgt_mul f g := by
-    obtain ⟨f, rfl⟩ := m.arr.surjective f
-    obtain ⟨g, rfl⟩ := m.arr.surjective g
-    rw [mul_arr, m.laws.tgt_back, m.laws.tgt_back, m.laws.tgt_back, Tensor.src_mul, mul_ob]
+  src_mul := by
+    simp only [m.arr.surjective.forall, mul_arr, m.laws.src_back, Tensor.tgt_mul, mul_ob, implies_true]
+  tgt_mul := by
+    simp only [m.arr.surjective.forall, mul_arr, m.laws.tgt_back, Tensor.src_mul, mul_ob, implies_true]
   id_one := by rw [m.one_ob, ← m.laws.arr_id, Tensor.id_one, m.one_arr]
-  id_mul X Y := by
-    obtain ⟨X, rfl⟩ := m.ob.surjective X
-    obtain ⟨Y, rfl⟩ := m.ob.surjective Y
-    rw [mul_ob, ← m.laws.arr_id, ← m.laws.arr_id, ← m.laws.arr_id, mul_arr, Tensor.id_mul]
-  comp_mul_comp {f g h k} e e' := by
-    obtain ⟨f, rfl⟩ := m.arr.surjective f
-    obtain ⟨g, rfl⟩ := m.arr.surjective g
-    obtain ⟨h, rfl⟩ := m.arr.surjective h
-    obtain ⟨k, rfl⟩ := m.arr.surjective k
+  id_mul := by
+    simp only [m.ob.surjective.forall, mul_ob, ← m.laws.arr_id, mul_arr, Tensor.id_mul, implies_true]
+  comp_mul_comp := by
+    simp only [m.arr.surjective.forall]
+    intro f g h k e e'
     rw [m.laws.tgt_back, m.laws.src_back] at e e'
     rw [← m.laws.back_comp, ← m.laws.back_comp, mul_arr, mul_arr, mul_arr, ← m.laws.back_comp,
       Tensor.comp_mul_comp (m.ob.injective e.symm) (m.ob.injective e'.symm)]
-  add_mul {f g} p h := by
-    obtain ⟨f, rfl⟩ := m.arr.surjective f
-    obtain ⟨g, rfl⟩ := m.arr.surjective g
-    obtain ⟨h, rfl⟩ := m.arr.surjective h
+  add_mul := by
+    simp only [m.arr.surjective.forall]
+    intro f g p h
     have pf := (m.laws.back_par ..).mp p
     rw [← m.laws.arr_add pf, mul_arr, mul_arr, mul_arr, Tensor.add_mul pf,
       m.laws.arr_add (pf.mul (.refl _))]
-  braid_on X Y := by
-    obtain ⟨X, rfl⟩ := m.ob.surjective X
-    obtain ⟨Y, rfl⟩ := m.ob.surjective Y
+  braid_on := m.ob.surjective.forall₂.mpr fun X Y => by
     rw [braid_ob, mul_ob, mul_ob]
     simpa only [Ob.tgt_swap, Ob.src_swap] using m.laws.arr_on (Y.swap X)
-  braid_braid X Y := by
-    obtain ⟨X, rfl⟩ := m.ob.surjective X
-    obtain ⟨Y, rfl⟩ := m.ob.surjective Y
-    rw [braid_ob, braid_ob, ← m.laws.back_comp, Ob.swap_swap, m.laws.arr_id, mul_ob]
-  braid_nat f g := by
-    obtain ⟨f, rfl⟩ := m.arr.surjective f
-    obtain ⟨g, rfl⟩ := m.arr.surjective g
+  braid_braid := by
+    simp only [m.ob.surjective.forall, braid_ob, ← m.laws.back_comp, Ob.swap_swap,
+      m.laws.arr_id, mul_ob, implies_true]
+  braid_nat := m.arr.surjective.forall₂.mpr fun f g => by
     rw [m.laws.tgt_back, m.laws.tgt_back, m.laws.src_back, m.laws.src_back, braid_ob, braid_ob,
       mul_arr, mul_arr, ← m.laws.back_comp, ← m.laws.back_comp, Ob.swap_nat]
-  braid_mul X Y Z := by
-    obtain ⟨X, rfl⟩ := m.ob.surjective X
-    obtain ⟨Y, rfl⟩ := m.ob.surjective Y
-    obtain ⟨Z, rfl⟩ := m.ob.surjective Z
+  braid_mul := by
+    simp only [m.ob.surjective.forall]
+    intro X Y Z
     rw [mul_ob, braid_ob, braid_ob, braid_ob, ← m.laws.arr_id, ← m.laws.arr_id, mul_arr, mul_arr,
       ← m.laws.back_comp, Ob.swap_mul_right]
 

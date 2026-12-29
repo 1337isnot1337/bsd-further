@@ -162,75 +162,57 @@ lemma transform_cut (S : Set Nat.Primes) (b : Nat.Primes → ℕ → ℝ) (x : �
   change _ = ∑' p : S, (fun p => ∑ j ∈ Finset.Icc 1 2, f p j) p
   rw [tsum_subtype S (fun p => ∑ j ∈ Finset.Icc 1 2, f p j)]
   refine tsum_congr fun p => ?_
-  rw [tsum_eq_sum (s := {1,2})]
-  · rw [Finset.sum_insert (by decide), Finset.sum_singleton]
-    by_cases hp : p ∈ S
-    · rw [indicator_of_mem hp, show Finset.Icc (1:ℕ) 2 = {1,2} by decide,
-        Finset.sum_insert (by decide), Finset.sum_singleton]
-      rw [cut, indicator_of_mem, indicator_of_mem]
-      · rfl
-      · exact ⟨hp, le_rfl⟩
-      · exact ⟨hp, by change 1 ≤ 2; decide⟩
-    · rw [indicator_of_notMem hp, cut, indicator_of_notMem, indicator_of_notMem]
-      · ring
-      all_goals exact fun h => hp h.1
-  · intro j hj
-    rw [cut, indicator_of_notMem, zero_mul]
-    intro h
-    have h₁ : j.val ≤ 2 := h.2
-    have h₂ : 0 < j.val := j.property
-    apply hj
-    rw [Finset.mem_insert, Finset.mem_singleton]
-    rcases (show j.val = 1 ∨ j.val = 2 by clear * - h₁ h₂; omega) with e|e
-    · exact Or.inl (Subtype.ext e)
-    · exact Or.inr (Subtype.ext e)
+  by_cases hp : p ∈ S
+  · rw [indicator_of_mem hp, sum_eq_tsum_indicator]
+    -- All exponents in the interval are positive, so restricting to ℕ+ loses no terms.
+    refine (tsum_congr ?_).trans (PNat.coe_injective.tsum_eq
+      (support_indicator_subset.trans ?_))
+    · intro j
+      have hj : 1 ≤ j.val := j.property
+      simp only [cut, indicator, PP.p, PP.k, mem_ofPred_eq, hp, true_and, ite_mul, zero_mul,
+        Finset.mem_coe, Finset.mem_Icc, hj]
+      rfl
+    · exact fun j hj => ⟨⟨j, (Finset.mem_Icc.mp hj).1⟩, rfl⟩
+  · simp [cut, indicator, PP.p, hp]
 
 /-- Agreement outside finitely many primes, through exponent two. -/
 def Agrees (T : Table) (b : Nat.Primes → ℕ → ℝ) : Prop :=
   ∀ᶠ p in cofinite, ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = b p j.val
-
-/-- Outside the first two powers the coefficients already give absolute
-convergence at 2 / 5. Differentiating still leaves room before 1 / 2. -/
-private lemma summable_tail (T : Table) :
-    Summable (fun q : PP => if q.k ≤ 2 then 0 else T.ampl q) := by
-  let tail : Table := {
-    a := fun q => if q.k ≤ 2 then 0 else T.a q
-    bound := fun q => by
-      split
-      · norm_num
-      · exact T.bound q }
-  have ht : Abs tail.coeff (2 / 5) := by
-    refine abs_of_power_bound 3 (by norm_num) (by norm_num) 2 (by norm_num) ?_
-    intro q hq
-    have hk : ¬ q.k ≤ 2 := fun h => hq (by simp [Table.coeff, tail, h])
-    exact ⟨by exact_mod_cast Nat.lt_of_not_ge hk, tail.coeff_norm q⟩
-  have h := (ampl_sum tail (s := 0) (ht.diff (by norm_num))).summable
-  refine h.congr fun q => ?_
-  by_cases hk : q.k ≤ 2 <;> simp [Table.ampl, tail, hk]
 
 /-- The cutoff changes the tail only at the first two powers of finitely
 many primes, whether excluded from the set or exceptional for agreement. -/
 lemma summable_correction {T : Table} {b : Nat.Primes → ℕ → ℝ} (h : Agrees T b)
     {S : Set Nat.Primes} (hS : Sᶜ.Finite) :
     Summable (cut S b - T.ampl) := by
+  -- Higher powers already converge absolutely at 2/5, leaving room to differentiate at 1/2.
+  let c := {q : PP | 2 < q.k}.indicator T.coeff
+  have ht : Abs c (2 / 5) := by
+    refine abs_of_power_bound 3 (by norm_num) (by norm_num) 2 (by norm_num) fun q hq => ?_
+    have hk : q ∈ {q : PP | 2 < q.k} := support_indicator_subset hq
+    rw [show c q = T.coeff q from indicator_of_mem hk _]
+    exact ⟨by exact_mod_cast (show 2 < q.k from hk), T.coeff_norm q⟩
   let good := {p : Nat.Primes | ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = b p j.val}
   have bad : (S ∩ good)ᶜ.Finite := by
     rw [compl_inter]
     exact hS.union h
   have hf : {q : PP | q.p ∉ S ∩ good ∧ q.k ≤ 2}.Finite :=
     bad.prod ((finite_Iic 2).preimage Subtype.val_injective.injOn)
-  refine (summable_tail T).neg.congr_cofinite ?_
+  have hs : Abs (diff c) ((0 : ℂ) + 1/2).re := ht.diff (by norm_num)
+  refine Summable.of_norm_bounded_eventually hs.sum.norm ?_
   filter_upwards [hf.compl_mem_cofinite] with q hq
-  change -(if q.k ≤ 2 then 0 else T.ampl q) = cut S b q - T.ampl q
   by_cases hk : q.k ≤ 2
   · have hp : q.p ∈ S ∩ good := by_contra fun hn => hq ⟨hn, hk⟩
     have he : T.a q = b q.p q.k := hp.2 q.2 hk
-    rw [ite_eq_left hk, cut, indicator_of_mem (show q ∈ {r : PP | r.p ∈ S ∧ r.k ≤ 2}
-      from ⟨hp.1, hk⟩), Table.ampl, he]
-    unfold logPrime OAI.NumberTheory.RankCircuits.Window.logp
-    ring
-  rw [ite_eq_right hk, cut, indicator_of_notMem (show q ∉ {r : PP | r.p ∈ S ∧ r.k ≤ 2}
-    from fun h => hk h.2), zero_sub]
+    have eq : cut S b q = T.ampl q := by
+      rw [cut, indicator_of_mem (show q ∈ {r : PP | r.p ∈ S ∧ r.k ≤ 2} from ⟨hp.1, hk⟩),
+        Table.ampl, he, mul_assoc (b q.p q.k)]
+      exact mul_comm _ _
+    rw [Pi.sub_apply, eq, sub_self, norm_zero]
+    exact norm_nonneg _
+  · have he : term (diff c) (0 + 1/2) q = T.ampl q := by
+      simpa [term, diff, c, indicator, not_le.mp hk] using (T.ampl_term 0 q).symm
+    rw [he]
+    simp [cut, indicator, hk]
 
 theorem coarse_ramps
     {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m)

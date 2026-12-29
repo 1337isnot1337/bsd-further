@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Bpf
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+import OAI.NumberTheory.BSD.RADCOM.EC.AG.Pic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
@@ -26,31 +27,18 @@ public theorem Bpf.split_dim
       = finrank F (N - L).sects + finrank F (N - M).sects)
     {x} (hx : x ∈ N.sects)
     : ∃ a ∈ (N - L).sects, ∃ b ∈ (N - M).sects, x = s * a + t * b := by
-  let p : (N-L).sects × (N-M).sects →ₗ[F] N.sects := {
-    toFun := fun v => ⟨
-      s * v.1.val - t * v.2.val,
-      by
-        apply Submodule.sub_mem
-        · simpa using mul_mem hs v.1.property
-        · simpa using mul_mem ht v.2.property
-    ⟩
-    map_add' := by intros; apply Subtype.ext; simp [mul_add]; abel
-    map_smul' := by intros; apply Subtype.ext; simp [smul_sub]
-  }
-  let g : (N-L-M).sects →ₗ[F] (N-L).sects × (N-M).sects := {
-    toFun := fun c => (
-      ⟨t * c.val, by simpa using mul_mem ht c.property⟩,
-      ⟨s * c.val, by simpa only [show L + (N - L - M) = N - M by abel] using mul_mem hs c.property⟩
-    )
-    map_add' := by intros; exact Prod.ext (Subtype.ext (mul_add ..)) (Subtype.ext (mul_add ..))
-    map_smul' := by
-      intros
-      exact Prod.ext (Subtype.ext (mul_smul_comm ..)) (Subtype.ext (mul_smul_comm ..))
-  }
+  -- The two Koszul maps are assembled from multiplication on sections.
+  let p : (N-L).sects × (N-M).sects →ₗ[F] N.sects :=
+    LinearMap.coprod (Γmap (s := s) (by simpa using hs))
+      (-(Γmap (s := t) (by simpa using ht)))
+  let g : (N-L-M).sects →ₗ[F] (N-L).sects × (N-M).sects :=
+    LinearMap.prod (Γmap (s := t) (by simpa using ht))
+      (Γmap (s := s) (by rw [show N - M - (N - L - M) = L by abel]; exact hs))
   have hker : LinearMap.ker p ≤ LinearMap.range g := by
     rintro ⟨a, b⟩ e
-    have e' : s * a.val = t * b.val :=
-      sub_eq_zero.mp (congrArg Subtype.val (LinearMap.mem_ker.mp e))
+    have e' : s * a.val = t * b.val := by
+      rw [← sub_eq_zero, sub_eq_add_neg]
+      exact congrArg Subtype.val (LinearMap.mem_ker.mp e)
     have ha : a.val ∈ (M + (N - L - M)).sects := by simp
     have hb : b.val ∈ (L + (N - L - M)).sects := by
       rw [show L + (N - L - M) = N - M by abel]
@@ -67,7 +55,7 @@ public theorem Bpf.split_dim
     omega
   obtain ⟨⟨a, b⟩, e⟩ := hsurj ⟨x, hx⟩
   refine ⟨a.val, a.property, -b.val, neg_mem b.property, ?_⟩
-  rw [mul_neg, ← sub_eq_add_neg]
+  rw [mul_neg]
   exact congrArg Subtype.val e.symm
 
 end OAI.NumberTheory.BSD.RADCOM.AG

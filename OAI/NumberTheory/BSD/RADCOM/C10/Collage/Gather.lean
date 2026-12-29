@@ -92,10 +92,7 @@ def part (l : C ↪ E) : PinEmb (pins (x ∘ l)) (pins x) where
   compat := by
     apply QMat.ext
     rintro i ⟨a, j⟩
-    rw [show (⟨a, j⟩ : (pins (x ∘ l)).J) = (place (x ∘ l) a).pin j from rfl,
-      ← QMat.mul_adj_select_apply, ← QMat.mul_adj_select_apply]
-    congr 1
-    exact (place (x ∘ l) a).compat_cols (place x (l a)) rfl rfl
+    exact (place (x ∘ l) a).compat_part (place x (l a)) rfl rfl i j
 
 def display : PinEmb (P.repeat E) (pins x) where
   anc := intoSig _ (fun a => (x a).incl.anc)
@@ -103,10 +100,7 @@ def display : PinEmb (P.repeat E) (pins x) where
   compat := by
     apply QMat.ext
     rintro i ⟨a, j⟩
-    rw [show (⟨a, j⟩ : (P.repeat E).J) = (P.slot a).pin j from rfl, ← QMat.mul_adj_select_apply,
-      ← QMat.mul_adj_select_apply]
-    congr 1
-    exact (P.slot a).compat_cols ((x a).incl.trans (place x a)) rfl rfl
+    exact (P.slot a).compat_part ((x a).incl.trans (place x a)) rfl rfl i j
 
 /-! ### Colors -/
 

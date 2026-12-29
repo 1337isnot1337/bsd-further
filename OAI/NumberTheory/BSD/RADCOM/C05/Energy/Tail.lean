@@ -4,6 +4,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TailDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Moment2
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Energy tails
@@ -40,11 +42,8 @@ lemma fee_zero (a : SLaw) : a.fee 0 = a.dev 0 := by simp [fee, call_add_put]
 
 private lemma payoff (ht : 0 ≤ t) (x : ℝ) :
     max (x-t) 0 + max (-t-x) 0 = max (|x|-t) 0 := by
-  rcases le_total 0 x with h|h
-  · rw [abs_of_nonneg h, max_eq_right (by linarith : -t-x ≤ 0), add_zero]
-  · rw [abs_of_nonpos h, max_eq_right (by linarith : x-t ≤ 0), zero_add]
-    congr 1
-    ring
+  rw [abs_eq_max_neg]
+  grind
 
 lemma payoff_int (a : SLaw) (ht : 0 ≤ t) : Integrable (fun x => max (|x|-t) 0) a.μ := by
   simp_rw [← payoff ht]
@@ -56,30 +55,26 @@ lemma fee_eq (a : SLaw) (ht : 0 ≤ t) : a.fee t = ∫ x, max (|x|-t) 0 ∂a.μ 
   rfl
 
 lemma integral_gap (r x : ℝ) : ∫ t in r..x, (x - t) = (x-r)^2 / 2 := by
-  have h := intervalIntegral.integral_comp_sub_left (a := r) (b := x) (fun t => t) (x+r)
-  rw [add_sub_cancel_left, add_sub_cancel_right] at h
-  rw [intervalIntegral.integral_sub intervalIntegrable_const
-    (continuous_id'.intervalIntegrable _ _), intervalIntegral.integral_const, smul_eq_mul] at h ⊢
-  linarith
+  rw [intervalIntegral.integral_comp_sub_left (fun t => t) x, sub_self, integral_id]
+  simp
 
 private lemma lintegral_pospart (r x : ℝ) :
     ∫⁻ t in Ioi r, ENNReal.ofReal (max (x-t) 0) = ENNReal.ofReal ((max (x-r) 0)^2/2) := by
-  have zero (z) (hz : x ≤ z) :
-      ∫⁻ t in Ioi z, ENNReal.ofReal (max (x-t) 0) = 0 := by
-    refine Eq.trans ?_ (lintegral_zero (μ := volume.restrict (Ioi z)))
-    apply lintegral_congr_ae
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    simp [max_eq_right (sub_nonpos.mpr (hz.trans (le_of_lt ht)))]
+  -- Outside the strike interval the positive part vanishes.
+  have cut : (fun t => ENNReal.ofReal (max (x-t) 0)) =
+      (Iic x).indicator (fun t => ENNReal.ofReal (x-t)) := by
+    funext t
+    by_cases h : t ≤ x
+    · simp [h]
+    · simp [h, ENNReal.ofReal_of_nonpos (sub_nonpos.mpr (le_of_not_ge h))]
+  rw [cut, lintegral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic,
+    Iic_inter_Ioi]
   rcases le_total x r with h|h
-  · rw [zero _ h, max_eq_right (sub_nonpos.mpr h)]
-    simp
+  · simp [Ioc_eq_empty_of_le h, max_eq_right (sub_nonpos.mpr h)]
   rw [max_eq_left (sub_nonneg.mpr h), ← integral_gap, intervalIntegral.integral_of_le h,
-    ← Ioc_union_Ioi_eq_Ioi h, lintegral_union measurableSet_Ioi (disjoint_left.mpr
-      (fun _ ht => not_lt_of_ge ht.2)), zero _ le_rfl, add_zero,
     ofReal_integral_eq_lintegral_ofReal (f := fun t => x - t)
       ((continuous_const.sub continuous_id').integrableOn_Ioc)]
-  · simp
-  · filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using sub_nonneg.mpr ht.2
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using sub_nonneg.mpr ht.2
 
 lemma tail_def (a : SLaw) (r : ℝ) :
     a.tail r = ∫⁻ t in Ioi r, ENNReal.ofReal (a.fee t) := rfl
@@ -171,10 +166,8 @@ lemma Square.tailReal_antitone (ha : a.Square) : Antitone a.tailReal := by
   exact ENNReal.toReal_mono (ha.tail_ne_top _) (a.tail_antitone h)
 
 lemma Square.tendsto_tailReal (ha : a.Square) : Tendsto a.tailReal atTop (𝓝 0) := by
-  have h : ⋂ r : ℝ, Ioi r = ∅ :=
-    eq_empty_iff_forall_notMem.mpr fun x hx => lt_irrefl x (mem_iInter.mp hx x)
-  simpa only [h, setIntegral_empty] using! tendsto_setIntegral_of_antitone
-    (fun _ => measurableSet_Ioi) (fun _ _ => Ioi_subset_Ioi) ⟨0, ha.int_fee 0⟩
+  let _ := ha -- Preserve the named argument for callers.
+  exact tendsto_integral_Ioi_zero (f := a.fee) (μ := volume) tendsto_id
 
 /-- Truncated half mean square (in fee coordinates). -/
 def head (a : SLaw) (r : ℝ) := ∫ t in Ioc 0 r, a.fee t
@@ -227,9 +220,9 @@ lemma tail_mono_fee (h : ∀ t, r ≤ t → a.fee t ≤ b.fee t) :
 lemma moment2_mono_fee (h : ∀ t, 0 ≤ t → a.fee t ≤ b.fee t) :
     a.moment2 ≤ b.moment2 := by
   have ht := tail_mono_fee h
-  rw [tail_zero, tail_zero, ENNReal.div_le_iff] at ht
-  · rwa [ENNReal.div_mul_cancel (by simp) (by simp)] at ht
-  all_goals simp
+  rw [tail_zero, tail_zero] at ht
+  exact le_of_not_gt fun hlt => ht.not_gt ((ENNReal.div_lt_div_iff_left
+    (by simp) (by simp)).mpr hlt)
 
 lemma moment2_mono (hc : a.CallLE b) (hp : a.PutLE b) : a.moment2 ≤ b.moment2 :=
   moment2_mono_fee fun _ _ => add_le_add (hc _) (hp _)

@@ -144,15 +144,6 @@ lemma dp (hx : H.Passive x) (k g) : H.dp k d i g x = 0 := by
 
 end Passive
 
-lemma act_cross (i : Slots) (g : d.GLQ) (x : H.Pt d) :
-    H.act d g (H.cross i x) = H.cross i (H.mix g x) := by
-  apply ((((H.faces _).rep i).perm _).mix _).ext ((((H.faces _).mix _).rep i).perm _)
-  intro n u
-  change (∀ b, (fun a => expand _ (extendGL d i g.symm).toLinearMap u (a, b)) ∈
-    H.shape x n) ↔ _
-  simp_rw [expand_extendGL d i g.symm u]
-  rfl
-
 lemma ap_bp (k j : Slots) (x : j → H.Pt (d.prod i)) :
     H.ap k (H.bp j x) = H.bp j (fun a => H.ap k (x a)) := by
   apply ((((Face.pack _ _ (fun _ => H.faces _)).perm _).rep k).perm _).ext
@@ -164,14 +155,11 @@ lemma act_bp (j : Slots) (g : d.GLQ) (x : j → H.Pt (d.prod i)) :
   apply (((Face.pack _ _ (fun _ => H.faces _)).perm _).mix _).ext
     ((Face.pack _ _ (fun _ => (H.faces _).mix _)).perm _)
   intro n u
-  let v (a : j) (p : d.prod i) := u (p.1, a, p.2)
-  have eq (a) :
-      (fun p : d.prod i => expand _ (extendGL _ _ g.symm).toLinearMap u (p.1, a, p.2)) =
-      expand _ (extendGL d i g.symm).toLinearMap (v a) := by
-    funext ⟨b, c⟩
-    rw [expand_extendGL, expand_extendGL]
   change (∀ a, _ ∈ H.shape (x a) n) ↔ (∀ a, _ ∈ H.shape (x a) n)
-  exact forall_congr' fun a => Iff.of_eq (congrArg (· ∈ H.shape (x a) n) (eq a))
+  refine forall_congr' fun a => Iff.of_eq (congrArg (· ∈ H.shape (x a) n) ?_)
+  funext ⟨b, c⟩
+  exact (expand_extendGL d (j.prod i) g.symm u b (a, c)).trans
+    (expand_extendGL d i g.symm (fun p => u (p.1, a, p.2)) b c).symm
 
 lemma dp_bp (k j : Slots) (g : (k.prod d).GLQ) (x : j → H.Pt (d.prod i)) :
     H.dp k d _ g (H.bp j x) ^ 2 =

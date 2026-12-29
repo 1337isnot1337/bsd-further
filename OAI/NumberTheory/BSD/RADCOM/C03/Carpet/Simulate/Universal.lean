@@ -54,9 +54,7 @@ theorem universal (P : Carpet S) : P.Universal := by
     · intro a b
       rw [mul_eq_comp a b, mul_eq_comp (H.arr a) (H.arr b), H.arr_compT, R, L, H.src_arr, H.tgt_arr]
       simp
-    · intro X Y
-      obtain ⟨A, rfl⟩ := h.obj_bij.2 X
-      obtain ⟨B, rfl⟩ := h.obj_bij.2 Y
+    · refine h.obj_bij.2.forall₂.mpr fun A B => ?_
       rw [← r.arr_braid, i.arr, i.ob, i.ob, s.arr_braid]
   let := t.sym
   refine ⟨H, inferInstance, t.sym, inferInstance, t.strictMul, ⟨?_⟩, i⟩

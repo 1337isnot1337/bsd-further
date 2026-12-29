@@ -55,16 +55,9 @@ def pairRaw (c : Ctx P) {α : P.J ↪ ℕ} (h : c.colors = α) : (PinSplit.all P
 
 /-- Lift a pin embedding disjoint from the displayed pins. -/
 def liftErased (c : Ctx P) (e : PinEmb Q c.P) (hs : Sep e.pin c.incl.pin)
-    : PinEmb Q c.erased.P where
-  anc := e.anc
-  pin := {
-    toFun := fun i => ⟨e.pin i, by rintro ⟨j, h⟩; exact hs i j h.symm⟩
-    inj' := fun _ _ h => e.pin.injective (congrArg Subtype.val h)
-  }
-  compat := by
-    change (_ * (QMat.select _).adj) * (QMat.select _).adj = _
-    rw [QMat.mul_assoc, ← QMat.adj_mul, QMat.select_mul]
-    exact e.compat
+    : PinEmb Q c.erased.P :=
+  let := Fintype.ofFinite {j // j ∉ Set.range c.incl.pin}
+  e.liftOff c.incl.pin hs
 
 def liftEmb (c : Ctx P) {a : Desk} (e : a.Emb c.toDesk) (hs : Sep e.pin c.incl.pin)
     : a.Emb c.erased :=

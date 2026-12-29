@@ -44,25 +44,17 @@ lemma incl_ne (j : J) (i : prior j) : incl j i ≠ j :=
 /-- Prefix plus next coordinate. -/
 def step (j : J) : prior j ⊕ Unit ↪ J where
   toFun := Sum.elim (incl j) (fun _ => j)
-  inj' := by
-    rintro (i | ⟨⟩) (k | ⟨⟩) h
-    · exact congrArg _ ((incl j).injective h)
-    · exact (incl_ne j i h).elim
-    · exact (incl_ne j k h.symm).elim
-    · rfl
+  inj' := (incl j).injective.sumElim (Function.injective_of_subsingleton _)
+    (fun i _ => incl_ne j i)
 
 lemma step_inr (j : J) : step j (.inr ()) = j := rfl
 
 lemma mem_range_step (i j : J) :
     i ∈ Set.range (step j) ↔ ix i ≤ ix j := by
-  constructor
-  · rintro ⟨k | ⟨⟩, rfl⟩
-    · exact (mem_prior.mp k.property).le
-    · exact le_rfl
-  · intro h
-    rcases h.eq_or_lt with e | e
-    · exact ⟨.inr (), ix_injective e.symm⟩
-    · exact ⟨.inl ⟨i, mem_prior.mpr e⟩, rfl⟩
+  change i ∈ Set.range (Sum.elim (incl j) (fun _ : Unit => j)) ↔ _
+  rw [Set.Sum.elim_range, Set.mem_union, Set.range_const, Set.mem_singleton_iff,
+    le_iff_lt_or_eq, ix_injective.eq_iff]
+  simp [incl, Set.range, mem_prior]
 
 lemma leadDet_eq (S : HMat J) (n : ℕ) :
     leadDet S n = (S.select (fun j : seg J n => (j : J))).det := rfl
@@ -83,16 +75,10 @@ lemma lead_card (S : HMat J) : leadDet S (Fintype.card J) = S.det := by
 
 lemma lead_succ (S : HMat J) (j : J) :
     leadDet S (ix j + 1) = (S.select (step j)).det := by
-  let f (i) : seg J (ix j + 1) :=
-    ⟨step j i, mem_seg.mpr <| Nat.lt_succ_of_le <|
-      (mem_range_step _ _).mp ⟨i, rfl⟩⟩
-  let e := Equiv.ofBijective f (by
-    constructor
-    · intro a b h
-      exact (step j).injective (congrArg Subtype.val h)
-    · rintro ⟨i, hi⟩
-      obtain ⟨k, rfl⟩ := (mem_range_step i j).mpr (Nat.le_of_lt_succ (mem_seg.mp hi))
-      exact ⟨k, rfl⟩)
+  have h : (seg J (ix j + 1) : Set J) = Set.range (step j) := by
+    ext i
+    rw [Finset.mem_coe, mem_seg, Nat.lt_succ_iff, mem_range_step]
+  let e := (Equiv.ofInjective _ (step j).injective).trans (Set.equivOfEq h.symm)
   rw [leadDet_eq, ← HMat.det_select _ e, HMat.select_select]
   rfl
 
@@ -125,10 +111,7 @@ theorem pivots_le_diagonal (h : S.PosDef) (j : J) : pivots S j ≤ S.diagonal j 
     unfold M
     rw [← HMat.select_inl, HMat.select_select]
     exact det_step h j
-  have hle : M.ul.schur M.ur M.lr ≤ M.lr :=
-    HMat.schur_le (by
-      rw [← HMat.select_inl]
-      exact hM.select Sum.inl_injective)
+  have hle : M.ul.schur M.ur M.lr ≤ M.lr := HMat.schur_le hM.ul
   rw [ratio hM hr, ← HMat.select_inr] at hle
   simpa [M, step_inr] using HMat.diagonal_mono hle ()
 
@@ -137,14 +120,11 @@ theorem pivots_le_one (h : S.PosDef) (h' : S ≤ 1) (j : J) : pivots S j ≤ 1 :
 
 theorem prod_pivots (h : S.PosDef) : ∏ j, pivots S j = S.det := by
   let f (i : ℕ) := leadDet S (i + 1) / leadDet S i
-  have he (n : ℕ) : ∏ i ∈ Finset.range n, f i = leadDet S n := by
-    induction n with
-    | zero => simp [lead_zero]
-    | succ n ih =>
-      rw [Finset.prod_range_succ, ih]
-      exact mul_div_cancel₀ _ (lead_pos h n).ne'
-  exact ((Fintype.equivFin J).prod_comp (fun i => f i.val)).trans <|
-    (Fin.prod_univ_eq_prod_range f _).trans ((he _).trans (lead_card S))
+  refine ((Fintype.equivFin J).prod_comp (fun i => f i.val)).trans ?_
+  rw [Fin.prod_univ_eq_prod_range]
+  let u (i : ℕ) := Units.mk0 (leadDet S i) (lead_pos h i).ne'
+  simpa [Units.coe_prod, u, f, lead_card, lead_zero] using
+    congrArg (fun x : ℝˣ => (x : ℝ)) (Finset.prod_range_div u (Fintype.card J))
 
 theorem pivots_smul_one {r : ℝ} (hr : 0 ≤ r) (j : J) : pivots (r • 1) j = r := by
   have h {I : Type} [Finite I] (e : I ↪ J)

@@ -20,6 +20,20 @@ private theorem exists_edge {I : Type} (a b : I → ℤ) (h : ∑ᶠ i, a i * b 
   have : ∀ i, a i * b i = 0 := fun i => by_contra fun hi => k ⟨i, mul_ne_zero_iff.mp hi⟩
   exact h (by simp [this])
 
+/-- The dot product of two trit vectors is a trit if the first vector has
+at most one nonzero entry. -/
+private theorem dot_trit {I : Type} (f g : I → ℤ)
+    (off : ∀ {i j}, f i ≠ 0 → j ≠ i → f j = 0)
+    (hf : ∀ i, |f i| ≤ 1) (hg : ∀ i, |g i| ≤ 1) :
+    |∑ᶠ i, f i * g i| ≤ 1 := by
+  by_cases h : ∑ᶠ i, f i * g i = 0
+  · simp [h]
+  obtain ⟨i, hi, _⟩ := exists_edge f g h
+  rw [finsum_eq_single (fun j => f j * g j) i, abs_mul]
+  · exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hf i) (abs_nonneg _) (hg i)
+  · intro j hne
+    rw [off hi hne, zero_mul]
+
 theorem edge_mul (h : S.mul u v z x ≠ 0) : ∃ i, u z i ≠ 0 ∧ v i x ≠ 0 := exists_edge (u z) (v · x) h
 
 theorem edge_post (h : S.post u G z x y ≠ 0) : ∃ i, u z i ≠ 0 ∧ G i x y ≠ 0 :=
@@ -46,20 +60,16 @@ theorem mul_left (h : u z i ≠ 0) : S.mul u v z x = u z i * v i x :=
 theorem mul_right (h : u i x ≠ 0) : S.mul v u z x = v z i * u i x :=
   finsum_eq_single (fun j => v z j * u j x) i fun _ ne => by rw [a.col_zero h ne, mul_zero]
 
+-- Fixing the fuel label y turns each gate action into ordinary matrix multiplication.
 theorem post_apply (h : u z i ≠ 0) : S.post u G z x y = u z i * G i x y :=
-  finsum_eq_single (fun j => u z j * G j x y) i fun _ ne => by rw [a.row_zero h ne, zero_mul]
+  a.mul_left (v := fun i j => G i j y) (x := x) h
 
 theorem pre_apply (h : u i x ≠ 0) : S.pre G u z x y = G z i y * u i x :=
-  finsum_eq_single (fun j => G z j y * u j x) i fun _ ne => by rw [a.col_zero h ne, mul_zero]
+  a.mul_right (v := fun i j => G i j y) (z := z) h
 
 theorem mul (b : Scalar S v) : Scalar S (S.mul u v) where
-  trit z x := by
-    by_cases h : S.mul u v z x = 0
-    · simp [h]
-    obtain ⟨i, ai, bi⟩ := Stock.edge_mul h
-    rw [a.mul_left ai, abs_mul]
-    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (a.trit ..) (abs_nonneg _)
-      (b.trit ..)
+  trit z x := Stock.dot_trit (u z) (v · x)
+    (fun hi ne => a.row_zero hi ne) (a.trit z) (fun i => b.trit i x)
   row h k := by
     obtain ⟨i, ai, bi⟩ := Stock.edge_mul h
     obtain ⟨j, aj, bj⟩ := Stock.edge_mul k
@@ -90,13 +100,8 @@ namespace Gate
 theorem zero : Gate S 0 := by constructor <;> simp
 
 theorem post (g : Gate S G) (a : Scalar S u) : Gate S (S.post u G) where
-  trit z x y := by
-    by_cases h : S.post u G z x y = 0
-    · simp [h]
-    obtain ⟨i, ai, gi⟩ := Stock.edge_post h
-    rw [a.post_apply ai, abs_mul]
-    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (a.trit ..) (abs_nonneg _)
-      (g.trit ..)
+  trit z x y := Stock.dot_trit (u z) (G · x y)
+    (fun hi ne => a.row_zero hi ne) (a.trit z) (fun i => g.trit i x y)
   tags h := by
     obtain ⟨i, ai, gi⟩ := Stock.edge_post h
     rw [a.place ai]
@@ -104,12 +109,9 @@ theorem post (g : Gate S G) (a : Scalar S u) : Gate S (S.post u G) where
 
 theorem pre (g : Gate S G) (a : Scalar S u) : Gate S (S.pre G u) where
   trit z x y := by
-    by_cases h : S.pre G u z x y = 0
-    · simp [h]
-    obtain ⟨i, gi, ai⟩ := Stock.edge_pre h
-    rw [a.pre_apply ai, abs_mul]
-    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (g.trit ..) (abs_nonneg _)
-      (a.trit ..)
+    simpa only [Stock.pre, mul_comm] using
+      Stock.dot_trit (u · x) (G z · y) (fun hi ne => a.col_zero hi ne)
+        (fun i => a.trit i x) (fun i => g.trit z i y)
   tags h := by
     obtain ⟨i, gi, ai⟩ := Stock.edge_pre h
     rw [← a.place ai]

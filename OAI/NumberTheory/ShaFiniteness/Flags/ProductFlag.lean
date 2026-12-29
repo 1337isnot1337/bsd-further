@@ -17,7 +17,7 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness.WProd
 
 open OAI.NumberTheory.HeckeWeil.AR MeasureTheory
-open scoped unitInterval ENNReal
+open scoped unitInterval
 
 variable {ι : Type*} [Fintype ι] {L : ι → Type*} [∀ i, RankLat (L i)]
 variable {w : ι → {r : ℝ // 0 < r}}
@@ -115,24 +115,12 @@ lemma call_get (s : ℝ) :
   rw [call, gap_get]
   simp only [get_shift, call]
 
-lemma displ_get :
-    displ x y = ∑ i, ENNReal.ofReal (w i).1 • displ (get x i) (get y i) := by
-  refine displ_unique (integrable_finsetSum_measure.mpr fun i _ =>
-    (displ_int ..).smul_measure ENNReal.ofReal_ne_top) fun s => ?_
-  rw [call_get, strike, integral_finsetSum_measure]
-  · refine Finset.sum_congr rfl fun i _ => ?_
-    rw [integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal (w i).2.le,
-      ← strike, displ_call]
-  · intro i _
-    exact (((displ_int ..).sub (integrable_const s)).sup
-      (integrable_const 0)).smul_measure ENNReal.ofReal_ne_top
-
 lemma dist_sq_get : dist x y ^ 2 = ∑ i, (w i).1 * dist (get x i) (get y i) ^ 2 := by
-  rw [← displ_second (bt_tight x) (bt_tight y), displ_get, integral_finsetSum_measure]
-  · refine Finset.sum_congr rfl fun i _ => ?_
-    rw [integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal (w i).2.le,
-      displ_second (bt_tight _) (bt_tight _)]
-  · exact fun i _ => (displ_sq ..).smul_measure ENNReal.ofReal_ne_top
+  simp_rw [← area_bt, area, call_get x y, call_get y x, ← Finset.sum_add_distrib, ← mul_add]
+  rw [integral_finsetSum]
+  · simp only [integral_const_mul, Finset.mul_sum, mul_left_comm]
+  · intro i _
+    exact (Integrable.add (integrableOn_call ..) (integrableOn_call ..)).const_mul _
 
 lemma size_sq_get : size x ^ 2 = ∑ i, (w i).1 * size (get x i) ^ 2 := by
   simpa only [size, get_zero] using dist_sq_get x 0
@@ -144,17 +132,12 @@ lemma pair_get : pair x y = ∑ i, (w i).1 * pair (get x i) (get y i) := by
 
 lemma chord_eq (t : I) :
     chord x y t = join fun i => chord (get x i) (get y i) t := by
+  have h₁ := unitInterval.nonneg t
+  have h₂ := unitInterval.one_minus_nonneg t
   symm
-  apply eq_chord <;> rw [← sq_le_sq₀ dist_nonneg (mul_nonneg _ dist_nonneg)] <;>
-    try exact t.2.1
-  all_goals try exact sub_nonneg.mpr t.2.2
-  all_goals
-    rw [dist_sq_get, mul_pow, dist_sq_get x y, Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro i _
-    rw [get_join]
-  · rw [dist_chord_left, mul_pow, mul_left_comm]
-  · rw [dist_chord_right, mul_pow, mul_left_comm]
+  apply eq_chord <;> apply le_of_sq_le_sq _ (by positivity) <;>
+    simp only [dist_sq_get, get_join, dist_chord_left, dist_chord_right, mul_pow,
+      Finset.mul_sum, mul_left_comm, le_refl]
 
 @[simp] lemma get_chord (t : I) (i : ι) :
     get (chord x y t) i = chord (get x i) (get y i) t := by rw [chord_eq, get_join]

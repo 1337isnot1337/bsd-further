@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Tactic.FastInstance
 public import Mathlib.Analysis.Quaternion
+public import Mathlib.Algebra.Module.TransferInstance
 
 /-!
 # Finitary quaternion matrices
@@ -151,27 +153,34 @@ def map (A : QMat ι κ) (f : ℍ → ℍ) (hf : f 0 = 0) : QMat ι κ :=
 @[simp]
 theorem map_apply (A : QMat ι κ) (f : ℍ → ℍ) (hf) (i j) : A.map f hf i j = f (A i j) := rfl
 
-instance : Zero (QMat ι κ) := ⟨of (fun _ _ => 0) ⟨∅, ∅, by simp⟩⟩
+/-- Matrices supported on some finite rectangle form a real submodule. -/
+def finitary (ι κ : Type) : Submodule ℝ (Matrix ι κ ℍ) where
+  carrier := {M | ∃ s : Finset ι, ∃ t : Finset κ, ∀ ⦃i j⦄, M i j ≠ 0 → i ∈ s ∧ j ∈ t}
+  zero_mem' := ⟨∅, ∅, by simp⟩
+  add_mem' := by
+    classical
+    rintro A B ⟨s, t, h⟩ ⟨u, v, k⟩
+    refine ⟨s ∪ u, t ∪ v, fun i j hij => ?_⟩
+    rcases ne_or_eq (A i j) 0 with a | a
+    · exact ⟨Finset.mem_union_left _ (h a).1, Finset.mem_union_left _ (h a).2⟩
+    · have b : B i j ≠ 0 := by simpa [a] using hij
+      exact ⟨Finset.mem_union_right _ (k b).1, Finset.mem_union_right _ (k b).2⟩
+  smul_mem' := by
+    rintro r A ⟨s, t, h⟩
+    exact ⟨s, t, fun i j hij => h fun a => hij (by simp [a])⟩
 
-instance : Add (QMat ι κ) where
-  add A B :=
-    of (fun i j => A i j + B i j) (by
-      classical
-      obtain ⟨s, t, h⟩ := A.isFinite
-      obtain ⟨s', t', h'⟩ := B.isFinite
-      refine ⟨s ∪ s', t ∪ t', ?_⟩
-      intro i j p
-      by_cases ha : A i j = 0
-      · rw [ha, zero_add] at p
-        exact ⟨Finset.mem_union_right _ (h' p).1, Finset.mem_union_right _ (h' p).2⟩
+def entriesEquiv (ι κ : Type) : QMat ι κ ≃ finitary ι κ :=
+  ⟨fun A => ⟨A.toMatrix, A.isFinite⟩, fun M => ⟨M.val, M.property⟩, fun _ => rfl, fun _ => rfl⟩
 
-      · exact ⟨Finset.mem_union_left _ (h ha).1, Finset.mem_union_left _ (h ha).2⟩)
+instance : SMul ℝ (QMat ι κ) := ⟨fun r A => A.map (r • ·) (smul_zero r)⟩
+instance : SMul ℚ (QMat ι κ) := ⟨fun r A => A.map (r • ·) (smul_zero r)⟩
 
-instance : Neg (QMat ι κ) := ⟨fun A => A.map Neg.neg neg_zero⟩
-
-instance : SMul ℝ (QMat ι κ) := ⟨fun x A => A.map (x • ·) (smul_zero x)⟩
-
-instance : SMul ℚ (QMat ι κ) := ⟨fun x A => A.map (x • ·) (smul_zero x)⟩
+instance : AddCommGroup (QMat ι κ) :=
+  fast_instance% (entriesEquiv ι κ).addCommGroup
+instance : Module ℝ (QMat ι κ) :=
+  fast_instance% (entriesEquiv ι κ).addEquiv.module ℝ
+instance : Module ℚ (QMat ι κ) :=
+  Function.Injective.module ℚ ⟨⟨toMatrix, rfl⟩, fun _ _ => rfl⟩ toMatrix_injective fun _ _ => rfl
 
 @[simp]
 theorem zero_apply (i : ι) (j : κ) : (0 : QMat ι κ) i j = 0 := rfl
@@ -188,20 +197,6 @@ theorem smul_apply (x : ℝ) (A : QMat ι κ) (i j) : (x • A) i j = x • A i 
 @[simp]
 theorem rat_smul_apply (x : ℚ) (A : QMat ι κ) (i j) : (x • A) i j = x • A i j := rfl
 
-instance : AddCommGroup (QMat ι κ) where
-  nsmul n A := A.map (n • ·) (smul_zero n)
-  zsmul n A := A.map (n • ·) (smul_zero n)
-  add_assoc _ _ _ := ext fun _ _ => add_assoc _ _ _
-  add_comm _ _ := ext fun _ _ => add_comm _ _
-  add_zero _ := ext fun _ _ => add_zero _
-  zero_add _ := ext fun _ _ => zero_add _
-  neg_add_cancel _ := ext fun _ _ => neg_add_cancel _
-  nsmul_zero _ := ext fun _ _ => zero_smul ℕ _
-  nsmul_succ _ _ := ext fun _ _ => succ_nsmul _ _
-  zsmul_zero' _ := ext fun _ _ => zero_smul ℤ _
-  zsmul_succ' n A := ext fun i j => SubNegMonoid.zsmul_succ' n (A i j)
-  zsmul_neg' n A := ext fun i j => SubNegMonoid.zsmul_neg' n (A i j)
-
 @[simp]
 theorem nsmul_apply (x : ℕ) (A : QMat ι κ) (i j) : (x • A) i j = x • A i j := rfl
 
@@ -209,24 +204,7 @@ theorem nsmul_apply (x : ℕ) (A : QMat ι κ) (i j) : (x • A) i j = x • A i
 theorem zsmul_apply (x : ℤ) (A : QMat ι κ) (i j) : (x • A) i j = x • A i j := rfl
 
 @[simp]
-theorem sub_apply (A B : QMat ι κ) (i j) : (A - B) i j = A i j - B i j := by
-  simp only [sub_eq_add_neg, add_apply, neg_apply]
-
-instance : Module ℝ (QMat ι κ) where
-  smul_zero r := ext fun _ _ => smul_zero r
-  smul_add r A B := ext fun i j => smul_add r (A i j) (B i j)
-  one_smul _ := ext fun _ _ => one_smul ℝ _
-  mul_smul r s A := ext fun i j => mul_smul r s (A i j)
-  zero_smul _ := ext fun _ _ => zero_smul ℝ _
-  add_smul r s A := ext fun i j => add_smul r s (A i j)
-
-instance : Module ℚ (QMat ι κ) where
-  smul_zero r := ext fun _ _ => smul_zero r
-  smul_add r A B := ext fun i j => smul_add r (A i j) (B i j)
-  one_smul _ := ext fun _ _ => one_smul ℚ _
-  mul_smul r s A := ext fun i j => mul_smul r s (A i j)
-  zero_smul _ := ext fun _ _ => zero_smul ℚ _
-  add_smul r s A := ext fun i j => add_smul r s (A i j)
+theorem sub_apply (A B : QMat ι κ) (i j) : (A - B) i j = A i j - B i j := rfl
 
 end Module
 

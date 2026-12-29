@@ -75,20 +75,6 @@ lemma hn_value : let p := hn (aug ν R h s z f)
       rw [show aug ν R h s z f p = _ from (H.aug_cost s z f).value,
         ← WithTop.coe_add, add_comm, ← sub_eq_add_neg]
 
-lemma hn_bound : let p := hn (aug ν R h s z f)
-    size p ^ 2 ≤ reward ν R s z f p := by
-  intro p
-  exact sub_nonneg.mp (WithTop.coe_nonneg.mp ((H.nonneg p).trans_eq (H.hn_value s z f)))
-
-lemma hn_size :
-    size (hn (aug ν R h s z f)) ≤ size f + ∑ i ∈ s, ν i * size (z i) := by
-  have h := (H.hn_bound s z f).trans
-    (abs_le.mp (abs_reward H.isSolar s z f _ H.weights)).2
-  have hg : 0 ≤ size f + ∑ i ∈ s, ν i * size (z i) :=
-    add_nonneg (size_nonneg _) (Finset.sum_nonneg fun _ _ =>
-      mul_nonneg (H.weights _) (size_nonneg _))
-  nlinarith
-
 lemma hn_firm :
     let p := hn (aug ν R h s z f)
     let q := hn (aug ν R h s w g)
@@ -151,6 +137,12 @@ lemma hn_shift (t : ι → ℝ) (b : ℝ) :
 lemma hn_zero : hn h = 0 :=
   H.coneCost.hn_eq (by simp [H.zero]) fun _ => by simpa using H.nonneg _
 
+/-- Compare with zero data in the stability estimate. -/
+lemma hn_size :
+    size (hn (aug ν R h s z f)) ≤ size f + ∑ i ∈ s, ν i * size (z i) := by
+  simpa only [aug_zero ν H.isSolar, H.hn_zero, Pi.zero_apply, dist_origin]
+    using H.hn_dist s z 0 f 0
+
 lemma hn_recover {a : ℝ} (hx : h x ≤ a) :
     let m := ∑ i ∈ s, ν i
     dist (hn (aug ν R h s (fun i => R i x) 0)) (dil m x) ^ 2 ≤ 2 * m * a := by
@@ -186,21 +178,13 @@ lemma fee (hy : h y = 0) :
 
 variable {x y}
 
-lemma charge_clean (hx : h x = 0) (hy : h y = 0) {i} (hi : 0 < ν i) :
-    charge (R i) x (R i y) = pair x y := by
-  refine le_antisymm ?_ ((H.isSolar i).pair_le_charge ..)
-  have g := WithTop.coe_le_coe.mp ((H.fee {i} x y hy).trans_eq
-    (show h x = ↑(0 : ℝ) from hx))
-  rw [Finset.sum_singleton] at g
-  exact sub_nonpos.mp (nonpos_of_mul_nonpos_right g hi)
-
+/-- On clean inputs the one-place recovery map is a scaled inverse. -/
 lemma dist_clean (hx : h x = 0) (hy : h y = 0) {i} (hi : 0 < ν i) :
     dist (R i x) (R i y) = dist x y := by
-  refine le_antisymm ((H.isSolar i).dist_le ..) ?_
-  have g := (H.isSolar i).four_point_charge x y (R i x) (R i y)
-  rw [(H.isSolar i).charge_self, (H.isSolar i).charge_self, H.charge_clean hx hy hi,
-    H.charge_clean hy hx hi, pair_comm y] at g
-  nlinarith [dist_sq_eq x y, dist_nonneg (x := R i x) (y := R i y)]
+  refine le_antisymm ((H.isSolar i).dist_le ..) (le_of_mul_le_mul_left ?_ hi)
+  have hd := H.hn_dist {i} (fun j => R j x) (fun j => R j y) 0 0
+  rwa [H.hn_clean _ _ hx, H.hn_clean _ _ hy, Finset.sum_singleton,
+    dist_dil hi.le, dist_self, zero_add, Finset.sum_singleton] at hd
 
 lemma dil_clean (hx : h x = 0) (t : ℝ) : h (dil t x) = 0 := by
   rcases le_total 0 t with ht | ht

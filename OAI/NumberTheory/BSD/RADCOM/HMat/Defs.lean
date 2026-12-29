@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Tactic.FastInstance
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Algebra
 
 @[expose] public noncomputable section
@@ -70,13 +71,21 @@ theorem mat_rePart (A : HMat ι) : A.rePart.mat = A.mat.rePart := rfl
 
 section Module
 
-instance : Zero (HMat ι) := ⟨⟨0, QMat.adj_zero⟩⟩
+/-- The real submodule fixed by the adjoint. -/
+def fixed (ι : Type) : Submodule ℝ (QMat ι ι) where
+  carrier := {A | A.adj = A}
+  zero_mem' := QMat.adj_zero
+  add_mem' {A B} (ha : A.adj = A) (hb : B.adj = B) :=
+    (QMat.adj_add A B).trans (congrArg₂ (· + ·) ha hb)
+  smul_mem' r A (ha : A.adj = A) := (QMat.adj_smul r A).trans (congrArg (r • ·) ha)
 
-instance : Add (HMat ι) := ⟨fun A B => ⟨A.mat + B.mat, by simp⟩⟩
+def fixedEquiv (ι : Type) : HMat ι ≃ fixed ι :=
+  ⟨fun A => ⟨A.mat, A.adj_mat⟩, fun A => ⟨A.val, A.property⟩, fun _ => rfl, fun _ => rfl⟩
 
-instance : Neg (HMat ι) := ⟨fun A => ⟨-A.mat, by simp⟩⟩
-
-instance : Sub (HMat ι) := ⟨fun A B => ⟨A.mat - B.mat, by simp⟩⟩
+instance : AddCommGroup (HMat ι) :=
+  fast_instance% (fixedEquiv ι).addCommGroup
+instance : Module ℝ (HMat ι) :=
+  fast_instance% (fixedEquiv ι).addEquiv.module ℝ
 
 @[simp]
 theorem mat_zero : (0 : HMat ι).mat = 0 := rfl
@@ -90,28 +99,8 @@ theorem mat_neg (A : HMat ι) : (-A).mat = -A.mat := rfl
 @[simp]
 theorem mat_sub (A B : HMat ι) : (A - B).mat = A.mat - B.mat := rfl
 
-instance : SMul ℕ (HMat ι) :=
-  ⟨fun x A => ⟨
-    x • A.mat,
-    by
-      apply QMat.ext
-      intro i j
-      rw [QMat.adj_apply, QMat.nsmul_apply, QMat.nsmul_apply, star_smul, star_apply]
-      rfl
-  ⟩⟩
-
 @[simp]
 theorem mat_nat_smul (x : ℕ) (A : HMat ι) : (x • A).mat = x • A.mat := rfl
-
-instance : SMul ℤ (HMat ι) :=
-  ⟨fun x A => ⟨
-    x • A.mat,
-    by
-      apply QMat.ext
-      intro i j
-      rw [QMat.adj_apply, QMat.zsmul_apply, QMat.zsmul_apply, star_smul, star_apply]
-      rfl
-  ⟩⟩
 
 @[simp]
 theorem mat_int_smul (x : ℤ) (A : HMat ι) : (x • A).mat = x • A.mat := rfl
@@ -121,21 +110,12 @@ instance : SMul ℚ (HMat ι) := ⟨fun x A => ⟨x • A.mat, by apply QMat.ext
 @[simp]
 theorem mat_rat_smul (x : ℚ) (A : HMat ι) : (x • A).mat = x • A.mat := rfl
 
-instance : SMul ℝ (HMat ι) := ⟨fun x A => ⟨x • A.mat, by simp⟩⟩
-
 @[simp]
 theorem mat_smul (x : ℝ) (A : HMat ι) : (x • A).mat = x • A.mat := rfl
-
-instance : AddCommGroup (HMat ι) :=
-  mat_injective.addCommGroup mat mat_zero mat_add mat_neg mat_sub
-    (fun _ _ => mat_nat_smul ..)
-    (fun _ _ => mat_int_smul ..)
 
 def matAddHom : HMat ι →+ QMat ι ι := ⟨⟨mat, mat_zero⟩, mat_add⟩
 
 instance : Module ℚ (HMat ι) := Function.Injective.module ℚ matAddHom mat_injective mat_rat_smul
-
-instance : Module ℝ (HMat ι) := Function.Injective.module ℝ matAddHom mat_injective mat_smul
 
 def matLinear : HMat ι →ₗ[ℝ] QMat ι ι where
   toFun := mat

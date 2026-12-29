@@ -149,6 +149,10 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 6d8b2c80 | 13,285 | 1,754,958 | 67,610,468 | 334,010 (15.99%) |
 | Main, c0c20290 | 13,285 | 1,754,923 | 67,609,953 | 334,045 (15.99%) |
 | Main, f99e24a0 | 13,285 | 1,754,894 | 67,609,050 | 334,074 (15.99%) |
+| Main, 9366ae5b | 13,285 | 1,754,857 | 67,608,368 | 334,111 (15.99%) |
+| Main, e0017652 | 13,285 | 1,753,983 | 67,580,730 | 334,985 (16.04%) |
+| Main, a7215d7a | 13,285 | 1,752,867 | 67,540,234 | 336,101 (16.09%) |
+| Main, 9035eb10 | 13,285 | 1,752,137 | 67,518,505 | 336,831 (16.12%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1345,6 +1349,168 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 
 * <https://github.com/1337isnot1337/bsd-further/pull/1277> Kept the Galois hypothesis on the formula for the volume of the lock. The slit bounds use the local box estimates from <https://github.com/1337isnot1337/bsd-further/pull/1242> without that hypothesis.
 
+### 4 pull requests merged through 9366ae5b
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1278> Bounded a dot product against a vector with at most one nonzero entry. The same estimate gives the bounds for scalar and gate entries.
+* <https://github.com/1337isnot1337/bsd-further/pull/1280> Pulled the left noise back along the sampling map. The frozen samples keep the required covariance, and the closed ball bound passes to the limit. OpenAI Codex and Cinna Davis used an ordinary local binding for the finiteness of the spectator index.
+* <https://github.com/1337isnot1337/bsd-further/pull/1281> Maximized the score over signed choices of coordinates. Adding or subtracting copies on disjoint supports stays within this finite family. OpenAI Codex and Cinna Davis used an ordinary local binding for the default signed coordinate choice.
+* <https://github.com/1337isnot1337/bsd-further/pull/1282> Bounded each level of the mixer score by twice the square of the total load. The zero Walsh frequency accounts for the total. The sum of squares of the parts is at most the square of their sum.
+
+### Strong BSD (family 387)
+
+In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Codex and Cinna Davis (1337isnot1337) packaged eleven [OpenAI Math family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) solutions in a separate Lake project. OpenAI supplied the proofs, reference statements and configurations. The [local check](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/checks/Proof.lean) verifies that each exported name denotes a theorem and checks its axiom dependencies. See [what we checked](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/OPENAI-387.md#what-we-checked) for results and limitations. None of these modules enter the weak BSD counts.
+
+### 34 pull requests merged through e0017652
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1283> Used the determinant of left multiplication as a multiplicative character. Local finiteness and absolute continuity give the Haar measure without a Hausdorff assumption on the group.
+* <https://github.com/1337isnot1337/bsd-further/pull/1284> Extended the secant bound by one endpoint at a time. The new slope bounds every slope in the initial segment. The numerator bound for a rational number locates its point on the grid.
+* <https://github.com/1337isnot1337/bsd-further/pull/1285> Obtained the join estimates by reversing the order. Taking the limit of the directed lower bounds gives the infimum. In a bounded lattice the same construction covers the empty set.
+* <https://github.com/1337isnot1337/bsd-further/pull/1287> Chose the inverse of the square factor for the reset. Pulling back the square identity by this inverse gives the normalized form and preserves positivity.
+* <https://github.com/1337isnot1337/bsd-further/pull/1288> Differentiated the series restricted to exponents at least three. Absolute convergence at 2/5 leaves room to differentiate at 1/2. Only finitely many lower powers need separate treatment.
+* <https://github.com/1337isnot1337/bsd-further/pull/1289> Used a smooth bump supported in the prescribed neighborhood. Compact support controls the shifted tails, and comparison of hyperbolic cosines gives the cutoff for the wave.
+* <https://github.com/1337isnot1337/bsd-further/pull/1291> Used the linear sum equivalence to pair a tuple of forms with a tuple of vectors. Evaluating a vector supported on one stripe recovers each individual condition.
+* <https://github.com/1337isnot1337/bsd-further/pull/1292> Applied joint convexity to the tuple of all vertices at once. Each coordinate belongs to the convex hull by the support bound, so the whole tuple satisfies the price bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1293> Recovered a missing mode from the shell’s fixed energy. Removing a mode then bounds the number of labels by the preceding state count and gives both logarithmic rates.
+* <https://github.com/1337isnot1337/bsd-further/pull/1294> Closed the alphabet under replacement of its residue coordinate. Shifting that coordinate permutes the enlarged alphabet and proves balance.
+* <https://github.com/1337isnot1337/bsd-further/pull/1295> Averaged each covector pointwise and interchanged the arguments of the resulting bilinear map. Finite-dimensional biduality recovers the vector average.
+* <https://github.com/1337isnot1337/bsd-further/pull/1296> Applied the volume induction to the edges away from the vertex and again to the contracted graph. The total perturbation controls the remaining cost.
+* <https://github.com/1337isnot1337/bsd-further/pull/1297> Enumerated the finite order in increasing order. The successive differences of the prefix values telescope, including for an empty order.
+* <https://github.com/1337isnot1337/bsd-further/pull/1298> Composed the maps in covariance pullbacks before expanding the matrix products. The two signs cancel in the residual, and selection recovers the specified block.
+* <https://github.com/1337isnot1337/bsd-further/pull/1299> Added a projected coordinate to a single row. This operation is invertible even when the two rows coincide, in which case it doubles that row.
+* <https://github.com/1337isnot1337/bsd-further/pull/1300> Read positivity and the floor from the residual at the identity. Adding empty anchors preserves this residual, and selecting the original coordinates recovers the floor.
+* <https://github.com/1337isnot1337/bsd-further/pull/1301> Assembled the continuous residue homomorphism from its prime-power coordinates using Mathlib’s Chinese remainder equivalence. The same equivalence reduces equality to those coordinates.
+* <https://github.com/1337isnot1337/bsd-further/pull/1302> Bounded the mixed tests by two inclusions and used the valuation inequality. Pullback applies the existing gap inequality to the inclusion of boxes.
+* <https://github.com/1337isnot1337/bsd-further/pull/1303> Bounded the third derivative of the characteristic function by the third absolute moment. Moving the Taylor center gives the error bound. One weighted integral of call and put payoffs gives the moment.
+* <https://github.com/1337isnot1337/bsd-further/pull/1304> Defined the primary group action using the least exponent that kills each element. Compatibility of residues permits any larger exponent, so one common exponent suffices for additivity.
+* <https://github.com/1337isnot1337/bsd-further/pull/1305> Viewed gluing as a map from the product with unit weights. Summing the block gap bounds makes the general push of a filtration applicable.
+* <https://github.com/1337isnot1337/bsd-further/pull/1306> Compared the two expansions at the same coordinate to show that mixing commutes with packing. A face permutation is the pullback by the inverse relabeling.
+* <https://github.com/1337isnot1337/bsd-further/pull/1307> Swept each diagonal from the second axis. A single induction bounds the height and price and identifies the overlap credited to the next row. Nonnegative credits and divergence of the harmonic series then bound the limiting price.
+* <https://github.com/1337isnot1337/bsd-further/pull/1308> Rescaled both the integration variable and the call values to show that distances scale linearly. Comparing chords from zero then identifies each ray of flags.
+* <https://github.com/1337isnot1337/bsd-further/pull/1309> Used additive stabilizers for the coordinate shifts and periods. In the composition law, symmetry pairs the two cross terms and their signs cancel.
+* <https://github.com/1337isnot1337/bsd-further/pull/1310> Transported the linear structure on block forms and substitutions from their matrix coordinates. Projection and evaluation still act block by block.
+* <https://github.com/1337isnot1337/bsd-further/pull/1311> Identified matrix families with a rational submodule by clearing denominators uniformly. Products of the original denominators work for sums and scalar multiples.
+* <https://github.com/1337isnot1337/bsd-further/pull/1312> Constructed the two plans from the same decomposition. Exchanging the two steps and starting with zero widths gives the second plan.
+* <https://github.com/1337isnot1337/bsd-further/pull/1313> Collected orthonormal bases of the joint eigenspaces and pulled them back through the injection. The resulting expansion gives the coefficient bound and countability.
+* <https://github.com/1337isnot1337/bsd-further/pull/1314> Used the complementary cell with offset −1 for a negative coefficient. A common set of full measure identifies the representatives of the finite sum.
+* <https://github.com/1337isnot1337/bsd-further/pull/1315> Chose a smallest finite set of score differences obtainable by folding. Any two distinct values would merge under a suitable fold, so a final fold yields agreement. Rational cuts place almost every score on the grid.
+* <https://github.com/1337isnot1337/bsd-further/pull/1316> Identified maps compatible with grids as an additive subgroup of the pointwise functions. Transporting this group structure preserves evaluation and composition.
+* <https://github.com/1337isnot1337/bsd-further/pull/1317> Expanded the slab endpoints and reduced the trim in a single dominated limit. Distance preservation lets the sorting result for monotone maps handle the isometric case.
+* <https://github.com/1337isnot1337/bsd-further/pull/1318> Carried the energy estimate and almost everywhere agreement to the left of each mesh edge through one induction. Compactness supplies a final edge beyond the support.
+
+### 54 pull requests merged through a7215d7a
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1319> Used transvection induction to prove the determinant-one subgroup lies in the image. Clearing the upper left entry of a given element produces a conjugation from upper to lower transvections.
+* <https://github.com/1337isnot1337/bsd-further/pull/1320> Averaged one approximate comparison at the endpoints of the other. Nonnegativity of the remaining squared distances gives the bound needed for convergence.
+* <https://github.com/1337isnot1337/bsd-further/pull/1321> Bounded the clipping error on both tails with a scaled exponential. Choosing a larger scale for small variance gives the sharper rounding bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1322> Built the window maps from the standard projections and inclusions. Restriction of scalars gives the one-slot fiber its rational module structure.
+* <https://github.com/1337isnot1337/bsd-further/pull/1323> Computed the relative norm using the equivalence of fractional ideal quotients. Translation by a representative identifies each fiber with the smaller lattice.
+* <https://github.com/1337isnot1337/bsd-further/pull/1324> Expressed matrices with finite rectangular support and matrices fixed by the adjoint as submodules. Transferring the group and module structures preserves the pointwise operations.
+* <https://github.com/1337isnot1337/bsd-further/pull/1325> Separated the chosen coordinate from its complement in the product measure. Replacing the coordinate by an independent sample and reassembling the product preserves the noise law.
+* <https://github.com/1337isnot1337/bsd-further/pull/1326> Proved the two-slot formula for meets and obtained the join formula by reversing the orders and exchanging the slots.
+* <https://github.com/1337isnot1337/bsd-further/pull/1327> Lifted multiplication to the additive and order maps on the real line with a bottom element. These maps preserve finite sums, and positive scaling is an order isomorphism.
+* <https://github.com/1337isnot1337/bsd-further/pull/1328> Bounded the truncation error for a Gaussian call by the second moment. Evaluating the score law shows that the upper cut attains the indicator bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1329> Split the new step from the old staircase on the measurable set where the new layer is higher. The two pieces have disjoint supports. Monotone convergence gives the limit of their masses.
+* <https://github.com/1337isnot1337/bsd-further/pull/1330> Selected a regular point whose fee is at most the interval average. Integrating the shifted nonnegative increments gives the comparison bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1331> Cleared a pole by multiplying by a power of the q parameter. The bounded expansion then applies throughout the upper half-plane, and shifting its indices back gives the Laurent series.
+* <https://github.com/1337isnot1337/bsd-further/pull/1332> Compared call spreads using their right derivatives, which are the negatives of the open upper tail masses. One-sided indicator limits distinguish open from closed tails at atoms.
+* <https://github.com/1337isnot1337/bsd-further/pull/1333> Acted on the conjugators of the prime powers. They form a coset of a centralizer in the finite normal subgroup, so coprimality yields a fixed point and hence a conjugator.
+* <https://github.com/1337isnot1337/bsd-further/pull/1334> Bounded both signs of the integral error on one finite subdivision. The drops of the monotone function and the lengths of the subintervals telescope.
+* <https://github.com/1337isnot1337/bsd-further/pull/1335> Integrated the positive part on its support. The integral over a moving upper tail tends to zero. Continuity of interval integrals handles the truncated moment on a positive interval.
+* <https://github.com/1337isnot1337/bsd-further/pull/1336> Identified the coordinate projector from the selection matrix. It annihilates the overlap on the old pins. The formulas for a half give the legal configuration and the repeated block identity.
+* <https://github.com/1337isnot1337/bsd-further/pull/1337> Factored the diagonal projection into restriction and extension by zero. The Vandermonde matrix on the selected coordinates is invertible, which gives the decoder.
+* <https://github.com/1337isnot1337/bsd-further/pull/1338> Projected the origin onto the sublevel where the cost is at most negative one. Rescaling gives a supporting vector and a quadratic bound that singles out the minimizer. For a nonnegative cost the origin suffices.
+* <https://github.com/1337isnot1337/bsd-further/pull/1339> Compared with zero data in the height stability estimate to bound the size of the minimizer. Applying the same estimate at one positive weight gives the distance formula on clean inputs.
+* <https://github.com/1337isnot1337/bsd-further/pull/1340> Added a small constant to every matrix entry. Each column sum becomes positive, the off-diagonal entries stay negative and the action on vectors of sum zero stays the same.
+* <https://github.com/1337isnot1337/bsd-further/pull/1341> Bounded the change in volume for each of two complementary orientations. Adding the inequalities counts every ordered pair once. A finite sum lemma also gives the bound for successive steps.
+* <https://github.com/1337isnot1337/bsd-further/pull/1342> Obtained integrability of a nonnegative function from bounds on its increasing sublevel sets. Clipping a general test function to a bounded interval leaves an error controlled by its second moment.
+* <https://github.com/1337isnot1337/bsd-further/pull/1343> Paired each element with the difference between the two sides of the distributive law. Monotonicity and the valuation identity force the distance between those sides to vanish.
+* <https://github.com/1337isnot1337/bsd-further/pull/1344> Extended one side of a disjoint cut to a complement of the other. Composing the parent map with the corresponding projection fixes the chosen side and kills the opposite side.
+* <https://github.com/1337isnot1337/bsd-further/pull/1345> Used the absolute norm of the ideal generated by the two inputs. The norm is a power of two and divides the required power. Ideal membership supplies the two coefficients.
+* <https://github.com/1337isnot1337/bsd-further/pull/1346> Transported queries along a composite embedding by composing the extensions. The remaining fields agree by definition.
+* <https://github.com/1337isnot1337/bsd-further/pull/1347> Expanded the quaternion in the chosen basis before applying the centering map. The Gram embedding uses the linear combination maps for the two finite families.
+* <https://github.com/1337isnot1337/bsd-further/pull/1348> Constructed the two symmetric matrix pairings by composing matrix multiplication with the trace and pairing a vector with a matrix image. Both evaluation formulas remain definitional.
+* <https://github.com/1337isnot1337/bsd-further/pull/1349> Chose the hinge breakpoint as the supremum of the gaps at positive rational arguments. Where the height is positive the gap is maximal, and where it vanishes the lower bound suffices.
+* <https://github.com/1337isnot1337/bsd-further/pull/1350> Used QMat.cov_mul to move the covariance through the transfer matrix and compared the three selected matrix blocks directly. On the fiber the leaf vector is constant, which identifies the mixed block and the pivot block.
+* <https://github.com/1337isnot1337/bsd-further/pull/1351> Collected the common endpoint in the two sums of slopes and applied midpoint convexity directly at the dyadic scale. The proof uses positivity before dividing by the second argument.
+* <https://github.com/1337isnot1337/bsd-further/pull/1352> Derived the right unit law by symmetry from the left unit law. Removed Compatible.right and Compatible.gen_right. No remaining in-tree caller depends on those helpers.
+* <https://github.com/1337isnot1337/bsd-further/pull/1353> Proved continuity of the closed tail from the left using the integral of the constant function over an open interval. The secant bounds retain any mass at the strike.
+* <https://github.com/1337isnot1337/bsd-further/pull/1354> Used the product equivalence to permute within each label. The off-diagonal proof uses a single witness and the involution to recover both endpoints, including the reverse orientation.
+* <https://github.com/1337isnot1337/bsd-further/pull/1355> Used pointwise ring inverses in the ultrafilter germ and the constant-germ injection. Insertion of an index already in the finite set still gives the required equality.
+* <https://github.com/1337isnot1337/bsd-further/pull/1356> Maximized the first grid error and bounded the second in the preceding column. Both first-index cases use the original initial estimates.
+* <https://github.com/1337isnot1337/bsd-further/pull/1357> Moved row and column extensionality and the common embedding construction to the split module. Both gluing operations now use the same compatibility proof. PinEmb.compat_cols was removed and has no remaining in-tree callers.
+* <https://github.com/1337isnot1337/bsd-further/pull/1358> Shared the projection formula for atoms without spread slots and used Desk.Joint to extend an individual embedding. Sub.adjoin, Sub.preserving and Sub.boardRest were removed. The new proof keeps the board restriction through the joint desk.
+* <https://github.com/1337isnot1337/bsd-further/pull/1359> For a nontrivial rational denominator, a prime factor would give a norm strictly below one. Integrality at that prime makes the same denominator a unit, contradicting the strict bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1360> Projected the three barycenters onto the closed geodesically convex relation in the product metric. The sum of coordinate minima leaves zero squared distance to the projection. A nonempty index set supplies a point of the relation.
+* <https://github.com/1337isnot1337/bsd-further/pull/1361> Located the valuation between neighboring powers. A strict upper bound would place the quotient strictly between the uniformizer and one, contradicting maximality in the subfield.
+* <https://github.com/1337isnot1337/bsd-further/pull/1362> Used Pascal’s recurrence and telescoping to evaluate the nilpotent binomial sum. The boundary terms vanish by nilpotence and the zero binomial coefficient, so no inverse of a formal power series is needed.
+* <https://github.com/1337isnot1337/bsd-further/pull/1363> Matched a frame as a dependent pair of an object and a link in each chart law. The frame abbreviation still gives the same pair. The existential decomposition lemma is no longer needed.
+* <https://github.com/1337isnot1337/bsd-further/pull/1364> Restricted each pin embedding to the complement of disjoint columns with PinEmb.liftOff. The embedding keeps the same anchors, and compatibility follows by composing the two selection matrices.
+* <https://github.com/1337isnot1337/bsd-further/pull/1365> Pulled the closed convex constraints back under the affine reflection. The linear range, fixed coordinates and nonnegative coordinates then use the same closed convex hull argument.
+* <https://github.com/1337isnot1337/bsd-further/pull/1366> Chose the first stage covering each finite subset. Inclusion makes that index monotone, which lets the incidence maps compose along the chain. The finite construction uses the full finite set directly.
+* <https://github.com/1337isnot1337/bsd-further/pull/1367> Took the infimum of values with labels strictly below the chosen level. Density of the real order gives continuity from the left. The construction works for unordered labels and preserves both end bounds on the lifted filtration.
+* <https://github.com/1337isnot1337/bsd-further/pull/1368> Transported the laws through the surjections on arrows and objects. This checks the mirror and display identities on representatives, with the original source and target reversal.
+* <https://github.com/1337isnot1337/bsd-further/pull/1369> Integrated the derivative of the Gaussian density times a linear weight. Its square remainder is nonnegative, which gives the lower tail bound. The constant weight gives the first moment identity without the higher moment recurrence.
+
+#### OpenAI Codex and Cinna Davis (1337isnot1337)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1440> Restored the parameter name `dg` in `Spy.fill` for callers that pass it by name. The transvection proof and the lemma’s assumptions are unchanged.
+* <https://github.com/1337isnot1337/bsd-further/pull/1442> Restored the parameter name `ha` in `Square.tendsto_tailReal` after #1335. The shorter proof and its hypotheses remain unchanged. Both named and positional calls passed.
+* <https://github.com/1337isnot1337/bsd-further/pull/1450> Applied the triangle inequality for differences in the variation bound, extended the trace estimate to empty finite types and dropped two unused hypotheses from a bid lemma.
+
+### 43 pull requests merged through 9035eb10
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1370> Bisected each interval and added the estimates on both halves. The drops of the decreasing function telescope, so the error bound halves at each step and tends to zero.
+* <https://github.com/1337isnot1337/bsd-further/pull/1371> Used the cardinality of the continuum to encode the decoders at level one. Restricted injectivity to the values in the range to bound the size of the catalogue.
+* <https://github.com/1337isnot1337/bsd-further/pull/1372> Factored the first two moments over independent sets of coordinates. Centering cancels the mixed terms in the second moment and leaves the two original bounds.
+* <https://github.com/1337isnot1337/bsd-further/pull/1373> Bounded the distance from the sharp cut to its ramp by the mass between the two cut levels. The thinness estimate now applies directly to that interval.
+* <https://github.com/1337isnot1337/bsd-further/pull/1374> Used continuity on the support to extend by zero. A finite subcover and a subordinate partition of unity split the compactly supported function into terms covered by the local hypotheses.
+* <https://github.com/1337isnot1337/bsd-further/pull/1375> Derived commutation for exits from distinct hues and for retagging from distinct hues at both endpoints. Injectivity supplies the needed distinctions for the anchor, pin and tray products.
+* <https://github.com/1337isnot1337/bsd-further/pull/1376> Sorted the finite enumeration by rank and used the inverse permutation to break ties. Ranking the two summands this way also gives the separation needed in the centered construction.
+* <https://github.com/1337isnot1337/bsd-further/pull/1377> Used a single maximality estimate for both the pivot row and the pivot column. An isolated entry cannot share either index with an eligible nonzero pivot.
+* <https://github.com/1337isnot1337/bsd-further/pull/1378> Transferred the Cauchy estimate to the product filter using the specialization distance bound. The same argument handles a zero Lipschitz constant.
+* <https://github.com/1337isnot1337/bsd-further/pull/1379> Integrated the finite sum for the call functions to get the weighted sum of squared distances. The pairing and chord identities follow without a separate displacement measure formula.
+* <https://github.com/1337isnot1337/bsd-further/pull/1380> Used the Euclidean product metric to embed tensors. The variance estimate now controls the Cauchy sequence for the grading, and the drift inequality bounds the displacement under a shift.
+* <https://github.com/1337isnot1337/bsd-further/pull/1381> Checked the simulation laws on object representatives and used surjectivity to transport them. The same argument handles the two projections and the additive law.
+* <https://github.com/1337isnot1337/bsd-further/pull/1382> Identified the sources via their ranges and the targets via quotients by matching kernel relations. The lamp equivalence uses the kernel of the map from representatives.
+* <https://github.com/1337isnot1337/bsd-further/pull/1383> Used units to telescope the ratios of positive leading determinants. Identified the new principal block by its range.
+* <https://github.com/1337isnot1337/bsd-further/pull/1384> Derived the chart, restricted and weighted score integrals from the layer cake formula for finite measures.
+* <https://github.com/1337isnot1337/bsd-further/pull/1385> Bounded the columns in orthonormal coordinates and derived the tile identities by reindexing block diagonal matrices.
+* <https://github.com/1337isnot1337/bsd-further/pull/1386> Shared the convergence proof for radial chords and used one monotone limit lemma for ray pairings, distances and fees.
+* <https://github.com/1337isnot1337/bsd-further/pull/1387> Extended the chart by the identity outside the open hemisphere and recovered each point by normalizing its image.
+* <https://github.com/1337isnot1337/bsd-further/pull/1388> Chose measurable representatives that belong to the support almost everywhere and derived the observation limits by compactness and clipping.
+* <https://github.com/1337isnot1337/bsd-further/pull/1389> Assembled the two maps of the pencil sequence from multiplication on sections and linear products and coproducts.
+* <https://github.com/1337isnot1337/bsd-further/pull/1390> Paired the rung and shifted ladders before comparing payments, then derived the supremum ladder from the pair.
+* <https://github.com/1337isnot1337/bsd-further/pull/1391> Averaged the pullbacks as operators and commuted evaluation with integration to prove the norm and surjectivity bounds.
+* <https://github.com/1337isnot1337/bsd-further/pull/1392> Indexed the external coefficient estimate by the remaining evaluations and took the product of gauges on the complement.
+* <https://github.com/1337isnot1337/bsd-further/pull/1393> Integrated the uniform Lipschitz estimate over the compact range of the noise and rescaled the bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1394> Constructed the retracts for regular kernels and cokernels using complementary projections on the fibers.
+* <https://github.com/1337isnot1337/bsd-further/pull/1395> Identified the bottom and top of a concrete window using the kernel of the quotient and the range of the inclusion.
+* <https://github.com/1337isnot1337/bsd-further/pull/1396> Projected the closed transverse graph isometrically and recovered longitude from the squared size after a unit slide.
+* <https://github.com/1337isnot1337/bsd-further/pull/1397> Chose increasing and decreasing rational depth sequences directly from density and the strict endpoint gap.
+* <https://github.com/1337isnot1337/bsd-further/pull/1398> Used the matrix right inverse criterion for surjectivity and extracted an injectivity proof from the left inverse.
+* <https://github.com/1337isnot1337/bsd-further/pull/1399> Applied induction on finite sums directly to canonical and modeled line metrics.
+* <https://github.com/1337isnot1337/bsd-further/pull/1400> Deduced the ray extension from the sum of cone flats. Kept the block algebra names as aliases and preserved the separate distributivity proof from PR 1343.
+* <https://github.com/1337isnot1337/bsd-further/pull/1401> Transferred stability through a shared trimming argument. The two cuts use one-sided limits at zero in opposite directions.
+* <https://github.com/1337isnot1337/bsd-further/pull/1402> Identified the inverse image of the maximal ideal to prove that the localized lift is a local homomorphism.
+* <https://github.com/1337isnot1337/bsd-further/pull/1403> Combined the two affine evaluations using the tensor product universal property over a commutative test ring.
+* <https://github.com/1337isnot1337/bsd-further/pull/1404> Derived upper semicontinuity of the summed reading degree from the finite sum theorem on the regular locus.
+* <https://github.com/1337isnot1337/bsd-further/pull/1405> Canceled the fixed offsets and applied the cylinder loss estimate directly to pin and tray changes.
+* <https://github.com/1337isnot1337/bsd-further/pull/1406> Used the same oriented layer integral for the first, second and mixed moments of random endpoints. Preserved the left continuity proof from PR 1353.
+* <https://github.com/1337isnot1337/bsd-further/pull/1407> Tested rigid sections in the group of units and transported multiplication, inversion and uniqueness through evaluation.
+* <https://github.com/1337isnot1337/bsd-further/pull/1408> Split and recombined word labels with the measurable equivalence for a sum of indices and applied the product cylinder formula.
+* <https://github.com/1337isnot1337/bsd-further/pull/1409> Read the probability from the law of the composed variable and used addition in `MemLp` to bound sums.
+* <https://github.com/1337isnot1337/bsd-further/pull/1410> Derived the width criterion from its defining fields and rewrote the dispersion and pooled width after widening.
+* <https://github.com/1337isnot1337/bsd-further/pull/1411> Controlled the call-function error with bounded moments and obtained the scalar ultralimit from a compact interval.
+* <https://github.com/1337isnot1337/bsd-further/pull/1412> Used the map and comap adjunction for term order, lattice and composition laws. Shared the amplified map estimate across lamp and zip bounds.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1360,6 +1526,34 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 9035eb10
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/9035eb1081b1324445cad74a3e2316f4f8badd67>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`. Both checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. One used the actual inputs and the other used abstract inputs.
+
+All 13,285 project modules were reachable from the theorem. Lake compiled 3,200 modules in this build and reused 10,085. Lean reported unused variables in `RankCircuits.Pool.Tiny` and `RankCircuits.Freeze.ClickSlope`. Both files are unchanged since <https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436>.
+
+At <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e>, Comparator matched the solution to the separately compiled challenge. Lean’s built-in kernel accepted the proof. The configuration disables Nanoda. The exporter ran on a host without Landlock sandboxing. The comparison covers that earlier revision only.
+
+### a7215d7a
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/a7215d7a70e397207f95dac1a8206ca7ed47ce31>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`. Both checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. One used the actual inputs and the other used abstract inputs.
+
+All 13,285 project modules were reachable from the theorem. Lake compiled 213 modules in this build and reused 13,072. Lean reported unused variables in `RankCircuits.Pool.Tiny` and `RankCircuits.Freeze.ClickSlope`. Both files are unchanged since <https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436>.
+
+At <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e>, Comparator matched the solution to the separately compiled challenge. Lean’s built-in kernel accepted the proof. The configuration disables Nanoda. The exporter ran on a host without Landlock sandboxing. The comparison covers that earlier revision only.
+
+### e0017652
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/e0017652982c188b9813a2fd03fe78b2be22aca6>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`. Both checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. One used the actual inputs and the other used abstract inputs.
+
+All 13,285 project modules were reachable from the theorem. Lake compiled 12 modules in this build and reused 13,273. Lean reported warnings in 4 files unchanged since <https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436>.
+
+### 9366ae5b
+
+The four changes since the preceding measurement removed 37 lines. The closure check reached all 13,285 tracked modules in the weak BSD proof. Lean checked the seven edited modules and eleven callers, including `Press.Protocol`. Lean suggested replacing `letI` with `let` in two proofs. After those edits, the focused build passed without warnings. The 23 declarations checked used only `propext`, `Classical.choice` and `Quot.sound`.
+
+After the focused build, Lean checked the full theorem at <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e> using only `propext`, `Classical.choice` and `Quot.sound`. Both Join checks matched 31 expanded types and proofs. Comparator later matched the solution to the original challenge using Lean’s built-in kernel.
 
 ### f99e24a0
 
@@ -1409,7 +1603,7 @@ The latest complete project-wide axiom scan covers [ed1c6ebc](https://github.com
 
 The sources in the project-wide check matched [ed1c6ebc](https://github.com/1337isnot1337/bsd-further/commit/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a). Across incremental builds we compiled 12,485 modules and reused 854 from the [previous build](https://github.com/1337isnot1337/bsd-further/actions/runs/51444976596). We checked source stamps, public signatures and both public and private object hashes for all 13,339 reachable modules. Lean’s module headers confirmed all 35,596 distinct direct import edges between project modules.
 
-Lean checked the statement of `weakBSD` and reported only `propext`, `Classical.choice` and `Quot.sound`. We checked 1351 declarations by name and scanned all 388,543 safe declaration entries in the project, including 255,388 theorem entries. None used any other axioms. Both Join comparisons matched 52 expanded types and proofs through `ShortRank`, once with the actual inputs and once with abstract inputs. The construction calls `C04.Join.exists_supply` directly. Its inputs pass through `Join.C04.Construction`. No independent comparison has completed for this revision. The last successful comparison covered [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). A later attempt at [1778a6dc](https://github.com/1337isnot1337/bsd-further/commit/1778a6dc09c8359b9d0db03ef43d4fa9cfe6c05c) stopped during the solution export.
+Lean checked the statement of `weakBSD` and reported only `propext`, `Classical.choice` and `Quot.sound`. We checked 1351 declarations by name and scanned all 388,543 safe declaration entries in the project, including 255,388 theorem entries. None used any other axioms. Both Join comparisons matched 52 expanded types and proofs through `ShortRank`, once with the actual inputs and once with abstract inputs. The construction calls `C04.Join.exists_supply` directly. Its inputs pass through `Join.C04.Construction`. No independent comparison completed for this revision. The previous comparison covered [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). A later attempt at [1778a6dc](https://github.com/1337isnot1337/bsd-further/commit/1778a6dc09c8359b9d0db03ef43d4fa9cfe6c05c) stopped during the solution export.
 
 Separate checks for the strong BSD notes passed on the examples supplied by mettavector. PARI/GP verified a [minus class of exact order five](https://github.com/1337isnot1337/bsd-further/pull/563). The 113 prime ideals of norm at most 500 generate a [cyclic subgroup of order ten](https://github.com/1337isnot1337/bsd-further/pull/565). The full class group and the [five-rank question](https://github.com/1337isnot1337/bsd-further/issues/566) remain open. We also reproduced the [finite torsor examples](https://github.com/1337isnot1337/bsd-further/pull/575) and the [numerical bound at `T = 955`](https://github.com/1337isnot1337/bsd-further/pull/576). The asymptotic frequency and the analytic generation argument lie outside these checks.
 
@@ -1431,7 +1625,7 @@ At [98fdc3b8](https://github.com/1337isnot1337/bsd-further/commit/98fdc3b8f17e96
 
 At [d28fc4c4](https://github.com/1337isnot1337/bsd-further/commit/d28fc4c4eb7122bf98d0dabb381e32166e69471c), the [Lean build](https://github.com/1337isnot1337/bsd-further/actions/runs/50665788213/job/156367568744) produced valid objects for all 13,753 modules. The final job reused those objects to check `WeierstrassCurve.Affine.Rat.weakBSD`. Lean reported only `propext`, `Classical.choice` and `Quot.sound`. Two optional analysis steps lacked the scripts for the reference graph and duplicate theorem search.
 
-The latest independent comparison covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). Comparator matched the exported proof to the challenge and Lean’s default kernel accepted it. The later Lean builds did not repeat that comparison. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
+The independent comparison at [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040) matched the exported proof to the challenge. Lean’s default kernel accepted it. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
 
 The local checks used the pinned Lean compiler directly with cached Mathlib artifacts. Lake resolved the target and sample imports with local package overrides. The clean Lake build commands below describe reproduction, and were not run end to end.
 

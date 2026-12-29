@@ -16,8 +16,7 @@ variable
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
 
 private theorem haar_adjust
-    [LocallyCompactSpace G]
-    (μ : Measure G) [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (μ : Measure G) [IsLocallyFiniteMeasure μ] [μ.IsOpenPosMeasure]
     (j : G → ℝ) (hp : ∀ x, 0 < j x) (hc : Continuous j) (hm : ∀ x y, j (x * y) = j x * j y)
     (hl : ∀ x s, μ ((x * ·) '' s) = ENNReal.ofReal (j x) * μ s)
     : ∃ ν : Measure G, ν.IsHaarMeasure ∧ Tide μ ν (.refl G) (fun x => (j x)⁻¹) := by
@@ -54,7 +53,7 @@ private theorem haar_adjust
 
 variable
   {K M : Type} [NontriviallyNormedField K] [ProperSpace K] [NormedRing M] [NormedAlgebra K M]
-  [FiniteDimensional K M] [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G]
+  [FiniteDimensional K M] [LocallyCompactSpace G] [SecondCountableTopology G]
 
 /-- Jacobian calculation at the identity in an open unit group. -/
 theorem pulse_units
@@ -73,18 +72,13 @@ theorem pulse_units
   have μeq (s) : μ s = vol (u '' s) := hu.measurableEmbedding.comap_apply ..
   have : IsFiniteMeasureOnCompacts μ :=
     IsFiniteMeasureOnCompacts.comap' vol hu.continuous hu.measurableEmbedding
-  have : μ.IsOpenPosMeasure := by
-    constructor
-    intro s hs ne
-    rw [μeq]
-    exact ((hu.isOpenMap s hs).measure_pos vol (ne.image _)).ne'
+  have : μ.IsOpenPosMeasure := IsOpenPosMeasure.comap vol hu
+  -- The Jacobian is the norm of the determinant character of left multiplication.
   let m := (Algebra.lmul K M).toMonoidHom.comp u
-  let j (x : G) := ‖LinearMap.det (m x)‖
-  have jm x y : j (x * y) = j x * j y := by
-    unfold j
-    rw [map_mul, map_mul, norm_mul]
-  have jp x : 0 < j x :=
-    norm_pos_iff.mpr (((Group.isUnit x).map m).map LinearMap.det).ne_zero
+  let χ : G →* K := LinearMap.det.comp m
+  let j (x : G) := ‖χ x‖
+  have jm x y : j (x * y) = j x * j y := by simp only [j, map_mul, norm_mul]
+  have jp x : 0 < j x := norm_pos_iff.mpr ((Group.isUnit x).map χ).ne_zero
   have jc : Continuous j :=
     (ContinuousLinearMap.continuous_det.comp ((ContinuousLinearMap.mul K M).continuous.comp
       hu.continuous)).norm
@@ -107,7 +101,7 @@ theorem pulse_units
   rw [map_one]
   exact VectorJac.pulse vol ha hd hn
 
-omit [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G] in
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 theorem Pulse.untranslate
     {ν : Measure G} [ν.IsHaarMeasure] [ν.IsMulRightInvariant]
     {f : G → G} {x r}

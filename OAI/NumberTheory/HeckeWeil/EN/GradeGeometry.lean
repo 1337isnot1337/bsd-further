@@ -15,9 +15,9 @@ open Filter Topology AR
 variable {s : Scale} {G : Geo s} {A B C D : Reg s}
 
 lemma grade_tensor (x : G A) (y : G B) : grade (x ⊗ₑ y) = (x, y) := by
-  apply tendsto_nhds_unique_of_eventuallyEq (tendsto_grade _) tendsto_const_nhds
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  simp [gradeApprox, heat_tensor _ _ ht, shift_shift]
+  have h := grade_bound (x ⊗ₑ y) le_rfl x y
+  rw [heat_time_zero, shift_zero, dist_self, dist_le_zero, tensor_inj] at h
+  exact Prod.ext h.1 h.2
 
 section
 variable (x y : G (A ×ₑ B))
@@ -45,13 +45,11 @@ lemma lipschitz_grade : LipschitzWith 1 (grade : G (A ×ₑ B) → _) := by
 
 lemma grade_len :
     len (grade x).1 + len (grade x).2 = len x := by
-  apply tendsto_nhds_unique_of_eventuallyEq
-    (((axialLen_lipschitz.continuous.tendsto _).comp (tendsto_grade x).fst_nhds).add
-    ((axialLen_lipschitz.continuous.tendsto _).comp (tendsto_grade x).snd_nhds))
-    tendsto_const_nhds
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  simp [gradeApprox, len_shift, G.rate_eq]
-  linarith [len_split (heat x t), len_heat x ht]
+  rw [← len_tensor]
+  apply len_eq_of_dist_anchor_le rfl
+  intro t
+  simpa only [heat_time_zero, shift_zero, tensor_anchor] using
+    grade_bound x le_rfl (anch G A t) (anch G B t)
 
 end
 
