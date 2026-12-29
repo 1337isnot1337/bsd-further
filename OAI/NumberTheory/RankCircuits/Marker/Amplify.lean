@@ -66,7 +66,7 @@ where
     let eval (p : Fin n × Bool) := if p.2 then -z p.1 else z p.1
     obtain ⟨e⟩ : Nonempty ((Fin n → Fin n × Bool) ↪ Fin N) :=
       Function.Embedding.nonempty_of_card_le (by simpa using fit)
-    letI : Nonempty (Fin n → Fin n × Bool) := ⟨fun i => (i, false)⟩
+    let : Nonempty (Fin n → Fin n × Bool) := ⟨fun i => (i, false)⟩
     -- Decode a sign and a source index independently at each coordinate.
     refine ⟨fun i j => eval (Function.invFun e i j), fun x => ?_⟩
     have coord (i : Fin n) : (∃ j, |x i| = |z j|) ↔ ∃ p, x i = eval p := by
