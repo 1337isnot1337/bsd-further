@@ -15,8 +15,15 @@ structure Budget (e M : ℝ) (n R : ℕ) : Prop where
   small : e ≤ 1
   one : 1 ≤ M
   two : 2 ≤ R
-  many : n ≤ R
   detail : 16 * n * M ≤ e * R
+
+/-- The detailed budget already leaves a factor of sixteen per task. -/
+theorem Budget.tasks {e M : ℝ} {n R : ℕ} (b : Budget e M n R) : 16 * n ≤ R := by
+  exact_mod_cast (le_mul_of_one_le_right (by positivity) b.one).trans
+    (b.detail.trans (mul_le_of_le_one_left (by positivity) b.small))
+
+theorem Budget.many {e M : ℝ} {n R : ℕ} (b : Budget e M n R) : n ≤ R :=
+  (Nat.le_mul_of_pos_left _ (by decide)).trans b.tasks
 
 structure Game where
   I : Type
