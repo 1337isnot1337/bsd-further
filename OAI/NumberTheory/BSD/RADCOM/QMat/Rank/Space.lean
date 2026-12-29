@@ -216,9 +216,6 @@ theorem ColLE.proj_mul_proj (h : A.ColLE B) : B.colProj * A.colProj = A.colProj 
 theorem ColLE.proj_mul_proj' (h : A.ColLE B) : A.colProj * B.colProj = A.colProj := by
   rw [← adj_eq_iff, adj_mul, adj_colProj, adj_colProj, h.proj_mul_proj]
 
-theorem colProj_eq_iff : A.colProj = B.colProj ↔ A.ColLE B ∧ B.ColLE A := by
-  rw [← rowProj_adj, ← rowProj_adj, rowProj_eq_iff, rowLE_adj_adj, rowLE_adj_adj]
-
 theorem IsFullRow.colLE (h : B.IsFullRow) (A : QMat κ ι) : A.ColLE B := by
   have := h.finite
   rw [colLE_iff_colProj_mul, colProj_eq_one.mpr h, one_mul]
