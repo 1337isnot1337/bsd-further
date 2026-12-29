@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Piece
 public import OAI.NumberTheory.BSD.RADCOM.C03.StageRef.Basic
@@ -36,20 +37,21 @@ namespace Amp
 
 variable {T : P → Slots}
 
+/-- Use the product of all block sizes as the common size.
+The number of copies of each block is the product over the other blocks. -/
 lemma exists_amp [Fintype P] (T : P → Slots) : Nonempty (Amp T) := by
-  let n := ∏ p, Fintype.card (T p)
-  have hn : 0 < n := Finset.prod_pos fun _ _ => Fintype.card_pos
-  have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
-  let N := Slots.of (Fin n)
-  have k (p) : ∃ K : Slots, Nonempty (K × T p ≃ N) := by
-    obtain ⟨m,hm⟩ : Fintype.card (T p) ∣ n := Finset.dvd_prod_of_mem _ (Finset.mem_univ p)
-    have : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp
-      (Nat.pos_of_ne_zero fun h => hn.ne' (by rw [hm,h,Nat.mul_zero]))
-    refine ⟨Slots.of (Fin m), ⟨Fintype.equivOfCardEq ?_⟩⟩
-    change Fintype.card (Fin m × T p) = Fintype.card (Fin n)
-    rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, mul_comm, ← hm]
-  choose K h using k
-  exact ⟨⟨N,K,fun p => (h p).some⟩⟩
+  classical
+  let size (s : Finset P) := ∏ p ∈ s, Fintype.card (T p)
+  have pos (s) : 0 < size s := Finset.prod_pos fun _ _ => Fintype.card_pos
+  let slots (s : Finset P) : Slots :=
+    have : Nonempty (Fin (size s)) := Fin.pos_iff_nonempty.mp (pos s)
+    Slots.of (Fin (size s))
+  refine ⟨slots Finset.univ, fun p => slots (Finset.univ.erase p), fun p => ?_⟩
+  apply Fintype.equivOfCardEq
+  change Fintype.card (Fin (size (Finset.univ.erase p)) × T p) =
+    Fintype.card (Fin (size Finset.univ))
+  rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+  exact Finset.prod_erase_mul _ (fun i => Fintype.card (T i)) (Finset.mem_univ p)
 
 variable (a : Amp T) {e : ∀ p, T p → J} (he : Divides e)
 

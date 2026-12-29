@@ -71,45 +71,37 @@ lemma south_ne {x : Gl p} (z : x.val 1 0 = 0) :
   have h := (dm x).ne_zero
   rwa [dm_val,Matrix.det_fin_two,z,mul_zero,sub_zero,mul_ne_zero_iff] at h
 
+open Matrix.SpecialLinearGroup in
 lemma fill {H : Subgroup (Gl p)} (U : ∀ x, up x ∈ H)
     (g : Gl p) (mem : g ∈ H) (dg : dm g = 1) (low : g.val 1 0 ≠ 0)
     (x : Gl p) (dx : dm x = 1) : x ∈ H := by
-  have base (y : Gl p) (dy : dm y = 1) (l : y.val 1 0 = 0)
-      (r : y.val 1 1 = 1) : y ∈ H := by
-    have eq := congrArg Units.val dy
-    rw [dm_val,Matrix.det_fin_two,l,r,mul_one,mul_zero,sub_zero,Units.val_one] at eq
-    have : y = up (y.val 0 1) := Units.ext (by
-      ext i j
-      fin_cases i <;> fin_cases j
-      · exact eq
-      · rfl
-      · exact l
-      · exact r)
-    rw [this]; exact U _
-  have base' (y : Gl p) (dy : dm y = 1) (l : y.val 1 0 = g.val 1 0)
-      (r : y.val 1 1 = g.val 1 1) : y ∈ H := by
-    have eq (j) : (y * g⁻¹).val 1 j = (1 : Mat k) 1 j := by
-      rw [Units.val_mul,Matrix.mul_apply,Fin.sum_univ_two,l,r,← Units.mul_inv g]
-      rw [Matrix.mul_apply, Fin.sum_univ_two]
-    exact (H.mul_mem_cancel_right (H.inv_mem mem)).mp (base _ (by simp [dg,dy]) (eq 0) (eq 1))
-  have tune (y : Gl p) (l : y.val 1 0 ≠ 0) (z : k) :
-      ∃ u, (y * up u).val 1 0 = y.val 1 0 ∧ (y * up u).val 1 1 = z := by
-    refine ⟨(z - y.val 1 1) / y.val 1 0,?_⟩
-    simp [up_val,Matrix.mul_apply,Fin.sum_univ_two,mul_div_cancel₀ _ l]
-  have split (y : Gl p) (dy : dm y = 1) (l : y.val 1 0 ≠ 0) : y ∈ H := by
-    obtain ⟨u,c,d⟩ := tune y l ((g.val 1 0 - y.val 1 0 * g.val 0 0) / g.val 1 0)
-    have e : (y * up u * g).val 1 0 = g.val 1 0 := by
-      rw [Units.val_mul,Matrix.mul_apply,Fin.sum_univ_two,c,d,
-        div_mul_cancel₀ _ low,add_sub_cancel]
-    obtain ⟨w,c',d'⟩ := tune _ (e ▸ low) (g.val 1 1)
-    rw [← H.mul_mem_cancel_right (U u),← H.mul_mem_cancel_right mem,
-      ← H.mul_mem_cancel_right (U w)]
-    exact base' _ (by simp [dy,dm_up,dg]) (c'.trans e) d'
-  by_cases z : x.val 1 0 = 0
-  · refine (H.mul_mem_cancel_right mem).mp (split _ (by simp [dg,dx]) ?_)
-    rw [Units.val_mul,Matrix.mul_apply,Fin.sum_univ_two,z,zero_mul,zero_add]
-    exact mul_ne_zero (south_ne z).2 low
-  · exact split _ dx z
+  let _ := dg -- Keep the named argument for callers of the original lemma.
+  have hx : x ∈ (toGL : Matrix.SpecialLinearGroup (Fin 2) k →* Gl p).range := by
+    rw [range_toGL_eq_ker_det]
+    exact dx
+  obtain ⟨A, rfl⟩ := hx
+  refine Matrix.SL2.transvection_induction (fun M => toGL M ∈ H) ?_
+    (fun _ _ ha hb => by rw [map_mul]; exact H.mul_mem ha hb) A
+  intro i j hij c
+  fin_cases i <;> fin_cases j <;> try contradiction
+  · convert U c using 1
+    apply Units.ext
+    rw [coe_GL_coe_matrix, transvection_coe, up_val]
+    ext r s; fin_cases r <;> fin_cases s <;> simp
+  · -- Clear the upper left entry of g. Conjugation by w then carries
+    -- the upper transvections onto the lower ones.
+    let w := up (-(g.val 0 0) / g.val 1 0) * g
+    have hw : w ∈ H := H.mul_mem (U _) mem
+    have h₀ : w.val 0 0 = 0 := by
+      simp [w, up_val, Matrix.mul_apply, Fin.sum_univ_two, div_mul_cancel₀ _ low]
+    have h₁ : w.val 1 0 ≠ 0 := by
+      simpa [w, up_val, Matrix.mul_apply, Fin.sum_univ_two] using low
+    rw [← H.mul_mem_cancel_right hw]
+    convert H.mul_mem hw (U (c * w.val 0 1 / w.val 1 0)) using 1
+    apply Units.ext
+    simp only [Units.val_mul, coe_GL_coe_matrix, transvection_coe, up_val]
+    ext r s; fin_cases r <;> fin_cases s <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply, h₀, mul_div_cancel₀ _ h₁]
 
 lemma up_card : Nat.card (us p).range = p :=
   (Nat.card_range_of_injective

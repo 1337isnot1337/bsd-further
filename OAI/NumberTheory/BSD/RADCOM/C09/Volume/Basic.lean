@@ -104,6 +104,16 @@ lemma p_nonneg (q : Packet) : 0 ≤ S.p q := by
 
 @[simp] lemma p_star (q : Packet) : S.p (star q) = S.p q := by simp [p]
 
+lemma sum_steps {M : Type} [AddCommMonoid M] (f : M → ℝ) (a : ι → M) (c : ι → ℝ)
+    (h : ∀ x i, f (x + a i) ≤ f x + c i) (x : M) (s : Finset ι) :
+    f (x + ∑ i ∈ s, a i) ≤ f x + ∑ i ∈ s, c i := by
+  induction s using Finset.induction with
+  | empty => simp
+  | @insert i s hi ih =>
+    rw [Finset.sum_insert hi, Finset.sum_insert hi, add_comm (a i), ← add_assoc,
+      add_comm (c i), ← add_assoc]
+    exact (h _ _).trans (add_le_add_left ih _)
+
 variable [S.Basic]
 include S
 
@@ -328,43 +338,30 @@ lemma add_bound [Fintype ι] (B A : Edges ι Packet) (k : ι → ℝ) :
       (∑ i, ∑ j, S.p (A i j)) * budget k * Real.exp 1 := by
   let f (ij : ι × ι) := Edges.single ij.1 ij.2 (A ij.1 ij.2)
   let p (ij : ι × ι) := S.p (A ij.1 ij.2)
-  have step (s : Finset (ι × ι)) :
-      S.v B k - S.v (B + ∑ ij ∈ s, f ij) k ≤
-      (2 * ∑ ij ∈ s, p ij) * budget k * Real.exp 1 := by
-    induction s using Finset.induction with
-    | empty => simp
-    | @insert ij s h ih =>
-      rw [Finset.sum_insert h, Finset.sum_insert h, add_comm (f ij), ← add_assoc,
-        add_comm (p ij), mul_add, add_mul, add_mul]
-      rw [← sub_add_sub_cancel (S.v B k) (S.v (B + ∑ ij ∈ s, f ij) k)]
-      exact add_le_add ih (S.add_single_bound _ _ _ _ _)
+  have step (s : Finset (ι × ι)) (hs : ∀ i j : ι, i ≠ j → ((i,j) ∈ s ↔ (j,i) ∉ s)) :
+      -S.v (B+A) k ≤ -S.v B k + (2 * ∑ ij ∈ s, p ij) * budget k * Real.exp 1 := by
+    have h := sum_steps (fun C => -S.v C k) f
+      (fun ij => 2 * p ij * budget k * Real.exp 1)
+      (fun C ij => by
+        rw [← sub_le_iff_le_add', neg_sub_neg]
+        exact S.add_single_bound _ _ _ _ _) B s
+    rw [show ∑ ij ∈ s, f ij = A from A.sum_single s hs,
+      ← Finset.sum_mul, ← Finset.sum_mul, ← Finset.mul_sum] at h
+    exact h
+  -- Average over both orientations so each directed entry is charged exactly once.
   let g := Fintype.equivFin ι
   let s := Finset.univ.filter (fun ij : ι × ι => g ij.1 < g ij.2)
-  have edges : (∑ ij ∈ s, f ij) = A := by
-    refine A.sum_single s fun i j hij => ?_
+  have hs : ∀ i j : ι, i ≠ j → ((i,j) ∈ s ↔ (j,i) ∉ s) := by
+    intro i j hij
     simp [s]
     exact ⟨le_of_lt, fun h => lt_of_le_of_ne h (g.injective.ne hij)⟩
-  have pswap (i j : ι) : p (j,i) = p (i,j) := by
-    change S.p (A j i) = S.p (A i j)
-    rw [← A.flip, S.p_star]
-  have peq : 2 * (∑ ij ∈ s, p ij) = ∑ ij, p ij := by
-    dsimp only [s]
-    rw [Finset.sum_filter, two_mul]
-    nth_rw 2 [← Equiv.sum_comp (Equiv.prodComm ι ι)
-      (fun ij => if g ij.1 < g ij.2 then p ij else 0)]
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    rintro ⟨i,j⟩ -
-    change (if g i < g j then p (i,j) else 0) +
-      (if g j < g i then p (j,i) else 0) = p (i,j)
-    rcases lt_trichotomy (g i) (g j) with h|h|h
-    · rw [ite_eq_left h, ite_eq_right (not_lt.mpr h.le), add_zero]
-    · obtain rfl := g.injective h
-      simp [p]
-    · rw [ite_eq_left h, ite_eq_right (not_lt.mpr h.le), zero_add, pswap]
-  have z := step s
-  rw [edges, peq, Fintype.sum_prod_type] at z
-  exact z
+  have h := add_le_add (step s hs) (step sᶜ fun i j hij => by
+    simp only [Finset.mem_compl, not_not]
+    exact (hs j i hij.symm).symm)
+  rw [add_add_add_comm, ← add_mul, ← add_mul, ← mul_add, Finset.sum_add_sum_compl,
+    Fintype.sum_prod_type] at h
+  dsimp only [p] at h
+  linarith only [h]
 
 end Sky
 end OAI.NumberTheory.BSD.RADCOM.C09

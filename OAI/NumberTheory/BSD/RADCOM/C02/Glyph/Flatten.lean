@@ -267,19 +267,6 @@ lemma cast_lunit (x : X.Basic) :
   · intro; simp only [S.deck_mul, S.deck_one, Stack.tensor_inc, Stack.single_inc]
     rw [Ob.id_one]; simp
 
-lemma cast_runit (x : X.Basic) :
-    S.cast X.runit = (S.deck X).total.id := by
-  have a := Form.of x
-  refine S.cast_perm (a.mul Form.one (Nat.add_zero _)) a _ (by simp [S.deck_mul,S.deck_one])
-    (fun i => i.1) ?_ ?_
-  · rintro ⟨i,j⟩ D x'
-    have e := Form.coord_mul a Form.one (Nat.add_zero _) D i j x' ()
-    rw [zip_right] at e
-    rw [e]
-    rfl
-  · intro; simp only [S.deck_mul, S.deck_one, Stack.tensor_inc, Stack.single_inc]
-    rw [Ob.id_one]; simp
-
 lemma cast_assoc (x : X.Basic) (y : Y.Basic) (z : Z.Basic) :
     S.cast (X.assoc Y Z) =
       ((S.deck X).total * (S.deck Y).total * (S.deck Z).total).id := by

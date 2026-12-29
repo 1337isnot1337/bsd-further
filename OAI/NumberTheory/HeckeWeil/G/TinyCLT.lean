@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.MomentOrder
+import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 
 /-!
 # Gaussian identification under arbitrarily fine root decomposition
@@ -11,8 +12,8 @@ zero and finite variance as convolution of n identical increments
 in symmetric calls by a C/√n scale centered Gaussian (fixed C),
 it is itself Gaussian.
 
-Uses the third absolute moment bound in a characteristic function
-expansion.
+The third absolute moment bounds the third derivative of the characteristic
+function, giving a uniform quadratic Taylor approximation.
 -/
 
 @[expose] public section
@@ -33,38 +34,6 @@ lemma gauss_third_scale {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
     (∫ x, |x| ^ 3 ∂(gauss (c * s))) = c ^ 3 * ∫ x, |x| ^ 3 ∂(gauss s) := by
   rw [← gauss_scale, integral_map (by fun_prop) (by fun_prop), ← integral_const_mul]
   simp_rw [abs_mul, abs_of_nonneg hc, mul_pow]
-
-lemma exp_error' (a : ℝ) :
-    let z : ℂ := a * Complex.I
-    ‖Complex.exp z - (1 + z + z ^ 2 / 2)‖ ≤ 4 * ‖z‖ ^ 3 := by
-  intro z
-  by_cases h : ‖z‖ ≤ 1
-  · have h0 := Complex.exp_bound h (show 0 < 3 by decide)
-    norm_num [Finset.sum_range_succ, Nat.factorial] at h0
-    exact h0.trans (by nlinarith [pow_nonneg (norm_nonneg z) 3])
-  calc
-    _ ≤ ‖Complex.exp z‖ + ((‖(1 : ℂ)‖ + ‖z‖) + ‖z ^ 2 / 2‖) :=
-      (norm_sub_le ..).trans (by
-        gcongr
-        exact (norm_add_le ..).trans (by gcongr; exact norm_add_le ..))
-    _ ≤ _ := by
-      rw [Complex.norm_exp, show z.re = 0 by simp [z]]
-      norm_num
-      have hz : ‖z‖ ≤ ‖z‖ ^ 2 := by nlinarith
-      nlinarith [mul_le_mul_of_nonneg_left hz (norm_nonneg z)]
-
-/-- Quadratic Taylor polynomial for exp applied to i·t·x. -/
-def pol (t x : ℝ) : ℂ := 1 + (t * Complex.I) * x - ((t : ℂ) ^ 2 / 2) * ↑(x ^ 2 : ℝ)
-
-lemma exp_error (t x : ℝ) :
-    ‖Complex.exp (t * x * Complex.I) - pol t x‖ ≤ 4 * |t| ^ 3 * |x| ^ 3 := by
-  have e : pol t x = 1 + t * x * Complex.I + (t * x * Complex.I) ^ 2 / 2 := by
-    rw [mul_pow ((t : ℂ) * x), Complex.I_sq]
-    unfold pol
-    push_cast
-    ring
-  rw [e, mul_assoc (4 : ℝ)]
-  simpa [mul_pow] using exp_error' (t * x)
 
 /--
 A convolution root via characteristic functions, with symmetric
@@ -90,37 +59,50 @@ lemma Root.error (g : Root ρ n σ C) (t : ℝ) :
       (4 * |t| ^ 3 * (∫ x, |x| ^ 3 ∂(gauss C))) * (√n)⁻¹ := by
   obtain ⟨i3, b3⟩ := transfer g.mean_int (gauss_int _) (gauss_third_int _) g.both_le
   rw [gauss_third_scale (by positivity)] at b3
-  have e1 : Integrable (fun x : ℝ => (t * Complex.I) * x) g.μ :=
-    g.mean_int.ofReal.const_mul _
-  have e2 := (integrable_const (1 : ℂ)).add e1
-  have e3 : Integrable (fun x => ((t : ℂ) ^ 2 / 2) * ↑(x ^ 2 : ℝ)) g.μ :=
-    g.var_int.ofReal.const_mul _
-  have pe : (n : ℂ) * ((∫ x, pol t x ∂g.μ) - 1) = -((σ : ℂ) * t) ^ 2 / 2 := by
-    unfold pol
-    rw [integral_sub _ e3, integral_add (integrable_const _) e1]
-    swap; · exact e2
-    rw [integral_const_mul, integral_complex_ofReal, g.mean,
-      integral_const_mul, integral_complex_ofReal, mul_pow (σ : ℂ),
-      ← show ((σ ^ 2 : ℝ) : ℂ) = (σ : ℂ) ^ 2 by rw [Complex.ofReal_pow],
-      ← g.var, Complex.ofReal_mul]
-    simp
+  have h3 : MemLp id (↑(3 : ℕ)) g.μ := by
+    rw [← integrable_norm_rpow_iff (by fun_prop) (by norm_num) (by norm_num)]
+    simpa using i3
+  have hd := contDiff_charFun h3
+  let M := ∫ x, |x| ^ 3 ∂g.μ
+  -- The oscillatory factor has modulus one, uniformly in the frequency.
+  have bound (u : ℝ) : ‖iteratedDeriv 3 (charFun g.μ) u‖ ≤ M := by
+    rw [iteratedDeriv_charFun h3, norm_mul, norm_pow, Complex.norm_I, one_pow, one_mul]
+    exact norm_integral_le_of_norm_le i3 (.of_forall fun x => by simp [Complex.norm_exp])
+  -- Move the center of the quadratic Taylor polynomial from 0 to t.
+  let P (u : ℝ) := taylorWithinEval (charFun g.μ) 2 Set.univ u t
+  have der (u : ℝ) : HasDerivAt P
+      (((2 : ℝ)⁻¹ * (t - u) ^ 2) • iteratedDeriv 3 (charFun g.μ) u) u := by
+    have h := hasDerivWithinAt_taylorWithinEval (f := charFun g.μ) (n := 2) (x := t)
+      uniqueDiffOn_univ (s' := Set.univ) Filter.univ_mem (Set.mem_univ u) Set.Subset.rfl
+      (hd.of_le (by norm_num)).contDiffOn (by
+        rw [iteratedDerivWithin_univ]
+        exact (hd.differentiable_iteratedDeriv' 2 u).differentiableWithinAt)
+    simpa [P, Nat.factorial_two] using h
+  have step : ‖P t - P 0‖ ≤ 4 * |t| ^ 2 * M * ‖t - 0‖ := by
+    refine (convex_uIcc 0 t).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun u _ => (der u).hasDerivWithinAt) ?_ Set.left_mem_uIcc Set.right_mem_uIcc
+    intro u hu
+    rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_pow]
+    have lt : |t - u| ≤ |t| := by simpa using Set.abs_sub_right_of_mem_uIcc hu
+    exact mul_le_mul (mul_le_mul (by norm_num) (pow_le_pow_left₀ (abs_nonneg _) lt 2)
+      (sq_nonneg _) (by norm_num)) (bound u) (norm_nonneg _) (by positivity)
+  have pe : (n : ℂ) * (P 0 - 1) = -((σ : ℂ) * t) ^ 2 / 2 := by
+    have h := taylorWithinEval_charFun_two_zero (P := g.μ) (X := id) aemeasurable_id
+      (by rw [Measure.map_id]; exact h3.mono_exponent (by norm_num)) t
+    simp only [Measure.map_id, Pi.pow_apply, id_eq, g.mean, Complex.ofReal_zero, zero_mul,
+      add_zero] at h
+    rw [show P 0 = _ from h, mul_pow (σ : ℂ),
+      ← show ((σ ^ 2 : ℝ) : ℂ) = (σ : ℂ) ^ 2 from Complex.ofReal_pow .., ← g.var]
+    push_cast
     ring
-  have ie : Integrable (fun x : ℝ => Complex.exp (t * x * Complex.I)) g.μ :=
-    (integrable_const (1 : ℝ)).mono' (by fun_prop)
-      (Eventually.of_forall fun x => by simp [Complex.norm_exp])
-  have ip : Integrable (pol t) g.μ := e2.sub e3
-  rw [← pe, dist_eq_norm, ← mul_sub, sub_sub_sub_cancel_right, norm_mul,
-    Complex.norm_natCast, charFun_apply_real, ← integral_sub ie ip]
+  rw [← pe, dist_eq_norm, ← mul_sub, sub_sub_sub_cancel_right, norm_mul, Complex.norm_natCast]
+  rw [show P t = _ from taylorWithinEval_self .., sub_zero, Real.norm_eq_abs] at step
   have p : (n : ℝ) * (√n)⁻¹ ^ 3 = (√n)⁻¹ := by
     rcases n.eq_zero_or_pos with h | h
     · simp [h]
     field_simp
     exact (Real.sq_sqrt (by positivity)).symm
-  have b := norm_integral_le_of_norm_le
-    (f := fun x : ℝ => Complex.exp (t * x * Complex.I) - pol t x)
-    (g := fun x => 4 * |t| ^ 3 * |x| ^ 3)
-    (i3.const_mul _) (Eventually.of_forall (exp_error t))
-  rw [integral_const_mul] at b
+  have b : ‖charFun g.μ t - P 0‖ ≤ 4 * |t| ^ 3 * M := step.trans_eq (by ring)
   refine (mul_le_mul_of_nonneg_left
     (b.trans (mul_le_mul_of_nonneg_left b3 (by positivity))) (by positivity)).trans_eq ?_
   conv_rhs => rw [← p]

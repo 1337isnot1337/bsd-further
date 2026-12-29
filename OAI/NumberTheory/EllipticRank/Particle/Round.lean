@@ -20,9 +20,7 @@ theorem widths (k H : ℕ) (hk : 1 ≤ k) (hH : 1 ≤ H)
   intro d
   have two := g.ok.two
   have np : 1 ≤ g.n := Fintype.card_pos
-  have nr : 16 * g.n ≤ g.R := by
-    exact_mod_cast (le_mul_of_one_le_right (by positivity) g.ok.one).trans
-      (g.ok.detail.trans (mul_le_of_le_one_left (by positivity) g.ok.small))
+  have nr : 16 * g.n ≤ g.R := g.ok.tasks
   have v : g.tapeWidth d H ≤ g.R ^ 2 * (k * H) := by
     unfold tapeWidth
     rw [← mul_assoc, pow_two]
@@ -122,10 +120,3 @@ theorem obstruct_small (T : ℕ) (h : 2 * g.M < (1 + g.e) ^ T)
   obtain ⟨d, size, h⟩ := g.finish (g.many_rounds T) lt
   rw [show 2 + 9 * T = (1 + 9 * T) + 1 by omega, pow_succ']
   exact ⟨d, size.trans (Nat.mul_le_mul_right _ g.ok.two), h⟩
-
-/-- The original width used by the sparse LP. -/
-theorem obstruct (T : ℕ) (h : 2 * g.M < (1 + g.e) ^ T)
-    : ∃ docket : Finset g.Row,
-      docket.card ≤ g.R ^ (2 + 20 * T) ∧ ∀ w, g.Box w → (∀ a ∈ docket, g.Claim w a) → False := by
-  obtain ⟨d, size, bad⟩ := g.obstruct_small T h
-  exact ⟨d, size.trans (Nat.pow_le_pow_right (by have := g.ok.two; omega) (by omega)), bad⟩

@@ -546,6 +546,7 @@ local notation "ι" => v.emb σ₀
 
 variable [NumberField K] [IsTotallyComplex K]
 
+omit [NumberField K] [IsTotallyComplex K] in
 lemma bundle (hd : ∀ x y, H.dist x y = dist x y) {p q w}
     (h : Fair H ι C q) (hw : 0 ≤ w) (hm : Minor p w q) :
     ∃ b : Bid H σ₀ v t,

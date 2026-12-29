@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Labels
-public import Mathlib.Analysis.Convex.Cone.Extension
 public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+import OAI.NumberTheory.RankCircuits.Bose.Linearize
 
 @[expose] public section
 noncomputable section
@@ -72,55 +72,39 @@ lemma compact_of_outside (R : ℝ) (h : ∀ z, R < ‖z‖ → f z = 0) :
   rw [Metric.mem_closedBall,dist_zero_right]
   exact le_of_not_gt (fun g => hz (h z g))
 
-lemma exists_majorant (F : C_c(Phase, ℝ)) :
-    ∃ G : C_c(Phase, ℝ), PL G ∧ 0 ≤ G + F := by
-  have K : IsCompact (tsupport F) := F.hasCompactSupport
-  obtain ⟨B,hB⟩ := (K.image (continuous_norm.sub F.continuous)).bddAbove
-  let h := ((PL.const B).sub PL.normed).sup (PL.const 0)
-  refine ⟨⟨⟨_,h.cont⟩,?_⟩,h,?_⟩
-  · exact compact_of_outside B (fun z hz => max_eq_right (sub_nonpos.mpr hz.le))
-  · intro z
-    change 0 ≤ max (B-‖z‖) 0 + F z
-    rw [← neg_le_iff_add_nonneg]
-    by_cases hz : F z = 0
-    · rw [hz,neg_zero]; exact le_max_right ..
-    · refine le_max_of_le_left ?_
-      have p : ‖z‖ - F z ≤ B := hB ⟨z, subset_closure hz, rfl⟩
-      linarith
-
-lemma tr_nn (h : PL f) (nn : 0 ≤ f) : 0 ≤ tr (A.render f) := by
-  simpa using tr_mono (A.mono (PL.const 0) h nn)
-
-private lemma exists_functional :
-    ∃ Λ : C_c(Phase, ℝ) →ₚ[ℝ] ℝ, ∀ F : C_c(Phase, ℝ), PL F → Λ F = tr (A.render F) := by
-  let p : C_c(Phase, ℝ) →ₗ.[ℝ] ℝ := {
-    domain := {
-      carrier := {F | PL F}
-      add_mem' := fun h k => PL.add h k
-      zero_mem' := PL.const 0
-      smul_mem' := fun c _ h => PL.scale h c }
-    toFun := {
-      toFun := fun F => tr (A.render F.val)
-      map_add' := fun F G => A.tr_add F.prop G.prop
-      map_smul' := fun c F => A.tr_scale F.prop c } }
-  let : PosSMulMono ℝ C_c(Phase, ℝ) :=
-    ⟨fun _ hr _ _ h z => mul_le_mul_of_nonneg_left (h z) hr⟩
-  obtain ⟨Λ, eqn, pos⟩ := riesz_extension (.positive _ _) p
-    (fun F nn => A.tr_nn F.prop nn)
-    (fun F => by
-      obtain ⟨G,h,k⟩ := exists_majorant F
-      exact ⟨⟨G,h⟩,k⟩)
-  exact ⟨.mk₀ Λ pos, fun F h => eqn ⟨F,h⟩⟩
+/-- The trace on compactly supported piecewise linear functions is monotone.
+A tent centered at the origin supplies a positive test at any chosen point. -/
+private lemma exists_law :
+    ∃ μ : Measure Phase, IsLocallyFiniteMeasure μ ∧
+      ∀ F : C_c(Phase, ℝ), PL F → (∫ z, F z ∂μ) = tr (A.render F) := by
+  let S : Set (C_c(Phase, ℝ) × ℝ) := {x | PL x.1 ∧ tr (A.render x.1) = x.2}
+  have h0 : 0 ∈ S := by
+    refine ⟨PL.const 0, ?_⟩
+    change tr (A.render (fun _ => 0)) = 0
+    simp
+  have step (F : C_c(Phase, ℝ)) (h : PL F) : Bose.Extends S (F, tr (A.render F)) := by
+    rintro ⟨G, y⟩ ⟨hg, he⟩ a _
+    refine ⟨hg.add (h.scale a), ?_⟩
+    exact (A.tr_add hg (h.scale a)).trans (congrArg₂ (· + ·) he (A.tr_scale h a))
+  obtain ⟨μ, hfin, _, hμ⟩ := Bose.representing h0 h0
+    (fun _ hf _ hg le => hf.2.symm.le.trans ((tr_mono (A.mono hf.1 hg.1 le)).trans hg.2.le))
+    (by
+      intro z
+      let R := ‖z‖ + 1
+      have h := ((PL.const R).sub PL.normed).sup (PL.const 0)
+      let F : C_c(Phase, ℝ) := ⟨⟨_, h.cont⟩,
+        compact_of_outside R (fun _ hz => max_eq_right (sub_nonpos.mpr hz.le))⟩
+      refine ⟨_, step F h, fun _ => le_max_right .., ?_⟩
+      exact lt_max_of_lt_left (sub_pos.mpr (lt_add_one _)))
+  exact ⟨μ, hfin, fun F h => hμ _ (step F h)⟩
 
 @[no_expose]
-def law : Measure Phase := RealRMK.rieszMeasure A.exists_functional.choose
+def law : Measure Phase := A.exists_law.choose
 
 lemma mean_compact (h : PL f) (k : HasCompactSupport f) :
-    HasMean A.law f (tr (A.render f)) := by
-  unfold law
-  let F : C_c(Phase, ℝ) := ⟨⟨_,h.cont⟩,k⟩
-  exact ⟨h.cont.integrable_of_hasCompactSupport k,
-    (RealRMK.integral_rieszMeasure _ F).trans (A.exists_functional.choose_spec F h)⟩
+    HasMean A.law f (tr (A.render f)) :=
+  letI : IsLocallyFiniteMeasure A.law := A.exists_law.choose_spec.1
+  ⟨h.cont.integrable_of_hasCompactSupport k, A.exists_law.choose_spec.2 ⟨⟨_, h.cont⟩, k⟩ h⟩
 
 lemma tail_limit (x y : P) :
     Tendsto (fun n : ℕ => D (shift x (-n) ⊔ y) y) atTop (𝓝 0) := by

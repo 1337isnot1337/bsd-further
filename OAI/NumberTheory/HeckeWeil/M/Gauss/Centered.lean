@@ -2,7 +2,7 @@
 module
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Moments.ComplexMGF
-public import Mathlib.Probability.Moments.Tilted
+public import Mathlib.Probability.Moments.SubGaussian
 
 /-! Centered Gaussian variables, in particular passing from marginal laws on a positive
 cone to laws on differences by analytic continuation of MGFs. -/
@@ -41,9 +41,16 @@ lemma Centered.mgf_eq (h : Centered P X) (t : ℝ) :
   simp [mgf_gaussianReal h.law, coe_toNNReal _ (variance_nonneg ..)]
 
 lemma Centered.exp_int (h : Centered P X) (t : ℝ) :
-    Integrable (fun ω => exp (t * X ω)) P := by
-  have := h.gaussian.isProbabilityMeasure
-  exact mgf_pos_iff.mp (h.mgf_eq t ▸ exp_pos _)
+    Integrable (fun ω => exp (t * X ω)) P :=
+  h.law.integrable_comp (integrable_exp_mul_gaussianReal t)
+
+/-- Any upper bound on the variance is a sub-Gaussian parameter. -/
+lemma Centered.subgaussian (h : Centered P X) {v : ℝ} (hv : Var[X; P] ≤ v) :
+    HasSubgaussianMGF X v.toNNReal P where
+  integrable_exp_mul := h.exp_int
+  mgf_le t := by
+    rw [h.mgf_eq, coe_toNNReal _ ((variance_nonneg ..).trans hv)]
+    gcongr
 
 lemma map_eq_mgf [IsProbabilityMeasure P] {Λ : Type*} [MeasurableSpace Λ]
     {Q : Measure Λ} [IsFiniteMeasure Q] {Z : Λ → ℝ}
@@ -73,22 +80,18 @@ lemma tilted_mgf (P : Measure Ω) (X Y : Ω → ℝ) (t v : ℝ) :
   simp only [mgf, Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul, exp_add,
     div_mul_eq_mul_div, integral_div]
 
-/-- The second moment of the exponential is the MGF at twice the parameter. -/
-private lemma Centered.exp_memLp_two (h : Centered P X) (t : ℝ) :
-    MemLp (fun ω => exp (t * X ω)) 2 P := by
-  rw [memLp_two_iff_integrable_sq (h.exp_int t).aestronglyMeasurable]
-  simpa only [two_mul, add_mul, exp_add, sq] using h.exp_int (2 * t)
-
 /-- Analytic in s: use MGF analyticity for Y under tilt by tX. -/
 private lemma mgf_on_line (hx : Centered P X) (hy : Centered P Y) (t : ℝ) :
     AnalyticOnNhd ℝ (fun s : ℝ => mgf (X + s • Y) P t) univ := by
   have := hx.gaussian.isProbabilityMeasure
   let Q := P.tilted fun ω => t * X ω
-  -- Under the tilt, exponential integrability follows by Cauchy-Schwarz.
+  -- Under the tilt we need exponential integrability of tX + vY.
+  -- This sum is sub-Gaussian even when X and Y are dependent.
   have hu : integrableExpSet Y Q = univ := by
     refine eq_univ_of_forall fun v => ?_
     apply (integrable_tilted_iff (hx.exp_int t) (fun ω => exp (v * Y ω))).mpr
-    exact (hx.exp_memLp_two t).integrable_mul (hy.exp_memLp_two v)
+    have sum := ((hx.subgaussian le_rfl).const_mul t).add ((hy.subgaussian le_rfl).const_mul v)
+    simpa only [one_mul, exp_add, smul_eq_mul] using sum.integrable_exp_mul 1
   -- Factor t out of tX + (ts)Y to recover the MGF along the line.
   have e (s : ℝ) : mgf (X + s • Y) P t = mgf Y Q (t * s) * mgf X P t := by
     rw [tilted_mgf, mul_smul, ← smul_add, mgf_smul_left, mul_one,

@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Gap
 public import OAI.NumberTheory.HeckeWeil.AR.SortMetric
+import Mathlib.Topology.Order.AtTopBotIxx
 
 /-!
 # Metric completeness and rank lattices
@@ -118,6 +119,22 @@ instance : TopologicalLattice L := SortMetric.topo
 instance : OrderClosedTopology L := SortMetric.closed
 instance : SupConvergenceClass L := SortMetric.supConvergence
 instance : InfConvergenceClass L := SortMetric.infConvergence
+
+/-- Taking the infimum over labels strictly below the level gives a decreasing,
+left-continuous family. No ordering of the labels or of their values is needed. -/
+lemma leftInf_regular {ι : Type*} (r : ι → ℝ) (v : ι → L) :
+    let g := fun t : ℝ => ⨅ i, ⨅ (_ : r i < t), v i
+    Antitone g ∧ ∀ t, ContinuousWithinAt g (Iic t) t := by
+  intro g
+  have bound {i t} (h : r i < t) : g t ≤ v i := iInf₂_le i h
+  have hg : Antitone g := fun _ _ h => le_iInf₂ fun _ hi => bound (hi.trans_le h)
+  refine ⟨hg, fun t => ?_⟩
+  have e : (⨅ s : Iio t, g s) = g t := by
+    refine le_antisymm (le_iInf₂ fun i hi => ?_) (le_iInf fun s => hg s.property.le)
+    obtain ⟨u, hu, hut⟩ := exists_between hi
+    exact iInf_le_of_le ⟨u, hut⟩ (bound hu)
+  rw [← continuousWithinAt_Iio_iff_Iic, ContinuousWithinAt, ← e]
+  exact (tendsto_comp_coe_Iio_atTop (.of_dense _)).mp (tendsto_atTop_iInf fun _ _ h => hg h)
 
 lemma rankLen_lipschitz : LipschitzWith 1 (len : L → ℝ) :=
   LipschitzWith.of_dist_le_mul fun x y => by

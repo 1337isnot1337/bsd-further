@@ -73,26 +73,27 @@ lemma pinArr_single (hs : Sep (pinTint d.paint) t)
   simp only [mul_assoc]
   rfl
 
-private lemma plate_combine_solo :
-    s.plate (d.combine f B.atom).spr (d.combine f B.atom).tint =
-      s.plate d.P (pinTint d.paint) := by
-  let : IsEmpty B.atom.spr.J := inferInstanceAs (IsEmpty Empty)
-  have he := project_combine s d f B.atom (B.clean.sep d) 1
-  rw [show Sum.elim (α := d.P.J) (β := B.atom.spr.J) (γ := ℝ) 1 1 = 1 by
-    funext x; cases x <;> rfl, s.pinProject_self, s.pinProject_empty, mul_one] at he
-  simpa using congrArg Arr.src he
+/-- With no spread slots, the combined exit acts only on the tray. -/
+lemma trayProject_combine (A : Atom I) [IsEmpty A.spr.J]
+    (l : A.K → ℝ) (k : A.K) (h : ∀ j, j ≠ k → l j = (A.ind j).h) :
+    (d.board s).id * s.trayProject A 0 l =
+      s.exitInd d.shade (d.combine f A) k 0 (l k) := by
+  let j := d.joint f A (fun _ i => isEmptyElim i)
+  have ht : j.desk.pins.pin.trans (d.combine f A).tint = pinTint d.paint :=
+    Function.Embedding.ext j.desk_colors.tint
+  symm
+  refine (s.exitInd_trayProject _ (d.combine f A) k 0 l
+    (fun i hi => ⟨rfl, h i hi⟩)).trans ?_
+  rw [s.plate_split _ j.desk.pins j.atomEmb.pins j.split, ht, s.plate_empty A.spr,
+    mul_one, s.trayProject_surj _ _ j.atomEmb j.surj j.atom_colors.ink,
+    d.board_eq, Ob.id_mul, mul_assoc]
+  rfl
 
 lemma trayArr_single (l : K → ℝ) (k : K) (h : ∀ j, j ≠ k → l j = (B.ind j).h) :
     trayArr s d B l =
       s.exitInd d.shade (d.combine f B.atom) k 0 (l k) := by
-  let j := d.joint f B.atom (B.clean.sep d)
-  symm
-  refine (s.exitInd_trayProject _ (d.combine f B.atom) k 0 l
-    (fun i hi => ⟨rfl, h i hi⟩)).trans ?_
-  rw [plate_combine_solo,
-    s.trayProject_surj _ _ j.atomEmb j.surj j.atom_colors.ink,
-    trayArr, d.board_eq, Ob.id_mul, mul_assoc]
-  rfl
+  let : IsEmpty B.atom.spr.J := inferInstanceAs (IsEmpty Empty)
+  exact trayProject_combine s d f B.atom l k h
 
 end Kernel
 

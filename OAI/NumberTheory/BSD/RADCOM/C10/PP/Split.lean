@@ -56,6 +56,25 @@ theorem glue_right (h : Split f g) (u : I ↪ L) (v : J ↪ L) (sep : Sep u v) (
   change stitch u v sep (h.equiv.symm (h.equiv (.inr j))) = _
   rw [Equiv.symm_apply_apply, stitch_inr]
 
+theorem row_ext [Finite I] [Finite J] {i : I ↪ K} {j : J ↪ K} (s : Split i j)
+    {L : Type} {M N : QMat K L}
+    (hl : QMat.select i * M = QMat.select i * N) (hr : QMat.select j * M = QMat.select j * N)
+    : M = N := by
+  apply QMat.ext
+  intro k l
+  induction k using s.eliminate with
+  | left a => simpa only [QMat.select_mul_apply] using congrArg (fun m : QMat I L => m a l) hl
+  | right a => simpa only [QMat.select_mul_apply] using congrArg (fun m : QMat J L => m a l) hr
+
+theorem col_ext [Finite I] [Finite J] {i : I ↪ K} {j : J ↪ K} (s : Split i j)
+    {L : Type} {M N : QMat L K} (hl : M * (QMat.select i).adj = N * (QMat.select i).adj)
+    (hr : M * (QMat.select j).adj = N * (QMat.select j).adj)
+    : M = N := by
+  apply QMat.adj_eq_iff.mp
+  apply s.row_ext
+  · simpa only [QMat.adj_mul, QMat.adj_adj] using congrArg QMat.adj hl
+  · simpa only [QMat.adj_mul, QMat.adj_adj] using congrArg QMat.adj hr
+
 theorem orthogonal (h : Split f g) [Finite I] [Finite J]
     : QMat.select f * (QMat.select g).adj = 0 := by
   classical
@@ -65,16 +84,9 @@ theorem orthogonal (h : Split f g) [Finite I] [Finite J]
 
 theorem resolution (h : Split f g) [Finite I] [Finite J] [Finite K]
     : (QMat.select f).adj * QMat.select f + (QMat.select g).adj * QMat.select g = 1 := by
-  ext k k' : 1
-  induction k using h.eliminate with
-  | left i =>
-    rw [← QMat.select_mul_apply, ← QMat.select_mul_apply f 1, QMat.mul_add, ← QMat.mul_assoc,
-      QMat.select_mul_adj f.injective, QMat.one_mul, ← QMat.mul_assoc, h.orthogonal, QMat.zero_mul,
-      add_zero, QMat.mul_one]
-  | right j =>
-    rw [← QMat.select_mul_apply, ← QMat.select_mul_apply g 1, QMat.mul_add, ← QMat.mul_assoc,
-      h.symm.orthogonal, QMat.zero_mul, zero_add, ← QMat.mul_assoc, QMat.select_mul_adj g.injective,
-      QMat.one_mul, QMat.mul_one]
+  apply h.row_ext
+  · simp [QMat.mul_add, ← QMat.mul_assoc, QMat.select_mul_adj f.injective, h.orthogonal]
+  · simp [QMat.mul_add, ← QMat.mul_assoc, QMat.select_mul_adj g.injective, h.symm.orthogonal]
 
 theorem cov_decomp (h : Split f g) [Finite I] [Finite J] [Finite K] (A : QMat L K)
     : A.cov = (A * (QMat.select f).adj).cov + (A * (QMat.select g).adj).cov := by
@@ -85,6 +97,45 @@ theorem cov_decomp (h : Split f g) [Finite I] [Finite J] [Finite K] (A : QMat L 
     _ = _ := by simp only [← h.resolution, QMat.mul_add, QMat.add_mul, QMat.mul_assoc]
 
 end Split
+
+namespace PinEmb
+
+variable {I' I₁ I₂ : Type} [Finite I] {P : Pins I} {P' : Pins I'}
+
+/-- Verify column compatibility on one part of a pin list. -/
+theorem compat_part
+    {R : Pins I₁} [Finite I₁]
+    (r : PinEmb R P) (r' : PinEmb R P')
+    {g : I ↪ I'} {k : P.J ↪ P'.J} (ha : r.anc.trans g = r'.anc) (hp : r.pin.trans k = r'.pin)
+    (i j)
+    : (P'.mat * (QMat.select k).adj) i (r.pin j) = ((QMat.select g).adj * P.mat) i (r.pin j) := by
+  rw [← QMat.mul_adj_select_apply, ← QMat.mul_adj_select_apply, QMat.mul_assoc, QMat.mul_assoc,
+    r.compat, ← QMat.mul_assoc _ _ R.mat, ← QMat.adj_mul, ← QMat.adj_mul, QMat.select_mul,
+    QMat.select_mul]
+  change (P'.mat * (QMat.select (r.pin.trans k)).adj) i j
+    = ((QMat.select (r.anc.trans g)).adj * R.mat) i j
+  rw [ha, hp, r'.compat]
+
+variable [Finite I₁] [Finite I₂] {L : Pins I₁} {R : Pins I₂}
+
+/--
+Combine two pin embeddings following a partition of pins (not
+necessarily of anchors).
+-/
+def glue
+    (l : PinEmb L P) (r : PinEmb R P) (h : Split l.pin r.pin)
+    (l' : PinEmb L P') (r' : PinEmb R P') (hs : Sep l'.pin r'.pin)
+    (g : I ↪ I') (hl : l.anc.trans g = l'.anc) (hr : r.anc.trans g = r'.anc)
+    : PinEmb P P' where
+  anc := g
+  pin := h.glue _ _ hs
+  compat :=
+    QMat.ext fun i j => by
+      induction j using h.eliminate with
+      | left => exact compat_part l l' hl (by ext j; exact h.glue_left _ _ hs j) _ _
+      | right => exact compat_part r r' hr (by ext j; exact h.glue_right _ _ hs j) _ _
+
+end PinEmb
 
 variable [Finite I] {P R Q : Pins I}
 
@@ -126,20 +177,9 @@ variable
 def glue
     (t : PinSplit P R Q)
     (u : PinEmb P Q') (v : PinEmb R Q') (ha : u.anc = v.anc) (hp : Sep u.pin v.pin)
-    : PinEmb Q Q' where
-  anc := u.anc
-  pin := t.pin.glue u.pin v.pin hp
-  compat := by
-    apply PinEmb.compat_iff.mpr
-    constructor
-    · intro i k
-      induction k using t.pin.eliminate with
-      | left => rw [Split.glue_left, mat_left]; exact u.mat_at ..
-      | right => rw [Split.glue_right, mat_right, ha]; exact v.mat_at ..
-    · intro i hi k
-      induction k using t.pin.eliminate with
-      | left => rw [Split.glue_left]; exact u.mat_off hi _
-      | right => rw [Split.glue_right]; exact v.mat_off (ha ▸ hi) _
+    : PinEmb Q Q' :=
+  PinEmb.glue t.left t.right t.pin u v hp u.anc
+    (by rw [t.left_anc]; rfl) (by rw [t.right_anc, ha]; rfl)
 
 @[simp]
 theorem glue_anc : (t.glue u v ha hp).anc = u.anc := rfl

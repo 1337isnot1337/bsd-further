@@ -1,6 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Regular
+public import Mathlib.MeasureTheory.Measure.OpenPos
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.SES
@@ -12,6 +16,17 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 
 @[expose] public section
 noncomputable section
+namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
+
+/-- The two cross inequalities. -/
+def Crosses {W : Coh} (v : W.Place) (L : W.C.Ob → ℝ) : Prop :=
+  ∀ ⦃s X Y⦄,
+    0 < s → v.Killed s X → v.Local Y
+      → let Y' := Y.sub (v.power s Y)
+        s * L (X * Y') ≤ L X * L (v.red s Y) ∧ L X * L (v.red s Y') ≤ s * L (X * Y)
+
+end OAI.NumberTheory.BSD.RADCOM.Coh.Place
+
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place.Evaluation
 open Sheet Arr Ob
 

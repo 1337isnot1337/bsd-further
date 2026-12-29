@@ -97,7 +97,6 @@ private lemma push_lit (L : W.Lit g) :
     map_snd := fun x y h => by rw [L.map_snd x y h, F.g.arr_sndT, F.eta_ob, F.eta_ob]
     map_swap := fun x y => by rwₒ [L.map_swap x y, F.g.arr_swap, F.eta_ob, F.eta_ob]
     map_lunit := fun x => by rw [L.map_lunit x, F.g.arr_idT, F.eta_ob]
-    map_runit := fun x => by rw [L.map_runit x, F.g.arr_idT, F.eta_ob]
     map_assoc := fun x y z => by
       rwₒ [L.map_assoc x y z, F.g.arr_idT, F.g.ob_mul, F.g.ob_mul, F.eta_ob, F.eta_ob, F.eta_ob]
     ultra := L.ultra
@@ -223,8 +222,6 @@ public lemma trim_lit (M : V.Lit g) :
       rwₒ [← F.g.arr_injT, eqn (global_swap x y), F.g.arr_swap, eta, eta, M.map_swap x y]
     map_lunit := fun x => by
       rwₒ [← F.g.arr_injT, eqn (global_lunit x), F.g.arr_idT, eta, M.map_lunit x]
-    map_runit := fun x => by
-      rwₒ [← F.g.arr_injT, eqn (global_runit x), F.g.arr_idT, eta, M.map_runit x]
     map_assoc := fun x y z => by
       rwₒ [← F.g.arr_injT, eqn (global_assoc x y z), F.g.arr_idT, F.g.ob_mul, F.g.ob_mul,
         eta, eta, eta, M.map_assoc x y z]

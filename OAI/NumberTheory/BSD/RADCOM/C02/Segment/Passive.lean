@@ -30,47 +30,28 @@ lemma Face.join {α : Type*} [Finite α] {x : H.Pt i} {B : H.Shapes i}
       simpa only [iSup_insert, sup_left_comm (B _), sup_idem] using (hd a).sup ih
   simpa using h Set.univ
 
-def tweak (d : Slots) (a b : d) : d.GLQ where
-  toFun x c := if c = a then x c + x b else x c
-  map_add' x y := by
+/-- Add row b to row a. When they coincide this doubles the row. -/
+def tweak (d : Slots) (a b : d) : d.GLQ :=
+  let f : (d → ℚ) →ₗ[ℚ] (d → ℚ) :=
+    LinearMap.id + (LinearMap.single ℚ (fun _ : d => ℚ) a).comp (LinearMap.proj b)
+  LinearEquiv.ofInjectiveEndo f <| (injective_iff_map_eq_zero f).mpr fun x hx => by
+    have zero (c) : x c + (if c = a then x b else 0) = 0 := by
+      simpa [f, Pi.single_apply] using congrFun hx c
+    have hb : x b = 0 := by
+      by_cases h : b = a <;> simpa [h] using zero b
     funext c
-    simp only [Pi.add_apply]
-    split <;> ring
-  map_smul' s x := by
-    funext c
-    simp only [Pi.smul_apply, RingHom.id_apply]
-    split <;> simp [mul_add]
-  invFun x c := if c = a then (if b = a then x c / 2 else x c - x b) else x c
-  left_inv x := by
-    funext c
-    by_cases h : c = a
-    · subst c
-      by_cases g : b = a
-      · subst b; simp
-      simp [g]
-    simp [h]
-  right_inv x := by
-    funext c
-    by_cases h : c = a
-    · subst c
-      by_cases g : b = a
-      · subst b; simp
-      simp [g]
-    simp [h]
+    simpa [hb] using zero c
 
 section
 variable {U : Type*} [AddCommGroup U] [Module ℚ U]
 
-private def inject (d : Slots) (a : d) : (i → U) →ₗ[ℚ] (d.prod i → U) where
-  toFun v p := if p.1 = a then v p.2 else 0
-  map_add' x y := by
-    funext p
-    simp only [Pi.add_apply]
-    split <;> simp
-  map_smul' t v := by
-    funext p
-    simp only [Pi.smul_apply, RingHom.id_apply]
-    split <;> simp
+private def inject (d : Slots) (a : d) : (i → U) →ₗ[ℚ] (d.prod i → U) :=
+  LinearMap.pi fun p => (LinearMap.proj p.2).comp <|
+    (LinearMap.proj p.1).comp (LinearMap.single ℚ (fun _ : d => i → U) a)
+
+private lemma inject_mem {A : d → Submodule ℚ (i → U)} {a : d} {w : i → U} (h : w ∈ A a) :
+    inject d a w ∈ striped U A := fun c =>
+  (Submodule.le_comap_single_pi A (I := Set.univ) (i := a) h) c (Set.mem_univ c)
 
 private lemma tweak_delta (d : Slots) (a b : d) (u : d.prod i → U) :
     expand U (extendGL d i (tweak d a b)).toLinearMap u - u =
@@ -78,9 +59,8 @@ private lemma tweak_delta (d : Slots) (a b : d) (u : d.prod i → U) :
   funext ⟨c, s⟩
   refine dual_ext fun φ => ?_
   rw [Pi.sub_apply, map_sub, eval_expand]
-  change (if c = a then φ (u (c, s)) + φ (u (b, s)) else _) - _ =
-    φ (if c = a then _ else _)
-  split <;> simp
+  change (φ (u (c, s)) + (Pi.single a (φ (u (b, s))) : d → ℚ) c) - _ = _
+  by_cases h : c = a <;> simp [inject, h]
 
 /-- Joining a stack with its shear adds precisely the source submodule
 to the target row. The same row injection works for arbitrary stacks in
@@ -101,22 +81,15 @@ lemma tweak_join (a b : d) (A : d → Submodule ℚ (i → U)) :
   · refine sup_le ?_ sub
     rintro _ ⟨u, hu, rfl⟩
     rw [← sub_add_cancel (T u) u, tweak_delta]
-    refine (striped U B).add_mem (fun c => ?_) (sub hu)
-    by_cases h : c = a
-    · subst c
-      simpa [B, inject] using
-        (Submodule.mem_sup_right (hu b) : (fun s => u (b, s)) ∈ A a ⊔ A b)
-    · simp [inject, h, ← Pi.zero_def]
+    refine (striped U B).add_mem (inject_mem ?_) (sub hu)
+    simpa [B] using
+      (Submodule.mem_sup_right (hu b) : (fun s => u (b, s)) ∈ A a ⊔ A b)
   · intro u hu
     have ha := hu a
     simp only [↓reduceIte] at ha
     obtain ⟨v, hv, w, hw, e⟩ := Submodule.mem_sup.mp ha
     let y := inject d b w
-    have hy : y ∈ striped U A := by
-      intro c
-      by_cases h : c = b
-      · subst c; simpa [y, inject] using hw
-      · simp [y, inject, h, ← Pi.zero_def]
+    have hy : y ∈ striped U A := inject_mem hw
     have z : T y - y = inject d a w := by
       rw [show T y - y = _ from tweak_delta d a b y]
       simp [y, inject]
@@ -148,7 +121,8 @@ private lemma rack_tweaks (E : Submodule ℚ (d.prod i → U)) :
   refine ⟨B, le_antisymm ?_ (sup_le sub (iSup_le fun p => ?_))⟩
   · intro u hu
     have eq : u = ∑ a, inject d a (fun s => u (a, s)) := by
-      funext ⟨a, s⟩; simp [inject]
+      funext ⟨a, s⟩
+      simp [inject, Pi.single_apply, ite_apply]
     rw [eq]
     refine S.sum_mem fun a _ => ?_
     exact (Submodule.mem_iInf _).mp (hu a) a

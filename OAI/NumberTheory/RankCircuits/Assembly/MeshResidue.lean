@@ -29,7 +29,7 @@ lemma weigh_r [G.Small P.I] (f : P.I → G.R) (hf : Legal f) :
   rw [reval_res _ (by legal) hg, Scale.sum_res (by legal) (fun i => hl.mul (hg i)),
     P.weigh _ (by legal)]
 
-lemma span_le_r (F : P.I → ℝ) (hb : HSpan.Bdd F) (f : P.I → G.R) (hf : Legal f)
+lemma span_le_r (F : P.I → ℝ) (hb : Mean.Bounded F) (f : P.I → G.R) (hf : Legal f)
     (h : ∀ i, G.ofReal (F i) ≤ₐ[2] f i) :
     G.ofReal (P.span.eval F) ≤ₐ[2] reval P.measure f := by
   obtain ⟨g,hg⟩ := hf.approxRes

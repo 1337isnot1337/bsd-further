@@ -159,7 +159,6 @@ def decoded : W.Prim F where
   map_snd := S.cast_snd
   map_swap := S.cast_swap
   map_lunit := S.cast_lunit
-  map_runit := S.cast_runit
   map_assoc := S.cast_assoc
   ultra := S.U
   ultra_le := S.fine

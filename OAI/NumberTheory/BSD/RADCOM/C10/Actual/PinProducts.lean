@@ -21,29 +21,38 @@ lemma ten_offRange {M : Type*} [Monoid M] (e : I₁ ↪ I) {g : I → M} {f : I�
   ext i
   simp [offRange]
 
+/-- Exit factors commute for distinct hues. Both endpoints use the same hue. -/
+lemma commuteExit {c d : Hue} {p p' q q' : Plug} (h : c ≠ d) :
+    Commute (s.exit c p p') (s.exit d q q') := by
+  apply Arr.commute_of_apart
+  · rw [src_exit, src_exit]
+    exact s.plug_apart h
+  · rw [tgt_exit, tgt_exit]
+    exact s.plug_apart h
+
+/-- Retagging factors commute when the hues differ at both endpoints. -/
+lemma commuteRetag {c c' d d' : Hue} {p q : Plug} (h : c ≠ d) (h' : c' ≠ d') :
+    Commute (s.retag c c' p) (s.retag d d' q) := by
+  apply Arr.commute_of_apart
+  · rw [src_retag, src_retag]
+    exact s.plug_apart h
+  · rw [tgt_retag, tgt_retag]
+    exact s.plug_apart h'
+
 /-! ## Anchors -/
 
 section
 variable (t u : I ↪ ℕ)
 
 omit [Fintype I] in
-private lemma commuteAnc : Pairwise (Commute on fun i => s.plug (.anc (t i)) .anc) := by
-  intro i j h
-  apply Ob.Apart.commute
-  kit_apart
-  exact t.injective.ne h
+private lemma commuteAnc : Pairwise (Commute on fun i => s.plug (.anc (t i)) .anc) :=
+  fun _ _ h => (s.plug_apart (mt Hue.anc.inj (t.injective.ne h))).commute
 
 omit [Fintype I] in
 private lemma commuteAncRetag :
-    Pairwise (Commute on fun i => s.retag (.anc (t i)) (.anc (u i)) .anc) := by
-  intro i j h
-  apply Arr.commute_of_apart
-  · simp only [src_retag]
-    kit_apart
-    exact t.injective.ne h
-  · simp only [tgt_retag]
-    kit_apart
-    exact u.injective.ne h
+    Pairwise (Commute on fun i => s.retag (.anc (t i)) (.anc (u i)) .anc) :=
+  fun _ _ h => s.commuteRetag
+    (mt Hue.anc.inj (t.injective.ne h)) (mt Hue.anc.inj (u.injective.ne h))
 
 lemma anc_emb (f : I₁ ↪ I) :
     s.anc t = s.anc (f.trans t) * s.ancOn t (offRange f) := by
@@ -84,34 +93,18 @@ variable (c c' : P.J ↪ Shade) (r r' : P.J → ℝ)
 
 /-- Pairwise commutation, pin window products. -/
 lemma commutePin : Pairwise (Commute on fun j =>
-    s.plug (.spr (c j)) (s.sprPlug P j (r j))) := by
-  intro i j h
-  apply Ob.Apart.commute
-  kit_apart
-  exact c.injective.ne h
+    s.plug (.spr (c j)) (s.sprPlug P j (r j))) :=
+  fun _ _ h => (s.plug_apart (mt Hue.spr.inj (c.injective.ne h))).commute
 
 /-- Pairwise commutation, pin exit products. -/
 lemma commutePinExit : Pairwise (Commute on fun j =>
-    s.exit (.spr (c j)) (s.sprPlug P j (r j)) (s.sprPlug P j (r' j))) := by
-  intro i j h
-  apply Arr.commute_of_apart
-  · simp only [src_exit]
-    kit_apart
-    exact c.injective.ne h
-  · simp only [tgt_exit]
-    kit_apart
-    exact c.injective.ne h
+    s.exit (.spr (c j)) (s.sprPlug P j (r j)) (s.sprPlug P j (r' j))) :=
+  fun _ _ h => s.commuteExit (mt Hue.spr.inj (c.injective.ne h))
 
 lemma commutePinRetag : Pairwise (Commute on fun j =>
-    s.retag (.spr (c j)) (.spr (c' j)) (s.sprPlug P j (r j))) := by
-  intro i j h
-  apply Arr.commute_of_apart
-  · simp only [src_retag]
-    kit_apart
-    exact c.injective.ne h
-  · simp only [tgt_retag]
-    kit_apart
-    exact c'.injective.ne h
+    s.retag (.spr (c j)) (.spr (c' j)) (s.sprPlug P j (r j))) :=
+  fun _ _ h => s.commuteRetag
+    (mt Hue.spr.inj (c.injective.ne h)) (mt Hue.spr.inj (c'.injective.ne h))
 
 lemma plate_emb (e : PinEmb P₁ P) :
     s.plate P c =

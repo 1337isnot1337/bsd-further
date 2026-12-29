@@ -72,14 +72,8 @@ theorem sum {ι : Type*} {S : Finset ι} {L : ι → Line X} (h : ∀ i ∈ S, (
     : (∑ i ∈ S, L i).Modeled :=
   good.sum_mem h
 
-theorem finsum {ι : Type*} {L : ι → Line X} (h : ∀ i, (L i).Modeled) : (∑ᶠ i, L i).Modeled := by
-  classical
-  by_cases h' : (Function.support L).Finite
-  · rw [finsum_eq_sum_of_support_subset (s := h'.toFinset) _
-      (by simpa only [Set.Finite.coe_toFinset] using Set.Subset.rfl)]
-    exact sum (fun i _ => h i)
-  · rw [finsum_of_infinite_support h']
-    exact zero
+theorem finsum {ι : Type*} {L : ι → Line X} (h : ∀ i, (L i).Modeled) : (∑ᶠ i, L i).Modeled :=
+  finsum_induction Modeled zero (fun _ _ => add) h
 
 theorem pull
     [X.ProperConnected] [X.ValProper] [Y.ProperConnected] [Y.ValProper]

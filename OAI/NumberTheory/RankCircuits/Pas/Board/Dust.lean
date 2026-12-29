@@ -12,8 +12,8 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj}
 
 lemma rank_add (f g : X.End) : (f+g).rank ≤ f.rank + g.rank := by
   have h : (f+g).range ≤ f.range ⊔ g.range := by
-    rw [Obj.Sub.le_iff]
-    intro y hy; obtain ⟨x,rfl⟩ := Hom.mem_range.mp hy
+    apply Hom.image_le_iff.mpr
+    intro x _
     rw [Hom.add_apply]
     exact Obj.Sub.add_mem _
       (Obj.Sub.le_iff.mp le_sup_left (f.apply_mem_range _))
@@ -22,21 +22,16 @@ lemma rank_add (f g : X.End) : (f+g).rank ≤ f.rank + g.rank := by
   rw [Hom.rank,Hom.rank, ← Obj.Sub.dim_inf_add_sup]
   exact le_add_of_nonneg_left (Obj.Sub.dim_nonneg _)
 
-lemma rank_mul_left (f g : X.End) : (f*g).rank ≤ g.rank := by
-  have h : (f*g).range ≤ f.image g.range := by
-    rw [Obj.Sub.le_iff]
-    intro y hy; obtain ⟨x,rfl⟩ := Hom.mem_range.mp hy
-    rw [Hom.mul_apply]
-    exact Hom.mem_image.mpr ⟨_,g.apply_mem_range _,rfl⟩
-  exact (Obj.Sub.dim_mono h).trans (f.dim_image_le _)
+private lemma range_mul (f g : X.End) : (f * g).range = f.image g.range :=
+  Hom.image_comp f g ⊤
 
+lemma rank_mul_left (f g : X.End) : (f*g).rank ≤ g.rank := by
+  rw [Hom.rank, range_mul]
+  exact f.dim_image_le g.range
 
 lemma rank_mul_right (f g : X.End) : (f*g).rank ≤ f.rank := by
-  apply Obj.Sub.dim_mono
-  rw [Obj.Sub.le_iff]
-  intro y hy; obtain ⟨x,rfl⟩ := Hom.mem_range.mp hy
-  rw [Hom.mul_apply]
-  exact f.apply_mem_range _
+  rw [Hom.rank, range_mul]
+  exact Obj.Sub.dim_mono (f.image_le_range g.range)
 
 def Dust (f g : X.End) : Prop :=
   (f-g).rank / X.dim ≺ₐ[G.res (Q 1000000)] 1

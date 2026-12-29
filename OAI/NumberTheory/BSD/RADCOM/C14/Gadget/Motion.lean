@@ -41,7 +41,7 @@ attribute [wt_fwd] Mark.test
 def motion (m : W.G.Back.NFlag) (f : α → G) : ℝ :=
   ((g.shift b f).act (m * g.flag)).d₁ (m * g.flag)
 
-variable [W.Strict] [Coh.Book.Enc.Laws g.book]
+variable [W.Strict]
   {m n : W.G.Back.NFlag}
 
 theorem motion_comp (hm : m.host = W.H b.box) (f k) :
@@ -95,7 +95,7 @@ theorem Mark.split (hm : g.Mark b m) (hn : g.Mark b n) (f k) :
   rwₒ [NFlag.add_comm]
   exact hn.motion hm f
 
-variable [W.TensorCompat]
+variable [W.TensorCompat] [Coh.Book.Enc.Laws g.book]
 variable {τ : ℝ}
 
 omit [W.Strict] in

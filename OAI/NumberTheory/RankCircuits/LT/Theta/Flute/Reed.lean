@@ -2,7 +2,6 @@
 module
 public import Mathlib.Analysis.Normed.Ring.Ultra
 public import OAI.NumberTheory.RankCircuits.LT.Base.Ground
-import OAI.Algebra.Order.MultiplicationBounds
 
 @[expose] public section
 noncomputable section
@@ -41,26 +40,10 @@ lemma ej_rat' (x : ℚ) : ej x = 1 ↔ ∀ p : Nat.Primes, ‖(x : ℚ_[p])‖ �
   symm
   apply (x.den_eq_one_iff).mp
   by_contra hne
-  obtain ⟨p',hd⟩ : ∃ p' : Nat.Primes, p'.val ∣ x.den := by
-    obtain ⟨p,hp,hd⟩ := Nat.exists_prime_and_dvd hne
-    exact ⟨⟨p,hp⟩, hd⟩
-  have := h p'
-  obtain ⟨a,b,e⟩ := x.isCoprime_num_den
-  have eq : ((a : ℚ_[p']) * x + b) * x.den = 1 := by
-    have : ((a : ℚ) * x + b) * x.den = 1 := by
-      rw [add_mul, mul_assoc, Rat.mul_den_eq_num]
-      exact_mod_cast e
-    simpa using congrArg (Rat.cast (K:=ℚ_[p'])) this
-  have le : ‖(a : ℚ_[p']) * x + b‖ ≤ 1 :=
-    plus (by
-      rw [norm_mul]
-      exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (norm_intCast_le_one _ _) (norm_nonneg _) this)
-      (norm_intCast_le_one _ _)
-  replace eq := congrArg norm eq
-  rw [norm_mul, norm_one] at eq
-  have lt : ‖(x.den : ℚ_[p'])‖ < 1 :=
-    Padic.norm_natCast_lt_one_iff.mpr hd
-  exact (eq.ge.trans (mul_le_of_le_one_left (norm_nonneg _) le)).not_gt lt
+  obtain ⟨q,hq,hd⟩ := Nat.exists_prime_and_dvd hne
+  let : Fact q.Prime := ⟨hq⟩
+  have hu : IsUnit (x.den : ℤ_[q]) := PadicInt.isUnit_den x (h ⟨q,hq⟩)
+  exact (PadicInt.isUnit_iff.mp hu).ge.not_gt (PadicInt.norm_natCast_lt_one_iff.mpr hd)
 
 def Slice (x : ℚ_[p]) (r : ℚ) : Prop := ‖x - r‖ ≤ 1 ∧ ∀ q : Nat.Primes, q ≠ p → ‖(r : ℚ_[q])‖ ≤ 1
 

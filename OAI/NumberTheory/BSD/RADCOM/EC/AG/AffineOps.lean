@@ -48,26 +48,17 @@ private lemma prod_aux (hX : X.IsAffine) (hY : Y.IsAffine) :
   have := hY.small
   apply affine_of_rep
   intro S
-  let f := fun x : X.prod Y S => (evalReg x).comp (prodReg X Y)
-  have left (x) : (f x).comp includeLeft = evalReg x.1 := by
-    apply AlgHom.ext
-    intro a
-    simp only [f, AlgHom.comp_apply, includeLeft_apply, prodReg_tmul, map_one, mul_one]
-    rfl
-  have right (x) : (f x).comp includeRight = evalReg x.2 := by
-    apply AlgHom.ext
-    intro a
-    simp only [f, AlgHom.comp_apply, includeRight_apply, prodReg_tmul, map_one, one_mul]
-    rfl
-  change Bijective f
-  constructor
-  · intro x y e
-    exact Prod.ext ((hX.bijective S).1 (by rw [← left, ← left, e]))
-      ((hY.bijective S).1 (by rw [← right, ← right, e]))
-  · intro g
-    obtain ⟨x,hx⟩ := (hX.bijective S).2 (g.comp includeLeft)
-    obtain ⟨y,hy⟩ := (hY.bijective S).2 (g.comp includeRight)
-    exact ⟨(x,y), Algebra.TensorProduct.ext ((left _).trans hx) ((right _).trans hy)⟩
+  -- Over the commutative test ring S, every pair of algebra maps commutes.
+  let e : (X.Reg ⊗[A] Y.Reg →ₐ[A] S) ≃ (X.Reg →ₐ[A] S) × (Y.Reg →ₐ[A] S) :=
+    liftEquiv.symm.trans (Equiv.subtypeUnivEquiv fun _ _ _ => Commute.all ..)
+  refine (congrArg Bijective (funext ?_)).mp
+    (e.symm.bijective.comp ((hX.bijective S).prodMap (hY.bijective S)))
+  intro x
+  apply Algebra.TensorProduct.ext'
+  intro a b
+  change evalReg x.1 a * evalReg x.2 b = evalReg x (prodReg X Y (a ⊗ₜ b))
+  rw [prodReg_tmul, map_mul]
+  rfl
 
 lemma IsAffine.prod (hX : X.IsAffine) (hY : Y.IsAffine) : (X.prod Y).IsAffine :=
   (prod_aux hX hY).1

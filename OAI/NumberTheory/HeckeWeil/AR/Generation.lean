@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.AR.Cut
 public import OAI.NumberTheory.HeckeWeil.AR.Angle
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Analysis.SumIntegralComparisons
 
 /-!
 # Generation by specialized levels
@@ -31,32 +30,26 @@ theorem right_bound
     (f g : ℝ → ℝ) (hf : Antitone f)
     {T : ℝ} (hT : 0 ≤ T) (inc : ∀ a b, 0 ≤ a → a ≤ b → b ≤ T → (b - a) * f b ≤ g b - g a)
     : (∫ t in (0 : ℝ)..T, f t) ≤ g T - g 0 := by
-  -- With `n` equal steps, the left and right endpoint sums differ by `f 0 - f T` times the step.
-  have key (n : ℕ) (hn : 0 < n)
-      : (∫ t in (0 : ℝ)..T, f t) ≤ g T - g 0 + T / n * (f 0 - f T) := by
-    obtain ⟨δ, hδ⟩ : ∃ δ, δ = T / n := ⟨_, rfl⟩
-    have pos : 0 ≤ δ := by rw [hδ]; positivity
-    have e : δ * n = T := by rw [hδ]; field_simp
-    have h := ((hf.comp_monotone (monotone_mul_left_of_nonneg pos)).antitoneOn _).integral_le_sum
-      (x₀ := 0) (a := n)
-    calc
-      _ = δ * ∫ t in (0 : ℝ)..n, f (δ * t) := by
-        rw [← smul_eq_mul, intervalIntegral.smul_integral_comp_mul_left, mul_zero, e]
-      _ ≤ ∑ i ∈ Finset.range n, δ * f (δ * i) := by
-        simpa [Finset.mul_sum] using mul_le_mul_of_nonneg_left h pos
-      _ ≤ ∑ i ∈ Finset.range n, ((g (δ * ↑(i + 1)) - g (δ * i)) +
-          δ * (f (δ * i) - f (δ * ↑(i + 1)))) := Finset.sum_le_sum fun i hi => by
-        have := inc (δ * i) (δ * ↑(i + 1)) (by positivity) (by gcongr; simp)
-          (e ▸ by gcongr; exact Finset.mem_range.mp hi)
-        push_cast at this ⊢
-        linarith
-      _ = _ := by
-        rw [Finset.sum_add_distrib, ← Finset.mul_sum,
-          Finset.sum_range_sub (fun i : ℕ => g (δ * i)),
-          Finset.sum_range_sub' (fun i : ℕ => f (δ * i)), e, ← hδ, Nat.cast_zero, mul_zero]
-  refine ge_of_tendsto ?_ ((Filter.eventually_gt_atTop 0).mono key)
-  simpa using
-    ((tendsto_const_div_atTop_nhds_zero_nat T).mul_const (f 0 - f T)).const_add (g T - g 0)
+  -- Each bisection halves the error bound: the two drops of f telescope.
+  have bound (n : ℕ) (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ T) :
+      (∫ t in a..b, f t) - (g b - g a) ≤ (1/2 : ℝ)^n * ((b-a) * (f a - f b)) := by
+    induction n generalizing a b with
+    | zero =>
+      have h := intervalIntegral.integral_mono_on hab hf.intervalIntegrable
+        (intervalIntegrable_const (c := f a)) (fun x hx => hf hx.1) (μ := volume)
+      rw [intervalIntegral.integral_const, smul_eq_mul] at h
+      rw [pow_zero]
+      linarith [inc a b ha hab hb]
+    | succ n ih =>
+      have l : a ≤ (a+b)/2 := by linarith
+      have r : (a+b)/2 ≤ b := by linarith
+      rw [← intervalIntegral.integral_add_adjacent_intervals (b := (a+b)/2)
+        hf.intervalIntegrable hf.intervalIntegrable, pow_succ]
+      linear_combination ih a _ ha l (r.trans hb) + ih _ b (ha.trans l) r hb
+  have h := ge_of_tendsto' ((tendsto_pow_atTop_nhds_zero_of_lt_one
+    (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num)).mul_const _)
+    (fun n => bound n 0 T le_rfl hT le_rfl)
+  simpa using h
 
 variable {X Y : Type*} [Flags X] [WBT Y] {R : X → Y} {x : X} {T : ℝ}
 

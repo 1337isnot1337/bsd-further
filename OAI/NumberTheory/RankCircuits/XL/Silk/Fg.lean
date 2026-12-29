@@ -105,10 +105,13 @@ lemma clear (h : FG R M) {s : Set F} (d : Denom R s)
   refine induction (p := fun M => M ≤ Silk.den N s → ∃ a ∈ s, ⌜a⌝ * M ≤ N)
     (fun _ => ⟨1,d.one, by silk⟩) ?_ h le
   intro L _ e x _
-  obtain ⟨a,ha,_⟩ := e (by silk)
-  have : x ∈ Silk.den N s := by silk [d.box]
-  obtain ⟨b,hb,_⟩ := (d.den_mem_iff o).mp this
-  exact ⟨a*b,d.mul ha hb, by silk +rotate [d.le ha,d.le hb]⟩
+  obtain ⟨a, ha, hL⟩ := e (by silk)
+  have hx : x ∈ Silk.den N s := by silk [d.box]
+  obtain ⟨b, hb, hbx⟩ := (d.den_mem_iff o).mp hx
+  refine ⟨a * b, d.mul ha hb, ?_⟩
+  rw [atom_mul, mul_add, mul_left_comm _ R, mul_assoc ⌜a⌝ ⌜b⌝ ⌜x⌝,
+    mul_right_comm ⌜a⌝ ⌜b⌝ L]
+  silk only [o, hL, hbx, d.le ha, d.le hb]
 
 end FG
 

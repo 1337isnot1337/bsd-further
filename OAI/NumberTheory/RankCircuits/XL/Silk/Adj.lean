@@ -35,15 +35,24 @@ lemma adj_induction {p : F → Prop} (zero : p 0)
   rintro a _ h ⟨n,rfl⟩
   exact base a h n
 
+lemma shift_adj (M : Span F) (x : F) : ⌜x⌝ * adj M x ≤ adj M x := by
+  rw [mul_comm, ← Span.le_div, adj_le]
+  intro a ha n
+  silk [mul_pow_mem_adj ha x (n+1)]
+
+lemma adj_le_of_shift (s : ⌜x⌝ * N ≤ N) (h : M ≤ N) : adj M x ≤ N :=
+  adj_le.mpr fun _ _ _ => by silk
+
+lemma adj_eq_of_shift (s : ⌜x⌝ * M ≤ M) : adj M x = M :=
+  le_antisymm (adj_le_of_shift s le_rfl) (le_adj _ _)
+
+lemma adj_mul_right (M N : Span F) (x : F) : adj M x * N = adj (M * N) x :=
+  mul_right_comm M _ N
+
 lemma adj_mul (M N : Span F) (x : F) : adj M x * adj N x = adj (M * N) x := by
-  let H := hull (Set.range fun k : ℕ => x ^ k)
-  have b : Box H := by
-    refine ⟨Span.one_le.mpr (mem_hull ⟨0,pow_zero _⟩), hull_mul_hull_le.mpr ?_⟩
-    rintro _ _ ⟨i,rfl⟩ ⟨j,rfl⟩
-    exact mem_hull ⟨i+j,pow_add ..⟩
-  change M * H * (N * H) = M * N * H
-  rw [mul_mul_mul_comm]
-  silk
+  -- Both factors contribute powers of x. Adjoining x twice adds nothing.
+  rw [adj_mul_right, mul_comm M, adj_mul_right, mul_comm N]
+  exact adj_eq_of_shift (shift_adj (M * N) x)
 
 lemma Over.adj (h : Over R M) (x : F) : Over (adj R x) (adj M x) := by
   rw [Over, adj_mul]
@@ -64,8 +73,7 @@ lemma Box.adj_le (r : Box R) (s : Box S) :
     fun ⟨_,_⟩ => Silk.adj_le.mpr fun _ _ _ => by silk⟩
 
 lemma Over.adj_eq_mul (h : Over R M) (r : Box R) (x : F) : Silk.adj M x = M * Silk.adj R x := by
-  unfold Silk.adj
-  silk
+  rw [mul_comm M, adj_mul_right, show R * M = M by silk]
 
 open Polynomial
 
@@ -116,17 +124,6 @@ lemma FG.adj (h : FG R M) (r : Box R) (x : F) : FG (adj R x) (adj M x) := by
   rw [(h.over r).adj_eq_mul r x, mul_comm]
   exact h.extend r (r.box_adj x) (le_adj _ _)
 
-lemma shift_adj (M : Span F) (x : F) : ⌜x⌝ * adj M x ≤ adj M x := by
-  rw [mul_comm, ← Span.le_div, adj_le]
-  intro a ha n
-  silk [mul_pow_mem_adj ha x (n+1)]
-
-lemma adj_le_of_shift (s : ⌜x⌝ * N ≤ N) (h : M ≤ N) : adj M x ≤ N :=
-  adj_le.mpr fun _ _ _ => by silk
-
-lemma adj_eq_of_shift (s : ⌜x⌝ * M ≤ M) : adj M x = M :=
-  le_antisymm (adj_le_of_shift s le_rfl) (le_adj _ _)
-
 lemma adj_step (M : Span F) (x : F) : adj M x = M + ⌜x⌝ * adj M x := by
   refine le_antisymm (adj_le_of_shift ?_ (by silk)) ?_ <;>
     silk [shift_adj M x, le_adj M x]
@@ -141,9 +138,7 @@ lemma fg_adj_iff (r : Box R) :
     FG (adj R x) M ↔ ∃ L, FG R L ∧ adj L x = M := by
   constructor
   · rintro ⟨s,rfl⟩
-    refine ⟨_, FG.hull R s.finite_toSet, ?_⟩
-    unfold adj
-    silk +rotate
+    exact ⟨_, FG.hull R s.finite_toSet, (adj_mul_right R _ x).symm⟩
   · rintro ⟨L,g,rfl⟩
     exact g.adj r x
 

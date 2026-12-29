@@ -27,15 +27,9 @@ variable [Fintype ι]
 lemma expand_rat (f : (ι → ℚ) →ₗ[ℚ] κ → ℚ) :
     expand ℚ f = f := by
   classical
-  apply LinearMap.ext
-  intro x
-  funext j
+  refine LinearMap.ext fun x => funext fun j => ?_
   rw [expand_apply]
-  conv => rhs; rw [← Finset.univ_sum_single x, map_sum, Finset.sum_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have h : (Pi.single i (x i) : ι → ℚ) = x i • Pi.single i 1 := by
-    rw [← Pi.single_smul, smul_eq_mul, mul_one]
-  rw [h, map_smul, Pi.smul_apply, smul_eq_mul, smul_eq_mul, mul_comm]
+  exact congrFun (LinearMap.toMatrix'_mulVec f x) j
 
 lemma map_expand (φ : V →ₗ[ℚ] W) (f : (ι → ℚ) →ₗ[ℚ] κ → ℚ) (x : ι → V) (j : κ) :
     φ (expand V f x j) = expand W f (fun i => φ (x i)) j := by
@@ -48,11 +42,7 @@ lemma eval_expand (φ : V →ₗ[ℚ] ℚ) (f : (ι → ℚ) →ₗ[ℚ] κ → 
 
 lemma expand_single [DecidableEq ι] (f : (ι → ℚ) →ₗ[ℚ] κ → ℚ) (i : ι) (v : V) (j : κ) :
     expand V f (Pi.single i v) j = f (Pi.single i 1) j • v := by
-  rw [expand_apply, Finset.sum_eq_single i]
-  · rw [Pi.single_eq_same]
-  · intro a _ h
-    rw [Pi.single_eq_of_ne h, smul_zero]
-  · simp
+  simp [expand_apply, Pi.single_apply, apply_ite]
 
 lemma expand_comp [Fintype κ] (g : (κ → ℚ) →ₗ[ℚ] ρ → ℚ) (f : (ι → ℚ) →ₗ[ℚ] κ → ℚ) :
     expand V (g.comp f) = (expand V g).comp (expand V f) := by

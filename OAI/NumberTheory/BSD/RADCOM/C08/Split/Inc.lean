@@ -65,16 +65,9 @@ theorem inc_eq [inst : DecidableEq ι] (h : s ⊆ t) (d : Disjoint s u) (e : s �
       (by rw [← e]; exact g.mul_on s u) (g.mul_iso d) := by
   have : inst = (fun a b => Classical.propDecidable (a = b)) := Subsingleton.elim _ _
   subst inst
-  unfold inc
-  have eqn (a : Finset ι) (ha : ∀ i, i ∈ a ↔ i ∈ t ∧ i ∉ s) : a = u := by
-    subst t
-    ext i
-    rw [ha, Finset.mem_union]
-    exact ⟨fun h => h.1.resolve_left h.2, fun h => ⟨.inr h, fun k =>
-      Finset.disjoint_left.mp d k h⟩⟩
-  apply byFactor_congr
-  · exact congrArg w.obj (eqn _ fun _ => Finset.mem_sdiff)
-  · exact congrArg (w.mul s) (eqn _ fun _ => Finset.mem_sdiff)
+  subst t
+  exact byFactor_congr (congrArg w.obj (Finset.union_sdiff_cancel_left d))
+    (congrArg (w.mul s) (Finset.union_sdiff_cancel_left d))
 
 theorem inc_union [DecidableEq ι] (d : Disjoint s t) :
     inc g (s := s) (t := s ∪ t) Finset.subset_union_left =

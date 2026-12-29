@@ -142,14 +142,10 @@ theorem OnGrid.pay_map {α : Type*} {s : Finset ℝ} {f : ℝ → α} (hf : OnGr
 
 theorem Stepped.ii (hf : Stepped f) : IntervalIntegrable f volume a b := by
   obtain ⟨c, hc⟩ := hf.has_atTop
-  let g (t : ℝ) := (Iic t).indicator (fun _ => f t - after f t)
-  have h : f = (fun _ => c) + ∑ t ∈ jumps f, g t := by
+  have e : f = (fun _ => c) + ∑ t ∈ jumps f, (Iic t).indicator (fun _ => f t - after f t) := by
     funext x
-    refine (hf.grid.expand hc id x).trans ?_
-    simp only [id_eq, Pi.add_apply, Finset.sum_apply, g]
-    refine congrArg (c + ·) (Finset.sum_congr rfl fun t _ => ?_)
-    by_cases ht : x ≤ t <;> simp [ht]
-  rw [h]
+    simpa [Set.indicator] using hf.grid.expand hc id x
+  rw [e]
   refine intervalIntegrable_const.add (IntervalIntegrable.sum _ fun t _ => ?_)
   exact intervalIntegrable_iff.mpr (Integrable.indicator
     (intervalIntegrable_iff.mp intervalIntegrable_const) measurableSet_Iic)
@@ -166,11 +162,7 @@ theorem pay_compact
     · exact hx _ h
     · exact (hy t (le_of_not_ge (fun h' => ht ⟨h, h'⟩))).1
   constructor
-  · have e : (Ioc x y).indicator f = f := by
-      ext t
-      by_cases ht : t ∈ Ioc x y <;> simp [ht, h]
-    rw [← e]
-    exact (integrable_indicator_iff measurableSet_Ioc).mpr (hi x y).1
+  · exact (hi x y).1.integrable_of_forall_notMem_eq_zero h
   · rw [pay_eq (hi x y) hx (fun t ht => (hy t ht.le).1), intervalIntegral.integral_of_le hxy,
       setIntegral_eq_integral_of_forall_compl_eq_zero h]
     ring

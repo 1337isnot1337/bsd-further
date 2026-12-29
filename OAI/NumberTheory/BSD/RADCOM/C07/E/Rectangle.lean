@@ -88,36 +88,6 @@ lemma exists_stairs {P : Profile G} (hp : P ≤ B.profile) :
   exact (hl.trans_le he.ge).trans_le
     (B.layer_le_stairs P (Finset.mem_image_of_mem f (Finset.singleton_subset_iff.mp hn)) z)
 
-private lemma piece_layer {M : Set (Z G)} (hm : MeasurableSet M) (x : ℝ) :
-    (B.layer P x).piece M = Profile.step (M ∩ B.zone P x) x := by
-  classical
-  have hz := B.measurableSet_zone P x
-  have hb := B.isBounded_zone P x
-  ext z
-  rw [Profile.piece_apply _ hm, Profile.step_apply (hm.inter hz)
-    (hb.subset inter_subset_right)]
-  simp only [indicator, mem_inter_iff, layer, Profile.step_apply hz hb, ite_and]
-
-private lemma sup_piece {M : Set (Z G)} (hm : MeasurableSet M) (X Y : Profile G) :
-    ∃ M₁ M₂ : Set (Z G), MeasurableSet M₁ ∧ MeasurableSet M₂ ∧
-      (X ⊔ Y).piece M = X.piece M₁ ⊔ Y.piece M₂ ∧ Disjoint (X.piece M₁) (Y.piece M₂) := by
-  classical
-  let A := {z | Y z ≤ X z}
-  have ha : MeasurableSet A := measurableSet_le Y.measurable X.measurable
-  refine ⟨M ∩ A, M ∩ Aᶜ, hm.inter ha, hm.inter ha.compl, ?_, ?_⟩
-  · ext z
-    rw [Profile.piece_apply _ hm, Profile.sup_apply,
-      Profile.piece_apply _ (hm.inter ha), Profile.piece_apply _ (hm.inter ha.compl)]
-    simp only [indicator, Profile.sup_apply, mem_inter_iff, A, mem_compl_iff,
-      mem_ofPred, ite_and, ite_not]
-    split_ifs with _ h
-    · rw [max_eq_left h, max_eq_left (X.nonneg _)]
-    · rw [max_eq_right (le_of_not_ge h), max_eq_right (Y.nonneg _)]
-    · rw [max_self]
-  · rw [Profile.disjoint_iff_support_disjoint, Profile.support_piece _ (hm.inter ha),
-      Profile.support_piece _ (hm.inter ha.compl)]
-    exact Set.disjoint_left.mpr fun _ h h' => h'.1.2 h.1.2
-
 lemma induction_stairs {C : Profile G → Prop}
     (step : ∀ {x : ℝ} {M : Set (Z G)}, 0 ≤ x → x ≤ B.h →
       MeasurableSet M → M ⊆ B.strip → Profile.step M x ≤ P → C (Profile.step M x))
@@ -140,14 +110,31 @@ lemma induction_stairs {C : Profile G → Prop}
     intro M hm
     change C ((((insert x s).sup _) : Profile G).piece M)
     rw [Finset.sup_insert]
-    obtain ⟨M₁, M₂, h₁, h₂, e, hd⟩ := sup_piece hm (B.layer P x) (B.stairs P s)
-    rw [show Finset.sup s _ = B.stairs P s from rfl, e]
-    have hx : (B.layer P x).piece M₁ ≤ P :=
-      (Profile.piece_le _).trans (B.layer_le _ _)
-    refine sup hx ((Profile.piece_le _).trans (B.stairs_le P s)) hd ?_ (ih M₂ h₂)
-    rw [piece_layer _ _ h₁] at hx ⊢
-    exact step x.2.1 x.2.2 (h₁.inter (B.measurableSet_zone ..))
-      (inter_subset_right.trans (B.zone_subset_strip ..)) hx
+    -- The new layer contributes exactly where it exceeds the old staircase.
+    let Y := B.stairs P s
+    let A := {z | Y z < B.layer P x z}
+    have ha : MeasurableSet A := measurableSet_lt Y.measurable (B.layer P x).measurable
+    have hz : M ∩ A ⊆ B.zone P x := fun z h =>
+      Profile.support_step_subset ((Y.nonneg z).trans_lt h.2).ne'
+    have hx : Profile.step (M ∩ A) x ≤ P := Profile.step_le _ fun _ h => (hz h).2
+    have e : (B.layer P x ⊔ Y).piece M = Profile.step (M ∩ A) x ⊔ Y.piece (M ∩ Aᶜ) := by
+      ext z
+      rw [Profile.piece_apply _ hm, Profile.sup_apply,
+        Profile.step_apply_of_nonneg (hm.inter ha) ((B.isBounded_zone ..).subset hz) x.2.1,
+        Profile.piece_apply _ (hm.inter ha.compl)]
+      simp only [indicator, Profile.sup_apply, mem_inter_iff, mem_compl_iff, ite_and, ite_not]
+      split_ifs with h h'
+      · rw [max_eq_left (le_of_lt h'), max_eq_left x.2.1]
+        exact Profile.step_apply_of_mem (B.measurableSet_zone ..) (B.isBounded_zone ..)
+          x.2.1 (hz ⟨h, h'⟩)
+      · rw [max_eq_right (le_of_not_gt h'), max_eq_right (Y.nonneg _)]
+      · rw [max_self]
+    rw [show Finset.sup s _ = Y from rfl, e]
+    refine sup hx ((Profile.piece_le _).trans (B.stairs_le P s)) ?_
+      (step x.2.1 x.2.2 (hm.inter ha) (hz.trans (B.zone_subset_strip ..)) hx)
+      (ih _ (hm.inter ha.compl))
+    rw [Profile.disjoint_iff_support_disjoint, Profile.support_piece _ (hm.inter ha.compl)]
+    exact Set.disjoint_left.mpr fun _ h h' => h'.1.2 (Profile.support_step_subset h).2
 
 lemma induction_rectangle (hp : P ≤ B.profile) {C : Profile G → Prop}
     (step : ∀ {x : ℝ} {M : Set (Z G)}, 0 ≤ x → x ≤ B.h →
@@ -225,15 +212,11 @@ lemma tendsto_δ (hm : Monotone f) (h : ∀ n, f n ≤ P)
 
 lemma tendsto_m_stairs (B : Box) (hp : P ≤ B.profile) :
     Tendsto (fun s => i.m (B.stairs P s)) atTop (𝓝 (i.m P)) := by
-  apply tendsto_order.mpr
-  refine ⟨?_, fun _ h => .of_forall (fun _ =>
-    (i.m_mono (B.stairs_le P _)).trans_lt h)⟩
-  intro a ha
   obtain ⟨s, hm, ht⟩ := B.exists_stairs hp
-  have hu := i.tendsto_m ((B.stairs_mono P).comp hm) (fun _ => B.stairs_le P _) ht
-  obtain ⟨n, hn⟩ := (hu.eventually (lt_mem_nhds ha)).exists
-  filter_upwards [eventually_ge_atTop (s n)] with t h
-  exact lt_of_lt_of_le hn (i.m_mono (B.stairs_mono P h))
+  apply tendsto_atTop_isLUB (fun _ _ h => i.m_mono (B.stairs_mono P h))
+  refine ⟨forall_mem_range.mpr (fun _ => i.m_mono (B.stairs_le P _)), fun _ hb => ?_⟩
+  exact le_of_tendsto' (i.tendsto_m ((B.stairs_mono P).comp hm) (fun _ => B.stairs_le P _) ht)
+    (fun n => hb ⟨s n, rfl⟩)
 
 end Intensity
 end OAI.NumberTheory.BSD.RADCOM

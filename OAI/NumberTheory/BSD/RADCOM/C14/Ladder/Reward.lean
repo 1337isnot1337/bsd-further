@@ -161,34 +161,22 @@ theorem Ladder.lower (f : Ladder X F) (nn : F 0 = X) {Y}
       w * len (G (t-s) ⊓ I) ≤ len (F t ⊓ D) - len (F t ⊓ C)) :
     w * (s * len B + reward G I - a * (len B - len I)) ≤
       reward F D - reward F C := by
-  let R := fun t => rung B (s-a) t ⊔ (bump G s t ⊓ I)
-  have r : Ladder B R :=
-    sup_eq_left.mpr ib ▸ -- transport host only
-      (show Ladder (B ⊔ I) R from (ladder_rung ..).sup ((g.bump_ok _).cutDown iy))
-  have small t (ht : t ≤ s-a) : R t = B := by
-    dsimp [R]
-    rw [rung_of_le _ ht,
-      sup_eq_left.mpr (inf_le_right.trans ib)]
-  have large t (ht : s-a < t) : R t = bump G s t ⊓ I := by
-    dsimp [R]
-    rw [ceil_rung _ _ ht, bot_sup_eq]
-  have e : (fun t => len (R t)) = fun t =>
-      len (bump G s t ⊓ I) + (if t ≤ s-a then len B-len I else 0) := by
-    funext t
-    split
-    next h =>
-      rw [small t h, bump, g.floor low (by linarith), inf_eq_right.mpr iy, add_sub_cancel]
-    next h => rw [large t (not_le.mp h), add_zero]
-  have p : pay (fun t => len (R t)) =
-      s * len B + reward G I - a * (len B - len I) := by
-    rw [e, pay_add, pay_le_ite, ← reward, g.reward_bump iy]
-    ring
-  rw [← p, ← pay_const_mul, reward_sub]
-  refine r.pay_le_nonneg f (small 0 (sub_nonneg.mpr hs)) nn (fun N => w * len N)
-    (fun N => len (N ⊓ D) - len (N ⊓ C)) (by simp) (fun t _ => ?_)
+  -- The rung pays for the part of B outside I, and the shifted ladder for I.
+  let k (U : S.Cut) := len U - len (U ⊓ I)
+  suffices pay (fun t => w * (len (bump G s t ⊓ I) + k (rung B (s-a) t))) ≤
+      reward F D - reward F C by
+    rw [pay_const_mul, pay_add, ← reward, g.reward_bump iy, pay_rung] at this
+    simp only [k, inf_eq_right.mpr ib, bot_inf_eq, sub_self, sub_zero] at this
+    linarith only [this]
+  rw [reward_sub]
+  refine ((ladder_rung B (s-a)).pair (g.bump_ok s)).pay_le_nonneg f
+    (Prod.ext (rung_of_le B (sub_nonneg.mpr hs)) (g.floor low (by linarith : 0-s ≤ -a))) nn
+    (fun p => w * (len (p.2 ⊓ I) + k p.1))
+    (fun N => len (N ⊓ D) - len (N ⊓ C)) (by simp [k]) (fun t _ => ?_)
   rcases le_or_gt t (s-a) with ht|ht
-  · rw [small t ht]; exact shallow t ht
-  · rw [large t ht]; exact deep t ht
+  · rw [rung_of_le B ht, bump, g.floor low (by linarith), inf_eq_right.mpr iy]
+    simpa [k, inf_eq_right.mpr ib] using shallow t ht
+  · simpa [k, ceil_rung B _ ht, bump] using deep t ht
 
 /-- Certification for either of the inclusions giving a lower
 estimate on the score gain. Here `E` is an error step. -/

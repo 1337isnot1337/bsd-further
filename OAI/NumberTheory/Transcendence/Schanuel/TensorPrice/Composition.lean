@@ -313,15 +313,10 @@ lemma Dominated.of_sub (h : U ⊆ V) : Dominated U V :=
   fun _ a => ⟨_,h a,.refl _⟩
 
 lemma Dominated.pow (h : Dominated U V) (n : ℕ) : Dominated (U^n) (V^n) := by
-  induction n with
-  | zero =>
-    rw [pow_zero,pow_zero]; exact Dominated.of_sub Set.Subset.rfl
-  | succ n ih =>
-    rw [pow_succ,pow_succ]
-    rintro _ ⟨_,a,_,b,rfl⟩
-    obtain ⟨_,p,g⟩ := ih a
-    obtain ⟨_,q,j⟩ := h b
-    exact ⟨_,Set.mul_mem_mul p q,g.mul j⟩
+  intro x hx
+  obtain ⟨f, hf, rfl⟩ := Set.mem_pow_iff_prod.mp hx
+  choose g hg res using fun i => h (hf i)
+  exact ⟨_, Set.mem_pow_iff_prod.mpr ⟨g, hg, rfl⟩, Obj.Res.prod (fun i _ => res i)⟩
 
 lemma Dominated.tx (h : Dominated U V) : AsymptoticOrder U V := by
   intro _ _ _ f m x hx s z g
@@ -377,20 +372,17 @@ lemma AsymptoticOrder.mul {Z : Set (Obj K S)} (h : AsymptoticOrder U V) (g : Asy
 
 lemma mem_union_pow (h : x ∈ (U ∪ V)^m) :
     ∃ i j, i+j=m ∧ x ∈ U^i * V^j := by
-  induction m generalizing x with
-  | zero => exact ⟨0,0,rfl,by simpa using h⟩
-  | succ m ih =>
-    rw [pow_succ] at h
-    obtain ⟨_,a,y,b,rfl⟩ := h
-    obtain ⟨i,j,rfl,u,hu,v,hv,rfl⟩ := ih a
-    dsimp only
-    rcases b with b|b
-    · refine ⟨i+1,j,by omega,?_⟩
-      rw [pow_succ,mul_right_comm u v y]
-      exact Set.mul_mem_mul (Set.mul_mem_mul hu b) hv
-    · refine ⟨i,j+1,by omega,?_⟩
-      rw [pow_succ,mul_assoc u v y]
-      exact Set.mul_mem_mul hu (Set.mul_mem_mul hv b)
+  obtain ⟨f, hf, rfl⟩ := Set.mem_pow_iff_prod.mp h
+  -- Assign every factor in U to the first product, including factors in both sets.
+  let p (i : Fin m) := f i ∈ U
+  have count := Finset.card_filter_add_card_filter_not (s := Finset.univ) p
+  rw [Finset.card_univ, Fintype.card_fin] at count
+  refine ⟨_, _, count, _, ?_, _, ?_, Finset.prod_filter_mul_prod_filter_not _ p f⟩
+  · rw [← Finset.prod_const]
+    exact Set.finsetProd_mem_finsetProd _ _ _ fun _ hi => (Finset.mem_filter.mp hi).2
+  · rw [← Finset.prod_const]
+    exact Set.finsetProd_mem_finsetProd _ _ _ fun i hi =>
+      Or.resolve_left (hf i) (Finset.mem_filter.mp hi).2
 
 lemma AsymptoticOrder.union (h : AsymptoticOrder U W) (g : AsymptoticOrder V W) (l : Live W) : AsymptoticOrder (U ∪ V) W := by
   intro T _ _ f m x hx s z r
@@ -410,6 +402,14 @@ def Supplied (x : Obj K S) (V : Set (Obj K S)) (p : ℝ) : Prop :=
         bits J ≤ p
           ∧ ∃ t : J → r.X → K,
             (∀ i, r.val i = ∑ j, t j i) ∧ ∀ j, ∃ y ∈ V, y.Res (Raw.of r.lay (t j)).obj
+
+/-- A raw tensor is a sum of restrictions of the unit, one per coordinate. -/
+lemma Raw.pure_sum (r : Raw K S) [Fintype r.X] :
+    ∃ u : r.X → r.X → K, r.val = ∑ i, u i ∧
+      ∀ i, (1 : Obj K S).Res (Raw.of r.lay (u i)).obj := by
+  refine ⟨_, pi_eq_sum_univ r.val, fun i => Obj.Res.pure one_ne_zero ?_⟩
+  exact (r.lay.pure_const (r.val i)).mul
+    (Layout.pure_eq (r.lay.local_const _ i) r.lay.local_id)
 
 namespace Supplied
 
@@ -480,11 +480,11 @@ lemma overhead (x : Obj K S) : ∃ R : ℝ, 0 ≤ R ∧ Supplied x 1 R := by
   obtain ⟨r,rfl⟩ := x.exists_rep
   let := Fintype.ofFinite r.X
   have : Nonempty r.X := let ⟨i,_⟩ := Raw.exists_ne z; ⟨i⟩
-  exact ⟨bits r.X,bits_nonneg _,r,rfl,r.X,inferInstance,inferInstance,le_rfl,
-    fun j i => r.val j * (if i = j then 1 else 0),by simp,
-    fun j => ⟨1,rfl,Obj.Res.pure one_ne_zero
-      ((r.lay.pure_const _).mul
-        (Layout.pure_eq (M := r.lay) r.lay.local_id (fun _ _ _ _ => r.lay.refl _ _)))⟩⟩
+  obtain ⟨u, e, hu⟩ := r.pure_sum
+  refine ⟨bits r.X, bits_nonneg _, r, rfl, r.X, inferInstance, inferInstance, le_rfl,
+    u, ?_, fun i => ⟨1, rfl, hu i⟩⟩
+  intro i
+  exact (congrFun e i).trans (Finset.sum_apply ..)
 
 end Supplied
 

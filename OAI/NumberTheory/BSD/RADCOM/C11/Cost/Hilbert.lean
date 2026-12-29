@@ -63,27 +63,15 @@ theorem Cell.rep (u : Cell α) : u.weight μ =ᵐ[μ] fun x => u.s.indicator (fu
 theorem Cell.indic {s : Set α} (ms : MeasurableSet s) (t : ℝ)
     : ∃ (u : Cell α) (a : ℝ),
       0 ≤ a ∧ indicatorConstLp 2 ms (measure_ne_top μ _) t = a • u.weight μ := by
-  rcases le_total 0 t with h | h
-  · let u : Cell α := ⟨s, ms, 0⟩
-    refine ⟨
-      u,
-      t,
-      h,
-      Lp.ext (indicatorConstLp_coeFn.trans (Filter.EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm))
-    ⟩
-    filter_upwards [u.rep μ] with x hx
-    rw [Pi.smul_apply, hx]
-    by_cases h : x ∈ s <;> simp [u, h]
-  · let u : Cell α := ⟨sᶜ, ms.compl, -1⟩
-    refine ⟨
-      u,
-      -t,
-      neg_nonneg.mpr h,
-      Lp.ext (indicatorConstLp_coeFn.trans (Filter.EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm))
-    ⟩
-    filter_upwards [u.rep μ] with x hx
-    rw [Pi.smul_apply, hx]
-    by_cases h : x ∈ s <;> simp [u, h]
+  -- Move the sign into the cell, using 1_{sᶜ} - 1 = -1_s.
+  let u : Cell α := if 0 ≤ t then ⟨s, ms, 0⟩ else ⟨sᶜ, ms.compl, -1⟩
+  refine ⟨u, |t|, abs_nonneg _,
+    Lp.ext (indicatorConstLp_coeFn.trans (Filter.EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm))⟩
+  filter_upwards [u.rep μ] with x hx
+  rw [Pi.smul_apply, hx]
+  by_cases ht : 0 ≤ t
+  · by_cases h : x ∈ s <;> simp [u, ht, h, abs_of_nonneg ht]
+  · by_cases h : x ∈ s <;> simp [u, ht, h, abs_of_neg (lt_of_not_ge ht)]
 
 variable {ι : Type} [Fintype ι]
 
@@ -95,18 +83,14 @@ theorem put_add (u : ι → Cell α) (a b : ι → ℝ) : put μ u (a + b) = put
 theorem put_rep (u : ι → Cell α) (a : ι → ℝ)
     : put μ u a =ᵐ[μ] fun x =>
         (∑ i, (u i).s.indicator (fun _ => a i) x) + ∑ i, a i * (u i).c := by
-  classical
-  simp_rw [put, ← Finset.sum_add_distrib]
-  generalize (Finset.univ : Finset ι) = s
-  induction s using Finset.induction_on with
-  | empty => simpa using! (Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ))
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    refine (Lp.coeFn_add _ _).trans (Filter.EventuallyEq.add ?_ ih)
-    refine (Lp.coeFn_smul _ _).trans ?_
-    filter_upwards [(u i).rep μ] with x hx
-    rw [Pi.smul_apply, hx, smul_eq_mul, mul_add]
-    by_cases h : x ∈ (u i).s <;> simp [h]
+  unfold put
+  refine (Lp.coeFn_fun_finsetSum _ _).trans ?_
+  have rep (i) := (Lp.coeFn_smul (a i) ((u i).weight μ)).and ((u i).rep μ)
+  filter_upwards [Filter.eventually_all.mpr rep] with x hx
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [(hx i).1, Pi.smul_apply, (hx i).2, smul_eq_mul, mul_add]
+  by_cases h : x ∈ (u i).s <;> simp [h]
 
 section Reach
 

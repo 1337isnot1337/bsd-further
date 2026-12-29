@@ -14,41 +14,11 @@ Untrusted proof-producing tactic for the Silk dictionary.
 public section
 namespace OAI.NumberTheory.RankCircuits.XL.Silk.Weave
 
-section
-variable {F : Type*} [Field F] (A B C D E : Span F)
-
-lemma flipProd (h : A ≤ B*C) : A ≤ C*B := by rw [mul_comm]; exact h
-
-lemma rotateProd (h : A ≤ B*C) (g : B ≤ D*E) : A ≤ D * (E*C) := by
-  rw [← mul_assoc]
-  exact le_trans h (mul_le_mul_left g _)
-
-end
 meta section
 open Lean Meta Elab Tactic
 
 initialize registerTraceClass `silk
 initialize registerTraceClass `silk.model
-
-private def orientations (e : Edge) : Asm (Array Edge) := do
-  if e.d == e.e then return #[e]
-  let ns := (← get).layout.nodes
-  let pr ← app ``flipProd #[ns[e.k]!, ns[e.d]!, ns[e.e]!, e.pr]
-  return #[e, ⟨e.k, e.e, e.d, pr⟩]
-
-/-- Insert single rotations as hints along adjacent product rules. -/
-private def extra : Asm Unit := do
-  let edges ← (← get).layout.rules.prod.flatMapM orientations
-  for a in edges do
-    for b in edges do
-      if a.d == b.k then
-        let k ← getNode a.k
-        let x ← getNode b.k
-        let c ← getNode a.e
-        let d ← getNode b.d
-        let e ← getNode b.e
-        mulRule k d (← sMul e c)
-          (← app ``rotateProd #[k.val, x.val, c.val, d.val, e.val, a.pr, b.pr])
 
 structure Input where
   type : Expr
@@ -80,7 +50,7 @@ private def findFiber (type? : Option Expr) (goal : Expr) (ins : Array Input) : 
       if let some f := fiberIn i.val then return f
   throwError "silk: could not infer ambient field. Try silk (F := ...)"
 
-private def prepare (goal neg : Expr) (ins : Array Input) (bang rot : Bool) : Asm Unit := do
+private def prepare (goal neg : Expr) (ins : Array Input) (bang : Bool) : Asm Unit := do
   start
   Weave.assert (← formula goal).neg neg
   for i in ins do
@@ -96,7 +66,6 @@ private def prepare (goal neg : Expr) (ins : Array Input) (bang rot : Bool) : As
       else
         throwError "silk: unexpected hint type {i.type}"
   finish bang
-  if rot then extra
 
 /-- `rows` output index; list formal reachability edges on failure. -/
 private def explain (p : Problem) (rows : Array Nat) : MetaM Unit := do
@@ -107,10 +76,10 @@ private def explain (p : Problem) (rows : Array Nat) : MetaM Unit := do
         if i != j && p.g.has rows i 1 j then above := above.push j
       trace[silk.model] "{i}: {p.nodes[i]!} ≤ {above}"
 
-private def run (f : Fiber) (goal : Expr) (ins : Array Input) (bang rot : Bool) : MetaM Expr :=
+private def run (f : Fiber) (goal : Expr) (ins : Array Input) (bang : Bool) : MetaM Expr :=
   withReducibleAndInstances do
     withLocalDeclD `ng (mkNot goal) fun ng => do
-      let (_, s) ← (prepare goal ng ins bang rot f).run {}
+      let (_, s) ← (prepare goal ng ins bang f).run {}
       let p := s.problem f
       trace[silk] "Ambient: {f.F}, {p.g.n} nodes, {p.vars.size} variables, {p.clauses.size} clauses"
       match ← solve p with
@@ -124,7 +93,7 @@ private def readArg (stx : Syntax) : TacticM Expr := do
   if v.hasExprMVar then throwErrorAt stx "unresolved metavariables"
   return v
 
-private def tactic (f? : Option Syntax) (only : Bool) (args : Array Syntax) (bang rot : Bool)
+private def tactic (f? : Option Syntax) (only : Bool) (args : Array Syntax) (bang : Bool)
     : TacticM Unit :=
   withMainContext do
     let g ← getMainGoal
@@ -144,7 +113,7 @@ private def tactic (f? : Option Syntax) (only : Bool) (args : Array Syntax) (ban
             unless d.isImplementationDetail do
               ins := ins.push ⟨← instantiateMVars d.type, d.toExpr, false⟩
         let f ← findFiber type? goal ins
-        let pr ← run f goal ins bang rot
+        let pr ← run f goal ins bang
         withTransparency .all do
           check pr
           unless ← isDefEq (← inferType pr) goal do
@@ -155,22 +124,22 @@ private def tactic (f? : Option Syntax) (only : Bool) (args : Array Syntax) (ban
     replaceMainGoal []
 
 syntax (name := silk)
-  &"silk" (" +" &"rotate")? (" (" &"F" " := " term ")")? (&" only")? (" [" term,* "]")?
+  &"silk" (" (" &"F" " := " term ")")? (&" only")? (" [" term,* "]")?
   : tactic
 
 elab_rules : tactic
-  | `(tactic| silk $[+rotate%$rot]? $[(F := $f)]? $[only%$on]? $[[$args,*]]?) =>
+  | `(tactic| silk $[(F := $f)]? $[only%$on]? $[[$args,*]]?) =>
     tactic (f.map TSyntax.raw) on.isSome ((args.map fun a => a.getElems.map TSyntax.raw).getD #[])
-      false rot.isSome
+      false
 
 syntax (name := silkBang)
-  &"silk!" (" +" &"rotate")? (" (" &"F" " := " term ")")? (&" only")? (" [" term,* "]")?
+  &"silk!" (" (" &"F" " := " term ")")? (&" only")? (" [" term,* "]")?
   : tactic
 
 elab_rules : tactic
-  | `(tactic| silk! $[+rotate%$rot]? $[(F := $f)]? $[only%$on]? $[[$args,*]]?) =>
+  | `(tactic| silk! $[(F := $f)]? $[only%$on]? $[[$args,*]]?) =>
     tactic (f.map TSyntax.raw) on.isSome ((args.map fun a => a.getElems.map TSyntax.raw).getD #[])
-      true rot.isSome
+      true
 
 end
 end OAI.NumberTheory.RankCircuits.XL.Silk.Weave

@@ -77,56 +77,24 @@ lemma le_index {i} {t} : i ≤ g.index t ↔ g i ≤ max g.lo t :=
     (show g.index t ∈ ({i | g i ≤ max g.lo t} : Finset _) from Finset.max'_mem ..)).2,
     fun h => Finset.le_max' _ i (by simpa using h)⟩
 
-/-- Score after clipping and rounding down. -/
-def snap (t : ℝ) : ℝ := g (g.index t)
-
-lemma snap_mem (t) : g.snap t ∈ range g := mem_range_self _
-
-lemma lo_le_snap (t) : g.lo ≤ g.snap t := g.lo_le _
-
-lemma snap_le_hi (t) : g.snap t ≤ g.hi := g.le_hi _
-
-lemma le_snap_iff (i : Fin g.n) {s t} (l : g i.castSucc < s) (r : s ≤ g i.succ) :
-    s ≤ g.snap t ↔ g i.succ ≤ t := by
-  calc
-    s ≤ g.snap t ↔ g i.succ ≤ g.snap t :=
-      ⟨fun h => g.succ_le (l.trans_le h), fun h => r.trans h⟩
-    _ ↔ _ := by
-      rw [snap, g.strictMono.le_iff_le, le_index, le_max_iff,
-        or_iff_right (not_le.mpr ((g.lo_le _).trans_lt (g.lt_succ i)))]
-
-variable {D : Set X} {x : X}
-
-lemma round_score {μ : Measure (X → ℝ)} {c : ℝ} (h : ScoreLaw D μ c)
-    (hx : x ∈ D) (hy : g.round x ∈ D) :
-    ∀ᵐ ω ∂μ, ω (g.round x) = g.snap (ω x) := by
-  have e (t : ℝ) : ∀ᵐ ω ∂μ, t ≤ ω (g.round x) ↔ t ≤ g.snap (ω x) := by
-    have k := h.seen_cut hy t
-    cases t using g.cases with
-    | lo l =>
-      rw [(g.supports_round x).lo l] at k
-      filter_upwards [h.seen_top.symm.trans k] with ω hw using
-        iff_of_true ((Iff.of_eq hw).mp (mem_univ ω)) (l.trans (g.lo_le_snap _))
-    | hi l =>
-      rw [(g.supports_round x).hi l] at k
-      filter_upwards [k.symm.trans h.seen_bot] with ω hw using
-        iff_of_false (fun hm => (Iff.of_eq hw).mp hm) (not_le.mpr ((g.snap_le_hi _).trans_lt l))
-    | gap i l r =>
-      rw [(g.supports_round x).gap i l r, cut_round] at k
-      filter_upwards [k.symm.trans (h.seen_cut hx _)] with ω hw using
-        (Iff.of_eq hw).trans (g.le_snap_iff i l r).symm
-  filter_upwards [ae_all_iff.mpr fun q : ℚ => e q] with ω hw
-  apply eq_of_forall_lt_rat_iff_lt
-  intro q
-  simpa only [not_le] using not_congr (hw q)
-
-variable {g}
+variable {D : Set X} {x : X} {g}
 
 lemma Supports.score_mem (p : g.Supports x) {μ : Measure (X → ℝ)} {c : ℝ}
     (h : ScoreLaw D μ c) (hx : x ∈ D) : ∀ᵐ ω ∂μ, ω x ∈ range g := by
-  have e := g.round_score h hx (p.round.symm ▸ hx)
-  rw [p.round] at e
-  exact e.mono fun ω h => h.symm ▸ g.snap_mem _
+  filter_upwards [ae_all_iff.mpr fun q : ℚ => h.seen_cut hx q] with ω hω
+  -- Outside the grid, two rational thresholds straddle the score but give the same cut.
+  by_contra hx'
+  obtain ⟨a, b, ⟨ha, hb⟩, sub⟩ := mem_nhds_iff_exists_Ioo_subset.mp
+    ((finite_range g.val).isClosed.isOpen_compl.mem_nhds hx')
+  obtain ⟨r, ar, rx⟩ := exists_rat_btwn ha
+  obtain ⟨s, xs, sb⟩ := exists_rat_btwn hb
+  have e : cut x r = cut x s := p fun i =>
+    ⟨fun hr => le_of_not_gt fun hs =>
+      sub ⟨ar.trans_le hr, hs.trans sb⟩ (mem_range_self i),
+      fun hs => rx.le.trans (xs.le.trans hs)⟩
+  have hr := hω r
+  rw [e] at hr
+  exact xs.not_ge ((Iff.of_eq (hr.symm.trans (hω s))).mp rx.le)
 
 lemma Supports.ae_mem (p : g.Supports x) :
     ∀ᵐ t ∂displ 0 x, t ∈ range g := by

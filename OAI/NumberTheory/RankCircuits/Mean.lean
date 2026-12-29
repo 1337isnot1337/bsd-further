@@ -155,51 +155,51 @@ theorem exists_by_tests
     add_mem' := fun {f g} => hadd f g
   }
 
-  -- Each nonnegative multiple of x dominates a test up to a fixed additive loss.
-  -- The test may depend on the scale.
-  let C : PointedCone ℝ B := {
-    carrier :=
-      {x | ∃ c : ℝ, ∀ r : ℝ, 0 ≤ r →
-        ∃ f, f ∈ tests ∧ ∀ j, f j ≤ r * x.val j + c}
-    zero_mem' := ⟨0, fun _ _ => ⟨0, h0, by simp⟩⟩
-    add_mem' := by
-      rintro x y ⟨c, h⟩ ⟨d, k⟩
-      refine ⟨c + d, fun r hr => ?_⟩
-      obtain ⟨f, hf, lf⟩ := h r hr
-      obtain ⟨g, hg, lg⟩ := k r hr
-      refine ⟨_, tests.add_mem hf hg, fun j => ?_⟩
-      change f j + g j ≤ r * (x.val j + y.val j) + _
-      rw [mul_add, add_add_add_comm]
-      exact add_le_add (lf _) (lg _)
-    smul_mem' := by
-      rintro ⟨a, ha⟩ x ⟨c, h⟩
-      refine ⟨c, fun r hr => ?_⟩
-      obtain ⟨f, hf, lf⟩ := h _ (mul_nonneg hr ha)
-      exact ⟨f, hf, fun j => (lf j).trans_eq (congrArg (· + c) (mul_assoc ..))⟩
-  }
+  -- The generators include every bounded test and every bounded nonnegative function.
+  let C := PointedCone.hull ℝ {x : B | ∃ f ∈ tests, f ≤ x.val}
 
-  have mem_of_nonneg (x : B) (hx : ∀ j, 0 ≤ x.val j) : x ∈ C := by
-    refine ⟨0, fun r hr => ⟨0, h0, fun j => ?_⟩⟩
-    rw [add_zero]
-    exact mul_nonneg hr (hx j)
+  -- Rounding down costs at most the absolute bound on the majorant z.
+  have round_le {r y z c : ℝ} (hr : 0 ≤ r) (hy : y ≤ z) (hz : |z| ≤ c) :
+      (⌊r⌋₊ : ℝ) * y ≤ r * z + c := by
+    refine (mul_le_mul_of_nonneg_left hy (Nat.cast_nonneg _)).trans ?_
+    rw [add_comm, ← sub_le_iff_le_add, ← sub_mul]
+    apply le_of_abs_le
+    rw [abs_mul]
+    exact (mul_le_of_le_one_left (abs_nonneg _) (Nat.abs_floor_sub_le hr)).trans hz
 
-  -- Repetition removes the fixed loss from the bound on a constant in the cone.
+  -- Write a constant in the cone as a finite sum of generators with coefficients aᵢ.
+  -- At scale n take ⌊n * aᵢ⌋₊ copies of the test below each generator.
+  -- The sum of the generators' absolute bounds controls the loss independently of n.
   have nonneg (x : p.domain) (hx : x.val ∈ C) : 0 ≤ p x := by
-    obtain ⟨_, a, rfl⟩ := x
-    obtain ⟨c, h⟩ := hx
-    refine le_of_amortized c fun n _ => ?_
-    obtain ⟨f, hf, lf⟩ := h n n.cast_nonneg
+    obtain ⟨_, b, rfl⟩ := x
+    obtain ⟨k, a, u, hu⟩ := Submodule.mem_span_set'.mp hx
+    let g (i : Fin k) := (u i).val.val
+    have expansion (j : I) : ∑ i, (a i).val * g i j = b := by
+      simpa only [Submodule.coe_sum, Finset.sum_apply] using!
+        congrArg (fun y : B => y.val j) hu
+    choose f hf hfg using fun i => show ∃ f ∈ tests, f ≤ g i from (u i).property
+    choose c hc using fun i => show ∃ c : ℝ, ∀ j, |g i j| ≤ c from (u i).val.property
+    refine le_of_amortized (∑ i, c i) fun n _ => ?_
+    let m (i : Fin k) := ⌊n * (a i).val⌋₊
+    have ht : ∑ i, m i • f i ∈ tests :=
+      tests.sum_mem fun i _ => tests.nsmul_mem (hf i) (m i)
     rw [mul_zero]
-    exact hsup f hf _ lf
+    refine hsup _ ht _ fun j => ?_
+    change _ ≤ n * b + _
+    rw [Finset.sum_apply, ← expansion j, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [Pi.smul_apply, nsmul_eq_mul, ← mul_assoc]
+    exact round_le (mul_nonneg n.cast_nonneg (a i).property) (hfg i j) (hc i j)
+
   have dense (y : B) : ∃ x : p.domain, x.val + y ∈ C := by
     obtain ⟨c, hc⟩ := y.property
-    refine ⟨constants.rangeRestrict c, mem_of_nonneg _ fun j => ?_⟩
+    refine ⟨constants.rangeRestrict c, PointedCone.subset_hull ⟨0, h0, fun j => ?_⟩⟩
     exact neg_le_iff_add_nonneg'.mp (abs_le.mp (hc j)).1
   obtain ⟨g, hp, hg⟩ := riesz_extension C p nonneg dense
   obtain ⟨e, he⟩ := g.exists_extend
   have agree (x : B) : e x.val = g x := LinearMap.congr_fun he x
-  have positive (x : B) (hx : x ∈ C) : 0 ≤ e x.val :=
-    (hg x hx).trans_eq (agree x).symm
+  have positive (x : B) (f : I → ℝ) (hf : Test f) (h : f ≤ x.val) : 0 ≤ e x.val :=
+    (hg x (PointedCone.subset_hull ⟨f, hf, h⟩)).trans_eq (agree x).symm
   let E : Mean I := {
     avg := e
     const := fun c => (agree (constants c)).trans (hp (constants.rangeRestrict c))
@@ -208,18 +208,9 @@ theorem exists_by_tests
     mono := by
       intro f g hf hg h
       rw [← sub_nonneg, ← map_sub]
-      exact positive ⟨g - f, hg.sub hf⟩ (mem_of_nonneg _ fun j => sub_nonneg.mpr (h j))
+      exact positive ⟨g - f, hg.sub hf⟩ 0 h0 fun j => sub_nonneg.mpr (h j)
   }
-  -- At scale r, sum the test ⌊r⌋₊ times. The rounding loss is at most its absolute bound.
-  refine ⟨E, fun f hf hb => positive ⟨f, hb⟩ ?_⟩
-  obtain ⟨c, hc⟩ := hb
-  refine ⟨c, fun r hr => ⟨⌊r⌋₊ • f, tests.nsmul_mem hf _, fun j => ?_⟩⟩
-  rw [Pi.smul_apply, nsmul_eq_mul]
-  change _ ≤ r * f j + c
-  rw [add_comm, ← sub_le_iff_le_add, ← sub_mul]
-  apply le_of_abs_le
-  rw [abs_mul]
-  exact (mul_le_of_le_one_left (abs_nonneg _) (Nat.abs_floor_sub_le hr)).trans (hc j)
+  exact ⟨E, fun f hf hb => positive ⟨f, hb⟩ f hf le_rfl⟩
 
 end Mean
 

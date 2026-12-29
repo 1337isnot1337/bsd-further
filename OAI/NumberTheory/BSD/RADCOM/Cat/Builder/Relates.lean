@@ -36,13 +36,9 @@ theorem Relates.ob_zero (h : F.Relates G H) {Z} (f : F.obj Z = 0) (g : G.obj Z =
 theorem Relates.strictAdd (h : F.Relates G H) (f : F.Simulation) (g : G.Strict) (z : H.ob 0 = 0)
     : H.StrictAdd where
   zero := z
-  fst X Y _ _ := by
-    obtain ⟨A, rfl⟩ := f.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := f.obj_bij.2 Y
+  fst := f.obj_bij.2.forall₂.mpr fun A B _ _ => by
     rw [← f.arr_fst, h.arr, g.arr_fst, h.ob, h.ob]
-  snd X Y _ _ := by
-    obtain ⟨A, rfl⟩ := f.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := f.obj_bij.2 Y
+  snd := f.obj_bij.2.forall₂.mpr fun A B _ _ => by
     rw [← f.arr_snd, h.arr, g.arr_snd, h.ob, h.ob]
 
 theorem Relates.embeds (h : F.Relates G H) (f : F.Simulation) (g : G.ExactCopy) : H.Embeds where

@@ -1,9 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.FourPoint
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Algebra.Group.ForwardDiff
 
 /-! # The value at the collision of the two apices -/
 
@@ -63,28 +62,26 @@ private theorem delta_det (i j : Label H) :
 variable {k : ℕ}
 
 /-- Differencing at one apex reduces the pairing to an upper triangular one. -/
-def signed (i m : ℕ) : ℤ := (-1) ^ (i - m) * (i.choose m : ℤ) * (-1) ^ m
+def signed (i m : ℕ) : ℤ := (-1) ^ i * (i.choose m : ℤ)
 
+open Polynomial (X coeff_X_pow_mul' coeff_X_add_one_pow finsetSum_coeff coeff_mul_natCast
+  coeff_C_mul) in
 private theorem shifted (i j : ℕ) :
     ∑ m ∈ range (i + 1), signed i m * C m j = P j i := by
-  have e : (fwdDiff 1)^[i] (fun n : ℕ => (n.choose j : ℤ)) j = P j i := by
-    rcases le_or_gt i j with hij | hij
-    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hij
-      rw [fwdDiff_iter_choose, P, Nat.choose_symm_add]
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hij
-    rw [show j + k + 1 = k + 1 + j by omega, Function.iterate_add_apply,
-      show (fwdDiff 1)^[j] (fun n : ℕ => (n.choose j : ℤ)) = fun x => (x.choose 0 : ℤ) by
-        simpa only [add_zero] using fwdDiff_iter_choose (R := ℤ) 0 j]
-    simp_rw [Nat.choose_zero_right, Nat.cast_one, Function.iterate_succ_apply, fwdDiff_const,
-      fwdDiff_iter_eq_sum_shift, smul_zero, sum_const_zero, P, Nat.choose_eq_zero_of_lt
-        (show j < k + 1 + j by omega), Nat.cast_zero]
-  rw [← e, fwdDiff_iter_eq_sum_shift]
+  -- Compute the coefficient of X^j in ((X + 1) - 1)^i (X + 1)^j in two ways.
+  have h : (((X + 1) - 1) ^ i * (X + 1) ^ j : Polynomial ℤ).coeff j = P j i := by
+    rw [add_sub_cancel_right, coeff_X_pow_mul', coeff_X_add_one_pow, P]
+    split_ifs with hij
+    · rw [Nat.choose_symm hij]
+    · rw [Nat.choose_eq_zero_of_lt (lt_of_not_ge hij), Nat.cast_zero]
+  have sign (n : ℕ) : (-1 : Polynomial ℤ) ^ n = Polynomial.C ((-1 : ℤ) ^ n) := by simp
+  rw [← h, sub_pow, sum_mul, finsetSum_coeff]
   apply sum_congr rfl
   intro m _
-  rw [signed, C, ← mul_assoc, mul_assoc _ ((-1 : ℤ) ^ m) ((-1 : ℤ) ^ m),
-    ← mul_pow, neg_mul_neg, one_mul,
-    one_pow, mul_one, Nat.choose_symm_add, Nat.add_comm m j]
-  simp
+  rw [one_pow, mul_one, mul_right_comm _ (↑(i.choose m) : Polynomial ℤ), coeff_mul_natCast,
+    mul_assoc, ← pow_add, sign, coeff_C_mul, coeff_X_add_one_pow, ← Nat.choose_symm_add,
+    pow_add, signed, C]
+  ac_rfl
 
 def choices (a : Fin k → ℕ) := Fintype.piFinset (fun i => range (a i + 1))
 
@@ -136,55 +133,49 @@ theorem within {a : Input H} {s : Pair (arity H)} (h : s ∈ options (data a)) :
     Nat.add_le_add_right (mem_range_succ_iff.mp (l i)) 1)
     (sum_le_sum fun i _ => mem_range_succ_iff.mp (r i))
 
+private theorem pair_delta (a b : Input H) :
+    (if a = b then 1 else 0 : ℤ) =
+      (if a.1 = b.1 then 1 else 0) * (if a.2 = b.2 then 1 else 0) := by
+  simp only [ite_zero_mul_ite_zero, one_mul, Prod.ext_iff]
+
 theorem form_cancel (a b : Input H) :
     ∑ s ∈ options (data a), transform signed (data a) s * form s (data b) =
       if a = b then 1 else 0 := by
-  have e : (if a = b then 1 else 0 : ℤ) =
-      (if a.1 = b.1 then 1 else 0) * (if a.2 = b.2 then 1 else 0) := by
-    split_ifs <;> simp_all [Prod.ext_iff]
-  rw [e, ← differences, ← differences]
+  rw [pair_delta, ← differences, ← differences]
   simp only [options, sum_product, sum_mul_sum, transform, form, data]
   exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => mul_mul_mul_comm ..
 
-/-- At u=1 the apex rows pair only with the opposite apex. Reorder columns
-and collect apex slots to see the block triangular determinant. -/
-theorem collision (H E : ℕ) :
-    ∃ z : ℤ, ∀ (a b : Pair (arity H)) (x y : Input E),
-    z * (M (1 : ℤ) a b.swap (data x) (data y.swap)).det =
+/-- The signed off-diagonal block has determinant det A times det B.
+The second factor has determinant one by its lower right Schur complement. -/
+private theorem det_offDiagonal (A B : Matrix (Fin k) (Fin k) ℤ) :
+    (Matrix.fromBlocks 0 A (-B) 0).det = A.det * B.det := by
+  have factor : Matrix.fromBlocks 0 A (-B) 0 =
+      Matrix.fromBlocks A 0 (-B) B * Matrix.fromBlocks 0 1 (-1) 1 := by
+    simp [Matrix.fromBlocks_multiply]
+  rw [factor, det_mul, det_fromBlocks_zero₁₂, det_fromBlocks_one₂₂]
+  simp
+
+/-- At u=1 the apex rows pair only with the opposite apex. Grouping the
+apex slots together gives a block triangular matrix with two signed pairings. -/
+theorem collision (H E : ℕ) (a b : Pair (arity H)) (x y : Input E) :
+    (M (1 : ℤ) a b.swap (data x) (data y.swap)).det =
       form a b * (if x = y then 1 else 0) := by
-  let σ := Equiv.sumComm (Half (arity H) (arity E)) (Half (arity H) (arity E))
   let e := Equiv.sumSumSumComm (Fin (arity H)) (Fin (arity H)) (Fin (arity E)) (Fin (arity E))
-  refine ⟨(-1) ^ (arity H + arity E) * ↑(Equiv.Perm.sign σ), ?_⟩
-  intro a b x y
   let L := M (1 : ℤ) a b.swap (data x) (data y.swap)
-  let N := (L.submatrix id σ).submatrix e e
+  let N := L.submatrix e e
   have t : N = Matrix.fromBlocks
-      (Matrix.fromBlocks (Matrix.of fun i j => C (a.1 i) (b.1 j)) 0 0
-        (-(Matrix.of fun i j => C (a.2 i) (b.2 j)).transpose))
+      (Matrix.fromBlocks 0 (Matrix.of fun i j => C (a.1 i) (b.1 j))
+        (-(Matrix.of fun i j => C (a.2 i) (b.2 j)).transpose) 0)
       0 N.toBlocks₂₁
-      (Matrix.fromBlocks (minor δ x.1 y.1) 0 0 (-(minor δ x.2 y.2).transpose)) := by
+      (Matrix.fromBlocks 0 (minor δ x.1 y.1) (-(minor δ x.2 y.2).transpose) 0) := by
     ext i j
     rcases i with (i|i)|(i|i) <;> rcases j with (j|j)|(j|j)
     all_goals try rfl
-    all_goals simp [N, L, e, σ, M, data, mode, site, entry, minor, δ, eq_comm, pow_succ]
+    all_goals simp [N, L, e, M, data, mode, site, entry, minor, δ, eq_comm, pow_succ]
     all_goals rfl
-  change _ * L.det = _
-  have hσ := det_permute' σ L
-  simp only [Int.cast_id] at hσ
-  rw [mul_assoc, ← hσ, ← det_submatrix_equiv_self e]
-  change _ * N.det = _
-  rw [t, det_fromBlocks_zero₁₂, det_fromBlocks_zero₁₂, det_fromBlocks_zero₁₂, det_neg, det_neg,
-    det_transpose, det_transpose, delta_det, delta_det, form, kernel, kernel,
-    Fintype.card_fin, Fintype.card_fin, pow_add]
-  have h (n : ℕ) : (-1 : ℤ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; simp
-  by_cases hx : x = y
-  · subst y
-    simp only [ite_true, mul_one]
-    linear_combination (Matrix.of fun i j => C (a.1 i) (b.1 j)).det *
-      (Matrix.of fun i j => C (a.2 i) (b.2 j)).det *
-      ((-1 : ℤ) ^ arity E * (-1) ^ arity E * h (arity H) + h (arity E))
-  · simp [hx]
-    intro hy hz
-    exact (hx (Prod.ext hz hy)).elim
+  rw [← det_submatrix_equiv_self e]
+  change N.det = _
+  rw [t, det_fromBlocks_zero₁₂, det_offDiagonal, det_offDiagonal, det_transpose,
+    det_transpose, delta_det, delta_det, pair_delta x y, form, kernel, kernel]
 
 end OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Compound

@@ -4,6 +4,7 @@ module
 public import Mathlib.MeasureTheory.Integral.CompactlySupported
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Topology.UrysohnsLemma
+import Mathlib.Topology.PartitionOfUnity
 
 @[expose] public section
 noncomputable section
@@ -33,19 +34,10 @@ theorem extend
     (hK : IsCompact K) (hsub : K ⊆ s) (hf : ∀ x ∈ s, f x ≠ 0 → x ∈ K)
     : ∃ g : C_c(X, ℂ), EqOn g f s ∧ tsupport g ⊆ K := by
   have he : Function.support (s.indicator f) ⊆ K := by simpa [subset_def]
-  have ct : Continuous (s.indicator f) := by
-    refine continuous_iff_continuousAt.mpr fun x => ?_
-    by_cases hx : x ∈ s
-    · exact (hc.continuousAt (hs.mem_nhds hx)).congr
-        ((hs.eventually_mem hx).mono fun y hy => (indicator_of_mem hy _).symm)
-    · exact (continuousAt_const (y := (0 : ℂ))).congr
-        ((hK.isClosed.isOpen_compl.eventually_mem (mt (@hsub x) hx)).mono fun y hy =>
-          (not_not.mp (mt (@he y) hy)).symm)
-  exact ⟨
-    ⟨⟨_, ct⟩, HasCompactSupport.of_support_subset_isCompact hK he⟩,
-    fun _ hx => indicator_of_mem hx _,
-    closure_minimal he hK.isClosed
-  ⟩
+  have ht : tsupport (s.indicator f) ⊆ K := closure_minimal he hK.isClosed
+  have eq : EqOn (s.indicator f) f s := fun _ hx => indicator_of_mem hx _
+  have ct := (hc.congr eq).continuous_of_tsupport_subset hs (ht.trans hsub)
+  exact ⟨⟨⟨_, ct⟩, HasCompactSupport.of_support_subset_isCompact hK he⟩, eq, ht⟩
 
 def slice [T2Space Y] (b : C_c(X × Y, ℂ)) (x : X) : C_c(Y, ℂ) := ⟨
   ⟨fun y => b (x, y), by fun_prop⟩,
@@ -82,36 +74,27 @@ theorem induction
     (loc : ∀ x : X, ∃ U ∈ 𝓝 x, ∀ f : C_c(X, ℂ), tsupport f ⊆ U → P f)
     (f : C_c(X, ℂ))
     : P f := by
-  suffices ∃ w : C_c(X, ℂ), (∀ x ∈ tsupport f, w x = 1) ∧ ∀ g, P (g * w) by
-    obtain ⟨w, hw, h⟩ := this
-    have e : f * w = f := by
-      ext x
-      by_cases hx : f x = 0 <;> simp [hx, fun h : f x ≠ 0 => hw x (subset_tsupport _ h)]
-    exact e ▸ h f
-  refine f.hasCompactSupport.isCompact.induction_on ⟨0, by simp [zero]⟩ ?_ ?_ ?_
-  · rintro _ _ h ⟨w, hw, a⟩
-    exact ⟨w, fun x hx => hw x (h hx), a⟩
-  · rintro _ _ ⟨v, hv, a⟩ ⟨w, hw, b⟩
-    refine ⟨v + (w - v * w), ?_, fun g => ?_⟩
-    · rintro x (h | h) <;> simp [hv x, hw x, h]
-    · rw [mul_add, mul_sub, ← mul_assoc, ← sub_mul]
-      exact add (a _) (b _)
-  intro x _
-  obtain ⟨U, hU, h⟩ := loc x
-  obtain ⟨K, k, xK, sub⟩ := exists_compact_subset isOpen_interior (mem_interior_iff_mem_nhds.mpr hU)
-  obtain ⟨w, e, kw, sw, _⟩ :=
-    exists_continuousMap_one_of_isCompact_subset_isOpen k isOpen_interior sub
-  let w' : C_c(X, ℂ) :=
-    ⟨⟨fun x => w x, by fun_prop⟩, HasCompactSupport.comp_left (f := w) kw Complex.ofReal_zero⟩
-  have s : tsupport w' ⊆ U :=
-    (tsupport_comp_subset Complex.ofReal_zero w).trans (sw.trans interior_subset)
-  exact ⟨
-    K,
-    nhdsWithin_le_nhds (mem_interior_iff_mem_nhds.mp xK),
-    w',
-    fun y hy => (congrArg Complex.ofReal (e hy)).trans Complex.ofReal_one,
-    fun g => h _ (tsupport_mul_subset_right.trans s)
-  ⟩
+  choose U hU hP using loc
+  have hc := f.hasCompactSupport.isCompact
+  obtain ⟨s, hs⟩ := hc.elim_finite_subcover (fun x => interior (U x)) (fun _ => isOpen_interior)
+    (fun x _ => mem_iUnion.mpr ⟨x, mem_interior_iff_mem_nhds.mpr (hU x)⟩)
+  obtain ⟨ρ, sub, _⟩ := PartitionOfUnity.exists_isSubordinate_of_locallyFinite_t2space hc
+    (fun i : s => interior (U i)) (fun _ => isOpen_interior) (locallyFinite_of_finite _)
+    (by simpa only [iUnion_subtype] using hs)
+  let g (i : s) : C_c(X, ℂ) :=
+    ⟨⟨fun x => ρ i x • f x, (ρ i).continuous.smul f.continuous⟩,
+      f.hasCompactSupport.smul_left (f := ⇑(ρ i))⟩
+  have split : ∑ i, g i = f := by
+    ext x
+    rw [CompactlySupportedContinuousMap.sum_apply]
+    change ∑ i : s, ρ i x • f x = f x
+    rw [← Finset.sum_smul, ← finsum_eq_sum_of_fintype]
+    by_cases hx : f x = 0
+    · rw [hx, smul_zero]
+    rw [ρ.sum_eq_one (subset_tsupport _ hx), one_smul]
+  rw [← split]
+  refine Finset.sum_induction g P (fun _ _ => add) zero fun i _ => hP i (g i) ?_
+  exact (tsupport_smul_subset_left (ρ i) f).trans ((sub i).trans interior_subset)
 
 end Fog
 

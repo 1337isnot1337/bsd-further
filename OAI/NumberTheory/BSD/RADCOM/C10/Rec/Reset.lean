@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
+import OAI.NumberTheory.BSD.RADCOM.HMat.Reduce
 import Mathlib.Analysis.Calculus.FDeriv.Congr
 import Mathlib.Analysis.Calculus.FDeriv.Add
 
@@ -39,52 +40,20 @@ private lemma exists_unit_res [Finite D] {c : ℝ} (hc : 0 < c)
     {Y : HMat D} (hY : Y.PosDef) :
     ∃ K H : QMat D D, K * H = 1 ∧ (1 - c • H.sq).PosDef ∧
       (1 - c • H.sq)⁻¹.push H = Y := by
-  let M := Y⁻¹ + c • 1
-  have hM : M.PosDef :=
+  have hM : (Y⁻¹ + c • 1).PosDef :=
     hY.inv.of_le (le_add_of_nonneg_right (HMat.posDef_one.smul hc).nonneg)
   obtain ⟨K, hK⟩ := HMat.exists_sq hM.nonneg
-  let H := M⁻¹.mat * K.adj
-  have hK' : K.adj * K = M.mat := by simpa [qmat_simp] using congrArg HMat.mat hK
-  have hHK : H * K = 1 := by
-    dsimp only [H]
-    rw [QMat.mul_assoc, hK', hM.inv_mul]
-  have hH : H.IsFullCol := QMat.isUnit_iff_isFullCol.mp (QMat.isUnit_of_mul_eq_one hHK)
-  have hKH : K * H = 1 := by
-    have hu := QMat.isUnit_of_mul_eq_one hHK
-    exact hu.mul_right_inj.mp (by rw [← QMat.mul_assoc H K H, hHK, QMat.one_mul, QMat.mul_one])
-  refine ⟨K, H, hKH, ?_⟩
-  dsimp only [M] at hK hK'
-  have he : 1 - c • H.sq = Y⁻¹.pull H := by
-    have hKHa : H.adj * K.adj = 1 := by simpa [qmat_simp] using congrArg QMat.adj hKH
-    apply HMat.ext
-    have h1 : H.adj * (Y⁻¹.mat + c • 1) * H = 1 := by
-      have hK'' : Y⁻¹.mat + c • 1 = K.adj * K := by simpa [qmat_simp] using hK'.symm
-      rw [hK'', QMat.mul_assoc, QMat.mul_assoc, QMat.mul_assoc_of_eq hKHa, QMat.one_mul, hKH]
-    simp only [qmat_simp, QMat.mul_assoc] at h1 ⊢
-    exact (eq_sub_of_add_eq h1).symm
-  rw [he]
-  have hp : (Y⁻¹.pull H).PosDef := hY.inv.pull hH
-  refine ⟨hp, ?_⟩
-  have aux : Y⁻¹.mat * H * (Y⁻¹.pull H)⁻¹.mat = K.adj := by
-    have hHKa : K.adj * H.adj = 1 := by simpa [qmat_simp] using congrArg QMat.adj hHK
-    have h1 : H.adj * (Y⁻¹.mat * (H * (Y⁻¹.pull H)⁻¹.mat)) = 1 := by
-      simpa [qmat_simp, QMat.mul_assoc] using hp.mul_inv
-    calc Y⁻¹.mat * H * (Y⁻¹.pull H)⁻¹.mat
-        = K.adj * (H.adj * (Y⁻¹.mat * (H * (Y⁻¹.pull H)⁻¹.mat))) := by
-          simp only [QMat.mul_assoc, QMat.mul_assoc_of_eq hHKa, qmat_simp]
-      _ = K.adj := by rw [h1, QMat.mul_one]
-  apply HMat.ext
-  have h1 : H * (Y⁻¹.pull H)⁻¹.mat * H.adj = Y.mat := by
-    have h2 : Y⁻¹.mat * (H * ((Y⁻¹.pull H)⁻¹.mat * H.adj)) = 1 := by
-      have hHKa : K.adj * H.adj = 1 := by simpa [qmat_simp] using congrArg QMat.adj hHK
-      calc Y⁻¹.mat * (H * ((Y⁻¹.pull H)⁻¹.mat * H.adj))
-          = (Y⁻¹.mat * H * (Y⁻¹.pull H)⁻¹.mat) * H.adj := by simp only [QMat.mul_assoc]
-        _ = 1 := by rw [aux, hHKa]
-    calc H * (Y⁻¹.pull H)⁻¹.mat * H.adj
-        = Y.mat * (Y⁻¹.mat * (H * ((Y⁻¹.pull H)⁻¹.mat * H.adj))) := by
-          simp only [QMat.mul_assoc, QMat.mul_assoc_of_eq hY.mul_inv, qmat_simp]
-      _ = Y.mat := by rw [h2, QMat.mul_one]
-  simpa [qmat_simp] using h1
+  have hu : IsUnit K := by
+    rw [QMat.isUnit_iff_isFullCol, ← HMat.posDef_sq_iff, hK]
+    exact hM
+  refine ⟨K, K⁻¹, QMat.mul_inv hu, ?_⟩
+  -- Pulling back by K⁻¹ normalizes K.sq to the identity.
+  have he : 1 - c • K⁻¹.sq = Y⁻¹.pull K⁻¹ := by
+    rw [sub_eq_iff_eq_add, ← HMat.one_pull K⁻¹, ← HMat.smul_pull, ← HMat.add_pull, ← hK,
+      ← QMat.sq_mul, QMat.mul_inv hu, ← HMat.one_pull, HMat.pull_one]
+  rw [he, HMat.inv_pull _ (QMat.inv_mul hu) (QMat.mul_inv hu), hY.inv_inv,
+    ← HMat.push_mul, QMat.inv_mul hu, HMat.push_one]
+  exact ⟨hY.inv.pull (QMat.isUnit_iff_isFullCol.mp (QMat.isUnit_inv hu)), rfl⟩
 
 
 theorem exists_clear [Finite D] (S : Stage s Ω a)

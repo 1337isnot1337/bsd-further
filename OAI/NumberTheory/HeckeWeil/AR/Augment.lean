@@ -113,14 +113,6 @@ lemma four_point_reward (hν : ∀ i, 0 ≤ ν i) :
   unfold reward
   linarith [four_point x y f g]
 
-lemma abs_reward (hν : ∀ i, 0 ≤ ν i) :
-    |reward ν R s z f x| ≤ size x * (size f + ∑ i ∈ s, ν i * size (z i)) := by
-  rw [reward, mul_add, Finset.mul_sum]
-  refine (abs_add_le ..).trans (add_le_add (abs_pair_le ..)
-    ((Finset.abs_sum_le_sum_abs ..).trans (Finset.sum_le_sum fun i _ => ?_)))
-  rw [abs_mul, abs_of_nonneg (hν i), mul_left_comm (size x)]
-  exact mul_le_mul_of_nonneg_left ((hR i).abs_charge ..) (hν i)
-
 end
 
 lemma sum_restrict {ι : Type*} {μ ν : ι → ℝ} (hμ : 0 ≤ μ) (h : μ ≤ ν) {s : Finset ι}

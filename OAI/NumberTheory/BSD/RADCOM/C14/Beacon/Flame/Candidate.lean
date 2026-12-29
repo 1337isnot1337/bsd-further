@@ -72,8 +72,6 @@ theorem shift_grow (B : W.C.Ob) (a : S.book.Enc α) (f : α → G) :
   rw [show (S.grow B).aux = S.aux * B from rfl, Ob.back_mul, Ob.id_mul, ← mul_assoc, W.Harr_mul,
     W.Harr_id]
 
-variable [W.TensorCompat] [Coh.Book.EncAPI]
-
 /-- Package extension identity after a fresh shift. -/
 theorem acted_grow (B : W.C.Ob) (a : S.book.Enc α) (f : α → G)
     {u y : Fl W} (hu : u.host = W.H S.sep) (hy : y.host = W.H a.box) :
@@ -113,7 +111,7 @@ theorem Candidate.bright (h : S.Candidate q P x z) (valid : P.P.Valid) :
       rwa [d₁_comm (by wt), (push_ll_one b.box_rk_pos _).d₁ hz hx]
     linarith only [test]
 
-theorem movement_extend (valid : P.P.Valid)
+theorem movement_extend [W.TensorCompat] (valid : P.P.Valid)
     (hx : Family W S.sep x) {A} (ha : W.Register A)
     {n : ℕ} (b : S.book.Enc (ZMod n)) (t : G) :
     (S.grow A).movement P (extend x A) b t = S.movement P x b t := by

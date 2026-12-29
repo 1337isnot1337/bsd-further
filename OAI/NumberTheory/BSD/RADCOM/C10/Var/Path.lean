@@ -111,7 +111,7 @@ lemma pressure_state [LinearOrder N] {m : Move N} (hm : m.Ok)
   · intro i
     simp only [Move.state, Pi.add_apply, Pi.single_apply]
     exact add_nonneg (hm.nonneg i) (by split <;> [exact hm.pos.le; exact le_rfl])
-  · intro h t
+  · intro _ h t
     rw [Move.pen, Stage.payoff_push]
     simp [GapProfile.payoff, Move.state, Pi.single_apply, add_mul, Finset.sum_add_distrib]
     ring
@@ -123,7 +123,7 @@ lemma pressure_single [DecidableEq N] {t : ℝ} (ht : 0 ≤ t) (B : N → S.Tpl)
   · intro i
     simp only [Pi.single_apply]
     split <;> [exact ht; exact le_rfl]
-  · intro h u
+  · intro _ h u
     simp [GapProfile.payoff, Pens.single, Pi.single_apply]
 
 end Frame

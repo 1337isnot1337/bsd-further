@@ -29,6 +29,19 @@ def selectPinsEmb (P : Pins I) [Finite I] [Fintype J] (f : J ↪ P.J) : PinEmb (
 
 end Pins
 
+/-- Retain a pin embedding after deleting disjoint columns from the target. -/
+def PinEmb.liftOff {K : Type} [Finite I] {P : Pins I} {Q : Pins J}
+    (e : PinEmb P Q) (f : K ↪ Q.J) [Fintype {j // j ∉ Set.range f}]
+    (hs : Sep e.pin f) : PinEmb P (Q.selectPins (offEmb f)) where
+  anc := e.anc
+  pin := e.pin.codRestrict (Set.range f)ᶜ (by
+    rintro i ⟨j,h⟩
+    exact hs i j h.symm)
+  compat := by
+    change (_ * (QMat.select _).adj) * (QMat.select _).adj = _
+    rw [QMat.mul_assoc, ← QMat.adj_mul, QMat.select_mul]
+    exact e.compat
+
 namespace Desk
 
 @[instance_reducible]
@@ -110,22 +123,10 @@ variable (d : Ctx Q)
 @[instance_reducible]
 def remove : Ctx P where
   toDesk := d.erasePins (t.right.pin.trans d.incl.pin)
-  incl := {
-    anc := d.incl.anc
-    pin := {
-      toFun := fun i => ⟨
-        d.incl.pin (t.left.pin i),
-        by rintro ⟨j, h⟩; exact t.pin.disj i j (d.incl.pin.injective h.symm)
-      ⟩
-      inj' := fun _ _ h => t.left.pin.injective (d.incl.pin.injective (congrArg Subtype.val h))
-    }
-    compat := by
-      change (_ * (QMat.select _).adj) * (QMat.select _).adj = _
-      rw [QMat.mul_assoc, ← QMat.adj_mul, QMat.select_mul]
-      have h := (t.left.trans d.incl).compat
-      rw [PinEmb.trans_anc, t.left_anc] at h
-      exact h
-  }
+  incl :=
+    let := Fintype.ofFinite {j // j ∉ Set.range (t.right.pin.trans d.incl.pin)}
+    (t.left.trans d.incl).liftOff (t.right.pin.trans d.incl.pin)
+      (fun i j => d.incl.pin.injective.ne (t.pin.disj i j))
 
 end
 
@@ -133,10 +134,7 @@ def pair_remove {α : R.J ↪ ℕ} {d : Ctx Q} (h : t.right.pin.trans d.colors =
     : t.Pair α (t.remove d) d where
   toEmb := d.erasePinsEmb _
   anc_surj := Function.surjective_id
-  comm := by
-    apply PinEmb.ext
-    · rw [PinEmb.trans_anc, PinEmb.trans_anc, t.left_anc]; rfl
-    · rfl
+  comm := rfl
   split := (split_offEmb _).symm
   colors := h.symm
 

@@ -161,18 +161,18 @@ theorem sum_dev_sq :
 
 theorem rank_one_and_binary :
     N.rank = 1 ∧ ∀ x ∈ slots K q, N.dev S x = 0 ∨ N.dev S x = 1 := by
-  have le x (_ : x ∈ slots K q) : N.dev S x ≤ (N.dev S x)^2 := by
-    rcases le_or_gt (N.dev S x) 0 with a|a
-    · exact a.trans (sq_nonneg _)
-    · nlinarith [show 1 ≤ N.dev S x by omega]
-  have h := sum_le_sum le
-  rw [N.sum_dev,N.sum_dev_sq] at h
-  have one : N.rank = 1 := by have := N.rank_pos; omega
-  refine ⟨one,fun x hx => ?_⟩
-  have k := (sum_eq_sum_iff_of_le le).mp
-    (by rw [N.sum_dev,N.sum_dev_sq,one]; norm_num) x hx
-  exact (mul_eq_zero.mp (show (N.dev S x) * (N.dev S x - 1) = 0 by linarith)).imp
-    id sub_eq_zero.mp
+  -- Equality in the sum of the integer bounds d ≤ d² forces equality at every slot.
+  have le x (_ : x ∈ slots K q) := Int.le_self_sq (N.dev S x)
+  have bound := sum_le_sum le
+  rw [N.sum_dev, N.sum_dev_sq] at bound
+  have one : N.rank = 1 := by
+    have := N.rank_pos
+    omega
+  have eq : ∑ x ∈ slots K q, N.dev S x = ∑ x ∈ slots K q, (N.dev S x) ^ 2 := by
+    rw [N.sum_dev, N.sum_dev_sq, one]
+    norm_num
+  refine ⟨one, fun x hx => ?_⟩
+  exact eq_zero_or_one_of_sq_eq_self ((sum_eq_sum_iff_of_le le).mp eq x hx).symm
 
 include S in
 theorem rank_one : N.rank = 1 := by
@@ -182,15 +182,12 @@ theorem rank_one : N.rank = 1 := by
 omit [IsAlgClosed K] in
 theorem ones :
     N.dev S (.inl 1) = N.dev S (.inr 1) := by
-  have z : ∑ g : G q, N.r g = 0 := by
-    ext x
-    refine N.detects _ fun g _ => ?_
-    rw [← End.mul_apply,mul_sum]
-    simp_rw [← map_mul]
-    rw [show ∑ i, N.r (g * i) = ∑ i, N.r i from
-      Equiv.sum_comp (Equiv.mulLeft g) (fun i => N.r i)]
-  have z' : ∑ g : G q, N.χ g = 0 := by
-    unfold χ Representation.character; rw [← map_sum,z,map_zero]
+  have : Invertible (Nat.card (G q) : K) :=
+    invertibleOfNonzero (by exact_mod_cast Nat.card_pos.ne')
+  have fixed : N.r.invariants = ⊥ :=
+    eq_bot_iff.mpr fun x hx => N.detects x fun g _ => hx g
+  have avg : (Nat.card (G q) : K)⁻¹ * ∑ g : G q, N.χ g = 0 := by
+    rw [χ, N.r.card_inv_mul_sum_char_eq_finrank, fixed, finrank_bot, Nat.cast_zero]
   have u0 : (2 * (q.val : K)⁻¹) * (N.χ (u q) - N.χ 1) = -(2 * N.rank) := by
     have : (q.val : K) ≠ 0 := NeZero.ne _
     rw [N.χ_u S]; field_simp; ring
@@ -199,7 +196,7 @@ theorem ones :
     simp [χ, Representation.character,map_pow,
       freq_formula h (mem_circle.mpr (one_pow _))]
   have w := N.central.weyl S
-  rw [z',mul_zero,mul_zero,av _ (N.D_pow S),av _ (N.B_pow S),u0] at w
+  rw [avg, mul_zero, av _ (N.D_pow S), av _ (N.B_pow S), u0] at w
   apply Int.cast_injective (α:=K)
   rw [dev,dev]; push_cast
   linear_combination -w
@@ -208,13 +205,19 @@ open Classical
 
 def labels : Finset (K ⊕ K) := (slots K q).filter (N.dev S · = 1)
 
+/-- The deviations are the indicator of the two spectral labels. -/
+private theorem sum_labels {R : Type} [Ring R] (f : K ⊕ K → R) :
+    ∑ x ∈ N.labels S, f x = ∑ x ∈ slots K q, f x * (N.dev S x : R) := by
+  rw [labels, sum_filter]
+  refine sum_congr rfl fun x hx => ?_
+  rcases (N.rank_one_and_binary S).2 x hx with h | h
+  · simp [h]
+  · simp [h]
+
 theorem labels_count : #(N.labels S) = 2 := by
-  have e : ∑ x ∈ N.labels S, (1 : ℤ) = ∑ x ∈ slots K q, N.dev S x := by
-    rw [labels,sum_filter]
-    exact sum_congr rfl fun x hx => by
-      rcases (N.rank_one_and_binary S).2 x hx with h|h <;> simp [h]
-  rw [N.sum_dev,N.rank_one S] at e
-  simp at e; exact_mod_cast e
+  have e := N.sum_labels S (fun _ => (1 : ℤ))
+  simp [N.sum_dev, N.rank_one S] at e
+  exact_mod_cast e
 
 abbrev color : K ⊕ K → K := Sum.elim id id
 
@@ -285,11 +288,7 @@ theorem difference (i : ℕ) :
     N.χ (S.D ^ i) - N.χ (S.B ^ i) =
     N.moment S i + (if n q ∣ i then (n q : K) else 0) -
       (if m q ∣ i then (m q : K) else 0) := by
-  have e : N.moment S i = ∑ x ∈ slots K q, color x ^ i * (N.dev S x : K) := by
-    rw [moment,labels,sum_filter]
-    exact sum_congr rfl fun x hx => by
-      rcases (N.rank_one_and_binary S).2 x hx with h|h <;> simp [h]
-  rw [e,slots,sum_disjSum]
+  rw [moment, N.sum_labels, slots, sum_disjSum]
   unfold χ Representation.character
   rw [map_pow,map_pow N.r, expand_trace (N.D_pow S),expand_trace (N.B_pow S)]
   simp only [color,Sum.elim_inl,Sum.elim_inr,id_eq,dev,N.rank_one S]

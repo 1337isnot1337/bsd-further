@@ -128,42 +128,69 @@ lemma mesh_increment :
   refine ⟨25*c, by positivity, ?_⟩
   intro T p q w r P Q hs hw hr
   obtain ⟨d,hp,hq⟩ := hs
-  let X n := P + partialSum d Q n
   let b (n : ℕ) := load (cell d n) q ^ 2 * c
-  have hX (n : ℕ) :
-      (X n).Lsc ∧ m.h w (X n) ≤
-        ↑(r + (∑ i ∈ Finset.range n, b i) + m.offset T w (X n) : ℝ) := by
+  -- At each frontier keep a profile below P+Q, agreeing with it almost
+  -- everywhere to the left. The next open strip misses only a null edge.
+  have run (n : ℕ) : ∃ X : Profile G, X.Lsc ∧ X ≤ P+Q ∧
+      (∀ z ∈ X.support, z.t ≤ edge d n) ∧
+      (∀ᵐ z ∂kappa G, z.t ≤ edge d n → X z = (P+Q) z) ∧
+      m.h w X ≤ ↑(r + (∑ i ∈ Finset.range n, b i) + m.offset T w X : ℝ) := by
     induction n with
     | zero =>
-      simp only [X, partial_zero, add_zero, Finset.range_zero, Finset.sum_empty]
-      exact ⟨p.lsc_profile G, hr⟩
+      rw [edge_zero]
+      refine ⟨P, p.lsc_profile G, le_self_add, hp, .of_forall fun z hz => ?_, by simpa using hr⟩
+      rw [Profile.add_apply, Q.eq_zero_of_notMem_support (fun h => hz.not_gt (hq z h)), add_zero]
     | succ n ih =>
-      have he : X (n+1) = X n + Q.piece (cell d n).strip := by
-        simp only [X, partial_succ, add_assoc]
-      rw [he, Finset.sum_range_succ, ← add_assoc]
+      obtain ⟨X, hx, le, before, agree, bound⟩ := ih
+      let I := cell d n
+      let Y := Q.piece I.strip
       have hi := (cell_ell d n).le
-      have hB := h (cell d n) hi q
-      refine ⟨ih.1.add (by simpa [Q] using hB.toLocal.root.lsc),
-        m.cell_increment T hi ih.1 ?_ hB ?_ ih.2⟩
+      have hy := h I hi q
+      have start : d ≤ I.lo := le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _) step_pos.le)
+      have on_strip (z : Z G) (hz : z ∈ I.strip) : (X+Y) z = (P+Q) z := by
+        rw [Profile.add_apply, Profile.add_apply,
+          X.eq_zero_of_notMem_support (fun h => hz.1.not_ge (before z h)),
+          P.eq_zero_of_notMem_support (fun h => hz.1.not_ge ((hp z h).trans start)),
+          show Y z = _ from Q.piece_apply_of_mem I.measurableSet_strip hz]
+      have le_next : X + Y ≤ P + Q := by
+        intro z
+        by_cases hz : z ∈ I.strip
+        · exact (on_strip z hz).le
+        rw [Profile.add_apply, show Y z = 0 from Q.piece_apply_of_notMem hz, add_zero]
+        exact le z
+      rw [Finset.sum_range_succ, ← add_assoc]
+      refine ⟨X+Y, hx.add (by simpa [Y, Q] using hy.toLocal.root.lsc), le_next, ?_, ?_,
+        m.cell_increment T hi hx before hy ((Profile.mass_mono le_next).trans_lt hw) bound⟩
       · intro z hz
-        simp only [X, Profile.support_add, mem_union] at hz
-        rw [cell_lo]
-        rcases hz with hz|hz
-        · exact (hp z hz).trans ((edge_zero d).symm.le.trans
-            ((edge_strictMono d).monotone (Nat.zero_le _)))
-        · exact le_of_not_ge fun hn => hz (partial_out d Q n hn)
-      · rw [← he]
-        exact (Profile.mass_mono (add_le_add_right (partial_le d Q _) _)).trans_lt hw
-  obtain ⟨n,hn⟩ := partial_end d Q hq
-  have ha : (X n) =ᵐ[kappa G] (P+Q : Profile G) := by
-    filter_upwards [hn] with z hz
-    simp only [X, Profile.add_apply, hz]
-  have he : m.offset T w (X n) = m.offset T w (P+Q) := by
-    have hec : (X n).comass = (P+Q).comass :=
+        rw [Profile.support_add, show Y.support = _ from Q.support_piece I.measurableSet_strip]
+          at hz
+        rw [← cell_hi]
+        exact hz.elim (fun h => (before z h).trans I.lo_lt_hi.le) (fun h => h.1.2.le)
+      · have edge_null : ∀ᵐ z ∂kappa G, z.t ≠ I.hi :=
+          kappa_time.quasiMeasurePreserving.ae (show ∀ᵐ x : ℝ, x ≠ I.hi by rw [ae_iff]; simp)
+        filter_upwards [agree, edge_null] with z hz ne
+        rw [← cell_hi]
+        intro hend
+        rcases le_or_gt z.t I.lo with lo|lo
+        · rw [Profile.add_apply, show Y z = 0 from Q.piece_apply_of_notMem (fun h => lo.not_gt h.1),
+            add_zero]
+          exact hz lo
+        exact on_strip z ⟨lo, hend.lt_of_ne ne⟩
+  obtain ⟨u,hu⟩ := ((P+Q).isCompact_closure_support.image Z.continuous_t).bddAbove
+  obtain ⟨n,hn⟩ := ((tendsto_edge d).eventually (eventually_ge_atTop u)).exists
+  obtain ⟨X, _, le, _, agree, bound⟩ := run n
+  have ha : X =ᵐ[kappa G] (P+Q : Profile G) := by
+    filter_upwards [agree] with z hz
+    by_cases hz' : z ∈ (P+Q).support
+    · exact hz ((hu ⟨_,subset_closure hz',rfl⟩).trans hn)
+    · rw [(P+Q).eq_zero_of_notMem_support hz',
+        X.eq_zero_of_notMem_support (fun h => hz' (Profile.support_mono le h))]
+  have he : m.offset T w X = m.offset T w (P+Q) := by
+    have hec : X.comass = (P+Q).comass :=
       integral_congr_ae (ha.mono fun z hz => congrArg (z.R * ·) hz)
     rw [offset, offset, hec, saved_congr _ _ ha ha]
   rw [← m.collision.ae ha ((P+Q).mass_nonneg.trans_lt hw), ← he]
-  refine (hX n).2.trans (EReal.coe_le_coe (add_le_add_left (add_le_add_right ?_ _) _))
+  refine bound.trans (EReal.coe_le_coe (add_le_add_left (add_le_add_right ?_ _) _))
   simp only [b, ← Finset.sum_mul]
   exact (mul_le_mul_of_nonneg_right (sum_load_sq ..) hc).trans_eq (by ring)
 

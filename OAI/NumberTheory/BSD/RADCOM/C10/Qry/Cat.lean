@@ -203,21 +203,8 @@ lemma ask_off (v : Ind I) (f : I ↪ I') {i} (h : i ∉ Set.range f) :
   Ind.ext (funext fun i => ask_map v (.refl _) i) rfl rfl
 
 lemma map_trans (v : Ind I) (f : I ↪ I') {I'' : Type} (g : I' ↪ I'') :
-    v.map (f.trans g) = (v.map f).map g := by
-  refine Ind.ext ?_ rfl rfl
-  funext i
-  by_cases hi : i ∈ Set.range (f.trans g)
-  · obtain ⟨j,rfl⟩ := hi
-    rw [ask_map]
-    change _ = ((v.map f).map g).ask (g (f j))
-    rw [ask_map, ask_map]
-  rw [ask_off _ _ hi]
-  by_cases hi' : i ∈ Set.range g
-  · obtain ⟨j,rfl⟩ := hi'
-    rw [ask_map, ask_off]
-    rintro ⟨k,rfl⟩
-    exact hi ⟨k,rfl⟩
-  rw [ask_off _ _ hi']
+    v.map (f.trans g) = (v.map f).map g :=
+  Ind.ext (f.injective.extend_comp g.injective v.ask 0) rfl rfl
 
 end Ind
 

@@ -28,15 +28,8 @@ theorem cut_rescore (hf : Monotone f) (hx : Capped x) (t : ℝ)
   obtain ⟨a, b, hx⟩ := hx
   let g (t : ℝ) := ⨅ s, ⨅ (_ : f s < t), cut x s
   have hle {s t : ℝ} (h : f s < t) : g t ≤ cut x s := by exact iInf₂_le (κ := fun u => f u < t) _ h
-  have hg : Antitone g := fun _ _ h => le_iInf₂ (fun _ hs => hle (lt_of_lt_of_le hs h))
-  refine congrFun (cut_assemble (isFil_bounded g hg ?_ (f a) (f (b + 1)) ?_ ?_)) t
-  · intro u
-    have e : (⨅ s : Iio u, g s) = g u := by
-      refine le_antisymm (le_iInf₂ fun r hr => ?_) (le_iInf (fun s => hg s.property.le))
-      obtain ⟨v, hv, hv'⟩ := exists_between hr
-      exact iInf_le_of_le ⟨v, hv'⟩ (hle hv)
-    rw [← continuousWithinAt_Iio_iff_Iic, ContinuousWithinAt, ← e]
-    exact (tendsto_comp_coe_Iio_atTop (.of_dense _)).mp (tendsto_atTop_iInf (fun _ _ h => hg h))
+  obtain ⟨hg, left⟩ := leftInf_regular f (cut x)
+  refine congrFun (cut_assemble (isFil_bounded g hg left (f a) (f (b + 1)) ?_ ?_)) t
   · intro t ht
     refine top_unique (le_iInf₂ (fun r hr => ?_))
     exact (InCap.cut_top hx (hf.reflect_lt (hr.trans_le ht)).le).ge

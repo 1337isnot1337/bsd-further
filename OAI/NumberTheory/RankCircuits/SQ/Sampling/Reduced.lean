@@ -52,17 +52,12 @@ private theorem product_full
     apply (pow_le_pow_iff_right₀ (by decide : 1 < (2 : ℕ))).mp
     refine le_trans ?_ bound
     rw [Nat.card_pi, ← Finset.card_univ, ← Finset.prod_const]
-    exact Finset.prod_le_prod (fun i _ => by
-      let := Fintype.ofFinite (F i)
-      rw [Nat.card_eq_fintype_card]
-      exact Fintype.one_lt_card)
+    exact Finset.prod_le_prod fun i _ => Finite.one_lt_card
   let tag (i : I) := ((Fintype.equivFin I) i).val
   have th (i) : tag i < 2 ^ k := lt_of_lt_of_le (Fin.isLt _) size
   have inj : Function.Injective tag := Fin.val_injective.comp (Fintype.equivFin I).injective
   have bd (i) : Nat.card (F i) ≤ 2 ^ (2 ^ k) :=
-    (Nat.card_le_card_of_surjective
-      (fun x => x i)
-      (fun y => ⟨Pi.single i y, Pi.single_eq_same ..⟩)).trans bound
+    (Nat.card_le_card_of_surjective _ (Function.surjective_eval (β := F) i)).trans bound
   choose b len full using fun i => field_full (F i) k (bd i)
   let d := List.ofFn (fun j : Fin (2 * k) => fun i => (b i)[j.val]'(by rw [len]; exact j.isLt))
   have row (i) : d.map (Pi.evalRingHom F i) = b i := by
@@ -94,18 +89,22 @@ theorem lift_cover (f : A →+* B) (s : Function.Surjective f) {l : List B} (g :
   refine ⟨l.map p, by simp, fun x => bits_map_lift f _ _ ?_⟩
   simpa [List.map_map, Function.comp_def, t] using g x
 
-variable (A) in
-theorem reduced_full [Finite A] [IsReduced A] (k : ℕ) (bound : Nat.card A ≤ 2 ^ (2 ^ k))
-    : ∃ l : List A, l.length = 3 * k ∧ Full l := by
+/-- Lift the colors for the product of the residue fields directly to `A`.
+Their values cover every class modulo the nilradical. -/
+theorem residue_cover (A : Type*) [CommRing A] [Finite A] (k : ℕ)
+    (bound : Nat.card A ≤ 2 ^ (2 ^ k)) :
+    ∃ d : List A, d.length = 3 * k ∧ Covers (Ideal.Quotient.mk (nilradical A)) d := by
   let (i : MaximalSpectrum A) := Ideal.Quotient.field i.asIdeal
   have (i : MaximalSpectrum A) : Finite (A ⧸ i.asIdeal) :=
     Finite.of_surjective _ Ideal.Quotient.mk_surjective
-  let f := (IsArtinianRing.equivPi A).toRingEquiv
-  obtain ⟨l, len, h⟩ :=
-    product_full (le_trans (Nat.card_le_card_of_surjective f f.surjective) bound)
-  obtain ⟨d, ld, q⟩ := lift_cover (f : A →+* _) f.surjective h
-  refine ⟨_, ld.trans len, fun x => ?_⟩
-  obtain ⟨y, p, e⟩ := q (f x)
-  exact (f.injective e) ▸ p
+  let q := Ideal.Quotient.mk (nilradical A)
+  let e := (IsArtinianRing.quotNilradicalEquivPi A).toRingEquiv
+  let f := e.toRingHom.comp q
+  have sur : Function.Surjective f := e.surjective.comp Ideal.Quotient.mk_surjective
+  obtain ⟨l, len, h⟩ := product_full ((Nat.card_le_card_of_surjective f sur).trans bound)
+  obtain ⟨d, ld, cover⟩ := lift_cover f sur h
+  refine ⟨d, ld.trans len, fun x => ?_⟩
+  obtain ⟨y, hy, eq⟩ := cover (e x)
+  exact ⟨y, hy, e.injective eq⟩
 
 end OAI.NumberTheory.RankCircuits.SQ.Sampling

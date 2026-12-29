@@ -117,47 +117,28 @@ variable [DecidableEq C] (i : C)
 
 private theorem resample (Ω : Samples)
     : MeasurePreserving (fun p => update p.2 i p.1) (Ω.μ.prod (Ω.power C).μ) (Ω.power C).μ := by
-  let ν := (Ω.power C).μ
-  let f (p : Ω.carrier × (Ω.power C)) := update p.2 i p.1
-  have hf : Measurable f := by
-    apply Measurable.of_eval
-    intro j
-    by_cases h : j = i <;> simp [f, h] <;> fun_prop
-  let g := Prod.map (fun ω : Ω.power C => ω i) (id : (Ω.power C) → _)
-  have hg : MeasurePreserving g (ν.prod ν) (Ω.μ.prod ν) := (measurePreserving_eval _ _).prod (.id _)
-  let h (j : C) : Ω.carrier × Ω.carrier → Ω.carrier := if j = i then Prod.fst else Prod.snd
-  have hh (j) : MeasurePreserving (h j) (Ω.μ.prod Ω.μ) Ω.μ := by
-    unfold h
-    split
-    · exact measurePreserving_fst
-    · exact measurePreserving_snd
-  have t :=
-    (measurePreserving_pi _ _ hh).comp (measurePreserving_arrowProdEquivProdArrow _ _ C _ _).symm
-  change MeasurePreserving (fun p j => h j (p.1 j, p.2 j)) (ν.prod ν) ν at t
-  have e : f ∘ g = fun p j => h j (p.1 j, p.2 j) := by
-    funext p j
-    by_cases hj : j = i <;> simp [f, g, h, hj]
-  refine ⟨hf, ?_⟩
-  change Measure.map f (Ω.μ.prod ν) = ν
-  rw [← hg.map_eq, Measure.map_map hf hg.measurable, e]
-  exact t.map_eq
+  let : Unique {j : C // j = i} := ⟨⟨⟨i, rfl⟩⟩, fun j => Subtype.ext j.property⟩
+  have split := measurePreserving_piEquivPiSubtypeProd (fun _ : C => Ω.μ) (· = i)
+  have put := (measurePreserving_funUnique Ω.μ {j : C // j = i}).symm
+  rw [Subsingleton.elim (Unique.fintype (α := {j : C // j = i}))
+    (Subtype.fintype (· = i))] at put
+  have keep := measurePreserving_snd.comp split
+  convert split.symm.comp (put.prod keep) using 1
+  funext p j
+  change update p.2 i p.1 j = if _ : j = i then p.1 else p.2 j
+  by_cases hj : j = i <;> simp [hj]
 
 private def omitSlot (ω : n.Ω.power C) : HMat C := n.chord ω - n.θ (ω i) • axis i
 
 private theorem chord_resample (ω : n.Ω.power C) (x)
     : n.chord (update ω i x) = n.θ x • axis i + n.omitSlot i ω := by
-  apply HMat.ext_apply
-  intro j k
-  simp [chord, omitSlot, QMat.diag_apply, axis, QMat.mul_apply, finsum_eq_sum_of_fintype,
-    QMat.unitCol_apply, QMat.unitRow_apply]
-  have hc (t : ℝ) : t • (1 : Quaternion ℝ) = (t : Quaternion ℝ) := by
-    simpa using Quaternion.smul_coe t 1
-  by_cases hj : j = i
-  · subst j
-    by_cases hk : k = i
-    · subst k; simp [hc]
-    · simp [hk, Ne.symm hk]
-  · simp [hj]
+  have decomp (u : n.Ω.power C) : n.chord u = n.θ (u i) • axis i +
+      ∑ j ∈ Finset.univ.erase i, n.θ (u j) • axis j := by
+    rw [chord, HMat.diag_eq_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+    rfl
+  rw [omitSlot, decomp, decomp, add_sub_cancel_left, update_self]
+  refine congrArg (_ + ·) (Finset.sum_congr rfl fun j hj => ?_)
+  rw [update_of_ne (Finset.mem_erase.mp hj).1]
 
 private def marginal (f : HMat C → ℝ) (r : n.Ω.power C → ℝ) (S : HMat C) (t : ℝ) :=
   ∫ ω, f (S + t • axis i + n.omitSlot i ω) * r ω ∂(n.Ω.power C).μ
