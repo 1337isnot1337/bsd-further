@@ -53,11 +53,7 @@ theorem expand_sub_cov (f : L → J) (D : HMat (J ⊕ K))
     expandMat a f (D - t • x.cov) =
       expandMat a f D - t • (transfer K f * x).cov := by
   rw [eq_sub_iff_add_eq, ← eq_sub_iff_add_eq', expand_sub, sub_sub_cancel]
-  symm
-  rw [HMat.smul_push]
-  congr 1
-  apply HMat.ext
-  simp [QMat.mul_assoc]
+  rw [HMat.smul_push, QMat.cov_mul]
 
 theorem norm_sq_sprMap (f : L → J) :
     ‖sprMap f‖ ^ 2 ≤ (Nat.card J : ℝ) := by
