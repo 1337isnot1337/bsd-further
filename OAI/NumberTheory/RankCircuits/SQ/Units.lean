@@ -3,6 +3,7 @@
 module
 
 public import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
+import Mathlib.RingTheory.Artinian.Module
 public import OAI.NumberTheory.RankCircuits.Square.Kit
 public import OAI.NumberTheory.RankCircuits.Square.RowHt
 
@@ -16,32 +17,24 @@ open scoped Classical
 
 theorem two_units {R : Type*} [CommRing R] [Finite R] (h : IsUnit (2 : R)) (a : R)
     : ∃ u v : Rˣ, (u : R) + (v : R) = a := by
-  obtain ⟨n, m, lt, e⟩ : ∃ n m : ℕ, n < m ∧ (a - 1) ^ n = (a - 1) ^ m := by
-    obtain ⟨i, j, ne, e⟩ := Finite.exists_ne_map_eq_of_infinite (fun i : ℕ => (a - 1) ^ i)
-    rcases lt_or_gt_of_ne ne with lt | lt
-    · exact ⟨_, _, lt, e⟩
-    · exact ⟨_, _, lt, e.symm⟩
-  let u := 2 * (a - 1) ^ (m - n) - 1
+  -- Choose a sign in each residue field so that both summands are nonzero.
+  let sign (I : MaximalSpectrum R) : R ⧸ I.asIdeal :=
+    if Ideal.Quotient.mk I.asIdeal a = 1 then -1 else 1
+  obtain ⟨u, hu⟩ := Ideal.pi_quotient_surjective (I := MaximalSpectrum.asIdeal)
+    (fun I _ => I.isCoprime_of_ne) sign
   have both : IsUnit (u * (a - u)) := by
-    by_contra hu
-    obtain ⟨I, hI, hx⟩ := exists_max_ideal_of_mem_nonunits hu
-    let q := Ideal.Quotient.mk I
-    have eq : q (u * (a - u)) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hx
-    have en := congrArg q e
-    simp only [u, map_mul, map_sub, map_one, map_pow, map_ofNat] at eq en
-    by_cases hz : q a = 1
-    · have : (2 : R ⧸ I) ≠ 0 := by simpa only [map_ofNat] using (h.map q).ne_zero
-      rw [hz, sub_self, zero_pow (by omega)] at eq
-      apply this
-      linear_combination -eq
-    · have he : (q a - 1) ^ (m - n) = 1 := by
-        apply mul_right_cancel₀ (pow_ne_zero n (sub_ne_zero.mpr hz))
-        rw [← pow_add, Nat.sub_add_cancel lt.le, one_mul, en]
-      apply hz
-      rw [he] at eq
-      linear_combination eq
-  obtain ⟨hu, hv⟩ := (Commute.all _ _).isUnit_mul_iff.mp both
-  exact ⟨hu.unit, hv.unit, by simp⟩
+    by_contra hn
+    obtain ⟨I, hI, hx⟩ := exists_max_ideal_of_mem_nonunits hn
+    have zero := Ideal.Quotient.eq_zero_iff_mem.mpr hx
+    have residue : Ideal.Quotient.mk I u = sign ⟨I, hI⟩ := hu ⟨I, hI⟩
+    rw [map_mul, map_sub, residue] at zero
+    by_cases ha : Ideal.Quotient.mk I a = 1
+    · have two : (2 : R ⧸ I) ≠ 0 := by
+        simpa only [map_ofNat] using (h.map (Ideal.Quotient.mk I)).ne_zero
+      exact two (by simpa [sign, ha, one_add_one_eq_two] using zero)
+    · simp [sign, ha, sub_eq_zero] at zero
+  obtain ⟨h₁, h₂⟩ := (Commute.all _ _).isUnit_mul_iff.mp both
+  exact ⟨h₁.unit, h₂.unit, by simp⟩
 
 variable (K : Type) [Field K] [NumberField K]
 
