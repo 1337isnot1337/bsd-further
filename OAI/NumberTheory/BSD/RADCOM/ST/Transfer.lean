@@ -71,12 +71,9 @@ lemma approximate (r : H →* G) (hr : Function.Surjective r) (bad : H → Prop)
       refine Finset.card_le_one_iff.mpr fun {a b} ha hb => ?_
       simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
       exact unique a b ha.2 hb.2 (ha.1.trans hb.1.symm)
-    have size := Finset.card_filter_add_card_filter_not (s := F) bad
     rw [Finset.sum_const, nsmul_eq_mul, mul_one, sub_le_iff_le_add, ← fiber_card r hr g]
-    have bound : F.card ≤ S.card + 1 := by
-      unfold S
-      omega
-    exact_mod_cast bound
+    exact_mod_cast (Finset.card_filter_add_card_filter_not (s := F) bad).ge.trans
+      ((Nat.add_le_add_right small _).trans_eq (Nat.add_comm ..))
   · intro p
     rw [← fibers r hr comm g p]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ F) fun h _ _ =>
@@ -108,30 +105,25 @@ lemma exact_density (pnt : LogDensity pWeight 1)
   refine tendsto_order.mpr ⟨lower g, fun b hb' => ?_⟩
   let n : ℝ := Fintype.card G
   have hp : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
-  have sum : Tendsto (fun x => ∑ i, A i x) atTop (𝓝 (n * v)) := by
-    have u := (pnt hm hb h0).const_mul n
-    rw [mul_one] at u
-    refine u.congr fun x => ?_
-    unfold A
-    rw [Finset.sum_comm, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ => (total f _).symm
-  let d := v - (b-v)/n
+  -- Subtract a common lower bound. The excess of one class is at most the total excess.
+  let d := v - (b - v) / n
   have hd : d < v := sub_lt_self _ (div_pos (sub_pos.mpr hb') hp)
-  have eq : n * d = n * v - (b-v) := by
-    unfold d
-    rw [mul_sub, mul_div_cancel₀ _ hp.ne']
-  have ht : n * v < n * d + (b - d) := by rw [eq]; linarith
-  filter_upwards [sum.eventually (gt_mem_nhds ht), eventually_all.mpr fun i => lower i d hd]
+  have room : n * v < n * d + (b - d) := by
+    have e : n * (v - d) = b - v := by
+      unfold d
+      rw [sub_sub_cancel, mul_div_cancel₀ _ hp.ne']
+    linarith
+  have u := (pnt hm hb h0).const_mul n
+  rw [mul_one] at u
+  filter_upwards [u.eventually (gt_mem_nhds room), eventually_all.mpr fun i => lower i d hd]
     with x hx hi
+  have hsum := Finset.single_le_sum (f := fun i => A i x - d)
+    (fun i _ => sub_nonneg.mpr (hi i).le) (Finset.mem_univ g)
+  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    show ∑ i, A i x = n * ∑ p ∈ logWindow x s, pWeight p by
+      unfold A; rw [Finset.sum_comm, Finset.mul_sum]; simp only [total, n]] at hsum
   change A g x < b
-  by_contra! hge
-  have he : ∑ i : G, (d + if g = i then b - d else 0) ≤ ∑ i, A i x := by
-    refine Finset.sum_le_sum fun i _ => ?_
-    split
-    · subst i; linarith
-    · simpa using (hi i).le
-  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-    Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)] at he
-  exact hx.not_ge he
+  change n * _ < _ at hx
+  linarith
 
 end OAI.NumberTheory.BSD.RADCOM.Chebot
