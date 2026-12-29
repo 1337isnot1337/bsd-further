@@ -1,10 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Compound
 public import Mathlib.Data.Nat.Choose.Vandermonde
-import Mathlib.RingTheory.PowerSeries.Substitution
-import Mathlib.RingTheory.PowerSeries.WellKnown
-import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Four-point determinant
@@ -27,34 +26,26 @@ variable {R : Type} [CommRing R] {N k d : ℕ}
 
 private theorem pascalSum {x : R} (hx : x ^ N = 0) (k : ℕ) :
     (1 - x) ^ (k + 1) * (∑ n ∈ range N, ((k + n).choose k : R) * x ^ n) = 1 := by
-  -- Evaluate the inverse series at x. All terms of degree at least N vanish.
-  have hC : MvPowerSeries.constantCoeff (PowerSeries.C x) = x := PowerSeries.constantCoeff_C x
-  have hsubst : PowerSeries.HasSubst (PowerSeries.C x) := by
-    change IsNilpotent (MvPowerSeries.constantCoeff (PowerSeries.C x))
-    rw [hC]
-    exact ⟨N, hx⟩
-  let eval : PowerSeries R →+* R :=
-    PowerSeries.constantCoeff.comp (PowerSeries.substAlgHom (R := R) hsubst).toRingHom
-  have eval_X : eval PowerSeries.X = x := by
-    change PowerSeries.constantCoeff (PowerSeries.substAlgHom hsubst PowerSeries.X) = x
-    rw [PowerSeries.substAlgHom_X, PowerSeries.constantCoeff_C]
-  have eval_mk (c : ℕ → R) : eval (PowerSeries.mk c) = ∑ n ∈ range N, c n * x ^ n := by
-    change MvPowerSeries.constantCoeff (PowerSeries.substAlgHom hsubst (PowerSeries.mk c)) = _
-    simp only [PowerSeries.coe_substAlgHom, PowerSeries.constantCoeff_subst hsubst,
-      PowerSeries.coeff_mk, map_pow, hC, smul_eq_mul]
-    apply finsum_eq_sum_of_support_subset
-    intro n hn
-    refine mem_coe.mpr (mem_range.mpr (lt_of_not_ge fun hN => ?_))
-    exact hn (by simp only [pow_eq_zero_of_le hN hx, mul_zero])
-  have inverse := congrArg eval (PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one R k)
-  rw [map_mul, map_pow, map_sub, map_one, eval_X, eval_mk] at inverse
-  exact (mul_comm _ _).trans inverse
+  induction k with
+  | zero => simpa [hx] using mul_neg_geom_sum x N
+  | succ k ih =>
+    -- Multiplication by 1 - x takes one finite difference of the coefficients.
+    -- The two boundary terms vanish by Pascal's triangle and nilpotence.
+    refine Eq.trans ?_ ih
+    rw [pow_succ, mul_assoc]
+    congr 1
+    rw [← sub_eq_zero, mul_sum, ← sum_sub_distrib]
+    have h := sum_range_sub' (fun n => ((k + n).choose (k + 1) : R) * x ^ n) N
+    simp only [Nat.add_zero, Nat.choose_succ_self, Nat.cast_zero, zero_mul, hx, mul_zero, sub_zero] at h
+    refine Eq.trans (sum_congr rfl fun n _ => ?_) h
+    rw [Nat.succ_add, ← Nat.add_assoc, Nat.choose_succ_succ, Nat.cast_add, pow_succ]
+    ring
 
 def C (i j : ℕ) : ℤ := (-1) ^ i * ((i + j).choose i : ℤ)
 def P (n i : ℕ) : ℤ := n.choose i
 
-/-- The cross-apex coupling after clearing the moving pole. The binomial series
-turns the finite sum into the inverse of the required power of `1 - u⁴`. -/
+/-- Clear the moving pole in the cross-apex coupling. Shifting the sum by `j`
+leaves a finite binomial sum to which the Pascal recurrence applies. -/
 private theorem pole {u : R} (hu : u ^ N = 0) (i j l : ℕ) :
     (1 - u ^ 4) ^ (i + j + 1) * (∑ n : Fin N, (C i n : R) * (u ^ (4 * n.val + l) * (P n j : R))) =
       (C i j : R) * u ^ (4 * j + l) := by
@@ -69,10 +60,8 @@ private theorem pole {u : R} (hu : u ^ N = 0) (i j l : ℕ) :
     rw [show i + j + n - i = j + n by omega, show i + j - i = j by omega] at h'
     simp only [f, C, P, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one, Int.cast_natCast,
       ← add_assoc, pow_add, pow_mul]
-    have h'' : ((i + j + n).choose i : R) * ((j + n).choose j : R) =
-        ((i + j + n).choose (i + j) : R) * ((i + j).choose i : R) := by
-          rw [← Nat.cast_mul, ← Nat.cast_mul, h']
-    linear_combination (-1 : R) ^ i * u ^ (4 * j) * u ^ l * (u ^ 4) ^ n * h''
+    rw [mul_mul_mul_comm, ← Nat.cast_mul, ← h', Nat.cast_mul]
+    ring
   have hs := sum_range_add f N j
   rw [post, add_zero, add_comm, sum_range_add, pre, zero_add] at hs
   change _ * (∑ n : Fin N, f n.val) = _
