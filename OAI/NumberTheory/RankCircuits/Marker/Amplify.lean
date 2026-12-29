@@ -34,62 +34,68 @@ def Push (k : ℕˢ) (a : ℝˢ) (f : ScoreVec → ℝˢ) : Prop :=
 
 variable {k : ℕˢ} {a : ℝˢ} {f : ScoreVec → ℝˢ}
 
+-- Each coordinate can copy any coordinate of z with either sign.
+-- Disjoint addition and subtraction preserve this family.
+@[internal] private def signedCopies (z x : ScoreVec) : Prop :=
+  ∀ i, ∃ j, |x i| = |z j|
 
-private def heap {V : Type} (v : V) (l r : V → V) : ℕ → V
-  | 0 => v
-  | i+1 => (if i%2 = 0 then l else r) (heap v l r (i/2))
+private theorem copies_fit :
+    (markerCount * 2) ^ markerCount ≤ horizonN := by
+  have bound : (markerCount : ℝˢ) * (markerCount * 2) ≤ logHorizonCore := by
+    trop [logHorizonCore_pos, toLogHorizonCore (i := 501) (by decide)]
+  have fit : hexp ((markerCount : ℝˢ) * (markerCount * 2)) ≤ horizonN := by
+    apply le_trans _ horizonH_bounds.1
+    standardize with bound
+    exact Real.exp_le_exp_of_le bound
+  standardize with fit
+  rw [Real.exp_nat_mul] at fit
+  have le (r : ℝ) (hr : 0 ≤ r) (n : ℕ) : r ^ n ≤ Real.exp r ^ n := by
+    apply pow_le_pow_left₀ hr
+    linarith [Real.add_one_le_exp r]
+  exact_mod_cast (le _ (by positivity) _).trans fit
 
-private theorem tree {V : Type} (v : V) (P : V → Prop) (R : V → V → V → Prop)
-    (N : ℕ) (p : 0 < N) (h : ∀ x, P x → ∃ a b, R x a b) :
-    ∃ t : Fin N → V, (∃ i, (i.val : ℝ) = 0 ∧ t i = v) ∧
-      ∀ i, P (t i) → 2*(i.val : ℝ)+2 < N →
-        ∃ j k, ((j.val : ℝ) ≤ 2*i.val+2 ∧ (k.val : ℝ) ≤ 2*i.val+2) ∧
-          R (t i) (t j) (t k) := by
-  classical
-  choose! l r H using h
-  refine ⟨fun i => heap v l r i.val, ⟨⟨0,p⟩,by simp,by simp [heap]⟩, ?_⟩
-  rintro ⟨i,_⟩ x b
-  have b' : 2*i+2 < N := by exact_mod_cast b
-  refine ⟨⟨2*i+1,by omega⟩,⟨2*i+1+1,b'⟩,⟨?_,?_⟩, ?_⟩
-  · dsimp; push_cast; linarith
-  · dsimp; push_cast; linarith
-  dsimp
-  rw [heap.eq_2 _ _ _ (2*i), heap.eq_2 _ _ _ (2*i+1), ite_eq_left (by omega), ite_eq_right (by omega),
-    show 2*i/2 = i from by omega, show (2*i+1)/2 = i from by omega]
-  exact H _ x
+private theorem list_copies (z : ScoreVec) :
+    ∃ t : Heap ⟶ᵢ ScoreVec, ∀ x, signedCopies z x ↔ ∃ i, x = t i := by
+  have fit := copies_fit
+  standardize with fit
+  exact enumerate z fit
+where
+  enumerate {n N : ℕ} (z : Fin n → ℝ) (fit : (n * 2) ^ n ≤ N) :
+      ∃ t : Fin N → Fin n → ℝ, ∀ x : Fin n → ℝ,
+        (∀ i, ∃ j, |x i| = |z j|) ↔ ∃ i, x = t i := by
+    let eval (p : Fin n × Bool) := if p.2 then -z p.1 else z p.1
+    obtain ⟨e⟩ : Nonempty ((Fin n → Fin n × Bool) ↪ Fin N) :=
+      Function.Embedding.nonempty_of_card_le (by simpa using fit)
+    letI : Nonempty (Fin n → Fin n × Bool) := ⟨fun i => (i, false)⟩
+    -- Decode a sign and a source index independently at each coordinate.
+    refine ⟨fun i j => eval (Function.invFun e i j), fun x => ?_⟩
+    have coord (i : Fin n) : (∃ j, |x i| = |z j|) ↔ ∃ p, x i = eval p := by
+      simp [abs_eq_abs, Prod.exists, Bool.exists_bool, eval]
+    rw [← (Function.invFun_surjective e.injective).exists (p := fun p => x = fun j => eval (p j))]
+    simp only [coord, funext_iff]
+    exact Classical.skolem
 
-@[internal] private def toll (x : ScoreVec) (i : Heap) (δ : ℝˢ) : ℝˢ :=
-  δ * (voice x + hval i)
-
-private theorem get_peak (t : Heap ⟶ᵢ ScoreVec) (g : Heap ⟶ᵢ ℝˢ) (δ : ℝˢ)
-    {i : Heap} (s : ScoreOK k a (t i)) :
-    ∃ i, ScoreOK k a (t i) ∧ ∀ j, ScoreOK k a (t j) →
-      g j - toll (t j) j δ ≤ g i - toll (t i) i δ := by
-  standardize with s
-  exact aux _ _ s
+private theorem get_peak (z : ScoreVec) (hz : ScoreOK k a z) (cap : a ≤ outer)
+    (reg : Regular k f) (δ : ℝˢ) :
+    ∃ x, ScoreOK k a x ∧ signedCopies z x ∧ ∀ y, ScoreOK k a y → signedCopies z y →
+      f y - δ * voice y ≤ₐ[outer] f x - δ * voice x := by
+  obtain ⟨t, cover⟩ := list_copies z
+  obtain ⟨g, good⟩ := reg.approx t
+  obtain ⟨n, hn⟩ := (cover z).mp (fun i => ⟨i, rfl⟩)
+  have start : ScoreOK k a (t n) := hn ▸ hz
+  have peak : ∃ i, ScoreOK k a (t i) ∧ ∀ j, ScoreOK k a (t j) →
+      g j - δ * voice (t j) ≤ g i - δ * voice (t i) := by
+    standardize with start
+    exact aux _ _ start
+  obtain ⟨i, hi, mx⟩ := peak
+  refine ⟨t i, hi, (cover _).mpr ⟨i, rfl⟩, ?_⟩
+  intro y hy copy
+  obtain ⟨j, rfl⟩ := (cover y).mp copy
+  trop only [mx j hy, good j (hy.mono cap), good i (hi.mono cap)]
 where
   aux {I : Type} [Fintype I] {i : I} (P : I → Prop) (v : I → ℝ) (h : P i) :
       ∃ i, P i ∧ ∀ j, P j → v j ≤ v i :=
     Set.exists_max_image {i | P i} v (Set.toFinite _) ⟨i,h⟩
-
-@[internal] private def ripens (k : ℕˢ) (a : ℝˢ) (x : ScoreVec) : Prop :=
-  ScoreOK k a x ∧ voice x + voice x ≤ a
-
-@[internal] private def splitRel (k : ℕˢ) (x y z : ScoreVec) : Prop :=
-  ∃ r : HPerm Marker, (∀ i, i ∉ pool k → r i = i) ∧ Apart x (reshuffle r x) ∧
-    y = x+reshuffle r x ∧ z = x-reshuffle r x
-
-private theorem castTree (z : ScoreVec) (hk : RetireOK k) (cap : a ≤ outer) :
-    ∃ t : Heap ⟶ᵢ ScoreVec, (∃ i, (hval i : ℝˢ) = 0 ∧ t i = z) ∧
-      ∀ i, ripens k a (t i) → 2*(hval i : ℝˢ)+2 < horizonN →
-        ∃ j l, ((hval j : ℝˢ) ≤ 2*hval i+2 ∧ (hval l : ℝˢ) ≤ 2*hval i+2) ∧
-          splitRel k (t i) (t j) (t l) := by
-  have h : ∀ x, ripens k a x → ∃ y z, splitRel k x y z := fun x g =>
-    let ⟨r,o,u⟩ := exists_apart_reshuffle x hk g.1 (g.2.trans (cap.trans (by trop)))
-    ⟨_,_,r,o,u,rfl,rfl⟩
-  have p : 0 < (horizonN : ℝˢ) := by change 0 < horizonH; trop
-  standardize with h p
-  exact tree _ _ _ _ (by exact_mod_cast p) h
 
 /-- Spend a sparsity margin to drive upper error down to tiny. -/
 theorem amplify (hk : RetireOK k) (reg : Regular k f)
@@ -99,39 +105,37 @@ theorem amplify (hk : RetireOK k) (reg : Regular k f)
     (δne : δ ≠ 0) :
     ∀ z, ScoreOK k b z → f z ≤ₐ[b] 0 := by
   intro z hz
-  obtain ⟨t,⟨n,tn,rfl⟩,tree⟩ := castTree z hk cap
-  obtain ⟨g,good⟩ := reg.approx t
   have ba : b ≤ a := by trop
   have hz' := hz.mono ba
-  obtain ⟨i,hx,m⟩ := get_peak t g δ hz'
-  have mx j (hj : ScoreOK k a (t j)) :
-      f (t j) - toll (t j) j δ ≤ₐ[outer] f (t i) - toll (t i) i δ := by
-    trop only [m j hj,good j (hj.mono cap),good i (hx.mono cap)]
-  have peak : f (t n) ≤ₐ[b] f (t i) - toll (t i) i δ := by
-    have v := mx n hz'
-    unfold toll at *
-    trop only [v,tn,hz.1,hb,ba,cap,small]
-  have room : voice (t i)+voice (t i) ≤ a ∧ 2*(hval i : ℝˢ)+2 < horizonN := by
-    unfold toll at peak
-    change _ ∧ _ < horizonH
-    trop only [peak,reg.size _ (hx.mono cap),reg.size _ (hz'.mono cap), hz.1,
-      δ0,δne,small,gap,hb,ha,cap]
-  obtain ⟨j,l,⟨j',l'⟩,r,off,apart,e1,e2⟩ := tree i ⟨hx,room.1⟩ room.2
-  have yy := hx.reshuffle r off
-  have size : voice (t i) + voice (reshuffle r (t i)) ≤ a := by simpa using room.1
-  have capx (k' : Heap) (hk' : (hval k' : ℝˢ) ≤ 2*hval i+2)
-      (hu : ScoreOK k a (t k')) (le : voice (t k') ≤ voice (t i) + voice (reshuffle r (t i))) :
-      f (t k') ≤ₐ[b] f (t i) + toll (t i) i δ := by
+  obtain ⟨x, hx, copy, mx⟩ := get_peak z hz' cap reg δ
+  have peak : f z ≤ₐ[b] f x - δ * voice x := by
+    trop only [mx z hz' (fun i => ⟨i, rfl⟩), hz.1, hb, ba, cap, small]
+  -- The size bound leaves room for a disjoint copy at the maximum.
+  have room : voice x + voice x ≤ a := by
+    trop only [peak, reg.size x (hx.mono cap), reg.size z (hz'.mono cap), hz.1,
+      δ0, δne, small, gap, hb, ha, cap]
+  obtain ⟨r, off, apart⟩ := exists_apart_reshuffle x hk hx (room.trans (cap.trans (by trop)))
+  let y := reshuffle r x
+  have hy := hx.reshuffle r off
+  have size : voice x + voice y ≤ a := by simpa [y] using room
+  have both : signedCopies z (x + y) ∧ signedCopies z (x - y) := by
+    unfold signedCopies
+    rw [← forall_and]
+    intro i
+    rcases apart i with h | h
+    · simpa [h, y] using copy (r⁻¹ i)
+    · have zero : y i = 0 := h
+      simpa [zero] using copy i
+  -- Both penalties are at most twice the penalty at x.
+  have bound (u : ScoreVec) (hu : ScoreOK k a u) (cu : signedCopies z u)
+      (le : voice u ≤ voice x + voice y) :
+      f u ≤ₐ[b] f x + δ * voice x := by
+    unfold y at le
     rw [voice_reshuffle] at le
-    have du : toll (t k') k' δ ≤ toll (t i) i δ + toll (t i) i δ + 2*δ := by
-      unfold toll
-      linarith [mul_le_mul_of_nonneg_left (add_le_add le hk') δ0]
-    trop only [mx k' hu,du,hb,ba,cap,small]
-  have s := h _ _ hx yy apart size
-  rw [← e1, ← e2] at s
-  trop only [s,reg.perm r off _ (hx.mono cap),peak,hb,ba,cap,
-    capx j j' (e1.symm ▸ hx.add yy apart size) (by rw [e1]; exact voice_add ..),
-    capx l l' (e2.symm ▸ hx.sub yy apart size) (by rw [e2]; exact voice_sub ..)]
+    trop only [mx u hu cu, mul_le_mul_of_nonneg_left le δ0, hb, ba, cap]
+  have plus := bound _ (hx.add hy apart size) both.1 (voice_add ..)
+  have minus := bound _ (hx.sub hy apart size) both.2 (voice_sub ..)
+  trop only [h _ _ hx hy apart size, reg.perm r off x (hx.mono cap), peak, plus, minus, hb, ba, cap]
 
 /-- A pure displacement deficit a, and a cross residual f.
 We only need a on a single midpoint state, even to solve a generally
