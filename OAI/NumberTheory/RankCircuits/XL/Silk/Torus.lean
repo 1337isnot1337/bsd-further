@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Adj
 
@@ -45,8 +46,8 @@ lemma unit_torus (r : Box R) (nt : t ≠ 0) : UnitAt (torus R t) t :=
 
 lemma torus_mul (r : Box R) (o : Over R M) (t : F) :
     torus R t * M = torus M t := by
-  unfold torus adj
-  silk +rotate
+  unfold torus
+  rw [adj_mul_right, adj_mul_right, show R * M = M by silk]
 
 lemma Over.torus (h : Over R M) (t : F) : Over (torus R t) (torus M t) :=
   (h.adj t).adj t⁻¹
