@@ -43,29 +43,6 @@ lemma Spark.lower (hx : Spark D (a+b) x) (gr : Grade D) :
     rw [gr.fuse hx.cool c b (by rw [Multiset.card_add, hc])]
     exact hx.other (by simp [hc]) (by simpa using hne)
 
-lemma spark_interp [Finite ι] (f : Multiset (Option ι) → H)
-    (hf : ∀ a : Multiset (Option ι), a.card = d → f a ≠ 0 →
-      ∃ x ∈ N, Spark D a x ∧ ink D a x = f a) :
-    ∃ x ∈ N, Cool D (d+1) x ∧ ∀ a : Multiset (Option ι), a.card = d → ink D a x = f a := by
-  classical
-  let s := (palette_finite (ι := Option ι) d).toFinset.filter (fun a => f a ≠ 0)
-  have hs (a) : a ∈ s ↔ a.card = d ∧ f a ≠ 0 := by simp [s]
-  choose! x xN hx ex using show ∀ a ∈ s, ∃ x ∈ N, Spark D a x ∧ ink D a x = f a from
-    fun a ha => hf a ((hs a).mp ha).1 ((hs a).mp ha).2
-  refine ⟨∑ a ∈ s, x a, N.sum_mem xN, Cool.sum ?_, ?_⟩
-  · intro a ha; rw [← ((hs a).mp ha).1]; exact (hx a ha).cool
-  · intro a ha
-    rw [map_sum]
-    have z (b) (hb : b ∈ s) (hne : b ≠ a) : ink D a (x b) = 0 :=
-      (hx b hb).other (by rw [ha, ((hs b).mp hb).1]) (Ne.symm hne)
-    by_cases hf : f a = 0
-    · rw [hf]
-      exact Finset.sum_eq_zero fun b hb =>
-        z b hb (by rintro rfl; exact ((hs b).mp hb).2 hf)
-    · have hm := (hs a).mpr ⟨ha, hf⟩
-      rw [Finset.sum_eq_single_of_mem a hm z]
-      exact ex a hm
-
 /-- Full leading jets in degrees < n. -/
 def Fire (D : ι → End ℤ_[p] H) (n : ℕ) (M : Submodule ℤ_[p] H) : Prop :=
   ∀ a : Multiset (Option ι), a.card < n → ∀ x ∈ M, Cool D 1 x → ∃ y ∈ M, Spark D a y ∧ ink D a y = x

@@ -29,21 +29,35 @@ lemma clear_row (hm : m ≤ n) (xm : x ∈ shelf D n M m) (hp : Cool D n (p.val 
     ∃ y ∈ shelf D n M m, p.val • y = p.val • x ∧ Cool D (d+1) y ∧
       ∀ a : Multiset (Option ι), a.card = d → none ∉ a → ink D a y = 0 := by
   classical
-  let f (a : Multiset (Option ι)) := if none ∉ a then ink D a x else 0
-  have hyp (a : Multiset (Option ι)) (ha : a.card = d) (nz : f a ≠ 0) :
-      ∃ z ∈ shelf D n M n, Spark D a z ∧ ink D a z = f a := by
-    dsimp only [f] at *
-    split
-    · rename_i hn
-      rw [ite_eq_left hn] at nz
-      have lo := h.grade.corner_bound (shelf_le xm).2.2 hp hn (by rwa [ha]) nz
-      exact h.root lo (h.holds.tint (shelf_le xm).1 a) ((hx.tint a).mono (by omega))
-    · rename_i hn; rw [ite_eq_right hn] at nz; contradiction
-  obtain ⟨z, zm, hz, ez⟩ := spark_interp f hyp
-  refine ⟨x-z, (shelf D n M m).sub_mem xm (shelf_anti hm zm),
-    by rw [smul_sub, shelf_top zm, sub_zero], hx.sub hz, ?_⟩
-  intro a ha hn
-  rw [map_sub, ez a ha, show f a = _ from ite_eq_left hn, sub_self]
+  -- A spark cancels one coefficient without changing the others in this row.
+  have clear (s : Finset (Multiset (Option ι)))
+      (row : ∀ a ∈ s, a.card = d ∧ none ∉ a) :
+      ∃ y ∈ shelf D n M m, p.val • y = p.val • x ∧ Cool D (d+1) y ∧
+        ∀ a ∈ s, ink D a y = 0 := by
+    induction s using Finset.induction_on with
+    | empty => exact ⟨x, xm, rfl, hx, by simp⟩
+    | @insert a s ha ih =>
+      simp only [Finset.forall_mem_insert] at row ⊢
+      obtain ⟨y, ym, e, hy, vanish⟩ := ih row.2
+      by_cases ha0 : ink D a y = 0
+      · exact ⟨y, ym, e, hy, ha0, vanish⟩
+      obtain ⟨deg, hn⟩ := row.1
+      have lo := h.grade.corner_bound (shelf_le ym).2.2 (by rwa [e]) hn (by rwa [deg]) ha0
+      obtain ⟨z, zm, hz, ez⟩ := h.root lo (h.holds.tint (shelf_le ym).1 a)
+        ((hy.tint a).mono (by omega))
+      have zcool := hz.cool
+      rw [deg] at zcool
+      refine ⟨y - z, (shelf D n M m).sub_mem ym (shelf_anti hm zm),
+        by rw [smul_sub, shelf_top zm, sub_zero, e], hy.sub zcool,
+        by rw [map_sub, ez, sub_self], ?_⟩
+      intro b hb
+      have db := (row.2 b hb).1
+      have ne : b ≠ a := fun he => ha (he ▸ hb)
+      rw [map_sub, vanish b hb, hz.other (db.trans deg.symm) ne, sub_zero]
+  let s := (palette_finite (ι := Option ι) d).toFinset.filter (fun a => none ∉ a)
+  have mem (a) : a ∈ s ↔ a.card = d ∧ none ∉ a := by simp [s]
+  obtain ⟨y, ym, e, hy, vanish⟩ := clear s (fun a => (mem a).mp)
+  exact ⟨y, ym, e, hy, fun a ha hn => vanish a ((mem a).mpr ⟨ha, hn⟩)⟩
 
 lemma clear_rows (hm : m ≤ n) (xm : x ∈ shelf D n M m) (hd : d ≤ n) (hp : Cool D d (p.val • x)) :
     ∃ y ∈ shelf D n M m, p.val • y = p.val • x ∧ Cool D (d+1) y ∧
