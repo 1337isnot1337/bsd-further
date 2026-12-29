@@ -65,37 +65,34 @@ lemma toll_duplex (J : ℝ) :
       simp [entry, first, last]
       grind
 
-open Filter in
-lemma board_onset : ∀ᶠ L : ℝ in atTop, ∀ (X : Type) [Fintype X] [Nonempty X],
-    log (Fintype.card X) = L →
-    let J := f.h * L ^ 10
+lemma board_onset {L : ℝ} (hl : 32 ≤ L) (he : log (Fintype.card R) = L) :
+    let J := f.h * L ^ 2
     let r := √L
-    f.boardPrice X J (penalty 0) (penalty (f.h * (4 * r)) ∘ not) ≤
-      ↑(2 * J * L + f.w (duplex X) +
-        f.h * (L ^ (1 / 4 : ℝ) + 10 * L / L ^ 10 + boardTail r (4 * r)) : ℝ) := by
-  filter_upwards [f.third_rate, eventually_ge_atTop (32 : ℝ)] with L ht hl
-  intro X _ _ he J r
+    f.boardPrice R J (penalty 0) (penalty (f.h * (4 * r)) ∘ not) ≤
+      ↑(2 * J * L + f.w (duplex R) +
+        f.h * (97 + 10 * L / L ^ 2 + boardTail r (4 * r)) : ℝ) := by
+  intro J r
   let m := f.h * r / 2
   have hh := f.pos
   have hp : 0 < L := by linarith
   have hr : 0 < r := sqrt_pos.mpr hp
   have hq : r ^ 2 = L := sq_sqrt hp.le
-  have hL : log (Nat.card X) = L := by rwa [Nat.card_eq_fintype_card]
+  have hL : log (Nat.card R) = L := by rwa [Nat.card_eq_fintype_card]
   have hm : 0 < m := by unfold m; positivity
-  have hu := ht (duplex X) (duplex_lit X)
+  have hu := f.third_rate hp (duplex R) (duplex_lit R)
     (by rintro (c | c) <;> rfl) he
-  have hX : 0 < (Nat.card X : ℝ) := by exact_mod_cast Nat.card_pos
-  rw [Nat.card_prod, Nat.cast_mul, log_mul hX.ne' hX.ne', hL] at hu
+  have hR : 0 < (Nat.card R : ℝ) := by exact_mod_cast Nat.card_pos
+  rw [Nat.card_prod, Nat.cast_mul, log_mul hR.ne' hR.ne', hL] at hu
   have small : 6 * m ≤ J := f.short_length hl
   have span : J / 2 ≤ J - m - J / 3 := by linarith
-  have low := f.port_move X hp hL span (cloud 1 0) (cloud 1 f.z) true false (penalty 0)
-  change f.toll X _ _ _ _ _ ≤ f.toll X _ _ (hub (J / 3)) (hub (J / 3)) _ + _ at low
+  have low := f.port_move R hp hL span (cloud 1 0) (cloud 1 f.z) true false (penalty 0)
+  change f.toll R _ _ _ _ _ ≤ f.toll R _ _ (hub (J / 3)) (hub (J / 3)) _ + _ at low
   rw [f.toll_duplex] at low
   simp only [Bool.true_or, ite_true] at low
-  have right := f.short_gate X J (J - m) true hL hr hq (m := m) rfl
+  have right := f.short_gate R J (J - m) true hL hr hq (m := m) rfl
     (by rw [sub_sub_cancel, abs_of_pos hm]) (4 * r)
   simp only [Bool.true_xor] at right
-  refine (f.glue X J (f.port (J - m) true) (f.port (J - m) false) _ _).trans ?_
+  refine (f.glue R J (f.port (J - m) true) (f.port (J - m) false) _ _).trans ?_
   refine (add_le_add low right).trans ?_
   rw [← WithBot.coe_add, ← WithBot.coe_add, WithBot.coe_le_coe]
   change f.price.hubReal 1 _ (J / 3) - J / 3 * (L + L) ≤ _ at hu
