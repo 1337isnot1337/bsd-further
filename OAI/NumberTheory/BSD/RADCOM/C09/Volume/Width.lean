@@ -24,10 +24,6 @@ structure WidthFn (f : (ι → ℝ) → ℝ) : Prop where
   secant (k : ι → ℝ) (i : ι) {s : ℝ} (hs : 0 ≤ s) :
     f (k + atOne i s) - f k ∈ Set.Icc 0 (s * budget (verase k i))
 
-lemma atOne_nonneg (i : ι) {x : ℝ} (h : 0 ≤ x) : 0 ≤ atOne i x := by
-  intro j
-  by_cases h' : j = i <;> simp [h', h]
-
 @[simp] lemma atOne_neg (i : ι) (x : ℝ) : atOne i (-x) = -atOne i x := by
   funext j; by_cases h : j = i <;> simp [h]
 
@@ -64,8 +60,7 @@ lemma secant_abs (hf : WidthFn f) (k : ι → ℝ) (i : ι) (s t : ℝ) :
 
 lemma box [Fintype ι] (hf : WidthFn f) {k l u : ι → ℝ} (h : k ≤ l) (hu : l ≤ u) :
     f l - f k ∈ Set.Icc 0 ((∑ i, (l i - k i)) * (budget u * Real.exp 1)) := by
-  let d := l - k
-  have hd : 0 ≤ d := sub_nonneg.mpr h
+  have hd (i) := sub_nonneg.mpr (h i)
   by_cases hu' : ∀ i, 0 ≤ u i
   case neg =>
     push Not at hu'
@@ -73,30 +68,23 @@ lemma box [Fintype ι] (hf : WidthFn f) {k l u : ι → ℝ} (h : k ≤ l) (hu :
     rw [hf.vanish ((hu i).trans hi.le), hf.vanish (((h.trans hu) i).trans hi.le), sub_zero]
     exact ⟨le_rfl, mul_nonneg (Finset.sum_nonneg fun i _ => hd i)
       (mul_nonneg (budget_nonneg _) (Real.exp_pos _).le)⟩
-  let w (s : Finset ι) := k + ∑ i ∈ s, atOne i (d i)
-  have last : w Finset.univ = l := by unfold w d; rw [sum_atOne, add_sub_cancel]
-
-  have step (s : Finset ι) : f (w s) - f k ∈
-      Set.Icc 0 ((∑ i ∈ s, d i) * (budget u * Real.exp 1)) := by
+  have step (s : Finset ι) : f (s.piecewise l k) - f k ∈
+      Set.Icc 0 ((∑ i ∈ s, (l i - k i)) * (budget u * Real.exp 1)) := by
     induction s using Finset.induction with
-    | empty => simp [w]
+    | empty => simp
     | @insert i s hi ih =>
-      have hs : w s ≤ u := by
-        refine LE.le.trans ?_ hu
-        rw [← last]
-        exact add_le_add_right (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
-          (fun j _ _ => atOne_nonneg _ (hd j))) k
-      have hsec := hf.secant (w s) i (hd i)
-      have wi : w (insert i s) = w s + atOne i (d i) := by
-        unfold w; rw [Finset.sum_insert hi]; abel
-      rw [wi, Finset.sum_insert hi, add_mul, ← sub_add_sub_cancel _ (f (w s)) (f k)]
+      have hs : s.piecewise l k ≤ u :=
+        fun j => s.piecewise_cases l k (· ≤ u j) (hu j) ((h.trans hu) j)
+      have hsec := hf.secant (s.piecewise l k) i (hd i)
+      have wi : (insert i s).piecewise l k = s.piecewise l k + atOne i (l i - k i) := by
+        funext j
+        by_cases hj : j = i <;> simp [Finset.piecewise, hj, hi]
+      rw [wi, Finset.sum_insert hi, add_mul, ← sub_add_sub_cancel _ (f (s.piecewise l k)) (f k)]
       refine ⟨add_nonneg hsec.1 ih.1, add_le_add (hsec.2.trans ?_) ih.2⟩
       exact mul_le_mul_of_nonneg_left
-        ((budget_mono (show verase (w s) i ≤ verase u i from fun j => hs j)).trans
+        ((budget_mono (show verase (s.piecewise l k) i ≤ verase u i from fun j => hs j)).trans
           (budget_verase_le (hu' i))) (hd i)
-  have z := step Finset.univ
-  rw [last] at z
-  exact z
+  simpa using step Finset.univ
 
 lemma mono [Finite ι] (hf : WidthFn f) : Monotone f := by
   let := Fintype.ofFinite ι
@@ -105,20 +93,10 @@ lemma mono [Finite ι] (hf : WidthFn f) : Monotone f := by
 
 lemma sub_le [Fintype ι] (hf : WidthFn f) {k l u : ι → ℝ} (hk : k ≤ u) (hl : l ≤ u) :
     |f k - f l| ≤ (∑ i, |k i - l i|) * budget u * Real.exp 1 := by
-  rw [mul_assoc]
-  have h : k ⊔ l ≤ u := sup_le hk hl
-  refine (abs_sub_le _ (f (k ⊔ l)) _).trans ?_
-  have z := hf.box le_sup_left h
-  have z' := hf.box le_sup_right h
-  rw [abs_sub_comm, abs_of_nonneg z.1, abs_of_nonneg z'.1]
-  refine (add_le_add z.2 z'.2).trans (le_of_eq ?_)
-  rw [← add_mul, ← Finset.sum_add_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  change max (k i) (l i) - k i + (max (k i) (l i) - l i) = |k i - l i|
-  rw [← max_sub_min_eq_abs']
-  linarith [min_add_max (k i) (l i)]
+  rw [← max_sub_min_eq_abs', mul_assoc]
+  refine (sub_le_sub (hf.mono.le_map_sup k l) (hf.mono.map_inf_le k l)).trans ?_
+  simp_rw [← max_sub_min_eq_abs']
+  exact (hf.box (inf_le_sup : k ⊓ l ≤ k ⊔ l) (sup_le hk hl)).2
 
 lemma sub_tendsto [Finite ι] {α : Type*} {L : Filter α} {F : α → (ι → ℝ) → ℝ}
     (hf : ∀ n, WidthFn (F n)) {k l : α → ι → ℝ} {u : ι → ℝ}
