@@ -29,68 +29,15 @@ def Tame (b : Deg L ℝ) : Prop :=
   ∃ C : ℝ,
     0 ≤ C ∧ ∀ x, b.Reg x → b.deg x ≤ C * len x ∧ b.deg ⊤ - b.deg x ≤ C * (len (⊤ : L) - len x)
 
-private def cleanScore (d : Deg L ℝ) (t : ℝ) (x y : L) : Prop :=
-  d.score t (x ⊓ d.hi t) ≤ d.score t (y ⊓ d.hi t) ∧ d.score t (y ⊔ d.hi t) ≤ d.score t (x ⊔ d.hi t)
-
-private lemma clean_score (h : d.Full) (hc : Clean d)
-    (hx : d.Reg x) (hy : d.Reg y) (hxy : x ≤ y) : cleanScore d t x y :=
-  ⟨(hc t).below (h.inf hx (h.hi_reg t)) (h.inf hy (h.hi_reg t)) (inf_le_inf hxy le_rfl)
-     inf_le_right,
-   (hc t).above (h.sup hx (h.hi_reg t)) (h.sup hy (h.hi_reg t)) (sup_le_sup hxy le_rfl)
-     le_sup_right⟩
-
-private lemma tendsto_score (hc : ContinuousOn d.deg {x | d.Reg x})
-    {u : ℕ → L} {v : ℕ → ℝ} (ht : Tendsto v atTop (𝓝 t))
-    (hx : d.Reg x) (hu : ∀ i, d.Reg (u i)) (h : Tendsto u atTop (𝓝 x)) :
-    Tendsto (fun i => d.score (v i) (u i)) atTop (𝓝 (d.score t x)) :=
-  ((hc x hx).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨h, .of_forall hu⟩)).sub
-    (ht.mul h.len)
-
-private lemma clean_score_limit (h : d.Full) (hc : ContinuousOn d.deg {x | d.Reg x})
-    {p q z : ℕ → L} {v : ℕ → ℝ} (ht : Tendsto v atTop (𝓝 t))
-    (hx : d.Reg x) (hy : d.Reg y)
-    (hp : ∀ i, d.Reg (p i)) (hq : ∀ i, d.Reg (q i)) (hz : ∀ i, d.Reg (z i))
-    (tp : Tendsto p atTop (𝓝 x)) (tq : Tendsto q atTop (𝓝 y))
-    (tz : Tendsto z atTop (𝓝 (d.hi t)))
-    (hs : ∀ i, d.score (v i) (p i ⊓ z i) ≤ d.score (v i) (q i ⊓ z i) ∧
-      d.score (v i) (q i ⊔ z i) ≤ d.score (v i) (p i ⊔ z i)) :
-    cleanScore d t x y :=
-  ⟨le_of_tendsto_of_tendsto'
-      (tendsto_score hc ht (h.inf hx (h.hi_reg t)) (fun i => h.inf (hp i) (hz i))
-        (tp.inf_nhds tz))
-      (tendsto_score hc ht (h.inf hy (h.hi_reg t)) (fun i => h.inf (hq i) (hz i))
-        (tq.inf_nhds tz)) (fun i => (hs i).1),
-   le_of_tendsto_of_tendsto'
-      (tendsto_score hc ht (h.sup hy (h.hi_reg t)) (fun i => h.sup (hq i) (hz i))
-        (tq.sup_nhds tz))
-      (tendsto_score hc ht (h.sup hx (h.hi_reg t)) (fun i => h.sup (hp i) (hz i))
-        (tp.sup_nhds tz)) (fun i => (hs i).2)⟩
-
-private lemma clean_of_diff (h : d.Full) (hc : ContinuousOn d.deg {x | d.Reg x})
-    (hd : ∀ {t}, DifferentiableAt ℝ d.H t →
-      ∀ {x y}, d.Reg x → d.Reg y → x ≤ y → cleanScore d t x y) : Clean d := by
-  intro t
-  obtain ⟨u, -, hu, tu⟩ := h.feasible.dense_differentiableAt_H.exists_seq_strictMono_tendsto t
-  have t' := (h.hi_left t).comp (tendsto_nhdsWithin_iff.mpr ⟨tu, .of_forall fun i => (hu i).1⟩)
-  have hs {x y} (hx : d.Reg x) (hy : d.Reg y) (hxy : x ≤ y) : cleanScore d t x y :=
-    clean_score_limit h hc tu hx hy (fun _ => hx) (fun _ => hy) (fun _ => h.hi_reg _)
-      tendsto_const_nhds tendsto_const_nhds t' (fun i => hd (hu i).2 hx hy hxy)
-  constructor
-  · intro x y hx hy hxy hle
-    simpa only [inf_eq_left.mpr hle, inf_eq_left.mpr (hxy.trans hle)] using (hs hx hy hxy).1
-  · intro x y hx hy hxy hle
-    simpa only [sup_eq_left.mpr hle, sup_eq_left.mpr (hle.trans hxy)] using (hs hx hy hxy).2
-
-/-- Given cleanliness on a sequence of intervals exhausting the lattice,
-pass to the limit at differentiable strikes and then all strikes. -/
+/-- Clamp the three members of a chain to a tame interval. Its optimizer
+scores at most the ambient optimum, so only the three clamped scores need
+to pass to the limit. -/
 lemma clean_of_exhaust (h : d.Full) (hc : ContinuousOn d.deg {x | d.Reg x})
     {l u : ℕ → L} [hlu : ∀ i, Fact (l i ≤ u i)]
     (hl : ∀ i, d.Reg (l i)) (hu : ∀ i, d.Reg (u i))
     (tl : Tendsto l atTop (𝓝 ⊥)) (tu : Tendsto u atTop (𝓝 ⊤))
     (hs : ∀ i, Clean (d.interval (l i) (u i))) : Clean d := by
-  apply clean_of_diff h hc
-  intro t hd x y hx hy hxy
-  have g i := h.full_interval (hl i) (hu i)
+  intro t x y z hx hy hz hxy hyz
   let c i (w : L) : Icc (l i) (u i) :=
     ⟨(w ⊓ u i) ⊔ l i, le_sup_right, sup_le inf_le_right (hlu i).out⟩
   have tc (w : L) : Tendsto (fun i => (c i w).val) atTop (𝓝 w) := by
@@ -98,27 +45,18 @@ lemma clean_of_exhaust (h : d.Full) (hc : ContinuousOn d.deg {x | d.Reg x})
       ((tendsto_const_nhds (x := w)).inf_nhds tu).sup_nhds tl
   have rc (i) {w} (hw : d.Reg w) : (d.interval (l i) (u i)).Reg (c i w) :=
     h.sup (h.inf hw (hu i)) (hl i)
-  let z i := (d.interval (l i) (u i)).hi t
-  have rz i : d.Reg (z i) := (g i).hi_reg t
-  have tz : Tendsto (fun i => (z i).val) atTop (𝓝 (d.hi t)) := by
-    have th := tendsto_score hc (tendsto_const_nhds (x := t)) (h.hi_reg t)
-      (fun i => rc i (h.hi_reg t)) (tc _)
-    rw [(h.hi_opt t).2] at th
-    refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-    obtain ⟨δ, hδ, st⟩ := h.sortable.stable hd hε
-    filter_upwards [th.eventually (lt_mem_nhds (sub_lt_self _ hδ))] with i hi
-    have hi' := ((g i).opt_iff.mp ((g i).hi_opt t)).2 _ (rc i (h.hi_reg t))
-    rw [score_interval, score_interval, sub_le_sub_iff_right] at hi'
-    rw [dist_eq_d1]
-    exact st (rz i) (h.hi_reg t) (sub_le_comm.mp (hi.le.trans hi'))
-      (by rw [(h.hi_opt t).2, sub_self]; exact hδ.le)
-  refine clean_score_limit h hc tendsto_const_nhds hx hy
-    (fun i => rc i hx) (fun i => rc i hy) rz (tc x) (tc y) tz ?_
-  intro i
-  have hi := clean_score (t := t) (g i) (hs i) (rc i hx) (rc i hy)
-    (show (c i x).val ≤ _ from sup_le_sup (inf_le_inf hxy le_rfl) le_rfl)
-  simp only [cleanScore, score_interval, sub_le_sub_iff_right] at hi
-  exact hi
+  have mc i : Monotone (c i) := fun _ _ hab => sup_le_sup (inf_le_inf hab le_rfl) le_rfl
+  have ts {w} (hw : d.Reg w) :
+      Tendsto (fun i => d.score t (c i w)) atTop (𝓝 (d.score t w)) :=
+    ((hc w hw).tendsto.comp
+      (tendsto_nhdsWithin_iff.mpr ⟨tc w, .of_forall fun i => rc i hw⟩)).sub
+        (tendsto_const_nhds.mul (tc w).len)
+  refine le_of_tendsto' (((ts hx).sub (ts hy)).add (ts hz)) fun i => ?_
+  have g := h.full_interval (hl i) (hu i)
+  have he := hs i t (rc i hx) (rc i hy) (rc i hz) (mc i hxy) (mc i hyz)
+  rw [← (g.hi_opt t).2, score_interval, score_interval, score_interval, score_interval,
+    sub_sub_sub_cancel_right, ← add_sub_assoc, sub_le_sub_iff_right] at he
+  exact he.trans (h.score_le_H t (g.hi_reg t))
 
 /-- `x` maximizes at a large strike t, then `y` minimizes above `x` at
 the same strike. The resulting interval has the bound t, and `y`
