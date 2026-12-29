@@ -125,16 +125,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.HMat.On
 
 variable {ι : Type} {s t : Finset ι} {A B : HMat ι}
 
-theorem restr_eq_zero (ha : A.On s) (h : Disjoint s t) : A.restr t = 0 := by
-  apply ext_apply
-  intro i j
-  rw [restr_apply, ha.rows.eq_zero (Finset.disjoint_left.mp h.symm i.property)]
-  rfl
-
-theorem restr_add_right (hb : B.On t) (h : Disjoint s t) (A : HMat ι)
-    : (A + B).restr s = A.restr s := by
-  rw [add_restr, hb.restr_eq_zero h.symm, add_zero]
-
 variable [DecidableEq ι]
 
 theorem select_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
@@ -157,9 +147,8 @@ theorem detP_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
   rw [← detP_select _ (Equiv.Finset.union s t h), ha.select_restr_add_union hb h, detP_block_diag]
 
 theorem posDefOn_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
-    : (A + B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t := by
-  rw [← posDef_restr_iff, ← detP_pos, ha.detP_restr_add_union hb h, mul_pos_iff, detP_pos, detP_pos,
-    posDef_restr_iff, posDef_restr_iff, or_iff_left (fun hn => not_lt.mpr (detP_nonneg _) hn.1)]
+    : (A + B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t :=
+  posDefOn_add_union_iff ha hb h
 
 end OAI.NumberTheory.BSD.RADCOM.HMat.On
 
