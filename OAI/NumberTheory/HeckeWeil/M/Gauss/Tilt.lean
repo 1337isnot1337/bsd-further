@@ -99,19 +99,22 @@ lemma lower {B : Set (Sample ι)} {u : ℝ} (h : MeasurableSet A)
 
 lemma chernoff {u : ℝ} (high : ∀ ω ∈ A, S.c X X / 2 - X ω ≤ u) :
     S.P.real A ≤ exp u := by
-  let E := {ω | S.c X X / 2 - X ω ≤ u}
-  refine (measureReal_mono (show A ⊆ E from fun ω => high ω)).trans ?_
-  simpa using S.upper X (A := E) (B := univ) (u := u)
-    (measurableSet_le (by fun_prop) (by fun_prop)) (fun _ h => h) (by simp)
+  -- Apply Chernoff at parameter one to the threshold implied by `high`.
+  have inc : A ⊆ {ω | S.c X X / 2 - u ≤ X ω} :=
+    fun ω hw => sub_le_comm.mp (high ω hw)
+  refine (measureReal_mono inc).trans ?_
+  refine (measure_ge_le_exp_mul_mgf _ zero_le_one ((S.normal X).exp_int 1)).trans_eq ?_
+  rw [mgf_eq, ← exp_add]
+  congr 1
+  ring
 
 lemma chernoff_at {a v : ℝ} (a0 : 0 ≤ a) (v0 : 0 < v)
     (var : S.c X X ≤ v) (high : ∀ ω ∈ A, a ≤ X ω) :
     S.P.real A ≤ exp (-a ^ 2 / (2 * v)) := by
-  refine S.chernoff ((a / v) • X) (fun ω hw => ?_)
-  simp only [c_smul_left, c_smul_right, RV.smul_eval]
-  calc
-    _ ≤ a / v * (a / v * v) / 2 - a / v * a := by gcongr; exact high ω hw
-    _ = _ := by field_simp; ring
+  have bound := (S.normal X).subgaussian ((S.variance_eq X).le.trans var)
+  have inc : A ⊆ {ω | a ≤ X ω} := fun ω => high ω
+  refine (measureReal_mono inc).trans ?_
+  simpa only [coe_toNNReal _ v0.le] using bound.measure_ge_le a0
 
 lemma chernoff_abs {a v : ℝ} (a0 : 0 ≤ a) (v0 : 0 < v)
     (var : S.c X X ≤ v) (high : ∀ ω ∈ A, a ≤ |X ω|) :
