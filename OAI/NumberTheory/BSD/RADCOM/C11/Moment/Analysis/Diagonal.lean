@@ -14,6 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TailUI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Boundary
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Cross
 import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Proof
+import OAI.NumberTheory.BSD.RADCOM.C06.Label.Sheet
 
 noncomputable section
 
@@ -153,24 +154,17 @@ private lemma certificate {C : Sheet} [C.Length] [C.Complete]
     {X : C.Ob} {J : Label X.End α} {D : Deg C.Cut (Form v)}
     (base : (D.comap (Subtype.val : Iic X.full → _)).EBase)
     (host : ∀ y, D.Reg y → y ≤ X.full)
-    (score : ∀ Y : Form v, 0 ≤ Y → J.Scored (D.test Y) (fun x => Y.dot (T.s x)))
+    (score : J.Scored (D.test T.a) (fun x => T.a.dot (T.s x)))
+    (eqn : ∀ Y : Form v, ∀ {A}, MeasurableSet A →
+      (D.test Y).deg (J.cut A) = ∫ x in A, Y.dot (T.s x) ∂J.law)
     (l2 : MemLp T.s 2 J.law) :
     CostCert J D T.p T.q
       (fun x => T.p.sq.dot (T.s x)) (fun x => T.q.sq.dot (T.s x))
       (fun x => (T.p.xy T.q).dot (T.s x)) := by
   have lp (Y : Form v) : MemLp (fun x => Y.dot (T.s x)) 2 J.law :=
     l2.continuousLinearMap_comp Y.dot.toContinuousLinearMap
-  have eqn (Y : Form v) {A} (hA : MeasurableSet A) :
-      (D.test Y).deg (J.cut A) = ∫ x in A, Y.dot (T.s x) ∂J.law := by
-    obtain ⟨U,V,u,v,rfl⟩ := Y.exists_sub
-    simp only [Deg.deg_test, map_sub, LinearMap.sub_apply]
-    rw [integral_sub (score _ u).integrable.restrict (score _ v).integrable.restrict,
-      ← (score _ u).eq hA, ← (score _ v).eq hA]
-    rfl
   refine ⟨base, host _, lp _, lp _, lp _, eqn _, eqn _, eqn _, ?_⟩
-  have hs := score _ (add_nonneg T.p.sq_nonneg T.q.sq_nonneg)
-  simp only [map_add, LinearMap.add_apply] at hs
-  exact hs
+  simpa only [Trial.a, map_add, LinearMap.add_apply] using! score
 
 private lemma cross {u : Ultrafilter ℕ}
     {F : ℕ → Type*} [∀ i, RankLat (F i)]
@@ -203,24 +197,27 @@ public theorem outcome [Nonempty α] : T.Outcome E := by
   obtain ⟨k, err, hk, he, net, sharp⟩ := sys.schedule h
   obtain ⟨C, ab, len, complete, X, D, cone, host, _, lim, _, top, _, large⟩ := sys.lifts _ net
   let g := D.comap (Subtype.val : Iic X.full → _)
-  obtain ⟨J, law, score⟩ := large hk
+  obtain ⟨J, law, _, tests, score⟩ := large hk
 
-  -- Total degree and slope law.
+  -- A separating family identifies the vector degree on every event.
+  have int : Integrable T.s J.law := law.symm ▸ h.integrable
+  have eqn (Y : Form v) {A} (hA : MeasurableSet A) :
+      (D.test Y).deg (J.cut A) = ∫ x in A, Y.dot (T.s x) ∂J.law := by
+    have eq (Z : Form v) : (∫ x in A, Z.dot (T.s x) ∂J.law) = Z.dot (∫ x in A, T.s x ∂J.law) :=
+      Z.dot.toContinuousLinearMap.integral_comp_comm int.integrableOn
+    rw [Deg.deg_test, eq]
+    exact congrArg Y.dot (tests.separates _ _ fun Z hz => ((score _ hz).eq hA).trans (eq _))
   have μ0 (Y : Form v) : T.μ Y = 0 := by
-    have pos (U : Form v) (hu : 0 ≤ U) : T.μ U = 0 := by
-      rw [Trial.μ, ← law, ← (score U hu).deg_full]
-      change U.dot (g.deg ⊤) = 0
-      rw [top, map_zero]
-    obtain ⟨U, V, u, v, rfl⟩ := Y.exists_sub
-    simp only [Trial.μ, map_sub, LinearMap.sub_apply]
-    rw [integral_sub (h.int U) (h.int V)]
-    change T.μ U - T.μ V = 0
-    rw [pos U u, pos V v, sub_self]
+    have eq := eqn Y MeasurableSet.univ
+    rw [J.cut_univ, setIntegral_univ, law] at eq
+    rw [Trial.μ, ← eq]
+    change Y.dot (g.deg ⊤) = 0
+    rw [top, map_zero]
   have slope : (g.test T.a).slope = h.law T.a := by
     change ((D.test T.a).comap (Subtype.val : Iic X.full → _)).slope = _
     rw [Deg.slope_comap_Iic (fun _ => host _) (fun _ => rfl)]
     apply SLaw.ext
-    rw [(score _ h.pd.nonneg).slope, law]
+    rw [(score _ tests.a).slope, law]
     rfl
   have fl := lim.test_flow tendsto_const_nhds (.of_forall fun _ => h.pd.nonneg)
   have square : (h.law T.a).Square := slope ▸ fl.fin.slope_square
@@ -237,7 +234,7 @@ public theorem outcome [Nonempty α] : T.Outcome E := by
   -- Apply the cost inequality.
   intro l2
   rw [← law] at l2 ⊢
-  have cert := certificate lim.base host score l2
+  have cert := certificate lim.base host (score _ tests.a) eqn l2
   simpa only [Fintype.sum_unique] using Cost.bound (fun _ : Unit => cert) (cross lim _ _ tight)
 
 end Assay

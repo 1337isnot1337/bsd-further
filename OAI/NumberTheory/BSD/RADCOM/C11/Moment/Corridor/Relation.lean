@@ -85,21 +85,22 @@ theorem collar {c : ℝ} (hc : Collar (S.η (R.P false)) (S.η X) (RP false) c (
   sub hx := by rw [h.patch_a.ker_eq]; exact hc.sub hx
   quot hx := by rw [h.patch_a.ran_eq]; exact hc.quot hx
 
-theorem mean (Z : Form v) (hZ : 0 ≤ Z) : T.μ Z = Z.dot (d.d R.Y) := by
-  obtain ⟨J, hJ, hJ'⟩ := h.decoration.large
-  have eq := (hJ' _ hZ).eq MeasurableSet.univ
+theorem mean : T.μ T.b = T.b.dot (d.d R.Y) := by
+  obtain ⟨J, hJ, _, tests, score⟩ := h.decoration.large
+  have eq := (score _ tests.b).eq MeasurableSet.univ
   rw [J.cut_univ, MeasureTheory.setIntegral_univ, hJ] at eq
   exact eq.symm
 
-private theorem call {x} (hx : d.Reg X x) (Z : Form v) (hZ : 0 ≤ Z) (r t : ℝ) (hr : r ≤ Z.dot τ)
+private theorem call {x} (hx : d.Reg X x) (Z : Form v)
+    (test : ∀ {P}, T.Tests P → P Z) (r t : ℝ) (hr : r ≤ Z.dot τ)
     : let u := x ⊓ Lace.ker (S.η R.Y) (S.η X) Γ
       let w := x ⊔ Lace.ran (S.η R.Y) (S.η X) Γ
       Z.dot (d.deg X x - d.deg X u - d.deg X w) + r - t * (len x - len u + (T.rank - len w))
         ≤ T.call Z t := by
-  have hp := h.patch _ hZ
+  obtain ⟨_, hJ, _, tests, score⟩ := h.decoration.large
+  have hp := h.patch _ (tests.nonneg _ (test tests))
   obtain ⟨y, hy, hle, hlen⟩ := Lace.transport hp.law h.ok_y hp.ok (hp.reg false) hx
-  obtain ⟨_, hJ, hJ'⟩ := h.decoration.large
-  have bound := (hJ' _ hZ).bound hy t
+  have bound := (score _ (test tests)).bound hy t
   rw [hJ, Deg.score, hlen, h.length] at bound
   dsimp only
   rw [map_sub, map_sub]
@@ -132,13 +133,13 @@ theorem fixed
   · rw [← h.rank]
     exact collar_mul hK ((h.collar hc).quot hw le_sup_right)
   · intro t
-    have e := h.call hx _ h.valid.pd.nonneg 0 t h.out_a
+    have e := h.call hx _ (fun h => h.a) 0 t h.out_a
     dsimp only at e
     rw [add_zero] at e
     exact e
   · intro t
-    rw [h.mean _ h.pd_b.nonneg]
-    exact h.call hx _ h.pd_b.nonneg _ t h.out_b
+    rw [h.mean]
+    exact h.call hx _ (fun h => h.b) _ t h.out_b
 
 theorem clear (hc : Collar (S.η (R.P false)) (S.η X) (RP false) 0 ((d.test T.a).D X))
     : Lace.Clear (S.η R.Y) (S.η X) Γ := by
@@ -177,15 +178,15 @@ theorem large
   have hG := h.clear hc
   obtain ⟨f, hf, hi, hg⟩ := hG.exists_iso
   obtain ⟨hY, hX⟩ := h.equal hG
-  obtain ⟨J, hJ, hJ'⟩ := h.decoration.large
-  refine ⟨_, (J.law_push_iso hf hi).trans hJ, fun Z hZ => ?_⟩
-  have hp := h.patch _ hZ
+  obtain ⟨J, hJ, P, tests, score⟩ := h.decoration.large
+  refine ⟨_, (J.law_push_iso hf hi).trans hJ, P, tests, fun Z hz => ?_⟩
+  have hp := h.patch _ (tests.nonneg _ hz)
   have hr : (d.test Z).Rational R.Y X f := ⟨h.ok_y, hp.ok, hf, hg ▸ hp.reg false⟩
   have hf' : (d.test Z).Isom R.Y X f := by
     refine (hr.integral_of_le hp.law ?_).isom hp.law hi ?_
     · rw [Chart.d_test, Chart.deg_test, hg, hY]
     · rw [Chart.d_test, Chart.d_test, ← hY, ← hX]
-  exact Label.Scored.corr (hJ' _ hZ) hp.law hp.law (hf'.toMatch hp.law) (J.push_iso hf hi)
+  exact Label.Scored.corr (score _ hz) hp.law hp.law (hf'.toMatch hp.law) (J.push_iso hf hi)
 
 end Patched
 end Ribbon
