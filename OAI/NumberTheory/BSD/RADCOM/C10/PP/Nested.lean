@@ -131,17 +131,14 @@ theorem raise_fresh (A : HMat K) (f : I ↪ K) (V : QMat I K)
   refine ⟨T, by
       unfold T
       simp only [qmat_simp, QMat.mul_assoc_of_eq hda, hv]; norm_num, hp', ?_⟩
-  rw [← he, (fam T).after_eq ha hp', (fam D).after_eq hxp hp, hi]
-  have he' : QMat.select f * A.mat * (fam T).mat = (3/5 : ℝ) • (X.mat * (fam D).mat) := by
-    change QMat.select f * A.mat * T = (3/5 : ℝ) • (X.mat * D)
+  have he' : QMat.select f * (A.mat * (fam T).mat) = (3/5 : ℝ) • (X.mat * (fam D).mat) := by
+    change QMat.select f * (A.mat * T) = (3/5 : ℝ) • (X.mat * D)
     unfold T
-    simp only [qmat_simp, QMat.mul_assoc, hf, hd, QMat.mul_assoc3_of_eq hx0]
-  have he'a : (fam T).mat.adj * (A.mat * (QMat.select f).adj) =
-      (3/5 : ℝ) • ((fam D).mat.adj * X.mat) := by
-    simpa [qmat_simp, QMat.mul_assoc] using congrArg QMat.adj he'
+    simp only [qmat_simp, hf, hd, QMat.mul_assoc3_of_eq hx0]
+  rw [← he, (fam T).after_eq ha hp', (fam D).after_eq hxp hp, hi, HMat.add_select, hx,
+    HMat.select, ← HMat.push_mul, he']
   apply HMat.ext
-  have hx' : QMat.select f * (A.mat * (QMat.select f).adj) = X.mat := by rwa [← QMat.mul_assoc]
-  simp only [qmat_simp, QMat.mul_assoc, hx', QMat.mul_assoc3_of_eq he', he'a]
+  simp only [qmat_simp]
   module
 
 /-- Pad a weighing context and then add hidden pins. -/
