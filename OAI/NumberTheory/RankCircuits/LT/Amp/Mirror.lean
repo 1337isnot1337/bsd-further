@@ -66,10 +66,12 @@ lemma mirror_push (A : Amp X) (p : X → Y) : (A.push p).mirror = A.mirror.push 
 
 lemma mirror_prod (A : Amp X) (B : Amp Y) :
     (A.prod B).mirror = A.mirror.prod B.mirror := by
-  apply ext_prod; intro f g hf hg
-  rw [prod_apply_mul _ _ hf hg,mirror_apply _ hf,mirror_apply _ hg,
+  ext f hf
+  rw [mirror_apply _ hf, prod_apply _ _ (by fun_prop), prod_apply _ _ hf,
     mirror_apply _ (by fun_prop)]
-  simp only [star_mul']
-  exact (congrArg star (prod_apply_mul A B hf.star hg.star)).trans (star_mul' ..)
+  apply congrArg star
+  apply congrArg A
+  funext x
+  rw [mirror_apply _ (by fun_prop), star_star]
 
 end OAI.NumberTheory.RankCircuits.LT.Amp
