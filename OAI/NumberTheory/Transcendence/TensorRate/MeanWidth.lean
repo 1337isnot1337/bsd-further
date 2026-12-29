@@ -58,11 +58,6 @@ def sphereSupport (S : Finset E) (hS : S.Nonempty) : C(sphere (0 : E) 1, ℝ) wh
   continuous_toFun :=
     Continuous.finset_sup'_apply hS (fun _ _ ↦ continuous_subtype_val.inner continuous_const)
 
-theorem sphereSupport_add [DecidableEq E] (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
-    : sphereSupport (S + T) (hS.add hT) = sphereSupport S hS + sphereSupport T hT := by
-  ext u
-  exact support_add S T hS hT u
-
 theorem support_smul_direction (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 ≤ a)
     : support S hS (a • u) = a * support S hS u := by
   unfold support
