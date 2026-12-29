@@ -65,9 +65,6 @@ lemma act_shift : g.act (shift x t) = shift (g.act x) t :=
 lemma act_chord (r : I) : g.act (chord x x' r) = chord (g.act x) (g.act x') r :=
   g.isometry_act.map_chord ..
 
-lemma act_halfChord : g.act (halfChord x x') = halfChord (g.act x) (g.act x') :=
-  g.act_chord ..
-
 lemma act_dil [Conical G] : g.act (dil t x) = dil t (g.act x) :=
   g.isometry_act.map_dil g.act_zero x t
 
