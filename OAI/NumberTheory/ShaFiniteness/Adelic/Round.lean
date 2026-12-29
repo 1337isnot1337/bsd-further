@@ -30,10 +30,6 @@ theorem modulus_deg (S : Finset Nat.Primes) :
     (modulus (K := K) S).deg = ∑ p ∈ S, log p.val := by
   simp [modulus]
 
-theorem modulus_arch (S : Finset Nat.Primes) (σ : Arch K) :
-    modulus S (.arch σ) = 0 := by
-  simp [modulus, prin_apply]
-
 theorem modulus_fin (S : Finset Nat.Primes) {p : Nat.Primes} (e : FinEmb K p) :
     modulus S (.fin ⟨p, e⟩) = if p ∈ S then log p.val else 0 := by
   simp only [modulus, Divisor.sum_apply, Divisor.sub_apply, arch_fin, prin_apply,
