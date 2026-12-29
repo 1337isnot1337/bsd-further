@@ -97,7 +97,7 @@ lemma Fine.fleck [Canvas] [NumberField L] (h : Fine L N w G)
   obtain ⟨A,ha⟩ := this
   have hn : A ≠ 0 := fun e => pow_ne_zero p.val h.mark.ne (by rw [← ha,e,map_zero])
   rw [← ha]
-  refine origin_fleck p.prop.ne_zero hn ?_
+  refine origin_fleck hn ?_
   obtain ⟨f,_,e,hf⟩ := h.witness
   let y : fiber N L := ⟨f,hf.mem⟩
   let j := qxp.toRingHom.comp (fiber N L).subtype
@@ -106,11 +106,9 @@ lemma Fine.fleck [Canvas] [NumberField L] (h : Fine L N w G)
   intro P hP hs
   obtain ⟨z,nz,hz,hz'⟩ := Canvas.horizontal hN hL
     (apartVal port_inj hP fr) (fun _ hc => constant_apart hP hs hc) y hf
-  have ny : y ≠ 0 := fun e => hf.ne (congrArg Subtype.val e)
   change j (_⁻¹) ∈ apart _ hP at hz'
   rw [map_inv₀] at hz'
-  refine cavity_apart port_inj hP (fr z) hz hz'
-    ((map_ne_zero j).mpr (div_ne_zero ny (pow_ne_zero _ nz))) ?_
+  refine dvd_multiplicity_of_apart port_inj hP hn (fr z) hz hz' ?_
   rw [← map_pow, ← map_mul, div_mul_cancel₀ _ (pow_ne_zero _ nz),
     port, RingHom.comp_apply, ha, map_pow, ← e]
   rfl
