@@ -80,7 +80,7 @@ theorem card_float
     have supplied : 0 < g.seed.eval f + ∑ s ∈ range t, (g.arrivals (D s) i).eval f := by
       rw [← g.balance]
       exact add_pos_of_pos_of_nonneg pos (sum_nonneg fun s _ => spent s)
-    rw [show g.seed.eval f = 0 from if_neg notSeed, zero_add] at supplied
+    rw [show g.seed.eval f = 0 from ite_eq_right notSeed, zero_add] at supplied
     exact supplied
   refine (card_le_card sub).trans ((card_insert_le ..).trans ?_)
   rw [add_comm 1]
