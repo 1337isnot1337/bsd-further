@@ -165,8 +165,9 @@ lemma Square.tailReal_antitone (ha : a.Square) : Antitone a.tailReal := by
   rw [← toReal_tail, ← toReal_tail]
   exact ENNReal.toReal_mono (ha.tail_ne_top _) (a.tail_antitone h)
 
-lemma Square.tendsto_tailReal (_ha : a.Square) : Tendsto a.tailReal atTop (𝓝 0) :=
-  tendsto_integral_Ioi_zero (f := a.fee) (μ := volume) tendsto_id
+lemma Square.tendsto_tailReal (ha : a.Square) : Tendsto a.tailReal atTop (𝓝 0) := by
+  let _ := ha -- Preserve the named argument for callers.
+  exact tendsto_integral_Ioi_zero (f := a.fee) (μ := volume) tendsto_id
 
 /-- Truncated half mean square (in fee coordinates). -/
 def head (a : SLaw) (r : ℝ) := ∫ t in Ioc 0 r, a.fee t
