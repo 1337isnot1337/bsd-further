@@ -125,10 +125,6 @@ lemma pinWindows_empty : s.pinWindows P c r = 1 := by
   rw [pinWindows, Finset.univ_eq_empty, Finset.ten_empty]
 
 omit [s.PlugLaw] in
-lemma pinBetween_empty : s.pinBetween P c r r' = 1 := by
-  rw [pinBetween, Finset.univ_eq_empty, Finset.ten_empty]
-
-omit [s.PlugLaw] in
 lemma plate_empty : s.plate P c = 1 := s.pinWindows_empty P c 1
 
 end
