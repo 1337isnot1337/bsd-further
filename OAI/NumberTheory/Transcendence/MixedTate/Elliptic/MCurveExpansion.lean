@@ -162,10 +162,7 @@ lemma bounded_iff (hs : HasExpansion N f s) :
     by_contra! hneg
     have ht := tendsto_norm_atTop_iff_cobounded.mpr
       (hs.tendsto_iff.mpr (tendsto_cobounded_of_meromorphicOrderAt_neg hneg))
-    obtain ⟨B, hB⟩ := (Asymptotics.isBigO_one_iff ℝ).mp h
-    change ∀ᶠ z in atImInfty, ‖f z‖ ≤ B at hB
-    obtain ⟨_, h₁, h₂⟩ := (hB.and (ht.eventually (eventually_gt_atTop B))).exists
-    exact h₂.not_ge h₁
+    exact not_isBoundedUnder_of_tendsto_atTop ht h.isBoundedUnder_le
   · intro h
     obtain ⟨c, hc⟩ := tendsto_nhds_of_meromorphicOrderAt_nonneg hs.atZero.meromorphicAt h
     exact (hs.tendsto_iff.mpr hc).isBigO_one ℝ
@@ -238,32 +235,41 @@ def Period (N : ℕ) (f : ℍ → ℂ) : Prop := Periodic (f ∘ ofComplex) ((N 
 variable [NeZero N]
 open scoped Manifold
 
-lemma cusp_diff (hp : Period N f) (hd : MDiff f) :
-    DifferentiableOn ℂ (cuspFunction N f) (punctured 1) := by
-  intro z hz
-  apply DifferentiableAt.differentiableWithinAt
-  rw [← Periodic.qParam_right_inv (level_pos N).ne' hz.1]
-  refine Periodic.differentiableAt_cuspFunction (level_pos N).ne' hp ?_
-  exact UpperHalfPlane.mdifferentiableAt_iff.mp (hd ⟨_, Periodic.im_invQParam_pos_of_norm_lt_one
-    (level_pos N) hz.2 hz.1⟩)
+/-- Clear the pole to use the bounded q-expansion on the whole upper half-plane. -/
+private lemma Slow.hasSum (hf : Slow f) (hp : Period N f) (hd : MDiff f) :
+    ∃ s : ℂ⸨X⸩, ∀ z : ℍ, HasSumAt s (q N z) (f z) := by
+  obtain ⟨n, hn⟩ := hf
+  let g := f * q N ^ (N * n)
+  have hb : IsBoundedAtImInfty g := by
+    have eq : q N ^ N = q 1 := funext (q_pow N)
+    unfold g
+    rwa [pow_mul, eq]
+  have hq : Period N (q N) := by
+    apply UpperHalfPlane.periodic_comp_ofComplex
+    intro z
+    rw [q, q, coe_vadd, Periodic.qParam, Periodic.qParam, mul_add, add_div,
+      mul_div_cancel_right₀ _ (Complex.ofReal_ne_zero.mpr (level_pos N).ne'),
+      Complex.exp_add, Complex.exp_two_pi_mul_I, one_mul]
+  have hg : Period N g := fun z => congrArg₂ (· * ·) (hp z)
+    (congrArg (· ^ (N * n)) (hq z))
+  have hdg : MDiff g := hd.mul ((Periodic.differentiable_qParam.mdifferentiable.comp
+    mdifferentiable_coe).pow _)
+  refine ⟨(qExpansion N g : ℂ⸨X⸩) * HahnSeries.single (-((N * n : ℕ) : ℤ)) 1, fun z => ?_⟩
+  have ht : HasSumAt (qExpansion N g) (q N z) (g z) :=
+    (hasSumAt_coe _).mpr (hasSum_qExpansion (level_pos N) hg hdg hb z)
+  simpa only [g, Pi.mul_apply, Pi.pow_apply, one_mul, zpow_neg, zpow_natCast,
+      mul_inv_cancel_right₀ (pow_ne_zero (N * n) (q_ne N z))] using
+    ht.mul (HasSumAt.single (-((N * n : ℕ) : ℤ)) 1) (q_ne N z)
 
 lemma HasExpansion.hasSum (hs : HasExpansion N f s) (hp : Period N f) (hd : MDiff f)
     (z : ℍ) : HasSumAt s (q N z) (f z) := by
-  rw [← eq_cuspFunction z (level_pos N).ne' hp]
-  exact hs.atZero.represents (cusp_diff hp hd) (q_ne N z) (q_mem N z).2
+  obtain ⟨t, ht⟩ := hs.expands.slow.hasSum hp hd
+  rw [hs.unique (t := t) (Eventually.of_forall ht)]
+  exact ht z
 
 lemma Slow.expands (hf : Slow f) (hp : Period N f) (hd : MDiff f) : Expands N f := by
-  obtain ⟨n, hn⟩ := hf
-  obtain ⟨C, hC⟩ := (Asymptotics.isBigO_one_iff ℝ).mp hn
-  have h : ∀ᶠ z in atImInfty, ‖q N z‖ ^ (N * n) * ‖f z‖ ≤ C := by
-    change ∀ᶠ z in atImInfty, ‖f z * q 1 z ^ n‖ ≤ C at hC
-    filter_upwards [hC] with z hz
-    rwa [← norm_pow, pow_mul, q_pow, mul_comm, ← norm_mul]
-  obtain ⟨s, hs⟩ := exists_represents_of_moderate zero_lt_one (cusp_diff hp hd) _ _
-    (transfer_disk (P := fun x y => ‖x‖ ^ (N * n) * ‖y‖ ≤ C) h)
-  refine ⟨s, Eventually.of_forall fun z => ?_⟩
-  rw [← eq_cuspFunction z (level_pos N).ne' hp]
-  exact hs (q_ne N z) (q_mem N z).2
+  obtain ⟨s, hs⟩ := hf.hasSum hp hd
+  exact ⟨s, Eventually.of_forall hs⟩
 
 lemma hasExpansion_qExpansion (hp : Period N f) (hd : MDiff f) (hb : IsBoundedAtImInfty f) :
     HasExpansion N f (qExpansion N f) :=
