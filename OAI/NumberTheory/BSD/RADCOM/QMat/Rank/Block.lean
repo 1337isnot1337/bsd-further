@@ -146,16 +146,6 @@ section Disjoint
 
 variable {A : QMat κ ι} {B : QMat κ η}
 
-theorem disjoint_colSpace_iff_split :
-    Disjoint A.colSpace B.colSpace ↔ ∃ T : QMat κ κ, T * A = A ∧ T * B = 0 := by
-  rw [← disjoint_rowSpace_adj_adj, disjoint_rowSpace_iff_split]
-  -- If right multiplication by T fixes A.adj and kills B.adj, use T.adj on the left.
-  apply adjLinearEquiv.toEquiv.exists_congr
-  intro T
-  change _ ↔ T.adj * A = A ∧ T.adj * B = 0
-  rw [← adj_eq_iff (A := A.adj * T), ← adj_eq_iff (A := B.adj * T),
-    adj_mul, adj_mul, adj_adj, adj_adj, adj_zero]
-
 variable {C : QMat κ ι}
 
 theorem rowLE_add_left (h : Disjoint A.colSpace C.colSpace) : A.RowLE (A + C) := by
