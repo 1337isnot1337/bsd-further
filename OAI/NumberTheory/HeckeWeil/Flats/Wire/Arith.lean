@@ -19,26 +19,23 @@ variable {σ α : Type} {D : Deck σ} {x y : σ → ℕ} {k l n : ℕ}
 namespace Cost
 variable [Finite σ]
 
-/-- Scan prefixes of x, computing f for each. -/
+/-- Compute f on x by restoring one low bit at a time, starting at zero. -/
 lemma bitloop [Bus α] (x : σ → ℕ) (f : σ → ℕ → α)
     (start : Cost D (fun s => f s 0) k)
     (step : ∀ i : ℕ, Cost (D.add (fun s => f s (x s / 2 ^ i / 2)))
       (fun s => f s (x s / 2 ^ i)) l) :
     Cost D (fun s => f s (x s)) (k + span x * l) := by
-  -- After j steps the prefix omits the last span x - j bits.
-  let state (s : σ) (j : Fin (span x + 1)) := f s (x s / 2 ^ (span x - j.val))
-  have init : Cost D (fun s => state s 0) k := by
-    apply start.congr
-    intro s
-    simp [state, Nat.div_eq_of_lt (span_lt x s)]
-  have scan : Cost D state (k + ∑ _ : Fin (span x), l) := by
-    apply Cost.loop state (ks := fun _ => l) init
-    intro j
-    have last : span x - j.val = span x - (j.val + 1) + 1 := by omega
-    simp only [state, Fin.val_castSucc, Fin.val_succ, last, pow_succ,
-      ← Nat.div_div_eq_div_mul]
-    exact step _
-  simpa [state] using scan.eval (Fin.last (span x))
+  -- Restore the i missing low bits at a cost of at most i * l.
+  have finish (i c : ℕ) (h : Cost D (fun s => f s (x s / 2 ^ i)) c) :
+      Cost D (fun s => f s (x s)) (c + i * l) := by
+    induction i generalizing c with
+    | zero => simpa using h
+    | succ i ih =>
+      simp only [pow_succ, ← Nat.div_div_eq_div_mul] at h
+      rw [Nat.succ_mul, add_comm (i * l), ← add_assoc]
+      exact ih _ (h.bind (step i))
+  apply finish (span x) k
+  exact start.congr fun s => by rw [Nat.div_eq_of_lt (span_lt x s)]
 
 omit [Finite σ] in
 private lemma mul_rec (a b : ℕ) :
