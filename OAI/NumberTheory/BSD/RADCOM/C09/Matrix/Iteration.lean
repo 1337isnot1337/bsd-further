@@ -168,58 +168,35 @@ theorem transfer_mul (f : L → J) (x : QCol (J ⊕ K)) :
     transfer K f * x = (sprMap f * x.top).vcat x.bot := by
   unfold transfer; hblock
 
-omit [Finite J] [Finite L] in
-theorem amp_cut (f : L → J) (j : J) (i) :
-    amplitude (cutFiber f j) i = amplitude f i.val := by
-  simp [amplitude]
-
-omit [Finite J] in
-theorem leaf_fiber (f : L → J) (j : J) (l) :
-    leaf {l // f l = j} (fiberSize f j : ℝ)⁻¹ l () = (amplitude f j : ℍ) := by
-  simp [leaf, amplitude, Real.sqrt_inv, ← Quaternion.coe_mul_eq_smul]
-
-private theorem split_lr (f : L → J) (D : HMat (J ⊕ K)) (j : J) :
-    ((expandMat a f D).select (fiberEquiv K f j)).lr =
-      expandMat a (cutFiber f j) (tailMat D j) := by
-  apply HMat.ext_apply
-  rintro (_|_) (_|_) <;>
-    simp [fiberEquiv, expandMat_inl_inl, expandMat_inl_inr, expandMat_inr_inl,
-      expandMat_inr_inr, QMat.one_apply, tailMat_apply, oneEquiv, amp_cut, Subtype.ext_iff]
-
-private theorem split_ur (f : L → J) (D : HMat (J ⊕ K)) (j : J) :
-    ((expandMat a f D).select (fiberEquiv K f j)).ur.adj =
-      (transfer K (cutFiber f j) * wire D j) *
-        (leaf {l // f l = j} (fiberSize f j : ℝ)⁻¹).adj := by
-  apply QMat.ext
-  rintro (i|k) l
-  · have h : l.val ≠ i.val := fun e => i.property (e ▸ l.property)
-    simp [fiberEquiv, HMat.star_apply, expandMat_inl_inl, l.property, transfer_mul,
-      QMat.col_mul_row_apply, sprMap_mul_apply, leaf_fiber, wire_apply, oneEquiv,
-      amp_cut, QMat.one_apply, Ne.symm i.property, h]
-    rw [Quaternion.mul_coe_eq_smul, smul_smul, mul_comm]
-  · simp [fiberEquiv, HMat.star_apply, expandMat_inr_inl, l.property, transfer_mul,
-      QMat.col_mul_row_apply, leaf_fiber, wire_apply, oneEquiv]
-    rw [Quaternion.mul_coe_eq_smul]
-
-private theorem split_ul (f : L → J) (D : HMat (J ⊕ K)) (j : J) :
-    ((expandMat a f D).select (fiberEquiv K f j)).ul =
-      (a : ℝ)⁻¹ • 1 + (pivot D j - 1) •
-        (leaf {l // f l = j} (fiberSize f j : ℝ)⁻¹).cov := by
-  apply HMat.ext_apply
-  intro l l'
-  simp [fiberEquiv, expandMat_inl_inl, l.property, l'.property, QMat.one_apply,
-    Subtype.ext_iff, pivot_apply, QMat.col_mul_row_apply, leaf_fiber]
-  rw [← Quaternion.coe_mul_eq_smul, ← Quaternion.mul_coe_eq_smul]
-  simp
-
 theorem split (f : L → J) (D : HMat (J ⊕ K)) (j : J) :
     ((expandMat a f D).select (fiberEquiv K f j)).select (Equiv.sumComm ..) =
       foam a (expandMat a (cutFiber f j) (tailMat D j))
         (transfer K (cutFiber f j) * wire D j)
         (leaf {l // f l = j} (fiberSize f j : ℝ)⁻¹) (pivot D j - 1) := by
-  rw [← HMat.block_parts ((expandMat a f D).select _), HMat.select_sumComm_block,
-    split_lr, split_ul, split_ur]
-  rfl
+  have leaf_fiber (l) : leaf {l // f l = j} (fiberSize f j : ℝ)⁻¹ l () = (amplitude f j : ℍ) := by
+    simp [leaf, amplitude, Real.sqrt_inv, ← Quaternion.coe_mul_eq_smul]
+  rw [← HMat.block_parts ((expandMat a f D).select _), HMat.select_sumComm_block, foam]
+  congr 1
+  · apply HMat.ext_apply
+    rintro (_|_) (_|_) <;>
+      simp [fiberEquiv, expandMat_inl_inl, expandMat_inl_inr, expandMat_inr_inl,
+        expandMat_inr_inr, QMat.one_apply, tailMat_apply, oneEquiv, amplitude, Subtype.ext_iff]
+  · apply QMat.ext
+    rintro (i|k) l
+    · have h : l.val ≠ i.val := fun e => i.property (e ▸ l.property)
+      simp [fiberEquiv, HMat.star_apply, expandMat_inl_inl, l.property, transfer_mul,
+        QMat.col_mul_row_apply, sprMap_mul_apply, leaf_fiber, wire_apply, oneEquiv,
+        amplitude, -Quaternion.coe_inv, QMat.one_apply, Ne.symm i.property, h]
+      rw [Quaternion.mul_coe_eq_smul, smul_smul, mul_comm]
+    · simp [fiberEquiv, HMat.star_apply, expandMat_inr_inl, l.property, transfer_mul,
+        QMat.col_mul_row_apply, leaf_fiber, wire_apply, oneEquiv]
+      rw [Quaternion.mul_coe_eq_smul]
+  · apply HMat.ext_apply
+    intro l l'
+    simp [fiberEquiv, expandMat_inl_inl, l.property, l'.property, QMat.one_apply,
+      Subtype.ext_iff, pivot_apply, QMat.col_mul_row_apply, leaf_fiber]
+    rw [← Quaternion.coe_mul_eq_smul, ← Quaternion.mul_coe_eq_smul]
+    simp
 
 end Foam
 
