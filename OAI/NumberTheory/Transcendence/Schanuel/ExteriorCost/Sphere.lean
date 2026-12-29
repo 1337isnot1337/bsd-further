@@ -103,9 +103,18 @@ private theorem hemisphere_eq
         = ∫ x in {x : Sph | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂ν)
     : μ.restrict {x : Sph | 0 < ⟪(x:E), w⟫} = ν.restrict {x : Sph | 0 < ⟪(x:E), w⟫} := by
   let d (x : Sph) := ENNReal.ofReal (max 0 ⟪(x:E), w⟫)
-  let chart (x : Sph) := ⟪(x:E), w⟫⁻¹ • (x : E)
+  -- Outside the hemisphere the weight vanishes, so extend the chart by the identity.
+  -- The radial factor is now positive everywhere and the chart is injective.
+  let chart (x : Sph) := (if 0 < ⟪(x:E), w⟫ then ⟪(x:E), w⟫⁻¹ else 1) • (x : E)
   have hd : Measurable d := by unfold d; fun_prop
-  have hc : Measurable chart := by unfold chart; fun_prop
+  have hc : Measurable chart :=
+    (Measurable.ite (measurableSet_lt measurable_const (by fun_prop))
+      (by fun_prop) measurable_const).smul measurable_subtype_coe
+  have recover (x : Sph) : NormedSpace.normalize (chart x) = (x : E) := by
+    unfold chart
+    rw [NormedSpace.normalize_smul_of_pos (by split <;> positivity)]
+    exact NormedSpace.normalize_eq_self_of_norm_eq_one (by simp)
+  have emb := hc.measurableEmbedding fun x y e => Subtype.ext (by rw [← recover x, e, recover])
   have pos (x : Sph) : d x ≠ 0 ↔ 0 < ⟪(x:E), w⟫ := by simp [d, ENNReal.ofReal_eq_zero]
   have fin (ρ : Measure Sph) [IsFiniteMeasure ρ] : IsFiniteMeasure (ρ.withDensity d) := by
     have : IsLocallyFiniteMeasure (ρ.withDensity d) :=
@@ -119,9 +128,10 @@ private theorem hemisphere_eq
           {x : Sph | ⟪(x:E), z - a • w⟫ ≤ 0} := by
       apply (ae_withDensity_iff hd).2
       refine ae_of_all _ fun x hx => propext ?_
-      change ⟪⟪(x:E), w⟫⁻¹ • (x:E), z⟫ ≤ a ↔ ⟪(x:E), z - a • w⟫ ≤ 0
-      rw [real_inner_smul_left, inner_sub_right, real_inner_smul_right, sub_nonpos,
-        inv_mul_le_iff₀' ((pos x).mp hx)]
+      change ⟪chart x, z⟫ ≤ a ↔ ⟪(x:E), z - a • w⟫ ≤ 0
+      unfold chart
+      rw [ite_eq_left ((pos x).mp hx), real_inner_smul_left, inner_sub_right,
+        real_inner_smul_right, sub_nonpos, inv_mul_le_iff₀' ((pos x).mp hx)]
     rw [Measure.map_apply (hc.inner_const (𝕜 := ℝ) (c := z)) measurableSet_Iic]
     change ρ.withDensity d {x | ⟪chart x, z⟫ ≤ a} = _
     rw [measure_congr hs, withDensity_apply _ (measurableSet_le (by fun_prop) measurable_const)]
@@ -130,7 +140,8 @@ private theorem hemisphere_eq
       (integrable_sphere (by fun_prop)) (ae_of_all _ fun _ => le_max_left _ _)).symm
   let := fin μ
   let := fin ν
-  have push : (μ.withDensity d).map chart = (ν.withDensity d).map chart := by
+  have eq : μ.withDensity d = ν.withDensity d := by
+    apply emb.map_injective
     apply Measure.ext_of_charFun
     funext z
     rw [charFun_map_eq_charFun_map_inner_one hc.aemeasurable,
@@ -139,24 +150,6 @@ private theorem hemisphere_eq
     apply Measure.ext_of_Iic
     intro a
     rw [law, law, h]
-  -- Radial normalization inverts the chart wherever the weight is positive.
-  have hn : Measurable (NormedSpace.normalize : E → E) := by
-    unfold NormedSpace.normalize
-    fun_prop
-  have recover (ρ : Measure Sph)
-      : ((ρ.withDensity d).map chart).map NormedSpace.normalize =
-        (ρ.withDensity d).map Subtype.val := by
-    rw [Measure.map_map hn hc]
-    apply Measure.map_congr
-    apply (ae_withDensity_iff hd).2
-    refine ae_of_all _ fun x hx => ?_
-    change NormedSpace.normalize (⟪(x : E), w⟫⁻¹ • (x : E)) = (x : E)
-    rw [NormedSpace.normalize_smul_of_pos (inv_pos.mpr ((pos x).mp hx))]
-    exact NormedSpace.normalize_eq_self_of_norm_eq_one (by simp)
-  have eq : μ.withDensity d = ν.withDensity d := by
-    apply (MeasurableEmbedding.subtype_coe (Metric.isClosed_sphere (x := (0 : E))
-      (ε := 1)).measurableSet).map_injective
-    rw [← recover μ, push, recover]
   have undo (ρ : Measure Sph)
       : ((ρ.withDensity d).restrict {x : Sph | 0 < ⟪(x:E), w⟫}).withDensity (fun x => (d x)⁻¹)
         = ρ.restrict {x : Sph | 0 < ⟪(x:E), w⟫} := by
