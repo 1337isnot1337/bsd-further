@@ -21,51 +21,7 @@ For the universal property see `Desk.Joint.glue`.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
-variable {I I' I₁ I₂ : Type}
-
-namespace PinEmb
-
-variable [Finite I] {P : Pins I} {P' : Pins I'}
-
-/-- Verify column compatibility on one part of a pin list. -/
-theorem compat_part
-    {R : Pins I₁} [Finite I₁]
-    (r : PinEmb R P) (r' : PinEmb R P')
-    {g : I ↪ I'} {k : P.J ↪ P'.J} (ha : r.anc.trans g = r'.anc) (hp : r.pin.trans k = r'.pin)
-    (i j)
-    : (P'.mat * (QMat.select k).adj) i (r.pin j) = ((QMat.select g).adj * P.mat) i (r.pin j) := by
-  rw [← QMat.mul_adj_select_apply, ← QMat.mul_adj_select_apply, QMat.mul_assoc, QMat.mul_assoc,
-    r.compat, ← QMat.mul_assoc _ _ R.mat, ← QMat.adj_mul, ← QMat.adj_mul, QMat.select_mul,
-    QMat.select_mul]
-  change (P'.mat * (QMat.select (r.pin.trans k)).adj) i j
-    = ((QMat.select (r.anc.trans g)).adj * R.mat) i j
-  rw [ha, hp, r'.compat]
-
-variable [Finite I₁] [Finite I₂] {L : Pins I₁} {R : Pins I₂}
-
-/--
-Combine two pin embeddings following a partition of pins (not
-necessarily of anchors).
--/
-def glue
-    (l : PinEmb L P) (r : PinEmb R P) (h : Split l.pin r.pin)
-    (l' : PinEmb L P') (r' : PinEmb R P') (hs : Sep l'.pin r'.pin)
-    (g : I ↪ I') (hl : l.anc.trans g = l'.anc) (hr : r.anc.trans g = r'.anc)
-    : PinEmb P P' where
-  anc := g
-  pin := h.glue _ _ hs
-  compat :=
-    QMat.ext fun i j => by
-      induction j using h.eliminate with
-      | left => exact compat_part l l' hl (by ext j; exact h.glue_left _ _ hs j) _ _
-      | right => exact compat_part r r' hr (by ext j; exact h.glue_right _ _ hs j) _ _
-
-variable
-  (l : PinEmb L P) (r : PinEmb R P) (h : Split l.pin r.pin)
-  (l' : PinEmb L P') (r' : PinEmb R P') (hs : Sep l'.pin r'.pin)
-  (g : I ↪ I') (hl : l.anc.trans g = l'.anc) (hr : r.anc.trans g = r'.anc)
-
-end PinEmb
+variable {I I' : Type}
 
 theorem Atom.Clean.sep {B : Atom I} (h : B.Clean) (d : Desk) : Sep (pinTint d.paint) B.tint :=
   fun _ _ => Ne.symm (h _ _)
