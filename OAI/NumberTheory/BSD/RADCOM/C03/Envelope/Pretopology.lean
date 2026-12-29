@@ -262,17 +262,27 @@ def seed : Seed P T.Sieve where
 
 theorem map_top (f : Hom A X) : T.seed.map f ⊤ = T.image f := T.push_top _
 
+/-- An arrow into the direct image of a cut lifts into the cut after a cover. -/
+theorem lift_image {f : Hom A X} {g : Hom B X} {V : T.Sieve B}
+    (h : T.image f ≤ T.seed.map g V) :
+    ∃ (D : O) (e : Hom D A) (q : Hom D B),
+      T.Cover e ∧ T.image q ≤ V ∧ P.comp f e = P.comp g q := by
+  obtain ⟨_, v, rfl⟩ := T.represent V
+  change T.image f ≤ T.push g _ at h
+  rw [T.push_image] at h
+  obtain ⟨D, e, k, he, eq⟩ := (T.image_le ..).mp h
+  exact ⟨D, e, P.comp v k, he, T.image_comp_le v k, eq.trans (P.comp_assoc ..)⟩
+
 theorem seed_weakPB : T.seed.WeakPB := by
   intro A B C f g U V H
   obtain ⟨_, u, rfl⟩ := T.represent U
-  obtain ⟨_, v, rfl⟩ := T.represent V
-  change T.push f _ ≤ T.push g _ at H
-  rw [T.push_image, T.push_image] at H
-  obtain ⟨D, e, h, he, eq⟩ := (T.image_le ..).mp H
-  refine ⟨D, P.comp u e, P.comp v h, ⊤, ?_⟩
+  change T.push f _ ≤ _ at H
+  rw [T.push_image] at H
+  obtain ⟨D, e, q, he, hq, eq⟩ := T.lift_image H
+  refine ⟨D, P.comp u e, q, ⊤, ?_⟩
   rw [T.map_top, T.map_top, T.map_top, T.image_comp_cover u e he]
-  refine ⟨rfl, T.image_comp_le v h, ?_⟩
-  rw [← P.comp_assoc, eq, P.comp_assoc, sub_self, T.image_zero]
+  refine ⟨rfl, hq, ?_⟩
+  rw [← P.comp_assoc, eq, sub_self, T.image_zero]
 
 end Pretopology
 
