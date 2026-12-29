@@ -4,7 +4,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Closure
 public import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.BSD.RADCOM.C15.SumCut
-import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Integral.Layercake
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Scores on event charts
@@ -135,84 +136,55 @@ lemma add (h : C.Score z f) (i : C.Score w g) :
   nonneg := (cadd_zero _).ge.trans (cadd_mono h.nonneg i.nonneg)
   has_cut := h.has_cut_add i
 
+/-- Apply layer cake to the chart measure, a restriction, or a measure with density. -/
+private lemma integrate_levels (h : C.Score z f) {ν : Measure Ω} [IsFiniteMeasure ν]
+    (hν : ν ≪ μ) {l : ℝ → ℝ} (hl : ∀ t : ℝ, t ≤ 0 → l t = 0)
+    (hu : ∀ t : ℝ, 0 < t → l t = C.scale * ν.real {r | t ≤ z r}) :
+    ∫ t, l t = C.scale * ∫ r, z r ∂ν := by
+  have hi : Integrable z ν := .of_bound
+    (h.aemeasurable.aestronglyMeasurable.mono_ac hν) _ (hν.ae_le h.norm_bounded.choose_spec)
+  rw [hi.integral_eq_integral_meas_le (hν.ae_le h.ae_nonneg), ← integral_const_mul,
+    ← integral_indicator measurableSet_Ioi]
+  refine integral_congr_ae (.of_forall fun t => ?_)
+  rcases le_or_gt t 0 with ht | ht
+  · rw [indicator_of_notMem (show t ∉ Ioi 0 from not_lt.mpr ht), hl t ht]
+  rw [indicator_of_mem (show t ∈ Ioi 0 from ht), hu t ht]
+
 variable [IsFiniteMeasure μ]
 
-/-- Integrate a weighted layer formula. -/
-lemma layer_cake (h : C.Score z f) (hw : Integrable w μ) {l : ℝ → ℝ}
-    (hl : ∀ t : ℝ, t ≤ 0 → l t = 0)
-    (hu : ∀ t : ℝ, 0 < t → l t = C.scale * ∫ r, {r | t ≤ z r}.indicator w r ∂μ) :
-    ∫ t, l t = C.scale * ∫ r, z r * w r ∂μ := by
-  let K (r : Ω) (t : ℝ) := (Ioc 0 (z r)).indicator (fun _ => w r) t
-  let R : Set (Ω × ℝ) := {s | s.2 ∈ Ioc 0 (z s.1)}
-  have hR : NullMeasurableSet R (μ.prod volume) :=
-    (nullMeasurableSet_lt aemeasurable_const measurable_snd.aemeasurable).inter
-      (nullMeasurableSet_le measurable_snd.aemeasurable
-        (h.aemeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst))
-  have hm : AEStronglyMeasurable (Function.uncurry K) (μ.prod volume) := by
-    have he : Function.uncurry K = R.indicator (w ∘ Prod.fst) := by
-      rfl
-    rw [he]
-    exact (hw.aemeasurable.comp_quasiMeasurePreserving
-      Measure.quasiMeasurePreserving_fst).aestronglyMeasurable.indicator₀ hR
-  have hK : Integrable (Function.uncurry K) (μ.prod volume) := by
-    refine (integrable_prod_iff hm).mpr ⟨Eventually.of_forall fun r => ?_, ?_⟩
-    · change Integrable ((Ioc 0 (z r)).indicator (fun _ => w r)) volume
-      rw [integrable_indicator_iff measurableSet_Ioc, IntegrableOn]
-      exact integrable_const _
-    · refine (hw.norm.bdd_mul h.aemeasurable.aestronglyMeasurable
-        h.norm_bounded.choose_spec).congr ?_
-      filter_upwards [h.ae_nonneg] with r hr
-      simp only [Function.uncurry, K, norm_indicator_eq_indicator_norm]
-      rw [integral_indicator_const _ measurableSet_Ioc, smul_eq_mul, Measure.real,
-        Real.volume_Ioc, sub_zero, ENNReal.toReal_ofReal hr]
-  have hr : (∫ r, ∫ t, K r t ∂volume ∂μ) = ∫ r, z r * w r ∂μ := by
-    refine integral_congr_ae ?_
-    filter_upwards [h.ae_nonneg] with r hr
-    dsimp only [K]
-    rw [integral_indicator_const _ measurableSet_Ioc, smul_eq_mul, Measure.real,
-      Real.volume_Ioc, sub_zero, ENNReal.toReal_ofReal hr]
-  rw [← hr, integral_integral_swap hK, ← integral_const_mul]
-  refine integral_congr_ae (Eventually.of_forall fun t => ?_)
-  change l t = C.scale * ∫ r, K r t ∂μ
-  rcases le_or_gt t 0 with ht | ht
-  · simp [hl t ht, K, Set.indicator, not_lt.mpr ht]
-  rw [hu t ht]
-  congr 1
-  refine integral_congr_ae (Eventually.of_forall fun r => ?_)
-  by_cases hr : t ≤ z r <;> simp [K, ht, hr]
-
 lemma len_eq (h : C.Score z f) : len f = C.scale * ∫ r, z r ∂μ := by
-  have q := h.layer_cake (l := tailLen (cut f)) (integrable_const 1)
-  simp only [mul_one] at q
   rw [len_eq_cut]
-  refine q (fun t ht => ?_) fun t ht => ?_
-  · rw [tailLen, h.cut_nonpos ht, ite_eq_left ht]
-    exact sub_self _
-  · rw [tailLen, ite_eq_right (not_le.mpr ht), sub_zero, (h.has_cut ht).len_eq,
-      integral_indicator₀ (h.has_cut ht).nullMeasurable, setIntegral_const,
-      smul_eq_mul, mul_one, h.lo_bot, len_bot, zero_add]
+  refine h.integrate_levels Measure.AbsolutelyContinuous.rfl (fun t ht => ?_) fun t ht => ?_
+  · rw [tailLen, h.cut_nonpos ht, ite_eq_left ht, len_top, sub_self]
+  rw [tailLen, ite_eq_right ht.not_ge, sub_zero, (h.has_cut ht).len_eq, h.lo_bot, len_bot, zero_add]
 
 lemma pair_ind_eq (h : C.Score z f) {A x} (hx : C.Has A x) :
     pair f (ind x) = C.scale * ∫ r, A.indicator z r ∂μ := by
-  have em (r) : A.indicator z r = z r * A.indicator (fun _ => 1) r := by
-    by_cases hr : r ∈ A <;> simp [hr]
-  simp_rw [em]
-  rw [← integral_layer_pair]
-  refine h.layer_cake ((integrable_const _).indicator₀ hx.nullMeasurable)
+  rw [← integral_layer_pair, integral_indicator₀ hx.nullMeasurable]
+  refine h.integrate_levels Measure.restrict_le_self.absolutelyContinuous
     (fun t ht => ?_) fun t ht => ?_
   · rw [layer, h.cut_nonpos ht, ite_eq_left ht, sub_self]
-  · have g := (h.has_cut ht).inter hx
-    simp only [layer, ite_eq_right (not_le.mpr ht), sub_zero, indicator_indicator]
-    rw [pair_ind, g.len_eq, integral_indicator₀ g.nullMeasurable, setIntegral_const,
-      smul_eq_mul, mul_one, h.lo_bot, len_bot, zero_add]
+  rw [layer, ite_eq_right ht.not_ge, sub_zero, pair_ind, ((h.has_cut ht).inter hx).len_eq,
+    h.lo_bot, len_bot, zero_add, Measure.real, Measure.real,
+    Measure.restrict_apply₀' hx.nullMeasurable]
 
 lemma pair_eq (h : C.Score z f) (i : C.Score w g) :
     pair f g = C.scale * ∫ r, z r * w r ∂μ := by
-  rw [← integral_layer_pair]
-  refine h.layer_cake i.integrable (fun t ht => ?_) fun t ht => ?_
+  let ν := μ.withDensity fun r => ENNReal.ofReal (w r)
+  let : IsFiniteMeasure ν := isFiniteMeasure_withDensity_ofReal i.integrable.hasFiniteIntegral
+  have eq : ∫ r, z r ∂ν = ∫ r, z r * w r ∂μ := by
+    rw [integral_withDensity_eq_integral_toReal_smul₀ i.aemeasurable.ennreal_ofReal
+      (.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    refine integral_congr_ae ?_
+    filter_upwards [i.ae_nonneg] with r hr
+    rw [ENNReal.toReal_ofReal hr, smul_eq_mul, mul_comm]
+  rw [← integral_layer_pair, ← eq]
+  refine h.integrate_levels (withDensity_absolutelyContinuous _ _) (fun t ht => ?_) fun t ht => ?_
   · rw [layer, h.cut_nonpos ht, ite_eq_left ht, sub_self]
-  · simp only [layer, ite_eq_right (not_le.mpr ht), sub_zero]
-    rw [OAI.NumberTheory.HeckeWeil.AR.pair_comm, i.pair_ind_eq (h.has_cut ht)]
+  rw [layer, ite_eq_right ht.not_ge, sub_zero, OAI.NumberTheory.HeckeWeil.AR.pair_comm,
+    i.pair_ind_eq (h.has_cut ht), integral_indicator₀ (h.has_cut ht).nullMeasurable,
+    integral_eq_lintegral_of_nonneg_ae (ae_restrict_of_ae i.ae_nonneg)
+      i.integrable.restrict.aestronglyMeasurable, Measure.real, withDensity_apply']
 
 lemma size_sq (h : C.Score z f) : size f ^ 2 = C.scale * ∫ r, (z r)^2 ∂μ := by
   simpa only [sq, pair_self] using h.pair_eq h
