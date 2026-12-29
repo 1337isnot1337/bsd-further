@@ -13,26 +13,27 @@ open Energy MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFini
 section C11Part
 variable {B : Blocks} {v : Dims B}
 
-/--
-One-sided mixed energy inequality at a fixed probe pair,
-with Euler cross-value `e` (hypothesis for cost inequality).
--/
-def CrossBound {L : Type*} [RankLat L] (d : Deg L (Form v)) (p q : Probe v) (e : ℝ) : Prop :=
-  ∀ {ι : Type} [Fintype ι] {f : ι → F L},
-    (∀ i, d.FinReg (f i))
+/-- A common set of charge coefficients works across all factors. The
+flags themselves are chosen independently. The single-factor version
+will be applied to a trial, the product version to the leaves of a tree. -/
+def CrossBound {I : Type} [Fintype I] {L : Type*} [RankLat L]
+    (d : I → Deg L (Form v)) (p q : Probe v) (e : ℝ) : Prop :=
+  ∀ {ι : Type} [Fintype ι] {f : I → ι → F L},
+    (∀ i j, (d i).FinReg (f i j))
       → ∀ {a b z : ι → ℝ},
         Coeff a b z
           → let A : Side v ι := (p.sq, a)
             let D : Side v ι := (q.sq, b)
             let Z : Side v ι := (p.xy q, z)
-            ((e + d.adjust 0 f A D Z (p.k q) : ℝ) : EReal) ≤ (d.side f (A + D)).energy
+            ((e + ∑ i, (d i).adjust 0 (f i) A D Z (p.k q) : ℝ) : EReal) ≤
+              ∑ i, ((d i).side (f i) (A + D)).energy
 
 variable {C : Sheet} [C.Length] [C.Complete] {X : C.Ob}
 variable {α : Type} [MeasurableSpace α]
 
 /-- The two diagonal functions and the cross term are square integrable.
-The score supplies the degree of their diagonal sum, so only the first
-diagonal degree and the cross term need separate integral identities. -/
+The degree identities hold on every measurable event, with a score
+bound for the diagonal sum. -/
 structure CostCert (L : Label X.End α) (d : Deg C.Cut (Form v)) (p q : Probe v) (l r b : α → ℝ)
     : Prop where
   base : (d.comap (Subtype.val : Set.Iic X.full → C.Cut)).EBase
@@ -41,18 +42,9 @@ structure CostCert (L : Label X.End α) (d : Deg C.Cut (Form v)) (p q : Probe v)
   sr : MemLp r 2 L.law
   sb : MemLp b 2 L.law
   left {E} (hE : MeasurableSet E) : (d.test p.sq).deg (L.cut E) = ∫ x in E, l x ∂L.law
+  right {E} (hE : MeasurableSet E) : (d.test q.sq).deg (L.cut E) = ∫ x in E, r x ∂L.law
   cross {E} (hE : MeasurableSet E) : (d.test (p.xy q)).deg (L.cut E) = ∫ x in E, b x ∂L.law
   scored : L.Scored (d.test (p.sq + q.sq)) (l + r)
-
-/-- Subtract the first diagonal identity from the one for the sum. -/
-lemma CostCert.right {L : Label X.End α} {d : Deg C.Cut (Form v)} {p q : Probe v}
-    {l r b : α → ℝ} (s : CostCert L d p q l r b) {E} (hE : MeasurableSet E) :
-    (d.test q.sq).deg (L.cut E) = ∫ x in E, r x ∂L.law := by
-  have total := s.scored.eq hE
-  change (p.sq + q.sq).dot (d.deg (L.cut E)) = ∫ x in E, l x + r x ∂L.law at total
-  rw [map_add, LinearMap.add_apply, integral_add (s.sl.integrable (by norm_num)).restrict
-    (s.sr.integrable (by norm_num)).restrict, ← s.left hE] at total
-  exact add_left_cancel total
 
 end C11Part
 

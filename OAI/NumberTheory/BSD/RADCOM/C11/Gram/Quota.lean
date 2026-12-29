@@ -114,6 +114,7 @@ private theorem cert
     bd.2.1,
     bd.2.2,
     a.eq,
+    b.eq,
     ?_,
     ?_
   ⟩
@@ -152,7 +153,7 @@ private theorem integrated
   rw [integral_finsetSum _ hi]
   unfold bill
   rw [← Beta.probe_k β (px β x fstDir) (px β x sndDir)]
-  refine Cost.total (X := fun _ => X) (fun i => cert law (s i) (bd i)) ?_
+  refine Cost.total (fun i => cert law (s i) (bd i)) ?_
   let K (o : ι → C.Ob) :=
     (Deg.wprod
       (fun _ => ⟨1, one_pos⟩)

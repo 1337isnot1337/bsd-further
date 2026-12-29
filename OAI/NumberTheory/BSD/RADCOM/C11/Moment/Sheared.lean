@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic
-public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.ScorePSD
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.PowerLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
@@ -17,6 +19,66 @@ set_option synthInstance.maxSize 1024
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic
 open Sheet MeasureTheory C11EC Energy Chamber
 open scoped Matrix.Norms.Frobenius ENNReal
+
+section
+open Matrix
+
+variable {β : Beta} {C : Sheet} [C.Length] [C.Complete]
+variable {α : Type} [MeasurableSpace α]
+variable {W : C.Ob} {c : Chamber} {μ : Measure α} {g : α → GVal} {v : α → ℝ}
+local notation "T" => c.trial β μ g v
+
+/-- The two axes and their sum separate symmetric binary forms. The axes
+alone give the two diagonal chamber tests by positive linear combination. -/
+private lemma large_of_primitive
+    {J : Label W.End α} {D : Deg C.Cut (β.Form (Fin 2))}
+    (hlaw : J.law = (T).ν) (hd : ∀ X, 0 ≤ X → (D.test X).Law)
+    (score : ∀ z : Fin 2 → ℤ, IsCoprime (z 0) (z 1) →
+      let X := β.sq (fun i => z i)
+      J.Scored (D.test X) (fun x => X.dot ((T).s x))) :
+    (T).Large W D := by
+  let P (X : β.Form (Fin 2)) := 0 ≤ X ∧ J.Scored (D.test X) (fun x => X.dot ((T).s x))
+  have axis (i j : ℤ) (h : IsCoprime i j) : P (β.sq ![i,j]) := by
+    refine ⟨β.sq_nonneg _, ?_⟩
+    have e : (fun k => ((![i,j] k : ℤ) : ℝ)) = ![(i : ℝ),(j : ℝ)] := by ext k; fin_cases k <;> simp
+    simpa only [e] using score ![i,j] h
+  have h₀ : P (β.sq ![1,0]) := by simpa using axis 1 0 ⟨1,0,by norm_num⟩
+  have h₁ : P (β.sq ![0,1]) := by simpa using axis 0 1 ⟨0,1,by norm_num⟩
+  have h₂ : P (β.sq ![1,1]) := by simpa using axis 1 1 ⟨1,0,by norm_num⟩
+  have scale {X} (h : P X) {r : ℝ} (hr : 0 ≤ r) : P (r • X) := by
+    refine ⟨smul_nonneg hr h.1, ?_⟩
+    simp only [Deg.test_smul, map_smul, LinearMap.smul_apply, smul_eq_mul]
+    exact h.2.mul hr
+  have plus {X Y} (h : P X) (k : P Y) : P (X + Y) := by
+    refine ⟨add_nonneg h.1 k.1, ?_⟩
+    simp only [Deg.test_add, map_add, LinearMap.add_apply]
+    exact h.2.add k.2 (hd _ h.1) (hd _ k.1)
+  have hp : P (T).p.sq := by
+    have e : c.p = (1000 : ℝ) • c.pair 1 0 := by
+      cases h : c.pos <;> ext i <;> fin_cases i <;> simp [p, pair, h]
+    rw [trial, Beta.probe_sq, e, Beta.sq, Form.sq_smul]
+    apply scale _ (sq_nonneg _)
+    cases h : c.pos <;> simp [pair, h] <;> first | exact h₀ | exact h₁
+  have hq : P (T).q.sq := by
+    have e : c.q = (999 : ℝ) • c.pair 0 1 := by
+      cases h : c.pos <;> ext i <;> fin_cases i <;> simp [q, pair, h]
+    rw [trial, Beta.probe_sq, e, Beta.sq, Form.sq_smul]
+    apply scale _ (sq_nonneg _)
+    cases h : c.pos <;> simp [pair, h] <;> first | exact h₀ | exact h₁
+  refine ⟨J, hlaw, P, ⟨plus hp hq, plus hp (scale hq (by norm_num [trial])),
+    fun _ h => h.1, ?_⟩, fun _ h => h.2⟩
+  intro X Y h
+  have a := h _ h₀
+  have b := h _ h₁
+  have d := h _ h₂
+  simp [Beta.sq_dot, Form.quad, Form.bilin_eq, SymMat.ev_eq, Matrix.mulVec,
+    dotProduct, Fin.sum_univ_two] at a b d
+  ext k i j
+  cases k
+  fin_cases i <;> fin_cases j <;>
+    linarith! only [a, b, d, (X ()).isSymm.apply 0 1, (Y ()).isSymm.apply 0 1]
+
+end
 
 variable {I : Type} [Fintype I] {S : Finset TBin} [Nonempty S]
 
@@ -150,7 +212,7 @@ public theorem large
     : let T := c.trial β J.law SVal.total (SVal.mass ε)
       T.Valid
         → m.ribbon.Y.obj.rk = T.rank ∧ T.Large m.ribbon.Y.obj ((probe I w).free.D m.ribbon.Y) := by
-  intro T hT
+  intro T _
   let t := m.patch.pile (fun i => (m.R i).Y)
   choose M hM hscore using m.piece ht hg hs
   have stab (p : I → PProbe)
@@ -160,16 +222,17 @@ public theorem large
   have hlaw : (t.label M).law = T.ν :=
     (t.law_label _).trans ((Finset.sum_congr rfl (fun i _ => hM i)).trans (law_sum sys ht hg).symm)
   rw [obj]
-  refine ⟨by rw [Trial.rank, ← hlaw, Label.law_real_univ, Ob.Hom.rr_one], t.label M, hlaw, ?_⟩
-  apply Label.Scored.of_integer_squares _ (score_meas c β ε) (hlaw.symm ▸ hT.integrable)
+  refine ⟨by rw [Trial.rank, ← hlaw, Label.law_real_univ, Ob.Hom.rr_one],
+    large_of_primitive (J := t.label M) (c := c) (μ := J.law)
+      (g := SVal.total) (v := SVal.mass ε) hlaw ?_ ?_⟩
+  · intro X hX
+    change (((probe I w).free.test X).D m.ribbon.Y).Law
+    erw [← Chart.free_test]
+    exact (Chart.FreeTheory.law (hd X hX)).law (stab 0).ok
   · intro z hz
     let p : I → PProbe := fun _ => ⟨1, fun i => z i⟩
     change (t.label M).Scored (((probe I w).free.test (β.sq (fun i => z i))).D m.ribbon.Y) _
     erw [probe_test_sq_free]
     exact Label.Scored.stack (m.law p).law (stab p) (score_meas c β ε _) (fun i => hscore i z hz)
-  · intro X hX
-    change (((probe I w).free.test X).D m.ribbon.Y).Law
-    erw [← Chart.free_test]
-    exact (Chart.FreeTheory.law (hd X hX)).law (stab 0).ok
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic

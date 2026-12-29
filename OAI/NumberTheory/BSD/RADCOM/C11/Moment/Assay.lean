@@ -74,10 +74,18 @@ def Fixed {M : Type*} [RankLat M] (K : ℝ) (D : Deg M (Form v)) : Prop :=
             (∀ t, T.a.dot g - t * r ≤ T.call T.a t)
               ∧ (∀ t, T.b.dot g + T.μ T.b - t * r ≤ T.call T.b t)
 
+/-- The trial needs call bounds at the two chamber tests. To recover vector
+degrees by integration it suffices to add a separating family of tests. -/
+structure Tests (P : Form v → Prop) : Prop where
+  a : P T.a
+  b : P T.b
+  nonneg : ∀ Z, P Z → 0 ≤ Z
+  separates : ∀ X Y : Form v, (∀ Z, P Z → Z.dot X = Z.dot Y) → X = Y
+
 /-- Exact identification X ≅ Y when K → ∞, hence scored law. -/
 def Large {C : Sheet} [C.Length] [C.Complete] (X : C.Ob) (D : Deg C.Cut (Form v)) : Prop :=
   ∃ J : Label X.End α,
-    J.law = T.ν ∧ ∀ Y : Form v, 0 ≤ Y → J.Scored (D.test Y) (fun x => Y.dot (T.s x))
+    J.law = T.ν ∧ ∃ P, T.Tests P ∧ ∀ Y, P Y → J.Scored (D.test Y) (fun x => Y.dot (T.s x))
 
 def K (k : ℕ) : ℝ := k + 1
 
