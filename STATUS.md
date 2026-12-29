@@ -149,6 +149,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 6d8b2c80 | 13,285 | 1,754,958 | 67,610,468 | 334,010 (15.99%) |
 | Main, c0c20290 | 13,285 | 1,754,923 | 67,609,953 | 334,045 (15.99%) |
 | Main, f99e24a0 | 13,285 | 1,754,894 | 67,609,050 | 334,074 (15.99%) |
+| Main, 9366ae5b | 13,285 | 1,754,857 | 67,608,368 | 334,111 (15.99%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1345,6 +1346,15 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 
 * <https://github.com/1337isnot1337/bsd-further/pull/1277> Kept the Galois hypothesis on the formula for the volume of the lock. The slit bounds use the local box estimates from <https://github.com/1337isnot1337/bsd-further/pull/1242> without that hypothesis.
 
+### 4 pull requests merged through 9366ae5b
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1278> Bounded a dot product against a vector with at most one nonzero entry. The same estimate gives the bounds for scalar and gate entries.
+* <https://github.com/1337isnot1337/bsd-further/pull/1280> Pulled the left noise back along the sampling map. The frozen samples keep the required covariance, and the closed ball bound passes to the limit. OpenAI Codex and Cinna Davis used an ordinary local binding for the finiteness of the spectator index.
+* <https://github.com/1337isnot1337/bsd-further/pull/1281> Maximized the score over signed choices of coordinates. Adding or subtracting copies on disjoint supports stays within this finite family. OpenAI Codex and Cinna Davis used an ordinary local binding for the default signed coordinate choice.
+* <https://github.com/1337isnot1337/bsd-further/pull/1282> Bounded each level of the mixer score by twice the square of the total load. The zero Walsh frequency accounts for the total. The sum of squares of the parts is at most the square of their sum.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1360,6 +1370,12 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 9366ae5b
+
+The four changes since the preceding measurement removed 37 lines. The closure check reached all 13,285 tracked modules in the weak BSD proof. Lean checked the seven edited modules and eleven callers, including `Press.Protocol`. Lean suggested replacing `letI` with `let` in two proofs. After those edits, the focused build passed without warnings. The 23 declarations checked used only `propext`, `Classical.choice` and `Quot.sound`.
+
+The last complete check of the weak BSD statement and its axioms covered the earlier proof tree at <https://github.com/1337isnot1337/bsd-further/pull/1228>. The full proof and the comparison with the original challenge remain unverified at this revision.
 
 ### f99e24a0
 

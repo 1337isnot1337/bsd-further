@@ -20,12 +20,12 @@ The Lean proof and counts here still cover weak BSD from family 386. We have not
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At <https://github.com/1337isnot1337/bsd-further/commit/f99e24a0414e54dcdd726c3872a960cba4ce8286>, the proof uses **1,409 fewer project modules (9.59%)** and 334,074 fewer lines (15.99%) than the original.
+At <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e>, the proof uses **1,409 fewer project modules (9.59%)** and 334,111 fewer lines (15.99%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,285 | 1,754,894 |
+| bsd-further | 13,285 | 1,754,857 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
