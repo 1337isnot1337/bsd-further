@@ -15,9 +15,6 @@ variable {L M ι κ : Type*}
 namespace Pens
 variable (p : Pens ι L)
 
-lemma map_reindex (f : L → M) (g : κ → ι) :
-    (p.reindex g).map f = (p.map f).reindex g := rfl
-
 end Pens
 
 namespace Deg
