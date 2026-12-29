@@ -32,7 +32,7 @@ theorem two_units {R : Type*} [CommRing R] [Finite R] (h : IsUnit (2 : R)) (a : 
     · have two : (2 : R ⧸ I) ≠ 0 := by
         simpa only [map_ofNat] using (h.map (Ideal.Quotient.mk I)).ne_zero
       exact two (by simpa [sign, ha, one_add_one_eq_two] using zero)
-    · exact ha (by simpa [sign, ha, sub_eq_zero] using zero)
+    · simp [sign, ha, sub_eq_zero] at zero
   obtain ⟨h₁, h₂⟩ := (Commute.all _ _).isUnit_mul_iff.mp both
   exact ⟨h₁.unit, h₂.unit, by simp⟩
 
