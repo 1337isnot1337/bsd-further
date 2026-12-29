@@ -2,7 +2,7 @@
 
 This Lake project contains the eleven solutions in [OpenAI Math family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) and the modules they import. The project at the repository root still builds weak BSD, family 386. Both projects use module names beginning with `OAI`, so run Lake from this directory.
 
-We compared all 18,121 imported files with the pinned source. The full Lean build and axiom checks are in progress. We have not run an independent Comparator check.
+We compared all 18,121 imported files with the pinned source. We compiled all 18,097 proof modules and the local import list with Lean 4.34.1. The axiom check passed for all eleven theorems. A structural comparison matched each of the eleven theorem statements and the local definitions it uses to the corresponding compiled reference. The [verification notes](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/OPENAI-387.md) describe the checks and their limits.
 
 ## Where to start
 
@@ -14,28 +14,53 @@ We compared all 18,121 imported files with the pinned source. The full Lean buil
 
 The [formula over ℚ](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/README.md#the-leading-coefficient-formula) gives the conventions for the height and the real period. The first theorem proves finite generation and the existence of a globally minimal equation. The second takes finite generation as a hypothesis.
 
-The other eight results concern nonvanishing for abelian varieties, orders of vanishing of Artin twists, zeros of completed elliptic L-functions over ℚ, ranks of conjugate eigenforms, Sato–Tate for positive-dimensional abelian varieties, independence of connected monodromy groups, prescribed Tate–Shafarevich groups and a cyclotomic length formula. See the [module list](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/OAI.lean) and the [eleven theorem names](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/checks/Proof.lean).
+The [import list](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/OAI.lean) and [axiom check](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/checks/Proof.lean) give all eleven module and theorem names. The remaining eight statements are listed below.
+
+| Reference statement | Scope |
+| --- | --- |
+| [AbelianVarietyLFunctionNonvanishing](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/AbelianVarietyLFunctionNonvanishing.lean) | The Hasse–Weil L-function of an abelian variety over a number field has no zeros for Re(s) > 1. |
+| [EquivariantBSDRank](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/EquivariantBSDRank.lean) | For an abelian variety A over a number field K, a finite Galois extension F/K and a finite-dimensional complex Artin representation, the order at 1 of the twisted L-function equals the dimension of the space of equivariant maps from the representation to ℂ ⊗ℤ A(F). |
+| [EllipticCurveRiemannHypothesis](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/EllipticCurveRiemannHypothesis.lean) | For an elliptic curve over ℚ, every zero of the completed L-function lies on Re(s) = 1. |
+| [ConjugateEigenformRanks](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/ConjugateEigenformRanks.lean) | The Galois conjugates of a normalized weight-two cuspidal eigenform have the same analytic rank. |
+| [SatoTate](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/SatoTate.lean) | Normalized Frobenius classes of a positive-dimensional abelian variety over a number field satisfy Sato–Tate equidistribution. |
+| [MonodromyIndependence](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/MonodromyIndependence.lean) | For compatible weighted semisimple ℓ-adic realizations over a number field, the abelian parts are compatible and the connected monodromy groups are isomorphic. If the first group’s defining representation is irreducible, the groups are conjugate in GLₙ(ℂ). |
+| [PrescribedSha](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/PrescribedSha.lean) | Every finite abelian p-group occurs as the full p-primary part of the Tate–Shafarevich group of an abelian variety over ℚ. |
+| [KatoMainConjecture](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/KatoMainConjecture.lean) | Every elliptic curve over ℚ admits a global minimal integral model. For every prime p, including 2, the period law determines the zeta classes after inverting p. Every Galois-stable lattice satisfies the containment and length formula at height-one primes away from 2. |
 
 ## Build and check
 
-From a checkout of this repository with Elan installed, build one solution first.
+With Elan installed, run this from a Git checkout to fetch the Mathlib cache and test the setup on one small module.
 
 ```sh
-cd "$(git rev-parse --show-toplevel)/strong-bsd/lean"
-lake exe cache get
-lake build OAI.NumberTheory.EllipticCurve.BSD.MinimalEquation
+cd "$(git rev-parse --show-toplevel)/strong-bsd/lean" &&
+  lake exe cache get &&
+  lake build OAI.NumberTheory.BirchSwinnertonDyer.BSD.Common.Primes
 ```
 
-To build all eleven solutions and check the axioms of their named theorems, stay in the same directory and run
+The first elliptic-curve solution alone reaches 15,523 of the 18,097 local proof modules. On Linux, a large build can run out of memory mappings even when RAM is available. See [OpenAI’s note on mapped files](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/README.md#technical-note-mmap).
+
+To build that solution, run
 
 ```sh
-lake build
-lake env lean checks/Proof.lean
+cd "$(git rev-parse --show-toplevel)/strong-bsd/lean" &&
+  lake build OAI.NumberTheory.EllipticCurve.BSD.MinimalEquation
 ```
 
-The check requires a theorem at each name and rejects any dependency on an axiom outside `propext`, `Classical.choice` and `Quot.sound`. The eleven upstream reference statements in `ComparatorChallenges` each contain an intentional `sorry`. The solutions do not import those statements. A separate [Comparator](https://github.com/leanprover/comparator) run compares a statement with its solution. For example, with Comparator and its prerequisites installed, run `lake env comparator ComparatorChallenges/StrongBSD.json`.
+To build all eleven solutions and check the axioms of their named theorems, run
 
-On Linux, a full build can run out of memory mappings even when RAM is available. See [OpenAI’s note on mapped files](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/README.md#technical-note-mmap) if this happens.
+```sh
+cd "$(git rev-parse --show-toplevel)/strong-bsd/lean" &&
+  lake build &&
+  lake env lean -DautoImplicit=false checks/Proof.lean
+```
+
+Expect one report per theorem. The first of the eleven names is `OAI.NumberTheory.EllipticCurve.BSD.strong_bsd`. A report for `WeierstrassCurve.Affine.Rat.weakBSD` means you ran the root project’s check. The strong BSD check requires a theorem at each name and rejects dependencies on axioms outside `propext`, `Classical.choice` and `Quot.sound`.
+
+## Compare statements separately
+
+The upstream reference statements in `ComparatorChallenges` each contain an intentional `sorry`. The solutions do not import them. The axiom check above does not compare theorem statements.
+
+For an independent comparison, start in a clean environment and follow the [standalone Comparator instructions](https://github.com/leanprover/comparator) for installation and sandboxing before compiling any solution. Use the family 387 project directory and pass the JSON file for the statement you want to compare. For example, the minimal-equation statement uses `ComparatorChallenges/StrongBSD.json`. The [challenge directory](https://github.com/1337isnot1337/bsd-further/tree/main/strong-bsd/lean/ComparatorChallenges) contains the other ten configurations. See [OpenAI’s comparison guide](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/README.md) for a sample invocation.
 
 ## Source
 
