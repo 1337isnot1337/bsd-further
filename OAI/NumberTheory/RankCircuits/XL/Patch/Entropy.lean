@@ -83,39 +83,51 @@ variable [Finite α] [Finite β]
 section
 variable [LinearOrder β] {g : A} {E : ℕ}
 
-/-- If every label of mass at most `E * t.bound` is bright, the specialization
-of any relation in the span of an upper set is divisible by `p ^ (E + 1)`. -/
-theorem dvd_of_bright (ha : act g = 0)
-    (bright : ∀ l, t.mass l ≤ E * t.bound → Bright act t f l)
-    (s : Set (Tag β)) (_upper : IsUpperSet s) (hg : g ∈ stack p t f s) :
-    (p.val : ℤ_[p]) ^ (E + 1) ∣ ev g := by
+/-- If the specialization is nonzero modulo `p ^ (E + 1)`, and `s` spans `g`, then
+some label `r ∈ s` has mass at most `E * t.bound` and the labels at least `r` span `g`. -/
+theorem low_start (hd : ¬ (p.val : ℤ_[p]) ^ (E + 1) ∣ ev g)
+    {s : Set (Tag β)} (hg : g ∈ stack p t f s) :
+    ∃ r ∈ t.low (E * t.bound + 1) ∩ s, g ∈ stack p t f (Set.Ici r) := by
   let L := t.low (E * t.bound + 1)
-  have fin : (L ∩ s).Finite := (t.low_finite _).inter_of_left _
-  -- Remove the least remaining low label at each step.
-  by_cases hn : (L ∩ s).Nonempty
-  · obtain ⟨_, ⟨⟨low, l, rfl⟩, hl⟩, least⟩ := Set.exists_min_image _ id fin hn
-    have start : g ∈ stack p t f (Set.Ici (t.tag l)) := by
-      refine stack_le (fun k hk => stack_mem ?_) hg
-      rcases lt_or_ge (t.mass k) (E * t.bound + 1) with small | large
-      · exact least _ ⟨⟨small, Set.mem_range_self _⟩, hk⟩
-      · exact (t.tag_lt_of_mass_lt (low.trans_le large)).le
-    have rest := h.eliminate (bright l (Nat.le_of_lt_succ low)) start ha
-    exact dvd_of_bright ha bright _ (isUpperSet_Ioi _) rest
-  · -- Every remaining generator has at least `E + 1` factors.
+  have hn : (L ∩ s).Nonempty := by
+    by_contra empty
+    -- Without a low label every generator has at least `E + 1` factors.
     let P : Ideal ℤ_[p] := Ideal.span {(p.val : ℤ_[p]) ^ (E + 1)}
     have sub : stack p t f s ≤ Submodule.comap ev.toLinearMap P := by
       refine stack_le fun l hl => ?_
       have hlen : E + 1 ≤ l.length := by
         by_contra! short
         have low := (t.mass_le l).trans (Nat.mul_le_mul_right t.bound (Nat.le_of_lt_succ short))
-        exact hn ⟨t.tag l, ⟨Nat.lt_succ_of_le low, Set.mem_range_self _⟩, hl⟩
+        exact empty ⟨t.tag l, ⟨Nat.lt_succ_of_le low, Set.mem_range_self _⟩, hl⟩
       exact Ideal.mem_span_singleton.mpr ((pow_dvd_pow _ hlen).trans (h.dvd_eval l))
-    exact Ideal.mem_span_singleton.mp (show ev g ∈ P from sub hg)
-termination_by (t.low (E * t.bound + 1) ∩ s).ncard
-decreasing_by
-  apply Set.ncard_lt_ncard _ fin
-  exact ⟨fun _ hr => ⟨hr.1, _upper (le_of_lt hr.2) hl⟩,
-    fun sub => lt_irrefl (t.tag l) (sub ⟨⟨low, Set.mem_range_self _⟩, hl⟩).2⟩
+    exact hd (Ideal.mem_span_singleton.mp (show ev g ∈ P from sub hg))
+  obtain ⟨r, hr, least⟩ :=
+    Set.exists_min_image (L ∩ s) id ((t.low_finite _).inter_of_left s) hn
+  refine ⟨r, hr, stack_le (fun k hk => stack_mem ?_) hg⟩
+  rcases lt_or_ge (t.mass k) (E * t.bound + 1) with small | large
+  · exact least _ ⟨⟨small, Set.mem_range_self _⟩, hk⟩
+  · exact (Tag.lt_of_mass_lt (r := r) (s := t.tag k) (hr.1.1.trans_le large)).le
+
+/-- If every label of mass at most `E * t.bound` is bright, every relation
+specializes to a multiple of `p ^ (E + 1)`. -/
+theorem dvd_of_bright (ha : act g = 0)
+    (bright : ∀ l, t.mass l ≤ E * t.bound → Bright act t f l) :
+    (p.val : ℤ_[p]) ^ (E + 1) ∣ ev g := by
+  by_contra hd
+  have hg : g ∈ stack p t f Set.univ := by
+    have hg₀ : g ∈ t.deep p f 0 := by
+      rw [Weight.deep_zero, h.gen]
+      trivial
+    exact Weight.deep_le (fun _ _ => stack_mem (Set.mem_univ _)) hg₀
+  -- Maximize the leading label. A bright label would allow a strictly larger one.
+  let S := {r ∈ t.low (E * t.bound + 1) | g ∈ stack p t f (Set.Ici r)}
+  have fin : S.Finite := (t.low_finite (E * t.bound + 1)).subset fun _ hr => hr.1
+  obtain ⟨r, hr, start⟩ := h.low_start hd hg
+  obtain ⟨_, ⟨⟨low, l, rfl⟩, lead⟩, greatest⟩ :=
+    Set.exists_max_image S id fin ⟨r, hr.1, start⟩
+  have rest := h.eliminate (bright l (Nat.le_of_lt_succ low)) lead ha
+  obtain ⟨q, hq, later⟩ := h.low_start hd rest
+  exact (greatest q ⟨hq.1, later⟩).not_gt hq.2
 
 /--
 A relation with bounded-content specialization must silence some low
@@ -124,12 +136,7 @@ label no matter how many labels are present.
 theorem dull (he : ev g = p.val ^ E) (ha : act g = 0) :
     ∃ l, t.mass l ≤ E * t.bound ∧ ¬ Bright act t f l := by
   by_contra! bright
-  have hg : g ∈ stack p t f Set.univ := by
-    have hg₀ : g ∈ t.deep p f 0 := by
-      rw [Weight.deep_zero, h.gen]
-      trivial
-    exact Weight.deep_le (fun _ _ => stack_mem (Set.mem_univ _)) hg₀
-  have hd := h.dvd_of_bright ha bright _ isUpperSet_univ hg
+  have hd := h.dvd_of_bright ha bright
   rw [he, pow_dvd_pow_iff PadicInt.prime_p.ne_zero PadicInt.prime_p.not_isUnit] at hd
   exact Nat.not_succ_le_self E hd
 
