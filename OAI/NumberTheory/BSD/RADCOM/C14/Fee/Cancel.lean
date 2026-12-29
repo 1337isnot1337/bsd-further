@@ -16,14 +16,6 @@ variable {A B : W.C.Ob} {v : W.Place} {T : ℝ} {Z : Sector W ι}
 variable {x y : ι → W.G.Back.NFlag} {f : W.G.Back.NFlag}
 include p
 
-theorem priceF_swap (u : ∀ i, W.StepF A (x i)) (b : W.Register B)
-    (w : ∀ i, W.StepF B (y i)) :
-    Z.priceF v T (A * B) (fun i => x i * y i) =
-      Z.priceF v T (B * A) (fun i => y i * x i) := by
-  have on : A.back.swap B.back :ₒ (A * B).back ⟶ (B * A).back := by wt
-  rw [← (p.rr b).priceF_act (fun i => (u i).mul (w i)) on (Ob.iso_swap ..)]
-  simp only [Harr_swap, act_swap (u _).host (w _).host]
-
 theorem priceF_mix (u : ∀ i, W.StepF A (x i)) (w : ∀ i, W.StepF A (y i)) (t : I) :
     Z.priceF v T A (fun i => (x i).mix (y i) t) ≤
       (1-(t:ℝ))* Z.priceF v T A x + (t:ℝ)* Z.priceF v T A y := by
@@ -37,36 +29,33 @@ private theorem priceF_double (u : ∀ i, W.StepF A (x i)) (b : W.Register B) (w
     Z.priceF v T (B * B * A) (fun i => ((1/2:ℝ) • (f*f)) * x i) ≤
       Z.priceF v T (B * A) (fun i => f * x i) := by
   let z := (W.H B).anchor 0
-  have hz := b.bundle.step_anchor 0
-  have pf := p.ll b
+  have hz : W.StepF B z := b.bundle.step_anchor 0
   have pp := p.ll (b.mul b)
   have fst : Z.priceF v T (B * B * A) (fun i => z*f*x i) =
       Z.priceF v T (B * A) (fun i => f*x i) := by
     simp_rw [z, mul_assoc, ← ll_eq]
-    exact pf.priceF_ll (fun i => w.mul (u i)) b
+    exact (p.ll b).priceF_ll (fun i => w.mul (u i)) b
   have snd : Z.priceF v T (B * B * A) (fun i => f*z*x i) =
       Z.priceF v T (B * A) (fun i => f*x i) := by
-    simp_rw [mul_assoc]
-    rw [(p.extend b).priceF_swap (fun _ => w) pf.register (fun i => hz.mul (u i))]
-    simp_rw [mul_assoc, ← ll_eq]
-    rw [(p.rr b).priceF_ll (fun i => (u i).mul w) b,
-        p.priceF_swap u b (fun _ => w)]
-  have h := pp.priceF_add (fun i => (hz.mul w).mul (u i)) (fun i => (w.mul hz).mul (u i))
-  rw [fst, snd] at h
-  have ff : z*f + f*z = f*f := by
-    rw [NFlag.mul_add_mul ((host_anchor ..).trans w.host.symm) (w.host.trans (host_anchor ..).symm)]
-    rw [add_anchor w.host, anchor_add w.host, NFlag.shift_zero]
-  have step (i) : ((1/2:ℝ) • (f*f)) * x i =
-      (1/2:ℝ) • (z*f*x i + f*z*x i) := by
-    have e : (z*f).host = (f*z).host := (hz.mul w).host.trans (w.mul hz).host.symm
-    symm
-    rw [NFlag.mul_add_mul e rfl, NFlag.smul_mul, ff,
-        NFlag.smul_add _ rfl, ← NFlag.add_smul (by norm_num) (by norm_num)]
-    norm_num [NFlag.one_smul]
-  simp_rw [step]
-  rw [pp.priceF_smul (fun i =>
-    (((hz.mul w).mul (u i)).add ((w.mul hz).mul (u i))).host) (by norm_num)]
-  linarith only [h]
+    have on : B.back.swap B.back * A.back.id :ₒ (B * B * A).back ⟶ (B * B * A).back := by wt
+    rw [← pp.priceF_act (fun i => (w.mul hz).mul (u i)) on (by wt),
+      Harr_mul, Harr_swap, Harr_id, ← fst]
+    congr 1
+    funext i
+    unfold z
+    rwₒ [act_mul, act_swap, Arr.act_id]
+  -- Take the midpoint of the two placements of the external factor.
+  let t : I := ⟨1/2, by constructor <;> norm_num⟩
+  have h := pp.priceF_mix (fun i => (hz.mul w).mul (u i)) (fun i => (w.mul hz).mul (u i)) t
+  have step (i) : (z*f*x i).mix (f*z*x i) t = ((1/2:ℝ) • (f*f)) * x i := by
+    have e := (hz.mul w).host.trans (w.mul hz).host.symm
+    rw [mix_mul e rfl, mix_eq e, mix_eq rfl, ← NFlag.add_smul (sub_nonneg.mpr t.2.2) t.2.1,
+      sub_add_cancel, NFlag.one_smul, show 1 - (t:ℝ) = t by norm_num [t],
+      ← NFlag.smul_add _ e, NFlag.mul_add_mul ((host_anchor ..).trans w.host.symm)
+        (w.host.trans (host_anchor ..).symm), add_anchor w.host, anchor_add w.host, NFlag.shift_zero]
+  simp_rw [step] at h
+  rw [fst, snd, ← add_mul, sub_add_cancel, one_mul] at h
+  exact h
 
 private theorem cancel_aux (u : ∀ i, W.StepF A (x i)) (b : W.Register B)
     (w : W.StepF B f) (hf : f.mean = 0) (n : ℕ) :
@@ -113,12 +102,9 @@ theorem priceF_cancel (u : ∀ i, W.StepF A (x i)) (b : W.Register B) (w : W.Ste
   have step (i) : f.shift t * x i = (f * x i).shift t := by
     simpa only [NFlag.shift_zero, add_zero] using shift_mul_shift f (x i) t 0
   simp only [step, priceF_shift] at h
-  have l : Tendsto (fun n : ℕ => (3/4:ℝ)^n * (f.shift t).size) atTop (𝓝 0) := by
-    have q : Tendsto (fun n : ℕ => (3/4:ℝ)^n) atTop (𝓝 0) :=
-      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-    simpa only [zero_mul] using q.mul_const (f.shift t).size
-  rw [← add_zero (Z.priceF v T (B * A) _)]
-  exact ge_of_tendsto' ((l.const_add _).add_const _) h
+  have q : Tendsto (fun n : ℕ => (3/4:ℝ)^n) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  simpa using ge_of_tendsto' (((q.mul_const (f.shift t).size).const_add _).add_const _) h
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Sector.Panel
 
