@@ -24,10 +24,6 @@ open scoped unitInterval Topology ENNReal NNReal
 
 variable {a b : SLaw} {r s t : ℝ} {ι : Type*} {l : Filter ι} {f g : ι → SLaw}
 
-lemma _root_.Filter.Tendsto.slFee (h : Tendsto f l (𝓝 a)) (t) :
-    Tendsto (fun i => (f i).fee t) l (𝓝 (a.fee t)) :=
-  (h.slCall _).add (h.slPut _)
-
 lemma continuous_head (r) : Continuous (fun a : SLaw => a.head r) := by
   rcases le_total 0 r with hr | hr
   · simp_rw [head, ← intervalIntegral.integral_of_le hr]
