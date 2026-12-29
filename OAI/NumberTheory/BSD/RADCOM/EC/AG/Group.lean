@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import Mathlib.Algebra.Group.TransferInstance
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Around
 
 /-!
@@ -87,58 +88,22 @@ section Morphisms
 
 variable [Space.Group Y]
 
-instance : Zero (X ⟶ Y) := ⟨⟨fun _ => 0, fun u _ => (Group.map_zero u).symm⟩⟩
+/-- Grid naturality cuts out an additive subgroup of the pointwise maps. -/
+def naturalMaps (X Y : Space A) [Space.Group Y] : AddSubgroup (∀ R : LR A, X R → Y R) where
+  carrier := {f | ∀ {ι : Type} {R : ι → LR A} {S} (u : Grid R S) (x),
+    f S (X.map u x) = Y.map u fun i => f (R i) (x i)}
+  zero_mem' := fun u _ => (Group.map_zero u).symm
+  add_mem' {f g} hf hg {_ _ _} u x :=
+    (congrArg₂ (· + ·) (hf u x) (hg u x)).trans
+      (Group.map_add u (fun i => f _ (x i)) (fun i => g _ (x i))).symm
+  neg_mem' {f} hf {_ _ _} u x :=
+    (congrArg Neg.neg (hf u x)).trans (Group.map_neg u (fun i => f _ (x i))).symm
 
-instance : Add (X ⟶ Y) :=
-  ⟨fun f g => ⟨
-    fun x => f x + g x,
-    fun u x => by
-      rw [f.natural, g.natural]
-      exact (Group.map_add u (fun i => f (x i)) (fun i => g (x i))).symm
-  ⟩⟩
+def naturalEquiv (X Y : Space A) [Space.Group Y] : (X ⟶ Y) ≃ naturalMaps X Y :=
+  ⟨fun f => ⟨fun _ x => f x, f.natural⟩, fun f => ⟨fun x => f.1 _ x, f.2⟩,
+    fun _ => rfl, fun _ => rfl⟩
 
-instance : Neg (X ⟶ Y) :=
-  ⟨fun f => ⟨
-    fun x => - f x,
-    fun u x => by
-      rw [f.natural]
-      exact (Group.map_neg u (fun i => f (x i))).symm
-  ⟩⟩
-
-instance : _root_.Sub (X ⟶ Y) :=
-  ⟨fun f g => ⟨
-    fun x => f x - g x,
-    fun u x => by
-      rw [f.natural, g.natural]
-      exact (Group.map_sub u (fun i => f (x i)) (fun i => g (x i))).symm
-  ⟩⟩
-
-instance : SMul ℕ (X ⟶ Y) :=
-  ⟨fun n f => ⟨
-    fun x => n • f x,
-    fun u x => by
-      rw [f.natural]
-      exact (Group.map_nsmul u n (fun i => f (x i))).symm
-  ⟩⟩
-
-instance : SMul ℤ (X ⟶ Y) :=
-  ⟨fun n f => ⟨
-    fun x => n • f x,
-    fun u x => by
-      rw [f.natural]
-      exact (Group.map_zsmul u n (fun i => f (x i))).symm
-  ⟩⟩
-
-instance : AddCommGroup (X ⟶ Y) :=
-  Function.Injective.addCommGroup
-    (fun f (R : LR A) (x : X R) => f x)
-    (fun _ _ h => Hom.ext _ _ fun {R} x => congrFun (congrFun h R) x)
-    rfl
-    (fun _ _ => rfl)
-    (fun _ => rfl)
-    (fun _ _ => rfl)
-    (fun _ _ => rfl)
-    (fun _ _ => rfl)
+instance : AddCommGroup (X ⟶ Y) := (naturalEquiv X Y).addCommGroup
 
 def evalAddHom (Y : Space A) [Space.Group Y] {R : LR A} (x : X R) : (X ⟶ Y) →+ Y R :=
   .mk' (fun f => f x) (fun _ _ => rfl)
