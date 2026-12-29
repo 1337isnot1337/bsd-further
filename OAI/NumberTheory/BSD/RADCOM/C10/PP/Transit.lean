@@ -77,11 +77,7 @@ theorem lamp_image_le (U : Term s P X)
     (U.lamp V).map (W * X) (f * X.id) ≤ U.lamp W := by
   rwₒ [lamp, lamp, map_map (Y := V * X),
     ← swap_nat_on (show X.id :ₒ X ⟶ X by wt) hf, ← map_map (Y := X * W)]
-  apply map_mono
-  intro c
-  have hu := U.eval_le_full c
-  rwₒ [eval_map, eval_amp, eval_amp, ← mul_assoc, ← id_mul, map_id_mul]
-  exact mul_le_mul' le_rfl (by wt)
+  exact map_mono (map_id_mul_amp_le U hf) _ _
 
 /-! ## Comparing at colored contexts -/
 
