@@ -39,28 +39,26 @@ theorem aligned (hp : p ∈ₕ (ℓ.film X).num) (hq : q ∈ₕ (ℓ.film X).num
 theorem existence :
     ∃ e : (ℓ.film X).El b.tune.obs ≃+ x.obj.El ⊤,
       ∀ p hp, e ((ℓ.film X).view p hp) = x.obj.view _ (i.lands hp) := by
-  have h (z : (ℓ.film X).El b.tune.obs) :
-      ∃ y, ∀ p hp, z = (ℓ.film X).view p hp → y = x.obj.view _ (i.lands hp) := by
-    induction z using El.ind with | view p hp =>
-    exact ⟨_,fun q hq => (i.aligned hp hq).mpr⟩
-  choose g hg using h
-  have k (p hp) : g ((ℓ.film X).view p hp) = x.obj.view _ (i.lands hp) := hg _ _ _ rfl
-  have inj : Function.Injective g := by
-    intro y z
-    induction y using El.ind
-    induction z using El.ind
-    rw [k,k]; exact (i.aligned ..).mp
+  -- On representatives, light is onto and its kernel is exactly the denominator.
+  let N := ℓ.H.repr b.tune.obs (ℓ.film X).num
+  let g : N →+ x.obj.El ⊤ := AddMonoidHom.mk' (fun p => x.obj.view _ (i.lands p.2))
+    (fun p q => by
+      rw [add_view, view_eq, light_add (i.admits p.2) (i.admits q.2)]
+      change ℓ.light (p.val + q.val) - ℓ.light (p.val + q.val) ∈ₕ x.obj.den
+      rw [sub_self]
+      exact Zone.zero_mem _)
   have sur : Function.Surjective g := by
     intro y
     induction y using El.ind with | view t ht =>
     obtain ⟨p,hp,rfl⟩ := i.lift ht
-    exact ⟨_,k p hp⟩
-  have add (y z) : g (y+z) = g y + g z := by
-    induction y using El.ind with | view p hp =>
-    induction z using El.ind with | view q hq =>
-    rw [k,k,add_view,add_view,k,view_eq,light_add (i.admits hp) (i.admits hq),sub_self]
-    exact Zone.zero_mem _
-  exact ⟨⟨Equiv.ofBijective g ⟨inj,sur⟩,add⟩,k⟩
+    exact ⟨⟨p,hp⟩,rfl⟩
+  have ker : (ℓ.H.repr b.tune.obs (ℓ.film X).den).addSubgroupOf N = g.ker := by
+    ext p
+    change p.val ∈ₕ (ℓ.film X).den ↔ x.obj.view _ (i.lands p.2) = 0
+    rw [view_eq_zero]
+    exact (i.d.react (i.admits p.2)).symm
+  exact ⟨(QuotientAddGroup.quotientAddEquivOfEq ker).trans
+    (QuotientAddGroup.quotientKerEquivOfSurjective g sur), fun _ _ => rfl⟩
 
 def equiv : (ℓ.film X).El b.tune.obs ≃+ x.obj.El ⊤ := (existence i).choose
 

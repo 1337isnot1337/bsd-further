@@ -61,26 +61,17 @@ theorem Maps.cancel_epi {H : Y ⟶ₕ Z} {g : y ⟶ₕ z}
 theorem exists_left (m : F.Injective) (n : f.Injective)
     (h : b.Matches F.range f.range) :
     ∃ a, Maps a b F f := by
+  -- Identify the two sources with the corresponding ranges.
+  let d := (t.shot F).apply (s := t.obs)
+  let u := f.apply (s := ⊤)
+  let v : Set.range d ≃ Set.range u :=
+    b.view.toEquiv.subtypeEquiv fun p => by
+      simpa only [← t.shot_range, Hom.mem_range] using! h p
   have s := t.shot_mono m
-  have ex (p) : ∃ q, b.view (t.shot F p) = f q := by
-    simpa [eq_comm, ← t.shot_range, s.eq_iff, hx_mem] using h (t.shot F p)
-  choose g hg using ex
-  have inj : Function.Injective g := by
-    intro p q e
-    apply s
-    apply b.view.injective; rw [hg,hg,e]
-  have sur : Function.Surjective g := by
-    intro q
-    have r := (h (b.view.symm (f q))).mpr (by simp [hx_mem])
-    rw [← t.shot_range, Hom.mem_range] at r
-    obtain ⟨p,hp⟩ := r
-    refine ⟨p, n ?_⟩
-    rw [← hg, hp]; simp
-  have add (p q) : g (p+q) = g p + g q := by
-    apply n
-    simp [← hg]
-  let e : _ ≃+ _ := ⟨Equiv.ofBijective g ⟨inj,sur⟩, add⟩
-
+  let g := (Equiv.ofInjective d (@s t.obs)).trans (v.trans (Equiv.ofInjective u (@n ⊤)).symm)
+  have hg p : b.view (t.shot F p) = f (g p) :=
+    (Equiv.apply_ofInjective_symm (f := u) (@n ⊤) (v ⟨d p,p,rfl⟩)).symm
+  let e : _ ≃+ _ := ⟨g, fun p q => n (by simp [← hg])⟩
   refine ⟨⟨e,?_⟩,hg⟩
   intro U u k
   rw [← m.dim_image, ← n.dim_image]
@@ -100,25 +91,23 @@ theorem dim_epi (m : F.Surjective) (V : Y.Sub) :
 theorem exists_right (m : F.Surjective) (n : f.Surjective)
     (h : a.Matches F.ker f.ker) :
     ∃ b, Maps a b F f := by
+  -- Identify the targets with the quotient by the common fiber relation.
   have s := t.shot_epi m
-  choose lift sec using show ∀ q : (t.film Y).El t.obs, ∃ p, t.shot F p = q from fun q => s q
-  have eqn (p q) : t.shot F p = t.shot F q ↔ f (a.view p) = f (a.view q) := by
-    simpa [← t.shot_ker, sub_eq_zero] using h (p-q)
-  let g q := f (a.view (lift q))
-  have hg (p) : g (t.shot F p) = f (a.view p) := (eqn _ p).mp (sec _)
-  have inj : Function.Injective g := by
-    intro p q e
-    simpa [sec] using (eqn _ _).mpr e
-  have sur : Function.Surjective g := by
-    intro q
-    obtain ⟨q,rfl⟩ := n q
-    obtain ⟨p,rfl⟩ := a.view.surjective q
-    exact ⟨_,hg p⟩
+  let d := (t.shot F).apply (s := t.obs)
+  let u := fun p => f (a.view p)
+  let e₁ := Setoid.quotientKerEquivOfSurjective d (@s t.obs)
+  let e₂ := Setoid.quotientKerEquivOfSurjective u (Function.Surjective.comp (@n ⊤) a.view.surjective)
+  let v : Quotient (Setoid.ker d) ≃ Quotient (Setoid.ker u) :=
+    Quotient.congrRight fun p q => by
+      simpa [← t.shot_ker, sub_eq_zero] using h (p-q)
+  let g := e₁.symm.trans (v.trans e₂)
+  have hg p : g (t.shot F p) = f (a.view p) :=
+    congrArg (v.trans e₂) (e₁.symm_apply_apply (Quotient.mk _ p))
   have add (p q) : g (p+q) = g p + g q := by
     obtain ⟨p,rfl⟩ := s p
     obtain ⟨q,rfl⟩ := s q
     rw [← Hom.apply_add, hg, hg, hg]; simp
-  let e : _ ≃+ _ := ⟨Equiv.ofBijective g ⟨inj,sur⟩, add⟩
+  let e : _ ≃+ _ := ⟨g, add⟩
   refine ⟨⟨e,?_⟩,hg⟩
   intro V v k
   rw [dim_epi m, dim_epi n]
