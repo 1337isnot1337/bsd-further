@@ -5,6 +5,7 @@ public import OAI.Algebra.Order.MultiplicationBounds
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Numeric
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -122,34 +123,33 @@ end Ray
 
 namespace Block
 
-/-- Diagonalization ends with a sign-reflected block. -/
-theorem diag_small
-    {m : ℝ} (hm : 1 ≤ m)
-    {U : Block} (h : U.Small (m + 2))
-    {V : Block} (hv : V = ofEntries |U.x| |U.x| (-U.x))
-    : (U + V).x = 0 ∧ (U + V).Small (m + 2) ∧ (U + V + V).Small m := by
+/-- A pencil may overshoot the diagonal by one step. -/
+theorem diag_small {m n t : ℝ} (hm : 1 ≤ m) (mn : m ≤ n) (ht : 0 ≤ t)
+    (endpt : t * (1 + m) ≤ n + m) {U : Block} (h : U.Small n)
+    {V : Block} (hv : V = ofEntries |U.x| |U.x| (-U.x)) :
+    (U + t • V).Small m := by
   subst V
   have p := abs_nonneg U.x
-  have pa := h.a
-  have pb := h.b
-  have pd := h.det
-  have l := h.left
-  have r := h.right
-  unfold det at pd
-  refine ⟨by simp, ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩, ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩⟩
-    <;> simp only [det, add_a, add_b, add_x, of_a, of_b, of_x, add_neg_cancel, zero_add, neg_sq,
-      abs_neg, abs_zero, mul_zero, add_zero]
-  · exact add_nonneg pa p
-  · exact add_nonneg pb p
-  · simpa using mul_nonneg (add_nonneg pa p) (add_nonneg pb p)
-  · linarith [mul_le_mul_of_nonneg_right hm p]
-  · linarith [mul_le_mul_of_nonneg_right hm p]
-  · exact add_nonneg (add_nonneg pa p) p
-  · exact add_nonneg (add_nonneg pb p) p
-  · apply pd.trans
-    exact sub_le_sub (mul_le_mul (by linarith) (by linarith) pb (by linarith)) le_rfl
-  · linarith
-  · linarith
+  have q : 0 ≤ t * |U.x| := mul_nonneg ht p
+  have bound : t + m * |1 - t| ≤ n := by
+    rcases le_total t 1 with l | l
+    · rw [abs_of_nonneg (by linarith : 0 ≤ 1 - t)]
+      nlinarith
+    · rw [abs_of_nonpos (by linarith : 1 - t ≤ 0)]
+      linarith
+  have e : U.x + t * -U.x = (1 - t) * U.x := by ring
+  have d := h.det
+  unfold det at d
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
+    <;> simp only [det, add_a, add_b, add_x, smul_a, smul_b, smul_x, of_a, of_b, of_x,
+      e, abs_mul]
+  · exact add_nonneg h.a q
+  · exact add_nonneg h.b q
+  · nlinarith only [d, mul_nonneg h.a q, mul_nonneg h.b q,
+      mul_nonneg ht (sq_nonneg U.x), congrArg (fun z => t ^ 2 * z) (sq_abs U.x)]
+  · linarith only [h.left, mul_le_mul_of_nonneg_right bound p]
+  · linarith only [h.right, mul_le_mul_of_nonneg_right bound p]
+
 
 theorem factor_affine (U V : Block) (h : V.det = 0) (i : Mask)
     : U.factor i + (U + V + V).factor i = 2 * (U + V).factor i := by
@@ -213,50 +213,68 @@ theorem Cost.model (h : Cost S v) (u : Duo) : u.model + (u + v + v).model = 2 * 
   unfold Duo.model
   linarith only [h.cap u .X, h.cap u .Y, h.cap u .Z, h.cap u .D]
 
-private theorem diag_cost (hm : 1 ≤ m) (h : u.In S) (hs : u.Small (m + 2)) (b : Bool)
-    : ∃ v,
-      Cost S v ∧ ((u + v) b).x = 0 ∧ (∀ a, a ≠ b → (u + v) a = u a) ∧ (u + v).Small (m + 2)
-        ∧ (u + v + v).Small m := by
-  obtain ⟨ht, d, e⟩ := Ray.diag_cost (h b).x
-  obtain ⟨zero, mid, end_⟩ := Block.diag_small hm (hs b) e
-  refine ⟨_, .step b d ht (abs_nonneg _), ?_, ?_, ?_, ?_⟩
-  · simpa [cost] using zero
-  · intro a n
-    simp [cost, n]
-  · intro a
-    by_cases j : a = b
-    · simpa [cost, j] using mid
-    · simpa [cost, j] using hs a
-  · intro a
-    by_cases j : a = b
-    · simpa [cost, j] using end_
-    · simpa [cost, j] using (hs a).mono (show m ≤ m + 2 by linarith)
-
 def Diagonal (u : Duo) : Prop := ∀ b, (u b).x = 0
 
-/--
-Propagate down from diagonal blocks. At each step one has three-term
-progression in the given small box. Starting slightly smaller for room
-at the endpoint.
--/
-theorem propagate
-    (hm : 1 ≤ m)
+/-- Subdivide so the last pencil step fits any positive margin. -/
+theorem propagate (hm : 1 ≤ m) (mn : m < n)
     {P : Duo → Prop} (base : ∀ u : Duo, u.Box S → u.Diagonal → P u)
     (down : ∀ u v : Duo,
       Cost S v → u.In S → u.Small m → (u + v).Small m → (u + v + v).Small m → P (u + v) → P u)
-    (hu : u.In S) (hs : u.Small (m + 2))
-    : P u := by
-  have e : m ≤ m + 2 := by linarith
-  obtain ⟨v, c, z, _, s, t⟩ := diag_cost hm hu hs false
-  refine down _ _ c hu (hs.mono e) (s.mono e) t ?_
-  have h := hu.add c.mem
-  obtain ⟨w, d, z', same, s', t'⟩ := diag_cost hm h s true
-  refine down _ _ d h (s.mono e) (s'.mono e) t' ?_
-  refine base _ (s'.box (h.add d.mem) (hm.trans e)) ?_
-  intro b
-  cases b
-  · rw [same false (by decide), z]
-  · exact z'
+    (hu : u.In S) (hs : u.Small n) : P u := by
+  obtain ⟨N, hN⟩ := exists_nat_gt ((1 + m) / (n - m))
+  have pos := sub_pos.mpr mn
+  have np : 0 < (N : ℝ) := lt_trans (div_pos (by linarith) pos) hN
+  have room := (div_lt_iff₀ pos).mp hN
+  have move (b : Bool) (x : Duo) (hx : x.In S) (s : x.Small n)
+      (next : ∀ y : Duo, y.In S → y.Small n → (y b).x = 0 → y (!b) = x (!b) → P y) : P x := by
+    obtain ⟨ht, d, e⟩ := Ray.diag_cost (hx b).x
+    let a := |(x b).x|
+    let v := cost b d (a / N)
+    have c : Cost S v := .step b d (S.div_mem ht (natCast_mem S N)) (by unfold a; positivity)
+    let y (i : ℕ) := x + (i : ℝ) • v
+    have step (i : ℕ) : y (i + 1) = y i + v := by simp [y, add_smul, add_assoc]
+    have mem (i : ℕ) : (y i).In S := fun j => (hx j).add ((c.mem j).smul (natCast_mem S i))
+    have at_b (i : ℕ) : y i b = x b + ((i : ℝ)/N) • (a • d.vec) := by
+      simp only [y, v, cost, Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, smul_smul]
+      rw [div_mul_eq_mul_div, mul_div_assoc]
+    have off (i : ℕ) (j) (ne : j ≠ b) : y i j = x j := by simp [y, v, cost, ne]
+    have safe (i : ℕ) (hi : i ≤ N + 1) : (y i).Small m := by
+      intro j
+      by_cases hb : j = b
+      · rw [hb, at_b]
+        refine Block.diag_small hm mn.le (by positivity) ?_ (s b) e
+        have le : (i : ℝ) ≤ N + 1 := by exact_mod_cast hi
+        rw [div_mul_eq_mul_div, div_le_iff₀ np]
+        linarith only [room, mul_le_mul_of_nonneg_left hm np.le,
+          mul_le_mul_of_nonneg_right le (show 0 ≤ 1 + m by linarith)]
+      · rw [off i j hb]
+        exact (s j).mono mn.le
+    have last : P (y N) := by
+      have atN : y N b = x b + Block.ofEntries a a (-(x b).x) := by
+        rw [at_b, div_self np.ne', one_smul, show a • d.vec = _ from e]
+      have z : (y N b).x = 0 := by simp [atN]
+      refine next _ (mem N) (fun j => ?_) z (off _ _ (by simp))
+      by_cases h : j = b
+      · subst j
+        have k := safe N (Nat.le_succ _) b
+        exact ⟨k.toPSD, by simpa [z] using k.left, by simpa [z] using k.right⟩
+      rw [off N j h]
+      exact s j
+    have p : P (y 0) := by
+      refine Nat.decreasingInduction (motive := fun i _ => P (y i)) ?_ last (Nat.zero_le N)
+      intro i hi h
+      rw [step] at h
+      apply down _ _ c (mem i) (safe i (hi.le.trans (Nat.le_succ _))) _ _ h
+      · rw [← step]; exact safe _ (Nat.succ_le_succ hi.le)
+      · rw [← step, ← step]; exact safe _ (Nat.succ_le_succ hi)
+    simpa [y] using p
+  refine move false u hu hs fun x hx s l _ => move true x hx s fun y hy t r eq =>
+    base _ (t.box hy (hm.trans mn.le)) ?_
+  rintro (_|_)
+  · change y false = x false at eq
+    rw [eq, l]
+  · exact r
+
 
 end Duo
 

@@ -27,11 +27,12 @@ structure KLaw (K : Duo → ℝ) : Prop where
 
 namespace TestBox
 
-def center : Block := Block.ofEntries (1 / 1024) (7 / 8) (1 / 64)
+/-- The mixed coefficient of the score at this center equals −1/72. -/
+def center : Block := Block.ofEntries (1 / 6) (2 / 3) (1 / 4)
 
 def base : Duo := fun _ => center
 
-def rad : ℝ := 1 / 3072
+def rad : ℝ := 1 / 48
 
 theorem rad_pos : 0 < rad := by unfold rad; norm_num
 
@@ -39,9 +40,9 @@ theorem rad_mem (S : Subfield ℝ) : rad ∈ S := S.div_mem S.one_mem (ofNat_mem
 
 theorem center_mem (S : Subfield ℝ) : center.In S := by
   intro i
-  have a := S.div_mem S.one_mem (ofNat_mem S 1024)
-  have b := S.div_mem (ofNat_mem S 7) (ofNat_mem S 8)
-  have x := S.div_mem S.one_mem (ofNat_mem S 64)
+  have a := S.div_mem S.one_mem (ofNat_mem S 6)
+  have b := S.div_mem (ofNat_mem S 2) (ofNat_mem S 3)
+  have x := S.div_mem S.one_mem (ofNat_mem S 4)
   fin_cases i
   · exact S.sub_mem a x
   · exact S.sub_mem b x
@@ -59,7 +60,7 @@ def test : Cube.Ends → Duo := (cube ⊤).corner
 
 theorem test_has (S) (e) : (cube S).Has (test e) := (cube S).has_corner e
 
-theorem small {S} {u : Duo} (h : (cube S).Has u) : u.Small 5 := by
+theorem small {S} {u : Duo} (h : (cube S).Has u) : u.Small (17 / 16) := by
   intro b
   have band (i) : center i - rad ≤ u b i ∧ u b i ≤ center i + rad := ⟨h.lo b i, h.hi b i⟩
   have a := band 0
@@ -73,8 +74,8 @@ theorem small {S} {u : Duo} (h : (cube S).Has u) : u.Small 5 := by
   · unfold Block.b; linarith
   · rw [Block.det, sub_nonneg]
     calc
-      _ ≤ (49 / 3072 : ℝ) ^ 2 := pow_le_pow_left₀ hx (by unfold Block.x; linarith) _
-      _ ≤ 1 / 3072 * (4 / 5 : ℝ) := by norm_num
+      _ ≤ (13 / 48 : ℝ) ^ 2 := pow_le_pow_left₀ hx (by unfold Block.x; linarith) _
+      _ ≤ 1 / 8 * (5 / 8 : ℝ) := by norm_num
       _ ≤ _ := mul_le_mul (by unfold Block.a; linarith) (by unfold Block.b; linarith)
         (by norm_num) (by unfold Block.a; linarith)
   · rw [abs_of_nonneg hx]; unfold Block.a Block.x; linarith
@@ -96,7 +97,7 @@ theorem step_upper
 /-! ## The degree-2 surrogate -/
 
 /-- Linear part of gap around center. -/
-def lin (U : Block) : ℝ := (1 / 8) * U.a - (1 / 1024) * U.b + (1 / 32) * U.x
+def lin (U : Block) : ℝ := (1 / 3) * U.a - (1 / 6) * U.b + (1 / 2) * U.x
 
 /-- Model at `base + d`, up to terms of degree 3 and 4. -/
 def quad (d : Duo) : ℝ :=
@@ -130,8 +131,8 @@ structure Bound (d : Duo) (n : ℝ) : Prop where
   b (b) : |(d b).b| ≤ n
   x (b) : |(d b).x| ≤ n
 
--- Outside the cube we have 1 ≤ 6144 n, so the crude error fits in C n³.
-def C : ℝ := 2000000000000
+-- Outside the cube we have 1 ≤ 96 n, so the crude error fits in C n³.
+def C : ℝ := 2097152
 
 theorem C_pos : 0 < C := by unfold C; norm_num
 
@@ -176,22 +177,17 @@ theorem Bound.inside (h : Bound d n) (hn : n ≤ rad / 2)
 
 theorem Bound.outside {K : Duo → ℝ} (h : Bound d n) (hn : rad / 2 ≤ n) (k : KLaw K)
     : |K (base + d) - quad d| ≤ C * n ^ 3 := by
-  have a (b) : |((base + d) b).a| ≤ 1 + n := by
-    simp only [Pi.add_apply, base, center, Block.add_a, Block.of_a]
-    exact aa (by norm_num) (h.a b)
-  have t (b) : |((base + d) b).b| ≤ 1 + n := by
-    simp only [Pi.add_apply, base, center, Block.add_b, Block.of_b]
-    exact aa (by norm_num) (h.b b)
-  have q : |center.gap| ≤ 1 := by norm_num [Block.gap, center, Block.det]
+  have a (b) : |((base + d) b).a| ≤ 1 / 6 + n := by
+    rw [Pi.add_apply, Block.add_a]
+    exact aa (by norm_num [base, center]) (h.a b)
+  have t (b) : |((base + d) b).b| ≤ 2 / 3 + n := by
+    rw [Pi.add_apply, Block.add_b]
+    exact aa (by norm_num [base, center]) (h.b b)
+  have q : |center.gap| ≤ 1 / 8 := by norm_num [Block.gap, center, Block.det]
   have gap (b) := aa q (h.lin_le b)
-  have kk : |K (base + d)| ≤ 4 * (1 + n) := by
-    rw [abs_of_nonneg (k.nonneg _)]
-    have p : 0 ≤ 1 + n := by linarith [h.nonneg]
-    apply (k.bound _).trans
-    rw [show 4 * (1 + n) = (1 + n) + (1 + n) + (1 + n) + (1 + n) by ring]
-
-    have f {x : ℝ} (h : |x| ≤ 1 + n) : max x 0 ≤ 1 + n := max_le (abs_le.mp h).2 p
-    exact add_le_add (add_le_add (add_le_add (f (a _)) (f (t _))) (f (a _))) (f (t _))
+  have pos {x y : ℝ} (p : |x| ≤ y) : max x 0 ≤ y := max_le (abs_le.mp p).2 ((abs_nonneg _).trans p)
+  have kk := (abs_of_nonneg (k.nonneg (base + d))).le.trans ((k.bound _).trans
+    (add_le_add (add_le_add (add_le_add (pos (a _)) (pos (t _))) (pos (a _))) (pos (t _))))
   rw [quad]
   refine (ss kk
     (ss (aa (mm (a _) (a _)) (mm (t _) (t _)))
@@ -207,25 +203,22 @@ def fuel (d : Duo) : ℝ := cost3 (d false) + cost3 (d true)
 
 /-- The cube root of the total third moment controls each coordinate. -/
 theorem fuel_bound (d : Duo) : ∃ n, Bound d n ∧ n ^ 3 = fuel d := by
-  have nn (U : Block) : 0 ≤ cost3 U := by unfold cost3; positivity
-  have part (b) : cost3 (d b) ≤ fuel d := by
-    cases b
-    · exact le_add_of_nonneg_right (nn _)
-    · exact le_add_of_nonneg_left (nn _)
-  have pos : 0 ≤ fuel d := add_nonneg (nn _) (nn _)
-  have root := Real.rpow_inv_natCast_pow (n := 3) pos (by decide)
+  have pos (U : Block) : 0 ≤ cost3 U := by unfold cost3; positivity
+  have root := Real.rpow_inv_natCast_pow (n := 3) (show 0 ≤ fuel d from add_nonneg (pos _) (pos _))
+    (by decide)
   refine ⟨_, ⟨?_, ?_, ?_⟩, root⟩
   all_goals
     intro b
     rw [← (show Odd 3 from ⟨1, rfl⟩).pow_le_pow, root]
-    refine le_trans ?_ (part b)
+    have part : cost3 (d b) ≤ fuel d := by cases b <;> simp [fuel, pos]
+    refine le_trans ?_ part
     unfold cost3
     linarith only [pow_nonneg (abs_nonneg (d b).a) 3, pow_nonneg (abs_nonneg (d b).b) 3,
       pow_nonneg (abs_nonneg (d b).x) 3]
 
 variable {K : Duo → ℝ}
 
-theorem lane_lower (k : KLaw K) (exactK : ∀ u : Duo, u.Small 5 → K u = u.model) (d : Duo)
+theorem lane_lower (k : KLaw K) (exactK : ∀ u : Duo, u.Small (17 / 16) → K u = u.model) (d : Duo)
     : quad d ≤ K (base + d) + C * fuel d := by
   obtain ⟨n, h, e⟩ := fuel_bound d
   rw [← e]
