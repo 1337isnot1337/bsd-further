@@ -8,7 +8,7 @@ import OAI.NumberTheory.ShaFiniteness.Flags.Canon.Moment
 import OAI.NumberTheory.ShaFiniteness.Flags.Canon.Cone
 
 noncomputable section
-open OAI.NumberTheory.HeckeWeil.AR ELat
+open Filter OAI.NumberTheory.HeckeWeil.AR ELat
 
 namespace OAI.NumberTheory.ShaFiniteness
 namespace FrameFlags
@@ -24,26 +24,17 @@ private theorem indicator (U : L)
         U
       else
         ⊥) := by
-  let x : First L := 0
-  let y := move x 1
-  have e
-      : (fun t : ℝ =>
-          if t ≤ 0 then
-            ⊤
-          else if t ≤ 1 then
-            U
-          else
-            ⊥)
-        = (fun t => x t ⊔ (y t ⊓ U)) := by
-    funext t
-    simp only [y, x, First.move_apply, First.zero_apply, sub_nonpos]
-    split_ifs <;> simp
-  refine isFil_bounded _ ?_ ?_ 0 1 (fun _ h => ite_eq_left h) (fun _ h => ?_)
-  · rw [e]
-    exact x.anti.sup (y.anti.inf antitone_const)
-  · rw [e]
-    exact fun t => (x.left t).sup ((y.left t).inf continuousWithinAt_const)
-  · simp [h.not_ge, (zero_lt_one.trans h).not_ge]
+  refine isFil_bounded _ ?_ ?_ 0 1 (fun _ h => ite_eq_left h) ?_
+  · intro s t h
+    dsimp
+    split_ifs <;> first | exact le_top | exact bot_le | grind
+  · intro t
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [First.eventually_le_iff_of_left t 0, First.eventually_le_iff_of_left t 1]
+      with s hs ht
+    simp [hs, ht]
+  · intro t h
+    simp [h.not_ge, (zero_lt_one.trans h).not_ge]
 
 private def ofIsFil (f : ℝ → L) (h : IsFil f) : Space L :=
   ⟨⟨f, h.anti, h.left, First.of_isFil_int h⟩, (First.near_iff _).mpr h⟩
