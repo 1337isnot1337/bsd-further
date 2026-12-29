@@ -21,41 +21,41 @@ theorem widths (k H : ℕ) (hk : 1 ≤ k) (hH : 1 ≤ H)
   have two := g.ok.two
   have np : 1 ≤ g.n := Fintype.card_pos
   have nr : 16 * g.n ≤ g.R := g.ok.tasks
-  have v : g.tapeWidth d H ≤ g.R ^ 2 * (k * H) := by
+  have tasks : g.n + 2 ≤ g.R := by omega
+  have tape : g.tapeWidth d H ≤ g.R ^ 2 * (k * H) := by
+    have extra : g.n + 1 ≤ g.R * k :=
+      le_trans (by omega) (Nat.le_mul_of_pos_right g.R hk)
+    -- One extra group of R * k slots covers the tangents and normalization.
     unfold tapeWidth
-    rw [← mul_assoc, pow_two]
+    rw [← mul_assoc]
     apply Nat.mul_le_mul_right
+    unfold d
+    nlinarith [Nat.mul_le_mul_right (g.R * k) tasks]
+  -- Reserve one panel for the old dockets, one for the tests and one per task.
+  let slots := g.n * g.R ^ 3 * g.tapeWidth d H
+  have tests : d + 1 ≤ slots := by
+    have inTape : d + 1 ≤ g.tapeWidth d H :=
+      le_trans (by omega) (Nat.le_mul_of_pos_right (d + g.n + 1) hH)
+    exact inTape.trans (Nat.le_mul_of_pos_left _ (by positivity))
+  have panel : slots + g.rowWidth d H ≤ (g.n + 2) * slots := by
+    change slots + (d + g.n * slots + 1) ≤ _
+    rw [add_mul, two_mul]
+    omega
+  have bound : g.R ^ 2 * (slots + g.rowWidth d H) ≤ k * (H * g.R ^ 9) := by
     calc
-      d + g.n + 1 ≤ d + d := by
-        have hd : 2 * g.n * 1 ≤ d := by unfold d; rw [← mul_assoc]; gcongr
-        omega
-      _ = g.R * (2 * g.n) * k := by unfold d; ring
-      _ ≤ _ := by gcongr; omega
-  -- X bounds both the total docket of all tapes and the keys at each task.
-  let X := g.R ^ 6 * (k * H)
-  have q : g.n * g.R ^ 3 * g.tapeWidth d H ≤ X :=
-    calc
-      _ ≤ g.R * g.R ^ 3 * (g.R ^ 2 * (k * H)) := by gcongr; omega
-      _ = X := by unfold X; ring
-  have sm : d + 1 ≤ X :=
-    calc
-      _ ≤ (d + g.n + 1) * H := by exact le_trans (by omega) (Nat.le_mul_of_pos_right _ hH)
-      _ ≤ _ := v.trans (by unfold X; gcongr; omega)
-  have row : g.rowWidth d H ≤ (g.n + 1) * X := by
-    rw [rowWidth, Nat.succ_mul, add_comm d, add_assoc]
-    exact Nat.add_le_add (Nat.mul_le_mul_left _ q) sm
-  have bound : X + g.R ^ 2 * ((g.n + 1) * X) ≤ k * (H * g.R ^ 9) :=
-    calc
-      _ ≤ g.R ^ 2 * X + g.R ^ 2 * ((g.n + 1) * X) :=
-        Nat.add_le_add_right (Nat.le_mul_of_pos_left _ (by positivity)) _
-      _ = g.R ^ 2 * (g.n + 2) * X := by ring
-      _ ≤ g.R ^ 2 * g.R * X := by gcongr; omega
-      _ = _ := by unfold X; ring
+      _ ≤ g.R ^ 2 * ((g.n + 2) * slots) := Nat.mul_le_mul_left _ panel
+      _ ≤ g.R ^ 2 * (g.R * (g.R * g.R ^ 3 * (g.R ^ 2 * (k * H)))) := by
+        unfold slots
+        gcongr
+        exact g.ok.many
+      _ = _ := by ring
+  rw [mul_add] at bound
+  have room : slots ≤ g.R ^ 2 * slots := Nat.le_mul_of_pos_left _ (by positivity)
   constructor
-  · refine le_trans (Nat.add_le_add q (Nat.mul_le_mul ?_ row)) bound
-    exact le_self_pow₀ (by omega) (by decide)
+  · refine (Nat.add_le_add room (Nat.mul_le_mul_right _ ?_)).trans bound
+    exact Nat.le_self_pow (by decide) _
   · rw [mul_comm (g.rowWidth d H) g.R, ← mul_assoc, ← pow_two]
-    exact (Nat.add_le_add (by omega) (Nat.mul_le_mul_left _ row)).trans bound
+    exact (Nat.add_le_add (by omega) le_rfl).trans bound
 
 private theorem reduce {z c : ℝ} (h : (1 + g.e) * c ≤ g.R * (z + 1 / 2) + g.n * g.M)
     : c + g.n * g.M ≤ g.R * (z / (1 + g.e) + 1 / 2) := by
