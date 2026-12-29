@@ -140,10 +140,6 @@ theorem rank_inf (hu : DFanStable hi a P u) (g t)
 theorem rank (g t) : r (P g t) = r hi * (min a (max 0 t) / a) := by
   simpa only [inf_eq_right.mpr (h.le g t)] using h.rank_inf hr hr0 h.stable_hi g t
 
-theorem rank_inf_of_mem (hu : DFanStable hi a P u) (g) (hc : c ∈ Icc 0 a)
-    : r (u ⊓ P g c) = r u * (c / a) := by
-  rw [h.rank_inf hr hr0 hu, max_eq_right hc.1, min_eq_right hc.2]
-
 theorem rank_of_mem (g) (hc : c ∈ Icc 0 a) : r (P g c) = r hi * (c / a) := by
   rw [h.rank hr hr0, max_eq_right hc.1, min_eq_right hc.2]
 
