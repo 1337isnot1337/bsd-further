@@ -112,11 +112,10 @@ lemma tendsto_cons {A : Type*} [TopologicalSpace A] {a : A} {f : Clock → A} {g
     (ha : Tendsto g slow (𝓝 a)) :
     Tendsto f horizon (𝓝 a) := by
   intro U hU
-  obtain ⟨V,hv,hopen,haV⟩ := mem_nhds_iff.mp hU
   change ∀ᶠ x in horizon, f x ∈ U
   rw [horizon_cons]
-  filter_upwards [h,ha.eventually (hopen.mem_nhds haV)] with t h gt
-  exact h.eventually (mem_of_superset (hopen.mem_nhds gt) hv)
+  filter_upwards [h, ha.eventually (eventually_mem_nhds_iff.mpr hU)] with t ht hUt
+  exact ht hUt
 
 /-- Depending on boundedly many coordinates, or even adaptively. -/
 inductive Light {A : Type*} : (Clock → A) → Prop
@@ -158,13 +157,10 @@ lemma ultra (h : Light f) (p : A → Prop) :
 lemma compact [TopologicalSpace A] (h : Light f) {s : Set A} (k : IsCompact s)
     (e : ∀ᶠ x in horizon, f x ∈ s) :
     ∃ a ∈ s, Tendsto f horizon (𝓝 a) := by
-  obtain ⟨a,ha,t⟩ := k.ultrafilter_le_nhds ((Ultrafilter.of horizon).map f)
-    (le_principal_iff.mpr (Ultrafilter.of_le horizon e))
-  refine ⟨a,ha, fun U hU => ?_⟩
-  refine (h.ultra (· ∈ U)).resolve_right fun g => ?_
-  have v : ∀ᶠ x in Ultrafilter.of horizon, f x ∈ U := t hU
-  obtain ⟨_,m,n⟩ := (v.and (g.filter_mono (Ultrafilter.of_le _))).exists
-  exact n m
+  obtain ⟨a, ha, cluster⟩ := k.exists_mapClusterPt_of_frequently e.frequently
+  refine ⟨a, ha, fun U hU => ?_⟩
+  -- Every neighborhood is visited frequently, so Light.ultra rules out eventual avoidance.
+  exact (h.ultra (· ∈ U)).resolve_right (mapClusterPt_iff_frequently.mp cluster U hU)
 
 end Light
 
