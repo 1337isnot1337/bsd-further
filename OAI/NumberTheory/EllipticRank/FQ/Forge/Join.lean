@@ -16,14 +16,6 @@ variable {F : Frame} {X Y : Material F} (U : Set (letters F).Store)
 def join : Assign (X.prod Y) := fun j =>
   if j.store ∈ U then (p j).comp (.fst _ _) else (q j).comp (.snd _ _)
 
-theorem cut_join :
-    (join U p q).cut U = (p.pre (.fst _ _)).cut U := by
-  funext j; by_cases h : j.store ∈ U <;> simp [join,cut,h,pre]
-
-theorem cut_join' :
-    (join U p q).cut Uᶜ = (q.pre (.snd _ _)).cut Uᶜ := by
-  funext j; by_cases h : j.store ∈ U <;> simp [join,cut,h,pre]
-
 theorem pre_join :
     (join U p q).pre ((AddMonoidHom.id X.A).prod 0) = p.cut U := by
   funext j
@@ -78,23 +70,19 @@ section
 variable {U : Region (abc z)}
 variable (p : Firing x) (q : Firing y) (v)
 
-theorem join_panel (i : g.On U) :
-    Equal ((join U p q).panel v g) ((p.panel v g).pull (.fst x y)) := by
-  std_named [e := i.cut_eq]
-  have a := (Assign.join U p q).panel_cut v g U
-  have b := (p.pre (Y := x.prod y) (.fst _ _)).panel_cut v g U
-  rw [e,Assign.cut_join] at a
-  rw [e,Assign.panel_pre] at b
-  exact a.trans b.symm
-
-theorem join_panel' (i : g.On Uᶜ) :
-    Equal ((join U p q).panel v g) ((q.panel v g).pull (.snd x y)) := by
-  std_named [e := i.cut_eq]
-  have a := (Assign.join U p q).panel_cut v g Uᶜ
-  have b := (q.pre (Y := x.prod y) (.snd _ _)).panel_cut v g Uᶜ
-  rw [e,Assign.cut_join'] at a
-  rw [e,Assign.panel_pre] at b
-  exact a.trans b.symm
+/-- On the complement of the join region, every key of the guard comes from `q`. -/
+theorem join_panel_compl (i : g.On Uᶜ) :
+    (join U p q).panel v g = (q.panel v g).pull (.snd x y) := by
+  rw [← panel_pre]
+  standardize with i
+  apply Assign.panel_agree
+  intro j hj
+  obtain ⟨c, hc, hj⟩ := Finset.mem_biUnion.mp hj
+  have off : j.store ∉ U := by
+    intro inside
+    have zero := i c hc j.tag j.time j.store (by simpa using inside)
+    exact (DFinsupp.mem_support_toFun _ _).mp hj zero
+  simp [Assign.join, Assign.pre, off]
 
 end
 
@@ -121,22 +109,32 @@ theorem triangle (hg : (stock z).Ok g) (hh : (stock z).Ok h)
     exact Assign.panel_cut _ _ _ _
   · apply le_of_eq
     refine price_eq ω (t.add (s.pull _ r.1)) (good_panel _ v r.1 (hh.sup hg)) ?_
-    std_named [e := join_panel' v p q i]
-    exact ((Assign.panel_union _ _ _ _).trans (Ties.add (.refl _) e)).symm
+    rw [← join_panel_compl v p q i]
+    standardize
+    exact (Assign.panel_union _ _ _ _).symm
 
-theorem root_mono (l : g ≤ h) : root g ≤ root h := by
-  standardize with l; exact Finset.biUnion_subset_biUnion_of_subset_left _ l
+/-- Pull the product test back along the diagonal to bound the charge of any union. -/
+theorem charge_sup_le (hg : (stock z).Ok g) (hh : (stock z).Ok h) :
+    charge ω v (g ⊔ h) ≤ charge ω v g + charge ω v h := by
+  let p := back v (g ⊔ h)
+  have a : p.Free ω v _ := free_back ω v (hg.sup hh)
+  have t := good_panel p v a.ok.1 hg
+  have s := good_panel p v a.ok.1 hh
+  have diagonal := a.mirror.pair a.mirror
+  refine le_trans ?_ (add_le_add (a.ok.le hg) (a.ok.le hh))
+  rw [← Song.price_prod ω t s]
+  refine le_trans ?_ (Song.dpi ω diagonal (t.prod s))
+  apply le_of_eq
+  refine price_eq ω (good_panel p v a.ok.1 (hg.sup hh)) ((t.prod s).pull _ a.ok.1) ?_
+  standardize
+  rw [Test.add_pull, Test.pull_pull, Test.pull_pull]
+  erw [Test.pull_id, Test.pull_id]
+  exact Assign.panel_union _ _ _ _
 
 theorem separate (hg : (stock z).Ok g) (hh : (stock z).Ok h)
     {U} (i : g.On U) (j : h.On Uᶜ) :
     charge ω v (g ⊔ h) = charge ω v g + charge ω v h := by
-  let p := back v (g ⊔ h)
-  have a : p.Free ω v _ := free_back ω v (hg.sup hh)
-  have b := a.join U a (r := root (g ⊔ h)) (fun _ m => ⟨fun _ => m,fun _ => m⟩)
-  have t := good_panel p v a.ok.1 hg
-  have s := good_panel p v a.ok.1 hh
-  rw [b.charge_eq (hg.sup hh) le_rfl, a.charge_eq hg (root_mono le_sup_left),
-    a.charge_eq hh (root_mono le_sup_right), ← Song.price_prod ω t s]
-  refine price_eq ω (good_panel _ v b.ok.1 (hg.sup hh)) (t.prod s) ?_
-  std_named [e := join_panel v p p i, d := join_panel' v p p j]
-  exact (Assign.panel_union _ _ _ _).trans (e.add d)
+  refine le_antisymm (charge_sup_le ω v hg hh) ?_
+  have lower := triangle ω v hh hg j
+  rw [i.cut_eq, add_comm, sup_comm] at lower
+  exact lower
