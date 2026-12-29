@@ -55,6 +55,13 @@ private lemma sandwich (x : X) (t : ℝ) {r : ℝ} (hr : 0 < r) :
   · simpa [e] using clip_lower y
   · simpa [e, sub_eq_add_neg] using clip_upper y
 
+/-- A ramp differs from the sharp cut by at most the mass in its transition interval. -/
+lemma d1_ind_ramp_le (x : X) (t : ℝ) {r : ℝ} (hr : 0 < r) :
+    d1 (ind (cut x t) : X) (ramp x t r) ≤ len (cut x (t - r⁻¹)) - len (cut x t) := by
+  obtain ⟨lo, hi⟩ := sandwich x t hr
+  rw [d1_of_le lo, len_ind]
+  exact sub_le_sub ((len_mono hi).trans_eq (len_ind _)) le_rfl
+
 lemma isInd_ind (U : Obj X) : IsInd (ind U) :=
   ⟨ind_nonneg U, ind_le_one U, (size_sq_ind U).trans (len_ind U).symm⟩
 
