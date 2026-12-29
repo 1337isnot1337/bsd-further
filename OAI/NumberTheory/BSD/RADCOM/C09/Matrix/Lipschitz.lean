@@ -45,17 +45,10 @@ lemma locallyLipschitz_center (B : Edges ι Packet) :
     (continuous_budget.comp <| continuous_pi fun i =>
       continuous_const.mul (HMat.continuous_diagonal i))
   obtain ⟨K, hK⟩ := exists_gt (f D)
-  have h0 : 0 ≤ f D := mul_nonneg (by positivity) (budget_pos _).le
-  let A := {X | f X < K}
-  have hA : A ∈ 𝓝 D := hc.continuousAt (gt_mem_nhds hK)
-  have h (X Y : HMat ι) (hX : X ∈ A) : S.center B X - S.center B Y ≤ K * dist X Y :=
-    (S.center_sub_le_norm B Y X).trans (by
-      rw [dist_eq_norm]
-      exact mul_le_mul_of_nonneg_right (le_of_lt hX) (norm_nonneg _))
-  refine ⟨⟨K, h0.trans hK.le⟩, A, hA, LipschitzOnWith.of_dist_le_mul ?_⟩
-  intro X hX Y hY
-  rw [Real.dist_eq, abs_sub_le_iff]
-  exact ⟨h _ _ hX, by rw [dist_comm]; exact h _ _ hY⟩
+  have hA : {X | f X < K} ∈ 𝓝 D := hc.continuousAt (gt_mem_nhds hK)
+  refine ⟨_, _, hA, LipschitzOnWith.of_le_add_mul' K fun X hX Y _ => ?_⟩
+  rw [← sub_le_iff_le_add', dist_eq_norm]
+  exact (S.center_sub_le_norm B Y X).trans (mul_le_mul_of_nonneg_right (le_of_lt hX) (norm_nonneg _))
 
 end Sky
 

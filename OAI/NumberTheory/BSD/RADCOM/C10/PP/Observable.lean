@@ -65,10 +65,8 @@ theorem add (h : Controlled F) (h' : Controlled G) : Controlled (fun c => F c + 
 
 theorem mul {t : ℝ} (h : Controlled F) (ht : 0 ≤ t) (he : ∀ c, G c = F c * t) : Controlled G := by
   obtain ⟨f, hf, hf'⟩ := h
-  refine ⟨fun X => f X * t, ?_, fun c d e => ?_⟩
-  · intro X
-    obtain ⟨s, hs, K, hK⟩ := (hf.lipAt (x := X)).mul (LipAt.const t)
-    exact ⟨K, s, hs, hK⟩
+  refine ⟨fun X => f X * t, ((ContinuousLinearMap.id ℝ ℝ).smulRight t).lipschitzWith.locallyLipschitz.comp hf,
+    fun c d e => ?_⟩
   rw [he, he, ← sub_mul, ← sub_mul]
   exact mul_le_mul_of_nonneg_right (hf' c d e) ht
 
@@ -85,14 +83,11 @@ private theorem ll_diag
   obtain ⟨t, ht, K, hK⟩ := hg
   rw [nhds_prod_eq] at ht
   obtain ⟨v, hv, hv'⟩ := mem_prod_same_iff.mp ht
-  have one (a) (ha : a ∈ s ∩ v) (b) (hb : b ∈ s ∩ v) : f a - f b ≤ K * dist a b := by
-    refine (h a ha.1 b hb.1).trans ((le_abs_self _).trans ?_)
-    rw [← Real.dist_eq]
-    simpa [Prod.dist_eq, dist_comm b a] using
-      hK.dist_le_mul (x := (a, b)) (y := (a, a)) (hv' ⟨ha.2, hb.2⟩) (hv' ⟨ha.2, ha.2⟩)
-  refine ⟨_, inter_mem hs hv, K, LipschitzOnWith.of_dist_le_mul fun a ha b hb => ?_⟩
-  rw [Real.dist_eq, abs_sub_le_iff]
-  exact ⟨one a ha b hb, dist_comm b a ▸ one b hb a ha⟩
+  refine ⟨_, inter_mem hs hv, K, LipschitzOnWith.of_le_add_mul K fun a ha b hb => ?_⟩
+  rw [← sub_le_iff_le_add']
+  refine (h a ha.1 b hb.1).trans ?_
+  simpa [Prod.dist_eq, dist_comm b a] using sub_le_iff_le_add'.mpr
+    (hK.le_add_mul (x := (a, b)) (y := (a, a)) (hv' ⟨ha.2, hb.2⟩) (hv' ⟨ha.2, ha.2⟩))
 
 /-- Local Lipschitz continuity via a nearby common upper bound. -/
 theorem locallyLipschitz_control
