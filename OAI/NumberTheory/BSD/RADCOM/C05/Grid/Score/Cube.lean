@@ -65,91 +65,65 @@ def Mid (f : Duo → ℝ) : Prop :=
 
 variable {c} {u : Duo}
 
-/--
-Move both ways until one endpoint pins the chosen coordinate.
-Midpoint convexity then doubles any excess over the bound on the smaller faces.
--/
-private theorem reflect
-    {f : Duo → ℝ} (mid : c.Mid f)
-    {I : Finset (Bool × Fin 3)} {k : ℝ} {b i} (bound : ∀ {v}, c.Has v → c.Pins v I → f v ≤ k)
-    (hu : c.Has u) (hp : c.Pins u (insert (b, i) I))
-    : ∃ v, c.Has v ∧ c.Pins v (insert (b, i) I) ∧ 2 * f u ≤ f v + k := by
-  let t := min (u b i - c.lo i) (c.hi i - u b i)
-  let d := Duo.cost b (.axis i) t
-  have ht : t ∈ S := min_rec' (fun z => z ∈ S)
-    (S.sub_mem (hu.mem b i) (c.lo_in i)) (S.sub_mem (c.hi_in i) (hu.mem b i))
-  have tn : 0 ≤ t := le_min (sub_nonneg.mpr (hu.lo b i)) (sub_nonneg.mpr (hu.hi b i))
-  have cost : Duo.Cost S d := .step _ _ ht tn
-  have axis : d b i = t := by simp [d, Duo.cost, Ray.vec]
-  have off (a j) (h : (a, j) ≠ (b, i)) : d a j = 0 := by
-    by_cases e : a = b
-    · have ne : j ≠ i := fun e' => h (Prod.ext e e')
-      simp [d, Duo.cost, Ray.vec, e, ne]
-    · simp [d, Duo.cost, e]
-  -- Along this line only the chosen coordinate can affect membership or pin a new face.
-  have side {v : Duo} (same : ∀ a j, (a, j) ≠ (b, i) → v a j = u a j)
-      (mem : v b i ∈ S) (lo : c.lo i ≤ v b i) (hi : v b i ≤ c.hi i) :
-      c.Has v ∧ c.Pins v (insert (b, i) I) ∧ (v b i = c.lo i ∨ v b i = c.hi i → f v ≤ k) := by
-    have h : c.Has v := by
-      refine c.of_coords fun a j => ?_
-      by_cases e : (a, j) = (b, i)
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
-        exact ⟨mem, lo, hi⟩
-      rw [same _ _ e]
-      exact ⟨hu.mem a j, hu.lo a j, hu.hi a j⟩
-    have p : c.Pins v (insert (b, i) I) := by
-      intro a j ha
-      rw [same _ _ (fun e => ha (by simp [e]))]
-      exact hp _ _ ha
-    refine ⟨h, p, fun e => bound h (fun a j ha => ?_)⟩
-    by_cases eq : (a, j) = (b, i)
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
-      exact e
-    exact p a j (by simp [eq, ha])
-  have l : t ≤ u b i - c.lo i := min_le_left ..
-  have r : t ≤ c.hi i - u b i := min_le_right ..
-  obtain ⟨hl, pl, fl⟩ := side (v := u - d) (fun a j h => by simp [off a j h])
-    (S.sub_mem (hu.mem b i) (cost.mem b i))
-    (by simp [axis]; linarith) (by simp [axis]; linarith)
-  obtain ⟨hr, pr, fr⟩ := side (v := u + d) (fun a j h => by simp [off a j h])
-    (S.add_mem (hu.mem b i) (cost.mem b i))
-    (by simp [axis]; linarith) (by simp [axis]; linarith)
-  have h := mid (u - d) d cost hl
-  rw [sub_add_cancel] at h
-  rcases le_total (u b i - c.lo i) (c.hi i - u b i) with e | e
-  · have le := fl (.inl (by simp [axis, t, min_eq_left e]))
-    exact ⟨_, hr, pr, by linarith only [h hu hr, le]⟩
-  · have le := fr (.inr (by simp [axis, t, min_eq_right e]))
-    exact ⟨_, hl, pl, by linarith only [h hu hr, le]⟩
-
-private theorem Pins.corner' (h : c.Pins u ∅) : ∃ e, u = c.corner e := by
-  have ends (b i) : ∃ p : Bool, u b i = cond p (c.hi i) (c.lo i) :=
-    (h b i (Finset.notMem_empty _)).elim (fun l => ⟨false, l⟩) (fun r => ⟨true, r⟩)
-  choose e he using ends
-  exact ⟨e, funext fun b => funext (he b)⟩
-
 variable {f : Duo → ℝ} {k : ℝ}
 
+/-- Pin one coordinate at a time by reflecting the nearer endpoint through it. -/
 theorem maximum
     (mid : c.Mid f) (bounded : ∃ M, ∀ u, c.Has u → f u ≤ M) (corners : ∀ e, f (c.corner e) ≤ k)
-    (hu : c.Has u)
-    : f u ≤ k := by
+    (hu : c.Has u) : f u ≤ k := by
   obtain ⟨M, hM⟩ := bounded
   suffices ∀ I, c.Pins u I → f u ≤ k from
-    this Finset.univ (fun b i n => False.elim (n (Finset.mem_univ _)))
+    this Finset.univ (fun _ _ h => (h (Finset.mem_univ _)).elim)
   intro I
   induction I using Finset.induction_on generalizing u with
   | empty =>
     intro h
-    obtain ⟨e, rfl⟩ := h.corner'
+    have ends (b i) : ∃ p : Bool, u b i = cond p (c.hi i) (c.lo i) :=
+      (h b i (Finset.notMem_empty _)).elim (fun l => ⟨false, l⟩) (fun r => ⟨true, r⟩)
+    choose e he using ends
+    rw [show u = c.corner e from funext fun b => funext (he b)]
     exact corners e
   | @insert p I _ ih =>
-    intro h
-    refine le_of_double (P := fun v => c.Has v ∧ c.Pins v (insert p I))
-      (fun x hx => hM x hx.1) ?_ ⟨hu, h⟩
-    intro x hx
-    obtain ⟨v, hv, pv, l⟩ := reflect mid ih hx.1 hx.2
-    exact ⟨v, ⟨hv, pv⟩, l⟩
+    obtain ⟨b, i⟩ := p
+    intro pin
+    let V (t : ℝ) : Duo := fun a j => if (a, j) = (b, i) then t else u a j
+    let R (t : ℝ) := t ∈ S ∧ c.lo i ≤ t ∧ t ≤ c.hi i
+    have inside {t} (ht : R t) : c.Has (V t) := by
+      refine c.of_coords fun a j => ?_
+      unfold V
+      split
+      · next eq => obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq; exact ht
+      · exact ⟨hu.mem a j, hu.lo a j, hu.hi a j⟩
+    have endpt {t} (ht : R t) (e : t = c.lo i ∨ t = c.hi i) : f (V t) ≤ k := by
+      refine ih (inside ht) fun a j h => ?_
+      unfold V
+      split
+      · next eq => obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq; exact e
+      · next ne => exact pin a j (by simp [ne, h])
+    have add (s t : ℝ) : V s + Duo.cost b (.axis i) t = V (s + t) := by
+      funext a j
+      by_cases h : a = b
+      · by_cases g : j = i <;> simp [h, g, V, Duo.cost, Ray.vec]
+      · simp [h, V, Duo.cost]
+    have start : V (u b i) = u := by funext a j; simp [V]; grind
+    rw [← start]
+    refine le_of_double (P := R) (f := fun t => f (V t)) (fun _ h => hM _ (inside h))
+      ?_ ⟨hu.mem b i, hu.lo b i, hu.hi b i⟩
+    rintro t ⟨ht, l, r⟩
+    let a := min (t - c.lo i) (c.hi i - t)
+    have ha : a ∈ S := min_rec' (· ∈ S) (S.sub_mem ht (c.lo_in i)) (S.sub_mem (c.hi_in i) ht)
+    have nn : 0 ≤ a := le_min (sub_nonneg.mpr l) (sub_nonneg.mpr r)
+    have L : a ≤ t - c.lo i := min_le_left ..
+    have H : a ≤ c.hi i - t := min_le_right ..
+    have x : R (t - a) := ⟨S.sub_mem ht ha, by linarith, by linarith⟩
+    have y : R (t + a) := ⟨S.add_mem ht ha, by linarith, by linarith⟩
+    have h := mid _ _ (.step b (.axis i) ha nn) (inside x)
+    rw [add, sub_add_cancel, add] at h
+    have e := h (inside ⟨ht, l, r⟩) (inside y)
+    rcases le_total (t - c.lo i) (c.hi i - t) with g | g
+    · exact ⟨_, y, e.trans (by linarith only [endpt x (.inl (by simp [a, min_eq_left g]))])⟩
+    · exact ⟨_, x, e.trans (add_le_add le_rfl (endpt y (.inr (by simp [a, min_eq_right g]))))⟩
+
 
 theorem Mid.sub
     (mid : c.Mid f) {g : Duo → ℝ} (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d))
@@ -261,36 +235,30 @@ theorem diag_exact (hu : (diag S).Has u) : (v u).ExactT ∧ (v u).ExactK := by
 
 /-! ## Propagation -/
 
-theorem t_eq (hu : u.In S) (hs : u.Small 3) : (v u).t = u.cap .D := by
-  rw [← h.cap (hs.box hu (by norm_num))]
+theorem t_eq (hu : u.In S) {m : ℝ} (hm : 1 < m) (hs : u.Small m) :
+    (v u).t = u.cap .D := by
+  rw [← h.cap (hs.box hu hm.le)]
   symm
-  change (v u).ExactT
-  rw [show (3 : ℝ) = 1 + 2 by norm_num] at hs
-  refine Duo.propagate le_rfl
+  refine Duo.propagate le_rfl hm
     (P := fun u => (v u).ExactT)
-    (fun _ b d => (h.diag_exact (diag_has b d)).1)
-    ?_ hu hs
+    (fun _ b d => (h.diag_exact (diag_has b d)).1) ?_ hu hs
   intro r d c a x y z
   have b := a.add c.mem
   exact (h.step c ⟨a, x⟩ ⟨b, y⟩ ⟨b.add c.mem, z⟩).down_t
 
-theorem exact_k (hu : u.In S) (hs : u.Small 5) : (v u).ExactK := by
-  have le : (1 : ℝ) ≤ 3 := by norm_num
-  rw [show (5 : ℝ) = 3 + 2 by norm_num] at hs
-  refine
-    Duo.propagate le (P := fun u => (v u).ExactK)
+theorem k_eq (hu : u.In S) {m : ℝ} (hm : 1 < m) (hs : u.Small m) : (v u).k = u.model := by
+  obtain ⟨n, hn, nm⟩ := exists_between hm
+  have a : (v u).ExactK := by
+    refine Duo.propagate hn.le nm (P := fun u => (v u).ExactK)
       (fun _ b d => (h.diag_exact (diag_has b d)).2) ?_ hu hs
-  intro r d c a x y z mid
-  have b := a.add c.mem
-  have f := b.add c.mem
-  apply (h.step c (x.box a le) (y.box b le) (z.box f le)).down_k mid
-  rw [h.t_eq a x, h.t_eq f z, h.t_eq b y, c.cap]
-
-theorem k_eq (hu : u.In S) (hs : u.Small 5) : (v u).k = u.model := by
-  have a := h.exact_k hu hs
-  rw [Values.ExactK, h.cap (hs.box hu (by norm_num))] at a
+    intro r d c a x y z mid
+    have b := a.add c.mem
+    have f := b.add c.mem
+    apply (h.step c (x.box a hn.le) (y.box b hn.le) (z.box f hn.le)).down_k mid
+    rw [h.t_eq a hn x, h.t_eq f hn z, h.t_eq b hn y, c.cap]
+  rw [Values.ExactK, h.cap (hs.box hu hm.le)] at a
   unfold Duo.model
-  linarith only [a, h.t_eq hu (hs.mono (by norm_num))]
+  linarith only [a, h.t_eq hu hm hs]
 
 end FullProfile
 

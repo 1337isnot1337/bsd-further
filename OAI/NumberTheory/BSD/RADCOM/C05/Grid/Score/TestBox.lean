@@ -27,12 +27,12 @@ structure KLaw (K : Duo → ℝ) : Prop where
 
 namespace TestBox
 
-/-- The gap product gives a mixed coefficient −1/1024 at this center. -/
-def center : Block := Block.ofEntries (1 / 96) (43 / 64) (1 / 16)
+/-- The gap product gives a mixed coefficient −1/72 at this center. -/
+def center : Block := Block.ofEntries (1 / 6) (2 / 3) (1 / 4)
 
 def base : Duo := fun _ => center
 
-def rad : ℝ := 1 / 512
+def rad : ℝ := 1 / 48
 
 theorem rad_pos : 0 < rad := by unfold rad; norm_num
 
@@ -40,9 +40,9 @@ theorem rad_mem (S : Subfield ℝ) : rad ∈ S := S.div_mem S.one_mem (ofNat_mem
 
 theorem center_mem (S : Subfield ℝ) : center.In S := by
   intro i
-  have a := S.div_mem S.one_mem (ofNat_mem S 96)
-  have b := S.div_mem (ofNat_mem S 43) (ofNat_mem S 64)
-  have x := S.div_mem S.one_mem (ofNat_mem S 16)
+  have a := S.div_mem S.one_mem (ofNat_mem S 6)
+  have b := S.div_mem (ofNat_mem S 2) (ofNat_mem S 3)
+  have x := S.div_mem S.one_mem (ofNat_mem S 4)
   fin_cases i
   · exact S.sub_mem a x
   · exact S.sub_mem b x
@@ -60,7 +60,7 @@ def test : Cube.Ends → Duo := (cube ⊤).corner
 
 theorem test_has (S) (e) : (cube S).Has (test e) := (cube S).has_corner e
 
-theorem small {S} {u : Duo} (h : (cube S).Has u) : u.Small 5 := by
+theorem small {S} {u : Duo} (h : (cube S).Has u) : u.Small (17 / 16) := by
   intro b
   have band (i) : center i - rad ≤ u b i ∧ u b i ≤ center i + rad := ⟨h.lo b i, h.hi b i⟩
   have a := band 0
@@ -74,8 +74,8 @@ theorem small {S} {u : Duo} (h : (cube S).Has u) : u.Small 5 := by
   · unfold Block.b; linarith
   · rw [Block.det, sub_nonneg]
     calc
-      _ ≤ (33 / 512 : ℝ) ^ 2 := pow_le_pow_left₀ hx (by unfold Block.x; linarith) _
-      _ ≤ 5 / 768 * (171 / 256 : ℝ) := by norm_num
+      _ ≤ (13 / 48 : ℝ) ^ 2 := pow_le_pow_left₀ hx (by unfold Block.x; linarith) _
+      _ ≤ 1 / 8 * (5 / 8 : ℝ) := by norm_num
       _ ≤ _ := mul_le_mul (by unfold Block.a; linarith) (by unfold Block.b; linarith)
         (by norm_num) (by unfold Block.a; linarith)
   · rw [abs_of_nonneg hx]; unfold Block.a Block.x; linarith
@@ -97,7 +97,7 @@ theorem step_upper
 /-! ## The degree-2 surrogate -/
 
 /-- Linear part of gap around center. -/
-def lin (U : Block) : ℝ := (21 / 64) * U.a - (1 / 96) * U.b + (1 / 8) * U.x
+def lin (U : Block) : ℝ := (1 / 3) * U.a - (1 / 6) * U.b + (1 / 2) * U.x
 
 /-- Model at `base + d`, up to terms of degree 3 and 4. -/
 def quad (d : Duo) : ℝ :=
@@ -131,8 +131,8 @@ structure Bound (d : Duo) (n : ℝ) : Prop where
   b (b) : |(d b).b| ≤ n
   x (b) : |(d b).x| ≤ n
 
--- Outside the cube we have 1 ≤ 1024 n, so the crude error fits in C n³.
-def C : ℝ := 2147483648
+-- Outside the cube we have 1 ≤ 96 n, so the crude error fits in C n³.
+def C : ℝ := 2097152
 
 theorem C_pos : 0 < C := by unfold C; norm_num
 
@@ -177,13 +177,13 @@ theorem Bound.inside (h : Bound d n) (hn : n ≤ rad / 2)
 
 theorem Bound.outside {K : Duo → ℝ} (h : Bound d n) (hn : rad / 2 ≤ n) (k : KLaw K)
     : |K (base + d) - quad d| ≤ C * n ^ 3 := by
-  have a (b) : |((base + d) b).a| ≤ 1 / 96 + n := by
+  have a (b) : |((base + d) b).a| ≤ 1 / 6 + n := by
     rw [Pi.add_apply, Block.add_a]
     exact aa (by norm_num [base, center]) (h.a b)
-  have t (b) : |((base + d) b).b| ≤ 43 / 64 + n := by
+  have t (b) : |((base + d) b).b| ≤ 2 / 3 + n := by
     rw [Pi.add_apply, Block.add_b]
     exact aa (by norm_num [base, center]) (h.b b)
-  have q : |center.gap| ≤ 1 / 100 := by norm_num [Block.gap, center, Block.det]
+  have q : |center.gap| ≤ 1 / 8 := by norm_num [Block.gap, center, Block.det]
   have gap (b) := aa q (h.lin_le b)
   have pos {x y : ℝ} (p : |x| ≤ y) : max x 0 ≤ y := max_le (abs_le.mp p).2 ((abs_nonneg _).trans p)
   have kk := (abs_of_nonneg (k.nonneg (base + d))).le.trans ((k.bound _).trans
@@ -218,7 +218,7 @@ theorem fuel_bound (d : Duo) : ∃ n, Bound d n ∧ n ^ 3 = fuel d := by
 
 variable {K : Duo → ℝ}
 
-theorem lane_lower (k : KLaw K) (exactK : ∀ u : Duo, u.Small 5 → K u = u.model) (d : Duo)
+theorem lane_lower (k : KLaw K) (exactK : ∀ u : Duo, u.Small (17 / 16) → K u = u.model) (d : Duo)
     : quad d ≤ K (base + d) + C * fuel d := by
   obtain ⟨n, h, e⟩ := fuel_bound d
   rw [← e]

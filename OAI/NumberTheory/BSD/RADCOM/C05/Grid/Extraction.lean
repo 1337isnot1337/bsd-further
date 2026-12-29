@@ -247,7 +247,7 @@ theorem moment
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hp : p.Valid k pool) (hd : 2 ≤ d) (law : Law k p d β M μ ν g h)
     : delta μ ν (fun x => decode hp e (g x)) (fun y => decode hp e (h y)) quad =
-      -(e.L⁻¹ ^ 2 * β / 1024) := by
+      -(e.L⁻¹ ^ 2 * β / 72) := by
   apply delta_law
   · intro b i
     have u := law.orth _ _ (orth hp b (fun _ : Fin 1 => i))
