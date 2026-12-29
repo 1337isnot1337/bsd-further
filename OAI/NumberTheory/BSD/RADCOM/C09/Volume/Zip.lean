@@ -29,26 +29,12 @@ def away : Edges ι M where
   diag _ := by simp
   flip i j := by simp only [or_comm]; split <;> simp [flip]
 
-/-- Edges incident to x. -/
-def incident : Edges ι M where
-  toFun i j := if i = x ∨ j = x then B i j else 0
-  diag _ := by simp
-  flip i j := by simp only [or_comm]; split <;> simp [flip]
-
 lemma away_apply (i j : ι) :
     B.away x i j = if i = x ∨ j = x then 0 else B i j := rfl
-
-lemma incident_apply (i j : ι) :
-    B.incident x i j = if i = x ∨ j = x then B i j else 0 := rfl
 
 @[simp] lemma away_left (j : ι) : B.away x x j = 0 := by simp [away_apply]
 
 @[simp] lemma away_right (i : ι) : B.away x i x = 0 := by simp [away_apply]
-
-@[simp] lemma away_add_incident : B.away x + B.incident x = B := by
-  ext
-  simp only [add_apply, away_apply, incident_apply]
-  split <;> simp
 
 @[simp] lemma erase_away : (B.away x).erase x = B.erase x := by
   ext i j
@@ -107,21 +93,6 @@ lemma v_isolated [Finite ι] (A : Edges ι Packet) (k : ι → ℝ) (x : ι)
 
 variable [Fintype ι] [S.Layered]
 
-private lemma deficit (B A : Edges ι Packet) (x : ι) (k : ι → ℝ) (hk : 0 ≤ k x) :
-    k x * S.v ((B+A).erase x) (verase k x) -
-      S.v (B.away x + A) (k - atOne x (A.fee x)) ≤
-    (∑ i, ∑ j, S.p (A.incident x i j)) * budget k * Real.exp 1 +
-      A.fee x * budget (verase k x) := by
-  rw [← sub_add_sub_cancel _ (S.v (B.away x + A) k)]
-  apply add_le_add
-  · have h := S.add_bound (B.away x + A.away x) (A.incident x) k
-    rw [add_assoc, Edges.away_add_incident, S.v_isolated _ _ x (by simp),
-      max_eq_left hk, mul_comm _ (k x), Edges.erase_add, Edges.erase_away,
-      Edges.erase_away, ← Edges.erase_add] at h
-    exact h
-  · exact (S.v_secant_sub _ k x (A.fee_nonneg x)).2.trans
-      (mul_le_mul_of_nonneg_left (S.v_budget _ _) (A.fee_nonneg x))
-
 variable [S.Zip]
 
 private lemma step_bound (B : Edges ι Packet) (x : ι) (n : ℕ)
@@ -131,7 +102,8 @@ private lemma step_bound (B : Edges ι Packet) (x : ι) (n : ℕ)
       S.v (B + A) k ≤
         S.v (B.shrink n + A.away x) (k + B.fee - (B.shrink n).fee) +
         ε * budget (verase l x) +
-        C * ((∑ i, ∑ j, S.p (A.incident x i j)) * budget l * Real.exp 1 +
+        C * (S.v (B.away x + A.away x) l - S.v (B.away x) l +
+          (∑ i, ∑ j, S.p (A i j)) * budget l * Real.exp 1 +
           A.fee x * budget (verase l x)) +
         A.fee x * budget (verase k x) := by
   intro l
@@ -172,7 +144,13 @@ private lemma step_bound (B : Edges ι Packet) (x : ι) (n : ℕ)
       unfold w l
       rw [Edges.fee_add, Edges.fee_add]
       abel]
-    exact S.deficit B A x l hl.le
+    -- Price the whole perturbation at the isolated base. The induction hypothesis
+    -- will absorb the change in volume from the edges away from x.
+    rw [S.v_isolated (B.away x + A.away x) l x (by simp), max_eq_left hl.le,
+      Edges.erase_add (B.away x), Edges.erase_away, Edges.erase_away, ← Edges.erase_add]
+    have loss := (S.v_secant_sub (B.away x + A) l x (A.fee_nonneg x)).2.trans
+      (mul_le_mul_of_nonneg_left (S.v_budget _ _) (A.fee_nonneg x))
+    linear_combination S.add_bound (B.away x) A l + loss
 
 variable [S.ShrinkLaw]
 
@@ -192,13 +170,13 @@ private lemma zero_aux (r : ι → ℕ) (s : Finset ι)
   obtain ⟨x,hx,hmin⟩ := Finset.exists_min_image s r h
   rcases le_or_gt (k x) 0 with hk|hk
   · simp [S.v_vanish _ hk]
+  have tp : Tendsto (fun e => ∑ i, ∑ j, S.p (A e i j)) atTop (𝓝 0) := by
+    simpa using tendsto_finsetSum Finset.univ fun i _ =>
+      tendsto_finsetSum Finset.univ fun j _ => hp i j
   apply tendsto_order.2
   constructor
   · intro a ha
-    have hp' : Tendsto (fun e => ∑ i, ∑ j, S.p (A e i j)) atTop (𝓝 0) := by
-      simpa using tendsto_finsetSum Finset.univ fun i _ =>
-        tendsto_finsetSum Finset.univ fun j _ => hp i j
-    have z := (hp'.mul_const (budget k)).mul_const (Real.exp 1)
+    have z := (tp.mul_const (budget k)).mul_const (Real.exp 1)
     rw [zero_mul, zero_mul] at z
     filter_upwards [z.eventually (gt_mem_nhds (sub_pos.mpr ha))] with e he
     exact sub_lt_sub_iff_left _ |>.mp ((S.add_bound B (A e) k).trans_lt he)
@@ -208,8 +186,8 @@ private lemma zero_aux (r : ι → ℕ) (s : Finset ι)
   obtain ⟨n,hn⟩ := ((S.v_shrink B hk').eventually (gt_mem_nhds ha)).exists
   let k' := k + B.fee - (B.shrink n).fee
   change S.v (B.shrink n) k' < a at hn
-  have tv : Tendsto (fun e => S.v (B.shrink n + (A e).away x) k')
-      atTop (𝓝 (S.v (B.shrink n) k')) := by
+  have away (D : Edges ι Packet) (w : ι → ℝ) :
+      Tendsto (fun e => S.v (D + (A e).away x) w) atTop (𝓝 (S.v D w)) := by
     apply ih _ (Finset.erase_ssubset hx)
     · intro i j
       by_cases g : i = x ∨ j = x
@@ -231,24 +209,17 @@ private lemma zero_aux (r : ι → ℕ) (s : Finset ι)
       · simpa only [← Packet.mass_star, Edges.flip] using hc x j (hmin j hj)
       · simp [hs j hj]
     simpa using tendsto_finsetSum Finset.univ fun j _ => tj j
-  have tp : Tendsto (fun e => ∑ i, ∑ j, S.p ((A e).incident x i j))
-      atTop (𝓝 0) := by
-    have tij (i j) : Tendsto (fun e => S.p ((A e).incident x i j)) atTop (𝓝 0) := by
-      by_cases g : i = x ∨ j = x
-      · simpa only [Edges.incident_apply, ite_eq_left g] using hp i j
-      · simp only [Edges.incident_apply, ite_eq_right g, p_zero]; exact tendsto_const_nhds
-    simpa using tendsto_finsetSum Finset.univ fun i _ =>
-      tendsto_finsetSum Finset.univ fun j _ => tij i j
   let l := k + B.fee - (B.away x).fee
   let d := budget (verase l x)
   obtain ⟨ε,hε,hε'⟩ := exists_between (div_pos (sub_pos.mpr hn) (show 0 < d from budget_pos _))
   have hgap : S.v (B.shrink n) k' + ε * d < a :=
     lt_sub_iff_add_lt'.mp ((lt_div_iff₀ (budget_pos _)).mp hε')
   obtain ⟨C,hC⟩ := S.step_bound B x n k hk hε
-  have t1 := ((tp.mul_const (budget l)).mul_const (Real.exp 1)).add (tf.mul_const d)
-  have t2 := ((tv.add_const (ε*d)).add (t1.const_mul C)).add
+  have t1 := (((away (B.away x) l).sub_const (S.v (B.away x) l)).add
+    ((tp.mul_const (budget l)).mul_const (Real.exp 1))).add (tf.mul_const d)
+  have t2 := (((away (B.shrink n) k').add_const (ε*d)).add (t1.const_mul C)).add
     (tf.mul_const (budget (verase k x)))
-  simp only [zero_mul, add_zero, mul_zero] at t2
+  simp only [sub_self, zero_mul, add_zero, mul_zero] at t2
   filter_upwards [t2.eventually (gt_mem_nhds hgap)] with e he
   exact (hC (A e)).trans_lt he
 
