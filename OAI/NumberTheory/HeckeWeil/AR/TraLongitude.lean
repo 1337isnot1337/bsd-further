@@ -79,12 +79,6 @@ lemma longitude_proj (x : X) : longitude (proj D x) = rayPair D x := by
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   rw [rayPair_flow _ _ ht, add_sub_cancel_right]
 
-lemma longitude_slide (a : Tra D) (s : ℝ) :
-    longitude (slide a s) = longitude a + s * size (D 1) ^ 2 := by
-  have h := slide_size (slide a s) 1
-  rw [slide_slide, slide_size, slide_size] at h
-  linarith
-
 lemma pair_slide (a b : Tra D) (s : ℝ) : pair (slide a s) b = pair a b + s * longitude b := by
   rw [pair, pair, slide_size, dist_sq_slide]
   ring
