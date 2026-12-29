@@ -72,12 +72,9 @@ end Half
 theorem half_proj_apply {J : Type} [Finite J] (f : J ↪ I) (i i') :
     ((QMat.select f).adj * QMat.select f) i i' =
       if i ∈ Set.range f ∧ i = i' then 1 else 0 := by
-  by_cases hi : i ∈ Set.range f
-  · obtain ⟨j,rfl⟩ := hi
-    rw [PinEmb.push_at, QMat.select_apply]
-    simp
-  · rw [PinEmb.push_off _ _ _ _ hi]
-    simp only [hi, false_and, ↓reduceIte]
+  rw [QMat.adj_mul_select f.injective (Set.finite_range f).coe_toFinset.symm,
+    QMat.diagId_apply]
+  simp only [Set.Finite.mem_toFinset]
 
 namespace Half
 
@@ -101,11 +98,8 @@ theorem base_pos : P.base.PosDef := by
   have hf : P.floor.PosDef := by
     rw [h.floor_diag, HMat.posDef_diag]
     intro i; split <;> norm_num
-  have eq : P.floor⁻¹ = P.base := by
-    apply HMat.ext
-    apply QMat.inv_eq_of_mul_eq_one
-    rw [h.floor_eq]
-    simpa [qmat_simp] using congrArg QMat.adj h.mul
+  have eq : P.floor⁻¹ = P.base :=
+    HMat.ext (QMat.inv_inv (QMat.isUnit_of_mul_eq_one h.mul))
   exact eq ▸ hf.inv
 
 theorem legal_iff (X : HMat I) : P.Legal X ↔ (X - P.floor).PosDef := by
@@ -147,22 +141,18 @@ theorem free_iff' (e : PinEmb P P') :
     simp [QMat.one_apply, hn] at c
   · intro h
     let Z := 1 - (QMat.select e.pin).adj * QMat.select e.pin
-    have hZ : Z = QMat.diag (fun j => if j ∈ Set.range e.pin then 0 else 1) := by
-      unfold Z
-      refine QMat.ext fun j k => ?_
-      rw [QMat.sub_apply, half_proj_apply, QMat.one_apply, QMat.diag_apply]
-      by_cases he : j = k
-      · subst k
-        by_cases hj : j ∈ Set.range e.pin <;> simp [hj]
-      · simp [he]
+    -- The overlap has rows only on old pins, hence the hidden-pin projector kills it.
+    let M := QMat.select g * (QMat.select e.anc).adj
+    have rows : M.Rows (Set.finite_range e.pin).toFinset := by
+      intro j i hji
+      simp [M, QMat.select_apply] at hji
+      exact (Set.finite_range e.pin).mem_toFinset.mpr (h j ⟨i, hji.symm⟩)
     refine ⟨(2 : ℝ) • (Z * QMat.select g), ?_, ?_⟩
-    · rw [QMat.smul_mul]
-      suffices Z * QMat.select g * (QMat.select e.anc).adj = 0 by rw [this, smul_zero]
-      refine QMat.ext fun j i => ?_
-      rw [QMat.mul_adj_select_apply, hZ, QMat.diag_mul_apply, QMat.select_apply]
-      by_cases hj : g j = e.anc i
-      · simp [h j ⟨i, hj.symm⟩]
-      · simp [hj]
+    · rw [QMat.smul_mul, QMat.mul_assoc]
+      change (2 : ℝ) • (Z * M) = 0
+      unfold Z
+      rw [QMat.adj_mul_select e.pin.injective (Set.finite_range e.pin).coe_toFinset.symm,
+        QMat.sub_mul, QMat.one_mul, rows.diagId_mul, sub_self, smul_zero]
     · change _ = Z
       rw [h'.mat, QMat.smul_mul, QMat.mul_smul, QMat.mul_assoc,
         QMat.select_mul_adj g.injective, QMat.mul_one, smul_smul]
