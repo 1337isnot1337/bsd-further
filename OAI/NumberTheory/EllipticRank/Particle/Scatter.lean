@@ -74,18 +74,12 @@ private def keys (y : g.Panel) (t : ℕ) (i : g.I) : Finset g.C :=
 
 private theorem keys_pool (y : g.Panel) t :
     ∀ a ∈ (g.pool y t).supp, ∀ i, a i ∈ g.keys y t i := by
-  refine on_supp _ fun f hf => ?_
-  rw [eval_pool, ← (fair g.Block).eval_zero]
-  refine (fair g.Block).congr fun u _ => ?_
-  rw [← (joint (g.profile y t u)).eval_zero]
-  refine (joint (g.profile y t u)).congr fun a ha => hf a fun i => ?_
-  refine on_supp _ (p := fun c => c ∈ g.keys y t i) ?_ _ (supported (g.profile y t u) i a ha)
-  intro q hq
-  change (fair g.Sample).eval (fun s => (y (g.blockAt u i, s) t i).eval q) = 0
-  rw [← (fair g.Sample).eval_zero]
-  exact (fair g.Sample).congr fun s _ =>
-    ((y (g.blockAt u i, s) t i).congr (fun c hc =>
-      hq c (mem_biUnion.mpr ⟨_, mem_univ _, hc⟩))).trans (FMeasure.eval_zero _)
+  intro a ha i
+  obtain ⟨u, _, hu⟩ := mem_bind (fair g.Block).toFMeasure
+    (fun u => (joint (g.profile y t u)).toFMeasure) ha
+  obtain ⟨s, _, hs⟩ := mem_bind (fair g.Sample).toFMeasure
+    (fun s => (y (g.blockAt u i, s) t i).toFMeasure) (supported _ i a hu)
+  exact mem_biUnion.mpr ⟨(g.blockAt u i, s), mem_univ _, hs⟩
 
 private theorem card_keys {B N} {y : g.Panel} (h : ∀ v, g.Cert B N (y v)) {t} (ht : t < g.R) :
     ∑ i, (g.keys y t i).card ≤ g.n * (g.n * g.R ^ 3 * N) := by
