@@ -170,7 +170,7 @@ lemma coeff_upper (a b c d : Side) (i j k l : I) :
     simp only [← cov_add, ← cov_sub]
     apply test_upper hp hc
   all_goals
-    refine (norm_add_le _ _).trans ?_
+    first | apply (norm_add_le _ _).trans | apply (norm_sub_le _ _).trans
     norm_num [norm_z]
 
 /-! ### Support -/

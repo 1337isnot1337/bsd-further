@@ -85,10 +85,10 @@ lemma affine.core {p} (h : affine θ p) :
 lemma core_base (x : ℝ) : D.S.core x ∈ Set.range D.a.site :=
   ⟨_, put_zero D x 0⟩
 
-variable [NumberField K] [Finite α] [Nonempty α] (κ : K →+* U)
+variable [NumberField K] [Finite α] (κ : K →+* U)
 variable (M : Mesh) (n : ℕ) (b : Band) (f : α → 𝓞 K)
 
-omit [NumberField K] [Finite α] [Nonempty α] in
+omit [NumberField K] [Finite α] in
 private lemma integral (i : Fin n → α) (j k) :
     IsIntegral ℤ (brick (fun s => κ (f (i s))) j k) := by
   let g := κ.comp (algebraMap (𝓞 K) K)
