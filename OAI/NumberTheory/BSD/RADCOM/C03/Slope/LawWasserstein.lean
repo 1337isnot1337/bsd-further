@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Analysis.Asymptotics.Lemmas
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 
@@ -87,26 +88,19 @@ lemma tendsto_call_mul (a b : SLaw) (t : ℝ) :
   have hsnd : Tendsto (fun p : SLaw × SLaw ↦ p.2) (𝓝 (a, b)) (𝓝 b) := continuous_snd.tendsto _
   have hR : Tendsto R (𝓝 (a, b)) (𝓝 (R (a, b))) :=
     (hfst.slMass.add (hfst.slDev t)).add tendsto_const_nhds
-  have hR0 : 0 ≤ R (a, b) := add_nonneg (add_nonneg a.mass_nonneg (a.dev_nonneg t))
-    (add_nonneg b.mass_nonneg (b.dev_nonneg t))
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  have hR1 : 0 < R (a, b) + 1 := add_pos_of_nonneg_of_pos hR0 one_pos
-  let δ := ε / (R (a, b) + 1)
-  have hδ : 0 < δ := div_pos hε hR1
+  -- The error is little-o of R, which stays bounded near (a, b).
+  refine tendsto_iff_dist_tendsto_zero.mpr ((Asymptotics.isLittleO_one_iff ℝ).mp
+    (Asymptotics.IsLittleO.trans_isBigO ?_ (hR.isBigO_one ℝ)))
+  refine Asymptotics.isLittleO_iff.mpr fun δ hδ ↦ ?_
   filter_upwards [hfst.eventually (a.eventually_call_near hδ),
-    hsnd.eventually (b.eventually_call_near hδ),
-    hR.eventually (eventually_lt_nhds (lt_add_one _))] with p ha hb hp
+    hsnd.eventually (b.eventually_call_near hδ)] with p ha hb
   have h₁ := call_mul_near hb p.1 t
   have h₂ := call_mul_near ha b t
   rw [mul_comm b, mul_comm b] at h₂
-  calc
-    dist ((p.1 * p.2).call t) ((a * b).call t)
-      ≤ |(p.1 * p.2).call t - (p.1 * b).call t| + |(p.1 * b).call t - (a * b).call t| :=
-        abs_sub_le _ _ _
-    _ ≤ δ * R p := (add_le_add h₁ h₂).trans_eq (mul_add _ _ _).symm
-    _ < δ * (R (a, b) + 1) := mul_lt_mul_of_pos_left hp hδ
-    _ = ε := div_mul_cancel₀ _ hR1.ne'
+  rw [Real.norm_of_nonneg dist_nonneg, Real.norm_eq_abs, Real.dist_eq]
+  refine (abs_sub_le _ ((p.1 * b).call t) _).trans ((add_le_add h₁ h₂).trans ?_)
+  rw [← mul_add]
+  exact mul_le_mul_of_nonneg_left (le_abs_self _) hδ.le
 
 variable {a b}
 
