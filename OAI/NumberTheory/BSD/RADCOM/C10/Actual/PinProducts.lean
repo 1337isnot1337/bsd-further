@@ -131,9 +131,6 @@ lemma pinBetween_empty : s.pinBetween P c r r' = 1 := by
 omit [s.PlugLaw] in
 lemma plate_empty : s.plate P c = 1 := s.pinWindows_empty P c 1
 
-omit [s.PlugLaw] in
-lemma pinProject_empty : s.pinProject P c r = 1 := s.pinBetween_empty P c 1 r
-
 end
 
 section
