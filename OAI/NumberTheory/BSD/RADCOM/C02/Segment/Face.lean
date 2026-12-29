@@ -131,14 +131,9 @@ lemma perm_map (e : i ≃ j) (hx : H.Face x B) :
 lemma perm (e : i ≃ j) (hx : H.Face x B) :
     H.Face (H.perm e x) (fun n => (B n).comap (relabel _ e.symm).toLinearMap) := by
   have he (n) : (relabel (H.V n) e).symm = relabel _ e.symm := by
-    apply LinearEquiv.ext
-    intro x
-    apply (relabel _ e).injective
-    rw [LinearEquiv.apply_symm_apply]
-    funext k; simp
-  have h := hx.perm_map e
-  simp_rw [Submodule.map_equiv_eq_comap_symm, he] at h
-  exact h
+    ext x a
+    simp [relabel]
+  simpa only [Submodule.map_equiv_eq_comap_symm, he] using hx.perm_map e
 
 lemma mix_map (g : i.GLQ) (hx : H.Face x B) :
     H.Face (H.mix g x) (fun n => (B n).map (expand _ g.toLinearMap)) :=
@@ -242,9 +237,6 @@ lemma len_eq (x) : len (f x) = len x := by
   rw [← hf.shift_eq, hf.dist_eq, hf.dist_eq, dist_sq_shift, hf.zero, len_zero, len_zero,
     H.rate_one, H.rate_one] at h
   linarith
-
-lemma call_eq (x y s) : call (f x) (f y) s = call x y s := by
-  simp only [call, gap, ← hf.shift_eq, ← hf.inf, hf.len_eq]
 
 lemma chord_eq (x y t) : f (chord x y t) = chord (f x) (f y) t :=
   (isometry_iff_dist_eq.mpr hf.dist_eq).map_chord ..
