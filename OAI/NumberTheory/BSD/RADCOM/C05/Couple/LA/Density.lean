@@ -3,15 +3,16 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.SlotBasic
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Shear
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 
 /-!
 # Extension from dense tests to all widths, with padding
 
-The padded spectator slot can be changed, even changing the complementary
-region. Indeed compare when active widths strictly increase; the total
-(detached) widths will be ordered after making the old spectator width small.
-Thus ordinary density on the active region suffices.
+A spectator with zero pairing is invisible, even if its supporting
+subspace varies. Thus it suffices to approximate active widths from
+below. Monotonicity and the deficit inequality give an explicit bracket
+of length one minus the relative determinant.
 
 Any test on active + pad region already splits as active width + width on a
 suitable complementary pad, by shorting.
@@ -108,34 +109,13 @@ theorem split_volume (r : Response ad v) (hd : D.pair = 0) (h : ad (L + D))
   · simpa using r.split_upper h0
   · simpa [hf] using r.split_lower h0
 
-theorem scaled (L : Slot k) (q : ℚ) (hq : 0 < (q : ℝ))
-    : ∃ L', L.Same L' ∧ L'.width = (q : ℝ) • L.width := ⟨
-  _,
-  Slot.rewidth_strict (by rw [Rat.cast_smul_eq_qsmul]; exact L.valid_width.rat_smul q)
-    (L.width.strict_smul_self hq)
-⟩
-
-theorem pad_mono
-    (r : Response ad v) (hd : D.pair = 0) (he : E.pair = 0) (h : ad (L + D)) (hLM : L.Same M)
-    (hs : (L + D).Same (M + E)) (hp : L.width.Strict (M.width - L.width))
-    : v L D ≤ v M E := by
-  have hm := hLM.symm
-  obtain ⟨b, hb, hbe⟩ := (M.valid_width.sub hm.valid_width).exists_same (hm.strict.trans hp)
-  have hs' : D.shape.Fits (b + E.shape) :=
-    ((Shape.fits_add_right _ _).trans hs.shape.fits).trans (hb.add (.refl E.shape)).fits
-  obtain ⟨e, he0, he'⟩ := Shape.fits_iff_strict.mp hs'
-  obtain ⟨q, hq, hqe⟩ := exists_rat_btwn he0
-  obtain ⟨D', hd', hw⟩ := scaled D q hq
-  have ha' := hd'.add_left L
-  have h' := r.change h ha'
-  rw [r.spectator h hd', ← split_volume r (hd'.pair.symm.trans hd) h',
-    ← split_volume r he (r.change h hs)]
-  apply r.mono (by rwa [add_zero]) (ha'.symm.trans hs)
-  rw [Slot.width_add, hw, Slot.width_add, ← le_sub_iff_add_le', add_sub_right_comm]
-  rw [Shape.I_add, hbe] at he'
-  refine le_trans ?_ he'
-  rw [← sub_nonneg, ← sub_smul]
-  exact smul_nonneg (sub_nonneg.mpr hqe.le) D.nonneg
+public theorem change_pad
+    (r : Response ad v) (hd : D.pair = 0) (he : E.pair = 0) (h : ad (L + D))
+    (hs : (L + D).Same (L + E)) : v L D = v L E := by
+  simpa using le_antisymm
+    (ShearProof.comparison r (R := 0) (by rwa [add_zero]) hs (.inl hd) (.refl ..))
+    (ShearProof.comparison r (R := 0) (by rw [add_zero]; exact r.change h hs)
+      hs.symm (.inl he) (.refl ..))
 
 /-! ## Determinant prediction -/
 
@@ -174,55 +154,28 @@ public def Thick (A : Slot k) (test : Slot k → Prop) : Prop :=
 
 variable {A : Slot k} {test : Slot k → Prop}
 
-theorem pred_near (L : Slot k) (c : ℝ) {U : Set ℝ} (h : U ∈ 𝓝 (pred c L))
-    : ∃ V, IsOpen V ∧ L.width ∈ V ∧ ∀ M, L.Same M → M.width ∈ V → pred c M ∈ U := by
-  let p := fun W => L.width.relDelta (W + c • L.pair) / L.width.relDelta W
-  have hp : ContinuousAt p L.width := by
-    have hc := continuous_relDelta L
-    exact (hc.continuousAt.comp (continuousAt_id.add continuousAt_const)).div hc.continuousAt
-      (by simp [HMat.relDelta_self L.nonneg])
-  have he (M : Slot k) (hM : L.Same M) : pred c M = p M.width := by
-    apply (eq_div_iff hM.relDelta_pos.ne').mpr
-    rw [mul_comm, hM.pair]
-    exact (hM.shape.relDelta _).symm
-  rw [he L (.refl _)] at h
-  obtain ⟨V, hv, ho, hl⟩ := mem_nhds_iff.mp (hp h)
-  exact ⟨V, ho, hl, fun M hm hm' => (he M hm).symm ▸ (show p _ ∈ U from hv hm')⟩
-
-theorem neighbors (ht : Thick A test) (hL : A.Same L) (c : ℝ) {U : Set ℝ} (h : U ∈ 𝓝 (pred c L))
-    : (∃ M, A.Same M ∧ test M ∧ pred c M ∈ U ∧ M.width.Strict (L.width - M.width))
-      ∧ (∃ M, A.Same M ∧ test M ∧ pred c M ∈ U ∧ L.width.Strict (M.width - L.width)) := by
-  obtain ⟨V, ho, hL', hv⟩ := pred_near L c h
+theorem lower_test (ht : Thick A test) (hL : A.Same L)
+    {U : Set (HMat ℕ)} (hu : U ∈ 𝓝 L.width) :
+    ∃ M, A.Same M ∧ test M ∧ M.width ≤ L.width ∧ M.width ∈ U := by
+  obtain ⟨V, hv, ho, hl⟩ := mem_nhds_iff.mp hu
   have hscale : {t : ℝ | 0 < t ∧ t • L.width ∈ V} ∈ 𝓝 1 :=
     inter_mem (Ioi_mem_nhds one_pos)
       ((continuous_id'.smul continuous_const).continuousAt (ho.mem_nhds (by simpa)))
   obtain ⟨a, b, ⟨ha, hb⟩, hs⟩ := mem_nhds_iff_exists_Ioo_subset.mp hscale
-  have aux
-      (t : ℚ) (ht' : (t : ℝ) ∈ Set.Ioo a b)
-      (f : HMat ℕ → HMat ℕ) (hc : Continuous f) (hp : L.width.Strict (f ((t : ℝ) • L.width)))
-      (hsupp : ∀ M, L.Same M → (f M.width).mat.RowLE L.width.mat)
-      : ∃ M, A.Same M ∧ test M ∧ pred c M ∈ U ∧ L.width.Strict (f M.width) := by
-    obtain ⟨ht0, htv⟩ := hs ht'
-    obtain ⟨N, hN, he⟩ := scaled L t ht0
-    rw [← he] at htv hp
-    have hopen : IsOpen {W | 0 < L.width.relDelta (f W)} :=
-      isOpen_lt continuous_const ((continuous_relDelta L).comp hc)
-    obtain ⟨W, ⟨hw, hp'⟩, M, hm, hm', rfl⟩ :=
-      mem_closure_iff.mp (ht N (hL.trans hN)) _ (ho.inter hopen)
-        ⟨htv, (HMat.relDelta_pos L.nonneg (hsupp _ hN)).mpr hp⟩
-    have hlm := hL.symm.trans hm
-    exact ⟨M, hm, hm', hv M hlm hw, (HMat.relDelta_pos L.nonneg (hsupp _ hlm)).mp hp'⟩
-  constructor
-  · obtain ⟨t, hta, ht1⟩ := exists_rat_btwn ha
-    obtain ⟨M, hm, ht, hu, hp⟩ :=
-      aux t ⟨hta, ht1.trans hb⟩ (L.width - ·) (continuous_const.sub continuous_id)
-        (by simpa [sub_smul] using L.width.strict_smul_self (sub_pos.mpr ht1))
-        (fun M h => (L.valid_width.sub h.valid_width).rowLE)
-    exact ⟨M, hm, ht, hu, (hm.symm.trans hL).strict.trans hp⟩
-  · obtain ⟨t, ht1, htb⟩ := exists_rat_btwn hb
-    exact aux t ⟨ha.trans ht1, htb⟩ (· - L.width) (continuous_id.sub continuous_const)
-      (by simpa [sub_smul] using L.width.strict_smul_self (sub_pos.mpr ht1))
-      (fun M h => (h.valid_width.sub L.valid_width).rowLE)
+  obtain ⟨t, hta, ht1⟩ := exists_rat_btwn ha
+  obtain ⟨ht0, htv⟩ := hs (show (t : ℝ) ∈ Set.Ioo a b from ⟨hta, ht1.trans hb⟩)
+  obtain ⟨N, hN, he⟩ := ShearProof.scale L (show 0 < t by exact_mod_cast ht0)
+  rw [← he] at htv
+  have hp : L.width.Strict (L.width - N.width) := by
+    rw [he]; simpa [sub_smul] using L.width.strict_smul_self (sub_pos.mpr ht1)
+  have hopen : IsOpen {W | 0 < L.width.relDelta (L.width - W)} :=
+    isOpen_lt continuous_const ((continuous_relDelta L).comp (continuous_const.sub continuous_id))
+  obtain ⟨W, ⟨hw, hp'⟩, M, hm, hm', rfl⟩ :=
+    mem_closure_iff.mp (ht N (hL.trans hN)) _ (ho.inter hopen)
+      ⟨htv, (HMat.relDelta_pos L.nonneg (L.valid_width.sub hN.valid_width).rowLE).mpr hp⟩
+  have v := L.valid_width.sub (hL.symm.trans hm).valid_width
+  exact ⟨M, hm, hm', sub_nonneg.mp (((HMat.relDelta_pos L.nonneg v.rowLE).mp hp').nonneg
+    L.nonneg), hv hw⟩
 
 /--
 If prediction holds on dense tests on active slot, it holds everywhere,
@@ -246,24 +199,39 @@ public theorem extend
       pred c S
         = pred c (L + D) := by rw [pred, pred, hs'.pair, he]
       _ = pred c L := by rw [pred_add c (hi.congr hld), pred_unpaired c hd, mul_one]
-  have ve (i) : v i S 0 = v i L D := by
+  have ve (i) : v i S 0 = v i L R := by
+    refine Eq.trans ?_ (change_pad (r i) hd hr (ha' i) (hld.symm.trans (hL.add_right R)))
     rw [← split_volume (r i) hd (ha' i)]
     exact le_antisymm ((r i).mono (by rw [add_zero]; exact (r i).change (ha i) hs) hs' he.ge)
       ((r i).mono (by rw [add_zero]; exact ha' i) hs'.symm he.le)
   rw [pe, funext ve]
-  apply tendsto_order.2
-  constructor
-  · intro b hb
-    obtain ⟨M, hm, hm', hp, hlt⟩ := (neighbors ht hL c (Ioi_mem_nhds hb)).1
-    filter_upwards [(h M hm hm').eventually (lt_mem_nhds (show b < _ from hp))] with i hi
-    have g := hm.add_right R
-    exact hi.trans_le (pad_mono (r i) hr hd ((r i).change (ha i) g) (hm.symm.trans hL)
-      (g.symm.trans hld) hlt)
-  · intro b hb
-    obtain ⟨M, hm, hm', hp, hlt⟩ := (neighbors ht hL c (Iio_mem_nhds hb)).2
-    filter_upwards [(h M hm hm').eventually (gt_mem_nhds (show _ < b from hp))] with i hi
-    exact lt_of_le_of_lt
-      (pad_mono (r i) hd hr (ha' i) (hL.symm.trans hm) (hld.symm.trans (hm.add_right R)) hlt) hi
+  refine tendsto_def.2 fun U hu => ?_
+  obtain ⟨x, y, ⟨hx, hy⟩, sub⟩ := mem_nhds_iff_exists_Ioo_subset.mp hu
+  let f := fun W => L.width.relDelta (W + c • L.pair)
+  have hf : Continuous f := (continuous_relDelta L).comp (continuous_id.add continuous_const)
+  have ho : IsOpen {W | x < f W ∧ f W + 1 - L.width.relDelta W < y} :=
+    (isOpen_lt continuous_const hf).inter
+      (isOpen_lt ((hf.add continuous_const).sub (continuous_relDelta L)) continuous_const)
+  obtain ⟨M, hm, hm', hle, hx', hy'⟩ := lower_test ht hL (ho.mem_nhds
+    ⟨hx, by simpa [HMat.relDelta_self L.nonneg, f, pred] using hy⟩)
+  have hLM := hL.symm.trans hm
+  let d := L.width.relDelta M.width
+  have heq : f M.width = d * pred c M := by
+    unfold f; rw [hLM.pair]; exact hLM.shape.relDelta _
+  rw [heq] at hx' hy'
+  have lim := (h M hm hm').const_mul d
+  filter_upwards [lim.eventually (lt_mem_nhds hx'),
+    ((lim.add_const 1).sub_const d).eventually (gt_mem_nhds hy')] with i lo up
+  have had := (r i).change (ha i) (hm.add_right R)
+  have hd : d ≤ 1 := by
+    simpa [Shape.cap_empty, d, Slot.width, HMat.relDelta_self L.shape.nonneg] using
+      L.shape.face_empty.cap_mono hle
+  have hdef := mul_le_mul_of_nonneg_left ((r i).deficit had hLM.symm hle) hLM.relDelta_pos.le
+  rw [← mul_assoc, ← hLM.shape.relDelta, HMat.relDelta_self L.nonneg, one_mul] at hdef
+  refine sub ⟨lo.trans_le ((mul_le_of_le_one_left ((r i).bounds had).1 hd).trans
+    ((r i).mono had hLM.symm hle)), lt_of_le_of_lt ?_ up⟩
+  change v i L R ≤ d * v i M R + 1 - d
+  unfold d; linarith only [hdef]
 
 end Density
 
