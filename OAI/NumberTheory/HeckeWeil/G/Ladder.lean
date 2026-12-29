@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Install
+import Mathlib.Analysis.Normed.Lp.ProdLp
 
 @[expose] public section
 noncomputable section
@@ -45,24 +47,19 @@ structure Ladder (N : ℕ → Scene ν F) (T : Scene ν F)
 lemma split_closed [CompleteCat D] {s : Set (D (T.r A))} {t : Set (D (T.r B))}
     (hs : IsClosed s) (ht : IsClosed t) (hc : ∀ x ∈ s, Center x) :
     IsClosed {p | ∃ x ∈ s, ∃ y ∈ t, T.r.zip A B ▷ᵍ (x ⊗ᵍ y) = p} := by
-  let f (p : s × t) := T.r.zip A B ▷ᵍ (p.1.val ⊗ᵍ p.2.val)
   have := hs.completeSpace_coe
   have := ht.completeSpace_coe
-  have h : AntilipschitzWith 1 f := by
-    apply AntilipschitzWith.of_le_mul_dist
-    rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ ⟨⟨w, hw⟩, ⟨z, hz⟩⟩
-    simp only [f, Prod.dist_eq, Subtype.dist_eq, dist_act, NNReal.coe_one, one_mul]
-    apply max_le <;> apply le_of_sq_le_sq _ dist_nonneg <;>
-      rw [(hc x hx).dist_sq_ten (hc w hw)] <;>
-      nlinarith
-  convert (h.isClosedEmbedding ?_).isClosed_range
-  · ext
-    simp [f]
-  apply LipschitzWith.uniformContinuous (K := 2)
-  apply LipschitzWith.of_dist_le_mul
-  intro p q
-  simp only [f, Prod.dist_eq, Subtype.dist_eq, dist_act, NNReal.coe_ofNat, two_mul]
-  exact (dist_ten_le ..).trans (add_le_add (le_max_left ..) (le_max_right ..))
+  -- Centering makes the product distance exactly Euclidean.
+  let f (p : s × t) := T.r.zip A B ▷ᵍ (p.1.val ⊗ᵍ p.2.val)
+  have h : Isometry (fun p : WithLp 2 (s × t) => f (p.fst, p.snd)) := by
+    refine Isometry.of_dist_eq fun p q => (sq_eq_sq₀ dist_nonneg dist_nonneg).mp ?_
+    rw [WithLp.prod_dist_eq_add (by norm_num), ← Real.rpow_mul_natCast (by positivity)]
+    norm_num [f, dist_act, (hc _ p.fst.2).dist_sq_ten (hc _ q.fst.2), Subtype.dist_eq]
+  have e : IsUniformEmbedding f :=
+    h.isUniformEmbedding.comp (WithLp.uniformEquivProd 2 s t).symm.isUniformEmbedding
+  convert e.isClosedEmbedding.isClosed_range using 1
+  ext
+  simp [f]
 
 namespace Ladder
 
@@ -105,6 +102,17 @@ lemma fixed_at {z : D (T.r A)} (h : z ∈ (d.leg n).ran A) :
   obtain ⟨x, c, rfl⟩ := h
   rw [← d.comm _ c, ← (d.sync (Nat.lt_succ_self n)).gate ((d.jump n).center c),
     (d.installs n).fixed c]
+
+/-- A family of actions intertwining the links from some level on preserves the core. -/
+lemma act_mem {z} (hz : z ∈ d.set A) (g : ∀ S : Scene ν F, S.r A ⟶ᵍ S.r B)
+    (h : ∀ᶠ n in atTop, ∀ x : X n ((N n).r A),
+      Center x → (d.leg n).pt (g (N n) ▷ᵍ x) = g T ▷ᵍ (d.leg n).pt x) :
+    g T ▷ᵍ z ∈ d.set B := by
+  obtain ⟨x, c, hx⟩ := d.seq hz
+  apply d.closed.mem_of_tendsto (hx.gact _)
+  filter_upwards [h] with n hn
+  rw [← hn _ (c n)]
+  exact d.hit ((c n).act _)
 
 variable [∀ n, CompleteCat (X n)] [CompleteCat D]
 
@@ -156,12 +164,7 @@ def core {W : Web F} (e : CEmb W D T.r)
     filter_upwards with n
     rw [← (d.leg n).chord_pt (c n) (v n)]
     exact d.hit ((c n).chord (v n) _)
-  act g _ ha := by
-    obtain ⟨x, c, hx⟩ := d.seq ha
-    apply d.closed.mem_of_tendsto (hx.gact _)
-    filter_upwards with n
-    rw [← (d.leg n).act g (c n)]
-    exact d.hit ((c n).act _)
+  act g _ ha := d.act_mem ha (fun S => S.r.map g) (.of_forall fun n _ => (d.leg n).act g)
   ten ha hb := by
     obtain ⟨x, c, hx⟩ := d.seq ha
     obtain ⟨y, v, hy⟩ := d.seq hb
@@ -170,12 +173,8 @@ def core {W : Web F} (e : CEmb W D T.r)
     rw [← (d.leg n).ten (c n) (v n)]
     exact d.hit (((c n).ten (v n)).act _)
   incl hx := subset_closure (Set.mem_iUnion.mpr ⟨0, hi hx⟩)
-  flip_set n _ _ ha := by
-    obtain ⟨x, c, hx⟩ := d.seq ha
-    apply d.closed.mem_of_tendsto (hx.gact _)
-    filter_upwards [eventually_gt_atTop n] with m hm
-    rw [← (d.sync hm).gate (c m)]
-    exact d.hit ((c m).act _)
+  flip_set n _ _ ha := d.act_mem ha (fun S => S.f.gate n _)
+    ((eventually_gt_atTop n).mono fun _ h _ => (d.sync h).gate)
   flip_input n _ _ hx := d.fixed_at (d.mono (Nat.zero_le n) (hi hx))
   tail_fixed _ := by
     refine closure_mono ?_
@@ -184,12 +183,8 @@ def core {W : Web F} (e : CEmb W D T.r)
     obtain ⟨m, h⟩ := Set.mem_iUnion.mp hx
     filter_upwards [eventually_ge_atTop m] with n hn
     exact d.fixed_at (d.mono hn h)
-  flip_part n _ _ _ ha := by
-    obtain ⟨x, c, hx⟩ := d.seq ha
-    apply d.closed.mem_of_tendsto (hx.gact _)
-    filter_upwards [eventually_gt_atTop n] with m hm
-    rw [← (d.sync hm).part (c m)]
-    exact d.hit ((c m).act _)
+  flip_part n _ _ _ ha := d.act_mem ha (fun S => S.f.part n _ _)
+    ((eventually_gt_atTop n).mono fun _ h _ => (d.sync h).part)
   factor _ _ _ hx := d.factor hx
 
 end OAI.NumberTheory.HeckeWeil.G.Scene.Ladder
