@@ -51,7 +51,7 @@ def float (D : ℕ → g.Plan) : ℕ → g.I → FMeasure g.C
   | t + 1 => fun i => g.rise (g.x t) (D t) i (float D t i)
 
 /-- At each task, the remaining stock and all past expenditures account
-for the seed and all arrivals. The test can be a cost or a color indicator. -/
+for the seed and all arrivals, for any test on colors. -/
 theorem balance (D : ℕ → g.Plan) (t : ℕ) (i : g.I) (f : g.C → ℝ) :
     (g.float D t i).eval f +
         ∑ s ∈ range t, (g.float D s i).eval (fun c => g.q s i c * f c) =
@@ -66,31 +66,29 @@ theorem balance (D : ℕ → g.Plan) (t : ℕ) (i : g.I) (f : g.C → ℝ) :
 theorem card_float
     (D : ℕ → g.Plan) (d : ℕ) (h : ∀ t, t < g.R → (D t).supp.card ≤ d) (t) (ht : t ≤ g.R) (i)
     : (g.float D t i).supp.card ≤ 1 + t * (d * g.R) := by
-  let supply := (FMeasure.count (range t)).bind fun s => g.arrivals (D s) i
-  have sub : (g.float D t i).supp ⊆ insert Classical.ofNonempty supply.supp := by
-    intro c hc
-    rw [mem_insert, FMeasure.mem_supp_iff_pos]
-    refine or_iff_not_imp_left.mpr fun notSeed => ?_
-    let f (b : g.C) : ℝ := if c = b then 1 else 0
-    have pos : 0 < (g.float D t i).eval f := (FMeasure.mem_supp_iff_pos _).mp hc
-    have spent s : 0 ≤ (g.float D s i).eval (fun b => g.q s i b * f b) := by
-      refine (g.float D s i).nonneg fun b => mul_nonneg (g.Q_nonneg ..) ?_
-      unfold f
-      positivity
-    have supplied : 0 < g.seed.eval f + ∑ s ∈ range t, (g.arrivals (D s) i).eval f := by
-      rw [← g.balance]
-      exact add_pos_of_pos_of_nonneg pos (sum_nonneg fun s _ => spent s)
-    rw [show g.seed.eval f = 0 from ite_eq_right notSeed, zero_add] at supplied
-    exact supplied
-  refine (card_le_card sub).trans ((card_insert_le ..).trans ?_)
-  rw [add_comm 1]
-  apply Nat.add_le_add_right
-  refine (card_bind (μ := FMeasure.count (range t)) (ν := fun s => g.arrivals (D s) i)
-    (n := d * g.R) ?_).trans_eq (by simp)
-  intro s hs
-  simp only [FMeasure.supp_count, mem_range] at hs
-  refine (card_bind (μ := (D s).toFMeasure) (fun a _ => g.sparse a i)).trans ?_
-  exact Nat.mul_le_mul_right _ (h s (hs.trans_le ht))
+  induction t with
+  | zero =>
+    have sub : ∀ c ∈ (g.float D 0 i).supp, c ∈ ({Classical.ofNonempty} : Finset g.C) :=
+      on_supp _ fun _ hf => hf _ (mem_singleton_self _)
+    simpa using card_le_card (fun c => sub c)
+  | succ t ih =>
+    -- A surviving color was already present. Only arrivals can enlarge the support.
+    have sub : ∀ c ∈ (g.float D (t + 1) i).supp, c ∈
+        (g.float D t i).supp ∪ (g.arrivals (D t) i).supp := by
+      refine on_supp _ fun f hf => ?_
+      rw [float, eval_rise, ← zero_add (0 : ℝ)]
+      refine congrArg₂ (· + ·) ?_ ?_
+      · rw [← (g.float D t i).eval_zero]
+        refine (g.float D t i).congr fun c hc => ?_
+        rw [hf c (mem_union_left _ hc), mul_zero]
+      · rw [← (g.arrivals (D t) i).eval_zero]
+        exact (g.arrivals (D t) i).congr fun c hc => hf c (mem_union_right _ hc)
+    have incoming : (g.arrivals (D t) i).supp.card ≤ d * g.R :=
+      (card_bind (μ := (D t).toFMeasure) (fun a _ => g.sparse a i)).trans
+        (Nat.mul_le_mul_right _ (h t ht))
+    rw [Nat.succ_mul, ← add_assoc]
+    exact (card_le_card (fun c => sub c)).trans ((card_union_le ..).trans
+      (Nat.add_le_add (ih (Nat.le_of_succ_le ht)) incoming))
 
 /-- Time-wise tests on presentations to ensure a given inventory integral. -/
 theorem due (t : ℕ) (i) (f : g.C → ℝ)
