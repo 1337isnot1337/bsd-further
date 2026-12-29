@@ -73,8 +73,9 @@ lemma south_ne {x : Gl p} (z : x.val 1 0 = 0) :
 
 open Matrix.SpecialLinearGroup in
 lemma fill {H : Subgroup (Gl p)} (U : ∀ x, up x ∈ H)
-    (g : Gl p) (mem : g ∈ H) (_dg : dm g = 1) (low : g.val 1 0 ≠ 0)
+    (g : Gl p) (mem : g ∈ H) (dg : dm g = 1) (low : g.val 1 0 ≠ 0)
     (x : Gl p) (dx : dm x = 1) : x ∈ H := by
+  let _ := dg -- Keep the named argument for callers of the original lemma.
   have hx : x ∈ (toGL : Matrix.SpecialLinearGroup (Fin 2) k →* Gl p).range := by
     rw [range_toGL_eq_ker_det]
     exact dx
