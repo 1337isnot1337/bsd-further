@@ -192,20 +192,22 @@ end roots
 section gal
 variable (K : Type*) {L : Type*} [Field K] [Field L] [Algebra K L] [IsGalois K L]
 
-lemma finite_gal_range (x : L) : (Set.range fun g : Gal(L/K) => g x).Finite := by
-  let : TopologicalSpace L := ⊥
-  let : DiscreteTopology L := ⟨rfl⟩
-  exact (isCompact_range (locally_eval K x).continuous).finite_of_discrete
+lemma finite_gal_range (x : L) : (Set.range fun g : Gal(L/K) => g x).Finite :=
+  (locally_eval K x).range_finite
+
+/-- The permutation group of the orbit gives a common period for all automorphisms at x. -/
+lemma gal_common_period (x : L) : ∃ d : ℕ, 0 < d ∧ ∀ g : Gal(L/K), (g ^ d) x = x := by
+  let O := MulAction.orbit Gal(L/K) x
+  have : Finite O := (finite_gal_range K x).to_subtype
+  let ρ := MulAction.toPermHom Gal(L/K) O
+  refine ⟨Nat.card (Equiv.Perm O), Nat.card_pos, fun g => ?_⟩
+  have h : ρ (g ^ Nat.card (Equiv.Perm O)) = 1 := by
+    rw [map_pow, pow_card_eq_one']
+  exact congrArg (fun σ : Equiv.Perm O => (σ ⟨x, MulAction.mem_orbit_self x⟩).val) h
 
 lemma gal_period (g : Gal(L/K)) (x : L) : ∃ d : ℕ, 0 < d ∧ (g ^ d) x = x := by
-  have := (finite_gal_range K x).to_subtype
-  obtain ⟨a,b,ne,e⟩ := Finite.exists_ne_map_eq_of_infinite
-    (fun i : ℕ => Set.rangeFactorization (fun g : Gal(L/K) => g x) (g^i))
-  replace e : (g ^ a) x = (g ^ b) x := congrArg Subtype.val e
-  wlog h : a < b generalizing a b
-  · exact this b a (Ne.symm ne) e.symm (by omega)
-  refine ⟨b-a, by omega, (g ^ a).injective ?_⟩
-  rw [← AlgEquiv.mul_apply, ← pow_add, Nat.add_sub_of_le h.le, e]
+  obtain ⟨d, hd, h⟩ := gal_common_period K x
+  exact ⟨d, hd, h g⟩
 
 lemma whole_of_fixed (H : Subgroup Gal(L/K)) (hc : IsClosed (H : Set Gal(L/K)))
     (h : ∀ x : L, (∀ g ∈ H, g x = x) → ∃ k, algebraMap K L k = x) : H = ⊤ := by
