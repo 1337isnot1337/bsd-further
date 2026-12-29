@@ -130,16 +130,18 @@ theorem two_pow_le_P {k : ℕ} (hk : k ≤ 10 ^ 100) : (2 : ℝ) ^ k ≤ u.P := 
   rw [P_eq]
   exact pow_le_pow_right₀ (by norm_num) (hk.trans (u.t_ge.trans (by omega)))
 
-theorem one_lt_P : 1 < u.P := lt_of_lt_of_le (by norm_num) (u.two_pow_le_P (k := 1) (by norm_num))
+theorem one_lt_P : 1 < u.P := one_lt_pow₀ u.one_lt_X (by decide : 100 ≠ 0)
 
 /-- A constant up to `10 ^ 6` times `P ^ a` is at most `P ^ b` for `a < b`. -/
 theorem mul_P_pow_le {c : ℝ} (hc : c ≤ 1000000) {a b : ℕ} (hab : a < b) :
     c * u.P ^ a ≤ u.P ^ b := by
-  have ha := pow_nonneg u.P_pos.le a
+  have hcP : c ≤ u.P := by
+    calc c ≤ 1000000 := hc
+      _ ≤ 2 ^ 20 := by norm_num
+      _ ≤ u.P := u.two_pow_le_P (by norm_num)
   calc c * u.P ^ a ≤ u.P * u.P ^ a :=
-        mul_le_mul_of_nonneg_right
-          (hc.trans (le_trans (by norm_num) (u.two_pow_le_P (k := 20) (by norm_num)))) ha
-    _ = u.P ^ (a + 1) := by ring
+        mul_le_mul_of_nonneg_right hcP (pow_nonneg u.P_pos.le a)
+    _ = u.P ^ (a + 1) := (pow_succ' u.P a).symm
     _ ≤ u.P ^ b := pow_le_pow_right₀ u.one_lt_P.le hab
 
 /-- Reciprocal form of `mul_P_pow_le`: `c / P ^ b ≤ 1 / P ^ a` for `a < b`. -/
@@ -148,23 +150,21 @@ theorem div_P_pow_le {c : ℝ} (hc : c ≤ 1000000) {a b : ℕ} (hab : a < b) :
   rw [div_le_div_iff₀ (pow_pos u.P_pos _) (pow_pos u.P_pos _), one_mul]
   exact u.mul_P_pow_le hc hab
 
-/-- The term `P ^ (k + 1) / (k + 1)!` in the exponential series bounds `P ^ k`
-from above since `(k + 1)! ≤ 2 ^ ((k + 1) ^ 2) ≤ P` for `k ≤ 10 ^ 40`. -/
+/-- For `k ≤ 10 ^ 40`, both factors in `log (P ^ k) = (100 * k) * log X`
+are at most `X`, so their product is at most `X ^ 2 ≤ P`. -/
 theorem P_pow_le_exp {k : ℕ} (hk : k ≤ 10 ^ 40) : u.P ^ k ≤ Real.exp u.P := by
-  have hf : ((k + 1).factorial : ℝ) ≤ u.P := by
-    have h1 : (k + 1).factorial ≤ 2 ^ ((k + 1) * (k + 1)) :=
-      (Nat.factorial_le_pow _).trans (by
-        rw [pow_mul]; exact Nat.pow_le_pow_left (Nat.lt_two_pow_self).le _)
-    have hk1 : k + 1 ≤ 10 ^ 40 + 1 := by omega
-    have h2 : (k + 1) * (k + 1) ≤ 10 ^ 100 := (Nat.mul_le_mul hk1 hk1).trans (by norm_num)
-    exact (by exact_mod_cast h1 : ((k + 1).factorial : ℝ) ≤ 2 ^ ((k + 1) * (k + 1))).trans
-      (u.two_pow_le_P h2)
-  have := Real.pow_div_factorial_le_exp u.P u.P_pos.le (k + 1)
-  rw [div_le_iff₀ (by positivity)] at this
-  calc u.P ^ k = u.P ^ (k + 1) / u.P := by field_simp [u.P_pos.ne']; ring
-    _ ≤ u.P ^ (k + 1) / (k + 1).factorial :=
-        div_le_div_of_nonneg_left (pow_pos u.P_pos _).le (by positivity) hf
-    _ ≤ Real.exp u.P := by rw [div_le_iff₀ (by positivity)]; exact this
+  have hkt : 100 * k ≤ u.t := by
+    have ht := u.t_ge
+    omega
+  have hkX : (100 * k : ℕ) ≤ u.X := by
+    rw [u.X_eq]
+    exact_mod_cast hkt.trans Nat.lt_two_pow_self.le
+  apply Real.le_exp_of_log_le
+  rw [P, ← pow_mul, Real.log_pow]
+  calc (100 * k : ℕ) * Real.log u.X ≤ u.X * u.X :=
+        mul_le_mul hkX (Real.log_le_self u.X_pos.le) (Real.log_pos u.one_lt_X).le u.X_pos.le
+    _ = u.X ^ 2 := (sq u.X).symm
+    _ ≤ u.X ^ 100 := pow_le_pow_right₀ u.one_lt_X.le (by decide)
 
 theorem h_pos : 0 < u.h := Real.log_pos u.one_lt_X
 

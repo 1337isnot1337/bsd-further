@@ -134,9 +134,9 @@ theorem mul_smul_site {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : S.Site)
   rw [← a.site_smul (mul_nonneg hs ht), mul_smul, a.site_smul hs, a.site_smul ht]
 
 theorem smul_core {t : ℝ} (ht : 0 ≤ t) (s : ℝ) : t • S.core s = S.core (t * s) := by
-  have hzero : t • S.core 0 = S.core 0 := by
-    simpa using (mul_smul_site ht le_rfl (0 : S.Site)).symm
-  simpa only [hzero, shift_core, zero_add] using smul_shift t s (S.core 0)
+  refine Prod.ext rfl ?_
+  obtain ⟨a⟩ := (inferInstance : Nonempty (S.Apt ℝ))
+  simpa [core] using (a.y_smul ht 0).symm
 
 /-- A nominal distance. -/
 inductive Step : S.Site → S.Site → ℝ → Prop where

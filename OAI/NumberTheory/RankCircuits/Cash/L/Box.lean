@@ -258,6 +258,16 @@ def registerNogood (restrictions : Array (Ref × Nat))
   pushBox <| nogood ds fun es =>
     conflict (which.map fun (k, d, scale) => (es[k]!.relax d).scale scale)
 
+/-- Register a sign table on multiples of monic polynomials. Turn each row
+to the monic sign for propagation, then scale the evidence back for the proof. -/
+def registerTable (count : Nat) (rows : Array (Ref × Row)) (proof : Build Expr) :
+    Register Unit := do
+  let stubs := rows.map fun (r, row) => r.stub row
+  pushBox ⟨stubs, (1 <<< count) - 1, fun es => do
+    let es := es.zipWith (fun e col => e.scale col.1.r) rows
+    let masks := es.map (fun e => mkRawNatLit e.d)
+    return mkAppN (← proof) (masks ++ (← es.mapM (·.pf)) ++ #[rflTrue])⟩
+
 /-- Register a product pair (IDs for monic nonconstant polynomials). -/
 def product (i j : Nat) : Register Unit := do
   let x := (← get).vars[i]!
@@ -266,16 +276,6 @@ def product (i j : Nat) : Register Unit := do
   if i == j then fact (.sq x)
   let z := x * y
   let k ← intern z
-  pushBox ⟨
-    #[⟨Product.left, i⟩, ⟨Product.right, j⟩, k.stub Product.out],
-    63,
-    fun es => do
-      let a := es[0]!
-      let b := es[1]!
-      let c := es[2]!.scale k.r
-      ap ``Product.conflict #[
-        ← vl x, ← vl y, ← vl z, ← mulOk x y,
-        mkRawNatLit a.d, mkRawNatLit b.d, mkRawNatLit c.d,
-        ← a.pf, ← b.pf, ← c.pf, rflTrue
-      ]
-  ⟩
+  registerTable Product.patterns.length
+    #[(⟨i, 1⟩, Product.left), (⟨j, 1⟩, Product.right), (k, Product.out)] do
+      ap ``Product.conflict #[← vl x, ← vl y, ← vl z, ← mulOk x y]

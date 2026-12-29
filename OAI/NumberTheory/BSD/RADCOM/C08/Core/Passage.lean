@@ -159,15 +159,15 @@ lemma integral_embedding (a : W.Neutral A) (b : W.Neutral B) {f : W.G.Arr}
 
 /-! ## Passage laws -/
 
-lemma rightLeak (g) (hb : 0 < b) (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y)
+public lemma leak_cyl_right (g) (hb : 0 < b) (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y)
     {s} (hs : W.VisibleSeq B s) :
     R.leak g b (A * B) (cylSeq W A B x s) (cylSeq W A B y s)
       = R.leak g b A x y * (W.r B - ulen g.U s) :=
   R.leak_context g hb hx hy (fun n => R.dressing hx.bundle (hs n))
     (tendsto_const_nhds.sub (hs.tendsto_ulen _))
 
-lemma leftLeak (g) (hb : 0 < b) (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y)
-    {s} (hs : W.VisibleSeq B s) :
+public lemma leak_cyl_left (g) (hb : 0 < b) {s} (hs : W.VisibleSeq B s)
+    (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y) :
     R.leak g b (B * A) (cylSeq W B A s x) (cylSeq W B A s y)
       = (W.r B - ulen g.U s) * R.leak g b A x y := by
   have E {t} (ht : W.VisibleSeq A t) :
@@ -178,24 +178,32 @@ lemma leftLeak (g) (hb : 0 < b) (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y)
   rw [E hx, E hy, R.leak_context g hb (hx.cyl hs) (hy.cyl hs) (fun _ =>
       R.embedding (hs.bundle.mul hx.bundle) (f := A.swap B) (by wt) (fun p h =>
         ((R.v p).iso_redArr h (Ob.iso_swap _ _)).mono)) tendsto_const_nhds,
-      mul_one, R.rightLeak g hb hx hy hs, mul_comm]
+      mul_one, R.leak_cyl_right g hb hx hy hs, mul_comm]
 
-public instance passage : R.Passage := by
-  constructor
-  · intro g _ _ _ _ _ _ hb hs hx hy
-    exact R.leftLeak g hb hx hy hs
-  · intro g _ _ _ _ _ _ hb hx hy hs
-    exact R.rightLeak g hb hx hy hs
-  · intro g _ _ _ _ _ _ _ _ _ hb hl hx hy hx' hy' hs hr
-    have t := R.relay_context hb hl hx hy hx' hy' (fun n => R.dressing hx.bundle (hs n))
-      (tendsto_const_nhds.sub (hs.tendsto_ulen _)) hr
-    exact t
-  · intro g _ _ _ _ _ _ hb a b hf hm hx hy
-    obtain ⟨c⟩ := R.integral_embedding a b hf hm
-    exact (R.leak_context g hb hx hy (fun _ => c) tendsto_const_nhds).trans (mul_one _)
-  · intro g _ _ _ _ _ _ _ _ _ hb hl a b hf hm hx hy hx' hy' hr
-    obtain ⟨c⟩ := R.integral_embedding a b hf hm
-    have t := R.relay_context hb hl hx hy hx' hy' (fun _ => c) tendsto_const_nhds hr
-    exact t
+public lemma relay_cyl_right {g : R.rotation.Germ} (hb : 0 < b) (hl : b ≤ L)
+    (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y)
+    (hx' : W.VisibleSeq A x') (hy' : W.VisibleSeq A y') {s} (hs : W.VisibleSeq B s)
+    (hr : R.Relay g L b A x y x' y') :
+    R.Relay g L b (A * B) (cylSeq W A B x s) (cylSeq W A B y s)
+      (cylSeq W A B x' s) (cylSeq W A B y' s) :=
+  R.relay_context (f := fun n X => W.cyl A B X (s n)) hb hl hx hy hx' hy'
+    (fun n => R.dressing hx.bundle (hs n))
+    (tendsto_const_nhds.sub (hs.tendsto_ulen _)) hr
+
+public lemma leak_map (g) (hb : 0 < b) (ha : W.Neutral A) (ha' : W.Neutral B)
+    {f : W.G.Arr} (hf : W.Integral A B f) (hm : f.Mono)
+    (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y) :
+    R.leak g b B (fun n => f.map (x n)) (fun n => f.map (y n)) = R.leak g b A x y := by
+  obtain ⟨c⟩ := R.integral_embedding ha ha' hf hm
+  exact (R.leak_context g hb hx hy (fun _ => c) tendsto_const_nhds).trans (mul_one _)
+
+public lemma relay_map {g : R.rotation.Germ} (hb : 0 < b) (hl : b ≤ L)
+    (ha : W.Neutral A) (ha' : W.Neutral B) {f : W.G.Arr} (hf : W.Integral A B f) (hm : f.Mono)
+    (hx : W.VisibleSeq A x) (hy : W.VisibleSeq A y)
+    (hx' : W.VisibleSeq A x') (hy' : W.VisibleSeq A y') (hr : R.Relay g L b A x y x' y') :
+    R.Relay g L b B (fun n => f.map (x n)) (fun n => f.map (y n))
+      (fun n => f.map (x' n)) (fun n => f.map (y' n)) := by
+  obtain ⟨c⟩ := R.integral_embedding ha ha' hf hm
+  exact R.relay_context (f := fun _ => f.map) hb hl hx hy hx' hy' (fun _ => c) tendsto_const_nhds hr
 
 end OAI.NumberTheory.BSD.RADCOM.Rotor

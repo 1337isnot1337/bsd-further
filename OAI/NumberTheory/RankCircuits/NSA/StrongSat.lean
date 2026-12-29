@@ -34,57 +34,40 @@ private theorem sat_nat (P : Requests → Hy (Set ℕ)) (h : ∀ a : Finset Requ
   classical
   choose J A rep using fun k => exists_rep_hy (P k)
   let cond (w : World) k := A k (trim (J k) w)
-  obtain ⟨i,hi⟩ := source.after fun k => (J k).coord
-  have cond_eq (s) (x y : Outer) (e : ∀ j < i, x j = y j) :
-      cond ⟨s,x⟩ = cond ⟨s,y⟩ :=
-    funext fun k => congrArg _ (trim_congr (J k) _ _ _ fun j hj => e j (hj.trans_lt (hi k)))
-  let Sat (n : ℕ) (C : Requests → Set ℕ) (a : Finset Requests) (v : ℕ) :=
-    v < rootCount n ∧ ∀ k ∈ a, v ∈ C k
-  let pick (n C a) : ℕ := if e : ∃ v, Sat n C a v then e.choose else 0
-  let z (w : World) := pick w.idx (cond w) (w.outer i)
+  let R (k : Requests) (w : World) (v : ℕ) := v < rootCount w.idx ∧ v ∈ cond w k
+  have finite (a : Finset Requests) : ∀ᶠ w in full, ∃ v, ∀ k ∈ a, R k w v := by
+    obtain ⟨x,l,u⟩ := h a
+    obtain ⟨jx,b,r⟩ := exists_rep_hy x
+    have conc : ∀ᶠ w in full, ∀ k' ∈ a, b (trim jx w) ∈ cond w k' := by
+      refine (eventually_all_finite a.finite_toSet).mpr fun k' g => ?_
+      apply (test₂ r (rep k') (· ∈ ·)).mp
+      have z' := u k' g
+      standardize with z'; exact z'
+    filter_upwards [(test₂ r repr_root (· < ·)).mp (by standardize with l; exact l), conc]
+    exact fun w h g => ⟨_, fun k hk => ⟨h, g k hk⟩⟩
+  obtain ⟨v, hv⟩ := world_good.solve R finite
+  -- A stage needs the bound everywhere. Each request already enforces it almost everywhere.
+  let z (w : World) := if v w < rootCount w.idx then v w else 0
   have sz (w) : z w < rootCount w.idx := by
-    unfold z pick
+    unfold z
     split
-    · rename_i e; exact e.choose_spec.1
+    · assumption
     · exact rootCount_pos _
-  let j : Stage :=
-    ⟨.first,z,i,fun _ => 1,fun w => by simpa using sz w, fun s x y e => by
-      change pick s.idx _ (x i) = pick s.idx _ (y i)
-      rw [cond_eq s x y (fun _ h => e _ h.le), e i le_rfl]⟩
+  let j : Stage := ⟨.first, z, fun _ => 1, fun w => by simpa using sz w⟩
   refine ⟨germ j Sample.z, ?_, fun k => ?_⟩
   · have := (test₂ (rep_germ j Sample.z) repr_root (· < ·)).mpr (.of_forall sz)
     standardize with this; exact this
-  · have win : ∀ᶠ w in full, ∃ v, Sat w.idx (cond w) (w.outer i) v := by
-      refine source.fresh i (fun a x => ∀ᶠ s in Plane.full, ∃ v, Sat s.idx (cond ⟨s,x⟩) a v)
-        ?_ ∅ ?_
-      · intro a x y e
-        simp only [fun s => cond_eq s x y e]
-      intro a _
-      change ∀ᶠ w in full, ∃ v, Sat w.idx (cond w) a v
-      obtain ⟨x,l,u⟩ := h a
-      obtain ⟨jx,b,r⟩ := exists_rep_hy x
-      have conc : ∀ᶠ w in full, ∀ k' ∈ a, b (trim jx w) ∈ cond w k' := by
-        refine (eventually_all_finite a.finite_toSet).mpr fun k' g => ?_
-        apply (test₂ r (rep k') (· ∈ ·)).mp
-        have z' := u k' g
-        standardize with z'; exact z'
-      filter_upwards [(test₂ r repr_root (· < ·)).mp (by standardize with l; exact l), conc]
-      exact fun w h g => ⟨_,h,g⟩
-    have sees : ∀ᶠ w in full, k ∈ w.outer i :=
-      source.fresh i (fun a _ => ∀ᶠ _ in Plane.full, k ∈ a) (fun _ _ _ _ => .rfl)
-        {k} (fun _ g => .of_forall fun _ => .of_forall fun _ => g (Finset.mem_singleton_self _))
-    have := (test₂ (rep_germ j Sample.z) (rep k) (· ∈ ·)).mpr (by
-      filter_upwards [win,sees] with w e g
+  · have := (test₂ (rep_germ j Sample.z) (rep k) (· ∈ ·)).mpr (by
+      filter_upwards [hv k] with w hw
       change z w ∈ cond w k
-      simp only [z,pick,dite_eq_left e]; exact e.choose_spec.2 k g)
+      simpa only [z, ite_eq_left hw.1] using hw.2)
     standardize with this; exact this
 
 @[internal] private def memSet (p : Hy (Set ℕ)) (x : ℕˢ) : Prop := ★(x ∈ p)
 
 /-- Saturation at continuum-many internal predicates on small domains.
-Use a coordinate later than those used in the predicates for choosing
-a finite list of indices; take a joint solution on that list
-(see `sat_nat`). This doesn't assume a small continuum or CH. -/
+The outer good ultrafilter solves the finite requests simultaneously
+on representatives (see `sat_nat`). No assumption on the continuum is needed. -/
 theorem strong_sat {I : Obj} (hf : HFinite I) (hc : hcard I ≤ tinyHorizon)
     (P : (ℕ → ℕ) → IPred I) (h : ∀ a : Finset (ℕ → ℕ), ∃ i, ∀ k ∈ a, i ∈ P k) :
     ∃ i, ∀ k, i ∈ P k := by

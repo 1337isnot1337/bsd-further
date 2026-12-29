@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Loss
-public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 @[expose] public noncomputable section
@@ -79,8 +79,8 @@ lemma eventually_ker_pin [s.PPLaw]
     B.res s.a X = repDiag s.a n C →
     let g := (c.board s).id * s.pinProject R (pinTint α) (fun _ => p) * (s.tray B.atom).id
     len ((B.section s Q).eval d ⊓ g.ker) ≤ ε * len (c.core s) := by
-  have ht := tendsto_finsetSum Finset.univ
-    (fun j _ => s.sweepLaw.bill_rep h hp.1 j (hd j))
+  obtain ⟨_, sky, _, stamp⟩ := Kit.OfSky.sky (s := s)
+  have ht := tendsto_finsetSum Finset.univ (fun j _ => Sweep.bill_rep sky h j (hd j))
   rw [Finset.sum_const_zero] at ht
   filter_upwards [ht.eventually (ge_mem_nhds hε)] with n hn
   intro I _ M R P Q t α c d k B X w hA hG hC
@@ -90,7 +90,7 @@ lemma eventually_ker_pin [s.PPLaw]
   have hA' := (HMat.posDef_block_iff.mp h).1
   have hp' : (R.res (c.seen c.incl.anc)).PosDef := by rwa [he, hA]
   refine (pin_ker_le s c.incl.anc B R _ w.pos k.adds.tint_sep hp hp').trans ?_
-  rw [he, hA, hG, hC, QMat.adj_mul, QMat.adj_adj, mul_comm ε]
+  rw [he, hA, hG, hC, QMat.adj_mul, QMat.adj_adj, mul_comm ε, stamp.bareVol_eq]
   exact mul_le_mul_of_nonneg_left hn (Cut.len_nonneg _)
 
 end Kernel

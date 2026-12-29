@@ -139,23 +139,4 @@ def hubReal [Finite R] (P : Price Site C) (r : ℝ) (g : Gen K R) (J : ℝ) : �
 
 end Price
 
-/-- A price viewed as a point mass. -/
-structure Law
-    (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    {K : Type} [Field K]
-    (C : Tariff K) where
-  dirac ::
-  price : Price E C
-
-namespace Law
-
-def score [Finite X] (L : Law E C) (V : View E X) (s : X → ℝ) (T : X → K) : ℝ :=
-  L.price.scoreReal V s T
-
-def hubReal [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) (J : ℝ) : ℝ := L.price.hubReal r g J
-
-def vol [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) : ℝ := L.price.vol r g
-
-end Law
-
 end OAI.NumberTheory.HeckeWeil.T

@@ -39,7 +39,7 @@ variable
   [Preorder I] {G : QGroup} {ρ : CoreAction W G} {N : Rig F L ρ} {Ω : Samples} {p : Portfolio s Ω I}
 
 variable
-  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
+  [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
 
 variable [s.Law] {N' : Rig F L' ρ}
 

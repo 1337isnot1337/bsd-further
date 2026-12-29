@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Defs
@@ -55,8 +56,8 @@ namespace Net
 
 variable {I : Type u} {E : Type v} (N : Net T C I E)
 
-/-- Validity. -/
-structure Valid [C.Linear KB] (ℓ : C.LocLen) (σ : I → Finset E) : Prop where
+/-- Structural part of validity. -/
+structure Frame [C.Linear KB] (ℓ : C.LocLen) : Prop where
   color {i} : i ∈ N.S → color i = .E
   src : Good ℓ N.S N.D N.src
   tgt : Good ℓ N.S N.D N.tgt
@@ -66,6 +67,10 @@ structure Valid [C.Linear KB] (ℓ : C.LocLen) (σ : I → Finset E) : Prop wher
   q (e) : N.src.HomOn (N.node e) (N.q e) N.D
   r : N.aux.HomOn N.src N.r N.D
   sep (i) : N.aux.HomOn N.src (N.sep i) N.D
+
+/-- Validity: the structural frame, plus epic, anchor and factor conditions. -/
+structure Valid [C.Linear KB] (ℓ : C.LocLen) (σ : I → Finset E) : Prop
+    extends N.Frame ℓ where
   epi_q {d} : d ∈ N.D → ∀ e, (N.q e d).Epi
   epi_r {d} : d ∈ N.D → (N.r d).Epi
   on_diag {d} : d ∈ N.D → ∀ i, N.f i d ⊚ N.sep i d = N.f i d ⊚ N.r d

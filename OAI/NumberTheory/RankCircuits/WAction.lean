@@ -38,35 +38,50 @@ variable (M : Model S (Cp p))
 lemma scale_pos (p : Nat.Primes) (j : ℤ) : 0 < (p.val : ℝ)^j :=
   zpow_pos (by exact_mod_cast p.property.pos) _
 
-private def seqAct : Action S (Cp p) (ℤ → M.A) where
-  e F U := {
-    toFun := fun x j => M.act.e F (((p.val : ℝ) ^ j) • U) (x j)
-    map_add' := fun _ _ => funext fun _ => map_add _ _ _
-    map_smul' := fun _ _ => funext fun _ => map_smul _ _ _
-  }
-  univ F x := by ext j; simp [smul_set_univ₀ (scale_pos p j).ne', M.act.univ]
-  cut F _ _ _ h x := by
-    ext j
+/-- If the ring coordinates determine each element, it suffices to check that
+on each cell U, coordinate j projects to the scaled cell p^j • U. -/
+private def actionOfGhost {K R : Type*} [CommRing K] [CommRing R] [Algebra K R]
+    (g : ℤ → R →+* M.A) (ext : ∀ {x y}, (∀ j, g j x = g j y) → x = y)
+    (proj : (F : Frame S) → Set F.M → R →ₗ[K] R)
+    (coord : ∀ (F : Frame S) {U : Set F.M}, IsCell U → ∀ x j,
+      g j (proj F U x) = M.act.e F (((p.val : ℝ) ^ j) • U) (g j x)) :
+    Action S K R where
+  e := proj
+  univ F x := ext fun j => by
+    rw [coord F .univ, smul_set_univ₀ (scale_pos p j).ne', M.act.univ]
+  cut F _ _ _ h x := ext fun j => by
+    rw [map_add, coord F h.left, coord F h.flip.left, coord F h.cell]
     have t := scale_pos p j
-    simpa [smul_set_inter₀ t.ne', half_smul _ _ t] using M.act.cut F (h.smul t) (x j)
-  inter F _ _ h g x := by
-    ext j
+    simpa [smul_set_inter₀ t.ne', half_smul _ _ t] using M.act.cut F (h.smul t) (g j x)
+  inter F _ _ hU hV x := ext fun j => by
     have t := scale_pos p j
-    simpa [smul_set_inter₀ t.ne'] using M.act.inter F (h.smul t) (g.smul t) (x j)
-  one F _ h h₀ := by
-    ext j
+    rw [coord F hU, coord F hV, coord F (hU.inter hV), smul_set_inter₀ t.ne']
+    exact M.act.inter F (hU.smul t) (hV.smul t) (g j x)
+  one F _ h h₀ := ext fun j => by
+    rw [coord F h, map_one]
     have t := scale_pos p j
     apply M.act.one F (h.smul t)
     rwa [zero_mem_smul_set_iff t.ne']
-  mul F _ _ _ h₁ h₂ h₃ h a b ha hb := by
-    ext j
+  mul F _ _ _ h₁ h₂ h₃ h a b ha hb := ext fun j => by
+    rw [coord F h₃, map_mul]
     have t := scale_pos p j
-    apply M.act.mul F (h₁.smul t) (h₂.smul t) (h₃.smul t) _ (congrFun ha j) (congrFun hb j)
-    rw [← smul_add]
-    exact smul_set_mono h
-  cross h _ ha := by
-    ext j
-    exact M.act.cross (h.smul (scale_pos p j)) (congrFun ha j)
+    apply M.act.mul F (h₁.smul t) (h₂.smul t) (h₃.smul t)
+    · rw [← smul_add]
+      exact smul_set_mono h
+    · rw [← coord F h₁, ha]
+    · rw [← coord F h₂, hb]
+  cross h _ ha := ext fun j => by
+    rw [coord _ h.symm.cell]
+    apply M.act.cross (h.smul (scale_pos p j))
+    rw [← coord _ h.cell, ha]
+
+private def seqAct : Action S (Cp p) (ℤ → M.A) :=
+  M.actionOfGhost (Pi.evalRingHom fun _ => M.A) funext
+    (fun F U => LinearMap.piMap fun j => M.act.e F (((p.val : ℝ) ^ j) • U))
+    (fun _ _ _ _ _ => rfl)
+
+private lemma seqAct_apply (F : Frame S) (U : Set F.M) (x : ℤ → M.A) (j : ℤ) :
+    M.seqAct.e F U x j = M.act.e F (((p.val : ℝ) ^ j) • U) (x j) := rfl
 
 open W
 
@@ -75,7 +90,7 @@ private lemma shift_e (F : Frame S) (U : Set F.M) (x : ℤ → M.A) (i : ℤ) :
     shift i (M.seqAct.e F U x) = M.seqAct.e F (((p.val : ℝ) ^ i) • U) (shift i x) := by
   ext j
   have hp : (p.val : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr p.property.ne_zero
-  simp [shift, seqAct, smul_smul, zpow_add₀ hp]
+  simp [shift, seqAct_apply, smul_smul, zpow_add₀ hp]
 
 private lemma delta_support (F : Frame S) {U : Set F.M} (h : IsCell U)
     {x} (hx : M.seqAct.e F U x = x) :
@@ -126,10 +141,9 @@ private lemma seq_valid (F : Frame S) {n} {U : Set F.M} (h : IsCell U)
       -- Each differential stays on its own side, so projecting recovers the left one.
       have dy := M.delta_support F H.left (M.seqAct.idempotent F H.left x)
       have dz := M.delta_support F H.flip.left (M.seqAct.idempotent F H.flip.left x)
-      have disj : Disjoint (U ∩ half u b) (U ∩ half (-u) (-b)) := by
-        apply disjoint_left.mpr
-        simp
-        exact fun _ _ ht _ => ht.le
+      let fence : CutFence F.M := ⟨u, b, hu⟩
+      have disj : Disjoint (U ∩ half u b) (U ∩ half (-u) (-b)) :=
+        fence.disjoint.mono inter_subset_right inter_subset_right
       have left := ih H.left cutIH
       rwa [map_add, dy, M.seqAct.disjoint_range F H.left H.flip.left disj dz, add_zero] at left
 
@@ -154,41 +168,23 @@ private def lift (F : Frame S) (U : Set F.M) : W p M.A →ₗ[Ainf p] W p M.A :=
   else
     0
 
-private lemma seq_lift (F : Frame S) {U : Set F.M} (h : IsCell U) (x) :
-    seq (M.lift F U x) = M.seqAct.e F U (seq x) := by
-  simp [lift,h]
+private lemma ghost_lift (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (j : ℤ) :
+    ghost j (M.lift F U x) = M.act.e F (((p.val : ℝ) ^ j) • U) (ghost j x) := by
+  rw [ghost_eq, ghost_eq]
+  simp [lift, h, seqAct_apply]
 
 /-- Lifted action. -/
-def wact : Action S (Ainf p) (W p M.A) where
-  e := M.lift
-  univ F x := seq_inj (by rw [M.seq_lift F .univ, M.seqAct.univ])
-  cut F _ _ _ h x :=
-    seq_inj (by
-      rw [map_add, M.seq_lift F h.left, M.seq_lift F h.flip.left, M.seq_lift F h.cell]
-      exact M.seqAct.cut F h _)
-  inter F _ _ h g x :=
-    seq_inj (by rw [M.seq_lift F h, M.seq_lift F g, M.seq_lift F (h.inter g), M.seqAct.inter F h g])
-  one F _ h g := seq_inj (by rw [M.seq_lift F h, map_one, M.seqAct.one F h g])
-  mul F _ _ _ h₁ h₂ h₃ h a b ha hb :=
-    seq_inj (by
-      rw [M.seq_lift F h₃, map_mul]
-      apply M.seqAct.mul F h₁ h₂ h₃ h
-      · rw [← M.seq_lift F h₁, ha]
-      · rw [← M.seq_lift F h₂, hb])
-  cross h _ hx :=
-    seq_inj (by
-      rw [M.seq_lift _ h.symm.cell]
-      apply M.seqAct.cross h
-      rw [← M.seq_lift _ h.cell, hx])
-
-private lemma seq_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) :
-    seq (M.wact.e F U x) = M.seqAct.e F U (seq x) :=
-  M.seq_lift F h x
+def wact : Action S (Ainf p) (W p M.A) :=
+  M.actionOfGhost ghost W.ext M.lift M.ghost_lift
 
 lemma ghost_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (j : ℤ) :
-    ghost j (M.wact.e F U x) = M.act.e F (((p.val : ℝ)^j) • U) (ghost j x) := by
-  rw [ghost_eq,ghost_eq]
-  exact congrFun (M.seq_e F h x) j
+    ghost j (M.wact.e F U x) = M.act.e F (((p.val : ℝ) ^ j) • U) (ghost j x) :=
+  M.ghost_lift F h x j
+
+private lemma seq_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) :
+    seq (M.wact.e F U x) = M.seqAct.e F U (seq x) := by
+  funext j
+  simpa only [ghost_eq, seqAct_apply] using M.ghost_e F h x j
 
 lemma D_support (F : Frame S) {U : Set F.M} (h : IsCell U)
     {x : W p M.A} (hx : M.wact.e F U x = x) :

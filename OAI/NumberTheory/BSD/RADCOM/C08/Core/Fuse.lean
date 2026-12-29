@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.PinPair
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.PinPair
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 
 set_option maxHeartbeats 60000
@@ -60,25 +60,21 @@ lemma rat_band (z s r L b η : ℝ) (hη : 0 < η)
     (h1 : r + b / Real.exp z < s) (h2 : s < L / Real.exp z) :
     ∃ l u : ℚ, z ∈ Ioo (l : ℝ) u ∧ (u : ℝ) - l < η ∧
       Real.exp u * s ≤ L ∧ r + b / Real.exp l ≤ s := by
-  have c2 : Continuous fun y => L / Real.exp y :=
+  have c (x : ℝ) : Continuous fun y => x / Real.exp y :=
     continuous_const.div Real.continuous_exp fun _ => (Real.exp_pos _).ne'
-  have H : ∀ᶠ y in 𝓝 z, s < L / Real.exp y ∧ y < η + z :=
-    (c2.continuousAt.eventually (lt_mem_nhds h2)).and
-      (gt_mem_nhds (lt_add_of_pos_left z hη))
-  obtain ⟨_, _, ⟨ha,hb⟩, sub⟩ := mem_nhds_iff_exists_Ioo_subset.mp H
-  obtain ⟨u, hu, hu'⟩ := exists_rat_btwn hb
-  obtain ⟨hu2, huη⟩ := sub ⟨ha.trans hu,hu'⟩
-  have c1 : Continuous fun y => r + b / Real.exp y :=
-    continuous_const.add (continuous_const.div Real.continuous_exp fun _ => (Real.exp_pos _).ne')
-  have H' : ∀ᶠ y in 𝓝 z, r + b / Real.exp y < s ∧ ↑u < η + y :=
-    (c1.continuousAt.eventually (gt_mem_nhds h1)).and
-      ((continuous_const.add continuous_id').continuousAt.eventually (lt_mem_nhds huη))
-  obtain ⟨_, _, ⟨ha,hb⟩, sub⟩ := mem_nhds_iff_exists_Ioo_subset.mp H'
-  obtain ⟨l, hl', hl⟩ := exists_rat_btwn ha
-  obtain ⟨hl1, hlη⟩ := sub ⟨hl',hl.trans hb⟩
-  refine ⟨l, u, ⟨hl,hu⟩, sub_lt_iff_lt_add.mpr hlη, ?_, hl1.le⟩
-  rw [mul_comm]
-  exact (le_div_iff₀ (Real.exp_pos _)).mp hu2.le
+  -- Both inequalities persist throughout one interval of width at most η.
+  have band : ∀ᶠ y in 𝓝 z, r + b / Real.exp y < s ∧ s < L / Real.exp y ∧
+      y ∈ Ioo (z - η / 2) (z + η / 2) :=
+    ((continuous_const.add (c b)).continuousAt.eventually (gt_mem_nhds h1)).and
+      (((c L).continuousAt.eventually (lt_mem_nhds h2)).and
+        (Ioo_mem_nhds (sub_lt_self _ (half_pos hη)) (lt_add_of_pos_right _ (half_pos hη))))
+  obtain ⟨_, _, ⟨ha, hb⟩, sub⟩ := mem_nhds_iff_exists_Ioo_subset.mp band
+  obtain ⟨l, ha', hl⟩ := exists_rat_btwn ha
+  obtain ⟨u, hu, hb'⟩ := exists_rat_btwn hb
+  obtain ⟨lower, _, left, _⟩ := sub ⟨ha', hl.trans hb⟩
+  obtain ⟨_, upper, _, right⟩ := sub ⟨ha.trans hu, hb'⟩
+  exact ⟨l, u, ⟨hl, hu⟩, (sub_lt_sub right left).trans_eq (by ring),
+    by rw [mul_comm]; exact (le_div_iff₀ (Real.exp_pos _)).mp upper.le, lower.le⟩
 
 def cell (P Q D : Profile G) (l u a t r : ℝ) : Set (Z G) :=
   {z | z.t ∈ Ioo l u ∧ a ≤ P z ∧ t ≤ Q z ∧ r ≤ D z}
@@ -92,12 +88,12 @@ lemma cell_meas (P Q D : Profile G) (l u a t r : ℝ) :
 
 variable {W : Coh} {T : Kernel W G} {R : Rotor W G} [R.Atlas] [R.Audit]
 
-theorem fusion
+/-- Interpolate on small rational cells and close under finite joins and limits. -/
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Input.fusion
     (h : T.Input R) (g : R.rotation.Germ)
     (P Q D : Profile G) (L b : ℝ)
     (hb : 0 < b) (hl : b ≤ L) (hd : ∀ z, 0 < D z → D z + b / z.R ≤ min (P z + Q z) (L / z.R))
-    : T.Fusion R g P Q D L b := by
-  rw [h.fusion_iff g hb hl]
+    : shorter b (T.high g L P ⊓ T.low g L Q) ≤ T.high g b D ⊓ T.low g b D := by
   let steps : ℚ × ℚ × ℚ × ℚ × ℚ → Profile G := fun (l, u, a, t, r) =>
     Profile.step (cell P Q D l u a t r) r
   refine by_countable D
@@ -139,7 +135,52 @@ theorem fusion
   exact inf_le_inf (h.high_anti g (hb.trans_le hl) (P.step_le fun _ hv => hv.2.1))
     (h.low_anti g (hb.trans_le hl) (Q.step_le fun _ hv => hv.2.2.1))
 
-public instance provide : R.Fuse where
-  fusion g {_} P Q D {L b} h := fusion h g P Q D L b
-
 end OAI.NumberTheory.BSD.RADCOM.Rotor.FusionProof
+
+public section
+namespace OAI.NumberTheory.BSD.RADCOM.Kernel.Input
+open Rotor Rotor.Atlas
+
+variable {W : Coh} {G : QGroup} {T : Kernel W G} {R : Rotor W G} [R.Atlas] [R.Audit]
+variable (h : T.Input R) (g : R.rotation.Germ) {b : ℝ} (hb : 0 < b)
+include h hb
+
+/-- Pin of any sequence common to both input kernels lies under both target
+pins. Apply fusion from sufficiently long duration. -/
+lemma fuse_seq {P Q D : Profile G}
+    (hd : ∀ z, 0 < D z → D z + b / z.R ≤ P z + Q z)
+    {x} (hx : W.VisibleSeq T.obj x)
+    (hp : x ≤ fun _ => T.ker P) (hq : x ≤ T.sweep g Q) :
+    pin g b T.obj x ≤ T.high g b D ⊓ T.low g b D := by
+  let L := D.rev.height + b
+  have hL : b ≤ L := le_add_of_nonneg_left D.rev.height_nonneg
+  have pL := hb.trans_le hL
+  rw [← shorter_pin g hb hL hx]
+  have hle : pin g L T.obj x ≤ T.high g L P ⊓ T.low g L Q :=
+    le_inf (pin_mono g pL hx (h.visible _).seq hp)
+      (pin_mono g pL hx (h.visible_sweep g Q) hq)
+  refine (shorter_mono g hb hL h.neutral.bundle hle).trans ?_
+  apply h.fusion g _ _ _ L b hb hL
+  intro z hz
+  refine le_min (hd z hz) ((le_div_iff₀ z.R_pos).mpr ?_)
+  rw [add_mul, div_mul_cancel₀ _ z.R_pos.ne', mul_comm, ← Profile.rev_inv]
+  exact add_le_add_left (D.rev.le_height _) _
+
+lemma high_le_low {P D : Profile G}
+    (hd : ∀ z, 0 < D z → D z + b / z.R ≤ P z) :
+    T.high g b P ≤ T.low g b D := by
+  have hd' : ∀ z, 0 < D z → D z + b / z.R ≤ P z + (0 : Profile G) z := by simpa
+  refine (h.fuse_seq g hb hd' (h.visible _).seq le_rfl ?_).trans inf_le_right
+  intro n
+  rw [sweep, Profile.rt_zero, h.ker_zero]
+  exact (h.visible _).le
+
+lemma low_le_high {P D : Profile G}
+    (hd : ∀ z, 0 < D z → D z + b / z.R ≤ P z) :
+    T.low g b P ≤ T.high g b D := by
+  have hd' : ∀ z, 0 < D z → D z + b / z.R ≤ (0 : Profile G) z + P z := by simpa
+  refine (h.fuse_seq g hb hd' (h.visible_sweep g _) ?_ le_rfl).trans inf_le_left
+  rw [h.ker_zero]
+  exact (h.visible_sweep g _).le
+
+end OAI.NumberTheory.BSD.RADCOM.Kernel.Input

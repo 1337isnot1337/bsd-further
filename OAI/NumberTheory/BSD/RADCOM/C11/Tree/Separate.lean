@@ -7,8 +7,6 @@ import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Data.Multiset.Filter
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Abel
 
 @[expose] public section
 
@@ -89,58 +87,79 @@ variable (root f) in
 def Feasible (v : ι → ℝ) : Prop :=
   ∀ (t : Multiset ι) (n : ℕ), GradesTo (n • root) (t.map f) → 0 ≤ (t.map v).sum
 
-private lemma lower {c : ι → ℝ} (hr : ∀ i, Reaches root f i)
-    (D : Set (ι → ℝ)) (sub : D ⊆ {v | Feasible root f v ∧ v ≤ c})
-    (chain : IsChain (fun v w => w ≤ v) D) (y) (hy : y ∈ D) :
-    ∃ m ∈ {v | Feasible root f v ∧ v ≤ c}, ∀ v ∈ D, m ≤ v := by
-  have : Nonempty D := ⟨⟨y,hy⟩⟩
-  have : IsDirected D (· ≥ ·) := ⟨fun u v => by
-    rcases chain.total u.2 v.2 with h | h
-    · exact ⟨v, h, le_rfl⟩
-    · exact ⟨u, le_rfl, h⟩⟩
+/-- The pointwise infimum of a nonempty downward directed family of feasible
+prices is feasible when every label is reachable. -/
+private lemma lower (hr : ∀ i, Reaches root f i)
+    (D : Set (ι → ℝ)) (sub : D ⊆ {v | Feasible root f v})
+    (directed : DirectedOn (· ≥ ·) D) (y) (hy : y ∈ D) :
+    ∃ m, Feasible root f m ∧ ∀ v ∈ D, m ≤ v := by
+  have : Nonempty D := ⟨⟨y, hy⟩⟩
+  have : IsCodirectedOrder D := ⟨directedOn_iff_directed.mp directed⟩
   have bd (i : ι) : BddBelow (Set.range fun v : D => v.val i) := by
     obtain ⟨n, t, ht⟩ := hr i
-    refine ⟨-(t.map c).sum, ?_⟩
+    refine ⟨-(t.map y).sum, ?_⟩
     rintro _ ⟨v, rfl⟩
-    obtain ⟨hF, hle⟩ := sub v.2
-    have h := hF (t + {i}) n (by rw [Multiset.map_add, map_singleton]; exact ht)
+    -- Price the other leaves at y and the chosen leaf at v.
+    -- A common lower price makes this mixed total nonnegative.
+    obtain ⟨w, hw, wy, wv⟩ := directed y hy v.val v.property
+    have tree : GradesTo (n • root) ((t + {i}).map f) := by
+      rwa [Multiset.map_add, map_singleton]
+    have feasible : Feasible root f w := sub hw
+    have h := feasible (t + {i}) n tree
     rw [Multiset.map_add, map_singleton, sum_add, sum_singleton] at h
-    linarith only [h, sum_map_le_sum_map (s := t) v.val c (fun j _ => hle j)]
+    exact neg_le_iff_add_nonneg'.mpr (h.trans
+      (add_le_add (sum_map_le_sum_map w y (fun j _ => wy j)) (wv i)))
   let m i := ⨅ v : D, v.val i
-  have mle (v) (hv : v ∈ D) : m ≤ v := fun i => ciInf_le (bd i) ⟨v,hv⟩
-  refine ⟨m, ⟨?_, (mle y hy).trans (sub hy).2⟩, mle⟩
+  refine ⟨m, ?_, fun v hv i => ciInf_le (bd i) ⟨v, hv⟩⟩
   intro t n ht
-  have lim : Filter.Tendsto (fun v : D => (t.map v.val).sum) Filter.atBot
-      (nhds (t.map m).sum) := by
-    clear ht
-    induction t using Multiset.induction with
-    | empty => simp
-    | cons i t ih =>
-      simp only [map_cons, sum_cons]
-      exact (tendsto_atBot_ciInf (f := fun v : D => v.val i) (fun x y h => (show x.val ≤ y.val from h) i) (bd i)).add ih
-  exact ge_of_tendsto lim (Filter.Eventually.of_forall fun v => (sub v.2).1 t n ht)
+  have lim (i : ι) : Filter.Tendsto (fun v : D => v.val i) Filter.atBot (nhds (m i)) :=
+    tendsto_atBot_ciInf (f := fun v : D => v.val i) (fun _ _ h => h i) (bd i)
+  have total := tendsto_multiset_sum (f := fun i (v : D) => v.val i) (a := m) t
+    (fun i _ => lim i)
+  exact ge_of_tendsto total (Filter.Eventually.of_forall fun v => sub v.property t n ht)
 
 private lemma minimal (hr : ∀ i, Reaches root f i)
     {c : ι → ℝ} (hc : Feasible root f c) :
-    ∃ v ≤ c, Minimal (Feasible root f) v := by
-  let D := {v | Feasible root f v ∧ v ≤ c}
-  have hz : ∃ v ≤ c, Minimal (fun v => v ∈ D) v :=
-    zorn_le_nonempty₀ (α := (ι → ℝ)ᵒᵈ) D (lower hr) c ⟨hc, le_rfl⟩
-  obtain ⟨v, hvc, hv, hm⟩ := hz
-  exact ⟨v, hvc, hv.1, fun _ hw h => hm ⟨hw, h.trans hvc⟩ h⟩
+    ∃ v ≤ c, Minimal (Feasible root f) v :=
+  zorn_ge_nonempty₀ {v | Feasible root f v}
+    (fun D sub chain => lower hr D sub chain.directedOn) c hc
 
 variable {v : ι → ℝ}
 
+/-- A minimal price at i is at most p if charging p for any marked copies
+of i keeps every tree from copies of the root nonnegative. -/
+private lemma price_le (hv : Minimal (Feasible root f) v) (i : ι) (p : ℝ)
+    (test : ∀ (u : Multiset ι) (m d : ℕ),
+      GradesTo (d • root) (u.map f + m • {f i}) → 0 ≤ (u.map v).sum + m * p) :
+    v i ≤ p := by
+  classical
+  by_contra! hp
+  let w := Function.update v i p
+  have wi : w i = p := Function.update_self ..
+  have hw : Feasible root f w := by
+    intro r d hr
+    -- Mark every occurrence of i. On the other leaves w agrees with v.
+    let u := r.filter (fun j => ¬ j = i)
+    let m := r.count i
+    have eq : r = u + m • {i} := by
+      rw [add_comm, nsmul_singleton, ← filter_eq']
+      exact (filter_add_not _ _).symm
+    have hu : u.map w = u.map v :=
+      Multiset.map_congr rfl fun j hj => Function.update_of_ne (mem_filter.mp hj).2 ..
+    rw [eq, Multiset.map_add, Multiset.map_nsmul, map_singleton] at hr ⊢
+    rw [hu, sum_add, sum_nsmul, sum_singleton, nsmul_eq_mul, wi]
+    exact test u m d hr
+  have le : v ≤ w := hv.2 hw (update_le_self_iff.mpr hp.le)
+  exact hp.not_ge ((le i).trans_eq wi)
+
 /-- A minimal price also pays for a multiset of inputs, even in the presence of
-free copies of the root. For the induction step, charge one label the output
-price per copy minus the cost of the other inputs. A tree violating feasibility
-at that price would, by substitution at every such leaf, violate the induction
-hypothesis for the remaining inputs. -/
+free copies of the root. For a positive number of copies, charge one label the
+output price per copy minus the cost of the other inputs. Substitution at the
+marked leaves reduces the price test to the induction hypothesis. -/
 private lemma pay (hv : Minimal (Feasible root f) v)
     (s : Multiset ι) (n k : ℕ) (t : Multiset ι)
     (h : GradesTo (n • root + k • (s.map f).sum) (t.map f)) :
     (k : ℝ) * (s.map v).sum ≤ (t.map v).sum := by
-  classical
   induction s using Multiset.induction generalizing n k t with
   | empty =>
     simp only [Multiset.map_zero, sum_zero, smul_zero, add_zero, mul_zero] at h ⊢
@@ -153,29 +172,11 @@ private lemma pay (hv : Minimal (Feasible root f) v)
       simp only [zero_smul, zero_add, add_zero, Nat.cast_zero, zero_mul] at h ⊢
       exact hv.1 t n h
     have hk' : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk
-    let p := (t.map v).sum / k - (s.map v).sum
-    by_contra! bad
-    have hp : p < v i := by
-      unfold p
-      rw [sub_lt_iff_lt_add, div_lt_iff₀ hk', mul_comm _ (k : ℝ)]
-      exact bad
-    let w := Function.update v i p
-    have wi : w i = p := Function.update_self ..
-    have infeasible : ¬ Feasible root f w := fun hw =>
-      hp.not_ge ((hv.2 hw (update_le_self_iff.mpr hp.le)) i |>.trans_eq wi)
-    unfold Feasible at infeasible
-    push Not at infeasible
-    obtain ⟨r, d, hr, neg⟩ := infeasible
-    let u := r.filter (fun j => ¬ j = i)
-    let m := r.count i
-    have hu : (u.map w).sum = (u.map v).sum :=
-      congrArg Multiset.sum (Multiset.map_congr rfl fun j hj =>
-        Function.update_of_ne (mem_filter.mp hj).2 ..)
-    have eq : r = u + m • {i} := by
-      rw [add_comm, nsmul_singleton, ← filter_eq']
-      exact (filter_add_not _ _).symm
-    rw [eq, Multiset.map_add, Multiset.map_nsmul, map_singleton] at hr neg
-    rw [sum_add, hu, sum_nsmul, sum_singleton, wi, nsmul_eq_mul] at neg
+    rw [mul_add, ← le_sub_iff_add_le, ← le_div_iff₀' hk']
+    apply price_le hv i
+    intro u m d hr
+    -- Substitute the given tree at each of the m marked leaves.
+    -- This leaves m * k copies of s to pay for.
     have sub := hr.holes k h
     rw [smul_add, ← add_assoc, ← mul_smul, ← mul_smul, ← mul_smul, ← add_smul] at sub
     have bound := ih (k * d + m * n) (m * k) (k • u + m • t) (by
@@ -183,10 +184,10 @@ private lemma pay (hv : Minimal (Feasible root f) v)
       exact sub)
     rw [Multiset.map_add, Multiset.map_nsmul, Multiset.map_nsmul, sum_add, sum_nsmul,
       sum_nsmul, nsmul_eq_mul, nsmul_eq_mul, Nat.cast_mul] at bound
-    have kp : (k : ℝ) * p = (t.map v).sum - k * (s.map v).sum := by
-      unfold p
-      rw [mul_sub, mul_div_cancel₀ _ hk'.ne']
-    linarith only [bound, mul_lt_mul_of_pos_left neg hk', congrArg (fun x => (m : ℝ) * x) kp]
+    -- Clear the denominator k to recover precisely the bound above.
+    rw [← mul_nonneg_iff_of_pos_left hk', mul_add, mul_left_comm (k : ℝ) (m : ℝ),
+      mul_div_cancel₀ _ hk'.ne', mul_sub, ← mul_assoc, ← add_sub_assoc, sub_nonneg]
+    exact bound
 
 private lemma move_minimal (hv : Minimal (Feasible root f) v)
     {s t : Multiset ι} (h : GradesTo (s.map f).sum (t.map f)) :

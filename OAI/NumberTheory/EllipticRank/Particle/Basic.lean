@@ -28,15 +28,20 @@ theorem on_supp
   exact μ.mem_supp_iff.mp hi
     (h (fun j => if i = j then 1 else 0) fun j hj => ite_eq_right fun (e : i = j) => a (e ▸ hj))
 
-theorem card_bind {μ : FMeasure I} {ν : I → FMeasure J} {n} (hν : ∀ i, (ν i).supp.card ≤ n)
-    : (μ.bind ν).supp.card ≤ μ.supp.card * n := by
-  let s := μ.supp.biUnion fun i => (ν i).supp
-  have h : ∀ i ∈ (μ.bind ν).supp, i ∈ s :=
-    on_supp _ fun _ hf =>
-      (μ.congr fun i hi =>
-          ((ν i).congr fun j hj => hf j (mem_biUnion.mpr ⟨i, hi, hj⟩)).trans (ν i).eval_zero).trans
-        μ.eval_zero
-  exact (card_le_card (fun i => h i)).trans (card_biUnion_le_card_mul _ _ _ (fun i _ => hν i))
+/-- Every point of the support of a mixture comes from a contributing measure. -/
+theorem mem_bind (μ : FMeasure I) (ν : I → FMeasure J) {j} (hj : j ∈ (μ.bind ν).supp) :
+    ∃ i ∈ μ.supp, j ∈ (ν i).supp := by
+  by_contra! absent
+  apply (μ.bind ν).mem_supp_iff.mp hj
+  rw [FMeasure.weight_bind, ← μ.eval_zero]
+  refine μ.congr fun i hi => ?_
+  simpa only [FMeasure.mem_supp_iff, not_ne_iff] using absent i hi
+
+theorem card_bind {μ : FMeasure I} {ν : I → FMeasure J} {n}
+    (hν : ∀ i ∈ μ.supp, (ν i).supp.card ≤ n) :
+    (μ.bind ν).supp.card ≤ μ.supp.card * n := by
+  refine (card_le_card ?_).trans (card_biUnion_le_card_mul _ _ _ hν)
+  exact fun _ hj => mem_biUnion.mpr (mem_bind μ ν hj)
 
 variable (I) [Fintype I] [Nonempty I]
 

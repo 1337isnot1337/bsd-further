@@ -116,12 +116,11 @@ lemma of_arr (arr : ∀ f, F.arr f = G.arr f) : F = G := by
   refine Fun.ext arr fun U => ?_
   induction U using Cut.induction_sup with
   | single A U h =>
-    obtain ⟨X,rfl⟩ := g.bij.2 A
-    obtain ⟨u,rfl⟩ := g.formula h
-    have l : (c.eval u.eqn).ker ≤ (c.eval u.out).src.full := by
-      rw [(g.valid.eval _).src, ← (g.valid.eval u.eqn).src]
-      exact Arr.ker_le_full _
-    rw [Formula.val, F.cut_mapT l, G.cut_mapT l, F.cut_kerT, G.cut_kerT, arr, arr]
+    apply g.cut_induction h
+    · intro f
+      rw [F.cut_kerT, G.cut_kerT, arr]
+    · intro f V hv ih
+      rw [F.cut_mapT hv, G.cut_mapT hv, arr, ih]
   | sup _ _ ha hb => rw [F.cut_sup, G.cut_sup, ha, hb]
 
 lemma strict (s : F.Strict) (t : G.Strict)

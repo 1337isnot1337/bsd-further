@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.EndpointIn
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Projection
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
-import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Compare
+import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
@@ -14,7 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 # Clamped pressure
 
 Penalty limit on an interval of templates. The normalized values are
-decreasing by profile comparison. Saturation at the lower endpoint determines
+decreasing by pointwise comparison, before averaging. Saturation determines
 a spot value; zero degree at the upper endpoint determines another.
 -/
 
@@ -62,10 +62,8 @@ variable
   (t : ℝ)
 include hZ
 
-lemma profile_bot_le (g : GapProfile (S.ρ Z)) (U : S.Tpl) :
-    g.g ⊥ - g.g U ≤ S.ρ Z U := by
-  simpa [S.ρ_bot hZ] using g.sub_le ⊥ U
-
+-- Only the pressure and rank expressions need to be integrated.
+-- The optimizing profile can be chosen separately at each sample.
 include hp
 
 lemma W_lower (U : S.Tpl) :
@@ -75,12 +73,21 @@ lemma W_lower (U : S.Tpl) :
   have hu : 0 ≤ u := le_max_right ..
   have hd : 0 ≤ u - t := sub_nonneg.mpr (le_max_left ..)
   have hv : 0 ≤ v := add_nonneg hp.mass_nonneg hd
-  obtain ⟨g, d, -, he, hw⟩ := S.opt_W hZ x
+  have hs := Spread.sum Finset.univ fun i _ =>
+    ((S.spread_ρ hZ (p.tgt i ⊔ U)).sub (S.spread_ρ hZ (p.tgt i))).const_mul (p.w i)
+  refine Spread.le S.r_pos
+    (((S.spread_h hZ x U).add ((S.spread_ρ hZ U).const_mul t)).sub hs)
+    (S.spread_W hZ x hp t) fun ω => ?_
+  have hx := S.cov_legal hZ ω
+  obtain ⟨g, d, -, he, hw⟩ := Kit.opt_W hx (S.B * x)
     ((Pens.single_nonneg _ U).mpr (add_nonneg hu hv)) u
   apply le_trans _ (hw hp t)
-  have hf := S.F_le_neg_h hZ x U hu hv
-  rw [S.F_def hZ x U hu hv, he, g.payoff_single] at hf
-  have hl : (∑ i, p.w i * g.g (p.tgt i)) - p.mass * g.g U ≤ S.loss Z p U := by
+  have hf := U.F_le_neg_h hx (S.B * x) hu hv
+  rw [Term.F, he, g.payoff_single] at hf
+  have hbot := g.sub_le ⊥ U
+  rw [bot_sup_eq, Term.rk_bot hx, sub_zero] at hbot
+  have hl : (∑ i, p.w i * g.g (p.tgt i)) - p.mass * g.g U ≤
+      ∑ i, p.w i * ((p.tgt i ⊔ U).rk (S.cov Z ω) - (p.tgt i).rk (S.cov Z ω)) := by
     rw [Pens.mass, Finset.sum_mul, ← Finset.sum_sub_distrib]
     apply Finset.sum_le_sum
     intro i _
@@ -88,7 +95,7 @@ lemma W_lower (U : S.Tpl) :
     exact mul_le_mul_of_nonneg_left (g.sub_le ..) (hp i)
   unfold GapProfile.payoff
   unfold v at hf
-  linear_combination hf + hl + (u - t) * S.profile_bot_le hZ g U + u * g.nonneg U
+  linear_combination hf + hl + (u - t) * hbot + u * g.nonneg U
 
 lemma clamped_lower {U : S.Tpl} (hK : K ≤ U) (hT : U ≤ T) {r} (hr : 0 ≤ r) :
     S.h Z x U + t * S.ρ Z U - S.loss Z p U ≤ S.clamped K T Z x p t r := by
@@ -100,14 +107,21 @@ lemma clamped_lower {U : S.Tpl} (hK : K ≤ U) (hT : U ≤ T) {r} (hr : 0 ≤ r)
 lemma clamped_anti (K T) {r r'} (hr : 0 ≤ r) (hle : r ≤ r') :
     S.clamped K T Z x p t r' ≤ S.clamped K T Z x p t r := by
   have hr' := hr.trans hle
-  obtain ⟨g, d, -, he, hw⟩ := S.opt_W hZ x ((hp.push hr' K).push hr' T) (t + r')
-  have h := hw ((hp.push hr K).push hr T) (t + r)
-  unfold clamped
+  have hu := (hp.push hr K).push hr T
+  have hu' := (hp.push hr' K).push hr' T
+  refine Spread.le S.r_pos
+    ((S.spread_W hZ x hu' (t + r')).sub ((S.spread_ρ hZ K).const_mul r'))
+    ((S.spread_W hZ x hu (t + r)).sub ((S.spread_ρ hZ K).const_mul r)) fun ω => ?_
+  have hx := S.cov_legal hZ ω
+  obtain ⟨g, d, -, he, hw⟩ := Kit.opt_W hx (S.B * x) hu' (t + r')
+  have h := hw hu (t + r)
+  have hb := g.sub_le ⊥ K
+  rw [bot_sup_eq, Term.rk_bot hx, sub_zero] at hb
   rw [he, payoff_push, payoff_push]
   rw [payoff_push, payoff_push] at h
   unfold GapProfile.payoff at *
   have hnn : 0 ≤ r' - r := sub_nonneg.mpr hle
-  linear_combination h + (r' - r) * S.profile_bot_le hZ g K + (r' - r) * g.nonneg T
+  linear_combination h + (r' - r) * hb + (r' - r) * g.nonneg T
 
 lemma tendsto_clamped (hle : K ≤ T) :
     Tendsto (S.clamped K T Z x p t) atTop (𝓝 (S.clamp K T Z x p t)) := by
@@ -135,23 +149,26 @@ lemma clamp_le_clamped (hle : K ≤ T) {r} (hr : 0 ≤ r) :
     ((eventually_ge_atTop r).mono fun _ => S.clamped_anti hZ x hp t K T hr)
 
 lemma W_eq {q : Pens κ S.Tpl} (hq : q.Nonneg)
-    (he : ∀ g : GapProfile (S.ρ Z), g.payoff p t = g.payoff q t) :
+    (he : ∀ (r : S.Tpl → ℝ) (g : GapProfile r), g.payoff p t = g.payoff q t) :
     S.W Z x p t = S.W Z x q t := by
+  refine Spread.congr S.r_pos (S.spread_W hZ x hp t) (S.spread_W hZ x hq t) fun ω => ?_
   apply le_antisymm
-  · rw [← add_zero (S.W Z x q t)]
-    exact S.W_compare hZ x hp hq (fun g => by rw [add_zero, he])
-  · rw [← add_zero (S.W Z x p t)]
-    exact S.W_compare hZ x hq hp (fun g => by rw [add_zero, he])
+  · obtain ⟨g, _, -, h, b⟩ := Kit.opt_W (S.cov_legal hZ ω) (S.B * x) hp t
+    rw [h, he]
+    exact b hq t
+  · obtain ⟨g, _, -, h, b⟩ := Kit.opt_W (S.cov_legal hZ ω) (S.B * x) hq t
+    rw [h, ← he]
+    exact b hp t
 
 lemma clamp_eq (hle : K ≤ T) {q : Pens κ S.Tpl} (hq : q.Nonneg)
-    (he : ∀ (g : GapProfile (S.ρ Z)) u, g.payoff p u = g.payoff q u) :
+    (he : ∀ (r : S.Tpl → ℝ) (g : GapProfile r) u, g.payoff p u = g.payoff q u) :
     S.clamp K T Z x p t = S.clamp K T Z x q t := by
   refine tendsto_nhds_unique_of_eventuallyEq (S.tendsto_clamped hZ x hp t hle)
     (S.tendsto_clamped hZ x hq t hle) ?_
   filter_upwards [eventually_ge_atTop 0] with r hr
   unfold clamped
   rw [S.W_eq hZ x ((hp.push hr K).push hr T) _ ((hq.push hr K).push hr T)]
-  intro g
+  intro _ g
   simp only [payoff_push, he]
 
 lemma tendsto_jump (hle : K ≤ T) {l} (hl : 0 ≤ l) (A B : S.Tpl) :
@@ -161,7 +178,7 @@ lemma tendsto_jump (hle : K ≤ T) {l} (hl : 0 ≤ l) (A B : S.Tpl) :
   refine (((ht B).sub (ht A)).add tendsto_const_nhds).congr' ?_
   filter_upwards [eventually_ge_atTop 0] with r hr
   have he (U) := S.W_eq hZ x (((hp.push hl U).push hr K).push hr T) (t + r)
-    (((hp.push hr K).push hr T).push hl U) (fun _ => by simp only [payoff_push]; ring)
+    (((hp.push hr K).push hr T).push hl U) (fun _ _ => by simp only [payoff_push]; ring)
   simp only [clamped, jump, he, sub_sub_sub_cancel_right]
 
 lemma clamp_le (hle : K ≤ T) :
@@ -169,7 +186,7 @@ lemma clamp_le (hle : K ≤ T) :
   apply (S.clamp_le_clamped hZ x hp t hle le_rfl).trans_eq
   rw [clamped, add_zero, zero_mul, sub_zero]
   exact S.W_eq hZ x ((hp.push le_rfl K).push le_rfl T) _ hp
-    (fun _ => by simp [payoff_push])
+    (fun _ _ => by simp [payoff_push])
 
 omit hp
 variable {t}
@@ -198,14 +215,17 @@ lemma clamp_bot (hle : K ≤ T) {M} (h : EndAt S K T Z M)
   apply (S.clamp_le_clamped hZ x hp t hle (sub_nonneg.mpr hu)).trans
   have hur := sub_nonneg.mpr hu
   have hu0 := ht.trans hu
-  obtain ⟨g, d, -, he, hw⟩ := S.opt_W hZ x ((hp.push hur K).push hur T) u
+  refine le_trans ?_ (add_le_add (neg_le_neg (h.sat x hu0 hu0)) le_rfl)
+  rw [clamped, add_sub_cancel]
+  have hp' := (hp.push hur K).push hur T
+  refine Spread.le S.r_pos
+    ((S.spread_W hZ x hp' u).sub ((S.spread_ρ hZ K).const_mul (u - t)))
+    ((S.spread_F hZ x K hu0 ha).neg.add ((S.spread_ρ hZ K).const_mul t)) fun ω => ?_
+  obtain ⟨g, d, -, he, hw⟩ := Kit.opt_W (S.cov_legal hZ ω) (S.B * x) hp' u
   have hf := hw ((Pens.single_nonneg _ K).mpr (add_nonneg hu0 ha)) u
-  have hs := h.sat x hu0 hu0
-  rw [S.F_def hZ x K hu0 ha] at hs
   rw [g.payoff_single] at hf
-  rw [clamped, add_sub_cancel, he, payoff_push, payoff_push, g.payoff_single]
-  linear_combination hs + hf + (g.nonneg K) * (l - (t + s.a * ‖x‖ ^ 2)) +
-    (u - t) * g.nonneg T
+  rw [he, payoff_push, payoff_push, g.payoff_single, Term.F]
+  linear_combination hf + (g.nonneg K) * (l - (t + s.a * ‖x‖ ^ 2)) + (u - t) * g.nonneg T
 
 lemma clamp_diff (hle : K ≤ T) {M} (h : EndAt S K T Z M)
     (ht : 0 ≤ t) {l} (hl : t + s.a * ‖x‖ ^ 2 ≤ l) :
@@ -222,7 +242,7 @@ lemma jumpLim_empty (hle : K ≤ T) {M} (h : EndAt S K T Z M) :
   have ha : 0 ≤ (s.a : ℝ) * ‖x‖ ^ 2 := by positivity
   have hp : (Pens.empty (L := S.Tpl)).Nonneg := fun i => i.elim
   have he (U) := S.clamp_eq hZ x (hp.push ha U) 0 hle ((Pens.single_nonneg _ U).mpr ha)
-    (fun g t => by rw [payoff_push, g.payoff_single]; simp [GapProfile.payoff])
+    (fun _ g t => by rw [payoff_push, g.payoff_single]; simp [GapProfile.payoff])
   rw [jumpLim, he, he, S.clamp_diff hZ x hle h le_rfl (by simp), zero_mul, add_zero]
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Stage

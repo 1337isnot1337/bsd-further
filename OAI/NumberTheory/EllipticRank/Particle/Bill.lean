@@ -30,32 +30,24 @@ theorem bill_flat
   rw [← FMeasure.eval_sum _ univ (fun a i => g.hit i a)]
   simp [hit, g.one]
 
-private def wealth (D : ℕ → g.Plan) (w : g.Cost) t := ∑ i, (g.float D t i).eval (w i)
-
-private theorem telescope
-    {y : g.Tape} {D : ℕ → g.Plan} (h : ∀ t, t < g.R → ∀ i, (y t i).toFMeasure = g.float D t i)
-    (w : g.Cost)
-    : g.bill y w
-      = ∑ t ∈ range g.R, (D t).eval (g.rival w) - (g.wealth D w g.R - g.wealth D w 0) := by
-  rw [← sum_range_sub (g.wealth D w), ← sum_sub_distrib]
-  refine sum_congr rfl fun t ht => ?_
-  unfold rival wealth
-  rw [FMeasure.eval_sum, ← sum_sub_distrib, ← sum_sub_distrib]
-  refine sum_congr rfl fun i _ => ?_
-  rw [h t (mem_range.mp ht), float, eval_rise]
-  simp only [sub_mul, one_mul, FMeasure.eval_sub, q, arrivals, FMeasure.eval_bind]
-  ring
-
 theorem bill_float
     {y : g.Tape} {D : ℕ → g.Plan} (h : ∀ t, t < g.R → ∀ i, (y t i).toFMeasure = g.float D t i)
     {w : g.Cost} (hw : g.Box w)
     : g.bill y w ≤ ∑ t ∈ range g.R, (D t).eval (g.rival w) + g.n * g.M := by
-  have endpt : 0 ≤ g.wealth D w g.R :=
-    sum_nonneg fun i _ => (g.float D _ i).nonneg fun c => zero_le_one.trans (hw i c).1
-  have start : g.wealth D w 0 ≤ g.n * g.M := by
-    rw [show (g.n : ℝ) * g.M = ∑ _i : g.I, g.M by simp [n]]
-    refine sum_le_sum fun i _ => ?_
-    rw [float]
-    exact eval_le _ fun c => (hw i c).2
-  rw [g.telescope h]
-  linarith
+  unfold bill rival
+  simp only [FMeasure.eval_sum]
+  rw [sum_comm, sum_comm (s := range g.R), n, ← nsmul_eq_mul, ← card_univ,
+    ← sum_const, ← sum_add_distrib]
+  refine sum_le_sum fun i _ => ?_
+  have spent :
+      (∑ t ∈ range g.R, (y t i).eval (fun c => g.q t i c * w i c)) =
+        ∑ t ∈ range g.R, (g.float D t i).eval (fun c => g.q t i c * w i c) := by
+    refine sum_congr rfl fun t ht => ?_
+    rw [h t (mem_range.mp ht)]
+  rw [spent]
+  have endpt : 0 ≤ (g.float D g.R i).eval (w i) :=
+    (g.float D g.R i).nonneg fun c => zero_le_one.trans (hw i c).1
+  have start : g.seed.eval (w i) ≤ g.M := (hw i Classical.ofNonempty).2
+  refine (le_add_of_nonneg_left endpt).trans ?_
+  rw [g.balance, add_comm]
+  exact add_le_add le_rfl start

@@ -43,8 +43,6 @@ theorem VR_switch (p : I → PProbe) {xs x} (h : c.VR (fun j => .H (p j)) xs x)
   rw [funext hs, DV, he]
   exact h
 
-variable [FreeUl u] [FreeUl U] [FreeUl (jointU u U)]
-
 theorem out_between
     {as' a bs' d x} (ha : c.VR m as' a) (hd : c.VR m bs' d) (hle : as' ≤ bs') (ho : s.r.Out c.A x)
     (hx : x ∈ Set.Icc a d)
@@ -61,8 +59,7 @@ theorem out_between
     (hn i).inf ((hn i).sup (c.stage_out m i h₁) hi) (c.stage_out m i h₂)
   ⟩
 
-
-theorem prefixCall (p : I → PProbe)
+theorem prefixCall [FreeUl u] (p : I → PProbe)
     : let f : I → WaveMode G (ℕ × ι) PProbe := fun j => .H (p j)
       let g : I → WaveMode G (ℕ × ι) PProbe := fun j => .V (p j) 1
       (c.DV f).PrefixCall (s.r.horizontal c.A f) (s.r.horizontal c.A g) (s.r.Out c.A) := by

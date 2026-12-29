@@ -245,17 +245,6 @@ lemma map_sect_one {s : X.Fn} (hs : s ∈ L.sects) (f : D →ₐ[A] S) (x : X D)
 
 end Line
 
-variable {P : ι → LR A}
-
-def Grid.preOne (g : Grid P S) (f : ∀ i, R i →ₐ[A] P i) : Grid R S :=
-  Grid.thenMap (fun i => (f i).comp (Grid.proj R i)) g
-
-variable (g : Grid P S) (f : ∀ i, R i →ₐ[A] P i) (x : ∀ i, X (R i))
-
-lemma Space.map_preOne :
-    X.map (g.preOne f) x = X.map g (fun i => X.mapOne (f i) (x i)) := by
-  simp [Grid.preOne, map_post]
-
 end unary
 
 end OAI.NumberTheory.BSD.RADCOM.AG

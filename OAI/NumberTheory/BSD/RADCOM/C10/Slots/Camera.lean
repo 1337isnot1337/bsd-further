@@ -37,7 +37,7 @@ As in C03 Stack Unzip, with packs.
 -/
 
 section
-variable {κ : Type} {U : Ultrafilter κ} [FreeUl U]
+variable {κ : Type} {U : Ultrafilter κ}
     {W V D : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
 
 theorem id_pack {P : Pack F L} {X} (h : P.base = X) : P.Isom P X.id :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Game.Tent
@@ -37,7 +38,7 @@ def cost (z : ℝ) (x : L) :=
   exp (z / ρ p) * (g.a x - g.a I.fst) + exp (-z / θ p) * (g.b I.snd - g.b x)
 
 /-- Optimal risk at threshold z. -/
-def risk (z : ℝ) := sInf (g.cost I z '' (I : Set L))
+def risk (z : ℝ) := ⨅ x : I, g.cost I z x
 
 /-- Integrated risk. -/
 def value := ∫ z, g.risk I z
@@ -80,14 +81,17 @@ lemma cost_cmp {z : ℝ} {x y : L} :
     g.cost I z x ≤ g.cost I z y ↔ g.obj z x ≤ g.obj z y := by
   simp [cost_obj, exp_pos]
 
-lemma risk_le_cost (z : ℝ) {x : L} (h : x ∈ I) : g.risk I z ≤ g.cost I z x := by
-  unfold risk
-  refine csInf_le ⟨0, ?_⟩ (Set.mem_image_of_mem _ h)
-  rintro _ ⟨_, hy, rfl⟩
-  exact g.cost_nn I z hy
+lemma cost_bddBelow (z : ℝ) : BddBelow (Set.range fun x : I => g.cost I z x) := by
+  refine ⟨0, ?_⟩
+  rintro _ ⟨x, rfl⟩
+  exact g.cost_nn I z x.property
 
-lemma le_risk {z t : ℝ} (h : ∀ x ∈ I, t ≤ g.cost I z x) : t ≤ g.risk I z :=
-  le_csInf (I.coe_nonempty.image _) (by rintro _ ⟨x,hx,rfl⟩; exact h x hx)
+lemma risk_le_cost (z : ℝ) {x : L} (h : x ∈ I) : g.risk I z ≤ g.cost I z x :=
+  ciInf_le (g.cost_bddBelow I z) ⟨x, h⟩
+
+lemma le_risk {z t : ℝ} (h : ∀ x ∈ I, t ≤ g.cost I z x) : t ≤ g.risk I z := by
+  have : Nonempty ↥I := I.coe_nonempty.to_subtype
+  exact le_ciInf fun x => h x x.property
 
 lemma risk_nn (z : ℝ) : 0 ≤ g.risk I z := g.le_risk I fun _ => g.cost_nn I z
 
@@ -103,20 +107,17 @@ lemma Opt.risk {g : Game p L} {I : Seg L} {z : ℝ} {x : L} (h : g.Opt I z x) :
   le_antisymm (g.risk_le_cost I z h.mem)
     (g.le_risk I fun _ hy => (g.cost_cmp I).mpr (h.le hy))
 
-lemma risk_meas : Measurable (g.risk I) := by
-  have hm : Monotone (fun z => g.risk I z / exp (-z / θ p)) := by
-    intro z w h
-    apply (le_div_iff₀ (exp_pos _)).mpr
-    refine g.le_risk I fun x hx => ?_
-    apply (le_div_iff₀ (exp_pos _)).mp
-    refine (div_le_div_of_nonneg_right (g.risk_le_cost I z hx) (exp_pos _).le).trans ?_
-    rw [cost_obj, cost_obj, mul_div_cancel_left₀ _ (exp_pos _).ne',
-      mul_div_cancel_left₀ _ (exp_pos _).ne']
-    exact add_le_add_left (g.mono_d_obj (I.left hx) h) _
-  have he : Measurable (fun z => exp (-z / θ p)) := by fun_prop
-  have h : Measurable (fun z => g.risk I z / exp (-z / θ p) * exp (-z / θ p)) :=
-    hm.measurable.mul he
-  simpa only [div_mul_cancel₀ _ (exp_pos _).ne'] using h
+/-- The infimum of the continuous test costs is upper semicontinuous in the threshold. -/
+lemma risk_upperSemicontinuous : UpperSemicontinuous (g.risk I) := by
+  refine upperSemicontinuous_ciInf (f := fun (x : I) z => g.cost I z x)
+    (g.cost_bddBelow I) ?_
+  intro x
+  apply Continuous.upperSemicontinuous
+  unfold cost
+  fun_prop
+
+lemma risk_meas : Measurable (g.risk I) :=
+  (g.risk_upperSemicontinuous I).measurable
 
 lemma risk_le {r : ℝ} (ha : I.d g.a ≤ r) (hb : I.d g.b ≤ r) (z : ℝ) :
     g.risk I z ≤ tent p 0 0 z * r := by
@@ -143,8 +144,8 @@ lemma value_le {r : ℝ} (ha : I.d g.a ≤ r) (hb : I.d g.b ≤ r) :
 lemma value_mono (g' : Game p L) (ha : ∀ J : Seg L, J.d g.a ≤ J.d g'.a)
     (hb : ∀ J : Seg L, J.d g.b ≤ J.d g'.b) : g.value I ≤ g'.value I := by
   refine integral_mono (g.risk_int I) (g'.risk_int I) fun z =>
-    g'.le_risk I fun x hx => (g.risk_le_cost I z hx).trans ?_
-  rw [g.cost_eq I z hx, g'.cost_eq I z hx]
+    ciInf_mono (g.cost_bddBelow I z) fun x => ?_
+  rw [g.cost_eq I z x.property, g'.cost_eq I z x.property]
   gcongr
   · exact ha _
   · exact hb _
@@ -212,19 +213,21 @@ variable {g I}
 lemma Opt.risk_split (h : g.Opt I z x) (w : ℝ) :
     g.risk (I.left h.mem) w + g.risk (I.right h.mem) w = g.risk I w := by
   apply le_antisymm (g.risk_superadd I h.mem w)
+  have : ∀ J : Seg L, Nonempty ↥J := fun J => J.coe_nonempty.to_subtype
+  refine le_ciInf_add_ciInf fun u v => ?_
+  -- Adding back the cost at the cut cancels both internal endpoints.
+  have cancel : g.cost (I.left h.mem) w u + g.cost (I.right h.mem) w v + g.cost I w x =
+      g.cost I w u + g.cost I w v := by
+    simp only [cost, Seg.left_fst, Seg.left_snd, Seg.right_fst, Seg.right_snd]
+    ring
+  rw [← add_le_add_iff_right (g.cost I w x), cancel]
+  -- At threshold w the cut is still optimal on one of the two subintervals.
   rcases le_total z w with hw | hw
-  · rw [(h.right.higher hw).risk, ← sub_le_iff_le_add]
-    refine g.le_risk _ fun y hy => ?_
-    rw [sub_le_iff_le_add]
-    refine (g.risk_le_cost I w (I.mem_mono (I.left_le _) hy)).trans ?_
-    simp only [cost, Seg.left_fst, Seg.left_snd, Seg.right_fst, Seg.right_snd]
-    exact le_of_eq (by ring)
-  · rw [(h.left.lower hw).risk, ← sub_le_iff_le_add']
-    refine g.le_risk _ fun y hy => ?_
-    rw [sub_le_iff_le_add']
-    refine (g.risk_le_cost I w (I.mem_mono (I.right_le _) hy)).trans ?_
-    simp only [cost, Seg.left_fst, Seg.left_snd, Seg.right_fst, Seg.right_snd]
-    exact le_of_eq (by ring)
+  · exact add_le_add (g.risk_le_cost I w (I.mem_mono (I.left_le _) u.property))
+      ((g.cost_cmp I).mpr ((h.right.higher hw).le v.property))
+  · rw [add_comm (g.risk I w)]
+    exact add_le_add ((g.cost_cmp I).mpr ((h.left.lower hw).le u.property))
+      (g.risk_le_cost I w (I.mem_mono (I.right_le _) v.property))
 
 lemma Opt.value_split (h : g.Opt I z x) :
     g.value (I.left h.mem) + g.value (I.right h.mem) = g.value I := by

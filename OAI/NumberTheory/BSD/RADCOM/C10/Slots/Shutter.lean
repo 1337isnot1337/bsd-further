@@ -76,8 +76,6 @@ theorem valid (i) : (a.r i).Valid (a.tgtStack.part i) where
   blank := ((ha.ready 0).choose_spec i).nl
   form := ha.form i
 
-variable [FreeUl U]
-
 theorem packed (c) : Pack.Stable a.tgtStack (fun i => (a.r i).pack c) (a.shutter.pack c) := by
   rw [shutter_pack]
   exact Pack.stable_total _ (fun i => ((ha.valid i).pack c).eta)

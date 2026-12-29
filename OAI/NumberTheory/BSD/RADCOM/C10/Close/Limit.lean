@@ -218,7 +218,7 @@ theorem tendsto_due
 end
 
 variable
-  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
+  [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
 
 include a
 theorem price [Nonempty C] (i) {x : QCol C} {T d} (ht : ((p.prog i).allStage C y.src).Bare 0 T x d)
@@ -237,7 +237,7 @@ theorem price [Nonempty C] (i) {x : QCol C} {T d} (ht : ((p.prog i).allStage C y
 
 omit [FreeUl (fubiniOn A (fun _ => U) Prod.mk)] in
 theorem ticket
-    [s.Law] [Nonempty C]
+    [FreeUl U] [s.Law] [Nonempty C]
     (i)
     (x : QCol C)
     {b : Pens J ((p.prog i).Tpl C y.src)} {t m v ε}
@@ -272,7 +272,7 @@ theorem ticket
 end LetterLimit
 
 variable
-  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
+  [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
 
 public theorem Cover.good
     [s.Law]

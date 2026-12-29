@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.PinPair
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Fuse
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ChargeDist
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Early
@@ -54,7 +54,7 @@ public lemma curtain_sup (hm : P.mass + F.mass ≤ T.width) :
     unfold Q
     rwa [Profile.mass_add, Profile.mass_rt]
 
-variable {x x' : ℝ → W.G.Cut} [R.Atlas] [R.Fuse]
+variable {x x' : ℝ → W.G.Cut} [R.Atlas] [R.Audit]
 open Rotor.Atlas
 
 private lemma rect_disc (g : R.rotation.Germ) (hr : P.Rect Q F)
@@ -84,8 +84,6 @@ private lemma rect_disc (g : R.rotation.Germ) (hr : P.Rect Q F)
       exact hxle n
     · exact pin_mono g hb (t.visible _).seq hy.seq (fun _ => hyle)
   rw [disc, ← gap_pin g hb hx hy.seq, gap_of_le heart, sub_zero]
-
-variable [R.Audit]
 
 private lemma rect_surplus (hr : P.Rect Q F) (hy : W.Reg T.obj Y) (hyle : T.ker F ≤ Y)
     (hx : W.VisibleSeq T.obj x) (hxle : x ≤ T.curtain P)
@@ -138,7 +136,7 @@ private lemma upper_deg_rect [W.Metric] (hr : P.Rect Q F)
   rw [gap_eq_sup, s', r, surplus] at b
   linear_combination b + t.neutral.le ((hx n).inf hy) + t.neutral.le ((hx n).sup hy) + a.le
 
-omit t [R.Atlas] [R.Fuse] [R.Audit] in
+omit t [R.Atlas] [R.Audit] in
 private lemma uniform {X : Type*} {A B : ℝ → X → Prop}
     (ha : ∀ n, ∃ x, A n x)
     (hb : ∀ x : ℝ → X, (∀ n, A n (x n)) → ∀ᶠ n in atTop, B n (x n)) :
@@ -161,7 +159,7 @@ private lemma all_rect (hr : P.Rect Q F) (hy : W.Reg T.obj Y)
   exact fun x hx => t.rect_surplus hr hy hyle (fun n => (hx n).1.visible)
     (fun n => (hx n).2) (fun n => (hx n).1) (by simp) he
 
-omit t [R.Atlas] [R.Fuse] [R.Audit] in
+omit t [R.Atlas] [R.Audit] in
 private lemma proxy (hp : P.Lsc) {s : ℝ} (hs : s < P.mass) (z : Z G) :
     ∃ Q : Profile G, z.R * s ≤ Q.comass ∧
       ∃ δ > 0, ∀ ⦃F : Profile G⦄, F.ThinAt z δ → P.Rect Q F := by
@@ -175,7 +173,7 @@ private lemma proxy (hp : P.Lsc) {s : ℝ} (hs : s < P.mass) (z : Z G) :
     refine ⟨δ,hd,fun F hF => ?_⟩
     simpa only [Profile.rev_rev] using (r hF).rev
 
-omit [R.Atlas] [R.Fuse] [R.Audit] in
+omit [R.Atlas] [R.Audit] in
 private lemma smaller_mass {X : W.G.Cut} (hx : X ≤ (W.η.ob T.obj).full)
     (hy : T.ker F ≤ Y) :
     gap X Y ≤ F.mass := by

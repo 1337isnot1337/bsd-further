@@ -89,7 +89,6 @@ universe w
 variable {ι : Type w} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
-variable [FreeUl U]
 
 /-- Pack illustrating N. -/
 def copies (F : W.Strong V) (L : Joint U V D) : Pack F L :=

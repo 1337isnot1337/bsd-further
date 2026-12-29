@@ -11,16 +11,12 @@ module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.ContinuousMap.Compact
-public import Mathlib.Algebra.Order.Module.PositiveLinearMap
 import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
-public import Mathlib.Topology.ContinuousMap.Lattice
 
 noncomputable section
 
@@ -186,34 +182,6 @@ public theorem eq_of_triangle_integrals
   obtain ⟨centers, cover⟩ := CompactSpace.elim_nhds_subcover H hH
   exact Measure.ext_of_biUnion_eq_univ centers.countable_toSet cover fun w _ =>
     hemisphere_eq (w : E) (fun v => hinge_eq h v w)
-
-end
-
-end OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
-
-/-! # The measure of a positive functional -/
-
-namespace OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
-
-open Set MeasureTheory
-open scoped CompactlySupported
-
-section
-
-variable
-  {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
-
-public theorem exists_measure_of_positiveLinearMap (P : C(X, ℝ) →ₚ[ℝ] ℝ)
-    : ∃ μ : Measure X, IsFiniteMeasure μ ∧ ∀ f : C(X, ℝ), ∫ x, f x ∂μ = P f := by
-  let Λ : C_c(X, ℝ) →ₚ[ℝ] ℝ := {
-    toFun := fun f ↦ P f.toContinuousMap
-    map_add' := fun f g ↦ P.map_add _ _
-    map_smul' := fun c f ↦ P.map_smul _ _
-    monotone' := fun _ _ h ↦ P.monotone h
-  }
-  refine ⟨RealRMK.rieszMeasure Λ, inferInstance, fun f ↦ ?_⟩
-  let fc : C_c(X, ℝ) := ⟨f, HasCompactSupport.of_compactSpace _⟩
-  exact RealRMK.integral_rieszMeasure Λ fc
 
 end
 

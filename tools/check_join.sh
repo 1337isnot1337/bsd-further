@@ -1452,7 +1452,38 @@ END {
   for (title in expected) exit 1
   if (removed!=102 || users!=60 || models!=307 || stage!=1 || lifts!=1) exit 1
 }
-' "$work/ec" > "$work/original"
+' "$work/ec" > "$work/with-glue"
+# The printer still needs realization. The factory and the sanity theorem can
+# use the laws directly once saneGoal no longer takes a Glue.API argument.
+case $(grep '^public theorem saneGoal ' OAI/NumberTheory/BSD/RADCOM/C02/Print/Factory.lean) in
+  'public theorem saneGoal [Factory] [Glue.API] : SaneGoal where') direct=0 ;;
+  'public theorem saneGoal [Factory] : SaneGoal where') direct=1 ;;
+  *) echo 'Unexpected printer interface' >&2; exit 1 ;;
+esac
+awk -v direct="$direct" '
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  ns="OAI.NumberTheory.BSD.RADCOM."
+  r="_root_." ns
+  j="      (@" r "Join."
+  glue=j "Moment.Glue.API)"
+  factory=j "Print.Factory)"
+  printName="public theorem " ns "Join.Print."
+  provider["Factory"]="Table.factory"
+  provider["Goal"]="printers"
+  provider["SaneGoal"]="saneGoal"
+}
+{
+  for (k in provider) if ($1==printName k " :") {
+    if (seen[k]++ || $2!="    @" r "Print." k " :=" ||
+        $3!="  @" r "Print." provider[k] || $NF!=glue) exit 1
+    if (k=="Factory" ? NF!=4 : (NF!=5 || $4!=factory)) exit 1
+    if (direct && k!="Goal") sub(/\n[^\n]+$/, "")
+  }
+  print
+}
+END { for (k in provider) if (seen[k]!=1) exit 1 }
+' "$work/with-glue" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."

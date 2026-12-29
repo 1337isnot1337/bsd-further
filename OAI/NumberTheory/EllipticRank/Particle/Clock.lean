@@ -16,7 +16,7 @@ structure Clock where
 
 def Clock.OK (c : Clock) : Prop := Budget c.e c.M c.N c.r ∧ 3 ≤ c.r ∧ 2 * c.M < (1 + c.e) ^ c.T
 
-def Clock.span (c : Clock) (n : ℕ) := c.r ^ ((9 + 20 * c.T) ^ n)
+def Clock.span (c : Clock) (n : ℕ) := c.r ^ ((6 + 9 * c.T) ^ n)
 
 namespace Clock.OK
 variable {c : Clock}
@@ -32,17 +32,20 @@ theorem room (ok : c.OK) (n : ℕ) : c.r ≤ c.span n := by
 
 theorem budget (ok : c.OK) {k} (h : k ≤ c.N) (n : ℕ) : Budget c.e c.M k (c.span n) := by
   have b := ok.1
-  refine ⟨b.pos, b.small, b.one, b.two.trans (ok.room n), h.trans (b.many.trans (ok.room n)), ?_⟩
+  refine ⟨b.pos, b.small, b.one, b.two.trans (ok.room n), ?_⟩
   refine le_trans ?_ (le_trans b.detail ?_)
   · have : 0 ≤ c.M := zero_le_one.trans b.one
     gcongr
   · exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (ok.room n)) b.pos.le
 
 theorem split (ok : c.OK) {k} (h : k ≤ c.N) (n : ℕ)
-    : (k + 1) * (c.span n) ^ (7 + 20 * c.T) ≤ c.span (n + 1) := by
+    : (k + 1) * (c.span n) ^ (5 + 9 * c.T) ≤ c.span (n + 1) := by
   have b := ok.budget h n
-  have sq : k + 1 ≤ (c.span n) ^ 2 := by nlinarith [b.many,b.two]
-  refine (Nat.mul_le_mul_right _ sq).trans_eq ?_
-  rw [← pow_add]
+  have count : k + 1 ≤ c.span n := by
+    have := b.tasks
+    have := b.two
+    omega
+  refine (Nat.mul_le_mul_right _ count).trans_eq ?_
+  rw [← pow_succ', show 5 + 9 * c.T + 1 = 6 + 9 * c.T by omega]
   unfold span
-  rw [← pow_mul, pow_succ (9 + 20 * c.T) n, ← add_assoc]
+  rw [← pow_mul, pow_succ]

@@ -23,26 +23,26 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR Set Sheet.Ob Sheet.Arr
 
 variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
 
-attribute [local wt_fwd] Valid.typing Basis.toValid
+attribute [local wt_fwd] Valid.typing KernelLaw.toValid
 attribute [local wt] Valid.slotKer_le Valid.ker_le
 
-namespace Basis
+namespace KernelLaw
 
-variable (h : F.Basis) {P Q : Profile G}
+variable (h : F.KernelLaw) {P Q : Profile G}
 include h
 
-private theorem regular_zero : F.Regular 0 := by
+theorem regular_zero : F.Regular 0 := by
   refine ⟨fun B w => ?_⟩
   rw [h.slotKer_zero]; wt
 
-private theorem regular_sup (hp : F.Regular P) (hq : F.Regular Q) : F.Regular (P ⊔ Q) := by
+theorem regular_sup (hp : F.Regular P) (hq : F.Regular Q) : F.Regular (P ⊔ Q) := by
   refine ⟨fun B w => ?_⟩
-  rw [h.slotLaw.slotKer_sup]
+  rw [h.slotKer_sup]
   exact (hp.reg B w).inf (hq.reg B w)
 
-private theorem regular_inf (hp : F.Regular P) (hq : F.Regular Q) : F.Regular (P ⊓ Q) := by
+theorem regular_inf (hp : F.Regular P) (hq : F.Regular Q) : F.Regular (P ⊓ Q) := by
   refine ⟨fun B w => ?_⟩
-  rw [h.slotLaw.slotKer_inf]
+  rw [h.slotKer_inf]
   exact (hp.reg B w).sup (hq.reg B w)
 
 variable {B : Box} {w : ℝ}
@@ -56,7 +56,7 @@ private theorem reg_slot (hr : W.Reg (F.fam.S B w) (F.slotKer B w P)) (u) :
   · rw [← h.comap_slotKer_rad B hq hw]
     exact hr.comap (by wt) (by wt)
 
-private theorem regular_of_slot (hp : P ≤ B.profile)
+theorem regular_of_slot (hp : P ≤ B.profile)
     (hr : W.Reg (F.fam.S B w) (F.slotKer B w P)) : F.Regular P := by
   refine ⟨fun A u => ?_⟩
   rw [← Valid.slotKer_clip]
@@ -68,11 +68,11 @@ private theorem regular_of_slot (hp : P ≤ B.profile)
   rw [he, ← h.slotKer_res ha, ← h.map_slotKer_res hb]
   exact ((h.reg_slot hr u).map (h.rf.bundle_S C u) (by wt)).comap (by wt) (by wt)
 
-private theorem regular_box (B : Box) : F.Regular B.profile := by
+theorem regular_box (B : Box) : F.Regular B.profile := by
   apply h.regular_of_slot (w := 0) le_rfl
   rw [h.slotKer_box]; wt
 
-private theorem reg_ker (hp : F.Regular P) (w) : W.Reg (F.fam.T w) (F.ker w P) := by
+theorem reg_ker (hp : F.Regular P) (w) : W.Reg (F.fam.T w) (F.ker w P) := by
   refine P.of_clip zero_lt_one (C := fun Q => W.Reg (F.fam.T w) (F.ker w Q)) ?_ ?_ ?_
   · rw [h.ker_zero]; wt
   · intro _ _ hs ht
@@ -97,7 +97,7 @@ private theorem ker_inf (hi : F.Interpolates) (hw : P.mass + Q.mass ≤ w) :
   rw [interp hi ((Profile.mass_mono inf_le_sup).trans hu)]
   linear_combination this + F.fam.ρ * m
 
-private theorem regular_of_ker (hi : F.Interpolates) (hw : P.mass < w)
+theorem regular_of_ker (hi : F.Interpolates) (hw : P.mass < w)
     (hr : W.Reg (F.fam.T w) (F.ker w P)) : F.Regular P := by
   refine P.of_clip (sub_pos.mpr hw) h.regular_zero h.regular_sup fun B hb => ?_
   have hw' : P.mass + (B.profile (G := G)).mass ≤ w := by
@@ -109,18 +109,9 @@ private theorem regular_of_ker (hi : F.Interpolates) (hw : P.mass < w)
     ← h.ker_clip, h.ker_inf hi hw']
   exact (hr.sup (h.reg_ker (h.regular_box B) w)).map (by wt) (by wt)
 
-theorem regLaw : F.RegLaw where
-  regular_zero := h.regular_zero
-  regular_box := h.regular_box
-  regular_sup := h.regular_sup
-  regular_inf := h.regular_inf
-  regular_of_slot hp := h.regular_of_slot hp
-  reg_ker := h.reg_ker
-  regular_of_ker hi := h.regular_of_ker hi
-
 variable {A D : W.C.Ob}
 
-private theorem cutCost_lsc (ha : W.Bundle A) : LowerSemicontinuous (F.cutCost A) := by
+theorem cutCost_lsc (ha : W.Bundle A) : LowerSemicontinuous (F.cutCost A) := by
   apply lowerSemicontinuous_iff_isClosed_preimage.mpr
   intro c
   induction c with
@@ -159,10 +150,10 @@ private theorem submod (A) (X Y) :
     F.cutCost A (X ⊓ Y) + F.cutCost A (X ⊔ Y) ≤ F.cutCost A X + F.cutCost A Y :=
   h.of_submod fun hx hy => ⟨hx.inf hy, hx.sup hy, W.supermod hx hy⟩
 
-private theorem charge_submod (B w P Q) :
+theorem charge_submod (B w P Q) :
     F.charge B w (P ⊔ Q) + F.charge B w (P ⊓ Q) ≤ F.charge B w P + F.charge B w Q := by
   unfold charge
-  rw [h.slotLaw.slotKer_sup, h.slotLaw.slotKer_inf]
+  rw [h.slotKer_sup, h.slotKer_inf]
   exact h.submod ..
 
 private theorem eval_submod (P) (hq : Q ≤ B.profile) (w) :
@@ -180,20 +171,20 @@ omit h [W.Here] in
 private theorem cost_full (ha : W.Bundle A) : F.cutCost A (W.η.ob A).full = 0 := by
   rw [F.cutCost_of_reg ha.reg_full, W.deg_full, sub_self, zero_div, EReal.coe_zero]
 
-private theorem charge_zero (B w) : F.charge B w 0 = 0 := by
+theorem charge_zero (B w) : F.charge B w 0 = 0 := by
   rw [charge, h.slotKer_zero, cost_full (by wt)]
 
-private theorem charge_box (B w) :
+theorem charge_box (B w) :
     F.charge B w B.profile = ↑(W.d (F.fam.S B w) / F.fam.ρ : ℝ) := by
   rw [charge, h.slotKer_box, F.cutCost_of_reg (by wt), (h.rf.bundle_S ..).deg_bot, sub_zero]
 
-private theorem h_zero (w) : F.h w 0 = 0 := by
+theorem h_zero (w) : F.h w 0 = 0 := by
   rw [PhaseRF.h, h.ker_zero, cost_full (by wt)]
 
 private theorem tape_d (w) : W.d (F.fam.T w) = 0 :=
   (h.rf.tape.neutral w).eq
 
-private theorem h_eq (hr : W.Reg (F.fam.T w) (F.ker w P)) :
+theorem h_eq (hr : W.Reg (F.fam.T w) (F.ker w P)) :
     F.h w P = ↑(-W.deg (F.fam.T w) (F.ker w P) / F.fam.ρ : ℝ) := by
   rw [PhaseRF.h, F.cutCost_of_reg hr, h.tape_d, zero_sub]
 
@@ -205,7 +196,7 @@ private theorem tape_nonneg (w X) : 0 ≤ F.cutCost (F.fam.T w) X := by
     exact div_nonneg (neg_nonneg.mpr ((h.rf.tape.neutral w).le hx)) h.ρ_pos.le
   · exact le_top
 
-private theorem h_sup (w P Q) : F.h w (P ⊔ Q) ≤ F.h w P + F.h w Q := by
+theorem h_sup (w P Q) : F.h w (P ⊔ Q) ≤ F.h w P + F.h w Q := by
   unfold PhaseRF.h
   rw [h.ker_sup]
   exact le_trans (le_add_of_nonneg_right (h.tape_nonneg ..)) (h.submod ..)
@@ -214,13 +205,13 @@ theorem map_eval (hp : P ≤ B.profile) (hw : B.mass ≤ w) :
     (W.η.arr (F.fam.eval B w)).map (F.ker w P) = F.slotKer B w P := by
   rwₒ [h.ker_of_le hp, (h.eval_epi hw).map_comap]
 
-private theorem h_le_charge (hp : P ≤ B.profile) (hw : B.mass ≤ w) :
+theorem h_le_charge (hp : P ≤ B.profile) (hw : B.mass ≤ w) :
     F.h w P ≤ F.charge B w P := by
   have := h.eval_submod 0 hp w
   rwa [sup_eq_right.mpr zero_le, h.map_eval zero_le hw, h.slotKer_zero,
     sup_eq_right.mpr (by wt), cost_full (by wt), h.h_zero, add_zero, zero_add] at this
 
-private theorem charge_le (hp : P ≤ B.profile) (hw : B.mass ≤ w) :
+theorem charge_le (hp : P ≤ B.profile) (hw : B.mass ≤ w) :
     F.charge B w P ≤ F.h w P + ↑(F.fam.defect B w / F.fam.ρ : ℝ) := by
   have := h.eval_submod P (B := B) le_rfl w
   rw [sup_eq_right.mpr hp, h.slotKer_box, h.map_eval hp hw, bot_sup_eq, h.charge_box,
@@ -229,17 +220,8 @@ private theorem charge_le (hp : P ≤ B.profile) (hw : B.mass ≤ w) :
     EReal.le_sub_iff_add_le (by simp) (by simp), add_comm]
   exact this
 
-theorem costLaw : F.CostLaw where
-  charge_zero := h.charge_zero
-  charge_box := h.charge_box
-  charge_submod := h.charge_submod
-  h_zero := h.h_zero
-  h_nonneg _ _ := h.tape_nonneg ..
-  h_eq := h.h_eq
-  h_sup := h.h_sup
-  h_le_charge hp := h.h_le_charge hp
-  charge_le hp := h.charge_le hp
-  cutCost_lsc := h.cutCost_lsc
+theorem h_nonneg (w P) : 0 ≤ F.h w P :=
+  h.tape_nonneg ..
 
-end Basis
+end KernelLaw
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

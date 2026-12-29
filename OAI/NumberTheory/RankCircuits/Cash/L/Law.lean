@@ -95,29 +95,33 @@ theorem atZero (x l : K) (h : Link x l) (a : D x 4) (b : D l 3) : False := by
 
 namespace OrderBox
 
-/-
-Cases:
-x,y positive (x>y, x<y, x=y),
-x,y negative (x>y, x<y, x=y),
-x positive/y nonpositive,
-y positive/x nonpositive,
-x negative/y nonnegative,
-y negative/x nonnegative,
-both zero.
-d=x-y, e=log x - log y.
--/
+/-- When x and y have the same nonzero sign s, the sign of log x - log y
+is the sign of x * (x - y). Equality gives two zero differences. -/
+def sameSign (s : Nat) : List (Nat × Nat × Nat × Nat) :=
+  (Product.nonzeroSigns s).map (fun (x, d, e) => (x, x, d, e)) ++
+    [(s, s, signRow.z, signRow.z)]
 
-def xRow : Row := ⟨583, 440, 1664⟩
-def yRow : Row := ⟨391, 632, 1344⟩
-def dRow : Row := ⟨585, 402, 1060⟩
-def eRow : Row := ⟨977, 970, 2020⟩
+/-- Signs of x, y, x - y and log x - log y. When x and y straddle zero
+and at least one is nonzero, we leave the log difference unrestricted. -/
+def patterns : List (Nat × Nat × Nat × Nat) :=
+  let ⟨pos, neg, zeroMask⟩ := signRow
+  let any := pos ||| neg ||| zeroMask
+  sameSign pos ++ sameSign neg ++
+    [(pos, neg ||| zeroMask, pos, any), (neg ||| zeroMask, pos, neg, any),
+     (neg, pos ||| zeroMask, neg, any), (pos ||| zeroMask, neg, pos, any),
+     (zeroMask, zeroMask, zeroMask, zeroMask)]
+
+def xRow : Row := Row.ofCases patterns (·.1)
+def yRow : Row := Row.ofCases patterns (·.2.1)
+def dRow : Row := Row.ofCases patterns (·.2.2.1)
+def eRow : Row := Row.ofCases patterns (·.2.2.2)
 
 theorem sat (x y : K)
     : xRow.obs x &&& yRow.obs y &&& dRow.obs (x - y) &&& eRow.obs (log x - log y) ≠ 0 := by
   -- Log reverses strict order on the negative half-line.
   have negStrict (a b : K) (hb : b < 0) (h : a < b) : log b < log a := by
     simpa only [Law.neg] using Law.strict (-b) (-a) (neg_pos.mpr hb) (neg_lt_neg h)
-  simp only [Row.obs, sub_pos, sub_neg, xRow, yRow, dRow, eRow]
+  simp +ground only [Row.obs, sub_pos, sub_neg]
   grind only [Law.strict]
 
 theorem conflict

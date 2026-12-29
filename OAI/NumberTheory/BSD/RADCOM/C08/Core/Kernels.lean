@@ -80,7 +80,7 @@ public theorem map (h : T.Input R) (i : W.Integral T.obj B f) (iso : f.Iso) (bn 
     · intro P
       exact (iso.mono.len_map (by rw [i.on.src]; exact h.ker_le _)).trans (h.len_ker P)
   · intro g P Q D _ _ hb hl
-    exact Passage.relay_map hb hl h.neutral bn i iso.mono
+    exact R.relay_map hb hl h.neutral bn i iso.mono
       (h.visible _).seq (h.visible_sweep g _) (h.visible _).seq (h.visible_sweep g _)
 
 public theorem tag (h : T.Input R) (r : ℝ) : (T.tag r).Input R :=
@@ -108,7 +108,7 @@ lemma amplifyRight (h : T.Input R) (a : W.Neutral A) (ha : 0 < W.r A) :
     rw [amplifyRight_obj, amplifyRight_ker, hp.deg_mul_full a.bundle,
       a.eq, mul_zero, zero_add]
   · intro g P Q D _ _ hb hl hr
-    have e := Passage.relay_cyl_right hb hl (h.visible _).seq (h.visible_sweep g _)
+    have e := R.relay_cyl_right hb hl (h.visible _).seq (h.visible_sweep g _)
       (h.visible _).seq (h.visible_sweep g _) a.bundle.visible_bot.seq hr
     unfold cylSeq at e
     simp only [Coh.cyl_bot_right] at e

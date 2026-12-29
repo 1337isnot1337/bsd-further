@@ -78,17 +78,11 @@ def eval (W : I → Wire G) (i : I) : Arr (pi W) (W i) :=
     MatZ.pick G (slot W h.2 i)
   else 0
 
-def single (W : I → Wire G) (i : I) : Arr (W i) (pi W) :=
-  (eval W i).transpose
-
 def tuple {A : Wire G} {W : I → Wire G} (f : ∀ i, Arr A (W i)) : Arr A (pi W) :=
   if h : G.Small I ∧ Legal W ∧ Legal f then
     haveI := h.1; have := h.2.1; have := h.2.2
     ⟨fun z => f (splitSlot W h.2.1 z).1 (splitSlot W h.2.1 z).2, by legal⟩
   else 0
-
-def diag (I : NSA.Obj.{0}) (A : Wire G) : Arr A (pi (fun _ : I => A)) :=
-  tuple (fun _ => id A)
 
 /-- Subtotal over an internal set of indices; `subtotal_copy` describes entries
   (small arity). -/
@@ -104,10 +98,6 @@ def subtotal (A : Wire G) (p : IPred I) : Arr (pi (fun _ : I => A)) A :=
   legal_intro T I hI m hm A hA W hW f hf
   simp only [tuple,dite_eq_left (And.intro (m _) (And.intro (hW.legal _) (hf.legal _)))]
   legal
-
-@[legal] theorem legal_single : Legal (fun I [G.Small I] => @single G I) := by unfold single; legal
-
-@[legal] theorem legal_diag : Legal (fun I [G.Small I] => @diag G I) := by unfold diag; legal
 
 @[legal] theorem legal_subtotal : Legal (fun I [G.Small I] => @subtotal G I) := by unfold subtotal; legal
 
@@ -128,16 +118,6 @@ theorem eval_tuple {f : ∀ i, Arr A (W i)} {i : I}
     (eval W i).comp (tuple f) = f i := by
   refine MatZ.eq_of_entries fun j k => ?_
   rw [eval_eq_pick h,MatZ.pick_comp_entry,tuple_slot h hf]
-
-theorem eval_single_self (h : Legal W) (i : I) :
-    (eval W i).comp (single W i) = id _ := by
-  refine MatZ.eq_of_entries fun j k => ?_
-  simp [single,eval_eq_pick h,id]
-
-theorem eval_single_ne (h : Legal W) {i j : I} (ne : j ≠ i) :
-    (eval W j).comp (single W i) = 0 := by
-  refine MatZ.eq_of_entries fun _ _ => ?_
-  simp [single,eval_eq_pick h,slot_ne _ _ ne]
 
 abbrev copy (A : Wire G) (i : I) := slot (fun _ => A) (by legal) i
 
@@ -161,52 +141,6 @@ theorem subtotal_plus (A : Wire G) {p : IPred I} {i : I} (hi : i ∉ p) :
   · subst i'; simp [hi,eq_comm]
   · rw [ite_eq_right (slot_ne _ _ (Ne.symm h) _ _)]
     simp [h]
-
-abbrev codiag (I : NSA.Obj.{0}) (A : Wire G) := subtotal (I := I) A IPred.fullP
-
-theorem codiag_copy (j) (i : I) (k) :
-    codiag I A j (copy A i k) = if j = k then 1 else 0 := by
-  rw [subtotal_copy]; simp [eq_comm]
-
-theorem codiag_single (A : Wire G) (i : I) :
-    (codiag I A).comp (single (fun _ => A) i) = id _ := by
-  refine MatZ.eq_of_entries fun j k => ?_
-  rw [single,eval_eq_pick (by legal),MatZ.comp_pick_transpose_entry,codiag_copy,id,MatZ.id_entry]
-
-theorem block_copy (f : Arr A B) (i i' : I) (j k) :
-    tuple (W := fun _ => B) (fun i => f.comp (eval (fun _ => A) i))
-      (copy B i' j) (copy A i k) = if i' = i then f j k else 0 := by
-  rw [tuple_slot _ (by legal),eval_eq_pick (by legal),MatZ.comp_entry,
-    Integer.sum_eq_single k _ _ _]
-  · rw [MatZ.pick_entry]
-    by_cases h : i' = i
-    · subst i'; simp [copy]
-    · rw [ite_eq_right (slot_ne _ _ h _ _),mul_zero,ite_eq_right h]
-  · intro k' hk
-    rw [MatZ.pick_entry,ite_eq_right,mul_zero]
-    by_cases h : i' = i
-    · subst i'; exact mt (slot_inj ..).mp hk
-    · exact slot_ne _ _ h _ _
-  · legal
-
-theorem comp_codiag (f : Arr A B) :
-    f.comp (codiag I A) =
-      (codiag I B).comp (tuple (fun i => f.comp (eval (fun _ => A) i))) := by
-  refine MatZ.eq_of_entries fun j z => ?_
-  obtain ⟨i,k,rfl⟩ := slot_cases _ (by legal) z
-  trans f j k
-  · rw [MatZ.comp_entry,Integer.sum_eq_single k _ _ _,codiag_copy,ite_eq_left rfl,mul_one]
-    · intro k' h; rw [codiag_copy,ite_eq_right h,mul_zero]
-    · legal
-  · rw [MatZ.comp_entry,Integer.sum_eq_single (copy B i j) _ _ _,
-      codiag_copy,ite_eq_left rfl,one_mul,block_copy,ite_eq_left rfl]
-    · intro z h
-      obtain ⟨i',j',rfl⟩ := slot_cases _ (by legal) z
-      rw [codiag_copy,block_copy]
-      by_cases e : i' = i
-      · subst i'; rw [ite_eq_right (by rintro rfl; exact h rfl),zero_mul]
-      · rw [ite_eq_right e,mul_zero]
-    · legal
 
 end Little
 end OAI.NumberTheory.RankCircuits.HX

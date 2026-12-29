@@ -49,16 +49,18 @@ lemma e_mul_op (A : Matrix I I R) (i j : I) (hc : ∀ k l, Commute (m.e i j) (A 
 
 lemma op_mul (A B : Matrix I I R) (hc : ∀ i j k l, Commute (m.e i j) (B k l)) :
     m.op (A * B) = m.op A * m.op B := by
-  rw [m.op_apply (A * B), m.op_apply A]
-  simp only [Finset.sum_mul, Matrix.mul_apply, mul_assoc,
-    fun i j => m.e_mul_op B i j (hc i j), Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
+  rw [m.op_apply (A * B), m.op_apply A, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  -- Row i contributes (A i ᵥ* B) ⬝ᵥ m.e i. Row selection gives A i ⬝ᵥ (B *ᵥ m.e i).
+  simp only [Finset.sum_mul, mul_assoc, fun j => m.e_mul_op B i j (hc i j)]
+  exact dotProduct_assoc (A i) (m.e i) B
 
 variable [DecidableEq I]
 
 lemma op_diagonal (f : I → R) :
     m.op (diagonal f) = ∑ i, f i * m.e i i := by
-  simp [op_apply, diagonal_apply, ite_mul]
+  rw [op_apply]
+  exact Finset.sum_congr rfl fun i _ => diagonal_dotProduct f (m.e i) i
 
 @[simp]
 lemma op_scalar (x : R) :

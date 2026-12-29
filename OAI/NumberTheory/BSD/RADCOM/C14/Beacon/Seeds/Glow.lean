@@ -78,8 +78,6 @@ private lemma discrepancy (v : σ)
   simp only [ne_eq, label, wave]
   split_ifs <;> exact le_rfl
 
-variable [Coh.Book.Enc.Laws K]
-
 private lemma gauss_scale (e : K.Enc α') {r t : α' → Dig (H q)}
     (hr : Uniform r) (ht : Uniform t) {d b u : ℝ} (hu : 0 ≤ u)
     (hp : prob (fun x => r x ≠ t x) ≤ 4 * H q * d * b * u) :
@@ -94,7 +92,7 @@ private lemma gauss_scale (e : K.Enc α') {r t : α' → Dig (H q)}
   gcongr
 
 include hn hH in
-lemma glow (e : K.Enc (α × U)) (hd : 0 < d)
+lemma glow [Coh.Book.Enc.Laws K] (e : K.Enc (α × U)) (hd : 0 < d)
     {b : ℝ} (hb : 1 ≤ b) (hz : ∀ a i, |(z a i : ℝ)| ≤ b)
     (S : Set (Fin d → G)) (hk : ∀ g ∈ S, ∀ i, (2*n) • g i = 0) :
     p.Glows q e.box b S (fun g => s.profile e (wave l z g)) where

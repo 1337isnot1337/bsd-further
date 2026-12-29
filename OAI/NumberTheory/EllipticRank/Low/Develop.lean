@@ -47,7 +47,7 @@ theorem le_plate {Y : s.J → r.C.Zone (core a)} (hY : Legal Y) (j) :
     · subst i; rw [Pin.eval_act_single_self,mask,ite_eq_left le_rfl]
       exact hx
     · rw [Pin.eval_act_single_of_ne e]; simp
-  · rw [← HX.act_comp,Knobs.Coherent.codiag_single,HX.act_id]
+  · exact Pin.act_codiag_single j hx
 
 theorem positive {Y : s.J → r.C.Zone (core a)} (hY : Legal Y)
     {U : Film s.hall a} (e : Y = U.frame) (h : s.Rising U) :

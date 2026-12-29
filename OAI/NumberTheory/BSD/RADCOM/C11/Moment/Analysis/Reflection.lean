@@ -17,6 +17,10 @@ open scoped Topology
 
 variable {B : Blocks} {v : Dims B} {α : Type} [MeasurableSpace α] {T : Trial v α}
 
+/-- Total feedback rate after paying both probes. -/
+def rate (T : Trial v α) :=
+  2 * (T.η / (1 + T.η))
+
 namespace Valid
 variable (h : T.Valid)
 
@@ -77,6 +81,9 @@ private lemma reserve_pays (t : ℝ) (ht : 0 ≤ t) :
     rw [neg_sub_comm]
     exact hf _
 
+def budget (E : Euler v) :=
+  (1 - T.η)⁻¹ * (h.reserve.ms / 2) - T.η / (1 + T.η) * (E T.p.sq T.q.sq + E T.q.sq T.p.sq)
+
 end Valid
 
 /-- Fixed-scale limit degree and payments. -/
@@ -128,67 +135,53 @@ private lemma call {t : ℝ} (lo : -R ≤ t) (hi : t ≤ R) :
   linarith only [hu, hw, ca, mul_le_mul_of_nonneg_right lo (len_nonneg u),
     mul_le_mul_of_nonneg_right hi (g.colen w)]
 
-/-- Put transfer at `b`, tested at the same competitor. The two omitted
-pieces cost at most the reflected fee at `q`. -/
-private lemma putTransfer {t : ℝ} (lo : 0 ≤ t) (hi : t ≤ R)
-    {x} (hx : D.Reg x) :
-    T.b.dot (D.deg x) - t * (T.rank - len x) ≤
-      (h.law T.b).put (-t) + T.η * (D.test T.q.sq).slope.fee (R-t) := by
-  obtain ⟨u,w,ru,rw,hu,hw,_,cb⟩ := g.fixed x hx
-  specialize cb (-t)
-  rw [map_sub, map_sub] at cb
-  have base :
-      T.b.dot (D.deg x) - t * (T.rank - len x) ≤
-        (h.law T.b).put (-t)
-          + (T.b.dot (D.deg u) + t * len u)
-          + (T.b.dot (D.deg w) - t * (T.rank - len w)) := by
-    linarith only [cb, h.parity T.b (-t)]
-  apply le_trans base
+/-- Lower the strike of the tilted test to `(1-η)t`. The collar then has
+at least `ηt` left on *both* omitted pieces, so both probe fees can
+be evaluated at `t`, independently of the outer radius. -/
+private lemma put {t : ℝ} (lo : 0 ≤ t) (hi : t ≤ R) :
+    (D.test T.a).slope.put (-t) ≤
+      (h.law T.b).put (-((1 - T.η) * t)) +
+        T.η / (1 + T.η) * ((D.test T.p.sq).slope.fee t + (D.test T.q.sq).slope.fee t) := by
+  rw [g.put_le h.pd.nonneg]
+  intro x hx
+  obtain ⟨u, w, ru, rw, hu, hw, _, cb⟩ := g.fixed x hx
+  let s := (1 - T.η) * t
+  specialize cb (-s)
+  have parity := h.parity T.b (-s)
   have beam (V) : T.b.dot V = T.a.dot V + T.η * T.q.sq.dot V := by
     simp only [Trial.b, Trial.a, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
       smul_eq_mul, add_mul, one_mul, add_assoc]
-  have slide : T.η * (R-t) ≤ R-t :=
-    mul_le_of_le_one_left (sub_nonneg.mpr hi) (h.small.trans (by norm_num))
-  rw [add_assoc, SLaw.fee, mul_add]
-  refine add_le_add le_rfl (add_le_add ?_ ?_)
-  · refine le_trans ?_ <| mul_le_mul_of_nonneg_left
-      ((g.call_le T.q.sq_nonneg).mp le_rfl u ru) h.pos.le
-    rw [beam]
-    linarith only [hu, mul_le_mul_of_nonneg_right slide (len_nonneg u)]
-  · refine le_trans ?_ <| mul_le_mul_of_nonneg_left
-      ((g.put_le T.q.sq_nonneg).mp le_rfl w rw) h.pos.le
-    rw [beam]
-    linarith only [hw, mul_le_mul_of_nonneg_right slide (g.colen w), mul_nonneg lo (g.colen w)]
-
-private lemma put {t : ℝ} (lo : 0 ≤ t) (hi : t ≤ R) :
-    (D.test T.a).slope.put (-t) ≤
-      (h.law T.b).put (-t) +
-        T.η * ((D.test T.p.sq).slope.fee t + (D.test T.q.sq).slope.fee (R-t)) := by
-  rw [g.put_le h.pd.nonneg]
-  intro x hx
-  rcases le_total (T.a.dot (D.deg x) - t * (T.rank - len x)) 0 with hbad|hgood
-  · exact hbad.trans <| add_nonneg (SLaw.put_nonneg ..)
-      (mul_nonneg h.pos.le (add_nonneg (SLaw.fee_nonneg ..) (SLaw.fee_nonneg ..)))
-  calc
-    _ ≤ (1+T.η) * (T.a.dot (D.deg x) - t * (T.rank - len x)) :=
-      le_mul_of_one_le_left hgood (by linarith only [h.pos])
-    _ = (T.b.dot (D.deg x) - t * (T.rank - len x)) +
-        T.η * (T.p.sq.dot (D.deg x) - t * (T.rank - len x)) := by
-      simp only [Trial.a, Trial.b, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-        smul_eq_mul]
-      ring
-    _ ≤ _ := by
-      rw [mul_add, add_comm (_ * _) (_ * _), ← add_assoc]
-      exact add_le_add (g.putTransfer h lo hi hx) (mul_le_mul_of_nonneg_left
-        ((g.put_le T.p.sq_nonneg).mp (le_add_of_nonneg_left (SLaw.call_nonneg ..)) x hx) h.pos.le)
+  rw [map_sub, map_sub, beam, beam, beam] at cb
+  have split : T.a.dot (D.deg x) = T.p.sq.dot (D.deg x) + T.q.sq.dot (D.deg x) := by
+    rw [Trial.a, map_add, LinearMap.add_apply]
+  -- Charge x to the p-put and u, w to the two sides of the q-fee.
+  have pay := add_le_add
+    ((g.put_le T.p.sq_nonneg (t := t)).mp
+      (le_add_of_nonneg_left ((D.test T.p.sq).slope.call_nonneg t)) x hx)
+    (add_le_add ((g.call_le T.q.sq_nonneg (t := t)).mp le_rfl u ru)
+      ((g.put_le T.q.sq_nonneg (t := t)).mp le_rfl w rw))
+  have hs : 0 ≤ s := mul_nonneg (sub_nonneg.mpr h.small.le) lo
+  -- Apply the collar at t, then use (1 + η)a = b + η p².
+  have left := hu.trans (mul_le_mul_of_nonneg_right (neg_le_neg hi) (len_nonneg u))
+  have right := hw.trans (mul_le_mul_of_nonneg_right (neg_le_neg hi) (g.colen w))
+  apply le_of_mul_le_mul_left _ (add_pos zero_lt_one h.pos)
+  rw [mul_add, ← mul_assoc, mul_div_cancel₀ _ (add_pos zero_lt_one h.pos).ne']
+  unfold SLaw.fee
+  dsimp only [s] at hs cb parity
+  linarith only [left, right, cb, parity, congrArg (T.η * ·) split,
+    mul_le_mul_of_nonneg_left pay h.pos.le,
+    mul_nonneg hs (g.colen w), mul_nonneg (mul_nonneg h.pos.le lo) (g.colen x),
+    mul_nonneg h.pos.le ((h.law T.b).put_nonneg (-((1 - T.η) * t)))]
 
 private lemma coarse_fee {t : ℝ} (lo : 0 ≤ t) (hi : t ≤ R) :
-    (D.test T.a).slope.fee t ≤ h.reserve.fee t +
-      T.η * ((D.test T.p.sq).slope.fee t + (D.test T.q.sq).slope.fee (R-t)) := by
-  refine le_trans (add_le_add
-    (g.call h ((neg_nonpos.mpr g.scale).trans lo) hi) (g.put h lo hi)) ?_
+    (D.test T.a).slope.fee t ≤ h.reserve.fee ((1 - T.η) * t) +
+      T.η / (1 + T.η) * ((D.test T.p.sq).slope.fee t + (D.test T.q.sq).slope.fee t) := by
+  have le : (1 - T.η) * t ≤ t := mul_le_of_le_one_left lo (sub_le_self _ h.pos.le)
+  have cmp := (g.call h ((neg_nonpos.mpr g.scale).trans lo) hi).trans
+    ((h.law T.a).call_antitone le)
+  refine le_trans (add_le_add cmp (g.put h lo hi)) ?_
   rw [← add_assoc]
-  exact add_le_add (h.reserve_pays t lo) le_rfl
+  exact add_le_add (h.reserve_pays _ (mul_nonneg (sub_nonneg.mpr h.small.le) lo)) le_rfl
 
 /-- With zero mean, call dominance alone controls both halves. -/
 private lemma sharp_fee {t : ℝ} (lo : 0 ≤ t) (hi : t ≤ R) (hz : T.μ T.a = 0) :
@@ -203,20 +196,21 @@ private lemma sharp_fee {t : ℝ} (lo : 0 ≤ t) (hi : t ≤ R) (hz : T.μ T.a =
   linarith only [eq, cmp]
 
 omit g in
-private lemma integrate_reflection {a c p q : SLaw} {η : ℝ} (hR : 0 ≤ R)
-    (heap : ∀ {t}, 0 ≤ t → t ≤ R → a.fee t ≤ c.fee t + η * (p.fee t + q.fee (R-t))) :
-    a.head R ≤ c.head R + η * (p.head R + q.head R) := by
+private lemma integrate {a c p q : SLaw} {r b : ℝ} (hR : 0 ≤ R) (hb : 0 < b)
+    (heap : ∀ {t}, 0 ≤ t → t ≤ R → a.fee t ≤ c.fee (b * t) + r * (p.fee t + q.fee t)) :
+    a.head R ≤ b⁻¹ * c.head (b * R) + r * (p.head R + q.head R) := by
   have hp := p.fee_continuous.intervalIntegrable 0 R (μ := volume)
-  have hq : IntervalIntegrable (fun t => q.fee (R-t)) volume 0 R :=
-    (q.fee_continuous.comp (continuous_const.sub continuous_id')).intervalIntegrable 0 R
-  have hpq := (hp.add hq).const_mul η
-  have hc := c.fee_continuous.intervalIntegrable 0 R (μ := volume)
+  have hq := q.fee_continuous.intervalIntegrable 0 R (μ := volume)
+  have hpq := (hp.add hq).const_mul r
+  have hc : IntervalIntegrable (fun t => c.fee (b * t)) volume 0 R :=
+    (c.fee_continuous.comp (continuous_const.mul continuous_id')).intervalIntegrable 0 R
   have hi := intervalIntegral.integral_mono_on hR
     (a.fee_continuous.intervalIntegrable ..) (hc.add hpq) (fun _ ht => heap ht.1 ht.2)
   rw [intervalIntegral.integral_add hc hpq, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_add hp hq, intervalIntegral.integral_comp_sub_left,
-    sub_zero, sub_self] at hi
-  simp only [intervalIntegral.integral_of_le hR] at hi
+    intervalIntegral.integral_add hp hq, intervalIntegral.integral_comp_mul_left _ hb.ne',
+    mul_zero, smul_eq_mul] at hi
+  simp only [intervalIntegral.integral_of_le hR, intervalIntegral.integral_of_le (mul_nonneg hb.le hR)]
+    at hi
   exact hi
 
 theorem sharp (hz : T.μ T.a = 0) (sq : (h.law T.a).Square)
@@ -229,18 +223,20 @@ theorem sharp (hz : T.μ T.a = 0) (sq : (h.law T.a).Square)
 
 /-- A budget independent of site and scale, using both EI payments simultaneously. -/
 theorem coarse
-    : (D.test T.a).slope.head R - 2 * T.η * (D.test T.a).s
-      ≤ h.reserve.ms / 2 - T.η * (E T.p.sq T.q.sq + E T.q.sq T.p.sq) := by
-  have ref := integrate_reflection g.scale (g.coarse_fee h)
+    : (D.test T.a).slope.head R - T.rate * (D.test T.a).s ≤ h.budget E := by
+  unfold Trial.rate Valid.budget
+  have hb := sub_pos.mpr h.small
+  have ref := integrate g.scale hb (g.coarse_fee h)
   have head (p : Probe v) : (D.test p.sq).slope.head R ≤ (D.test p.sq).s := by
     have fin := g.growth.test p.sq_nonneg
     simpa [fin.slope_ms] using fin.slope_square.head_le R
-  have paid :=
-    ref.trans (add_le_add (h.square_reserve.head_le R)
+  have reserve := mul_le_mul_of_nonneg_left (h.square_reserve.head_le ((1 - T.η) * R))
+    (inv_nonneg.mpr hb.le)
+  have paid := ref.trans (add_le_add reserve
       (mul_le_mul_of_nonneg_left
         (add_le_add ((head T.p).trans (le_sub_iff_add_le.mpr g.pay_p))
           ((head T.q).trans (le_sub_iff_add_le.mpr g.pay_q)))
-        h.pos.le))
+        (div_nonneg h.pos.le (add_pos zero_lt_one h.pos).le)))
   linarith only [paid]
 
 end Site

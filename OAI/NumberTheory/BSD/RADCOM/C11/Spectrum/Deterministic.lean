@@ -37,39 +37,34 @@ private lemma rigidity (g : BVec → BVec → ℝ) (nn : ∀ p z, 0 ≤ g p z)
     (vanish : ∀ p z, IsCoprime (p 0) (p 1) → p ⬝ᵥ z = 0 → g p z = 0) :
     ∀ p z, IsCoprime (p 0) (p 1) → p ⬝ᵥ z = 1 →
       g p z = g fstDir fstDir := by
-  have coord (p : BVec) : p = p 0 • fstDir + p 1 • sndDir := by
-    ext i; fin_cases i <;> simp
-  have trans (p z v : BVec) (hp : IsCoprime (p 0) (p 1))
-      (hz : p ⬝ᵥ z = 1) :
-      ((p ⬝ᵥ v : ℤ) : ℝ)^2 * g p z = g p v := by
-    rw [← smul_eq_mul, ← (right p).zsmul]
-    refine (right p).eq_of_sub_null (nn p) (vanish _ _ hp ?_)
-    rw [dotProduct_sub, dotProduct_smul, hz, smul_eq_mul, mul_one, sub_self]
-  have bridge (p z v w : BVec) (hp : IsCoprime (p 0) (p 1))
-      (hz : p ⬝ᵥ z = 1) (ne : p ⬝ᵥ v ≠ 0) (null : g w v = 0)
-      (basis : p = (p ⬝ᵥ v) • v + (p ⬝ᵥ w) • w) :
-      g p z = g v v := by
-    apply mul_left_cancel₀ (pow_ne_zero 2 (Int.cast_ne_zero (α := ℝ) |>.mpr ne))
-    rw [trans p z v hp hz]
-    conv_lhs => rw [basis]
-    have lg := left v
-    have nul : g ((p ⬝ᵥ w) • w) v = 0 :=
-      (lg.zsmul _ _).trans (by simp [null])
-    exact (lg.add_null (fun u => nn u _) nul _).trans (lg.zsmul _ _)
-  have fst (p z : BVec) (hp : IsCoprime (p 0) (p 1)) (hz : p ⬝ᵥ z = 1)
-      (ne : p 0 ≠ 0) : g p z = g fstDir fstDir :=
-    bridge p z fstDir sndDir hp hz (by simpa)
-      (vanish _ _ ⟨0,1,by simp⟩ (by simp)) (by simpa using coord p)
-  have snd (p z : BVec) (hp : IsCoprime (p 0) (p 1)) (hz : p ⬝ᵥ z = 1)
-      (ne : p 1 ≠ 0) : g p z = g sndDir sndDir :=
-    bridge p z sndDir fstDir hp hz (by simpa)
-      (vanish _ _ ⟨1,0,by simp⟩ (by simp)) (by rw [add_comm]; simpa using coord p)
   intro p z hp hz
-  by_cases h : p 0 = 0
-  · have h' : p 1 ≠ 0 := by intro h'; simp [h,h'] at hz
-    rw [snd _ _ hp hz h', ← snd bothDir fstDir ⟨1,0,by simp⟩ (by simp) (by simp)]
-    exact fst _ _ ⟨1,0,by simp⟩ (by simp) (by simp)
-  · exact fst _ _ hp hz h
+  -- Compare both forms at a direction v with first coordinate one.
+  obtain ⟨v, hv, ne⟩ : ∃ v : BVec, v 0 = 1 ∧ p ⬝ᵥ v ≠ 0 := by
+    by_cases h : p 0 = 0
+    · have h₁ := hp.ne_zero_or_ne_zero.resolve_left (not_not.mpr h)
+      exact ⟨bothDir, rfl, by simp [h, h₁]⟩
+    · exact ⟨fstDir, rfl, by simpa using h⟩
+  have base : g fstDir v = g fstDir fstDir := by
+    apply (right fstDir).eq_of_sub_null (nn fstDir)
+    exact vanish _ _ BiDir.std.primitive_p (by simp [hv])
+  apply mul_left_cancel₀ (pow_ne_zero 2 ((Int.cast_ne_zero (α := ℝ)).mpr ne))
+  calc
+    _ = g p v := by
+      rw [← smul_eq_mul, ← (right p).zsmul]
+      refine (right p).eq_of_sub_null (nn p) (vanish _ _ hp ?_)
+      rw [dotProduct_sub, dotProduct_smul, hz, smul_eq_mul, mul_one, sub_self]
+    _ = g ((p ⬝ᵥ v) • fstDir) v := by
+      -- The difference is a multiple of the primitive normal to v.
+      have diff : p - (p ⬝ᵥ v) • fstDir = p 1 • perp v := by
+        ext i
+        fin_cases i <;> simp [hv]
+      have orth := vanish (perp v) v ⟨0, 1, by simp [hv]⟩ (perp_dot_self v)
+      apply (left v).eq_of_sub_null (fun u => nn u v)
+      rw [diff]
+      exact ((left v).zsmul _ _).trans (by simp [orth])
+    _ = _ := by
+      rw [← base]
+      exact (left v).zsmul _ _
 
 end
 

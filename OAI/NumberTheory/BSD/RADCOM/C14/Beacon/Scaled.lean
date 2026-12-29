@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Pad.Basic
+public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Encode
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Rounding
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Size
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Scales
@@ -73,7 +74,7 @@ variable {K : W.Book} {α γ α' γ' : Type}
 def scaled (e : K.Enc α) (q : Param) (r : α → γ) : W.G.Back.NFlag :=
   (β q)⁻¹ • e.read r
 
-variable [Laws K] (e : K.Enc α) (e' : K.Enc α') (q : Param)
+variable (e : K.Enc α) (e' : K.Enc α') (q : Param)
   {r : α → γ} {s : α → γ'} {r' : α' → γ'}
 
 @[wt] lemma host_scaled (r : α → γ) :
@@ -83,7 +84,7 @@ lemma mean_scaled (hr : Uniform r) :
     (e.scaled q r).mean = 0 := by
   rw [scaled, NFlag.mean_smul (inv_nonneg.mpr (β_pos q).le), e.mean_read hr, mul_zero]
 
-lemma freeF_scaled (hr : Uniform r) :
+lemma freeF_scaled [Laws K] (hr : Uniform r) :
     W.FreeF e.box (e.scaled q r) where
   host := e.host_scaled q r
   free t := by
@@ -120,7 +121,7 @@ lemma act_scaled (g : α ≃ α') (hr : Uniform r') :
   have i : (W.Harr (e.arrow e' g)).Iso := by wt
   rw [scaled, scaled, i.push.smul (by wt), e.act_read _ g hr]
 
-lemma scaled_prod (hr : Uniform r) (hr' : Uniform r') :
+lemma scaled_prod [Laws K] (hr : Uniform r) (hr' : Uniform r') :
     (e.prod e').scaled q (fun z => (r z.1, r' z.2)) =
       e.scaled q r * e'.scaled q r' := by
   rw [scaled, e.read_prod _ hr hr', NFlag.smul_mul]
@@ -131,11 +132,11 @@ lemma scaled_joint (hrs : Uniform (fun a => (r a, s a))) :
   rw [scaled, e.read_joint hrs, NFlag.smul_add _ (by wt)]
   rfl
 
-lemma scaled_fst (hr : Uniform r) :
+lemma scaled_fst [Laws K] (hr : Uniform r) :
     (e.prod e').scaled q (fun z => r z.1) = (e.scaled q r).rr (W.H e'.box) := by
   rw [scaled, e.read_fst _ hr, scaled, (NFlag.push_rr _ _).smul rfl]
 
-lemma scaled_snd (hr : Uniform r') :
+lemma scaled_snd [Laws K] (hr : Uniform r') :
     (e.prod e').scaled q (fun z => r' z.2) = (e'.scaled q r').ll (W.H e.box) := by
   rw [scaled, e.read_snd _ hr, scaled, (NFlag.push_ll _ _).smul rfl]
 
@@ -148,13 +149,14 @@ lemma scaled_subsingleton [Subsingleton γ] (r : α → γ) :
   rw [scaled, e.read_subsingleton, NFlag.smul_anchor _ (inv_nonneg.mpr (β_pos q).le), mul_zero]
 
 lemma box_rk_pos : 0 < (W.H e.box).rk := by
-  rw [rk_H]; exact e.register.pos
+  rw [rk_H, e.rank]
+  exact zero_lt_one
 
 lemma scaled_pos (r : α → γ) :
     0 < (e.scaled q r).host.rk := by
   rw [host_scaled]; exact e.box_rk_pos
 
-lemma compl_scaled (hr : Uniform r) :
+lemma compl_scaled [Laws K] (hr : Uniform r) :
     ∃ Y : ℝ → W.G.Back.Cut, Monotone Y ∧ ∀ t, W.Free e.box (Y t) ∧
       Disjoint ((e.scaled q r).cut t) (Y t) ∧
       (e.scaled q r).cut t ⊔ Y t = (W.H e.box).full := by
