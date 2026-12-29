@@ -18,24 +18,9 @@ namespace Reduction
 variable
   {R F K : Type} [CommRing R] [CommRing F] [CommRing K] [IsDomain K] (emb : R →+* F) (red : R →+* K)
 
-private lemma shadow {α : Type} (n d : α → R) (x : α → F)
-    (hx : ∀ i, emb (d i) * x i = emb (n i))
-    (N D : K) (hD : D ≠ 0) (hn : ∀ i, red (n i) = N) (hd : ∀ i, red (d i) = D)
-    (s : Finset α) :
-    ∃ u v : R, red v ≠ 0 ∧
-      emb v * ∑ i ∈ s, x i = emb u ∧ D * red u = red v * (s.card*N) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨0,1,by simp, by simp, by simp⟩
-  | @insert i s hi ih =>
-    obtain ⟨u,v,nz,e,h⟩ := ih
-    refine ⟨v*n i + d i*u,d i*v,by rw [map_mul,hd]; exact mul_ne_zero hD nz,?_,?_⟩
-    · rw [map_mul,map_add,map_mul,map_mul, Finset.sum_insert hi, ← hx, ← e]
-      ring
-    · rw [map_add,map_mul,map_mul,map_mul,hd,hn,Finset.card_insert_of_notMem hi,Nat.cast_add,
-        Nat.cast_one]
-      linear_combination D * h
-
+/-- Clear all the denominators at once. Each summand in the numerator
+reduces to the same product, so the trace vanishes when the cardinality
+of the index set is zero in the target ring. -/
 private lemma compare {α : Type} (inj : Function.Injective emb)
     (n d : α → R) (x : α → F)
     (hx : ∀ i, emb (d i) * x i = emb (n i))
@@ -45,8 +30,24 @@ private lemma compare {α : Type} (inj : Function.Injective emb)
     (hb : emb p * b = emb m) (hc : emb q * c = emb l)
     (sum : a*b = c + ∑ i ∈ s, x i) :
     a*red m*red q = red l*red p := by
-  obtain ⟨u,v,nz,e,h⟩ := shadow emb red n d x hx N D hD hn hd s
-  have zero : red u = 0 := by simpa [hs,hD] using h
+  classical
+  let v := ∏ i ∈ s, d i
+  let u := ∑ i ∈ s, (∏ j ∈ s.erase i, d j) * n i
+  have e : emb v * ∑ i ∈ s, x i = emb u := by
+    unfold v u
+    rw [Finset.mul_sum, map_sum]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [← Finset.prod_erase_mul s d hi, map_mul, mul_assoc, hx, map_mul]
+  have nz : red v ≠ 0 := by
+    simpa [v, map_prod, hd] using pow_ne_zero s.card hD
+  have zero : red u = 0 := by
+    unfold u
+    rw [map_sum]
+    calc
+      _ = ∑ _i ∈ s, D ^ (s.card - 1) * N := by
+        refine Finset.sum_congr rfl fun i hi => ?_
+        simp [map_prod, hd, hn, Finset.card_erase_of_mem hi]
+      _ = 0 := by rw [Finset.sum_const, nsmul_eq_mul, hs, zero_mul]
   have eq : v*(a*m*q) = v*(l*p) + u*p*q := by
     apply inj
     simp only [map_add,map_mul,map_intCast, ← hb, ← hc, ← e]
@@ -61,19 +62,13 @@ private lemma residue (l : ℕ) [Fact l.Prime] :
       Nonempty (integralClosure ℤ ℂ →+* K) := by
   let p := RingHom.ker (Int.castRingHom (ZMod l))
   have : p.IsPrime := RingHom.ker_isPrime _
-  obtain ⟨q,hq,e⟩ := Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain
-    (S := integralClosure ℤ ℂ) p (by
-      rw [(RingHom.injective_iff_ker_eq_bot _).mp (FaithfulSMul.algebraMap_injective ℤ (integralClosure ℤ ℂ))]
-      exact bot_le)
-  refine ⟨(integralClosure ℤ ℂ ⧸ q), inferInstance,inferInstance,⟨fun n => ?_⟩,
-    ⟨Ideal.Quotient.mk _⟩⟩
-  rw [← map_natCast (Ideal.Quotient.mk q), Ideal.Quotient.eq_zero_iff_mem,
-    ← map_natCast (algebraMap ℤ (integralClosure ℤ ℂ)),
-    ← Ideal.mem_comap]
-  change (n : ℤ) ∈ q.under ℤ ↔ l ∣ n
-  rw [e]
-  change (Int.castRingHom (ZMod l)) _ = 0 ↔ _
-  simp [CharP.cast_eq_zero_iff _ l]
+  let q := Classical.arbitrary (p.primesOver (integralClosure ℤ ℂ))
+  refine ⟨integralClosure ℤ ℂ ⧸ q.val, inferInstance, inferInstance,
+    (CharP.charP_iff_prime_eq_zero (Fact.out : l.Prime)).mpr ?_, ⟨Ideal.Quotient.mk _⟩⟩
+  rw [← map_natCast (Ideal.Quotient.mk q.val), Ideal.Quotient.eq_zero_iff_mem,
+    ← map_natCast (algebraMap ℤ (integralClosure ℤ ℂ)), ← Ideal.mem_of_liesOver q.val p]
+  change Int.castRingHom (ZMod l) (l : ℤ) = 0
+  simp
 
 private def plunge (R : Type) [CommRing R] : ZSer →+* PowerSeries R := map (Int.castRingHom R)
 
@@ -115,14 +110,12 @@ private lemma cross_orders {l r s : ℕ} (hl : 1 < l)
   have oa : order (a:PowerSeries K) = ↑(0:ℕ) :=
     order_eq_nat.mpr (by simp [ha])
   rw [oa,Nat.cast_zero,zero_add, ← Nat.cast_add] at e
-  have b := (ENat.natCast_inj.mp e)
-  have pos : (l:ℤ) < l^2 := by exact_mod_cast (show l < l^2 by nlinarith)
-  have t : (r:ℤ) = s := by
-    have b' := congrArg (Nat.cast (R := ℤ)) b
-    push_cast at b'
-    apply mul_left_cancel₀ (sub_pos.mpr pos).ne'
-    linear_combination -b'
-  exact_mod_cast t
+  -- The two sides have orders l*r + l²*s and l²*r + l*s.
+  have b := ENat.natCast_inj.mp e
+  have lt : l < l ^ 2 := by nlinarith
+  apply Nat.eq_of_mul_eq_mul_left (Nat.sub_pos_of_lt lt)
+  rw [Nat.sub_mul, Nat.sub_mul]
+  omega
 
 /--
 A series fraction `n/d` satisfying the vertically differentiated
