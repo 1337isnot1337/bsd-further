@@ -64,7 +64,7 @@ def debt (p : P) : ℝ :=
 theorem debt_nonneg (p : P) : 0 ≤ debt L y p := sum_nonneg fun _ _ => by positivity
 
 theorem debt_expect (p : P) : (𝔼 y, debt L y p) ≤ 1/16 := by
-  have b : 1 ≤ bits n := (Nat.one_le_pow 36 10 (by decide)).trans (L.large.trans L.bits_ge)
+  have b : 1 ≤ bits n := (Nat.one_le_pow 93 2 (by decide)).trans (L.large.trans L.bits_ge)
   unfold debt; rw [expect_sum_comm]
   apply le_trans (b := ∑ _z ∈ choices L p, (2 : ℝ)^bits n * (3/4)^(64*bits n))
   · refine sum_le_sum fun z hz => ?_
