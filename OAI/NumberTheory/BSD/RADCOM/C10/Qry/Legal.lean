@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Geo
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
+import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
@@ -18,6 +19,21 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Filter Topology
 
 variable {I I' : Type} [Finite I] [Finite I']
+
+/-- Swap PD blocks. -/
+lemma pd_swap {A : HMat I} {M : QMat I I'} {B : HMat I'}
+    (h : (A.block M B).PosDef) : (B.block M.adj A).PosDef := by
+  have := h.select (Equiv.sumComm I' I).injective
+  rwa [show (A.block M B).select (Equiv.sumComm I' I) = B.block M.adj A by hblock] at this
+
+/-- PD criterion in both directions, packaged as equivalence. -/
+lemma pd_dual (A : HMat I) (M : QMat I I') (B : HMat I') :
+    A.PosDef ∧ (B - A⁻¹.pull M).PosDef ↔
+      B.PosDef ∧ (A - B⁻¹.pull M.adj).PosDef := by
+  change (A.PosDef ∧ (A.schur M B).PosDef) ↔
+      (B.PosDef ∧ (B.schur M.adj A).PosDef)
+  rw [← HMat.posDef_block_iff, ← HMat.posDef_block_iff]
+  exact ⟨pd_swap, fun h => by simpa using pd_swap h⟩
 
 namespace Pins
 
@@ -44,60 +60,73 @@ theorem isOpen_legal (P : Pins I) : IsOpen { X | P.Legal X } :=
   change 1 - (0 : QMat I Empty).cov = 1
   apply HMat.ext; simp only [qmat_simp]
 
+private lemma inv_one (ι : Type) [Finite ι] : (1 : HMat ι)⁻¹ = 1 :=
+  HMat.ext (QMat.inv_eq_of_mul_eq_one (QMat.one_mul _))
+
+private lemma select_one (f : I ↪ I') : (1 : HMat I').select f = 1 := by
+  apply HMat.ext
+  simp only [qmat_simp, QMat.select_mul_adj f.injective]
+
+variable (R : Pins I)
+
+/-- Positivity after removing a precision contribution. -/
+lemma precision_sub_iff {A : HMat I} :
+    (A - R.mat.cov).PosDef ↔ A.PosDef ∧ (R.res A⁻¹).PosDef := by
+  rw [res, pd_dual, and_iff_right HMat.posDef_one, inv_one, HMat.pull_adj, HMat.one_push]
+
+lemma after_eq (h : X.PosDef) (hR : (R.res X).PosDef) :
+    R.after X = X + (R.res X)⁻¹.push (X.mat * R.mat) := by
+  have hS : IsUnit (1 + (-1 : ℝ) • X⁻¹⁻¹.pull R.mat).mat := by
+    simpa only [h.inv_inv, neg_one_smul, ← sub_eq_add_neg, res] using hR.isUnit
+  simpa only [after, res, h.inv_inv, neg_one_smul, ← sub_eq_add_neg, sub_neg_eq_add] using
+    HMat.inv_add_cov_smul X⁻¹ R.mat (-1) h.inv.isUnit hS
+
+variable (f : I ↪ I')
+
+omit [Finite I'] in
+lemma pull_map (X' : HMat I') :
+    X'.pull (R.map f).mat = (X'.select f).pull R.mat := by
+  change X'.pull ((QMat.select f).adj * R.mat) = _
+  rw [HMat.pull_mul, HMat.pull_adj]
+  rfl
+
+omit [Finite I'] in
+lemma res_map (X' : HMat I') : (R.map f).res X' = R.res (X'.select f) := by
+  rw [res, res, R.pull_map]
+
+-- The residual at the identity lives on the pins, so adding empty anchors
+-- preserves it. The floor is the corresponding update of the identity.
+private lemma base_pos_iff_res (P : Pins I) : P.base.PosDef ↔ (P.res 1).PosDef := by
+  rw [base, precision_sub_iff, inv_one, and_iff_right HMat.posDef_one]
+
+private lemma floor_eq (P : Pins I) (h : P.base.PosDef) :
+    P.floor = 1 + (P.res 1)⁻¹.push P.mat := by
+  simpa only [after, inv_one, HMat.mat_one, QMat.one_mul, floor, base] using
+    P.after_eq HMat.posDef_one ((base_pos_iff_res P).mp h)
+
+omit [Finite I'] in
+private lemma select_pull (A : HMat I) (f : I ↪ I') :
+    (A.pull (QMat.select f)).select f = A := by
+  change (A.pull _).push (QMat.select f) = A
+  rw [← HMat.pull_adj, ← HMat.pull_mul, QMat.select_mul_adj f.injective, HMat.pull_one]
+
 lemma base_map_select (P : Pins I) (f : I ↪ I') :
     (P.map f).base.select f = P.base := by
-  rw [base, base]
-  change (1 - ((QMat.select f).adj * P.mat).cov).select f = _
-  apply HMat.ext
-  simp only [qmat_simp, QMat.mul_assoc, QMat.select_mul_adj f.injective,
-    QMat.mul_assoc_of_eq (QMat.select_mul_adj f.injective)]
-
-private lemma map_mul_inv (P : Pins I) (f : I ↪ I') (h : P.base.PosDef) :
-    (P.map f).base.mat * (1 + (P.floor - 1).pull (QMat.select f)).mat = 1 := by
-  have hu : (1 - P.mat.cov).mat * P.floor.mat = 1 := h.mul_inv
-  have hu' : P.floor.mat - P.mat * (P.mat.adj * P.floor.mat) = 1 := by
-    simpa [qmat_simp, QMat.mul_assoc] using hu
-  change (1 - ((QMat.select f).adj * P.mat).cov).mat * _ = _
-  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (QMat.select_mul_adj f.injective)]
-  have hsub : (QMat.select f).adj * (P.floor.mat * QMat.select f) -
-      (QMat.select f).adj * (P.mat * (P.mat.adj * (P.floor.mat * QMat.select f))) =
-      (QMat.select f).adj * QMat.select f := by
-    have := congrArg (fun M => (QMat.select f).adj * (M * QMat.select f)) hu'
-    simpa [qmat_simp, QMat.mul_assoc] using this
-  calc _ = 1 + ((QMat.select f).adj * (P.floor.mat * QMat.select f) -
-        (QMat.select f).adj * (P.mat * (P.mat.adj * (P.floor.mat * QMat.select f)))) -
-        (QMat.select f).adj * QMat.select f := by abel
-    _ = 1 := by rw [hsub, add_sub_cancel_right]
+  change (1 - ((QMat.select f).adj * P.mat).cov).select f = 1 - P.mat.cov
+  rw [HMat.sub_select, select_one, QMat.cov_mul, HMat.push_adj, select_pull]
 
 lemma base_map_pos (P : Pins I) (f : I ↪ I') (h : P.base.PosDef) : (P.map f).base.PosDef := by
-  rw [HMat.posDef_iff_nonneg_and_isUnit]
-  constructor
-  · let F := QMat.select f
-    have : (P.map f).base = P.base.pull F + (1 - F.adj * F).cov := by
-      change 1 - (F.adj * P.mat).cov = (1 - P.mat.cov).pull F + _
-      unfold F
-      apply HMat.ext
-      simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (QMat.select_mul_adj f.injective)]
-      abel
-    rw [this]
-    exact add_nonneg (HMat.pull_nonneg h.nonneg _) (QMat.cov_nonneg _)
-  · have h1 := map_mul_inv P f h
-    have h2 : (1 + (P.floor - 1).pull (QMat.select f)).mat * (P.map f).base.mat = 1 := by
-      have := congrArg QMat.adj h1
-      rwa [QMat.adj_mul, HMat.adj_mat, HMat.adj_mat, QMat.adj_one] at this
-    exact ⟨⟨_, _, h1, h2⟩, rfl⟩
+  rwa [base_pos_iff_res, res_map, select_one, ← base_pos_iff_res]
 
 lemma floor_map_formula (P : Pins I) (f : I ↪ I') (h : P.base.PosDef) :
-    (P.map f).floor = 1 + (P.floor - 1).pull (QMat.select f) :=
-  HMat.ext (QMat.inv_eq_of_mul_eq_one (map_mul_inv P f h))
+    (P.map f).floor = 1 + (P.floor - 1).pull (QMat.select f) := by
+  rw [floor_eq _ (P.base_map_pos f h), floor_eq _ h, res_map, select_one, add_sub_cancel_left]
+  change 1 + (P.res 1)⁻¹.push ((QMat.select f).adj * P.mat) = _
+  rw [HMat.push_mul, HMat.push_adj]
 
 lemma floor_map_select (P : Pins I) (f : I ↪ I') (h : P.base.PosDef) :
     (P.map f).floor.select f = P.floor := by
-  rw [floor_map_formula P f h]
-  apply HMat.ext
-  simp only [qmat_simp, QMat.mul_assoc, QMat.select_mul_adj f.injective,
-    QMat.mul_assoc_of_eq (QMat.select_mul_adj f.injective)]
-  abel
+  rw [floor_map_formula P f h, HMat.add_select, select_one, select_pull, add_sub_cancel]
 
 end Pins
 
@@ -135,8 +164,7 @@ theorem Pins.Legal.select (h : P'.Legal X') (e : PinEmb P P') :
     P.Legal (X'.select e.anc) := by
   rw [legal_iff]
   refine ⟨e.base_pos h.base_pos, (h.margin.select e.anc.injective).of_le ?_⟩
-  rw [show (X' - P'.floor).select e.anc = X'.select e.anc - P'.floor.select e.anc by
-    apply HMat.ext; simp only [qmat_simp]]
+  rw [HMat.sub_select]
   exact sub_le_sub_left (e.floor_le h.base_pos) _
 
 end OAI.NumberTheory.BSD.RADCOM.C10
