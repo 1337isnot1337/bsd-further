@@ -57,26 +57,12 @@ lemma measurableSet_seen (U : Obj X) : MeasurableSet (seen U) :=
   (show Measurable (fun ω : X → ℝ => ω (ind U)) by fun_prop)
     (measurableSet_singleton (1 : ℝ))
 
-/-- Joint scores at scale c (length units by default, c=1). -/
+/-- Cut events for the joint scores on a maximal flat at a nonnegative scale.
+The arithmetic and moment identities follow from these events in `TileScore`. -/
 structure ScoreLaw (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ := 1) : Prop where
+  maximal : MaxFlat S
   finite : IsFiniteMeasure μ
-  mass : μ.real univ = c * rate X
-  /- Moments and laws -/
-  lp {x} : x ∈ S → MemLp (fun ω => ω x) 2 μ
-  integral {x} : x ∈ S → (∫ ω, ω x ∂μ) = c * len x
-  integral_mul {x y} : x ∈ S → y ∈ S → (∫ ω, ω x * ω y ∂μ) = c * pair x y
-  map_eval {x} : x ∈ S → μ.map (fun ω => ω x) = ENNReal.ofReal c • displ 0 x
-  map_diff {x y} : x ∈ S → y ∈ S → μ.map (fun ω => ω y - ω x) = ENNReal.ofReal c • displ x y
-  /- Arithmetic -/
-  ae_zero : ∀ᵐ ω ∂μ, ω 0 = 0
-  ae_anchor (t) : ∀ᵐ ω ∂μ, ω (anchor t) = t
-  ae_inf {x y} : x ∈ S → y ∈ S → ∀ᵐ ω ∂μ, ω (x ⊓ y) = min (ω x) (ω y)
-  ae_sup {x y} : x ∈ S → y ∈ S → ∀ᵐ ω ∂μ, ω (x ⊔ y) = max (ω x) (ω y)
-  ae_shift {x} : x ∈ S → ∀ t, ∀ᵐ ω ∂μ, ω (shift x t) = ω x + t
-  ae_dil {x} : x ∈ S → ∀ {t : ℝ}, 0 ≤ t → ∀ᵐ ω ∂μ, ω (dil t x) = t * ω x
-  ae_cadd {x y} : x ∈ S → y ∈ S → ∀ᵐ ω ∂μ, ω (cadd x y) = ω x + ω y
-  ae_ind {U} : ind U ∈ S → ∀ᵐ ω ∂μ, ω (ind U) = 0 ∨ ω (ind U) = 1
-  /- Events -/
+  nonneg : 0 ≤ c
   measure_seen {U} : ind U ∈ S → μ.real (seen U) = c * len U
   seen_cut {x} : x ∈ S → ∀ t, seen (cut x t) =ᵐ[μ] {ω | t ≤ ω x}
   seen_bot : seen (⊥ : Obj X) =ᵐ[μ] (∅ : Set _)

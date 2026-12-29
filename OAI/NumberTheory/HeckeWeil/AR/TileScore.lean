@@ -7,12 +7,9 @@ public import Mathlib.MeasureTheory.Function.L2Space
 /-!
 # Recovering scores
 
-From the primitive event coupling `Tiles`, we get the full arithmetic:
-meet/join etc. interpreted pointwise (mod null), score laws by levels,
-thus also displacement laws by calls (which just use shift, lattice
-operations and length). Thus distances and pairings via scores.
-Work on the given maximal flat throughout, so its linearity applies
-directly to the error in pointwise addition.
+On a maximal flat, the cut events determine the arithmetic of scores almost
+everywhere. Integrating the resulting distributions gives the lengths and
+pairings. Linearity on the flat then forces the error in addition to vanish.
 -/
 
 @[expose] public section
@@ -22,11 +19,11 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 
-namespace Tiles
+namespace ScoreLaw
 
 variable
   {X : Type*} [Flags X]
-  {S : Set X} {μ : Measure (X → ℝ)} {c : ℝ} (h : Tiles S μ c)
+  {S : Set X} {μ : Measure (X → ℝ)} {c : ℝ} (h : ScoreLaw S μ c)
   {x y : X}
 include h
 
@@ -83,8 +80,8 @@ lemma ae_ind {U} (hu : ind U ∈ S) :
   filter_upwards [k] with ω hw
   split_ifs at hw <;> simp [hw]
 
-lemma total : μ.real univ = c * rate X := by
-  rw [← measureReal_congr h.seen_top, h.mass h.maximal.patch.top_mem, ← total_obj (X := X)]
+lemma mass : μ.real univ = c * rate X := by
+  rw [← measureReal_congr h.seen_top, h.measure_seen h.maximal.patch.top_mem, ← total_obj (X := X)]
   rfl
 
 lemma ae_inf (hx : x ∈ S) (hy : y ∈ S) :
@@ -105,7 +102,7 @@ lemma ae_sup (hx : x ∈ S) (hy : y ∈ S) :
   simp only [le_max_iff]
   exact (h.seen_cut hx t).union (h.seen_cut hy t)
 
-lemma map_eval (hx : x ∈ S) :
+private lemma map_eval_nnreal (hx : x ∈ S) :
     μ.map (fun ω => ω x) = c.toNNReal • displ 0 x := by
   have := h.finite
   apply Measure.ext_of_Ici
@@ -114,12 +111,15 @@ lemma map_eval (hx : x ∈ S) :
     measureReal_nnreal_smul_apply, Real.coe_toNNReal _ h.nonneg, tail_displ,
     map_measureReal_apply (measurable_pi_apply _) measurableSet_Ici]
   change ENNReal.ofReal (μ.real {ω | a ≤ ω x}) = _
-  rw [← measureReal_congr (h.seen_cut hx a), h.mass (h.maximal.cut_mem hx a)]
+  rw [← measureReal_congr (h.seen_cut hx a), h.measure_seen (h.maximal.cut_mem hx a)]
+
+lemma map_eval (hx : x ∈ S) :
+    μ.map (fun ω => ω x) = ENNReal.ofReal c • displ 0 x := h.map_eval_nnreal hx
 
 lemma lp (hx : x ∈ S) : MemLp (fun ω => ω x) 2 μ := by
   rw [memLp_two_iff_integrable_sq (measurable_pi_apply _).aestronglyMeasurable]
   have k : Integrable (fun t => t ^ 2) (μ.map (fun ω => ω x)) := by
-    rw [h.map_eval hx]
+    rw [h.map_eval_nnreal hx]
     exact (displ_sq ..).smul_measure_nnreal
   exact k.comp_measurable (measurable_pi_apply _)
 
@@ -127,13 +127,13 @@ lemma integrable (hx : x ∈ S) : Integrable (fun ω => ω x) μ := by
   have := h.finite
   exact (h.lp hx).integrable (by norm_num)
 
-lemma mean (hx : x ∈ S) : (∫ ω, ω x ∂μ) = c * len x := by
+lemma integral (hx : x ∈ S) : (∫ ω, ω x ∂μ) = c * len x := by
   have k := integral_map (μ := μ) (measurable_pi_apply x).aemeasurable
     (measurable_id'.aestronglyMeasurable)
-  rw [h.map_eval hx, integral_smul_nnreal_measure, displ_mean] at k
+  rw [h.map_eval_nnreal hx, integral_smul_nnreal_measure, displ_mean] at k
   simpa [NNReal.smul_def, h.nonneg] using k.symm
 
-lemma map_diff (hx : x ∈ S) (hy : y ∈ S) :
+private lemma map_diff_nnreal (hx : x ∈ S) (hy : y ∈ S) :
     μ.map (fun ω => ω y - ω x) = c.toNNReal • displ x y := by
   have := h.finite
   have k : Measurable (fun ω : X → ℝ => ω y - ω x) :=
@@ -145,19 +145,22 @@ lemma map_diff (hx : x ∈ S) (hy : y ∈ S) :
     NNReal.smul_def, Real.coe_toNNReal _ h.nonneg, smul_eq_mul, ← strike, displ_call]
   have hw := h.maximal.shift_mem hx s
   have hz := h.maximal.inf_mem hy hw
-  rw [call, gap_eq, mul_sub, ← h.mean hy, ← h.mean hz,
+  rw [call, gap_eq, mul_sub, ← h.integral hy, ← h.integral hz,
     ← integral_sub (h.integrable hy) (h.integrable hz)]
   apply integral_congr_ae
   filter_upwards [h.ae_inf hy hw, h.ae_shift hx s] with ω hi hs
   rw [hi, hs]
   grind
 
+lemma map_diff (hx : x ∈ S) (hy : y ∈ S) :
+    μ.map (fun ω => ω y - ω x) = ENNReal.ofReal c • displ x y := h.map_diff_nnreal hx hy
+
 lemma second (hx : x ∈ S) (hy : y ∈ S) :
     (∫ ω, (ω y - ω x) ^ 2 ∂μ) = c * dist x y ^ 2 := by
   have k : Measurable (fun ω : X → ℝ => ω y - ω x) := by fun_prop
   have g := integral_map (μ := μ) k.aemeasurable
     (measurable_id'.pow_const 2).aestronglyMeasurable
-  rw [h.map_diff hx hy, integral_smul_nnreal_measure, displ_area, area_bt] at g
+  rw [h.map_diff_nnreal hx hy, integral_smul_nnreal_measure, displ_area, area_bt] at g
   simpa [NNReal.smul_def, h.nonneg] using g.symm
 
 lemma sq (hx : x ∈ S) :
@@ -206,35 +209,12 @@ lemma ae_cadd (hx : x ∈ S) (hy : y ∈ S) :
     (.of_forall fun _ => sq_nonneg _) pf.integrable_sq).mp nz] with ω hw
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp hw)
 
-lemma law : ScoreLaw S μ c where
-  finite := h.finite
-  mass := h.total
-  lp := h.lp
-  integral := h.mean
-  integral_mul := h.integral_mul
-  map_eval := h.map_eval
-  map_diff := h.map_diff
-  ae_zero := h.ae_zero
-  ae_anchor := h.ae_anchor
-  ae_inf := h.ae_inf
-  ae_sup := h.ae_sup
-  ae_shift := h.ae_shift
-  ae_dil := h.ae_dil
-  ae_cadd := h.ae_cadd
-  seen_cut := h.seen_cut
-  seen_bot := h.seen_bot
-  seen_top := h.seen_top
-  ae_ind := h.ae_ind
-  measure_seen := h.mass
-  seen_inf := h.seen_inf
-  seen_sup := h.seen_sup
-
-end Tiles
+end ScoreLaw
 
 variable {X : Type*} [Flags X]
 
 lemma MaxFlat.law {S : Set X} (h : MaxFlat S) {c : ℝ} (hc : 0 ≤ c) : ∃ μ, ScoreLaw S μ c := by
   obtain ⟨ν, m⟩ := Stone.model h.patch hc
-  exact ⟨_, (m.tiles h).law⟩
+  exact ⟨_, m.tiles h⟩
 
 end OAI.NumberTheory.HeckeWeil.AR
