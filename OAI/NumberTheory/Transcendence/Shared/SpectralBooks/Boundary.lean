@@ -73,7 +73,7 @@ private theorem shell_det (f : ℕ → ℕ → ℤ) (diag : ∀ i, f i i = 1)
 
 private theorem delta_det (i j : Label H) :
     (minor δ i j).det = if i = j then 1 else 0 :=
-  shell_det δ (by simp [δ]) (fun h => if_neg h.ne') i j
+  shell_det δ (by simp [δ]) (fun h => ite_eq_right h.ne') i j
 
 variable {k : ℕ}
 
