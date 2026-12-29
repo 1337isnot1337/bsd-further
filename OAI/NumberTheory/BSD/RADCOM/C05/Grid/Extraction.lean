@@ -280,7 +280,9 @@ public theorem gridExtraction
   have enc := (layout hp).exists_chart scale
   rw [layout_axes] at enc
   obtain ⟨c, r⟩ := enc
-  apply GridSelection.extract hp hy c.balanced ε0 (fun S => S.bound (k.coord (p.axes 2)) / price)
+  let w := min price (ε / 2)
+  have hw : 0 < w := lt_min hp0 (half_pos ε0)
+  apply GridSelection.extract hp hy c.balanced (inv_pos.mpr hw)
   intro n hn
   obtain ⟨l, R, S, runs⟩ := levels n hn
   let : FreeUl l := FreeUl.of_nat runs.free
@@ -318,10 +320,6 @@ public theorem gridExtraction
   have high : ε ≤ (c.score i).eval (right y).grid 1 - price * cost y := by
     rw [c.eval]
     exact le
-  have cheap : cost y ≤ (c.score i).bound (k.coord (p.axes 2)) / price := by
-    rw [le_div_iff₀' hp0]
-    exact (sub_nonneg.mp (ε0.le.trans high)).trans
-      (le_trans (le_abs_self _) ((c.balanced i).abs_eval_le (cmp.right y).rat))
   exact ⟨
     i,
     cl.J.u y,
@@ -332,8 +330,12 @@ public theorem gridExtraction
       passes := fun ha => cl.passes_right runs ha y
       split := fun _ => runs.split ..
       good := fun ha => ok _ ha
-      score := le_trans high (sub_le_self _ (mul_nonneg hp0.le nn))
-      deficit := fun A va => (bound A va).trans cheap
+      paid A va := by
+        apply le_trans (add_le_add_left (bound A va) 2)
+        rw [le_inv_mul_iff₀ hw, mul_add]
+        change _ ≤ (c.score i).eval (right y).grid 1
+        linarith only [high, mul_le_mul_of_nonneg_right (min_le_left price (ε / 2)) nn,
+          min_le_right price (ε / 2)]
     }
   ⟩
 

@@ -164,12 +164,6 @@ theorem filtration
       (ResTest.Valid.len_le_add_quot (D := s.dom false) v.valid g.typed v.width u.toStable) v.nonneg
   linarith
 
-variable [C.Tensor] [C.Rectangle] [C.ProductLength] {X : C.Ob}
-
-theorem tensorLeft (v : S.Balanced s) (g : W.IsGrid s false m) (hx : X.rk ≠ 0)
-    : S.eval (W.tensorLeft X) (X.rk * m) = S.eval W m := by
-  rw [eval, eval, ResTest.Valid.len_tensorLeft v.valid g.typed v.width, mul_div_mul_left _ _ hx]
-
 end Balanced
 end ScoreTest
 
