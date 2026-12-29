@@ -20,8 +20,7 @@ instance : Countable qRatH := by
   exact ((Set.countable_range f).mono h).to_subtype
 
 instance : Countable qRatI :=
-  (Set.countable_coe_iff.mp (show Countable qRatH from inferInstance)
-    |>.mono qRatI_le_qRatH).to_subtype
+  Set.Countable.mono qRatI_le_qRatH (inferInstanceAs (Countable qRatH))
 
 instance (a : Color) : Countable a.coeff := by
   cases a
@@ -41,14 +40,12 @@ end QMat
 namespace HMat
 
 instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C)
-    : Countable {A : HMat ι // A.Graded K c} := by
-  have h : {A : QMat ι ι | A.Graded K c c}.Countable :=
-    Set.countable_coe_iff.mp
-      (show Countable {A : QMat ι ι // A.Graded K c c} from inferInstance)
-  exact (h.preimage mat_injective).to_subtype
+    : Countable {A : HMat ι // A.Graded K c} :=
+  Set.Countable.preimage (s := {A : QMat ι ι | A.Graded K c c})
+    (inferInstanceAs (Countable {A : QMat ι ι // A.Graded K c c})) mat_injective
 
 lemma countable_allowed : {A : HMat ℕ | A.Allowed}.Countable :=
-  Set.countable_coe_iff.mp (inferInstanceAs (Countable {A // Allowed A}))
+  inferInstanceAs (Countable {A // Allowed A})
 
 lemma countable_width (s : Finset ℕ) : {A | Width A s}.Countable :=
   countable_allowed.mono fun _ h => h.allowed
