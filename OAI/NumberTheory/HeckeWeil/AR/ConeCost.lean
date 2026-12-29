@@ -172,11 +172,6 @@ lemma support (x : X) : ↑(-pair x (hn f) : ℝ) ≤ f x :=
 lemma value : f (hn f) = ↑(-(size (hn f) ^ 2) : ℝ) :=
   hf.isHN.value hf
 
-lemma objective_hn : objective f (hn f) = ↑(-(size (hn f) ^ 2) / 2 : ℝ) := by
-  rw [objective, hf.value, ← WithTop.coe_add]
-  congr 1
-  ring
-
 lemma unique {p : X} (hp : IsHN f p) : hn f = p :=
   (isHN_iff_of_support (hp.value_le hf) (hp.support hf) _).mp hf.isHN
 
