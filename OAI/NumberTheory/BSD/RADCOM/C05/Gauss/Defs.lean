@@ -138,27 +138,15 @@ private theorem exAvg (μ : Measure Ω)
     : ∃ A : (Ω → E) →ₗ[ℝ] E,
       FiniteDimensional ℝ E → ∀ f (L : E →ₗ[ℝ] ℝ), L (A f) = base μ (fun x ↦ L (f x)) := by
   by_cases h : FiniteDimensional ℝ E
-  · let B (f : Ω → E) : Module.Dual ℝ (Module.Dual ℝ E) := {
-      toFun := fun L ↦ base μ (fun x ↦ L (f x))
-      map_add' := fun L L' ↦ (base μ).map_add (L ∘ f) (L' ∘ f)
-      map_smul' := fun c L ↦ (base μ).map_smul c (L ∘ f)
+  · -- A covector acts pointwise before scalar averaging. Flip the two arguments
+    -- to get the bidual-valued map on functions.
+    let B : Module.Dual ℝ E →ₗ[ℝ] Module.Dual ℝ (Ω → E) := {
+      toFun := fun L ↦ (base μ).comp (L.compLeft Ω)
+      map_add' := fun L M ↦ LinearMap.ext fun f ↦ (base μ).map_add (L ∘ f) (M ∘ f)
+      map_smul' := fun c L ↦ LinearMap.ext fun f ↦ (base μ).map_smul c (L ∘ f)
     }
-    have ba (f) (L) : B f L = base μ (fun x ↦ L (f x)) := rfl
-    let B' : (Ω → E) →ₗ[ℝ] Module.Dual ℝ (Module.Dual ℝ E) := {
-      toFun := B
-      map_add' := fun f g ↦
-        LinearMap.ext fun L ↦ by
-          simp only [ba, Pi.add_apply, map_add, LinearMap.add_apply]
-          exact (base μ).map_add (L ∘ f) (L ∘ g)
-      map_smul' := fun c f ↦
-        LinearMap.ext fun L ↦ by
-          simp only [ba, Pi.smul_apply, map_smul, LinearMap.smul_apply]
-          exact (base μ).map_smul c (L ∘ f)
-    }
-    exact ⟨
-      (Module.evalEquiv ℝ E).symm.toLinearMap.comp B',
-      fun _ f L ↦ Module.apply_evalEquiv_symm_apply ℝ E L (B f)
-    ⟩
+    exact ⟨(Module.evalEquiv ℝ E).symm.toLinearMap.comp B.flip,
+      fun _ f L ↦ Module.apply_evalEquiv_symm_apply ℝ E L (B.flip f)⟩
   · exact ⟨0, fun h' ↦ False.elim (h h')⟩
 
 /-- Algebraic averaging operator. -/
