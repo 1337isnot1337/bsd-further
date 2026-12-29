@@ -27,7 +27,7 @@ structure KLaw (K : Duo → ℝ) : Prop where
 
 namespace TestBox
 
-/-- The gap product gives a mixed coefficient −1/72 at this center. -/
+/-- The mixed coefficient of the score at this center equals −1/72. -/
 def center : Block := Block.ofEntries (1 / 6) (2 / 3) (1 / 4)
 
 def base : Duo := fun _ => center
