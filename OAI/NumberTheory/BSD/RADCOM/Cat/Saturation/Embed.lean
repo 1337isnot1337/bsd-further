@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Saturation.Absorb
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 /-!
 # Embedding after stabilization
