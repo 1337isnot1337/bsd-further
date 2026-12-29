@@ -103,17 +103,19 @@ theorem center_isEmpty [IsEmpty ι] (B : Edges ι Packet) (D : HMat ι) : S.cent
 
 theorem without_reindex [Finite κ] (B : Edges ι Packet) (D : HMat ι) (e : κ ≃ ι) (i : κ)
     : S.without (B.submatrix e) (D.select e) i = S.without B D (e i) := by
-  symm
-  apply S.center_congr (Equiv.subtypeEquiv e (by simp))
-  · rfl
-  · apply HMat.ext_apply; intro r c; simp
+  let e' := Equiv.subtypeEquiv (p := fun j => j ≠ i) (q := fun j => j ≠ e i) e (by simp)
+  rw [without, without, ← S.center_reindex _ _ e', HMat.select_select, HMat.select_select]
+  rfl
+
+theorem without_inr (B : Edges (ι ⊕ Unit) Packet) (D : HMat (ι ⊕ Unit)) :
+    S.without B D (.inr ()) = S.center (B.submatrix Sum.inl) (D.select Sum.inl) := by
+  rw [without, ← S.center_reindex _ _ (eraseProbe ι), HMat.select_select]
+  rfl
 
 theorem without_aug_inr (B : Edges ι Packet) (p : ι → Packet) (D : HMat ι) (x : QCol ι) (t : ℝ)
     : S.without (B.aug p) (D.aug x t) (.inr ()) = S.center B D := by
-  refine S.center_congr (eraseProbe ι) rfl ?_
-  apply HMat.ext_apply
-  intro r c
-  simp
+  rw [S.without_inr, HMat.select_inl]
+  rfl
 
 theorem without_aug_inl
     (B : Edges ι Packet) (p : ι → Packet) (D : HMat ι) (x : QCol ι) (t : ℝ) (i : ι)
@@ -163,25 +165,14 @@ theorem center_le_select_finset
     have hg : Function.Injective g := by
       rintro (_ | _) (_ | _) <;> simp [g, hf.eq_iff, hfi, Ne.symm (hfi _)]
     have hs' j : j ∈ s ↔ j ∉ Set.range g := by
-      constructor
-      · rintro hj ⟨k | u, rfl⟩
-        · exact (hs _).mp (Finset.mem_insert_of_mem hj) ⟨_, rfl⟩
-        · exact hi hj
-      · intro hj
-        have hne : j ≠ i := fun he => hj ⟨.inr (), he.symm⟩
-        simpa [hne] using (hs j).mpr (by rintro ⟨k, rfl⟩; exact hj ⟨.inl k, rfl⟩)
+      by_cases h : j = i
+      · subst j; simp [Set.mem_range, g, hi]
+      · simpa [Set.mem_range, g, h, Ne.symm h] using hs j
     apply (ih hg hs').trans
     rw [Finset.prod_insert hi, ← mul_assoc, mul_comm _ (max (widths a D i) 0)]
     apply mul_le_mul_of_nonneg_right _ (Finset.prod_nonneg fun _ _ => le_max_right ..)
     have h := S.center_le_without (B.submatrix g) (D.select g) (.inr ())
-    have he
-        : S.without (B.submatrix g) (D.select g) (.inr ())
-          = S.center (B.submatrix f) (D.select f) := by
-      refine S.center_congr (eraseProbe κ) rfl ?_
-      apply HMat.ext_apply
-      intro r c
-      simp [g]
-    rw [he, widths_select] at h
+    rw [S.without_inr, HMat.select_select, widths_select] at h
     exact h
 
 end
