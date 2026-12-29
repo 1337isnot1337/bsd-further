@@ -64,101 +64,97 @@ lemma Cadence.holds (c : Cadence D) : Holds D (vault D m n) := by
   exact ⟨by rw [← map_nsmul, z, map_zero],
     fun i => by rw [c u.next i j, u i]⟩
 
-/-- Abstract descent: peel kernels of nilpotent words successively. -/
-lemma nilpotents
-    (hm : Holds D M) (ws : List (List (Option ι)))
-    (nil : ∀ w ∈ ws, ∃ n : ℕ, ∀ x ∈ M, ((word D w) ^ n) x = 0)
-    (cent : ∀ w ∈ ws, ∀ x ∈ M, ∀ i, word D w (D i x) = D i (word D w x))
-    (base : ∃ d, ∀ x ∈ M, (∀ w ∈ ws, word D w x = 0) → Cool D d x) :
+/-- If a central operator on M has nth power zero, a depth bound d on its
+kernel in M gives the bound d * n on M. -/
+lemma depth_of_kernel (hm : Holds D M) (T : End ℤ_[p] H)
+    (stable : ∀ x ∈ M, T x ∈ M)
+    (central : ∀ x ∈ M, ∀ i, T (D i x) = D i (T x))
+    (nil : ∀ x ∈ M, (T ^ n) x = 0)
+    (base : ∃ d, ∀ x ∈ M ⊓ LinearMap.ker T, Cool D d x) :
     ∃ d, ∀ x ∈ M, Cool D d x := by
-  induction ws generalizing M with
-  | nil =>
-    obtain ⟨d, hd⟩ := base
-    exact ⟨d, fun x hx => hd x hx (by simp)⟩
-  | cons w ws ih =>
-    have c := cent w (by simp)
-    let K := M ⊓ LinearMap.ker (word D w)
-    have hK : Holds D K := by
-      rintro i x ⟨hx, hk⟩
-      refine ⟨hm i hx, ?_⟩
-      change word D w x = 0 at hk
-      change word D w (D i x) = 0
-      rw [c _ hx i, hk, map_zero]
-    obtain ⟨d, hd⟩ := ih hK
-      (fun u hu => (nil u (List.mem_cons_of_mem _ hu)).imp fun _ h x hx => h x hx.1)
-      (fun u hu x hx => cent u (List.mem_cons_of_mem _ hu) x hx.1)
-      (base.imp <| by
-        intro _ h x hx hws
-        apply h x hx.1
-        rw [List.forall_mem_cons]
-        exact ⟨hx.2, hws⟩)
-    obtain ⟨n, hn⟩ := nil w (by simp)
-    refine ⟨d * n, fun x hx => ?_⟩
-    have z := hn x hx
-    clear hn
-    induction n generalizing x with
-    | zero =>
-      rw [pow_zero, End.one_apply] at z
-      rw [z]; exact cool_zero _ _
-    | succ n ihn =>
-      rw [pow_succ, End.mul_apply] at z
-      have hy := ihn (word D w x) (hm.read w hx) z
-      rw [Nat.mul_succ, Nat.add_comm, cool_add_iff]
-      intro l hl
-      apply hd
-      refine ⟨hm.read l hx, LinearMap.mem_ker.mpr ?_⟩
-      have cc (v) : word D w (word D v x) = word D v (word D w x) := by
-        induction v with
-        | nil => rfl
-        | cons i v iv =>
-          rw [word_cons, End.mul_apply, End.mul_apply, ← iv]
-          cases i with
-          | none => simp [End.natCast_apply]
-          | some i => exact c _ (hm.read _ hx) i
-      rw [cc, hy l hl]
+  obtain ⟨d, hd⟩ := base
+  have commute (x) (hx : x ∈ M) (l) : T (word D l x) = word D l (T x) := by
+    induction l with
+    | nil => rfl
+    | cons i l ih =>
+      rw [word_cons, End.mul_apply, End.mul_apply, ← ih]
+      cases i with
+      | none => simp [End.natCast_apply]
+      | some i => exact central _ (hm.read l hx) i
+  refine ⟨d * n, fun x hx => ?_⟩
+  have z := nil x hx
+  clear nil
+  induction n generalizing x with
+  | zero =>
+    rw [pow_zero, End.one_apply] at z
+    rw [z]
+    exact cool_zero _ _
+  | succ n ih =>
+    rw [pow_succ, End.mul_apply] at z
+    have hy := ih (T x) (stable x hx) z
+    -- After d * n letters the image of x lies in the kernel of T.
+    rw [Nat.mul_succ, Nat.add_comm, cool_add_iff]
+    intro l hl
+    exact hd _ ⟨hm.read l hx, LinearMap.mem_ker.mpr ((commute x hx l).trans (hy l hl))⟩
 
 lemma Cadence.bound_one [Fintype ι] (c : Cadence D) (n : ℕ) :
     ∃ d, ∀ x ∈ vault D 1 n, Cool D d x := by
+  classical
   induction n with
   | zero =>
     refine ⟨1, fun x hx => ?_⟩
     obtain ⟨z, u⟩ := mem_vault_one.mp hx
     exact cool_one_iff'.mpr ⟨z, by simpa using (period_iff_kill z).mp u⟩
   | succ n ih =>
-    let f (i : ι) := List.replicate (p.val ^ n) (some i)
-    have fw (i) : word D (f i) = D i ^ (p.val ^ n) := word_replicate D _ (some i)
-    refine nilpotents c.holds (Finset.univ.toList.map f) ?_ ?_ ?_
-    · intro w hw
-      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hw
-      refine ⟨p.val, fun x hx => ?_⟩
-      obtain ⟨z, u⟩ := mem_vault_one.mp hx
-      rw [fw, ← pow_mul, ← pow_succ]
-      exact (period_iff_kill z).mp u i
-    · intro w hw x hx j
-      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hw
-      have zy := (mem_vault_one.mp (c.holds j hx)).1
-      obtain ⟨z, u⟩ := mem_vault_one.mp hx
-      rw [fw, ← char_p z D, ← char_p zy D, map_sub, c u i j]
-    · obtain ⟨d, hd⟩ := ih
-      refine ⟨d, fun x hx hw => hd x ?_⟩
-      obtain ⟨z, -⟩ := mem_vault_one.mp hx
-      refine mem_vault_one.mpr ⟨z, (period_iff_kill z).mpr (fun i => ?_)⟩
-      rw [← fw]
-      exact hw _ (List.mem_map.mpr ⟨i, by simp, rfl⟩)
+    -- On p-torsion the common kernel of the powers D i ^ (p^n) has period dividing p^n.
+    -- At level n + 1 these powers are central, so we can remove one condition at a time.
+    let T (i : ι) := D i ^ (p.val ^ n)
+    have lift (s : Finset ι) (M : Submodule ℤ_[p] H) (hm : Holds D M)
+        (sub : M ≤ vault D 1 (n+1))
+        (base : ∃ d, ∀ x ∈ M, (∀ i ∈ s, T i x = 0) → Cool D d x) :
+        ∃ d, ∀ x ∈ M, Cool D d x := by
+      induction s using Finset.induction_on generalizing M with
+      | empty => simpa using base
+      | @insert i s _ step =>
+        have central (x) (hx : x ∈ M) (j) : T i (D j x) = D j (T i x) := by
+          obtain ⟨z, u⟩ := mem_vault_one.mp (sub hx)
+          have zy := (mem_vault_one.mp (sub (hm j hx))).1
+          unfold T
+          rw [← char_p z D, ← char_p zy D, map_sub, c u i j]
+        refine depth_of_kernel (n := p.val) hm (T i) ?_ central ?_ ?_
+        · intro x hx
+          simpa only [word_replicate, letter_some] using
+            hm.read (List.replicate (p.val ^ n) (some i)) hx
+        · intro x hx
+          obtain ⟨z, u⟩ := mem_vault_one.mp (sub hx)
+          unfold T
+          rw [← pow_mul, ← pow_succ]
+          exact (period_iff_kill z).mp u i
+        · refine step _ ?_ (inf_le_left.trans sub) ?_
+          · rintro j x ⟨hx, hk⟩
+            refine ⟨hm j hx, LinearMap.mem_ker.mpr ?_⟩
+            rw [central x hx j, LinearMap.mem_ker.mp hk, map_zero]
+          · obtain ⟨d, hd⟩ := base
+            refine ⟨d, fun x hx rest => hd x hx.1 ?_⟩
+            exact (Finset.forall_mem_insert _ _ _).mpr ⟨hx.2, rest⟩
+    obtain ⟨d, hd⟩ := ih
+    refine lift Finset.univ _ c.holds le_rfl ⟨d, fun x hx kernel => hd x ?_⟩
+    have z := (mem_vault_one.mp hx).1
+    exact mem_vault_one.mpr ⟨z, (period_iff_kill z).mpr (fun i => kernel i (Finset.mem_univ i))⟩
 
 lemma Cadence.bound [Fintype ι] (c : Cadence D) (m n : ℕ) :
     ∃ d, ∀ x ∈ vault D m n, Cool D d x := by
-  refine nilpotents c.holds [[none]] ?_ ?_ ?_
-  · intro w hw
-    obtain rfl := List.mem_singleton.mp hw
-    refine ⟨m, fun x hx => ?_⟩
-    rw [word_cons, word_nil, mul_one, ← word_replicate, word_replicate_none_apply]
-    exact hx.1
-  · intro w hw x _ i
-    obtain rfl := List.mem_singleton.mp hw
+  refine depth_of_kernel (n := m) c.holds (p.val : End ℤ_[p] H) ?_ ?_ ?_ ?_
+  · intro x hx
+    rw [End.natCast_apply]
+    exact (vault D m n).nsmul_mem hx _
+  · intro x _ i
     simp [End.natCast_apply]
+  · intro x hx
+    rw [← Nat.cast_pow, End.natCast_apply]
+    exact hx.1
   · obtain ⟨d, hd⟩ := c.bound_one n
-    refine ⟨d, fun x hx hw => hd x (mem_vault_one.mpr ⟨?_, hx.2⟩)⟩
-    simpa [End.natCast_apply] using hw [none] (by simp)
+    refine ⟨d, fun x hx => hd x (mem_vault_one.mpr ⟨?_, hx.1.2⟩)⟩
+    simpa only [End.natCast_apply] using LinearMap.mem_ker.mp hx.2
 
 end OAI.NumberTheory.RankCircuits.XL.Iw
