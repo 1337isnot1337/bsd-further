@@ -18,10 +18,6 @@ variable {z : Playhouse} (b : Showpiece z) (v : View)
 /-- Solo plate section as a subobject of booth. -/
 @[legal_def 3] abbrev pit (x : ℝˢ) : (z.box v).Sub := (z.box v).subzone ((b.plates v .solo).v x)
 
-abbrev _root_.OAI.NumberTheory.EllipticRank.Casting.Playhouse.soloBand (z : Playhouse) (v : View) :
-    Housing.Action (z.showing v).env (z.showing v).stock (z.box v) :=
-  z.band v .solo
-
 namespace Signed
 
 variable {b} {t : Souvenirs z} (s : b.Signed t)
@@ -40,7 +36,7 @@ theorem spark {x} (hx : (z.raw v).Width x)
     {a tol} (h : (z.showing v).Ready tol a) (nn : 0 ≤ tol) (mod : v.level.Mod tol) :
     ((s.session v hx).gate a).ker.dim ≤ v.level.res tol * (z.box v).dim :=
   ((z.soloBand v).ker_sub_le (b.pit v x) (.inr a) (s.stable v hx)).trans
-    (z.beat_active v .solo h nn mod)
+    ((z.showing v).recital_active (z.fuel v).toMill h nn mod)
 
 variable (k : (z.showing v).Key)
 
@@ -71,10 +67,12 @@ def jam : Jam (b.plates v .solo) (b.grid v .solo) where
   clean {x} hx := by
     have := (z.raw v).g_small
     exact (z.soloBand v).sub_weight (b.pit v x) k (s.stable v hx)
-      (z.gauge v).ht_isWeight (z.ht_beat v .solo k) ((b.plates v .solo).ht_v x)
+      (z.gauge v).ht_isWeight ((z.showing v).ht_act (z.fuel v).toMill k)
+      ((b.plates v .solo).ht_v x)
   strut {x y M} hx hy d :=
     (z.soloBand v).links_of_map (b.pit v x) (b.pit v y) k
-      (s.stable v hx) (s.stable v hy) d (z.beat_bank v .solo k M)
+      (s.stable v hx) (s.stable v hy) d
+      ((z.showing v).link_strut (z.fuel v).toMill (z.beam v M) k)
   ev hs hx hy :=
     s.links v k hx hy _ (s.ev v hs hx).sharp (s.ev v hs hx).solo
   br hs ha :=
