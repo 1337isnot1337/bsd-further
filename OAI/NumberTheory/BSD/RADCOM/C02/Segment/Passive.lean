@@ -20,100 +20,86 @@ open scoped Classical
 
 variable {H : Hall} {i d : Slots}
 
-/-- Add row b to row a. When they coincide this doubles the row. -/
-def tweak (d : Slots) (a b : d) : d.GLQ :=
-  let f : (d → ℚ) →ₗ[ℚ] (d → ℚ) :=
-    LinearMap.id + (LinearMap.single ℚ (fun _ : d => ℚ) a).comp (LinearMap.proj b)
-  LinearEquiv.ofInjectiveEndo f <| (injective_iff_map_eq_zero f).mpr fun x hx => by
-    have zero (c) : x c + (if c = a then x b else 0) = 0 := by
-      simpa [f, Pi.single_apply] using congrFun hx c
-    have hb : x b = 0 := by
-      by_cases h : b = a <;> simpa [h] using zero b
-    funext c
-    simpa [hb] using zero c
-
 section
+variable {J : Type} [Fintype J] [Nonempty J]
+
+abbrev paired (J : Type) [Fintype J] [Nonempty J] := Slots.of (Bool × J)
+
+/-- Add every auxiliary row to its paired primary row in one operation. -/
+def shear (e : Equiv.Perm J) : (paired J).GLQ where
+  toFun v c := if c.1 then v c + v (false, e c.2) else v c
+  invFun v c := if c.1 then v c - v (false, e c.2) else v c
+  map_add' x y := by
+    funext ⟨b, j⟩
+    cases b <;> simp [add_add_add_comm]
+  map_smul' t v := by
+    funext ⟨b, j⟩
+    cases b <;> simp [mul_add]
+  left_inv v := by funext ⟨b, j⟩; cases b <;> simp
+  right_inv v := by funext ⟨b, j⟩; cases b <;> simp
+
+def joined {α : Type*} [SemilatticeSup α] (e : Equiv.Perm J) (A : paired J → α)
+    (c : paired J) : α := if c.1 then A c ⊔ A (false, e c.2) else A c
+
 variable {U : Type*} [AddCommGroup U] [Module ℚ U]
 
-private def inject (d : Slots) (a : d) : (i → U) →ₗ[ℚ] (d.prod i → U) :=
-  LinearMap.pi fun p => (LinearMap.proj p.2).comp <|
-    (LinearMap.proj p.1).comp (LinearMap.single ℚ (fun _ : d => i → U) a)
-
-private lemma inject_mem {A : d → Submodule ℚ (i → U)} {a : d} {w : i → U} (h : w ∈ A a) :
-    inject d a w ∈ striped U A := fun c =>
-  (Submodule.le_comap_single_pi A (I := Set.univ) (i := a) h) c (Set.mem_univ c)
-
-private lemma tweak_delta (d : Slots) (a b : d) (u : d.prod i → U) :
-    expand U (extendGL d i (tweak d a b)).toLinearMap u - u =
-      inject d a (fun s => u (b, s)) := by
-  funext ⟨c, s⟩
+private lemma shear_expand (e : Equiv.Perm J) (u : (paired J).prod i → U) (c : paired J) :
+    (fun s => expand U (extendGL _ i (shear e)).toLinearMap u (c, s)) =
+      if c.1 then (fun s => u (c, s)) + (fun s => u ((false, e c.2), s)) else
+        (fun s => u (c, s)) := by
+  funext s
   refine dual_ext fun φ => ?_
-  rw [Pi.sub_apply, map_sub, eval_expand]
-  change (φ (u (c, s)) + (Pi.single a (φ (u (b, s))) : d → ℚ) c) - _ = _
-  by_cases h : c = a <;> simp [inject, h]
+  rw [eval_expand]
+  rcases c with ⟨_ | _, j⟩
+  · rfl
+  · simp only [↓reduceIte, Pi.add_apply, map_add]
+    rfl
 
-/-- Joining a stack with its shear adds precisely the source submodule
-to the target row. -/
-lemma tweak_join (a b : d) (A : d → Submodule ℚ (i → U)) :
-    (striped U A).map (expand U (extendGL d i (tweak d a b)).toLinearMap) ⊔ striped U A =
-      striped U (fun c => if c = a then A a ⊔ A b else A c) := by
-  let T := expand U (extendGL d i (tweak d a b)).toLinearMap
-  let B (c) := if c = a then A a ⊔ A b else A c
-  have sub : striped U A ≤ striped U B := by
-    intro u hu c
-    by_cases h : c = a
-    · subst c
-      simp only [B, ↓reduceIte]
-      exact Submodule.mem_sup_left (hu a)
-    · simpa only [B, ite_eq_right h] using hu c
+private lemma shear_join (e : Equiv.Perm J) (A : paired J → Submodule ℚ (i → U)) :
+    (striped U A).map (expand U (extendGL _ i (shear e)).toLinearMap) ⊔ striped U A =
+      striped U (joined e A) := by
+  let T := expand U (extendGL _ i (shear e)).toLinearMap
   apply le_antisymm
-  · refine sup_le ?_ sub
-    rintro _ ⟨u, hu, rfl⟩
-    rw [← sub_add_cancel (T u) u, tweak_delta]
-    refine (striped U B).add_mem (inject_mem ?_) (sub hu)
-    simpa [B] using
-      (Submodule.mem_sup_right (hu b) : (fun s => u (b, s)) ∈ A a ⊔ A b)
+  · apply sup_le
+    · rintro _ ⟨u, hu, rfl⟩ c
+      rw [shear_expand]
+      rcases c with ⟨_ | _, j⟩
+      · exact hu _
+      · exact Submodule.add_mem_sup (hu (true, j)) (hu (false, e j))
+    · rintro u hu ⟨_ | _, j⟩
+      · exact hu _
+      · exact Submodule.mem_sup_left (hu (true, j))
   · intro u hu
-    have ha := hu a
-    simp only [↓reduceIte] at ha
-    obtain ⟨v, hv, w, hw, e⟩ := Submodule.mem_sup.mp ha
-    let y := inject d b w
-    have hy : y ∈ striped U A := inject_mem hw
-    have z : T y - y = inject d a w := by
-      rw [show T y - y = _ from tweak_delta d a b y]
-      simp [y, inject]
+    -- Every primary decomposition can be lifted simultaneously since
+    -- the sources used by distinct primary rows are disjoint.
+    choose v hv w hw eq using fun j => Submodule.mem_sup.mp (hu (true, j))
+    let y : (paired J).prod i → U := fun p => if p.1.1 then 0 else w (e.symm p.1.2) p.2
+    have hy : y ∈ striped U A := by
+      rintro ⟨_ | _, j⟩
+      · simpa [y] using hw (e.symm j)
+      · exact (A (true, j)).zero_mem
     refine Submodule.mem_sup.mpr ⟨T y, ⟨y, hy, rfl⟩, u - T y, ?_, add_sub_cancel ..⟩
-    rw [show u - T y = u - (T y - y) - y by abel, z]
-    refine (striped U A).sub_mem (fun c => ?_) hy
-    by_cases h : c = a
-    · subst c
-      change ((fun s => u (a, s)) - fun s => inject d a w (a, s)) ∈ A a
-      rw [← e]
-      simpa [inject] using hv
-    · simpa [inject, h] using hu c
+    intro c
+    change (fun s => u (c, s)) - (fun s => T y (c, s)) ∈ A c
+    unfold T
+    rw [shear_expand]
+    rcases c with ⟨_ | _, j⟩
+    · exact (A _).sub_mem (hu (false, j)) (hy (false, j))
+    · rw [← eq j]
+      simpa [y, show (fun _ : i => (0 : U)) = 0 from rfl] using hv j
 
-end
-
-/-- A shear joined with the original stack performs a join on one row. -/
-lemma tweak_pack (a b : d) (x : d → H.Pt i) :
-    H.act d (tweak d a b) (H.pack d i x) ⊔ H.pack d i x =
-      H.pack d i (fun c => if c = a then x a ⊔ x b else x c) := by
+/-- A shear joined with the original stack performs all the paired joins. -/
+lemma shear_pack (e : Equiv.Perm J) (x : paired J → H.Pt i) :
+    H.act _ (shear e) (H.pack _ i x) ⊔ H.pack _ i x =
+      H.pack _ i (joined e x) := by
   let hx c := H.faces (x c)
   let hy := Face.pack _ _ hx
-  refine ((hy.mix_map (extendGL d i (tweak d a b))).sup hy).eq
-    (Face.pack _ _ ?_) (fun _ => tweak_join ..)
-  intro c
-  by_cases h : c = a
-  · simpa [h] using (hx a).sup (hx b)
-  · simpa [h] using hx c
+  refine ((hy.mix_map _).sup hy).eq (Face.pack _ _ ?_) (fun _ => shear_join ..)
+  rintro ⟨_ | _, j⟩
+  · exact hx _
+  · exact (hx (true, j)).sup (hx (false, e j))
 
-lemma tweak_fixed (a b : d) (x : d → H.Pt i) (hx : x b ≤ x a) :
-    H.act d (tweak d a b) (H.pack d i x) = H.pack d i x := by
-  refine eq_of_len_eq ?_ ((H.actRow _ _).len_eq _)
-  rw [← sup_eq_right, tweak_pack, sup_eq_left.mpr hx]
-  congr 1
-  funext c
-  by_cases e : c = a <;> simp [e]
+end
 
 open OAI.NumberTheory.Transcendence.Schanuel.CAT
 
