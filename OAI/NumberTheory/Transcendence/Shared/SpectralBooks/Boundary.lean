@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.FourPoint
+import Mathlib.LinearAlgebra.Matrix.Block
 
 /-! # The value at the collision of the two apices -/
 
@@ -38,26 +39,41 @@ theorem power_le (a : Input H) : power (data a) ≤ H := by
 def minor (f : ℕ → ℕ → ℤ) (i j : Label H) :=
   Matrix.of fun r s => f (listOf i r) (listOf j s)
 
-private theorem delta_det (i j : Label H) :
-    (minor δ i j).det = if i = j then 1 else 0 := by
+/-- On a fixed shell every unit upper triangular kernel induces the identity.
+A nonzero permutation term can only increase modes, and their sum is fixed. -/
+private theorem shell_det (f : ℕ → ℕ → ℤ) (diag : ∀ i, f i i = 1)
+    (zero : ∀ {i j}, j < i → f i j = 0) (a b : Label H) :
+    (minor f a b).det = if a = b then 1 else 0 := by
   split
-  · subst j
-    have e : minor δ i i = 1 := by
-      ext
-      simp [minor, δ, listOf, one_apply]
-    rw [e, det_one]
-  · rename_i h
-    have hn : ¬ i.val ⊆ j.val := fun h' => h (Subtype.ext
-      (eq_of_subset_of_card_le h' (by rw [label_arity j, label_arity i])))
-    obtain ⟨m, hm, hn⟩ := not_subset.mp hn
-    change m ∈ (↑i.val : Set ℕ) at hm
-    rw [← range_orderEmbOfFin _ (label_arity i)] at hm
-    obtain ⟨r, rfl⟩ := hm
-    apply det_eq_zero_of_row_eq_zero r
-    intro s
-    have ne : listOf i r ≠ listOf j s := fun e => hn
-      (by change listOf i r ∈ j.val; rw [e]; exact j.val.orderEmbOfFin_mem _ _)
-    simp [minor, δ, ne]
+  · subst b
+    rw [det_of_isUpperTriangular]
+    · simp [minor, diag]
+    · intro i j h
+      exact zero ((a.val.orderEmbOfFin (label_arity a)).strictMono h)
+  · rename_i ne
+    by_contra hn
+    rw [det_apply'] at hn
+    obtain ⟨σ, _, hs⟩ := exists_ne_zero_of_sum_ne_zero hn
+    have le : ∀ i ∈ univ, listOf a (σ i) ≤ listOf b i := by
+      intro i hi
+      by_contra! h
+      exact (right_ne_zero_of_mul hs) (prod_eq_zero hi (zero h))
+    have total : ∑ i, listOf a (σ i) = ∑ i, listOf b i := by
+      rw [Equiv.sum_comp]
+      have ha := energy a
+      have hb := energy b
+      omega
+    have same : listOf a ∘ σ = listOf b :=
+      funext fun i => (sum_eq_sum_iff_of_le le).mp total i (mem_univ i)
+    apply ne
+    apply Subtype.ext
+    apply Finset.coe_injective
+    rw [← range_orderEmbOfFin _ (label_arity a), ← range_orderEmbOfFin _ (label_arity b)]
+    exact (σ.surjective.range_comp (listOf a)).symm.trans (congrArg Set.range same)
+
+private theorem delta_det (i j : Label H) :
+    (minor δ i j).det = if i = j then 1 else 0 :=
+  shell_det δ (by simp [δ]) (fun h => if_neg h.ne') i j
 
 variable {k : ℕ}
 
@@ -95,27 +111,23 @@ Consequently the triangular pairing acts as the identity. -/
 theorem differences (a b : Label H) :
     ∑ s ∈ choices (listOf a), coeffs signed (listOf a) s * kernel C s (listOf b) =
       if a = b then 1 else 0 := by
-  rw [← delta_det, ← det_transpose]
-  simp only [choices, coeffs, kernel, ← det_transpose (Matrix.of _), det_apply', transpose_apply,
-    minor, of_apply, mul_sum]
-  rw [sum_comm]
+  -- Sum the signed differences in each row before taking the determinant.
+  let row (i : Fin (arity H)) (m : ℕ) :=
+    signed (listOf a i) m • fun j => C m (listOf b j)
+  let D := (detRowAlternating (n := Fin (arity H)) (R := ℤ)).toMultilinearMap
+  let pascal (i j : ℕ) := P j i
+  have rows : (fun i => ∑ m ∈ range (listOf a i + 1), row i m) = minor pascal a b := by
+    funext i j
+    rw [Finset.sum_apply]
+    exact shifted (listOf a i) (listOf b j)
+  rw [← shell_det pascal (by simp [pascal, P])
+    (fun h => by simp [pascal, P, Nat.choose_eq_zero_of_lt h]) a b]
+  change _ = D (minor pascal a b)
+  rw [← rows, D.map_sum_finset (α := fun _ => ℕ) row]
   apply sum_congr rfl
-  intro σ _
-  have e : ∏ i, δ (listOf a i) (listOf b (σ i)) = ∏ i, P (listOf b (σ i)) (listOf a i) := by
-    by_cases h : ∀ i ∈ univ, listOf a i ≤ listOf b (σ i)
-    · have eq : ∑ i, listOf a i = ∑ i, listOf b (σ i) := by
-        rw [Equiv.sum_comp]
-        have ha := energy a
-        have hb := energy b
-        omega
-      exact prod_congr rfl fun i hi => by simp [δ, P, (sum_eq_sum_iff_of_le h).mp eq i hi]
-    push Not at h
-    obtain ⟨i, hi, hlt⟩ := h
-    rw [prod_eq_zero hi (by simp [δ, hlt.ne']),
-      prod_eq_zero hi (by simp [P, hlt, Nat.choose_eq_zero_of_lt])]
-  rw [e]
-  simp_rw [← shifted, prod_univ_sum (κ := fun _ => ℕ), mul_sum]
-  exact sum_congr rfl fun _ _ => by rw [prod_mul_distrib, mul_left_comm]
+  intro s _
+  exact (D.map_smul_univ (fun i => signed (listOf a i) (s i))
+    (fun i j => C (s i) (listOf b j))).symm
 
 def options (a : Pair k) := choices a.1 ×ˢ choices a.2
 

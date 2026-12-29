@@ -44,54 +44,45 @@ theorem truncated (hm : m ≤ t + 1) :
     rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.subset_span (by simp)
   obtain ⟨f, g, h⟩ := factor (k := k) (d := d) nil
-  let w (s : Finset (Channel m)) := ∑ n ∈ s, (2 * index n + 1)
-  let S := (univ : Finset (Finset (Channel m))).filter (fun s => w s ≤ t)
-  let e (s : ↥S) : ↥(states t) :=
-    ⟨s.val.map (embed m), by
-      rw [mem_states, Int.ofNat_le, weight, sum_map]
-      exact (mem_filter.mp s.property).2⟩
-  have he : Function.Injective e := fun a b h =>
-    Subtype.ext (Finset.map_injective (embed m) (congrArg Subtype.val h))
-  refine ⟨fun a x => Function.extend e (fun s => f a x s.val) 0,
-    fun b y => Function.extend e (fun s => g b y s.val) 0, fun l a b x y => ?_⟩
+  let e := Finset.map (embed m)
+  have he : Function.Injective e := Finset.map_injective (embed m)
+  let extend (f : Finset (Channel m) → ℤ) (r : State) := Function.extend e f 0 r
+  refine ⟨fun a x r => extend (f a x) r.val, fun b y r => extend (g b y) r.val,
+    fun l a b x y => ?_⟩
   let p : Polynomial ℤ := X ^ l * (1 - X ^ 4) ^ (power a + power b)
-  let F (s : Finset (Channel m)) := X ^ (w s) * p * Polynomial.C (f a x s * g b y s)
-  have reduce : low m (Q l X a b x y) = low m (∑ s, F s) := by
-    have eq : φ (Q l X a b x y) = φ (∑ s, F s) := by
-      rw [map_Q, Q, h, map_sum, mul_sum, mul_sum]
+  let term (r : State) := X ^ weight r * p *
+    Polynomial.C (extend (f a x) r * extend (g b y) r)
+  have eq : φ (Q l X a b x y) = φ (∑ r ∈ states t, term r) := by
+    rw [map_Q, Q, h, map_sum, mul_sum, mul_sum]
+    trans ∑ r ∈ univ.image e, φ (term r)
+    · rw [sum_image he.injOn]
       apply sum_congr rfl
       intro s _
       have cast (z : ℤ) : φ (Polynomial.C z) = z := by simp
-      simp only [F, p, w, map_mul, map_pow, map_one, map_sub, cast, Int.cast_mul]
+      have cost : weight (e s) = ∑ n ∈ s, (2 * index n + 1) := sum_map _ _ _
+      simp only [term, extend, he.extend_apply, p, map_mul, map_pow, map_one, map_sub, cast,
+        Int.cast_mul, cost]
       ac_rfl
-    apply sum_congr rfl
+    -- Above the cutoff the monomial vanishes. Outside the image the factors vanish.
+    apply sum_congr_of_eq_on_inter
+    · intro r _ hr
+      have ht : t < weight r := by simpa using hr
+      have le := hm.trans (Nat.succ_le_of_lt ht)
+      simp only [term, map_mul, map_pow, pow_eq_zero_of_le le nil, zero_mul]
+    · intro r _ hr
+      have outside : r ∉ Set.range e := by simpa [Set.mem_range] using hr
+      simp [term, extend, Function.extend_apply' _ _ _ outside]
+    · exact fun _ _ _ => rfl
+  -- Congruence modulo X^m gives equality of the first m coefficients.
+  trans low m (∑ r ∈ states t, term r)
+  · apply sum_congr rfl
     intro i hi
     have co := X_pow_dvd_iff.mp
       (Ideal.mem_span_singleton.mp (Ideal.Quotient.eq.mp eq)) i (mem_range.mp hi)
     rwa [coeff_sub, sub_eq_zero] at co
-  have drop : low m (∑ s, F s) = ∑ s : ↥S, low m (F s.val) := by
-    rw [sum_coe_sort S (fun s => low m (F s))]
-    simp only [low, finsetSum_coeff]
-    rw [sum_comm]
-    symm
-    apply sum_subset (subset_univ _)
-    intro s _ hs
-    have h : t < w s := by simpa [S] using hs
-    apply sum_eq_zero
-    intro i hi
-    unfold F
-    rw [mul_assoc, coeff_X_pow_mul', ite_eq_right (by simp at hi; omega)]
-  rw [reduce, drop]
-  apply Fintype.sum_of_injective e he
-  · intro i hi
-    simp [Function.extend_apply' _ _ _ hi]
-  · intro s
-    have h : weight (e s).val = w s.val := by
-      change weight (s.val.map (embed m)) = _
-      rw [weight, sum_map]
-      rfl
-    simp only [he.extend_apply, F, contribution, low, coeff_mul_C, sum_mul, h]
-    rfl
+  rw [← sum_coe_sort (states t) term]
+  simp only [low, term, finsetSum_coeff, coeff_mul_C, contribution, sum_mul, p]
+  rw [sum_comm]
 
 /-- After splitting the padded reciprocal degree between the two channels, the
 excess budget (if any) gives unused output states. -/
