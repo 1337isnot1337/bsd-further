@@ -271,11 +271,6 @@ open scoped Topology
 section
 variable {X : Type*} {l : Filter X}
 
-theorem _root_.Filter.Tendsto.qmat_entry
-    {f : X → QMat ι κ} {f₀ : QMat ι κ} (hf : Filter.Tendsto f l (𝓝 f₀)) (i : ι) (j : κ)
-    : Filter.Tendsto (fun x => f x i j) l (𝓝 (f₀ i j)) :=
-  ((continuous_entry i j).continuousAt.tendsto.comp hf :)
-
 theorem _root_.Filter.Tendsto.qmat_adj
     {f : X → QMat ι κ} {f₀ : QMat ι κ} (hf : Filter.Tendsto f l (𝓝 f₀))
     : Filter.Tendsto (fun x => (f x).adj) l (𝓝 ((f₀).adj)) :=
