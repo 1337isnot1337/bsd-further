@@ -119,34 +119,26 @@ end
 
 open Filter Real
 
-lemma gain_band_swap :
-    ∀ᶠ t : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R], log (Nat.card R) = t →
-      0.205 * f.h * √t ≤ f.gain (band R R) ((band R R).perm (.prodComm ..)) := by
-  filter_upwards [f.cross_lower] with t ht R _ _ h
-  rw [gain, w_band, sub_zero]
-  exact (ht R (by simpa only [Nat.card_eq_fintype_card] using h)).trans
-    (f.w_concat (full_band R R) _)
-
 lemma gain_big_swap
     (E : Type) [Fintype E] [Nonempty E]
     (h : f.h * √(log (Fintype.card E)) = 0.5) :
     let u := band E E
     let v := u.perm (.prodComm E E)
     ∀ᶠ m : ℕ in atTop, ∀ (J : Type) [Fintype J], Fintype.card J = m →
-      0.1025 * √m ≤ f.gain (u.power J) (v.power J) := by
+      0.1025 * √m ≤ f.w ((u.power J).concat (v.power J)) := by
   have hl : 0 < log (Fintype.card E) := by
     by_contra! hle
     rw [sqrt_eq_zero_of_nonpos hle, mul_zero] at h; norm_num at h
   intro u v
-  filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const hl).eventually f.gain_band_swap]
+  filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const hl).eventually f.cross_lower]
     with m hm J _ e
   let T := J → E
   have hu := iso_power_band E E J
   have hv : (v.power J).Iso ((band T T).perm (.prodComm T T)) (.arrowProdEquivProdArrow ..)
       (.refl _) := hu.perm ((Equiv.refl J).arrowCongr (.prodComm E E))
     (.prodComm T T) (e' := .arrowProdEquivProdArrow ..) (fun _ => rfl)
-  rw [f.gain_iso hu hv]
-  refine le_trans ?_ (hm T (by simp [T, Nat.card_eq_fintype_card, log_pow, e]))
+  rw [f.w_iso (hu.concat hv)]
+  refine le_trans ?_ (hm T (by simp [T, log_pow, e]))
   rw [sqrt_mul (by positivity)]
   apply le_of_eq
   linear_combination -0.205 * √m * h
