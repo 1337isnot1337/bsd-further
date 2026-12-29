@@ -20,14 +20,11 @@ lemma len_ten_cells {s : Finset ι} {f : ι → C.Cut} {X : ι → C.Ob}
     (h : ∀ i ∈ s, f i ≤ (X i).full) :
     len (s.ten f) = ∏ i ∈ s, len (f i) := by
   rw [← Finset.ten_eq_prod]
-  change len (s.toList.ten _) = s.toList.ten _
-  refine s.toList_induction _ ?_ ?_
-  · simp only [List.ten_nil, len_one]
-  · intro i hi l hl _ ih
-    have e : l.ten f ≤ (l.ten X).full := by
-      rw [full_list_ten]
-      exact List.ten_le_ten (fun j hj => h j (hl j hj))
-    rw [List.ten_cons, List.ten_cons, len_mul (h i hi) e, ih]
+  refine (Finset.ten_induction₂
+    (fun u a => len u = a ∧ ∃ Y : C.Ob, u ≤ Y.full) ?_
+    ⟨len_one, 1, one_le_full⟩ (fun i hi => ⟨rfl, X i, h i hi⟩)).1
+  rintro u _ v _ ⟨rfl, A, ha⟩ ⟨rfl, B, hb⟩
+  exact ⟨len_mul ha hb, A * B, mul_le_full ha hb⟩
 
 end Sheet.Cut
 
@@ -69,14 +66,6 @@ def ten (Z : ∀ i, Sector W (α i)) : Sector W (∀ i, α i) where
 variable [W.Strict] [W.Metric] [W.TensorCompat]
 variable {Z : ∀ i, Sector W (α i)} [∀ i, Fintype (α i)]
 
-omit [Fintype ι] [W.Strict] in
-private lemma reg_list (z : ∀ i, (Z i).Even) (l : List ι) :
-    W.Register (l.ten fun i => (Z i).E) := by
-  induction l with
-  | nil => rw [List.ten_nil]; exact W.register_one
-  | cons i l ih =>
-    rw [List.ten_cons]; exact (z i).register.mul ih
-
 /-- To get from all tuple cells to full, replace one component at a time. -/
 private lemma to_full (z : ∀ i, (Z i).Even)
     (P : W.C.Ob → W.G.Back.Cut → Prop)
@@ -88,25 +77,25 @@ private lemma to_full (z : ∀ i, (Z i).Even)
   classical
   let (i : ι) : Nonempty (α i) := (z _).nonempty
   let L (l : List ι) := l.ten fun i => (Z i).E
-  suffices ∀ (l : List ι), l.Nodup → ∀ {A X}, W.Regular A X →
+  let closes (l : List ι) := ∀ {A X}, W.Regular A X →
       (∀ j : ∀ i, α i, P (A * L l) (X * l.ten fun i => (Z i).part (j i))) →
-      P (A * L l) (X * (W.H (L l)).full) by
-    have h := this univ.toList (Finset.nodup_toList _) (HostTen.reg_unit W)
+      P (A * L l) (X * (W.H (L l)).full)
+  suffices W.Register (L univ.toList) ∧ closes univ.toList by
+    have h := this.2 (HostTen.reg_unit W)
     simp only [one_mul] at h
     exact h cells
-  intro l
-  induction l with
-  | nil =>
-    intro _ _ _ _ h
+  refine univ.toList_induction (fun l => W.Register (L l) ∧ closes l) ?_ ?_
+  · refine ⟨W.register_one, ?_⟩
+    intro _ _ _ h
     obtain ⟨j⟩ := (inferInstance : Nonempty (∀ i, α i))
     simpa only [L, List.ten_nil, W.H_one, full_one] using h j
-  | cons i l ih =>
-    intro hd A X hx h
-    obtain ⟨hi, hd⟩ := List.nodup_cons.mp hd
+  · rintro i _ l _ hi ⟨reg, ih⟩
+    refine ⟨(z i).register.mul reg, ?_⟩
+    intro A X hx h
     rw [show L (i :: l) = (Z i).E * L l by simp [L], W.H_mul, full_mul, ← mul_assoc, ← mul_assoc]
-    apply step i hx (reg_list z l)
+    apply step i hx reg
     intro a
-    apply ih hd (hx.mul ((z i).regular a))
+    apply ih (hx.mul ((z i).regular a))
     intro j
     have eq : l.ten (fun k => (Z k).part ((Function.update j i a) k)) =
         l.ten fun k => (Z k).part (j k) :=
