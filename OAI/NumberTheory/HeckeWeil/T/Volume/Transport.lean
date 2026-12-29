@@ -104,9 +104,6 @@ lemma net_lim (hg : g.Full) : Tendsto (P.net r g) atTop (𝓝 (P.vol r g)) := by
   change Tendsto _ _ (𝓝 (limUnder atTop (P.net r g)))
   rwa [h.limUnder_eq]
 
-lemma net_ge (hg : g.Full) (J : ℝ) : P.vol r g ≤ P.net r g J :=
-  (P.net_anti r hg).le_of_tendsto (P.net_lim r hg) J
-
 end Price
 
 end OAI.NumberTheory.HeckeWeil.T
