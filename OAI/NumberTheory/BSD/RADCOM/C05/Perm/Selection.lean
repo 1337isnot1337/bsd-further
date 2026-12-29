@@ -234,7 +234,7 @@ theorem trimmed_control {B} (b : 0 < B) (low : LowInfluence S c X)
 theorem finalWidth_bound
     {B} (b : 0 < B)
     (low : LowInfluence S c X) (cap : ∀ s, InCap (-0.5) 0.5 (X s)) (a : Fin D → ZMod 2)
-    : (𝔼 s, S.width (X s) (signVec a)) / 131072
+    : (𝔼 s, S.width (X s) (signVec a)) / 32768
       ≤ h * ((𝔼 s, finalWidth L S s (X s)) + 2 / B * S.total.rk) + 4 * h * (B / √M₀) * c
         + 2 / B * S.total.rk := by
   calc
@@ -266,7 +266,7 @@ theorem slack_pos (g h : ℕ) [NeZero g] [NeZero h] : 0 < slack g h := by
 theorem finalWidth_large
     (low : LowInfluence S (S.total.rk / slack g h) X) (cap : ∀ s, InCap (-0.5) 0.5 (X s))
     (a : Fin D → ZMod 2)
-    (large : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (X s) (signVec a)) / 131072))
+    (large : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (X s) (signVec a)) / 32768))
     : 2 * S.total.rk ≤ H ^ 2 * (𝔼 s, finalWidth L S s (X s)) := by
   have hp : 0 < H := Nat.cast_pos.mpr (NeZero.pos _)
   have h1 : 1 ≤ H := by exact_mod_cast (NeZero.pos h)
@@ -304,7 +304,7 @@ theorem select_aux (hh : 1000 ≤ H ^ 6)
 theorem select_good
     (low : LowInfluence S (S.total.rk / slack g h) X) (cap : ∀ s, InCap (-0.5) 0.5 (X s))
     (a : Fin D → ZMod 2)
-    (large : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (X s) (signVec a)) / 131072))
+    (large : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (X s) (signVec a)) / 32768))
     (d : Select g h → ℝ) (nn : ∀ s, 0 ≤ d s) (small : (𝔼 s, d s) ≤ 1000 * S.total.rk)
     : ∃ s,
       (1 / H ^ 2) * S.total.rk ≤ finalWidth L S s (X s) ∧ d s ≤ (H ^ 4) ^ 2 * S.total.rk :=

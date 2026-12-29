@@ -183,7 +183,7 @@ theorem avg_width_clean
     (nt : C.NoTwo) (cap : InCap (-0.5) 0.5 x)
     (a : Fin D → ZMod 2) (large : 2e-11 ^ 2 * S.total.rk ≤ S.dispSign x a ^ 2)
     (small : h * (𝔼 j, S.dispSign x (btest L j) ^ 2) ≤ 10 * S.total.rk)
-    : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (clean L S x s) (signVec a)) / 131072) := by
+    : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (clean L S x s) (signVec a)) / 32768) := by
   have b := le_expect univ_nonempty (fun s _ => width_clean L S x nt cap a s)
   rw [expect_add_distrib, ← mul_expect, ← mul_expect, ← expect_product', univ_product_univ] at b
   have hl : (2 : ℝ) ^ 93 ≤ h := by exact_mod_cast L.large

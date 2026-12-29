@@ -43,7 +43,7 @@ variable [Nonempty R]
 
 lemma toll_duplex (J : ℝ) :
     f.toll R (cloud 1 0) (cloud 1 f.z) (hub J) (hub J) (penalty 0) =
-      ↑(f.law.hubReal 1 ((duplex R).plant f.z) J) := by
+      ↑(f.price.hubReal 1 ((duplex R).plant f.z) J) := by
   rw [toll, price_real _ ((duplex_lit R).full.plant _), Price.hubPrice]
   refine f.price.sc_embed (entry R) ?_ ?_ ?_ ?_ ?_
   · rintro ⟨i, x, y⟩ ⟨j, u, v⟩ e
@@ -98,7 +98,7 @@ lemma board_onset : ∀ᶠ L : ℝ in atTop, ∀ (X : Type) [Fintype X] [Nonempt
   refine (f.glue X J (f.port (J - m) true) (f.port (J - m) false) _ _).trans ?_
   refine (add_le_add low right).trans ?_
   rw [← WithBot.coe_add, ← WithBot.coe_add, WithBot.coe_le_coe]
-  change f.law.hubReal 1 _ (J / 3) - J / 3 * (L + L) ≤ _ at hu
+  change f.price.hubReal 1 _ (J / 3) - J / 3 * (L + L) ≤ _ at hu
   linarith
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Fare
