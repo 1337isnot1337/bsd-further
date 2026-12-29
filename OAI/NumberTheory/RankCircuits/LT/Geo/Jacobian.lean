@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.Geo
 open MeasureTheory MeasureTheory.Measure Filter Topology
 
 variable
-  {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G]
+  {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [LocallyCompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
 
 variable

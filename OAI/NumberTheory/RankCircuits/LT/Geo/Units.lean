@@ -16,8 +16,7 @@ variable
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
 
 private theorem haar_adjust
-    [T2Space G]
-    (μ : Measure G) [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (μ : Measure G) [IsLocallyFiniteMeasure μ] [μ.IsOpenPosMeasure]
     (j : G → ℝ) (hp : ∀ x, 0 < j x) (hc : Continuous j) (hm : ∀ x y, j (x * y) = j x * j y)
     (hl : ∀ x s, μ ((x * ·) '' s) = ENNReal.ofReal (j x) * μ s)
     : ∃ ν : Measure G, ν.IsHaarMeasure ∧ Tide μ ν (.refl G) (fun x => (j x)⁻¹) := by
@@ -29,8 +28,9 @@ private theorem haar_adjust
     change ν (id '' s) = _
     rw [image_id]
     exact withDensity_apply _ hs
-  have ti (s) (hs : MeasurableSet s) : μ s = ∫⁻ x in s, ENNReal.ofReal (j x) ∂ν := by
-    simpa using t.symm.image hs (subset_univ _)
+  have : IsLocallyFiniteMeasure ν := IsLocallyFiniteMeasure.withDensity_ofReal ci
+  have ac : μ ≪ ν := withDensity_absolutelyContinuous' ci.measurable.ennreal_ofReal.aemeasurable
+    (.of_forall fun x => (ENNReal.ofReal_pos.mpr (inv_pos.mpr (hp x))).ne')
   have li (x : G) (s) (hs : MeasurableSet s) : ν ((x * ·) '' s) = ν s := by
     have e :=
       (t.symm.trans ((tide_homeo μ μ (Homeomorph.mulLeft x) (hp x) (hl x)).trans t)).image hs
@@ -41,26 +41,20 @@ private theorem haar_adjust
     exact e.trans ((show _ = ∫⁻ _ in s, 1 ∂ν from
       setLIntegral_congr_fun hs (fun y _ =>
         (congrArg ENNReal.ofReal (one y)).trans ENNReal.ofReal_one)).trans (setLIntegral_one ..))
-  refine ⟨ν, ?_, t⟩
-  refine { lt_top_of_isCompact := ?_, map_mul_left_eq_self := ?_, open_pos := ?_ }
-  · intro s hs
-    change μ.withDensity _ _ < _
-    rw [withDensity_apply _ hs.measurableSet]
-    exact (hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun x => inv_nonneg.mpr (hp x).le)).mp
-      (ci.continuousOn.integrableOn_compact hs).2
-  · intro x
-    ext s hs
-    have mx : Measurable (x * ·) := by fun_prop
-    rw [Measure.map_apply mx hs, ← li x _ (hs.preimage mx),
-      image_preimage_eq _ (Group.mulLeft_bijective x).surjective]
-  · intro U hU ne hz
-    have h := ti U hU.measurableSet
-    rw [restrict_eq_zero.mpr hz, lintegral_zero_measure] at h
-    exact hU.measure_pos μ ne |>.ne' h
+  refine ⟨ν, {
+    toIsFiniteMeasureOnCompacts := inferInstance
+    open_pos := fun U hU ne hz => hU.measure_ne_zero μ ne (ac hz)
+    map_mul_left_eq_self := ?_
+  }, t⟩
+  intro x
+  ext s hs
+  have mx : Measurable (x * ·) := by fun_prop
+  rw [Measure.map_apply mx hs, ← li x _ (hs.preimage mx),
+    image_preimage_eq _ (Group.mulLeft_bijective x).surjective]
 
 variable
   {K M : Type} [NontriviallyNormedField K] [ProperSpace K] [NormedRing M] [NormedAlgebra K M]
-  [FiniteDimensional K M] [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G]
+  [FiniteDimensional K M] [LocallyCompactSpace G] [SecondCountableTopology G]
 
 /-- Jacobian calculation at the identity in an open unit group. -/
 theorem pulse_units
@@ -77,34 +71,16 @@ theorem pulse_units
   let vol : Measure M := addHaar
   let μ := Measure.comap u vol
   have μeq (s) : μ s = vol (u '' s) := hu.measurableEmbedding.comap_apply ..
-  have : IsFiniteMeasureOnCompacts μ := by
-    constructor
-    intro s hs
-    rw [μeq]
-    exact (hs.image hu.continuous).measure_lt_top
-  have : μ.IsOpenPosMeasure := by
-    constructor
-    intro s hs ne
-    rw [μeq]
-    exact ((hu.isOpenMap s hs).measure_pos vol (ne.image _)).ne'
-  let m (x : G) := LinearMap.mulLeft K (u x)
-  let j (x : G) := ‖LinearMap.det (m x)‖
-  have jm x y : j (x * y) = j x * j y := by
-    have : m (x * y) = m x * m y := by
-      ext z
-      change u (x * y) * z = u x * (u y * z)
-      rw [map_mul, mul_assoc]
-    unfold j
-    rw [this, map_mul, norm_mul]
-  have j1 : j 1 = 1 := by
-    have : m 1 = 1 := by ext z; change u 1 * z = z; rw [map_one, one_mul]
-    unfold j
-    rw [this, map_one, norm_one]
-  have jp x : 0 < j x := by
-    refine lt_of_le_of_ne (norm_nonneg _) fun e => ?_
-    have h := jm x x⁻¹
-    rw [mul_inv_cancel, j1, ← e, zero_mul] at h
-    exact one_ne_zero h
+  have : IsFiniteMeasureOnCompacts μ :=
+    IsFiniteMeasureOnCompacts.comap' vol hu.continuous hu.measurableEmbedding
+  have : μ.IsOpenPosMeasure := IsOpenPosMeasure.comap vol hu
+  -- The Jacobian is the norm of the determinant character of left multiplication.
+  let m := (Algebra.lmul K M).toMonoidHom.comp u
+  let χ : G →* K := LinearMap.det.comp m
+  let j (x : G) := ‖χ x‖
+  have jm x y : j (x * y) = j x * j y := by simp only [j, map_mul, norm_mul]
+  have j1 : j 1 = 1 := by simp [j]
+  have jp x : 0 < j x := norm_pos_iff.mpr ((Group.isUnit x).map χ).ne_zero
   have jc : Continuous j :=
     (ContinuousLinearMap.continuous_det.comp ((ContinuousLinearMap.mul K M).continuous.comp
       hu.continuous)).norm
@@ -143,7 +119,7 @@ theorem pulse_units
   rw [isMulLeftInvariant_eq_smul ν η]
   exact endp.smul _
 
-omit [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G] in
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 theorem Pulse.untranslate
     {ν : Measure G} [ν.IsHaarMeasure] [ν.IsMulRightInvariant]
     {f : G → G} {x r}
