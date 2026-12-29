@@ -61,12 +61,12 @@ lemma aim_outside {t v} (ht : 0 ≤ t) (hv : t < |v|) :
       ∀ u, 0 ≤ u → soft u v = d * max (|v| - u) 0 := by
   rcases lt_abs.mp hv with h | h
   · have hp := ht.trans h.le
-    refine ⟨1, Or.inl rfl, fun _ => if_pos h, fun u hu => ?_⟩
+    refine ⟨1, Or.inl rfl, fun _ => ite_eq_left h, fun u hu => ?_⟩
     rw [abs_of_nonneg hp, soft_of_nonneg hu hp, one_mul]
   · have hn := neg_nonneg.mp (ht.trans h.le)
     refine ⟨-1, Or.inr rfl, ?_, fun u hu => ?_⟩
     · intro s
-      rw [aim, if_neg (hn.trans ht).not_gt, if_pos h]
+      rw [aim, ite_eq_right (hn.trans ht).not_gt, ite_eq_left h]
     · rw [abs_of_nonpos hn, ← soft_of_nonneg hu (neg_nonneg.mpr hn), soft_neg, neg_one_mul, neg_neg]
 
 lemma aim_mul_soft {t v} (ht : 0 ≤ t) (hv : t < |v|) (s) {u} (hu : 0 ≤ u) :
