@@ -24,36 +24,25 @@ theorem drift_mul (hx : x.host = W.H (A * c.box)) (e f : Dir p) (k : ℤ) :
       ext <;> simp [kick, shiftVec]
     unfold y
     rwₒ [eq, c.arrow_refl, W.Harr_id, ← Ob.id_mul, act_id]
-  -- All adjacent gaps are equal, by translation invariance.
-  have step (a : ℤ) :
-      (y ((a+1) • (e - f))).d₁ (y (a • (e - f))) = (y e).d₁ (y f) := by
-    let b := a • (e - f) - f
-    have add (u) : y (u + b) =
-        ((W.H A).id * W.Harr (c.arrow c (kick G b))).act (y u) := by
-      unfold y
-      rwₒ [kick_add, c.arrow_trans c, W.Harr_comp, id_mul_comp, act_comp]
-    have iso : ((W.H A).id * W.Harr (c.arrow c (kick G b))).Iso := by wt
-    have left : (a+1) • (e - f) = e + b := by rw [add_smul, one_smul]; unfold b; abel
-    have right : a • (e - f) = f + b := by unfold b; abel
-    rw [left, right, add, add]
-    exact iso.push.d₁ (by rw [host]; wt) (by rw [host]; wt)
-  induction k using Int.induction_on with
-  | zero => simp [zero]
-  | succ k ih =>
-    refine (d₁_triangle (y := y ((k : ℤ) • (e - f)))
-      (by rw [host, host]) (by rw [host, hx])).trans ?_
-    rw [step, abs_of_nonneg (by omega : 0 ≤ (k : ℤ) + 1)]
-    rw [abs_of_nonneg (Int.natCast_nonneg k)] at ih
-    push_cast at ih ⊢
-    linarith
-  | pred k ih =>
-    refine (d₁_triangle (y := y (-(k : ℤ) • (e - f)))
-      (by rw [host, host]) (by rw [host, hx])).trans ?_
-    have h := step (-(k : ℤ) - 1)
-    rw [sub_add_cancel] at h
-    rw [d₁_comm (by rw [host, host]), h, abs_of_nonpos (by omega : -(k : ℤ) - 1 ≤ 0)]
-    rw [abs_of_nonpos (by omega : -(k : ℤ) ≤ 0)] at ih
-    push_cast at ih ⊢
-    linarith
+  -- Translation by -v identifies the gap with that of the difference from zero.
+  have gap (u v : Dir p) : (y (u - v)).d₁ x = (y u).d₁ (y v) := by
+    let a := (W.H A).id * W.Harr (c.arrow c (kick G (-v)))
+    have sub (w) : y (w - v) = a.act (y w) := by
+      unfold y a
+      rwₒ [sub_eq_add_neg, kick_add, c.arrow_trans c, W.Harr_comp, id_mul_comp, act_comp]
+    have iso : a.Iso := by unfold a; wt
+    rw [← zero, ← sub_self v, sub, sub]
+    exact iso.push.d₁ (by rw [host]; unfold a; wt) (by rw [host]; unfold a; wt)
+  have bound (u : Dir p) (m : ℕ) : (y (m • u)).d₁ x ≤ m * (y u).d₁ x := by
+    induction m with
+    | zero => simp [zero]
+    | succ m ih =>
+      refine (d₁_triangle (y := y (m • u)) (by rw [host, host]) (by rw [host, hx])).trans ?_
+      rw [← gap, succ_nsmul', add_sub_cancel_right, Nat.cast_succ, add_mul, one_mul, add_comm (_*_)]
+      exact add_le_add le_rfl ih
+  obtain ⟨m, rfl | rfl⟩ := k.eq_nat_or_neg
+  · simpa [gap] using bound (e - f) m
+  · rw [neg_smul, ← smul_neg, neg_sub, d₁_comm ((host e).trans (host f).symm)]
+    simpa [gap] using bound (f - e) m
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Drift
