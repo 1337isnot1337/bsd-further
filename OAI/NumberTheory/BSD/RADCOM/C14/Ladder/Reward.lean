@@ -144,12 +144,6 @@ theorem Ladder.upper (f : Ladder X F) {M : ℝ} (hi : Ceil F M)
   linarith only [h, f.reward_transfer cd V dx,
     f.reward_ceil hi pv ((sup_le inf_le_left cd).trans dx)]
 
-omit [S.Length] in
-theorem Ladder.cutDown (f : Ladder X F) (dx : D ≤ X) :
-    Ladder D (fun t => F t ⊓ D) :=
-  f.map (· ⊓ D) (fun _ _ l _ => inf_le_inf_right _ l)
-    (inf_eq_right.mpr dx) (bot_inf_eq _)
-
 /-- Two-tier lower estimate, using a basic guarantee through score
 `s-a`, and above it rewards of another ladder paired with `I`. -/
 theorem Ladder.lower (f : Ladder X F) (nn : F 0 = X) {Y}
