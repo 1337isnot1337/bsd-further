@@ -79,11 +79,10 @@ lemma proj_flow (D : Tits X) (x : X) {s : ℝ} (hs : 0 ≤ s) :
 lemma Lim.slide_flow (hp : Lim p a) {s : ℝ} (hs : 0 ≤ s) :
     Lim (fun t => flow D (p t) s) (Tra.slide a s) := by
   apply (hp.slide s).congr_dist
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  filter_upwards [hp.good _ hε] with t ht
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg, dist_comm]
-  simpa using ht (t + s) (le_add_of_nonneg_right hs)
+  have later : id ≤ᶠ[atTop] (fun t : ℝ => t + s) :=
+    .of_forall fun _ => le_add_of_nonneg_right hs
+  simpa only [id_eq, add_sub_cancel_left, dist_comm (p _)] using
+    hp.good.flow_error tendsto_id later
 
 lemma dist_slide_self (a : Tra D) (s t : ℝ) :
     dist (slide a s) (slide a t) = |s - t| * size (D 1) := by
@@ -91,23 +90,20 @@ lemma dist_slide_self (a : Tra D) (s t : ℝ) :
   have hs : 0 ≤ s + u := sub_nonneg.mpr inf_le_left
   have ht : 0 ≤ t + u := sub_nonneg.mpr inf_le_right
   rw [← dist_slide _ _ u, slide_slide, slide_slide]
-  exact UL.unique_real (U := sky)
-    ((a.lim_rep.slide_flow hs).ultra.dist (a.lim_rep.slide_flow ht).ultra)
-    tendsto_const_nhds fun _ => by rw [dist_flow_time D _ hs ht, add_sub_add_right_eq_sub]
+  apply tendsto_nhds_unique_of_eventuallyEq
+    ((a.lim_rep.slide_flow hs).dist (a.lim_rep.slide_flow ht)) tendsto_const_nhds
+  filter_upwards with x
+  rw [dist_flow_time D _ hs ht, add_sub_add_right_eq_sub]
 
 @[fun_prop] lemma continuous_slide :
     Continuous (fun p : Tra D × ℝ => slide p.1 p.2) := by
-  rw [continuous_iff_continuousAt]
-  intro z
-  rw [ContinuousAt, tendsto_iff_dist_tendsto_zero]
-  have k := ((continuous_fst.dist (continuous_const (y := z.1))).add
-    (((continuous_snd.sub (continuous_const (y := z.2))).abs).mul
-      (continuous_const (y := size (D 1))))).tendsto z
-  simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply, dist_self, sub_self,
-    abs_zero, zero_mul, zero_add] at k
-  refine squeeze_zero (fun _ => dist_nonneg) (fun p => ?_) k
-  simpa only [dist_slide, dist_slide_self] using! dist_triangle (slide p.1 p.2)
-    (slide z.1 p.2) (slide z.1 z.2)
+  apply LipschitzWith.continuous (K := 1 + (size (D 1)).toNNReal)
+  apply LipschitzWith.uncurry (f := slide)
+  · exact fun s => .of_dist_le_mul fun a b => by simp
+  · intro a
+    apply LipschitzWith.of_dist_le_mul
+    intro s t
+    rw [dist_slide_self, Real.coe_toNNReal _ (size_nonneg _), Real.dist_eq, mul_comm]
 
 lemma Lim.tendsto_slide_proj (hp : Lim p a) :
     Tendsto (fun t => Tra.slide (proj D (p t)) (-t)) atTop (𝓝 a) := by
