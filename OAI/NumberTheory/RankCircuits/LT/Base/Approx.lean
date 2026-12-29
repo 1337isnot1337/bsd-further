@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
+import OAI.NumberTheory.RankCircuits.XL.Auto.Congruence
 
 public section
 noncomputable section
@@ -9,53 +11,38 @@ open scoped Classical
 
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 namespace Ade
-variable {p q : Nat.Primes}
 
-private lemma padic_limit (u : ℕ → ℤ) (h : ∀ k : ℕ, ∀ᶠ n in atTop, (p.val : ℤ)^k ∣ u n) :
-    Tendsto (fun n => (u n : ℚ_[p])) atTop (𝓝 0) := by
-  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨k,hk⟩ := exists_pow_lt_of_lt_one hε (Padic.norm_p_lt_one (p:=p))
-  filter_upwards [h k] with n hn
-  obtain ⟨z,hz⟩ := hn
-  rw [hz, dist_zero_right]
-  push_cast
-  rw [norm_mul, norm_pow]
-  exact lt_of_le_of_lt (mul_le_of_le_one_right (by positivity)
-    (IsUltrametricDist.norm_intCast_le_one _ _)) hk
+/-- Natural numbers can tend to infinity while approaching any given profinite integer
+in every p-adic coordinate. -/
+private lemma approximate_nat (z : Auto.ZHat) :
+    ∃ u : ℕ → ℕ, Tendsto u atTop atTop ∧
+      ∀ p : Nat.Primes, Tendsto (fun n => (u n : ℚ_[p])) atTop (𝓝 (z p : ℚ_[p])) := by
+  have h : MapClusterPt z atTop (fun n : ℕ => (n : Auto.ZHat)) := by
+    rw [mapClusterPt_iff_frequently]
+    exact fun _ hs => frequently_atTop.mpr (Auto.exists_large_nat_mem hs)
+  obtain ⟨u, hu, htop⟩ := h.exists_seq_tendsto
+  refine ⟨u, htop, fun p => ?_⟩
+  exact (PadicInt.isOpenEmbedding_coe.continuous.tendsto (z p)).comp (tendsto_pi_nhds.mp hu p)
 
-private lemma isolate (h : p ≠ q) :
-    Tendsto (fun n : ℕ => 1 - (p.val : ℚ_[q]) ^ n.factorial) atTop (𝓝 0) := by
-  have hc := (Nat.coprime_primes p.prop q.prop).mpr (mt Subtype.ext h)
-  simpa using padic_limit (p:=q) (fun n : ℕ => 1 - (p.val : ℤ)^n.factorial) (by
-    intro k
-    filter_upwards [eventually_ge_atTop (q.val ^ k).totient] with n hn
-    obtain ⟨j,hj⟩ := Nat.dvd_factorial (Nat.totient_pos.mpr (pow_pos q.prop.pos k)) hn
-    have e := Nat.modEq_iff_dvd.mp ((Nat.ModEq.pow_totient (hc.pow_right k)).pow j)
-    simpa [← pow_mul, ← hj] using e)
-
-private lemma target (p : Nat.Primes) :
-    Tendsto (fun n : ℕ => (1 - (p.val : Ade K)^n.factorial) * (1 - send none 1))
+-- Approximate the idempotent supported at p and subtract the archimedean component.
+private lemma finite_limit (p : Nat.Primes) :
+    ∃ u : ℕ → ℕ, Tendsto (fun n => (u n : Ade K) - send none (u n : B K none))
       atTop (𝓝 (send (some p) 1)) := by
-  apply tendsto.mpr
-  constructor
-  · rintro (_|q)
+  obtain ⟨u, _, hu⟩ := approximate_nat (Pi.single p 1)
+  refine ⟨u, tendsto.mpr ⟨?_, ?_⟩⟩
+  · rintro (_ | q)
     · simp [send_apply_of_ne]
-    simp only [mul_apply, sub_apply, pow_apply, natCast_apply, one_apply,
-      send_apply_of_ne (show some q ≠ (none : Row) by simp), sub_zero, mul_one]
-    by_cases h : p = q
+    simp only [sub_apply, natCast_apply, send_apply_of_ne (show some q ≠ (none : Row) by simp),
+      sub_zero]
+    have hq := ((continuous_algebraMap ℚ_[q] (B K (some q))).tendsto _).comp (hu q)
+    by_cases h : q = p
     · subst q
-      rw [send_apply]
-      have he := (tendsto_pow_atTop_nhds_zero_of_norm_lt_one (Padic.norm_p_lt_one (p:=p))).comp
-        factorial_tendsto_atTop
-      simpa [Function.comp_def] using
-        ((continuous_algebraMap ℚ_[p] (B K (some p))).tendsto _).comp (he.const_sub 1)
-    · rw [send_apply_of_ne (by simpa using Ne.symm h)]
-      simpa [Function.comp_def] using
-        ((continuous_algebraMap ℚ_[q] (B K (some q))).tendsto _).comp (isolate h)
+      simpa [Function.comp_def] using hq
+    · rw [send_apply_of_ne (by simpa using h)]
+      simpa [Function.comp_def, Pi.single_eq_of_ne h] using hq
   · filter_upwards [tendsto_snd.eventually (eventually_cofinite_ne (none : Row))] with nr h
-    simp only [mul_apply, sub_apply, pow_apply, natCast_apply, one_apply, send_apply_of_ne h,
-      sub_zero, mul_one]
-    exact sub_mem (one_mem _) (pow_mem (natCast_mem _ _) _)
+    rw [sub_apply, send_apply_of_ne h, sub_zero, natCast_apply]
+    exact natCast_mem _ _
 
 lemma send_mul (x : B K r) (y : Ade K) : send r x * y = send r (x * y r) := by
   ext q : 1
@@ -94,13 +81,13 @@ private lemma closure_all (S : AddSubmonoid (Ade K))
   | some p =>
     refine (B.dense K (some p)).induction_on (x (some p))
       (S.isClosed_topologicalClosure.preimage (continuous_send _)) (fun a => ?_)
-    have he := (target p).mul_const (diag a)
+    obtain ⟨u, hu⟩ := finite_limit (K := K) p
+    have he := hu.mul_const (diag a)
     rw [send_mul, one_mul, diag_apply] at he
     refine S.isClosed_topologicalClosure.mem_of_tendsto he
       (Eventually.of_forall fun n => S.le_topologicalClosure ?_)
-    rw [mul_comm _ (1 - send none 1), mul_assoc, sub_mul, one_mul, send_mul, sub_eq_add_neg,
-      ← map_neg]
-    exact add_mem (by simpa using hd ((1-(p.val : K)^n.factorial) * a)) (ha _)
+    rw [sub_mul, send_mul, sub_eq_add_neg, ← map_neg]
+    exact add_mem (by simpa using hd ((u n : K) * a)) (ha _)
 
 lemma strong (K : Type) [Field K] [NumberField K] :
     DenseRange (fun y : K × B K none => diag y.1 + send none y.2) := by
@@ -110,21 +97,22 @@ lemma strong (K : Type) [Field K] [NumberField K] :
       add_mem' := by rintro _ _ ⟨a,rfl⟩ ⟨b,rfl⟩; exact ⟨a+b, by simp [add_add_add_comm]⟩ }
   exact closure_all S (fun a => ⟨(a,0), by simp⟩) (fun x => ⟨(0,x), by simp⟩)
 
-private lemma mist (x : K) :
-    Tendsto (fun n : ℕ => (diag ((1 - (1 + (n.factorial : ℚ))⁻¹) • x)).ap)
+-- If u tends to zero at every finite prime and grows without bound, then
+-- 1 - 1 / (1 + u) tends to zero there and to one at the real place.
+private lemma arch_limit (x : K) :
+    ∃ c : ℕ → ℚ, Tendsto (fun n => (diag (c n • x)).ap)
       atTop (𝓝 (send none (B.diag none x)).ap) := by
-  rw [tendsto_pi_nhds]
-  rintro (_|p) <;> simp only [diag_apply, B.diag_qsmul, Rat.cast_sub, Rat.cast_one,
+  obtain ⟨u, htop, hu⟩ := approximate_nat 0
+  refine ⟨fun n => 1 - (1 + (u n : ℚ))⁻¹, tendsto_pi_nhds.mpr ?_⟩
+  rintro (_ | p) <;> simp only [diag_apply, B.diag_qsmul, Rat.cast_sub, Rat.cast_one,
     Rat.cast_inv, Rat.cast_add, Rat.cast_natCast]
   · rw [send_apply]
-    have he : Tendsto (fun n : ℕ => 1 + (n.factorial : ℝ)) atTop atTop :=
-      tendsto_atTop_add_const_left _ _ (tendsto_natCast_atTop_atTop.comp factorial_tendsto_atTop)
+    have he : Tendsto (fun n => 1 + (u n : ℝ)) atTop atTop :=
+      tendsto_atTop_add_const_left _ _ (tendsto_natCast_atTop_atTop.comp htop)
     simpa using (he.inv_tendsto_atTop.const_sub 1).smul_const (B.diag none x)
   · rw [send_apply_of_ne (by simp)]
-    have he : Tendsto (fun n : ℕ => (n.factorial : ℚ_[p])) atTop (𝓝 0) := by
-      simpa using padic_limit (p:=p) (fun n => n.factorial) (fun k =>
-        (eventually_ge_atTop (p.val ^ k)).mono fun _ h => by
-          exact_mod_cast Nat.dvd_factorial (pow_pos p.prop.pos k) h)
+    have he : Tendsto (fun n => (u n : ℚ_[p])) atTop (𝓝 0) := by
+      simpa using hu p
     simpa using (((he.const_add 1).inv₀ (by simp)).const_sub 1).smul_const (B.diag (some p) x)
 
 lemma dense_ap : DenseRange (ap (K:=K)) := by
@@ -147,7 +135,8 @@ lemma weak (K : Type) [Field K] [NumberField K] :
     (isClosed_closure.preimage (hc.comp (continuous_const.add (continuous_send _)))) (fun a => ?_)
   have e (u : Ade K) : (diag x + u).ap = (diag x).ap + u.ap := funext fun _ => add_apply ..
   rw [e]
-  refine mem_closure_of_tendsto ((mist a).const_add _) (Eventually.of_forall fun n => ?_)
+  obtain ⟨c, hc⟩ := arch_limit a
+  refine mem_closure_of_tendsto (hc.const_add _) (Eventually.of_forall fun n => ?_)
   rw [← e, ← map_add]
   exact ⟨_, funext fun _ => (diag_apply ..).symm⟩
 
