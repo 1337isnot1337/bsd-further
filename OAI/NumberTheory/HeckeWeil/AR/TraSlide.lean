@@ -97,17 +97,12 @@ lemma dist_slide_self (a : Tra D) (s t : ℝ) :
 
 @[fun_prop] lemma continuous_slide :
     Continuous (fun p : Tra D × ℝ => slide p.1 p.2) := by
-  rw [continuous_iff_continuousAt]
-  intro z
-  rw [ContinuousAt, tendsto_iff_dist_tendsto_zero]
-  have k := ((continuous_fst.dist (continuous_const (y := z.1))).add
-    (((continuous_snd.sub (continuous_const (y := z.2))).abs).mul
-      (continuous_const (y := size (D 1))))).tendsto z
-  simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply, dist_self, sub_self,
-    abs_zero, zero_mul, zero_add] at k
-  refine squeeze_zero (fun _ => dist_nonneg) (fun p => ?_) k
-  simpa only [dist_slide, dist_slide_self] using! dist_triangle (slide p.1 p.2)
-    (slide z.1 p.2) (slide z.1 z.2)
+  have hk := size_nonneg (D 1)
+  apply LipschitzWith.continuous (K := 1 + (size (D 1)).toNNReal)
+  refine LipschitzWith.of_dist_le_mul fun p q => (dist_triangle _ (slide q.1 p.2) _).trans ?_
+  rw [dist_slide, dist_slide_self, ← Real.dist_eq, NNReal.coe_add, NNReal.coe_one,
+    Real.coe_toNNReal _ hk, add_mul, one_mul, mul_comm (size _), Prod.dist_eq]
+  exact add_le_add (le_max_left ..) (mul_le_mul_of_nonneg_right (le_max_right ..) hk)
 
 lemma Lim.tendsto_slide_proj (hp : Lim p a) :
     Tendsto (fun t => Tra.slide (proj D (p t)) (-t)) atTop (𝓝 a) := by
