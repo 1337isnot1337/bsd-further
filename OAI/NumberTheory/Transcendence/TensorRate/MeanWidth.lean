@@ -36,12 +36,8 @@ def support (S : Finset E) (hS : S.Nonempty) (u : E) : ℝ := S.sup' hS (fun x �
 
 theorem support_smul [DecidableEq E] (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 ≤ a)
     : support (S.image (a • ·)) (hS.image _) u = a * support S hS u := by
-  unfold support
-  rw [Finset.sup'_image]
-  simpa only [Function.comp_apply, real_inner_smul_right] using
-    (Finset.apply_sup'_eq_sup'_comp hS (a * ·)
-      (fun b c ↦ mul_max_of_nonneg b c ha)
-      (f := fun x ↦ ⟪u, x⟫)).symm
+  simp only [support, Finset.sup'_image, Function.comp_def, real_inner_smul_right,
+    Finset.mul₀_sup' ha]
 
 /-- Support functions add under Minkowski addition of finite configurations. -/
 theorem support_add [DecidableEq E] (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (u : E)
@@ -60,11 +56,7 @@ def sphereSupport (S : Finset E) (hS : S.Nonempty) : C(sphere (0 : E) 1, ℝ) wh
 
 theorem support_smul_direction (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 ≤ a)
     : support S hS (a • u) = a * support S hS u := by
-  unfold support
-  simpa only [real_inner_smul_left, Function.comp_def] using
-    (Finset.apply_sup'_eq_sup'_comp hS (a * ·)
-      (fun b c ↦ mul_max_of_nonneg b c ha)
-      (f := fun x ↦ ⟪u, x⟫)).symm
+  simp only [support, real_inner_smul_left, Finset.mul₀_sup' ha]
 
 /-- An inequality of support functions on the unit sphere holds in every direction. -/
 theorem support_le_of_sphereSupport_le {S T : Finset E} {hS : S.Nonempty} {hT : T.Nonempty}
@@ -133,19 +125,19 @@ theorem width_eq [MeasurableSpace E] [BorelSpace E] {S : Finset E} (hS : S.Nonem
 @[simp]
 theorem width_empty : width (∅ : Finset E) = 0 := dite_eq_right Finset.not_nonempty_empty
 
-private theorem twice_range_of_three (a b c : ℝ)
-    : 2 * (max a (max b c) + max (-a) (max (-b) (-c))) = |a - b| + |b - c| + |c - a| := by
-  grind [abs_eq_max_neg]
+/-- For a nonempty configuration, twice its width is the normalized Gaussian integral of
+the range of its scalar projections. -/
+private theorem twice_width_eq [MeasurableSpace E] [BorelSpace E] {S : Finset E} (hS : S.Nonempty)
+    : 2 * width S = Real.sqrt (2 * Real.pi) *
+        ∫ u, support S hS u + support S hS (-u) ∂stdGaussian E := by
+  haveI : Measure.IsNegInvariant (stdGaussian E) :=
+    ⟨stdGaussian_map (LinearIsometryEquiv.neg ℝ)⟩
+  have hs := integrable_support S hS
+  rw [width_eq hS, integral_add hs hs.comp_neg, integral_neg_eq_self, mul_add, two_mul]
 
-private theorem integral_precomp_neg [MeasurableSpace E] [BorelSpace E] (f : E → ℝ)
-    (hf : AEStronglyMeasurable f (stdGaussian E))
-    : (∫ u, f (-u) ∂(stdGaussian E)) = ∫ u, f u ∂(stdGaussian E) := by
-  let e : E ≃ₗᵢ[ℝ] E := LinearIsometryEquiv.neg ℝ
-  have he := stdGaussian_map e
-  calc
-    _ = ∫ u, f u ∂((stdGaussian E).map e) :=
-      (integral_map e.continuous.aemeasurable (by simpa only [he] using hf)).symm
-    _ = _ := by rw [he]
+private theorem range_of_three (a b c : ℝ)
+    : max a (max b c) + max (-a) (max (-b) (-c)) = (|a - b| + |b - c| + |c - a|) / 2 := by
+  grind [abs_eq_max_neg]
 
 /--
 The Gaussian mean width of three vertices equals their half-perimeter, allowing
@@ -154,29 +146,17 @@ repeated or collinear vertices.
 theorem width_triangle [DecidableEq E] (a b c : E)
     : width {a, b, c} = (dist a b + dist b c + dist c a) / 2 := by
   borelize E
-  let f (u : E) := max ⟪u, a⟫ (max ⟪u, b⟫ ⟪u, c⟫)
-  have hproj (v : E) : Integrable (fun u : E ↦ ⟪u, v⟫) (stdGaussian E) :=
-    (IsGaussian.integrable_fun_id (μ := stdGaussian E)).inner_const v
-  have hf : Integrable f (stdGaussian E) := (hproj a).sup ((hproj b).sup (hproj c))
-  have hf' : Integrable (fun u ↦ f (-u)) (stdGaussian E) := by
-    simp only [f, inner_neg_left]
-    exact (hproj a).neg.sup ((hproj b).neg.sup (hproj c).neg)
-  have hwidth (u : E) : 2 * (f u + f (-u)) = |⟪u, a - b⟫| + |⟪u, b - c⟫| + |⟪u, c - a⟫| := by
-    simpa only [f, inner_neg_left, inner_sub_right] using twice_range_of_three ⟪u, a⟫ ⟪u, b⟫ ⟪u, c⟫
-  have heq := congrArg (fun g : E → ℝ ↦ ∫ u, g u ∂(stdGaussian E)) (funext hwidth)
-  rw [integral_const_mul, integral_add hf hf', integral_precomp_neg f hf.aestronglyMeasurable,
-      integral_add ((hproj (a - b)).abs.fun_add (hproj (b - c)).abs) (hproj (c - a)).abs,
-      integral_add (hproj (a - b)).abs (hproj (b - c)).abs]
-    at heq
-  have hs : support {a, b, c} (Finset.insert_nonempty _ _) = f := by
-    funext u
-    simp only [support, Finset.sup'_insert (Finset.insert_nonempty _ _),
-      Finset.sup'_insert (Finset.singleton_nonempty _), Finset.sup'_singleton, f]
-  rw [width_eq (Finset.insert_nonempty _ _), hs]
-  simp only [dist_eq_norm]
-  linarith only [congrArg (Real.sqrt (2 * Real.pi) * ·) heq,
-    normalized_integral_abs_inner (a - b), normalized_integral_abs_inner (b - c),
-    normalized_integral_abs_inner (c - a)]
+  have hproj (v : E) : Integrable (fun u : E ↦ |⟪u, v⟫|) (stdGaussian E) :=
+    ((IsGaussian.integrable_fun_id (μ := stdGaussian E)).inner_const v).abs
+  rw [eq_div_iff (by norm_num : (2 : ℝ) ≠ 0), mul_comm, twice_width_eq (Finset.insert_nonempty _ _)]
+  -- On the line, the three edge lengths add up to twice the projected range.
+  simp only [support, Finset.sup'_insert (Finset.insert_nonempty _ _),
+    Finset.sup'_insert (Finset.singleton_nonempty _), Finset.sup'_singleton, inner_neg_left,
+    range_of_three, ← inner_sub_right]
+  rw [integral_div, integral_add ((hproj (a - b)).fun_add (hproj (b - c))) (hproj (c - a)),
+    integral_add (hproj (a - b)) (hproj (b - c)), ← mul_div_assoc]
+  simp only [mul_add, normalized_integral_abs_inner, dist_eq_norm]
+  ring
 
 /-- A segment has normalized mean width equal to its length. -/
 theorem width_pair [DecidableEq E] (a b : E) : width {a, b} = dist a b := by
@@ -204,7 +184,7 @@ theorem width_le_support (hs : S.Nonempty) (ht : T.Nonempty)
     (Real.sqrt_nonneg _)
 
 private theorem width_le (hs : S.Nonempty) (h : S ⊆ T) : width S ≤ width T :=
-  width_le_support hs (hs.mono h) fun _ => Finset.sup'_le _ _ fun _ hx => Finset.le_sup' _ (h hx)
+  width_le_support hs (hs.mono h) fun _ => Finset.sup'_mono _ h hs
 
 theorem width_nonneg (S : Finset E) : 0 ≤ width S := by
   rcases S.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
@@ -222,8 +202,7 @@ theorem width_translate [DecidableEq E] (S : Finset E) (a : E)
     : width (S.image (a + ·)) = width S := by
   rcases S.eq_empty_or_nonempty with rfl | hs
   · simp
-  rw [show S.image (a + ·) = {a} + S by
-      ext; simp only [Finset.mem_image, Finset.mem_add, Finset.mem_singleton, exists_eq_left],
-    width_add (Finset.singleton_nonempty _) hs, width_singleton, zero_add]
+  have translate : {a} + S = S.image (a + ·) := Finset.image₂_singleton_left
+  rw [← translate, width_add (Finset.singleton_nonempty _) hs, width_singleton, zero_add]
 
 end OAI.NumberTheory.Transcendence.TensorRate
