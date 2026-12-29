@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Silk.Probe
+public import OAI.NumberTheory.RankCircuits.XL.Silk.Pair
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Krull
 
 /-! # Regular case -/
@@ -79,21 +80,30 @@ lemma principal (l : Local R m) (gen : m = R * (⌜x⌝ + ⌜y⌝))
 
 end Local
 
+/-- The colon of a span of fractions is saturated at the maximal ideal.
+At each cut we can cancel an element of the maximal ideal of value one. -/
+private lemma Sheet.saturate_colon (s : Sheet V K R m) (le : M ≤ frac R)
+    (ha : x ∈ frac R) (h : ⌜x⌝ * m ≤ R / M) : x ∈ R / M := by
+  refine Span.mem_div.mpr fun y hy => ?_
+  have mem := s.cuts.box.safe_frac.box.mul_mem ha (le hy)
+  refine s.cuts.mem.mpr ⟨s.cuts.field ▸ mem, fun v hv => ?_⟩
+  obtain ⟨z, hz, vz⟩ := s.below v hv
+  have xz := h (Span.mul_mem (mem_atom x) hz)
+  have bound := s.cuts.bound hv (Span.mem_div.mp xz hy)
+  rwa [mul_right_comm x z y, map_mul, vz, mul_one] at bound
+
 lemma Sheet.regular (s : Sheet V K R m) (gen : m = R * (⌜x⌝ + ⌜y⌝))
     (hn : 0 < n) (r : CutRoot V K n f) : Cartier K R n f := by
-  have go (g : F) (rg : CutRoot V K n g) (hg : g ∈ R) : Cartier K R n g := by
-    obtain ⟨p,hp,e⟩ := s.point.principal gen (s.noeth_vest hn rg hg)
-      (by rw [s.cuts.field]; exact s.cuts.vest_le hn rg.mem)
-      (fun _ h => s.saturate_vest hn rg.mem (s.cuts.field ▸ h))
-    obtain ⟨pk,w⟩ := (s.cuts.mem_vest hn rg.mem).mp hp
-    obtain ⟨t,ht,test⟩ := s.cuts.probe s.noeth hn rg hg
-    have le := s.cuts.le_vest hn hg
-    have b := s.cuts.box
-    have np : p ≠ 0 := by silk
-    refine ⟨p,pk,mul_ne_zero rg.ne (pow_ne_zero n np),w,?_⟩
-    rw [mul_inv_rev, ← div_eq_mul_inv, ← inv_pow]
-    exact test _ (by silk) (by silk)
-  obtain ⟨x,hx,nx,h⟩ := s.cuts.twist_integral hn r.mem
-  exact Cartier.untwist s.cuts.safe hx (go _ (r.twist s.cuts.safe nx hx) h)
+  obtain ⟨t, ht, nt, integral⟩ := s.cuts.twist_integral hn r.mem
+  have tk := s.cuts.le ht
+  refine Cartier.untwist s.cuts.safe tk ?_
+  obtain ⟨_, pair⟩ := s.cuts.pair s.noeth hn (r.twist s.cuts.safe nt tk) integral
+  -- A generator of the denominator ideal clears the pair without a further multiplier.
+  have p := pair.pocket
+  obtain ⟨a, ha, eq⟩ := s.point.principal gen (s.noeth.sub p.over p.le)
+    (p.le.trans pair.box.le_frac) (fun _ => s.saturate_colon pair.le_frac)
+  apply pair.cartier_of_pay s.point s.cuts.safe s.cuts.le ha
+  apply pair.detect s.point.prime pair.box.one_mem (mt Span.one_le.mpr s.point.proper)
+  rw [eq, atom_one, one_mul, mul_comm]
 
 end OAI.NumberTheory.RankCircuits.XL.Silk
