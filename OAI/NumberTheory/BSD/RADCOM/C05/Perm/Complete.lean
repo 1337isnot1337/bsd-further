@@ -18,6 +18,7 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Sheet
 open Finset
 variable {n g h D : ℕ}
 local notation "I" => Positions g h
+local notation "H" => (h : ℝ)
 
 /-! `ptest`, `btest` are the two sign families we request small motion for.
 `rate_le` checks their sizes and the corresponding bounds. -/
@@ -182,17 +183,13 @@ theorem avg_width_clean
     (nt : C.NoTwo) (cap : InCap (-0.5) 0.5 x)
     (a : Fin D → ZMod 2) (large : 2e-11 ^ 2 * S.total.rk ≤ S.dispSign x a ^ 2)
     (small : h * (𝔼 j, S.dispSign x (btest L j) ^ 2) ≤ 10 * S.total.rk)
-    : S.total.rk / 10 ^ 24 ≤ 𝔼 s, S.width (clean L S x s) (signVec a) := by
+    : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (clean L S x s) (signVec a)) / 131072) := by
   have b := le_expect univ_nonempty (fun s _ => width_clean L S x nt cap a s)
   rw [expect_add_distrib, ← mul_expect, ← mul_expect, ← expect_product', univ_product_univ] at b
-  let E := 𝔼 j, S.dispSign x (btest L j) ^ 2
-  have sm : 10 ^ 36 * E ≤ 10 * S.total.rk :=
-    le_trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast L.large : (10 : ℝ) ^ 36 ≤ h)
-        (expect_nonneg fun _ _ => sq_nonneg _))
-      small
-  change S.dispSign x a ^ 2 ≤ _ + 32 * E at b
-  linarith only [S.total.rk_nonneg, sm, large, b]
+  have hl : (2 : ℝ) ^ 93 ≤ h := by exact_mod_cast L.large
+  have lower := mul_le_mul_of_nonneg_right hl (mul_nonneg (sq_nonneg (2e-11 : ℝ)) S.total.rk_nonneg)
+  have upper := mul_le_mul_of_nonneg_left (large.trans b) (Nat.cast_nonneg (α := ℝ) h)
+  linarith only [S.total.rk_nonneg, lower, upper, small]
 
 /-! Put together with the slot selection argument, and scale by √n. -/
 
@@ -203,7 +200,7 @@ def candidate : PermObj C (Fin D) I := ⟨S, L.finalPerm s, dil (√n) (clean L 
 variable [NeZero n]
 
 theorem candidate_shift (nt : C.NoTwo)
-    : (candidate L S x s).Shift (shiftRate h * √n / √(Fintype.card I)) := by
+    : (candidate L S x s).Shift (H ^ 4 * √n / √(Fintype.card I)) := by
   rw [Fintype.card_fin, mul_div_right_comm]
   have pn : 0 < √(n : ℝ) := sqrt_pos_of_pos (Nat.cast_pos.mpr (NeZero.pos _))
   intro u v t
@@ -239,16 +236,12 @@ theorem avg_dispersion_candidate
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
   exact pow_le_pow_left₀ (S.dispSign_nonneg ..) (S.dispSign_soften ..) _
 
-theorem one_le_shiftRate (h : ℕ) [NeZero h] : 1 ≤ shiftRate h := by
-  apply one_le_pow₀
-  exact one_le_mul_of_one_le_of_one_le (by norm_num) (by exact_mod_cast (NeZero.pos h : 1 ≤ h))
-
 theorem select_candidate
     (nt : C.NoTwo) (pos : 0 < S.total.rk) (sx : Simple x) (cap : InCap (-0.5) 0.5 x)
     (a : Fin D → ZMod 2) (large : 2e-11 ^ 2 * S.total.rk ≤ S.dispSign x a ^ 2)
     (sp : n * (𝔼 j, S.dispSign x (ptest L j) ^ 2) ≤ 1000 * S.total.rk)
     (sb : h * (𝔼 j, S.dispSign x (btest L j) ^ 2) ≤ 10 * S.total.rk)
-    : ∃ s, (candidate L S x s).GoodSep (shiftRate h) (1 / clipRate h) n := by
+    : ∃ s, (candidate L S x s).GoodSep (H ^ 4) (1 / H ^ 2) n := by
   obtain ⟨s, w, d⟩ :=
     select_good L S _ (low_clean L S x cap) (cap_clean L S x cap) a
       (avg_width_clean L S x nt cap a large sb)
@@ -256,9 +249,10 @@ theorem select_candidate
       (fun _ => expect_nonneg fun _ _ => sq_nonneg _)
       ((avg_dispersion_candidate L S x).trans sp)
   refine ⟨s, ⟨pos, (simple_clean L S x sx s).dil _, ?_, d, ?_⟩, candidate_shift L S x s nt⟩
-  · have b : √n * 0.5 ≤ shiftRate h * √n := by
+  · have b : √n * 0.5 ≤ H ^ 4 * √n := by
       rw [mul_comm]
-      exact mul_le_mul_of_nonneg_right ((by norm_num : (0.5 : ℝ) ≤ 1).trans (one_le_shiftRate _))
+      have h1 : 1 ≤ H := by exact_mod_cast (NeZero.pos h)
+      exact mul_le_mul_of_nonneg_right ((by norm_num : (0.5 : ℝ) ≤ 1).trans (one_le_pow₀ h1))
         (sqrt_nonneg _)
     exact ((cap_clean L S x cap s).dil (sqrt_nonneg _)).mono (by simpa using b) b
   · rw [pooled_candidate, mul_comm _ (n : ℝ), mul_assoc]
@@ -269,7 +263,7 @@ variable [C.Linear ℚ] {D₀ : ℕ → ℕ}
 include L in
 theorem produce (dy : ∃ j : ℕ, h = 2 ^ j) (sep : CatSep D₀ C) (big : D₀ n ≤ D) (d : 2 ≤ D)
     : ∃ Q : PermObj C (Fin D) I,
-      Q.GoodSep (shiftRate h) (1 / clipRate h) n ∧ ∀ i, 0 < (Q.X.part i).rk := by
+      Q.GoodSep (H ^ 4) (1 / H ^ 2) n ∧ ∀ i, 0 < (Q.X.part i).rk := by
   obtain ⟨j, rfl⟩ := dy
   have large := L.large
   have plenty := L.plenty
@@ -305,10 +299,10 @@ theorem produce (dy : ∃ j : ℕ, h = 2 ^ j) (sep : CatSep D₀ C) (big : D₀ 
     exact mul_le_mul_of_nonneg_right (rb.trans (by norm_num)) (Nat.cast_nonneg _)
 
 public theorem hasPerm (sep : CatSep D₀ C) : HasPerm C := by
-  let h := 2 ^ 128
-  have hh : 10 ^ 36 ≤ h := by norm_num [h]
+  let h := 2 ^ 93
+  have hh : 2 ^ 93 ≤ h := le_rfl
   have : NeZero h := ⟨by omega⟩
-  refine ⟨_, one_le_shiftRate h, 1 / clipRate h, one_div_pos.mpr (clipRate_pos h), ?_⟩
+  refine ⟨(h : ℝ) ^ 4, by norm_num [h], 1 / (h : ℝ) ^ 2, by norm_num [h], ?_⟩
   filter_upwards [Filter.eventually_ge_atTop (64*h)] with n hn
   obtain ⟨g, D, pg, d, ⟨L⟩⟩ := exists_layout n h hh hn (D₀ n)
   have : NeZero n := ⟨by omega⟩
@@ -318,7 +312,7 @@ public theorem hasPerm (sep : CatSep D₀ C) : HasPerm C := by
     count_pos g h,
     Fin D,
     inferInstance,
-    produce L ⟨128, rfl⟩ sep (le_of_max_le_left d) (le_of_max_le_right d)
+    produce L ⟨93, rfl⟩ sep (le_of_max_le_left d) (le_of_max_le_right d)
   ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Permutations

@@ -237,11 +237,4 @@ theorem Width.compare_linear
   linarith only [q, mul_lt_mul_of_pos_left small (sq_pos_of_pos tp),
     congrArg (fun u => u * (T * W (signVec a))) sq]
 
-theorem Width.compare
-    (h : Width W) (hd : 0 < d) (hd' : d ≤ 1) (sep : Separates b univ (d * N)) (a : S → ZMod 2)
-    : d ^ 2 / 256 * W (signVec a) * √N ≤ rademacher W b := by
-  refine le_trans ?_ (h.compare_linear hd sep a)
-  have coef : d ^ 2 / 256 ≤ d / 32 := by nlinarith
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right coef (h.nonneg _)) (by positivity)
-
 end OAI.NumberTheory.BSD.RADCOM.Permutations.Discrete

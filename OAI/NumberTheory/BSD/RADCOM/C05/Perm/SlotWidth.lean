@@ -64,7 +64,7 @@ def debt (p : P) : ℝ :=
 theorem debt_nonneg (p : P) : 0 ≤ debt L y p := sum_nonneg fun _ _ => by positivity
 
 theorem debt_expect (p : P) : (𝔼 y, debt L y p) ≤ 1/16 := by
-  have b : 1 ≤ bits n := (Nat.one_le_pow 36 10 (by decide)).trans (L.large.trans L.bits_ge)
+  have b : 1 ≤ bits n := (Nat.one_le_pow 93 2 (by decide)).trans (L.large.trans L.bits_ge)
   unfold debt; rw [expect_sum_comm]
   apply le_trans (b := ∑ _z ∈ choices L p, (2 : ℝ)^bits n * (3/4)^(64*bits n))
   · refine sum_le_sum fun z hz => ?_
@@ -139,10 +139,10 @@ theorem slot_scale
 
 theorem width_slot_single
     (hw : Discrete.Width W) (a : Fin D → ZMod 2) (good : ∑ p, debt L y p ≤ R / 8)
-    : 2 * (W (signVec a) / 10 ^ 10) ≤ 𝔼 x, W (∑ p, slot L x y p) := by
+    : 2 * (W (signVec a) / 131072) ≤ 𝔼 x, W (∑ p, slot L x y p) := by
   have fp : 0 < count g h := NeZero.pos _
   have np : 0 < n := NeZero.pos _
-  have q := hw.compare (by norm_num) (by norm_num) (separates L y good) a
+  have q := hw.compare_linear (by norm_num) (separates L y good) a
   apply le_of_mul_le_mul_left _ (show 0 < √F * √n by positivity)
   rw [mul_expect]
   have scale (x)
@@ -160,8 +160,8 @@ theorem width_slot_single
     mul_nonneg wa (sqrt_nonneg (Fintype.card (P × Fin n) : ℝ))]
 
 theorem width_slot (hw : Discrete.Width W) (a : Fin D → ZMod 2)
-    : W (signVec a) / 10 ^ 10 ≤ 𝔼 y, 𝔼 x, W (∑ p, slot L x y p) := by
-  let c := W (signVec a) / 10 ^ 10
+    : W (signVec a) / 131072 ≤ 𝔼 y, 𝔼 x, W (∑ p, slot L x y p) := by
+  let c := W (signVec a) / 131072
   have cp : 0 ≤ c := div_nonneg (hw.nonneg _) (by positivity)
   have rp : 0 < R := by exact_mod_cast Fintype.card_pos
   have h (y) : R * (2 * c) ≤ R * (𝔼 x, W (∑ p, slot L x y p)) + (∑ p, debt L y p) * (16 * c) := by

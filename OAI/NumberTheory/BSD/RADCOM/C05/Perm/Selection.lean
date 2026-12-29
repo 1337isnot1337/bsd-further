@@ -22,6 +22,7 @@ local notation "P" => Slots g h
 local notation "R" => (Fintype.card P : ℝ)
 local notation "M₀" => (count g h : ℝ)
 local notation "I" => Positions g h
+local notation "H" => (h : ℝ)
 
 variable (L : Layout n g h D)
 
@@ -233,7 +234,7 @@ theorem trimmed_control {B} (b : 0 < B) (low : LowInfluence S c X)
 theorem finalWidth_bound
     {B} (b : 0 < B)
     (low : LowInfluence S c X) (cap : ∀ s, InCap (-0.5) 0.5 (X s)) (a : Fin D → ZMod 2)
-    : (𝔼 s, S.width (X s) (signVec a)) / 10 ^ 10
+    : (𝔼 s, S.width (X s) (signVec a)) / 131072
       ≤ h * ((𝔼 s, finalWidth L S s (X s)) + 2 / B * S.total.rk) + 4 * h * (B / √M₀) * c
         + 2 / B * S.total.rk := by
   calc
@@ -252,74 +253,64 @@ theorem finalWidth_bound
       refine le_trans ?_ (add_le_add (width_full L (discrete_width S _) s) le_rfl)
       linarith [(abs_le.mp (trimmed_error L S b _ (cap s) (selected s))).1]
 
-def clipRate (h : ℕ) : ℝ := 10 ^ 38 * h
+/-- Use h² for clipping and its square for the shift. Both the clipping
+and deletion errors then cost order rank/h before selection. -/
+def slack (g h : ℕ) := (h : ℝ) ^ 4 / √(count g h)
 
-def shiftRate (h : ℕ) : ℝ := clipRate h ^ 2
-
-theorem clipRate_pos (h : ℕ) [NeZero h] : 0 < clipRate h :=
-  mul_pos (by positivity) (Nat.cast_pos.mpr (NeZero.pos _))
-
-theorem shiftRate_pos (h : ℕ) [NeZero h] : 0 < shiftRate h := pow_pos (clipRate_pos h) _
-
-def slack (g h : ℕ) := shiftRate h / √(count g h)
-
-theorem slack_pos (g h : ℕ) [NeZero g] [NeZero h] : 0 < slack g h :=
-  div_pos (shiftRate_pos h) (sqrt_pos_of_pos (Nat.cast_pos.mpr (NeZero.pos _)))
+theorem slack_pos (g h : ℕ) [NeZero g] [NeZero h] : 0 < slack g h := by
+  have hp := NeZero.pos h
+  have fp := NeZero.pos (count g h)
+  unfold slack
+  positivity
 
 theorem finalWidth_large
     (low : LowInfluence S (S.total.rk / slack g h) X) (cap : ∀ s, InCap (-0.5) 0.5 (X s))
-    (a : Fin D → ZMod 2) (large : S.total.rk / 10 ^ 24 ≤ 𝔼 s, S.width (X s) (signVec a))
-    : S.total.rk / 10 ^ 35 ≤ h * (𝔼 s, finalWidth L S s (X s)) := by
-  have h1 : (1 : ℝ) ≤ h := by exact_mod_cast (NeZero.pos h)
-  have fp : 0 < count g h := NeZero.pos _
-  have Rn := S.total.rk_nonneg
-  have q :=
-    (div_le_div_of_nonneg_right large (by positivity : (0 : ℝ) ≤ 10 ^ 10)).trans
-      (finalWidth_bound L S X (clipRate_pos h) low cap a)
-  have e : 4 * h * (clipRate h / √M₀) * (S.total.rk / slack g h) = 4 * S.total.rk / 10 ^ 38 := by
-    unfold slack shiftRate clipRate
-    field_simp
-
-  have t : h * (2 / clipRate h * S.total.rk) = 2 * S.total.rk / 10 ^ 38 := by
-    unfold clipRate
-    field_simp
-  rw [e, mul_add, t] at q
-  have : 0 ≤ 2 / clipRate h * S.total.rk :=
-    mul_nonneg (div_nonneg (by norm_num) (clipRate_pos h).le) Rn
-  linarith [mul_le_mul_of_nonneg_right h1 this]
+    (a : Fin D → ZMod 2)
+    (large : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (X s) (signVec a)) / 131072))
+    : 2 * S.total.rk ≤ H ^ 2 * (𝔼 s, finalWidth L S s (X s)) := by
+  have hp : 0 < H := Nat.cast_pos.mpr (NeZero.pos _)
+  have h1 : 1 ≤ H := by exact_mod_cast (NeZero.pos h)
+  have fp := NeZero.pos (count g h)
+  have q := large.trans (mul_le_mul_of_nonneg_left
+    (finalWidth_bound L S X (show 0 < H ^ 2 by positivity) low cap a) hp.le)
+  -- After multiplying by h the clipping costs at most 4 ranks and deletion costs 4.
+  unfold slack at q
+  field_simp at q
+  apply le_of_mul_le_mul_left _ hp
+  linarith only [q, S.total.rk_nonneg, mul_le_mul_of_nonneg_right h1 S.total.rk_nonneg]
 
 omit [NeZero n] [NeZero g] in
-theorem select_aux
-    (t : ℝ) (w d : Select g h → ℝ) (tn : 0 ≤ t) (large : t / 10 ^ 35 ≤ h * (𝔼 s, w s))
+/-- Deduct dispersion on the same scale as the target bound.
+The average loss is at most one rank. -/
+theorem select_aux (hh : 1000 ≤ H ^ 6)
+    (t : ℝ) (w d : Select g h → ℝ) (tn : 0 ≤ t) (large : 2 * t ≤ H ^ 2 * (𝔼 s, w s))
     (small : (𝔼 s, d s) ≤ 1000 * t) (bound : ∀ s, w s ≤ t) (nn : ∀ s, 0 ≤ d s)
-    : ∃ s, (1 / clipRate h) * t ≤ w s ∧ d s ≤ shiftRate h ^ 2 * t := by
-  have h1 : (1 : ℝ) ≤ h := by exact_mod_cast (NeZero.pos h)
-  let f (s) := h * w s - d s / 10 ^ 41
-  have q : t / 10 ^ 38 ≤ 𝔼 s, f s := by
+    : ∃ s, (1 / H ^ 2) * t ≤ w s ∧ d s ≤ (H ^ 4) ^ 2 * t := by
+  have hp : 0 < H := Nat.cast_pos.mpr (NeZero.pos _)
+  have q : t ≤ 𝔼 s, (H ^ 2 * w s - d s / H ^ 6) := by
     rw [expect_sub_distrib, ← mul_expect, ← expect_div]
+    have cost : (𝔼 s, d s) / H ^ 6 ≤ t :=
+      (div_le_iff₀' (by positivity)).mpr (small.trans (mul_le_mul_of_nonneg_right hh tn))
     linarith
-  obtain ⟨s, -, max⟩ := exists_max_image univ f univ_nonempty
-  have fs : t / 10 ^ 38 ≤ h * w s - d s / 10 ^ 41 :=
-    q.trans ((expect_le_expect max).trans (expect_const univ_nonempty _).le)
+  obtain ⟨s, -, hs⟩ := exists_le_of_le_expect univ_nonempty q
   refine ⟨s, ?_, ?_⟩
-  · rw [clipRate, one_div, inv_mul_le_iff₀ (by positivity)]
-    linarith [nn s]
-  · calc
-      _ ≤ 10 ^ 41 * h * t := by
-        linarith [mul_le_mul_of_nonneg_left (bound s) (Nat.cast_nonneg (α := ℝ) h)]
-      _ ≤ _ := by
-        rw [shiftRate, clipRate, ← pow_mul, mul_pow]
-        gcongr
-        · norm_num
-        · exact le_self_pow₀ h1 (by decide)
+  · rw [one_div, inv_mul_le_iff₀ (by positivity)]
+    exact hs.trans (sub_le_self _ (div_nonneg (nn s) (by positivity)))
+  · have cost : d s / H ^ 6 ≤ H ^ 2 * t :=
+      le_trans (by linarith only [hs, tn] : d s / H ^ 6 ≤ H ^ 2 * w s)
+        (mul_le_mul_of_nonneg_left (bound s) (by positivity))
+    exact ((div_le_iff₀ (by positivity)).mp cost).trans_eq (by ring)
 
 theorem select_good
     (low : LowInfluence S (S.total.rk / slack g h) X) (cap : ∀ s, InCap (-0.5) 0.5 (X s))
-    (a : Fin D → ZMod 2) (large : S.total.rk / 10 ^ 24 ≤ 𝔼 s, S.width (X s) (signVec a))
+    (a : Fin D → ZMod 2)
+    (large : 12 * S.total.rk ≤ h * ((𝔼 s, S.width (X s) (signVec a)) / 131072))
     (d : Select g h → ℝ) (nn : ∀ s, 0 ≤ d s) (small : (𝔼 s, d s) ≤ 1000 * S.total.rk)
     : ∃ s,
-      (1 / clipRate h) * S.total.rk ≤ finalWidth L S s (X s) ∧ d s ≤ shiftRate h ^ 2 * S.total.rk :=
-  select_aux _
+      (1 / H ^ 2) * S.total.rk ≤ finalWidth L S s (X s) ∧ d s ≤ (H ^ 4) ^ 2 * S.total.rk :=
+  select_aux (by
+    have hl : (2 : ℝ) ^ 93 ≤ H := by exact_mod_cast L.large
+    exact le_trans (by norm_num) (pow_le_pow_left₀ (by positivity) hl 6)) _
     (fun s => finalWidth L S s (X s))
     d S.total.rk_nonneg (finalWidth_large L S X low cap a large) small
     (fun s => finalWidth_le L S _ _ (cap s))
