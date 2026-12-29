@@ -40,7 +40,7 @@ structure Valid : Prop where
   integrable : Integrable T.s T.ν
   pd : T.a.PD
   pos : 0 < T.η
-  small : T.η ≤ 1 / 100
+  small : T.η < 1
   l2a : MemLp (fun x => (T.a.dot (T.s x))⁺) 2 T.ν
   l2b : MemLp (fun x => (- T.b.dot (T.s x))⁺) 2 T.ν
 
