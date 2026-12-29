@@ -62,20 +62,4 @@ lemma Rail.strip_velocity {d θ : ℝ} (R : Rail d θ) (hirr : Irrational (θ / 
     Complex.normSq_apply, ← sq, w] at h
   exact h
 
-lemma Rail.strip_gaussian {d θ : ℝ} (R : Rail d θ) (hirr : Irrational (θ / π))
-    {s : Set ℝ} (hs : MeasurableSet s) (hf : volume s ≠ ⊤) :
-    R.strip s = (volume.restrict s).prod (gauss.prod gauss) := by
-  -- Test on rectangles by restricting the strip once more.
-  symm
-  apply Measure.prod_eq
-  intro u v hu hv
-  have finite : volume (u ∩ s) ≠ ⊤ :=
-    ((measure_mono Set.inter_subset_right).trans_lt hf.lt_top).ne
-  have h := R.strip_velocity hirr (hu.inter hs) finite
-  rw [strip, Measure.restrict_apply (hu.prod hv), Measure.restrict_apply hu,
-    Set.prod_eq, Set.inter_assoc, Set.inter_left_comm, ← Set.preimage_inter,
-    ← Measure.restrict_apply (measurable_snd hv)]
-  rw [← Measure.map_apply measurable_snd hv]
-  exact congrArg (fun μ : Measure (ℝ × ℝ) => μ v) h
-
 end OAI.NumberTheory.RankCircuits.Window
