@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Map
@@ -9,12 +10,72 @@ A presentation is a slice with specified host over a generator.
 Two presentations and any arrow between their quotient objects
 refine into a fork: a third presentation for the source from which
 the identity and that arrow are both induced by host maps on generators.
-This is used to lift natural isomorphisms.
+The descent argument uses only this fork and the behavior of lifts on
+its two legs. It also applies when presentations and arrows are pairs.
 -/
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Abel
+
+section Descent
+
+variable {P : Type*} {X : Type*} {A : Type*} {B : Type*} (π : P → X) (i : X → A)
+    (T : X → X → A → Prop) (I : P → P → A → Prop)
+    (L : P → B → Prop) (N : A → B → B → Prop)
+    (cover : Function.Surjective π) (unit : ∀ x, T x x (i x))
+    (fork : ∀ p q f, T (π p) (π q) f →
+      ∃ r, π r = π p ∧ I r p (i (π p)) ∧ I r q f)
+    (lift : ∀ p, ∃ b, L p b)
+    (ind : ∀ p q f b c, I p q f → L p b → L q c → N f b c)
+    (sep : ∀ p q b c, π p = π q → L p b → L q c → N (i (π q)) b c → b = c)
+
+include fork lift ind sep
+
+/-- For an arrow between presented objects, the identity leg identifies the
+refined lift with the source lift. The other leg then gives naturality.
+Neither coverage of all objects nor admissibility of all identities is needed. -/
+theorem naturalOfFork {p q : P} {f : A} {b c : B}
+    (hf : T (π p) (π q) f) (hb : L p b) (hc : L q c) : N f b c := by
+  obtain ⟨r, e, left, right⟩ := fork p q f hf
+  obtain ⟨d, hd⟩ := lift r
+  have eq : d = b := sep r p d b e hd hb (ind r p _ d b left hd hb)
+  exact eq ▸ ind r q f d c right hd hc
+
+include cover unit in
+/-- If presentations cover the objects and identities are admissible, the lifts
+are exactly the values of a unique family natural on every admissible arrow. -/
+theorem descendLift :
+    ∃ u : X → B, (∀ p b, L p b ↔ b = u (π p)) ∧
+      (∀ x y f, T x y f → N f (u x) (u y)) ∧
+      ∀ v : X → B, (∀ p, L p (v (π p))) → v = u := by
+  have localNat {p q : P} {f b c} (hf : T (π p) (π q) f) (hb : L p b) (hc : L q c) :=
+    naturalOfFork π i T I L N fork lift ind sep hf hb hc
+  choose rep obj using fun x => cover x
+  choose u hu using fun x => lift (rep x)
+  -- Compare any lift with the chosen representative over the same object.
+  have agree (p : P) (b : B) (hb : L p b) : b = u (π p) := by
+    have h : T (π (rep (π p))) (π p) (i (π p)) := by
+      rw [obj]
+      exact unit _
+    exact (sep _ _ _ _ (obj (π p)) (hu _) hb (localNat h (hu _) hb)).symm
+  have realizes (p : P) : L p (u (π p)) := by
+    obtain ⟨b, hb⟩ := lift p
+    exact agree p b hb ▸ hb
+  refine ⟨u, ?_, ?_, ?_⟩
+  · intro p b
+    exact ⟨agree p b, fun e => e.symm ▸ realizes p⟩
+  · intro x y f hf
+    obtain ⟨p, rfl⟩ := cover x
+    obtain ⟨q, rfl⟩ := cover y
+    exact localNat hf (realizes p) (realizes q)
+  · intro v hv
+    funext x
+    obtain ⟨p, rfl⟩ := cover x
+    exact agree p _ (hv p)
+
+end Descent
+
 open Ob Arr
 
 open Slice

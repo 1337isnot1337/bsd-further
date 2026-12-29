@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Compare
 
@@ -68,40 +69,59 @@ private lemma has_lift (P Q : Presentation j) :
   · rw [v.hi_map H, hi_mul, cmp_cut h P.dom Q.dom phi qhi, hi_mul,
       P.valid.hi_map H, Q.valid.hi_map H]
 
-private lemma natural_pair {P Q R S : Presentation j} {f g : D.Arr}
-    (hf : f :ₒ P.obj ⟶ R.obj) (hg : g :ₒ Q.obj ⟶ S.obj)
-    {u v} (pu : Lift h P Q u) (pv : Lift h R S v) :
-    H.arr f * H.arr g ⊚ u = v ⊚ H.arr (f*g) := by
-  obtain ⟨T,et,l,r⟩ := Presentation.fork hf
-  obtain ⟨U,eu,l',r'⟩ := Presentation.fork hg
-  obtain ⟨w,pw,_⟩ := has_lift h T U
-  have on := pw.on
-  rw [et,eu] at on
-  have eq := natural_induced_pair h l l' pw pu
+private lemma lift_eq_of_id {P Q R S : Presentation j} {u v}
+    (e : (P.obj, Q.obj) = (R.obj, S.obj)) (pu : Lift h P Q u) (pv : Lift h R S v)
+    (eq : H.arr R.obj.id * H.arr S.obj.id ⊚ u = v ⊚ H.arr (R.obj.id * S.obj.id)) :
+    u = v := by
+  obtain ⟨left, right⟩ := Prod.mk.inj e
+  have on := pu.on
+  rw [left, right] at on
   rw [H.arr_idT, H.arr_idT, ← Ob.id_mul, ← Ob.id_mul, H.arr_idT,
-    id_comp on.tgt, comp_id pu.on.src] at eq
-  exact eq ▸ natural_induced_pair h r r' pw pv
+    id_comp on.tgt, comp_id pv.on.src] at eq
+  exact eq
 
 include h in
 lemma build_split [j.Spans] :
     ∃ σ, Split H σ ∧ ∀ X Y, j.Dom X → j.Dom Y →
       σ (j.ob X) (j.ob Y) ⊚ H.arr (j.split X Y) = F.split X Y := by
-  choose P e using Presentation.exists_obj j
-  choose σ l i using fun A B => has_lift h (P A) (P B)
-  have on (A B) : σ A B :ₒ H.ob (A*B) ⟶ H.ob A * H.ob B := by
-    have hz := (l A B).on
-    rw [e A, e B] at hz
-    exact hz
-  refine ⟨σ, ⟨on, i, ?_⟩, ?_⟩
+  -- Take the two forks independently. The lift belongs to the pair as a whole.
+  obtain ⟨s, agree, natural, -⟩ := descendLift
+    (fun p : Presentation j × Presentation j => (p.1.obj, p.2.obj))
+    (fun x => (x.1.id, x.2.id))
+    (fun x y f => (f.1 :ₒ x.1 ⟶ y.1) ∧ (f.2 :ₒ x.2 ⟶ y.2))
+    (fun p q f => p.1.Induced q.1 f.1 ∧ p.2.Induced q.2 f.2)
+    (fun p u => Lift h p.1 p.2 u)
+    (fun f u v => H.arr f.1 * H.arr f.2 ⊚ u = v ⊚ H.arr (f.1 * f.2))
+    (by
+      rintro ⟨A, B⟩
+      obtain ⟨P, rfl⟩ := Presentation.exists_obj j A
+      obtain ⟨Q, rfl⟩ := Presentation.exists_obj j B
+      exact ⟨(P, Q), rfl⟩)
+    (fun _ => ⟨on_self _, on_self _⟩)
+    (by
+      intro p q f hf
+      obtain ⟨T, et, lt, rt⟩ := Presentation.fork hf.1
+      obtain ⟨U, eu, lu, ru⟩ := Presentation.fork hf.2
+      exact ⟨(T, U), Prod.ext et eu, ⟨lt, lu⟩, ⟨rt, ru⟩⟩)
+    (fun p => (has_lift h p.1 p.2).imp fun _ hu => hu.1)
+    (fun _ _ _ _ _ hf hu hv => natural_induced_pair h hf.1 hf.2 hu hv)
+    (fun _ _ _ _ => lift_eq_of_id h)
+  let σ (A B : D.Ob) := s (A, B)
+  -- Agreement with the isomorphism from has_lift also gives its endpoints.
+  have spec (A B) : (σ A B :ₒ H.ob (A*B) ⟶ H.ob A * H.ob B) ∧ (σ A B).Iso := by
+    obtain ⟨P, rfl⟩ := Presentation.exists_obj j A
+    obtain ⟨Q, rfl⟩ := Presentation.exists_obj j B
+    obtain ⟨u, hu, iso⟩ := has_lift h P Q
+    have eq : u = σ P.obj Q.obj := (agree (P, Q) u).mp hu
+    rw [← eq]
+    exact ⟨hu.on, iso⟩
+  refine ⟨σ, ⟨fun A B => (spec A B).1, fun A B => (spec A B).2, ?_⟩, ?_⟩
   · intro A B C₀ D₀ f g hf hg
-    exact natural_pair h (by rw [e,e]; exact hf) (by rw [e,e]; exact hg)
-      (l A B) (l C₀ D₀)
+    exact natural (A, B) (C₀, D₀) (f, g) ⟨hf, hg⟩
   · intro X Y dx dy
-    have hp := cmp_spec h dx dy
-    have eq := natural_pair h (f := (j.ob X).id) (g := (j.ob Y).id)
-      ⟨(e _).symm,rfl⟩ ⟨(e _).symm,rfl⟩ (l (j.ob X) (j.ob Y)) (lift_gen h dx dy)
-    rw [H.arr_idT, H.arr_idT, ← Ob.id_mul, ← Ob.id_mul, H.arr_idT,
-      id_comp (on _ _).tgt, comp_id hp.1.src] at eq
-    rw [eq, hp.2.2]
+    have eq : cmp h X Y = σ (j.ob X) (j.ob Y) :=
+      (agree (.gen dx, .gen dy) _).mp (lift_gen h dx dy)
+    rw [← eq]
+    exact (cmp_spec h dx dy).2.2
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Abel
