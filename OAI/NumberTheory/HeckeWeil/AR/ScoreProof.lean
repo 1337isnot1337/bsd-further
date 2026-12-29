@@ -30,7 +30,6 @@ private lemma layer_pair_eq (x y : X) :
   have j := Layers.integral_ker (ν := μ) (x := fun ω => ω x) (g := fun ω _ => ω y)
     (measurable_pi_apply x) ((measurable_pi_apply y).comp measurable_fst) (fun _ => continuous_const)
     (fun ω => Layers.ker_const_sign (ω x) (ω y)) (fun ω => by simp) (h.integrable_mul hx hy)
-  erw [h.integral_mul hx hy, one_mul] at j
   have u t : layer (fun U => pair (ind U) y) x t = ∫ ω, K ω t ∂μ := by
     have a := d.cut_mem hx t
     have b := d.anchor_mem 1
@@ -47,7 +46,7 @@ private lemma layer_pair_eq (x y : X) :
       filter_upwards [s, h.ae_ind a] with ω
       unfold K Layers.ker; grind
   rw [funext u]
-  exact j
+  exact ⟨j.1, j.2.trans ((h.integral_mul hx hy).trans (one_mul _))⟩
 
 /-- A flag belongs to the flat as soon as all its cut indicators do.
 Pairing with each layer is additive on the flat. Integrate those equalities
