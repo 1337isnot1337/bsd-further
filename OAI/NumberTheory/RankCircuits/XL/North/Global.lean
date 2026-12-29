@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Pole
 import Mathlib.FieldTheory.IsAlgClosed.Classification
-import Mathlib.Analysis.Normed.Field.Approximation
 
 /-! # Automorphisms of the complex numbers -/
 
@@ -92,41 +91,5 @@ lemma of_gal_fixed (K : Type*) [Field K] [PerfectField K] [Algebra K L] {x : L}
 
 end fixed
 
-variable (p : Nat.Primes)
-open Polynomial
-
-lemma dense_via : DenseRange (via p) := by
-  refine Metric.denseRange_iff.mpr fun x ε hε => ?_
-  let f := minpoly ℚ_[p] x
-  have hx : IsIntegral ℚ_[p] x := Algebra.IsIntegral.isIntegral x
-  have hm : f.Monic := minpoly.monic hx
-  let n := f.natDegree
-  have hn : 0 < n := minpoly.natDegree_pos hx
-  let r := max ‖x‖ 1
-  have hr : 0 < r := lt_of_lt_of_le one_pos (le_max_right ..)
-  let δ := (ε/r)^n / ((n : ℝ)+1)
-  have hd : 0 < δ := by unfold δ; positivity
-  have hden : DenseRange (algebraMap ℚ ℚ_[p]) := Padic.denseRange_ratCast p
-  obtain ⟨g,hg,hdeg,hc⟩ := exists_monic_and_natDegree_eq_and_norm_map_algebraMap_coeff_sub_lt hden hm hd
-  obtain ⟨y, hy, hxy⟩ := exists_aroots_norm_sub_lt_of_norm_coeff_sub_lt hd
-    (show aeval x f = 0 from minpoly.aeval _ _) hm (hg.map _)
-    ((hg.natDegree_map _).trans hdeg.symm) hc (IsAlgClosed.splits _)
-  have hy0 : aeval y g = 0 := by simpa using (mem_aroots.mp hy).2
-  have hya : IsAlgebraic QB y := (show IsIntegral ℚ y from ⟨g,hg,hy0⟩).tower_top.isAlgebraic
-  obtain ⟨z,rfl⟩ := descends QB hya
-  refine ⟨z, ?_⟩
-  rw [dist_eq_norm]
-  apply hxy.trans_le
-
-  change (((n : ℝ)+1) * δ)^((n : ℝ)⁻¹) * r ≤ ε
-  have hδ : ((n : ℝ)+1) * δ = (ε/r)^n := mul_div_cancel₀ _ (by positivity)
-  rw [hδ, Real.pow_rpow_inv_natCast (by positivity) hn.ne', div_mul_cancel₀ _ hr.ne']
-
 lemma isometry_gloc {p : Nat.Primes} (g : GLoc p) : Isometry g :=
   AddMonoidHomClass.isometry_of_norm _ (norm_gloc g)
-
-lemma injective_loc : Injective (loc p) := by
-  intro g h he
-  exact DFunLike.coe_injective ((dense_via p).equalizer
-    (isometry_gloc g).continuous (isometry_gloc h).continuous
-    (funext fun x => by simp only [comp_apply, ← via_loc, he]))
