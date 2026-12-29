@@ -30,23 +30,14 @@ lemma uniformizer_snow : Uniformizer p (snow p) (p : ℕ) := by
 lemma Uniformizer.pow {p : Nat.Primes} {K : Subfield ℂ} {z x : ℂ}
     (hz : Uniformizer p K z) (hx : x ∈ K) (h0 : x ≠ 0) (h : v p x ≤ 1) :
     ∃ n : ℕ, v p x = v p z ^ n := by
-  have xp := (v p).pos h0
-  have zp := (v p).pos hz.2.1
-  have ex : ∃ n : ℕ, v p z ^ n ≤ v p x := by
-    obtain ⟨n,hn⟩ := exists_pow_lt_of_lt_one xp hz.2.2.1
-    exact ⟨n,hn.le⟩
-  generalize e : Nat.find ex = n
-  have hn := Nat.find_spec ex
-  rw [e] at hn
-  refine ⟨n, le_antisymm ?_ hn⟩
-  cases n with
-  | zero => simpa
-  | succ n =>
-    by_contra! lt
-    have hi := hz.2.2.2 _ (K.div_mem (K.pow_mem hz.1 (n+1)) hx)
-    rw [map_div₀, map_pow, div_lt_one xp, div_le_iff₀ xp] at hi
-    apply Nat.find_min ex (m := n) (by omega)
-    exact le_of_mul_le_mul_left (by simpa [pow_succ'] using hi lt) zp
+  obtain ⟨n,lo,hi⟩ := exists_nat_pow_near_of_lt_one ((v p).pos h0) h
+    ((v p).pos hz.2.1) hz.2.2.1
+  refine ⟨n, hi.eq_or_lt.resolve_right fun lt => ?_⟩
+  -- A strict upper bound would put x / z^n strictly between the uniformizer and 1.
+  have bound := hz.2.2.2 _ (K.div_mem hx (K.pow_mem hz.1 n))
+  have pos := pow_pos ((v p).pos hz.2.1) n
+  rw [map_div₀, map_pow, div_lt_one pos, div_le_iff₀ pos, ← pow_succ'] at bound
+  exact lo.not_ge (bound lt)
 
 section finite
 variable (F : IntermediateField (snow p) ℂ) [FiniteDimensional (snow p) F]
