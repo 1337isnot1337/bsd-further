@@ -43,11 +43,6 @@ lemma gate_mark (x : Bool → ℝ) :
     (gate R a b u v).Score (fun p => x p.1) :=
   .site a fun _ _ h => congrArg x ((Prod.mk.inj (h.1.1.1 rfl)).1)
 
-omit [Fintype R] in
-lemma gate_sep : (gate R a b u v).Separates :=
-  fun _ _ h => Prod.ext ((Prod.mk.inj ((h a).1.1.1 rfl)).1)
-    (Prod.ext ((Prod.mk.inj ((h a).1.1.1 rfl)).2) ((h b).1.1.2 rfl))
-
 def plug {R : Type} (p : Bool × Bool × R × R) : Pin R × Pin R :=
   ((p.1, p.2.2), (p.2.1, if p.1 = p.2.1 then p.2.2.1 else p.2.2.2,
     if p.1 = p.2.1 then p.2.2.2 else p.2.2.1))
