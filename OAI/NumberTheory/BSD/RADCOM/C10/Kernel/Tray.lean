@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Loss
-public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 @[expose] public noncomputable section
@@ -131,9 +131,11 @@ lemma eventually_len_tray {D : Type} [Fintype D] {C : HMat D} (hC : C.PosDef)
   B.res s.a X = repDiag s.a n C →
   |len ((B.section s P).eval c) - len (c.core s) * C.det ^ s.a| ≤
     ε * len (c.core s) := by
-  filter_upwards [(Metric.tendsto_nhds.mp (s.sweepLaw.volume_rep hC)) ε hε] with n hn
+  obtain ⟨_, sky, _, stamp⟩ := Kit.OfSky.sky (s := s)
+  filter_upwards [(Metric.tendsto_nhds.mp (Sweep.volume_rep sky hC)) ε hε] with n hn
   intro I _ B P c X w h
-  rw [B.len_section s w, h, ← mul_sub, abs_mul, abs_of_nonneg (Cut.len_nonneg _), mul_comm ε]
+  rw [B.len_section s w, h, stamp.bareVol_eq, ← mul_sub, abs_mul,
+    abs_of_nonneg (Cut.len_nonneg _), mul_comm ε]
   rw [Real.dist_eq] at hn
   exact mul_le_mul_of_nonneg_left hn.le (Cut.len_nonneg _)
 
@@ -155,7 +157,8 @@ lemma eventually_ker_tray {D : Type} [Fintype D] {C : HMat D} (hC : C.PosDef)
   let δ := ε / ((Fintype.card D + 1) * R)
   have hR : 0 < R := by unfold R; positivity
   have hδ : 0 < δ := by unfold δ; positivity
-  filter_upwards [eventually_gt_atTop 0, s.sweepLaw.eventually_rep hC hp hd hδ] with n hn hb
+  obtain ⟨_, sky, _, stamp⟩ := Kit.OfSky.sky (s := s)
+  filter_upwards [eventually_gt_atTop 0, Sweep.eventually_rep sky hC hp hd hδ] with n hn hb
   intro I _ B P c X l w h hl hw
   rw [B.eval_section]
   let v (j : D × Fin n) := j.2.val
@@ -163,7 +166,7 @@ lemma eventually_ker_tray {D : Type} [Fintype D] {C : HMat D} (hC : C.PosDef)
   have hr : ∀ j, 0 ≤ r j := fun _ => (Sweep.length_pos ..).le
   refine (tray_ker_sum s c.incl.anc B w.pos v r hr hl hw ((δ / n) * R) ?_).trans ?_
   · rintro S ⟨q,i⟩ hs L _ e k hk he
-    rw [seen_eq w, h]
+    rw [seen_eq w, h, stamp.bareVol_eq]
     apply mul_le_mul _ (prod_lengths hn _ hp S) (Finset.prod_nonneg (fun _ _ => hr _)) (by positivity)
     apply hb q i e k hk
     intro j
