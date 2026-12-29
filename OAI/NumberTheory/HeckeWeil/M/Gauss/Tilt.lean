@@ -99,22 +99,27 @@ lemma lower {B : Set (Sample ι)} {u : ℝ} (h : MeasurableSet A)
 
 lemma chernoff {u : ℝ} (high : ∀ ω ∈ A, S.c X X / 2 - X ω ≤ u) :
     S.P.real A ≤ exp u := by
-  -- Apply Chernoff at parameter one to the threshold implied by `high`.
-  have inc : A ⊆ {ω | S.c X X / 2 - u ≤ X ω} :=
-    fun ω hw => sub_le_comm.mp (high ω hw)
+  -- Enlarge A to the measurable threshold event, then bound its pullback by the whole space.
+  let E := {ω | S.c X X / 2 - X ω ≤ u}
+  have hE : MeasurableSet E := measurableSet_le (by fun_prop) measurable_const
+  have inc : A ⊆ E := fun ω => high ω
   refine (measureReal_mono inc).trans ?_
-  refine (measure_ge_le_exp_mul_mgf _ zero_le_one ((S.normal X).exp_int 1)).trans_eq ?_
-  rw [mgf_eq, ← exp_add]
-  congr 1
-  ring
+  simpa only [probReal_univ, mul_one] using
+    S.upper X (B := univ) (u := u) hE (fun _ h => h) (fun ω _ => mem_univ ω)
 
 lemma chernoff_at {a v : ℝ} (a0 : 0 ≤ a) (v0 : 0 < v)
     (var : S.c X X ≤ v) (high : ∀ ω ∈ A, a ≤ X ω) :
     S.P.real A ≤ exp (-a ^ 2 / (2 * v)) := by
-  have bound := (S.normal X).subgaussian ((S.variance_eq X).le.trans var)
-  have inc : A ⊆ {ω | a ≤ X ω} := fun ω => high ω
-  refine (measureReal_mono inc).trans ?_
-  simpa only [coe_toNNReal _ v0.le] using bound.measure_ge_le a0
+  -- Use the scale a / v that minimizes v * r² / 2 - r * a.
+  apply S.chernoff ((a / v) • X)
+  intro ω hω
+  rw [c_smul_left, c_smul_right, RV.smul_eval]
+  calc
+    _ ≤ a / v * (a / v * v) / 2 - a / v * a := by
+      rel [var, high ω hω]
+    _ = -a ^ 2 / (2 * v) := by
+      field_simp
+      ring
 
 lemma chernoff_abs {a v : ℝ} (a0 : 0 ≤ a) (v0 : 0 < v)
     (var : S.c X X ≤ v) (high : ∀ ω ∈ A, a ≤ |X ω|) :
