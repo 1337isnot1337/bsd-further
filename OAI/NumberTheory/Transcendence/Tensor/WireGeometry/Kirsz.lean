@@ -64,11 +64,9 @@ variable {d : Distance I} {p : I → E}
 
 theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ)
     : IsCompact {P : E × Distance (Option I) | dist P.1 z ≤ R ∧ feasible F d p P.1 P.2} := by
-  let b : Distance (Option I)
-    | none, none => 0
-    | some a, none => R + dist z (p a)
-    | none, some a => R + dist z (p a)
-    | some a, some b => d a b
+  -- Bound all distances through the added site.
+  let radius : Option I → ℝ := Option.elim' 0 (fun a => R + dist z (p a))
+  let b : Distance (Option I) := fun i j => radius i + radius j
   let := FiniteDimensional.proper_real E
   apply ((isCompact_closedBall z R).prod (isCompact_Icc (a := 0) (b := b))).of_isClosed_subset
   · refine (isClosed_le (by fun_prop) continuous_const).and
@@ -76,19 +74,17 @@ theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ)
         ((isClosed_eq ((Distance.continuous_pull _).comp continuous_snd) continuous_const).and ?_))
     rw [Set.ofPred_forall]
     exact isClosed_iInter fun a => isClosed_le (by fun_prop) (by fun_prop)
-  · rintro ⟨x, e⟩ ⟨hx, he, hed, hr⟩
+  · rintro ⟨x, e⟩ ⟨hx, he, -, hr⟩
     change dist x z ≤ R at hx
     have hl : WireLaws e := F.laws he
-    refine ⟨hx, hl.nonneg, ?_⟩
-    change e ≤ b
-    have hub (a : I) : e none (some a) ≤ R + dist z (p a) :=
-      (hr a).trans ((dist_triangle _ z _).trans (by gcongr))
-    rintro (_ | a) (_ | c)
-    · exact (hl.self _).le
-    · exact hub _
-    · rw [hl.comm]
-      exact hub _
-    · exact (Distance.of_pull_eq hed _ _).le
+    have bound : ∀ i, e none i ≤ radius i := by
+      rintro (_ | a)
+      · exact (hl.self _).le
+      · exact (hr a).trans ((dist_triangle _ z _).trans (add_le_add hx le_rfl))
+    refine ⟨hx, hl.nonneg, fun i j => ?_⟩
+    apply (hl.triangle i none j).trans
+    rw [hl.comm i none]
+    exact add_le_add (bound i) (bound j)
 
 /-- We can move towards any active site. -/
 theorem feasible.move
@@ -171,15 +167,9 @@ public theorem extend
     refine ⟨d.pull g, F.pull hc g, ?_, ?_⟩
     · funext a b; simp [Distance.pull, hl a, hl b]
     · intro a b; simpa only [Distance.pull, hg a, hg b] using hd (g a) (g b)
-  simp only [Surjective, not_forall, not_exists] at hs
-  obtain ⟨y, hy⟩ := hs
+  obtain ⟨y, hy⟩ := not_forall.mp hs
   let g : Option I → J := Option.elim' y f
-  have hg : Injective g := by
-    rintro (_ | a) (_ | b) h
-    · rfl
-    · exact (hy _ h.symm).elim
-    · exact (hy _ h).elim
-    · exact congrArg some (hf h)
+  have hg : Injective g := Option.injective_iff.mpr ⟨hf, hy⟩
   obtain ⟨e, he, heq, hr⟩ := insert hc (p := p ∘ f) hd (p y)
   have hl := F.laws he
   have hd' : ∀ a b, e a b ≤ dist (p (g a)) (p (g b)) := by

@@ -63,7 +63,7 @@ def Term.height : Term I → ℕ
   | .leaf _ => 0
   | .mix a b _ => max a.height b.height + 1
 
-/-- Compactness construction of a geodesic hull from a one-site midpoint extension. -/
+/-- Construct a geodesic hull by compactness, inserting one point at a time. -/
 public theorem realize_hull.{u}
     {I : Type} [Fintype I] [Nonempty I]
     {P : Type → Type u} [TopologicalSpace (P (Term I))] [TopologicalSpace (P I)] [T2Space (P I)]
@@ -99,62 +99,60 @@ public theorem realize_hull.{u}
   have finite (s : Finset (Term I × Term I × Icc (0 : ℝ) 1))
       : ∃ (A : Type) (_ : Fintype A) (_ : Nonempty A) (p : P A) (f : Term I → A),
         ok p ∧ (∀ x y, d p x y ≤ M) ∧ pull p (f ∘ .leaf) = p₀ ∧ ∀ v ∈ s, pull p f ∈ req v := by
-    induction s using Finset.strongInductionOn with
-    | _ s ih =>
-      rcases s.eq_empty_or_nonempty with rfl | hne
-      · let f : Term I → I
-          | .leaf i => i
-          | .mix .. => Classical.arbitrary _
-        exact ⟨
-          I,
-          inferInstance,
-          inferInstance,
-          p₀,
-          f,
-          hp₀,
-          fun x y => hM (mem_range_self (x, y)),
-          pull_id p₀,
-          by simp
-        ⟩
-      obtain ⟨v, hv, hmax⟩ := s.exists_max_image (fun v => (z v).height) hne
-      obtain ⟨A, _, _, p, f, hp, hpM, hl, hr⟩ := ih _ (Finset.erase_ssubset hv)
-      obtain ⟨q, hq, hqs, hz⟩ := hins hp (f v.1) (f v.2.1) v.2.2
+    -- Add a mix of maximal height. No requested mix can use it as an input.
+    induction s using Finset.induction_on_max_value (fun v => (z v).height) with
+    | empty =>
+      let f : Term I → I
+        | .leaf i => i
+        | .mix .. => Classical.arbitrary _
+      exact ⟨I, inferInstance, inferInstance, p₀, f, hp₀,
+        fun x y => hM (mem_range_self (x, y)), pull_id p₀, by simp⟩
+    | insert v s fresh hmax ih =>
+      obtain ⟨a, b, t⟩ := v
+      obtain ⟨A, _, _, p, f, hp, hpM, hl, hr⟩ := ih
+      obtain ⟨q, hq, hqs, hz⟩ := hins hp (f a) (f b) t
       have hd' := Distance.of_pull_eq ((d_pull q some).symm.trans (congrArg d hqs))
-      let f' (u : Term I) := if u = z v then none else some (f u)
+      let f' (u : Term I) := if u = a.mix b t then none else some (f u)
       refine ⟨Option A, inferInstance, inferInstance, q, f', hq, ?_, ?_, ?_⟩
-      · have h := hlaws hq
-        have hh (x : A) : d q none (some x) ≤ M := by
-          apply le_trans (h.convex _ _ _ (some x) (some x) _ _ v.2.2.2 hz
-            (by simp [Between, h.self]))
-          rw [hd', hd']
-          exact le_trans
-            (add_le_add (mul_le_mul_of_nonneg_left (hpM ..) (sub_nonneg.mpr v.2.2.2.2))
-              (mul_le_mul_of_nonneg_left (hpM ..) v.2.2.2.1))
-            (by linarith)
-        rintro (_ | x) (_ | y)
-        · simpa [h.self, (hlaws hp).self] using hpM (f v.1) (f v.1)
-        · exact hh y
-        · rw [h.comm]; exact hh x
-        · rw [hd']; exact hpM x y
-      · rw [show f' ∘ .leaf = some ∘ (f ∘ .leaf) by funext i; simp [f', z], ← pull_comp, hqs, hl]
-      · intro w hw
-        have hlt := hmax w hw
-        have ha : w.1 ≠ z v :=
-          ne_of_apply_ne Term.height (by simp only [z, Term.height] at hlt ⊢; omega)
-        have hb : w.2.1 ≠ z v :=
-          ne_of_apply_ne Term.height (by simp only [z, Term.height] at hlt ⊢; omega)
-        change Between (d (pull q f')) w.1 w.2.1 (z w) w.2.2
-        rw [d_pull]
-        by_cases hwv : w = v
-        · subst w; simpa [Between, Distance.pull, f', ha, hb] using hz
-        · have hzw : z w ≠ z v := fun h =>
-            hwv (by rcases w with ⟨_, _, _⟩; rcases v with ⟨_, _, _⟩; simpa [z] using h)
-          have r : Between (d (pull p f)) w.1 w.2.1 (z w) w.2.2 :=
-            hr w (Finset.mem_erase.mpr ⟨hwv, hw⟩)
-          rw [d_pull] at r
-          simpa only [Between, Distance.pull, f', ite_eq_right ha, ite_eq_right hb,
-              ite_eq_right hzw, hd']
-            using r
+      · -- Old sites follow constant segments, so joint convexity preserves the diameter bound.
+        have h := hlaws hq
+        have seg (x : Option A) :
+            Between (d q) (some (x.getD (f a))) (some (x.getD (f b))) x t := by
+          cases x with
+          | none => exact hz
+          | some x => simp [Between, h.self]
+        intro x y
+        apply (h.convex _ _ _ _ _ _ _ t.2 (seg x) (seg y)).trans
+        rw [hd', hd']
+        exact (Convex.combo_le_max _ _ (sub_nonneg.mpr t.2.2) t.2.1
+          (sub_add_cancel 1 _)).trans (max_le (hpM ..) (hpM ..))
+      · have leaves : f' ∘ .leaf = some ∘ (f ∘ .leaf) := by
+          funext i
+          simp [f']
+        rw [leaves, ← pull_comp, hqs, hl]
+      · have inputs (x y : Term I) (u : Icc (0 : ℝ) 1)
+            (bound : (x.mix y u).height ≤ (a.mix b t).height) :
+            f' x = some (f x) ∧ f' y = some (f y) := by
+          rw [Term.height] at bound
+          have hx : x ≠ a.mix b t := ne_of_apply_ne Term.height (by omega)
+          have hy : y ≠ a.mix b t := ne_of_apply_ne Term.height (by omega)
+          simp [f', hx, hy]
+        rw [Finset.forall_mem_insert]
+        constructor
+        · obtain ⟨ha, hb⟩ := inputs a b t le_rfl
+          have newSite : f' (a.mix b t) = none := if_pos rfl
+          change Between (d (pull q f')) a b (a.mix b t) t
+          simpa only [d_pull, Between, Distance.pull, ha, hb, newSite] using hz
+        · rintro ⟨x, y, u⟩ hw
+          obtain ⟨hx, hy⟩ := inputs x y u (hmax _ hw)
+          have distinct : x.mix y u ≠ a.mix b t := by
+            intro eq
+            obtain ⟨rfl, rfl, rfl⟩ := Term.mix.inj eq
+            exact fresh hw
+          have oldSite : f' (x.mix y u) = some (f (x.mix y u)) := if_neg distinct
+          have r : Between (d (pull p f)) x y (x.mix y u) u := hr _ hw
+          change Between (d (pull q f')) x y (x.mix y u) u
+          simpa only [d_pull, Between, Distance.pull, hx, hy, oldSite, hd'] using r
   have hc : IsCompact (S M ∩ {q : P (Term I) | pull q .leaf = p₀}) :=
     (hS M).inter_right (isClosed_eq hcont_leaf continuous_const)
   obtain ⟨q, ⟨hqS, hql⟩, hreq⟩ :=
