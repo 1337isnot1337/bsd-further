@@ -22,35 +22,34 @@ private theorem haar_adjust
     : ∃ ν : Measure G, ν.IsHaarMeasure ∧ Tide μ ν (.refl G) (fun x => (j x)⁻¹) := by
   let ν := μ.withDensity fun x => ENNReal.ofReal (j x)⁻¹
   have ci : Continuous fun x => (j x)⁻¹ := hc.inv₀ (fun x => (hp x).ne')
-  have t : Tide μ ν (.refl G) (fun x => (j x)⁻¹) := by
-    refine ⟨fun _ _ => inv_pos.mpr (hp _), ci.continuousOn, ?_⟩
-    intro s hs _
+  have : IsLocallyFiniteMeasure ν := IsLocallyFiniteMeasure.withDensity_ofReal ci
+  have ac : μ ≪ ν := withDensity_absolutelyContinuous' ci.measurable.ennreal_ofReal.aemeasurable
+    (Eventually.of_forall fun x => (ENNReal.ofReal_pos.mpr (inv_pos.mpr (hp x))).ne')
+  refine ⟨ν, ?_, ⟨fun _ _ => inv_pos.mpr (hp _), ci.continuousOn, ?_⟩⟩
+  · refine { toIsFiniteMeasureOnCompacts := inferInstance,
+             open_pos := fun U hU ne hz => (hU.measure_pos μ ne).ne' (ac hz),
+             map_mul_left_eq_self := ?_ }
+    intro x
+    ext s hs
+    let e := Homeomorph.mulLeft x
+    have t := tide_homeo μ μ e (hp x) (hl x)
+    have pre := hs.preimage e.continuous.measurable
+    -- Left translation multiplies volume by j x and the density by its inverse.
+    have change := t.lint pre (subset_univ _)
+      (ENNReal.continuous_ofReal.comp ci).continuousOn
+    change (∫⁻ y in e '' (e ⁻¹' s), ENNReal.ofReal (j y)⁻¹ ∂μ) = _ at change
+    rw [image_preimage_eq _ e.surjective] at change
+    change ν.map e s = ν s
+    unfold ν
+    rw [Measure.map_apply e.continuous.measurable hs, withDensity_apply _ pre,
+      withDensity_apply _ hs, change]
+    refine setLIntegral_congr_fun pre fun y _ => ?_
+    change _ = ENNReal.ofReal (j x) * ENNReal.ofReal (j (x * y))⁻¹
+    rw [← ENNReal.ofReal_mul (hp x).le, hm, mul_inv, mul_inv_cancel_left₀ (hp x).ne']
+  · intro s hs _
     change ν (id '' s) = _
     rw [image_id]
     exact withDensity_apply _ hs
-  have : IsLocallyFiniteMeasure ν := IsLocallyFiniteMeasure.withDensity_ofReal ci
-  have ac : μ ≪ ν := withDensity_absolutelyContinuous' ci.measurable.ennreal_ofReal.aemeasurable
-    (.of_forall fun x => (ENNReal.ofReal_pos.mpr (inv_pos.mpr (hp x))).ne')
-  have li (x : G) (s) (hs : MeasurableSet s) : ν ((x * ·) '' s) = ν s := by
-    have e :=
-      (t.symm.trans ((tide_homeo μ μ (Homeomorph.mulLeft x) (hp x) (hl x)).trans t)).image hs
-        (fun _ _ => ⟨trivial, trivial, trivial⟩)
-    have one (y) : ((j y)⁻¹)⁻¹ * (j x * (j (x * y))⁻¹) = 1 := by
-      rw [hm, inv_inv, ← mul_assoc, mul_comm (j y)]
-      exact mul_inv_cancel₀ (mul_ne_zero (hp x).ne' (hp y).ne')
-    exact e.trans ((show _ = ∫⁻ _ in s, 1 ∂ν from
-      setLIntegral_congr_fun hs (fun y _ =>
-        (congrArg ENNReal.ofReal (one y)).trans ENNReal.ofReal_one)).trans (setLIntegral_one ..))
-  refine ⟨ν, {
-    toIsFiniteMeasureOnCompacts := inferInstance
-    open_pos := fun U hU ne hz => hU.measure_ne_zero μ ne (ac hz)
-    map_mul_left_eq_self := ?_
-  }, t⟩
-  intro x
-  ext s hs
-  have mx : Measurable (x * ·) := by fun_prop
-  rw [Measure.map_apply mx hs, ← li x _ (hs.preimage mx),
-    image_preimage_eq _ (Group.mulLeft_bijective x).surjective]
 
 variable
   {K M : Type} [NontriviallyNormedField K] [ProperSpace K] [NormedRing M] [NormedAlgebra K M]
@@ -79,7 +78,6 @@ theorem pulse_units
   let χ : G →* K := LinearMap.det.comp m
   let j (x : G) := ‖χ x‖
   have jm x y : j (x * y) = j x * j y := by simp only [j, map_mul, norm_mul]
-  have j1 : j 1 = 1 := by simp [j]
   have jp x : 0 < j x := norm_pos_iff.mpr ((Group.isUnit x).map χ).ne_zero
   have jc : Continuous j :=
     (ContinuousLinearMap.continuous_det.comp ((ContinuousLinearMap.mul K M).continuous.comp
@@ -95,29 +93,13 @@ theorem pulse_units
   let d := hu.toOpenPartialHomeomorph u
   have td : Tide μ vol d (fun _ => 1) :=
     ⟨fun _ _ => zero_lt_one, continuousOn_const, fun {s} _ _ => (μeq s).symm.trans (by simp)⟩
-  have p : Pulse η vol d 1 1 :=
-    ⟨_, _, ti.symm.trans td, ⟨trivial, trivial⟩, by simp [j1], fun _ _ => rfl⟩
-  have q : Pulse vol η d.symm (F (d 1)) 1 := by
-    have h1 : F (d 1) = d 1 := hm.self_of_nhds.trans (congrArg _ hf)
-    rw [h1]
-    exact ⟨
-      _,
-      _,
-      td.symm.trans ti,
-      ⟨d.map_source trivial, trivial⟩,
-      by simp [d.left_inv (show 1 ∈ d.source from trivial), j1],
-      fun _ _ => rfl
-    ⟩
-  have mid : Pulse vol vol F (d 1) ‖L.det‖ :=
-    (show d 1 = 1 from map_one u).symm ▸ (VectorJac.pulse vol ha hd hn)
-  have result := (p.trans mid).trans q
-  rw [one_mul, mul_one] at result
-  have endp : Pulse η η f 1 ‖L.det‖ := by
-    apply result.congr
-    filter_upwards [hm] with g hg
-    exact (d.left_inv (show f g ∈ d.source from trivial)).symm.trans (congrArg d.symm hg.symm)
   rw [isMulLeftInvariant_eq_smul ν η]
-  exact endp.smul _
+  apply Pulse.smul
+  refine (ti.symm.trans td).pullback (f := f) (F := F)
+    (fun _ => ⟨trivial, trivial⟩) (by rw [hf]) hm ?_
+  change Pulse vol vol F (u 1) _
+  rw [map_one]
+  exact VectorJac.pulse vol ha hd hn
 
 omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 theorem Pulse.untranslate
@@ -125,18 +107,12 @@ theorem Pulse.untranslate
     {f : G → G} {x r}
     (a b : G) (h : Pulse ν ν (fun g => a * f (g * x) * b) 1 r)
     : Pulse ν ν f x r := by
-  have pl (y z : G) : Pulse ν ν (y * ·) z 1 := by
-    apply pulse_homeo ν ν (Homeomorph.mulLeft y) zero_lt_one _ z
-    intro s
-    change ν ((y * ·) '' s) = _
-    rw [← measure_preimage_mul ν y (_ '' s), preimage_image_eq _ (mul_right_injective y),
-      ENNReal.ofReal_one, one_mul]
-  have pr (y z : G) : Pulse ν ν (· * y) z 1 := by
-    apply pulse_homeo ν ν (Homeomorph.mulRight y) zero_lt_one _ z
-    intro s
-    change ν ((· * y) '' s) = _
-    rw [← measure_preimage_mul_right ν y (_ '' s), preimage_image_eq _ (mul_left_injective y),
-      ENNReal.ofReal_one, one_mul]
+  have translate (e : G ≃ₜ G) (he : ν.map e = ν) (z : G) : Pulse ν ν e z 1 :=
+    ⟨_, _, tide_of_map e he, trivial, rfl, fun _ _ => rfl⟩
+  have pl (y z : G) : Pulse ν ν (y * ·) z 1 :=
+    translate (Homeomorph.mulLeft y) (map_mul_left_eq_self ν y) z
+  have pr (y z : G) : Pulse ν ν (· * y) z 1 :=
+    translate (Homeomorph.mulRight y) (map_mul_right_eq_self ν y) z
   rw [← mul_inv_cancel x] at h
   simpa [Function.comp_def] using ((((pr x⁻¹ x).trans h).trans (pr b⁻¹ _)).trans (pl a⁻¹ _))
 
