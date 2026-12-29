@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Residue
+import Mathlib.Algebra.Module.MinimalAxioms
 
 /-!
 # The ℤp-module structure on a p-primary abelian group
@@ -17,8 +18,6 @@ open Auto
 
 variable {p : Primes} {M N : Type*} [AddCommGroup M] [AddCommGroup N]
 
-open Filter
-
 variable (p) in
 lemma nsmul_congr {x : M} {k m n : ℕ}
     (hx : (p.val ^ k : ℕ) • x = 0)
@@ -29,50 +28,36 @@ lemma nsmul_congr {x : M} {k m n : ℕ}
 
 lemma exists_module (p : Primes) (h : ∀ x : M, ∃ k : ℕ, (p.val ^ k : ℕ) • x = 0) :
     Nonempty (Module ℤ_[p] M) := by
-  have ex (x : M) : ∀ᶠ k : ℕ in atTop, (p.val ^ k : ℕ) • x = 0 := by
-    obtain ⟨k, hx⟩ := h x
-    filter_upwards [eventually_ge_atTop k] with j hj
-    rw [← addOrderOf_dvd_iff_nsmul_eq_zero] at hx ⊢
-    exact hx.trans (pow_dvd_pow _ hj)
-  have sm (a : ℤ_[p]) (x : M) :
-      ∃ y : M, ∀ᶠ k : ℕ in atTop, y = (residue p k a).val • x := by
-    obtain ⟨k, hx⟩ := h x
-    refine ⟨(residue p k a).val • x, ?_⟩
-    filter_upwards [eventually_ge_atTop k] with j hj
-    apply nsmul_congr p hx
-    rw [ZMod.natCast_zmod_val, ← castHom_residue p hj]
+  classical
+  -- Define the action at the smallest exponent killing x. Every larger
+  -- exponent gives the same action, so the laws can be checked at a common level.
+  let : SMul ℤ_[p] M := ⟨fun a x => (residue p (Nat.find (h x)) a).val • x⟩
+  have act {x : M} {k : ℕ} (hx : (p.val ^ k : ℕ) • x = 0) (a : ℤ_[p]) :
+      a • x = (residue p k a).val • x := by
+    apply nsmul_congr p (Nat.find_spec (h x))
+    rw [ZMod.natCast_zmod_val, ← castHom_residue p (Nat.find_min' (h x) hx)]
     exact ZMod.cast_eq_val _
-  choose s hs using sm
-  refine ⟨{
-    smul := s
-    mul_smul := fun a b x => by
-      change s (a*b) x = s a (s b x)
-      obtain ⟨k, e, e', e'', hx⟩ := ((hs (a*b) x).and
-        ((hs a (s b x)).and ((hs b x).and (ex x)))).exists
-      rw [e, e', e'', ← mul_smul]
-      exact nsmul_congr p hx (by simp)
-    one_smul := fun x => by
-      obtain ⟨k, e, hk⟩ := ((hs 1 x).and (eventually_gt_atTop 0)).exists
-      refine e.trans ?_
-      have : Fact (1 < p.val ^ k) := ⟨one_lt_pow₀ p.property.one_lt hk.ne'⟩
-      rw [map_one, ZMod.val_one, one_smul]
-    smul_zero := fun a => by
-      obtain ⟨k, e⟩ := (hs a 0).exists
-      exact e.trans (smul_zero _)
-    smul_add := fun a x y => by
-      change s a (x+y) = s a x + s a y
-      obtain ⟨k, e, e', e''⟩ := ((hs a (x+y)).and ((hs a x).and (hs a y))).exists
-      rw [e, e', e'', smul_add]
-    zero_smul := fun x => by
-      obtain ⟨k, e⟩ := (hs 0 x).exists
-      exact e.trans (by simp)
-    add_smul := fun a b x => by
-      change s (a+b) x = s a x + s b x
-      obtain ⟨k, e, e', e'', hx⟩ := ((hs (a+b) x).and
-        ((hs a x).and ((hs b x).and (ex x)))).exists
-      rw [e, e', e'', ← add_smul]
-      exact nsmul_congr p hx (by simp)
-  }⟩
+  refine ⟨Module.ofMinimalAxioms ?_ ?_ ?_ ?_⟩
+  · intro a x y
+    obtain ⟨k, hx⟩ := h x
+    obtain ⟨l, hy⟩ := h y
+    have ex : (p.val ^ (k+l) : ℕ) • x = 0 := by rw [pow_add, mul_comm, mul_smul, hx, smul_zero]
+    have ey : (p.val ^ (k+l) : ℕ) • y = 0 := by rw [pow_add, mul_smul, hy, smul_zero]
+    have e : (p.val ^ (k+l) : ℕ) • (x+y) = 0 := by rw [smul_add, ex, ey, add_zero]
+    rw [act e, act ex, act ey, smul_add]
+  · intro a b x
+    obtain ⟨k, hx⟩ := h x
+    rw [act hx, act hx a, act hx b, ← add_smul]
+    exact nsmul_congr p hx (by simp)
+  · intro a b x
+    obtain ⟨k, hx⟩ := h x
+    have e : (p.val ^ k : ℕ) • (b • x) = 0 := by rw [act hx, smul_comm, hx, smul_zero]
+    rw [act hx, act e, act hx b, ← mul_smul]
+    exact nsmul_congr p hx (by simp)
+  · intro x
+    obtain ⟨k, hx⟩ := h x
+    rw [act hx]
+    exact (nsmul_congr p hx (n := 1) (by simp)).trans (one_smul ℕ x)
 
 /-- A ℤp-module structure on a p-primary group. -/
 abbrev module (p : Primes) (h : ∀ x : M, ∃ k : ℕ, (p.val ^ k : ℕ) • x = 0) : Module ℤ_[p] M :=
