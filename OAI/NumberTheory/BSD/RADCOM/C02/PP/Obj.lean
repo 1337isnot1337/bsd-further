@@ -342,5 +342,38 @@ lemma ker_ten_le (h : Grade p i) (P : Obj E S L) (Q : Obj E C M) :
   rw [le_val, ten_val, ker_val, ker_val, ten_val]
   exact Form.ten_map i .id le_rfl (by rw [Form.pre_id])
 
+/-! ## Swapping factors -/
+
+lemma swap_proj {p : Mat S B} (h : Proj p) (P : Obj E A L) (Q : Obj E S M) :
+    gate (.swap A B) (.swap L M) (ten P (proj h Q)) =
+      proj (h.prod_right A) (gate (.swap A S) (.swap L M) (ten P Q)) := by
+  rw [ten_proj]
+  apply ext
+  rw [gate_val, proj_val, ← Form.im_comp, Mat.swap_natural, Form.im_comp, Form.rel_im,
+    proj_val, gate_val]
+
+lemma swap_ker {p : Mat S C} {i : Mat B S} (g : Grade p i) (P : Obj E A L) (Q : Obj E S M) :
+    gate (.swap A B) (.swap L M) (ten P (ker g Q)) =
+      ker (g.prod_right A) (gate (.swap A S) (.swap L M) (ten P Q)) := by
+  rw [ten_ker]
+  apply ext
+  simp only [gate_val, ker_val, ← Iso.gate_hom, Form.im_iso_eq_pre, Form.rel_pre,
+    ← Form.pre_comp]
+  congr 1
+  exact (Mat.swap_natural i Mat.id).symm
+
+/-- With a projected atom on the right, swapping gives an inclusion.
+The image of a solution still satisfies the equations of the other factor. -/
+lemma swap_spot_le (P : Obj E A L) {Q : Obj E B M} (t : Spot Q) :
+    gate (.swap A B) (.swap L M) (ten P Q) ≤ ten Q P := by
+  obtain ⟨_, p, h, _, hx, rfl⟩ := t
+  rw [swap_proj, swap_atom, le_val, proj_val, ten_val, ten_val, proj_val]
+  exact Form.im_le.mpr (Form.ten_map p .id (Form.im_le.mp le_rfl) (by rw [Form.pre_id]))
+
+lemma swap_spot {P : Obj E A L} {Q : Obj E C M} (s : Spot P) (t : Spot Q) :
+    gate (.swap A C) (.swap L M) (ten P Q) = ten Q P := by
+  obtain ⟨_, _, _, _, _, rfl⟩ := t
+  rw [swap_proj, swap_atom, proj_ten_spot _ _ s]
+
 end Obj
 end OAI.NumberTheory.BSD.RADCOM.PP
