@@ -112,7 +112,7 @@ private lemma approximate (hy : P y) {ε : ℝ} (hε : 0 < ε) :
   linarith only [small, mul_nonneg hδ.le u.len_nonneg]
 
 /-- Every passing cut loses at most the price of a test. -/
-private lemma gap_le (hy : P y) (hx : r x c) : gap y x ≤ c := by
+lemma gap_le (hy : P y) (hx : r x c) : gap y x ≤ c := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨u, p, pu, hu, small⟩ := s.approximate hy hε
   have loss : gap u x ≤ p + c := by
@@ -122,7 +122,7 @@ private lemma gap_le (hy : P y) (hx : r x c) : gap y x ≤ c := by
 
 /-- Passing cuts are directed under joins. Their common price bounds persist
 at the supremum and certify that it passes too. -/
-private lemma greatest : ∃ x, IsGreatest {y | P y} x := by
+lemma greatest : IsGreatest {y | P y} (sSup {y | P y}) := by
   let S := {y | P y}
   have : Nonempty S := ⟨⟨⊥, s.pass_bot⟩⟩
   have : IsDirectedOrder S := by
@@ -134,7 +134,7 @@ private lemma greatest : ∃ x, IsGreatest {y | P y} x := by
     simpa only [sup_idem, one_mul] using
       (gap_sup_le u v x x).trans (add_le_add_left (s.gap_le hu hx) _)
   have lub := Cut.isLUB_sSup_bdd (s := S) ⟨t, fun _ hy => s.pass_le hy⟩
-  refine ⟨sSup S, ?_, lub.1⟩
+  refine ⟨?_, lub.1⟩
   apply s.pass 1 one_pos (lub.2 fun _ hy => s.pass_le hy) s.pass_bot
   intro x c hx
   rw [gap_of_le bot_le, add_zero, one_mul]
@@ -143,7 +143,7 @@ private lemma greatest : ∃ x, IsGreatest {y | P y} x := by
 
 /-- Every passing approximant lies below the greatest passing cut.
 Its one-sided gap is therefore the full distance. -/
-private lemma exactLimit (h : IsGreatest {y | P y} x) : Limit r x 0 := by
+lemma exactLimit (h : IsGreatest {y | P y} x) : Limit r x 0 := by
   refine (closed (r := r)).closure_subset (a := (x, 0)) ?_
   refine Metric.mem_closure_iff.mpr fun ε hε => ?_
   obtain ⟨u, p, pu, hu, small⟩ := s.approximate h.1 hε
@@ -153,12 +153,10 @@ private lemma exactLimit (h : IsGreatest {y | P y} x) : Limit r x 0 := by
     zero_sub, abs_neg, abs_of_nonneg (s.limit_nonneg hu)]
   exact (max_le_add_of_nonneg (gap_nonneg x u) (s.limit_nonneg hu)).trans_lt small
 
-lemma solve : ∃ x, P x ∧ (∀ y, P y → y ≤ x) ∧ len x = H ∧ Limit r x 0 ∧
-    ∀ ⦃y c⦄, r y c → gap x y ≤ c := by
-  obtain ⟨x, h⟩ := s.greatest
-  have hx := s.exactLimit h
-  refine ⟨x, h.1, fun _ hy => h.2 hy, ?_, hx, fun _ _ => s.gap_le h.1⟩
-  exact le_antisymm (s.upper hx h.1) (by simpa using s.limit_lower hx)
+omit [C.Complete] in
+/-- At price zero the lower bound matches the upper bound for a passing cut. -/
+lemma len_eq (h : P x) (hx : Limit r x 0) : len x = H :=
+  le_antisymm (s.upper hx h) (by simpa using s.limit_lower hx)
 
 end Setup
 end OAI.NumberTheory.BSD.RADCOM.C08.Greedy
