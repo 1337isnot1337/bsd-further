@@ -55,7 +55,8 @@ theorem zpowNeg (n : Nat) : x ^ (Int.negSucc n) = (x ^ (n + 1))⁻¹ := zpow_neg
 theorem powTwo : x * x = x ^ (2 : Nat) := (pow_two _).symm
 
 -- Exact rational scaling.
-theorem castRow (n : Nat) : (1 : Nat) • (n : k.K) = n • (1 : k.K) := by simp [nsmul_eq_mul]
+theorem castRow (n : Nat) : (1 : Nat) • (n : k.K) = n • (1 : k.K) := by
+  rw [one_nsmul, nsmul_one]
 
 theorem oneRow : (1 : Nat) • (1 : k.K) = (1 : Nat) • (1 : k.K) := rfl
 
@@ -64,34 +65,34 @@ theorem zeroRow : (1 : Nat) • (0 : k.K) = (0 : Nat) • (1 : k.K) := by simp
 theorem nsmulRow (n : Nat) : (1 : Nat) • (n • x) = n • x := one_nsmul _
 
 theorem scalePos (n m : Nat) (h : (n + 1) • x = (m + 1) • (1 : k.K)) : ¬ x ≤ 0 := by
-  intro hx
-  simp only [nsmul_eq_mul, mul_one] at h
-  have : (((m + 1 : Nat) : k.K)) ≤ 0 := h ▸ mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) hx
-  exact not_le.mpr (Nat.cast_pos.mpr (Nat.succ_pos _)) this
+  rw [not_le, ← nsmul_pos_iff (Nat.succ_ne_zero n), h]
+  exact nsmul_pos zero_lt_one (Nat.succ_ne_zero m)
 
 theorem scaleZero (n : Nat) (h : (n + 1) • x = (0 : Nat) • (1 : k.K)) : x = 0 := by
-  rw [zero_nsmul, nsmul_eq_mul] at h
-  exact (mul_eq_zero.mp h).resolve_left (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))
+  rw [zero_nsmul] at h
+  exact (nsmul_eq_zero_iff_right (Nat.succ_ne_zero n)).mp h
 
 theorem aliasEq (h : x = y) : (1 : Nat) • x = (1 : Nat) • y := by rw [h]
 
 theorem scaleMul (z : k.K) (n m : Nat) (e : x * y = z) (h : n • x = m • (1 : k.K))
     : n • z = m • y := by
-  rw [nsmul_eq_mul, nsmul_eq_mul, mul_one] at h
-  rw [nsmul_eq_mul, nsmul_eq_mul, ← e, ← mul_assoc, h]
+  have hy := congrArg (AddMonoidHom.mulRight y) h
+  rw [map_nsmul, map_nsmul] at hy
+  simpa only [AddMonoidHom.mulRight_apply, e, one_mul] using hy
 
 theorem flipMul (z : k.K) (e : x * y = z) : y * x = z := (mul_comm ..).trans e
 
 theorem chain (n m p q : Nat) (e : n • x = m • y) (h : p • y = q • (1 : k.K))
     : (n * p) • x = (m * q) • (1 : k.K) := by
-  simp only [nsmul_eq_mul, Nat.cast_mul, mul_one] at *
-  rw [mul_comm (n : k.K), mul_assoc, e, mul_left_comm (p : k.K), h]
+  calc
+    (n * p) • x = p • (m • y) := by rw [mul_nsmul, e]
+    _ = m • (p • y) := nsmul_left_comm y m p
+    _ = (m * q) • (1 : k.K) := by rw [h, mul_nsmul']
 
 theorem scaleInv (n m : Nat) (h : (n + 1) • x = (m + 1) • (1 : k.K))
     : (m + 1) • x⁻¹ = (n + 1) • (1 : k.K) := by
-  have p := lt_of_not_ge (scalePos k x n m h)
-  rw [nsmul_eq_mul, nsmul_eq_mul, mul_one] at h
-  rw [nsmul_eq_mul, nsmul_eq_mul, ← h, mul_assoc, mul_inv_cancel₀ p.ne']
+  have hx := lt_of_not_ge (scalePos k x n m h)
+  exact (scaleMul k x x⁻¹ 1 (n + 1) (m + 1) (mul_inv_cancel₀ hx.ne') h).symm
 
 theorem invZero (h : x = 0) : (1 : Nat) • x⁻¹ = (0 : Nat) • (1 : k.K) := by simp [h]
 
