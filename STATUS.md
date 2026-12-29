@@ -147,6 +147,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 95266c96 | 13,331 | 1,769,413 | 68,126,125 | 319,555 (15.30%) |
 | Main, 24488374 | 13,294 | 1,756,447 | 67,664,317 | 332,521 (15.92%) |
 | Main, 6d8b2c80 | 13,285 | 1,754,958 | 67,610,468 | 334,010 (15.99%) |
+| Main, c0c20290 | 13,285 | 1,754,923 | 67,609,953 | 334,045 (15.99%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1323,6 +1324,16 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 * <https://github.com/1337isnot1337/bsd-further/pull/1254> Removed the unused disjoint_colSpace_iff_split and colProj_eq_iff lemmas from the matrix rank argument.
 * <https://github.com/1337isnot1337/bsd-further/pull/1258> Removed the unused mix_chord and act_halfChord lemmas. The isometry and chord results already give both identities.
 
+### 5 pull requests merged through c0c20290
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1269> Computed the coefficient of `X^j` in two ways. Grouping the apex slots gave a block triangular determinant and avoided a separate permutation sign.
+* <https://github.com/1337isnot1337/bsd-further/pull/1270> Cancelled the overlap between two translated intervals. The two endpoint integrals give the shift estimate used for interleaving and regret.
+* <https://github.com/1337isnot1337/bsd-further/pull/1272> Moved a finite pattern away from a forbidden set by swaps within each kind. The shift fixes forbidden points outside the pattern and preserves the ranks of good probes.
+* <https://github.com/1337isnot1337/bsd-further/pull/1273> Proved tensor multiplication on representatives and used monotonicity for restriction. One normalized label identity gives both the label price and its width.
+* <https://github.com/1337isnot1337/bsd-further/pull/1274> Lifted the identity locally to the graph and descended the second projection along a cover. The same lifting lemma proves the weak pullback property. The inverse image of the bottom cut gives preservation of monomorphisms.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1338,6 +1349,12 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### c0c20290
+
+The five proof changes since the last measurement removed 35 lines. The closure check reached all 13,285 tracked proof modules. Focused Lean builds covered the 11 changed modules and 15 direct callers, including cached modules whose source and project imports matched.
+
+The most recent complete check of the weak BSD statement and its axioms covered the earlier proof tree at <https://github.com/1337isnot1337/bsd-further/pull/1228>. The full proof and the independent comparator still need verification at this revision.
 
 ### 6d8b2c80
 
