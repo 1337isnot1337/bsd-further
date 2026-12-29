@@ -51,16 +51,21 @@ namespace First
 
 instance : CoeFun (First L) (fun _ => ℝ → L) := ⟨atLevel⟩
 
+/-- Every closed threshold is locally constant when approached from the left. -/
+theorem eventually_le_iff_of_left (t a : ℝ) : ∀ᶠ s in 𝓝[≤] t, s ≤ a ↔ t ≤ a := by
+  rcases le_or_gt t a with h | h
+  · filter_upwards [self_mem_nhdsWithin] with s (hs : s ≤ t)
+    exact iff_of_true (hs.trans h) h
+  · filter_upwards [mem_nhdsWithin_of_mem_nhds (lt_mem_nhds h)] with s (hs : a < s)
+    exact iff_of_false hs.not_ge h.not_ge
+
 instance : Zero (First L) := ⟨{
   atLevel t := if t ≤ 0 then ⊤ else ⊥
   anti := by intro s t h; dsimp; split_ifs <;> first | exact le_top | exact bot_le | grind
   left t := by
     refine tendsto_const_nhds.congr' ?_
-    rcases le_or_gt t 0 with h | h
-    · filter_upwards [self_mem_nhdsWithin] with s (hs : s ≤ t)
-      simp [h, hs.trans h]
-    · filter_upwards [mem_nhdsWithin_of_mem_nhds (lt_mem_nhds h)] with s (hs : 0 < s)
-      simp [h.not_ge, hs.not_ge]
+    filter_upwards [eventually_le_iff_of_left t 0] with s hs
+    simp [hs]
   int := by
     refine (integrable_zero _ _ _).congr (Eventually.of_forall fun t => ?_)
     simp only [tailLen]
