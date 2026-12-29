@@ -25,30 +25,6 @@ open OAI.NumberTheory.HeckeWeil.AR Sheet
 
 variable {Q : Shape} {C D E R : Sheet}
 
-namespace Generators
-open Ob Arr Slice Abel
-
-structure Law (j : C.Map D) (H K : D.Map E) [H.PP] [K.PP]
-    (a : C.Ob → E.Arr) : Prop where
-  on (X) : j.Dom X → (a X :ₒ H.ob (j.ob X) ⟶ K.ob (j.ob X))
-  natural (f : C.Arr) : j.Dom f.src → j.Dom f.tgt →
-    K.arr (j.arr f) ⊚ a f.src = a f.tgt ⊚ H.arr (j.arr f)
-  cuts (X) : j.Dom X → ∀ U, U ≤ (j.ob X).full →
-    (a X).map (H.cut U) ≤ K.cut U
-
-variable {j : C.Map D} {H K : D.Map E} [H.Total] [K.Total] [H.PP] [K.PP]
-
-variable {a : C.Ob → E.Arr} (h : Law j H K a)
-include h
-
-lemma extend [D.Reg] [j.Spans] :
-    ∃ η : H.Trans K, ∀ X, j.Dom X → η.app (j.ob X) = a X :=
-  let ⟨η, eq, _⟩ := extend_of h.on h.natural h.cuts
-  ⟨η, eq⟩
-
-end Generators
-
-
 namespace Generated
 variable {c : Rep Q C} (g : Generated c)
     (j : C.Map D) [j.Total] [j.PP] [j.Spans]
@@ -60,14 +36,12 @@ lemma trans_abel [D.Reg] [j.Embeds]
     {m} (h : ((c.map j).map F).Hom ((c.map j).map G) m) :
     ∃ η : F.Trans G, ∀ x, η.app ((c.map j).ob x) = m x := by
   obtain ⟨θ,a⟩ := g.trans (F := F.comp j) (G := G.comp j) h
-  have l : Generators.Law j F G θ.app := {
-    on X _ := θ.on X
-    natural f _ _ := θ.natural' f (by simp) (by simp)
-    cuts X d U hu := by
-      obtain ⟨V,hv,rfl⟩ := Map.CutSurj.cut_surj X d U hu
-      exact g.pres θ X (by simp) V hv
-  }
-  obtain ⟨η,t⟩ := Generators.extend l
+  have cuts (X) (d : j.Dom X) (U) (hu : U ≤ (j.ob X).full) :
+      (θ.app X).map (F.cut U) ≤ G.cut U := by
+    obtain ⟨V, hv, rfl⟩ := Map.CutSurj.cut_surj X d U hu
+    exact g.pres θ X (by simp) V hv
+  obtain ⟨η, t, _⟩ := Sheet.Abel.extend_of (j := j) (H := F) (K := G)
+    (a := θ.app) (fun X _ => θ.on X) (fun f _ _ => θ.natural' f (by simp) (by simp)) cuts
   exact ⟨η,fun x => (t _ (by simp)).trans (a x)⟩
 
 omit [j.PP] in
@@ -79,37 +53,28 @@ lemma trans_ext_abel
 
 end Generated
 
-def times (k : ℝ) (q : C.Charge) : C.Charge where
-  eval U := k * q U
-  zero := by rw [q.zero, mul_zero]
-  val U V := by rw [← mul_add, q.val, mul_add]
-  map f U hu := by rw [← mul_add, q.map f hu]
-
 lemma Rep.Valid.pres_cost [C.Length] [D.Length] {c : Rep Q C} (h : c.Valid) (F : C.Map D)
     [F.Total] [F.PP] [F.LengthPreserving] (t) :
     (c.map F).cost t = c.cost t := by
-  rw [h.cost_map_cut F 1, one_mul]
-  intro _ _ hu
-  rw [one_mul]; exact F.len_cut (by simp) hu
+  rw [h.cost_map_len]
+  exact F.len_arr (by simp) (by simp)
 
 namespace Raw
 
 variable [C.Length] [D.Ab] [D.Length] {c : Rep Q C}
     (j : C.Map D) [j.Total] [j.PP] [j.Spans] [j.Embeds] [j.LengthPreserving]
 
+omit [D.Ab] in
+/-- Compute rank on a subquotient by scaling the lengths of its two defining cuts. -/
 lemma factor [E.Length] (g : Generated c) (F : D.Map E) [F.Total] [F.PP]
     {k} (h : ∀ t, ((c.map j).map F).cost t = k * c.cost t)
     (A : D.Ob) : (F.ob A).rk = k * A.rk := by
-  have t : F.pullCharge (Length.charge E) = times k (Length.charge D) := by
-    apply (Sheet.Abel.charge j (times k (Length.charge C))).unique
-    · intro X U d hu
-      rw [F.pullCharge_apply _ (j.cut_le_fullT hu)]
-      exact g.scale (F := F.comp j) h hu
-    · intro X U d hu
-      exact congrArg (k * ·) (j.len_cut d hu)
-  have a := F.obj_pullCharge (Length.charge E) A
-  rw [t] at a
-  exact a.symm
+  obtain ⟨I, W, rfl⟩ := Sheet.Abel.has_window j A
+  have scale {U} (hu : U ≤ I.X.full) : len (F.cut (j.cut U)) = k * len (j.cut U) := by
+    rw [j.len_cut W.dom hu]
+    exact g.scale (F := F.comp j) h hu
+  rw [← F.obj_slice W.toSlice, (W.valid.map F).rk_obj, W.valid.hi_map F, W.valid.lo_map F,
+    W.valid.rk_obj, W.eq_hi, W.eq_lo, scale I.bound, scale I.low, mul_sub]
 
 lemma free [R.Length] [j.StrictAdd] {e : Rep Q R} (h : Raw e c)
     (inj : Function.Injective j.ob) : Free e (c.map j) where

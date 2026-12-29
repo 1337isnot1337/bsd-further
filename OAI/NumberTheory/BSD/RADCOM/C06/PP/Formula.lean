@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Display
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
@@ -169,12 +170,8 @@ variable [D.Ranked]
 
 lemma mono {u v : Formula X} (l : u.val e ≤ v.val e) : u.val d ≤ v.val d := by
   apply inf_eq_left.mp
-  refine le_antisymm inf_le_left (by
-    by_contra n
-    have z : len (u.val d ⊓ v.val d) < len (u.val d) :=
-      Ranked.strict (lt_of_le_not_ge inf_le_left n)
-    apply z.ne
-    rw [← Formula.val_inf h.tgt, h.size, h.size, Formula.val_inf h.src, inf_eq_left.mpr l])
+  apply eq_of_len_eq inf_le_left
+  rw [← Formula.val_inf h.tgt, h.size, h.size, Formula.val_inf h.src, inf_eq_left.mpr l]
 
 lemma cut {u v : Formula X} (l : u.val e = v.val e) : u.val d = v.val d :=
   (h.mono l.le).antisymm (h.mono l.ge)
