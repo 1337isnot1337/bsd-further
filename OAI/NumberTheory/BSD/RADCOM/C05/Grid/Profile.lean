@@ -12,7 +12,8 @@ This file proves common numerical consequences of the midpoint convexity
 provided by the pencil relations.
 
 A `Profile` is a function of width midpoint convex along step costs, bounded
-above on each negative cone. It's automatically continuous and monotone.
+above on each negative cone. It's automatically monotone. For continuity
+we only need one-sided limits along fixed sums of step costs.
 
 A capacity-bounded profile is one between zero and a constant times capacity
 (for a given face). The deficit and ratio are then also monotone. Here we
@@ -80,17 +81,6 @@ theorem line_right (h : s.Midpoint rw f) (ha : s.Valid rw A) (hw : s.Step rw w) 
   simp only [Rat.cast_zero, Rat.cast_one, zero_smul, add_zero, one_smul] at H
   linear_combination H
 
-theorem step_bound
-    (h : s.Midpoint rw f) (ha : s.Valid rw A) (hw : s.Step rw w)
-    (c d : ℝ) (hb : ∀ᶠ t : ℚ in atTop, f (A + t • w.wt) ≤ c + t * d)
-    : f (A + w.wt) - f A ≤ d := by
-  by_contra! gt
-  have pos := sub_pos.mpr gt
-  obtain ⟨t, ⟨bt, one⟩, large⟩ :=
-    ((hb.and (eventually_ge_atTop 1)).and
-      (eventually_gt_atTop ((c - f A) / (f (A + w.wt) - f A - d))).ratCast_atTop).exists
-  linarith only [bt, h.line_right ha hw one, (div_lt_iff₀ pos).mp large]
-
 end Midpoint
 
 namespace Profile
@@ -115,57 +105,44 @@ theorem steps (h : s.Profile rw f) (ha : s.Valid rw A) (hd : s.Steps rw D) : f A
     rw [← add_assoc]
     exact ih.trans (h.step (ha.add hd.valid) hw)
 
-theorem mono_steps (h : s.Profile rw f) (ha : s.Valid rw A) (hd : s.Steps rw (B - A))
-    : f A ≤ f B := by
-  simpa only [add_sub_cancel] using h.steps ha hd
-
-/-! ### Local continuity -/
-
-private theorem step_small
-    (h : s.Profile rw f) (ha : s.Valid rw A) (hb : s.Valid rw B) (hw : s.Step rw w)
-    {a b : ℝ} (lo : a < f A) (hi : f B < b)
-    {r : ℚ} (rp : 0 < r)
-    : ∃ t : ℚ, 0 < t ∧ t ≤ r ∧ a < f (A - t • w.wt) ∧ f (B + t • w.wt) < b := by
-  let p := f (A + w.wt) - f A + 1
-  let q := f (B + w.wt) - f B + 1
-  have pp : 0 < p := add_pos_of_nonneg_of_pos (sub_nonneg.mpr (h.step ha hw)) one_pos
-  have qp : 0 < q := add_pos_of_nonneg_of_pos (sub_nonneg.mpr (h.step hb hw)) one_pos
-  obtain ⟨t, tp, ht⟩ :=
-    exists_rat_btwn (lt_min (lt_min zero_lt_one (show (0 : ℝ) < r by positivity)) <|
-      lt_min (div_pos (sub_pos.mpr lo) pp) (div_pos (sub_pos.mpr hi) qp))
-  rw [lt_min_iff, lt_min_iff, lt_min_iff, lt_div_iff₀ pp, lt_div_iff₀ qp] at ht
-  obtain ⟨⟨one, rt⟩, ta, tb⟩ := ht
-  dsimp only [p, q] at ta tb
-  have tp' : 0 < t := by exact_mod_cast tp
-  refine ⟨t, tp', by exact_mod_cast rt.le, ?_, ?_⟩
-  · have e := h.mid.line_left ha hw (neg_nonpos.mpr tp'.le)
-    rw [Rat.cast_neg, neg_smul, ← sub_eq_add_neg] at e
-    linarith only [tp, ta, e]
-  · have e := (h.mid.line hb hw 0).chord le_rfl tp'.le (show t ≤ 1 by exact_mod_cast one.le)
-    simp only [Rat.cast_zero, Rat.cast_one, zero_smul, add_zero, one_smul] at e
-    linarith only [tp, tb, e]
-
-theorem steps_small
-    (h : s.Profile rw f) (ha : s.Valid rw A) (hd : s.Steps rw D)
-    {a b : ℝ} (lo : a < f A) (hi : f A < b)
-    : ∃ t : ℚ, 0 < t ∧ a < f (A - t • D) ∧ f (A + t • D) < b := by
+/-- The rise along a sum of k wall costs is at most k times the chord rise.
+For the last wall, interpolate along that wall alone and bound its full
+rise by the rise over all k walls. -/
+theorem chord (h : s.Profile rw f) (hd : s.Steps rw D) :
+    ∃ k : ℕ, ∀ ⦃A⦄, s.Valid rw A → ∀ ⦃t u : ℚ⦄, 0 ≤ t → t ≤ u →
+      (u : ℝ) * (f (A + t • D) - f A) ≤ k * t * (f (A + u • D) - f A) := by
   induction hd with
-  | zero =>
-    simp only [smul_zero, sub_zero, add_zero]
-    exact ⟨1, one_pos, lo, hi⟩
+  | zero => exact ⟨0, by simp⟩
   | @tail D w hd hw ih =>
-    obtain ⟨r, rp, hlo, hhi⟩ := ih
-    obtain ⟨t, tp, tr, lt, gt⟩ :=
-      h.step_small (ha.sub (hd.valid.rat_smul r)) (ha.add (hd.valid.rat_smul r)) hw hlo hhi rp
-    have hs := hd.rat_smul (sub_nonneg.mpr tr)
-    rw [sub_smul] at hs
-    refine ⟨t, tp, lt.trans_le ?_, lt_of_le_of_lt ?_ gt⟩
-    · apply h.mono_steps ((ha.sub (hd.valid.rat_smul r)).sub (hw.valid_wt.rat_smul t))
-      rw [smul_add, ← sub_sub, sub_sub_sub_cancel_right, sub_sub_sub_cancel_left]
-      exact hs
-    · rw [smul_add, ← add_assoc]
-      apply h.mono_steps ((ha.add (hd.valid.rat_smul t)).add (hw.valid_wt.rat_smul t))
-      rwa [add_sub_add_right_eq_sub, add_sub_add_left_eq_sub]
+    obtain ⟨k, hk⟩ := ih
+    refine ⟨k + 1, fun A ha t u ht htu => ?_⟩
+    have hu := ht.trans htu
+    have v := ha.add (hd.valid.rat_smul t)
+    have c := (h.mid.line v hw 0).chord le_rfl ht htu
+    simp only [Rat.cast_zero, zero_smul, add_zero] at c
+    have inc := h.steps ha (hd.rat_smul ht)
+    have last := h.steps (ha.add (hd.valid.rat_smul u)) ((hw.rat_smul hu).steps)
+    have top := h.steps (v.add (hw.valid_wt.rat_smul u)) (hd.rat_smul (sub_nonneg.mpr htu))
+    rw [add_right_comm _ _ ((u - t) • D), add_assoc A _ ((u - t) • D),
+      ← add_smul, add_sub_cancel] at top
+    rw [Wall.wt_smul] at last
+    simp only [smul_add, ← add_assoc, Nat.cast_succ]
+    have ht' : 0 ≤ (t : ℝ) := by positivity
+    linarith only [c, hk ha ht htu, mul_le_mul_of_nonneg_left (add_le_add top inc) ht',
+      mul_le_mul_of_nonneg_left last (show 0 ≤ (k : ℝ) * t from by positivity)]
+
+theorem tendsto_steps (h : s.Profile rw f) (ha : s.Valid rw A) (hd : s.Steps rw D)
+    : Tendsto (fun t : ℚ => f (A + t • D)) (𝓝[>] 0) (𝓝 (f A)) := by
+  obtain ⟨k, hk⟩ := h.chord hd
+  have hc : Continuous (fun t : ℚ => f A + k * (t : ℝ) * (f (A + D) - f A)) := by fun_prop
+  have hi := hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
+  simp only [ContinuousWithinAt, Rat.cast_zero, mul_zero, zero_mul, add_zero] at hi
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hi
+  · filter_upwards [self_mem_nhdsWithin] with t hp
+    exact h.steps ha (hd.rat_smul (le_of_lt hp))
+  filter_upwards [self_mem_nhdsWithin, eventually_nhdsWithin_of_eventually_nhds
+    (ge_mem_nhds (zero_lt_one : (0 : ℚ) < 1))] with t hp h1
+  simpa only [Rat.cast_one, one_smul, one_mul, sub_le_iff_le_add'] using hk ha (le_of_lt hp) h1
 
 end Profile
 
@@ -177,54 +154,13 @@ theorem steps_add_buffer (hd : s.Valid rw D) (hn : 0 ≤ D) {t : ℚ} (tp : 0 < 
   rw [← Rat.cast_smul_eq_qsmul ℝ]
   exact (HMat.strict_smul_self s.I (show (0 : ℝ) < t by positivity)).mono (le_add_of_nonneg_left hn)
 
-/-- Both buffered differences are sums of steps in a neighborhood. -/
-theorem Valid.eventually_between (ha : s.Valid rw A) {t : ℚ} (tp : 0 < t)
-    : ∀ᶠ B in 𝓝[{B | s.Valid rw B}] A,
-        s.Steps rw (B - (A - t • s.I)) ∧ s.Steps rw ((A + t • s.I) - B) := by
-  have hu := (s.valid_self rw).rat_smul t
-  have hp : 0 < s.cap ∅ (t • s.I) :=
-    hu.cap_empty_pos.mpr (by
-      rw [← Rat.cast_smul_eq_qsmul ℝ]
-      exact HMat.strict_smul_self _ (by positivity))
-  have cap := s.face_empty.continuous_cap
-  have h₁ : Continuous (fun B => s.cap ∅ (B - (A - t • s.I))) :=
-    cap.comp (continuous_id.sub continuous_const)
-  have h₂ : Continuous (fun B => s.cap ∅ ((A + t • s.I) - B)) :=
-    cap.comp (continuous_const.sub continuous_id)
-  rw [eventually_nhdsWithin_iff]
-  filter_upwards [h₁.continuousAt.eventually (lt_mem_nhds (by simpa using hp)),
-                  h₂.continuousAt.eventually (lt_mem_nhds (by simpa using hp))]
-    with B b₁ b₂ hb
-  have v₁ := hb.sub (ha.sub hu)
-  have v₂ := (ha.add hu).sub hb
-  exact ⟨v₁.steps_of_strict (v₁.cap_empty_pos.mp b₁), v₂.steps_of_strict (v₂.cap_empty_pos.mp b₂)⟩
-
-namespace Profile
-
-theorem continuousOn (h : s.Profile rw f) : ContinuousOn f {A | s.Valid rw A} := by
-  intro A ha
-  apply tendsto_order.2
-  constructor
-  · intro a lo
-    obtain ⟨t, tp, lt, _⟩ := h.steps_small ha (s.steps_self.ofRat _) lo (lt_add_one _)
-    filter_upwards [ha.eventually_between tp] with B hb
-    exact lt.trans_le (h.mono_steps (ha.sub ((s.valid_self _).rat_smul t)) hb.1)
-  · intro b hi
-    obtain ⟨t, tp, _, gt⟩ := h.steps_small ha (s.steps_self.ofRat _) (sub_one_lt _) hi
-    filter_upwards [self_mem_nhdsWithin, ha.eventually_between tp] with B hb he
-    exact lt_of_le_of_lt (h.mono_steps hb he.2) gt
-
-end Profile
-
-/-! ## Order on tangent space -/
-
-theorem Valid.tendsto_add_I (ha : s.Valid rw A)
-    : Tendsto (fun t : ℚ => A + t • s.I) (𝓝[>] 0) (𝓝[{B | s.Valid rw B}] A) := by
-  apply tendsto_nhdsWithin_iff.mpr
-  refine ⟨?_, Eventually.of_forall (fun t => ha.add ((s.valid_self rw).rat_smul t))⟩
+/-- Continuity of capacity along the positive buffer. -/
+theorem IsFace.tendsto_buffer (hf : s.IsFace F) (A : HMat ℕ)
+    : Tendsto (fun t : ℚ => s.cap F (A + t • s.I)) (𝓝[>] 0) (𝓝 (s.cap F A)) := by
   simp_rw [← Rat.cast_smul_eq_qsmul ℝ]
   have hc : Continuous (fun t : ℚ => A + (t : ℝ) • s.I) := by fun_prop
-  simpa [ContinuousWithinAt] using hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
+  simpa [ContinuousWithinAt, Function.comp_def] using
+    (hf.continuous_cap.comp hc).continuousWithinAt (s := Set.Ioi 0) (x := 0)
 
 theorem IsFace.steps_of_tle
     (hf : s.IsFace F) (ha : s.Valid rw A) (hb : s.Valid rw B) (hle : F.cost.TLe A B)
@@ -240,16 +176,6 @@ theorem IsFace.steps_of_tle
   exact steps_add_buffer ((hv.add ((hf.valid_cost.ofRat rw).nsmul n)).sub ha) (sub_nonneg.mpr le)
     (half_pos ht)
 
-theorem IsFace.mono_tle_of_steps
-    (hf : s.IsFace F) (ha : s.Valid rw A) (hb : s.Valid rw B) (hle : F.cost.TLe A B)
-    (hc : ContinuousWithinAt f {X | s.Valid rw X} B) (step : ∀ {X}, s.Steps rw (X - A) → f A ≤ f X)
-    (inv : ∀ {X}, s.Valid rw X → ∀ n : ℕ, f (X + n • F.cost) = f X)
-    : f A ≤ f B := by
-  apply ge_of_tendsto (hc.tendsto.comp hb.tendsto_add_I)
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  obtain ⟨n, hn⟩ := hf.steps_of_tle ha hb hle ht
-  exact (step hn).trans_eq (inv (hb.add ((s.valid_self rw).rat_smul t)) n)
-
 /-- The profile is bounded on negative cones for the tangent order. -/
 def TBounded (s : Shape k) (rw : Bool) (f : HMat ℕ → ℝ) (F : Face) : Prop :=
   ∀ ⦃A⦄, s.Valid rw A → ∃ K, ∀ ⦃B⦄, s.Valid rw B → F.cost.TLe B A → f B ≤ K
@@ -262,49 +188,56 @@ theorem profile (h : s.TBounded rw f F) (mid : s.Midpoint rw f) : s.Profile rw f
     obtain ⟨K, hk⟩ := h ha
     exact ⟨K, fun _ hb le => hk hb (.of_le le)⟩
 
-theorem eq_step
-    (h : s.TBounded rw f F) (mid : s.Midpoint rw f) (ha : s.Valid rw A) (hw : s.Step rw w)
-    (le : F.cost.TLe w.wt 0)
-    : f (A + w.wt) = f A := by
-  refine le_antisymm ?_ ((h.profile mid).step ha hw)
-  obtain ⟨K, hk⟩ := h ha
-  rw [← sub_nonpos]
-  apply mid.step_bound ha hw K 0
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  rw [mul_zero, add_zero]
-  apply hk (ha.add (hw.valid_wt.rat_smul t))
-  have tle := (HMat.TLe.refl F.cost A).add (le.smul (show 0 ≤ (t : ℝ) by positivity))
-  simpa only [smul_zero, add_zero, Rat.cast_smul_eq_qsmul] using tle
-
 theorem eq_steps
     (h : s.TBounded rw f F) (mid : s.Midpoint rw f) (ha : s.Valid rw A) (hd : s.Steps rw D)
     (le : F.cost.TLe D 0)
     : f (A + D) = f A := by
-  induction hd with
-  | zero => rw [add_zero]
-  | tail hd hw ih =>
-    rw [← add_assoc,
-      h.eq_step mid (ha.add hd.valid) hw
-        ((HMat.TLe.of_le (le_add_of_nonneg_left hd.nonneg)).trans le)]
-    exact ih ((HMat.TLe.of_le (le_add_of_nonneg_right hw.steps.nonneg)).trans le)
-
-theorem mono_tle
-    (h : s.TBounded rw f F) (mid : s.Midpoint rw f) (hf : s.IsFace F) (ha : s.Valid rw A)
-    (hb : s.Valid rw B) (le : F.cost.TLe A B)
-    : f A ≤ f B := by
   have hp := h.profile mid
-  apply hf.mono_tle_of_steps ha hb le (hp.continuousOn _ hb) (hp.mono_steps ha)
-  intro X hx n
-  apply h.eq_steps mid hx
-  · rw [← Nat.cast_smul_eq_nsmul ℚ]
-    exact (hf.steps.ofRat rw).rat_smul (by positivity)
-  · simpa only [smul_zero, Nat.cast_smul_eq_nsmul] using (F.cost.teq_self_zero.smul (n : ℝ)).tle
+  refine le_antisymm ?_ (hp.steps ha hd)
+  obtain ⟨K, hK⟩ := h ha
+  obtain ⟨k, hk⟩ := hp.chord hd
+  refine le_of_amortized (k * (K - f A)) fun n hn => ?_
+  have el := (HMat.TLe.refl F.cost A).add (le.smul (Nat.cast_nonneg (α := ℝ) n))
+  rw [smul_zero, add_zero] at el
+  have hN := hK (ha.add (hd.valid.rat_smul n)) (by simpa only [Nat.cast_smul_eq_nsmul] using el)
+  have c := hk ha zero_le_one (show 1 ≤ (n : ℚ) by exact_mod_cast hn)
+  simp only [one_smul, Rat.cast_one, mul_one, Rat.cast_natCast] at c
+  linarith only [c, mul_le_mul_of_nonneg_left hN (Nat.cast_nonneg (α := ℝ) k)]
+
+/-- Transfer any continuous statistic of value and capacity from wall steps
+to the tangent order. Only continuity at the target is needed. -/
+theorem mono_of_step
+    (h : s.TBounded rw f F) (mid : s.Midpoint rw f) (hf : s.IsFace F)
+    (g : ℝ → ℝ → ℝ)
+    (step : ∀ {A w},
+      s.Valid rw A → s.Step rw w → g (f A) (s.cap F A) ≤ g (f (A + w.wt)) (s.cap F (A + w.wt)))
+    (ha : s.Valid rw A) (hb : s.Valid rw B) (le : F.cost.TLe A B)
+    (hc : ContinuousAt (fun z : ℝ × ℝ => g z.1 z.2) (f B, s.cap F B))
+    : g (f A) (s.cap F A) ≤ g (f B) (s.cap F B) := by
+  have lim := ((h.profile mid).tendsto_steps hb (s.steps_self.ofRat _)).prodMk_nhds
+    (hf.tendsto_buffer B)
+  apply ge_of_tendsto (hc.tendsto.comp lim)
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  obtain ⟨n, hn⟩ := hf.steps_of_tle ha hb le ht
+  let X := B + t • s.I
+  have hx := hb.add ((s.valid_self rw).rat_smul t)
+  have e : F.cost.TEq (X + n • F.cost) X := by
+    simpa only [Nat.cast_smul_eq_nsmul] using F.cost.teq_add_smul X (n : ℝ)
+  have eq := h.eq_steps mid hx (D := n • F.cost)
+    (by rw [← Nat.cast_smul_eq_nsmul ℚ]; exact (hf.steps.ofRat rw).rat_smul (by positivity))
+    (by simpa only [smul_zero, Nat.cast_smul_eq_nsmul] using (F.cost.teq_self_zero.smul n).tle)
+  change _ ≤ g (f X) (s.cap F X)
+  rw [← eq, ← hf.cap_congr e]
+  refine hn.reach (P := fun Y => g (f A) (s.cap F A) ≤ g (f Y) (s.cap F Y)) le_rfl ?_
+  intro Y w hy hw _ ih
+  exact ih.trans (step (by simpa using ha.add hy.valid) hw)
 
 theorem congr
     (h : s.TBounded rw f F) (mid : s.Midpoint rw f) (hf : s.IsFace F) (ha : s.Valid rw A)
     (hb : s.Valid rw B) (e : F.cost.TEq A B)
-    : f A = f B :=
-  (h.mono_tle mid hf ha hb e.tle).antisymm (h.mono_tle mid hf hb ha e.symm.tle)
+    : f A = f B := by
+  have le {A B} := h.mono_of_step (A := A) (B := B) mid hf (fun x _ => x) (h.profile mid).step
+  exact (le ha hb e.tle continuousAt_fst).antisymm (le hb ha e.symm.tle continuousAt_fst)
 
 end TBounded
 
@@ -346,13 +279,13 @@ theorem deficit_step (h : s.CapProfile rw f m F) (ha : s.Valid rw A) (hw : s.Ste
   · rw [h.eq_zero ha hz.symm, ← hz, mul_zero, sub_self]
     exact sub_nonneg.mpr (h.le (ha.add_wt hw))
   suffices f (A + w.wt) - f A ≤ m * (s.cap F (A + w.wt) - s.cap F A) by linarith only [this]
-  apply h.mid.step_bound ha hw (m * s.cap F A)
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  refine (h.le (ha.add (hw.valid_wt.rat_smul t))).trans ?_
-  have hn := h.face.cap_mono (le_add_of_nonneg_right (a := A) hw.steps.nonneg)
-  rw [← Rat.cast_smul_eq_qsmul ℝ, h.face.cap_line_pos hw hp,
-    max_eq_left (add_nonneg hp.le (mul_nonneg (by positivity) (sub_nonneg.mpr hn)))]
-  exact le_of_eq (by ring)
+  refine le_of_amortized (m * s.cap F A - f A) fun n hn => ?_
+  have t := (h.mid.line_right ha hw (show 1 ≤ (n : ℚ) by exact_mod_cast hn)).trans
+    (h.le (ha.add (hw.valid_wt.rat_smul n)))
+  have inc := h.face.cap_mono (le_add_of_nonneg_right (a := A) hw.steps.nonneg)
+  rw [← Rat.cast_smul_eq_qsmul ℝ, h.face.cap_line_pos hw hp, Rat.cast_natCast,
+    max_eq_left (add_nonneg hp.le (mul_nonneg (by positivity) (sub_nonneg.mpr inc)))] at t
+  linarith only [t]
 
 private theorem left
     (h : s.CapProfile rw f m F) (ha : s.Valid rw A) (hw : s.Step rw w) {t : ℝ} (ht : t < 0)
@@ -392,32 +325,10 @@ theorem ratio_step (h : s.CapProfile rw f m F) (ha : s.Valid rw A) (hw : s.Step 
   dsimp only [D] at hl
   linarith only [hl]
 
-private theorem mono_of_step
-    (h : s.CapProfile rw f m F)
-    (g : ℝ → ℝ → ℝ)
-    (step : ∀ {A w},
-      s.Valid rw A → s.Step rw w → g (f A) (s.cap F A) ≤ g (f (A + w.wt)) (s.cap F (A + w.wt)))
-    (ha : s.Valid rw A) (hb : s.Valid rw B) (le : F.cost.TLe A B)
-    (hc : ContinuousWithinAt (fun X => g (f X) (s.cap F X)) {X | s.Valid rw X} B)
-    : g (f A) (s.cap F A) ≤ g (f B) (s.cap F B) := by
-  refine h.face.mono_tle_of_steps ha hb le hc ?_ ?_
-  · intro X hx
-    refine hx.reach (P := fun Y => g (f A) (s.cap F A) ≤ g (f Y) (s.cap F Y)) le_rfl ?_
-    intro Y w hy hw _ ih
-    exact ih.trans (step (by simpa using ha.add hy.valid) hw)
-  · intro X hx n
-    have e : F.cost.TEq (X + n • F.cost) X := by
-      simpa only [Nat.cast_smul_eq_nsmul] using F.cost.teq_add_smul X (n : ℝ)
-    rw [h.congr (hx.add ((h.face.valid_cost.ofRat rw).nsmul n)) hx e, h.face.cap_congr e]
-
 theorem deficit_mono
     (h : s.CapProfile rw f m F) (ha : s.Valid rw A) (hb : s.Valid rw B) (le : F.cost.TLe A B)
     : m * s.cap F A - f A ≤ m * s.cap F B - f B :=
-  h.mono_of_step
-    (fun x c => m * c - x)
-    h.deficit_step ha hb le
-    ((continuous_const.mul h.face.continuous_cap).continuousWithinAt.sub
-      (h.profile.continuousOn B hb))
+  h.tBounded.mono_of_step h.mid h.face (fun x c => m * c - x) h.deficit_step ha hb le (by fun_prop)
 
 theorem ratio_mono
     (h : s.CapProfile rw f m F) (ha : s.Valid rw A) (hb : s.Valid rw B) (le : F.cost.TLe A B)
@@ -425,9 +336,8 @@ theorem ratio_mono
   rcases (h.face.cap_nonneg A).eq_or_lt with hz | hp
   · rw [← hz, div_zero]
     exact h.ratio_nonneg hb
-  exact h.mono_of_step (· / ·) h.ratio_step ha hb le
-    ((h.profile.continuousOn B hb).div h.face.continuous_cap.continuousWithinAt
-      (hp.trans_le (h.face.cap_mono_tle le)).ne')
+  exact h.tBounded.mono_of_step h.mid h.face (· / ·) h.ratio_step ha hb le
+    (continuousAt_fst.div continuousAt_snd (hp.trans_le (h.face.cap_mono_tle le)).ne')
 
 end CapProfile
 end OAI.NumberTheory.BSD.RADCOM.C05.Shape
