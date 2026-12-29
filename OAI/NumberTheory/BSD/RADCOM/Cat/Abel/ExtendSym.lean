@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.GeneratorCoherence
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.LiftSplit
@@ -35,18 +36,6 @@ lemma left (A) :
     rw [P.host_eq]
     exact k.gen_left P.dom
   rw [one_mul, one_mul, host_one, H.host_slice, eq] at l
-  exact l.unique v.over_id
-
-lemma right (A) :
-    (H.ob A).id * u ⊚ σ A 1 = (H.ob A).id := by
-  obtain ⟨P,rfl⟩ := Presentation.exists_obj j A
-  have v := P.valid.map H
-  have t := k.over P.valid valid_one (by rw [mul_one]; exact P.valid)
-  have l := (v.over_id.mul_of_valid k.unit_over t.tgt (by rw [mul_one]; exact v)).comp t
-  have eq : (H.ob P.host).id * u ⊚ σ P.host 1 = (H.ob P.host).id := by
-    rw [P.host_eq]
-    exact k.gen_right P.dom
-  rw [mul_one, mul_one, host_one, H.host_slice, eq] at l
   exact l.unique v.over_id
 
 variable [D.RightExact] [j.FlatImage]
@@ -107,7 +96,13 @@ lemma extend_sym [C.Rectangle] [D.Rectangle] [E.Rectangle]
     unit_iso := iso
     split_iso := fun A B _ _ => s.iso A B
     split_one_mul := fun A _ => k.left A
-    split_mul_one := fun A _ => k.right A
+    split_mul_one := fun A _ => by
+      -- Move the unit across the symmetry and use the left unit law.
+      have e := swap_nat_of_tgt (tgt_id (H.ob A)) k.unit_on.tgt
+      rw [src_id, k.unit_on.src, swap_one_right,
+        id_comp (by rw [tgt_mul, tgt_id, k.unit_on.tgt, mul_one])] at e
+      rw [e, comp_assoc, k.swap_eq, swap_one_right, H.arr_idT, ← comp_assoc,
+        k.left, comp_id (src_id _)]
     split_assoc := fun A B Z _ _ _ => k.assoc A B Z
     natural := fun a b _ _ _ _ => s.nat a.on_self b.on_self
     swap := fun A B _ _ => k.swap_eq A B }
