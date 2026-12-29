@@ -252,46 +252,43 @@ theorem quad_dist (s : Set X) (z : X) : Quad s (fun a => dist z a ^ 2) := fun a 
 theorem Quad.variance
     (hf : Quad s f) (hs : Geoconvex s) (ha : a ∈ s) (h : IsMinOn f s a) (hb : b ∈ s)
     : f a + dist a b ^ 2 ≤ f b := by
-  -- Cancel the positive chord parameter before taking the limit at zero.
-  have : NeBot (𝓝[>] (0 : I)) := nhdsGT_neBot_of_exists_gt ⟨1, zero_lt_one⟩
-  have ht : Tendsto (fun t : I => (t : ℝ)) (𝓝[>] 0) (𝓝 0) :=
-    continuous_subtype_val.continuousWithinAt
-  have hsub := (tendsto_const_nhds (x := (1 : ℝ))).sub ht
-  have bound := (hsub.mul_const (dist a b ^ 2)).const_add (f a)
-  rw [sub_zero, one_mul] at bound
-  refine le_of_tendsto bound ?_
-  filter_upwards [self_mem_nhdsWithin] with t htpos
-  have hmin := (h (hs ha hb t)).trans (hf ha hb t)
-  apply le_of_mul_le_mul_left _ (show 0 < (t : ℝ) from htpos)
-  linear_combination hmin
+  -- Cancel the positive chord parameter, then extend the bound to zero by continuity.
+  have bound (t : I) (ht : t ∈ Set.Ioi (0 : I)) :
+      f a + (1 - (t : ℝ)) * dist a b ^ 2 ≤ f b := by
+    have hmin := (h (hs ha hb t)).trans (hf ha hb t)
+    apply le_of_mul_le_mul_left _ (show 0 < (t : ℝ) from ht)
+    linear_combination hmin
+  have hzero : (0 : I) ∈ closure (Set.Ioi (0 : I)) :=
+    isGLB_Ioi.mem_closure ⟨1, zero_lt_one⟩
+  simpa using le_on_closure bound (by fun_prop) continuousOn_const hzero
 
 theorem Quad.exists_min
     (hf : Quad s f) (hs : Geoconvex s) (hc : IsComplete s) (hne : s.Nonempty)
     (hb : BddBelow (f '' s)) (hclosed : ∀ r, IsClosed {x ∈ s | f x ≤ r})
     : ∃ a ∈ s, IsMinOn f s a := by
-  let l := sInf (f '' s)
-  have hl {x} (hx : x ∈ s) : l ≤ f x := csInf_le hb ⟨x, hx, rfl⟩
-  -- Approach the infimum through the sublevel sets in s.
-  let F := 𝓟 s ⊓ comap f (𝓝 l)
-  have : F.NeBot := by
-    unfold F
-    rw [neBot_inf_comap_iff_map, map_principal, inf_comm]
-    exact (isGLB_csInf (hne.image f) hb).nhdsWithin_neBot (hne.image f)
-  have sublevel {r : ℝ} (hr : l < r) : {x ∈ s | f x ≤ r} ∈ F :=
-    inter_mem_inf (mem_principal_self s) (preimage_mem_comap (m := f) (Iic_mem_nhds hr))
+  have lower {y} (hy : y ∈ s) : sInf (f '' s) ≤ f y := csInf_le hb ⟨y, hy, rfl⟩
+  -- Choose points whose values decrease to the infimum.
+  obtain ⟨u, hu, hlim, hmem⟩ := exists_seq_tendsto_sInf (hne.image f) hb
+  simp only [Set.mem_image] at hmem
+  choose x hx hfx using hmem
   -- The midpoint bound makes each sufficiently low sublevel set small.
-  have hcau : Cauchy F := by
-    refine Metric.cauchy_iff.mpr ⟨inferInstance, fun ε hε => ?_⟩
-    have hr : l < l + ε ^ 2 / 8 := lt_add_of_pos_right _ (by positivity)
-    refine ⟨_, sublevel hr, fun x hx y hy => lt_of_pow_lt_pow_left₀ 2 hε.le ?_⟩
-    have h := (hl (hs hx.1 hy.1 halfTime)).trans (hf hx.1 hy.1 halfTime)
-    rw [coe_halfTime] at h
-    linarith only [h, hx.2, hy.2, sq_pos_of_pos hε]
-  obtain ⟨a, ha, hlim⟩ := hc F hcau inf_le_left
-  refine ⟨a, ha, isMinOn_iff.mpr fun y hy => ?_⟩
-  refine le_of_forall_gt_imp_ge_of_dense fun r hr => ?_
-  have hmem := sublevel ((hl hy).trans_lt hr)
-  exact ((hclosed r).mem_of_tendsto (tendsto_id'.mpr hlim) hmem).2
+  have hcau : CauchySeq x := by
+    refine Metric.cauchySeq_iff'.mpr fun ε hε => ?_
+    have hr : sInf (f '' s) < sInf (f '' s) + ε ^ 2 / 4 :=
+      lt_add_of_pos_right _ (by positivity)
+    obtain ⟨N, hN⟩ := (hlim.eventually_lt_const hr).exists
+    refine ⟨N, fun n hn => lt_of_pow_lt_pow_left₀ 2 hε.le ?_⟩
+    have hmid := (lower (hs (hx n) (hx N) halfTime)).trans (hf (hx n) (hx N) halfTime)
+    rw [coe_halfTime, hfx n, hfx N] at hmid
+    linarith only [hmid, hu hn, hN]
+  obtain ⟨a, ha, hxa⟩ := cauchySeq_tendsto_of_isComplete hc hx hcau
+  -- Each closed sublevel at u n contains the tail and hence its limit.
+  have hmin : f a ≤ sInf (f '' s) := by
+    refine ge_of_tendsto' hlim fun n => ?_
+    refine ((hclosed (u n)).mem_of_tendsto hxa ?_).2
+    filter_upwards [eventually_ge_atTop n] with m hm
+    exact ⟨hx m, (hfx m).trans_le (hu hm)⟩
+  exact ⟨a, ha, isMinOn_iff.mpr fun y hy => hmin.trans (lower hy)⟩
 
 theorem Quad.unique
     (hf : Quad s f) (hs : Geoconvex s) (ha : a ∈ s) (h : IsMinOn f s a) (hb : b ∈ s)
