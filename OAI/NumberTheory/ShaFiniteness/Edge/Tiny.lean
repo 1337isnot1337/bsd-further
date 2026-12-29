@@ -22,17 +22,14 @@ private lemma tiny {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {c : ℝ} (hc : ∫ x, x^2 ∂μ < 2*c) :
     ∀ᶠ t in 𝓝 (0:ℝ), Moment μ t (c * t^2) := by
   let f := mgf id μ - fun t => c * t^2
-  have hd (n : ℕ) : iteratedDeriv n f 0 =
-      (∫ x, x^n ∂μ) - c * ((2:ℕ).descFactorial n * (0:ℝ)^(2-n)) := by
-    rw [iteratedDeriv_sub (analyticAt_mgf h).contDiffAt (by fun_prop),
-      iteratedDeriv_const_mul _ (by fun_prop), iteratedDeriv_pow, iteratedDeriv_mgf_zero h]
-    rfl
+  -- At zero the mean gives f' = 0 and the second moment gives f'' < 0.
   have hl : IsLocalMax f 0 := by
     apply isLocalMax_of_deriv_deriv_neg
-    · rw [← iteratedDeriv_one (f := f), ← iteratedDeriv_succ, hd]
-      norm_num [Nat.descFactorial]
-      linarith
-    · rw [← iteratedDeriv_one, hd]
+    · rw [← iteratedDeriv_one (f := f), ← iteratedDeriv_succ,
+        iteratedDeriv_sub (analyticAt_mgf h).contDiffAt (by fun_prop),
+        iteratedDeriv_mgf_zero h, iteratedDeriv_const_mul_field, iteratedDeriv_fun_pow_zero]
+      simpa [Nat.factorial, mul_comm] using hc
+    · rw [deriv_sub (differentiableAt_mgf h) (by fun_prop), deriv_mgf_zero h]
       simp [hz]
     · exact (analyticAt_mgf h).continuousAt.sub (by fun_prop)
   filter_upwards [hl, mem_interior_iff_mem_nhds.mp h] with t ht hi
