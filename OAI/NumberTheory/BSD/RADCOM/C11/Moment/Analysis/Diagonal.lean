@@ -167,7 +167,7 @@ private lemma certificate {C : Sheet} [C.Length] [C.Complete]
     rw [integral_sub (score _ u).integrable.restrict (score _ v).integrable.restrict,
       ← (score _ u).eq hA, ← (score _ v).eq hA]
     rfl
-  refine ⟨base, host _, lp _, lp _, lp _, eqn _, eqn _, ?_⟩
+  refine ⟨base, host _, lp _, lp _, lp _, eqn _, eqn _, eqn _, ?_⟩
   have hs := score _ (add_nonneg T.p.sq_nonneg T.q.sq_nonneg)
   simp only [map_add, LinearMap.add_apply] at hs
   exact hs
@@ -179,13 +179,13 @@ private lemma cross {u : Ultrafilter ℕ}
     (lim : Deg.EILimit c d g e E)
     (p q : Probe v)
     (tight : Deg.ETight u (fun i => (d i).test (p.sq + q.sq))) :
-    CrossBound g p q (E p.sq q.sq) := by
+    CrossBound (fun _ : Unit => g) p q (E p.sq q.sq) := by
   intro ι _ f reg a b z coeff L R Z
-  have ei := lim.ineq reg (.mixed p q coeff) tight
-  have left := (lim.growth.side f (show 0 ≤ L from ⟨p.sq_nonneg, coeff.left⟩)).energy_nonneg
-  have bill : E p.sq q.sq + g.adjust 0 f L R Z (p.k q) = g.adjust E f L R Z (p.k q) := by
+  have ei := lim.ineq (reg ()) (.mixed p q coeff) tight
+  have left := (lim.growth.side (f ()) (show 0 ≤ L from ⟨p.sq_nonneg, coeff.left⟩)).energy_nonneg
+  have bill : E p.sq q.sq + g.adjust 0 (f ()) L R Z (p.k q) = g.adjust E (f ()) L R Z (p.k q) := by
     rw [Deg.adjust, Deg.adjust, Deg.cross_euler g E, ← add_sub_assoc]
-  rw [bill]
+  rw [Fintype.sum_unique, Fintype.sum_unique, bill]
   exact le_trans (le_add_of_nonneg_left left) ei
 
 namespace Assay
@@ -237,7 +237,8 @@ public theorem outcome [Nonempty α] : T.Outcome E := by
   -- Apply the cost inequality.
   intro l2
   rw [← law] at l2 ⊢
-  exact Cost.bound (certificate lim.base host score l2) (cross lim _ _ tight)
+  have cert := certificate lim.base host score l2
+  simpa only [Fintype.sum_unique] using Cost.bound (fun _ : Unit => cert) (cross lim _ _ tight)
 
 end Assay
 
