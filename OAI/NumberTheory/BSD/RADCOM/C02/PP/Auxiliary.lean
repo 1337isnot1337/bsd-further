@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Metric
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Goal
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Topology.Metrizable.ContinuousMap
 
 /-! # Extraction of cube auxiliary distance -/
 
@@ -56,9 +57,8 @@ lemma rawHalf_eq {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) :
 
 lemma d_triangle4 (P Q R S : Obj E A L) :
     h.d P Q ≤ h.d R S + (h.d P R + h.d Q S) := by
-  unfold d
-  linarith only [dist_triangle (h.map P) (h.map R) (h.map Q),
-    dist_triangle (h.map R) (h.map S) (h.map Q), dist_comm (h.map Q) (h.map S)]
+  rw [add_comm]
+  exact dist_triangle4_right (h.map P) (h.map Q) (h.map R) (h.map S)
 
 lemma spin_aux_bound (P : Obj E B M) {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) :
     h.d (atom hx) (atom hy) ≤ (h.spin_reach P).auxD x y + (h.d 0 P + h.d 0 P) := by
@@ -80,31 +80,32 @@ lemma orbit_aux (hv : v ∈ orbit E) : Aux E h.auxD := by
 
 /-! ## Single-pair approximation -/
 
+/-- For one pair, a single sequence from the orbit approximates the fee at every
+real threshold. The space of continuous fee functions is metrizable even though
+we have no countability assumption on the set of objects. -/
 lemma fee_approx_seq (P Q : Obj E A L) (h : Reach v) :
-    ∃ f : ℕ → Value E, (∀ n, f n ∈ orbit E) ∧
-      ∀ t : ℚ, Tendsto (fun n => fee (f n) P Q t) atTop (𝓝 (fee v P Q t)) := by
-  let g (w : Value E) (t : ℚ) := fee w P Q t
-  have hg : Continuous g := continuous_pi (fun _ => continuous_fee ..)
-  have k : g v ∈ closure (g '' orbit E) := image_closure_subset_closure_image hg ⟨_,h,rfl⟩
-  obtain ⟨u,hu,ku⟩ := mem_closure_iff_seq_limit.mp k
-  choose f hf eq using hu
-  refine ⟨f, hf, fun t => tendsto_pi_nhds.mp (show Tendsto (fun n => g (f n)) atTop (𝓝 (g v))
-    from ku.congr (fun n => (eq n).symm)) t⟩
+    ∃ f : ℕ → orbit E, ∀ t : ℝ,
+      Tendsto (fun n => fee (f n).val P Q t) atTop (𝓝 (fee v P Q t)) := by
+  -- The common Lipschitz bound in the threshold gives joint continuity.
+  let F : C(closure (orbit E) × ℝ, ℝ) := ⟨fun p => fee p.1.val P Q p.2, by
+    refine continuous_prod_of_continuous_lipschitzWith' _ 2 ?_ ?_
+    · intro w
+      refine LipschitzWith.of_dist_le_mul fun s t => ?_
+      simpa only [Real.dist_eq, NNReal.coe_ofNat] using (Reach.fee_slope w.property P Q s t)
+    · intro t
+      exact (continuous_fee P Q t).comp continuous_subtype_val⟩
+  let i : orbit E → closure (orbit E) := inclusion subset_closure
+  have hi : DenseRange i := (denseRange_inclusion_iff _).mpr subset_rfl
+  have hc : F.curry ⟨v, h⟩ ∈ closure (range (F.curry ∘ i)) := by
+    rw [range_comp]
+    exact image_closure_subset_closure_image F.curry.continuous ⟨_, hi ⟨v, h⟩, rfl⟩
+  obtain ⟨u, hu, lim⟩ := mem_closure_iff_seq_limit.mp hc
+  choose f hf using hu
+  have k : Tendsto (fun n => F.curry (i (f n))) atTop (𝓝 (F.curry ⟨v, h⟩)) :=
+    lim.congr fun n => (hf n).symm
+  exact ⟨f, fun t => ((continuous_eval_const t).tendsto _).comp k⟩
 
 include h
-
-lemma tendsto_fee (P Q : Obj E A L) {f : ℕ → Value E} (hf : ∀ n, Reach (f n))
-    (k : ∀ t : ℚ, Tendsto (fun n => fee (f n) P Q t) atTop (𝓝 (fee v P Q t))) (t : ℝ) :
-    Tendsto (fun n => fee (f n) P Q t) atTop (𝓝 (fee v P Q t)) := by
-  refine Metric.tendsto_nhds.mpr ?_
-  intro ε hε
-  obtain ⟨q,qa,qb⟩ := exists_rat_btwn (show t - ε/8 < t by linarith)
-  filter_upwards [Metric.tendsto_nhds.mp (k q) (ε/2) (by positivity)] with n hn
-  have distq : |t - (q : ℝ)| < ε/8 := by rw [abs_of_pos (sub_pos.mpr qb)]; linarith
-  rw [Real.dist_eq, abs_lt] at hn ⊢
-  have a := abs_le.mp ((hf n).fee_slope P Q t q)
-  have b := abs_le.mp (h.fee_slope P Q t q)
-  constructor <;> linarith only [distq,a,b,hn]
 
 /-- Approximation by an auxiliary distance on any given pair. -/
 lemma approx {x y : X A L} (hx : E.Gen x) (hy : E.Gen y)
@@ -112,19 +113,21 @@ lemma approx {x y : X A L} (hx : E.Gen x) (hy : E.Gen y)
     ∃ d, Aux E d ∧ d x y ^ 2 / 2 < r := by
   let P := atom hx
   let Q := atom hy
-  obtain ⟨f,hf,k⟩ := fee_approx_seq P Q h
-  have hf' : ∀ n, Reach (f n) := fun n => subset_closure (hf n)
+  obtain ⟨f, k⟩ := fee_approx_seq P Q h
+  have hf' : ∀ n, Reach (f n).val := fun n => subset_closure (f n).property
   have lim : Tendsto (fun n => (hf' n).d P Q ^ 2) atTop (𝓝 (h.d P Q ^ 2)) := by
     simp only [d_sq]
     apply Tendsto.const_mul
     refine tendsto_integral_of_dominated_convergence (fee (firstVal E) P Q)
       (fun n => ((hf' n).integrable P Q).aestronglyMeasurable)
-      ((reach_first E).integrable ..) ?_ (Eventually.of_forall (h.tendsto_fee P Q hf' k))
+      ((reach_first E).integrable ..) ?_ (Eventually.of_forall k)
     exact fun n => Eventually.of_forall fun t => by
       rw [Real.norm_eq_abs, abs_of_nonneg ((hf' n).fee_nonneg ..)]
       exact (hf' n).fee_atom_le ..
   obtain ⟨n,hn⟩ := ((lim.div_const 2).eventually (gt_mem_nhds hr)).exists
-  exact ⟨(hf' n).auxD, (hf' n).orbit_aux (hf n), by rw [auxD_atom _ hx hy]; exact hn⟩
+  refine ⟨(hf' n).auxD, (hf' n).orbit_aux (f n).property, ?_⟩
+  rw [auxD_atom _ hx hy]
+  exact hn
 
 end Reach
 end OAI.NumberTheory.BSD.RADCOM.PP
