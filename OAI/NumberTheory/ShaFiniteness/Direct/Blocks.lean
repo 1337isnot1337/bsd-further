@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Finset.Sort
 public import OAI.NumberTheory.HeckeWeil.AR.GapSum
 
 /-!
@@ -182,13 +183,10 @@ lemma Split.coarsen {b : Blocks L ι} {A : L} (h : b.Split A) (p : ι → κ) :
 
 lemma mask_coarsen (p : ι → κ) (s : Set κ) :
     (b.coarsen p).mask s = b.mask (p ⁻¹' s) := by
-  apply le_antisymm
-  · refine iSup₂_le fun k hk => b.mono_mask ?_
-    rintro i (hi : p i = k)
-    show p i ∈ s
-    exact hi.symm ▸ hk
-  · refine iSup₂_le fun i hi => le_trans ?_ ((b.coarsen p).block_le_mask hi)
-    exact b.block_le_mask (show p i = p i from rfl)
+  apply eq_of_forall_ge_iff
+  intro x
+  simp only [mask, coarsen_block, iSup_le_iff, Set.mem_preimage, Set.mem_ofPred_eq]
+  grind
 
 section Grade
 variable [LinearOrder ι]
@@ -213,35 +211,19 @@ lemma Split.grade {b : Blocks L ι} {A : L} (h : b.Split A) : b.grade A = A := b
 
 lemma sum_prefix_diff (f : Set ι → ℝ) :
     ∑ i, (f (Set.Iic i) - f (Set.Iio i)) = f Set.univ - f ∅ := by
-  suffices ∀ (s : Finset ι), IsLowerSet (s : Set ι) →
-      ∑ i ∈ s, (f (Set.Iic i) - f (Set.Iio i)) = f s - f ∅ by
-    simpa using this Finset.univ (by simp [IsLowerSet])
-  intro s
-  induction s using Finset.induction_on_max with
-  | empty => simp
-  | insert a s hlt ih =>
-    intro h
-    have hic : Set.Iic a = (insert a s : Finset ι) := by
-      apply Set.Subset.antisymm
-      · exact fun _ hi => h hi (Finset.mem_insert_self ..)
-      · rintro i hi
-        rcases Finset.mem_insert.mp hi with rfl|hi
-        · exact le_rfl
-        · exact (hlt i hi).le
-    have hio : Set.Iio a = (s : Set ι) := by
-      apply Set.Subset.antisymm
-      · rintro i (hi : i < a)
-        exact (Finset.mem_insert.mp (hic.le hi.le)).resolve_left hi.ne
-      · exact fun i hi => hlt i hi
-    rw [Finset.sum_insert (fun ha => (hlt a ha).false), ih (by rw [← hio]; exact isLowerSet_Iio _),
-      hic, hio]
-    ring
+  -- Enumerate in increasing order. The first k elements give a single
+  -- sequence of prefixes, so successive differences telescope.
+  let e := Fintype.orderIsoFinOfCardEq ι rfl
+  let g (k : ℕ) := f {i | (e.symm i).val < k}
+  have tel := Finset.sum_range_sub g (Fintype.card ι)
+  rw [← Fin.sum_univ_eq_sum_range] at tel
+  rw [← e.toEquiv.sum_comp]
+  simpa [g, Nat.lt_succ_iff, ← Fin.le_def, ← Fin.lt_def, e.symm_apply_le, e.symm_apply_lt,
+    Fin.isLt] using! tel
 
 lemma mask_Iic (i : ι) : b.mask (Set.Iic i) = b.block i ⊔ b.mask (Set.Iio i) := by
-  rw [← b.mask_singleton i, ← b.mask_union]
-  congr
-  ext
-  simp [le_iff_eq_or_lt]
+  rw [show Set.Iic i = insert i (Set.Iio i) from Set.ext fun _ => le_iff_eq_or_lt]
+  exact iSup_insert
 
 lemma len_grade (A : L) : len (b.grade A) = len A := by
   have h (i : ι) :
