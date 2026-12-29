@@ -76,29 +76,10 @@ structure Laws : Prop where
       (h : (D.desk A L).Q x y J ≠ ⊤) (h' : (D.desk B M).Q a b J ≠ ⊤) :
     (D.desk _ _).Q (X.ten x a) (Y.ten y b) J = (D.desk A L).Q x y J * (D.desk B M).Q a b J
 
-/-! ## Results -/
-
-structure Full : Prop where
-  rev : D.rev.Laws
-  desk (A L) : (D.desk A L).Laws
-  env : D.env.Laws
-  Q_iso {A B L J} (hJ : 0 < J) (e : Iso A B) (x y) :
-    (D.desk B L).Q (X.push e.hom x) (Y.push e.inv.tr y) J = (D.desk A L).Q x y J
-  Q_gate {A B : Rows ι} {L J} (hJ : 0 < J) (g : A.Gate B) (x y) :
-    (D.desk B L).Q (X.push (.gate g) x) (Y.push (.gate g) y) J = (D.desk A L).Q x y J
-  Q_stack {A L J} (hJ : 0 < J) (I : Slots) (x : I → X A L) (y : I → Y A L) :
-    Fintype.card I * (D.desk _ _).Q (X.stack I x) (Y.stack I y) J =
-      ∑ j, (D.desk A L).Q (x j) (y j) J
-  align_rel {A L M} (f : Hom L M) {x y} (p : (D.desk A L).Align x y) :
-    (D.desk A M).Align (X.rel f x) (Y.rel f y)
-  align_gate {A B : Rows ι} {L} (g : A.Gate B) {x y} (p : (D.desk A L).Align x y) :
-    (D.desk B L).Align (X.push (.gate g) x) (Y.push (.gate g) y)
-  align_ten {A B L M} {x y a b} (p : (D.desk A L).Align x y) (p' : (D.desk B M).Align a b) :
-    (D.desk _ _).Align (X.ten x a) (Y.ten y b)
-  align_stack {A L} (I : Slots) (x : I → X A L) (y : I → Y A L)
-      (p : ∀ j, (D.desk A L).Align (x j) (y j)) :
-    (D.desk _ _).Align (X.stack I x) (Y.stack I y)
-  realize : ∃ (W : Web (realm ι τ)) (_ : Lat W) (_ : AllTight W) (_ : Mark.Loose W),
+/-- Paired desk/PP realization theorem. -/
+class API : Prop where
+  realize {ι : Type 1} [Nonempty ι] {τ : Type} {X Y : Tile ι τ} {D : Glue X Y} (h : D.Laws) :
+    ∃ (W : Web (realm ι τ)) (_ : Lat W) (_ : AllTight W) (_ : Mark.Loose W),
       ∃ pt : Realizer X W,
         Works D.env pt ∧ TrivialCenter W ∧
         (∀ A L, (D.desk A L).Match (@pt A L)) ∧
@@ -107,20 +88,4 @@ structure Full : Prop where
           (fun a => D.desk a.1 a.2) (fun _ => X.ten) (W := W) (fun _ x => pt x)
 
 end Glue
-
 end OAI.NumberTheory.BSD.RADCOM.Moment
-
-namespace OAI.NumberTheory.BSD.RADCOM.Moment.Glue
-
-open PP
-
-/-- Paired desk/PP realization theorem. -/
-class API : Prop where
-  rev {ι : Type 1} [Nonempty ι] {τ : Type} {X Y : Tile ι τ} {r : Scale X Y} {J}
-      (h : r.Laws J) : r.rev.Laws J
-  isRank {ι : Type 1} [Nonempty ι] {τ : Type} {X Y : Tile ι τ} {r : Scale X Y} {J}
-      (h : r.Laws J) : IsRank X J r.rank
-  full {ι : Type 1} [Nonempty ι] {τ : Type} {X Y : Tile ι τ} {D : Glue X Y}
-      (h : D.Laws) : D.Full
-
-end OAI.NumberTheory.BSD.RADCOM.Moment.Glue
