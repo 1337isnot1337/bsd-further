@@ -54,9 +54,10 @@ lemma exists_repetition (hu : Good (cloud c) u) (n : ℕ) :
   | succ n ih =>
     obtain ⟨q,v,h⟩ := ih
     obtain ⟨p,hp,hu⟩ := hu
-    obtain ⟨g,hg,hd⟩ := fresh_shift hp q
-    exact ⟨_, _, .cons h hg.image_sub (hu.shift hg) hd
-      (fun _ hH => hH.r_shift hp hg hu)⟩
+    obtain ⟨g, hg, hd, _, rank⟩ := fresh_shift hp q
+    have shift := hg.mono_left hp
+    exact ⟨_, _, .cons h shift.image_sub (hu.shift shift) hd
+      (fun H hH => rank H hH.valid _ (hu.good hp))⟩
 
 def Slow (F : Frame T C) (Ω : Set Pos) (u : HMat ℕ) (t : ℝ) : Prop :=
   ∃ K : ℝ, ∀ ⦃n p v⦄, Repetition T C Ω u n p v → F.r v ≤ t^n * K
