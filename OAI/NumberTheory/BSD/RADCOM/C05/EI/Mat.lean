@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import Mathlib.Algebra.Module.TransferInstance
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.SymMat
 
 @[expose] public section
@@ -48,14 +49,19 @@ theorem ext {A C : Form v} (h : ∀ i, A i = C i) : A = C := block_injective (fu
 @[simp]
 theorem mk_apply (f : (i : B) → SymMat (v i)) (i : B) : mk f i = f i := rfl
 
-instance : Zero (Form v) := ⟨⟨0⟩⟩
+def coordinates (v : Dims B) : Form v ≃ ((i : B) → SymMat (v i)) :=
+  ⟨block, mk, fun _ => rfl, fun _ => rfl⟩
+
+instance : AddCommGroup (Form v) :=
+  fast_instance% (coordinates v).addCommGroup
+
+instance : Module ℝ (Form v) :=
+  fast_instance% (coordinates v).addEquiv.module ℝ
+
+def blocksEquiv (v : Dims B) : Form v ≃ₗ[ℝ] ((i : B) → SymMat (v i)) :=
+  (coordinates v).addEquiv.linearEquiv ℝ
+
 instance : One (Form v) := ⟨⟨1⟩⟩
-instance : Add (Form v) := ⟨fun A C => ⟨A.block + C.block⟩⟩
-instance : Sub (Form v) := ⟨fun A C => ⟨A.block - C.block⟩⟩
-instance : Neg (Form v) := ⟨fun A => ⟨-A.block⟩⟩
-instance : SMul ℕ (Form v) := ⟨fun c A => ⟨c • A.block⟩⟩
-instance : SMul ℤ (Form v) := ⟨fun c A => ⟨c • A.block⟩⟩
-instance : SMul ℝ (Form v) := ⟨fun c A => ⟨c • A.block⟩⟩
 
 @[simp]
 theorem zero_apply (i : B) : (0 : Form v) i = 0 := rfl
@@ -68,27 +74,8 @@ theorem sub_apply (A C : Form v) (i : B) : (A - C) i = A i - C i := rfl
 @[simp]
 theorem smul_apply (c : ℝ) (A : Form v) (i : B) : (c • A) i = c • A i := rfl
 
-instance : AddCommGroup (Form v) :=
-  fast_instance%
-    block_injective.addCommGroup block rfl (fun _ _ => rfl) (fun _ => rfl)
-      (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
-
-instance : Module ℝ (Form v) :=
-  fast_instance%
-    Function.Injective.module ℝ ⟨⟨block, rfl⟩, fun _ _ => rfl⟩ block_injective (fun _ _ => rfl)
-
-def blocksEquiv (v : Dims B) : Form v ≃ₗ[ℝ] ((i : B) → SymMat (v i)) where
-  toFun := block
-  invFun := mk
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-def proj (v : Dims B) (i : B) : Form v →ₗ[ℝ] SymMat (v i) where
-  toFun A := A i
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+def proj (v : Dims B) (i : B) : Form v →ₗ[ℝ] SymMat (v i) :=
+  (LinearMap.proj i).comp (blocksEquiv v).toLinearMap
 
 @[simp]
 theorem sum_apply {α : Type*} (s : Finset α) (f : α → Form v) (i : B)
