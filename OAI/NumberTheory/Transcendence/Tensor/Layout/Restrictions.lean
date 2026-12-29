@@ -160,11 +160,9 @@ theorem sum_factor
     : ∑ x, ∏ i ∈ s, f i x = ∏ i ∈ s, ∑ᶠ y : L.Leg i, f i y.out := by
   classical
   let (i : S) := Fintype.ofFinite (L.Leg i)
-  simp only [finsum_eq_sum_of_fintype]
-  rw [Finset.prod_subtype s (p := (· ∈ s)) (fun _ => Iff.rfl), Fintype.prod_sum]
+  simp only [finsum_eq_sum_of_fintype, ← Finset.prod_coe_sort s, Fintype.prod_sum]
   apply Fintype.sum_equiv (L.legEquivOn s hs)
   intro x
-  rw [Finset.prod_subtype s (p := (· ∈ s)) (fun _ => Iff.rfl)]
   apply Finset.prod_congr rfl
   intro i _
   exact hf i _ _ ((L.coord_eq_iff i ..).mp (L.coord_out i _).symm)
@@ -299,10 +297,8 @@ theorem sum_shared_mul [Nonempty I] [Fintype X] [Fintype (I → X)] (g : (I → 
   symm
   apply Fintype.sum_of_injective (Function.const I) Function.const_injective
   · intro x hx
-    have h : ¬ ∀ i j, x i = x j := by
-      intro he
-      obtain ⟨a, ha⟩ := (Function.isConst_iff_exists_eq_const_of_nonempty_domain (f := x)).mp he
-      exact hx ⟨a, ha.symm⟩
+    obtain ⟨i⟩ := ‹Nonempty I›
+    have h : ¬ ∀ j k, x j = x k := fun he => hx ⟨x i, funext (he i)⟩
     simp [Tensor.shared, h]
   · intro a
     simp [Tensor.shared]
@@ -324,17 +320,20 @@ theorem res_sum_shared
   let := Fintype.ofFinite X
   simp only [res_iff] at h ⊢
   obtain ⟨f, hf⟩ := Classical.axiomOfChoice h
+  -- Sum the kernels at each input before introducing the control label.
+  have sum_eq (y : Y) : ∑ i, U i y = ∑ x, T x * ∑ i, f i (x, y) := by
+    simp only [fun i => (hf i).2, Finset.mul_sum]
+    rw [Finset.sum_comm]
   have hs : (L.prod M).supp ⊆ s := (L.supp_prod M).trans (Set.union_subset hL hM)
   rcases s.eq_empty_or_nonempty with rfl | hne
-  · -- The kernels are scalar.
-    have hc (i : I) : ∃ c : K, ∀ p, f i p = c := by
-      obtain ⟨c, g, _, e⟩ := (hf i).1.factor ∅ hs
-      exact ⟨c, by simpa using e⟩
-    obtain ⟨c, hc⟩ := Classical.axiomOfChoice hc
-    refine ⟨_, pure_const _ (∑ i, c i), ?_⟩
+  · -- With no support sites, all index pairs agree and the kernel sum is scalar.
+    have hconst : Function.IsConst (fun p => ∑ i, f i p) := by
+      intro p q
+      rw [((L.prod M).coord_eq_on_iff hs p q).mp (by simp)]
+    obtain ⟨c, hc⟩ := Function.isConst_iff_exists_forall_eq.mp hconst
+    refine ⟨_, pure_const _ c, ?_⟩
     intro y
-    simp [Fintype.sum_prod_type, fun i => (hf i).2, hc, Tensor.shared, Finset.mul_sum]
-    rw [Finset.sum_comm]
+    simp [sum_eq, hc, Fintype.sum_prod_type, Tensor.shared]
   · have : Nonempty (↥s) := hne.to_subtype
     obtain ⟨g, hg⟩ := Classical.axiomOfChoice fun i => (hf i).1.factor_nonempty s hne hs
     let k (a : s) (p : (X × (s → I)) × Y) := g (p.1.2 a) a (p.1.1, p.2)
@@ -346,10 +345,8 @@ theorem res_sum_shared
     · intro y
       -- A constant control label selects the corresponding kernel at every site.
       have diagonal (x : X) (i : I) : ∏ a, k a ((x, fun _ => i), y) = f i (x, y) := by
-        rw [(hg i).2, Finset.prod_subtype s (p := (· ∈ s)) (fun _ => Iff.rfl)]
-      simp only [Fintype.sum_prod_type, tmul_apply, fun i => (hf i).2, mul_assoc, ← Finset.mul_sum,
-        sum_shared_mul, diagonal]
-      rw [Finset.sum_comm]
-      simp only [Finset.mul_sum]
+        rw [(hg i).2, ← Finset.prod_coe_sort s]
+      rw [sum_eq, Fintype.sum_prod_type]
+      simp only [tmul_apply, mul_assoc, ← Finset.mul_sum, sum_shared_mul, diagonal]
 
 end OAI.NumberTheory.Transcendence.Tensor.Layout
