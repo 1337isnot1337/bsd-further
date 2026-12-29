@@ -22,31 +22,32 @@ open Filter Topology
 
 variable {K S : Type} [Field K]
 
-private lemma separate_of_lt {p q : Price K S} (base : Menu K S)
-    (same : p.pay base = q.pay base) (pos : 0 < p.pay base)
-    (x : Menu K S) (lt : p.pay x < q.pay x) :
-    ∃ y z : Menu K S, p.pay y < p.pay z ∧ q.pay z < q.pay y := by
-  obtain ⟨r, hr, lr⟩ := exists_rat_btwn
-    ((div_lt_div_iff_of_pos_right pos).mpr lt)
-  let a : ℚ≥0 := ⟨r, by
-    exact_mod_cast (div_nonneg (p.pay_nonneg _) pos.le).trans hr.le⟩
-  have ad : (0:ℝ) < a.den := by exact_mod_cast a.den_pos
-  rw [show (r:ℝ) = (a:ℝ) by simp [a], NNRat.cast_def] at hr lr
-  rw [div_lt_div_iff₀ pos ad] at hr
-  rw [div_lt_div_iff₀ ad pos] at lr
-  refine ⟨x^a.den, base^a.num, ?_, ?_⟩
-  · rwa [p.pay_pow, p.pay_pow, mul_comm]
-  · rwa [q.pay_pow, q.pay_pow, ← same, mul_comm _ (q.pay x)]
-
+/-- For distinct prices that agree on a positive base, compare two powers.
+The gain is nonpositive at `p` and exceeds the given bound at `q`. -/
 private lemma separate {p q : Price K S} (base : Menu K S)
-    (same : p.pay base = q.pay base) (pos : 0 < p.pay base)
-    (ne : p ≠ q) :
-    ∃ y z : Menu K S, p.pay y < p.pay z ∧ q.pay z < q.pay y := by
-  obtain ⟨x, hx⟩ := not_forall.mp (mt Price.ext_pay ne)
-  rcases lt_or_gt_of_ne hx with lt|gt
-  · exact separate_of_lt base same pos x lt
-  obtain ⟨y, z, h, g⟩ := separate_of_lt base same.symm (pos.trans_eq same) x gt
-  exact ⟨z, y, g, h⟩
+    (same : q.pay base = p.pay base) (pos : 0 < p.pay base)
+    (ne : p ≠ q) (a : ℝ) :
+    ∃ x y : Menu K S, p.pay y ≤ p.pay x ∧ a < q.pay y - q.pay x := by
+  obtain ⟨z, hz⟩ := not_forall.mp (mt Price.ext_pay ne)
+  -- Allow one base payment for rounding the reference price of z ^ n.
+  obtain ⟨n, gap⟩ := exists_lt_nsmul (abs_pos.mpr (sub_ne_zero.mpr hz)) (a + p.pay base)
+  have large : a + p.pay base < |p.pay (z ^ n) - q.pay (z ^ n)| := by
+    simpa only [Price.pay_pow, ← mul_sub, abs_mul, Nat.abs_cast, nsmul_eq_mul] using gap
+  let t := p.pay (z ^ n) / p.pay base
+  have ht : 0 ≤ t := div_nonneg (p.pay_nonneg _) pos.le
+  have lo := (le_div_iff₀ pos).mp (Nat.floor_le ht)
+  have hi := (div_lt_iff₀ pos).mp (Nat.lt_floor_add_one t)
+  rcases lt_abs.mp large with below | above
+  · refine ⟨z ^ n, base ^ ⌊t⌋₊, ?_, ?_⟩
+    · rw [p.pay_pow base]
+      exact lo
+    · rw [q.pay_pow base, same]
+      linarith only [hi, below]
+  · refine ⟨base ^ (⌊t⌋₊ + 1), z ^ n, ?_, ?_⟩
+    · rw [p.pay_pow base, Nat.cast_add, Nat.cast_one]
+      exact hi.le
+    · rw [q.pay_pow base, same, Nat.cast_add, Nat.cast_one]
+      linarith only [lo, above]
 
 theorem penalty
     (p : Price K S) (base : Menu K S) (pos : 0 < p.pay base)
@@ -73,26 +74,15 @@ theorem penalty
       · linarith only [k _ hq, g' q]
       · linarith only [k' _ hq, g q]
   · intro q hq
-    obtain ⟨y, x, h, g⟩ := separate base (norm q hq).symm pos (by rintro rfl; contradiction)
-    obtain ⟨n, hn⟩ := exists_nat_gt (f q / (q.pay y - q.pay x))
-    rw [div_lt_iff₀ (by exact sub_pos.mpr g), mul_sub] at hn
-    let z := x ^ n ⊔ y ^ n
-    have loc : f q < q.pay z - q.pay (x ^ n) := by
-      simp only [z, q.pay_sup, q.pay_pow]
-      exact hn.trans_le (sub_le_sub (le_max_right ..) le_rfl)
-    refine ⟨
-      {q | f q < q.pay z - q.pay (x^n)},
-      mem_nhdsWithin_of_mem_nhds
-        ((isOpen_lt cont ((Price.pay_continuous z).sub (Price.pay_continuous (x ^ n)))).mem_nhds
-          loc),
-      x ^ n,
-      z,
-      ?_,
-      fun q => q.pay_mono le_sup_left,
-      fun _ e => le_of_lt e
-    ⟩
-    simp only [z, p.pay_sup, p.pay_pow]
-    exact (max_eq_left (mul_le_mul_of_nonneg_left h.le (Nat.cast_nonneg n))).symm
+    obtain ⟨x, y, h, gap⟩ :=
+      separate base (norm q hq) pos (ne_of_mem_of_not_mem hq away).symm (f q)
+    -- Taking the supremum keeps the gain nonnegative at every price.
+    have loc : f q < q.pay (x ⊔ y) - q.pay x :=
+      gap.trans_le (sub_le_sub (q.pay_mono le_sup_right) le_rfl)
+    have opn := isOpen_lt cont ((Price.pay_continuous (x ⊔ y)).sub (Price.pay_continuous x))
+    refine ⟨_, mem_nhdsWithin_of_mem_nhds (opn.mem_nhds loc), x, x ⊔ y, ?_,
+      fun r => r.pay_mono le_sup_left, fun _ e => le_of_lt e⟩
+    rw [p.pay_sup, max_eq_left h]
 
 variable [Finite S]
 
