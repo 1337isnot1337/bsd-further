@@ -32,14 +32,14 @@ theorem delta_law
     (pure : ∀ b i j, delta μ ν f g (fun d => probe (d b) i * probe (d b) j) = 0)
     (mixed
       : ∀ i j, delta μ ν f g (fun d => probe (d false) i * probe (d true) j) = B * (cross i j) ^ 2)
-    : delta μ ν f g quad = -(B / 72) := by
+    : delta μ ν f g quad = -(B / 50) := by
   simp only [delta, sub_eq_zero] at first pure
   simp only [delta, sub_eq_iff_eq_add] at mixed
   have x (V : Block) :
       V.x = (-1 / 2) * probe V 0 + (-1 / 2) * probe V 1 + (1 / 2) * probe V 2 := by
     simp [probe]; ring
   have l (V : Block) :
-      lin V = (1 / 12) * probe V 0 + (-5 / 12) * probe V 1 + (1 / 4) * probe V 2 := by
+      lin V = (1 / 10) * probe V 0 + (-2 / 5) * probe V 1 + (1 / 4) * probe V 2 := by
     simp [lin, probe]; ring
   have a (V : Block) : V.a = probe V 0 := rfl
   have b (V : Block) : V.b = probe V 1 := rfl
@@ -99,8 +99,8 @@ theorem Sample.upper
 
 theorem positive [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {ε price β B : ℝ} (he : 0 < ε) (hp : 0 < price)
-    (margin : ε + price * β + C * (12 * m) < B / 72)
-    (shift : delta μ ν f g quad = -(B / 72))
+    (margin : ε + price * β + C * (12 * m) < B / 50)
+    (shift : delta μ ν f g quad = -(B / 50))
     (lane : Sample μ f m K) (step : Sample ν g m H)
     (exactK : ∀ x (u : Duo), u.Small (17 / 16) → K x u = u.model)
     (compare : avg μ (observed f K) ≤ avg ν (observed g H))
@@ -123,12 +123,12 @@ theorem choose_scale {β : ℝ} (hβ : 0 < β) (M : ℝ)
     : ∃ (n : ℕ),
       0 < (n : ℝ)
         ∧ ∃ price > (0 : ℝ), ∃ ε > (0 : ℝ),
-          ε + price * β + C * (12 * (((n : ℝ)⁻¹) ^ 3 * M)) < (((n : ℝ)⁻¹) ^ 2 * β) / 72 := by
-  obtain ⟨n, hn⟩ := exists_nat_gt (max 0 ((144 * C * 12 * M) / β))
+          ε + price * β + C * (12 * (((n : ℝ)⁻¹) ^ 3 * M)) < (((n : ℝ)⁻¹) ^ 2 * β) / 50 := by
+  obtain ⟨n, hn⟩ := exists_nat_gt (max 0 ((100 * C * 12 * M) / β))
   have p := (le_max_left ..).trans_lt hn
   have r := (div_lt_iff₀ hβ).mp ((le_max_right ..).trans_lt hn)
   have t := inv_pos.mpr p
-  have q : 0 < ((n : ℝ)⁻¹) ^ 2 / 288 := div_pos (pow_pos t _) (by norm_num)
+  have q : 0 < ((n : ℝ)⁻¹) ^ 2 / 200 := div_pos (pow_pos t _) (by norm_num)
   refine ⟨n, p, _, q, _, mul_pos q hβ, ?_⟩
   have h := mul_lt_mul_of_pos_left r (pow_pos t 3)
   rw [← mul_assoc _ (n : ℝ) β, pow_succ, mul_assoc _ _ (n : ℝ), inv_mul_cancel₀ p.ne', mul_one] at h
