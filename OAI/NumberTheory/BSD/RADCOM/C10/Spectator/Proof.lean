@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Approx
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Half
+import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Word
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Arrow
 import Mathlib.MeasureTheory.Integral.Prod
@@ -64,28 +65,13 @@ variable [Fintype C] [Fintype J]
 theorem blockDiag_mix_left {I : Type} [Finite I] (f : C → HMat I) :
     HMat.blockDiag (i.mix f (fun _ => 0)) =
     (HMat.blockDiag f).pull (QMat.select (i.left.prodMap (.refl I))) := by
-  classical
-  let m := i.left.prodMap (.refl I)
-  let q := QMat.select m
-  apply HMat.ext
-  rw [HMat.mat_blockDiag, HMat.mat_pull, HMat.mat_blockDiag]
-  apply QMat.ext_slot
-  intro j
-  rw [QMat.slot_mul_blockDiag, ← QMat.mul_assoc, ← QMat.mul_assoc]
-  obtain ⟨c|r, rfl⟩ := i.e.surjective j
-  · have h : QMat.slot I (i.e (.inl c)) = QMat.slot I c * q := by
-      unfold q QMat.slot
-      rw [QMat.select_mul]
-      rfl
-    rw [mix_inl, h, QMat.mul_assoc (QMat.slot I c) q (QMat.select m).adj,
-      QMat.select_mul_adj m.injective, QMat.mul_one, QMat.slot_mul_blockDiag, QMat.mul_assoc]
-  · have h : QMat.slot I (i.e (.inr r)) * q.adj = 0 := by
-      apply QMat.ext
-      rintro k ⟨c,l⟩
-      rw [show q = QMat.select m from rfl, QMat.mul_adj_select_apply]
-      simp [QMat.slot, QMat.select_apply, m, left_apply]
-    rw [mix_inr, h]
-    simp
+  -- Split the diagonal into its left and spectator blocks. The latter is zero.
+  let right : R ↪ J := Embedding.inr.trans i.e.toEmbedding
+  letI : Finite R := Finite.of_injective right right.injective
+  have split : Split i.left right := Split.ofEquiv i.e
+  have hl : i.mix f (fun _ => 0) ∘ i.left = f := funext (i.mix_inl f _)
+  have hr : i.mix f (fun _ => 0) ∘ right = fun _ => 0 := funext (i.mix_inr f _)
+  rw [← split.block_blockDiag, hl, hr, HMat.blockDiag_zero, Split.block, HMat.zero_pull, add_zero]
 
 variable [Fintype D] [Fintype E] [Nonempty C]
 variable {Ω : Samples} (G : SiteGeo Ω) (σ : R → Ω)
@@ -98,7 +84,7 @@ abbrev freezeGeo : Geo (Ω.power C) (i.a : D → C) where
   pos := (G.word i.b).pos
   c := i.color ∘ Prod.fst
   X := HMat.blockDiag (i.mix (fun _ => G.X) (fun r => G.cov 0 (σ r)))
-  noise ω := HMat.blockDiag (i.mix (fun c => G.noise (ω c)) (fun _ => 0))
+  noise ω := ((G.word i.a).noise ω).pull (QMat.select (i.left.prodMap (.refl G.I)))
   B := (G.word i.b).B * (QMat.select i.j).adj
   pins := (G.word i.b).pins
   X_color := by
@@ -117,23 +103,10 @@ abbrev freezeGeo : Geo (Ω.power C) (i.a : D → C) where
       by_contra ne
       exact h (by rw [QMat.mul_adj_select_apply, Geo.word_B_apply, ite_eq_right ne])
     simp [this, compat, color]
-  noise_nonneg ω := by
-    rw [HMat.blockDiag_nonneg_iff]
-    intro j
-    obtain ⟨c|r,rfl⟩ := i.e.surjective j
-    · rw [mix_inl]; exact G.noise_nonneg _
-    · rw [mix_inr]
-  noise_cont u v := by
-    classical
-    simp only [HMat.mat_blockDiag, QMat.blockDiag_apply]
-    by_cases h : u.1 = v.1
-    · simp only [ite_eq_left h]
-      obtain ⟨c|r, he⟩ := i.e.surjective u.1
-      · simp only [← he, mix_inl]
-        exact (G.noise_cont ..).comp (continuous_apply c)
-      · simp only [← he, mix_inr]
-        exact continuous_const
-    · simp only [ite_eq_right h]; exact continuous_const
+  noise_nonneg ω := HMat.pull_nonneg ((G.word i.a).noise_nonneg ω) _
+  noise_cont := HMat.continuous_iff_apply.mp
+    ((HMat.pullL (QMat.select (i.left.prodMap (.refl G.I)))).continuous.comp
+      (G.word i.a).continuous_noise)
   legal := by
     apply Pins.Legal.repeat
     intro j
@@ -158,11 +131,11 @@ def geoExt : (G.word i.a).Ext (i.freezeGeo G σ) where
     rintro ⟨c,u⟩ d
     rw [QMat.select_mul_apply]
     simp [freezeGeo, QMat.blockDiag_apply, compat, left_apply]
-  noise_eq ω := i.blockDiag_mix_left _
+  noise_eq _ := rfl
 
 theorem freeze_cov (ω : C → Ω) :
     (i.freezeGeo G σ).cov 0 ω = (G.word i.b).cov 0 (i.mix ω σ) := by
-  simp only [Geo.cov, Geo.base_zero, freezeGeo, ← HMat.blockDiag_add]
+  simp only [Geo.cov, Geo.base_zero, freezeGeo, ← blockDiag_mix_left, ← HMat.blockDiag_add]
   apply congrArg HMat.blockDiag
   funext j
   obtain ⟨c|r,rfl⟩ := i.e.surjective j
@@ -206,20 +179,13 @@ theorem spread {w z v : ℝ} {f : (J → Ω) → ℝ} {g : (R → Ω) → ℝ}
     (hg : ∀ σ, g σ = (∫ ω, f (i.mix ω σ) ∂(Ω.power C).μ) / (w * z)) :
     Spread (Ω.power R) z⁻¹ v g := by
   let m := (MeasurableEquiv.sumPiEquivProdPi (fun _ : C ⊕ R => Ω.carrier)).symm.trans
-    (MeasurableEquiv.piCongrLeft (fun _ => Ω.carrier) i.e)
+    (MeasurableEquiv.arrowCongr' i.e (.refl Ω.carrier))
   have hm : MeasurePreserving m ((Ω.power C).μ.prod (Ω.power R).μ) (Ω.power J).μ :=
     (measurePreserving_sumPiEquivProdPi_symm (fun _ => Ω.μ)).trans
-      (measurePreserving_piCongrLeft (fun _ => Ω.μ) i.e)
-  have mx (ω σ) : i.mix ω σ = m (ω,σ) := by
-    funext j
-    obtain ⟨x,rfl⟩ := i.e.surjective j
-    change _ = Equiv.piCongrLeft (fun _ => Ω.carrier) i.e _ (i.e x)
-    rw [Equiv.piCongrLeft_apply_apply]
-    cases x with
-    | inl => exact i.mix_inl ..
-    | inr => exact i.mix_inr ..
-  have hi := (hm.integrable_comp hf.integrable.aestronglyMeasurable).mpr hf.integrable
-  simp only [mx] at hg
+      (measurePreserving_arrowCongr' (fun _ => Ω.μ) (fun _ => Ω.μ) i.e
+        (.refl Ω.carrier) (fun _ => MeasurePreserving.id _))
+  have hi := hm.integrable_comp_of_integrable hf.integrable
+  change ∀ σ, g σ = (∫ ω, f (m (ω, σ)) ∂(Ω.power C).μ) / (w * z) at hg
   rw [funext hg]
   refine ⟨hi.integral_prod_right.div_const _, ?_⟩
   rw [integral_div, ← integral_prod_symm (fun x => f (m x)) hi, hm.integral_comp', ← hf.eq,
