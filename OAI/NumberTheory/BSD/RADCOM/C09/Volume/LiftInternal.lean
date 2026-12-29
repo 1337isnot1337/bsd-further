@@ -90,14 +90,11 @@ end
 private lemma two_ranks (ι κ : Type) [Finite ι] [Finite κ] :
     ∃ (r : ι → ℕ) (u : κ → ℕ), r.Injective ∧ u.Injective ∧
       (∀ i, 0 < r i) ∧ (∀ j, 0 < u j) ∧ (∀ i j, u j < r i) := by
-  obtain ⟨r, hr⟩ := exists_injective_rank ι
-  obtain ⟨u, hu⟩ := exists_injective_rank κ
-  obtain ⟨v, hv⟩ := exists_higher_rank u
-  refine ⟨fun i => r i + v + 1, fun j => u j + 1, ?_, ?_,
-    fun _ => Nat.succ_pos _, fun _ => Nat.succ_pos _, fun i j => ?_⟩
-  · exact fun _ _ e => hr (Nat.add_right_cancel (Nat.add_right_cancel e))
-  · exact fun _ _ e => hu (Nat.add_right_cancel e)
-  · exact Nat.succ_lt_succ ((hv j).trans_le (Nat.le_add_left ..))
+  obtain ⟨s, hs, h⟩ := exists_finer_rank (Sum.elim (fun _ : ι => 1) (fun _ : κ => 0))
+  have hw := Nat.succ_injective.comp hs
+  refine ⟨_, _, hw.comp Sum.inl_injective, hw.comp Sum.inr_injective,
+    fun _ => Nat.succ_pos _, fun _ => Nat.succ_pos _, fun i j => Nat.succ_lt_succ ?_⟩
+  exact lt_of_not_ge fun he => Nat.not_succ_le_zero 0 (h (.inl i) (.inr j) he)
 
 lemma center_internal {ι κ : Type} [Finite ι] [Finite κ]
       (D : HMat (ι ⊕ κ)) (hD : ∀ i, 0 < widths a D i)
@@ -144,12 +141,8 @@ lemma center_internal {ι κ : Type} [Finite ι] [Finite κ]
     · exact (hp i).comp hf
     · exact (hq j).comp hs
   have : m.NeBot := by
-    constructor
-    intro hh
-    have e : ∅ ∈ m := by simp [hh]
-    obtain ⟨i,hi⟩ := (mem_curry_iff.mp e).exists
-    obtain ⟨j,hj⟩ := hi.exists
-    exact hj
+    simp only [m, neBot_iff, ne_eq, ← eventually_false_iff_eq_bot, eventually_curry_iff,
+      eventually_const, not_false_eq_true]
   refine of_recovery S D hD A d hd x hb ht (fun _ => Nat.zero_le _) h hp' ?_
   simp_rw [residue_block]
   intro s hs'
