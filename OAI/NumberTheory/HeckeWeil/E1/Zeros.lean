@@ -100,21 +100,14 @@ lemma split {a} (ha : f a = 0) : ∃ g, Entire g ∧ (∀ z, f z = (z - a) * g z
       rw [eq] at hx
       exact ⟨x, right_ne_zero_of_mul hx⟩
   refine ⟨_, hg, eq, fun z => ?_⟩
-  rw [← Nat.cast_inj (R := ℕ∞), Nat.cast_add,
-    Nat.cast_analyticOrderNatAt (hf.finite_ord z),
-    Nat.cast_analyticOrderNatAt (hg.finite_ord z)]
-  have h : analyticOrderAt f z = analyticOrderAt (fun w => w - a) z +
-      analyticOrderAt (dslope f a) z := by
-    rw [← analyticOrderAt_mul (by fun_prop) (hg.ana z trivial)]
-    congr 1
-    exact funext eq
-  rw [h]; congr 1
-  split
-  · subst z
-    simp
-  · next hn =>
-    rw [Nat.cast_zero]
-    exact analyticOrderAt_eq_zero.mpr (Or.inr (sub_ne_zero.mpr (Ne.symm hn)))
+  have lin : analyticOrderAt (· - a) z ≠ ⊤ := by
+    by_cases h : z = a <;> simp [h]
+  have h := analyticOrderNatAt_mul (by fun_prop) (hg.ana z trivial) lin (hg.finite_ord z)
+  rw [← show f = (· - a) * dslope f a from funext eq] at h
+  rw [h]
+  rcases eq_or_ne z a with rfl | e
+  · simp [analyticOrderNatAt]
+  · simp [analyticOrderNatAt, e, e.symm]
 
 /-- Factor off any finite set of roots, keeping track of the remaining multiplicities. -/
 lemma factor (s : Finset (Root f)) : ∃ g, Entire g ∧
@@ -130,9 +123,7 @@ lemma factor (s : Finset (Root f)) : ∃ g, Entire g ∧
     refine ⟨_, hk, fun z => ?_, fun z => ?_⟩
     · rw [eq, eq', Finset.prod_insert hr]
       ring
-    · have t : atVal f z \ insert r s = (atVal f z \ s).erase r := by
-        ext; simp; tauto
-      rw [t, Finset.card_erase_eq_ite]
+    · rw [Finset.sdiff_insert, Finset.card_erase_eq_ite]
       simp [hr, ← n, n']
       split <;> omega
 
