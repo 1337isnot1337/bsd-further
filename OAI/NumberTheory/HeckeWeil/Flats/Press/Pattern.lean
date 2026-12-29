@@ -151,6 +151,36 @@ structure Valid [AddCommGroup Y] (f : Frame D B (Y × Vec k)) : Prop where
   bij (m : Bool) : Function.Bijective (p.plan m).pullNode
   hosted (m : Bool) : ∃ h, p.Hosted m h f
 
+open scoped Classical
+open Finset
+
+variable [AddCommGroup Y] [Fintype B] [Fintype Y]
+
+/-- Each position contributes only at its owner box. -/
+@[to_additive]
+lemma prod_active {f} (h : p.Valid f) {M : Type} [CommMonoid M]
+    (v : Box g B Y → Vec k → M) :
+    (∏ b, ∏ i, if (p.layout b.1).active i then v b i else 1) =
+      ∏ z, v (p.box z) z.2.2 := by
+  simp only [Fintype.prod_prod_type]
+  refine prod_congr rfl fun b _ => ?_
+  rw [prod_comm]
+  refine prod_congr rfl fun y _ => ?_
+  rw [prod_comm]
+  refine prod_congr rfl fun i _ => ?_
+  simp [box, h.partition]
+
+/-- Each box site occurs exactly once among the nodes pulled by the cells. -/
+@[to_additive]
+lemma prod_nodes {f} (h : p.Valid f) (m : Bool) {M : Type} [CommMonoid M]
+    (v : Cell g B Y → g.C → M) (w : Box g B Y → g.S → M)
+    (agree : ∀ z c,
+      let t := (p.plan m).pullNode (z, c)
+      v z c = w t.1 t.2) :
+    (∏ z, ∏ c, v z c) = ∏ b, ∏ a, w b a := by
+  rw [← Fintype.prod_prod_type' v, ← Fintype.prod_prod_type' w]
+  exact Fintype.prod_bijective _ (h.bij m) _ _ fun u => agree u.1 u.2
+
 end Pattern
 
 end OAI.NumberTheory.HeckeWeil.Flats.Press

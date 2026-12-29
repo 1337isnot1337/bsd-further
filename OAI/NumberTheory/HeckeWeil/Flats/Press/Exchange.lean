@@ -75,9 +75,15 @@ direction-or-internal, tag).
 -/
 def table (t : Bool) (v : At g D' B Y) := (x.batch v.1).table t v.2
 
+/-- Address assigned by the box layout. Only active slots carry demand. -/
+def exitAt (b : Box g B Y) (i : Vec k) (d : Port D) : At g D' B Y :=
+  (x.host b ((x.net.layout b.1).exit i d), (x.plan.routes b.1).old i d)
+
+/-- Summing over sites charges each pin once, at its assigned site in this box. -/
 lemma bill_box (t : Bool) (f : At g D' B Y → ℕ) (b : Box g B Y) :
     (∑ a, (x.node b a).bill t (fun r => f (x.host b a, r))) =
-      (∑ i, ∑ d, (x.net.tile x.row b).req i (d, t) * f (x.oldAt (coord b i) (d, t))) +
+      (∑ i, ∑ d, (x.net.tile x.row b).req i (d, t) *
+        f (x.exitAt b i (d, t))) +
       ∑ a, (x.fee b).width a * f (x.saleAt b a t) := by
   simp only [node, Node.bill, sum_add_distrib]
   congr 1
@@ -86,30 +92,26 @@ lemma bill_box (t : Bool) (f : At g D' B Y → ℕ) (b : Box g B Y) :
     rw [sum_comm]
     refine sum_congr rfl fun d _ => ?_
     rw [sum_ite_eq_of_mem _ _ _ (mem_univ _)]
-    by_cases h : (x.net.layout b.1).active i
-    · rw [oldAt, Pattern.oldAt, x.net.box_coord x.valid _ _ h]; rfl
-    · simp [Pattern.tile, Tile.req, h]
+    rfl
   · rw [sum_comm]
-    refine sum_congr rfl fun _ _ => ?_
-    rw [sum_ite_eq_of_mem _ _ _ (mem_univ _)]; rfl
+    refine sum_congr rfl fun a _ => ?_
+    rw [sum_ite_eq_of_mem _ _ _ (mem_univ _)]
+    rfl
 
 variable [Fintype D']
 
 lemma spread (t : Bool) (f : At g D' B Y → ℕ) :
     ∑ v, x.table t v * f v = ∑ b, ∑ a, (x.node b a).bill t (fun r => f (x.host b a, r)) := by
-  let F := fun z c => ((x.batch z).node c).bill t (fun r => f (z, r))
-  let G := fun b a => (x.node b a).bill t (fun r => f (x.host b a, r))
   rw [Fintype.sum_prod_type]
-  refine (show _ = ∑ z, ∑ c, F z c from
-    sum_congr rfl fun z _ => (x.batch z).pay t (fun r => f (z, r))).trans ?_
-  have e : ∑ u : Cell g B Y × g.C, F u.1 u.2 = ∑ u : Box g B Y × g.S, G u.1 u.2 := by
-    refine Fintype.sum_equiv (Equiv.ofBijective x.plan.pullNode (x.valid.bij x.mode)) _ _
-      fun u => ?_
-    change F _ _ = G (x.plan.pullNode u).1 (x.plan.pullNode u).2
-    have h : x.host (x.plan.pullNode u).1 (x.plan.pullNode u).2 = u.1 := x.hosted.place u
-    dsimp only [G]; rw [h]; rfl
-  conv at e => rhs; rw [Fintype.sum_prod_type]
-  rw [Fintype.sum_prod_type] at e; exact e
+  calc
+    _ = ∑ z, ∑ c, ((x.batch z).node c).bill t (fun r => f (z, r)) :=
+      sum_congr rfl fun z _ => (x.batch z).pay t (fun r => f (z, r))
+    _ = _ := by
+      refine x.net.sum_nodes x.valid x.mode _ _ ?_
+      intro z c
+      dsimp only
+      rw [x.hosted.place (z, c)]
+      rfl
 
 /-- Width by address really counts widths of old cables and supplies there; test against
 `f`. -/
@@ -118,13 +120,17 @@ lemma bill (t : Bool) (f : At g D' B Y → ℕ) :
       (∑ z, ∑ d, x.row.web.w z (d, t) * f (x.oldAt z (d, t))) +
       ∑ b, ∑ a, (x.fee b).width a * f (x.saleAt b a t) := by
   rw [spread]
-  simp_rw [bill_box]; rw [sum_add_distrib]
+  simp_rw [bill_box]
+  rw [sum_add_distrib]
   congr 1
-  let F i := ∑ d, x.row.web.w i (d, t) * f (x.oldAt i (d, t))
-  refine Eq.trans ?_ (x.net.sum_active x.valid (fun b i => F (coord b i)))
+  -- Only the owner box contributes the old pins at each position.
+  let charge (b : Box g B Y) (i : Vec k) := ∑ d, x.row.web.w (coord b i) (d, t) *
+    f (x.exitAt b i (d, t))
+  refine Eq.trans ?_ (x.net.sum_active x.valid charge)
   refine sum_congr rfl fun b _ => sum_congr rfl fun i _ => ?_
-  by_cases hi : (x.net.layout b.1).active i <;>
-    simp [Tile.req, Pattern.tile, hi, F, Row.web]
+  by_cases hi : (x.net.layout b.1).active i
+  · simp [Tile.req, Pattern.tile, hi, charge, Row.web]
+  · simp [Tile.req, Pattern.tile, hi]
 
 omit [Fintype D'] in
 lemma shift_inv (t : Bool) (v) :
@@ -178,20 +184,10 @@ lemma W_eq : x.raw.web.W = x.net.kept x.row.web x.fee x.mode := by
     rfl
   rw [← key, spread]
   refine sum_congr rfl fun b _ => ?_
-  simp only [Node.bill, node, sum_add_distrib, Routes.kept]
-  congr 1
-  · rw [sum_comm]
-    refine sum_congr rfl fun i _ => ?_
-    rw [sum_comm]
-    refine sum_congr rfl fun d _ => ?_
-    rw [sum_ite_eq_of_mem _ _ _ (mem_univ _)]
-    simp [f]
-    rfl
-  · rw [sum_comm]
-    refine sum_congr rfl fun a _ => ?_
-    rw [sum_ite_eq_of_mem _ _ _ (mem_univ _)]
-    simp [f]
-    rfl
+  -- The indicator of an external direction discards exactly the internal bundles.
+  rw [bill_box]
+  simp only [f, exitAt, saleAt, Pattern.supplyAt, Routes.kept, mul_ite, mul_one, mul_zero]
+  rfl
 
 /-- Width and load bounds for geometry. -/
 lemma outcome : x.net.Outcome x.row.web x.fee x.raw.web where
