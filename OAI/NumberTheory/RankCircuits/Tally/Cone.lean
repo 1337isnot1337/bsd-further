@@ -36,103 +36,112 @@ open HMeasure
 variable {I : Obj} {s : HFinset I}
 variable {μ : HMeasure I} [SlimSupport μ] [h : Support μ s]
 
-include h in
-/-- A positive value on the support makes the integral of a nonnegative function positive. -/
-private theorem heval_pos_on {g : I → ℝˢ} (lg : Legal g) (hg : ∀ i ∈ s, 0 ≤ g i)
-    {i : I} (hi : i ∈ s) (pos : 0 < g i) : 0 < heval μ g := by
-  rw [← h.eq] at hg hi
-  obtain ⟨b, hb⟩ := lg.on_supp μ
-  have nonneg : ∀ j ∈ supp μ, 0 ≤ b j := fun j hj => (hb j hj).symm ▸ hg j hj
-  rw [heval_eq_eval μ b hb]
-  rw [← hb i hi] at pos
-  standardize with nonneg hi pos
-  rw [← μ.eval_zero]
-  exact μ.mono_on_strict nonneg ⟨i, hi, pos⟩
-
-/-- Test the excess of `|f|` over a multiple of `g` at one point.
-The first bound keeps the witness nonzero after passage to residues
-whenever the integral of `f` has nonzero residue and the mass is moderate. -/
-private theorem heval_comparison_point {f g : I → ℝˢ} (lf : Legal f) (lg : Legal g)
-    (hg : ∀ i ∈ s, 0 ≤ g i) :
-    0 ≤ heval μ g ∧ (heval μ f = 0 ∨ ∃ i ∈ s,
-      |heval μ f| / 2 ≤ mass μ * |f i| ∧ |heval μ f| / 2 * g i ≤ |f i| * heval μ g) := by
-  have nonneg : 0 ≤ heval μ g := by
-    rw [← heval_zero μ]
-    exact heval_mono_on μ (by legal) lg fun i hi => hg i (h.eq ▸ hi)
+/-- A maximal ratio controls half the absolute integral. Raise the denominator
+only where the mass times the absolute integrand is below that threshold.
+This makes it positive even at a common zero of `f` and `g`. -/
+private theorem comparison_point (S : (I → K) → K) [Summator S]
+    [t : Attains S false (fun p => ∀ i ∈ s, p i)]
+    {f g : I → K} (lf : Summator.Valid S f) (lg : Summator.Valid S g)
+    (hg : ∀ i ∈ s, 0 ≤ g i) (hz : ∀ i ∈ s, g i = 0 → f i = 0)
+    (peak : (∃ i, i ∈ s) → ∀ a : K,
+      let d := fun i => max (g i) (a - Summator.mass S * |f i|)
+      (∀ i ∈ s, 0 < d i) → ∃ i ∈ s, ∀ j ∈ s, |f j| / d j ≤ |f i| / d i) :
+    0 ≤ S g ∧ (S f = 0 ∨ ∃ i ∈ s, |S f| / 2 ≤ |f i| / g i * S g) := by
+  have support : ∀ i ∈ s, i ∈ s := fun _ hi => hi
+  have nonneg : 0 ≤ S g := by
+    rw [← (Sums.zero S).eq]
+    exact Attains.le S false (p := fun i => i ∈ s) support (Sums.zero S).valid lg hg
   refine ⟨nonneg, ?_⟩
-  by_cases zero : heval μ f = 0
+  by_cases zero : S f = 0
   · exact .inl zero
-  let a := |heval μ f| / 2
-  have pos : 0 < a := half_pos (abs_pos.mpr zero)
-  -- This multiple costs half the absolute integral, or zero when the denominator vanishes.
-  let C := a / heval μ g
-  have lower : a ≤ |heval μ f| - C * heval μ g := by
-    rw [le_sub_comm]
-    unfold C a
-    rw [sub_half]
-    rcases nonneg.eq_or_lt with z | p
-    · rw [← z, mul_zero]
-      exact pos.le
-    · exact (div_mul_cancel₀ _ p.ne').le
-  rcases Attains.abs_sub_bound (heval μ) false (p := fun j => j ∈ s) (fun _ hj => hj)
-      (Sums.self _ f lf) (Sums.mul_left _ C (Sums.self _ g lg)) with eq | ⟨i, hi, bound⟩
-  · exact (ne_of_gt (pos.trans_le lower) (sub_eq_zero.mpr eq)).elim
-  have excess : a ≤ mass μ * (|f i| - C * g i) := lower.trans bound
-  have small := mul_nonneg (div_nonneg pos.le nonneg) (hg i hi)
-  refine .inr ⟨i, hi, ?_, ?_⟩
-  · exact excess.trans (mul_le_mul_of_nonneg_left (sub_le_self _ small) (mass_nonneg μ))
-  rcases (hg i hi).eq_or_lt with z | p
-  · rw [← z, mul_zero]
-    exact mul_nonneg (abs_nonneg _) nonneg
-  apply (div_le_iff₀ (heval_pos_on (μ := μ) lg hg hi p)).mp
-  rw [← div_mul_eq_mul_div]
-  exact sub_nonneg.mp (pos_of_mul_pos_right (pos.trans_le excess) (mass_nonneg μ)).le
+  obtain ⟨m, j, hj, _⟩ :=
+    (t.bound (p := fun i => i ∈ s) support lf).resolve_left fun e => zero e.2
+  let a := |S f| / 2
+  let d i := max (g i) (a - Summator.mass S * |f i|)
+  have pos : ∀ i ∈ s, 0 < d i := by
+    intro i hi
+    rcases (hg i hi).eq_or_lt with e | p
+    · apply lt_max_of_lt_right
+      rw [hz i hi e.symm, abs_zero, mul_zero, sub_zero]
+      exact half_pos (abs_pos.mpr zero)
+    · exact lt_max_of_lt_left p
+  obtain ⟨i, hi, largest⟩ := peak ⟨j, hj⟩ a pos
+  let C := |f i| / g i
+  have hc : 0 ≤ C := div_nonneg (abs_nonneg _) (hg i hi)
+  have upper : |f i| / d i ≤ C := by
+    rcases (hg i hi).eq_or_lt with e | p
+    · simp [C, hz i hi e.symm]
+    · exact div_le_div_of_nonneg_left (abs_nonneg _) p (le_max_left ..)
+  refine .inr ⟨i, hi, ?_⟩
+  -- The excess over C * g is small at every point, hence also in the integral.
+  rcases Attains.abs_sub_bound S false (p := fun i => i ∈ s) support
+      (Sums.self S f lf)
+      (Sums.mul_left S C (Sums.self S g lg)) with eq | ⟨x, hx, bound⟩
+  · exact (half_le_self (abs_nonneg _)).trans_eq eq
+  suffices small : |S f| - C * S g ≤ |S f| / 2 by
+    rw [sub_le_comm, sub_half] at small
+    exact small
+  apply bound.trans
+  rcases le_total (Summator.mass S * |f x|) a with low | high
+  · exact (mul_le_mul_of_nonneg_left (sub_le_self _ (mul_nonneg hc (hg x hx))) m.le).trans low
+  · have dx : d x = g x := max_eq_left ((sub_nonpos.mpr high).trans (hg x hx))
+    have le : |f x| ≤ C * d x :=
+      (div_le_iff₀ (pos x hx)).mp ((largest x hx).trans upper)
+    rw [dx] at le
+    exact (mul_nonpos_of_nonneg_of_nonpos m.le (sub_nonpos.mpr le)).trans
+      (half_pos (abs_pos.mpr zero)).le
+
+/-- A legal hyperreal ratio has an internal representative on the hyperfinite support. -/
+private theorem heval_comparison_point {f g : I → ℝˢ} (lf : Legal f) (lg : Legal g)
+    (hg : ∀ i ∈ s, 0 ≤ g i) (hz : ∀ i ∈ s, g i = 0 → f i = 0) :
+    0 ≤ heval μ g ∧ (heval μ f = 0 ∨ ∃ i ∈ s,
+      |heval μ f| / 2 ≤ |f i| / g i * heval μ g) := by
+  apply comparison_point (heval μ) lf lg hg hz
+  intro ne a d _
+  have legalRatio : Legal (fun i => |f i| / d i) := by
+    unfold d
+    legal
+  obtain ⟨r, hr⟩ := legalRatio.on_supp μ
+  rw [h.eq] at hr
+  obtain ⟨i, hi, largest⟩ : ∃ i ∈ s, ∀ j ∈ s, r j ≤ r i := by
+    standardize with ne
+    exact Finset.exists_max_image _ r ne
+  refine ⟨i, hi, fun j hj => ?_⟩
+  rw [← hr j hj, ← hr i hi]
+  exact largest j hj
 
 instance hevalPlusBound (k) : Ascend (heval μ) (PlusBound k) where
   Along p := ∀ i ∈ s, p i
   surely b i _ := b i
   lift _ {f g} lf lg ok := by
-    obtain ⟨nonneg, zero | ⟨i, hi, large, ratio⟩⟩ :=
+    obtain ⟨nonneg, zero | ⟨i, hi, ratio⟩⟩ :=
       heval_comparison_point (μ := μ) (s := s) (f := f) (g := g) lf lg
-        (fun i hi => (ok i hi).2)
+        (fun i hi => (ok i hi).2) (fun i hi e => by trop only [ok i hi, e])
     · trop only [zero, nonneg]
-    · trop only [large, ratio, nonneg, ok i hi]
+    · trop only [ratio, nonneg, ok i hi]
 
 variable {G : Scale} [G.ModMass μ]
 
-/-- Apply the hyperreal comparison to representatives on the support.
-Both bounds pass to residues without dividing by the representative of `g i`. -/
+/-- On the testable support the positive denominator makes the residue ratio legal. -/
 private theorem residue_comparison_point {f g : I → G.R} (lf : Legal f) (lg : Legal g)
     (hg : ∀ i ∈ s, 0 ≤ g i) (hz : ∀ i ∈ s, g i = 0 → f i = 0) :
-    0 ≤ reval μ g ∧ (reval μ f = 0 ∨
-      ∃ i ∈ s, |reval μ f| / 2 ≤ |f i| / g i * reval μ g) := by
-  obtain ⟨a, ha⟩ := lf.approxRes_on μ
-  obtain ⟨b, hb⟩ := lg.approxRes_on μ
-  have hb' : ∀ i ∈ supp μ, |b i| =ₐ[G.v] (g i).val := by
-    intro i hi
-    rtrop only [hb i hi, hg i (h.eq ▸ hi)]
-  have ea := reval_approx_on μ (by legal) ha
-  have eb := reval_approx_on μ (g := fun i => |b i|) (by legal) hb'
-  obtain ⟨nonneg, point⟩ := heval_comparison_point (μ := μ) (s := s)
-    (f := a) (g := fun i => |b i|) (by legal) (by legal) (fun i _ => abs_nonneg _)
-  refine ⟨by rtrop only [nonneg, eb], ?_⟩
-  by_cases zero : reval μ f = 0
-  · exact .inl zero
-  rcases point with eq | ⟨i, hi, large, ratio⟩
-  · exact (zero (by rtrop only [eq, ea])).elim
-  have mem : i ∈ supp μ := h.eq.symm ▸ hi
-  have nz : 0 < g i := by
-    refine (hg i hi).lt_of_ne fun e => zero ?_
-    rtrop only [large, ea, ha i mem, hz i hi e.symm, G.mod_mass μ]
-  refine .inr ⟨i, hi, ?_⟩
-  rw [div_mul_eq_mul_div, le_div_iff₀ nz]
-  have half : (|reval μ f| / 2).val =ₐ[G.v] |heval μ a| / 2 := by
-    rtrop only [ea]
-  have term : (|f i|).val =ₐ[G.v] |a i| := by
-    rtrop only [ha i mem]
-  have left := half.mul (hb' i mem).symm (|reval μ f| / 2).mod (g i).mod
-  have right := term.mul eb.symm (|f i|).mod (reval μ g).mod
-  exact Scale.R.le_iff.mpr (left.le.trans ((AlmostLE.of_le ratio).trans right.symm.le))
+    0 ≤ reval μ g ∧ (reval μ f = 0 ∨ ∃ i ∈ s,
+      |reval μ f| / 2 ≤ |f i| / g i * reval μ g) := by
+  apply comparison_point (reval μ) lf lg hg hz
+  intro ne a d pos
+  obtain ⟨x, hx⟩ := ne
+  have : Testable (SupportObj μ) := SlimSupport.test
+  have : Nonempty (SupportObj μ) := ⟨isub x (HFinset.mem_pred.mpr (h.eq.symm ▸ hx))⟩
+  have mem (i : SupportObj μ) : ival i ∈ s := h.eq ▸ HFinset.mem_pred.mp (ival_mem i)
+  have legalRatio : Legal (fun i : SupportObj μ => |f (ival i)| / d (ival i)) := by
+    simp only [div_eq_mul_inv]
+    change Legal (fun i : SupportObj μ =>
+      |f (ival i)| * Scale.invNZ (d (ival i)) (pos _ (mem i)).ne')
+    unfold d
+    legal
+  obtain ⟨i, largest⟩ := legalRatio.exists_max
+  refine ⟨ival i, mem i, fun j hj => ?_⟩
+  simpa only [ival_isub] using largest (isub j (HFinset.mem_pred.mpr (h.eq.symm ▸ hj)))
 
 instance revalPlusBound (k) : Ascend (reval (G := G) μ) (PlusBound k) where
   Along p := ∀ i ∈ s, p i
