@@ -135,11 +135,8 @@ private theorem permCount (b : ℕ) (q : Fintype.card Q = 2^(8*b))
     pow_mul, ← q]
   exact factorial_sq _
 
-private def decode (e : P ≃ J × Q) (f : J → Equiv.Perm Q) : Equiv.Perm P where
-  toFun x := e.symm ((e x).1, f (e x).1 (e x).2)
-  invFun x := e.symm ((e x).1, (f (e x).1).symm (e x).2)
-  left_inv x := by simp
-  right_inv x := by simp
+private def decode (e : P ≃ J × Q) (f : J → Equiv.Perm Q) : Equiv.Perm P :=
+  e.trans ((Equiv.prodCongrRight f).trans e.symm)
 
 end Packing
 
@@ -168,7 +165,7 @@ private theorem layoutOfBlocks (n g h J : ℕ) (hh : 2 ^ 93 ≤ h) (hn : 64 * h 
   refine ⟨⟨hh, hn, rfl, (decode e <| f ·), (lab <| f ·),
     (fun x z => e.symm ((e x).1,z)), fun _ _ => rfl, ?_⟩⟩
   intro a b ne
-  simpa [decode,lab] using hf a b ne
+  simpa [decode, Equiv.prodCongrRight, lab] using hf a b ne
 
 theorem exists_layout (n h : ℕ) (hh : 2 ^ 93 ≤ h) (hn : 64 * h ≤ n) (D₀ : ℕ) :
     ∃ g D : ℕ, 0 < g ∧ max D₀ 2 ≤ D ∧ Nonempty (Layout n g h D) := by
@@ -233,30 +230,22 @@ theorem offdiag (s) {u v} (ne : u ≠ v) :
   obtain ⟨a,rfl⟩ := sides.surjective u
   obtain ⟨b,rfl⟩ := sides.surjective v
   simp only [finalPerm_sides, Equiv.apply_eq_iff_eq]
-  have t (x y i) :
-      flipSelected s (L.π i) (.inl x) = .inr y ↔
-        x ∈ selected s ∧ L.π i x = y := by by_cases x ∈ selected s <;> simp [flipSelected, *]
-  rcases a with x|y <;> rcases b with x'|y'
-  · left
-    have : x ≠ x' := fun e => ne (by rw [e])
-    ext i
-    by_cases x ∈ selected s <;> simp [flipSelected, *]
-  · simp_rw [t]
-    by_cases hx : x ∈ selected s
-    · exact Or.inr ⟨x,hx,y', by simp [hx]⟩
-    · left; simp [hx]
-  · have k (i) : flipSelected s (L.π i) (.inr y) = .inl x' ↔
-        x' ∈ selected s ∧ L.π i x' = y := by
-      rw [← t, ← (flipSelected_involutive s (L.π i)).injective.eq_iff, flipSelected_involutive]
-      exact eq_comm
-    simp_rw [k]
-    by_cases hx : x' ∈ selected s
-    · exact Or.inr ⟨x',hx,y, by simp [hx]⟩
-    · left; simp [hx]
-  · left
-    have : y ≠ y' := fun e => ne (by rw [e])
-    ext i
-    by_cases (L.π i).symm y ∈ selected s <;> simp [flipSelected, *]
+  -- A single witness determines both endpoints of the selected edge.
+  refine or_iff_not_imp_left.mpr fun h => ?_
+  obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr h
+  change flipSelected s (L.π i) a = b at hi
+  subst b
+  rcases a with x | y
+  · by_cases hx : x ∈ selected s
+    · exact ⟨x, hx, L.π i x, by simp [flipSelected, hx]⟩
+    · simp [flipSelected, hx] at ne
+  · by_cases hy : (L.π i).symm y ∈ selected s
+    · refine ⟨_, hy, y, ?_⟩
+      ext j
+      simp only [Set.mem_ofPred_eq]
+      rw [← (flipSelected_involutive s (L.π j)).injective.eq_iff, flipSelected_involutive]
+      simp [flipSelected, hy, eq_comm]
+    · simp [flipSelected, hy] at ne
 
 end Layout
 
