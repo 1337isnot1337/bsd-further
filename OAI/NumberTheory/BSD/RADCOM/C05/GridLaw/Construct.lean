@@ -25,15 +25,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.GridLaw
 
 variable {l : Ultrafilter ℕ} {D : ℕ → Deck}
 
-theorem exists_real_lim
-    {α : Type} (u : Ultrafilter α) {f : α → ℝ} (hb : ∃ B, ∀ᶠ a in (u : Filter α), |f a| ≤ B)
-    : ∃ r, Tendsto f u (𝓝 r) := by
-  obtain ⟨B, h⟩ := hb
-  obtain ⟨r, _, hr⟩ :=
-    (isCompact_Icc (a := -B) (b := B)).ultrafilter_le_nhds' (u.map f)
-      (show f ⁻¹' Icc (-B) B ∈ (u : Filter α) from h.mono fun _ ↦ abs_le.mp)
-  exact ⟨r, hr⟩
-
 abbrev Draw (D : ℕ → Deck) := (i : ℕ) × (D i).α
 abbrev Stone (D : ℕ → Deck) := Ultrafilter (Draw D)
 local instance : MeasurableSpace (Stone D) := borel _
@@ -48,8 +39,12 @@ variable {f : View D}
 
 theorem tendsto_obs (x : Stone D) (h : ∃ B : ℝ, ∀ᶠ d in (x : Filter (Draw D)), |evalDraw f d| ≤ B)
     : Tendsto (evalDraw f) x (𝓝 (obs f x)) := by
-  obtain ⟨_, h⟩ := exists_real_lim x h
-  rwa [obs, h.limUnder_eq]
+  obtain ⟨B, hB⟩ := h
+  obtain ⟨r, _, hr⟩ :=
+    (isCompact_Icc (a := -B) (b := B)).ultrafilter_le_nhds' (x.map (evalDraw f))
+      (show evalDraw f ⁻¹' Icc (-B) B ∈ (x : Filter (Draw D)) from hB.mono fun _ ↦ abs_le.mp)
+  have t : Tendsto (evalDraw f) x (𝓝 r) := hr
+  rwa [obs, t.limUnder_eq]
 
 theorem bounded.tendsto (h : bounded f) (x : Stone D) : Tendsto (evalDraw f) x (𝓝 (obs f x)) :=
   tendsto_obs x (h.imp fun _ h ↦ Eventually.of_forall fun _ ↦ h _ _)
@@ -115,13 +110,12 @@ theorem infinitesimal
       (b.int M.μ)).mp e
   have ex : obs g x = 0 :=
     Measure.support_subset_of_isClosed (isClosed_eq b.continuous continuous_const) ez hx
-  refine Metric.tendsto_nhds.mpr fun ε hε ↦ ?_
-  filter_upwards [(b.tendsto x).eventually (gt_mem_nhds (show obs g x < min 1 ε by
-    rw [ex]; positivity))] with d hd
+  have t := b.tendsto x
+  rw [ex] at t
+  refine tendsto_iff_dist_tendsto_zero.mpr (t.congr' ?_)
+  filter_upwards [t.eventually (gt_mem_nhds zero_lt_one)] with d hd
   rw [Real.dist_eq, sub_zero]
-  rcases min_lt_iff.mp hd with h' | h'
-  · exact (lt_irrefl _ (h'.trans_le (min_le_left ..))).elim
-  exact h'.trans_le (min_le_right ..)
+  exact min_eq_right ((min_lt_iff.mp hd).resolve_left (lt_irrefl _)).le
 
 theorem index {x : Stone D} (hx : x ∈ M.μ.support)
     : Tendsto Sigma.fst (x : Filter (Draw D)) (l : Filter ℕ) := by
@@ -269,25 +263,12 @@ noncomputable def cloud (P : Points M) (e : Draw D ≃ ℕ) : Cloud l D where
 
 theorem exists_points (M : Model l D) (Q : Stone D → Prop) (h : ∀ᵐ x ∂M.μ, Q x)
     : ∃ P : Points M, ∀ x, Q (P.u x) := by
-  classical
-  obtain ⟨s, hs, ms, h0⟩ :=
-    exists_measurable_superset_of_null (mem_ae_iff.mp (h.and (show ∀ᵐ x ∂M.μ, x ∈ M.μ.support from
-      Measure.support_mem_ae_of_regular)))
-  have hae : ∀ᵐ x ∂M.μ, x ∉ s := compl_mem_ae_iff.mpr h0
-  obtain ⟨x₀, hx₀⟩ := hae.exists
-  let u x := if x ∈ s then x₀ else x
-  have hu x : Q (u x) ∧ u x ∈ M.μ.support := by
-    have hx : u x ∉ s := by unfold u; split <;> assumption
-    exact of_not_not (mt (@hs (u x)) hx)
-  exact ⟨
-    ⟨
-      u,
-      measurable_const.ite ms measurable_id,
-      hae.mono fun _ hx ↦ ite_eq_right hx,
-      fun x ↦ (hu x).2
-    ⟩,
-    fun x ↦ (hu x).1
-  ⟩
+  have good : ∀ᵐ x ∂M.μ, x ∈ {y | Q y ∧ y ∈ M.μ.support} :=
+    h.and Measure.support_mem_ae_of_regular
+  obtain ⟨u, m, sub, e⟩ :=
+    aemeasurable_id.exists_ae_eq_range_subset good good.exists
+  exact ⟨⟨u, m, e.symm, fun x ↦ (sub (mem_range_self x)).2⟩,
+    fun x ↦ (sub (mem_range_self x)).1⟩
 
 end Points
 
