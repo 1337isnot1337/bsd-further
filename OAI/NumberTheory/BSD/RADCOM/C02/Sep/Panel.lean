@@ -59,12 +59,15 @@ structure Panel.Works (q : Request) (f : Fare) (p : Panel E) : Prop where
   gain : p.Gain f
   segment {H : Hall} {s : Scene H E} : s.Renders p → Nonempty (H.Segment q)
 
-/-- Uniform existence of panels. -/
+/-- The two requested gates have their own auxiliary registers. -/
+abbrev Request.extra (q : Request) : Slots :=
+  (Hall.fins (q.tests 0).k).prod (Hall.fins (q.tests 1).k)
+
+abbrev Request.register (q : Request) : Slots := (Hall.fins q.D).prod q.extra
+
+/-- The panel lives on a single layout leg, with scale set by the active factor. -/
 class PanelAPI : Prop where
-  panels
-    : ∃ N : ℕ → ℕ, ∀ q : Request,
-      N q.p ≤ q.D
-        → ∀ (E : Type) [Fintype E],
-          Fintype.card E = q.width → ∃ p : Panel E, ∀ f : Fare, f.h = height q.width → p.Works q f
+  panels : ∃ N : ℕ → ℕ, ∀ q : Request, N q.p ≤ q.D →
+    ∃ p : Panel (Unit → q.register), ∀ f : Fare, f.h = height q.D → p.Works q f
 
 end OAI.NumberTheory.BSD.RADCOM.Sep

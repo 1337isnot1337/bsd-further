@@ -36,14 +36,9 @@ def bit (s : Select g h) (i : Fin D) (j : Bits g n) : ZMod 2 := L.label i (j.1, 
 def btest (a : BTests g h n) (i : Fin D) : ZMod 2 := ∑ j, a.2 j * bit L a.1 i j
 
 theorem rate_le {k m N : ℕ} (z b : ℕ) (d : 2 ≤ D) (hd : D = 2 ^ N) (hk : k = 2 ^ m)
-    (lo : 10 ^ 14 * b ≤ z) (hi : z ≤ n) (pos : 0 < b) (mul : z * m ≤ b * N) :
-    k ≤ D ∧ (∃ t : ℕ, k = 2 ^ t ∧ 10 ^ 14 * t ≤ N) ∧ z * rateSq D n k ≤ 1 + (b : ℝ) := by
-  have sm : 10 ^ 14 * m ≤ N := by
-    apply Nat.le_of_mul_le_mul_left _ pos
-    nlinarith only [Nat.mul_le_mul_right m lo, mul]
-  refine ⟨?_, ⟨m, hk, sm⟩, ?_⟩
-  · rw [hd, hk]
-    exact Nat.pow_le_pow_right (by decide) (by omega)
+    (hi : z ≤ n) (mul : z * m ≤ b * N) :
+    (∃ t : ℕ, k = 2 ^ t) ∧ z * rateSq D n k ≤ 1 + (b : ℝ) := by
+  refine ⟨⟨m, hk⟩, ?_⟩
   unfold rateSq
   rw [mul_add]
   apply add_le_add
@@ -265,24 +260,23 @@ theorem produce (dy : ∃ j : ℕ, h = 2 ^ j) (sep : CatSep D₀ C) (big : D₀ 
     : ∃ Q : PermObj C (Fin D) I,
       Q.GoodSep (H ^ 4) (1 / H ^ 2) n ∧ ∀ i, 0 < (Q.X.part i).rk := by
   obtain ⟨j, rfl⟩ := dy
-  have large := L.large
   have plenty := L.plenty
   have ge : j ≤ 2 ^ j := Nat.lt_two_pow_self.le
-  obtain ⟨cp, spow, rp⟩ := rate_le (n := n) (k := Fintype.card (ATests g (2 ^ j)))
+  obtain ⟨cp, rp⟩ := rate_le (n := n) (k := Fintype.card (ATests g (2 ^ j)))
     (m := j * g + 2 * count g (2 ^ j)) n 640 d L.rows
     (by simp [ATests, Select, Signs, Positions, ZMod.card, pow_add, pow_mul, two_mul])
-    (by omega) le_rfl (by decide) (by
+    le_rfl (by
       simp only [count, Slots, Fintype.card_prod, Fintype.card_fin]
       nlinarith only [Nat.mul_le_mul_right (g * n) ge,
         Nat.mul_le_mul_right (g * 2 ^ j) L.bits_lower])
-  obtain ⟨cb, bpow, rb⟩ := rate_le (n := n) (k := Fintype.card (BTests g (2 ^ j) n))
+  obtain ⟨cb, rb⟩ := rate_le (n := n) (k := Fintype.card (BTests g (2 ^ j) n))
     (m := j * g + g * nbits n) (2 ^ j) 9 d L.rows
     (by simp [BTests, Bits, Select, ZMod.card, pow_add, pow_mul])
-    (by omega) (by omega) (by decide) (by
+    (by omega) (by
       simp only [Slots, Fintype.card_prod, Fintype.card_fin, nbits]
       nlinarith only [Nat.mul_le_mul_right (g * 2 ^ j) (ge.trans L.bits_ge)])
   obtain ⟨A, x, one, sx, cap, sp, sb, a, moved⟩ :=
-    separate sep big d L.rows (ptest L) (btest L) cp cb spow bpow
+    separate sep big d L.rows (ptest L) (btest L) cp cb
   have part (i) : ((row A D).part i).rk = 1 := one
   have rk : (row A D).total.rk = D := by simp [Stack.rk_total, one]
   have pos : 0 < (row A D).total.rk := by

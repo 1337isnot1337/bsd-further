@@ -12,7 +12,6 @@ the active factor.
 * act: mix active
 * bp: back pack (stack in background)
 * ap: active repetition
-* cross: turn a single factor into active, repeating in background
 * flip: swap a repetition/background index with active
 
 -/
@@ -44,8 +43,6 @@ abbrev bp (j : Slots) (x : j → H.Pt (d.prod i)) : H.Pt (d.prod (j.prod i)) :=
 
 abbrev ap (k : Slots) (x : H.Pt (d.prod i)) : H.Pt ((k.prod d).prod i) :=
   H.perm (Equiv.prodAssoc ..).symm (H.rep k x)
-
-abbrev cross (i : Slots) (x : H.Pt d) : H.Pt (d.prod i) := H.perm (Equiv.prodComm ..) (H.rep i x)
 
 abbrev flip (x : H.Pt (k.prod (d.prod i))) : H.Pt (d.prod (k.prod i)) := H.perm (swapOut ..) x
 
@@ -112,37 +109,16 @@ lemma mem_rack_expand (d : Slots) (B : Submodule ℚ (i → U)) (g : d.GLQ)
 
 end
 
-/-- Repetition at the window level. -/
-def Passive (x : H.Pt (d.prod i)) : Prop := ∃ B : H.Shapes i, H.Face x (fun n => rack d (B n))
+/-- The active and a fresh register can be interchanged without moving the point. -/
+def Passive (x : H.Pt (d.prod i)) : Prop := H.flip (H.rep d x) = H.rep d x
 
-lemma passive_rep (d : Slots) (x : H.Pt i) : H.Passive (H.rep d x) :=
-  ⟨_, (H.faces _).rep d⟩
+lemma passive_rep (d : Slots) (x : H.Pt i) : H.Passive (H.rep d x) := by
+  have f := ((H.faces x).rep d).rep d
+  exact (f.perm _).ext f fun _ _ => forall_comm
 
-namespace Passive
-variable {H} {x : H.Pt (d.prod i)}
-
-lemma act (hx : H.Passive x) (g) : H.act d g x = x := by
-  obtain ⟨B, h⟩ := hx
-  exact (h.mix (extendGL d i g)).ext h fun _ _ => mem_rack_expand _ _ g.symm _
-
-lemma ap (hx : H.Passive x) (k : Slots) : H.Passive (H.ap k x) := by
-  obtain ⟨B, h⟩ := hx
-  refine ⟨B, ?_⟩
-  have f := (h.rep k).perm (j := (k.prod d).prod i) (Equiv.prodAssoc ..).symm
-  convert f using 1
-  funext n
-  exact Submodule.ext fun _ => Prod.forall
-
-lemma flip_rep (hx : H.Passive x) :
-    H.flip (H.rep d x) = H.rep d x := by
-  obtain ⟨B, h⟩ := hx
-  apply ((h.rep d).perm _).ext (h.rep d)
-  exact fun _ _ => forall_comm
-
-lemma dp (hx : H.Passive x) (k g) : H.dp k d i g x = 0 := by
-  rw [dp_eq, (hx.ap k).act, dist_self]
-
-end Passive
+lemma act_rep (d : Slots) (x : H.Pt i) (g) : H.act d g (H.rep d x) = H.rep d x := by
+  have h := (H.faces x).rep d
+  exact (h.mix _).ext h fun _ _ => mem_rack_expand _ _ g.symm _
 
 lemma ap_bp (k j : Slots) (x : j → H.Pt (d.prod i)) :
     H.ap k (H.bp j x) = H.bp j (fun a => H.ap k (x a)) := by
@@ -175,6 +151,33 @@ lemma dp_bp_const (k j : Slots) (g : (k.prod d).GLQ) (x : H.Pt (d.prod i)) :
   rw [dp_bp]
   simp
 
+lemma flip_rep_map (k : Slots) (g : d.GLQ) (x : H.Pt (d.prod i)) :
+    H.act d g (H.flip (H.rep k x)) =
+      H.flip (H.rep k (H.act d g x)) :=
+  H.act_bp k g (fun _ => x)
+
+namespace Passive
+variable {H} {x : H.Pt (d.prod i)}
+
+/-- After an extra background repetition, a passive point is an actual stack
+of identical copies. The enlarged active register thus fixes it as well. -/
+lemma dp (hx : H.Passive x) (k g) : H.dp k d i g x = 0 := by
+  rw [← H.dp_bp_const k d g x]
+  change H.dp k d _ g (H.flip (H.rep d x)) = 0
+  have e : H.ap k (H.rep d x) = H.rep (k.prod d) x :=
+    ((((H.faces x).rep d).rep k).perm _).ext ((H.faces x).rep _)
+      fun _ _ => ⟨fun h a => h a.1 a.2, fun h a b => h (a, b)⟩
+  rw [hx, dp_eq, e, act_rep, dist_self]
+
+lemma ap_act (hx : H.Passive x) (k : Slots) (g) : H.act (k.prod d) g (H.ap k x) = H.ap k x :=
+  (dist_eq_zero.mp (hx.dp k g)).symm
+
+lemma act (hx : H.Passive x) (g) : H.act d g x = x := by
+  apply dist_eq_zero.mp
+  rw [← (H.repRow d).dist_eq, ← H.flipRow.dist_eq, ← H.flip_rep_map, hx, act_rep, dist_self]
+
+end Passive
+
 lemma dp_sub_le (k : Slots) (g : (k.prod d).GLQ) (x y : H.Pt (d.prod i)) :
     H.dp k d _ g x - H.dp k d _ g y ≤ 2 * dist x y := by
   rw [dp_eq, dp_eq, sub_le_iff_le_add]
@@ -201,11 +204,6 @@ lemma dp_swap (D : ℕ) [NeZero D] (x : H.Pt ((fins D).prod i)) :
   rw [h]
   exact (H.permRow _).dist_eq ..
 
-lemma flip_rep_map (k : Slots) (g : d.GLQ) (x : H.Pt (d.prod i)) :
-    H.act d g (H.flip (H.rep k x)) =
-      H.flip (H.rep k (H.act d g x)) :=
-  H.act_bp k g (fun _ => x)
-
 lemma dist_act_le (D : ℕ) [NeZero D] (g : (fins D).GLQ)
     (x : H.Pt ((fins D).prod i)) :
     dist x (H.act (fins D) g x) ≤ 2 * H.dp (fins D) (fins D) i (transpose D) x := by
@@ -214,14 +212,14 @@ lemma dist_act_le (D : ℕ) [NeZero D] (g : (fins D).GLQ)
   refine (dist_triangle _ y _).trans ?_
   simp only [two_mul]
   refine add_le_add (dist_comm ..).le ?_
-  exact le_of_eq (((congrArg (fun u => dist u _) ((H.passive_rep _ x).act g)).symm.trans
+  exact le_of_eq (((congrArg (fun u => dist u _) (H.act_rep _ x g)).symm.trans
     ((H.actRow _ g).dist_eq _ _)))
 
 variable {H} in
 lemma Passive.dp_chord {x : H.Pt (d.prod i)} (hx : H.Passive x)
     (k : Slots) (g : (k.prod d).GLQ) (y) (t) :
     H.dp k d i g (chord x y t) ≤ t * H.dp k d i g y := by
-  rw [dp_eq, (H.apRow k).chord_eq, (H.actRow _ g).chord_eq, (hx.ap k).act]
+  rw [dp_eq, (H.apRow k).chord_eq, (H.actRow _ g).chord_eq, hx.ap_act k]
   exact dist_chord_tip ..
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Hall

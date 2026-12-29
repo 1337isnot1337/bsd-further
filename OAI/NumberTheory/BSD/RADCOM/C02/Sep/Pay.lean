@@ -158,21 +158,23 @@ private lemma replace_tail {A E : Type} [Finite A] [Finite E] [Nonempty A]
   simp only [costAt, mul_zero, trail_zero, w_power _ (hu.concat v)] at hc
   exact hc
 
-/-- The crossed lower bound survives adding a tail of rapid cost decay. -/
+/-- The switch can ignore an arbitrary background alphabet. On every power
+it contributes the same outer wire to both alternatives and has price zero. -/
 public lemma power_pay
-    {E : Type} [Fintype E] [Nonempty E]
-    (v : QBox (E × E) E)
-    (he : f.h * √(log (Fintype.card E)) = 0.5)
+    {D B : Type} [Fintype D] [Fintype B] [Nonempty D] [Nonempty B]
+    (v : QBox (D × D × B) (D × B)) (p : Equiv.Perm (D × D × B))
+    (hp : ∀ i j b, p (i, j, b) = (j, i, b))
+    (he : f.h * √(log (Fintype.card D)) = 0.5)
     (hh : f.h ≤ 0.00001)
-    (hd : Decay (fun q => f.w (trail (band E E) v (4 * f.h * q)))) :
-    let x := (band E E).concat v
-    let y := x.perm (.prodComm E E)
+    (hd : Decay (fun q => f.w (trail (band D (D × B)) v (4 * f.h * q)))) :
+    let x := (band D (D × B)).concat v
+    let y := x.perm p
     ∀ᶠ m : ℕ in atTop, ∀ (J : Type) [Fintype J] [Nonempty J], Fintype.card J = m →
       m * f.w x + 0.1 * √m ≤ f.w ((x.power J).concat (y.power J)) := by
   intro x y
-  filter_upwards [f.gain_big_swap E he] with m hm J _ _ e
+  filter_upwards [f.gain_big_swap D B p hp he] with m hm J _ _ e
   subst m
-  have h := (hm J rfl).trans (f.replace_tail (full_band E E) (f.w_band ..) v hh hd _ _)
+  have h := (hm J rfl).trans (f.replace_tail (full_band D (D × B)) (f.w_band ..) v hh hd p J)
   linarith [sqrt_nonneg (Fintype.card J)]
 
 end

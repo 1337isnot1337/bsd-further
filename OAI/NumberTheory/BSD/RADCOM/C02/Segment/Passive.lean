@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Active
 
 /-!
-# Mixer-fixed points have a passive representation
+# Row shears and the center of the mixer orbit
 -/
 
 @[expose] public section
@@ -19,16 +19,6 @@ open SlotsLA
 open scoped Classical
 
 variable {H : Hall} {i d : Slots}
-
-lemma Face.join {α : Type*} [Finite α] {x : H.Pt i} {B : H.Shapes i}
-    (hb : H.Face x B) {D : α → H.Shapes i} (hd : ∀ a, H.Face x (D a)) :
-    H.Face x (fun n => B n ⊔ ⨆ a, D a n) := by
-  have h (s : Set α) : H.Face x (fun n => B n ⊔ ⨆ a ∈ s, D a n) := by
-    induction s, Set.toFinite s using Set.Finite.induction_on with
-    | empty => simpa using hb
-    | @insert a s _ _ ih =>
-      simpa only [iSup_insert, sup_left_comm (B _), sup_idem] using (hd a).sup ih
-  simpa using h Set.univ
 
 /-- Add row b to row a. When they coincide this doubles the row. -/
 def tweak (d : Slots) (a b : d) : d.GLQ :=
@@ -63,8 +53,7 @@ private lemma tweak_delta (d : Slots) (a b : d) (u : d.prod i → U) :
   by_cases h : c = a <;> simp [inject, h]
 
 /-- Joining a stack with its shear adds precisely the source submodule
-to the target row. The same row injection works for arbitrary stacks in
-the passive representation argument below. -/
+to the target row. -/
 lemma tweak_join (a b : d) (A : d → Submodule ℚ (i → U)) :
     (striped U A).map (expand U (extendGL d i (tweak d a b)).toLinearMap) ⊔ striped U A =
       striped U (fun c => if c = a then A a ⊔ A b else A c) := by
@@ -103,32 +92,6 @@ lemma tweak_join (a b : d) (A : d → Submodule ℚ (i → U)) :
       simpa [inject] using hv
     · simpa [inject, h] using hu c
 
-private def compTweak (a b : d) := expand U (extendGL d i (tweak d a b)).toLinearMap
-
-private lemma rack_tweaks (E : Submodule ℚ (d.prod i → U)) :
-    ∃ B, rack d (i := i) B =
-      E ⊔ (⨆ p : d × d, E.map (compTweak p.1 p.2)) := by
-  let S := E ⊔ (⨆ p : d × d, E.map (compTweak p.1 p.2))
-  let B := ⨅ a : d, S.comap (inject d a)
-  have sub : E ≤ rack d B := by
-    intro u hu b
-    refine (Submodule.mem_iInf _).mpr fun a => ?_
-    rw [Submodule.mem_comap, ← tweak_delta]
-    refine S.sub_mem ?_ ((le_sup_left : E ≤ S) hu)
-    have le : E.map (compTweak a b) ≤ S :=
-      le_sup_of_le_right (le_iSup_of_le (a, b) le_rfl)
-    exact le ⟨u, hu, rfl⟩
-  refine ⟨B, le_antisymm ?_ (sup_le sub (iSup_le fun p => ?_))⟩
-  · intro u hu
-    have eq : u = ∑ a, inject d a (fun s => u (a, s)) := by
-      funext ⟨a, s⟩
-      simp [inject, Pi.single_apply, ite_apply]
-    rw [eq]
-    refine S.sum_mem fun a _ => ?_
-    exact (Submodule.mem_iInf _).mp (hu a) a
-  · rintro _ ⟨u, hu, rfl⟩
-    exact rack_le d B _ (sub hu)
-
 end
 
 /-- A shear joined with the original stack performs a join on one row. -/
@@ -152,26 +115,13 @@ lemma tweak_fixed (a b : d) (x : d → H.Pt i) (hx : x b ≤ x a) :
   funext c
   by_cases e : c = a <;> simp [e]
 
-lemma passive_of_fixed (x : H.Pt (d.prod i))
-    (h : ∀ g, H.act d g x = x) : H.Passive x := by
-  choose B hB using fun n => rack_tweaks (H.shape x n)
-  refine ⟨B, ?_⟩
-  simp_rw [hB]
-  apply (H.faces x).join (D := fun (p : d × d) n => (H.shape x n).map (compTweak p.1 p.2))
-  intro p
-  have hp : H.Face (H.act d (tweak d p.1 p.2) x)
-      (fun n => (H.shape x n).map (compTweak p.1 p.2)) :=
-    (H.faces x).mix_map (extendGL d i (tweak d p.1 p.2))
-  rw [h] at hp
-  exact hp
-
 open OAI.NumberTheory.Transcendence.Schanuel.CAT
 
-/-- Mixer orbit circumcenter in invariant closed interval is passive. -/
+/-- The circumcenter in an invariant closed interval is fixed by all mixers. -/
 lemma circumcenter {lo hi : H.Pt (d.prod i)}
     (hl : ∀ g, H.act d g lo = lo) (hh : ∀ g, H.act d g hi = hi)
     {b} (hb : b ∈ Set.Icc lo hi) :
-    ∃ a ∈ Set.Icc lo hi, H.Passive a ∧
+    ∃ a ∈ Set.Icc lo hi, (∀ g, H.act d g a = a) ∧
       ∀ y ∈ Set.Icc lo hi, ∀ R, (∀ g, dist (H.act d g b) y ≤ R) → dist a b ≤ R := by
   let s := Set.Icc lo hi
   let e : d.GLQ := LinearEquiv.refl ..
@@ -206,7 +156,7 @@ lemma circumcenter {lo hi : H.Pt (d.prod i)}
     rw [eq]
     exact isClosed_iInter fun _ => isClosed_le (by fun_prop) continuous_const
   obtain ⟨a, ha, hm⟩ := q.exists_min gc cl.isComplete ⟨b, hb⟩ below cl'
-  refine ⟨a, ha, passive_of_fixed a (fun g => q.unique gc ha hm ?_ ?_), ?_⟩
+  refine ⟨a, ha, fun g => q.unique gc ha hm ?_ ?_, ?_⟩
   · exact ⟨hl g ▸ (H.actRow d g).mono ha.1,
       hh g ▸ (H.actRow d g).mono ha.2⟩
   · refine ciSup_le fun h => ?_

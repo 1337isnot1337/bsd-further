@@ -176,7 +176,7 @@ lemma up_start : s.up G (s.y G) = H.rep dQ (s.y G) := by
   funext c
   rcases c with ⟨_ | _, j⟩
   · rfl
-  · exact s.passive.flip_rep
+  · exact s.passive
 
 lemma dp_up (k : Slots) (g : (k.prod dQ).GLQ) (t : ℝ) :
     H.dp k dQ _ g (s.up G (H.pack _ _ (s.target G t))) =

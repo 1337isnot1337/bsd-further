@@ -19,7 +19,7 @@ abbrev Mixer (k D : ℕ) := ((Fin k × Fin D) → ℚ) ≃ₗ[ℚ] ((Fin k × Fi
 structure Test (D : ℕ) where
   k : ℕ
   [ne : NeZero k]
-  le : k ≤ D
+  pow : ∃ t : ℕ, k = 2 ^ t
   g : Mixer k D
 
 attribute [instance] Test.ne
@@ -87,12 +87,6 @@ structure Request where
   ge : 2 ≤ D
   w : Permutations.Words D
   tests : Fin 2 → Test D
-  shape : ∃ n : ℕ, D = 2 ^ n ∧ ∀ i, ∃ t : ℕ, (tests i).k = 2 ^ t ∧ 10 ^ 14 * t ≤ n
-
-def Request.width (r : Request) : ℕ := r.D * 2 ^ (r.D.log2 / 10 ^ 14)
-
-lemma Request.width_ge (r : Request) : r.D ≤ r.width :=
-  Nat.le_mul_of_pos_right _ (by positivity)
 
 instance (r : Request) : NeZero r.D := ⟨by have := r.ge; omega⟩
 

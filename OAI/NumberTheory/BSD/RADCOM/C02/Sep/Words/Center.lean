@@ -30,9 +30,14 @@ theorem clipped (cap : Capped x) {η t : ℝ} (e : 0 < η) (ht : 1024 * (82 * �
       ∀ u : unitInterval, 0.2 * u * H.dp F F i (transpose D) x ≤
         H.dp F F i (transpose D) (chord y (SoftExit.tube y x t) u) := by
   obtain ⟨a, b, ha, hb⟩ := cap
-  obtain ⟨y, hy, p, minimal⟩ := circumcenter
+  obtain ⟨y, hy, fixed, minimal⟩ := circumcenter
     (fun g => (H.actRow F g).anchor_eq a) (fun g => (H.actRow F g).anchor_eq b)
     (b := x) ⟨ha, hb⟩
+  -- The same four generators detect passivity at zero cost.
+  have p : H.Passive y := by
+    have h := swap_control w y le_rfl (fun i => (dist_eq_zero.mpr (fixed _).symm).le)
+    rw [mul_zero, dp_swap] at h
+    exact (dist_eq_zero.mp (le_antisymm h dist_nonneg)).symm
   have test (z) (hz : z ∈ Set.Icc (anchor a) (anchor b)) (r : ℝ)
       (mov : ∀ g, dist z (H.act F g z) ≤ r) : dist x y ≤ dist x z + r := by
     rw [dist_comm x y]

@@ -175,14 +175,6 @@ private lemma compare_pair (p : A ≃ A) {x y z : QBox A E}
   unfold a at *
   linarith
 
-/-- Tensoring both alternatives with a common factor adds its volume once. -/
-private lemma switch_prod (p : A ≃ A) {x y : QBox A E} (hx : x.Full) (hy : y.Full) :
-    f.w ((x.prod y).concat ((x.prod y).perm (p.prodCongr (.refl _)))) =
-      f.w (x.concat (x.perm p)) + f.w y := by
-  rw [← f.w_prod (hx.concat _) hy]
-  exact f.w_iso ⟨(Equiv.sumProdDistrib ..).symm, by rintro (_ | _) <;> rfl,
-    by rintro (_ | _) _ _ <;> rfl⟩ (e := .refl _) (g := .refl _)
-
 def costAt (f : Fare) (u v : QBox A E) (J : Type) [Fintype J] (p : A ≃ A) (t : ℝ) : ℝ :=
   let x := (trail u v t).power J
   f.w (x.concat (x.perm ((Equiv.refl J).arrowCongr p))) - f.w x
