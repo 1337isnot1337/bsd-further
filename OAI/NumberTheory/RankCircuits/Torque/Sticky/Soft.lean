@@ -54,27 +54,31 @@ lemma aim_eq (s) {t v} (hv : |v| ≤ t) : aim s t v = s := by
   rw [aim, ite_eq_right (not_lt.mpr (abs_le.mp hv).2)]
   exact ite_eq_right (not_lt.mpr (neg_le.mpr (abs_le.mp hv).1))
 
-/-- Outside the threshold, the direction recovers the positive part of the
-excess at every nonnegative threshold u, independently of the pulse. -/
-lemma aim_mul_soft {t v} (ht : 0 ≤ t) (hv : t < |v|) (s) {u} (hu : 0 ≤ u) :
-    aim s t v * soft u v = max (|v| - u) 0 := by
+/-- Outside a nonnegative threshold, both pulses use the sign of the velocity.
+The same sign gives the residual at every nonnegative level. -/
+lemma aim_outside {t v} (ht : 0 ≤ t) (hv : t < |v|) :
+    ∃ d, IsSign d ∧ (∀ s, aim s t v = d) ∧
+      ∀ u, 0 ≤ u → soft u v = d * max (|v| - u) 0 := by
   rcases lt_abs.mp hv with h | h
   · have hp := ht.trans h.le
-    rw [aim, ite_eq_left h, one_mul, abs_of_nonneg hp, soft_of_nonneg hu hp]
+    refine ⟨1, Or.inl rfl, fun _ => if_pos h, fun u hu => ?_⟩
+    rw [abs_of_nonneg hp, soft_of_nonneg hu hp, one_mul]
   · have hn := neg_nonneg.mp (ht.trans h.le)
-    rw [aim, ite_eq_right (hn.trans ht).not_gt, ite_eq_left h, neg_one_mul, abs_of_nonpos hn,
-      ← soft_neg, soft_of_nonneg hu (neg_nonneg.mpr hn)]
+    refine ⟨-1, Or.inr rfl, ?_, fun u hu => ?_⟩
+    · intro s
+      rw [aim, if_neg (hn.trans ht).not_gt, if_pos h]
+    · rw [abs_of_nonpos hn, ← soft_of_nonneg hu (neg_nonneg.mpr hn), soft_neg, neg_one_mul, neg_neg]
 
-lemma aim_v {t} (ht : 0 ≤ t) {v} (hv : t < |v|) (s) : aim s t v * v = |v| := by
-  simpa only [soft, clip_comm 0, clip_zero, sub_zero, max_eq_left (abs_nonneg v)]
-    using aim_mul_soft ht hv s le_rfl
+lemma aim_mul_soft {t v} (ht : 0 ≤ t) (hv : t < |v|) (s) {u} (hu : 0 ≤ u) :
+    aim s t v * soft u v = max (|v| - u) 0 := by
+  obtain ⟨d, hd, direction, residual⟩ := aim_outside ht hv
+  rw [direction, residual u hu, ← mul_assoc, ← pow_two, hd.square, one_mul]
 
 lemma abs_soft {t} (ht : 0 ≤ t) (v) : |soft t v| = max (|v|-t) 0 := by
   rcases le_or_gt |v| t with h | h
   · rw [soft_eq h, abs_zero, max_eq_right (sub_nonpos.mpr h)]
-  have e := congrArg abs (aim_mul_soft ht h 1 ht)
-  have nn : 0 ≤ max (|v| - t) 0 := le_max_right _ _
-  rwa [abs_mul, (aim_sign (Or.inl rfl) t v).abs, one_mul, abs_of_nonneg nn] at e
+  obtain ⟨d, hd, _, residual⟩ := aim_outside ht h
+  rw [residual t ht, abs_mul, hd.abs, one_mul, abs_of_nonneg (le_max_right _ _)]
 
 lemma abs_soft_mono {t t' v v'} (ht : 0 ≤ t) (ht' : t ≤ t') (hv : |v'| ≤ |v|) :
     |soft t' v'| ≤ |soft t v| := by
@@ -125,17 +129,12 @@ lemma aim_tick {t} (ht : 0 ≤ t) (v) :
   · filter_upwards [self_mem_nhdsWithin] with h (hp : 0 < h)
     rw [aim_eq 1 u, aim_eq (-1) u, soft_eq u, soft_eq (u.trans (by linarith))]
     ring
-  -- Until the threshold reaches |v|, both pulses remove h in the same direction.
-  have same : aim (-1) t v = aim 1 t v := by
-    apply mul_right_cancel₀ (abs_pos.mp (ht.trans_lt u))
-    rw [aim_v ht u, aim_v ht u]
+  -- Until the threshold reaches |v|, the excess decreases by exactly h.
+  obtain ⟨d, _, direction, residual⟩ := aim_outside ht u
   filter_upwards [Ioo_mem_nhdsGT (sub_pos.mpr u)] with h ⟨hp, tick⟩
   have below : t + h ≤ |v| := by linarith
-  have sign : IsSign (aim 1 t v) := aim_sign (Or.inl rfl) t v
-  have ne : aim 1 t v ≠ 0 := abs_pos.mp (zero_lt_one.trans_eq sign.abs.symm)
-  apply mul_left_cancel₀ ne
-  rw [same, mul_sub, aim_mul_soft ht u 1 (add_nonneg ht hp.le), aim_mul_soft ht u 1 ht,
+  rw [direction, direction, residual (t + h) (add_nonneg ht hp.le), residual t ht,
     max_eq_left (sub_nonneg.mpr below), max_eq_left (sub_nonneg.mpr u.le)]
-  linear_combination h * sign.square
+  ring
 
 end OAI.NumberTheory.RankCircuits.Sticky
