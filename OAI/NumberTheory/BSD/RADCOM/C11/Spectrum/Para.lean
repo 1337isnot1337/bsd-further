@@ -109,10 +109,6 @@ lemma polar_sub_left (h : Para f) (x y z : G) :
     polar f (x - y) z = polar f x z - polar f y z :=
   map_sub (h.polarLeft z) x y
 
-lemma polar_nsmul_left (h : Para f) (n : ℕ) (x z : G) :
-    polar f (n • x) z = n • polar f x z :=
-  map_nsmul (h.polarLeft z) n x
-
 lemma polar_nsmul_right (h : Para f) (n : ℕ) (z x : G) :
     polar f z (n • x) = n • polar f z x :=
   map_nsmul (h.polarRight z) n x
