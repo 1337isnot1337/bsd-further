@@ -38,12 +38,11 @@ lemma preimage_ae [OpensMeasurableSpace β] {f : α → β} {t : Set β}
   rw [Measure.map_apply hm isClosed_frontier.measurableSet] at he
   refine measure_mono_null_ae ?_ he
   filter_upwards [hc] with x hx
-  intro hx'
-  change f x ∈ frontier t
-  change x ∈ frontier (f ⁻¹' t) at hx'
-  rw [frontier, Set.mem_sdiff, mem_closure_iff_frequently,
-    mem_interior_iff_mem_nhds] at hx' ⊢
-  exact ⟨fun hn ↦ hx'.1 (hx.eventually hn), fun hi ↦ hx'.2 (hx hi)⟩
+  -- Both the set and its complement occur frequently at a frontier point.
+  change x ∈ frontier (f ⁻¹' t) → f x ∈ frontier t
+  simp only [frontier_eq_closure_inter_closure, mem_inter_iff,
+    mem_closure_iff_frequently]
+  exact fun h ↦ ⟨hx.frequently h.1, hx.frequently h.2⟩
 
 variable [PseudoMetrizableSpace α] [BorelSpace α]
 
@@ -52,13 +51,12 @@ lemma exists_iInter (μ : Measure α) [SFinite μ] (hs : IsClosed s) :
   let := pseudoMetrizableSpacePseudoMetric α
   obtain ⟨r, hr, hp⟩ := exists_null_frontiers_thickening μ s
   refine ⟨_, ?_, fun n ↦ ⟨Metric.isOpen_thickening.measurableSet, (hp n).2⟩⟩
-  refine Subset.antisymm (subset_iInter fun n ↦ Metric.self_subset_thickening (hp n).1 s) ?_
-  intro x hx
-  by_contra hxs
-  have hout : x ∉ closure s := by rwa [hs.closure_eq]
-  have hexclude := Metric.eventually_notMem_thickening_of_infEDist_pos hout
-  obtain ⟨n, hn⟩ := (hr.eventually hexclude).exists
-  exact hn (mem_iInter.mp hx n)
+  have small (ε : ℝ) (hε : 0 < ε) : (range r ∩ Ioc 0 ε).Nonempty := by
+    obtain ⟨n, hn⟩ := (hr.eventually_le_const hε).exists
+    exact ⟨r n, mem_range_self n, (hp n).1, hn⟩
+  have pos : range r ⊆ Ioi 0 := range_subset_iff.mpr fun n ↦ (hp n).1
+  simpa only [hs.closure_eq, biInter_range] using
+    Metric.closure_eq_iInter_thickening' s (range r) pos small
 
 lemma exists_iUnion (μ : Measure α) [SFinite μ] (hs : IsOpen s) :
     ∃ t : ℕ → Set α, s = ⋃ n, t n ∧ ∀ n, ContinuitySet μ (t n) := by
@@ -169,15 +167,12 @@ lemma tendsto [OpensMeasurableSpace α] {m : ι → FiniteMeasure α} {n : Finit
   let g : α → Icc (-‖f‖) ‖f‖ := fun x ↦ ⟨f x, abs_le.mp (f.norm_coe_le_norm x)⟩
   have hg : Continuous g := f.continuous.subtype_mk _
   let z := mkOfCompact (α := Icc (-‖f‖) ‖f‖) ⟨Subtype.val, continuous_subtype_val⟩
-  have eq (p : FiniteMeasure α) :
-      ∫ x, f x ∂p = ∫ y, z y ∂(p.map g) := by
-    rw [FiniteMeasure.toMeasure_map,
-      integral_map hg.measurable.aemeasurable z.continuous.aestronglyMeasurable]
-    rfl
-  simp_rw [eq]
   have hlim : Tendsto (fun i ↦ (m i).map g) l (𝓝 (n.map g)) :=
     compact_tendsto (by simpa only [FiniteMeasure.toMeasure_map] using h.map hg)
-  exact FiniteMeasure.tendsto_iff_forall_integral_tendsto.mp hlim z
+  -- The coordinate on the compact interval pulls back to the original test.
+  simpa only [FiniteMeasure.toMeasure_map,
+    integral_map hg.measurable.aemeasurable z.continuous.aestronglyMeasurable] using!
+    FiniteMeasure.tendsto_iff_forall_integral_tendsto.mp hlim z
 
 lemma integral_bcf [OpensMeasurableSpace α] (h : WeakLimit l μ ν) (f : α →ᵇ ℝ) :
     Tendsto (fun i ↦ ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν)) := by

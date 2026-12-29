@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import OAI.NumberTheory.BSD.RADCOM.WeakLimit.Portmanteau
 
 /-!
@@ -141,19 +140,23 @@ lemma integral_le_of_nonneg [l.NeBot] (h : WeakLimit l μ ν)
     refine le_of_tendsto (h.integral (kc n) (kb n)) ?_
     filter_upwards [h.eventually_finite,hb] with i _ hi
     exact (integral_mono (ki n _) hi.1 (fun _ => min_le_left ..)).trans hi.2
-  -- The truncations agree with f on an increasing cover by sublevel sets.
-  let U (n : ℕ) := {x | f x ≤ n}
-  have cov : AECover ν atTop U :=
-    ⟨.of_forall fun x => tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (f x)),
-      fun _ => measurableSet_le hf.measurable measurable_const⟩
-  have eq (n) : f =ᵐ[ν.restrict (U n)] k n :=
-    (ae_restrict_mem (cov.measurableSet n)).mono fun _ hx => (min_eq_left hx).symm
-  have bound (n) : ∫ x in U n, f x ∂ν ≤ C := by
-    rw [integral_congr_ae (eq n)]
-    exact (setIntegral_le_integral (ki n ν) (.of_forall (kn n))).trans (kh n)
-  have hi := cov.integrable_of_integral_bounded_of_nonneg_ae C
-    (fun n => (ki n ν).integrableOn.congr (eq n).symm) (.of_forall hn) (.of_forall bound)
-  exact ⟨hi, le_of_tendsto' (cov.integral_tendsto_of_countably_generated hi) bound⟩
+  -- The truncations increase to f. Use the nonnegative integral before we know
+  -- that f is integrable for the limit measure.
+  have bound : ∫⁻ x, ENNReal.ofReal (f x) ∂ν ≤ ENNReal.ofReal C := by
+    have approx (x) : ENNReal.ofReal (f x) ≤ ⨆ n, ENNReal.ofReal (k n x) := by
+      obtain ⟨n, hn⟩ := exists_nat_ge (f x)
+      exact le_iSup_of_le n (by simp only [k, min_eq_left hn, le_refl])
+    refine (lintegral_mono approx).trans ?_
+    have mono : Monotone (fun n x => ENNReal.ofReal (k n x)) :=
+      fun _ _ hmn x => ENNReal.ofReal_le_ofReal (min_le_min_left _ (Nat.cast_le.mpr hmn))
+    rw [lintegral_iSup (fun n => (kc n).measurable.ennreal_ofReal) mono]
+    refine iSup_le fun n => ?_
+    rw [← ofReal_integral_eq_lintegral_ofReal (ki n ν) (.of_forall (kn n))]
+    exact ENNReal.ofReal_le_ofReal (kh n)
+  refine ⟨(lintegral_ofReal_ne_top_iff_integrable hf.aestronglyMeasurable
+    (.of_forall hn)).mp (bound.trans_lt ENNReal.ofReal_lt_top).ne, ?_⟩
+  rw [integral_eq_lintegral_of_nonneg_ae (.of_forall hn) hf.aestronglyMeasurable]
+  exact ENNReal.toReal_le_of_le_ofReal ((integral_nonneg (kn 0)).trans (kh 0)) bound
 
 lemma SqBound.limit_memLp [l.NeBot] (hf : SqBound l μ f)
     (h : WeakLimit l μ ν) : MemLp f 2 ν := by
