@@ -504,6 +504,12 @@ def mkChain? (goal : Expr) (r : Relation) (x y ty h : Expr) : MetaM (Option (Exp
       #[none, none, none, rel, bound.appFn!.appFn!, rel, none, x, u, y, h]
     return (bound, step)
 
+/-- For a goal `x ≤ y` and `h : y = z`, prove `x ≤ z` and substitute in `x ≤ ·`. -/
+def solveAtBound (solve : Expr → M (Option Expr)) (goal z h : Expr) : M (Option Expr) := do
+  let p := goal.appFn!
+  let some hz ← solve (mkApp p z) | return none
+  return some (← mkAppOptM ``Eq.substr #[none, p, z, goal.appArg!, h, hz])
+
 def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr) := do
   if goal.isForall then return ← solveForall solve goal
   if let some (q,iffPf) ← iffResult? goal then
@@ -519,8 +525,7 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
         if y != z then
           trace[OAI.NumberTheory.BSD.RADCOM.wt] "bound guess {z}"
           if let some h ← quickEq solve y z then
-            if let some pf ← solve (.app goal.appFn! z) then
-              return some (← mkEqMPR (← mkCongrArg goal.appFn! h) pf)
+            if let some pf ← solveAtBound solve goal z h then return some pf
 
   unless (view goal) matches .eq .. do
     -- Backward rules, hypotheses then global
@@ -563,8 +568,7 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
           if let some pf ← eqByCongr solve x y then return some pf
     | .rel .le x y =>
       if let some h ← solve (← mkEq y x) then
-        if let some endpf ← solve (.app goal.appFn! x) then
-          return some (← mkEqMPR (← mkCongrArg goal.appFn! h) endpf)
+        return ← solveAtBound solve goal x h
     | _ => pure ()
   return none
 
