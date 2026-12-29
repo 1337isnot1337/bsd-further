@@ -160,9 +160,6 @@ def edge (n : ℕ) : ℝ := a + n * step
 
 @[simp] lemma edge_zero : edge a 0 = a := by simp [edge]
 
-lemma edge_strictMono : StrictMono (edge a) := fun _ _ h =>
-  add_lt_add_right (mul_lt_mul_of_pos_right (by exact_mod_cast h) step_pos) _
-
 lemma tendsto_edge : Tendsto (edge a) atTop atTop :=
   tendsto_atTop_add_const_left _ _
     (tendsto_natCast_atTop_atTop.atTop_mul_const step_pos)
