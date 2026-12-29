@@ -30,32 +30,20 @@ lemma balance [Fintype B] (ρ : G →+ B) (rep : B → G) (hr : ∀ b, ρ (rep b
     ∃ t : Finset G, s ⊆ t ∧ Balanced (fun x : t ↦ ρ x) ∧
       ∀ y ∈ t, ∃ x ∈ s, ∃ b, y = x + (rep b - rep (ρ x)) := by
   classical
-  let shift (b : B) (x : G) := x - rep (ρ x) + rep (ρ x + b)
-  have read (b x) : ρ (shift b x) = ρ x + b := by
-    simp [shift, hr]
-  have zero (x) : shift 0 x = x := by
-    simp [shift]
-  have comp (a b x) : shift b (shift a x) = shift (a + b) x := by
-    simp [shift, hr, add_assoc]
-  let t := s.biUnion fun x ↦ Finset.univ.image fun b ↦ shift b x
-  have mem (y) : y ∈ t ↔ ∃ x ∈ s, ∃ b, shift b x = y := by
-    simp [t]
-  have sub : s ⊆ t := fun x hx ↦ (mem x).mpr ⟨x, hx, 0, zero x⟩
-  refine ⟨t, sub, ?_, ?_⟩
-  · let act (b : B) (y : t) : t := ⟨shift b y, by
-      obtain ⟨x, hx, a, ha⟩ := (mem y).mp y.property
-      exact (mem _).mpr ⟨x, hx, a + b, by rw [← comp, ha]⟩⟩
-    have undo (b) (y : t) : act (-b) (act b y) = y :=
-      Subtype.ext ((comp b (-b) y).trans (by rw [add_neg_cancel, zero]))
-    intro b
-    have redo (y : t) : act b (act (-b) y) = y := by
-      simpa only [neg_neg] using undo (-b) y
-    exact ⟨⟨act b, act (-b), undo b, redo⟩, fun x ↦ read b x⟩
-  · intro y hy
-    obtain ⟨x, hx, b, rfl⟩ := (mem y).mp hy
-    refine ⟨x, hx, ρ x + b, ?_⟩
-    unfold shift
-    rw [sub_add_eq_add_sub, add_sub_assoc]
+  -- Replacing the residue twice has the same effect as the last replacement.
+  let put (x : G) (b : B) := x + (rep b - rep (ρ x))
+  let t := s.biUnion fun x ↦ Finset.univ.image (put x)
+  have mem (y) : y ∈ t ↔ ∃ x ∈ s, ∃ b, y = put x b := by simp [t, eq_comm]
+  refine ⟨t, fun x hx ↦ (mem _).mpr ⟨x, hx, ρ x, by simp [put]⟩, ?_, fun y ↦ (mem y).mp⟩
+  have stay (y : t) (b : B) : put y b ∈ t := by
+    obtain ⟨x, hx, a, e⟩ := (mem _).mp y.property
+    exact (mem _).mpr ⟨x, hx, b, by rw [e]; simp [put, hr, add_assoc, sub_add_sub_cancel']⟩
+  intro b
+  let act (y : t) : t := ⟨put y (ρ y + b), stay y _⟩
+  have onto : Function.Surjective act := fun y ↦
+    ⟨⟨put y (ρ y - b), stay y _⟩,
+      Subtype.ext (by simp [act, put, hr, add_assoc, ← sub_eq_add_neg])⟩
+  exact ⟨Equiv.ofBijective act onto.bijective_of_finite, fun y ↦ by simp [act, put, hr]⟩
 
 end Balance
 
