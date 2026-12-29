@@ -238,50 +238,40 @@ lemma MaxFlat.inf_mem (h : MaxFlat S) (hx : x ∈ S) (hy : y ∈ S) : x ⊓ y �
 lemma MaxFlat.sup_mem (h : MaxFlat S) (hx : x ∈ S) (hy : y ∈ S) : x ⊔ y ∈ S :=
   h.mem fun _ ha _ hb => (h.flat.roll_sort hx hy ha hb).2
 
-lemma ConeFlat.cancel (h : ConeFlat S)
-    (hx : x ∈ S) (hy : y ∈ S) (hz : z ∈ S)
-    (hi : x ⊓ z = y ⊓ z) (hs : x ⊔ z = y ⊔ z) : x = y := by
-  have e {w} (hw : w ∈ S) : pair x w = pair y w := by
-    apply add_right_cancel (b := pair z w)
-    rw [← h.pair_sort hx hz hw, hi, hs, h.pair_sort hy hz hw]
-  apply eq_of_pair
-  · rw [pair_comm, ← e hx, pair_self]
-  · rw [e hy, pair_self]
-
-/-- Distributivity criterion, proved directly on a sublattice. -/
-lemma distLaw_of_cancel {L : Type*} [Lattice L] [IsModularLattice L] (T : Set L)
-    (hi : ∀ ⦃a b⦄, a ∈ T → b ∈ T → a ⊓ b ∈ T)
-    (hs : ∀ ⦃a b⦄, a ∈ T → b ∈ T → a ⊔ b ∈ T)
-    (hc : ∀ ⦃a b c⦄, a ∈ T → b ∈ T → c ∈ T → a ⊓ c = b ⊓ c → a ⊔ c = b ⊔ c → a = b)
-    {a b c} (ha : a ∈ T) (hb : b ∈ T) (hz : c ∈ T) :
-    a ⊓ (b ⊔ c) = a ⊓ b ⊔ a ⊓ c := by
-  let u := a ⊓ (b ⊔ c)
-  let m := b ⊓ c ⊔ u
-  let v := u ⊓ c ⊔ b ⊓ (c ⊔ u)
-  have hu : u ∈ T := hi ha (hs hb hz)
-  have e : m = v := by
-    apply hc (hs (hi hb hz) hu) (hs (hi hu hz) (hi hb (hs hz hu))) hz
-    · rw [sup_inf_assoc_of_le _ inf_le_right,
-        sup_inf_assoc_of_le _ (show u ⊓ c ≤ c from inf_le_right),
-        inf_assoc b (c ⊔ u), inf_eq_right.mpr (show c ≤ c ⊔ u from le_sup_left), sup_comm]
-    · have hbcu : c ⊔ u ≤ c ⊔ b := sup_le le_sup_left
-        (by rw [sup_comm c b]; exact inf_le_right)
-      rw [sup_comm _ c, ← sup_assoc, sup_eq_left.mpr (show b ⊓ c ≤ c from inf_le_right),
-        sup_comm _ c, ← sup_assoc, sup_eq_left.mpr (show u ⊓ c ≤ c from inf_le_right),
-        ← sup_inf_assoc_of_le _ (show c ≤ c ⊔ u from le_sup_left), inf_eq_right.mpr hbcu]
-  refine le_antisymm ?_ (sup_le (inf_le_inf le_rfl le_sup_left)
-    (inf_le_inf le_rfl le_sup_right))
-  calc
-    u ≤ (a ⊓ c ⊔ b) ⊓ a := by
-      refine le_inf ((show u ≤ m from le_sup_right).trans ?_) inf_le_left
-      rw [e]
-      exact sup_le_sup (inf_le_inf inf_le_left le_rfl) inf_le_left
-    _ = _ := by rw [sup_inf_assoc_of_le _ inf_le_left, inf_comm b, sup_comm]
-
+/-- On a flat, test the distributivity gap against its own pairing.
+The resulting monotone valuation cannot see the part of either joinand above `x`. -/
 lemma MaxFlat.distrib (h : MaxFlat S)
     (hx : x ∈ S) (hy : y ∈ S) (hz : z ∈ S) :
-    x ⊓ (y ⊔ z) = x ⊓ y ⊔ x ⊓ z :=
-  distLaw_of_cancel S (fun _ _ => h.inf_mem) (fun _ _ => h.sup_mem)
-    (fun _ _ _ => h.flat.cancel) hx hy hz
+    x ⊓ (y ⊔ z) = x ⊓ y ⊔ x ⊓ z := by
+  let a := x ⊓ (y ⊔ z)
+  let b := x ⊓ y ⊔ x ⊓ z
+  have ba : b ≤ a := sup_le (inf_le_inf le_rfl le_sup_left) (inf_le_inf le_rfl le_sup_right)
+  have ha : a ∈ S := h.inf_mem hx (h.sup_mem hy hz)
+  have hb : b ∈ S := h.sup_mem (h.inf_mem hx hy) (h.inf_mem hx hz)
+  let F (w : X) := pair w a - pair w b
+  have mono : Monotone F := by
+    intro u v huv
+    unfold F
+    linarith only [pair_mono_diff huv ba]
+  have add {u v} (hu : u ∈ S) (hv : v ∈ S) : F (u ⊓ v) + F (u ⊔ v) = F u + F v := by
+    unfold F
+    rw [sub_add_sub_comm, h.flat.pair_sort hu hv ha, h.flat.pair_sort hu hv hb, sub_add_sub_comm]
+  -- The increments from x ⊓ w to x and to w are orthogonal.
+  have cut (w : X) (hw : x ⊓ w ≤ b) : F w ≤ F (x ⊓ w) := by
+    have r := dist_sq_rectangle x w
+    rw [← dist_inf_eq_sup', dist_sq_eq, dist_sq_eq, dist_sq_eq, pair_comm x w,
+      pair_comm (x ⊓ w) w] at r
+    have lo := pair_mono_diff (inf_le_right : x ⊓ w ≤ w) hw
+    rw [pair_self] at lo
+    unfold F
+    linarith only [r, lo, pair_mono_diff (inf_le_right : x ⊓ w ≤ w) (inf_le_left : a ≤ x)]
+  have e : F a ≤ F b := by
+    refine (mono (inf_le_right : a ≤ y ⊔ z)).trans ?_
+    have m := mono (inf_le_inf (inf_le_right : x ⊓ y ≤ y) (inf_le_right : x ⊓ z ≤ z))
+    linarith only [m, cut y le_sup_left, cut z le_sup_right, add hy hz,
+      add (h.inf_mem hx hy) (h.inf_mem hx hz)]
+  unfold F at e
+  rw [pair_self, pair_self, pair_comm b] at e
+  exact dist_le_zero.mp (by nlinarith only [dist_sq_eq a b, e])
 
 end OAI.NumberTheory.HeckeWeil.AR
