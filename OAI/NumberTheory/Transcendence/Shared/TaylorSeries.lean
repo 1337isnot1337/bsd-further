@@ -75,11 +75,6 @@ lemma taylorSeries_mul (hf : AnalyticAt ℂ f x) (hg : AnalyticAt ℂ g x) :
 
 variable {r : ℝ}
 
-lemma hasSum_taylorSeries (hf : DifferentiableOn ℂ f (ball x r)) {z : ℂ} (hz : z ∈ ball x r) :
-    HasSum (fun n => coeff n (taylorSeries x f) * (z - x) ^ n) (f z) := by
-  simpa [coeff_taylorSeries, smul_eq_mul, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
-    using Complex.hasSum_taylorSeries_on_ball hf hz
-
 open scoped NNReal ENNReal
 
 variable {a : ℕ → ℂ}
