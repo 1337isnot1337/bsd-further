@@ -29,21 +29,15 @@ lemma act_apply {R G} [Ring R] [AddCommGroup G] (f : R →+* Module.End ℤ G)
     act f A x i = f (A i 0) (x 0) + f (A i 1) (x 1) :=
   Fin.sum_univ_two (fun j => f (A i j) (x j))
 
-/-- Restrict preimages over a subset, splitting off a kernel coordinate. -/
-def strip
-    {G H} [AddCommGroup G] [AddCommGroup H]
-    (f : G →ₗ[ℤ] H) (P : H → Prop) (h : ∀ y, P y → ∃ x, f x = y)
-    : {x // P (f x)} ≃ {y // P y} × {x // f x = 0} := by
-  let g (y : {y // P y}) := (h y y.property).choose
-  have hg (y) : f (g y) = y := (h y y.property).choose_spec
-  exact {
-    toFun x :=
-      let y : {y // P y} := ⟨f x, x.property⟩
-      (y, ⟨x.val - g y, by rw [map_sub, hg]; exact sub_self _⟩)
-    invFun p := ⟨p.2.val + g p.1, by rw [map_add, p.2.property, hg, zero_add]; exact p.1.property⟩
-    left_inv _ := Subtype.ext (sub_add_cancel ..)
-    right_inv p := by simp [hg, p.2.property]
-  }
+/-- If K lies in the image of f, its preimage has one coset of ker f for each element of K. -/
+private lemma card_preimage {G H : Type*} [AddCommGroup G] [AddCommGroup H]
+    (f : G →+ H) (K : AddSubgroup H) (hit : K ≤ f.range) :
+    Nat.card (K.comap f) = Nat.card K * Nat.card f.ker := by
+  have tower := AddSubgroup.relIndex_mul_relIndex ⊥ f.ker (K.comap f)
+    bot_le (AddSubgroup.ker_le_comap f K)
+  rw [AddSubgroup.relIndex_bot_left, AddSubgroup.relIndex_bot_left,
+    AddSubgroup.relIndex_ker, AddSubgroup.map_comap_eq_self hit] at tower
+  exact tower.symm.trans (mul_comm ..)
 
 lemma divide_grid {a b n : ℕ} [NeZero b] (dvd : a*b ∣ n) (x : Grid n)
     (hx : a • x = 0) : ∃ y, b • y = x := by
@@ -82,14 +76,15 @@ lemma Nice.mul [NeZero n] {A B : Square R} {a b : ℕ}
   have ha : a ∣ n := dvd_trans (dvd_mul_right ..) dvd
   have hb : b ∣ n := dvd_trans (dvd_mul_left ..) dvd
   have : NeZero b := ⟨ne_zero_of_dvd_ne_zero (NeZero.ne n) hb⟩
-  have hit (x) (hx : act f A x = 0) : ∃ y, act f B y = x := by
-    have e := killed f h.det hx
+  have hit : (act f A).ker ≤ (act f B).range := by
+    intro x hx
+    have e := killed f h.det (x := x) hx
     choose z hz using fun i => divide_grid dvd (x i) (congrFun e i)
     rw [← show b • z = x from funext hz]
     exact preim f h'.det z
-  simp only [map_mul, Module.End.mul_apply]
-  rw [Nat.card_congr (strip (act f B) _ hit), Nat.card_prod, h.card ha, h'.card hb,
-    mul_pow]
+  rw [map_mul, mul_pow, ← h.card ha, ← h'.card hb]
+  -- The kernel of AB is the preimage of the kernel of A under B.
+  exact card_preimage (act f B).toAddMonoidHom (act f A).toAddMonoidHom.ker hit
 
 lemma nice_unit {A : Square R} (h : A.det = 1) :
     Nice f A 1 := by
@@ -225,8 +220,10 @@ structure Hand {n} (p m) (h : n = m * p ^ 12) (B : Module.End ℤ (Pair (Grid n)
 lemma hand_exists [NeZero n] (W : Suede R) (p m) (h : n = m*p^12) :
     Nonempty (Hand p m h (act f (W.mat p))) := by
   have nice := nice_mat f W p
-  have d : p^6 ∣ p^12 := pow_dvd_pow _ (by decide)
-  have dn : p^6 ∣ n := h.symm ▸ dvd_trans d (dvd_mul_left ..)
+  -- The determinant p ^ 6 kills the kernel and the image contains all
+  -- p ^ 6 multiples. Both properties pass to the projection step p ^ 12.
+  have factor : p ^ 12 = p ^ 6 * p ^ 6 := pow_add p 6 6
+  have dn : p ^ 6 ∣ n := h.symm ▸ dvd_trans ⟨_, factor⟩ (dvd_mul_left ..)
   have : NeZero m := ⟨left_ne_zero_of_mul (h ▸ NeZero.ne n : m*p^12 ≠ 0)⟩
   refine Exists.elim (bucket (u:=p^12) (v:=p^36) (act f (W.mat p))
     (pairMap (project _ _ h)) ?_ ?_ ?_ ?_) ?_
@@ -234,17 +231,16 @@ lemma hand_exists [NeZero n] (W : Suede R) (p m) (h : n = m*p^12) :
     choose y hy using fun i => project_surj h (x i)
     exact ⟨y, funext hy⟩
   · intro x hx
-    have kx := killed f nice.det hx
-    have kx' : p^12 • x = 0 := by
-      rw [show p^12=p^6*p^6 by ring, mul_smul, kx, smul_zero]
-    suffices ∀ i, p^12 • (x i : Pt) = 0 from
-      LinearMap.mem_ker.mpr (funext fun i => Subtype.ext (this i))
-    intro i; have e := congrArg Subtype.val (congrFun kx' i); exact e
+    have zero : p ^ 12 • x = 0 := by
+      rw [factor, mul_smul, killed f nice.det hx, smul_zero]
+    apply LinearMap.mem_ker.mpr
+    funext i
+    have hi := congrArg Subtype.val (congrFun zero i)
+    exact Subtype.ext hi
   · exact (nice.card dn).trans (by ring)
   · rw [pair_card, pair_card, h]; ring
   · rintro e ⟨eq,ev⟩
     refine ⟨⟨e, eq, fun x y => ?_, fun x y i => ?_⟩⟩
-    · have a : p^12 • y = p^6 • (p^6 • y) := by rw [← mul_smul, ← pow_add]
-      obtain ⟨z, hz⟩ := preim f nice.det (p^6 • y)
-      rw [a, ← hz, eq]
+    · obtain ⟨z, hz⟩ := preim f nice.det (p ^ 6 • y)
+      rw [factor, mul_smul, ← hz, eq]
     · exact congrFun (ev x y) i
