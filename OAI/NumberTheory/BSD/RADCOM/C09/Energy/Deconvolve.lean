@@ -25,7 +25,9 @@ namespace Deconvolve
 
 abbrev V := ℝ × ℍ
 abbrev Covec := V →L[ℝ] ℝ
-abbrev Form := V →L[ℝ] V
+-- Take the topology from the normed space, including for quaternionic factors.
+abbrev RealEnd (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] := E →L[ℝ] E
+abbrev Form := RealEnd V
 
 def point (g : G) : V := (1, g)
 
@@ -127,10 +129,6 @@ lemma eval_pull (g h : G) (A : Form) :
   rw [eval_apply, pull_apply, pair_point, eval_apply,
     show point g * point h = point (g * h) by exact Prod.ext (one_mul _) rfl]
 
-lemma continuous_pull (A : Form) (x : V) : Continuous (fun g : G => pull g A x) := by
-  simp only [pull_apply]
-  fun_prop
-
 lemma pull_bound (g : G) (A : Form) :
     ‖pull g A - A‖ ≤ 2 * ‖point g - 1‖ * ‖A‖ := by
   apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
@@ -147,48 +145,32 @@ lemma pull_bound (g : G) (A : Form) :
   apply (add_le_add_left (mul_le_mul_of_nonneg_left (norm_mul_le ..) (norm_nonneg _)) _).trans
   exact le_of_eq (by ring)
 
-lemma integrable_pull (U : Profile G) (A : Form) (x : V) :
-    Integrable (fun z => (z.R * U z) • pull z.g⁻¹ A x) (kappa G) := by
-  obtain ⟨b,h⟩ := isCompact_univ.bddAbove_image (continuous_pull (G := G) A x).norm.continuousOn
-  apply (U.integrable_R.mul_const b).mono'
-    (U.integrable_R.aestronglyMeasurable.smul
-      (((continuous_pull A x).comp Z.continuous_g.inv).aestronglyMeasurable))
-  refine .of_forall fun z => ?_
-  have hz := mul_nonneg z.R_pos.le (U.nonneg z)
-  change ‖(z.R * U z) • pull z.g⁻¹ A x‖ ≤ _
-  rw [norm_smul, Real.norm_of_nonneg hz]
-  exact mul_le_mul_of_nonneg_left (h ⟨_, trivial, rfl⟩) hz
+lemma integrable_form (U : Profile G) (A : Form) :
+    Integrable (fun z => (z.R * U z) • pull z.g⁻¹ A) (kappa G) := by
+  have hc : Continuous (fun g : G => pull g A) := by
+    unfold pull
+    fun_prop
+  obtain ⟨b, h⟩ := isCompact_univ.bddAbove_image hc.norm.continuousOn
+  exact U.integrable_R.smul_bdd b (hc.comp Z.continuous_g.inv).aestronglyMeasurable
+    (.of_forall fun z => h ⟨z.g⁻¹, trivial, rfl⟩)
 
-def val (U : Profile G) (A : Form) : Form :=
-  LinearMap.toContinuousLinearMap {
-    toFun := fun x => ∫ z, (z.R * U z) • pull z.g⁻¹ A x ∂kappa G
-    map_add' := fun x y => by
-      simp only [map_add, smul_add]
-      exact integral_add (integrable_pull ..) (integrable_pull ..)
-    map_smul' := fun c x => by simp only [map_smul, smul_comm _ c, integral_smul, RingHom.id_apply]
-  }
+-- Use the module action directly to avoid searching through the product and quaternion instances.
+local instance : DistribMulAction ℝ Form := (inferInstance : Module ℝ Form).toDistribMulAction
 
-lemma val_apply (U : Profile G) (A : Form) (x : V) :
-    val U A x = ∫ z, (z.R * U z) • pull z.g⁻¹ A x ∂kappa G := rfl
-
+/-- Average the forms themselves, so evaluation commutes with the integral. -/
 def avg (U : Profile G) : Form →ₗ[ℝ] Form where
-  toFun := val U
+  toFun A := ∫ z, (z.R * U z) • pull z.g⁻¹ A ∂kappa G
   map_add' A B := by
-    apply ContinuousLinearMap.ext
-    intro x
-    have h (g : G) : pull g (A + B) x = pull g A x + pull g B x := by simp [pull_apply, add_mul]
-    simp only [add_apply, val_apply, h, smul_add]
-    exact integral_add (integrable_pull ..) (integrable_pull ..)
+    simp only [pull, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_add, smul_add]
+    exact integral_add (integrable_form U A) (integrable_form U B)
   map_smul' c A := by
-    apply ContinuousLinearMap.ext
-    intro x
-    have h (g : G) : pull g (c • A) x = c • pull g A x := by simp [pull_apply]
-    simp only [smul_apply, val_apply, h, smul_comm _ c, integral_smul, RingHom.id_apply]
+    simp only [pull, ContinuousLinearMap.smul_comp, ContinuousLinearMap.comp_smul, smul_comm _ c,
+      integral_smul, RingHom.id_apply]
 
 lemma eval_avg (U : Profile G) (A : Form) (g : G) :
     eval g (avg U A) = ∫ z, z.R * U z * eval (z.g⁻¹ * g) A ∂kappa G := by
-  refine ((pair g).integral_comp_comm (integrable_pull U A (point g))).symm.trans ?_
-  simp only [map_smul, ← eval_apply, eval_pull, smul_eq_mul]
+  refine ((eval g).integral_comp_comm (integrable_form U A)).symm.trans ?_
+  simp only [map_smul, eval_pull, smul_eq_mul]
 
 /-- Sufficient support constraint on bump. -/
 def narrow (G : QGroup) : Set (Z G) := {z | ‖point z.g⁻¹ - 1‖ ≤ 1/100}
@@ -203,27 +185,19 @@ variable {U : Profile G} (hm : U.comass = 1) (hs : U.support ⊆ narrow G)
 include hm hs
 
 lemma avg_sub_bound (A : Form) : ‖avg U A - A‖ ≤ (1/50) * ‖A‖ := by
-  apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-  intro x
-  rw [sub_apply]
-  change ‖val U A x - A x‖ ≤ _
-  have hx : (∫ z, (z.R * U z) • A x ∂kappa G) = A x := by
-    rw [integral_smul_const, ← Profile.comass, hm, one_smul]
-  let c := 1/50 * ‖A‖ * ‖x‖
-  have hc : (∫ z, z.R * U z * c ∂kappa G) = 1/50 * ‖A‖ * ‖x‖ := by
-    rw [integral_mul_const, ← Profile.comass, hm, one_mul]
-  rw [val_apply, ← hx, ← integral_sub (integrable_pull ..) (U.integrable_R.smul_const _), ← hc]
-  apply norm_integral_le_of_norm_le (U.integrable_R.mul_const _)
-  refine .of_forall fun z => ?_
-  by_cases hz : U z = 0
-  · simp [hz]
-  have hu := mul_nonneg z.R_pos.le (U.nonneg z)
-  have hg : ‖point z.g⁻¹ - 1‖ ≤ 1/100 := hs hz
-  rw [← smul_sub, norm_smul, Real.norm_of_nonneg hu, ← sub_apply]
-  apply mul_le_mul_of_nonneg_left _ hu
-  exact ((pull z.g⁻¹ A - A).le_opNorm x).trans
-    (mul_le_mul_of_nonneg_right ((pull_bound ..).trans
-      (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg A))) (norm_nonneg x))
+  have bound (z : Z G) : ‖(z.R * U z) • pull z.g⁻¹ A - (z.R * U z) • A‖ ≤
+      z.R * U z * (1/50 * ‖A‖) := by
+    have hu := mul_nonneg z.R_pos.le (U.nonneg z)
+    rw [← smul_sub, norm_smul, Real.norm_of_nonneg hu]
+    by_cases hz : U z = 0
+    · simp [hz]
+    have hg : ‖point z.g⁻¹ - 1‖ ≤ 1/100 := hs hz
+    exact mul_le_mul_of_nonneg_left ((pull_bound ..).trans
+      (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg A))) hu
+  have h := norm_integral_le_of_norm_le (U.integrable_R.mul_const _) (.of_forall bound)
+  rw [integral_sub (integrable_form U A) (U.integrable_R.smul_const A), integral_smul_const,
+    integral_mul_const, ← Profile.comass, hm, one_smul, one_mul] at h
+  exact h
 
 lemma surj_avg : Function.Surjective (avg U) := by
   apply LinearMap.surjective_of_injective
