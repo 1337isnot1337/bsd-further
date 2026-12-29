@@ -23,33 +23,37 @@ lemma hinge_split (x y : ℝ) : hinge (x-y) + hinge (y-x) = (x-y)^2 := by
     _ = (x - y) ^ 2 + 0 ^ 2 := fn_max_add_fn_min (fun t : ℝ => t ^ 2) (x - y) 0
     _ = _ := by norm_num
 
+/-- The gap above the supporting line dominates the squared change in the positive part. -/
+lemma hinge_support (u v : ℝ) :
+    (max v 0 - max u 0) ^ 2 ≤ hinge v - hinge u - 2 * (v - u) * max u 0 := by
+  unfold hinge
+  rcases le_total u 0 with hu | hu
+  · simp [max_eq_right hu]
+  · rw [max_eq_left hu]
+    linear_combination 2 * u * le_max_left v 0
+
 lemma hinge_taylor (x c : ℝ) :
     |hinge (x+c) - hinge x - 2*c*max x 0| ≤ c^2 := by
-  -- The remainder dominates the squared change in the positive part.
-  have lower (u v : ℝ) :
-      (max v 0 - max u 0) ^ 2 ≤ hinge v - hinge u - 2 * (v - u) * max u 0 := by
-    unfold hinge
-    rcases le_total u 0 with hu | hu
-    · simp [max_eq_right hu]
-    · rw [max_eq_left hu]
-      linear_combination 2 * u * le_max_left v 0
   have nonneg : 0 ≤ hinge (x + c) - hinge x - 2 * c * max x 0 := by
-    simpa only [add_sub_cancel_left] using (sq_nonneg _).trans (lower x (x + c))
+    simpa only [add_sub_cancel_left] using (sq_nonneg _).trans (hinge_support x (x + c))
   rw [abs_of_nonneg nonneg]
   -- Reverse the endpoints and complete the square for the upper bound.
-  linear_combination lower (x + c) x + sq_nonneg (max (x + c) 0 - max x 0 - c)
+  linear_combination hinge_support (x + c) x + sq_nonneg (max (x + c) 0 - max x 0 - c)
 
-lemma quadratic_zero (d : ℝ → ℝ → ℝ) (add : ∀ s t u, d s u = d s t + d t u)
-    {C : ℝ} (bound : ∀ s t, |d s t| ≤ C * (t - s) ^ 2) (s t : ℝ) : d s t = 0 := by
-  -- Two half-length increments cost half the original quadratic bound.
-  let good (r : ℝ) := ∀ u v, |d u v| ≤ r * (C * (v - u) ^ 2)
-  have start : good 1 := by simpa only [good, one_mul] using bound
-  have half (r) (h : good r) : good (r / 2) := by
-    intro u v
-    rw [add u ((u + v) / 2) v]
-    exact (abs_add_le ..).trans ((add_le_add (h ..) (h ..)).trans (le_of_eq (by ring)))
-  exact abs_nonpos_iff.mp
-    (OAI.NumberTheory.BSD.RADCOM.nonpos_of_halving start half fun _ h => h s t)
+/-- Functions with a common supporting slope at each point have equal increments. -/
+lemma sub_eq_of_support {F G m : ℝ → ℝ}
+    (hf : ∀ s t, (t - s) * m s ≤ F t - F s)
+    (hg : ∀ s t, (t - s) * m s ≤ G t - G s)
+    {a b : ℝ} (hab : a ≤ b) : F b - F a = G b - G a := by
+  -- The slope at each end bounds the error by the length times the rise in slope.
+  have le {f g : ℝ → ℝ} (p : ∀ s t, (t - s) * m s ≤ f t - f s)
+      (q : ∀ s t, (t - s) * m s ≤ g t - g s) : g b - g a ≤ f b - f a := by
+    have h := OAI.NumberTheory.BSD.RADCOM.le_of_drop_bound
+      (fun x => f x - g x) (fun x => -m x) hab (by
+        intro s t _ _ _
+        linear_combination p s t + q t s)
+    linarith only [h]
+  exact le_antisymm (le hg hf) (le hf hg)
 
 section
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {f g : X → ℝ} {a : ℝ}
@@ -57,31 +61,28 @@ lemma HasMean.scale (h : HasMean μ f a) (c : ℝ) :
     HasMean μ (fun x => c * f x) (c*a) :=
   ⟨h.1.const_mul _, by rw [integral_const_mul,h.val]⟩
 
-lemma HasMean.near [IsProbabilityMeasure μ] (h : HasMean μ f a)
-    (meas : Measurable g) {C : ℝ} (b : ∀ x, |g x - f x| ≤ C) :
-    Integrable g μ ∧ |(∫ x, g x ∂μ) - a| ≤ C := by
-
-  have p : ∀ᵐ x ∂μ, ‖g x - f x‖ ≤ C := .of_forall fun x => by
-    rw [Real.norm_eq_abs]; exact b x
-  have hi : Integrable (g - f) μ :=
-    .of_bound (meas.aestronglyMeasurable.sub h.1.aestronglyMeasurable) C p
-  have k : Integrable g μ := by simpa using hi.add h.1
-  refine ⟨k,?_⟩
-  have H := norm_integral_le_of_norm_le_const p
-  rw [integral_sub k h.1,h.val] at H
-  simpa using H
-
-lemma hasMean_increments {F : ℝ → X → ℝ} {Q : ℝ → ℝ} {C : ℝ}
-    (bound : ∀ s t, Integrable (fun x => F t x - F s x) μ ∧
-      |(∫ x, F t x - F s x ∂μ) - (Q t - Q s)| ≤ C*(t-s)^2)
-    (s t : ℝ) :
-    HasMean μ (fun x => F t x - F s x) (Q t - Q s) := by
-  refine ⟨(bound s t).1, sub_eq_zero.mp (quadratic_zero _ ?_ (fun a b => (bound a b).2) s t)⟩
-  intro a b c
-  have h := integral_add (bound b c).1 (bound a b).1
-  simp only [sub_add_sub_cancel] at h
-  rw [h]
-  ring
+/-- Integrate supporting slopes first. Only the increments of F need to be integrable. -/
+lemma hasMean_increments {F M : ℝ → X → ℝ} {Q m : ℝ → ℝ}
+    (meas : ∀ s, Measurable (F s))
+    (support : ∀ s t x, (t - s) * M s x ≤ F t x - F s x)
+    (mean : ∀ s, HasMean μ (M s) (m s))
+    (bound : ∀ s t, (t - s) * m s ≤ Q t - Q s)
+    {a b : ℝ} (hab : a ≤ b) :
+    HasMean μ (fun x => F b x - F a x) (Q b - Q a) := by
+  -- Both endpoint slopes are integrable and trap the increment between them.
+  have inc (s t) : Integrable (fun x => F t x - F s x) μ := by
+    refine integrable_of_le_of_le ((meas t).sub (meas s)).aestronglyMeasurable
+      (.of_forall (support s t)) (.of_forall fun x => ?_)
+      ((mean s).scale (t - s)).integrable ((mean t).scale (t - s)).integrable
+    linear_combination support t s x
+  let I t := ∫ x, F t x - F a x ∂μ
+  have slope (s t) : (t - s) * m s ≤ I t - I s := by
+    unfold I
+    rw [← integral_sub (inc a t) (inc a s), ← ((mean s).scale (t - s)).val]
+    simp only [sub_sub_sub_cancel_right]
+    exact integral_mono ((mean s).scale (t - s)).integrable (inc s t) (support s t)
+  refine ⟨inc a b, ?_⟩
+  simpa [I] using sub_eq_of_support slope bound hab
 
 end
 
@@ -94,25 +95,22 @@ lemma mean_hinge (h : PL f) (k : PL g) :
   let Q t := D (shift (A.render f) t ⊔ A.render g) (A.render g)
   have meas (t) : Measurable (F t) :=
     (((h.sub k).add (PL.const t)).sup (PL.const 0)).cont.measurable.pow_const _
-  have inc : ∀ s t, HasMean A.law (fun z => F t z - F s z) (Q t - Q s) := by
-    refine hasMean_increments (C := 2) (fun s t => ?_)
+  have slope (s : ℝ) :
+      HasMean A.law (fun z => 2 * max (f z - g z + s) 0)
+        (2 * (tr (shift (A.render f) s ⊔ A.render g) - tr (A.render g))) := by
     have hs := h.add (PL.const s)
-    have m := ((A.mean (hs.sup k)).sub (A.mean k)).scale (2*(t-s))
-    rw [A.render_sup hs k,A.render_shift h] at m
-    obtain ⟨i,b⟩ := m.near ((meas t).sub (meas s)) (C := (t-s)^2) (fun z => by
-      change |F t z - F s z - 2*(t-s)*(max (f z+s) (g z) - g z)| ≤ _
-      unfold F
-      rw [← max_sub_sub_right,sub_self,show f z+s-g z = f z-g z+s by ring,
-        show f z-g z+t = f z-g z+s+(t-s) by ring]
-      exact hinge_taylor ..)
-    refine ⟨i, ?_⟩
-    have d := D_taylor (shift (A.render f) s) (A.render g) (t-s)
-    rw [shift_add,add_sub_cancel] at d
-    rw [two_mul]
-    exact le_trans (abs_sub_le ..) (add_le_add b ((abs_sub_comm ..).trans_le d))
+    have m := ((A.mean (hs.sup k)).sub (A.mean k)).scale 2
+    rw [A.render_sup hs k, A.render_shift h] at m
+    simpa only [← max_sub_sub_right, sub_self, sub_add_eq_add_sub] using m
+  have inc (n : ℕ) : HasMean A.law (fun z => F 0 z - F (-n) z) (Q 0 - Q (-n)) := by
+    refine hasMean_increments meas ?_ slope (D_support _ _) (by simp)
+    intro s t z
+    unfold F
+    have gap := hinge_support (f z - g z + s) (f z - g z + t)
+    linear_combination gap + sq_nonneg (max (f z - g z + t) 0 - max (f z - g z + s) 0)
 
   suffices HasMean A.law (F 0) (Q 0) by simpa [F,Q]
-  refine HasMean.monotone_limit (fun n => inc (-n) 0) ?_ ?_ (meas _) ?_ ?_
+  refine HasMean.monotone_limit inc ?_ ?_ (meas _) ?_ ?_
   · intro n z
     exact sub_nonneg.mpr (hinge_mono (by simp))
   · intro i j hij z
