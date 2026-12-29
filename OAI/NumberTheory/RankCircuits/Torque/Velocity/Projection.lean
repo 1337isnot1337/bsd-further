@@ -77,23 +77,18 @@ end Chart
 lemma hinge_compare (x y : P) (u v : Q)
     (e : ∀ c, tr (shift x c ⊔ y) - tr y = tr (shift u c ⊔ v) - tr v) :
     D (x ⊔ y) y = D (u ⊔ v) v := by
-  let f c := D (shift x c ⊔ y) y - D (shift u c ⊔ v) v
-  have k (s t : ℝ) : f t - f s = 0 := by
-    refine quadratic_zero (fun a b => f b - f a) (by intros; ring) (C := 2) (fun a b => ?_) s t
-    have A := D_taylor (shift x a) y (b-a)
-    have B := D_taylor (shift u a) v (b-a)
-    rw [e] at A
-    rw [shift_add,add_sub_cancel] at A B
-    rcases abs_le.mp A with ⟨A1,A2⟩
-    rcases abs_le.mp B with ⟨B1,B2⟩
-    unfold f
-    exact abs_le.mpr ⟨by linear_combination A1+B2, by linear_combination A2+B1⟩
-  have z : f 0 = 0 := by
-    have t := (Plane.tail_limit x y).sub (Plane.tail_limit u v)
-    rw [sub_self] at t
-    exact tendsto_nhds_unique
-      (tendsto_const_nhds.congr fun n : ℕ => (sub_eq_zero.mp (k 0 (-n))).symm) t
-  simpa [f,sub_eq_zero] using z
+  -- Common slopes give equal increments from -n to zero. Both left endpoints vanish
+  -- in the limit by the tail condition.
+  have lim := (Plane.tail_limit x y).const_sub (D (x ⊔ y) y)
+  have lim' := (Plane.tail_limit u v).const_sub (D (u ⊔ v) v)
+  rw [sub_zero] at lim lim'
+  refine tendsto_nhds_unique (lim.congr fun n => ?_) lim'
+  have slope (s t : ℝ) : (t - s) * (2 * (tr (shift x s ⊔ y) - tr y)) ≤
+      D (shift u t ⊔ v) v - D (shift u s ⊔ v) v := by
+    rw [e]
+    exact D_support u v s t
+  simpa only [shift_zero] using
+    sub_eq_of_support (D_support x y) slope (show -(n : ℝ) ≤ 0 by simp)
 
 /-- Two realizations of the same chart. -/
 structure Twin (R : Label → P) (S : Label → Q) : Prop where
