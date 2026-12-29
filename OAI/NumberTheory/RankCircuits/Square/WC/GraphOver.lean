@@ -34,10 +34,17 @@ theorem graphOver_eq_image :
 @[simp] theorem snd_image_graphOver :
     (snd X Y).image (f.graphOver U) = f.image U := by ext; simp [hx_mem,El.exists_pair]
 
+/-- The first coordinate determines a point of the restricted graph. -/
+theorem graphOver_inf_ker_fst :
+    f.graphOver U ⊓ (fst X Y).ker = ⊥ := by
+  have h : ((id X).pair f).preimage (fst X Y).ker = ⊥ := by
+    ext x
+    simp
+  rw [graphOver_eq_image, ← image_inf_preimage, h, inf_bot_eq, image_bot]
+
 @[simp] theorem dim_graphOver : (f.graphOver U).dim = U.dim := by
-  refine le_antisymm ?_ ?_
-  · rw [graphOver_eq_image]; exact dim_image_le _ _
-  · simpa using dim_image_le (fst X Y) (f.graphOver U)
+  simpa [graphOver_inf_ker_fst] using
+    ((fst X Y).dim_inf_ker_add_image (f.graphOver U)).symm
 
 theorem graphOver_comp (g : Y ⟶ₕ Z) :
     (g.comp f).graphOver U = ((id X).prod g).image (f.graphOver U) := by

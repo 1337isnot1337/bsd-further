@@ -168,14 +168,11 @@ theorem leak_send (U V : X.Sub) : (P.send U).leak (P.send V) ≤ U.leak V :=
 
 theorem send_sup (U V : X.Sub) (hu : U ≤ P.lattice) :
     P.send (U ⊔ V) = P.send U ⊔ P.send V := by
-  refine le_antisymm ?_ (sup_le (P.send_mono le_sup_left) (P.send_mono le_sup_right))
-  intro s x' hx'
-  obtain ⟨x,hx,e⟩ := P.mem_send.mp hx'
-  obtain ⟨u,hu',v,hv,rfl⟩ := Sub.mem_sup.mp hx
-  obtain ⟨u',e'⟩ := P.mem_lattice.mp (hu hu')
-  have k := e'.neg.add e
-  rw [neg_add_cancel_left] at k
-  exact Sub.mem_sup.mpr ⟨_,e'.send hu',_,k.send hv,by simp⟩
+  -- Inside the lattice, U is the image of its preimage under P.i.
+  have h := P.i.preimage_sup_image V (P.i.preimage U)
+  rw [Hom.image_preimage, inf_of_le_right hu] at h
+  unfold send
+  rw [sup_comm U V, h, Hom.image_sup, sup_comm]
 
 theorem image_preimage (U : X.Sub) :
     P.i.image (P.i.preimage U) = P.cross U := by
@@ -199,10 +196,9 @@ theorem Maps.pass (hf : P.Maps Q f f') (hi : Q.i.Injective)
 theorem Maps.cross_stop (hf : P.Maps Q f f')
     (U : X.Sub) (V : Y.Sub) :
     P.cross (f.stop U V) = f.stop (P.cross U) (Q.cross V) := by
-  ext x
-  simp [cross]
-  exact ⟨fun ⟨⟨hx,hv⟩,hp⟩ => ⟨⟨hx,hp⟩,hv,Hom.map_mem hf.lattice hp⟩,
-    fun ⟨⟨hx,hp⟩,hv,_⟩ => ⟨⟨hx,hv⟩,hp⟩⟩
+  have h : P.lattice ≤ f.preimage Q.lattice := Hom.image_le.mp hf.lattice
+  unfold cross Hom.stop
+  rw [Hom.preimage_inf, inf_inf_inf_comm, inf_of_le_left h]
 
 /-- Change in the two deficits on restricting to lattices and
 projecting across portals. -/

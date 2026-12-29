@@ -77,26 +77,21 @@ theorem d_split (hf : a.Arrow b f f') {g g'} (hg : b.Arrow a g g')
     (h : g.comp f = Hom.id X) (U : X.Sub) (V : Y.Sub) (hv : V ≤ g.ker)
     (k : t.Speed := t.fast) :
     b.d (f.image U ⊔ V) k =ₐ[t.h.v] a.d U k + b.d V k := by
-  have hh {s} (x : X.El s) : g (f x) = x := by simpa using Hom.congr h x
-  have e₁ : f.stop U V = ⊥ := by
-    refine le_bot_iff.mp ?_
-    intro s x hx
-    simpa [hh] using hv ((Hom.mem_stop _).mp hx).2
-  have e₂ : g.image (f.image U ⊔ V) = U := by
-    have e : g.image V = ⊥ := le_bot_iff.mp (Hom.image_le.mpr hv)
-    rw [Hom.image_sup,e,sup_bot_eq,← Hom.image_comp,h]
-    ext; simp [hx_mem]
-  have e₃ : V = (f.image U ⊔ V) ⊓ g.ker := by
-    apply Sub.eq_of_le_of_dim_ge (le_inf le_sup_right hv)
-    have d₁ := f.dim_stop_pass U V
-    rw [e₁,Sub.dim_bot,Hom.pass] at d₁
-    have d₂ := g.dim_inf_ker_add_image (f.image U ⊔ V)
-    rw [e₂] at d₂
-    cash
+  have pre : f.preimage g.ker = ⊥ := by
+    rw [Hom.ker, ← Hom.preimage_comp, h, Hom.id_preimage]
+  have stop : f.stop U V = ⊥ :=
+    le_bot_iff.mp (inf_le_right.trans ((f.preimage_mono hv).trans_eq pre))
+  have image : g.image (f.image U ⊔ V) = U := by
+    have zero : g.image V = ⊥ := le_bot_iff.mp (Hom.image_le.mpr hv)
+    rw [Hom.image_sup, zero, sup_bot_eq, ← Hom.image_comp, h, Hom.id_image]
+  -- The modular law separates the summand already in the kernel.
+  have kernel : (f.image U ⊔ V) ⊓ g.ker = V := by
+    rw [sup_comm, sup_inf_assoc_of_le _ hv, ← Hom.image_inf_preimage, pre,
+      inf_bot_eq, Hom.image_bot, sup_bot_eq]
   have up := hg.push_d (f.image U ⊔ V) k
-  rw [← e₃,e₂] at up
+  rw [kernel, image] at up
   have low := hf.grade U V k
-  rw [e₁,d_bot _ k,Hom.pass] at low
+  rw [stop, d_bot _ k, Hom.pass] at low
   rtrop -triggers only [up,low]
 
 theorem d_image (hf : a.Arrow b f f') {g g'} (hg : b.Arrow a g g')
@@ -139,13 +134,7 @@ theorem d_graphOver_lower (U : X.Sub) (k : t.Speed := t.fast) :
 
 theorem d_graphOver_upper (U : X.Sub) (k : t.Speed := t.fast) :
     (a ×ᵥ b).d (f.graphOver U) k ≤ₐ[t.h.v] a.d U k := by
-  have h := (a.arrow_fst b).push_d (f.graphOver U) k
-  have e : f.graphOver U ⊓ (Hom.fst ..).ker = ⊥ := by
-    ext x
-    by_cases hx : x.fst = 0
-    · simp [El.ext_iff, hx, eq_comm]
-    · simp [El.ext_iff,hx]
-  simpa [e] using h
+  simpa [Hom.graphOver_inf_ker_fst] using (a.arrow_fst b).push_d (f.graphOver U) k
 
 theorem pole_nonneg (k : t.Speed := t.fast) :
     0 ≤ₐ[t.h.v] a.pole b f k := by
