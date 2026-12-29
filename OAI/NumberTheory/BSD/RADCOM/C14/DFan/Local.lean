@@ -22,14 +22,6 @@ variable {Λ ι : Type*}
 section
 variable {C : Sheet} {X Y : C.Ob} {f : C.Arr}
 
-/-- If a mono respects both summands, inclusion is strict. -/
-theorem Sheet.Arr.On.strict_pair (hf : f :ₒ X ⟶ Y) (hm : f.Mono) {a b c d : C.Cut}
-    (hx : IsComplOn ⊥ X.full a b) (hy : IsComplOn ⊥ Y.full c d)
-    (ha : f.map a ≤ c) (hb : f.map b ≤ d) :
-    f.comap c = a := by
-  have split : SplitMap X Y f a b c d := ⟨hf, hx, hy, ha, hb⟩
-  rw [split.comap, hm.ker, bot_sup_eq]
-
 variable {P Q : Λ → ℝ → C.Cut} {a : ℝ}
 
 private theorem IsDFan.perp (hp : IsDFan X.full a P) :
