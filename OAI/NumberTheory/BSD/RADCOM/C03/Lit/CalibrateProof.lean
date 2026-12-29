@@ -211,14 +211,6 @@ private lemma rep_lunit (ha : a.Valid) (u : (self L 1).Valid) :
   have := a.up_on
   rwₒ [L.map_lunit ha.basic, L.obj_one, W.η.ob_one, Ob.id_one, one_mul, Arr.id_comp, Arr.comp_id]
 
-private lemma rep_runit (ha : a.Valid) (u : (self L 1).Valid) :
-    rep (a.mul (self L 1)) a X.runit = (W.η.ob a.obj).id := by
-  refine (ha.mul u).via ha (global_runit ha.i.src) (prim_runit ha.basic)
-    (Mold.runit_comp ha.i.toGood) (by wt) ?_
-  dsimp [Port.mul,self]
-  have := a.up_on
-  rwₒ [L.map_runit ha.basic, L.obj_one, W.η.ob_one, Ob.id_one, mul_one, Arr.id_comp, Arr.comp_id]
-
 end Valid
 end RawLit.Port
 
@@ -247,7 +239,6 @@ private lemma expand_raw [W.Strict] (L : W.RawLit g) :
     map_swap := fun x y => by rw [mul,mul]; exact (h x).rep_swap (h y)
     map_assoc := fun x y z => by rw [mul,mul,mul,mul]; exact (h x).rep_assoc (h y) (h z)
     map_lunit := fun x => by rw [mul,e]; exact (h x).rep_lunit u
-    map_runit := fun x => by rw [mul,e]; exact (h x).rep_runit u
     ultra := L.ultra
     ultra_le := L.ultra_le
     rank := fun m => (h m.src).rank (h m.tgt) m
