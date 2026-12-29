@@ -92,28 +92,21 @@ def ofClosed
         Finset.inf_mem s top (fun _ hx _ hy => inf hx hy) _ _ fun i _ => h i.property)
 
 lemma isClosed (S : CompleteSublattice L) : IsClosed (S : Set L) := by
-  apply isClosed_of_closure_subset
-  intro x hx
+  refine isClosed_of_closure_subset fun x hx => ?_
   let y := sInf ((S : Set L) ∩ Ici x)
-  have ym : y ∈ S := sInfClosed inter_subset_left
-  have xy : x ≤ y := le_sInf fun _ h => h.2
-  suffices yx : y ≤ x from le_antisymm yx xy ▸ ym
-  by_contra ne
-  have pos : 0 < gap y x := by
-    rw [gap_of_ge xy]
-    exact sub_pos_of_lt (strictMono_len (lt_of_le_not_ge xy ne))
-  obtain ⟨ε, εpos, εlt⟩ := exists_between pos
-  let b := fun n : ℕ => ε / 2 / 2 ^ n
-  have sum : HasSum b ε := hasSum_geometric_two' _
-  choose f fm fd using fun n => Metric.mem_closure_iff.mp hx (b n) (by unfold b; positivity)
-  have d n : dist (f n) x ≤ b n := by rw [dist_comm]; exact (fd n).le
-  have lim : Tendsto f atTop (𝓝 x) :=
-    tendsto_iff_dist_tendsto_zero.mpr
-      (squeeze_zero (fun _ => dist_nonneg) d sum.summable.tendsto_atTop_zero)
-  have yi : y ≤ ⨆ i, f i := sInf_le
-    ⟨S.iSup_mem fm, le_of_tendsto' lim (le_iSup _)⟩
-  exact εlt.not_ge ((gap_mono_left yi x).trans
-    (gap_iSup_le f x sum fun n => (gap_le_dist ..).trans (d n)))
+  suffices y = x from this ▸ (show y ∈ S from sInfClosed inter_subset_left)
+  refine le_antisymm (le_of_gap ?_) (le_sInf fun _ h => h.2)
+  by_contra! pos
+  obtain ⟨ε, hε, hlt⟩ := exists_between pos
+  have sum : HasSum (fun n : ℕ => ε / 2 / 2 ^ n) ε := hasSum_geometric_two' _
+  choose f fm fd using fun n : ℕ => Metric.mem_closure_iff.mp hx (ε / 2 / 2 ^ n) (by positivity)
+  -- The join dominates x since each error bounds its gap from x.
+  have lo : x ≤ ⨆ i, f i := le_of_gap <|
+    ge_of_tendsto' sum.summable.tendsto_atTop_zero fun i =>
+      (gap_anti_right _ (le_iSup f i)).trans ((gap_le_dist ..).trans (fd i).le)
+  have hi : y ≤ ⨆ i, f i := sInf_le ⟨S.iSup_mem fm, lo⟩
+  exact hlt.not_ge ((gap_mono_left hi x).trans
+    (gap_iSup_le f x sum fun i => (gap_le_dist ..).trans ((dist_comm ..).trans_le (fd i).le)))
 
 variable (S : CompleteSublattice L)
 
