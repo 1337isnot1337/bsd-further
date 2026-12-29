@@ -76,11 +76,6 @@ lemma abs_bin_le (hs : 0 ≤ s) {x : ℤ} (hx : |(x : ℝ)| ≤ m * exp s)
     exact hn'
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hj) hs
 
-lemma abs_binM_le (hs : 0 ≤ s) {ι : Type*} (z : ι → ℤ) (i : ι)
-    (hx : |(z i : ℝ)| ≤ m * exp s) (j : Fin m) :
-    |(binM m z i j : ℝ)| ≤ exp (m*(2+s)) :=
-  abs_bin_le hs hx j.isLt.le
-
 lemma abs_diffM_le (i j : Fin m) :
     |(diffM m i j : ℝ)| ≤ exp m := by
   simp only [diffM_apply, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
