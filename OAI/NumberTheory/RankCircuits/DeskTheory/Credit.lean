@@ -2,6 +2,8 @@
 module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
+import OAI.NumberTheory.HeckeWeil.G.Separation
+import Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice
 
 @[expose] public section
 noncomputable section
@@ -30,72 +32,44 @@ namespace Credit
 
 variable {B m : R → ℝ}
 
-/-! ### Admissible credit from an earning relation -/
+/-! ### Admissible credit from an earning relation
 
-private lemma envelope (P : R → ℝ → Prop)
-    (nonneg : ∀ x, ∃ t ≥ 0, P x t)
-    (le : ∀ {x t}, P x t → t ≤ B x)
-    (add : ∀ {x y t s}, P x t → P y s → ∃ u ≥ t+s, P (x+y) u) :
-    ∃ m, Admissible B m ∧ ∀ {x t}, P x t → t ≤ m x := by
-  let m (x : R) := sSup {t | P x t}
-  have hi {x t} (h : P x t) : t ≤ m x := le_csSup ⟨B x, fun _ => le⟩ h
-  have lo {x t} (h : ∀ s, P x s → s ≤ t) : m x ≤ t := by
-    obtain ⟨s,_,hs⟩ := nonneg x
-    exact csSup_le ⟨s,hs⟩ h
-  refine ⟨m,⟨?_, fun _ => lo (fun _ => le), ?_⟩, hi⟩
-  · intro x
-    obtain ⟨t,pos,h⟩ := nonneg x
-    exact pos.trans (hi h)
-  · intro x y
-    refine add_le_of_le_sub_right (lo fun t ht => ?_)
-    rw [le_sub_iff_add_le, ← le_sub_iff_add_le']
-    refine lo fun s hs => ?_
-    rw [le_sub_iff_add_le']
-    obtain ⟨_,h,h'⟩ := add ht hs
-    exact h.trans (hi h')
+Record an earning of `t` at `x` by the pair `(x, t)`. Earnings add, so we can
+maximize the relation under the ceiling before taking any suprema.
+-/
 
-private lemma adjoin (h : Admissible B m) (x : R) (t : ℝ)
-    (hB : ∀ (n : ℕ) (y : R), n * t + m y ≤ B (n • x + y)) :
-    ∃ m', Admissible B m' ∧ m ≤ m' ∧ t ≤ m' x := by
-  let P (z : R) (s : ℝ) :=
-    ∃ (n : ℕ) (y : R), z = n • x + y ∧ s = n * t + m y
-  have base (y) : P y (m y) := ⟨0,y,by simp⟩
-  obtain ⟨m',h',u⟩ := envelope (B := B) P
-    (fun y => ⟨_,h.nonneg y,base y⟩)
-    (by rintro _ _ ⟨n,y,rfl,rfl⟩; apply hB) (by
-      rintro _ _ _ _ ⟨n,y,rfl,rfl⟩ ⟨n',y',rfl,rfl⟩
-      refine ⟨(↑(n+n') : ℝ)*t+m (y+y'), ?_, n+n', y+y', ?_, rfl⟩
-      · rw [Nat.cast_add,add_mul,add_add_add_comm]
-        exact add_le_add le_rfl (h.add _ _)
-      · rw [add_smul,add_add_add_comm])
-  have w : t + m 0 ≤ m' x := u ⟨1,0,by simp⟩
-  exact ⟨m', h', fun y => u (base y), (le_add_of_nonneg_right (h.nonneg 0)).trans w⟩
-
-private lemma of_maximal (h : Maximal (Admissible B) m) : Credit B m := by
-  refine ⟨h.1, fun x ε hε => ?_⟩
-  by_contra! h'
-  obtain ⟨m',ok,le,u⟩ := adjoin h.1 x (m x + ε) (by
-    rintro (_|n) y
-    · simpa using h.1.le y
-    · exact h' _ _ (Nat.succ_pos _))
-  exact (lt_add_of_pos_right _ hε).not_ge (u.trans (h.2 ok le x))
+open OAI.NumberTheory.HeckeWeil.G
+open scoped Pointwise
 
 theorem exists_credit (hB : ∀ x, 0 ≤ B x) : ∃ m, Credit B m := by
-  let s := {m | Admissible B m}
-  have chain (c) (sub : c ⊆ s) (ord : IsChain (· ≤ ·) c) (m₀) (h₀ : m₀ ∈ c)
-      : ∃ u ∈ s, ∀ v ∈ c, v ≤ u := by
-    let P (x : R) (t) := ∃ m ∈ c, t = m x
-    obtain ⟨u, h, g⟩ :=
-      envelope (B := B) P
-        (fun x => ⟨_, (sub h₀).nonneg x, m₀, h₀, rfl⟩)
-        (by rintro x _ ⟨m, hm, rfl⟩; exact (sub hm).le x)
-        (by
-          rintro x y _ _ ⟨m, hm, rfl⟩ ⟨m', hm', rfl⟩
-          obtain ⟨k, hk, h, j⟩ := ord.directedOn _ hm _ hm'
-          exact ⟨_, (add_le_add (h x) (j y)).trans ((sub hk).add x y), k, hk, rfl⟩)
-    exact ⟨u, h, fun m hm _ => g ⟨m, hm, rfl⟩⟩
-  obtain ⟨m, _, h⟩ := zorn_le_nonempty₀ s chain (fun _ => 0) ⟨fun _ => le_rfl, hB, by simp⟩
-  exact ⟨m, of_maximal h⟩
+  let bad := {z : R × ℝ | B z.1 < z.2}
+  let base : AddSubmonoid (R × ℝ) := AddSubmonoid.prod ⊤ ⊥
+  have start : Separation.Avoids bad base := by
+    intro z hz
+    have hz0 : z.2 = 0 := AddSubmonoid.mem_bot.mp (AddSubmonoid.mem_prod.mp hz).2
+    exact (hz0.trans_le (hB z.1)).not_gt
+  obtain ⟨P, le, maxP⟩ := Separation.extend start
+  have zero (x : R) : (x, 0) ∈ P := le (by simp [base, AddSubmonoid.mem_prod])
+  let E (x : R) := {t : ℝ | (x, t) ∈ P}
+  let m (x : R) := sSup (E x)
+  have ne (x) : (E x).Nonempty := ⟨0, zero x⟩
+  have ceiling (x) (t) (ht : t ∈ E x) : t ≤ B x := le_of_not_gt (maxP.1 (x, t) ht)
+  have bd (x) : BddAbove (E x) := ⟨B x, fun t => ceiling x t⟩
+  have earn {x t} (h : (x, t) ∈ P) : t ≤ m x := le_csSup (bd x) h
+  refine ⟨m, ⟨fun x => earn (zero x), fun x => csSup_le (ne x) (ceiling x), ?_⟩, ?_⟩
+  · intro x y
+    unfold m
+    rw [← csSup_add (ne x) (bd x) (ne y) (bd y)]
+    refine csSup_le_csSup (bd _) ((ne x).add (ne y)) ?_
+    rintro _ ⟨t, ht, u, hu, rfl⟩
+    exact P.add_mem (show (x, t) ∈ P from ht) (show (y, u) ∈ P from hu)
+  · intro x ε hε
+    -- An earning above the supremum must exceed the ceiling in some block and context.
+    have outside : (x, m x + ε) ∉ P := fun h => (lt_add_of_pos_right _ hε).not_ge (earn h)
+    obtain ⟨n, hn, ⟨y, t⟩, hy, over⟩ := Separation.witness maxP outside
+    change B (n • x + y) < n • (m x + ε) + t at over
+    rw [nsmul_eq_mul] at over
+    exact ⟨n, y, hn, over.trans_le (add_le_add le_rfl (earn hy))⟩
 
 theorem nsmul (h : Credit B m) (x : R) (n : ℕ) : n * m x ≤ m (n • x) := by
   induction n with
