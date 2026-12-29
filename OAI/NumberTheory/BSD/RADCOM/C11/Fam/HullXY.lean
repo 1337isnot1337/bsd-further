@@ -11,16 +11,12 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Affine
 Over the actor ring consider elliptic points. Whether such a point is
 finite is reflected under passing to a larger actor ring (with the
 same action on the smaller ring and both actions reflecting units).
-Consequently, among finite points, having coordinates in the smaller
-actor ring persists under linear combinations that are finite.
 
-This also applies with membership in an inverse-closed subring
-containing scalars. Indeed this is itself an actor hull.
-
-We apply this to construct splitters: in unimodularly complementary
-directions the edge algebras (on the corresponding coordinates) generate
-the full actor algebra up to inverses. This bypasses explicit chart
-changes along the Euclidean algorithm.
+We apply this to construct splitters. Each edge map factors through
+the common hull of the two sets of edge units. For unimodularly
+complementary directions, integer combinations of the two projected
+points recover the original points over that hull. Only the original
+points need to be finite for this generation argument.
 -/
 
 public section
@@ -108,16 +104,17 @@ theorem Strong.subhull (h : r.Strong) (s : Set r.A)
     obtain ⟨y, e⟩ := hb.mem ⟨x, hx, rfl⟩
     exact ⟨y, h.inj ((hφ _).trans e)⟩
 
-theorem Strong.fromInv_linear
-    (h : r.Strong)
-    {s : Set r.A} (hs : r.HasScalars s)
-    {p q t : Spec KB r.A ⟶ M}
-    (hp : FiniteXY p) (hq : FiniteXY q) (up : FromInv s (xcoord p) ∧ FromInv s (ycoord p))
-    (uq : FromInv s (xcoord q) ∧ FromInv s (ycoord q))
-    (m n : ℤ) (e : m • p + n • q = t)
-    (ht : FiniteXY t)
+omit [C.Tower KB ℂ] [C.Length] [C.Ranked] in
+/-- A finite point defined over the hull has both coordinates in the generated subring
+when that subring contains the complex scalars. -/
+theorem Strong.fromInv_of_lift
+    (h : r.Strong) {s : Set r.A} (hs : r.HasScalars s)
+    {b : Actor W} (hb : b.Hull (r.act '' s))
+    {φ : b.A →ₐ[KB] r.A} (hφ : ∀ x, r.act (φ x) = b.act x)
+    (refl : ∀ x, IsUnit (φ x) → IsUnit x)
+    {t : Spec KB r.A ⟶ M} (ht : FiniteXY t)
+    (lift : ∃ p, Spec.map φ ≫ p = t)
     : FromInv s (xcoord t) ∧ FromInv s (ycoord t) := by
-  obtain ⟨b, hb, φ, hφ, inj, refl, mem⟩ := h.subhull s
   have gen (x : b.A) : FromInv s (φ x) := by
     have sub
         : ∀ y ∈ r.act '' s ∪ Set.range (algebraMap ℂ W.End), ∃ z, FromInv s z ∧ r.act z = y := by
@@ -126,10 +123,7 @@ theorem Strong.fromInv_linear
       · exact hs _
     obtain ⟨z, g, hz⟩ := (hb.fromInv x).lift r.act h.refl sub
     rwa [h.inj ((hφ x).trans hz.symm)]
-  obtain ⟨p, rfl⟩ := hp.lift φ inj (up.1.mem_range φ refl mem) (up.2.mem_range φ refl mem)
-  obtain ⟨q, rfl⟩ := hq.lift φ inj (uq.1.mem_range φ refl mem) (uq.2.mem_range φ refl mem)
-  rw [← Hom.comp_zsmul, ← Hom.comp_zsmul, ← Hom.comp_add] at e
-  subst t
+  obtain ⟨p, rfl⟩ := lift
   have g := ht.of_map b.ff φ refl
   rw [g.map_x, g.map_y]
   exact ⟨gen _, gen _⟩
@@ -205,14 +199,22 @@ private theorem edge_scalars (h : (P.edge e).actor.Strong) {s} (sub : e.units �
   exact ⟨_, edge_units h sub a, e⟩
 
 omit [C.Tower KB ℂ] in
-private theorem edge_u_xy
-    (h : (P.edge e).actor.Strong)
-    {s} (sub : e.units ⊆ s)
-    (f : Y ⟶ M) (fin : FiniteXY ((P.y ≫ π) ≫ f))
-    : FromInv s (xcoord ((P.y ≫ π) ≫ f)) ∧ FromInv s (ycoord ((P.y ≫ π) ≫ f)) := by
-  have g := edge_finite h f fin
-  rw [← e.map.compat, Category.assoc, g.map_x, g.map_y]
-  exact ⟨edge_units h sub _, edge_units h sub _⟩
+/-- Each edge element is a difference of units, so the entire edge map
+factors through any actor hull containing the images of those units. -/
+private theorem lift_edge
+    (hp : P.actor.Strong) (he : (P.edge e).actor.Strong)
+    {s : Set P.A} (sub : e.units ⊆ s)
+    {b : Actor W} (hb : b.Hull (P.act '' s))
+    {φ : b.A →ₐ[KB] P.A} (hφ : ∀ x, P.act (φ x) = b.act x) :
+    ∃ p, Spec.map φ ≫ p = P.y ≫ π := by
+  obtain ⟨ψ, hψ⟩ := hb.toStrong.lift (P.edge e).act fun x =>
+    ((edge_units he sub x).map P.act).mem_range b.act hb.refl hb.mem
+  have fac : φ.comp ψ = e.map.φ :=
+    AlgHom.ext fun x => hp.inj ((hφ _).trans (hψ x))
+  refine ⟨Spec.map ψ ≫ e.spot.y, ?_⟩
+  rw [← Category.assoc]
+  change Spec.map (φ.comp ψ) ≫ e.spot.y = _
+  rw [fac, e.map.compat]
 
 end
 
@@ -238,18 +240,22 @@ variable {I : Type} {P : Op W (mp (I × Fin 2))}
 private theorem gen_pick
     (h : P.Minimal)
     (u v : I → Fin 2 → ℤ) (hd : ∀ i, IsUnit (u i 0 * v i 1 - u i 1 * v i 0))
-    (fu : ∀ i, FiniteXY ((P.y ≫ pick u) ≫ axis i)) (fv : ∀ i, FiniteXY ((P.y ≫ pick v) ≫ axis i))
     (e : P.Edge (pick u)) (f : P.Edge (pick v))
     (he : (P.edge e).actor.Strong) (hf : (P.edge f).actor.Strong)
     : GenInv (e.units ∪ f.units) := by
   let s := e.units ∪ f.units
   have hs : P.actor.HasScalars s := edge_scalars he Set.subset_union_left
+  obtain ⟨b, hb, φ, hφ, _, refl, _⟩ := h.strong.subhull s
+  obtain ⟨p, hp⟩ := lift_edge h.strong he Set.subset_union_left hb hφ
+  obtain ⟨q, hq⟩ := lift_edge h.strong hf Set.subset_union_right hb hφ
   have xy (k : I × Fin 2)
       : FromInv s (xcoord (P.y ≫ axis k)) ∧ FromInv s (ycoord (P.y ≫ axis k)) := by
     obtain ⟨i, j⟩ := k
     obtain ⟨m, n, hm⟩ := combo (u i) (v i) (hd i) (fun l => P.y ≫ axis (i, l)) j
-    refine h.strong.fromInv_linear hs (fu i) (fv i) (edge_u_xy he Set.subset_union_left _ (fu i))
-      (edge_u_xy hf Set.subset_union_right _ (fv i)) m n ?_ (h.finite _)
+    apply h.strong.fromInv_of_lift hs hb hφ refl (h.finite (i, j))
+    refine ⟨m • (p ≫ axis i) + n • (q ≫ axis i), ?_⟩
+    change m • ((Spec.map φ ≫ p) ≫ axis i) + n • ((Spec.map φ ≫ q) ≫ axis i) = _
+    rw [hp, hq]
     simp only [Category.assoc, pick_axis, Hom.comp_add, Hom.comp_zsmul]
     exact hm
   refine h.hull.gen s ?_ hs
@@ -263,28 +269,17 @@ theorem Minimal.splitter
       (∀ i, IsCoprime (u i 0) (u i 1)) → ∀ i, FiniteXY ((P.y ≫ pick u) ≫ axis i))
     : ∃ s : P.Splitter, ∀ u : I → Fin 2 → ℤ,
       (∀ i, IsCoprime (u i 0) (u i 1)) → (P.edge (s.edge u)).Minimal := by
-  have (u : I → Fin 2 → ℤ)
-      : ∃ e : P.Edge (pick u), (∀ i, IsCoprime (u i 0) (u i 1)) → (P.edge e).Minimal := by
+  have (u : I → Fin 2 → ℤ) :
+      ∃ e : P.Edge (pick u), (P.edge e).actor.Strong ∧
+        ((∀ i, IsCoprime (u i 0) (u i 1)) → (P.edge e).Minimal) := by
     by_cases g : ∀ i, IsCoprime (u i 0) (u i 1)
     · obtain ⟨e, he⟩ := P.minimal_edge h.strong _ (fin u g)
-      exact ⟨e, fun _ => he⟩
-    · exact ⟨P.selfEdge _, fun k => (g k).elim⟩
-  choose e he using this
-  refine ⟨⟨e, ?_⟩, he⟩
+      exact ⟨e, he.strong, fun _ => he⟩
+    · exact ⟨P.selfEdge _, h.strong, fun k => (g k).elim⟩
+  choose e strong minimal using this
+  refine ⟨⟨e, ?_⟩, minimal⟩
   intro u v hd
-  have ju i : IsCoprime (u i 0) (u i 1) := by
-    let k : ℤ := ↑((hd i).unit⁻¹)
-    refine ⟨k * v i 1, -k * v i 0, ?_⟩
-    convert (hd i).unit.inv_mul using 1
-    simp only [IsUnit.unit_spec, k]
-    ring
-  have jv i : IsCoprime (v i 0) (v i 1) := by
-    let k : ℤ := ↑((hd i).unit⁻¹)
-    refine ⟨-k * u i 1, k * u i 0, ?_⟩
-    convert (hd i).unit.inv_mul using 1
-    simp only [IsUnit.unit_spec, k]
-    ring
-  exact gen_pick h u v hd (fin u ju) (fin v jv) _ _ (he u ju).strong (he v jv).strong
+  exact gen_pick h u v hd _ _ (strong u) (strong v)
 
 omit [C.Tower KB ℂ] [C.Length] [C.Ranked] in
 theorem edge_act_xy
