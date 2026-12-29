@@ -48,58 +48,66 @@ lemma ker_tail (t : ℝ) : (∫ x, ker f x t ∂μ) = f t * tail μ t := by
     integral_indicator_const _ measurableSet_Ici, integral_const, smul_eq_mul, smul_eq_mul, tail]
   split <;> ring
 
-/-- Layer identity by Fubini; the sign condition gives integrability. -/
-lemma integral (hf : Continuous f)
-    (hsign : ∀ x, 0 ≤ ker f x ∨ ker f x ≤ 0)
-    {F : ℝ → ℝ} (he : ∀ x, (∫ t in (0 : ℝ)..x, f t) = F x) (hF : Integrable F μ) :
-    Integrable (fun t => f t * tail μ t) ∧
-    (∫ t, f t * tail μ t) = ∫ x, F x ∂μ := by
-  have ex (x : ℝ) := (ker_integral hf x).2.trans (he x)
-  have hn (x : ℝ) : (∫ t, ‖ker f x t‖) = ‖F x‖ := by
+/-- Integrate the oriented layers of a random interval. Each sample may have
+its own integrand. Constant sign along that interval makes the absolute integral
+equal to the norm of the prescribed primitive. -/
+lemma integral_ker {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [SFinite ν]
+    {x : Ω → ℝ} {g : Ω → ℝ → ℝ} {F : Ω → ℝ}
+    (hx : Measurable x) (hg : Measurable (Function.uncurry g)) (hc : ∀ ω, Continuous (g ω))
+    (hsign : ∀ ω, 0 ≤ ker (g ω) (x ω) ∨ ker (g ω) (x ω) ≤ 0)
+    (he : ∀ ω, (∫ t in (0 : ℝ)..x ω, g ω t) = F ω) (hF : Integrable F ν) :
+    Integrable (fun t => ∫ ω, ker (g ω) (x ω) t ∂ν) ∧
+    (∫ t, ∫ ω, ker (g ω) (x ω) t ∂ν) = ∫ ω, F ω ∂ν := by
+  let K ω := ker (g ω) (x ω)
+  have ex (ω) : (∫ t, K ω t) = F ω := (ker_integral (hc ω) _).2.trans (he ω)
+  have hn (ω) : (∫ t, ‖K ω t‖) = ‖F ω‖ := by
     rw [← ex]
     simp only [Real.norm_eq_abs]
-    rcases hsign x with h | h
-    · simp only [show ∀ t, |ker f x t| = ker f x t from fun t => abs_of_nonneg (h t),
+    have h : 0 ≤ K ω ∨ K ω ≤ 0 := hsign ω
+    rcases h with h | h
+    · simp only [show ∀ t, |K ω t| = K ω t from fun t => abs_of_nonneg (h t),
         abs_of_nonneg (integral_nonneg h)]
-    · simp only [show ∀ t, |ker f x t| = -ker f x t from fun t => abs_of_nonpos (h t),
+    · simp only [show ∀ t, |K ω t| = -K ω t from fun t => abs_of_nonpos (h t),
         abs_of_nonpos (integral_nonpos h), integral_neg]
-  have hp : Integrable (Function.uncurry (ker f)) (μ.prod volume) := by
+  have hp : Integrable (Function.uncurry K) (ν.prod volume) := by
     rw [integrable_prod_iff]
-    · exact ⟨.of_forall fun x => (ker_integral hf x).1,
+    · exact ⟨.of_forall fun ω => (ker_integral (hc ω) (x ω)).1,
         by simpa only [Function.uncurry, hn] using hF.norm⟩
     · apply Measurable.aestronglyMeasurable
-      exact (.sub (.ite (measurableSet_le measurable_snd measurable_fst)
-          (hf.measurable.comp measurable_snd) measurable_const)
-        (.ite (measurableSet_le measurable_snd measurable_const)
-          (hf.measurable.comp measurable_snd) measurable_const))
-  simp only [← ker_tail, ← integral_integral_swap hp, ex]
-  exact ⟨hp.integral_prod_right, trivial⟩
+      exact Measurable.sub (.ite (measurableSet_le measurable_snd (hx.comp measurable_fst))
+        hg measurable_const) (.ite (measurableSet_le measurable_snd measurable_const)
+        hg measurable_const)
+  exact ⟨hp.integral_prod_right,
+    (integral_integral_swap hp).symm.trans (integral_congr_ae (.of_forall ex))⟩
+
+lemma ker_const_sign (x y : ℝ) :
+    0 ≤ ker (fun _ => y) x ∨ ker (fun _ => y) x ≤ 0 := by
+  by_cases h : 0 ≤ x ↔ 0 ≤ y
+  · left; intro t; change (0 : ℝ) ≤ _; unfold ker; grind
+  · right; intro t; change _ ≤ (0 : ℝ); unfold ker; grind
 
 lemma tail_mean (h : Integrable (fun x => x) μ) :
     Integrable (tail μ) ∧ (∫ t, tail μ t) = ∫ x, x ∂μ := by
-  have hs (x : ℝ) : 0 ≤ ker (fun _ => 1) x ∨ ker (fun _ => 1) x ≤ 0 := by
-    rcases le_total 0 x with g | g
-    · left; intro t; change (0 : ℝ) ≤ _; unfold ker; grind
-    · right; intro t; change _ ≤ (0 : ℝ); unfold ker; grind
-  simpa using integral continuous_const hs (fun x => by simp) h
+  simpa only [ker_tail, one_mul] using integral_ker measurable_id' (g := fun _ _ => 1)
+    measurable_const (fun _ => continuous_const) (fun x => ker_const_sign x 1) (by simp) h
 
 lemma tail_square (h : Integrable (fun x => x ^ 2) μ) :
     Integrable (fun t => (2 * t) * tail μ t) ∧
     (∫ t, (2 * t) * tail μ t) = ∫ x, x ^ 2 ∂μ := by
-  refine integral (by fun_prop) (fun x => Or.inl ?_) (fun x => ?_) h
+  simp only [← ker_tail]
+  refine integral_ker measurable_id' (g := fun _ t => 2 * t) (measurable_const.mul measurable_snd)
+    (fun _ => by fun_prop) (fun x => Or.inl ?_) (fun x => ?_) h
   · intro t
     change (0 : ℝ) ≤ _; unfold ker; grind
   · rw [intervalIntegral.integral_const_mul, integral_id]; ring
 
 lemma tail_both (h : Integrable (fun x => x) μ) (k : Integrable (fun x => x ^ 2) μ) :
     Integrable (fun t => (1 + |t|) * tail μ t) := by
-  have hi : Integrable (fun t => |t| * tail μ t) := by
-    refine (tail_square k).1.mono
-      (continuous_abs.aestronglyMeasurable.mul (tail_mean h).1.1) (.of_forall fun t => ?_)
-    simp only [Real.norm_eq_abs, abs_mul, abs_abs, show |(2 : ℝ)| = 2 from by norm_num]
-    exact mul_le_mul_of_nonneg_right (by linarith [abs_nonneg t]) (abs_nonneg _)
   simp only [add_mul, one_mul]
-  exact (tail_mean h).1.add hi
+  refine (tail_mean h).1.add ((tail_square k).1.mono
+    (continuous_abs.aestronglyMeasurable.mul (tail_mean h).1.1) (.of_forall fun t => ?_))
+  simp only [Real.norm_eq_abs, abs_mul, abs_abs, show |(2 : ℝ)| = 2 from by norm_num]
+  exact mul_le_mul_of_nonneg_right (by linarith [abs_nonneg t]) (abs_nonneg _)
 
 lemma tail_left (μ : Measure ℝ) [IsFiniteMeasure μ] (t : ℝ) :
     ContinuousWithinAt (fun s => μ.real (Ici s)) (Iic t) t := by

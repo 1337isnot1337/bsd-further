@@ -27,28 +27,10 @@ private lemma layer_pair_eq (x y : X) :
   obtain ⟨μ, h⟩ := d.law zero_le_one
   have := h.finite
   let K (ω : X → ℝ) := Layers.ker (fun _ => ω y) (ω x)
-  have k (ω : X → ℝ) := Layers.ker_integral (continuous_const (y := ω y)) (ω x)
-  have i ω : (∫ t, K ω t) = ω x * ω y := by simpa using (k ω).2
-  have n ω : (∫ t, ‖K ω t‖) = |ω x * ω y| := by
-    -- The norm forgets the orientation of the interval from zero to ω x.
-    have e t : ‖K ω t‖ = (uIoc 0 (ω x)).indicator (fun _ => |ω y|) t := by
-      classical
-      simp only [K, Layers.ker, indicator_apply, mem_uIoc, Real.norm_eq_abs]
-      grind
-    simp only [e]
-    rw [integral_indicator_const _ measurableSet_uIoc, measureReal_def, Real.volume_uIoc]
-    simp [abs_mul]
-  -- Fubini.
-  have im {w} (hw : w ∈ S) : Integrable (fun ω => ω w * ω y) μ :=
-    (h.lp hw).integrable_mul (h.lp hy)
-  have j : Integrable (Function.uncurry K) (μ.prod volume) := by
-    rw [integrable_prod_iff]
-    · refine ⟨.of_forall fun ω => (k ω).1, ?_⟩
-      simpa only [Function.uncurry, n] using (im hx).abs
-    · apply Measurable.aestronglyMeasurable
-      unfold Function.uncurry K Layers.ker
-      apply Measurable.sub <;> apply Measurable.ite
-      all_goals first | (apply measurableSet_le <;> fun_prop) | fun_prop
+  have j := Layers.integral_ker (ν := μ) (x := fun ω => ω x) (g := fun ω _ => ω y)
+    (measurable_pi_apply x) ((measurable_pi_apply y).comp measurable_fst) (fun _ => continuous_const)
+    (fun ω => Layers.ker_const_sign (ω x) (ω y)) (fun ω => by simp) (h.integrable_mul hx hy)
+  erw [h.integral_mul hx hy, one_mul] at j
   have u t : layer (fun U => pair (ind U) y) x t = ∫ ω, K ω t ∂μ := by
     have a := d.cut_mem hx t
     have b := d.anchor_mem 1
@@ -56,7 +38,7 @@ private lemma layer_pair_eq (x y : X) :
     rw [layer, ind_top, ← one_mul (pair (ind _) y), ← one_mul (pair (anchor 1) y),
       ← h.integral_mul a hy, ← h.integral_mul b hy]
     split
-    · rw [← integral_sub (im a) (im b)]
+    · rw [← integral_sub (h.integrable_mul a hy) (h.integrable_mul b hy)]
       apply integral_congr_ae
       filter_upwards [s, h.ae_ind a, h.ae_anchor 1] with ω
       unfold K Layers.ker; grind
@@ -65,8 +47,7 @@ private lemma layer_pair_eq (x y : X) :
       filter_upwards [s, h.ae_ind a] with ω
       unfold K Layers.ker; grind
   rw [funext u]
-  exact ⟨j.integral_prod_right,
-    by simp_rw [← integral_integral_swap j, i, h.integral_mul hx hy, one_mul]⟩
+  exact j
 
 /-- A flag belongs to the flat as soon as all its cut indicators do.
 Pairing with each layer is additive on the flat. Integrate those equalities
