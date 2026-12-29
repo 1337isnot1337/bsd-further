@@ -45,11 +45,6 @@ theorem compare (hf : f :ₒ A ⟶ B) (i : f.Iso) (e : W.η.arr f = (W.η.ob A).
   obtain ⟨rfl,rfl⟩ := hf
   exact Strict.compare i e sq
 
-theorem compare_ob (hf : f :ₒ A ⟶ B) (i : f.Iso) (e : W.η.arr f = (W.η.ob A).id)
-    (sq : ¬ W.Bundle A → f ⊚ W.roof A = W.roof B) :
-    A = B := by
-  rw [← hf.tgt, W.compare hf i e sq, Ob.tgt_id]
-
 theorem roof_mul (h : ¬ W.Bundle (A * B)) :
     W.roof (A * B) = W.roof A * W.roof B := Strict.roof_mul h
 
