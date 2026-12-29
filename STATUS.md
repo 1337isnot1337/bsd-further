@@ -148,6 +148,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 24488374 | 13,294 | 1,756,447 | 67,664,317 | 332,521 (15.92%) |
 | Main, 6d8b2c80 | 13,285 | 1,754,958 | 67,610,468 | 334,010 (15.99%) |
 | Main, c0c20290 | 13,285 | 1,754,923 | 67,609,953 | 334,045 (15.99%) |
+| Main, f99e24a0 | 13,285 | 1,754,894 | 67,609,050 | 334,074 (15.99%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1334,6 +1335,16 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 * <https://github.com/1337isnot1337/bsd-further/pull/1273> Proved tensor multiplication on representatives and used monotonicity for restriction. One normalized label identity gives both the label price and its width.
 * <https://github.com/1337isnot1337/bsd-further/pull/1274> Lifted the identity locally to the graph and descended the second projection along a cover. The same lifting lemma proves the weak pullback property. The inverse image of the bottom cut gives preservation of monomorphisms.
 
+### 2 pull requests merged through f99e24a0
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1276> Lifted representatives directly from the residue fields. Each new color doubles the exponent of the modulus. Choosing a sign in each residue field and lifting by the Chinese remainder theorem gives two units with the required sum. OpenAI Codex and Cinna Davis simplified the contradiction in the case where the residue differs from one.
+
+#### OpenAI Codex and Cinna Davis (1337isnot1337)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1277> Kept the Galois hypothesis on the formula for the volume of the lock. The slit bounds use the local box estimates from <https://github.com/1337isnot1337/bsd-further/pull/1242> without that hypothesis.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1349,6 +1360,12 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### f99e24a0
+
+The two proof changes since the previous measurement removed 29 lines. The closure check reached all 13,285 tracked proof modules. Focused Lean builds covered the five edited modules, all four direct callers outside that set and two more downstream callers. Each build used matching project sources and imports, including the cached dependencies. The 17 declarations checked used only `propext`, `Classical.choice` and `Quot.sound`.
+
+The last complete check of the weak BSD statement and its axioms covered the earlier proof tree at <https://github.com/1337isnot1337/bsd-further/pull/1228>. The full proof and the independent comparison remain unverified at this revision.
 
 ### c0c20290
 
