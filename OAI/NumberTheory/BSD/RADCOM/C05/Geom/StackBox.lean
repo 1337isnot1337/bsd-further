@@ -68,11 +68,4 @@ theorem atCut_boxFlag (t : ℝ) : (s.boxFlag x).atCut t = s.box fun i => (x i).a
   rw [boxFlag_eq_push, atCut_pushF s.embed_ungrade.toPush, WProd.cut_join]
   rfl
 
-theorem boxFlag_dil (a : ℝ) : s.boxFlag (fun i => dil a (x i)) = dil a (s.boxFlag x) := by
-  let := Fintype.ofFinite ι
-  rw [s.boxFlag_eq_push x, ← s.embed_ungrade.toPush.pushF_dil, pushF_ungrade]
-  congr 1
-  funext
-  simp
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Stack
