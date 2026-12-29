@@ -37,13 +37,10 @@ theorem symm_pow {X} {N : ℕ} {s} (e : X ^ N = scalar s) {i} (hi : i ≤ N)
 variable [CommRing R]
 
 theorem upper_total : ∑ x : k q, f (upper x) = q.val * f (u q) + (f 1 - f (u q)) := by
-  classical
-  have e x : f (upper x) = f (u q) + if x = 0 then f 1 - f (u q) else 0 := by
-    split
-    · next hx => rw [hx, upper_zero]; ring
-    · next hx => rw [h.conj (u_conj hx), add_zero]
-  rw [sum_congr rfl (fun x _ => e x)]
-  simp [sum_add_distrib]
+  rw [sum_zero_units, upper_zero]
+  simp_rw [fun t : (k q)ˣ => h.conj (u_conj t.ne_zero)]
+  rw [sum_const, card_univ, card_units, nsmul_eq_mul, cast_n]
+  ring
 
 variable (S : Strings q)
 
@@ -100,14 +97,6 @@ theorem total_raw
   change ∑ p : Big q, f (below p.1 p.2.1 p.2.2) = _
   simp_rw [Fintype.sum_prod_type,k,sum_const,card_univ,card_units,card_k,nsmul_eq_mul,← mul_sum]
 
-omit h [CommRing R] in
-theorem card_formula (S : Strings q) : Nat.card (G q) = q.val * m q * (n q) ^ 2 := by
-  rw [Nat.card_eq_fintype_card, ← Fintype.card_congr (Equiv.ofBijective _ S.cover_bij)]
-  simp only [Fintype.card_sum, Big, Little, Key, Fintype.card_prod, Fintype.card_fin, card_k,
-    card_units]
-  unfold m
-  ring
-
 end Central
 
 /-- The class averaging formula for a center-invariant class function. -/
@@ -115,7 +104,7 @@ theorem Central.weyl [Field R] [CharZero R] {f : G q → R} (h : Central f) (S :
     : 2 * ((Nat.card (G q) : R)⁻¹ * ∑ X : G q, f X)
       = (n q : R)⁻¹ * ∑ i ∈ range (n q), f (S.D ^ i) + (m q : R)⁻¹ * ∑ i ∈ range (m q), f (S.B ^ i)
         + (2 * (q.val : R)⁻¹) * (f (u q) - f 1) := by
-  rw [h.total_raw S, Central.card_formula S]
+  rw [h.total_raw S, card_G]
   have a := h.companion_total S
   push_cast
   have on : (n q : R) ≠ 0 := NeZero.ne _

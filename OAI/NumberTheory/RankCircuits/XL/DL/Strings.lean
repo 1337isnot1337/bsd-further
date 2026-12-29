@@ -50,6 +50,12 @@ variable {q}
 
 def Strings.D (S : Strings q) : G q := diagA S.a
 
+/-- Split a sum over the prime field into zero and the units. -/
+theorem sum_zero_units {A : Type*} [AddCommMonoid A] (f : k q → A) :
+    ∑ x, f x = f 0 + ∑ t : (k q)ˣ, f t := by
+  rw [Fintype.sum_eq_add_sum_subtype_ne f 0]
+  exact congrArg (f 0 + ·) (unitsEquivNeZero.sum_comp (fun x => f x.val)).symm
+
 theorem unit_pow (x : (k q)ˣ) : x ^ n q = 1 := by rw [← card_units]; exact pow_card_eq_one
 
 theorem Strings.D_pow (S : Strings q) : S.D ^ n q = 1 := by rw [D, ← map_pow, unit_pow, map_one]

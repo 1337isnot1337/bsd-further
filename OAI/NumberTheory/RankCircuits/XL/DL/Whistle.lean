@@ -62,15 +62,7 @@ theorem upSum_whistle : upSum r * whistle r = 0 := by
 
 private theorem sum_units {A : Type*} [AddCommMonoid A] (f : k q → A) (h : f 0 = 0)
     : ∑ t : (k q)ˣ, f t = ∑ t, f t := by
-  calc
-    _ = ∑ t ∈ univ.image (Units.val : (k q)ˣ → k q), f t :=
-      (sum_image (fun _ _ _ _ e => Units.ext e)).symm
-    _ = _ := by
-      apply sum_subset (subset_univ _)
-      intro x _ z
-      by_cases k : x = 0
-      · rw [k, h]
-      · exact False.elim (z (mem_image.mpr ⟨Units.mk0 x k, mem_univ _, rfl⟩))
+  rw [sum_zero_units f, h, zero_add]
 
 theorem whistle_sq : whistle r * whistle r = (q.val : R) • whistle r := by
   nth_rw 1 [whistle_expand]
