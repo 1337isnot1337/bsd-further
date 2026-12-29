@@ -58,9 +58,6 @@ lemma actRow (d : Slots) (g : d.GLQ) : RowMap (H.act (i := i) d g) :=
 lemma apRow (k : Slots) : RowMap (H.ap (i := i) (d := d) k) :=
   (H.permRow _).comp (H.repRow _)
 
-lemma crossRow (i : Slots) : RowMap (H.cross (d := d) i) :=
-  (H.permRow _).comp (H.repRow _)
-
 lemma flipRow : RowMap (H.flip (k := k) (d := d) (i := i)) :=
   H.permRow _
 
@@ -146,12 +143,6 @@ lemma dp (hx : H.Passive x) (k g) : H.dp k d i g x = 0 := by
   rw [dp_eq, (hx.ap k).act, dist_self]
 
 end Passive
-
-lemma ap_cross (k i : Slots) (x : H.Pt d) :
-    H.ap k (H.cross i x) = H.cross i (H.rep k x) := by
-  apply ((((H.faces _).rep i).perm _).rep k |>.perm _).ext
-    (((H.faces _).rep k).rep i |>.perm _)
-  exact fun _ _ => forall_comm
 
 lemma act_cross (i : Slots) (g : d.GLQ) (x : H.Pt d) :
     H.act d g (H.cross i x) = H.cross i (H.mix g x) := by
