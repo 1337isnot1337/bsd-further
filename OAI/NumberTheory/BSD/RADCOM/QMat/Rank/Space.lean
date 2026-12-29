@@ -347,17 +347,12 @@ instance (A : QMat ι κ) : FiniteDimensional ℝ A.colSpace := by
 theorem pinv_smul (x : ℝ) (A : QMat ι κ) : (x • A).pinv = x⁻¹ • A.pinv := by
   obtain rfl | hx := eq_or_ne x 0
   · simp
-  have h : (x • A) * (x⁻¹ • A.pinv) = A.colProj := by
-    rw [smul_mul, mul_smul, smul_inv_smul₀ hx]; rfl
-  have h' : (x⁻¹ • A.pinv) * (x • A) = A.rowProj := by
-    rw [smul_mul, mul_smul, inv_smul_smul₀ hx]; rfl
+  -- Reciprocal factors cancel in each of the four Moore–Penrose equations.
   apply IsPinv.pinv_eq
-  exact ⟨
-    by rw [h, mul_smul, colProj_mul],
-    by rw [h', mul_smul, rowProj_mul_pinv],
-    by rw [h, adj_colProj],
-    by rw [h', adj_rowProj]
-  ⟩
+  have h := isPinv_pinv A
+  constructor <;>
+    simp only [smul_mul, mul_smul, smul_inv_smul₀ hx, inv_smul_smul₀ hx,
+      h.aba, h.bab, h.adj_ab, h.adj_ba]
 
 theorem rowProj_smul {x : ℝ} (hx : x ≠ 0) (A : QMat ι κ) : (x • A).rowProj = A.rowProj := by
   rw [rowProj, pinv_smul, smul_mul, mul_smul, inv_smul_smul₀ hx]; rfl
