@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Area
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Real centered-tail layers
@@ -103,19 +104,9 @@ lemma tail_both (h : Integrable (fun x => x) μ) (k : Integrable (fun x => x ^ 2
 
 lemma tail_left (μ : Measure ℝ) [IsFiniteMeasure μ] (t : ℝ) :
     ContinuousWithinAt (fun s => μ.real (Ici s)) (Iic t) t := by
-  unfold ContinuousWithinAt
-  have e (s : ℝ) : μ.real (Ici s) = ∫ x, (Ici s).indicator (fun _ => (1 : ℝ)) x ∂μ := by
-    rw [integral_indicator_const _ measurableSet_Ici, smul_eq_mul, mul_one]
-  simp only [e]
-  refine tendsto_integral_filter_of_dominated_convergence (fun _ => 1)
-    (.of_forall fun s => ((integrable_const _).indicator measurableSet_Ici).1)
-    (.of_forall fun _ => .of_forall fun _ => by rw [indicator_apply]; split <;> simp)
-    (integrable_const _) (.of_forall fun x => tendsto_const_nhds.congr' ?_)
-  rcases le_or_gt t x with h | h
-  · filter_upwards [self_mem_nhdsWithin] with s hs
-    rw [indicator_of_mem (mem_Ici.mpr h), indicator_of_mem (mem_Ici.mpr ((mem_Iic.mp hs).trans h))]
-  · filter_upwards [mem_nhdsWithin_of_mem_nhds (lt_mem_nhds h)] with s hs
-    rw [indicator_of_notMem (mt mem_Ici.mp h.not_ge),
-      indicator_of_notMem (mt mem_Ici.mp (show x < s from hs).not_ge)]
+  have h : IntegrableOn (fun _ => (1 : ℝ)) (Iio t) μ := (integrable_const _).integrableOn
+  simp_rw [← compl_Iio, measureReal_compl measurableSet_Iio]
+  exact continuousWithinAt_const.sub (by
+    simpa only [setIntegral_const, smul_eq_mul, mul_one] using h.continuousWithinAt_Iic_primitive_Iio)
 
 end OAI.NumberTheory.HeckeWeil.AR.Layers
