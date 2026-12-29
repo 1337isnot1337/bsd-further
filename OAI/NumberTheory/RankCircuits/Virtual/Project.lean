@@ -72,36 +72,24 @@ lemma exists_projects (h : IsCell U) : ∃ p, Projects R U p := by
   | @cut U h x b hx hb ih =>
     obtain ⟨p,hp⟩ := ih
 
-    have hp' (a) : p a ∈ R U := by simpa using hp.preserves .univ (G.all a)
     have hc : IsCut U x b := ⟨h,hx,hb⟩
-    choose l hl hr₀ using fun a => G.split hc (hp' a)
-    choose r hr he using hr₀
-    have unique a y (hy : y ∈ R (U ∩ half x b))
-        z (hz : z ∈ R (U ∩ half (-x) (-b))) (e : y + z = p a) : l a = y := by
-      refine sub_eq_zero.mp (G.disj hc (Submodule.sub_mem _ (hl a) hy) ?_)
-      rw [sub_eq_sub_iff_add_eq_add.mpr ((he a).trans (by rw [← e,add_comm y z]))]
-      exact Submodule.sub_mem _ hz (hr a)
-    let q : A →ₗ[L] A := {
-      toFun := l
-      map_add' a c :=
-        unique _ _ (Submodule.add_mem _ (hl a) (hl c))
-          _ (Submodule.add_mem _ (hr a) (hr c))
-          (by rw [add_add_add_comm,he,he,map_add])
-      map_smul' k a :=
-        unique _ _ (Submodule.smul_mem _ k (hl a))
-          _ (Submodule.smul_mem _ k (hr a))
-          (by rw [RingHom.id_apply,← smul_add,he,map_smul])
-    }
-    refine ⟨q, ?_, ?_⟩
-    · exact fun ha => unique _ _ ha 0 (Submodule.zero_mem _)
-        (by rw [hp.fixes (G.mono inter_subset_left ha), add_zero])
-
+    -- Project along any complement containing the opposite side of the cut.
+    have hd : Disjoint (R (U ∩ half x b)) (R (U ∩ half (-x) (-b))) :=
+      Submodule.disjoint_def.mpr fun _ hl hr => G.disj hc hl hr
+    obtain ⟨W, hW, hcomp⟩ := hd.symm.exists_isCompl
+    let q := (R (U ∩ half x b)).projection W hcomp.symm
+    refine ⟨q.comp p, ?_, ?_⟩
+    · intro a ha
+      rw [LinearMap.comp_apply, hp.fixes (G.mono inter_subset_left ha)]
+      exact Submodule.projection_apply_of_mem_left _ ha
     · intro V hV a ha
       have hc' : IsCut (V ∩ U) x b := ⟨hV.inter h,hx,fun hz => hb hz.2⟩
       obtain ⟨y,hy,z,hz,eq⟩ := G.split hc' (hp.preserves hV ha)
       rw [inter_assoc] at hy hz
-      change l a ∈ _
-      rw [unique a y (G.mono inter_subset_right hy) z (G.mono inter_subset_right hz) eq]
+      rw [LinearMap.comp_apply, ← eq, map_add,
+        show q y = y from Submodule.projection_apply_of_mem_left _ (G.mono inter_subset_right hy),
+        show q z = 0 from Submodule.projection_apply_of_mem_right _ (hW (G.mono inter_subset_right hz)),
+        add_zero]
       exact hy
 
 def e (U : Set E) : A →ₗ[L] A := if h : IsCell U then (G.exists_projects h).choose else 0
