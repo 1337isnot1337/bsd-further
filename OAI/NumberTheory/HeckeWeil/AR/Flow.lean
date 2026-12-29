@@ -21,6 +21,18 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Filter
 open scoped Topology unitInterval
 
+/-- A bounded monotone observable at positive times has a limit at infinity.
+Use the order dual for decreasing observables. -/
+lemma exists_limit_of_mono_pos {α : Type*} [ConditionallyCompleteLinearOrder α]
+    [TopologicalSpace α] [OrderTopology α] {f : ℝ → α} {b : α}
+    (hm : ∀ ⦃s t⦄, 0 < s → s ≤ t → f s ≤ f t) (hb : ∀ t, 0 < t → f t ≤ b) :
+    ∃ l, Tendsto f atTop (𝓝 l) := by
+  have hp (t : ℝ) : 0 < max t 1 := zero_lt_one.trans_le (le_max_right ..)
+  have h : Monotone (fun t => f (max t 1)) :=
+    fun s _ h => hm (hp s) (max_le_max h le_rfl)
+  refine ⟨_, (tendsto_atTop_ciSup h ⟨b, Set.forall_mem_range.mpr fun t => hb _ (hp t)⟩).congr' ?_⟩
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht using congrArg f (max_eq_left ht)
+
 /-- Ratio of times, clipped. -/
 def fraction (s t : ℝ) : I := Set.projIcc _ _ zero_le_one (s / t)
 
@@ -51,11 +63,9 @@ lemma fraction_trans {r s t : ℝ} (hs : 0 < s) (hrs : r ≤ s) (hst : s ≤ t) 
 
 lemma tendsto_fraction (s : ℝ) :
     Tendsto (fun t => (fraction s t : ℝ)) atTop (𝓝 0) := by
-  rcases le_total 0 s with hs | hs
-  · exact (tendsto_const_nhds.div_atTop tendsto_id).congr'
-      ((eventually_ge_atTop s).mono fun _ ht => (fraction_eq hs ht).symm)
-  · refine tendsto_const_nhds.congr' ((eventually_ge_atTop 0).mono fun t ht => ?_)
-    simp [fraction_nonpos hs ht]
+  have h : Continuous (fun u : ℝ => (Set.projIcc _ _ zero_le_one u : ℝ)) := by fun_prop
+  simpa [Function.comp_def, fraction, Set.projIcc_of_le_left] using
+    (h.tendsto 0).comp ((tendsto_const_nhds (x := s)).div_atTop tendsto_id)
 
 section
 variable {X : Type*} [Cat X] {p : ℝ → X} {s t : ℝ}
@@ -122,27 +132,42 @@ lemma tendsto_dist_div (x : X) :
 
 end Tits
 
-lemma tendsto_flow (x : X) (s : ℝ) :
-    Tendsto (fun t => chord x (D t) (fraction s t)) atTop (𝓝 (flow D x s)) := by
-  apply tendsto_nhds_limUnder
-  rcases le_total s 0 with hs | hs
-  · refine ⟨x, tendsto_const_nhds.congr' ?_⟩
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-    rw [fraction_nonpos hs ht, chord_zero]
-  apply cauchySeq_tendsto_of_complete
-  refine Metric.cauchySeq_iff'.mpr fun ε hε => ?_
-  obtain ⟨t, ht, he⟩ := ((eventually_gt_atTop s).and
-    (((tendsto_fraction s).mul_const (size x)).eventually_lt_const (by simpa using hε))).exists
-  refine ⟨t, fun u hu => ?_⟩
-  have hh := fraction_trans (hs.trans_lt ht) ht.le hu
-  rw [hh, ← chord_chord_tip, ← D.chord_fraction (hs.trans ht.le) hu]
-  exact (dist_chord_tip ..).trans_lt ((mul_le_mul_of_nonneg_left
-    (dist_chord_base_le ..) (fraction s t).property.1).trans_lt he)
-
-lemma flow_nonpos (x : X) (hs : s ≤ 0) : flow D x s = x := by
-  apply tendsto_nhds_unique_of_eventuallyEq (tendsto_flow D x s) tendsto_const_nhds
+lemma tendsto_radial_nonpos (o : X) (p : ℝ → X) (hs : s ≤ 0) :
+    Tendsto (fun t => chord o (p t) (fraction s t)) atTop (𝓝 o) := by
+  refine tendsto_const_nhds.congr' ?_
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   rw [fraction_nonpos hs ht, chord_zero]
+
+/-- Sublinear radial error makes the chords from a fixed base converge at each time. -/
+lemma exists_radial_limit {o : X}
+    (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ s in atTop, ∀ t, s ≤ t →
+      dist (p s) (chord o (p t) (fraction s t)) ≤ ε * s) (r : ℝ) :
+    ∃ y, Tendsto (fun t => chord o (p t) (fraction r t)) atTop (𝓝 y) := by
+  rcases le_or_gt r 0 with hr | hr
+  · exact ⟨o, tendsto_radial_nonpos o p hr⟩
+  refine cauchySeq_tendsto_of_complete (Metric.cauchySeq_iff'.mpr fun ε hε => ?_)
+  obtain ⟨s, hs, hs'⟩ := ((eventually_ge_atTop r).and (h (ε / r / 2) (by positivity))).exists
+  have hs0 := hr.trans_le hs
+  refine ⟨s, fun t ht => ?_⟩
+  rw [fraction_trans hs0 hs ht, ← chord_chord_tip, dist_comm]
+  apply (dist_chord_tip ..).trans_lt
+  apply (mul_le_mul_of_nonneg_left (hs' _ ht) (fraction r s).2.1).trans_lt
+  rw [fraction_eq hr.le hs]
+  exact lt_of_eq_of_lt (by field_simp) (half_lt_self hε)
+
+lemma IsRay.radial_error (hp : IsRay p) (o : X) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ s in atTop, ∀ t, s ≤ t → dist (p s) (AR.chord o (p t) (fraction s t)) ≤ ε * s := by
+  filter_upwards [eventually_ge_atTop (0 : ℝ), eventually_ge_atTop (dist (p 0) o / ε)] with s hs he
+  intro t ht
+  rw [← hp.chord_fraction hs ht]
+  exact (dist_chord_base_le ..).trans ((div_le_iff₀' hε).mp he)
+
+lemma tendsto_flow (x : X) (s : ℝ) :
+    Tendsto (fun t => chord x (D t) (fraction s t)) atTop (𝓝 (flow D x s)) :=
+  tendsto_nhds_limUnder (exists_radial_limit (D.isRay.radial_error x) s)
+
+lemma flow_nonpos (x : X) (hs : s ≤ 0) : flow D x s = x :=
+  tendsto_nhds_unique (tendsto_flow D x s) (tendsto_radial_nonpos x D hs)
 
 @[simp] lemma flow_time_zero (x : X) : flow D x 0 = x := flow_nonpos _ _ le_rfl
 
