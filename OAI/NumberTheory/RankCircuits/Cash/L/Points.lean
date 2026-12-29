@@ -202,39 +202,27 @@ def save (p : Point) : Make Unit := do
     return
   modify fun s => {s with map := (s.map.insert (-p.x) (s.theory.neg p)).insert p.x p, all := s.all.push p}
 
-/-- Read a sum of generator logs with positive integer coefficients as a product.
-The same tree gives the value and the proof that its logarithm is the sum. -/
-def integerProof (t : Theory) (generators : Array Nat) (start : Nat) :
-    Vec → Build (Nat × Expr)
-  | .zero => do
-    return (1, ← t.one.pf)
-  | .one key coeff => do
-    -- Generator logs are the first fresh atoms, in basis order.
-    let n := generators[Key.var key - start]!
-    let k := coeff.num.toNat
-    return (n ^ k, ← t.ap ``linkPower #[mkRawNatLit n, mkRawNatLit k])
-  | .fork _ _ _ _ u v => do
-    let (x, hx) ← integerProof t generators start u
-    let (y, hy) ← integerProof t generators start v
-    let pf ← t.ap ``linkProduct #[mkRawNatLit x, mkRawNatLit y, ← vl u, ← vl v,
-      hx, hy, rflTrue, rflTrue]
-    return (x * y, pf)
-
+/-- As we strip powers from x, accumulate a proof that log (x / rest) equals l. -/
 def integer (x : Nat) : Make Point := do
   let s ← get
   if let some r := s.nums[x]? then return r
   let mut rest := x
   let mut l : Vec := 0
+  let mut pf := s.theory.one.pf
   for n in s.gen do
     if rest == 1 then break
     spend 1
     let (y, k) := strip rest n
     if k != 0 then
-      l := l + Vec.scale k s.nums[n]!.l
+      let term := Vec.scale k s.nums[n]!.l
+      let sum := l + term
+      pf := do
+        s.theory.ap ``linkFactor #[mkRawNatLit (x / rest), mkRawNatLit n, mkRawNatLit k,
+          ← vl l, ← vl sum, ← pf, ← addOk l term, rflTrue, rflTrue]
+      l := sum
       rest := y
   if rest != 1 then throwError "lcash: internal error (not factored)"
-  let pf := integerProof s.theory s.gen s.atomStart l
-  let p ← memo ⟨.const x, l, Prod.snd <$> pf⟩
+  let p ← memo ⟨.const x, l, pf⟩
   modify fun s => { s with nums := s.nums.insert x p }
   return p
 

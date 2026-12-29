@@ -63,14 +63,6 @@ theorem pow3_eq (x n : Nat) : pow3 x n = x^n := by
   congr 1
   omega
 
-theorem log_pow (x : K) (n : Nat) : log (x ^ n) = n * log x := by
-  induction n with
-  | zero => rw [pow_zero, Law.one, Nat.cast_zero, zero_mul]
-  | succ n ih =>
-    rcases eq_or_ne x 0 with rfl | hx
-    · rw [zero_pow (Nat.succ_ne_zero n), Law.zero, mul_zero]
-    rw [pow_succ, Law.prod _ _ (pow_ne_zero n hx) hx, ih, Nat.cast_succ, add_mul, one_mul]
-
 /-- The solver represents a generator's logarithm by one atom with coefficient one.
 Raising the generator to a natural power changes only the coefficient. -/
 noncomputable def logTerm (x a : Nat) : K :=
@@ -81,15 +73,17 @@ theorem linkPower (x a : Nat) : Link (cn (pow3 x a)) (logTerm x a : K) := by
   rw [pow3_eq, ← normNat, Nat.cast_pow, log_pow, ← normNat]
   simp [leaf, val, pre, eps]
 
-/-- An addition node in the log sum represents a product of positive integers. -/
-theorem linkProduct (x y : Nat) (l m : K)
-    (hx : Link (cn x) l) (hy : Link (cn y) m)
-    (px : Nat.ble 1 x) (py : Nat.ble 1 y) :
-    Link (cn (x * y)) (node l m) := by
-  simp only [Link, cn, ← normNat, node, Nat.cast_mul] at hx hy ⊢
+/-- Extend the logarithm of a positive partial product by a power of a positive generator. -/
+theorem linkFactor (x n k : Nat) (l s : K)
+    (hx : Link (cn x) l) (add : AddOK l (logTerm n k) s)
+    (px : Nat.ble 1 x) (pn : Nat.ble 1 n) :
+    Link (cn (x * pow3 n k)) s := by
+  rw [← add, ← hx, ← linkPower n k]
+  simp only [Link, cn, ← normNat, Nat.cast_mul]
   have xPos : 0 < (x : K) := Nat.cast_pos.mpr (Nat.le_of_ble_eq_true px)
-  have yPos : 0 < (y : K) := Nat.cast_pos.mpr (Nat.le_of_ble_eq_true py)
-  rw [Law.prod _ _ xPos.ne' yPos.ne', hx, hy]
+  have nPos : 0 < (n : K) := Nat.cast_pos.mpr (Nat.le_of_ble_eq_true pn)
+  rw [pow3_eq, Nat.cast_pow]
+  exact Law.prod _ _ xPos.ne' (pow_ne_zero k nPos.ne')
 
 theorem numCmp (x y a b : Nat) (d : K)
     (e : Diff (logTerm y b) (logTerm x a) d)
