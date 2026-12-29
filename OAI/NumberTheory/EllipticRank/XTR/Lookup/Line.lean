@@ -20,45 +20,51 @@ abbrev V (K : Type) (m : ℕ) := Fin m → K
 
 def bits (K : Type) [Field K] (a : Fin m → Bool) : V K m := fun i => if a i then 1 else 0
 
-/-- Multilinear cardinal polynomial. -/
-def del (a : Fin m → Bool) (x : V K m) := ∏ i, if a i then x i else 1 - x i
+/-- Interpolate a product of `m` affine factors at `m + 1` distinct points.
+Its coefficient of degree `m` is the product of the slopes. -/
+lemma recover_prod (t : Fin (m + 1) ↪ K) (slope offset : V K m) :
+    (∑ i, (∏ j, (slope j * t i + offset j)) * Lagrange.nodalWeight Finset.univ t i) =
+      ∏ j, slope j := by
+  let v j : K[X] := C (slope j) * X + C (offset j)
+  have linear j : (v j).natDegree ≤ 1 := by
+    unfold v
+    compute_degree!
+  let p := ∏ j, v j
+  have bound : p.natDegree ≤ m := by
+    refine (natDegree_prod_le ..).trans ?_
+    exact (Finset.sum_le_sum (fun j _ => linear j)).trans (by simp)
+  have deg : p.degree < ((Finset.univ (α := Fin (m + 1))).card : WithBot ℕ) :=
+    degree_le_natDegree.trans_lt (WithBot.coe_lt_coe.mpr (by simpa using bound))
+  have top : p.coeff m = ∏ j, slope j := by
+    simpa [v, coeff_C_mul] using coeff_prod_of_natDegree_le Finset.univ v 1 (fun j _ => linear j)
+  rw [← top]
+  simpa [p, v, eval_prod, Lagrange.nodalWeight, Finset.prod_inv_distrib, div_eq_mul_inv]
+    using (Lagrange.coeff_eq_sum t.injective.injOn deg).symm
 
-lemma delta (a b : Fin m → Bool) :
-    del a (bits K b) = if a = b then 1 else 0 := by
-  calc
-    del a (bits K b) = ∏ i, if a i = b i then (1 : K) else 0 := by
-      refine Finset.prod_congr rfl fun i _ => ?_
-      unfold bits
-      cases a i <;> cases b i <;> simp
-    _ = _ := by simp only [Fintype.prod_boole, ← funext_iff]
+/-- At parameter `t`, read each coordinate or its complement relative to `t`. -/
+def readAt (a : Fin m → Bool) (t : K) (x : V K m) :=
+  ∏ j, if a j then x j else t - x j
 
-lemma poly (a : Fin m → Bool) (x y : V K m) :
-    ∃ p : K[X], p.natDegree ≤ m ∧ ∀ t, p.eval t = del a (x + t • y) := by
-  let u i : K[X] := C (x i) + X * C (y i)
-  let v i := if a i then u i else 1 - u i
-  have du i : (u i).natDegree ≤ 1 := by unfold u; compute_degree!
-  have dv i : (v i).natDegree ≤ 1 := by
-    unfold v; split
-    · exact du i
-    · exact (natDegree_sub_le ..).trans (max_le (by simp) (du i))
-  refine ⟨∏ i, v i, (natDegree_prod_le ..).trans ?_, fun t => ?_⟩
-  · exact (Finset.sum_le_sum (fun i _ => dv i)).trans (by simp)
-  · rw [eval_prod,del]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    cases e : a i <;> simp [v,u,e] <;> exact mul_comm ..
-
-def weight (t : Fin (m + 1) → K) (i) := (Lagrange.basis Finset.univ t i).eval 0
-
-/-- Interpolate along line. -/
-lemma recover (t : Fin (m+1) → K) (inj : Function.Injective t)
-    (a : Fin m → Bool) (x y : V K m) :
-    ∑ i, del a (x + t i • y) * weight t i = del a x := by
-  obtain ⟨p,d,h⟩ := poly a x y
-  have deg : p.degree < ((Finset.univ (α := Fin (m+1))).card : WithBot ℕ) :=
-    degree_le_natDegree.trans_lt (WithBot.coe_lt_coe.mpr (by simpa using d))
-  have e := congrArg (eval 0) (Lagrange.eq_interpolate inj.injOn deg)
-  simpa only [Lagrange.interpolate_apply,eval_finsetSum,eval_mul,eval_C,h,
-    zero_smul,add_zero,weight] using e.symm
+/-- A matching bit gives slope one and a mismatch gives slope zero.
+The initial scratch vector `x` contributes only to the offsets. -/
+lemma recover (t : Fin (m + 1) ↪ K) (a b : Fin m → Bool) (x : V K m) :
+    (∑ i, readAt a (t i) (t i • bits K b + x) * Lagrange.nodalWeight Finset.univ t i) =
+      if a = b then 1 else 0 := by
+  let slope j : K := if a j = b j then 1 else 0
+  let offset j := if a j then x j else -x j
+  have sample i : readAt a (t i) (t i • bits K b + x) =
+      ∏ j, (slope j * t i + offset j) := by
+    refine Finset.prod_congr rfl fun j _ => ?_
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, bits, slope, offset]
+    cases a j
+    · cases b j
+      · simp [sub_eq_add_neg]
+      · simp
+    · cases b j
+      · simp
+      · simp
+  simp only [sample, recover_prod]
+  simp only [slope, Fintype.prod_boole, ← funext_iff]
 
 variable (T : Type)
 
@@ -78,27 +84,19 @@ lemma shift_steps (c : A → Fin m → Bool) (s : K) :
   · cases h : c a j <;> simp [v, bits, h, shift_zero]
   · rw [word_of_add _ (shift_add T) (shift_zero T), Finset.univ_sum_single (v a)]
 
-/-- Shift by address/parameter and read a vector of Lagrange contributions,
-using binary-linear projection. -/
-lemma field_mask [Module B K] (c : A ↪ (Fin m → Bool))
-    (e : Fin (m+1) ↪ Kˣ) :
-    Mask A (V K m × T) m (m+1) := by
-  let t i : K := e i
-  have inj : Function.Injective t := Units.val_injective.comp e.injective
-  obtain ⟨f,f1⟩ := Module.Projective.exists_dual_eq_one B (one_ne_zero (α := K))
+/-- Shift by the parameter times the address. Project the interpolation
+summands to bits with a binary-linear map taking one to one. -/
+lemma field_mask [Module B K] (c : A ↪ (Fin m → Bool)) (t : Fin (m + 1) ↪ K) :
+    Mask A (V K m × T) m (m + 1) := by
+  obtain ⟨f, f1⟩ := Module.Projective.exists_dual_eq_one B (one_ne_zero (α := K))
   let read i (s : V K m × T) (a : A) :=
-    f (del (c a) (t i • s.1) * weight t i)
-  let move i a := shift T ((t i)⁻¹ • bits K (c a))
-  refine ⟨read, move, fun i => shift_steps T c _,
-    fun a s => funext fun b => ?_⟩
-  have loc i : t i • (move i a s).1 = bits K (c a) + t i • s.1 := by
-    change t i • ((t i)⁻¹ • bits K (c a) + s.1) = _
-    rw [smul_add, smul_smul, mul_inv_cancel₀ (show t i ≠ 0 from (e i).ne_zero), one_smul]
+    f (readAt (c a) (t i) s.1 * Lagrange.nodalWeight Finset.univ t i)
+  let move i a := shift T (t i • bits K (c a))
+  refine ⟨read, move, fun i => shift_steps T c _, fun a s => funext fun b => ?_⟩
   rw [Finset.sum_apply]
-  simp only [read,loc]
-  rw [← map_sum,recover t inj,delta]
-  simp only [c.injective.eq_iff]
-  by_cases h : b = a <;> simp [h,single,f1]
+  have shifted i : (move i a s).1 = t i • bits K (c a) + s.1 := rfl
+  simp only [read, shifted, ← map_sum, recover, c.injective.eq_iff]
+  simp [single, apply_ite f, f1]
 
 end Line
 
@@ -118,10 +116,9 @@ public theorem mask
   have q : card K = 2 ^ (m + 1) := by
     rw [← Nat.card_eq_fintype_card]
     exact GaloisField.card 2 (m + 1) (by omega)
-  obtain ⟨e⟩ : Nonempty (Fin (m + 1) ↪ Kˣ) :=
+  obtain ⟨e⟩ : Nonempty (Fin (m + 1) ↪ K) :=
     Function.Embedding.nonempty_of_card_le (by
-      rw [card_fin, card_units, q]
-      have := Nat.lt_two_pow_self (n := m + 1)
-      omega)
+      rw [card_fin, q]
+      exact Nat.lt_two_pow_self.le)
   apply (Line.field_mask (Fin k) c e).frame
   exact equivOfCardEq (by simp [Line.V, q, kS, pow_mul'])
