@@ -164,17 +164,11 @@ end Eval
 
 lemma exists_lin_ne (a : Option KB) :
     ∃ P : E.Point KB, d.lin E a (R := LR.self KB) P.toProj ≠ 0 := by
-  cases a with
-  | some a =>
-    refine ⟨0, ?_⟩
-    rw [Ne, ← label_iff, label_zero]
-    exact nofun
-  | none =>
-    obtain ⟨y, hy⟩ := IsAlgClosed.exists_pow_nat_eq (E.b : KB) (by decide : 0 < 2)
-    have he : E.On 0 y := by simpa [Curve.On] using hy
-    refine ⟨E.affine 0 y he, ?_⟩
-    rw [Ne, ← label_iff, label_eq_none]
-    exact E.affine_ne_zero 0 y he
+  by_contra! h
+  have constant (P : E.Point KB) : d.label P = a := (d.label_iff P a).mpr (h P)
+  obtain ⟨y, hy⟩ : ∃ y : KB, E.On 0 y := IsAlgClosed.exists_pow_nat_eq _ (by decide)
+  have he := (constant (E.affine 0 y hy)).trans (constant 0).symm
+  exact E.affine_ne_zero 0 y hy ((d.label_eq_none _).mp he)
 
 end Coord
 end OAI.NumberTheory.BSD.RADCOM.LitMult
