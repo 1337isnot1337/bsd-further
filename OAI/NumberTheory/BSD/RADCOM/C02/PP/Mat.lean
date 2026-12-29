@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rows
 public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Algebra.Module.TransferInstance
 public import Mathlib.Algebra.Field.Rat
 
 @[expose] public section
@@ -32,11 +33,6 @@ theorem zero (n : ℕ) : Clear n 0 := by
   unfold Clear
   rw [mul_zero]
   exact Subring.zero_mem _
-
-theorem neg (h : Clear n x) : Clear n (-x) := by
-  unfold Clear
-  rw [mul_neg]
-  exact Subring.neg_mem _ h
 
 theorem add (h : Clear n x) (h' : Clear n y) : Clear n (x + y) := by
   unfold Clear
@@ -79,56 +75,23 @@ theorem ext {f g : Mat A B} (h : ∀ i, f i = g i) : f = g := val_injective (fun
 
 /-! ### ℚ-linear structure -/
 
-instance : Zero (Mat A B) := ⟨⟨0, 1, Nat.one_pos, fun _ _ _ => .zero _⟩⟩
+/-- The common-denominator condition is closed under addition and rational scaling. -/
+def boundedFamilies (A B : Rows ι) : Submodule ℚ (∀ i, Matrix (B i) (A i) ℚ) where
+  carrier := {f | ∃ n : ℕ, 0 < n ∧ ∀ i b a, Clear n (f i b a)}
+  zero_mem' := ⟨1, Nat.one_pos, fun _ _ _ => .zero _⟩
+  add_mem' := by
+    rintro f g ⟨n, hn, h⟩ ⟨m, hm, k⟩
+    exact ⟨n * m, Nat.mul_pos hn hm, fun i b a =>
+      ((h i b a).of_dvd (dvd_mul_right ..)).add ((k i b a).of_dvd (dvd_mul_left ..))⟩
+  smul_mem' := by
+    rintro q f ⟨n, hn, h⟩
+    exact ⟨q.den * n, Nat.mul_pos q.den_pos hn, fun i b a => (Clear.den q).mul (h i b a)⟩
 
-instance : Neg (Mat A B) where
-  neg f := ⟨
-    -f.val,
-    by
-      obtain ⟨n, hn, h⟩ := f.bounded
-      exact ⟨n, hn, fun i b a => (h i b a).neg⟩
-  ⟩
+def familyEquiv (A B : Rows ι) : Mat A B ≃ boundedFamilies A B :=
+  ⟨fun f => ⟨f.val, f.bounded⟩, fun f => ⟨f.val, f.property⟩, fun _ => rfl, fun _ => rfl⟩
 
-instance : Add (Mat A B) where
-  add f g := ⟨
-    f.val + g.val,
-    by
-      obtain ⟨n, hn, h⟩ := f.bounded
-      obtain ⟨m, hm, h'⟩ := g.bounded
-      exact ⟨
-        n * m,
-        Nat.mul_pos hn hm,
-        fun i b a => ((h i b a).of_dvd (dvd_mul_right ..)).add ((h' i b a).of_dvd (dvd_mul_left ..))
-      ⟩
-  ⟩
-
-instance : SMul ℚ (Mat A B) where
-  smul q f := ⟨
-    q • f.val,
-    by
-      obtain ⟨n, hn, h⟩ := f.bounded
-      exact ⟨q.den * n, Nat.mul_pos (Rat.den_pos q) hn, fun i b a => (Clear.den q).mul (h i b a)⟩
-  ⟩
-
-instance : Sub (Mat A B) where
-  sub f g := ⟨f.val - g.val, by rw [sub_eq_add_neg]; exact (f + -g).bounded⟩
-
-instance : SMul ℕ (Mat A B) where
-  smul n f := ⟨n • f.val, by rw [← Nat.cast_smul_eq_nsmul ℚ]; exact ((n : ℚ) • f).bounded⟩
-
-instance : SMul ℤ (Mat A B) where
-  smul n f := ⟨n • f.val, by rw [← Int.cast_smul_eq_zsmul ℚ]; exact ((n : ℚ) • f).bounded⟩
-
-instance : AddCommGroup (Mat A B) :=
-  val_injective.addCommGroup val rfl
-    (fun _ _ => rfl)
-    (fun _ => rfl)
-    (fun _ _ => rfl)
-    (fun _ _ => rfl)
-    (fun _ _ => rfl)
-
-instance : Module ℚ (Mat A B) :=
-  Function.Injective.module ℚ ⟨⟨val, rfl⟩, fun _ _ => rfl⟩ val_injective fun _ _ => rfl
+instance : AddCommGroup (Mat A B) := (familyEquiv A B).addCommGroup
+instance : Module ℚ (Mat A B) := (familyEquiv A B).addEquiv.module ℚ
 
 @[simp]
 theorem zero_val (i) : (0 : Mat A B) i = 0 := rfl
