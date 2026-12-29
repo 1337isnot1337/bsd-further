@@ -8,8 +8,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeColor
 # Output of grid extraction
 
 We take a common ultraproduct extension and find good grids at arbitrarily
-large pair counts, with positive fixed score bound (on the first two pairs, after
-standard freezing) and bounded deficit on the face freeing the first pair.
+large pair counts, with a fixed weighted score on the first two pairs paying for
+the entire deficit on the face freeing the first pair, with a positive margin.
 -/
 
 @[expose] public noncomputable section
@@ -43,11 +43,10 @@ def Shape.std (s : Shape k) : Face := Classical.epsilon (fun F => s.Point F ∧ 
 def GridOutput (k : Kinds) (p : Pairs) (Y : PadGrid T C) : Prop :=
   ∃ S : ScoreTest,
     S.Balanced (k.coord (p.axes 2))
-      ∧ ∃ ε > (0 : ℝ), ∃ B : ℝ, ∀ N : ℕ, ∃ n ≥ N, ∃ W : PadGrid T C,
+      ∧ ∃ w > (0 : ℝ), ∀ N : ℕ, ∃ n ≥ N, ∃ W : PadGrid T C,
         W.Good (k.coord (p.axes n)) (p.form n) p.pad Y 1
-          ∧ ε ≤ S.eval ((W.grid ∅).freeze (k.coord (p.axes n \ p.axes 2)).std 0) 1
-          ∧ ∀ A : HMat ℕ,
-            (k.coord (p.axes n)).Valid false A
-              → (W.grid ∅).deficit (k.coord (p.axes n)) 1 (k.coord (p.axes n \ p.axes 1)).std A ≤ B
+          ∧ ∀ A, (k.coord (p.axes n)).Valid false A →
+            (W.grid ∅).deficit (k.coord (p.axes n)) 1 (k.coord (p.axes n \ p.axes 1)).std A + 2
+              ≤ w * S.eval ((W.grid ∅).freeze (k.coord (p.axes n \ p.axes 2)).std 0) 1
 
 end OAI.NumberTheory.BSD.RADCOM.C05

@@ -43,13 +43,6 @@ variable [T.Laws] [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
 
 variable [C.Tensor] [C.Rectangle] [C.Biexact] [C.ProductLength] [C.Compatible KB]
 
-theorem IsGrid.vol_tensorLeft (w : W.IsGrid s rw m) (X : C.Ob) (hf : s.IsFace F) (ha : s.Valid rw A)
-    : (W.tensorLeft X).vol s F A = X.rk * W.vol s F A := by
-  obtain ⟨q⟩ := Exhaust.sequence hf
-  refine tendsto_nhds_unique (q.tendsto (w.tensorLeft X) ha)
-    (((q.tendsto w ha).const_mul _).congr fun n => ?_)
-  exact ((q.valid n).len_tensorLeft w.typed ha X).symm
-
 theorem IsGrid.vol_tensorRight
     (w : W.IsGrid s rw m) (X : C.Ob) (hf : s.IsFace F) (ha : s.Valid rw A)
     : (W.tensorRight X).vol s F A = W.vol s F A * X.rk := by
