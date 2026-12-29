@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Entries
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Color
+import Mathlib.RingTheory.PrincipalIdealDomain
 
 /-!
 # Normalized wall directions
@@ -74,57 +75,44 @@ lemma EntriesIn.exists_nat_smul_qInt {A : QMat ι κ} (h : A.EntriesIn qRat) :
     Finset.dvd_prod_of_mem (fun ij => (q ij.1 ij.2).den)
       (Finset.mem_product.mpr (hst hz) : (i, j) ∈ s ×ˢ t)
   obtain ⟨k, hk⟩ := hd
-  have he : (d : ℚ) * (q i j) = (k : ℚ) * (q i j).num := by
-    rw [hk, mul_comm (q i j).den, Nat.cast_mul, _root_.mul_assoc,
-      mul_comm _ (q i j), Rat.mul_den_eq_num]
-  apply mem_qInt.mpr
-  refine ⟨(k : ℤ) * (q i j).num, ?_⟩
-  rw [← hq, nsmul_eq_mul]
-  simpa using congrArg (fun x : ℚ => (x : ℍ)) he.symm
+  rw [hk, Nat.mul_comm, ← smul_smul, ← hq i j]
+  apply nsmul_mem
+  refine mem_qInt.mpr ⟨(q i j).num, ?_⟩
+  have eq := (Rat.mul_den_eq_num (q i j)).symm.trans (mul_comm ..)
+  simpa only [nsmul_eq_mul, Rat.cast_mul, Rat.cast_natCast, Rat.cast_intCast] using
+    congrArg (fun x : ℚ => (x : ℍ)) eq
+
+private lemma nonempty_support (hne : v ≠ 0) : {i | v () i ≠ 0}.Nonempty :=
+  not_forall.mp fun hz => hne (QMat.ext fun _ i => hz i)
 
 lemma EntriesIn.exists_primitive_int (h : v.EntriesIn qInt) (hne : v ≠ 0) :
     ∃ a : ℤ, ∃ u : QRow ι, u.Primitive ∧ (a : ℝ) • u = v := by
-  let H : AddSubgroup ℤ :=
-    { carrier := { a | ∃ w : QCol ι, w.EntriesIn qInt ∧ v * w = scalar a }
-      zero_mem' := ⟨0, entriesIn_zero _, by simp⟩
-      add_mem' := by
-        rintro a b ⟨x, hx, hx'⟩ ⟨y, hy, hy'⟩
-        exact ⟨x + y, hx.add hy, by simp [mul_add, hx', hy']⟩
-      neg_mem' := by
-        rintro a ⟨x, hx, hx'⟩
-        exact ⟨-x, hx.neg, by simp [hx']⟩ }
-  obtain ⟨a, ha⟩ := IsAddCyclic.exists_generator (α := H)
-  let d : ℝ := ((a : ℤ) : ℝ)
-  have cast : (d : ℍ) = (((a : ℤ) : ℍ)) := map_intCast (algebraMap ℝ ℍ) _
-  have hd (j : ι) : ∃ k : ℤ, d • (k : ℍ) = v () j := by
-    obtain ⟨b, hb⟩ := mem_qInt.mp (h () j)
-    have hb' : b ∈ H := by
-      refine ⟨unitCol j, entriesIn_unitCol _ _, ?_⟩
-      apply QMat.ext
-      rintro _ _
-      simp [hb]
-    obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.mp (ha ⟨b, hb'⟩)
-    have hk' : (a : ℤ) * k = b := by
-      rw [mul_comm]
-      exact congrArg Subtype.val hk
-    refine ⟨k, ?_⟩
-    rw [← hb, ← hk', ← Quaternion.coe_mul_eq_smul]
-    rw [cast, Int.cast_mul]
-  have hd' : d ≠ 0 := by
-    intro hz
-    apply hne
-    apply QMat.ext
-    rintro ⟨⟩ j
-    obtain ⟨k, hk⟩ := hd j
-    rw [← hk, hz, zero_smul, zero_apply]
-  refine ⟨a, d⁻¹ • v, ⟨?_, ?_⟩, smul_inv_smul₀ hd' v⟩
-  · rintro ⟨⟩ j
-    obtain ⟨k, hk⟩ := hd j
-    rw [smul_apply, ← hk, inv_smul_smul₀ hd']
-    exact intCast_mem _ _
-  · obtain ⟨w, hw, hw'⟩ := a.property
-    refine ⟨w, hw, ?_⟩
-    rw [smul_mul, hw', ← cast, scalar_real, inv_smul_smul₀ hd']
+  classical
+  obtain ⟨s, hs⟩ := v.exists_cols
+  obtain ⟨i, hi⟩ := nonempty_support hne
+  choose a ha using fun j => mem_qInt.mp (h () j)
+  -- Divide out the content, then use Bézout coefficients for the section.
+  obtain ⟨g, hg, hgcd⟩ := Finset.extract_gcd a (show s.Nonempty from ⟨i, hs hi⟩)
+  obtain ⟨b, hb⟩ := s.gcd_eq_sum_mul g
+  let row (f : ι → ℤ) : QRow ι :=
+    of (fun _ j => if j ∈ s then (f j : ℍ) else 0) ⟨Finset.univ, s, by simp +contextual⟩
+  have int (f) : (row f).EntriesIn qInt := by
+    intro _ j
+    simp only [row, of_apply]
+    split <;> simp
+  refine ⟨s.gcd a, row g, ⟨int g, (row b).adj, (int b).adj, ?_⟩, ?_⟩
+  · have cols : (row g).Cols s := by simp +contextual [Cols, row]
+    ext ⟨⟩ ⟨⟩ : 1
+    rw [mul_apply_of_cols cols, one_apply, ite_eq_left rfl, ← Int.cast_one (R := ℍ),
+      ← hgcd, hb, Int.cast_sum]
+    exact Finset.sum_congr rfl fun j hj => by simp [row, hj]
+  · ext ⟨⟩ j : 1
+    by_cases hj : j ∈ s
+    · rw [smul_apply, ← ha, hg j hj, ← Quaternion.coe_mul_eq_smul]
+      have cast : (((s.gcd a : ℤ) : ℝ) : ℍ) = ((s.gcd a : ℤ) : ℍ) :=
+        map_intCast (algebraMap ℝ ℍ) _
+      simp [row, hj, cast]
+    · simp [row, hj, hs.eq_zero hj]
 
 lemma EntriesIn.exists_primitive (h : v.EntriesIn qRat) (hne : v ≠ 0) :
     ∃ c : ℚ, ∃ u : QRow ι, u.Primitive ∧ (c : ℝ) • u = v := by
@@ -143,22 +131,12 @@ structure Normed (v : QRow ι) : Prop extends Primitive v where
   first_pos : ∃ i, 0 < (v () i).re ∧ ∀ j, j < i → v () j = 0
 
 lemma Primitive.normed_or_neg (h : v.Primitive) : v.Normed ∨ (-v).Normed := by
-  classical
   obtain ⟨s, hs⟩ := v.exists_cols
-  let t := s.filter fun i => v () i ≠ 0
-  have ht (i : ι) (hi : v () i ≠ 0) : i ∈ t := Finset.mem_filter.mpr ⟨hs hi, hi⟩
-  have hne : t.Nonempty := by
-    by_contra hn
-    apply h.ne
-    apply QMat.ext
-    rintro ⟨⟩ i
-    by_contra hi
-    exact hn ⟨i, ht i hi⟩
-  let i := t.min' hne
-  have hi : v () i ≠ 0 := (Finset.mem_filter.mp (t.min'_mem hne)).2
-  have hi' (j : ι) (hj : j < i) : v () j = 0 := by
-    by_contra hz
-    exact hj.not_ge (t.min'_le j (ht j hz))
+  obtain ⟨i, hi, hmin⟩ := Set.exists_min_image _ id
+    (s.finite_toSet.subset fun _ hj => hs hj) (nonempty_support h.ne)
+  change v () i ≠ 0 at hi
+  have hi' (j : ι) (hj : j < i) : v () j = 0 :=
+    not_ne_iff.mp fun hz => hj.not_ge (hmin j hz)
   have hz : (v () i).re ≠ 0 := by
     obtain ⟨a, ha⟩ := mem_qRat.mp (h.rat () i)
     rw [← ha] at hi ⊢
