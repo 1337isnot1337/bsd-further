@@ -140,7 +140,7 @@ public theorem realize_hull.{u}
         rw [Finset.forall_mem_insert]
         constructor
         · obtain ⟨ha, hb⟩ := inputs a b t le_rfl
-          have newSite : f' (a.mix b t) = none := if_pos rfl
+          have newSite : f' (a.mix b t) = none := ite_eq_left rfl
           change Between (d (pull q f')) a b (a.mix b t) t
           simpa only [d_pull, Between, Distance.pull, ha, hb, newSite] using hz
         · rintro ⟨x, y, u⟩ hw
@@ -149,7 +149,7 @@ public theorem realize_hull.{u}
             intro eq
             obtain ⟨rfl, rfl, rfl⟩ := Term.mix.inj eq
             exact fresh hw
-          have oldSite : f' (x.mix y u) = some (f (x.mix y u)) := if_neg distinct
+          have oldSite : f' (x.mix y u) = some (f (x.mix y u)) := ite_eq_right distinct
           have r : Between (d (pull p f)) x y (x.mix y u) u := hr _ hw
           change Between (d (pull q f')) x y (x.mix y u) u
           simpa only [d_pull, Between, Distance.pull, hx, hy, oldSite, hd'] using r
