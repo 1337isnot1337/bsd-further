@@ -20,8 +20,7 @@ open scoped ENNReal NNReal Topology
 
 variable (a b : SLaw) {s t : ℝ}
 
-lemma Ici_antitone : Antitone (fun t ↦ a.μ.real (Ici t)) :=
-  fun _ _ h ↦ measureReal_mono (Ici_subset_Ici.mpr h)
+lemma Ici  fun _ _ h ↦ measureReal_mono (Ici_subset_Ici.mpr h)
 lemma Ioi_le_Ici (t) : a.μ.real (Ioi t) ≤ a.μ.real (Ici t) :=
   measureReal_mono Ioi_subset_Ici_self
 lemma Ici_le_Ioi (h : s < t) : a.μ.real (Ici t) ≤ a.μ.real (Ioi s) :=
