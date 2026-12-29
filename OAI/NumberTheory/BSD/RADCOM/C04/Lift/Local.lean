@@ -113,13 +113,9 @@ theorem sub_bound (x y : L) (hf : Day f) (ht : 0 ≤ t) (h : f ≤ anchor t)
 
 theorem continuous (hf : Day f) : Continuous (J · f) := by
   obtain ⟨b, hb, h⟩ := hf.bound
-  refine LipschitzWith.continuous (K := ⟨b, hb.le⟩) (LipschitzWith.of_dist_le_mul ?_)
-  have H (x y : L) : J x f - J y f ≤ b * dist x y :=
-    (c.sub_bound x y hf hb.le h).trans
-      (mul_le_mul_of_nonneg_left (by rw [dist_eq_d1]; exact gap_le_d1 x y) hb.le)
-  intro x y
-  rw [Real.dist_eq, abs_sub_le_iff]
-  exact ⟨H x y, by rw [dist_comm]; exact H y x⟩
+  refine LipschitzWith.continuous (LipschitzWith.of_le_add_mul' b fun x y => ?_)
+  rw [← sub_le_iff_le_add', dist_eq_d1]
+  exact (c.sub_bound x y hf hb.le h).trans (mul_le_mul_of_nonneg_left (gap_le_d1 x y) hb.le)
 
 theorem deficit (x : L) (hf : Day f) (hg : Day g) (h : f ≤ g) : len f - J x f ≤ len g - J x g := by
   rw [← c.top hf, ← c.top hg]
