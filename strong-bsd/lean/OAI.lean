@@ -1,0 +1,12 @@
+-- The eleven solutions in OpenAI Math family 387. The comparator statements are separate.
+import OAI.NumberTheory.EllipticCurve.BSD.MinimalEquation
+import OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures
+import OAI.AlgebraicGeometry.AbelianVariety.BirchSwinnertonDyer
+import OAI.AlgebraicGeometry.AbelianVariety.LFunctionNonvanishing
+import OAI.NumberTheory.BirchSwinnertonDyer.EquivariantBSDRank
+import OAI.NumberTheory.EllipticCurve.LSeries.CriticalLine
+import OAI.NumberTheory.BirchSwinnertonDyer.ConjugateEigenformRanks
+import OAI.NumberTheory.BirchSwinnertonDyer.SatoTate
+import OAI.NumberTheory.BirchSwinnertonDyer.MonodromyIndependence
+import OAI.NumberTheory.BirchSwinnertonDyer.PrescribedSha
+import OAI.NumberTheory.BirchSwinnertonDyer.KatoMainConjecture

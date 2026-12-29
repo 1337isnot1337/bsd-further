@@ -48,7 +48,7 @@ private lemma adjoin_mobile (x : QBox A E) (hs : ∀ c, x.s c = 0)
 
 private lemma price_flip {x : QBox A E} (hx : x.Full) (J : ℝ) :
     Shear.q f.price (View.atom (cloud 1 f.z) E) 0 x.s (flipBox x) (hub 1) J =
-      ↑(f.law.hubReal 1 (x.plant f.z) J - J * log (Nat.card A) : ℝ) := by
+      ↑(f.price.hubReal 1 (x.plant f.z) J - J * log (Nat.card A) : ℝ) := by
   rw [Shear.q, sub_eq_add_neg, WithBot.coe_add, f.price_real (hx.plant _)]
   congr 1
   refine f.price.sc_iso ((Equiv.refl A).prodCongr (Equiv.prodComm E x.C)) ?_
@@ -68,18 +68,18 @@ public theorem hub_error (x : QBox A E) (hx : x.Lit) (hs : ∀ c, x.s c = 0)
   let y := x.concat ((units A E).shift (-b))
   have sub : x ≤ y := x.le_concat_left _
   have hy : y.Full := hx.full.mono sub
-  have hxy : f.law.hubReal 1 (x.plant f.z) J ≤ f.law.hubReal 1 (y.plant f.z) J := by
+  have hxy : f.price.hubReal 1 (x.plant f.z) J ≤ f.price.hubReal 1 (y.plant f.z) J := by
     rw [← WithBot.coe_le_coe, f.price_real (hx.full.plant _), f.price_real (hy.plant _)]
     exact f.hub_pass .id sub J
   refine (sub_le_sub_right hxy _).trans ?_
   refine le_trans ?_ (add_le_add_left (f.w_add_units hx (-b)) _)
-  refine ge_of_tendsto ((f.law.vol_limit 1 (hy.plant f.z)).add_const (8 * b ^ 2 / J)) ?_
+  refine ge_of_tendsto ((f.price.net_lim 1 (hy.plant f.z)).add_const (8 * b ^ 2 / J)) ?_
   filter_upwards [eventually_ge_atTop J] with H hH
   have he : ‖hub 1‖ = 1 := by simp [hub]
   have h := (Shear.estimate f.price not_false (View.separates_atom (cloud 1 f.z) E)
     .zero (adjoin_mobile x hs hb) he hJ hH).2
   rw [f.price_flip hy, f.price_flip hy, ← WithBot.coe_add, WithBot.coe_le_coe] at h
-  simpa only [Tariff.cold_c, add_zero] using h
+  simpa only [Price.net, rent, Tariff.cold_c, add_zero] using h
 
 /-- A horizon polynomial in entropy gives a sub-square-root error, uniformly
 in both alphabets. -/

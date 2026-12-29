@@ -44,7 +44,7 @@ private lemma d₂_cap {x y : Fl W} (h : x.host = y.host)
   flag_at x.host at hx hy ⊢
   exact OAI.NumberTheory.HeckeWeil.AR.dist_sq_cap hx hy
 
-variable [Coh.Book.Enc.Laws K] (e : K.Enc α)
+variable (e : K.Enc α)
 
 -- Distance to the coarser reading via a complementary reading.
 private lemma bin_error {γ : Type} [Finite γ] [Nonempty γ]
@@ -93,6 +93,8 @@ private lemma accurate {γ : Type} [Finite γ] [Nonempty γ]
   refine ⟨e.host_scaled q r,hu,fun v => ?_⟩
   apply (d₂_triangle (y := e.scaled q (s.label v ∘ b ∘ r)) (by wt) (by wt)).trans
   exact (add_le_add (bin_error e hc hr (hb v)) (s.profile_error e hu v)).trans (by norm_num)
+
+variable [Coh.Book.Enc.Laws K]
 
 private lemma fold_error {r : α → G} {x} (hx : Approx s e r x) (v : σ) :
     (s.image e r).d₁ (s.profile e r v) ≤ 4e-26 := by

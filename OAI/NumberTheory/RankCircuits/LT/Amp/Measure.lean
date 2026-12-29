@@ -29,24 +29,12 @@ lemma Density.push_open {p : G → H} (hp : IsOpenEmbedding p)
   let ψ := Function.extend p φ 0
   have e (x) : ψ (p x) = φ x := hp.injective.extend_apply _ _ _
   have z (y) (h : y ∉ Set.range p) : ψ y = 0 := Function.extend_apply' _ _ _ h
-  have k := d.compact.image hp.continuous
-  have s : Function.support ψ ⊆ p '' tsupport φ := by
-    intro y hy
-    by_cases h : y ∈ Set.range p
-    · obtain ⟨x,rfl⟩ := h
-      exact ⟨x,subset_tsupport _ (by simpa [Function.mem_support,e] using hy),rfl⟩
-    exact (hy (z y h)).elim
   have c : Continuous ψ := by
-    rw [continuous_iff_continuousAt]
-    intro y
-    by_cases h : y ∈ p '' tsupport φ
-    · obtain ⟨x,_,rfl⟩ := h
-      rw [← hp.continuousAt_iff, show ψ ∘ p = φ from funext e]
-      exact d.cont.continuousAt
-    exact continuousAt_const.congr (Filter.eventually_of_mem
-      (k.isClosed.isOpen_compl.mem_nhds h) fun x hx =>
-      (not_not.mp (show ¬ ψ x ≠ 0 from fun hn => hx (s hn))).symm)
-  have t := d.push_map hp.continuous c (.of_support_subset_isCompact k s) e
+    refine continuous_of_tsupport fun y hy => ?_
+    obtain ⟨x, _, rfl⟩ := d.compact.tsupport_extend_zero_subset hp.continuous hy
+    rw [← hp.continuousAt_iff, show ψ ∘ p = φ from funext e]
+    exact d.cont.continuousAt
+  have t := d.push_map hp.continuous c (d.compact.extend_zero hp.continuous) e
   rw [hp.measurableEmbedding.map_comap] at t
   exact t.unrestrict z
 

@@ -1,8 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Completion
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Defect
 public import OAI.NumberTheory.HeckeWeil.AR.Call
+public import OAI.NumberTheory.HeckeWeil.AR.Reval
+import OAI.NumberTheory.HeckeWeil.AR.Revaluation
+import OAI.NumberTheory.HeckeWeil.AR.Escape
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-! # Finite-cost geometries of reachable valuations -/
@@ -59,15 +61,6 @@ lemma fee_anti (P Q : Obj E A L) : Antitone (fee v P Q) := by
   rw [h.fee_eq, h.fee_eq]
   exact add_le_add (antitone_call _ _ hs) (antitone_call _ _ hs)
 
-lemma fee_triangle (P Q R : Obj E A L) (s t) :
-    fee v P R (s+t) ≤ fee v P Q s + fee v Q R t := by
-  let := h.lat A L
-  rw [h.fee_eq, h.fee_eq, h.fee_eq]
-  have a := call_triangle P Q R s t
-  have b := call_triangle R Q P t s
-  rw [add_comm t s] at b
-  exact (add_le_add a b).trans_eq (by ac_rfl)
-
 lemma fee_slope (P Q : Obj E A L) (s t) :
     |fee v P Q s - fee v P Q t| ≤ 2 * |s - t| := by
   let := h.lat A L
@@ -75,10 +68,6 @@ lemma fee_slope (P Q : Obj E A L) (s t) :
   refine (abs_add_le ..).trans ((add_le_add (call_slope ..) (call_slope ..)).trans_eq ?_)
   change 1 * _ + 1 * _ = _
   rw [one_mul, two_mul]
-
-omit h in
-lemma fee_symm (v : Value E) (P Q : Obj E A L) : fee v P Q = fee v Q P :=
-  funext fun _ => add_comm ..
 
 variable {p : Mat S A} {i : Mat B S}
 
@@ -138,34 +127,21 @@ lemma integrable_scale {f : ℝ → ℝ} (hi : IntegrableOn f (Ioi 0)) {k : ℝ}
     IntegrableOn (fun t => f (k*t)) (Ioi 0) := by
   rwa [integrableOn_Ioi_comp_mul_left_iff _ _ hk, mul_zero]
 
-lemma integrable (P Q : Obj E A L) : IntegrableOn (fee v P Q) (Ioi 0) := by
-  have hi := (h.integrable_zero P).add (h.integrable_zero Q)
-  rw [fee_symm v Q] at hi
-  refine h.integrable_of_le (integrable_scale hi (show (0:ℝ) < 2⁻¹ by norm_num)) fun t => ?_
-  have k := h.fee_triangle P 0 Q (2⁻¹*t) (2⁻¹*t)
-  rw [show 2⁻¹*t + 2⁻¹*t = t by ring] at k
-  exact k
-
-lemma call_integrable (P Q : Obj E A L) :
-    letI := h.lat A L
-    IntegrableOn (call P Q) (Ioi 0) := by
-  let := h.lat A L
-  refine (h.integrable P Q).mono' (antitone_call _ _).measurable.aestronglyMeasurable ?_
-  exact Eventually.of_forall fun t => by
-    rw [Real.norm_eq_abs, abs_of_nonneg (call_nonneg ..), h.fee_eq]
-    exact le_add_of_nonneg_right (call_nonneg ..)
-
 /-! ## Associated BT spaces -/
 
-def cloud (h : Reach v) (A : Rows ι) (L : Layout τ)
+lemma exists_cloud (A : Rows ι) (L : Layout τ)
     : letI := h.lat A L
-      Cloud (Obj E A L) :=
+      Nonempty (RevalKit (lenVal (Obj E A L))) := by
   let := h.lat A L
-  (Cloud.exists_cloud h.call_integrable).some
+  apply Revaluation.of_integrable
+  intro P
+  simpa only [← h.fee_eq] using h.integrable_zero P
+
+def cloud (h : Reach v) (A : Rows ι) (L : Layout τ) := (h.exists_cloud A L).some
 
 def Space (h : Reach v) (A : Rows ι) (L : Layout τ) : Type 1 :=
   let := h.lat A L
-  (h.cloud A L).space
+  (h.cloud A L).Y
 
 instance : BT (h.Space A L) :=
   let := h.lat A L
@@ -173,7 +149,7 @@ instance : BT (h.Space A L) :=
 
 def map (h : Reach v) (P : Obj E A L) : h.Space A L :=
   let := h.lat A L
-  (h.cloud A L).f P
+  (h.cloud A L).map P
 
 lemma denseRange : DenseRange (h.map (A := A) (L := L)) :=
   let := h.lat A L
@@ -196,11 +172,11 @@ lemma map_mono {P Q : Obj E A L} (e : P ≤ Q) : h.map P ≤ h.map Q := by
 
 lemma map_lift (P : Obj E A L) (t) : h.map (P.lift t) = shift (h.map P) t :=
   let := h.lat A L
-  (h.cloud A L).lift ..
+  (h.cloud A L).shift ..
 
 lemma len_map (P : Obj E A L) : len (h.map P) = v P :=
   let := h.lat A L
-  (h.cloud A L).length ..
+  (h.cloud A L).len ..
 
 lemma rate_one : rate (h.Space A L) = 1 := by
   let P : Obj E A L := 0
@@ -212,6 +188,14 @@ lemma call_map (P Q : Obj E A L) (t) :
     call (h.map P) (h.map Q) t = δ v P (Q.lift (-t)) := by
   rw [call_left, gap_eq_sup, sup_comm, ← h.map_lift, ← h.map_sup, h.len_map, h.len_map, δ]
 
+lemma integrable (P Q : Obj E A L) : IntegrableOn (fee v P Q) (Ioi 0) := by
+  have m := BT.areaMetric (h.Space A L)
+  have e : fee v P Q = call (h.map P) (h.map Q) + call (h.map Q) (h.map P) := by
+    funext t
+    rw [Pi.add_apply, h.call_map, h.call_map, fee]
+  rw [e]
+  exact (m.integrable ..).add (m.integrable ..)
+
 lemma map_eq {P Q : Obj E A L} (hle : P ≤ Q) (e : v P = v Q) : h.map P = h.map Q :=
   Tight.eq_of_len (BT.tight _) (BT.tight _) (h.map_mono hle) (by rw [h.len_map, h.len_map, e])
 
@@ -221,9 +205,9 @@ lemma d_nonneg (P Q : Obj E A L) : 0 ≤ h.d P Q := dist_nonneg
 
 lemma d_sq (P Q : Obj E A L) :
     h.d P Q ^ 2 = 2 * ∫ t in Ioi 0, fee v P Q t := by
-  let := h.lat A L
-  simp only [h.fee_eq]
-  exact (h.cloud A L).sq ..
+  have m := BT.areaMetric (h.Space A L)
+  rw [d, m.dist_sq, ← integral_add (m.integrable ..) (m.integrable ..)]
+  simp only [h.call_map, fee]
 
 lemma d_eq_of_fee {w : Value E} (k : Reach w)
     {P Q : Obj E A L} {S T : Obj E B M}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Compare
 
@@ -81,13 +82,6 @@ lemma gen_left (dx : j.Dom X) :
   have p := path_atom h dx
   have q := k.mul k.path_unit p
   rw [j.split_one_mul dx, F.split_one_mul (h.dom dx), one_mul, one_mul] at q
-  exact q.unique p
-
-lemma gen_right (dx : j.Dom X) :
-    (H.ob (j.ob X)).id * u ⊚ σ (j.ob X) 1 = (H.ob (j.ob X)).id := by
-  have p := path_atom h dx
-  have q := k.mul p k.path_unit
-  rw [j.split_mul_one dx, F.split_mul_one (h.dom dx), mul_one, mul_one] at q
   exact q.unique p
 
 lemma gen_assoc {Z} (dx : j.Dom X) (dy : j.Dom Y) (dz : j.Dom Z) :

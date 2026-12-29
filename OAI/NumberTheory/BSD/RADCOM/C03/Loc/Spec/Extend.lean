@@ -54,20 +54,10 @@ private theorem convLim
   obtain ⟨U, u, b⟩ :=
     (TorComplete.completeOn t₀).complete (fun i => v.spec h A (x i)) (fun i => (r₀ i).spec_le p) (by
       intro ε e
-      obtain ⟨δ, d, k⟩ : ∃ δ > 0, c * δ < ε := by
-        have l : Tendsto (fun δ : ℝ => δ) (𝓝[>] 0) (𝓝 0) :=
-          tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-        have s := l.const_mul c
-        rw [mul_zero] at s
-        have p : ∀ᶠ δ : ℝ in 𝓝[>] 0, 0 < δ := self_mem_nhdsWithin
-        exact (p.and (s.eventually (gt_mem_nhds e))).exists
-      obtain ⟨n, g⟩ := Metric.cauchySeq_iff.mp t.cauchySeq δ d
-      exact ⟨
-        n,
-        fun i hi j hj =>
-          ((r₀ i).d1_spec_le p (r₀ j)).trans_lt
-            ((mul_le_mul_of_nonneg_left (g i hi j hj).le (mul_nonneg v.pos.le p)).trans_lt k)
-      ⟩)
+      have d := (cauchySeq_iff_tendsto_dist_atTop_0.mp t.cauchySeq).const_mul c
+      rw [mul_zero] at d
+      obtain ⟨n, hn⟩ := eventually_atTop_prod_self'.mp (d.eventually (gt_mem_nhds e))
+      exact ⟨n, fun i hi j hj => ((r₀ i).d1_spec_le p (r₀ j)).trans_lt (hn i hi j hj)⟩)
   have a : W.TorConv (v.red h A) atTop (fun i => v.spec h A (x i)) U :=
     ⟨t₀, u, .of_forall (fun i => (r₀ i).spec_le p), b⟩
   have ay (y : ℕ → W.G.Cut) (r' : ∀ i, W.Reg A (y i)) (t' : Tendsto y atTop (𝓝 X))

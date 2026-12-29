@@ -69,6 +69,7 @@ private lemma bright (v : σ) {J : ℝ} (hJ : J ≤ q.t) (ready : p.Ready J)
     exact s.glow l dvd_rfl hd z (e.prod u) hd' ha hz Set.univ
       (fun g _ i => by rw [mul_smul, (p.c v).kill_self, smul_zero])
 
+omit [Coh.Book.Enc.Laws K] in
 private lemma four_bound {γ : Type} [AddCommGroup γ] (q : Param) (e : K.Enc α)
     {r t : α → γ} (hr : Uniform r) (ht : Uniform t)
     {S : Finset γ} (hc : S.card ≤ 4) (hs : ∀ a, r a - t a ∈ S) :

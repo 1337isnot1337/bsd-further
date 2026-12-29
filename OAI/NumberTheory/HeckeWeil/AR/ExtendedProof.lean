@@ -33,13 +33,6 @@ theorem eD_zero {x y : X} : eD x y = 0 ↔ x = y :=
 theorem continuous_eCall (x y : X) : Continuous (eCall x y) :=
   Raw.eCall_cont x y
 
-/-- A comparison via both oriented calls (rescaling allowed). -/
-theorem eD_le_of_calls {x y z w : X} {c : ℝ}
-    (hc : 0 < c) (h₁ : ∀ s : ℝ, 0 < s → eCall x y (c * s) ≤ ENNReal.ofReal c * eCall z w s)
-    (h₂ : ∀ s : ℝ, 0 < s → eCall y x (c * s) ≤ ENNReal.ofReal c * eCall w z s) :
-    eD x y ≤ ENNReal.ofReal c * eD z w :=
-  Raw.compare hc h₁ h₂
-
 namespace Raw
 
 lemma compare' (x y z w : X)

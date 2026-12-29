@@ -70,14 +70,6 @@ lemma input (h : Makes M S T k) (hSU : S ⊆ U.free) : Makes M U T k := by
 lemma weaken (h : Makes M S T k) (hSU : S ⊆ U) : Makes M U T k :=
   h.input (fun _ hs => .inl (hSU hs))
 
-lemma output (h : Makes M S T k) (hUT : U ⊆ T.free) : Makes M S U k := by
-  induction h with
-  | free hh => exact .free (hUT.trans (Signals.free_mono hh))
-  | step hz _ ih => exact .step hz (ih hUT)
-
-lemma restrict (h : Makes M S T k) (hUT : U ⊆ T) : Makes M S U k :=
-  h.output (fun _ hu => .inl (hUT hu))
-
 lemma bind (h : Makes M S T k) (g : Makes M (S ∪ T) U l) :
     Makes M S U (k + l) := by
   induction h with
@@ -87,14 +79,19 @@ lemma bind (h : Makes M S T k) (g : Makes M (S ∪ T) U l) :
     rw [Nat.add_right_comm]
     exact .step hz (ih (g.weaken (Set.union_subset_union_left _ (Set.subset_insert ..))))
 
-lemma pass (h : Makes M S T k) (hUS : U ⊆ S) :
-    Makes M S (U ∪ T) k := by
-  induction h with
-  | free hh => exact .free (Set.union_subset (hUS.trans Set.subset_union_left) hh)
-  | step hz _ ih => exact .step hz (ih (hUS.trans (Set.subset_insert ..)))
-
 lemma trans (h : Makes M S T k) (g : Makes M T U l) : Makes M S U (k + l) :=
   h.bind (g.weaken Set.subset_union_right)
+
+-- After a circuit finishes, selecting outputs or retaining inputs costs no gates.
+lemma output (h : Makes M S T k) (hUT : U ⊆ T.free) : Makes M S U k :=
+  h.trans (.free (k := 0) hUT)
+
+lemma restrict (h : Makes M S T k) (hUT : U ⊆ T) : Makes M S U k :=
+  h.trans (.sub (k := 0) hUT)
+
+lemma pass (h : Makes M S T k) (hUS : U ⊆ S) :
+    Makes M S (U ∪ T) k :=
+  h.bind (.sub (k := 0) (Set.union_subset_union_left _ hUS))
 
 lemma union (h : Makes M S T k) (g : Makes M S U l) :
     Makes M S (T ∪ U) (k + l) :=

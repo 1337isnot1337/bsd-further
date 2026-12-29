@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import OAI.NumberTheory.BSD.RADCOM.WeakLimit.Portmanteau
 
 /-!
@@ -95,10 +96,8 @@ private lemma addAux (hf : SqBound l μ f) (hg : SqBound l μ g)
 
 lemma mono (hf : SqBound l μ f) (hg : Continuous g)
     (h : ∀ᶠ i in l, ∀ᵐ x ∂(μ i), |g x| ≤ |f x|) : SqBound l μ g := by
-  refine hf.addAux (zero _ _) hg ?_
-  filter_upwards [h] with i hi
-  simp only [zero_pow (by decide : 2 ≠ 0), add_zero, sq_le_sq]
-  exact hi
+  apply hf.addAux (zero _ _) hg
+  simpa only [zero_pow (by decide : 2 ≠ 0), add_zero, sq_le_sq] using h
 
 lemma add (hf : SqBound l μ f) (hg : SqBound l μ g) :
     SqBound l μ (fun x => f x + g x) := by
@@ -142,37 +141,25 @@ lemma integral_le_of_nonneg [l.NeBot] (h : WeakLimit l μ ν)
     refine le_of_tendsto (h.integral (kc n) (kb n)) ?_
     filter_upwards [h.eventually_finite,hb] with i _ hi
     exact (integral_mono (ki n _) hi.1 (fun _ => min_le_left ..)).trans hi.2
-  have hC := (integral_nonneg (kn 0)).trans (kh 0)
-  have he : ∫⁻ x, ENNReal.ofReal (f x) ∂ν ≤ ENNReal.ofReal C := by
-    calc
-      _ ≤ ∫⁻ x, ⨆ n, ENNReal.ofReal (k n x) ∂ν := by
-        refine lintegral_mono fun x => ?_
-        obtain ⟨n,hn⟩ := exists_nat_ge (f x)
-        exact le_iSup_of_le n (ENNReal.ofReal_le_ofReal (le_min le_rfl hn))
-      _ = _ := lintegral_iSup (fun n => (kc n).measurable.ennreal_ofReal) (fun _ _ h x =>
-        ENNReal.ofReal_le_ofReal (min_le_min le_rfl (Nat.cast_le.mpr h)))
-      _ ≤ _ := iSup_le fun n =>
-        (ofReal_integral_eq_lintegral_ofReal (ki n _) (Eventually.of_forall (kn n))).ge.trans
-          (ENNReal.ofReal_le_ofReal (kh n))
-  have hi : Integrable f ν :=
-    ⟨hf.aestronglyMeasurable, (hasFiniteIntegral_iff_ofReal (Eventually.of_forall hn)).mpr
-      (he.trans_lt ENNReal.ofReal_lt_top)⟩
-  rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall hn),
-    ENNReal.ofReal_le_ofReal_iff hC] at he
-  exact ⟨hi,he⟩
+  -- The truncations agree with f on an increasing cover by sublevel sets.
+  let U (n : ℕ) := {x | f x ≤ n}
+  have cov : AECover ν atTop U :=
+    ⟨.of_forall fun x => tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (f x)),
+      fun _ => measurableSet_le hf.measurable measurable_const⟩
+  have eq (n) : f =ᵐ[ν.restrict (U n)] k n :=
+    (ae_restrict_mem (cov.measurableSet n)).mono fun _ hx => (min_eq_left hx).symm
+  have bound (n) : ∫ x in U n, f x ∂ν ≤ C := by
+    rw [integral_congr_ae (eq n)]
+    exact (setIntegral_le_integral (ki n ν) (.of_forall (kn n))).trans (kh n)
+  have hi := cov.integrable_of_integral_bounded_of_nonneg_ae C
+    (fun n => (ki n ν).integrableOn.congr (eq n).symm) (.of_forall hn) (.of_forall bound)
+  exact ⟨hi, le_of_tendsto' (cov.integral_tendsto_of_countably_generated hi) bound⟩
 
 lemma SqBound.limit_memLp [l.NeBot] (hf : SqBound l μ f)
     (h : WeakLimit l μ ν) : MemLp f 2 ν := by
   obtain ⟨_,hb⟩ := hf.bound
   exact (memLp_two_iff_integrable_sq hf.cont.aestronglyMeasurable).mpr
     (h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hb).1
-
-/-- For R > 0, the error of tR / (R + |t|) depends only on |t|. -/
-private lemma abs_sub_approx (t : ℝ) {R : ℝ} (hR : 0 < R) :
-    |t - t * R / (R + |t|)| = t ^ 2 / (R + |t|) := by
-  have hd : 0 < R + |t| := by positivity
-  rw [sub_div' hd.ne', mul_add, add_sub_cancel_left]
-  rw [abs_div, abs_of_pos hd, abs_mul, abs_abs, ← sq, sq_abs]
 
 lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
     Tendsto (fun i => ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν)) := by
@@ -183,20 +170,17 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
   have := h.finite
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
   obtain ⟨R, hR, hCε⟩ := exists_pos_lt_mul (by positivity : 0 < ε / 3) C
-  -- The denominator bounds |f x| for the test and R for the error.
-  let k (x) := f x * R / (R + |f x|)
-  have kc : Continuous k :=
-    (hf.cont.mul continuous_const).div (continuous_const.add hf.cont.abs) (fun _ => by positivity)
-  have kb (x) : |k x| ≤ R := by
-    have hd : 0 < R + |f x| := by positivity
-    unfold k
-    rw [abs_div, abs_of_pos hd, abs_mul, abs_of_pos hR]
-    rw [div_le_iff₀ hd, mul_comm]
-    exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hR.le) hR.le
+  -- Clip to the test interval. Only the excess over R contributes to the error.
+  let k (x) := max (-R) (min (f x) R)
+  have kc : Continuous k := continuous_const.max (hf.cont.min continuous_const)
+  have kb (x) : |k x| ≤ R := by rw [abs_le]; unfold k; grind
   have ke (x) : ‖f x - k x‖ ≤ f x ^ 2 / R := by
-    unfold k
-    rw [Real.norm_eq_abs, abs_sub_approx _ hR]
-    exact div_le_div_of_nonneg_left (sq_nonneg _) hR (le_add_of_nonneg_right (abs_nonneg _))
+    have err : |f x - k x| = max (|f x| - R) 0 := by
+      unfold k
+      simp only [abs_eq_max_neg]
+      grind
+    rw [Real.norm_eq_abs, err, le_div_iff₀ hR, max_mul_of_nonneg _ _ hR.le, zero_mul]
+    exact max_le (by nlinarith [sq_nonneg (|f x| - R), sq_abs (f x)]) (sq_nonneg _)
   have e (ρ : Measure α) [IsFiniteMeasure ρ]
       (hr : Integrable (fun x => f x ^ 2) ρ ∧ ∫ x, f x ^ 2 ∂ρ ≤ C) :
       dist (∫ x, f x ∂ρ) (∫ x, k x ∂ρ) < ε / 3 := by

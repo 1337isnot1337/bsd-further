@@ -4,7 +4,8 @@ import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
 public import OAI.NumberTheory.BSD.RADCOM.RatReal
 import Mathlib.Tactic.Linarith
-import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Order.IsLUB
+import Mathlib.Topology.Algebra.Order.Archimedean
 
 /-!
 # Density in depth
@@ -26,28 +27,14 @@ variable {a t : ℝ} {P : Λ → ℝ → L}
 theorem ratSeqUp {x y : ℝ} (h : x < y)
     : ∃ q : ℕ → ℝ,
       StrictMono q ∧ (∀ n, q n ∈ Ioo x y) ∧ (∀ n, RatReal (q n)) ∧ Tendsto q atTop (𝓝 y) := by
-  obtain ⟨u, hu, hb, ht⟩ := Real.exists_seq_rat_strictMono_tendsto y
-  obtain ⟨k, hk⟩ := eventually_atTop.1 (ht.eventually (lt_mem_nhds h))
-  exact ⟨
-    _,
-    fun _ _ h => Rat.cast_strictMono (hu (Nat.add_lt_add_right h k)),
-    fun n => ⟨hk _ (Nat.le_add_left ..), hb _⟩,
-    fun _ => RatReal.cast _,
-    ht.comp (tendsto_add_atTop_nat k)
-  ⟩
+  simpa only [mem_inter_iff, mem_range, RatReal, forall_and, and_assoc] using
+    Dense.exists_seq_strictMono_tendsto_of_lt Rat.denseRange_cast h
 
 theorem ratSeqDown {x y : ℝ} (h : x < y)
     : ∃ q : ℕ → ℝ,
       StrictAnti q ∧ (∀ n, q n ∈ Ioo x y) ∧ (∀ n, RatReal (q n)) ∧ Tendsto q atTop (𝓝 x) := by
-  obtain ⟨u, hu, hb, ht⟩ := Real.exists_seq_rat_strictAnti_tendsto x
-  obtain ⟨k, hk⟩ := eventually_atTop.1 (ht.eventually (gt_mem_nhds h))
-  exact ⟨
-    _,
-    fun _ _ h => Rat.cast_strictMono (hu (Nat.add_lt_add_right h k)),
-    fun n => ⟨hb _, hk _ (Nat.le_add_left ..)⟩,
-    fun _ => RatReal.cast _,
-    ht.comp (tendsto_add_atTop_nat k)
-  ⟩
+  simpa only [mem_inter_iff, mem_range, RatReal, forall_and, and_assoc] using
+    Dense.exists_seq_strictAnti_tendsto_of_lt Rat.denseRange_cast h
 
 namespace IsFan
 

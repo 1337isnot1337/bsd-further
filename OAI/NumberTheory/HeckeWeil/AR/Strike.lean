@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
 public import OAI.NumberTheory.HeckeWeil.AR.Area
+import OAI.NumberTheory.HeckeWeil.AR.Layers
 
 /-!
 # Scalar strike transform
@@ -92,22 +93,12 @@ lemma secant (hμ : Integrable (fun t => t) μ) (h : s < t) :
 lemma slope_left (hμ : Integrable (fun x => x) μ) (t : ℝ) :
     Tendsto (fun s => (strike μ s - strike μ t) / (t - s)) (𝓝[<] t)
       (𝓝 (μ.real (Ici t))) := by
-  -- As s increases to t, the open tails decrease to the closed tail, including any atom at t.
-  have htail : Tendsto (fun s => μ (Ioi s)) (𝓝[<] t) (𝓝 (μ (Ici t))) := by
-    have hinter : (⋂ s < t, Ioi s) = Ici t := by
-      ext x
-      simp only [mem_iInter, mem_Ioi, mem_Ici]
-      exact forall_lt_iff_le
-    rw [← hinter]
-    obtain ⟨s, hs⟩ := exists_lt t
-    have h := tendsto_measure_biInter_gt (μ := μ) (a := OrderDual.toDual t)
-      (s := fun r : ℝᵒᵈ => Ioi r.ofDual) (fun _ _ => nullMeasurableSet_Ioi)
-      (fun _ _ _ h => Ioi_subset_Ioi h) ⟨OrderDual.toDual s, hs, measure_ne_top _ _⟩
-    exact h
-  have upper : Tendsto (fun s => μ.real (Ioi s)) (𝓝[<] t) (𝓝 (μ.real (Ici t))) :=
-    (ENNReal.tendsto_toReal (measure_ne_top μ _)).comp htail
-  apply (tendsto_const_nhds.Icc upper).of_smallSets
-  exact eventually_mem_nhdsWithin.mono fun _ hs => secant hμ hs
+  -- Both secant bounds tend to the closed tail, including any atom at t.
+  have upper := (Layers.tail_left μ t).mono Iio_subset_Iic_self
+  apply (tendsto_const_nhds.Icc upper.tendsto).of_smallSets
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  obtain ⟨lo, hi⟩ := secant hμ hs
+  exact ⟨lo, hi.trans (measureReal_mono Ioi_subset_Ici_self)⟩
 
 lemma ext (hμ : Integrable (fun t => t) μ) (hν : Integrable (fun t => t) ν)
     (h : ∀ s, strike μ s = strike ν s) :

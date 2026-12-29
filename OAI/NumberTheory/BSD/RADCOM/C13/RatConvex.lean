@@ -27,26 +27,16 @@ theorem nat_secant_le (f : ℕ → ℝ) (h : ∀ n, f (n + 1) + f (n + 1) ≤ f 
     monotone_nat_of_le_succ fun n => by
       dsimp only [slope]
       linear_combination h n
-  have telescope (a k : ℕ) : ∑ i ∈ Finset.range k, slope (a + i) = f (a + k) - f a := by
-    simpa only [slope, Nat.add_assoc, Nat.add_zero] using
-      Finset.sum_range_sub (fun i => f (a + i)) k
-  -- The slope at m bounds the prefix from above and the following interval from below.
-  have firstSlopes : f m - f 0 ≤ (m : ℝ) * slope m := by
-    calc
-      f m - f 0 = ∑ i ∈ Finset.range m, slope i := by
-        simpa only [Nat.zero_add] using (telescope 0 m).symm
-      _ ≤ _ := by
-        simpa only [Finset.card_range, nsmul_eq_mul] using
-          Finset.sum_le_card_nsmul (Finset.range m) slope (slope m)
-            (fun i hi => mono (Finset.mem_range.mp hi).le)
-  have tail : ((n - m : ℕ) : ℝ) * slope m ≤ f n - f m := by
-    simpa only [Finset.card_range, nsmul_eq_mul, telescope, Nat.add_sub_of_le hmn] using
-      Finset.card_nsmul_le_sum (Finset.range (n - m)) (fun i => slope (m + i)) (slope m)
-        (fun i _ => mono (Nat.le_add_right m i))
-  have hp := mul_le_mul_of_nonneg_left firstSlopes (Nat.cast_nonneg (α := ℝ) (n - m))
-  have ht := mul_le_mul_of_nonneg_left tail (Nat.cast_nonneg (α := ℝ) m)
-  rw [Nat.cast_sub hmn] at hp ht
-  linear_combination hp + ht
+  -- Each new slope bounds all m slopes in the initial secant.
+  induction n, hmn using Nat.le_induction with
+  | base => exact le_rfl
+  | succ n hn ih =>
+    have bound : f m - f 0 ≤ m * (f (n + 1) - f n) := by
+      simpa only [slope, Finset.sum_range_sub, Finset.card_range, nsmul_eq_mul] using
+        Finset.sum_le_card_nsmul (Finset.range m) slope (slope n)
+          (fun i hi => mono ((Finset.mem_range.mp hi).le.trans hn))
+    push_cast
+    linear_combination ih + bound
 
 variable {f : ℚ → ℝ} {a x y z : ℚ}
 
@@ -68,20 +58,15 @@ theorem MidConvex.chord (h : MidConvex a f) (hx : a ≤ x) (hxy : x ≤ y) (hyz 
   let m := q.num.toNat
   let n := q.den
   have np : (0 : ℚ) < n := by exact_mod_cast q.den_pos
-  have qmn : (m : ℚ) / n = q := by
-    have mq : (m : ℚ) = q.num := by exact_mod_cast Int.toNat_of_nonneg (Rat.num_nonneg.mpr qp)
-    rw [mq]
-    exact q.num_div_den
-  have mn : m ≤ n := by
-    have hm := (div_le_one np).mp (qmn ▸ qu)
-    exact_mod_cast hm
+  have mn : m ≤ n := Int.toNat_le.mpr (Rat.num_le_denom_iff.mpr qu)
   let t := (z - x) / n
   have tp : 0 < t := div_pos ez np
   have nz : n * t = z - x := mul_div_cancel₀ _ np.ne'
   have my : m * t = y - x := by
-    calc
-      _ = (m : ℚ) / n * (z - x) := by dsimp only [t]; ring
-      _ = _ := qmn ▸ div_mul_cancel₀ _ ez.ne'
+    have mq : (m : ℚ) = q.num := by exact_mod_cast Int.toNat_of_nonneg (Rat.num_nonneg.mpr qp)
+    unfold t n
+    rw [mq, mul_div, ← div_mul_eq_mul_div, Rat.num_div_den]
+    exact div_mul_cancel₀ _ ez.ne'
   let F := fun i : ℕ => f (x + i * t)
   have hf (i) : F (i + 1) + F (i + 1) ≤ F i + F (i + 2) := by
     have u : a ≤ x + i * t := hx.trans (le_add_of_nonneg_right (by positivity))

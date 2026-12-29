@@ -207,9 +207,13 @@ private theorem estimate
 /-- The cube may grow inversely with separation. This balances its
 squared radius against the cost of symmetrization, giving linear dependence on d. -/
 theorem Width.compare_linear
-    (h : Width W) (hd : 0 < d) (sep : Separates b univ (d * N)) (a : S → ZMod 2)
+    (h : Width W) (sep : Separates b univ (d * N)) (a : S → ZMod 2)
     : d / 32 * W (signVec a) * √N ≤ rademacher W b := by
   classical
+  rcases le_or_gt d 0 with hd | hd
+  · refine le_trans ?_ (show 0 ≤ rademacher W b from expect_nonneg fun _ _ => h.nonneg _)
+    exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg
+      (div_nonpos_of_nonpos_of_nonneg hd (by norm_num)) (h.nonneg _)) (sqrt_nonneg _)
   let w := W (signVec a)
   rcases (h.nonneg (signVec a)).eq_or_lt with e | hw
   · rw [← e, mul_zero, zero_mul]
@@ -236,12 +240,5 @@ theorem Width.compare_linear
   simp only [mul_pow, sq_sqrt np.le] at sq
   linarith only [q, mul_lt_mul_of_pos_left small (sq_pos_of_pos tp),
     congrArg (fun u => u * (T * W (signVec a))) sq]
-
-theorem Width.compare
-    (h : Width W) (hd : 0 < d) (hd' : d ≤ 1) (sep : Separates b univ (d * N)) (a : S → ZMod 2)
-    : d ^ 2 / 256 * W (signVec a) * √N ≤ rademacher W b := by
-  refine le_trans ?_ (h.compare_linear hd sep a)
-  have coef : d ^ 2 / 256 ≤ d / 32 := by nlinarith
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right coef (h.nonneg _)) (by positivity)
 
 end OAI.NumberTheory.BSD.RADCOM.Permutations.Discrete

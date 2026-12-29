@@ -111,13 +111,14 @@ lemma Split.lift (h : Split f g) {a : Matrix n q R} (ha : g*a=0) :
   simpa only [Matrix.add_mul, Matrix.mul_assoc, ha, Matrix.mul_zero, add_zero, Matrix.one_mul]
     using congrArg (· * a) e
 
+private lemma leftInverse_of_mul_eq_one {r : Matrix m n R} (e : r * f = 1) :
+    Function.LeftInverse (Matrix.toLin' r) (Matrix.toLin' f) :=
+  fun x => by simp [e]
+
 lemma SplitMono.card [Nontrivial R] (h : SplitMono f) :
     Fintype.card m ≤ Fintype.card n := by
   obtain ⟨r,e⟩ := h
-  apply card_le_of_injective R (Matrix.toLin' f)
-  apply Function.LeftInverse.injective (g := Matrix.toLin' r)
-  intro x
-  rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, e, Matrix.toLin'_one, LinearMap.id_apply]
+  exact card_le_of_injective R (Matrix.toLin' f) (leftInverse_of_mul_eq_one e).injective
 
 lemma SplitEpi.card [Nontrivial R] (h : SplitEpi f) :
     Fintype.card n ≤ Fintype.card m := h.transpose.card
@@ -172,8 +173,7 @@ lemma SplitEpi.ker_local [IsLocalRing R] (h : SplitEpi g) :
   obtain ⟨s,e⟩ := h
   let G := Matrix.toLin' g
   let D := Matrix.toLin' s
-  have ed (x) : G (D x) = x := by
-    rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, e, Matrix.toLin'_one, LinearMap.id_apply]
+  have ed (x) : G (D x) = x := leftInverse_of_mul_eq_one e x
   let K := LinearMap.ker G
   let r := LinearMap.codRestrict K (LinearMap.id - D ∘ₗ G) (fun x => by
     change G (x - D (G x)) = 0; rw [map_sub, ed, sub_self])
@@ -209,15 +209,8 @@ lemma SplitEpi.of_local_map (φ : F) [IsLocalHom φ] (surj : Function.Surjective
   convert isUnit_one (M := S)
   exact ((φ : R →+* S).map_det _).trans ((congrArg Matrix.det e').trans Matrix.det_one)
 
-lemma splitEpi_iff_surjective : SplitEpi f ↔ Function.Surjective (Matrix.toLin' f) := by
-  constructor
-  · rintro ⟨s,e⟩ x
-    exact ⟨Matrix.toLin' s x, by rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, e,
-      Matrix.toLin'_one, LinearMap.id_apply]⟩
-  · intro h
-    obtain ⟨s,e⟩ := Module.projective_lifting_property (Matrix.toLin' f) LinearMap.id h
-    obtain ⟨s,rfl⟩ := Matrix.toLin'.surjective s
-    exact ⟨s, Matrix.toLin'.injective (by rw [Matrix.toLin'_mul, Matrix.toLin'_one, e])⟩
+lemma splitEpi_iff_surjective : SplitEpi f ↔ Function.Surjective (Matrix.toLin' f) :=
+  Matrix.mulVec_surjective_iff_exists_right_inverse.symm
 
 end
 
@@ -227,9 +220,7 @@ lemma splitMono_iff_injective {K : Type*} [Field K] {f : Matrix n m K} :
     SplitMono f ↔ Function.Injective (Matrix.toLin' f) := by
   constructor
   · rintro ⟨r,e⟩
-    apply Function.LeftInverse.injective (g := Matrix.toLin' r)
-    intro x
-    rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, e, Matrix.toLin'_one, LinearMap.id_apply]
+    exact (leftInverse_of_mul_eq_one e).injective
   · intro h
     obtain ⟨r,e⟩ := (Matrix.toLin' f).exists_leftInverse_of_injective
       (LinearMap.ker_eq_bot.mpr h)

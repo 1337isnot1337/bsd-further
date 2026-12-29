@@ -98,30 +98,22 @@ theorem rect (x : P.Cut A) (y : P.Cut B)
 theorem unit : (ops h).unit = F.obj 1 := rfl
 
 theorem laws : (ops h).Laws h.wires where
-  unit_prod X := by
-    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
-    rw [unit, prod, one_mul]
-  prod_unit X := by
-    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
-    rw [unit, prod, mul_one]
-  prod_assoc X Y Z := by
-    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := h.obj_bij.2 Y
-    obtain ⟨D, rfl⟩ := h.obj_bij.2 Z
-    rw [prod h A B, prod h B D, prod, prod, mul_assoc]
+  unit_prod := by
+    simp only [h.obj_bij.2.forall, unit, prod, one_mul, implies_true]
+  prod_unit := by
+    simp only [h.obj_bij.2.forall, unit, prod, mul_one, implies_true]
+  prod_assoc := by
+    simp only [h.obj_bij.2.forall, prod, mul_assoc, implies_true]
   act X := h.laws (translate F (h.label X))
-  left_wire := by
-    rintro X _ ⟨B, D, f, rfl⟩
-    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
+  left_wire := h.obj_bij.2.forall.mpr fun A => by
+    rintro _ ⟨B, D, f, rfl⟩
     rw [left]
     exact F.wire _
   left_unit := by
     rintro _ ⟨A, B, f, rfl⟩
     rw [unit, left, ← arr_shift_after F _ (one_mul B), S.whisker_one, arr_shift_before]
-  left_prod := by
-    rintro X Y _ ⟨D, E, f, rfl⟩
-    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := h.obj_bij.2 Y
+  left_prod := h.obj_bij.2.forall₂.mpr fun A B => by
+    rintro _ ⟨D, E, f, rfl⟩
     rw [prod, left, left, left, ← arr_shift_after F _ (mul_assoc A B E), S.whisker_assoc,
       arr_shift_before]
   cyl_unit := by
@@ -130,22 +122,17 @@ theorem laws : (ops h).Laws h.wires where
     obtain ⟨x, rfl⟩ := h.cut_surj hu
     rw [unit, cyl, ← cut_shift F _ (one_mul A), P.one_left]
   cyl_prod := by
-    intro X Y Z U hu
-    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := h.obj_bij.2 Y
-    obtain ⟨D, rfl⟩ := h.obj_bij.2 Z
+    simp only [h.obj_bij.2.forall]
+    intro A B D U hu
     obtain ⟨x, rfl⟩ := h.cut_surj hu
     rw [prod, prod, cyl, cyl, cyl, ← cut_shift F _ (mul_assoc A B D), P.mul_left]
   braid_on X Y := F.arr_on (S.braid (h.label X) (h.label Y))
   braid_wire X Y := F.wire (S.braid (h.label X) (h.label Y))
-  braid_braid X Y := by
-    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := h.obj_bij.2 Y
+  braid_braid := h.obj_bij.2.forall₂.mpr fun A B => by
     rw [braid, braid, ← F.arr_comp, S.braid_braid, F.arr_id, prod]
-  braid_prod X Y Z := by
-    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := h.obj_bij.2 Y
-    obtain ⟨D, rfl⟩ := h.obj_bij.2 Z
+  braid_prod := by
+    simp only [h.obj_bij.2.forall]
+    intro A B D
     rw [prod, braid, braid, braid, right, left, S.braid_mul, arr_shift_after, F.arr_comp,
       arr_shift_after, arr_shift_before]
     rfl

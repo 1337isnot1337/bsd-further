@@ -169,25 +169,6 @@ private theorem bQ_init (hr : 0 < r) (hθ : 0 ≤ θ) (hk : 0 ≤ k) :
 
 end
 
-private theorem max_pair (f g : D G → D G → G.R)
-    (hf : Legal f := by legal) (hg : Legal g := by legal) :
-    ∃ C, (∀ d k, f d k ≤ C) ∧ (∀ d k, g d k ≤ C) ∧
-      ∃ d k, f d k = C ∨ g d k = C := by
-  let : Nonempty ((D G ×ᵢ D G) : Obj) := ⟨ipair (first G) (first G)⟩
-  obtain ⟨i,hi⟩ := Legal.exists_max
-    (f := fun x : D G ×ᵢ D G => max (f (ifst x) (isnd x)) (g (ifst x) (isnd x)))
-    (by legal)
-  refine ⟨max (f (ifst i) (isnd i)) (g (ifst i) (isnd i)), ?_, ?_, ifst i, isnd i, ?_⟩
-  · intro d k; specialize hi (ipair d k)
-    rw [ifst_ipair,isnd_ipair] at hi
-    exact le_trans (le_max_left ..) hi
-  · intro d k; specialize hi (ipair d k)
-    rw [ifst_ipair,isnd_ipair] at hi
-    exact le_trans (le_max_right ..) hi
-  · rcases max_choice (f (ifst i) (isnd i)) (g (ifst i) (isnd i)) with h | h
-    · exact Or.inl h.symm
-    · exact Or.inr h.symm
-
 /-- Recurrences and necessary boundary data. -/
 structure Pair (θ F L : G.R) (P Q : D G → D G → G.R) : Prop where
   legalP : Legal P
@@ -206,26 +187,34 @@ private theorem barrier (p : Pair θ F L P Q) (S r : G.R)
     (x y : D G) :
     P x y ≤ bP S r θ F (pos x) (pos y) := by
   obtain ⟨hp,hq,hθ,hθ',init,le,row,col⟩ := p
-  obtain ⟨C,hP,hQ,d,k,h⟩ := max_pair
-    (fun d k => P d k - bP S r θ F (pos d) (pos k))
-    (fun d k => Q d k - bQ S r θ F (pos d) (pos k))
-    (by unfold bP; legal) (by unfold bQ; legal)
+  -- Maximize only the P error. In the preceding column, the Q recurrence
+  -- bounds the largest Q error by this same maximum.
+  let gap (d k) := P d k - bP S r θ F (pos d) (pos k)
+  let : Nonempty ((D G ×ᵢ D G) : Obj) := ⟨ipair x y⟩
+  obtain ⟨m, hm⟩ := Legal.exists_max (f := fun z : D G ×ᵢ D G => gap (ifst z) (isnd z))
+    (by unfold gap bP; legal)
+  have hP a b : gap a b ≤ gap (ifst m) (isnd m) := by
+    simpa only [ifst_ipair, isnd_ipair] using hm (ipair a b)
+  generalize ifst m = d, isnd m = k at hP
+  unfold gap at hP
   refine le_of_sub_nonpos ((hP x y).trans ?_)
-  rcases h with rfl|rfl
-  · rcases first_or_step k with rfl | ⟨i,e⟩
-    · rw [init, pos_first]
-      cash only [bP_init S r θ F _ hS hr hL (pos_nonneg d)]
-    · have hstep := bP_next S r θ F (pos d) (pos i) hr hθ'
-      rw [← e.pos_eq] at hstep
-      cash only [hP d i, hQ d i, row d i k e, hθ, hθ', hstep]
-  · rcases first_or_step d with e | ⟨i,e⟩
-    · have hstep := bQ_init S r θ F _ hr hθ (pos_nonneg k)
-      have hd : pos d = 0 := by rw [e,pos_first]
-      rw [← hd] at hstep
-      cash only [hP d k, le d k, hstep]
-    · have hstep := bQ_next S r θ F (pos i) (pos k) hr
-      rw [← e.pos_eq] at hstep
-      cash only [hP d k, hQ i k, col i d k e, hstep]
+  rcases first_or_step k with rfl | ⟨i,e⟩
+  · rw [init, pos_first]
+    cash only [bP_init S r θ F _ hS hr hL (pos_nonneg d)]
+  obtain ⟨j,hj⟩ := Legal.exists_max (f := fun j => Q j i - bQ S r θ F (pos j) (pos i))
+    (by unfold bQ; legal)
+  have hQ : Q j i - bQ S r θ F (pos j) (pos i) ≤ P d k - bP S r θ F (pos d) (pos k) := by
+    rcases first_or_step j with rfl | ⟨a,s⟩
+    · rw [pos_first]
+      have h := hP (first G) i
+      rw [pos_first] at h
+      cash only [h, le (first G) i, bQ_init S r θ F _ hr hθ (pos_nonneg i)]
+    · have hstep := bQ_next S r θ F (pos a) (pos i) hr
+      rw [← s.pos_eq] at hstep
+      cash only [hP j i, hj a, col a j i s, hstep]
+  have hstep := bP_next S r θ F (pos d) (pos i) hr hθ'
+  rw [← e.pos_eq] at hstep
+  cash only [hP d i, (hj d).trans hQ, row d i k e, hθ, hθ', hstep]
 
 private theorem bP_end (S r θ F d k : G.R) (hS : 1 ≤ S) (hr : 0 < r)
     (hk : S^2 ≤ k) (hd : |d - θ*k| ≤ 1) :

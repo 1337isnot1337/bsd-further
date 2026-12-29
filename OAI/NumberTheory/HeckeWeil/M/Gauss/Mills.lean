@@ -30,30 +30,37 @@ lemma dens_deriv : HasDerivAt dens (-t * dens t) t := by
   simp
   ring
 
-lemma moment_int : Integrable (fun x => (x - t) ^ n) (gaussianReal 0 1) := by
-  have h : MemLp (fun x => x - t) n (gaussianReal 0 1) :=
-    (memLp_id_gaussianReal' _ (by simp)).sub (memLp_const _)
-  apply h.integrable_norm_pow'.mono' (by fun_prop)
-  filter_upwards with x using (norm_pow ..).le
-
-private def md (t : ℝ) (n : ℕ) (x : ℝ) := dens x * (x - t) ^ n
-
-private lemma md_int : Integrable (md t n) := by
-  have h := moment_int t n
+/-- Integrate the derivative of a weighted density on the upper tail. -/
+private lemma tail_by_parts {f g : ℝ → ℝ}
+    (hf : Integrable f (gaussianReal 0 1)) (hg : Integrable g (gaussianReal 0 1))
+    (hd : ∀ x, HasDerivAt (fun y => dens y * f y) (-(dens x * g x)) x) :
+    (∫ x in Ici t, g x ∂gaussianReal 0 1) = dens t * f t := by
+  have hi {k : ℝ → ℝ} (h : Integrable k (gaussianReal 0 1)) :
+      IntegrableOn (fun x => dens x * k x) (Ioi t) := by
+    rw [gaussianReal_of_var_ne_zero _ one_ne_zero,
+      integrable_withDensity_iff_integrable_smul' (measurable_gaussianPDF ..)
+        (Eventually.of_forall (fun _ => gaussianPDF_lt_top))] at h
+    simp only [toReal_gaussianPDF] at h
+    exact h.integrableOn
+  have i : IntegrableOn (fun x => -(dens x * g x)) (Ioi t) := (hi hg).neg
+  have e := integral_Ioi_of_hasDerivAt_of_tendsto' (fun x _ => hd x) i
+    (tendsto_zero_of_hasDerivAt_of_integrableOn_Ioi (fun x _ => hd x) i (hi hf))
+  rw [integral_neg, zero_sub, neg_inj] at e
   rw [gaussianReal_of_var_ne_zero _ one_ne_zero,
-    integrable_withDensity_iff_integrable_smul' (measurable_gaussianPDF ..)
-      (Eventually.of_forall (fun _ => gaussianPDF_lt_top))] at h
-  simp only [toReal_gaussianPDF] at h
-  exact h
+    setIntegral_withDensity_eq_setIntegral_toReal_smul (measurable_gaussianPDF ..)
+      (Eventually.of_forall (fun _ => gaussianPDF_lt_top)) _ measurableSet_Ici,
+    integral_Ici_eq_integral_Ioi]
+  simp only [toReal_gaussianPDF]
+  exact e
+
+private lemma normal_sq : MemLp (fun x : ℝ => x) 2 (gaussianReal 0 1) :=
+  memLp_id_gaussianReal' _ (by simp)
 
 /-- Moment of excess over threshold, integrated on upper tail. -/
 def excess (t : ℝ) (n : ℕ) := ∫ x in Ici t, (x - t) ^ n ∂gaussianReal 0 1
 
 lemma excess_nonneg : 0 ≤ excess t n :=
   setIntegral_nonneg measurableSet_Ici (fun _ hx => pow_nonneg (sub_nonneg.mpr hx) _)
-
-lemma excess_zero : excess t 0 = tail t := by
-  simp [excess, tail]
 
 lemma excess_eq (hn : n ≠ 0) :
     excess t n = ∫ x, (max (x - t) 0) ^ n ∂gaussianReal 0 1 := by
@@ -62,41 +69,12 @@ lemma excess_eq (hn : n ≠ 0) :
   filter_upwards with x
   by_cases h : t ≤ x <;> simp [h, hn, le_of_not_ge]
 
-private lemma excess_int_eq : excess t n = ∫ x in Ioi t, md t n x := by
-  rw [excess, gaussianReal_of_var_ne_zero _ one_ne_zero,
-    setIntegral_withDensity_eq_setIntegral_toReal_smul (measurable_gaussianPDF ..)
-      (Eventually.of_forall (fun _ => gaussianPDF_lt_top)) _ measurableSet_Ici,
-    integral_Ici_eq_integral_Ioi]
-  simp only [toReal_gaussianPDF]
-  rfl
-
-/-- Recurrence by integrating derivative of density × excess power. -/
-lemma excess_rec : excess t (n + 1) + t * excess t n =
-    n * excess t (n - 1) + dens t * 0 ^ n := by
-  let df (x : ℝ) := n * md t (n - 1) x - (md t (n + 1) x + t * md t n x)
-  have h (x : ℝ) : HasDerivAt (md t n) (df x) x := by
-    convert! (dens_deriv x).mul (((hasDerivAt_id' x).sub_const t).fun_pow n) using 1
-    unfold df md
-    ring
-  have h1 := ((md_int t (n - 1)).const_mul (n : ℝ)).integrableOn (s := Ioi t)
-  have h2 := (md_int t (n + 1)).integrableOn (s := Ioi t)
-  have h3 := ((md_int t n).const_mul t).integrableOn (s := Ioi t)
-  have i : IntegrableOn df (Ioi t) := h1.sub (h2.add h3)
-  have e := integral_Ioi_of_hasDerivAt_of_tendsto' (fun x _ => h x) i
-    (tendsto_zero_of_hasDerivAt_of_integrableOn_Ioi (fun x _ => h x) i (md_int ..).integrableOn)
-  unfold df at e
-  have h23 : IntegrableOn (fun x => md t (n + 1) x + t * md t n x) (Ioi t) := h2.add h3
-  rw [integral_sub h1 h23, integral_add h2 h3,
-    integral_const_mul, integral_const_mul,
-    show md t n t = dens t * 0 ^ n by simp [md]] at e
-  simp_rw [excess_int_eq]
-  linarith
-
 lemma excess_rec0 : excess t 1 + t * tail t = dens t := by
-  simpa [excess_zero] using excess_rec t 0
-
-lemma excess_rec1 : excess t 2 + t * excess t 1 = tail t := by
-  simpa [excess_zero] using excess_rec t 1
+  have hi := (normal_sq.integrable (by norm_num)).sub' (integrable_const t)
+  have e := tail_by_parts t (integrable_const 1) (hi.fun_add (integrable_const t))
+    (fun x => by simpa [mul_comm] using dens_deriv x)
+  rw [integral_add hi.integrableOn (integrable_const _), setIntegral_const, smul_eq_mul] at e
+  simpa [excess, tail, mul_comm] using e
 
 variable {t}
 
@@ -106,7 +84,18 @@ lemma tail_upper (ht : 0 < t) : tail t ≤ dens t / t := by
 
 lemma tail_lower (t : ℝ) : dens t * t / (t ^ 2 + 1) ≤ tail t := by
   rw [div_le_iff₀ (by positivity)]
-  -- slack equals excess t 2
-  linear_combination excess_nonneg t 2 - t * excess_rec0 t + excess_rec1 t
+  -- The negative derivative of (2t - x) times the density is bounded
+  -- above by (1 + t²) times the density, with slack (x - t)².
+  have hi : Integrable (fun x => (x - t)^2) (gaussianReal 0 1) :=
+    (normal_sq.sub (memLp_const t)).integrable_sq
+  have e := tail_by_parts t ((integrable_const (2*t)).sub' (normal_sq.integrable (by norm_num)))
+    ((integrable_const (t^2 + 1)).sub' hi) (by
+      intro x
+      convert! (dens_deriv x).mul ((hasDerivAt_id' x).const_sub (2*t)) using 1
+      ring)
+  rw [integral_sub (integrable_const _) hi.integrableOn, setIntegral_const, smul_eq_mul] at e
+  unfold tail
+  linarith [setIntegral_nonneg (μ := gaussianReal 0 1) (s := Ici t)
+    measurableSet_Ici (fun x _ => sq_nonneg (x - t))]
 
 end OAI.NumberTheory.HeckeWeil.M.Gauss

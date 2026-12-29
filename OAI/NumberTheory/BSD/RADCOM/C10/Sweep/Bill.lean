@@ -1,6 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Law
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Expand
+public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Peel
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Repeat
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Iteration
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
@@ -13,6 +17,10 @@ open C09 Filter
 open scoped Quaternion Topology Classical
 
 variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
+
+/-- Uniform-size expansion in spread slots. -/
+def expand (a n : ℕ) {J K : Type} [Finite J] (D : HMat (J ⊕ K)) : HMat ((J × Fin n) ⊕ K) :=
+  expandMat a Prod.fst D
 
 abbrev Interval := Set.Icc (0 : ℝ) 1
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrAssign
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Code.Defs
@@ -125,18 +126,6 @@ private lemma comap_box_via
     rw [h]
     exact (test x (b s)).mpr (fun i => h' x hx i _ hs) _
 
-omit [C.Complete] in
-private lemma sub_meet_le (X : C.Cut) {A B : C.Cut} (h : A ≤ B) :
-    len (X ⊓ B) - len (X ⊓ A) ≤ len B - len A := by
-  have hm := len_mono (sup_le_sup le_rfl h : X ⊔ A ≤ X ⊔ B)
-  linarith only [len_val X A, len_val X B, hm]
-
-omit [C.Complete] in
-private lemma sub_comap_le (Φ : C.Arr) {A B} (h : A ≤ B) :
-    len (Φ.comap B) - len (Φ.comap A) ≤ len B - len A := by
-  rw [Φ.len_comap, Φ.len_comap, add_sub_add_right_eq_sub]
-  exact sub_meet_le _ h
-
 /-- Projection loss imposing constraints on all sites. -/
 @[expose] public def loss (f : SectCode W T) (R : Set T) (U V : C.Cut) : ℝ :=
   len (f.through V ⊓ f.via R U) - len (f.through U)
@@ -163,9 +152,11 @@ public lemma Transfer.le (h : Transfer f g b k μ)
   simp only [SectCode.through]
   rw [← comap_box_via cover hΦ h' hu, ← comap_box_via cover hΦ h' hv,
     ← comap_box_via cover hΦ h' hu, ← Arr.comap_inf, Set.preimage_univ]
-  apply sub_comap_le
-  exact le_inf ((G).box_mono fun c => (g c).through_mono le)
-    ((G).box_mono fun c => (g c).through_le_via _ _)
+  have incl := le_inf ((G).box_mono fun c => (g c).through_mono le)
+    ((G).box_mono fun c => (g c).through_le_via (b ⁻¹' R) U)
+  unfold SectCode.through at incl
+  rw [← gap_of_ge (Φ.comap_mono incl), ← gap_of_ge incl]
+  exact Φ.gap_comap_le _ _
 
 /-! ## Restriction to finite sites -/
 
@@ -181,40 +172,29 @@ public lemma error_full (D : Finset T) : error f D W.full = 0 := by simp [error]
 
 variable {R D : Finset T} {U V : C.Cut}
 
-private lemma finite_tests (hr : R ⊆ D) (le : U ≤ V) :
-    open scoped Classical in
-    f.tests (fun i : D => i.val) (fun i => if i.val ∈ R then U else V) =
-      f.via D V ⊓ f.via R U := by
-  classical
-  refine eq_of_forall_le_iff (fun A => ?_)
-  rw [le_inf_iff, f.le_tests_iff, f.le_via_iff, f.le_via_iff]
-  constructor
-  · rintro ⟨ha,h⟩
-    refine ⟨⟨ha,fun t ht => (h ⟨t,ht⟩).trans ?_⟩,⟨ha,fun t ht => ?_⟩⟩
-    · split
-      · exact le
-      · exact le_rfl
-    · have ht' : t ∈ R := ht
-      simpa [ht'] using h ⟨t,hr ht⟩
-  · rintro ⟨⟨ha,hv⟩,⟨-,hu⟩⟩
-    refine ⟨ha,fun i => ?_⟩
-    split
-    · exact hu i (by assumption)
-    · exact hv i i.property
-
-private lemma siteLoss_eq (hr : R ⊆ D) (le : U ≤ V) :
-    siteLoss W D (f.evs (fun i : D => i.val)).im R U V =
-      len (f.via D V ⊓ f.via R U) - len (f.via D U) := by
-  rw [siteLoss, ← finite_tests f hr le,
-    show f.via D U = f.tests (fun i : D => i.val) (fun _ => U) from rfl,
-    f.tests_eq, f.tests_eq, Arr.len_comap, Arr.len_comap, add_sub_add_right_eq_sub]
-
 public lemma siteLoss_le (hr : R ⊆ D) (le : U ≤ V) :
     siteLoss W D (f.evs (fun i : D => i.val)).im R U V ≤
       loss f R U V + (error f D V - error f D U) := by
-  rw [siteLoss_eq f hr le, loss, error, error, inf_comm _ (f.via R U),
-    inf_comm (f.through V)]
-  linarith only [sub_meet_le (f.via R U) (f.through_le_via D V)]
+  classical
+  let e := fun i : D => i.val
+  let t := fun i : D => if i.val ∈ R then U else V
+  let X := f.tests e t
+  have eq : siteLoss W D (f.evs e).im R U V = len X - len (f.via D U) := by
+    unfold X
+    rw [siteLoss, show f.via D U = f.tests e (fun _ => U) from rfl,
+      f.tests_eq, f.tests_eq, Arr.len_comap, Arr.len_comap, add_sub_add_right_eq_sub]
+  -- Only the two inclusions are needed for the valuation inequality.
+  have hv : X ≤ f.via D V := by
+    refine f.tests_mono e (show t ≤ fun _ => V from fun i => ?_)
+    dsimp [t]
+    split <;> [exact le; exact le_rfl]
+  have hu : X ≤ f.via R U := by
+    refine (f.le_via_iff _ _).mpr ⟨f.tests_le_full e t, fun i hi => ?_⟩
+    have hi' : i ∈ R := hi
+    simpa [t, e, hi'] using f.map_tests e t ⟨i, hr hi⟩
+  rw [eq, loss, error, error]
+  linarith only [len_val (f.through V) X, len_mono (inf_le_inf_left (f.through V) hu),
+    len_mono (sup_le (f.through_le_via D V) hv)]
 
 end
 end OAI.NumberTheory.BSD.RADCOM.C11.Projection

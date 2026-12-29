@@ -124,21 +124,17 @@ lemma eventually_window {S : Set G} (h : IsCompact S) :
 supported on some cofinite set of indices. -/
 lemma exists_patch_subset {S : Set G} (h : S ∈ 𝓝 (1 : G)) :
     ∃ t ∈ (cofinite : Filter ι), (b.patch t : Set G) ⊆ S := by
-  let L := cofinite.lift' fun t => (b.patch t : Set G)
-  have small : L ≤ 𝓝 (1 : G) := by
-    rw [← tendsto_id', b.tendsto]
-    constructor
-    · intro i
-      -- Excluding i from the support makes the i-th coordinate constant.
-      have hi : (b.patch {i}ᶜ : Set G) ∈ L := mem_lift' (by simp)
-      apply tendsto_const_nhds.congr'
-      filter_upwards [hi] with x hx
-      rw [map_one]
-      exact (hx.1 i (by simp)).symm
-    · have hstd : (b.patch Set.univ : Set G) ∈ L := mem_lift' univ_mem
-      filter_upwards [tendsto_fst.eventually hstd] with p hp
-      exact hp.2 p.2
-  exact (mem_lift'_sets (fun _ _ h => b.patch_mono h)).mp (small h)
+  obtain ⟨U, _, h1, hstd, sub⟩ := b.rip.refine_box b.open_std h
+  refine ⟨{i | U i = (b.std i : Set (X i))}, hstd, ?_⟩
+  intro x hx
+  apply sub
+  intro i
+  by_cases hi : U i = (b.std i : Set (X i))
+  · rw [hi]
+    exact hx.2 i
+  · -- Excluding i from the support makes the i-th coordinate constant.
+    rw [hx.1 i hi]
+    simpa using h1 i
 
 lemma eventually_tail {S : Set G} (h : S ∈ 𝓝 (1 : G)) :
     ∀ᶠ s : Finset ι in atTop, (b.tail s : Set G) ⊆ S := by

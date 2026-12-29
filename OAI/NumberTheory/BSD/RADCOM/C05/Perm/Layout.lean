@@ -27,7 +27,7 @@ instance countNe (g h : ℕ) [NeZero g] [NeZero h] : NeZero (count g h) :=
   ⟨mul_ne_zero (by decide) Fintype.card_ne_zero⟩
 
 structure Layout (n g h D : ℕ) where
-  large : 10 ^ 36 ≤ h
+  large : 2 ^ 93 ≤ h
   plenty : 64*h ≤ n
   rows : D = 2^(bits n * Fintype.card (Slots g h))
   π : Fin D → Equiv.Perm (Slots g h)
@@ -135,11 +135,8 @@ private theorem permCount (b : ℕ) (q : Fintype.card Q = 2^(8*b))
     pow_mul, ← q]
   exact factorial_sq _
 
-private def decode (e : P ≃ J × Q) (f : J → Equiv.Perm Q) : Equiv.Perm P where
-  toFun x := e.symm ((e x).1, f (e x).1 (e x).2)
-  invFun x := e.symm ((e x).1, (f (e x).1).symm (e x).2)
-  left_inv x := by simp
-  right_inv x := by simp
+private def decode (e : P ≃ J × Q) (f : J → Equiv.Perm Q) : Equiv.Perm P :=
+  e.trans ((Equiv.prodCongrRight f).trans e.symm)
 
 end Packing
 
@@ -152,7 +149,7 @@ theorem card_label (n) : Fintype.card (Label n) = 2^(8*bits n) := by
 private theorem le_bits {n h : ℕ} (hn : 64 * h ≤ n) : h ≤ bits n :=
   (Nat.le_div_iff_mul_le (by decide : 0 < 64)).2 (by rwa [Nat.mul_comm])
 
-private theorem layoutOfBlocks (n g h J : ℕ) (hh : 10 ^ 36 ≤ h) (hn : 64 * h ≤ n)
+private theorem layoutOfBlocks (n g h J : ℕ) (hh : 2 ^ 93 ≤ h) (hn : 64 * h ≤ n)
     (e : Slots g h ≃ Fin J × Label n) :
     Nonempty (Layout n g h (2^(bits n * Fintype.card (Slots g h)))) := by
   let lab (f : Fin J → Equiv.Perm (Label n)) (x : Slots g h) :=
@@ -163,14 +160,14 @@ private theorem layoutOfBlocks (n g h J : ℕ) (hh : 10 ^ 36 ≤ h) (hn : 64 * h
     simpa [lab] using congrFun eq (e.symm (i,y))
   have j := (card_congr e).trans (card_prod _ _)
   obtain ⟨f, hf⟩ := packing (bits n)
-    ((Nat.one_le_pow 36 10 (by decide)).trans (hh.trans (le_bits hn))) (card_label n)
+    ((Nat.one_le_pow 93 2 (by decide)).trans (hh.trans (le_bits hn))) (card_label n)
     (permCount (bits n) (card_label n) j) lab inj _ le_rfl
   refine ⟨⟨hh, hn, rfl, (decode e <| f ·), (lab <| f ·),
     (fun x z => e.symm ((e x).1,z)), fun _ _ => rfl, ?_⟩⟩
   intro a b ne
-  simpa [decode,lab] using hf a b ne
+  simpa [decode, Equiv.prodCongrRight, lab] using hf a b ne
 
-theorem exists_layout (n h : ℕ) (hh : 10 ^ 36 ≤ h) (hn : 64 * h ≤ n) (D₀ : ℕ) :
+theorem exists_layout (n h : ℕ) (hh : 2 ^ 93 ≤ h) (hn : 64 * h ≤ n) (D₀ : ℕ) :
     ∃ g D : ℕ, 0 < g ∧ max D₀ 2 ≤ D ∧ Nonempty (Layout n g h D) := by
   let t := max D₀ 2
   let g := t * Fintype.card (Label n)
@@ -181,7 +178,7 @@ theorem exists_layout (n h : ℕ) (hh : 10 ^ 36 ≤ h) (hn : 64 * h ≤ n) (D₀
     layoutOfBlocks n g h (t*h) hh hn (equivOfCardEq e)⟩
   apply le_trans gt
   apply le_trans _ Nat.lt_two_pow_self.le
-  have pos := (Nat.one_le_pow 36 10 (by decide)).trans hh
+  have pos := (Nat.one_le_pow 93 2 (by decide)).trans hh
   apply le_trans _ (Nat.le_mul_of_pos_left _ (pos.trans (le_bits hn)))
   rw [card_prod, Fintype.card_fin, Fintype.card_fin]
   exact Nat.le_mul_of_pos_right _ pos
@@ -233,30 +230,22 @@ theorem offdiag (s) {u v} (ne : u ≠ v) :
   obtain ⟨a,rfl⟩ := sides.surjective u
   obtain ⟨b,rfl⟩ := sides.surjective v
   simp only [finalPerm_sides, Equiv.apply_eq_iff_eq]
-  have t (x y i) :
-      flipSelected s (L.π i) (.inl x) = .inr y ↔
-        x ∈ selected s ∧ L.π i x = y := by by_cases x ∈ selected s <;> simp [flipSelected, *]
-  rcases a with x|y <;> rcases b with x'|y'
-  · left
-    have : x ≠ x' := fun e => ne (by rw [e])
-    ext i
-    by_cases x ∈ selected s <;> simp [flipSelected, *]
-  · simp_rw [t]
-    by_cases hx : x ∈ selected s
-    · exact Or.inr ⟨x,hx,y', by simp [hx]⟩
-    · left; simp [hx]
-  · have k (i) : flipSelected s (L.π i) (.inr y) = .inl x' ↔
-        x' ∈ selected s ∧ L.π i x' = y := by
-      rw [← t, ← (flipSelected_involutive s (L.π i)).injective.eq_iff, flipSelected_involutive]
-      exact eq_comm
-    simp_rw [k]
-    by_cases hx : x' ∈ selected s
-    · exact Or.inr ⟨x',hx,y, by simp [hx]⟩
-    · left; simp [hx]
-  · left
-    have : y ≠ y' := fun e => ne (by rw [e])
-    ext i
-    by_cases (L.π i).symm y ∈ selected s <;> simp [flipSelected, *]
+  -- A single witness determines both endpoints of the selected edge.
+  refine or_iff_not_imp_left.mpr fun h => ?_
+  obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr h
+  change flipSelected s (L.π i) a = b at hi
+  subst b
+  rcases a with x | y
+  · by_cases hx : x ∈ selected s
+    · exact ⟨x, hx, L.π i x, by simp [flipSelected, hx]⟩
+    · simp [flipSelected, hx] at ne
+  · by_cases hy : (L.π i).symm y ∈ selected s
+    · refine ⟨_, hy, y, ?_⟩
+      ext j
+      simp only [Set.mem_ofPred_eq]
+      rw [← (flipSelected_involutive s (L.π j)).injective.eq_iff, flipSelected_involutive]
+      simp [flipSelected, hy, eq_comm]
+    · simp [flipSelected, hy] at ne
 
 end Layout
 
@@ -269,7 +258,7 @@ theorem Layout.bits_ge (L : Layout n g h D) : h ≤ bits n := le_bits L.plenty
 theorem bits_le (n : ℕ) : 64 * bits n ≤ n := Nat.mul_div_le n 64
 
 theorem Layout.bits_lower (L : Layout n g h D) : n ≤ 128 * bits n := by
-  have := (Nat.one_le_pow 36 10 (by decide)).trans (L.large.trans L.bits_ge)
+  have := (Nat.one_le_pow 93 2 (by decide)).trans (L.large.trans L.bits_ge)
   unfold bits at *
   omega
 

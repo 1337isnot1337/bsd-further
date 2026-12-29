@@ -37,10 +37,11 @@ theorem framePi {I : Obj} {P : Probe} {D : P → Obj.{0}} [∀ p, z.G.Small (D p
     legal_intro Q p hp
     have hsmall : Plot (fun j => (inferInstance : z.G.Small (D (p j)))) := by legal
     exact Plot.app (Plot.app (Plot.app z.legal_many.plot (hD.map hp)) hsmall) (ha.map hp)
-  have hsingle : Legal (fun p => @Input.single z (D p) (a p)) := by
+  have hsingle : Legal (fun p => @single z.sig.toKnobs (D p) (a p)) := by
     legal_intro Q p hp
-    have hsmall : Plot (fun j => (inferInstance : z.G.Small (D (p j)))) := by legal
-    exact Plot.app (Plot.app (Plot.app z.legal_single.plot (hD.map hp)) hsmall) (ha.map hp)
+    have hsmall : Plot (fun j => z.sig.arity (I := D (p j))) := by legal
+    have law := @Coherent.legal_single z.sig.toKnobs z.sig.coherent
+    exact Plot.app (Plot.app (Plot.app law.plot (hD.map hp)) hsmall) (ha.map hp)
   have hb : Legal (fun p : Extend D => single (a (index p)) (k.slot p)) :=
     legal_fun fun _ _ h => Plot.app (hsingle.map (hi.map h)) (hs.map h)
   exact ⟨l, fun i => ha.app (by legal),

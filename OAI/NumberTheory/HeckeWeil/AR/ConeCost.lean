@@ -12,8 +12,8 @@ is characterized by the support inequality
 
 `-pair x p ≤ f x` with equality at `x = p`.
 
-Indeed test `IsHN.support_rel` (the strong convexity bound) at
-zero and at `cadd p x`.
+When the cost can be negative, project zero onto the sublevel at `-1`.
+The projection inequality gives the supporting vector after rescaling.
 -/
 
 @[expose] public section
@@ -64,9 +64,6 @@ lemma add (hf : ConeCost f) (hg : ConeCost g) : ConeCost (fun x => f x + g x) :=
 lemma mul (hf : ConeCost f) {c : ℝ} (hc : 0 ≤ c) : ConeCost (fun x => ↑c * f x) :=
   ⟨hf.convex.mul hc, hf.lsc.wtMul hc, hf.homog.mul c⟩
 
-lemma isHN (hf : ConeCost f) : IsHN f (hn f) :=
-  hf.convex.hn hf.lsc
-
 end ConeCost
 
 lemma neg_pair_cost (p : X) : ConeCost (fun x => ↑(-pair x p : ℝ)) where
@@ -75,27 +72,91 @@ lemma neg_pair_cost (p : X) : ConeCost (fun x => ↑(-pair x p : ℝ)) where
     (continuous_id.pair continuous_const).neg).lowerSemicontinuous
   homog := fun _ ht x => by beta_reduce; rw [pair_dil_left ht, ← mul_neg, WithTop.coe_mul]
 
+/-- A supporting vector gives a quadratic gap for the objective, hence a unique minimizer. -/
+private lemma isHN_iff_of_support {p : X}
+    (hv : f p ≤ ↑(-(size p ^ 2) : ℝ)) (hs : ∀ x, ↑(-pair x p : ℝ) ≤ f x) (x : X) :
+    IsHN f x ↔ x = p := by
+  have gap (y : X) :
+      ↑((dist y p ^ 2 - size p ^ 2) / 2 : ℝ) ≤ objective f y := by
+    refine le_trans ?_ (add_le_add (hs y) le_rfl)
+    rw [← WithTop.coe_add, WithTop.coe_le_coe, dist_sq_eq]
+    linarith
+  have top : objective f p ≤ ↑(-(size p ^ 2) / 2 : ℝ) := by
+    refine (add_le_add hv le_rfl).trans ?_
+    rw [← WithTop.coe_add, WithTop.coe_le_coe]
+    linarith
+  constructor
+  · intro hx
+    have h := WithTop.coe_le_coe.mp ((gap x).trans ((hx p).trans top))
+    exact dist_le_zero.mp (by nlinarith)
+  · rintro rfl y
+    refine top.trans (le_trans ?_ (gap y))
+    exact WithTop.coe_le_coe.mpr (by linarith [sq_nonneg (dist y x)])
+
 lemma IsHN.of_support {p : X}
     (hv : f p ≤ ↑(-(size p ^ 2) : ℝ)) (hs : ∀ x, ↑(-pair x p : ℝ) ≤ f x) :
-    IsHN f p := by
-  intro x
-  rw [objective, objective]
-  apply (add_le_add hv le_rfl).trans
-  apply le_trans _ (add_le_add (hs x) le_rfl)
-  rw [← WithTop.coe_add, ← WithTop.coe_add, WithTop.coe_le_coe]
-  linarith [dist_sq_eq x p, sq_nonneg (dist x p)]
+    IsHN f p :=
+  (isHN_iff_of_support hv hs p).mpr rfl
+
+private lemma ConeCost.exists_support (hf : ConeCost f) :
+    ∃ p, f p ≤ ↑(-(size p ^ 2) : ℝ) ∧ ∀ x, ↑(-pair x p : ℝ) ≤ f x := by
+  let S := {x | f x ≤ ↑(-1 : ℝ)}
+  have scale {x : X} {a : ℝ} (ha : 0 < a) (hx : f x ≤ ↑(-a : ℝ)) : dil a⁻¹ x ∈ S := by
+    have h := WT.mul_le (inv_pos.mpr ha).le hx
+    rwa [← hf.homog (inv_pos.mpr ha).le, ← WithTop.coe_mul, mul_neg, inv_mul_cancel₀ ha.ne'] at h
+  by_cases hn : S.Nonempty
+  · have hc : Geoconvex S := by
+      intro x hx y hy t
+      refine (hf.convex.bound hx hy t).trans ?_
+      exact WithTop.coe_le_coe.mpr (by ring_nf; exact le_rfl)
+    obtain ⟨p, hp⟩ : ∃ p, Projects S 0 p := ⟨_, hc.projects (hf.lsc.isClosed_preimage _).isComplete hn 0⟩
+    have hfp : f p ≤ ↑(-1 : ℝ) := hp.mem
+    have hpos : 0 < size p ^ 2 := by
+      refine sq_pos_of_ne_zero (mt size_eq_zero.mp fun e => ?_)
+      rw [e, hf.zero] at hfp
+      exact (not_le.mpr (show (-1 : ℝ) < 0 by norm_num)) (WithTop.coe_le_coe.mp hfp)
+    refine ⟨dil (size p ^ 2)⁻¹ p, ?_, fun x => WT.upper fun b hb => ?_⟩
+    · rw [hf.homog (by positivity), size_dil (by positivity)]
+      refine (WT.mul_le (by positivity) hfp).trans ?_
+      rw [← WithTop.coe_mul, WithTop.coe_le_coe, mul_pow, inv_pow]
+      field_simp
+      exact le_rfl
+    -- A short step towards any test vector stays in the sublevel after rescaling.
+    obtain ⟨t, ht, htb⟩ := exists_pos_mul_lt (show (0 : ℝ) < 1 from one_pos) b
+    have ha := sub_pos.mpr htb
+    have hy : f (AR.cadd p (dil t x)) ≤ ↑(-(1 - b * t) : ℝ) := by
+      refine (hf.cadd ..).trans ?_
+      rw [hf.homog ht.le]
+      refine (add_le_add hfp (WT.mul_le ht.le hb.le)).trans ?_
+      rw [← WithTop.coe_mul, ← WithTop.coe_add, WithTop.coe_le_coe]
+      linarith
+    have h := hp.sq_le (scale ha hy)
+    rw [dist_origin_left, dist_origin_left, dist_sq_eq, pair_comm p,
+      pair_dil_left (inv_pos.mpr ha).le, pair_cadd_left, pair_dil_right ht.le, pair_comm p x] at h
+    rw [WithTop.coe_le_coe, pair_dil_right (by positivity), ← mul_neg, inv_mul_le_iff₀ hpos]
+    field_simp at h
+    exact le_of_mul_le_mul_left (by linarith) ht
+  · refine ⟨0, by simp [hf.zero], fun x => WT.upper fun b hb => ?_⟩
+    rw [WithTop.coe_le_coe, pair_zero_right, neg_zero]
+    by_contra! h
+    exact hn ⟨_, scale (neg_pos.mpr h) (by simpa using hb.le)⟩
+
+lemma ConeCost.isHN (hf : ConeCost f) : IsHN f (hn f) := by
+  obtain ⟨p, hv, hs⟩ := hf.exists_support
+  have h : ∃ x, IsHN f x := ⟨p, .of_support hv hs⟩
+  rw [hn, dite_eq_left h]
+  exact h.choose_spec
 
 lemma IsHN.value_le {p : X} (hp : IsHN f p) (hf : ConeCost f) :
     f p ≤ ↑(-(size p ^ 2) : ℝ) := by
-  have h := hp.support_rel hf.convex 0
-  rwa [hf.zero, pair_zero_right, sub_zero, WT.slide_le, zero_add] at h
+  obtain ⟨x, hv, hs⟩ := hf.exists_support
+  rwa [(isHN_iff_of_support hv hs p).mp hp]
 
 lemma IsHN.support {p : X} (hp : IsHN f p) (hf : ConeCost f) (x : X) :
     ↑(-pair x p : ℝ) ≤ f x := by
-  have h := (hp.support_rel hf.convex (cadd p x)).trans (hf.cadd ..)
-  rw [WithTop.add_le_add_iff_left ((hp.value_le hf).trans_lt (WithTop.coe_lt_top _)).ne,
-    pair_comm, pair_cadd_left] at h
-  rwa [pair_comm p x, sub_add_eq_sub_sub, sub_self, zero_sub] at h
+  obtain ⟨q, hv, hs⟩ := hf.exists_support
+  rw [(isHN_iff_of_support hv hs p).mp hp]
+  exact hs x
 
 lemma IsHN.value {p : X} (hp : IsHN f p) (hf : ConeCost f) :
     f p = ↑(-(size p ^ 2) : ℝ) :=
@@ -117,8 +178,7 @@ lemma objective_hn : objective f (hn f) = ↑(-(size (hn f) ^ 2) / 2 : ℝ) := b
   ring
 
 lemma unique {p : X} (hp : IsHN f p) : hn f = p :=
-  hf.convex.strong_objective.unique hf.isHN (hp _)
-    (by rw [hf.objective_hn]; exact WithTop.coe_ne_top)
+  (isHN_iff_of_support (hp.value_le hf) (hp.support hf) _).mp hf.isHN
 
 lemma hn_eq {p : X}
     (hv : f p ≤ ↑(-(size p ^ 2) : ℝ)) (hs : ∀ x, ↑(-pair x p : ℝ) ≤ f x) :

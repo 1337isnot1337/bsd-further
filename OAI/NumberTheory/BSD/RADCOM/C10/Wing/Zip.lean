@@ -57,14 +57,6 @@ theorem lamp_eq_comap (U : Term s P A) (B : s.N.Ob) :
     U.lamp B = (U.amp B).comap (B * A) (B.swap A) := by
   rw [lamp, comap_swap]
 
-theorem map_id_mul_amp_le (U : Term s P C) (hf : f :ₒ A ⟶ B) :
-    (U.amp A).map (C * B) (C.id * f) ≤ U.amp B := by
-  intro d
-  have h := U.eval_le_full d
-  rwₒ [eval_map, eval_amp, eval_amp, ← mul_assoc, ← id_mul, map_id_mul]
-  exact mul_le_mul' le_rfl (by wt)
-
-
 private theorem comap_rect_mono {g : s.N.Arr} (hg : g :ₒ A ⟶ B) (hm : g.Mono)
     {U : s.N.Cut} (h : U ≤ C.full) :
     (C.id * g).comap (U * B.full) = U * A.full := by

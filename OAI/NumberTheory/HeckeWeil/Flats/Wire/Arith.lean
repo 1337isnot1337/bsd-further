@@ -25,29 +25,28 @@ lemma bitloop [Bus α] (x : σ → ℕ) (f : σ → ℕ → α)
     (step : ∀ i : ℕ, Cost (D.add (fun s => f s (x s / 2 ^ i / 2)))
       (fun s => f s (x s / 2 ^ i)) l) :
     Cost D (fun s => f s (x s)) (k + span x * l) := by
-  have h : ∀ j i : ℕ, span x ≤ j + i →
-      Cost D (fun s => f s (x s / 2 ^ i)) (k + j * l) := by
-    intro j; induction j with
-    | zero =>
-      intro i h
-      rw [zero_mul, add_zero]
-      rw [zero_add] at h
-      exact start.congr fun s => by rw [Nat.div_eq_of_lt ((span_lt x s).trans_le
-        (Nat.pow_le_pow_right (by decide) h))]
-    | succ j ih =>
-      intro i hi
-      rw [Nat.succ_mul, ← add_assoc]
-      have h := ih (i + 1) (by omega)
-      simp only [pow_succ, ← Nat.div_div_eq_div_mul] at h
-      exact h.bind (step i)
-  simpa using h (span x) 0 (by omega)
+  -- After j steps the prefix omits the last span x - j bits.
+  let state (s : σ) (j : Fin (span x + 1)) := f s (x s / 2 ^ (span x - j.val))
+  have init : Cost D (fun s => state s 0) k := by
+    apply start.congr
+    intro s
+    simp [state, Nat.div_eq_of_lt (span_lt x s)]
+  have scan : Cost D state (k + ∑ _ : Fin (span x), l) := by
+    apply Cost.loop state (ks := fun _ => l) init
+    intro j
+    have last : span x - j.val = span x - (j.val + 1) + 1 := by omega
+    simp only [state, Fin.val_castSucc, Fin.val_succ, last, pow_succ,
+      ← Nat.div_div_eq_div_mul]
+    exact step _
+  simpa [state] using scan.eval (Fin.last (span x))
 
 omit [Finite σ] in
 private lemma mul_rec (a b : ℕ) :
     2 ^ 1 * (a / 2 * b) + (if a.testBit 0 then b else 0) = a * b := by
-  conv => rhs; rw [ALU.recLow a]
-  unfold ALU.low
-  cases a.testBit 0 <;> simp only [Nat.bit] <;> simp <;> ring
+  conv =>
+    rhs
+    rw [ALU.recLow a, Nat.bit_val, add_mul, mul_assoc]
+  simp [ALU.low, Bool.toNat, Bool.cond_eq_ite, ite_mul]
 
 @[wire_rule] lemma mulNat (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s * y s)
@@ -59,6 +58,10 @@ private lemma mul_rec (a b : ℕ) :
   refine Cost.congr ?_ (fun s => mul_rec ..)
   wire; oom
 
+@[oom_hint] lemma bit_le (b : Bool) (x : ℕ) : Nat.bit b x ≤ 2 * x + 1 := by
+  rw [Nat.bit_val]
+  exact Nat.add_le_add_left (Bool.toNat_le b) _
+
 private lemma div_rec (a b : ℕ) :
     (let z := (a / 2 / b, a / 2 % b)
      let r := Nat.bit (a.testBit 0) z.2
@@ -67,18 +70,22 @@ private lemma div_rec (a b : ℕ) :
   rcases Nat.eq_zero_or_pos b with rfl | hb
   · simpa [ALU.low, Nat.bit] using (ALU.recLow a).symm
   dsimp only
+  set r := Nat.bit (a.testBit 0) (a / 2 % b)
+  -- Doubling the quotient leaves r to account for. One subtraction suffices.
+  have balance : r + b * (2 * (a / 2 / b)) = a := by
+    unfold r
+    rw [Nat.mul_left_comm b 2, ← Nat.bit_false_apply, ← Nat.bit_add', Nat.mod_add_div]
+    exact (ALU.recLow a).symm
+  have bound : r < 2 * b := by
+    apply (bit_le _ _).trans_lt
+    have := Nat.mod_lt (a / 2) hb
+    omega
   symm
   rw [Prod.mk.injEq, Nat.div_mod_unique hb]
-  have h := ALU.recLow a
-  have hq := Nat.div_add_mod (a / 2) b
-  have hr := Nat.mod_lt (a / 2) hb
-  unfold ALU.low at h
-  cases e : a.testBit 0 <;>
-    simp [e, Nat.bit, hb, Bool.cond_eq_ite] at h ⊢ <;>
-    split <;> simp only [Nat.mul_add, Nat.mul_one, Nat.mul_left_comm b 2] <;> omega
-
-@[oom_hint] lemma bit_le (b : Bool) (x : ℕ) : Nat.bit b x ≤ 2 * x + 1 := by
-  cases b <;> simp [Nat.bit]
+  by_cases carry : b ≤ r
+  · simp [hb, carry, Nat.mul_add]
+    omega
+  · simpa [hb, carry] using And.intro balance (Nat.lt_of_not_ge carry)
 
 lemma qrNat (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => (x s / y s, x s % y s))

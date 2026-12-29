@@ -106,32 +106,29 @@ lemma scaleBot_coe (a b : ℝ) : scaleBot a b = ↑(a * b) := rfl
 
 attribute [local simp] scaleBot_coe
 
-@[simp] lemma scaleBot_eq_bot : scaleBot a x = ⊥ ↔ x = ⊥ := by
-  induction x <;> simp [-WithBot.coe_mul]
+@[simp] lemma scaleBot_eq_bot : scaleBot a x = ⊥ ↔ x = ⊥ :=
+  WithBot.map_eq_bot_iff
 
 @[simp] lemma scaleBot_zero (a) : scaleBot a 0 = 0 := by simpa using scaleBot_coe a 0
 
-lemma scaleBot_add (a x y) : scaleBot a (x + y) = scaleBot a x + scaleBot a y := by
-  induction x <;> induction y <;> simp [← WithBot.coe_add, -WithBot.coe_mul, mul_add]
+lemma scaleBot_add (a x y) : scaleBot a (x + y) = scaleBot a x + scaleBot a y :=
+  WithBot.map_add (AddMonoidHom.mulLeft a) x y
 
 lemma scaleBot_scaleBot (a b x) : scaleBot a (scaleBot b x) = scaleBot (a * b) x := by
   induction x <;> simp [-WithBot.coe_mul, mul_assoc]
 
 lemma scaleBot_sum {ι : Type*} (s : Finset ι) (a) (f : ι → WithBot ℝ) :
-    scaleBot a (∑ i ∈ s, f i) = ∑ i ∈ s, scaleBot a (f i) := by
-  classical
-  induction s using Finset.induction_on <;> simp_all [scaleBot_add]
+    scaleBot a (∑ i ∈ s, f i) = ∑ i ∈ s, scaleBot a (f i) :=
+  map_sum (AddMonoidHom.mulLeft a).withBotMap f s
 
 lemma scaleBot_injective (ha : a ≠ 0) : Injective (scaleBot a) :=
   WithBot.map_injective (mul_right_injective₀ ha)
 
-lemma scaleBot_mono (ha : 0 ≤ a) : Monotone (scaleBot a) := by
-  intro x y
-  induction x <;> induction y <;> simp [-WithBot.coe_mul]
-  exact fun h => mul_le_mul_of_nonneg_left h ha
+lemma scaleBot_mono (ha : 0 ≤ a) : Monotone (scaleBot a) :=
+  (monotone_id.const_mul ha).withBot_map
 
 lemma scaleBot_strictMono (ha : 0 < a) : StrictMono (scaleBot a) :=
-  (scaleBot_mono ha.le).strictMono_of_injective (scaleBot_injective ha.ne')
+  (OrderIso.mulLeft₀ a ha).strictMono.withBot_map
 
 lemma scaleBot_le_scaleBot (ha : 0 < a) : scaleBot a x ≤ scaleBot a y ↔ x ≤ y :=
   (scaleBot_strictMono ha).le_iff_le
@@ -281,18 +278,9 @@ private noncomputable def expIso : WithBot ℝ ≃o NNReal where
   change logBot |x| = logBot x
   simp [logBot]
 
-lemma continuous_scaleBot (ha : 0 < a) : Continuous (scaleBot a) := by
-  let e : WithBot ℝ ≃o WithBot ℝ :=
-    { toFun := scaleBot a
-      invFun := scaleBot a⁻¹
-      left_inv := by
-        intro x
-        rw [scaleBot_scaleBot, inv_mul_cancel₀ ha.ne', scaleBot_one]
-      right_inv := by
-        intro x
-        rw [scaleBot_scaleBot, mul_inv_cancel₀ ha.ne', scaleBot_one]
-      map_rel_iff' := scaleBot_le_scaleBot ha }
-  exact e.continuous
+lemma continuous_scaleBot (ha : 0 < a) : Continuous (scaleBot a) :=
+  (show WithBot ℝ ≃o WithBot ℝ from
+    ⟨(Equiv.mulLeft₀ a ha.ne').withBotCongr, scaleBot_le_scaleBot ha⟩).continuous
 
 scoped instance : ContinuousAdd (WithBot ℝ) where
   continuous_add := by

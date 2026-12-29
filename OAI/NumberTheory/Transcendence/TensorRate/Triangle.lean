@@ -69,25 +69,21 @@ lemma pull {n : ℕ} {s : Finset ℕ}
     fun e => congrArg c (h 1 e), fun e => congrArg c (h 2 e)⟩,
     fun e => congrArg d (h 2 e), fun e => congrArg d (h 0 e)⟩
 
-open Real
+open Real Filter
 
--- For t = √(log n), a positive gap gives a quadratic gain in t.
--- Choose t large enough to cover the fixed cost and the linear Behrend loss.
+-- For t = √(log n), the gain after the Behrend loss factors as ((2w - D)t - 4w)t.
+-- Both factors tend to infinity, so their product eventually exceeds the fixed cost.
 private lemma exists_scale {w D : ℝ} (gap : D < 2 * w) :
     ∃ n : ℕ, 0 < n ∧ D * log 3 + 4 * w * √(log n) < (2 * w - D) * log n := by
-  let bound := max (D * log 3) ((1 + 4 * w) / (2 * w - D))
-  obtain ⟨n, hn⟩ := exists_nat_gt (exp (bound ^ 2))
-  have pos : 0 < (n : ℝ) := (exp_pos _).trans hn
-  refine ⟨n, Nat.cast_pos.mp pos, ?_⟩
-  have large : bound < √(log n) := lt_sqrt_of_sq_lt ((lt_log_iff_exp_lt pos).mpr hn)
-  obtain ⟨fixed, linear⟩ := max_lt_iff.mp large
-  calc
-    _ < (1 + 4 * w) * √(log n) := by
-      rw [add_mul, one_mul]
-      exact add_lt_add_left fixed _
-    _ ≤ (2 * w - D) * √(log n) * √(log n) :=
-      mul_le_mul_of_nonneg_right ((div_lt_iff₀' (sub_pos.mpr gap)).mp linear).le (sqrt_nonneg _)
-    _ = _ := by rw [mul_assoc, mul_self_sqrt (log_natCast_nonneg n)]
+  have root : Tendsto (fun n : ℕ => √(log n)) atTop atTop :=
+    tendsto_sqrt_atTop.comp (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  have linear : Tendsto (fun n : ℕ => (2 * w - D) * √(log n) - 4 * w) atTop atTop :=
+    tendsto_atTop_add_const_right _ _ (root.const_mul_atTop (sub_pos.mpr gap))
+  have gain : ∀ᶠ n : ℕ in atTop, D * log 3 < ((2 * w - D) * √(log n) - 4 * w) * √(log n) :=
+    (linear.atTop_mul_atTop₀ root).eventually_gt_atTop _
+  obtain ⟨n, hn, large⟩ := ((eventually_gt_atTop 0).and gain).exists
+  refine ⟨n, hn, ?_⟩
+  rwa [sub_mul, mul_assoc, mul_self_sqrt (log_natCast_nonneg n), lt_sub_iff_add_lt] at large
 
 public lemma tri (p : LabelPrice K S) (a : Fin 3 → S) :
     2 * p.width a ≤ p.d (a 0) (a 1) + p.d (a 1) (a 2) + p.d (a 2) (a 0) := by

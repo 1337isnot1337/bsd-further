@@ -250,23 +250,46 @@ lemma dense_of_d1 {B : Type*} [BT B] {f : X → B}
   exact (lt_div_iff₀' hp).mp ((d1_clip_le ..).trans_lt hx)
 
 /-- Step 2. Component of zero for `eD` gives the desired BT space. -/
-lemma of_d1 (cap : ∀ x : X, Capped x) {f : X → Y} (hf : PoolHom f) (hd : DenseRange f) :
-    ∃ (B : Type u) (_ : BT B) (g : X → B), PoolHom g ∧ DenseRange g := by
-  let g (x : X) : Part (0 : Y) := ⟨f x, finite (hf.capped (cap x))⟩
+lemma of_d1 {f : X → Y} (hf : PoolHom f) (hd : DenseRange f)
+    (hfin : ∀ x, eD (f x) 0 < ⊤) :
+    Nonempty (RevalKit (lenVal X)) := by
+  let g (x : X) : Part (0 : Y) := ⟨f x, hfin x⟩
   have h : PoolHom g :=
     { zero := ELat.Part.ext (hf.zero.trans Part.val_zero.symm)
       inf := fun x y => ELat.Part.ext ((hf.inf ..).trans (Part.val_inf (g x) (g y)).symm)
       sup := fun x y => ELat.Part.ext ((hf.sup ..).trans (Part.val_sup (g x) (g y)).symm)
       len := fun _ => (len_of_val _).symm.trans (hf.len _)
       shift := fun x s => ELat.Part.ext ((hf.shift ..).trans (Part.val_shift (g x) s).symm) }
-  refine ⟨_, inferInstance, g, h, dense_of_d1 h fun y ε he => ?_⟩
+  refine ⟨{ Y := Part (0 : Y), map := g, zero := h.zero, shift := h.shift, len := h.len,
+            inf := h.inf, sup := h.sup, dense := dense_of_d1 h fun y ε he => ?_ }⟩
   obtain ⟨_, ⟨x, rfl⟩, hx⟩ := Metric.mem_closure_iff.mp (hd y.val) ε he
   exact ⟨x, by rwa [← dist_val, dist_comm]⟩
 
 lemma exists_bt (cap : ∀ x : X, Capped x) :
-    ∃ (B : Type u) (_ : BT B) (g : X → B), PoolHom g ∧ DenseRange g := by
+    Nonempty (RevalKit (lenVal X)) := by
   obtain ⟨_, _, _, _, _, _, hf, hd⟩ := d1_exists X
-  exact of_d1 cap hf hd
+  exact of_d1 hf hd fun x => finite (hf.capped (cap x))
+
+/-- It suffices to integrate the two calls against the origin. -/
+lemma of_integrable (hi : ∀ x : X, IntegrableOn (fun t => call x 0 t + call 0 x t) (Ioi 0)) :
+    Nonempty (RevalKit (lenVal X)) := by
+  obtain ⟨Y, _, _, _, _, f, hf, hd⟩ := d1_exists X
+  have e (x y : X) (t : ℝ) : eCall (f x) (f y) t = ENNReal.ofReal (call x y t) := by
+    change ENNReal.ofReal (call (f x) (f y) t) = _
+    rw [call, gap, ← hf.shift, ← hf.inf, hf.len, hf.len]
+    rfl
+  have fin (x : X) : eD (f x) 0 < ⊤ := by
+    have small : eD (f x) 0 ^ 2 < ⊤ := by
+      rw [← hf.zero, sq_eD, eDsq]
+      refine ENNReal.mul_lt_top (by simp) ?_
+      simp only [e, ← ENNReal.ofReal_add (call_nonneg ..) (call_nonneg ..)]
+      rw [← ofReal_integral_eq_lintegral_ofReal (hi x)
+        (.of_forall fun _ => add_nonneg (call_nonneg ..) (call_nonneg ..))]
+      exact ENNReal.ofReal_lt_top
+    apply lt_top_iff_ne_top.mpr
+    intro h
+    simp [h] at small
+  exact of_d1 hf hd fin
 
 /-- Same structure with new valuation. -/
 abbrev newLat (v : Val X) (hv : v 0 = 0) (r : ℝ) (hs : ∀ x t, v (shift x t) = v x + r * t)
@@ -292,9 +315,7 @@ end Revaluation
 
 lemma revalAPI : RevalAPI where
   exists_reval {X} _ cap v hv r hs := by
-    obtain ⟨Y, bt, g, h, d⟩ := @Revaluation.exists_bt X (Revaluation.newLat v hv r hs) cap
-    obtain ⟨z, i, s, l, t⟩ := h
-    exact ⟨{ Y := Y, bt := bt, map := g, zero := z, shift := t, len := l,
-             inf := i, sup := s, dense := d }⟩
+    obtain ⟨k⟩ := @Revaluation.exists_bt X (Revaluation.newLat v hv r hs) cap
+    exact ⟨{ k with }⟩
 
 end OAI.NumberTheory.HeckeWeil.AR

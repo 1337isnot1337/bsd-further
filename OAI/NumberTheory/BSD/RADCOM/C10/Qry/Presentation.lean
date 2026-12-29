@@ -25,22 +25,7 @@ variable {I J K : Type} {P : Pins I} {Q : Pins J}
 
 namespace PinEmb
 
-variable [Finite I]
-
-def noPin (Q : Pins J) (f : I ↪ J) : PinEmb (.empty I) Q :=
-  ⟨f, show Empty ↪ Q.J from Function.Embedding.ofIsEmpty,
-    QMat.ext fun _ j => Empty.elim j⟩
-
-theorem sum_noPin [Finite K] {e : PinEmb P Q} {f : K ↪ J}
-    (hs : Split e.anc f) (hp : Function.Surjective e.pin) :
-    PinSum e (noPin Q f) :=
-  ⟨hs, fun _ j => Empty.elim j, fun j => .inl (hp j)⟩
-
-variable [Finite J]
-
-theorem sum_inl (P : Pins I) (J : Type) [Finite J] :
-    PinSum (P.mapEmb (.inl : I ↪ I ⊕ J)) (noPin _ .inr) :=
-  sum_noPin (Split.inl_inr ..) Function.surjective_id
+variable [Finite I] [Finite J]
 
 /-- Factor through a larger anchor set of P. -/
 @[instance_reducible]

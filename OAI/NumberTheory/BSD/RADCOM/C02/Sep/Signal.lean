@@ -62,7 +62,8 @@ private lemma full_signal (s : I → ℝ) : (signal s).Full := by
 
 private lemma w_signal (s : I → ℝ) :
     f.w (signal s) = f.h * log (∑ i, exp (s i / f.h)) := by
-  rw [w_def, Law.vol_subsingleton _ _ _ ()]
+  unfold w
+  rw [Price.vol_subsingleton _ _ _ ()]
   let g := (signal s).plant f.z
   let V := g.view.map (cloud 1)
   have hv : V.Separates := fun _ _ h => g.sep (fun p => h _ p rfl)

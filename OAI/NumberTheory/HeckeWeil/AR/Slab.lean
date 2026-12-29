@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.WBT
@@ -28,10 +29,6 @@ namespace Slab
 def within (a b u : ℝ) := min (max u a) b
 
 def potential (δ a u v : ℝ) := max (max u v - δ - max a (min u v + δ)) 0
-
-lemma bound {δ : ℝ} (h : 0 ≤ δ) (a u v : ℝ) : ‖potential δ a u v‖ ≤ |u - v| := by
-  rw [potential, Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _), abs_eq_max_neg]
-  grind
 
 lemma step {δ a b : ℝ} (h : a < b) (k : b - a ≤ δ) (u v : ℝ) :
     potential δ a u v - potential δ b u v ≤
@@ -97,44 +94,40 @@ lemma comparison {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMe
     ((((hu.sup hv).sub (integrable_const _)).sub ((integrable_const _).sup
       ((hu.inf hv).add (integrable_const _)))).sup (integrable_const _))
   let D a := d1 (p ⊔ shift z a) (q ⊔ shift z a)
+  have swap {a b c d : ℝ} : a - b ≤ c - d ↔ a - c ≤ b - d := by
+    rw [sub_le_sub_iff, sub_le_sub_iff, add_comm b c]
   have mono {δ : ℝ} (hd : 0 < δ) : Monotone (fun a => (∫ w, P δ a w ∂μ) - D a) := by
     apply smallSteps hd
     intro a b h k
-    apply (show ∀ {a b c d : ℝ}, a - c ≤ b - d → a - b ≤ c - d from by intros; linarith)
-    rw [← integral_sub (ip ..) (ip ..)]
+    rw [swap, ← integral_sub (ip ..) (ip ..)]
     obtain ⟨i, e⟩ := energy a b h
     refine le_trans ?_ ((div_le_div_of_nonneg_right e (sub_nonneg.mpr h.le)).trans
       (slice z p q h))
     rw [← integral_div]
     exact integral_mono ((ip ..).sub (ip ..)) (i.div_const _) fun w => step h k ..
-  have ip₀ : Integrable (fun w => |u w - v w|) μ := (hu.sub hv).abs
-  have upper {δ : ℝ} (hd : 0 < δ) (a : ℝ) : (∫ w, P δ a w ∂μ) ≤ d1 p q := by
-    have zeroLim : Tendsto (fun b => ∫ w, P δ b w ∂μ) atTop (𝓝 0) := by
-      rw [← integral_zero Ω ℝ (μ := μ)]
-      refine tendsto_integral_filter_of_dominated_convergence _
-        (.of_forall fun b => (ip ..).1) (.of_forall fun b => .of_forall fun _ => bound hd.le ..)
-        ip₀ (.of_forall fun w => tendsto_const_nhds.congr' ?_)
-      filter_upwards [eventually_ge_atTop (max (u w) (v w))] with b hb
-      symm
-      exact max_eq_right (sub_nonpos.mpr (le_max_of_le_left (by linarith)))
-    suffices (∫ w, P δ a w ∂μ) - D a ≤ 0 from
-      (sub_nonpos.mp this).trans (d1_sup_right_le ..)
-    exact ge_of_tendsto zeroLim ((eventually_ge_atTop a).mono fun b hb =>
-      (mono hd hb).trans (sub_le_self _ (d1_nonneg ..)))
-  refine le_of_tendsto (f := fun t : ℝ => ∫ w, P t⁻¹ (-t) w ∂μ) ?_
-    ((eventually_gt_atTop (0 : ℝ)).mono fun t ht => upper (inv_pos.mpr ht) (-t))
-  refine tendsto_integral_filter_of_dominated_convergence _
-    (.of_forall fun t => (ip ..).1) ((eventually_ge_atTop 0).mono fun t ht =>
-      .of_forall fun _ => bound (inv_nonneg.mpr ht) ..)
-    ip₀ (.of_forall fun w => ?_)
-  have l : Tendsto (fun t : ℝ => max (|u w - v w| - 2 * t⁻¹) 0) atTop (𝓝 |u w - v w|) := by
-    simpa using ((tendsto_inv_atTop_zero (𝕜 := ℝ) |>.const_mul 2).const_sub |u w - v w|).max
-      (tendsto_const_nhds (x := 0))
-  refine l.congr' ?_
-  filter_upwards [eventually_ge_atTop (-(min (u w) (v w))), eventually_ge_atTop 0] with t ht h0
-  unfold P potential
-  rw [max_eq_right (show -t ≤ min (u w) (v w) + t⁻¹ from by linarith [inv_nonneg.mpr h0]),
-    abs_eq_max_neg]
-  grind
+  -- Expand the window [-t,t] while shrinking the trim to zero.
+  refine le_of_tendsto (x := atTop) (f := fun t : ℝ => ∫ w, P t⁻¹ (-t) w - P t⁻¹ t w ∂μ) ?_ ?_
+  · refine tendsto_integral_filter_of_dominated_convergence (fun w => |u w - v w|)
+      (.of_forall fun t => ((ip ..).sub (ip ..)).1)
+      ((eventually_ge_atTop 0).mono fun t ht => .of_forall fun w => ?_)
+      (hu.sub hv).abs (.of_forall fun w => ?_)
+    · have := inv_nonneg.mpr ht
+      unfold P potential
+      rw [Real.norm_eq_abs, abs_le, abs_eq_max_neg]
+      grind
+    have l : Tendsto (fun t : ℝ => max (|u w - v w| - 2 * t⁻¹) 0) atTop (𝓝 |u w - v w|) := by
+      simpa using ((tendsto_inv_atTop_zero (𝕜 := ℝ) |>.const_mul 2).const_sub |u w - v w|).max
+        (tendsto_const_nhds (x := 0))
+    refine l.congr' ?_
+    filter_upwards [eventually_ge_atTop (-(min (u w) (v w))),
+      eventually_ge_atTop (max (u w) (v w)), eventually_ge_atTop 0] with t hl hr ht
+    have := inv_nonneg.mpr ht
+    unfold P potential
+    rw [abs_eq_max_neg]
+    grind
+  · filter_upwards [eventually_gt_atTop 0] with t ht
+    rw [integral_sub (ip ..) (ip ..)]
+    exact (swap.mp (mono (inv_pos.mpr ht) (neg_le_self ht.le))).trans
+      ((sub_le_self _ (d1_nonneg ..)).trans (d1_sup_right_le ..))
 
 end OAI.NumberTheory.HeckeWeil.AR.Slab

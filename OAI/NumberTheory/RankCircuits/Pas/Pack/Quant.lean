@@ -35,23 +35,21 @@ private lemma row_next {n : ℕ} [NeZero n] (e : A ≃ Fin n) (f : A → I) (k :
     ∃ (σ : Equiv.Perm (Fin n)) (p : A → Bool) (h : Fin n → A → I), ∀ i,
       splice p (row e f k i) (h (σ i)) = row e f (k + 1) i ∧
       splice p (h (σ i)) (row e f k i) = h i := by
-  let bit a := (e a).val / 2 ^ k % 2
-  let p a := bit a == 1
+  let p (a : A) := (e a).val.testBit k
   let h i := splice p f (row e f k i)
   refine ⟨Equiv.addRight ((2 ^ k : ℕ) : Fin n), p, h, fun i => ⟨?_, ?_⟩⟩
   · funext a
-    conv_rhs => rw [row, pow_succ, Nat.mod_mul]
-    rw [show (e a).val / 2 ^ k % 2 = bit a from rfl]
-    have hb : bit a = 0 ∨ bit a = 1 := by
-      unfold bit
-      omega
-    rcases hb with b | b <;> simp [splice, h, p, row, b]
-    rw [← add_assoc, add_right_comm i]
+    conv_rhs => rw [row, Nat.mod_pow_succ, ← Nat.toNat_testBit]
+    cases hb : (e a).val.testBit k
+    · simp [splice, h, p, row, hb]
+    · simp [splice, h, p, row, hb]
+      rw [← add_assoc, add_right_comm i]
   · funext a
     cases hp : p a <;> simp [splice, h, hp]
 
-/-- Each new bit adds at most two rows per index to the support and costs at most
-`ε` in the mean. The support works for every valuation satisfying the splice bound. -/
+/-- The support contains the rows at levels `0` through `k` and the auxiliary
+rows for the `k` transitions. Each transition costs at most `ε` in the mean
+for every valuation satisfying the splice bound on this support. -/
 private lemma row_support {n : ℕ} [NeZero n] (e : A ≃ Fin n) (f : A → I) (k : ℕ) :
     ∃ S : Finset (A → I), S.card ≤ (2 * k + 1) * n ∧
       (∀ i, row e f 0 i ∈ S) ∧ (∀ i, row e f k i ∈ S) ∧
@@ -60,44 +58,42 @@ private lemma row_support {n : ℕ} [NeZero n] (e : A ≃ Fin n) (f : A → I) (
           |(F (splice p g h) + F (splice p h g)) - (F g + F h)| ≤ ε) →
         |(𝔼 i, F (row e f k i)) - 𝔼 i, F (row e f 0 i)| ≤ k * ε := by
   classical
-  have size (r : Fin n → A → I) : (Finset.univ.image r).card ≤ n := by
-    simpa using (Finset.card_image_le (s := Finset.univ) (f := r))
-  induction k with
-  | zero =>
-    have mem (i) := Finset.mem_image_of_mem (row e f 0) (Finset.mem_univ i)
-    exact ⟨Finset.univ.image (row e f 0), by simpa using size (row e f 0), mem, mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨S, card, base, prev, bound⟩ := ih
-    obtain ⟨σ, p, h, update⟩ := row_next e f k
-    let T := S ∪ (Finset.univ.image (row e f (k + 1)) ∪ Finset.univ.image h)
-    have sub : S ⊆ T := Finset.subset_union_left
-    have rows (i) : row e f (k + 1) i ∈ T :=
-      Finset.mem_union_right _ (Finset.mem_union_left _
-        (Finset.mem_image_of_mem _ (Finset.mem_univ i)))
-    have aux (i) : h i ∈ T :=
-      Finset.mem_union_right _ (Finset.mem_union_right _
-        (Finset.mem_image_of_mem _ (Finset.mem_univ i)))
-    refine ⟨T, ?_, fun i => sub (base i), rows, ?_⟩
-    · apply (Finset.card_union_le ..).trans
-      rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by omega, add_mul, two_mul n]
-      exact Nat.add_le_add card ((Finset.card_union_le ..).trans (Nat.add_le_add (size _) (size _)))
-    intro F ε hu
-    have step (i) : |(F (row e f (k + 1) i) + F (h i)) -
-        (F (row e f k i) + F (h (σ i)))| ≤ ε := by
-      obtain ⟨left, right⟩ := update i
+  choose σ p h update using row_next e f
+  let entry : (Fin (k + 1) ⊕ Fin k) × Fin n → A → I
+    | (.inl j, i) => row e f j i
+    | (.inr j, i) => h j i
+  let S := Finset.univ.image entry
+  have mem (x) : entry x ∈ S := Finset.mem_image_of_mem entry (Finset.mem_univ x)
+  have rows {j} (hj : j ≤ k) (i) : row e f j i ∈ S :=
+    mem (.inl ⟨j, Nat.lt_succ_of_le hj⟩, i)
+  have aux {j} (hj : j < k) (i) : h j i ∈ S :=
+    mem (.inr ⟨j, hj⟩, i)
+  refine ⟨S, ?_, rows (Nat.zero_le k), rows le_rfl, ?_⟩
+  · refine (Finset.card_image_le (s := Finset.univ) (f := entry)).trans ?_
+    simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
+    exact Nat.mul_le_mul_right n (by omega)
+  intro F ε hu
+  let m (j : ℕ) := 𝔼 i, F (row e f j i)
+  have step (j : ℕ) (hj : j < k) : |m (j + 1) - m j| ≤ ε := by
+    have pair (i) : |(F (row e f (j + 1) i) + F (h j i)) -
+        (F (row e f j i) + F (h j (σ j i)))| ≤ ε := by
+      obtain ⟨left, right⟩ := update j i
       rw [← left, ← right]
-      exact hu _ _ _ (sub (prev i)) (aux _) (left.symm ▸ rows i) (right.symm ▸ aux i)
-    have avg := mean_close (fun i => F (row e f (k + 1) i) + F (h i))
-      (fun i => F (row e f k i) + F (h (σ i))) step
-    have perm : (𝔼 i, F (h (σ i))) = 𝔼 i, F (h i) :=
-      Fintype.expect_equiv σ _ _ (fun _ => rfl)
+      exact hu (p j) _ _ (rows hj.le i) (aux hj (σ j i))
+        (left.symm ▸ rows (Nat.succ_le_of_lt hj) i) (right.symm ▸ aux hj i)
+    have avg := mean_close (fun i => F (row e f (j + 1) i) + F (h j i))
+      (fun i => F (row e f j i) + F (h j (σ j i))) pair
+    have perm : (𝔼 i, F (h j (σ j i))) = 𝔼 i, F (h j i) :=
+      Fintype.expect_equiv (σ j) _ _ (fun _ => rfl)
     rw [Finset.expect_add_distrib, Finset.expect_add_distrib, perm, add_sub_add_right_eq_sub] at avg
-    rw [Nat.cast_succ, add_mul, one_mul, add_comm _ ε]
-    apply (abs_sub_le _ (𝔼 i, F (row e f k i)) _).trans
-    apply add_le_add avg
-    apply bound
-    intro p g h a b c d
-    exact hu p g h (sub a) (sub b) (sub c) (sub d)
+    exact avg
+  change |m k - m 0| ≤ _
+  rw [← Finset.sum_range_sub m]
+  apply (Finset.abs_sum_le_sum_abs ..).trans
+  calc
+    _ ≤ ∑ _j ∈ Finset.range k, ε :=
+      Finset.sum_le_sum fun j hj => step j (Finset.mem_range.mp hj)
+    _ = k * ε := by simp
 
 public theorem pack_support [Fintype A] [Nonempty A] (f : A → I)
     : ∃ S : Finset (A → I),

@@ -29,25 +29,17 @@ namespace MatrixSeed
 
 abbrev pair (I J : Slots) := Slots.of (I ⊕ J)
 
-def fst (I J : Slots) : Route (pair I J) I where
-  toFun x i := x (.inl i)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+def fst (I J : Slots) : Route (pair I J) I :=
+  LinearMap.pi fun i => LinearMap.proj (Sum.inl i)
 
-def snd (I J : Slots) : Route (pair I J) J where
-  toFun x j := x (.inr j)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+def snd (I J : Slots) : Route (pair I J) J :=
+  LinearMap.pi fun j => LinearMap.proj (Sum.inr j)
 
-def inl (I J : Slots) : Route I (pair I J) where
-  toFun x := Sum.elim x 0
-  map_add' x y := by funext i; cases i <;> simp
-  map_smul' r x := by funext i; cases i <;> simp
+def inl (I J : Slots) : Route I (pair I J) :=
+  (LinearEquiv.sumArrowLequivProdArrow I J ℚ ℚ).symm.toLinearMap.comp (LinearMap.inl ..)
 
-def inr (I J : Slots) : Route J (pair I J) where
-  toFun x := Sum.elim 0 x
-  map_add' x y := by funext i; cases i <;> simp
-  map_smul' r x := by funext i; cases i <;> simp
+def inr (I J : Slots) : Route J (pair I J) :=
+  (LinearEquiv.sumArrowLequivProdArrow I J ℚ ℚ).symm.toLinearMap.comp (LinearMap.inr ..)
 
 /-- Preadditive category of rational matrices. -/
 def preadd : Preadd Slots Route where
@@ -80,10 +72,8 @@ lemma expand_scalar (r : ℚ) (x : I → V) : expand V (scalar I r) x = r • x 
   refine dual_ext fun φ => ?_
   simp [eval_expand,scalar]
 
-def row (K I : Slots) (k : K) : Route (K.prod I) I where
-  toFun x i := x (k, i)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+def row (K I : Slots) (k : K) : Route (K.prod I) I :=
+  LinearMap.pi fun i => LinearMap.proj (k, i)
 
 lemma expand_row (k : K) (x : K.prod I → V) (i : I) :
     expand V (row K I k) x i = x (k,i) := dual_ext fun φ => eval_expand φ _ x i

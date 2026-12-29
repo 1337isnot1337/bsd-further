@@ -8,8 +8,8 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 /-!
 # Pattern calculations
 
-In particular, invariance of rank under shifts within kinds
-(`Frame.Valid.r_shift`).
+In particular, moving a pattern to fresh positions without changing ranks
+(`Frame.fresh_shift`).
 -/
 
 public section
@@ -178,14 +178,46 @@ lemma Valid.r_swap (h : F.Valid Ω) (s : Sw Ω x y) (hu : Good Ω u) :
     F.r (u.ren (swapAxes x y)) = F.r u := by
   simpa using (h.sw_iso s hu).rk_eq.symm
 
-lemma Valid.r_shift (h : F.Valid Ω) (hp : (↑p : Set Pos) ⊆ Ω) (hf : Shift p Ω f)
-    (hu : Ok p u) : F.r (u.ren (axisMap f)) = F.r u := by
-  obtain ⟨a,-,ha,he⟩ := hf.lift_swaps hp (fun a => F.r (u.ren (axisMap a)) = F.r u)
-    (by simp) (by
-      intro a x y ha e s
+/-- Move a finite pattern away from `q` by swaps within each kind. The shift
+fixes `q` outside the pattern and preserves ranks of all good probes in the cloud. -/
+lemma fresh_shift {c : Set ℕ} (hp : (↑p : Set Pos) ⊆ cloud c) :
+    ∀ q : Finset Pos, ∃ f, Shift (cloud c) (cloud c) f ∧ Disjoint (p.image f) q ∧
+      (∀ z ∈ q, z ∉ p → f z = z) ∧
+      ∀ {T : Tower} {C : Sheet} [C.Linear KB] [C.Length] (H : Frame T C),
+        H.Valid (cloud c) → ∀ w, Good (cloud c) w → H.r (w.ren (axisMap f)) = H.r w := by
+  induction p using Finset.induction with
+  | empty =>
+    intro q
+    exact ⟨id, Shift.same Set.Subset.rfl, by simp, fun _ _ _ => rfl, by simp⟩
+  | @insert x p hx ih =>
+    intro q
+    -- Reserve y for x. The remaining swaps must avoid y as well as q.
+    obtain ⟨y, hy, hk⟩ := Pos.exists_notMem (p ∪ q) x.kind
+    obtain ⟨hyp, hyq⟩ := not_or.mp (mt Finset.mem_union.mpr hy)
+    have hxc := hp (Finset.mem_insert_self x p)
+    have hyc : y ∈ cloud c := by
+      rw [mem_cloud, Pos.copy_eq hk]
+      exact hxc
+    have sw : Sw (cloud c) x y := ⟨hxc, hyc, hk.symm⟩
+    have sub : (↑p : Set Pos) ⊆ cloud c :=
+      (Finset.coe_subset.mpr (Finset.subset_insert x p)).trans hp
+    obtain ⟨f, hf, hd, fix, rank⟩ := ih sub (insert y q)
+    refine ⟨f ∘ Equiv.swap x y, hf.comp sw.shift, ?_, ?_, ?_⟩
+    · have unchanged : p.image (f ∘ Equiv.swap x y) = p.image f := by
+        apply Finset.image_congr
+        intro z hz
+        rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne
+          (ne_of_mem_of_not_mem hz hx) (ne_of_mem_of_not_mem hz hyp)]
+      rw [Finset.image_insert, unchanged, Function.comp_apply, Equiv.swap_apply_left,
+        fix y (Finset.mem_insert_self _ _) hyp, Finset.disjoint_insert_left]
+      exact ⟨hyq, hd.mono_right (Finset.subset_insert _ _)⟩
+    · intro z hz hn
+      obtain ⟨hzx, hzp⟩ := not_or.mp (mt Finset.mem_insert.mpr hn)
+      rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne hzx (ne_of_mem_of_not_mem hz hyq)]
+      exact fix z (Finset.mem_insert_of_mem hz) hzp
+    · intro T C _ _ H hH w hw
       rw [axisMap_comp, ← HMat.ren_ren]
-      exact (h.r_swap s ((hu.good hp).shift ha)).trans e)
-  rwa [← hu.ren_congr he]
+      exact (rank H hH _ (hw.swap sw)).trans (hH.r_swap sw hw)
 
 lemma Ready.valid (h : F.Ready Ω) : F.Valid Ω := h.toValid
 lemma Pure.ready (h : F.Pure Ω) : F.Ready Ω := h.toReady

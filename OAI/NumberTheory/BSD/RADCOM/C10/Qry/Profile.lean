@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 /-!
 # Pressure bounds in terms of profiles
 
-Two of the raw pressure rules.
+A supporting gap profile for raw pressure.
 -/
 
 public section
@@ -42,7 +42,6 @@ private lemma profile_abstract {B L : Type*} [SemilatticeSup L] [OrderTop L] [Or
     (hf : ∀ i, (D i).FullOn (a i))
     (dev : Tendsto (fun i => (D i).slope.dev 0) l (𝓝 0))
     (le : ∀ i, a i ≤ b i)
-    (la : Tendsto (fun i => len (a i)) l (𝓝 (m*n)))
     (lb : Tendsto (fun i => len (b i)) l (𝓝 (m*n)))
     (tgt : B → L → W.G.Cut)
     (ht : ∀ i U, tgt i U ≤ b i)
@@ -53,27 +52,13 @@ private lemma profile_abstract {B L : Type*} [SemilatticeSup L] [OrderTop L] [Or
     (pt : ∀ {κ : Type} [Fintype κ] {p : Pens κ L}, p.Nonneg → ∀ t,
       Tendsto (fun i => (D i).P (p.map (tgt i)) t) l (𝓝 (m * R p t)))
     {ι : Type} [Fintype ι] {p : Pens ι L} (hp : p.Nonneg) (t : ℝ) :
-    (∃ (g : GapProfile rk) (d : ℝ), d ≤ 0 ∧
+    ∃ (g : GapProfile rk) (d : ℝ), d ≤ 0 ∧
       R p t = d + g.payoff p t ∧
       ∀ {κ : Type} [Fintype κ] {p' : Pens κ L}, p'.Nonneg →
-        ∀ s, d + g.payoff p' s ≤ R p' s) ∧
-    t * n - ∑ i, p.w i * (n - rk (p.tgt i)) ≤ R p t := by
+        ∀ s, d + g.payoff p' s ≤ R p' s := by
   have gb U : Tendsto (fun i => gap (b i) (tgt i U)) l (𝓝 (m * (n-rk U))) := by
     simp only [gap_of_ge (ht _ U), mul_sub]
     exact lb.sub (ltg U)
-  refine ⟨?_, ?_⟩
-  swap
-  · apply le_of_mul_le_mul_left _ hm
-    rw [mul_sub, mul_left_comm m t, ← zero_add (t * _), Finset.mul_sum]
-    simp_rw [mul_left_comm m (p.w _)]
-    refine le_of_tendsto_of_tendsto' (((tendsto_deg_zero hf dev).add
-      (la.const_mul t)).sub (tendsto_finsetSum _ fun j _ => (gb (p.tgt j)).const_mul _))
-      (pt hp t) fun i => ?_
-    refine le_trans ?_ ((hf i).pObj_le_P _ _ (hf i).top)
-    rw [Deg.pObj, Pens.loss_eq]
-    refine sub_le_sub_left (Finset.sum_le_sum fun j _ => ?_) _
-    exact mul_le_mul_of_nonneg_left (gap_mono (le i) le_rfl) (hp j)
-
   let u i := (D i).PHi (p.map (tgt i)) t
   have opt (i) : (D i).POpt (p.map (tgt i)) t (u i) :=
     (hf i).closedLaw.PHi_opt hp t
@@ -168,11 +153,10 @@ theorem profile_result
     (q)
     {p : Pens ι (Term r.limit P Y)} (hp : p.Nonneg)
     (t)
-    : (∃ (g : GapProfile (fun U : Term r.limit P Y => U.rk X)) (d : ℝ),
-        d ≤ 0 ∧ r.limit.R X q p t = d + g.payoff p t
-          ∧ ∀ {κ : Type} [Fintype κ] {p' : Pens κ (Term r.limit P Y)},
-            p'.Nonneg → ∀ u : ℝ, d + g.payoff p' u ≤ r.limit.R X q p' u)
-      ∧ t * Y.rk - ∑ i, p.w i * (Y.rk - (p.tgt i).rk X) ≤ r.limit.R X q p t := by
+    : ∃ (g : GapProfile (fun U : Term r.limit P Y => U.rk X)) (d : ℝ),
+        d ≤ 0 ∧ r.limit.R X q p t = d + g.payoff p t ∧
+        ∀ {κ : Type} [Fintype κ] {p' : Pens κ (Term r.limit P Y)},
+          p'.Nonneg → ∀ u : ℝ, d + g.payoff p' u ≤ r.limit.R X q p' u := by
   obtain ⟨c, hc, σ, hσ, rfl⟩ := exists_ctx_signal r.limit hx q
   obtain ⟨y, hy⟩ := UP.RepOb.exists_rep Y
   have ur := r.repTerm_rep c hy
@@ -182,7 +166,7 @@ theorem profile_result
     (fun i => r.testD_full c.toDesk i (ask σ i) (y i))
     (Moments.testD_dev c.toDesk hc.pos σ hy.fits)
     (fun i => r.domain_le ..)
-    (r.tendsto_len_domain c.toDesk σ hy) ?_
+    ?_
     (fun i U => W.νη.cut (r.repTerm c y U i))
     (fun i U => W.νη.cut_mono (r.repTerm_le c hy U i))
     ?_ ?_ (r.limit.R X (σ ∘ c.incl.anc)) ?_ hp t

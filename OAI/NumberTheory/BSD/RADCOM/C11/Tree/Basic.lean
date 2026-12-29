@@ -90,15 +90,12 @@ variable {ι : Type*}
 private lemma of_map_eq_add {κ : Type*} {t : Multiset ι} {f : ι → κ} {u v : Multiset κ}
     (h : t.map f = u + v) :
     ∃ a b, t = a + b ∧ a.map f = u ∧ b.map f = v := by
-  classical
-  induction u using Multiset.induction generalizing t with
-  | empty => exact ⟨0, t, (zero_add _).symm, map_zero _, by simpa using h⟩
-  | cons x u ih =>
-    rw [cons_add] at h
-    obtain ⟨i, hi, rfl, h'⟩ := (map_eq_cons ..).mpr h
-    obtain ⟨a, b, hab, ha, hb⟩ := ih h'
-    exact ⟨i ::ₘ a, b, by rw [cons_add, ← hab, cons_erase hi],
-      by rw [map_cons, ha], hb⟩
+  -- Match each label to its image, then split the matching along u + v.
+  rw [← rel_eq, rel_map_left, rel_add_right] at h
+  obtain ⟨a, b, ha, hb, eq⟩ := h
+  refine ⟨a, b, eq, ?_, ?_⟩
+  · rwa [← rel_eq, rel_map_left]
+  · rwa [← rel_eq, rel_map_left]
 
 /-- Induct retaining labels for the leaves. -/
 lemma induction_map {f : ι → S} {X : S} {t : Multiset ι}

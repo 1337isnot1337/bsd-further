@@ -24,36 +24,17 @@ variable {P R Q : Pins I} {Q' : Pins J}
 lemma square (t : PinSplit P R Q) (e : PinEmb Q Q') :
     ∃ (P' : Pins J) (t' : PinSplit P' (R.map e.anc) Q') (l : PinEmb P P') (w : t.Square t' l e),
       w.right.pin = .refl _ := by
-  classical
   let left := t.left.trans e
   let right := t.right.trans e
-  let S := (Set.range right.pin)ᶜ
-  let v : S ↪ Q'.J := .subtype _
-  let P' : Pins J := ⟨S,Q'.mat * (QMat.select v).adj⟩
-  let t' : PinSplit P' (R.map e.anc) Q' := {
-    left := ⟨.refl _,v,by rw [select_emb_refl, QMat.adj_one, QMat.one_mul]⟩
-    right := ⟨.refl _,right.pin,by
-      erw [right.compat, select_emb_refl, QMat.adj_one, QMat.one_mul,
-        show right.anc = e.anc by simp [right]]; rfl⟩
-    left_anc := rfl
-    right_anc := rfl
-    pin := ⟨fun i j h => i.2 ⟨j,h.symm⟩, fun k => by
-      by_cases h : k ∈ Set.range right.pin
-      · exact .inr h
-      · exact .inl ⟨⟨k,h⟩,rfl⟩⟩
-  }
-  have hl (i : P.J) : left.pin i ∈ S := by
-    rintro ⟨j,h⟩
-    exact t.pin.disj i j (e.pin.injective h.symm)
-  let l : PinEmb P P' := ⟨left.anc,left.pin.codRestrict S hl,by
-    rw [← left.compat]
-    ext i j : 1
-    simp_rw [QMat.mul_adj_select_apply]
-    rw [← t'.mat_left]; rfl⟩
-
-  refine ⟨P',t',l,⟨R.mapEmb _,?_,?_,fun i => ⟨i,rfl⟩⟩,rfl⟩
-  · rfl
-  · exact PinEmb.ext (by simp; rfl) rfl
+  let := Fintype.ofFinite {j // j ∉ Set.range right.pin}
+  let r : PinEmb (R.map e.anc) Q' := ⟨.refl _,right.pin,by
+    erw [right.compat, select_emb_refl, QMat.adj_one, QMat.one_mul,
+      show right.anc = e.anc by simp [right]]; rfl⟩
+  let t' : PinSplit (Q'.selectPins (offEmb right.pin)) (R.map e.anc) Q' :=
+    ⟨Q'.selectPinsEmb _, r, rfl, rfl, (split_offEmb _).symm⟩
+  have hs : Sep left.pin right.pin := fun i j => e.pin.injective.ne (t.pin.disj i j)
+  refine ⟨_, t', left.liftOff right.pin hs, ⟨R.mapEmb _, rfl, ?_, fun i => ⟨i,rfl⟩⟩, rfl⟩
+  exact PinEmb.ext (by simp; rfl) rfl
 
 variable [s.Law] {Y : s.N.Ob}
 

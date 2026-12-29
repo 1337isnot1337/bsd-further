@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Defs
+import Mathlib.LinearAlgebra.TensorProduct.Finiteness
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
@@ -99,66 +100,32 @@ theorem diff : s.e + s.d = (s.u - s.a) + (s.v - s.b) := by
 
 /-! Factor a matrix of sections. -/
 
-private def Factored (M : Bool → Bool → T.A) : Prop :=
-  ∃ (I : Type) (_ : Fintype I) (g h : Bool → I → T.A),
-    (∀ i k, g i k ∈ T.H (s.u - s.a)) ∧ (∀ j k, h j k ∈ T.H (s.v - s.b))
-      ∧ (∀ i j, M i j = ∑ k, g i k * h j k)
-
-private theorem Factored.add
-    {s : Steps x y} {M N : Bool → Bool → T.A} (p : s.Factored M) (q : s.Factored N)
-    : s.Factored (fun i j => M i j + N i j) := by
-  obtain ⟨I, _, g, h, hg, hh, e⟩ := p
-  obtain ⟨J, _, g', h', hg', hh', e'⟩ := q
-  refine ⟨
-    I ⊕ J,
-    inferInstance,
-    (fun i => Sum.elim (g i) (g' i)),
-    (fun j => Sum.elim (h j) (h' j)),
-    ?_,
-    ?_,
-    ?_
-  ⟩
-  · rintro i (_ | _)
-    · exact hg ..
-    · exact hg' ..
-  · rintro i (_ | _)
-    · exact hh ..
-    · exact hh' ..
-  · intro i j
-    simp [Fintype.sum_sum_type, e, e']
-
-private theorem factor_single
-    [T.Laws] (l r : Bool) {c : T.A} (hc : c ∈ T.H ((s.u - s.a) + (s.v - s.b)))
-    : s.Factored (fun i j => if i = l ∧ j = r then c else 0) := by
-  refine Tower.kunneth_induction s.ver_width s.hor_width (by simp [s.ne])
-    (motive := fun c _ => s.Factored (fun i j => if i = l ∧ j = r then c else 0))
-    hc ?_ ?_
-  · intro a b ha hb
-    refine ⟨
-      Unit,
-      inferInstance,
-      (fun i _ => if i = l then a else 0),
-      (fun j _ => if j = r then b else 0),
-      ?_,
-      ?_,
-      ?_
-    ⟩
-    · intro i _; dsimp only; split; exact ha; exact zero_mem _
-    · intro j _; dsimp only; split; exact hb; exact zero_mem _
-    · intro i j
-      by_cases hi : i = l <;> by_cases hj : j = r <;> simp [hi, hj]
-  · intro a b _ _ fa fb
-    convert fa.add fb using 1
-    funext i j
-    split <;> simp
-
 private theorem factor
     [T.Laws] (M : Bool → Bool → T.A) (hm : ∀ i j, M i j ∈ T.H ((s.u - s.a) + (s.v - s.b)))
-    : s.Factored M := by
-  have h i j := s.factor_single i j (hm i j)
-  convert (((h false false).add (h false true)).add (h true false)).add (h true true) using 1
-  funext i j
-  cases i <;> cases j <;> simp
+    : ∃ (I : Type) (_ : Fintype I) (g h : Bool → I → T.A),
+      (∀ i k, g i k ∈ T.H (s.u - s.a)) ∧ (∀ j k, h j k ∈ T.H (s.v - s.b))
+        ∧ (∀ i j, M i j = ∑ k, g i k * h j k) := by
+  -- Decompose each entry in the Künneth tensor product, then take the
+  -- disjoint union of the terms, extending each factor by zero.
+  have terms (i j) : ∃ (r : ℕ) (g : Fin r → T.H (s.u - s.a)) (h : Fin r → T.H (s.v - s.b)),
+      M i j = ∑ k, (g k : T.A) * (h k : T.A) := by
+    have mem := hm i j
+    rw [← T.tensorMul_range s.ver_width s.hor_width (by simp [s.ne])] at mem
+    obtain ⟨z, hz⟩ := mem
+    obtain ⟨r, g, h, rfl⟩ := TensorProduct.exists_sum_tmul_eq z
+    exact ⟨r, g, h, by simpa using hz.symm⟩
+  choose r g h eq using terms
+  refine ⟨Σ i, Σ j, Fin (r i j), inferInstance,
+    fun i k => if i = k.1 then (g k.1 k.2.1 k.2.2 : T.A) else 0,
+    fun j k => if j = k.2.1 then (h k.1 k.2.1 k.2.2 : T.A) else 0, ?_, ?_, ?_⟩
+  · intro i k; dsimp only; split; exact (g ..).property; exact zero_mem _
+  · intro j k; dsimp only; split; exact (h ..).property; exact zero_mem _
+  · intro i j
+    rw [Fintype.sum_sigma, Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
+    · rw [Fintype.sum_sigma, Finset.sum_eq_single_of_mem j (Finset.mem_univ _)]
+      · simpa using eq i j
+      · intro l _ hl; simp [Ne.symm hl]
+    · intro l _ hl; simp [Ne.symm hl]
 
 variable (T)
 
@@ -231,54 +198,38 @@ theorem plans (T : Tower) [T.Laws] (ne : x ≠ y) (col : color x = color y)
     unfold d e X Y A B
     rw [QMat.sq_add, QMat.sq_sub, QMat.sq_unitRow, QMat.sq_unitRow]
     abel
-  constructor
-  · let s : Steps x y := ⟨
-      d,
-      A,
-      B,
-      A + A,
-      B + B,
-      e,
-      d,
-      ne,
-      aw,
-      bw,
-      aw.add aw,
-      bw.add bw,
-      ew,
-      dw,
-      es,
-      ds,
-      by simpa only [add_sub_cancel_right] using ast,
-      by simpa only [add_sub_cancel_right] using bst,
-      eq,
-      by rw [show A + A + (B + B) = (A + B) + (A + B) by abel, ← eq]; abel
-    ⟩
+  -- Both signs use the same increments A and B. Swapping d and e
+  -- changes the required starting widths from (A, B) to (0, 0).
+  have make (w a b d e : HMat ℕ)
+      (ha : a.Width {x}) (hb : b.Width {y})
+      (hd : d.Width (axes x y)) (he : e.Width (axes x y))
+      (ds : d.Step) (es : e.Step) (start : w + d = a + b) (split : d + e = A + B) :
+      ∃ p : Plan T x y, p.w = w := by
+    let s : Steps x y := {
+      w := w
+      a := a
+      b := b
+      u := a + A
+      v := b + B
+      d := d
+      e := e
+      ne := ne
+      a_width := ha
+      b_width := hb
+      u_width := ha.add aw
+      v_width := hb.add bw
+      d_width := hd
+      e_width := he
+      d_step := ds
+      e_step := es
+      ver_step := by simpa using ast
+      hor_step := by simpa using bst
+      start := start
+      stop := by rw [start, add_assoc (a + b), split, add_add_add_comm]
+    }
     obtain ⟨p, h⟩ := s.exists_plan T
     exact ⟨p, congrArg Steps.w h⟩
-  · let s : Steps x y := ⟨
-      -d,
-      0,
-      0,
-      A,
-      B,
-      d,
-      e,
-      ne,
-      .zero,
-      .zero,
-      aw,
-      bw,
-      dw,
-      ew,
-      ds,
-      es,
-      by simpa only [sub_zero] using ast,
-      by simpa only [sub_zero] using bst,
-      by simp,
-      by rw [← eq]; abel
-    ⟩
-    obtain ⟨p, h⟩ := s.exists_plan T
-    exact ⟨p, congrArg Steps.w h⟩
+  exact ⟨make d A B e d aw bw ew dw es ds eq ((add_comm ..).trans eq),
+    make (-d) 0 0 d e .zero .zero dw ew ds es (by simp) eq⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Renew.Probe

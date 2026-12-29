@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.ShaFiniteness.Direct.Blocks
 public import OAI.NumberTheory.ShaFiniteness.Flags.Maps
+import OAI.NumberTheory.ShaFiniteness.Flags.ProductFlag
 
 /-!
 # Mixing and grading flags
@@ -14,7 +15,7 @@ ones coming from coordinate projectors in the spectator ring.
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness.Blocks
-open OAI.NumberTheory.HeckeWeil.AR MeasureTheory
+open OAI.NumberTheory.HeckeWeil.AR
 
 universe u
 variable {L : Type u} [RankLat L] {ι : Type*} [Fintype ι] (b : Blocks L ι)
@@ -35,56 +36,26 @@ def flag (s : ι → ℝ) : F L := b.mix fun i => anchor (s i)
 def grF [LinearOrder ι] (x : F L) : F L := pushF b.grade x
 end
 
-lemma gap_glue (A C : ι → L) :
-    gap (b.glue A) (b.glue C) ≤ ∑ i, gap (A i) (C i) := by
-  rw [(b.split_glue A).gap_eq (b.split_glue C)]
-  refine Finset.sum_le_sum fun i _ => ?_
-  rw [block_inf_glue, block_inf_glue]
-  exact gap_inf_left_le _ _ _
-
-lemma dist_glue (A C : ι → L) :
-    dist (b.glue A) (b.glue C) ≤ ∑ i, dist (A i) (C i) := by
-  simp_rw [dist_eq_d1, d1_eq, Finset.sum_add_distrib]
-  exact add_le_add (b.gap_glue ..) (b.gap_glue ..)
-
-lemma continuous_glue : Continuous b.glue := by
-  rw [continuous_iff_continuousAt]
-  intro x
-  refine tendsto_iff_dist_tendsto_zero.mpr ?_
-  refine squeeze_zero (fun _ => dist_nonneg) (fun y => b.dist_glue y x) ?_
-  have hc : Continuous fun y : ι → L => ∑ i, dist (y i) (x i) := by fun_prop
-  simpa using hc.tendsto x
-
-private lemma abs_tail (f : ℝ → L) (t : ℝ) :
-    |tailLen f t| = dist (f t) (if t ≤ 0 then ⊤ else ⊥) := by
-  unfold tailLen; split
-  · rw [dist_top, abs_of_nonpos (sub_nonpos.mpr (len_le_total _))]
-    ring
-  · rw [sub_zero, dist_bot, abs_of_nonneg (len_nonneg _)]
+private lemma push_glue :
+    Push 1 (fun A : WProd (fun _ : ι => L) (fun _ => ⟨1, one_pos⟩) => b.glue A) where
+  nonneg := zero_le_one
+  bot := b.split_bot
+  top := b.split_top
+  gap_le A C := by
+    rw [one_mul, WProd.gap_eq, (b.split_glue A).gap_eq (b.split_glue C)]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [one_mul, b.block_inf_glue A i, b.block_inf_glue C i]
+    exact gap_inf_left_le _ _ _
 
 variable [FTh L]
 
 lemma cut_mix (x : ι → F L) (t : ℝ) :
     cut (b.mix x) t = b.glue fun i => cut (x i) t := by
-  refine congrFun (cut_assemble ⟨fun _ _ h => b.mono_glue fun i => antitone_cut _ h,
-    fun t => b.continuous_glue.continuousAt.comp_continuousWithinAt
-      (continuousWithinAt_pi.mpr fun i => cut_left (x i) t), ?_⟩) t
-  refine (integrable_finsetSum Finset.univ fun i _ => (isFil_cut (x i)).tail.abs).mono' ?_ ?_
-  · refine Continuous.aestronglyMeasurable (by fun_prop) |>.mul ?_
-    have anti : Antitone fun t => len (b.glue fun i => cut (x i) t) :=
-      fun _ _ h => len_mono (b.mono_glue fun i => antitone_cut _ h)
-    exact anti.measurable.aestronglyMeasurable.sub
-      ((measurable_const.ite measurableSet_Iic measurable_const).aestronglyMeasurable)
-  · apply Filter.Eventually.of_forall
-    intro v
-    have h : b.glue (fun _ => if v ≤ 0 then ⊤ else ⊥) = if v ≤ 0 then ⊤ else ⊥ := by
-      by_cases v ≤ 0
-      · simpa [*] using show b.glue _ = _ from b.split_top
-      · simpa [*] using show b.glue _ = _ from b.split_bot
-    simp_rw [Real.norm_eq_abs, abs_mul, abs_tail, ← Finset.mul_sum]
-    apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-    conv_lhs => rw [← h]
-    apply dist_glue
+  -- A family of cuts is a filtration on the product with unit weights.
+  let g (t : ℝ) := WProd.mk (w := fun _ => ⟨1, one_pos⟩) (L := fun _ : ι => L)
+    fun i => cut (x i) t
+  have hg : IsFil g := (WProd.isFil_iff g).mpr fun i => isFil_cut (x i)
+  exact congrFun (cut_assemble (b.push_glue.isFil hg)) t
 
 lemma fits_mix (x : ι → F L) : b.Fits (b.mix x) := by
   intro t; rw [cut_mix]; apply split_glue

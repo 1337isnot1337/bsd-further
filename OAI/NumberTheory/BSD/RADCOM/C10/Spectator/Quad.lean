@@ -75,23 +75,21 @@ lemma Mesh.bound {q : Quad Ω} {r : ℝ} (hq : q.Mesh r)
     (hfg : ∀ ω' ω, dist ω' ω ≤ r → dist (f ω') (g ω) ≤ ε) :
     dist (q.avg f) (∫ ω, g ω ∂Ω.μ) ≤ ε := by
   obtain ⟨u, hc, hn, hs, hw, h⟩ := hq
-  have ha : (fun ω => 1 - ∑ i, u i ω) =ᵐ[Ω.μ] 0 := by
-    have hsum := int (continuous_finsetSum Finset.univ fun i _ => hc i)
-    apply (integral_eq_zero_iff_of_nonneg (fun ω => sub_nonneg.mpr (hs ω))
-      ((integrable_const _).sub hsum)).mp
-    rw [integral_sub (integrable_const _) hsum,
-        integral_finsetSum _ (fun i _ => int (hc i))]
+  -- The partition is bounded by one and has the same integral as one.
+  have ha : ∀ᵐ ω ∂Ω.μ, ∑ i, u i ω = 1 := by
+    have hsum := integrable_finsetSum (f := u) Finset.univ fun i _ => int (hc i)
+    apply (integral_eq_iff_of_ae_le hsum (integrable_const 1) (.of_forall hs)).mp
+    rw [integral_finsetSum _ (fun i _ => int (hc i))]
     simp [hw, q.sum_one]
   let k ω := ∑ i, u i ω * f (q.pt i)
   have hc' (i) : Integrable (fun ω => u i ω * f (q.pt i)) Ω.μ :=
-    int ((hc i).mul (continuous_const (y := f (q.pt i))))
+    (int (hc i)).mul_const _
   have hk : Integrable k Ω.μ := integrable_finsetSum _ (fun i _ => hc' i)
   have he : ∫ ω, k ω ∂Ω.μ = q.avg f := by
     simp only [k, integral_finsetSum _ (fun i _ => hc' i), integral_mul_const, hw, avg]
   rw [← he, dist_eq_norm, ← integral_sub hk (int hg)]
   apply le_trans (norm_integral_le_of_norm_le_const (C := ε) ?_) (by simp)
-  filter_upwards [ha] with ω hω
-  have hu : ∑ i, u i ω = 1 := (sub_eq_zero.mp hω).symm
+  filter_upwards [ha] with ω hu
   -- Only nodes within the mesh contribute to this convex combination.
   have hball := (convex_closedBall (g ω) ε).finsum_mem
     (w := fun i => u i ω) (z := fun i => f (q.pt i))
@@ -117,19 +115,18 @@ lemma exists_mesh (Ω : Samples) {r : ℝ} (hr : 0 < r) :
     unfold w
     rw [← integral_finsetSum _ (fun i _ => int (u i).continuous)]
     simp [hs]
-  let p i := 0 < w i
-  have hw0 : ∑ i : {i // ¬ p i}, w i = 0 :=
-    Finset.sum_eq_zero fun i _ =>
-      le_antisymm (not_lt.mp i.property) (integral_nonneg (u.nonneg i))
-  have hw' := (Fintype.sum_subtype_add_sum_subtype p w).trans hw
-  rw [hw0, add_zero] at hw'
+  let S := Finset.univ.filter fun i => w i ≠ 0
   let q : Quad Ω :=
-    { I := Subtype p, pt := fun i => i.val, wt := fun i => w i,
-      pos := fun i => i.property, sum_one := hw' }
+    { I := S, pt := fun i => i.val, wt := fun i => w i,
+      pos := fun i => (integral_nonneg (u.nonneg i)).lt_of_ne
+        (Finset.mem_filter.mp i.property).2.symm
+      sum_one := by
+        rw [Finset.sum_coe_sort S w]
+        exact (Finset.sum_filter_ne_zero _).trans hw }
   refine ⟨q, fun i => u i, fun i => (u i).continuous, fun i => u.nonneg i, ?_, fun _ => rfl, ?_⟩
   · intro ω
-    exact LE.le.trans_eq (le_add_of_nonneg_right (Finset.sum_nonneg fun i _ => u.nonneg _ ω))
-      ((Fintype.sum_subtype_add_sum_subtype p (fun i => u i ω)).trans (hs ω))
+    rw [Finset.sum_coe_sort S (fun i => u i ω)]
+    exact (Finset.sum_le_univ_sum_of_nonneg fun i => u.nonneg i ω).trans_eq (hs ω)
   · intro i ω h
     exact (Metric.mem_ball'.mp (hu i.val (subset_tsupport _ h))).le
 
@@ -183,20 +180,19 @@ lemma tendsto_avg {q : ι → Quad Ω} {l : Filter ι} {r : ι → ℝ}
   -- Vary the parameter in the uniform metric, then move the sample at fixed x.
   have hparam := (F.curry.continuous.tendsto x).comp hz
   have hsample := CompactSpace.uniformContinuous_of_continuous (F.curry x).continuous
-  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  have hsmall := half_pos (half_pos hε)
-  obtain ⟨δ, hδ, hclose⟩ := Metric.uniformContinuous_iff.mp hsample _ hsmall
-  filter_upwards [Metric.tendsto_nhds.mp hparam _ hsmall, hr.eventually (gt_mem_nhds hδ)]
+  refine Metric.nhds_basis_closedBall.tendsto_right_iff.mpr fun ε hε => ?_
+  obtain ⟨δ, hδ, hclose⟩ := Metric.uniformContinuous_iff.mp hsample _ (half_pos hε)
+  filter_upwards [Metric.tendsto_nhds.mp hparam _ (half_pos hε), hr.eventually (gt_mem_nhds hδ)]
     with i hi hri
-  refine ((hq i).bound (F.curry x).continuous (ε := ε / 2) ?_).trans_lt (half_lt_self hε)
+  apply Metric.mem_closedBall.mpr
+  apply (hq i).bound (F.curry x).continuous
   intro a b hab
   calc
-    dist (F.curry (z i) a) (F.curry x b) ≤
-        dist (F.curry (z i) a) (F.curry x a) + dist (F.curry x a) (F.curry x b) :=
+    dist (f (z i) a) (f x b) ≤ dist (f (z i) a) (f x a) + dist (f x a) (f x b) :=
       dist_triangle _ _ _
-    _ ≤ ε / 2 / 2 + ε / 2 / 2 :=
+    _ ≤ ε / 2 + ε / 2 :=
       add_le_add ((ContinuousMap.dist_apply_le_dist a).trans hi.le) (hclose (hab.trans_lt hri)).le
-    _ = ε / 2 := add_halves _
+    _ = ε := add_halves _
 
 end Quad
 

@@ -40,21 +40,13 @@ lemma ratio_mono (a b : Tits X) {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
 
 lemma tends (a b : Tits X) :
     Tendsto (fun t => dist (a t) (b t) / t) atTop (𝓝 (dist a b)) := by
-  let f (t : ℝ) := dist (a (max t 1)) (b (max t 1)) / max t 1
-  have ht (t : ℝ) : 0 < max t 1 := zero_lt_one.trans_le (le_max_right ..)
-  have hm : Monotone f := fun s _ h =>
-    ratio_mono a b (ht s) (max_le_max h le_rfl)
-  have hb : BddAbove (Set.range f) := by
-    refine ⟨size (a 1) + size (b 1), ?_⟩
-    rintro _ ⟨t, rfl⟩
-    unfold f
-    rw [div_le_iff₀ (ht t)]
-    refine (dist_le_size_add ..).trans_eq ?_
-    rw [a.size_apply (ht t).le, b.size_apply (ht t).le]
-    ring
-  refine tendsto_nhds_limUnder ⟨_, (tendsto_atTop_ciSup hm hb).congr' ?_⟩
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht
-  simp [f, ht]
+  apply tendsto_nhds_limUnder
+  refine exists_limit_of_mono_pos (b := size (a 1) + size (b 1)) (fun _ _ => ratio_mono a b) ?_
+  intro t ht
+  rw [div_le_iff₀ ht]
+  refine (dist_le_size_add ..).trans_eq ?_
+  rw [a.size_apply ht.le, b.size_apply ht.le]
+  ring
 
 lemma apply_dist (a b : Tits X) {s : ℝ} (hs : 0 ≤ s) :
     dist (a s) (b s) ≤ s * dist a b := by

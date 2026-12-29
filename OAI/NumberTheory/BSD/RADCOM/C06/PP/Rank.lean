@@ -87,15 +87,13 @@ lemma balance {X : C.Ob} {U} (hu : U ≤ X.full) :
     gap, ← ((b.R X).shortExact_arrT ex).eq, inf_comm, s S hu, k, add_mul]
   constructor <;> intro h <;> linarith only [h]
 
-variable [R.Ranked] (g : Generated c)
-include g
+variable [R.Ranked]
 
-lemma proj_ker {X : C.Ob} {f : C.Arr} (hx : f.src = X) :
-    ((b.R X).arr p).map ((b.L S).cut f.ker) = (b.L B).cut f.ker := by
-  subst X
-  have l := g.carry (b.natR hp) f.ker_le_full
-  by_contra ne
-  apply (Ranked.strict (lt_of_le_of_ne l ne)).ne
+lemma proj_ker (f : C.Arr) :
+    ((b.R f.src).arr p).map ((b.L S).cut f.ker) = (b.L B).cut f.ker := by
+  apply eq_of_len_eq
+  · rw [(b.L S).cut_kerT, (b.L B).cut_kerT]
+    exact carry_kernel (by simp [hp.tgt, b.ob]) (b.sq hp f.on_self)
   rw [s B f.ker_le_full]
   apply (s.balance hi hp ex f.ker_le_full).mp
   have m Y := ((b.R Y).shortExact_arrT ex).mono
@@ -106,15 +104,16 @@ lemma proj_ker {X : C.Ob} {f : C.Arr} (hx : f.src = X) :
   rw [Map.src_arr,hi.src,b.ob]
   exact (b.L A).cut_le_fullT f.ker_le_full
 
+variable (g : Generated c)
+include g
+
 lemma proj {X : C.Ob} {U} (hu : U ≤ X.full) :
     ((b.R X).arr p).map ((b.L S).cut U) = (b.L B).cut U := by
-  obtain ⟨X,rfl⟩ := g.bij.2 X
-  obtain ⟨u,rfl⟩ := g.formula hu
-  have hv : (c.eval u.eqn).ker ≤ (c.eval u.out).src.full := by
-    rw [(g.valid.eval _).src, ← (g.valid.eval u.eqn).src]
-    exact Arr.ker_le_full _
-  rw [Formula.val,(b.L S).cut_mapT hv,(b.L B).cut_mapT hv, ← Arr.map_comp,
-    ← b.sq hp (g.valid.eval _), Arr.map_comp, s.proj_ker hi hp ex g (g.valid.eval _).src]
+  apply g.cut_induction hu
+  · exact s.proj_ker hi hp ex
+  · intro f V hv ih
+    rw [(b.L S).cut_mapT hv, (b.L B).cut_mapT hv, ← Arr.map_comp,
+      ← b.sq hp f.on_self, Arr.map_comp, ih]
 
 lemma grade {X : C.Ob} {U} (hu : U ≤ X.full) :
     len (b.rect S X i.im U) = A.rk * len U := by

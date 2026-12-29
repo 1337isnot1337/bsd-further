@@ -34,57 +34,40 @@ private theorem nildepth {A : Type*} [CommRing A]
 
 variable {A : Type*} [CommRing A]
 
-open Finset in
-/--
-`r`-adic expansion: if every element is congruent modulo `r` to some element of `bits 1 d`,
-then for every `n`, every element is congruent modulo `r ^ n` to a polynomial
-`∑ i < n, c i * r ^ i` whose coefficients `c i` all lie in `bits 1 d`.
--/
-private theorem expansion (r : A) (d : List A) (digit : ∀ x, ∃ y ∈ bits 1 d, r ∣ x - y)
-    (n : ℕ) (x : A)
-    : ∃ c : ℕ → A, (∀ i, c i ∈ bits 1 d) ∧ r ^ n ∣ x - ∑ i ∈ range n, c i * r ^ i := by
-  induction n generalizing x with
-  | zero => exact ⟨fun _ => 0, fun _ => bits_zero _ _, by simp⟩
-  | succ n ih =>
-    -- Take the lowest digit `y` of `x`, then expand the quotient `t = (x - y) / r`.
-    obtain ⟨y, p, t, e⟩ := digit x
-    obtain ⟨c, mem, s, f⟩ := ih t
-    refine ⟨fun i => Nat.casesOn i y c, fun i => by cases i <;> simp [p, mem], s, ?_⟩
-    have shift : ∑ i ∈ range n, c i * r ^ (i + 1) = r * ∑ i ∈ range n, c i * r ^ i := by
-      rw [mul_sum]
-      exact sum_congr rfl fun i _ => by ring
-    rw [sum_range_succ']
-    simp only [shift]
-    linear_combination e + r * f
+/-- Starting with representatives modulo `r`, add `k` colors to cover all classes
+modulo `r ^ (2 ^ k)`. Each new color doubles the exponent. -/
+private theorem double_precision (r : A) (d : List A)
+    (digit : ∀ x, ∃ y ∈ bits 1 d, r ∣ x - y) (k : ℕ) :
+    ∃ l : List A, l.length = d.length + k ∧ ∀ x, ∃ y ∈ bits 1 l, r ^ (2 ^ k) ∣ x - y := by
+  induction k with
+  | zero => exact ⟨d, rfl, by simpa using digit⟩
+  | succ k ih =>
+    obtain ⟨l, len, cover⟩ := ih
+    let a := r ^ (2 ^ k)
+    refine ⟨a :: l, by simp [len, Nat.add_assoc], fun x => ?_⟩
+    -- Write x - y = a * t and t - z = a * s. Then x - (y + a * z) = a² * s.
+    obtain ⟨y, hy, t, ht⟩ := cover x
+    obtain ⟨z, hz, s, hs⟩ := cover t
+    rw [bits, pow_succ, pow_mul, pow_two]
+    refine ⟨y + a * z, ⟨y, hy, z, hz, rfl⟩, s, ?_⟩
+    linear_combination ht + a * hs
 
+open Submodule.IsPrincipal in
 theorem principal_full
     [Finite A] [IsPrincipalIdealRing A] (k : ℕ) (bound : Nat.card A ≤ 2 ^ (2 ^ k))
     : ∃ l : List A, l.length = 4 * k ∧ Full l := by
   let N := nilradical A
-  let r := Submodule.IsPrincipal.generator N
-  have span : Ideal.span {r} = N := Submodule.IsPrincipal.span_singleton_generator N
-  have nil : r ∈ N := span ▸ Ideal.mem_span_singleton.mpr dvd_rfl
-  let f := Ideal.Quotient.mk N
-  have sur : Function.Surjective f := Ideal.Quotient.mk_surjective
-  have : IsReduced (A ⧸ nilradical A) :=
-    (Ideal.isRadical_iff_quotient_reduced _).mp (Ideal.radical_isRadical _)
-  have := Finite.of_surjective f sur
-  obtain ⟨l, len, h⟩ :=
-    reduced_full (A ⧸ nilradical A) k ((Nat.card_le_card_of_surjective f sur).trans bound)
-  -- Lift the `3 * k` colors of the reduced quotient: they give every residue modulo `r`.
-  obtain ⟨d, e, a⟩ := lift_cover f sur h
+  let r := generator N
+  obtain ⟨d, len, cover⟩ := residue_cover A k bound
   have digit (x : A) : ∃ y ∈ bits 1 d, r ∣ x - y := by
-    obtain ⟨y, p, t⟩ := a (f x)
-    refine ⟨y, p, ?_⟩
-    rw [← Ideal.mem_span_singleton, span]
-    exact Ideal.Quotient.eq.mp t.symm
-  -- Since `r ^ (2 ^ k) = 0`, every element is a polynomial of degree `< 2 ^ k` in `r`,
-  -- which `k` more colors realize.
-  obtain ⟨l', len', pow⟩ := powers k r d
-  refine ⟨l', by omega, fun x => ?_⟩
-  obtain ⟨c, mem, t⟩ := expansion r d digit (2 ^ k) x
-  rw [nildepth r nil _ bound, zero_dvd_iff, sub_eq_zero] at t
-  exact t ▸ pow c mem
+    obtain ⟨y, hy, eq⟩ := cover (Ideal.Quotient.mk N x)
+    exact ⟨y, hy, (mem_iff_generator_dvd N).mp (Ideal.Quotient.eq.mp eq.symm)⟩
+  -- After k doublings the modulus is zero, so the representatives are exact.
+  obtain ⟨l, length, approx⟩ := double_precision r d digit k
+  refine ⟨l, by omega, fun x => ?_⟩
+  obtain ⟨y, hy, h⟩ := approx x
+  rw [nildepth r (generator_mem N) _ bound, zero_dvd_iff, sub_eq_zero] at h
+  exact h.symm ▸ hy
 
 private theorem to_units [Finite A] (two : IsUnit (2 : A)) (l : List A)
     : ∃ d : List Aˣ, d.length = 2 * l.length ∧ bits 1 l ⊆ bits 1 (d.map Units.val) := by

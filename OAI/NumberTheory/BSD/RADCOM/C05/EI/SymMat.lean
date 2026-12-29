@@ -116,30 +116,16 @@ instance : FiniteDimensional ℝ (SymMat ι) := .of_injective matL mat_injective
 theorem norm_mat (A : SymMat ι) : ‖A.mat‖ = ‖A‖ := rfl
 
 def dot : SymMat ι →ₗ[ℝ] SymMat ι →ₗ[ℝ] ℝ :=
-  LinearMap.mk₂ ℝ
-    (fun A B => (A.mat * B.mat).trace)
-    (by intros; rw [mat_add, Matrix.add_mul, trace_add])
-    (by intros; rw [mat_smul, Matrix.smul_mul, trace_smul])
-    (by intros; rw [mat_add, Matrix.mul_add, trace_add])
-    (by intros; rw [mat_smul, Matrix.mul_smul, trace_smul])
+  ((LinearMap.mul ℝ (Matrix ι ι ℝ)).compr₂ (traceLinearMap ι ℝ ℝ)).compl₁₂ matL matL
 
 theorem dot_eq (A B : SymMat ι) : A.dot B = (A.mat * B.mat).trace := rfl
 
 theorem dot_comm (A B : SymMat ι) : A.dot B = B.dot A := trace_mul_comm A.mat B.mat
 
-def ev : SymMat ι →ₗ[ℝ] (ι → ℝ) →ₗ[ℝ] (ι → ℝ) →ₗ[ℝ] ℝ where
-  toFun A :=
-    LinearMap.mk₂ ℝ
-      (fun x y => x ⬝ᵥ A.mat *ᵥ y)
-      (by intros; rw [add_dotProduct]) (by intros; rw [smul_dotProduct])
-      (by intros; rw [mulVec_add, dotProduct_add]) (by intros; rw [mulVec_smul, dotProduct_smul])
-  map_add' A B := by
-    ext x y
-    simp only [LinearMap.add_apply, LinearMap.mk₂_apply, mat_add, add_mulVec, dotProduct_add]
-  map_smul' c A := by
-    ext x y
-    simp only [LinearMap.smul_apply, LinearMap.mk₂_apply, mat_smul, smul_mulVec, dotProduct_smul,
-      RingHom.id_apply]
+def ev : SymMat ι →ₗ[ℝ] (ι → ℝ) →ₗ[ℝ] (ι → ℝ) →ₗ[ℝ] ℝ :=
+  -- Pair the second vector's image with the first vector.
+  LinearMap.lflip.toLinearMap.comp
+    (((mulVecBilin ℝ ℝ).comp matL).compr₂ (dotProductBilin ℝ ℝ).flip)
 
 theorem ev_eq (A : SymMat ι) (x y : ι → ℝ) : A.ev x y = x ⬝ᵥ A.mat *ᵥ y := rfl
 

@@ -65,55 +65,40 @@ def filterCell (A : Set World) : Cell Reader where
 
 variable {A : Set World} {x : Point Reader}
 
-private theorem rule
-    (h : x ∈ (filterCell p A).zone)
-    (f : Point Reader →ₗ[ℝ] ℝ)
-    {b}
-    (cp : Continuous f) (hw : ∀ w ∈ A, f (run p w) = b)
-    : f x = b := by
-  have : run p '' A ⊆ f ⁻¹' ({b} : Set ℝ) := by rintro _ ⟨w, a, rfl⟩; exact hw w a
-  exact closedConvexHull_min this ((convex_singleton _).linear_preimage f)
-    (isClosed_singleton.preimage cp) h
-
-private abbrev π (f : Reader) : Point Reader →ₗ[ℝ] ℝ := LinearMap.proj f
-
 theorem realizes (h : x ∈ (filterCell p A).zone)
     : ∃ σ : Form, Supports σ (· ∈ A) ∧ ∀ f, σ f = p - x f := by
-  have add (f g) : p - x (f + g) = (p - x f) + (p - x g) := by
-    have : x (f + g) - (x f + x g) = -p :=
-      rule p h (π (f + g) - (π f + π g))
-        ((continuous_apply _).sub ((continuous_apply _).add (continuous_apply _)))
-        (by
-          intro w _
-          simp [π, run]
-          ring)
-    linarith
-  have mul (c : ℝ) f : p - x (c • f) = c * (p - x f) := by
-    have : x (c • f) - c * x f = p - c * p :=
-      rule p h (π (c • f) - c • π f)
-        ((continuous_apply _).sub (continuous_const.mul (continuous_apply _)))
-        (by
-          intro w _
-          simp [π, run]
-          ring)
-    linarith
-  refine ⟨⟨⟨fun f => p - x f, add⟩, mul⟩, ⟨?_, ?_⟩, fun _ => rfl⟩
+  -- Undo the residual coordinates. Every closed convex constraint on the clamped
+  -- evaluations survives, including membership in the space of linear forms.
+  let R : Point Reader →ᵃ[ℝ] Point Reader :=
+    AffineMap.const ℝ _ (fun _ => p) - AffineMap.id ℝ _
+  have lift {S : Set (Point Reader)} (cv : Convex ℝ S) (cl : IsClosed S)
+      (hw : ∀ w ∈ A, (fun f => clamp f w) ∈ S) : R x ∈ S := by
+    have cr : Continuous R := continuous_const.sub continuous_id
+    refine closedConvexHull_min ?_ (cv.affine_preimage R) (cl.preimage cr) h
+    rintro _ ⟨w, hwA, rfl⟩
+    change (fun f => p - (p - clamp f w)) ∈ S
+    simpa only [sub_sub_cancel] using hw w hwA
+  have cv : Convex ℝ (Set.range ((↑) : Form → Point Reader)) := by
+    rintro _ ⟨s, rfl⟩ _ ⟨t, rfl⟩ a b _ _ _
+    exact ⟨a • s + b • t, rfl⟩
+  obtain ⟨σ, eq⟩ := lift cv (LinearMap.isClosed_range_coe Reader ℝ (RingHom.id ℝ))
+    (fun w _ => ⟨(LinearMap.proj w).comp clamp, rfl⟩)
+  let π (f : Reader) : Point Reader →ₗ[ℝ] ℝ := LinearMap.proj f
+  refine ⟨σ, ⟨?_, ?_⟩, congrFun eq⟩
   · intro c
     let f : Reader := fun _ => c
-    have : x f = p - c :=
-      rule p h (π f) (continuous_apply _)
-        (fun w _ => congrArg (fun g : Reader => p - g w) (clamp_eq _ ⟨|c|, fun _ => le_rfl⟩))
-    change p - x f = c
-    rw [this]
-    ring
+    rw [congrFun eq]
+    exact lift ((convex_singleton c).linear_preimage (π f))
+      (isClosed_singleton.preimage (continuous_apply f))
+      (fun w _ => congrFun (clamp_eq f ⟨|c|, fun _ => le_rfl⟩) w)
   · intro f b hb hp
-    have : run p '' A ⊆ π f ⁻¹' Set.Iic p := by
-      rintro _ ⟨w, a, rfl⟩
-      change p - clamp f w ≤ p
-      rw [clamp_eq _ ⟨b, hb⟩]
-      exact sub_le_self _ (hp w a)
-    exact sub_nonneg.mpr (closedConvexHull_min this ((convex_Iic _).linear_preimage (π f))
-      (isClosed_Iic.preimage (continuous_apply _)) h)
+    rw [congrFun eq]
+    refine lift ((convex_Ici 0).linear_preimage (π f))
+      (isClosed_Ici.preimage (continuous_apply f)) ?_
+    intro w hw
+    change 0 ≤ clamp f w
+    rw [clamp_eq f ⟨b,hb⟩]
+    exact hp w hw
 
 variable (width : ℝ) (N : ℕ)
 

@@ -19,11 +19,12 @@ def sample (w : Port D → ℕ) [Fintype D] : Option (Port D) → ℕ
   | none => ∑ p, w p
   | some p => w p
 
-lemma sample_le [Fintype D] (w : Port D → ℕ) (p) :
-    sample w p ≤ ∑ q, w q := by
-  cases p
-  · exact le_rfl
-  · exact single_le_sum (f := w) (fun _ _ => Nat.zero_le _) (mem_univ _)
+/-- The total and its nonnegative parts contribute at most twice the squared total. -/
+lemma sample_energy {I : Type} [Fintype I] (x : Option I → ℕ)
+    (hx : x none = ∑ i, x (some i)) :
+    ∑ p, x p ^ 2 ≤ 2 * x none ^ 2 := by
+  rw [Fintype.sum_option, two_mul, hx]
+  exact add_le_add le_rfl (sum_sq_le_sq_sum_of_nonneg fun _ _ => Nat.zero_le _)
 
 variable [Fintype D]
 
@@ -31,17 +32,26 @@ variable [Fintype D]
 def score (w : Vec k → Port D → ℕ) : ℕ :=
   ∑ p, ∑ u ∈ range (k + 1), ∑ r ∈ heads k u, (∑ i ∈ packet u r, sample (w i) p) ^ 2
 
+/-- At each level the packets partition the pack. For each stream, merging all
+packets can only increase the sum of squares. -/
+lemma score_le (w : Vec k → Port D → ℕ) :
+    score w ≤ (k + 1) * (2 * (∑ i, ∑ p, w i p) ^ 2) := by
+  let totals (p : Option (Port D)) := ∑ i, sample (w i) p
+  rw [score, sum_comm]
+  calc
+    _ ≤ ∑ _ ∈ range (k + 1), ∑ p, totals p ^ 2 := by
+      refine sum_le_sum fun u _ => sum_le_sum fun p _ => ?_
+      refine (sum_sq_le_sq_sum_of_nonneg fun _ _ => Nat.zero_le _).trans ?_
+      exact (congrArg (· ^ 2) (sum_packets u (fun i => sample (w i) p))).le
+    _ ≤ _ := by
+      rw [sum_const, card_range, smul_eq_mul]
+      exact Nat.mul_le_mul_left _ (sample_energy totals sum_comm)
+
 lemma score_bound (w : Vec k → Port D → ℕ) (c : ℕ) (hw : ∀ i, (∑ p, w i p) ≤ c) :
-    score w ≤ Fintype.card (Option (Port D)) * ((k + 1) * (2 ^ k * (2 ^ k * c) ^ 2)) := by
-  have bound {I : Type} (s : Finset I) (m b : ℕ) (f : I → ℕ) (hc : #s ≤ m)
-      (h : ∀ i, f i ≤ b) : ∑ i ∈ s, f i ≤ m * b := calc
-    _ ≤ ∑ _ ∈ s, b := sum_le_sum fun i _ => h i
-    _ ≤ _ := by rw [sum_const, smul_eq_mul]; gcongr
-  have card (s : Finset (Vec k)) : #s ≤ 2 ^ k := card_vec ▸ card_le_univ s
-  refine bound _ _ _ _ (by simp) fun p => bound _ _ _ _ (by simp) fun u =>
-    bound _ _ _ _ (card _) fun r => ?_
+    score w ≤ (k + 1) * (2 * (2 ^ k * c) ^ 2) := by
+  refine (score_le w).trans ?_
   gcongr
-  exact bound _ _ _ _ (card _) fun i => (sample_le ..).trans (hw i)
+  simpa using sum_le_sum (s := univ) (fun i _ => hw i)
 
 namespace Mix
 
@@ -54,13 +64,10 @@ lemma diff (f : Lane n l → ℝ) :
     m.dispersion f - m'.dispersion f = m.variance f - m'.variance f := by
   have pos : 0 < (Fintype.card (Lane n l) : ℝ) := by exact_mod_cast Fintype.card_pos
   apply mul_left_cancel₀ pos.ne'
-  simp_rw [variance, mul_sub, dispersion_eq, ← sum_sub_distrib]
-  refine sum_congr rfl fun w _ => ?_
-  by_cases hw : w = 0
-  · subst w; simp [total, loss, ch_symm 0]
-  · have eq : cf (center f) w = cf f w := by
-      simp only [cf, center, mul_sub, sum_sub_distrib, ← sum_mul, ch_vanish hw, zero_mul, sub_zero]
-    rw [eq]
+  simp only [mul_sub, dispersion_eq, variance_eq, ← sum_sub_distrib]
+  symm
+  apply sum_erase
+  simp [total, loss, ch_symm 0]
 
 end Mix
 
@@ -95,12 +102,8 @@ lemma stream_energy : ∑ a, ∑ x, f.streams a x ^ 2 ≤ 2 * f.energy := by
   refine sum_le_sum fun b _ => ?_
   rw [sum_comm, mul_sum]
   refine sum_le_sum fun x _ => ?_
-  rw [Fintype.sum_option, two_mul]
-  apply add_le_add le_rfl
-  simp only [streams, vol, sq]
-  nth_rewrite 1 [load]; rw [Nat.cast_sum, sum_mul]
-  exact sum_le_sum fun p _ =>
-    mul_le_mul_of_nonneg_left (by exact_mod_cast f.load_one ..) (by positivity)
+  simp only [streams]
+  exact_mod_cast sample_energy (fun p => f.vol (b, x) p) rfl
 
 /--
 Pick mixer minimizing total score within short deck; this minimizes summed variance, so

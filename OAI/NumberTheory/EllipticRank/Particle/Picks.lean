@@ -54,7 +54,7 @@ variable (key : I → C → X)
 
 private def clip (M : ℝ) (x : Point X) (i : I) (c : C) := max 1 (min M (x (key i c)))
 
-private theorem contest
+private theorem contest [Nonempty I]
     (ok : Budget e M (Fintype.card I) R) (v : D.Viable L R)
     (box : ∀ i c, D.Ded L (2 * R) (fun x => x (key i c) ∈ Set.Icc 1 M))
     (a : I → C)
@@ -62,7 +62,7 @@ private theorem contest
       : ¬ D.Viable (L ∪ Set.range (fun k : I × C => compares e (key k.1 (a k.1)) (key k.1 k.2))) R)
     : ∃ q : I → FMeasure C,
       (∀ i, (q i).supp.card ≤ R) ∧ (∑ i, (q i).mass = 1)
-        ∧ D.Ded L (R ^ 5) (fun x =>
+        ∧ D.Ded L (R ^ 3) (fun x =>
           (1 + e) * (∑ i, (q i).eval (clip key M x i))
             ≤ ∑ i, (q i).mass * clip key M x i (a i)) := by
   obtain ⟨s, w, t, sub, size, fs⟩ := fail fail_a
@@ -90,11 +90,9 @@ private theorem contest
   refine (((h.pair g).weaken ?_).implies ?_)
   · calc
       _ ≤ R + R * (2 * R + 2 * R) := by gcongr
-      _ ≤ 5 * R ^ 2 := by nlinarith [ok.two]
-      _ ≤ R ^ 3 * R ^ 2 := by
-        gcongr
-        exact (show 5 ≤ 2 ^ 3 by decide).trans (Nat.pow_le_pow_left ok.two _)
-      _ = _ := by ring
+      _ ≤ R ^ 3 := by
+        have h : 16 ≤ R := (Nat.le_mul_of_pos_right _ Fintype.card_pos).trans ok.tasks
+        nlinarith [Nat.mul_le_mul_right (R ^ 2) h]
 
   · intro x hx
     simp_rw [← FMeasure.eval_const]
@@ -111,7 +109,7 @@ rival. Uses box bounds (also allowed as sparse deductions).
 theorem picks
     [Nonempty C]
     (T : ℕ) (enough : 2 * M < (1 + e) ^ T)
-    (ok : Budget e M (Fintype.card I) R) (v : D.Viable L (R ^ (7 + 20 * T)))
+    (ok : Budget e M (Fintype.card I) R) (v : D.Viable L (R ^ (5 + 9 * T)))
     (box : ∀ i c, D.Ded L (2 * R) (fun x => x (key i c) ∈ Set.Icc 1 M))
     : ∃ a : I → C,
       D.Viable (L ∪ Set.range (fun k : I × C => compares e (key k.1 (a k.1)) (key k.1 k.2))) R := by
@@ -122,9 +120,9 @@ theorem picks
     by_contra! no
     choose q s one ded using fun a => contest key ok vr box a (no a)
     let g : Game := { I, C, R, e, M, ok, challenge := q, sparse := s, one }
-    obtain ⟨d, small, bad⟩ := g.obstruct T enough
-    have w : d.card * R ^ 5 ≤ R ^ (7 + 20 * T) := by
-      refine (Nat.mul_le_mul_right _ (show d.card ≤ R ^ (2 + 20 * T) from small)).trans ?_
-      rw [← pow_add, show 2 + 20 * T + 5 = 7 + 20 * T by omega]
+    obtain ⟨d, small, bad⟩ := g.obstruct_small T enough
+    have w : d.card * R ^ 3 ≤ R ^ (5 + 9 * T) := by
+      refine (Nat.mul_le_mul_right _ (show d.card ≤ R ^ (2 + 9 * T) from small)).trans ?_
+      rw [← pow_add, show 2 + 9 * T + 3 = 5 + 9 * T by omega]
     obtain ⟨x, hx⟩ := v.witness (gather ded d) w
     exact bad (clip key M x) (fun _ _ => ⟨le_max_left .., max_le ok.one (min_le_left ..)⟩) hx

@@ -100,7 +100,6 @@ def R (q a : ℂ) : ℂ := a * deriv (H q) a
 def S (q a : ℂ) : ℂ := a * deriv (R q) a
 
 def r (a : ℂ) : ℂ := a / (1 - a) ^ 2
-def s (a : ℂ) : ℂ := a * (1 + a) / (1 - a) ^ 3
 
 lemma H_joint (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : Joint H q a :=
   (analyticAt_snd.neg.mul (P_joint hq _).deriv.ana).div (P_joint hq _).ana ha
@@ -150,10 +149,6 @@ lemma deriv_R_rec (hq : ‖q‖ < 1) (ha : P q a ≠ 0) :
   rw [(d.congr_of_eventuallyEq e).deriv]
   norm_num
   field_simp
-  ring
-
-lemma S_rec (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : S q a = s a + S q (a*q) := by
-  rw [S, deriv_R_rec hq ha, S, s]
   ring
 
 lemma r_double (ha : 1-a ≠ 0) (hb : 1+a ≠ 0) : r a + r (-a) = 4 * r (a^2) := by

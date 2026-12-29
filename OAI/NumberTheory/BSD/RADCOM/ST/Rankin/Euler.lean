@@ -106,21 +106,32 @@ private lemma block (hv : 0 ≤ v) {ε δ c : ℝ} (hε : 0 < ε)
   · unfold logPrime at hlog
     nlinarith
 
-private lemma growth {b : ℝ} (hb : 1 < b) (N k : ℕ) :
-    (k + (N : ℝ) + 1) / (N + 1) * (1 + (b - 1) / (N + 2) * ∑ i ∈ range k, 1 / ((i : ℝ) + 1)) ≤
-      ∏ i ∈ range k, (1 + b / (i + (N : ℝ) + 1)) := by
+/-- Split off the telescoping factors (n + 2) / (n + 1), with n = i + N. -/
+private lemma split_product (b : ℝ) (N k : ℕ) :
+    ∏ i ∈ range k, (1 + b / (i + (N : ℝ) + 1)) =
+      (k + (N : ℝ) + 1) / (N + 1) * ∏ i ∈ range k, (1 + (b - 1) / (i + (N : ℝ) + 2)) := by
   induction k with
   | zero => simp [div_self (by positivity : (N : ℝ) + 1 ≠ 0)]
   | succ k ih =>
-    rw [prod_range_succ, sum_range_succ]
-    refine le_trans ?_ (mul_le_mul_of_nonneg_right ih (by positivity))
-    have h : 0 ≤ ∑ i ∈ range k, 1 / ((i : ℝ) + 1) := sum_nonneg fun i _ => by positivity
-    have hb' := sub_pos.mpr hb
-    generalize ∑ i ∈ range k, 1 / ((i : ℝ) + 1) = H at h
+    rw [prod_range_succ, ih, prod_range_succ]
     push_cast
     field_simp
-    nlinarith [show 0 ≤ (b - 1) * (k * ((N : ℝ) + 1)) by positivity,
-      show 0 ≤ (b - 1) * (b - 1) * H * ((k : ℝ) + 1) by positivity]
+    ring
+
+/-- For b > 1, the remaining product dominates a divergent harmonic tail. -/
+private lemma growth {b : ℝ} (hb : 1 < b) (N : ℕ) :
+    Tendsto (fun k => ∏ i ∈ range k, (1 + (b - 1) / (i + (N : ℝ) + 2))) atTop atTop := by
+  have harmonic : Tendsto (fun k => ∑ i ∈ range k, 1 / (i + (N : ℝ) + 2)) atTop atTop := by
+    rw [← not_summable_iff_tendsto_nat_atTop_of_nonneg]
+    · simpa only [Nat.cast_add, Nat.cast_ofNat, ← add_assoc] using
+        mt (summable_nat_add_iff (f := fun n => 1 / (n : ℝ)) (N + 2)).mp
+          Real.not_summable_one_div_natCast
+    · exact fun i => by positivity
+  refine tendsto_atTop_mono ?_ (tendsto_atTop_add_const_left _ 1
+    (harmonic.const_mul_atTop (sub_pos.mpr hb)))
+  intro k
+  simp only [mul_sum, mul_one_div]
+  exact singleton_terms _ _ fun i => div_nonneg (sub_nonneg.mpr hb.le) (by positivity)
 
 private lemma product_lower (hv : 0 ≤ v) {c : ℝ} (hc : 0 < c) {N : ℕ}
     (h : ∀ n ≥ N, ∃ s : Finset Primes, (∀ p ∈ s, p ∈ S) ∧
@@ -174,24 +185,22 @@ public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c)
     rw [show b = c / exp δ by simp [b, exp_neg, div_eq_mul_inv], one_lt_div (exp_pos δ)]
     exact (exp_lt_exp.mpr hd).trans_eq (exp_log hc₀)
   let scale := δ * log r * exp (-(δ * log r)) / (N + 1)
-  have hq : 0 < (b - 1) / (N + 2) := div_pos (sub_pos.mpr hb₁) (by positivity)
-  obtain ⟨k, hk⟩ := ((tendsto_atTop_add_const_left _ 1
-    (Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop hq)).eventually_gt_atTop
-      (C / scale)).exists
+  obtain ⟨k, hk⟩ := ((growth hb₁ N).eventually_gt_atTop (C / scale)).exists
   let ε := δ / (k + (N : ℝ) + 1)
   have hε : 0 < ε := by unfold ε; positivity
   have hεδ : ε ≤ δ := div_le_self hδ.le (le_add_of_nonneg_left (by positivity))
   obtain ⟨V, hS, hV⟩ := product_lower hv hc₀ hN k hε (δ := δ) (by unfold ε; field_simp)
+  rw [split_product] at hV
   apply (upper ε hε V hS).not_gt
   calc
-    C < (1 + (b - 1) / (N + 2) * ∑ i ∈ range k, 1 / ((i : ℝ) + 1)) * scale :=
+    C < (∏ i ∈ range k, (1 + (b - 1) / (i + (N : ℝ) + 2))) * scale :=
       (div_lt_iff₀ (by unfold scale; positivity)).mp hk
-    _ = (k + (N : ℝ) + 1) / (N + 1) * (1 + (b - 1) / (N + 2) * ∑ i ∈ range k, 1 / ((i : ℝ) + 1)) *
+    _ = (k + (N : ℝ) + 1) / (N + 1) * (∏ i ∈ range k, (1 + (b - 1) / (i + (N : ℝ) + 2))) *
         (ε * log r * exp (-(δ * log r))) := by
       unfold scale ε
       field_simp
     _ ≤ _ :=
-      mul_le_mul ((growth hb₁ N k).trans hV)
+      mul_le_mul hV
         (exp_loss (mul_pos hε hl) (mul_le_mul_of_nonneg_right hεδ hl.le))
         (by positivity) (prod_nonneg fun p _ => factor_nonneg hv ε p)
 

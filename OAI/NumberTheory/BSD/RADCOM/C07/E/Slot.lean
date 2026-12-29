@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Masks
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
@@ -31,8 +31,9 @@ variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
 
 variable (F : PhaseRF W S G)
 
-/-- Assumptions from weak-RF slot theory needed here. -/
-structure Basis : Prop extends F.Valid, F.fam.MaxEval where
+/-- A valid phase family equipped with the evaluation and transition properties
+used in the kernel estimates. `Valid.k` derives these from the slot theory. -/
+structure KernelLaw : Prop extends F.Valid, F.fam.MaxEval where
   iso_rad (B : Box) {q} (hq : q ∈ S) {u v} (hu : u ≤ v) :
     (W.η.arr ((F.fam.slot B).rad q u v)).Iso
   epi_res {B A : Box} (h : A ≤ B) (w : ℝ) :
@@ -167,7 +168,7 @@ theorem sup : k (P ⊔ Q) = k P ⊓ k Q := by
 
 end SplitLaw
 
-attribute [local wt_fwd] Valid.typing Basis.toValid
+attribute [local wt_fwd] Valid.typing KernelLaw.toValid
 attribute [local wt] Valid.slotKer_le
 
 namespace Valid
@@ -252,9 +253,9 @@ private theorem tendsto_slotKer (P : Profile G) :
 
 end Valid
 
-namespace Basis
+namespace KernelLaw
 
-variable (h : F.Basis) (B : Box) (w : ℝ)
+variable (h : F.KernelLaw) (B : Box) (w : ℝ)
 include h
 
 private theorem len_stairs (P : Profile G) (s) :
@@ -373,20 +374,23 @@ theorem map_slotKer_res {A : Box} (ha : A ≤ B) (w P) :
   rwₒ [← (h.epi_res ha w).map_comap (U := F.slotKer A w P), h.slotKer_res ha, (h.slotSplit B w).inf,
     map_sup, ← ke, map_ker, sup_bot_eq]
 
-theorem slotLaw : F.SlotLaw where
-  host_slotKer B w P := ⟨h.rf.bundle_S B w, h.slotKer_le B w P⟩
-  slotKer_zero := h.slotKer_zero
-  slotKer_box := h.slotKer_box
-  slotKer_clip := Valid.slotKer_clip
-  slotKer_anti B w := (h.slotSplit B w).anti
-  slotKer_sup B w := (h.slotSplit B w).sup
-  slotKer_inf B w := (h.slotSplit B w).inf
-  slotKer_piece B w := (h.slotSplit B w).piece
-  len_slotKer := h.len_slotKer
-  dist_slotKer := h.dist_slotKer
-  slotKer_congr := h.slotKer_congr
-  slotKer_res := h.slotKer_res
-  map_slotKer_rad := h.map_slotKer_rad
+variable (B w)
 
-end Basis
+theorem host_slotKer (P) : W.Host (F.fam.S B w) (F.slotKer B w P) :=
+  ⟨h.rf.bundle_S B w, h.slotKer_le B w P⟩
+
+theorem slotKer_anti : Antitone (F.slotKer B w) :=
+  (h.slotSplit B w).anti
+
+theorem slotKer_sup (P Q) : F.slotKer B w (P ⊔ Q) = F.slotKer B w P ⊓ F.slotKer B w Q :=
+  (h.slotSplit B w).sup P Q
+
+theorem slotKer_inf (P Q) : F.slotKer B w (P ⊓ Q) = F.slotKer B w P ⊔ F.slotKer B w Q :=
+  (h.slotSplit B w).inf P Q
+
+theorem slotKer_piece (P) {E} (hE : MeasurableSet E) :
+    F.slotKer B w (P.piece E) = (F.proj B w E).comap (F.slotKer B w P) :=
+  (h.slotSplit B w).piece P hE
+
+end KernelLaw
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

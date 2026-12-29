@@ -59,24 +59,20 @@ lemma tile_of (a : J → Matrix L L K)
   · subst y; exact on ..
   exact off _ _ _ _ ‹_›
 
+/-- Mathlib places the block index second, so swap the factors after undoing s. -/
+private lemma tile_eq_blockDiagonal (a : J → Matrix L L K) :
+    let e := s.symm.trans (Equiv.prodComm J L)
+    tile s a = (Matrix.blockDiagonal a).submatrix e e := rfl
+
 lemma tile_mul [Fintype I] [Finite J] [Fintype L] (a b : J → Matrix L L K) :
     tile s a * tile s b = tile s (fun j => a j * b j) := by
   cases nonempty_fintype J
-  ext i j
-  obtain ⟨⟨x,i⟩,rfl⟩ := s.surjective i
-  obtain ⟨⟨y,j⟩,rfl⟩ := s.surjective j
-  rw [Matrix.mul_apply, ← Equiv.sum_comp s, Fintype.sum_prod_type]
-  simp only [tile_apply]
-  rw [Finset.sum_eq_single x _ (by simp)]
-  · by_cases w : x = y <;> simp [w, Matrix.mul_apply]
-  · intro z _ w; simp [Ne.symm w]
+  simp only [tile_eq_blockDiagonal, Matrix.blockDiagonal_mul, Matrix.submatrix_mul_equiv]
 
 lemma tile_one [DecidableEq I] [DecidableEq L] :
     (1 : Matrix I I K) = tile s (fun _ => 1) := by
-  apply tile_of
-  · intro x y i j h
-    simp [h]
-  · simp [Matrix.one_apply]
+  change 1 = tile s (1 : J → Matrix L L K)
+  rw [tile_eq_blockDiagonal, Matrix.blockDiagonal_one, Matrix.submatrix_one_equiv]
 
 lemma tile_pow [Fintype I] [DecidableEq I] [Finite J] [Fintype L] [DecidableEq L]
     (a : J → Matrix L L K) (n : ℕ) :
