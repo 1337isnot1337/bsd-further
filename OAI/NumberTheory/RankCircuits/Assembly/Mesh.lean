@@ -120,9 +120,9 @@ open HSpan
 
 lemma finite : HMeasure.mass P.measure ≼ 1 := by rw [P.mass]; trop
 
-def span : Span P.I := (exists_extends P.measure P.finite).choose
+def span : Span P.I := (exists_extends P.measure P.hd P.mass).choose
 
-lemma extends_span : Extends P.measure P.span := (exists_extends _ P.finite).choose_spec
+lemma extends_span : Extends P.measure P.span := (exists_extends _ P.hd P.mass).choose_spec
 
 lemma position (f : ℝ → ℝ) (hf : Continuous f) :
     P.span.eval (f ∘ P.place) = ∫ t in 0..P.d, f t := by

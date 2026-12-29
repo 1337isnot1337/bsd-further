@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import Mathlib.Order.Filter.Curry
 public import OAI.NumberTheory.BSD.RADCOM.C13.Sparse
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
@@ -92,30 +91,36 @@ namespace Squeeze
 variable {m k : Meter A} (w : Squeeze D L p v m k)
 include w
 
+/-- After subtracting the free gain, the bounds do not depend on the free width t. -/
+private theorem free_bounds (hb : b ∈ D) {t : ℚ} (ht : 0 ≤ t) (u : ℝ) :
+    m.c u (b + t • v) - t * diff m.d b v ∈ Set.Icc (m.d b + u * m.r b) (m.c u b) := by
+  rw [← w.growth hb]
+  constructor
+  · have hv := L.smul_mem t w.vm
+    have lower := (w.cut (w.stable hb hv)).1 u
+    rw [w.rk hb hv] at lower
+    unfold diff
+    linear_combination lower
+  · exact sub_le_iff_le_add.mpr (w.slow hb u ht)
+
 private theorem sandwich
     (hb : b ∈ D) {s : ℚ} (sp : 0 ≤ s) (hs : b - s • p ∈ D) {t : ℚ} (tp : 0 ≤ t) (u : ℝ)
     : let Md := diff (fun x => m.d x + k.d x) b p
       let Mr := diff (fun x => m.r x + k.r x) b p
       m.c u (b - s • p + t • v) - t * diff m.d (b - s • p) v - u * m.r b ∈ Set.Icc
         (m.d b + k.d b - (k.c u b - u * k.r b) - (s * Md + u * s * Mr)) (m.c u b - u * m.r b) := by
-  let z := b - s • p
-  have tpd := L.smul_mem t w.vm
+  have bounds := w.free_bounds hs tp u
   have hb' : b + -s • p ∈ D := by simpa [sub_eq_add_neg] using hs
   have md := w.da.secant w.up hb hb'
   have mr := w.ra.secant w.up hb hb'
   rw [neg_smul, ← sub_eq_add_neg, Rat.cast_neg] at md mr
   constructor
-  · have lo := (w.cut (w.stable hs tpd)).1 u
-    have eq : m.d (z + t • v) - m.d z = t * diff m.d z v := w.growth hs t
-    rw [w.rk hs tpd] at lo
-    have hi := (w.quot hs).1 u |>.trans (w.mono' hs u sp)
+  · have hi := (w.quot hs).1 u |>.trans (w.mono' hs u sp)
     rw [sub_add_cancel] at hi
-    linear_combination hi + lo - eq - md - u * mr
+    linear_combination hi + bounds.1 - md - u * mr
   · have lo := w.mono hs u sp
     rw [sub_add_cancel] at lo
-    have hi := w.slow hs u tp
-    rw [w.growth hs] at hi
-    linear_combination hi + lo
+    exact sub_le_sub (bounds.2.trans lo) le_rfl
 
 /-- Large positive twists make the growth coefficient midpoint convex. -/
 private theorem exists_leftDiff (hb : b ∈ D) : ∃ δ, LeftDiff m.d p v b δ := by
@@ -128,17 +133,16 @@ private theorem exists_leftDiff (hb : b ∈ D) : ∃ δ, LeftDiff m.d p v b δ :
     have ha' := w.up ha hy.le
     simp only [add_smul, ← add_assoc]
     rw [← sub_nonpos]
-    let low z := m.d z + k.d z - k.c 0 z
-    apply rat_slope_nonpos _ (m.c 0 a + m.c 0 (a' + y • p) - 2 * low a')
+    -- At call parameter zero the bounds only involve the cut itself.
+    apply rat_slope_nonpos _ (m.c 0 a + m.c 0 (a' + y • p) - 2 * m.d a')
     intro t ht
-    -- With no marker delay the two bounds are independent of the twist.
-    have bound {z : A} (hz : z ∈ D) : m.c 0 (z + t • v) - t * diff m.d z v ∈
-        Set.Icc (low z) (m.c 0 z) := by
-      simpa [low] using w.sandwich hz (s := 0) le_rfl (by simpa using hz) ht.le 0
+    have mid := (w.free_bounds ha' ht.le 0).1
+    rw [zero_mul, add_zero] at mid
     have cv := w.convex (w.stable ha (L.smul_mem t w.vm)) 0 hy
     unfold d2 diff at cv
     rw [add_right_comm a, add_right_comm (a + _)] at cv
-    linear_combination (bound ha).2 + (bound (w.up ha' hy.le)).2 + cv + 2 * (bound ha').1
+    linear_combination (w.free_bounds ha ht.le 0).2 + (w.free_bounds (w.up ha' hy.le) ht.le 0).2
+      + cv + 2 * mid
   simpa [LeftDiff, sub_eq_add_neg] using cv.left_deriv sp
 
 local notation "l" => 𝓝[>] (0:ℚ)
@@ -160,66 +164,68 @@ omit w
 /-- Delay the marker by σh and increase the unrestricted width by θ/h. -/
 private def shifted (p v b x : A) (σ θ h : ℚ) := b + x - (σ * h) • p + (θ / h) • v
 
-local notation "F" => Filter.curry (atTop : Filter ℝ) l
-
-private theorem scaled_lag {σ : ℚ} (hs : 0 < σ) : Tendsto (σ * ·) l l :=
-  fun _ h => eventually_nhdsGT_zero_mul_left hs h
-
-/-- At each fixed twist u, both terms of the delay penalty vanish as h goes to zero.
-Thus we can take the two limits in order without selecting a diagonal sequence. -/
-private theorem penalty {σ : ℚ} (hs : 0 < σ) (d r : ℝ) :
-    Tendsto (fun z : ℝ × ℚ => ((σ * z.2 : ℚ) : ℝ) * d + z.1 * ((σ * z.2 : ℚ) : ℝ) * r)
-      F (𝓝 0) := by
-  have lag : Tendsto (fun h : ℚ => ((σ * h : ℚ) : ℝ)) l (𝓝 0) := by
-    simpa only [Function.comp_def, Rat.cast_zero] using (Rat.continuous_coe_real.tendsto 0).comp
-      ((scaled_lag hs).mono_right nhdsWithin_le_nhds)
-  refine Tendsto.curry (f := fun (u : ℝ) (h : ℚ) =>
-    ((σ * h : ℚ) : ℝ) * d + u * ((σ * h : ℚ) : ℝ) * r) (.of_forall fun u => ?_)
-  simpa only [zero_mul, mul_zero, add_zero] using
-    (lag.mul_const d).add ((lag.const_mul u).mul_const r)
+/-- Use step t² and twist 1/t as t tends to zero from the right.
+The marker delay σt² and its product σt with the twist both vanish. -/
+private theorem scaled_lag {σ : ℚ} (hs : 0 < σ) :
+    Tendsto (fun t : ℚ => σ * t ^ 2) l l := by
+  apply tendsto_nhdsWithin_iff.mpr
+  constructor
+  · have small : Tendsto (fun t : ℚ => t) l (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
+    simpa using (small.pow 2).const_mul σ
+  · exact eventually_mem_nhdsWithin.mono fun _ ht => mul_pos hs (pow_pos ht _)
 
 include w
 
 private theorem centered (hb : b ∈ D) {σ θ : ℚ} (hs : 0 < σ) (ht : 0 ≤ θ)
+    (near : ∀ᶠ t in l, b - (σ * t ^ 2) • p ∈ D)
     : Tendsto
-      (fun z : ℝ × ℚ =>
-        m.c z.1 (b - (σ * z.2) • p + (θ / z.2) • v)
-          - ((θ / z.2 : ℚ) : ℝ) * diff m.d (b - (σ * z.2) • p) v - z.1 * m.r b)
-      F (𝓝 (m.d b)) := by
-  have hu : Tendsto Prod.fst F atTop := tendsto_fst.mono_left curry_le_prod
-  have hh : Tendsto Prod.snd F l := tendsto_snd.mono_left curry_le_prod
+      (fun t : ℚ =>
+        m.c (t : ℝ)⁻¹ (b - (σ * t ^ 2) • p + (θ / t ^ 2) • v)
+          - ((θ / t ^ 2 : ℚ) : ℝ) * diff m.d (b - (σ * t ^ 2) • p) v - (t : ℝ)⁻¹ * m.r b)
+      l (𝓝 (m.d b)) := by
+  have cast : Tendsto (fun t : ℚ => (t : ℝ)) l (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa using (Rat.continuous_coe_real.tendsto 0).mono_left nhdsWithin_le_nhds
+    · exact eventually_mem_nhdsWithin.mono fun _ hp => Rat.cast_pos.mpr hp
+  have twist := tendsto_inv_nhdsGT_zero.comp cast
+  have small := cast.mono_right nhdsWithin_le_nhds
   let Md := diff (fun a => m.d a + k.d a) b p
   let Mr := diff (fun a => m.r a + k.r a) b p
-  have lower := (tendsto_const_nhds (x := m.d b + k.d b)).sub ((w.quot hb).2.comp hu)
-  have lo := lower.sub (penalty hs Md Mr)
+  have penalty : Tendsto (fun t : ℚ => σ * (t : ℝ) ^ 2 * Md + σ * (t : ℝ) * Mr) l (𝓝 0) := by
+    simpa using (((small.pow 2).const_mul (σ : ℝ)).mul_const Md).add
+      ((small.const_mul (σ : ℝ)).mul_const Mr)
+  have lower := (tendsto_const_nhds (x := m.d b + k.d b)).sub ((w.quot hb).2.comp twist)
+  have lo := lower.sub penalty
   rw [add_sub_cancel_right, sub_zero] at lo
-  have near : ∀ᶠ z in F, b - (σ * z.2) • p ∈ D :=
-    (((scaled_lag hs).comp hh).mono_right nhdsWithin_le_nhds).eventually (w.eventually_near hb)
-  have pos : ∀ᶠ z in F, 0 < z.2 :=
-    hh.eventually (show ∀ᶠ t in l, 0 < t from self_mem_nhdsWithin)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo ((w.cut hb).2.comp hu)
-  · filter_upwards [near, pos] with z hz hp
-    exact (w.sandwich hb (mul_nonneg hs.le hp.le) hz (div_nonneg ht hp.le) z.1).1
-  · filter_upwards [near, pos] with z hz hp
-    exact (w.sandwich hb (mul_nonneg hs.le hp.le) hz (div_nonneg ht hp.le) z.1).2
+  have pos : ∀ᶠ t in l, 0 < t := self_mem_nhdsWithin
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo ((w.cut hb).2.comp twist)
+  · filter_upwards [near, pos] with t hz hp
+    have bound := (w.sandwich hb (mul_nonneg hs.le (sq_nonneg t)) hz
+      (div_nonneg ht (sq_nonneg t)) (t : ℝ)⁻¹).1
+    have scale : (t : ℝ)⁻¹ * ((σ * t ^ 2 : ℚ) : ℝ) = σ * (t : ℝ) := by
+      have ht0 : (t : ℝ) ≠ 0 := by exact_mod_cast hp.ne'
+      rw [Rat.cast_mul, Rat.cast_pow, mul_left_comm, sq, inv_mul_cancel_left₀ ht0]
+    rw [scale, Rat.cast_mul, Rat.cast_pow] at bound
+    exact bound
+  · filter_upwards [near] with t hz
+    exact (w.sandwich hb (mul_nonneg hs.le (sq_nonneg t)) hz (div_nonneg ht (sq_nonneg t)) _).2
 
 /-- The same rank and linear growth terms can be removed at every vertex. -/
 private theorem expansion
     {δ : ℝ} (hδ : LeftDiff m.d p v b δ) (hb : b ∈ D) {x : A} (hx : x ∈ L)
     {σ θ : ℚ} (hs : 0 < σ) (ht : 0 ≤ θ)
-    : (∀ᶠ z in F, shifted p v b x σ θ z.2 ∈ D) ∧
-      Tendsto (fun z : ℝ × ℚ => m.c z.1 (shifted p v b x σ θ z.2)
-        - ((θ / z.2 : ℚ) : ℝ) * diff m.d b v - z.1 * m.r b)
-      F (𝓝 (m.d (b + x) - θ * (σ * δ))) := by
+    : (∀ᶠ t in l, shifted p v b x σ θ (t ^ 2) ∈ D) ∧
+      Tendsto (fun t : ℚ => m.c (t : ℝ)⁻¹ (shifted p v b x σ θ (t ^ 2))
+        - ((θ / t ^ 2 : ℚ) : ℝ) * diff m.d b v - (t : ℝ)⁻¹ * m.r b)
+      l (𝓝 (m.d (b + x) - θ * (σ * δ))) := by
   have hy := w.stable hb hx
-  have hh : Tendsto Prod.snd F l := tendsto_snd.mono_left curry_le_prod
-  have sh := (scaled_lag hs).comp hh
+  have sh := scaled_lag hs
   have near := (sh.mono_right nhdsWithin_le_nhds).eventually (w.eventually_near hy)
   refine ⟨near.mono fun _ hz => w.stable hz (L.smul_mem _ w.vm), ?_⟩
-  have center := w.centered hy hs ht
+  have center := w.centered hy hs ht near
   rw [← w.inc hb hx, ← w.rk hb hx]
   refine (center.sub (((w.leftDiff_add hδ hb hx).comp sh).const_mul _ |>.const_mul _)).congr' ?_
-  filter_upwards with z
+  filter_upwards with t
   dsimp only [Function.comp_apply, shifted]
   push_cast
   rw [div_mul_eq_div_div_swap, mul_div_cancel₀ _ (by exact_mod_cast hs.ne' : (σ : ℝ) ≠ 0)]
@@ -243,20 +249,15 @@ private theorem q_eq
   have mixed := (z.add endJ.2).sub ((pt hx 2 9 (by decide) (by decide)).2.const_mul 2)
   have pureP := (y.add endP.2).sub ((pt xx 6 5 (by decide) (by decide)).2.const_mul 2)
   have pureV := (z.add endV.2).sub (y.const_mul 2)
-  have : NeBot F := by
-    rw [neBot_iff, Ne, ← empty_mem_iff_bot, mem_curry_iff]
-    intro h
-    obtain ⟨_, hu⟩ := h.exists
-    obtain ⟨_, ht⟩ := hu.exists
-    exact ht
-  have pass {f g : ℝ × ℚ → ℝ} {a c : ℝ} (hf : Tendsto f F (𝓝 a)) (hg : Tendsto g F (𝓝 c))
-      (h : ∀ᶠ t in F, 0 ≤ f t ∧ f t ≤ g t) : 0 ≤ a ∧ a ≤ c :=
+  have pass {f g : ℚ → ℝ} {a c : ℝ} (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 c))
+      (h : ∀ᶠ t in l, 0 ≤ f t ∧ f t ≤ g t) : 0 ≤ a ∧ a ≤ c :=
     ⟨ge_of_tendsto hf (h.mono fun _ h => h.1),
       le_of_tendsto_of_tendsto hf hg (h.mono fun _ h => h.2)⟩
   have lim := pass mixed ((pureP.const_mul 2).add pureV) (by
-    have hh : Tendsto Prod.snd F l := tendsto_snd.mono_left curry_le_prod
     have pos : ∀ᶠ t in l, 0 < t := self_mem_nhdsWithin
-    filter_upwards [hh.eventually pos, endJ.1, endV.1, endP.1] with ⟨u, t⟩ tp a c d
+    filter_upwards [pos, endJ.1, endV.1, endP.1] with r hr a c d
+    let t := r ^ 2
+    have tp : 0 < t := pow_pos hr _
     let Z := shifted p v b x 1 10 t
     let J := t • p + X + t⁻¹ • v
     let V := (5/t) • v
@@ -267,11 +268,11 @@ private theorem q_eq
     have eV : Z - V - V = shifted p v b x 1 0 t := by unfold Z V shifted; module
     have mP : Z - V - P = shifted p v b x 6 5 t := by unfold Z V P shifted; module
     have eP : Z - V - P - P = shifted p v b x 11 5 t := by unfold Z V P shifted; module
-    have h := mix (h := t) tp Z u (by rw [eJ]; exact a) (by rw [eV]; exact c)
-      (by rw [eP]; exact d)
+    have h := mix (h := t) tp Z (r : ℝ)⁻¹
+      (eJ.symm ▸ a) (eV.symm ▸ c) (eP.symm ▸ d)
     dsimp only [back] at h
     rw [eP, mP, eJ, mJ, eV, mV] at h
-    unfold Z at h
+    unfold Z t at h
     push_cast
     exact ⟨by linear_combination h.1, by linear_combination h.2⟩)
   push_cast at lim

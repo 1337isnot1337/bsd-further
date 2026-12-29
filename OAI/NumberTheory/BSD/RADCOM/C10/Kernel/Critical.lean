@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Loss
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Pivot
-public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
 
 @[expose] public noncomputable section
@@ -81,7 +81,8 @@ private lemma critical_aux
   apply (pin_loss_le s f B R t hd hs hk r hr
     (m := ((R.res (d.seen f)).select (step j)).ul.det)
     (c := r j) (b := 0) (C := 0) (by rw [res_select]; exact peel_prefix hp j ..)).trans
-  rw [s.sweepLaw.bill_zero hr.1 le_rfl, mul_zero]
+  obtain ⟨_, sky, _, stamp⟩ := Kit.OfSky.sky (s := s)
+  rw [stamp.bareVol_eq, Sweep.bill_zero sky hr.1 le_rfl, mul_zero]
 
 lemma rankLaw : s.RankLaw where
   len_core := s.len_core_of_calib

@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Enc
-import OAI.NumberTheory.BSD.RADCOM.C02.Book.Arrow
+public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Arrow
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Flip
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Register
 import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Tensor
@@ -32,10 +31,10 @@ variable {B} {α β γ α' β' : Type} (e : B.Enc α) (f : B.Enc β)
 
 attribute [local wt] src_link tgt_link iso src_perm tgt_perm perm_iso
 
-public lemma rank' : W.r e.box = 1 := (W.r_iso e.on e.iso).trans (r_bit ..)
+public lemma rank : W.r e.box = 1 := (W.r_iso e.on e.iso).trans (r_bit ..)
 
 public lemma register' [W.Strict] [W.TensorCompat] : W.Register e.box :=
-  ⟨(neutral_pow B e.n).of_iso (by wt) (e.iso.inv), by rw [rank']; exact zero_lt_one⟩
+  ⟨(neutral_pow B e.n).of_iso (by wt) (e.iso.inv), by rw [rank]; exact zero_lt_one⟩
 
 def send (x : (W.η.ob (B.bit ^ e.n)).Flag) : W.G.Back.NFlag :=
   (W.Harr e.link.back).act (flip x)
@@ -47,10 +46,10 @@ lemma read_send (r : α → β) :
 @[local wt] lemma host_send (x) : (e.send x).host = W.H e.box := by
   unfold send; wt
 
-public lemma host_read' (r : α → β) : (e.read r).host = W.H e.box := by
+public lemma host_read (r : α → β) : (e.read r).host = W.H e.box := by
   rw [read_send]; wt
 
-attribute [local wt] host_read'
+attribute [wt] host_read
 
 lemma iso_Harr_link : (W.Harr e.link.back).Iso := by wt
 
@@ -120,7 +119,7 @@ lemma uniform_label {r : α → β} (hr : Uniform r) :
     Uniform (r ∘ e.label.symm) :=
   hr.comp (uniform_equiv _)
 
-public lemma act_read' (g : α ≃ β) {r : β → γ} (hr : Uniform r) :
+public lemma act_read (g : α ≃ β) {r : β → γ} (hr : Uniform r) :
     (W.Harr (e.arrow f g)).act (f.read r) = e.read (r ∘ g) := by
   rw [read_send, read_send]
   apply act_send
@@ -165,17 +164,17 @@ public lemma read_snd' {r : β → γ} (hr : Uniform r) :
   have := (f.prod e).finite
   have := (f.prod e).nonempty
   have h : Uniform (fun z : β × α => r z.1) := hr.comp (uniform_fst _ _)
-  refine ((e.prod f).act_read' (f.prod e) (Equiv.prodComm _ _) h).symm.trans ?_
-  rwₒ [arrow_prodComm', Harr_swap, read_fst' _ _ hr, NFlag.rr_eq, NFlag.act_swap, NFlag.ll_eq]
+  refine ((e.prod f).act_read (f.prod e) (Equiv.prodComm _ _) h).symm.trans ?_
+  rwₒ [arrow_prodComm, Harr_swap, read_fst' _ _ hr, NFlag.rr_eq, NFlag.act_swap, NFlag.ll_eq]
 
 end Prod
 
-public lemma read_map' {r : α → β} (hr : Uniform r) (g : β ≃ γ) :
+public lemma read_map {r : α → β} (hr : Uniform r) (g : β ≃ γ) :
     e.read (fun a => g (r a)) = e.read r := by
   rw [read_send, read_send]
   exact congrArg _ ((B.page e.n).read_map (e.uniform_label hr) g)
 
-public lemma read_joint' {r : α → β} {s : α → γ}
+public lemma read_joint {r : α → β} {s : α → γ}
     (hrs : Uniform (fun a => (r a, s a))) :
     e.read (fun a => (r a, s a)) = e.read r + e.read s := by
   rw [read_send, read_send, read_send, ← send_cadd]
@@ -187,23 +186,23 @@ public lemma read_prod' [W.Strict]
     (e.prod f).read (fun z => (r z.1, s z.2)) = e.read r * f.read s := by
   have := e.finite; have := e.nonempty; have := hr.finite
   have := f.finite; have := f.nonempty; have := hs.finite
-  rw [read_joint' (e.prod f) (r := fun z => r z.1) (s := fun z => s z.2) (hr.prod hs),
-    read_fst' _ _ hr, read_snd' _ _ hs, NFlag.mul_def, host_read', host_read']
+  rw [read_joint (e.prod f) (r := fun z => r z.1) (s := fun z => s z.2) (hr.prod hs),
+    read_fst' _ _ hr, read_snd' _ _ hs, NFlag.mul_def, host_read, host_read]
 
 open scoped Real
 
-public lemma law_read' {r : α → β} (hr : Uniform r) :
+public lemma law_read {r : α → β} (hr : Uniform r) :
     (e.read r).law = gaussianReal 0 (Real.log (Nat.card β)).toNNReal := by
   rw [read_send]
   exact send_law e ((B.page e.n).displ_zero (e.uniform_label hr))
 
-public lemma displ_read' {r : α → β} {s : α → γ} (hr : Uniform r) (hs : Uniform s) :
+public lemma displ_read {r : α → β} {s : α → γ} (hr : Uniform r) (hs : Uniform s) :
     (e.read r).displ (e.read s) =
       gaussianReal 0 ((e.read r).d₂ (e.read s) ^ 2).toNNReal := by
   rw [read_send, read_send, send_displ, send_d₂, dist_comm]
   exact (B.page e.n).displ_read (e.uniform_label hs) (e.uniform_label hr)
 
-public lemma d₂_le_info' [AddCommGroup β] {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
+public lemma d₂_le_info [AddCommGroup β] {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
     (e.read r).d₂ (e.read s) ≤ 8 * √(info (fun a => r a - s a)) := by
   rw [read_send, read_send, send_d₂, ← (uniform_equiv e.label.symm).info_comp]
   exact (B.page e.n).dist_le_info (e.uniform_label hr) (e.uniform_label hs)

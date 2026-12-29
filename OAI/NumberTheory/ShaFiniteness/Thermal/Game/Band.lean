@@ -68,13 +68,9 @@ lemma Rebase.cost (h : Rebase g g' r c) {x} (hx : x ∈ I) (z : ℝ) :
 
 lemma Rebase.risk (h : Rebase g g' r c) (I) (z : ℝ) :
     g'.risk I z = c * g.risk I (z+r) := by
-  apply le_antisymm
-  · refine (div_le_iff₀' h.pos).mp (g.le_risk _ fun x hx => (div_le_iff₀' h.pos).mpr ?_)
-    rw [← h.cost hx]
-    exact g'.risk_le_cost _ _ hx
-  · refine g'.le_risk _ fun x hx => ?_
-    rw [h.cost hx]
-    exact mul_le_mul_of_nonneg_left (g.risk_le_cost _ _ hx) h.pos.le
+  unfold Game.risk
+  rw [Real.mul_iInf_of_nonneg h.pos.le]
+  exact iInf_congr fun x => h.cost x.property z
 
 lemma Rebase.value (h : Rebase g g' r c) (I) : g'.value I = c * g.value I := by
   unfold Game.value

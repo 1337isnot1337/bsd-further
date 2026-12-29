@@ -21,18 +21,14 @@ lemma slide_cont {X : Type*} [Cat X] {D : Tits X}
 open Spot
 
 private lemma closed_domain {X Y : Type*} [MetricSpace X] [MetricSpace Y]
-    [CompleteSpace Y] {g : Set (X × Y)} (hg : IsClosed g)
+    [CompleteSpace X] [CompleteSpace Y] {g : Set (X × Y)} (hg : IsClosed g)
     (hc : ∀ ⦃x y z w⦄, (x, y) ∈ g → (z, w) ∈ g → dist y w ≤ dist x z) :
     IsClosed {x | ∃ y, (x, y) ∈ g} := by
-  rw [isClosed_iff_frequently]
-  intro x hx
-  obtain ⟨a, ha, h⟩ := exists_seq_forall_of_frequently hx
-  choose b hb using (show ∀ n, ∃ y, (a n, y) ∈ g from h)
-  have hby : CauchySeq b := Metric.cauchySeq_iff.mpr fun ε hε =>
-    (Metric.cauchySeq_iff.mp ha.cauchySeq ε hε).imp fun _ k m hm n hn =>
-      (hc (hb _) (hb _)).trans_lt (k m hm n hn)
-  obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete hby
-  exact ⟨y, hg.mem_of_tendsto (ha.prodMk_nhds hy) (.of_forall hb)⟩
+  -- The product metric on the graph is exactly the metric on the first coordinate.
+  have := hg.completeSpace_coe
+  have h : Isometry (fun p : g => p.1.1) := Isometry.of_dist_eq fun p q =>
+    (max_eq_left (hc p.2 q.2)).symm
+  simpa [Set.range] using h.isClosedEmbedding.isClosed_range
 
 variable {X Y : Type*}
 
@@ -68,15 +64,6 @@ lemma slide_graph (h : (a, b) ∈ sunGraph hR d) (s : ℝ) :
   rw [slide_slide, slide_slide]
   exact mem_slide_spot _ hx _
 
-lemma longitude_graph (h : (a, b) ∈ sunGraph hR d) :
-    longitude b = longitude a := by
-  refine extend h ?_ ?_
-  · exact isClosed_eq (continuous_snd.pair continuous_const)
-      (continuous_fst.pair continuous_const)
-  intro x s hx
-  rw [longitude_slide, longitude_slide, longitude_spot hR hx, hR.speed,
-    longitude_proj, rayPair_rad, rad_one, pair_comm]
-
 lemma size_graph (h : (a, b) ∈ sunGraph hR d) : size b = size a := by
   refine extend h ?_ ?_
   · exact isClosed_eq continuous_snd.size continuous_fst.size
@@ -84,6 +71,12 @@ lemma size_graph (h : (a, b) ∈ sunGraph hR d) : size b = size a := by
   rw [← sq_eq_sq₀ (size_nonneg _) (size_nonneg _), slide_size, slide_size,
     longitude_spot hR hx, size_spot hR hx, hR.speed, longitude_proj, rayPair_rad,
     size_proj, rad_one, pair_comm]
+
+lemma longitude_graph (h : (a, b) ∈ sunGraph hR d) :
+    longitude b = longitude a := by
+  have e := congrArg (· ^ 2) (size_graph (slide_graph h 1))
+  rw [slide_size, slide_size, size_graph h, hR.speed, rad_one] at e
+  linarith
 
 lemma dist_graph (h : (a, b) ∈ sunGraph hR d) {c e}
     (h' : (c, e) ∈ sunGraph hR d) : dist b e ≤ dist a c := by

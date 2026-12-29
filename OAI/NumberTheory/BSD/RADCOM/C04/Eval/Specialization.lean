@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Law
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EpiKernel
 
@@ -286,35 +285,23 @@ theorem spec_length (ω : Ω v) (hs : 0 ≤ s) (a : v.Dom A R) :
     rw [a.charge_mul hs a.bundle u, a.charge_spec hs]
     field_simp
 
-def pack (v : W.Place) : v.EvalPack where
-  Ω := Ω v
-  compact := compact v
-  law := prob v
-  L := length
-  local_full ω _ := ω.val.state.loc_local_iff
-  cont := continuous_length v
-  average hx u := average_length hx u
-  tape ω := fun hs => (point ω).tape hs
-  bundle_mul ω := fun ha hx => (point ω).bundle ha hx
-  mul_pos ω := by
-    intro X Y hx hy
-    rw [length_obj]
-    exact ω.val.state.mul_pos ω.val.cross hx hy
-  crosses ω := (point ω).cross
-  spec ω := fun hs a => spec_length ω hs a
-  spec_mul ω := by
-    intro s A R B U hs a b u
-    rw [(point ω).rectangle hs a b u, spec_length ω hs a]
-    rcases hs.eq_or_lt with e|p
-    · subst s
-      rw [div_zero, length_zero ω u, mul_zero]
-    · field_simp
+theorem length_mul_pos (ω : Ω v) (hx : v.Local X) (hy : v.Local Y)
+    (px : 0 < (length ω).obj X) (py : 0 < (length ω).obj Y) :
+    0 < (length ω).obj (X * Y) := by
+  rw [length_obj] at px py ⊢
+  exact ω.val.state.mul_pos ω.val.cross hx hy px py
 
-theorem match_pack {V : Coh} [V.Strict] {w : V.Place} {F : W.Map V}
-    (p : F.Places v w) : (pack v).Match (pack w) F := by
-  refine ⟨restrict p, continuous_restrict p, map_restrict p, surjective_restrict p,
-    fun ω X U _ u => ?_⟩
-  change length (restrict p ω) U = length ω (F.c.cut U)
+theorem spec_length_mul (ω : Ω v) {U} (hs : 0 ≤ s) (a : v.Dom A R) (b : W.Bundle B)
+    (u : U ≤ (v.red s B).full) : length ω (v.spec s A R * U) = len R * length ω U := by
+  rw [(point ω).rectangle hs a b u, spec_length ω hs a]
+  rcases hs.eq_or_lt with e|p
+  · subst s
+    rw [div_zero, length_zero ω u, mul_zero]
+  · field_simp
+
+theorem length_restrict {V : Coh} [V.Strict] {w : V.Place} {F : W.Map V}
+    (p : F.Places v w) (ω : Ω w) {U} (u : U ≤ X.full) :
+    length (restrict p ω) U = length ω (F.c.cut U) := by
   rw [length_eval _ u, length_eval _ (F.c.cut_le_fullT u), ← F.c.ob_subT u]
   rfl
 

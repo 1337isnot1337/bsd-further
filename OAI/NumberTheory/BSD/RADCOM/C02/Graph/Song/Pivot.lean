@@ -28,10 +28,8 @@ private lemma shear (x : Flat K R) (A : Matrix R R K) (nil : A * A = 0)
         rw [Matrix.det_mul]
         exact mul_ne_zero x.det (left_ne_zero_of_mul_eq_one ne) }
   have p : x.trans z = 1 + A := by simp [Flat.trans, z, ← mul_assoc]
-  have q : z.trans x = 1 - A := by
-    calc
-      _ = z.trans x * (x.trans z * (1 - A)) := by rw [p, e, mul_one]
-      _ = _ := by rw [← mul_assoc]; simp
+  have q : z.trans x = 1 - A :=
+    left_inv_eq_right_inv (by rw [← p, Flat.trans_mul, Flat.trans_self]) e
   have o := (C.bound_one (a := x.wt)).mpr fun _ => le_rfl
   refine ⟨z,⟨?_,?_⟩,rfl,p,q⟩
   · rw [Fits,q,sub_eq_add_neg]
@@ -80,22 +78,23 @@ private lemma mem_iso {M : Matrix R R K} {i j : R} :
     (i,j) ∈ iso M ↔ M i j ≠ 0 ∧ (∀ r, r ≠ i → M r j = 0) ∧ (∀ s, s ≠ j → M i s = 0) := by
   simp [iso]
 
+private lemma iso_disjoint {M : Matrix R R K} {i j r s : R} (h : M i j ≠ 0)
+    (hn : (i,j) ∉ iso M) (q : (r,s) ∈ iso M) : i ≠ r ∧ j ≠ s := by
+  obtain ⟨_,a,b⟩ := mem_iso.mp q
+  have hi : i ≠ r := by
+    rintro rfl
+    obtain rfl : j = s := not_not.mp (h ∘ b j)
+    exact hn q
+  exact ⟨hi, by rintro rfl; exact h (a _ hi)⟩
+
 private lemma iso_pivot {M : Matrix R R K} {i j : R} (h : M i j ≠ 0)
     (hn : (i,j) ∉ iso M) : iso M ⊂ iso (pivot M i j) := by
   have p : (i,j) ∈ iso (pivot M i j) := by
-    rw [mem_iso]
-    refine ⟨by simp [pivot,h], fun r hr => ?_, fun s hs => ?_⟩
-    · simp [pivot,hr,h]
-    · simp [pivot,hs,h]
-  refine ⟨?_,fun le => hn (le p)⟩
+    simp +contextual [mem_iso, pivot, h]
+  refine ⟨?_, fun le => hn (le p)⟩
   rintro ⟨r,s⟩ q
   have ⟨ne,a,b⟩ := mem_iso.mp q
-  have hi : i ≠ r := by
-    rintro rfl
-    by_cases hj : j = s
-    · exact hn (hj ▸ q)
-    · exact h (b _ hj)
-  have hj : j ≠ s := by rintro rfl; exact h (a _ hi)
+  obtain ⟨hi,hj⟩ := iso_disjoint h hn q
   rw [mem_iso]
   simpa [pivot,a _ hi,b _ hj] using mem_iso.mp q
 
@@ -114,27 +113,17 @@ private lemma isolate (C : Cost K) (X Y : Flat K R) :
   obtain ⟨⟨⟨i,j⟩, ne, gap⟩, top⟩ := Finite.exists_max
     (fun p : Hole => C.val (M p.val.1 p.val.2) - (x.wt p.val.1 - y.wt p.val.2))
   simp only at ne top
-  have col (r) : C.Pay (M r j / M i j) (x.wt r - x.wt i) := by
+  -- Every nonzero entry sharing the pivot row or column is still eligible.
+  have pay (r s) (same : i = r ∨ j = s) :
+      C.Pay (M r s / M i j) ((x.wt r - y.wt s) - (x.wt i - y.wt j)) := by
     intro wh
-    have h : M r j ≠ 0 := by contrapose! wh; simp [wh]
-    have g : (r,j) ∉ iso M := by
-      intro g
-      by_cases e : i = r
-      · exact gap (e ▸ g)
-      · exact ne ((mem_iso.mp g).2.1 _ e)
-    rw [C.val_div h ne]
-    linarith [top ⟨(r,j),h,g⟩]
-  have row (s) : C.Pay (M i s / M i j) (y.wt j - y.wt s) := by
-    intro wh
-    have h : M i s ≠ 0 := by contrapose! wh; simp [wh]
-    have g : (i,s) ∉ iso M := by
-      intro g
-      by_cases e : j = s
-      · exact gap (e ▸ g)
-      · exact ne ((mem_iso.mp g).2.2 _ e)
-    rw [C.val_div h ne]
-    linarith [top ⟨(i,s),h,g⟩]
-  obtain ⟨x',y',sx,sy,w,e⟩ := do_pivot x y M rfl i j ne col row
+    have nz : M r s ≠ 0 := (div_ne_zero_iff.mp wh).1
+    have g : (r,s) ∉ iso M := fun q => not_or.mpr (iso_disjoint ne gap q) same
+    rw [C.val_div nz ne]
+    linarith [top ⟨(r,s),nz,g⟩]
+  obtain ⟨x',y',sx,sy,w,e⟩ := do_pivot x y M rfl i j ne
+    (fun r => (pay r j (.inr rfl)).mono (by linarith))
+    (fun s => (pay i s (.inl rfl)).mono (by linarith))
   have mem : iso (pivot M i j) ∈ P :=
     ⟨x',y',hx.trans sx,hy.trans sy,w.trans hw,congrArg iso e⟩
   have ss := iso_pivot ne gap
@@ -151,16 +140,14 @@ lemma common (C : Cost K) (X Y : Flat K R) :
   choose j ne using nr
   refine ⟨x,fun i => y.wt (j i) + C.val (x.trans y i (j i)), hx, hy.trans ⟨?_,?_⟩, w⟩
   · intro i k nk
-    have e : k = j i := by
-      by_contra g
-      exact nk ((mem_iso.mp (h i _ (ne i))).2.2 _ g)
+    have eq : k = j i := not_not.mp (nk ∘ (mem_iso.mp (h i _ (ne i))).2.2 k)
     subst k
-    change C.val (x.trans y i (j i)) ≤ y.wt (j i) + _ - y.wt (j i)
-    linarith
+    exact (add_sub_cancel_left (y.wt (j i)) (C.val (x.trans y i (j i)))).ge
   · intro k i nk
     change y.trans x k i ≠ 0 at nk
     have u : ((y.trans x) * (x.trans y)) k (j i) = _ := Matrix.mul_apply
-    rw [Finset.sum_eq_single i, Flat.trans_mul, Flat.trans_self, Matrix.one_apply] at u
+    rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i), Flat.trans_mul,
+      Flat.trans_self, Matrix.one_apply] at u
     · split at u
       · subst k
         have := congrArg C.val u
@@ -169,7 +156,6 @@ lemma common (C : Cost K) (X Y : Flat K R) :
         linarith
       · exact (mul_ne_zero nk (ne i) u.symm).elim
     · exact fun r _ g => by rw [(mem_iso.mp (h i _ (ne i))).2.1 _ g, mul_zero]
-    · simp
 
 /-- Origin chart, with levels in [-t,0]. -/
 structure Based (C : Cost K) (t : ℝ) (X : Flat K R) : Prop where

@@ -77,12 +77,15 @@ def spin (T : End K V) (n : ℕ) (a : K) : End K V := (n : K)⁻¹ • ringSum T
 
 variable {T : End K V}
 
+/-- The weighted sum has image in the inverse eigenspace. -/
+theorem ringSum_eigen (h : T ^ n = 1) (ha : a ∈ circle K n) :
+    T * ringSum T n a = a⁻¹ • ringSum T n a := by
+  have e := mul_ringSum h a
+  rw [mem_circle.mp ha, sub_self, zero_smul, sub_mul, one_mul, smul_mul_assoc, sub_eq_zero] at e
+  exact ((inv_smul_eq_iff₀ (circle_ne ha)).mpr e).symm
+
 theorem mul_spin (h : T ^ n = 1) (ha : a ∈ circle K n) : T * spin T n a = a • spin T n a := by
-  have e := mul_ringSum h a⁻¹
-  rw [mem_circle.mp (circle_inv ha), sub_self, zero_smul, sub_mul, one_mul, smul_mul_assoc,
-      sub_eq_zero, eq_comm, inv_smul_eq_iff₀ (circle_ne ha)]
-    at e
-  rw [spin, mul_smul_comm, e, smul_comm]
+  rw [spin, mul_smul_comm, ringSum_eigen h (circle_inv ha), inv_inv, smul_comm]
 
 theorem pow_mul_spin (h : T ^ n = 1) (ha : a ∈ circle K n) (i : ℕ)
     : T ^ i * spin T n a = a ^ i • spin T n a := by
@@ -90,18 +93,15 @@ theorem pow_mul_spin (h : T ^ n = 1) (ha : a ∈ circle K n) (i : ℕ)
   | zero => simp
   | succ i ih => rw [pow_succ, pow_succ', mul_assoc, mul_spin h ha, mul_smul_comm, ih, smul_smul]
 
-theorem spin_fix [CharZero K] (nz : a ≠ 0) {x : V} (tx : T x = a • x) : spin T n a x = x := by
-  have g i : (T ^ i) x = a ^ i • x := by
-    induction i with
-    | zero => simp
-    | succ i ih => rw [pow_succ, pow_succ', End.mul_apply, tx, map_smul, ih, smul_smul]
-  simp [spin, ringSum, LinearMap.sum_apply, g, smul_smul, nz, ← Nat.cast_smul_eq_nsmul K,
-    NeZero.ne n]
-
 theorem spin_idem [CharZero K] (h : T ^ n = 1) (ha : a ∈ circle K n)
     : spin T n a * spin T n a = spin T n a := by
-  ext x
-  exact spin_fix (circle_ne ha) (DFunLike.congr_fun (mul_spin h ha) x)
+  -- Each weighted power acts as the identity on the image of the sum.
+  have term (i : ℕ) : (a⁻¹ ^ i • T ^ i) * spin T n a = spin T n a := by
+    rw [smul_mul_assoc, pow_mul_spin h ha, inv_pow, inv_smul_smul₀ (pow_ne_zero i (circle_ne ha))]
+  nth_rw 1 [spin, ringSum]
+  rw [smul_mul_assoc, sum_mul]
+  simp_rw [term]
+  rw [sum_const, card_range, ← Nat.cast_smul_eq_nsmul K, inv_smul_smul₀ (NeZero.ne _)]
 
 theorem sum_spin (T : End K V) (n : ℕ) [NeZero n] [CharZero K] [IsAlgClosed K]
     : ∑ a ∈ circle K n, spin T n a = 1 := by

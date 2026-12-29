@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Shear
+import OAI.NumberTheory.HeckeWeil.EN.Heat
 
 @[expose] public section
 
@@ -13,37 +14,14 @@ open scoped unitInterval
 
 variable {s : Scale} {G : Geo s} {A B C D : Reg s}
 
-/-- Midpoint-convex, bounded on a ray ⇒ value never increases above the vertex. -/
-lemma ray_anti (d : ℝ → ℝ) (h : ∀ t, 0 ≤ t → d t ≤ (d 0 + d (2 * t)) / 2)
-    (b : ℝ) (hb : ∀ t, 0 ≤ t → d t ≤ b) {t : ℝ} (ht : 0 ≤ t) : d t ≤ d 0 := by
-  let S := d '' Set.Ici 0
-  have hd : BddAbove S := ⟨b, by rintro _ ⟨t, ht, rfl⟩; exact hb t ht⟩
-  have ub {t} (ht : 0 ≤ t) : d t ≤ sSup S := le_csSup hd ⟨t, ht, rfl⟩
-  apply (ub ht).trans
-  have : sSup S ≤ (d 0 + sSup S) / 2 := by
-    refine csSup_le ⟨_, 0, Set.self_mem_Ici, rfl⟩ ?_
-    rintro _ ⟨u, hu, rfl⟩
-    have := ub (t := 2 * u) (mul_nonneg (by norm_num) hu)
-    linarith [h u hu]
-  linarith
-
 variable {x : G A} {y : G B} {f : Value A B} {t u : ℝ}
 
-/-- Heating the source (overall shift) doesn't increase displacement;
-no caps needed, compare to anchors for boundedness in `ray_anti`. -/
+/-- The shear fixes every pair of anchors at levels `d ≥ 0` and `0`, so drifting
+the source toward the anchor ray cannot increase displacement. -/
 lemma disp_heat (x : G A) (f : Value A B) (y : G B) (ht : 0 ≤ t) :
-    disp (shift x t) f y ≤ disp x f y := by
-  nth_rw 2 [← shift_zero x]
-  apply ray_anti (fun t => disp (shift x t) f y) _ (2 * (size x + size y)) _ ht
-  · intro u _
-    have h := disp_chord (shift x 0) f y (shift x (2 * u)) y halfTime
-    rw [chord_shift, chord_same, chord_same, coe_halfTime,
-      show (1 - 1 / 2) * 0 + 1 / 2 * (2 * u) = u from by ring] at h
-    linarith
-  · intro u hu
-    apply (disp_le _ _ _ (anchor u) (anchor 0)).trans
-    rw [(emit_anchor f hu).disp, zero_add, anchor_zero, anchor, dist_shift]
-    exact le_refl _
+    disp (shift x t) f y ≤ disp x f y :=
+  (drift_shift x ht).disp (drift_zero y t) f
+    ((Filter.eventually_ge_atTop 0).mono fun _ hd => by simpa using emit_anchor (G := G) f hd)
 
 lemma disp_shift_le (x : G A) (f : Value A B) (y : G B) (h : u ≤ t) :
     disp (shift x t) f (shift y u) ≤ disp x f y := by

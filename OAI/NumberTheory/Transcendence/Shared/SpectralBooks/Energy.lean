@@ -9,10 +9,10 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-! # Crossing from quadratic energy bounds
 
 Let `A v` be the least energy cutoff giving log dimension at least `v`.
-Only two coarse facts about the count are needed. The cutoff has quadratic
-growth, and its jumps in log dimension are negligible. A comparison of
-commuting dilations then gives the required energy inequality along a
-sequence of arbitrarily large scales.
+The cutoff has quadratic growth. At this cutoff the label count is at
+most the preceding state count and within a polynomial factor of the current
+one. A comparison of commuting dilations gives the energy inequality along
+a sequence of arbitrarily large scales.
 -/
 
 @[expose] public noncomputable section
@@ -145,44 +145,26 @@ private theorem bounds : ∀ᶠ v in atTop, 1 / 2 * v ^ 2 ≤ A v ∧ (A v : ℝ
     push_cast
     nlinarith [Nat.ceil_lt_add_one (by positivity : 0 ≤ 2 * v)]
 
-/-- Removing a single occupied mode bounds the ratio of successive counts. -/
-private theorem jump {v : ℝ} (hv : 0 < A v) :
-    log (count (A v)) ≤ v + log (A v + 1 : ℝ) := by
-  let n := A v
-  have bound : count n ≤ count (n - 1) * (n + 1) := by
-    let l := states ↑(n - 1 : ℕ) ×ˢ range (n + 1)
-    let f (z : State × ℕ) := if z.2 = n then z.1 else insert z.2 z.1
-    have sub : states ↑n ⊆ l.image f := by
-      intro s hs
-      rcases s.eq_empty_or_nonempty with rfl | ⟨i, hi⟩
-      · exact mem_image.mpr ⟨(∅, n), by simp [l, weight], by simp [f]⟩
-      have hw := Int.ofNat_le.mp (mem_states.mp hs)
-      have h := (mode_lt_weight hi).trans_le hw
-      have h' : weight (s.erase i) ≤ n - 1 := by
-        have := add_sum_erase s (fun j => 2 * j + 1) hi
-        unfold weight at *
-        omega
-      exact mem_image.mpr ⟨(s.erase i, i), by simp [l, h', h.le], by simp [f, h.ne, hi]⟩
-    exact (card_le_card sub).trans (card_image_le.trans (by simp [l, count]))
-  have lt : log (count (n - 1)) < v := not_le.mp (Nat.find_min (covers v) (Nat.sub_lt hv one_pos))
-  have p := positive (n - 1)
-  apply (log_le_log (positive n) (Nat.cast_le.mpr bound)).trans
-  rw [Nat.cast_mul, Nat.cast_add, Nat.cast_one, log_mul p.ne' (by positivity)]
-  gcongr
-
-private theorem tag : Tendsto (fun v => log ((A v : ℝ) + 1) / v) atTop (𝓝 0) := by
-  have hl : Tendsto (fun x : ℝ => log x / x) atTop (𝓝 0) := by
-    simpa [Function.comp_def] using tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-  have h := (tendsto_const_nhds.div_atTop (a := log 10) (tendsto_id (α := ℝ))).add (hl.const_mul 2)
-  rw [mul_zero, add_zero] at h
-  refine squeeze_zero' ?_ ?_ h
-  · filter_upwards [eventually_gt_atTop 0] with v hv
-    exact div_nonneg (log_nonneg (by simp)) hv.le
-  filter_upwards [bounds, eventually_ge_atTop 1] with v hv hv1
-  dsimp
-  rw [← mul_div_assoc, ← add_div, ← Nat.cast_ofNat (R := ℝ) (n := 2), ← log_pow (n := 2),
-    ← log_mul (by norm_num) (by positivity)]
-  exact div_le_div_of_nonneg_right (log_le_log (by positivity) (by nlinarith [hv.2])) (by linarith)
+/-- A label has known total energy. Removing any occupied mode therefore
+loses no information: the energy deficit determines the missing mode. -/
+private theorem card_label_le (n : ℕ) : Fintype.card (Label n) ≤ count (n - 1) := by
+  let restore (s : State) :=
+    if weight s = (level n).2 then s else insert (((level n).2 - weight s - 1) / 2) s
+  rw [Fintype.card_coe]
+  unfold count
+  apply card_le_card_of_surjOn restore
+  intro s hs
+  have e := label_weight (H := n) ⟨s, hs⟩
+  change weight s = (level n).2 at e
+  have le := Int.ofNat_le.mp (mem_states.mp (mem_filter.mp hs).1)
+  rcases s.eq_empty_or_nonempty with rfl | ⟨i, hi⟩
+  · exact ⟨∅, empty_mem_states_nat _, ite_eq_left e⟩
+  have hw : 2 * i + 1 + weight (s.erase i) = weight s :=
+    add_sum_erase s (fun j => 2 * j + 1) hi
+  refine ⟨s.erase i, mem_states.mpr (by omega), ?_⟩
+  unfold restore
+  rw [ite_eq_right (by omega), show ((level n).2 - weight (s.erase i) - 1) / 2 = i by omega,
+    insert_erase hi]
 
 open Compound (Input Output)
 
@@ -190,42 +172,44 @@ open Compound (Input Output)
 private theorem rates :
     Tendsto (fun v => log (Fintype.card (Input (A v))) / v) atTop (𝓝 2) ∧
     Tendsto (fun v => log (Fintype.card (Output (A v))) / v) atTop (𝓝 1) := by
-  have hv : ∀ᶠ v : ℝ in atTop, 0 < v ∧ 0 < A v := by
-    filter_upwards [eventually_gt_atTop 0, bounds] with v p h
-    exact ⟨p, by exact_mod_cast (show (0 : ℝ) < A v by nlinarith [h.1])⟩
-  have h : Tendsto (fun v => log (count (A v)) / v) atTop (𝓝 1) := by
-    have h := tag.const_add 1
-    rw [add_zero] at h
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h ?_ ?_
-    · exact hv.mono fun v p => (le_div_iff₀ p.1).mpr (by simpa [A] using Nat.find_spec (covers v))
-    filter_upwards [hv] with v p
-    exact (div_le_iff₀ p.1).mpr
-      (by rw [add_mul, div_mul_cancel₀ _ p.1.ne', one_mul]; exact jump p.2)
+  -- At the first cutoff the target lies between the two rates.
+  -- The number of possible shells is bounded by a fixed power of v.
+  let L (v : ℝ) := (Fintype.card (Label (A v)) : ℝ)
+  have bracket : ∀ᶠ v : ℝ in atTop, log (L v) / v ≤ 1 ∧ 1 ≤ log (count (A v)) / v ∧
+      log (count (A v)) / v ≤ log (v ^ 6) / v + log (L v) / v := by
+    filter_upwards [eventually_ge_atTop 10, bounds] with v hv h
+    have p : 0 < v := by linarith
+    have hn : 0 < A v := by exact_mod_cast (show (0 : ℝ) < A v by nlinarith [h.1])
+    have shells : ((A v : ℝ) + 1) ^ 2 ≤ v ^ 6 := by
+      rw [show 6 = 3 * 2 from rfl, pow_mul]
+      exact pow_le_pow_left₀ (by positivity)
+        (by nlinarith [h.2, mul_le_mul_of_nonneg_right hv (sq_nonneg v)]) _
+    have hm : (count (A v) : ℝ) ≤ v ^ 6 * L v := by
+      unfold L
+      refine le_trans ?_ (mul_le_mul_of_nonneg_right shells (Nat.cast_nonneg _))
+      exact_mod_cast card_label (A v)
+    have hl := pos_of_mul_pos_right ((positive _).trans_le hm) (by positivity)
+    have lt : log (count (A v - 1)) < v :=
+      not_le.mp (Nat.find_min (covers v) (Nat.sub_lt hn one_pos))
+    refine ⟨(div_le_one p).mpr ((log_le_log hl (Nat.cast_le.mpr (card_label_le _))).trans lt.le),
+      (one_le_div p).mpr (Nat.find_spec (covers v)), ?_⟩
+    rw [← add_div, ← log_mul (by positivity) hl.ne']
+    exact div_le_div_of_nonneg_right (log_le_log (positive _) hm) p.le
+  have err : Tendsto (fun v : ℝ => log (v ^ 6) / v) atTop (𝓝 0) := by
+    simpa [log_pow, mul_div_assoc] using isLittleO_log_id_atTop.tendsto_div_nhds_zero.const_mul 6
+  have m : Tendsto (fun v => log (L v) / v) atTop (𝓝 1) := by
+    have low := err.const_sub 1
+    rw [sub_zero] at low
+    exact low.squeeze' tendsto_const_nhds
+      (bracket.mono fun _ h => sub_le_iff_le_add'.mpr (h.2.1.trans h.2.2))
+      (bracket.mono fun _ h => h.1)
   constructor
-  · have l := h.sub (tag.const_mul 2)
-    rw [mul_zero, sub_zero] at l
-    have m : Tendsto (fun v => log (Fintype.card (Label (A v))) / v) atTop (𝓝 1) := by
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' l h ?_ ?_
-      · filter_upwards [hv] with v p
-        rw [← mul_div_assoc, ← Nat.cast_ofNat (R := ℝ) (n := 2), ← log_pow (n := 2),
-          ← sub_div, ← log_div (positive _).ne' (by positivity)]
-        apply div_le_div_of_nonneg_right _ p.1.le
-        exact log_le_log (div_pos (positive _) (by positivity))
-          ((div_le_iff₀' (by positivity)).mpr (by exact_mod_cast card_label (A v)))
-      filter_upwards [hv] with v p
-      have l : 0 < Fintype.card (Label (A v)) := Nat.pos_of_ne_zero fun ht => by
-        have hle := card_label (A v)
-        rw [ht, mul_zero] at hle
-        exact (card_pos.mpr ⟨_, empty_mem_states_nat _⟩).not_ge hle
-      apply div_le_div_of_nonneg_right _ p.1.le
-      exact log_le_log (by positivity)
-        (by rw [Fintype.card_coe, Nat.cast_le]; exact card_filter_le _ _)
-    convert m.const_mul 2 using 1
-    · funext v
-      rw [Fintype.card_prod, ← pow_two, Nat.cast_pow, log_pow, mul_div_assoc]
-      norm_num
-    · simp
-  simpa [Output, count] using h
+  · simpa [Input, Fintype.card_prod, ← pow_two, log_pow, mul_div_assoc, L] using m.const_mul 2
+  have high := err.add m
+  rw [zero_add] at high
+  simp only [Output, Fintype.card_coe]
+  exact tendsto_const_nhds.squeeze' high
+    (bracket.mono fun _ h => h.2.1) (bracket.mono fun _ h => h.2.2)
 
 /-- An arbitrarily small strict slack in squared output rates suffices. -/
 theorem scaled {t u r s : ℝ} (ht : 0 < t) (hu : 0 < u) (hr : 0 < r) (hs : 0 < s)

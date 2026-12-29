@@ -38,26 +38,9 @@ lemma of_radial {x : ℝ → X}
     (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ s in atTop, ∀ t, s ≤ t →
       dist (x s) (chord 0 (x t) (fraction s t)) ≤ ε * s) :
     Rayed x := by
-  have hz (r : ℝ) :
-      ∃ p, Tendsto (fun t => chord 0 (x t) (fraction r t)) atTop (𝓝 p) := by
-    rcases le_or_gt r 0 with hr | hr
-    · refine ⟨0, tendsto_const_nhds.congr' ?_⟩
-      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-      rw [fraction_nonpos hr ht, chord_zero]
-    refine cauchySeq_tendsto_of_complete (Metric.cauchySeq_iff'.mpr fun ε hε => ?_)
-    obtain ⟨s, hs, hs'⟩ := ((eventually_ge_atTop r).and (h (ε / r / 2) (by positivity))).exists
-    have hs0 := hr.trans_le hs
-    refine ⟨s, fun t ht => ?_⟩
-    rw [fraction_trans hs0 hs ht, ← chord_chord_tip, dist_comm]
-    apply (dist_chord_tip ..).trans_lt
-    apply (mul_le_mul_of_nonneg_left (hs' _ ht) (fraction r s).2.1).trans_lt
-    rw [fraction_eq hr.le hs]
-    exact lt_of_eq_of_lt (by field_simp) (half_lt_self hε)
-  choose p hp using hz
+  choose p hp using exists_radial_limit h
   have h0 {r} (hr : r ≤ 0) : p r = 0 :=
-    tendsto_nhds_unique_of_eventuallyEq (hp r) tendsto_const_nhds (by
-      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-      rw [fraction_nonpos hr ht, chord_zero])
+    tendsto_nhds_unique (hp r) (tendsto_radial_nonpos 0 x hr)
   have hr : IsRay p := by
     refine isRay_of_radial (fun s hs r _ hrs => ?_)
     rw [h0 le_rfl]
@@ -98,12 +81,8 @@ lemma of_pair {x : ℝ → X} (a b : Tits X) (c : ℝ)
 
 end Rayed
 
-lemma IsRay.rayed {x : ℝ → X} (hx : IsRay x) : Rayed x := by
-  refine Rayed.of_radial fun ε hε => ?_
-  filter_upwards [eventually_ge_atTop (0 : ℝ), eventually_ge_atTop (size (x 0) / ε)] with s hs hs'
-  intro t ht
-  rw [← hx.chord_fraction hs ht]
-  exact (dist_chord_base_le ..).trans ((div_le_iff₀' hε).mp hs')
+lemma IsRay.rayed {x : ℝ → X} (hx : IsRay x) : Rayed x :=
+  Rayed.of_radial (hx.radial_error 0)
 
 variable {Y Z : Type*} [Cat Y] [Cat Z] {x : ℝ → X} {y : ℝ → Y}
 

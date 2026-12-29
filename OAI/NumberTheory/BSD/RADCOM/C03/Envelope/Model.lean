@@ -161,8 +161,7 @@ def map : S.Map G :=
     (generic hF)
     (fun f => (preimage hF f).src)
     (fun f => (preimage hF f).tgt)
-    (fun X => by
-      obtain ⟨A, rfl⟩ := hF.obj_bij.2 X
+    (hF.obj_bij.2.forall.mpr fun A => by
       rw [← F.arr_id, generic_arr, hF.label_obj]
       rfl)
     (fun f g h => by
@@ -183,23 +182,17 @@ theorem faithful : (map hF).Faithful := by
 
 def model : L.Model (map hF) where
   label := label hF
-  plus X Y := by
-    obtain ⟨A, rfl⟩ := hF.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := hF.obj_bij.2 Y
+  plus := hF.obj_bij.2.forall₂.mpr fun A B => by
     change hF.label _ = L.plus (hF.label _) (hF.label _)
     rw [← hF.obj_plus, hF.label_obj, hF.label_obj, hF.label_obj]
     rfl
   eta _ := rfl
-  fst X Y := by
-    change generic hF _ = (L.η (hF.label X)).fst (L.η (hF.label Y))
-    obtain ⟨A, rfl⟩ := hF.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := hF.obj_bij.2 Y
+  fst := hF.obj_bij.2.forall₂.mpr fun A B => by
+    change generic hF _ = (L.η (hF.label _)).fst (L.η (hF.label _))
     rw [← hF.arr_fst, generic_arr, hF.label_obj, hF.label_obj]
     rfl
-  snd X Y := by
-    change generic hF _ = (L.η (hF.label X)).snd (L.η (hF.label Y))
-    obtain ⟨A, rfl⟩ := hF.obj_bij.2 X
-    obtain ⟨B, rfl⟩ := hF.obj_bij.2 Y
+  snd := hF.obj_bij.2.forall₂.mpr fun A B => by
+    change generic hF _ = (L.η (hF.label _)).snd (L.η (hF.label _))
     rw [← hF.arr_snd, generic_arr, hF.label_obj, hF.label_obj]
     rfl
   adm f := (preimage hF f).adm

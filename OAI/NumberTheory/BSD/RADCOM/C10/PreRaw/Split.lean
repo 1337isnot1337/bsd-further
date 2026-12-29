@@ -143,72 +143,41 @@ lemma iterate_compare (A B : ℝ → ℝ) (hA : ∀ t, 0 ≤ A t) (ca : Continuo
       linarith only [ih, hh.1 (t - n*h)]
   exact (mono n).trans (sub_le_self _ (hA _))
 
-section
-variable {S : Deg L ℝ} (e : Exact D S ψ w) (d : D.Feasible) (g : S.Feasible)
-include e d g
-
-omit [MetricSpace L] [DistRank L] in
-lemma step_compare (t h k : ℝ) {b : L} (hb : D.Reg b)
-    (trim : ∀ x, D.Reg x → ∀ y, S.Reg y →
-      ∃ z, S.Reg z ∧ h * len z ≤ h * len (ψ x) ∧
-        S.pObj (p.map ψ) t y ≤ S.pObj (p.map ψ) t z + slack D p t x * k) :
-    slack S (p.map ψ) t (ψ b) ≤ slack S (p.map ψ) (t-h) (ψ b) +
-      (slack D p (t+h) b * w - slack D p t b * w) := by
-  refine reduce d p t (k+w) (fun x hx => ?_)
-  rw [slack, sub_le_iff_le_add, g.P_le_iff]
-  intro y hy
-  obtain ⟨z,hz,hl,he⟩ := trim x hx y hy
-  have hstep (y : L) :
-      S.pObj (p.map ψ) t y - S.pObj (p.map ψ) (t-h) y = h * len y := by
-    rw [Deg.pObj_sub_pObj, sub_sub_cancel]
-  simp only [slack] at he ⊢
-  have hu := mul_le_mul_of_nonneg_right (d.pObj_le_P p (t+h) hx) e.nonneg
-  linear_combination he + g.pObj_le_P (p.map ψ) (t-h) hz +
-    hstep z - hstep (ψ b) + hl + h * e.len_eq hx hb + hu -
-    w * D.pObj_add_width p t h x + w * D.pObj_add_width p t h b
-
-omit [MetricSpace L] [DistRank L] in
-lemma eq_compare (hp : ∀ i, D.Reg (p.tgt i)) (t k : ℝ) {b : L} (hb : D.Reg b)
+omit [DistRank L] in
+/-- To transfer stability it suffices to trim any target cut to the correct side of
+`ψ x`, paying at most the slack of `φ x`. The sign of the step selects the side. -/
+lemma Stable.of_trim (s : Stable D G φ k) {S : Deg L ℝ} (e : Exact D S ψ w)
+    (rt : S.RelativeLaw) {b : L} (hb : D.Reg b)
     (l : Filter ℝ) [l.NeBot] (lh : Tendsto id l (𝓝 0))
-    (cond : ∀ᶠ h in l,
-      Tendsto (fun n : ℕ => slack S (p.map ψ) (t - n*h) (ψ b)) atTop (𝓝 0) ∧
-      ∀ u x, D.Reg x → ∀ y, S.Reg y →
-        ∃ z, S.Reg z ∧ h * len z ≤ h * len (ψ x) ∧
-          S.pObj (p.map ψ) u y ≤ S.pObj (p.map ψ) u z + slack D p u x * k)
-    (hx : D.Reg x) :
-    slack S (p.map ψ) t (ψ x) = slack D p t x * w := by
-  refine le_antisymm ?_ (e.slack_lower d g hp t hx)
-  have base : slack S (p.map ψ) t (ψ b) ≤ slack D p t b * w := by
-    refine iterate_compare (fun u => slack D p u b * w)
-      (fun u => slack S (p.map ψ) u (ψ b))
-      (fun u => mul_nonneg (slack_nonneg d _ _ hb) e.nonneg) ?_ l lh t ?_
-    · refine ((d.continuous_P p).sub ?_).mul continuous_const
-      unfold Deg.pObj
-      fun_prop
-    · filter_upwards [cond] with h hh
-      exact ⟨fun u => step_compare e d g u h k hb (hh.2 u), hh.1⟩
-  unfold slack at *
-  linarith only [base, e.pObj_eq hp t hx hb]
-
-end
-
-lemma lower_tail (d : D.RelativeLaw) (hp : p.Nonneg) (hx : D.Reg x)
-    (lo : ∀ ⦃y⦄, D.Reg y → x ≤ y) (t : ℝ) {h : ℝ} (hh : 0 < h) :
-    Tendsto (fun n : ℕ => slack D p (t - n*h) x) atTop (𝓝 0) := by
-  have H : Tendsto (fun n : ℕ => -(t - n*h)) atTop atTop := by
-    simpa only [neg_sub, ← sub_eq_add_neg] using
-      tendsto_atTop_add_const_right _ (-t) (tendsto_natCast_atTop_atTop.atTop_mul_const hh)
-  simp only [slack, Deg.pObj_eq_score]
-  exact ((d.penalize hp).H_tail_atTop hx lo).comp H
-
-lemma upper_tail (d : D.RelativeLaw) (hp : p.Nonneg) (hx : D.Reg x)
-    (hi : ∀ ⦃y⦄, D.Reg y → y ≤ x) (t : ℝ) {h : ℝ} (hh : h < 0) :
-    Tendsto (fun n : ℕ => slack D p (t - n*h) x) atTop (𝓝 0) := by
-  have H : Tendsto (fun n : ℕ => t - n*h) atTop atTop := by
-    simpa only [sub_eq_add_neg, mul_neg] using tendsto_atTop_add_const_left _ t
-      (tendsto_natCast_atTop_atTop.atTop_mul_const (neg_pos.mpr hh))
-  simp only [slack, Deg.pObj_eq_score]
-  exact ((d.penalize hp).H_tail_atBot hx hi).comp (tendsto_neg_atTop_atBot.comp H)
+    (cond : ∀ {ι : Type} [Fintype ι] {p : Pens ι L}, p.Nonneg → (∀ i, D.Reg (p.tgt i)) →
+      ∀ t : ℝ, ∀ᶠ h in l,
+        Tendsto (fun n : ℕ => slack S (p.map ψ) (t - n*h) (ψ b)) atTop (𝓝 0) ∧
+        ∀ u x, D.Reg x → ∀ y, S.Reg y →
+          ∃ z, S.Reg z ∧ h * len z ≤ h * len (ψ x) ∧
+            S.pObj (p.map ψ) u y ≤ S.pObj (p.map ψ) u z + slack G (p.map φ) u (φ x)) :
+    Stable D S ψ w := by
+  refine ⟨e, s.source, rt, ?_⟩
+  intro ι _ p hp ht t x hx
+  refine le_antisymm ?_ (e.slack_lower s.source.toFeasible rt.toFeasible ht t hx)
+  suffices slack S (p.map ψ) t (ψ b) ≤ slack D p t b * w by
+    unfold slack at *
+    linarith only [this, e.pObj_eq ht t hx hb]
+  refine iterate_compare (fun u => slack D p u b * w) (fun u => slack S (p.map ψ) u (ψ b))
+    (fun u => mul_nonneg (slack_nonneg s.source.toFeasible _ _ hb) e.nonneg) ?_ l lh t ?_
+  · refine ((s.source.continuous_P p).sub ?_).mul continuous_const
+    unfold Deg.pObj
+    fun_prop
+  filter_upwards [cond hp ht t] with h hh
+  refine ⟨fun u => ?_, hh.1⟩
+  refine reduce s.source.toFeasible p u (k+w) (fun x hx => ?_)
+  rw [slack, sub_le_iff_le_add, rt.P_le_iff]
+  intro y hy
+  obtain ⟨z,hz,hl,he⟩ := hh.2 u x hx y hy
+  rw [s.slack_eq hp ht u hx] at he
+  simp only [slack] at he ⊢
+  linear_combination he + rt.tangent_pObj hz (p.map ψ) u (u-h) + hl + h * e.len_eq hx hb +
+    mul_le_mul_of_nonneg_right (s.source.tangent_pObj hx p u (u+h)) e.nonneg -
+    S.pObj_sub_pObj (p.map ψ) u (u-h) (ψ b) + w * D.pObj_add_width p u h b
 
 public lemma Stable.lower (s : Stable D G φ k) {c b : L}
     (e : Exact D (G.restrict (· ≤ c)) ψ w)
@@ -217,13 +186,16 @@ public lemma Stable.lower (s : Stable D G φ k) {c b : L}
     (lo : ∀ ⦃y⦄, (G.restrict (· ≤ c)).Reg y → ψ b ≤ y) :
     Stable D (G.restrict (· ≤ c)) ψ w := by
   have rt := s.target.restrict_le ⟨_, e.reg hb⟩
-  refine ⟨e, s.source, rt, ?_⟩
-  intro ι _ p hp ht t x hx
-  refine eq_compare e s.source.toFeasible rt.toFeasible ht t k hb
-    (𝓝[>] 0) nhdsWithin_le_nhds ?_ hx
+  refine s.of_trim e rt hb (𝓝[>] 0) nhdsWithin_le_nhds ?_
+  intro ι _ p hp ht t
   filter_upwards [self_mem_nhdsWithin] with h hh
   change 0 < h at hh
-  refine ⟨lower_tail rt (hp.map ψ) (e.reg hb) lo t hh, ?_⟩
+  refine ⟨?_, ?_⟩
+  · have H : Tendsto (fun n : ℕ => -(t - n*h)) atTop atTop := by
+      simpa only [neg_sub, ← sub_eq_add_neg] using
+        tendsto_atTop_add_const_right _ (-t) (tendsto_natCast_atTop_atTop.atTop_mul_const hh)
+    simp only [slack, Deg.pObj_eq_score]
+    exact ((rt.penalize (hp.map ψ)).H_tail_atTop (e.reg hb) lo).comp H
   intro u x hx y hy
   have lt : y ⊓ φ x ≤ c := inf_le_left.trans hy.2
   refine ⟨_, ⟨s.target.inf hy.1 (s.reg hx), lt⟩, ?_, ?_⟩
@@ -231,13 +203,12 @@ public lemma Stable.lower (s : Stable D G φ k) {c b : L}
     exact mul_le_mul_of_nonneg_left (len_mono (le_inf inf_le_right lt)) hh.le
   have mp : p.map ψ = (p.map φ).map (· ⊓ c) :=
     Pens.ext rfl (funext fun i => meet _ (ht i))
-  rw [Deg.pObj_restrict, Deg.pObj_restrict, ← s.slack_eq hp ht u hx]
-  have map_eq (z : L) (hz : z ≤ c) : G.pObj (p.map ψ) u z = G.pObj (p.map φ) u z := by
-    rw [mp, Deg.pObj, Pens.loss_map_inf _ hz]
-    rfl
-  rw [map_eq y hy.2, map_eq _ lt, slack]
-  linear_combination s.target.supermod_pObj (hp.map φ) u hy.1 (s.reg hx) +
-    s.target.pObj_le_P (p.map φ) u (s.target.sup hy.1 (s.reg hx))
+  rw [Deg.pObj_restrict, Deg.pObj_restrict, mp, slack]
+  have mod := s.target.supermod_pObj (hp.map φ) u hy.1 (s.reg hx)
+  have bd := s.target.pObj_le_P (p.map φ) u (s.target.sup hy.1 (s.reg hx))
+  unfold Deg.pObj at mod bd ⊢
+  rw [Pens.loss_map_inf _ hy.2, Pens.loss_map_inf _ lt]
+  linear_combination mod + bd
 
 public lemma Stable.upper (s : Stable D G φ k) {c b : L}
     (e : Exact D (G.restrict (c ≤ ·)) ψ w)
@@ -246,13 +217,16 @@ public lemma Stable.upper (s : Stable D G φ k) {c b : L}
     (hi : ∀ ⦃y⦄, (G.restrict (c ≤ ·)).Reg y → y ≤ ψ b) :
     Stable D (G.restrict (c ≤ ·)) ψ w := by
   have rt := s.target.restrict_ge ⟨_, e.reg hb⟩
-  refine ⟨e, s.source, rt, ?_⟩
-  intro ι _ p hp ht t x hx
-  refine eq_compare e s.source.toFeasible rt.toFeasible ht t k hb
-    (𝓝[<] 0) nhdsWithin_le_nhds ?_ hx
+  refine s.of_trim e rt hb (𝓝[<] 0) nhdsWithin_le_nhds ?_
+  intro ι _ p hp ht t
   filter_upwards [self_mem_nhdsWithin] with h hh
   change h < 0 at hh
-  refine ⟨upper_tail rt (hp.map ψ) (e.reg hb) hi t hh, ?_⟩
+  refine ⟨?_, ?_⟩
+  · have H : Tendsto (fun n : ℕ => t - n*h) atTop atTop := by
+      simpa only [sub_eq_add_neg, mul_neg] using tendsto_atTop_add_const_left _ t
+        (tendsto_natCast_atTop_atTop.atTop_mul_const (neg_pos.mpr hh))
+    simp only [slack, Deg.pObj_eq_score]
+    exact ((rt.penalize (hp.map ψ)).H_tail_atBot (e.reg hb) hi).comp (tendsto_neg_atTop_atBot.comp H)
   intro u x hx y hy
   have lt : c ≤ y ⊔ φ x := hy.2.trans le_sup_left
   refine ⟨_, ⟨s.target.sup hy.1 (s.reg hx), lt⟩, ?_, ?_⟩
@@ -260,15 +234,12 @@ public lemma Stable.upper (s : Stable D G φ k) {c b : L}
     exact mul_le_mul_of_nonpos_left (len_mono (sup_le le_sup_right lt)) hh.le
   have mp : p.map ψ = (p.map φ).map (· ⊔ c) :=
     Pens.ext rfl (funext fun i => join _ (ht i))
-  rw [Deg.pObj_restrict, Deg.pObj_restrict, ← s.slack_eq hp ht u hx]
-  have map_eq (z : L) (hz : c ≤ z) : G.pObj (p.map ψ) u z =
-      G.pObj (p.map φ) u z + (p.map φ).loss c := by
-    rw [mp, Deg.pObj, Pens.loss_map_sup _ hz]
-    unfold Deg.pObj
-    ring
-  rw [map_eq y hy.2, map_eq _ lt, slack]
-  linear_combination s.target.supermod_pObj (hp.map φ) u hy.1 (s.reg hx) +
-    s.target.pObj_le_P (p.map φ) u (s.target.inf hy.1 (s.reg hx))
+  rw [Deg.pObj_restrict, Deg.pObj_restrict, mp, slack]
+  have mod := s.target.supermod_pObj (hp.map φ) u hy.1 (s.reg hx)
+  have bd := s.target.pObj_le_P (p.map φ) u (s.target.inf hy.1 (s.reg hx))
+  unfold Deg.pObj at mod bd ⊢
+  rw [Pens.loss_map_sup _ hy.2, Pens.loss_map_sup _ lt]
+  linear_combination mod + bd
 
 end
 end OAI.NumberTheory.BSD.RADCOM.C10.Transfer

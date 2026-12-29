@@ -133,37 +133,10 @@ opaque readAux (r : α → β) :
 def read (r : α → β) : W.G.Back.NFlag :=
   (e.readAux r).val
 
-/-! ### API -/
-
+/-- The remaining laws use strictness or tensor compatibility of the ambient world.
+The arrow identities and metric properties of readings hold for every book. -/
 class Laws (B : W.Book) : Prop where
   register {α : Type} (e : B.Enc α) : W.Register e.box
-  rank {α : Type} (e : B.Enc α) : W.r e.box = 1
-  arrow_on {α β : Type} (e : B.Enc α) (f : B.Enc β)
-      (g : α ≃ β) : e.arrow f g :ₒ f.box.back ⟶ e.box.back
-  arrow_iso {α β : Type} (e : B.Enc α) (f : B.Enc β) (g : α ≃ β) : (e.arrow f g).Iso
-  arrow_refl {α : Type} (e : B.Enc α) : e.arrow e (Equiv.refl _) = e.box.back.id
-  arrow_trans {α β γ : Type} (e : B.Enc α) (f : B.Enc β) (h : B.Enc γ) (g : α ≃ β) (k : β ≃ γ) :
-    e.arrow h (g.trans k) = e.arrow f g ⊚ f.arrow h k
-  arrow_symm {α β : Type} (e : B.Enc α) (f : B.Enc β) (g : α ≃ β) :
-    f.arrow e g.symm = (e.arrow f g).inv
-  arrow_prod {α β α' β' : Type} (e : B.Enc α) (f : B.Enc β) (e' : B.Enc α') (f' : B.Enc β')
-      (g : α ≃ α') (k : β ≃ β') :
-    (e.prod f).arrow (e'.prod f') (g.prodCongr k) = e.arrow e' g * f.arrow f' k
-  arrow_prodComm {α β : Type} (e : B.Enc α) (f : B.Enc β) :
-    (e.prod f).arrow (f.prod e) (Equiv.prodComm _ _) = f.box.back.swap e.box.back
-  arrow_prodAssoc {α β γ : Type} (e : B.Enc α) (f : B.Enc β) (h : B.Enc γ) :
-    ((e.prod f).prod h).arrow (e.prod (f.prod h)) (Equiv.prodAssoc _ _ _) =
-      ((e.box * f.box) * h.box).back.id
-  act_read {α β γ : Type} (e : B.Enc α) (f : B.Enc β) (g : α ≃ β) {r : β → γ} (hr : Uniform r) :
-    (W.Harr (e.arrow f g)).act (f.read r) = e.read (r ∘ g)
-  host_read {α β : Type} (e : B.Enc α) (r : α → β) : (e.read r).host = W.H e.box
-  read_map {α β γ : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) (g : β ≃ γ) :
-    e.read (fun a => g (r a)) = e.read r
-  read_joint {α β γ : Type} (e : B.Enc α)
-      {r : α → β} {s : α → γ} (hrs : Uniform (fun a => (r a, s a))) :
-    e.read (fun a => (r a, s a)) = e.read r + e.read s
-  read_subsingleton {α β : Type} (e : B.Enc α) [Subsingleton β] (r : α → β) :
-    e.read r = (W.H e.box).anchor 0
   read_fst {α β γ : Type} (e : B.Enc α) (f : B.Enc β) {r : α → γ} (hr : Uniform r) :
     (e.prod f).read (fun z => r z.1) = (e.read r).rr (W.H f.box)
   read_snd {α β γ : Type} (e : B.Enc α) (f : B.Enc β) {r : β → γ} (hr : Uniform r) :
@@ -173,33 +146,12 @@ class Laws (B : W.Book) : Prop where
     (e.prod f).read (fun z => (r z.1, s z.2)) = e.read r * f.read s
   freeF_read {α β : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) :
     W.FreeF e.box (e.read r)
-  law_read {α β : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) :
-    (e.read r).law = gaussianReal 0 (Real.log (Nat.card β)).toNNReal
-  mean_read {α β : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) :
-    (e.read r).mean = 0
-  size_read {α β : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) :
-    (e.read r).size = √(Real.log (Nat.card β))
   compl_read {α β : Type} (e : B.Enc α) {r : α → β} (hr : Uniform r) :
     ∃ Y : ℝ → W.G.Back.Cut, Monotone Y ∧ ∀ t, W.Free e.box (Y t) ∧
       Disjoint ((e.read r).cut t) (Y t) ∧
       (e.read r).cut t ⊔ Y t = (W.H e.box).full
-  displ_read {α β γ : Type} (e : B.Enc α)
-      {r : α → β} {s : α → γ} (hr : Uniform r) (hs : Uniform s) :
-    (e.read r).displ (e.read s) =
-      gaussianReal 0 ((e.read r).d₂ (e.read s) ^ 2).toNNReal
-  d₂_le_info {α β : Type} (e : B.Enc α)
-      [AddCommGroup β] {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
-    (e.read r).d₂ (e.read s) ≤ 8 * √(info (fun a => r a - s a))
-  d₂_le {α β : Type} (e : B.Enc α) {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
-    (e.read r).d₂ (e.read s) ≤
-      1000 * (Real.log (Nat.card β) + 1) * √(√(prob (fun a => r a ≠ s a)))
 
-attribute [wt] Laws.arrow_on Laws.arrow_iso Laws.host_read
-
-export Laws (register rank arrow_on arrow_iso arrow_refl arrow_trans arrow_symm arrow_prod
-  arrow_prodComm arrow_prodAssoc
-  act_read host_read read_map read_joint read_subsingleton read_fst read_snd
-  read_prod freeF_read law_read mean_read size_read compl_read displ_read d₂_le_info d₂_le)
+export Laws (register read_fst read_snd read_prod freeF_read compl_read)
 
 end Enc
 

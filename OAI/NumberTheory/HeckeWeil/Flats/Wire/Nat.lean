@@ -119,9 +119,8 @@ def eval (subtract : Bool) (x y : ℕ) (b : Bool) : Bool × ℕ :=
   if subtract then (decide (x < y + b.toNat), x - (y + b.toNat))
   else (false, x + y + b.toNat)
 
-lemma recLow (x : ℕ) : x = Nat.bit (low x) (x / 2) := by
-  simp [low, Nat.bit]
-  by_cases h : x % 2 = 1 <;> simp [h] <;> omega
+lemma recLow (x : ℕ) : x = Nat.bit (low x) (x / 2) :=
+  x.bit_testBit_zero_shiftRight_one.symm
 
 lemma eval_rec (d : Bool) (x y : ℕ) (b : Bool) :
     (let z := eval d (x / 2) (y / 2) (maj (xor d (low x)) (low y) b)

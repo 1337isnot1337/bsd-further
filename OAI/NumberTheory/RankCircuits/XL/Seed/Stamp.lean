@@ -143,42 +143,27 @@ lemma flags : ∃ a : Rim K → Token K,
     simpa [rims_apply,f] using! hu (rims g⁻¹ w) (rims g⁻¹ v)
       ((rims.injective _).ne ne)
 
+open Filter Topology Matrix in
 private lemma slant_indep {a : Rim K → Token K} (ha : ∀ w, a w ∈ stamps K)
     (n : ∀ w v, v ≠ w → slant v (a w) < 0)
     (x : Face K) (hs : ∑ w, x w = 0) (he : ∑ w, x w • a w = 0) : x = 0 := by
-  by_contra hx
-  obtain ⟨p,hp⟩ : ∃ p, 0 < x p := by
-    by_contra! h
-    exact hx (funext fun p ↦ (Finset.sum_eq_zero_iff_of_nonpos (fun i _ ↦ h i)).mp hs p
-      (Finset.mem_univ p))
-  let s := Finset.univ.filter (fun w ↦ 0 < x w)
-  have mem (w) : w ∈ s ↔ 0 < x w := by simp [s]
-  have non : sᶜ.Nonempty := by
-    by_contra! h
-    exact (Finset.sum_pos (s := Finset.univ) (f := x)
-      (fun w _ ↦ (mem w).mp (by by_contra nh; simpa [h] using Finset.mem_compl.mpr nh))
-      ⟨p,Finset.mem_univ p⟩).ne' hs
-  let L (w) := ∑ v ∈ s, slant v (a w)
-  have pos (w) (hw : 0 < x w) : 0 < x w • L w := by
-    have eq : ∑ v ∈ sᶜ, slant v (a w) < 0 :=
-      Finset.sum_neg (fun v h ↦ n _ _ (ne_of_mem_of_not_mem ((mem w).mpr hw)
-        (Finset.mem_compl.mp h)).symm) non
-    have lp : 0 < L w := by
-      unfold L
-      linarith [Finset.sum_add_sum_compl s (fun v ↦ slant v (a w)), slant_sum (ha w)]
-    rw [zsmul_eq_mul]; exact mul_pos (by exact_mod_cast hw) lp
-  have nn (w) : 0 ≤ x w • L w := by
-    by_cases hw : 0 < x w
-    · exact (pos w hw).le
-    have nw : w ∉ s := mt (mem w).mp hw
-    rw [zsmul_eq_mul]
-    exact mul_nonneg_of_nonpos_of_nonpos (by exact_mod_cast le_of_not_gt hw)
-      (Finset.sum_nonpos (fun v h ↦ (n w v (ne_of_mem_of_not_mem h nw)).le))
-  have : 0 < ∑ w, x w • L w :=
-    Finset.sum_pos' (fun w _ ↦ nn w) ⟨p,Finset.mem_univ p,pos p hp⟩
-  simp_rw [L,Finset.smul_sum,← map_zsmul] at this
-  rw [Finset.sum_comm] at this
-  simp only [← map_sum,he,map_zero,Finset.sum_const_zero,lt_self_iff_false] at this
+  -- A small constant shift makes every column sum positive, without changing the
+  -- action on vectors of sum zero or the signs of the off-diagonal entries.
+  have neg : ∀ᶠ t : ℝ in 𝓝[>] 0, ∀ v w, v ≠ w → t < -slant v (a w) := by
+    simp only [eventually_all]
+    exact fun v w h => (eventually_lt_nhds (neg_pos.mpr (n w v h))).filter_mono nhdsWithin_le_nhds
+  obtain ⟨t, ht, hn⟩ := ((show ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t from self_mem_nhdsWithin).and neg).exists
+  let M := Matrix.of fun v w => slant v (a w) + t
+  have hd : M.det ≠ 0 := det_ne_zero_of_sum_col_pos
+    (fun v w h => by simpa [M] using add_lt_add_right (hn v w h) (slant v (a w))) fun w => by
+      simp only [M, of_apply, Finset.sum_add_distrib, slant_sum (ha w), zero_add]
+      exact Finset.sum_pos (fun _ _ => ht) Finset.univ_nonempty
+  have hz : M *ᵥ (fun w => (x w : ℝ)) = 0 := by
+    funext v
+    simp only [M, mulVec, dotProduct, of_apply, add_mul, Finset.sum_add_distrib, ← Finset.mul_sum,
+      ← Int.cast_sum, hs, Int.cast_zero, mul_zero, add_zero]
+    simp only [mul_comm _ (x _ : ℝ), ← zsmul_eq_mul, ← map_zsmul, ← map_sum, he, map_zero, Pi.zero_apply]
+  exact funext fun v => by simpa using congrFun (eq_zero_of_mulVec_eq_zero hd hz) v
 
 abbrev Blank (K : Type) [Field K] [NumberField K] := stamps K × ℤ
 

@@ -110,10 +110,6 @@ lemma global_lunit (hx : X.Good g) :
     (lunit X).Global g :=
   Domains.lunit (adm := fun A => A.Global g) hx
 
-lemma global_runit (hx : X.Good g) :
-    (runit X).Global g :=
-  Domains.runit (adm := fun A => A.Global g) hx
-
 lemma global_num {x : ℕ → KB} :
     (num x).Global g ↔ Based g (scalar x) ∧ Paid (scalar x) :=
   ⟨fun h => ⟨good_num.mp h.toGood, by simpa using h.bounded⟩,
@@ -214,10 +210,6 @@ lemma prim_assoc (hx : X.Basic) (hy : Y.Basic) (hz : Z.Basic) :
 lemma prim_lunit (hx : X.Basic) :
     (lunit X).Prim g :=
   Domains.lunit (adm := fun A => A.Prim g) hx
-
-lemma prim_runit (hx : X.Basic) :
-    (runit X).Prim g :=
-  Domains.runit (adm := fun A => A.Prim g) hx
 
 lemma prim_num {x : ℕ → KB} :
     (num x).Prim g ↔ Based g (scalar x) ∧ Paid (scalar x) ∧ Whole (scalar x) :=

@@ -26,8 +26,7 @@ variable {W : Coh} [W.Metric] {G σ : Type} [AddCommGroup G]
 def energy [Fintype σ] (z : σ → Fl W) : ℝ :=
   ∑ v, (z v).size ^ 2
 
-variable [W.Strict] [W.TensorCompat] [Coh.Book.EncAPI]
-  (b : S.book.Enc β) {Q p : Fl W}
+variable [W.Strict] (b : S.book.Enc β) {Q p : Fl W}
 
 theorem energy_drop [Fintype σ] (hz : S.Plain z) (v : σ)
     (f : β → G)
@@ -43,6 +42,8 @@ theorem energy_drop [Fintype σ] (hz : S.Plain z) (v : σ)
   have e := law.energy (hz.test v).host
   rw [S.d₂_rear b (hz.test v).host law.hq] at e
   exact e
+
+variable [W.TensorCompat] [Coh.Book.EncAPI]
 
 theorem anneal_exists (q : Param) (reg : W.Register S.sep)
     {r : β → κ} (hr : Uniform r) (f : β → G)

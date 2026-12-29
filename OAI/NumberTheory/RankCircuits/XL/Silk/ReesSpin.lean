@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Special
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Descent
@@ -68,7 +69,14 @@ lemma initial :
   rw [←mul_assoc (ξ^d)] at hx
   rw [map_mul,map_pow,e,mul_pow,←mul_sub,knot_scale] at hx hy
   rw [map_mul,e,←mul_assoc,←mul_sub] at hz
-  silk +rotate [g.unit,g.unit.pow h.base d,h.center,h.box,h.le,h.knot_le,h.ne,t⁻¹,(t^d)⁻¹]
+  -- The errors in X and Y carry weight d. The error in Z carries weight one.
+  rw [mul_comm (ξ ^ d) (t ^ d), mul_assoc, cancel_weight (pow_ne_zero d h.ne)] at hx hy
+  have center : m ≤ ⌜t⌝ * E := by
+    rw [mul_comm]
+    exact h.center
+  rw [sq, mul_comm ξ t, mul_assoc] at hz
+  have hz' := (cancel_weight h.ne).mp (mul_le_mul_right center m hz)
+  silk only [hx, hy, hz', g.unit, g.unit.pow h.base d, h.le, h.center, h.knot_le, h.pocket]
 
 lemma intertwine (he : η ∈ R) (v : Vertical E t ρ G)
     (base : ∀ x ∈ R, τ (ρ x) = ρ x)

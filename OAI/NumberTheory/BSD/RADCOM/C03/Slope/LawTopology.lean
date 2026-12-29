@@ -76,10 +76,8 @@ lemma continuous_call (t) : Continuous (fun a : SLaw ↦ a.call t) :=
 lemma _root_.Filter.Tendsto.slPut₂ (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
     (hg : Tendsto g l (𝓝 t)) :
     Tendsto (fun i ↦ (f i).put (g i)) l (𝓝 (a.put t)) := by
-  apply (h.slPut t).congr_dist
-  simp only [Real.dist_eq]
-  refine squeeze_zero (fun _ ↦ abs_nonneg _) (fun i ↦ (f i).put_lip t (g i)) ?_
-  simpa using h.slMass.mul ((tendsto_const_nhds (x := t)).sub hg).abs
+  simp only [put_eq]
+  exact (h.slCall₂ hg).sub (h.slMoment.sub (h.slMass.mul hg))
 
 lemma continuous_put (t) : Continuous (fun a : SLaw ↦ a.put t) :=
   continuous_iff_continuousAt.mpr fun _ ↦ tendsto_id.slPut t
@@ -94,22 +92,17 @@ lemma tendsto_of_dense_antitone {g : ι → ℝ → ℝ} {G : ℝ → ℝ} {s : 
     (ht : ContinuousAt G t)
     (h : ∀ r ∈ s, Tendsto (fun i ↦ g i r) l (𝓝 (G r))) :
     Tendsto (fun i ↦ g i t) l (𝓝 (G t)) := by
-  apply tendsto_order.2
-  constructor
-  · intro b hb
-    obtain ⟨U,hU,ho,htU⟩ := mem_nhds_iff.mp (ht.eventually (eventually_gt_nhds hb))
-    obtain ⟨x,hxS,hxU,hx⟩ := hs.exists_mem_open (ho.inter (isOpen_Ioi (a := t)))
-      (((frequently_gt_nhds t).and_eventually (ho.eventually_mem htU)).mono
-        (fun _ hx ↦ ⟨hx.2,hx.1⟩) |>.exists)
-    filter_upwards [(h x hxS).eventually (eventually_gt_nhds (hU hxU))] with i hi
-    exact hi.trans_le (hg i (le_of_lt hx))
-  · intro b hb
-    obtain ⟨U,hU,ho,htU⟩ := mem_nhds_iff.mp (ht.eventually (eventually_lt_nhds hb))
-    obtain ⟨x,hxS,hxU,hx⟩ := hs.exists_mem_open (ho.inter (isOpen_Iio (a := t)))
-      (((frequently_lt_nhds t).and_eventually (ho.eventually_mem htU)).mono
-        (fun _ hx ↦ ⟨hx.2,hx.1⟩) |>.exists)
-    filter_upwards [(h x hxS).eventually (eventually_lt_nhds (hU hxU))] with i hi
-    exact (hg i (le_of_lt hx)).trans_lt hi
+  refine tendsto_order.2 ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩
+  · obtain ⟨u, hu, hU⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp
+      (mem_nhdsWithin_of_mem_nhds (ht.eventually (eventually_gt_nhds hb)))
+    obtain ⟨x, hx, hxU⟩ := hs.exists_between (mem_Ioi.mp hu)
+    exact ((h x hx).eventually (eventually_gt_nhds (hU hxU))).mono fun i hi ↦
+      hi.trans_le (hg i hxU.1.le)
+  · obtain ⟨u, hu, hU⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp
+      (mem_nhdsWithin_of_mem_nhds (ht.eventually (eventually_lt_nhds hb)))
+    obtain ⟨x, hx, hxU⟩ := hs.exists_between (mem_Iio.mp hu)
+    exact ((h x hx).eventually (eventually_lt_nhds (hU hxU))).mono fun i hi ↦
+      (hg i hxU.2.le).trans_lt hi
 
 lemma tendsto_call_of_dense {s : Set ℝ} (hs : Dense s)
     (h : ∀ r ∈ s, Tendsto (fun i ↦ (f i).call r) l (𝓝 (a.call r))) (t) :
@@ -231,21 +224,18 @@ lemma tendsto_dirac_scale {m : ℝ} (hm : 0 ≤ m)
     (h : Tendsto (fun i ↦ (f i).mass) l (𝓝 m))
     (hd : Tendsto (fun i ↦ (f i).dev t) l (𝓝 0)) :
     Tendsto f l (𝓝 ((dirac t).scale m)) := by
+  have near (g : SLaw → ℝ) (c : ℝ) (e : ∀ b, |g b - b.mass * c| ≤ b.dev t) :
+      Tendsto (fun i ↦ g (f i)) l (𝓝 (m * c)) := by
+    apply (h.mul_const c).congr_dist
+    exact squeeze_zero (fun _ ↦ dist_nonneg) (fun i ↦ by
+      rw [dist_comm, Real.dist_eq]; exact e _) hd
   apply tendsto_of_call
   · simpa [mass_scale _ hm]
   · rw [moment_scale _ hm, moment_dirac]
-    apply (h.mul_const t).congr_dist
-    apply squeeze_zero (fun _ ↦ dist_nonneg) _ hd
-    intro i
-    rw [dist_comm, Real.dist_eq]
-    exact (f i).le_dev t
+    exact near moment t (fun b ↦ b.le_dev t)
   · intro s
     rw [call_scale _ hm, call_dirac]
-    apply (h.mul_const _).congr_dist
-    apply squeeze_zero (fun _ ↦ dist_nonneg) _ hd
-    intro i
-    rw [dist_comm, Real.dist_eq]
-    exact (f i).call_error s t
+    exact near (fun b ↦ b.call s) _ (fun b ↦ b.call_error s t)
 
 lemma tendsto_dirac (h : Tendsto (fun i ↦ (f i).mass) l (𝓝 1))
     (hd : Tendsto (fun i ↦ (f i).dev t) l (𝓝 0)) :

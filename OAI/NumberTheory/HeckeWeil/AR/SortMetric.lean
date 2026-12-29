@@ -35,6 +35,14 @@ export SortMetric (dist_sq_chain dist_inf_right_le dist_sup_right_le)
 
 variable {L : Type*} [Lattice L] [MetricSpace L] [SortMetric L]
 
+-- Reversing a chain preserves the squared-distance bound and exchanges meet and join.
+instance SortMetric.instOrderDual : SortMetric Lᵒᵈ where
+  dist_sq_chain {x y z} hx hy := by
+    rw [dist_comm x, dist_comm y z, dist_comm x, add_comm]
+    exact dist_sq_chain (L := L) hy hx
+  dist_inf_right_le := dist_sup_right_le (L := L)
+  dist_sup_right_le := dist_inf_right_le (L := L)
+
 lemma dist_inf_left_le (x y z : L) : dist (x ⊓ y) (x ⊓ z) ≤ dist y z := by
   rw [inf_comm x, inf_comm x]
   exact dist_inf_right_le ..
@@ -48,44 +56,27 @@ lemma lipschitz_inf : LipschitzWith 2 (Function.uncurry (fun x y : L => x ⊓ y)
   · exact fun z => .of_dist_le_mul fun x y => by simpa using dist_inf_right_le (L := L) x y z
   · exact fun z => .of_dist_le_mul fun x y => by simpa using dist_inf_left_le z x y
 
-lemma dist_sup_left_le (x y z : L) : dist (x ⊔ y) (x ⊔ z) ≤ dist y z := by
-  rw [sup_comm x, sup_comm x]
-  exact dist_sup_right_le ..
-
 lemma dist_sup_le (x y z w : L) : dist (x ⊔ y) (z ⊔ w) ≤ dist x z + dist y w :=
-  (dist_triangle _ (z ⊔ y) _).trans (add_le_add (dist_sup_right_le ..) (dist_sup_left_le ..))
-
-lemma lipschitz_sup : LipschitzWith 2 (Function.uncurry (fun x y : L => x ⊔ y)) := by
-  rw [← one_add_one_eq_two]
-  apply LipschitzWith.uncurry
-  · exact fun z => .of_dist_le_mul fun x y => by simpa using dist_sup_right_le (L := L) x y z
-  · exact fun z => .of_dist_le_mul fun x y => by simpa using dist_sup_left_le z x y
+  dist_inf_le (L := Lᵒᵈ) x y z w
 
 lemma dist_mono_left {x y z : L} (hx : x ≤ y) (hy : y ≤ z) : dist x y ≤ dist x z :=
   (sq_le_sq₀ dist_nonneg dist_nonneg).mp
     ((le_add_of_nonneg_right (sq_nonneg _)).trans (dist_sq_chain hx hy))
 
-lemma dist_mono_right {x y z : L} (hx : x ≤ y) (hy : y ≤ z) : dist y z ≤ dist x z :=
-  (sq_le_sq₀ dist_nonneg dist_nonneg).mp
-    ((le_add_of_nonneg_left (sq_nonneg _)).trans (dist_sq_chain hx hy))
+lemma dist_mono_right {x y z : L} (hx : x ≤ y) (hy : y ≤ z) : dist y z ≤ dist x z := by
+  rw [dist_comm y, dist_comm x]
+  exact dist_mono_left (L := Lᵒᵈ) hy hx
 
 namespace SortMetric
 
 lemma topo : TopologicalLattice L where
   continuous_inf := lipschitz_inf.continuous
-  continuous_sup := lipschitz_sup.continuous
+  continuous_sup := (lipschitz_inf (L := Lᵒᵈ)).continuous
 
 lemma closed : OrderClosedTopology L := by
   constructor
   simp_rw [← inf_eq_left]
   exact isClosed_eq lipschitz_inf.continuous continuous_fst
-
-instance : SortMetric Lᵒᵈ where
-  dist_sq_chain {x y z} hx hy := by
-    rw [dist_comm x, dist_comm y z, dist_comm x, add_comm]
-    exact dist_sq_chain (L := L) hy hx
-  dist_inf_right_le := dist_sup_right_le (L := L)
-  dist_sup_right_le := dist_inf_right_le (L := L)
 
 lemma cauchy {ι : Type*} [Preorder ι] [NeBot (atTop : Filter ι)]
     {f : ι → L} (hf : Monotone f) (hb : BddAbove (range f)) : CauchySeq f := by
@@ -125,9 +116,7 @@ lemma exists_isLUB_of_isComplete_Icc (hc : ∀ a b : L, IsComplete (Icc a b))
 omit [SortMetric L] in
 private lemma isComplete_Icc_dual (hc : ∀ a b : L, IsComplete (Icc a b))
     (a b : Lᵒᵈ) : IsComplete (Icc a b) := by
-  have e : Icc a b = (Icc b.ofDual a.ofDual : Set L) := Set.ext (fun _ => and_comm)
-  rw [e]
-  exact hc b.ofDual a.ofDual
+  simpa only [Icc_ofDual] using! hc b.ofDual a.ofDual
 
 lemma supConvergence_of_isComplete_Icc
     (hc : ∀ a b : L, IsComplete (Icc a b)) : SupConvergenceClass L := by
@@ -142,19 +131,19 @@ lemma infConvergence_of_isComplete_Icc
     (hc : ∀ a b : L, IsComplete (Icc a b)) : InfConvergenceClass L :=
   ⟨(supConvergence_of_isComplete_Icc (isComplete_Icc_dual hc)).tendsto_coe_atTop_isLUB⟩
 
-lemma exists_lub_of_isComplete_Icc (hc : ∀ a b : L, IsComplete (Icc a b))
-    (s : Set L) (ne : s.Nonempty) (bd : BddAbove s) : ∃ x, IsLUB s x := by
-  let t := lowerBounds (upperBounds s)
-  have : Nonempty t := (ne.mono (subset_lowerBounds_upperBounds s)).to_subtype
-  have : IsDirectedOrder t :=
+-- The lower bounds form a directed set. Its limit is the greatest lower bound.
+lemma exists_glb_of_isComplete_Icc (hc : ∀ a b : L, IsComplete (Icc a b))
+    (s : Set L) (ne : s.Nonempty) (bd : BddBelow s) : ∃ x, IsGLB s x := by
+  have : Nonempty (lowerBounds s) := Set.Nonempty.to_subtype bd
+  have : IsDirectedOrder (lowerBounds s) :=
     ⟨fun x y => ⟨⟨x.1 ⊔ y.1, fun u hu => sup_le (x.2 hu) (y.2 hu)⟩,
       show x.1 ≤ _ from le_sup_left, show y.1 ≤ _ from le_sup_right⟩⟩
-  obtain ⟨x, hx, _⟩ := exists_isLUB_of_isComplete_Icc hc bd.bddAbove_lowerBounds
-  exact ⟨x, isGLB_upperBounds.mp (isLUB_lowerBounds.mp hx)⟩
+  obtain ⟨x, hx, _⟩ := exists_isLUB_of_isComplete_Icc hc ne.bddAbove_lowerBounds
+  exact ⟨x, isLUB_lowerBounds.mp hx⟩
 
-lemma exists_glb_of_isComplete_Icc (hc : ∀ a b : L, IsComplete (Icc a b))
-    (s : Set L) (ne : s.Nonempty) (bd : BddBelow s) : ∃ x, IsGLB s x :=
-  exists_lub_of_isComplete_Icc (isComplete_Icc_dual hc) s ne bd
+lemma exists_lub_of_isComplete_Icc (hc : ∀ a b : L, IsComplete (Icc a b))
+    (s : Set L) (ne : s.Nonempty) (bd : BddAbove s) : ∃ x, IsLUB s x :=
+  exists_glb_of_isComplete_Icc (isComplete_Icc_dual hc) s ne bd
 
 variable [CompleteSpace L]
 
@@ -188,15 +177,12 @@ abbrev complete [BoundedOrder L] : CompleteLattice L where
   toBoundedOrder := inferInstance
   sSup s := epsilon (IsLUB s)
   sInf s := epsilon (IsGLB s)
-  isLUB_sSup s :=
-    epsilon_spec (by
-      rcases s.eq_empty_or_nonempty with h | h
-      · subst s; exact ⟨_, isLUB_empty⟩
-      · exact exists_lub s h (OrderTop.bddAbove _))
-  isGLB_sInf s :=
-    epsilon_spec (by
-      rcases s.eq_empty_or_nonempty with h | h
-      · subst s; exact ⟨_, isGLB_empty⟩
-      · exact exists_glb s h (OrderBot.bddBelow _))
+  -- Both sets of bounds are nonempty even when s is empty.
+  isLUB_sSup s := epsilon_spec <|
+    (exists_glb (upperBounds s) (OrderTop.bddAbove s) (OrderBot.bddBelow _)).imp
+      fun _ => isGLB_upperBounds.mp
+  isGLB_sInf s := epsilon_spec <|
+    (exists_lub (lowerBounds s) (OrderBot.bddBelow s) (OrderTop.bddAbove _)).imp
+      fun _ => isLUB_lowerBounds.mp
 
 end OAI.NumberTheory.HeckeWeil.AR.SortMetric

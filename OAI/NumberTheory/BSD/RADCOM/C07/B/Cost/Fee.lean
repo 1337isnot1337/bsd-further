@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # Fee and mean fee
@@ -52,31 +53,21 @@ lemma MeanFee.select (h : W.MeanFee T A X M) {a b : ℝ}
     (hp : ∀ᵐ t ∂(volume.restrict (Set.Ioc 0 T)), p t)
     (le : T * M ≤ (b - a) * M') :
     ∃ t ∈ Set.Ioo a b, p t ∧ W.Fee A (X t) M' := by
-  by_contra bad
   obtain ⟨f,n,i,e,fee⟩ := h
   let s := Set.Ioo a b
   have hs : s ⊆ Set.Ioc 0 T := Set.Ioo_subset_Ioc_self.trans (Set.Ioc_subset_Ioc ha hb)
   have d := sub_pos.mpr hab
-  have lt : ∀ᵐ t ∂(volume.restrict s), 0 < f t - M' := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioo,
-      ae_mono (Measure.restrict_mono hs le_rfl) (hp.and fee)] with t ht h
-    exact sub_pos.mpr (lt_of_not_ge fun hle => bad ⟨_,ht,h.1,h.2.mono hle⟩)
-  have isub := i.mono_set hs
-  have ic : IntegrableOn (fun _ => M') s := integrable_const _
-  have nn : 0 ≤ᵐ[volume.restrict s] (fun t => f t - M') :=
-    lt.mono fun _ h => h.le
-  have z : (fun t => f t - M') =ᵐ[volume.restrict s] 0 := by
-    apply (integral_eq_zero_iff_of_nonneg_ae nn (isub.sub ic)).mp
-    refine le_antisymm ?_ (integral_nonneg_of_ae nn)
-    rw [integral_sub isub ic, setIntegral_const, Real.volume_real_Ioo, max_eq_left d.le,
-      smul_eq_mul, sub_nonpos]
-    exact (setIntegral_mono_set i (Eventually.of_forall n)
-      (Eventually.of_forall hs)).trans (e.trans le)
-  have : (ae (volume.restrict s)).NeBot := by
-    rw [ae_neBot, Ne, Measure.restrict_eq_zero, Real.volume_Ioo]
+  have good := (ae_restrict_mem (μ := volume) (s := s) measurableSet_Ioo).and
+    (ae_mono (Measure.restrict_mono hs le_rfl) (hp.and fee))
+  have hμ : volume.restrict s ≠ 0 := by
+    rw [Ne, Measure.restrict_eq_zero, Real.volume_Ioo]
     exact (ENNReal.ofReal_pos.mpr d).ne'
-  obtain ⟨t, ht, he⟩ := (lt.and z).exists
-  exact ht.ne' he
+  obtain ⟨t,ht,hf⟩ := exists_notMem_null_le_average hμ (i.mono_set hs) (ae_iff.mp good)
+  obtain ⟨mem,pt,ft⟩ := not_not.mp ht
+  refine ⟨t,mem,pt,ft.mono (hf.trans ?_)⟩
+  rw [setAverage_eq, Real.volume_real_Ioo, max_eq_left d.le, smul_eq_mul, inv_mul_le_iff₀ d]
+  exact (setIntegral_mono_set i (Eventually.of_forall n)
+    (Eventually.of_forall hs)).trans (e.trans le)
 
 lemma MeanFee.get (h : W.MeanFee T A X M) {a b : ℝ}
     (ha : 0 ≤ a) (hb : b ≤ T) (hab : a < b)

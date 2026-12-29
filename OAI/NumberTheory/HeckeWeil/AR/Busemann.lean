@@ -36,19 +36,15 @@ private lemma tendsto_rayPair_both (x : X) :
       atTop (𝓝 (rayPair D x)) ∧
     Tendsto (fun t : ℝ => pair (D t) x / t)
       atTop (𝓝 (rayPair D x)) := by
-  let f (t : ℝ) := pair (D (max 1 t)) x / max 1 t
-  have h1 (t : ℝ) : 0 < max 1 t := zero_lt_one.trans_le (le_max_left ..)
-  have hf : Tendsto (fun t : ℝ => pair (D t) x / t) atTop (𝓝 (⨅ t, f t)) := by
-    refine (tendsto_atTop_ciInf (f := f) (fun s t h =>
-      pair_apply_anti D x (h1 s) (max_le_max le_rfl h)) ?_).congr'
-      ((eventually_ge_atTop (1 : ℝ)).mono fun t ht => by simp [f, ht])
-    refine ⟨-(size (D 1) * size x), ?_⟩
-    rintro _ ⟨t, rfl⟩
-    have h := (abs_le.mp (abs_pair_le (D (max 1 t)) x)).1
-    rw [D.size_apply (h1 t).le] at h
-    exact (le_div_iff₀ (h1 t)).mpr (by linarith)
+  obtain ⟨l, hf⟩ : ∃ l : ℝ, Tendsto (fun t : ℝ => pair (D t) x / t) atTop (𝓝 l) :=
+    exists_limit_of_mono_pos (α := ℝᵒᵈ) (f := fun t => pair (D t) x / t)
+      (b := -(size (D 1) * size x)) (fun _ _ => pair_apply_anti D x) (by
+      intro t ht
+      have h := (abs_le.mp (abs_pair_le (D t) x)).1
+      rw [D.size_apply ht.le] at h
+      exact (le_div_iff₀ ht).mpr (by linarith))
   have hg : Tendsto (fun t : ℝ => (size (D t) ^ 2 - dist (D t) x ^ 2) / (2 * t))
-      atTop (𝓝 (⨅ t, f t)) := by
+      atTop (𝓝 l) := by
     have h := hf.sub ((tendsto_const_nhds (x := size x ^ 2 / 2)).div_atTop tendsto_id)
     rw [sub_zero] at h
     refine h.congr fun t => ?_

@@ -249,46 +249,30 @@ namespace Context
 
 variable (g : T.Context p η)
 
-lemma exists_best : ∃ c : Load, c.v = 1 ∧ ∀ d : Load,
-    size (g.K d)^2 ≤ (size (g.K c)^2 + dust p ^ 2) * d.v := by
-  let S := (fun c => size (g.K c)^2) '' {c : Load | c.v = 1}
-  have hn : S.Nonempty := ⟨_,Load.unit,Load.unit_v,rfl⟩
-  have hb : BddAbove S := ⟨p.X^20, by
-    rintro _ ⟨c,hc : c.v = 1,rfl⟩
-    simpa [hc] using g.K_bound c⟩
-  obtain ⟨_,⟨c,hc,rfl⟩,hm⟩ := exists_lt_of_lt_csSup hn
+/-- Choose a ratio attained at positive variance. Adding `dust p ^ 2` to it
+gives an upper bound on squared norm per unit variance for every positive variance. -/
+lemma exists_best : ∃ r : ℝ, (∃ c : Load, 0 < c.v ∧ size (g.K c) ^ 2 = r * c.v) ∧
+    ∀ d : Load, size (g.K d) ^ 2 ≤ (r + dust p ^ 2) * d.v := by
+  let S := {r : ℝ | ∃ c : Load, 0 < c.v ∧ size (g.K c) ^ 2 = r * c.v}
+  have hn : S.Nonempty :=
+    ⟨size (g.K Load.unit) ^ 2, Load.unit, by simp, by simp⟩
+  have hb : BddAbove S := by
+    refine ⟨p.X ^ 20, ?_⟩
+    rintro r ⟨c, hc, he⟩
+    exact le_of_mul_le_mul_right (he.symm.trans_le (g.K_bound c)) hc
+  obtain ⟨r, hr, h⟩ := exists_lt_of_lt_csSup hn
     (sub_lt_self (sSup S) (pow_pos (dust_pos p) 2))
-  refine ⟨c,hc,fun d => ?_⟩
-  rcases d.v_nonneg.eq_or_lt with hd|hd
+  refine ⟨r, hr, fun d => ?_⟩
+  rcases d.v_nonneg.eq_or_lt with hd | hd
   · simpa [← hd] using g.K_bound d
-  let t := Real.sqrt d.v
-  have ht : 0 < t := Real.sqrt_pos.2 hd
-  have he : t ^ 2 = d.v := Real.sq_sqrt hd.le
-  let b := d.scale t⁻¹
-  have hb' : b.v = 1 := by
-    unfold b
-    rw [Load.v_scale _ (inv_pos.mpr ht), inv_pow, he, inv_mul_cancel₀ hd.ne']
-  have hb'' : size (g.K b)^2 ≤ size (g.K c)^2 + dust p ^ 2 :=
-    (le_csSup hb ⟨b,hb',rfl⟩).trans (sub_lt_iff_lt_add.mp hm).le
-  have h : size (g.K d) ≤ size (dil t (g.K b)) := by
-    rw [size, size, dist_comm, dist_comm (dil ..)]
-    apply (g.projects d).dist_le
-    apply g.of_closed b (isClosed_closure.preimage
-      (continuous_dil.comp (continuous_const.prodMk continuous_id)))
-    intro x hx
-    have hx' := hx.scale g.sound ht
-    rw [show b.scale t = d from d.inv_scale ht] at hx'
-    exact subset_closure hx'
-  refine (pow_le_pow_left₀ (size_nonneg _) h _).trans ?_
-  rw [size_dil ht.le, mul_pow, he, mul_comm]
-  exact mul_le_mul_of_nonneg_right hb'' hd.le
+  have hm : size (g.K d) ^ 2 / d.v ∈ S :=
+    ⟨d, hd, (div_mul_cancel₀ _ hd.ne').symm⟩
+  exact (div_le_iff₀ hd).mp ((le_csSup hb hm).trans (sub_lt_iff_lt_add.mp h).le)
 
-noncomputable def best : Load := g.exists_best.choose
+noncomputable def rate : ℝ := g.exists_best.choose
 
-noncomputable def rate : ℝ := size (g.K g.best) ^ 2
-
-lemma best_v : g.best.v = 1 := g.exists_best.choose_spec.1
-lemma best_size : size (g.K g.best)^2 = g.rate := by unfold rate; rfl
+lemma rate_attained : ∃ c : Load, 0 < c.v ∧ size (g.K c) ^ 2 = g.rate * c.v :=
+  g.exists_best.choose_spec.1
 
 lemma sup_bound (c) : size (g.K c)^2 ≤ (g.rate + dust p ^ 2) * c.v :=
   g.exists_best.choose_spec.2 c

@@ -86,8 +86,13 @@ private theorem window_map (I J : Slots) (g : (I → ℚ) ≃ₗ[ℚ] J → ℚ)
 private theorem concrete_via
     [Small.{1} W] (mn : M ≤ N) (hq : Function.Surjective q) (ker : ∀ v, q v = 0 ↔ (v : V) ∈ M)
     : (concrete V).Win (boxed · M) (boxed · N) := by
-  have test (I : Slots) (y : I → N) : q.compLeft I y = 0 ↔ N.subtype.compLeft I y ∈ boxed I M := by
-    rw [funext_iff, mem_boxed]
+  have range (I : Slots) : LinearMap.range (N.subtype.compLeft I) = boxed I N := by
+    rw [LinearMap.range_compLeft, Submodule.range_subtype]
+    rfl
+  have kernel (I : Slots) :
+      LinearMap.ker (q.compLeft I) = (boxed I M).comap (N.subtype.compLeft I) := by
+    ext y
+    rw [LinearMap.mem_ker, Submodule.mem_comap, funext_iff, mem_boxed]
     exact forall_congr' fun i => ker (y i)
   refine Cover.win (W := W) {
     rel := fun x u => x = window q _ u
@@ -103,30 +108,14 @@ private theorem concrete_via
   }
   · intro I x hx hx'
     refine ⟨(x.comap (N.subtype.compLeft I)).map (q.compLeft I), ?_⟩
-    unfold window
-    rw [Submodule.comap_map_eq, sup_eq_left.mpr _, Submodule.map_comap_eq_self]
-    · intro v hv
-      have := mem_boxed.mp (hx' hv)
-      exact ⟨fun i => ⟨_, this i⟩, rfl⟩
-    · intro y hy
-      exact Submodule.mem_comap.mpr (hx ((test I y).mp hy))
+    rw [window, Submodule.comap_map_eq, kernel, sup_eq_left.mpr (Submodule.comap_mono hx),
+      Submodule.map_comap_eq_self (by rwa [range])]
   · intro I
-    ext v
-    rw [mem_window]
-    simp only [Submodule.mem_bot, test]
-    constructor
-    · intro hv
-      exact ⟨fun i => ⟨_, mn (mem_boxed.mp hv i)⟩, hv, rfl⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact hy
+    rw [window, Submodule.comap_bot, kernel, Submodule.map_comap_eq_self]
+    rw [range]
+    exact fun _ h => mem_boxed.mpr fun i => mn (mem_boxed.mp h i)
   · intro I
-    ext v
-    rw [mem_window, mem_boxed]
-    constructor
-    · intro hv
-      exact ⟨fun i => ⟨_, hv i⟩, Submodule.mem_top, rfl⟩
-    · rintro ⟨y, -, rfl⟩ i
-      exact (y i).property
+    rw [window, Submodule.comap_top, Submodule.map_top, range]
   · rintro I _ _ x y rfl rfl
     unfold window
     rw [Submodule.comap_inf, Submodule.map_inf]

@@ -19,55 +19,10 @@ lemma pair_eq_of_cut {X Y : Type*} [Flags X] [Flags Y] {x : X} {y z : Y} {c : �
   dsimp only
   rw [layer, h, ht, tailLen, sub_mul, ite_mul, zero_mul]
 
-section RotatesPair
-variable {X : Type*} [Cone X] {x x' y y' : X}
-  (hl : Rotates x x' y) (hl' : Rotates x x' y')
-  (hr : Rotates y y' x) (hr' : Rotates y y' (cadd x x'))
-include hl hl' hr hr'
-
-lemma rotates_cadd : Rotates (cadd x y) x' y' := by
-  rw [Rotates, move_cadd hl, hr'.cycle.cycle, hl', hr.cycle.cycle]
-  ring
-
-lemma cadd_interchange : cadd (cadd x y) (cadd x' y') = cadd (cadd x x') (cadd y y') := by
-  rw [← (rotates_cadd hl hl' hr hr').assoc, move_cadd hl, hr'.cycle.cycle.assoc]
-
-lemma pair_cadd_cadd :
-    pair (cadd x y) (cadd x' y') = pair x x' + pair y y' + pair x y' + pair y x' := by
-  rw [pair_comm, (rotates_cadd hl hl' hr hr').cycle,
-    pair_comm x', pair_comm y', hl.swap.cycle, hr.cycle.cycle, pair_comm y x']
-  ring
-
-end RotatesPair
-
-/-- Combine two cone-flat families whose cross pairings are linear. -/
-lemma coneFlat_cadd {X : Type*} [Cone X] {S T : Set X}
-    (hS : ConeFlat S) (hT : ConeFlat T)
-    (hrot : ∀ x ∈ S, ∀ x' ∈ S, ∀ y ∈ T, Rotates x x' y)
-    (hrot' : ∀ y ∈ T, ∀ y' ∈ T, ∀ x ∈ S, Rotates y y' x) :
-    ∃ Z : Set X, MaxFlat Z ∧ S ⊆ Z ∧ T ⊆ Z := by
-  let W := {z | ∃ x ∈ S, ∃ y ∈ T, cadd x y = z}
-  suffices hw : ConeFlat W by
-    obtain ⟨Z, hsub, hZ⟩ := hw.exists_max
-    exact ⟨Z, hZ, fun x hx => hsub ⟨x, hx, 0, hT.zero_mem, cadd_zero _⟩,
-      fun y hy => hsub ⟨0, hS.zero_mem, y, hy, zero_cadd _⟩⟩
-  have hi {x x' y y'} (hx : x ∈ S) (hx' : x' ∈ S) (hy : y ∈ T) (hy' : y' ∈ T) :=
-    cadd_interchange (hrot _ hx _ hx' _ hy) (hrot _ hx _ hx' _ hy')
-      (hrot' _ hy _ hy' _ hx) (hrot' _ hy _ hy' _ (hS.cadd_mem hx hx'))
-  have hp {x x' y y'} (hx : x ∈ S) (hx' : x' ∈ S) (hy : y ∈ T) (hy' : y' ∈ T) :=
-    pair_cadd_cadd (hrot _ hx _ hx' _ hy) (hrot _ hx _ hx' _ hy')
-      (hrot' _ hy _ hy' _ hx) (hrot' _ hy _ hy' _ (hS.cadd_mem hx hx'))
-  constructor
-  · exact ⟨0, hS.zero_mem, 0, hT.zero_mem, cadd_zero _⟩
-  · rintro _ ⟨x, hx, y, hy, rfl⟩ t
-    exact ⟨_, hS.dil_mem hx t, _, hT.dil_mem hy t, (dil_cadd ..).symm⟩
-  · rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
-    exact ⟨_, hS.cadd_mem hx hx', _, hT.cadd_mem hy hy', (hi hx hx' hy hy').symm⟩
-  · rintro _ _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩ ⟨u, hu, v, hv, rfl⟩
-    rw [hi hx hx' hy hy', hp (hS.cadd_mem hx hx') hu (hT.cadd_mem hy hy') hv,
-      hp hx hu hy hv, hp hx' hu hy' hv, hS.linear hx hx' hu, hT.linear hy hy' hv,
-      hrot _ hx _ hx' _ hv, hrot' _ hy _ hy' _ hu]
-    ring
+alias rotates_cadd := Rotates.cadd_left
+alias cadd_interchange := Rotates.interchange
+alias pair_cadd_cadd := Rotates.pair_cadd_cadd
+alias coneFlat_cadd := ConeFlat.exists_max_sum
 
 namespace BlockSystem
 
@@ -110,12 +65,9 @@ lemma pair_rect (h : Disjoint A B)
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :
     pair (cadd x y) (cadd x' y') =
       pair x x' + pair y y' + len x * len y' + len y * len x' := by
-  -- Polarize by expanding the squared size of the same sum in both orders.
-  have e := congrArg (fun z => size z ^ 2) (S.interchange h hx hy hx' hy')
-  rw [size_sq_cadd, S.size_sq_rect h hx hy, S.size_sq_rect h hx' hy',
-    S.size_sq_rect h (hx.cadd hx') (hy.cadd hy'), size_sq_cadd, size_sq_cadd,
-    len_cadd, len_cadd] at e
-  linear_combination e / 2
+  rw [pair_cadd_cadd (S.rotates h hx hx' hy) (S.rotates h hx hx' hy')
+    (S.rotates h.symm hy hy' hx) (S.rotates h.symm hy hy' (hx.cadd hx')),
+    S.pair_eq h hx hy', S.pair_eq h.symm hy hx']
 
 /-- Squared distances add if the two flags in the first block have the same mean.
 No hypothesis on the means of the second block. -/

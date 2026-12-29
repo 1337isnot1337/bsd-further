@@ -17,33 +17,17 @@ section
 variable (A) (d : A.K ↪ ℕ) (l r l' r' : A.K → ℝ)
 
 lemma commuteTray : Pairwise (Commute on fun k =>
-    s.window (A.ind k) (A.ink k) (l k) (r k)) := by
-  intro i j h
-  apply Ob.Apart.commute
-  kit_apart
-  exact A.ink.injective.ne h
+    s.window (A.ind k) (A.ink k) (l k) (r k)) :=
+  fun _ _ h => (s.plug_apart (mt Hue.ind.inj (A.ink.injective.ne h))).commute
 
 lemma commuteTrayExit : Pairwise (Commute on fun k =>
-    s.between (A.ind k) (A.ink k) (l k) (r k) (l' k) (r' k)) := by
-  intro i j h
-  apply Arr.commute_of_apart
-  · simp only [src_between]
-    kit_apart
-    exact A.ink.injective.ne h
-  · simp only [tgt_between]
-    kit_apart
-    exact A.ink.injective.ne h
+    s.between (A.ind k) (A.ink k) (l k) (r k) (l' k) (r' k)) :=
+  fun _ _ h => s.commuteExit (mt Hue.ind.inj (A.ink.injective.ne h))
 
 lemma commuteTrayRetag : Pairwise (Commute on fun k =>
-    s.retag (.ind (A.ink k)) (.ind (d k)) (s.indPlug (A.ind k) (l k) (r k))) := by
-  intro i j h
-  apply Arr.commute_of_apart
-  · simp only [src_retag]
-    kit_apart
-    exact A.ink.injective.ne h
-  · simp only [tgt_retag]
-    kit_apart
-    exact d.injective.ne h
+    s.retag (.ind (A.ink k)) (.ind (d k)) (s.indPlug (A.ind k) (l k) (r k))) :=
+  fun _ _ h => s.commuteRetag
+    (mt Hue.ind.inj (A.ink.injective.ne h)) (mt Hue.ind.inj (d.injective.ne h))
 
 lemma commuteTrayFull : Pairwise (Commute on fun k =>
     s.full (A.ind k) (A.ink k)) :=

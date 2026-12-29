@@ -84,25 +84,19 @@ lemma of_dom (h : UI g l)
 lemma congr (h : UI f l) (he : f =ᶠ[l] g) : UI g l :=
   h.of_dom (he.mono fun i hi ↦ by rw [hi]; exact ⟨.rfl,.rfl⟩)
 
-private lemma ultrareal {u : Ultrafilter ι} {g : ι → ℝ} (hn : ∀ i, 0 ≤ g i)
+private lemma ultra_nonneg {α : Type*} [Preorder α] [Zero α] [TopologicalSpace α]
+    [CompactIccSpace α] {u : Ultrafilter ι} {g : ι → α} (hn : ∀ i, 0 ≤ g i)
     (hb : ∃ M, ∀ᶠ i in (u : Filter ι), g i ≤ M) :
     ∃ x, Tendsto g u (𝓝 x) := by
   obtain ⟨M,hM⟩ := hb
-  obtain ⟨x, -, hx⟩ := (isCompact_Icc (a := 0) (b := M)).ultrafilter_le_nhds (u.map g)
-    (le_principal_iff.mpr (show ∀ᶠ i in (u : Filter ι), g i ∈ Icc 0 M
-      from hM.mono fun i hi ↦ ⟨hn i,hi⟩))
+  obtain ⟨x, -, hx⟩ := (isCompact_Icc (a := 0) (b := M)).ultrafilter_le_nhds' (u.map g)
+    (hM.mono fun i hi ↦ ⟨hn i,hi⟩)
   exact ⟨x,hx⟩
 
 lemma ultralimit {u : Ultrafilter ι} (h : UI f u) : ∃ a, Tendsto f u (𝓝 a) := by
-  obtain ⟨r,hr⟩ := ultrareal (fun i ↦ (f i).mass_nonneg) h.mass
-  choose C hc using fun t ↦ ultrareal (fun i ↦ (f i).call_nonneg t) (h.call t)
-  choose P hp using fun t ↦ ultrareal (fun i ↦ (f i).put_nonneg t) (h.put t)
-  have hc0 (t) := ge_of_tendsto' (hc t) (fun i ↦ (f i).call_nonneg t)
-  have hp0 (t) := ge_of_tendsto' (hp t) (fun i ↦ (f i).put_nonneg t)
-  have hca : Antitone C := fun _ _ hst ↦ le_of_tendsto_of_tendsto'
-    (hc _) (hc _) (fun i ↦ (f i).call_antitone hst)
-  have hpm : Monotone P := fun _ _ hst ↦ le_of_tendsto_of_tendsto'
-    (hp _) (hp _) (fun i ↦ (f i).put_monotone hst)
+  obtain ⟨r,hr⟩ := ultra_nonneg (fun i ↦ (f i).mass_nonneg) h.mass
+  choose C hc using fun t ↦ ultra_nonneg (fun i ↦ (f i).call_nonneg t) (h.call t)
+  choose P hp using fun t ↦ ultra_nonneg (fun i ↦ (f i).put_nonneg t) (h.put t)
   have hm : Tendsto (fun i ↦ (f i).moment) u (𝓝 (C 0 - P 0)) := by
     simpa only [← moment_eq] using (hc 0).sub (hp 0)
   have ex : ∃ a : SLaw, a.call = C ∧ a.put = P ∧ a.mass = r ∧ a.moment = C 0 - P 0 := by
@@ -113,16 +107,18 @@ lemma ultralimit {u : Ultrafilter ι} (h : UI f u) : ∃ a, Tendsto f u (𝓝 a)
     · refine ⟨convex_univ, fun x hx y hy a b ha hb hab ↦ ?_⟩
       exact le_of_tendsto_of_tendsto' (hc _) (((hc x).const_mul a).add ((hc y).const_mul b))
         (fun i ↦ (f i).call_convex.2 hx hy ha hb hab)
-    · refine tendsto_order.mpr ⟨fun _ he ↦ .of_forall (fun _ ↦ he.trans_le (hc0 _)), fun ε he ↦ ?_⟩
+    · refine Metric.tendsto_nhds.mpr fun ε he ↦ ?_
       obtain ⟨t,ht⟩ := h.tails (half_pos he)
-      have ht' := le_of_tendsto (hc t) (ht.mono fun _ hi ↦ hi.1)
       filter_upwards [eventually_ge_atTop t] with s hs
-      exact (hca hs).trans_lt (ht'.trans_lt (half_lt_self he))
-    · refine tendsto_order.mpr ⟨fun _ he ↦ .of_forall (fun _ ↦ he.trans_le (hp0 _)), fun ε he ↦ ?_⟩
+      refine lt_of_le_of_lt (le_of_tendsto ((hc s).dist tendsto_const_nhds) ?_) (half_lt_self he)
+      simpa only [Real.dist_eq, sub_zero, abs_of_nonneg (call_nonneg ..)] using
+        ht.mono (fun i hi ↦ ((f i).call_antitone hs).trans hi.1)
+    · refine Metric.tendsto_nhds.mpr fun ε he ↦ ?_
       obtain ⟨t,ht⟩ := h.tails (half_pos he)
-      have ht' := le_of_tendsto (hp (-t)) (ht.mono fun _ hi ↦ hi.2)
       filter_upwards [eventually_le_atBot (-t)] with s hs
-      exact (hpm hs).trans_lt (ht'.trans_lt (half_lt_self he))
+      refine lt_of_le_of_lt (le_of_tendsto ((hp s).dist tendsto_const_nhds) ?_) (half_lt_self he)
+      simpa only [Real.dist_eq, sub_zero, abs_of_nonneg (put_nonneg ..)] using
+        ht.mono (fun i hi ↦ ((f i).put_monotone hs).trans hi.2)
   obtain ⟨a,hac,hap,-⟩ := ex
   exact ⟨a,tendsto_iff.mpr (by rw [hac,hap]; exact ⟨hc,hp⟩)⟩
 
@@ -170,8 +166,7 @@ lemma mul (hf : UI f l) (hg : UI g l) : UI (fun i ↦ f i * g i) l :=
 
 lemma of_compact {S : Set SLaw} (hS : IsCompact S) (h : ∀ᶠ i in l, f i ∈ S) : UI f l := by
   refine iff_ultra.mpr fun u hu ↦ ?_
-  obtain ⟨a,-,ha⟩ := hS.ultrafilter_le_nhds (u.map f)
-    (le_principal_iff.mpr (show ∀ᶠ i in (u : Filter ι), f i ∈ S from h.filter_mono hu))
+  obtain ⟨a,-,ha⟩ := hS.ultrafilter_le_nhds' (u.map f) (h.filter_mono hu)
   exact ⟨a,ha⟩
 
 lemma dirac {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
@@ -181,15 +176,10 @@ lemma dirac {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
 
 lemma scale (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, x i ≤ C) :
     UI (fun i ↦ (f i).scale (x i)) l := by
-  have H : UI (fun i ↦ (1 : SLaw).scale (max (x i) 0)) l :=
-    of_compact (isCompact_Icc.image (continuous_scale continuous_const continuous_id'))
-      (h.mono fun _ hi ↦ mem_image_of_mem _ (show max _ 0 ∈ Icc 0 (max C 0)
-        from ⟨le_max_right .., max_le_max hi le_rfl⟩))
-  have e (x : ℝ) : (max x 0).toNNReal = x.toNNReal := by
-    rcases le_total x 0 with h|h
-    · symm; simp [h]
-    · simp [max_eq_left h]
-  simpa [SLaw.scale, e, smul_mul_assoc] using H.mul hf
+  refine iff_ultra.mpr fun u hu ↦ ?_
+  obtain ⟨c, ht⟩ := ultra_nonneg (u := u) (g := fun i ↦ (x i).toNNReal) (fun _ ↦ bot_le)
+    ⟨C.toNNReal, (h.filter_mono hu).mono fun _ hi ↦ Real.toNNReal_mono hi⟩
+  exact ⟨_, ht.smul (hf.mono hu).tendsto⟩
 
 end UI
 

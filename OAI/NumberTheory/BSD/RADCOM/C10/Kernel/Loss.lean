@@ -53,32 +53,20 @@ lemma pin_loss_le [DecidableEq R.J] (hd : d.P.base.PosDef) (hs : Sep (pinTint d.
   let R' := R.selectPins e
   let t' := e.trans t
   let r' := stage 1 r (insert j S) ∘ e
-  let g := pinArr s d B R' t' r'
-  let w := pinOff s R t e (stage 1 r S)
-  let A := B.mixed R' t'
-  let V := d.sectionCut s f A
   have hs' : Sep (pinTint d.paint) t' := fun _ _ => hs _ _
-  have hu : U ≤ V * w.src.full := by
-    unfold w
-    rw [pinOff_src s B]
-    exact d.sectionCut_emb s f (b := B.mixedEmb R t e) ⟨fun _ => rfl, fun _ => rfl⟩ hs
-  have hv : V ≤ g.src.full := pin_typed s f B R' t' hs' _
-  have h₁ : pinArr s d B R t (stage 1 r S) = g.src.id * w := by
-    unfold g
-    rw [pin_split s d B R t e, h.old, show (1 : R.J → ℝ) ∘ e = 1 from rfl,
-      pinArr_one, src_pinArr]
-  have h₂ : pinOff s R t e (stage 1 r (insert j S)) = w := by
+  have off : pinOff s R t e (stage 1 r (insert j S)) = pinOff s R t e (stage 1 r S) := by
     refine Finset.ten_congr' fun i hi => ?_
     rw [h.off 1 r i (mem_offRange.mp hi)]
-  rw [h₁, pin_split s d B R t e, h₂]
-  refine (loss_cylinder s g w hv hu).trans ?_
+  rw [pin_split s d B R t e, pin_split s d B R t e, off, h.old,
+    show (1 : R.J → ℝ) ∘ e = 1 from rfl, pinArr_one, ← src_pinArr s d B R' t' r']
+  refine (loss_cylinder s _ _ (pin_typed s f B R' t' hs' r') ?_).trans ?_
+  · rw [pinOff_src s B]
+    exact d.sectionCut_emb s f (b := B.mixedEmb R t e) ⟨fun _ => rfl, fun _ => rfl⟩ hs
   apply (mul_le_of_le_one_right (Cut.len_nonneg _) (pinOff_tgt ..)).trans
-  have hr' : r' l = r j := by simpa [r'] using h.new 1 r l
-  have ho (k : L) (hne : k ≠ l) : r' k = 1 := by simpa [r', hne] using h.new 1 r k
-  unfold g
-  rw [pinArr_single s d f B R' t' hs' r' l ho, hr']
-  exact s.len_ker_combine_exitSpr_le hd f A rfl hr
-    (by unfold A; rw [B.mixed_res]; exact peel)
+  have ho (i : L) (hne : i ≠ l) : r' i = 1 := by simpa [r', hne] using h.new 1 r i
+  rw [pinArr_single s d f B R' t' hs' r' l ho, show r' l = r j by simpa [r'] using h.new 1 r l]
+  exact s.len_ker_combine_exitSpr_le hd f (B.mixed R' t') rfl hr
+    (by rw [B.mixed_res]; exact peel)
 
 /-- Tray loss bound by shortening retained residual, with omitted-slot factors. -/
 lemma tray_loss_le [DecidableEq K] (hd : d.P.base.PosDef)
@@ -94,32 +82,20 @@ lemma tray_loss_le [DecidableEq K] (hd : d.P.base.PosDef)
   intro U r₀
   let B' := B.restrict e
   let r' := stage r₀ r (insert j S) ∘ e
-  let g := trayArr s d B' r'
-  let w := trayOff s B e (stage r₀ r S)
-  let V := d.sectionCut s f B'.atom
-  have hu : U ≤ V * w.src.full := by
-    unfold w
-    rw [trayOff_src]
-    exact d.sectionCut_emb s f (b := B.restrictEmb e) ⟨fun _ => rfl, fun _ => rfl⟩
-      (B.clean.sep d)
-  have hv : V ≤ g.src.full := tray_typed s f B' _
-  have h₁ : trayArr s d B (stage r₀ r S) = g.src.id * w := by
-    unfold g
-    rw [tray_split s d B e, h.old, show r₀ ∘ e = (fun k => ((B.restrict e).ind k).h) from rfl,
-      trayArr_self, src_trayArr]
-  have h₂ : trayOff s B e (stage r₀ r (insert j S)) = w := by
+  have off : trayOff s B e (stage r₀ r (insert j S)) = trayOff s B e (stage r₀ r S) := by
     refine Finset.ten_congr' fun i hi => ?_
     rw [h.off r₀ r i (mem_offRange.mp hi)]
-  rw [h₁, tray_split s d B e, h₂]
-  refine (loss_cylinder s g w hv hu).trans ?_
+  rw [tray_split s d B e, tray_split s d B e, off, h.old,
+    show r₀ ∘ e = (fun k => (B'.ind k).h) from rfl, trayArr_self, ← src_trayArr s d B' r']
+  refine (loss_cylinder s _ _ (tray_typed s f B' r') ?_).trans ?_
+  · rw [trayOff_src]
+    exact d.sectionCut_emb s f (b := B.restrictEmb e) ⟨fun _ => rfl, fun _ => rfl⟩ (B.clean.sep d)
   apply (mul_le_mul_of_nonneg_left (trayOff_tgt ..) (Cut.len_nonneg _)).trans
-  have hr' : r' l = r j := by simpa [r'] using h.new r₀ r l
-  have ho (k : L) (hne : k ≠ l) : r' k = r₀ (e k) := by simpa [r', hne] using h.new r₀ r k
+  have ho (i : L) (hne : i ≠ l) : r' i = r₀ (e i) := by simpa [r', hne] using h.new r₀ r i
   have hw' : r j ≤ (B'.ind l).h := show r j ≤ (B.ind (e l)).h by rwa [h.here]
-  unfold g V Desk.sectionCut
-  rw [trayArr_single s d f B' r' l ho, hr',
-    s.len_ker_combine_exitInd_solo hd f B' l le_rfl hr hw',
-    sub_zero, ← B.restrict_res]
+  unfold Desk.sectionCut
+  rw [trayArr_single s d f B' r' l ho, show r' l = r j by simpa [r'] using h.new r₀ r l,
+    s.len_ker_combine_exitInd_solo hd f B' l le_rfl hr hw', sub_zero, ← B.restrict_res]
 
 end Kernel
 

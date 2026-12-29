@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Framed
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -68,61 +69,44 @@ private lemma units_baer (K : Type) [Field K] [IsAlgClosed K] :
   apply baer
   intro n hn u
   obtain ⟨x,hx⟩ := IsAlgClosed.exists_pow_nat_eq (u.toMul : K) hn
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    exact u.toMul.ne_zero (hx.symm.trans (zero_pow hn.ne'))
-  refine ⟨Additive.ofMul (Units.mk0 x hx0), Additive.toMul.injective (Units.ext ?_)⟩
-  change (↑((Units.mk0 x hx0) ^ n) : K) = _
-  rw [Units.val_pow_eq_pow_val]
-  exact hx
+  have hu : IsUnit x := (isUnit_pow_iff hn.ne').mp (hx.symm ▸ u.toMul.isUnit)
+  exact ⟨Additive.ofMul hu.unit, Additive.toMul.injective (Units.ext hx)⟩
 
-private def Test (q : ℕ → X (.self K)) (L : ℕ → Line X) (x : K) : Prop :=
-  ∀ᶠ d in divFilter, ∃ s, (L d).Rigid 0 s ∧ s (q d) = x
+-- Rigid sections are units, so test the character directly in the group of units.
+private def Test (q : ℕ → X (.self K)) (L : ℕ → Line X) (u : Additive Kˣ) : Prop :=
+  ∀ᶠ d in divFilter, ∃ s : X.Fnˣ, (L d).Rigid 0 s.val ∧
+    Units.map (Fn.eval (q d)).toMonoidHom s = u.toMul
 
 private lemma exists_character [X.ProperConnected] [IsAlgClosed K] (q : ℕ → X (.self K)) :
-    ∃ f : (ℕ → Line X) →+ Additive Kˣ,
-      ∀ L x, Test q L x → ((f L).toMul : K) = x := by
-  suffices ∃ f : (ℕ → Line X) →+ Additive Kˣ, ∀ L (u : Additive Kˣ), Test q L (u.toMul : K) → f L = u by
-    obtain ⟨f,hf⟩ := this
-    refine ⟨f, fun L x hx => ?_⟩
-    obtain ⟨d,s,hs,e⟩ := Eventually.exists hx
-    have hu : IsUnit x := e ▸ hs.isUnit.map (Fn.eval (q d))
-    rw [hf L (Additive.ofMul hu.unit) hx]
-    rfl
-  refine extend (units_baer K) (fun L u => Test q L (u.toMul : K)) ?_ ?_ ?_ ?_
-  · exact Eventually.of_forall fun _ => ⟨1,.one,rfl⟩
+    ∃ f : (ℕ → Line X) →+ Additive Kˣ, ∀ L u, Test q L u → f L = u := by
+  refine extend (units_baer K) (Test q) ?_ ?_ ?_ ?_
+  · exact Eventually.of_forall fun _ => ⟨1, .one, map_one _⟩
   · intro L M u v hx hy
     refine (Eventually.and hx hy).mono ?_
     rintro d ⟨⟨s,hs,e⟩,⟨t,ht,e'⟩⟩
-    refine ⟨_,hs.mul ht, ?_⟩
-    change s (q d) * t (q d) = _
-    rw [e,e']
+    refine ⟨s*t, hs.mul ht, ?_⟩
+    rw [map_mul, e, e']
     rfl
   · intro L u hx
     refine Eventually.mono hx ?_
     rintro d ⟨s,hs,e⟩
-    let v := hs.isUnit.unit
-    refine ⟨_, Line.Rigid.inv (u := v) hs, ?_⟩
-    apply u.toMul.isUnit.mul_left_cancel
-    rw [show (-u).toMul = u.toMul⁻¹ from rfl, Units.mul_inv, ← e]
-    exact congrArg (Fn.eval (q d)) (Units.mul_inv v)
+    refine ⟨s⁻¹, Line.Rigid.inv (u := s) hs, ?_⟩
+    rw [map_inv, e]
+    rfl
   · intro L u v hx hy
     obtain ⟨d,⟨s,hs,e⟩,t,ht,e'⟩ := (Eventually.and hx hy).exists
-    cases hs.unique ht
-    exact Additive.toMul.injective (Units.ext (e.symm.trans e'))
+    obtain rfl : s = t := Units.ext (hs.unique ht)
+    exact Additive.toMul.injective (e.symm.trans e')
 
 private lemma character_congr {q : ℕ → X (.self K)}
     {f : (ℕ → Line X) →+ Additive Kˣ}
-    (hf : ∀ L x, Test q L x → ((f L).toMul : K) = x)
+    (hf : ∀ L u, Test q L u → f L = u)
     {L M} (e : L =ᶠ[divFilter] M) : f L = f M := by
   rw [← sub_eq_zero, ← map_sub]
-  apply Additive.toMul.injective
-  apply Units.ext
-  change _ = 1
   apply hf
   refine e.mono fun d hd => ?_
   rw [Pi.sub_apply, hd, sub_self]
-  exact ⟨1,.one,rfl⟩
+  exact ⟨1, .one, map_one _⟩
 
 /-- Through an arbitrary ordinary point at an arbitrary positive level. -/
 public lemma compatible_through [X.ProperConnected] [IsAlgClosed K]
@@ -142,12 +126,16 @@ public lemma compatible_through [X.ProperConnected] [IsAlgClosed K]
         rfl
       basis_rigid := by
         intro L s hs
+        have hu := hs.isUnit.map (Fn.eval (q d))
+        suffices f (trans d L) = Additive.ofMul hu.unit from
+          congrArg (fun v : Additive Kˣ => (v.toMul : K)) this
         apply hf
         refine ((divFilter.eventually_dvd hd).and divFilter.eventually_pos).mono ?_
         rintro _ ⟨⟨n,rfl⟩,hpos⟩
         unfold trans
         rw [Nat.mul_div_cancel_left _ hd]
-        refine ⟨_, hs.comap _ ((Hom.Additive.id.nsmul n).zero_comp), ?_⟩
+        have h := hs.comap _ ((Hom.Additive.id.nsmul n).zero_comp)
+        refine ⟨h.isUnit.unit, h, Units.ext ?_⟩
         exact congrArg (fun z => s z) (hcompat d n hd (Nat.pos_of_mul_pos_left hpos)) }
   refine ⟨⟨get, ?_⟩,hq⟩
 

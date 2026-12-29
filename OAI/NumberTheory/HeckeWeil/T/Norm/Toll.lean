@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Core.Shift
 /-!
 # Calculus of marked norms and tensor columnToll
 
-Reindexing, many factors (`toll_pi`), tensor operations.
+Many factors (`toll_pi`), tensor operations.
 -/
 
 @[expose] public noncomputable section
@@ -22,21 +22,6 @@ variable [Finite X'] [Finite Y']
 namespace Tariff
 
 variable (C : Tariff K)
-
-lemma marks_reindex (e : X ≃ Y) (t : Y → ℝ) (T : Y → K) :
-    C.marks (t ∘ e) (T ∘ e) = C.marks t T := by
-  let := Fintype.ofFinite X
-  let := Fintype.ofFinite Y
-  rw [marks_eq, marks_eq]; exact OAI.NumberTheory.ExtendedRiemannHypothesis.soft_equiv C.c e (fun y => C.scalar (T y) + ↑(t y))
-
-lemma toll_reindex (e : X ≃ X') (g : Y ≃ Y') (s : X' → ℝ) (t : Y' → ℝ) (A : Matrix Y' X' K) :
-    C.columnToll (s ∘ e) (t ∘ g) (A.submatrix g e) = C.columnToll s t A := by
-  let := Fintype.ofFinite X
-  let := Fintype.ofFinite X'
-  rw [toll_eq, toll_eq, ← soft_equiv 0 e]
-  refine soft_congr fun x => ?_
-  exact congrArg (fun m : WithBot ℝ => ↑(-s (e x)) + m)
-    (C.marks_reindex g t (fun y => A y (e x)))
 
 lemma marks_project (s : X → ℝ) (B : Set X) (T) :
     C.marks s (B.indicator T) ≤ C.marks s T := by

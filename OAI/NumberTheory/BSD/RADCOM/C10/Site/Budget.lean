@@ -177,42 +177,8 @@ theorem pay_sq_le
   linarith only [mul_nonneg h1 (sq_nonneg (x + Ω.tally ξ a ω)),
     mul_nonneg (sub_nonneg.mpr h2) (sq_nonneg (Ω.tally ξ a ω))]
 
-end Budget
-
-section
-/- Helper notation. -/
-
-private structure HasAvg (Ω : Samples) (u : Ω → ℝ) (x : ℝ) : Prop where
-  int : Integrable u Ω.μ
-  eq : ∫ ω, u ω ∂Ω.μ = x
-
-private theorem HasAvg.add {u v : Ω → ℝ} {x y : ℝ} (h : HasAvg Ω u x) (k : HasAvg Ω v y)
-    : HasAvg Ω (fun ω => u ω + v ω) (x + y) :=
-  ⟨h.int.add k.int, by rw [integral_add h.int k.int, h.eq, k.eq]⟩
-
-private theorem HasAvg.prod
-    (e : C₁ ⊕ C₂ ≃ C)
-    {u : Ω.power C₁ → ℝ} {v : Ω.power C₂ → ℝ} {x y : ℝ}
-    (h : HasAvg (Ω.power C₁) u x) (k : HasAvg (Ω.power C₂) v y)
-    : HasAvg (Ω.power C)
-      (fun ω => u (fun c => ω (e (.inl c))) * v (fun c => ω (e (.inr c))))
-      (x * y) :=
-  ⟨integrable_split Ω e h.int k.int, by rw [integral_split Ω e u v, h.eq, k.eq]⟩
-
-private theorem HasAvg.congr {u v : Ω → ℝ} {x} (h : HasAvg Ω u x) (hv : ∀ ω, u ω = v ω)
-    : ∫ ω, v ω ∂Ω.μ = x := by
-  rw [← funext hv]; exact h.eq
-
-private theorem hasAvg {u : Ω → ℝ} (h : Integrable u Ω.μ) : HasAvg Ω u (∫ ω, u ω ∂Ω.μ) := ⟨h, rfl⟩
-end
-
-namespace Budget
 variable
-  {a : D ↪ C} {a₁ : D₁ ↪ C₁} {a₂ : D₂ ↪ C₂} {p₁ : Ω.power C₁ → ℝ} {p₂ : Ω.power C₂ → ℝ} {b : ℝ}
-
-private theorem first (hf : Ω.Budget ξ b a f) (hξ : MemLp ξ 2 Ω.μ)
-    : HasAvg (Ω.power C) (fun ω => f ω * Ω.tally ξ a ω) 0 :=
-  ⟨integrable_tally hξ _ hf.cont, hf.zero⟩
+  {a₁ : D₁ ↪ C₁} {a₂ : D₂ ↪ C₂} {p₁ : Ω.power C₁ → ℝ} {p₂ : Ω.power C₂ → ℝ}
 
 omit [Fintype C'] in
 private lemma cont_proj (Ω : Samples) (e : C' → C) :
@@ -234,26 +200,37 @@ theorem prod
     unfold tally
     rw [← Equiv.sum_comp d, Fintype.sum_sum_type]
     simp only [hl, hr]
-  have k₁ := hasAvg (int h₁.cont)
-  have k₂ := hasAvg (int h₂.cont)
+  have k₁ := int h₁.cont
+  have k₂ := int h₂.cont
+  have f₁ := integrable_tally hξ a₁ h₁.cont
+  have f₂ := integrable_tally hξ a₂ h₂.cont
+  -- Work with separate factors until the mixed moment vanishes by centering.
+  let pair (u : Ω.power C₁ → ℝ) (v : Ω.power C₂ → ℝ) (ω : Ω.power C) :=
+    u (fun c => ω (e (.inl c))) * v (fun c => ω (e (.inr c)))
+  have factor u v : (∫ ω, pair u v ω ∂(Ω.power C).μ) =
+      (∫ ω, u ω ∂(Ω.power C₁).μ) * ∫ ω, v ω ∂(Ω.power C₂).μ := Ω.integral_split e u v
+  have ok {u v} (hu : Integrable u (Ω.power C₁).μ) (hv : Integrable v (Ω.power C₂).μ) :
+      Integrable (pair u v) (Ω.power C).μ := Ω.integrable_split e hu hv
   constructor
   · exact (h₁.cont.comp (cont_proj Ω _)).mul (h₂.cont.comp (cont_proj Ω _))
   · exact fun _ => mul_nonneg (h₁.nonneg _) (h₂.nonneg _)
-  · have h := (HasAvg.prod e (h₁.first hξ) k₂).add (HasAvg.prod e k₁ (h₂.first hξ))
-    refine (h.congr ?_).trans (by simp)
-    intro ω
-    rw [ht]
-    ring
-  · have cross := HasAvg.prod e (h₁.first hξ) (h₂.first hξ)
-    have h :=
-      ((HasAvg.prod e (hasAvg (integrable_tally_sq hξ a₁ h₁.cont)) k₂).add (cross.add cross)).add
-        (HasAvg.prod e k₁ (hasAvg (integrable_tally_sq hξ a₂ h₂.cont)))
-    refine (h.congr ?_).trans_le ?_
-    · intro ω
+  · refine (integral_congr_ae ?_).trans ((integral_add (ok f₁ k₂) (ok k₁ f₂)).trans ?_)
+    · filter_upwards with ω
       rw [ht]
+      unfold pair
       ring
-    · rw [integral_split Ω e p₁ p₂, ← Fintype.card_congr d, Fintype.card_sum, Nat.cast_add]
-      simp only [mul_zero, add_zero]
+    simp only [factor, h₁.zero, h₂.zero, zero_mul, mul_zero, add_zero]
+  · have cross := ok f₁ f₂
+    have left := ok (integrable_tally_sq hξ a₁ h₁.cont) k₂
+    have right := ok k₁ (integrable_tally_sq hξ a₂ h₂.cont)
+    refine (integral_congr_ae ?_).trans_le
+      ((integral_add (left.add (cross.add cross)) right).trans_le ?_)
+    · filter_upwards with ω
+      simp only [Pi.add_apply, ht, pair]
+      ring
+    · rw [integral_add' left (cross.add cross), integral_add' cross cross,
+        integral_split Ω e p₁ p₂, ← Fintype.card_congr d, Fintype.card_sum, Nat.cast_add]
+      simp only [factor, h₂.zero, mul_zero, add_zero]
       exact le_trans
         (add_le_add (mul_le_mul_of_nonneg_right h₁.second (integral_nonneg h₂.nonneg))
           (mul_le_mul_of_nonneg_left h₂.second (integral_nonneg h₁.nonneg)))

@@ -98,14 +98,6 @@ def lunit (X : Mold) : Move (1*X) X where
     change X.id D i j = (1 : Mold).id D () () * X.id D i j
     simp [id_one]
 
-def runit (X : Mold) : Move (X*1) X where
-  ix _ := Equiv.prodPUnit _
-  grade := Nat.add_zero _
-  eq D := by
-    rintro ⟨i,⟨⟩⟩ ⟨j,⟨⟩⟩
-    change X.id D i j = X.id D i j * (1 : Mold).id D () ()
-    simp [id_one]
-
 @[simp] lemma lunit_mat : (lunit X).mat = X.lunit := rfl
 
 end Move
@@ -127,13 +119,6 @@ lemma lunit_comp (ha : A.Good g) :
   apply (Move.lunit Y).natural (Move.lunit X) ((Mat.good_id good_one).ten ha) ha
   rintro D ⟨⟨⟩,i⟩ ⟨⟨⟩,j⟩
   change A D i j = (1 : Mold).id D () () * A D i j
-  simp [id_one]
-
-lemma runit_comp (ha : A.Good g) :
-    Y.runit ⊚ₘ A.ten (1 : Mold).id ≈ₘ A ⊚ₘ X.runit := by
-  apply (Move.runit Y).natural (Move.runit X) (ha.ten (Mat.good_id good_one)) ha
-  rintro D ⟨i,⟨⟩⟩ ⟨j,⟨⟩⟩
-  change A D i j = A D i j * (1 : Mold).id D () ()
   simp [id_one]
 
 lemma lunit_comp_num (ha : A.Good g) (x : ℕ → KB) :

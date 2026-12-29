@@ -9,7 +9,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Drift
 open OAI.NumberTheory.ShaFiniteness Sheet NFlag Arr Gadget
 
-variable {W : Coh} [W.Metric] [W.Strict] {B : W.Book} [Coh.Book.Enc.Laws B]
+variable {W : Coh} [W.Metric] [W.Strict] {B : W.Book}
     {A : W.C.Ob} {p : Param} {G : Type} {n : ℕ} {c : B.Enc (Word p G n)}
     {x : W.G.Back.NFlag}
 

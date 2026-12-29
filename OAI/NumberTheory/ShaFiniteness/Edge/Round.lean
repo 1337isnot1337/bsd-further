@@ -62,21 +62,6 @@ lemma mesh_cap (hn : rate X = 1) (x : X) : InCap (-(p.P^2)) (p.P^2) (mesh p x) :
     nlinarith
   refine (h.shift _).mono ?_ ?_ <;> linarith
 
-private lemma clip_point {a : ℝ} (ha : 0 ≤ a) (t : ℝ) :
-    (max (min t a) (-a) - t)^2 ≤ 2 * exp (-a) * (exp t + exp (-t)) := by
-  rcases le_total |t| a with ht | ht
-  · obtain ⟨hl, hu⟩ := abs_le.mp ht
-    rw [min_eq_left hu, max_eq_left hl, sub_self, zero_pow two_ne_zero]
-    positivity
-  -- On either tail the absolute clipping error is the excess over a.
-  have error : |max (min t a) (-a) - t| = |t| - a := by grind
-  rw [← sq_abs, error]
-  calc
-    (|t| - a) ^ 2 ≤ 2 * exp (|t| - a) := by
-      linarith [quadratic_le_exp_of_nonneg (sub_nonneg.mpr ht)]
-    _ = 2 * exp (-a) * exp |t| := by rw [mul_assoc, ← exp_add, neg_add_eq_sub]
-    _ ≤ _ := mul_le_mul_of_nonneg_left (exp_abs_le t) (by positivity)
-
 variable {p} {x : X}
 
 structure Regular (p : Param) (x : X) : Prop where
@@ -93,8 +78,10 @@ lemma Regular.clip_dist (h : Regular p x) :
     simpa [Moment] using h.upper.moment
   have minus : Bill (displ 0 x) (fun t => exp (-t)) (exp p.P) := by
     simpa [Moment] using h.lower.reverse
-  refine (((plus.add minus).scale (by positivity)).mono (by fun_prop)
-    (fun _ => sq_nonneg _) (clip_point (by linarith [p.P_pos]))).bound.trans ?_
+  have scale : 0 ≤ 2 * exp (-(2*p.P)) := by positivity
+  refine (((plus.add minus).scale scale).mono (by fun_prop)
+    (fun _ => sq_nonneg _) (by
+      simpa using clip_point_exp (M := 2*p.P) (by linarith [p.P_pos]) (le_refl (1 : ℝ)))).bound.trans ?_
   rw [← two_mul, mul_mul_mul_comm, ← exp_add, show -(2*p.P)+p.P = -p.P by ring]
   -- `16 * P ^ 6000 ≤ P ^ 6001 ≤ exp P`, and `(δ / 2) ^ 2 = 4 / (16 * P ^ 6000)`.
   have h := (p.mul_P_pow_le (c := 16) (by norm_num) (a := 6000) (b := 6001) (by norm_num)).trans

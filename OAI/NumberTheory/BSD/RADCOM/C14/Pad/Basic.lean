@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Pad.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Reading
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Tensor
 import OAI.NumberTheory.HeckeWeil.Information.Law
@@ -16,7 +17,7 @@ open Sheet Arr
 variable {W : Coh} [W.Metric] {α β γ : Type}
 
 namespace Coh.Book.Enc
-variable {B : W.Book} [Laws B] (b : B.Enc α) (c : B.Enc β)
+variable {B : W.Book} (b : B.Enc α) (c : B.Enc β)
 
 attribute [wt] box_prod Laws.register
 
@@ -38,7 +39,6 @@ variable [AddCommGroup G]
 @[simp] theorem shear_apply (f : α → G) (a : α × G) :
     shear f a = (a.1, a.2 + f a.1) := rfl
 
-variable [Coh.Book.Enc.Laws S.book]
 variable (b : S.book.Enc α) (c : S.book.Enc β)
 
 /-! ### Typing and group laws for moves -/
@@ -121,7 +121,7 @@ theorem pull_shift (e : α ≃ β) (f : β → G) :
 
 open OAI.NumberTheory.HeckeWeil.Information
 
-theorem shift_read (f) {r : α → β} (hr : Uniform r) :
+theorem shift_read [Coh.Book.Enc.Laws S.book] (f) {r : α → β} (hr : Uniform r) :
     (S.shift b f).act ((b.read r).rr (W.H S.sep)) = (b.read r).rr (W.H S.sep) := by
   have := (b.prod S.u).finite
   have := (b.prod S.u).nonempty

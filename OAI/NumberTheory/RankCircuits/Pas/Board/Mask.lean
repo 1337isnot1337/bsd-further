@@ -30,22 +30,14 @@ lemma zHt_mask (c : Swatch S) : zHt (zMask c) = 0 := by
   standardize with h
   let := Fintype.ofFinite S
   apply le_antisymm _ (zHeight_nonneg _)
-  refine zHeight_le.mpr ⟨le_rfl,fun s => ?_⟩
-  rw [Finset.sum_eq_single s]
-  · rw [diagonal_apply_eq]; split <;> simp
-  · intro t _ h; simp [h.symm]
-  · simp
+  simp [zHeight_le, diagonal_apply, apply_ite, ite_le_one]
 
 lemma zHt_rot (σ : HPerm S) : zHt (zRot σ) = 0 := by
   have h : HFinite S := inferInstance
   standardize with h
   let := Fintype.ofFinite S
   apply le_antisymm _ (zHeight_nonneg _)
-  refine zHeight_le.mpr ⟨le_rfl,fun s => ?_⟩
-  rw [Finset.sum_eq_single (σ s)]
-  · simp
-  · intro t _ h; simp [h.symm]
-  · simp
+  simp [zHeight_le, apply_ite]
 
 
 omit [HIdx S] in
@@ -110,22 +102,6 @@ lemma mask_add_toggle (c : Swatch S) :
   ext i j; simp only [Matrix.add_apply,diagonal_apply,one_apply]
   by_cases e : c i = true <;> simp [e]
 
-lemma mask_idem (c : Swatch S) : b.mask c * b.mask c = b.mask c := by
-  unfold mask
-  rw [← h.mul (h.ok_mask _) (h.ok_mask _)]
-  congr 1; standardize
-  simp
-
-
-lemma mask_toggle (c : Swatch S) :
-    b.mask c * b.mask (toggle c) = 0 := by
-  apply add_left_cancel (a := b.mask c * b.mask c)
-  rw [← mul_add, h.mask_add_toggle,mul_one,add_zero,h.mask_idem]
-
-lemma toggle_mask (c : Swatch S) :
-    b.mask (toggle c) * b.mask c = 0 := by
-  simpa only [toggle_toggle] using h.mask_toggle (toggle c)
-
 lemma slide_mask {P : zMat S} (hp : ok P)
     {c d : Swatch S} (hf : Fits P c d) :
     b.seat P * b.mask c = b.mask d * b.seat P := by
@@ -141,14 +117,25 @@ lemma slide_mask {P : zMat S} (hp : ok P)
 
 lemma mask_mul_of_le {c d : Swatch S} (hle : ∀ i, c i = std true → d i = std true) :
     b.mask d * b.mask c = b.mask c := by
-  unfold mask; rw [← h.mul (h.ok_mask _) (h.ok_mask _)]
-  congr 1
-  standardize with hle
-  rw [diagonal_mul_diagonal]
-  congr 1; funext i
-  by_cases e : c i = true
-  · simp [e,hle i e]
-  · simp [e]
+  have hf : Fits (zMask c) (iconst S (std true)) d := by
+    apply fits_mask
+    intro i hi
+    rw [iconst_apply, hle i hi]
+  have hslide := h.slide_mask (h.ok_mask c) hf
+  rw [h.mask_true, mul_one] at hslide
+  exact hslide.symm
+
+lemma mask_idem (c : Swatch S) : b.mask c * b.mask c = b.mask c :=
+  h.mask_mul_of_le (fun _ hi => hi)
+
+lemma mask_toggle (c : Swatch S) :
+    b.mask c * b.mask (toggle c) = 0 := by
+  apply add_left_cancel (a := b.mask c * b.mask c)
+  rw [← mul_add, h.mask_add_toggle,mul_one,add_zero,h.mask_idem]
+
+lemma toggle_mask (c : Swatch S) :
+    b.mask (toggle c) * b.mask c = 0 := by
+  simpa only [toggle_toggle] using h.mask_toggle (toggle c)
 
 end Covers
 

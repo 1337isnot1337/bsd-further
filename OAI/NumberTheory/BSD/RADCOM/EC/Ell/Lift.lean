@@ -72,31 +72,17 @@ private theorem localize_lift (f : D →+* R)
         ∧ (IsDomain D → IsDomain S) := by
   let p := Ideal.comap f (maximalIdeal R)
   let S := Localization.AtPrime p
-  have hunit (x : D) : x ∈ p.primeCompl ↔ IsUnit (f x) := not_not
-  have hu (x : p.primeCompl) : IsUnit (f x) := (hunit x).mp x.property
+  have hu (d : p.primeCompl) : IsUnit (f d) := notMem_maximalIdeal.mp d.property
   let g : S →+* R := IsLocalization.lift hu
-  have he (x) : g (algebraMap D S x) = f x := IsLocalization.lift_eq hu x
-  refine ⟨
-    S,
-    inferInstance,
-    algebraMap D S,
-    g,
-    inferInstance,
-    ?_,
-    RingHom.ext he,
+  have hg : g.comp (algebraMap D S) = f := IsLocalization.lift_comp hu
+  -- The preimage of the maximal ideal under g contracts to p, hence is maximal.
+  have local_g : IsLocalHom g := by
+    apply ((local_hom_TFAE g).out 1 5).mpr
+    apply Localization.AtPrime.eq_maximalIdeal_iff_under_eq.mp
+    exact congrArg (fun k : D →+* R => (maximalIdeal R).comap k) hg
+  exact ⟨S, inferInstance, algebraMap D S, g, inferInstance, local_g, hg,
     fun _ hx => IsLocalization.nonZeroDivisors_le_comap p.primeCompl S hx,
-    fun _ => IsLocalization.isDomain_of_atPrime S p
-  ⟩
-  constructor
-  intro x hx
-  obtain ⟨⟨y, d⟩, hd⟩ := IsLocalization.surj p.primeCompl x
-  change x * algebraMap D S d = algebraMap D S y at hd
-  have hh : IsUnit (f y) := by
-    rw [← he, ← hd, map_mul, he]
-    exact hx.mul (hu d)
-  have hy := (IsLocalization.AtPrime.isUnit_to_map_iff S p y).mpr ((hunit y).mpr hh)
-  rw [← hd] at hy
-  exact isUnit_of_mul_isUnit_left hy
+    fun _ => IsLocalization.isDomain_of_atPrime S p⟩
 
 private theorem normalize_lift
     [IsLocalRing D]

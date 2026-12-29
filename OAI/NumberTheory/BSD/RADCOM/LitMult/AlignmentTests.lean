@@ -29,9 +29,10 @@ lemma ell_bpf (hne : x ≠ y) (D : ℕ) (z : E.world (LR.self KB)) :
   obtain ⟨P,hP⟩ := (E.project KB).surjective (E.projE i z)
   simp only [ell_apply, form, Fn.pow_apply, Hom.comap_apply]
   rw [← hP]
-  by_cases h : d.label P = x
-  · exact Or.inr (pow_ne_zero _ (mt (d.un_label ..).mp (h ▸ hne)))
-  · exact Or.inl (pow_ne_zero _ (mt (d.un_label ..).mp h))
+  by_contra! h
+  have hx := (d.un_label P x).mp (eq_zero_of_pow_eq_zero h.1)
+  have hy := (d.un_label P y).mp (eq_zero_of_pow_eq_zero h.2)
+  exact hne (hx.symm.trans hy)
 
 variable {p : Nat.Primes}
 
@@ -56,16 +57,6 @@ lemma ell_unit (hi : color i = .E) (hr : 0 ≤ r) (hs : 0 ≤ s)
   · right; rw [hx, one_pow]
 
 end Coord
-
-private lemma thick_one {X : Space KB} {L M : Line X} {u v : X.Fn}
-    (hu : u ∈ L.sects) (hv : v ∈ M.sects)
-    (hz : ∀ ⦃S⦄ (x : X S), u x = 0 → v x = 0)
-    (x : X R) {n : ℕ} (hx : (u x)^n = 0) :
-    (v x)^n = 0 :=
-  Kernel.thick (s := Finset.univ (α := Unit)) (L := fun _ => L) (u := fun _ => u)
-    (d := fun _ => n) (fun _ _ => hu) hv
-    (fun _ z h => hz z (h () (Finset.mem_univ _))) (by simp)
-    (.inl Finset.univ_nonempty) (fun _ _ => hx)
 
 variable {v : QRow ℕ} {P : E.Point KB}
 
@@ -99,9 +90,15 @@ lemma kill_wall_pow (hv : v.Integral True (fun _ => .E) color)
     (hf : f ∈ M.sects) (hz : ∀ ⦃R⦄ (z : E.world R), param E .E v P z = 0 → f z = 0) :
     ∀ᶠ D in divFilter, ∀ {R} (z : E.world R),
       wall E .E v P r D z = 0 → (f z)^k r D = 0 := by
-  obtain ⟨_,h⟩ := param_sections (v := v) (P := P)
+  obtain ⟨L, h⟩ := param_sections (v := v) (P := P)
   filter_upwards [wall_associated E hv hp hr] with D hD R z hw
-  exact thick_one h hf hz z (Kernel.nil_of_wall hD hw)
+  -- With one wall the ideal of values is principal.
+  have hdvd := Kernel.eval_mem_span (s := {()}) (L := fun _ => L)
+    (u := fun _ => param E .E v P) (fun _ _ => h) hf
+    (fun _ x hx => hz x (hx () rfl)) z
+  rw [Set.image_singleton, Ideal.mem_span_singleton] at hdvd
+  rw [← zero_dvd_iff, ← Kernel.nil_of_wall hD hw]
+  exact pow_dvd_pow_of_dvd hdvd _
 
 namespace Coord
 variable (d : Coord)
@@ -122,16 +119,16 @@ lemma kill_wall_bracket (hi : color i = .E) (hj : color j = .E) (hr : 0 ≤ r) :
       wall E .E (QMat.unitRow i - QMat.unitRow j) 0 r D z = 0 →
       d.bracket E i j 1 r D z = 0 := by
   rw [bracket_one]
-  have hi' := d.nice_pencil E hi
-  have hj' := d.nice_pencil E hj
+  have mem (l : ℕ) (b : Bool) :
+      d.pencil E l b ∈ ((d.deg • E.theta KB).pull (E.projE l)).sects :=
+    Line.comap_mem _ (E.projE l) (d.un_mem (basic b))
   refine kill_wall_pow ((intRow hi).sub (intRow hj)) .zero hr
-    (M := E.wLine (d.baseWidth i) + E.wLine (d.baseWidth j)) ?_ ?_
-  · exact Submodule.sub_mem _
-      (Line.mul_mem (hi' _).mem (hj' _).mem) (Line.mul_mem (hi' _).mem (hj' _).mem)
-  · intro R z hz
-    simp only [brkt, Fn.sub_apply, Fn.mul_apply, pencil, form, Hom.comap_apply,
-      (param_diff_eq_zero hj z).mp hz]
-    exact sub_eq_zero.mpr (mul_comm ..)
+    (Submodule.sub_mem _ (Line.mul_mem (mem i false) (mem j true))
+      (Line.mul_mem (mem i true) (mem j false))) ?_
+  intro R z hz
+  simp only [brkt, Fn.sub_apply, Fn.mul_apply, pencil, form, Hom.comap_apply,
+    (param_diff_eq_zero hj z).mp hz]
+  exact sub_eq_zero.mpr (mul_comm ..)
 
 end Coord
 

@@ -55,15 +55,8 @@ lemma lit_scale (hx : Lit R d x) (r : ℝ) : Lit R d (dil r x) := by
 lemma limit_fee (hx : Lit R d x) :
     Tendsto (fee R d x) atTop (𝓝 (corr R d x)) := by
   obtain ⟨C, hC⟩ := hx
-  let f t := fee R d x (max 0 t)
-  have h : Tendsto (fee R d x) atTop (𝓝 (⨆ t, f t)) := by
-    have b : BddAbove (Set.range f) :=
-      ⟨C, Set.forall_mem_range.mpr fun _ => hC _ (le_max_left ..)⟩
-    refine (tendsto_atTop_ciSup (fun _ _ h =>
-      fee_inc hR d x (le_max_left ..) (max_le_max le_rfl h)) b).congr' ?_
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-    simp [ht]
-  rwa [corr, h.limUnder_eq]
+  exact tendsto_nhds_limUnder (exists_limit_of_mono_pos (b := C)
+    (fun _ _ hs => fee_inc hR d x hs.le) (fun t ht => hC t ht.le))
 
 lemma le_corr (hx : Lit R d x) {t : ℝ} (ht : 0 ≤ t) :
     fee R d x t ≤ corr R d x :=

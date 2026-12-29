@@ -33,39 +33,36 @@ theorem map_le_iff_le_comap :
   rw [src_mul]
   exact U.eval_le_full c
 
+theorem gc_map_comap (s : Kit) (P : Pins I) (X Y : s.N.Ob) (f : s.N.Arr) :
+    GaloisConnection (fun U : Term s P X => U.map Y f) (fun V : Term s P Y => V.comap X f) :=
+  fun _ _ => map_le_iff_le_comap
+
 theorem map_mono (h : U ≤ U') (Y : s.N.Ob) (f : s.N.Arr) :
     U.map Y f ≤ U'.map Y f :=
-  map_le_iff_le_comap.mpr (h.trans (map_le_iff_le_comap.mp le_rfl))
+  (gc_map_comap s P X Y f).monotone_l h
 
 theorem comap_mono (h : U ≤ U') (Y : s.N.Ob) (f : s.N.Arr) :
     U.comap Y f ≤ U'.comap Y f :=
-  map_le_iff_le_comap.mp ((map_le_iff_le_comap.mpr le_rfl).trans h)
+  (gc_map_comap s P Y X f).monotone_u h
 
 @[simp] theorem map_bot (Y : s.N.Ob) (f : s.N.Arr) :
     (⊥ : Term s P X).map Y f = ⊥ :=
-  le_bot_iff.mp (map_le_iff_le_comap.mpr bot_le)
+  (gc_map_comap s P X Y f).l_bot
 
 theorem map_sup (U V : Term s P X) (Y : s.N.Ob) (f : s.N.Arr) :
-    (U ⊔ V).map Y f = U.map Y f ⊔ V.map Y f := by
-  apply eq_of_forall_ge_iff
-  intro W
-  rw [sup_le_iff]
-  simp only [map_le_iff_le_comap, sup_le_iff]
+    (U ⊔ V).map Y f = U.map Y f ⊔ V.map Y f :=
+  (gc_map_comap s P X Y f).l_sup
 
 theorem comap_inf (U V : Term s P X) (Y : s.N.Ob) (f : s.N.Arr) :
-    (U ⊓ V).comap Y f = U.comap Y f ⊓ V.comap Y f := by
-  apply eq_of_forall_le_iff
-  intro W
-  simp only [← map_le_iff_le_comap, le_inf_iff]
+    (U ⊓ V).comap Y f = U.comap Y f ⊓ V.comap Y f :=
+  (gc_map_comap s P Y X f).u_inf
 
 @[simp] theorem map_id (U : Term s P X) : U.map X X.id = U := by
   apply ext; intro c
   rwₒ [eval_map, ← id_mul, Ob.map_id, inf_eq_left.mpr (U.eval_le_full c)]
 
-@[simp] theorem comap_id (U : Term s P X) : U.comap X X.id = U := by
-  apply eq_of_forall_le_iff
-  intro W
-  rw [← map_le_iff_le_comap, map_id]
+@[simp] theorem comap_id (U : Term s P X) : U.comap X X.id = U :=
+  (gc_map_comap s P X X X.id).u_unique GaloisConnection.id map_id
 
 theorem map_map (U : Term s P X) (hf : f :ₒ X ⟶ Y) (hg : g :ₒ Y ⟶ Z) :
     (U.map Y f).map Z g = U.map Z (g ⊚ f) := by
@@ -73,10 +70,9 @@ theorem map_map (U : Term s P X) (hf : f :ₒ X ⟶ Y) (hg : g :ₒ Y ⟶ Z) :
   rwₒ [eval_map, eval_map, eval_map, id_mul_comp, Arr.map_comp]
 
 theorem comap_comap (U : Term s P Z) (hf : f :ₒ X ⟶ Y) (hg : g :ₒ Y ⟶ Z) :
-    (U.comap Y g).comap X f = U.comap X (g ⊚ f) := by
-  apply eq_of_forall_le_iff
-  intro W
-  simp only [← map_le_iff_le_comap, map_map _ hf hg]
+    (U.comap Y g).comap X f = U.comap X (g ⊚ f) :=
+  ((gc_map_comap s P X Y f).compose (gc_map_comap s P Y Z g)).u_unique
+    (gc_map_comap s P X Z (g ⊚ f)) (fun V => map_map V hf hg)
 
 theorem map_inf_comap (U : Term s P X) (V : Term s P Y) (f : s.N.Arr) :
     (U ⊓ V.comap X f).map Y f = U.map Y f ⊓ V := by
@@ -216,12 +212,21 @@ theorem amp_map (U : Term s P X) (hf : f :ₒ X ⟶ Y) (Z : s.N.Ob) :
   rwₒ [eval_amp, eval_map, eval_map, eval_amp, ← mul_assoc ((c.board s).id),
     Arr.map_mul_id]
 
+private theorem eval_map_id_mul_amp (U : Term s P X) (hg : g :ₒ Y ⟶ Z) (c : Ctx P) :
+    ((U.amp Y).map (X * Z) (X.id * g)).eval c = U.eval c * g.im := by
+  have hu := U.eval_le_full c
+  rwₒ [eval_map, eval_amp, ← mul_assoc, ← id_mul, Arr.map_id_mul, Arr.map_full]
+
+theorem map_id_mul_amp_le {A B C : s.N.Ob} (U : Term s P C) (hf : f :ₒ A ⟶ B) :
+    (U.amp A).map (C * B) (C.id * f) ≤ U.amp B := by
+  intro c
+  rw [eval_map_id_mul_amp _ hf, eval_amp]
+  exact mul_le_mul' le_rfl (by wt)
+
 theorem map_id_mul_amp_of_epi (U : Term s P X) (hg : g :ₒ Y ⟶ Z) (he : g.Epi) :
     (U.amp Y).map (X * Z) (X.id * g) = U.amp Z := by
   apply ext; intro c
-  have hu := U.eval_le_full c
-  rwₒ [eval_map, eval_amp, eval_amp, ← mul_assoc, ← id_mul, Arr.map_id_mul, Arr.map_full,
-    he, hg.tgt]
+  rw [eval_map_id_mul_amp _ hg, he, hg.tgt, eval_amp]
 
 variable [s.N.FlatRects]
 

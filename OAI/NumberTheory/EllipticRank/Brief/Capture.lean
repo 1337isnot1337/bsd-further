@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Brief.Small
 public import OAI.NumberTheory.RankCircuits.NSA.StrongSat
+import Mathlib.SetTheory.Cardinal.Continuum
 
 @[expose] public section
 noncomputable section
@@ -15,17 +17,12 @@ namespace Budget
 abbrev Decoder := ℕ → ℕ → ℕ → ℕ
 
 private theorem decoder_embedding : Nonempty (Decoder ↪ ShelfModel.Letter) := by
-  let pair (i s t j : ℕ) := i.pair (s.pair (t.pair j))
-  let graph (d : Decoder) : Set ℕ :=
-    {p | ∃ i s t, p = pair i s t (d i s t)}
-  refine ⟨fun d => ⟨1,graph d⟩, fun d e he => ?_⟩
-  have eq : graph d = graph e := eq_of_heq (Sigma.mk.inj he).2
-  funext i s t
-  obtain ⟨x,y,z,g⟩ : pair i s t (d i s t) ∈ graph e :=
-    eq ▸ (show _ ∈ graph d from ⟨_,_,_,rfl⟩)
-  simp only [pair,Nat.pair_eq_pair] at g
-  obtain ⟨rfl,rfl,rfl,h⟩ := g
-  exact h
+  -- Decoders and letters at level one both have cardinality continuum.
+  have h : Cardinal.mk Decoder = Cardinal.mk (Set ℕ) := by
+    simp [Decoder, Cardinal.mk_set, Cardinal.aleph0_power_aleph0,
+      Cardinal.continuum_power_aleph0, Cardinal.two_power_aleph0]
+  obtain ⟨e⟩ := Cardinal.eq.mp h
+  exact ⟨fun d => ⟨1, e d⟩, fun _ _ he => e.injective (eq_of_heq (Sigma.mk.inj he).2)⟩
 
 private theorem catalogue {X : Type u} (f : X → ℕ) (inj : Function.Injective f)
     (i s : ℕ) (l : List Decoder)
@@ -34,18 +31,14 @@ private theorem catalogue {X : Type u} (f : X → ℕ) (inj : Function.Injective
       ∀ x d, d ∈ l → ∀ t : ℕ, Real.log (t+1) ≤ Q/2 → f x = d i s t → p x := by
   let B := Real.exp (Q / 2)
   let g (j : Fin l.length × Fin ⌊B⌋₊) := l.get j.1 i s j.2
-  let p x := ∃ j, f x = g j
-  choose j hj using fun (x : Subtype p) => x.property
-  have jin : Function.Injective j := by
-    intro x y e
-    apply Subtype.ext
-    exact inj ((hj x).trans ((congrArg _ e).trans (hj y).symm))
+  let p x := f x ∈ Set.range g
+  have jin := Set.restrictPreimage_injective (Set.range g) inj
   let : Finite (Subtype p) := Finite.of_injective _ jin
   refine ⟨p,inferInstance,?_,?_⟩
   · rcases (Nat.card (Subtype p)).eq_zero_or_pos with h | h
     · simp [h,hQ]
     rw [Real.log_le_iff_le_exp (by positivity)]
-    have k := Nat.card_le_card_of_injective _ jin
+    have k := (Nat.card_le_card_of_injective _ jin).trans (Finite.card_range_le g)
     rw [Nat.card_prod,Nat.card_fin,Nat.card_fin] at k
     calc
       _ ≤ (l.length:ℝ) * ⌊B⌋₊ := by exact_mod_cast k
@@ -54,10 +47,8 @@ private theorem catalogue {X : Type u} (f : X → ℕ) (inj : Function.Injective
       _ = _ := by dsimp [B]; rw [← Real.exp_add,add_halves]
   · intro x d hd t ht e
     obtain ⟨j,rfl⟩ := List.mem_iff_get.mp hd
-    have tlt : t + 1 ≤ ⌊B⌋₊ := Nat.le_floor (by
-      push_cast
-      exact (Real.log_le_iff_le_exp (by positivity)).mp ht)
-    exact ⟨(j,⟨t,tlt⟩),e⟩
+    have tlt : t + 1 ≤ ⌊B⌋₊ := Nat.le_floor (by simpa using Real.le_exp_of_log_le ht)
+    exact ⟨(j,⟨t,tlt⟩),e.symm⟩
 
 /-- Internal set captures all Brief data in a type with Brief injection to naturals. -/
 theorem capture_map (b : Budget) (Q : ℝˢ)

@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Word
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
+import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Half
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
@@ -44,21 +45,14 @@ theorem x0_apply (i j : Bool) : x0 i j = ((if i = j then 8 else 2 : ℝ) : ℍ) 
       -Quaternion.coe_div] <;> ext <;> norm_num [-Quaternion.coe_div]
 
 theorem x0_legal : post.Legal x0 := by
-  let d : Bool → ℝ := fun i => if i then 3/4 else 1
-  have hd : ∀ i, 0 < d i := by rintro (_|_) <;> norm_num [d]
-  have hb : post.base = .diag d := by
-    apply HMat.ext_apply
-    rintro (_|_) (_|_) <;> norm_num [Pins.base, post, pinAt, d, QMat.one_apply,
-      QMat.diag_apply, QMat.mul_apply, QMat.select_apply, finsum_eq_sum_of_fintype,
-      -Quaternion.coe_div]
-    ext <;> norm_num [-Quaternion.coe_div]
-  have hb' : post.base.PosDef := hb ▸ HMat.posDef_diag.mpr hd
-  refine ⟨hb', _, hb'.mul_inv, ?_⟩
-  rw [hb, HMat.inv_diag (fun i => (hd i).ne'), x0, add_sub_right_comm]
+  have h : post.Half pinAt := rfl
+  rw [h.legal_iff, h.floor_diag, x0, add_sub_right_comm]
   refine HMat.PosDef.of_le ?_ (le_add_of_nonneg_right
     (smul_nonneg (by norm_num) (QMat.cov_nonneg _)))
   rw [← HMat.diag_const, ← HMat.diag_sub, HMat.posDef_diag]
-  rintro (_|_) <;> norm_num [d]
+  intro i
+  simp only [Pi.sub_apply]
+  split <;> norm_num
 
 def b0 : QCol Bool := (2 : ℝ) • QMat.unitCol true
 
@@ -126,11 +120,9 @@ theorem R_mul : R C * (R C).adj = 1 := by
   rw [R_eq, QMat.select_mul_adj (places C).symm.injective]
 
 theorem P_mat : (P C).mat = (1/2 : ℝ) • (U C * R C) := by
-  classical
-  apply QMat.ext
-  rintro ⟨i, b⟩ ⟨j, ⟨⟩⟩
-  simp [P, post, QMat.blockDiag_apply, U, R, places, pinAt, QMat.select_apply, eq_comm]
-  split_ifs <;> simp_all
+  have h : post.Half pinAt := rfl
+  rw [U, R, ← QMat.adj_mul, QMat.select_mul]
+  exact h.repeat C
 
 theorem E_U : (E C).adj * U C = 0 := by
   classical

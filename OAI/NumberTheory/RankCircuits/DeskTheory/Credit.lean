@@ -3,7 +3,6 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
 import OAI.NumberTheory.HeckeWeil.G.Separation
-import Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice
 
 @[expose] public section
 noncomputable section
@@ -18,13 +17,11 @@ evaluate credits directly on scaled multi-output recipes.
 
 variable {R : Type*} [AddCommMonoid R]
 
-structure Admissible (B m : R → ℝ) : Prop where
+/-- A nonnegative superadditive credit under ceiling B, tight up to blocking. -/
+structure Credit (B m : R → ℝ) : Prop where
   nonneg (x) : 0 ≤ m x
   le (x) : m x ≤ B x
   add (x y) : m x + m y ≤ m (x + y)
-
-/-- A nonnegative superadditive credit under ceiling B, tight up to blocking. -/
-structure Credit (B m : R → ℝ) : Prop extends Admissible B m where
   tight (x : R) (ε : ℝ) (hε : 0 < ε)
     : ∃ (n : ℕ) (y : R), 0 < n ∧ B (n • x + y) < n * (m x + ε) + m y
 
@@ -32,44 +29,33 @@ namespace Credit
 
 variable {B m : R → ℝ}
 
-/-! ### Admissible credit from an earning relation
+open OAI.NumberTheory.HeckeWeil.G.Separation
 
-Record an earning of `t` at `x` by the pair `(x, t)`. Earnings add, so we can
-maximize the relation under the ceiling before taking any suprema.
--/
-
-open OAI.NumberTheory.HeckeWeil.G
-open scoped Pointwise
-
+/-- Start with zero earnings and maximize the additive relation of affordable
+earnings. A failed attempt to earn more than its supremum witnesses tightness. -/
 theorem exists_credit (hB : ∀ x, 0 ≤ B x) : ∃ m, Credit B m := by
-  let bad := {z : R × ℝ | B z.1 < z.2}
-  let base : AddSubmonoid (R × ℝ) := AddSubmonoid.prod ⊤ ⊥
-  have start : Separation.Avoids bad base := by
-    intro z hz
-    have hz0 : z.2 = 0 := AddSubmonoid.mem_bot.mp (AddSubmonoid.mem_prod.mp hz).2
-    exact (hz0.trans_le (hB z.1)).not_gt
-  obtain ⟨P, le, maxP⟩ := Separation.extend start
-  have zero (x : R) : (x, 0) ∈ P := le (by simp [base, AddSubmonoid.mem_prod])
-  let E (x : R) := {t : ℝ | (x, t) ∈ P}
-  let m (x : R) := sSup (E x)
-  have ne (x) : (E x).Nonempty := ⟨0, zero x⟩
-  have ceiling (x) (t) (ht : t ∈ E x) : t ≤ B x := le_of_not_gt (maxP.1 (x, t) ht)
-  have bd (x) : BddAbove (E x) := ⟨B x, fun t => ceiling x t⟩
-  have earn {x t} (h : (x, t) ∈ P) : t ≤ m x := le_csSup (bd x) h
-  refine ⟨m, ⟨fun x => earn (zero x), fun x => csSup_le (ne x) (ceiling x), ?_⟩, ?_⟩
+  let zeroPay := (⊤ : AddSubmonoid R).prod (⊥ : AddSubmonoid ℝ)
+  let bad := {p : R × ℝ | B p.1 < p.2}
+  have safe : Avoids bad zeroPay := fun p hp => not_lt.mpr ((show p.2 = 0 from hp.2).trans_le (hB _))
+  obtain ⟨q, hq, hmax⟩ := extend safe
+  let m (x : R) := sSup {t | (x, t) ∈ q}
+  have zero (x : R) : (x, (0 : ℝ)) ∈ q := hq ⟨trivial, rfl⟩
+  have bound (x) : B x ∈ upperBounds {t | (x, t) ∈ q} :=
+    fun _ h => le_of_not_gt (hmax.1 _ h)
+  have hi {x t} (h : (x, t) ∈ q) : t ≤ m x := le_csSup ⟨_, bound x⟩ h
+  have lo {x t} (h : ∀ s, (x, s) ∈ q → s ≤ t) : m x ≤ t := csSup_le ⟨0, zero x⟩ h
+  refine ⟨m, fun x => hi (zero x), fun x => lo fun _ h => bound x h, ?_, ?_⟩
   · intro x y
-    unfold m
-    rw [← csSup_add (ne x) (bd x) (ne y) (bd y)]
-    refine csSup_le_csSup (bd _) ((ne x).add (ne y)) ?_
-    rintro _ ⟨t, ht, u, hu, rfl⟩
-    exact P.add_mem (show (x, t) ∈ P from ht) (show (y, u) ∈ P from hu)
+    refine add_le_of_le_sub_right (lo fun t ht => ?_)
+    rw [le_sub_iff_add_le, ← le_sub_iff_add_le']
+    exact lo fun s hs => le_sub_iff_add_le'.mpr (hi (add_mem ht hs))
   · intro x ε hε
-    -- An earning above the supremum must exceed the ceiling in some block and context.
-    have outside : (x, m x + ε) ∉ P := fun h => (lt_add_of_pos_right _ hε).not_ge (earn h)
-    obtain ⟨n, hn, ⟨y, t⟩, hy, over⟩ := Separation.witness maxP outside
-    change B (n • x + y) < n • (m x + ε) + t at over
-    rw [nsmul_eq_mul] at over
-    exact ⟨n, y, hn, over.trans_le (add_le_add le_rfl (earn hy))⟩
+    have hn : (x, m x + ε) ∉ q := fun h => (lt_add_of_pos_right _ hε).not_ge (hi h)
+    obtain ⟨n, hp, ⟨y,t⟩, hy, h⟩ := witness hmax hn
+    refine ⟨n, y, hp, ?_⟩
+    change B (n • x + y) < n • (m x + ε) + t at h
+    rw [nsmul_eq_mul] at h
+    exact h.trans_le (add_le_add le_rfl (hi hy))
 
 theorem nsmul (h : Credit B m) (x : R) (n : ℕ) : n * m x ≤ m (n • x) := by
   induction n with

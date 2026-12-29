@@ -15,99 +15,64 @@ variable (p : Nat.Primes)
 
 section affine
 
-private lemma prime_fixed {X : Type*} [Finite X] (f : X → X) {q : ℕ} (hq : q.Prime)
-    (hp : f^[q] = id) (h : ¬q ∣ Nat.card X) : ∃ x, f x = x := by
-  let := Fintype.ofFinite X
-  let e : Equiv.Perm X :=
-    ⟨f, f^[q-1], fun x => by rw [← iterate_succ_apply, Nat.succ_eq_add_one,Nat.sub_add_cancel hq.one_lt.le,hp]; rfl,
-      fun x => by rw [← iterate_succ_apply' f, Nat.succ_eq_add_one,Nat.sub_add_cancel hq.one_lt.le,hp]; rfl⟩
-  have hpe : e ^ q ^ 1 = 1 := by
-    rw [pow_one]
-    ext x
-    rw [Equiv.Perm.coe_pow]
-    exact congrFun hp x
-  have : Fact q.Prime := ⟨hq⟩
-  exact Equiv.Perm.exists_fixed_point_of_prime (by rwa [← Nat.card_eq_fintype_card]) hpe
-
 variable {G : Type*} [Group G]
-
-private lemma stable_card_dvd (S : Set G) (hs : S.Nonempty)
-    (h : ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x * y⁻¹ * z ∈ S) : Nat.card S ∣ Nat.card G := by
-  obtain ⟨b,hb⟩ := hs
-  let H : Subgroup G :=
-    { carrier := {x | x*b ∈ S}
-      one_mem' := by simpa
-      mul_mem' := by
-        intro x y hx hy
-        change x * y * b ∈ S
-        convert h (x*b) hx b hb (y*b) hy using 1; group
-      inv_mem' := by
-        intro x hx
-        change x⁻¹*b ∈ S
-        convert h b hb (x*b) hx b hb using 1; group }
-
-  let e : H ≃ S := (Equiv.mulRight b).subtypeEquiv (fun _ => Iff.rfl)
-  rw [← Nat.card_congr e]
-  exact H.card_subgroup_dvd_card
-
-theorem coprime_affine_fixed
-    [Finite G]
-    (f : G → G) (n : ℕ) (h : ∀ x y z, f (x * y⁻¹ * z) = f x * (f y)⁻¹ * f z) (hn : 0 < n)
-    (hp : f^[n] = id) (hc : n.Coprime (Nat.card G))
-    : ∃ x, f x = x := by
-  induction n using Nat.strong_induction_on generalizing f with
-  | h n ih =>
-    obtain rfl | h1 := eq_or_ne n 1
-    · exact ⟨1, congrFun (by simpa using hp : f = id) 1⟩
-    obtain ⟨q, hq, m, rfl⟩ := Nat.exists_prime_and_dvd h1
-    rw [Nat.coprime_mul_iff_left] at hc
-    have hm : 0 < m := Nat.pos_of_mul_pos_left hn
-    have hqi (i : ℕ) (x y z) : f^[i] (x * y⁻¹ * z) = f^[i] x * (f^[i] y)⁻¹ * f^[i] z := by
-      induction i with
-      | zero => rfl
-      | succ i hi => simp only [iterate_succ_apply', hi, h]
-    let S := {x | f^[q] x = x}
-    have hs : S.Nonempty :=
-      ih m (lt_mul_of_one_lt_left hm hq.one_lt) _ (hqi q) hm ((iterate_mul f q m).symm.trans hp)
-        hc.2
-
-    have hd :=
-      stable_card_dvd S hs (fun x hx y hy z hz => by
-        simp [S, hqi, show f^[q] x = x from hx, show f^[q] y = y from hy, show f^[q] z = z from hz])
-    let k (x : S) : S := ⟨
-      f x,
-      show f^[q] (f x) = f x by
-        rw [← iterate_succ_apply, iterate_succ_apply', show f^[q] x = x from x.2]
-    ⟩
-    have hpk : k^[q] = id :=
-      funext fun x =>
-        Subtype.ext (((show Semiconj Subtype.val k f from fun _ => rfl).iterate_right q x).trans
-          x.2)
-    obtain ⟨x, hx⟩ := prime_fixed k hq hpk (fun d => hq.coprime_iff_not_dvd.mp hc.1 (d.trans hd))
-    exact ⟨x, congrArg Subtype.val hx⟩
 
 lemma conjugate_coprime (H : Subgroup G) [Finite H] [H.Normal]
     (a b : G) (hd : a/b ∈ H) (n : ℕ) (hn : 0 < n) (ha : a^n = 1) (hb : b^n = 1)
     (hc : n.Coprime (Nat.card H)) : ∃ x ∈ H, x*b*x⁻¹ = a := by
-  let f (x : H) : H := ⟨a * x.val * b⁻¹, by
-    rw [show a * x.val * b⁻¹ = a/b * (b*x.val*b⁻¹) by rw [div_eq_mul_inv]; group]
-    exact H.mul_mem hd (Subgroup.Normal.conj_mem inferInstance _ x.2 b)⟩
-
-  have hf (x y z : H) : f (x*y⁻¹*z) = f x * (f y)⁻¹ * f z := by
-    ext
-    dsimp [f]
-    group
-  have he (x : H) (i : ℕ) : (f^[i] x).val = a^i * x.val * (b^i)⁻¹ := by
-    induction i with
-    | zero => simp
-    | succ i hi =>
-      rw [iterate_succ_apply']
-      change a * (f^[i] x).val * b⁻¹ = _
-      rw [hi]
-      group
-  obtain ⟨x,hx⟩ := coprime_affine_fixed f n hf hn (funext fun x => Subtype.ext (by simp [he,ha,hb])) hc
-  have e : a*x.val*b⁻¹ = x.val := congrArg Subtype.val hx
-  exact ⟨x,x.2, by rw [← mul_inv_eq_iff_eq_mul.mp e]; group⟩
+  induction n using Nat.strong_induction_on generalizing a b with
+  | h n ih =>
+    obtain rfl | h1 := eq_or_ne n 1
+    · rw [pow_one] at ha hb
+      exact ⟨1, H.one_mem, by simp [ha, hb]⟩
+    obtain ⟨q, hq, m, rfl⟩ := Nat.exists_prime_and_dvd h1
+    rw [Nat.coprime_mul_iff_left] at hc
+    have hm : 0 < m := Nat.pos_of_mul_pos_left hn
+    have hd' : a ^ q / b ^ q ∈ H := by
+      rw [← QuotientGroup.eq_iff_div_mem, QuotientGroup.mk_pow, QuotientGroup.mk_pow,
+        QuotientGroup.eq_iff_div_mem.mpr hd]
+    obtain ⟨u, hu, he⟩ := ih m (lt_mul_of_one_lt_left hm hq.one_lt) _ _ hd' hm
+      (by rwa [← pow_mul]) (by rwa [← pow_mul]) hc.2
+    -- Conjugators of the q-th powers form a coset of the centralizer in H.
+    let S := {x : G | x ∈ H ∧ a ^ q * x = x * b ^ q}
+    let C := H ⊓ Subgroup.centralizer {b ^ q}
+    let e : C ≃ S := (Equiv.mulLeft u).subtypeEquiv fun x => by
+      change x ∈ H ∧ x ∈ Subgroup.centralizer {b ^ q} ↔
+        u * x ∈ H ∧ a ^ q * (u*x) = u*x * b ^ q
+      rw [Subgroup.mem_centralizer_singleton_iff, H.mul_mem_cancel_left hu,
+        ← mul_assoc, ← mul_inv_eq_iff_eq_mul.mp he, mul_assoc, mul_assoc, mul_right_inj, eq_comm]
+    have : Finite C := Set.Finite.to_subtype ((Set.toFinite (H : Set G)).subset inf_le_left)
+    let := Fintype.ofFinite C
+    let := Fintype.ofEquiv C e
+    have dvd : Fintype.card S ∣ Nat.card H := by
+      rw [← Nat.card_eq_fintype_card, ← Nat.card_congr e]
+      exact Subgroup.card_dvd_of_le inf_le_left
+    -- On this coset x ↦ a*x*b⁻¹ has order dividing q, so it has a fixed point.
+    let g := (Equiv.mulLeft a).trans (Equiv.mulRight b⁻¹)
+    let f : Equiv.Perm S := Equiv.Perm.subtypePermOfFintype g (p := fun x => x ∈ S) (by
+      rintro x ⟨hx, h⟩
+      change a*x*b⁻¹ ∈ H ∧ a^q * (a*x*b⁻¹) = a*x*b⁻¹ * b^q
+      constructor
+      · rw [show a*x*b⁻¹ = a/b * (b*x*b⁻¹) by rw [div_eq_mul_inv]; group]
+        exact H.mul_mem hd (Subgroup.Normal.conj_mem inferInstance _ hx b)
+      · convert congrArg (fun y => a*y*b⁻¹) h using 1 <;> group)
+    have hpe : f ^ q ^ 1 = 1 := by
+      rw [pow_one]
+      ext x : 1
+      have power (i : ℕ) : ((f ^ i) x).val = a^i * x.val * (b^i)⁻¹ := by
+        induction i with
+        | zero => simp
+        | succ i hi =>
+          rw [pow_succ', Equiv.Perm.mul_apply]
+          change a * ((f ^ i) x).val * b⁻¹ = _
+          rw [hi]
+          group
+      exact Subtype.ext (by rw [power, x.2.2, mul_inv_cancel_right]; rfl)
+    have : Fact q.Prime := ⟨hq⟩
+    obtain ⟨x, hx⟩ := Equiv.Perm.exists_fixed_point_of_prime
+      (fun d => hq.coprime_iff_not_dvd.mp hc.1 (d.trans dvd)) hpe
+    have h : a * x.val * b⁻¹ = x.val := congrArg Subtype.val hx
+    exact ⟨x, x.2.1, mul_inv_eq_iff_eq_mul.mpr (mul_inv_eq_iff_eq_mul.mp h).symm⟩
 
 end affine
 

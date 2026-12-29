@@ -22,14 +22,12 @@ theorem realize {C : HMat K} (h : 1 ≤ C) :
     ∃ T : Pins K, T.base.PosDef ∧ T.floor = C := by
   have hi := HMat.posDef_one.inv_anti h
   rw [one_inv] at hi
-  obtain ⟨D,e⟩ := exists_factor (sub_nonneg.mpr hi)
-  let T : Pins K := ⟨K,D⟩
-  have ht : T.base = C⁻¹ := by
-    change 1 - D.cov = _
-    rw [e, sub_sub_cancel]
+  obtain ⟨D, e⟩ := exists_factor (sub_nonneg.mpr hi)
+  refine ⟨⟨K, D⟩, ?_⟩
+  change (1 - D.cov).PosDef ∧ (1 - D.cov)⁻¹ = C
+  rw [e, sub_sub_cancel]
   have hc := HMat.posDef_one.of_le h
-  refine ⟨T, ht.symm ▸ hc.inv, ?_⟩
-  rw [Pins.floor, ht, hc.inv_inv]
+  exact ⟨hc.inv, hc.inv_inv⟩
 
 variable {f : I ↪ K} {P : Pins K}
 
@@ -53,20 +51,13 @@ theorem residual (hp : P.base.PosDef)
     (hz : Z.adj * P.mat = -(QMat.select f * P.mat)) :
     M.PosDef ∧ (P.res (1 + M⁻¹.push Z)).PosDef := by
   obtain ⟨hr,he⟩ := compression f hp
-  have hEq : P.res (1 + M⁻¹.push Z) =
-      P.res 1 - M⁻¹.pull (QMat.select f * P.mat) := by
-    unfold Pins.res
-    have hza : P.mat.adj * Z = -(P.mat.adj * (QMat.select f).adj) := by
-      simpa [qmat_simp] using congrArg QMat.adj hz
-    apply HMat.ext
-    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hza, hz]
-    abel
-  rw [hEq, pd_dual]
+  -- The extra covariance pulls back along Z.adj * P.mat, whose sign cancels.
+  have hneg (V : QMat I P.J) : M⁻¹.pull (-V) = M⁻¹.pull V :=
+    HMat.ext (by simp only [qmat_simp])
+  rw [Pins.res, HMat.add_pull, ← HMat.pull_adj, ← HMat.pull_mul, hz, hneg, ← sub_sub,
+    pd_dual, HMat.pull_adj]
   refine ⟨hr, ?_⟩
-  have hEq' : M + 1 - P.floor.select f =
-      M - (P.res 1)⁻¹.pull (QMat.select f * P.mat).adj := by
-    rw [he]; apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]; abel
-  rwa [← hEq']
+  rwa [he, add_comm M, add_sub_add_left_eq_sub] at hy
 
 /-- Adding P over the third does not change displayed covariance. -/
 theorem after (hm : M.PosDef) (hs : QMat.select f * Z = M.mat)
@@ -81,9 +72,8 @@ theorem after (hm : M.PosDef) (hs : QMat.select f * Z = M.mat)
   have hc : C.PosDef := HMat.posDef_one.of_le
     (le_add_of_nonneg_right (HMat.push_nonneg hm.inv.nonneg _))
   change (P.after C).select f = C.select f
-  rw [P.after_eq hc hr]
-  apply HMat.ext
-  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq he]
+  rw [P.after_eq hc hr, HMat.add_select, add_eq_left, HMat.select, ← HMat.push_mul,
+    ← QMat.mul_assoc, he, HMat.push_zero]
 
 /-- A reader that kills the other pins (as well as displayed anchors). -/
 def Readable (f : I ↪ K) (P Q : Pins K) : Prop :=
@@ -127,13 +117,11 @@ theorem third (hp : P.base.PosDef) (hq : Q.base.PosDef)
   have hr' := (residual hq yq zq).2
   obtain ⟨T,ht,hc⟩ := realize (le_add_of_nonneg_right (HMat.push_nonneg hm.inv.nonneg Z))
   refine ⟨T, ht, ?_, ?_, ?_⟩
-  · rw [hc, ← he]
-    have hsa : Z.adj * (QMat.select f).adj = M.mat := by
-      simpa [qmat_simp] using congrArg QMat.adj hs
-    apply HMat.ext
-    simp only [qmat_simp, QMat.mul_assoc, QMat.select_mul_adj f.injective,
-      QMat.mul_assoc_of_eq hs, QMat.mul_assoc_of_eq hm.mul_inv, hsa]
-    abel
+  · have h1 : (1 : HMat K).select f = 1 :=
+      HMat.ext (by simp only [qmat_simp, QMat.select_mul_adj f.injective])
+    have hM : M⁻¹.push M.mat = M :=
+      HMat.ext (by simp only [qmat_simp, hm.mul_inv])
+    rw [hc, HMat.add_select, h1, HMat.select, ← HMat.push_mul, hs, hM, add_comm, he]
   · rw [CanAdd,hc]; exact ⟨hr, after hm hs zp hr⟩
   · rw [CanAdd,hc]; exact ⟨hr', after hm hs zq hr'⟩
 

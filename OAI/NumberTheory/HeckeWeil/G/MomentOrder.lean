@@ -14,36 +14,37 @@ namespace OAI.NumberTheory.HeckeWeil.G.Third
 
 open AR MeasureTheory Set
 
-private def ker (x t : ℝ) := 6 * t * max (|x| - t) 0
+-- Use the same two payoffs as in the strike formula for the second moment,
+-- weighted by the strike t to give the third moment.
+private def ker (x t : ℝ) := 6 * t * (max (x - t) 0 + max (-x - t) 0)
 
 private lemma ker_point (x : ℝ) :
     ENNReal.ofReal (|x| ^ 3) = ∫⁻ t in Ioi 0, ENNReal.ofReal (ker x t) := by
   let g (t : ℝ) := (6 * |x|) * t - 6 * t ^ 2
-  have ie : ∫ t in Ioc 0 |x|, g t = |x| ^ 3 := by
-    unfold g
-    rw [← intervalIntegral.integral_of_le (abs_nonneg x),
-      intervalIntegral.integral_sub (by exact (by fun_prop : Continuous _).intervalIntegrable ..)
-        (by exact (by fun_prop : Continuous _).intervalIntegrable ..),
-      intervalIntegral.integral_const_mul, integral_id,
-      intervalIntegral.integral_const_mul, integral_pow]
-    generalize |x| = v
-    norm_num; ring
-  have gx (t) (ht : t ∈ Ioc 0 |x|) : g t = ker x t := by
-    rw [ker, max_eq_left (sub_nonneg.mpr ht.2)]
-    dsimp [g]; ring
-  rw [← ie, ofReal_integral_eq_lintegral_ofReal
-    ((by fun_prop : Continuous g).integrableOn_Ioc)
-    ((ae_restrict_mem measurableSet_Ioc).mono fun t ht => by
-      rw [gx _ ht, ker]; have := ht.1; positivity)]
-  rw [← lintegral_indicator measurableSet_Ioc, ← lintegral_indicator measurableSet_Ioi]
-  refine lintegral_congr fun t => ?_
-  by_cases h : t ∈ Ioc 0 |x|
-  · rw [indicator_of_mem h, indicator_of_mem (show t ∈ Ioi 0 from h.1), gx _ h]
-  rw [indicator_of_notMem h]
-  by_cases k : t ∈ Ioi 0
-  · have le : |x| ≤ t := le_of_not_ge fun e => h ⟨k, e⟩
-    rw [indicator_of_mem k, ker, max_eq_right (sub_nonpos.mpr le), mul_zero, ENNReal.ofReal_zero]
-  · rw [indicator_of_notMem k]
+  have h : ker x =ᵐ[volume.restrict (Ioi 0)] (Ioc 0 |x|).indicator g := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    simp only [ker, indicator_apply, mem_Ioc, mem_Ioi] at *
+    split
+    · rw [show max (x - t) 0 + max (-x - t) 0 = |x| - t by grind]
+      unfold g
+      ring
+    · rw [show max (x - t) 0 + max (-x - t) 0 = 0 by grind, mul_zero]
+  have hi : IntegrableOn g (Ioc 0 |x|) := Continuous.integrableOn_Ioc (by fun_prop)
+  rw [← ofReal_integral_eq_lintegral_ofReal
+    ((hi.integrable_indicator measurableSet_Ioc).integrableOn.congr h.symm)
+    ((ae_restrict_mem measurableSet_Ioi).mono fun t ht => by
+      change 0 < t at ht
+      unfold ker
+      positivity)]
+  rw [integral_congr_ae h, integral_indicator measurableSet_Ioc,
+    Measure.restrict_restrict_of_subset Ioc_subset_Ioi_self,
+    ← intervalIntegral.integral_of_le (abs_nonneg x)]
+  unfold g
+  rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) ..)
+    (Continuous.intervalIntegrable (by fun_prop) ..),
+    intervalIntegral.integral_const_mul, integral_id, intervalIntegral.integral_const_mul, integral_pow]
+  congr 1
+  ring
 
 /-- Combined strikes for law and reflected law. -/
 def both (μ : Measure ℝ) (t : ℝ) : ℝ := strike μ t + strike (μ.map (-·)) t
@@ -59,23 +60,12 @@ private lemma formula {μ : Measure ℝ} [IsFiniteMeasure μ]
   refine lintegral_congr_ae ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   change 0 < t at ht
-  have nn : 0 ≤ᵐ[μ] fun x => ker x t := .of_forall fun x => mul_nonneg (by positivity)
-    (le_max_right _ _)
   have m : Integrable (fun x => ker x t) μ :=
-    ((hμ.abs.sub (integrable_const _)).sup (integrable_const _)).const_mul _
-  rw [← ofReal_integral_eq_lintegral_ofReal m nn,
-    both, strike, strike, integral_map (by fun_prop) (by fun_prop),
-    ← integral_add (f := fun x => max (x - t) 0) (g := fun x => max (-x - t) 0)
-      ((hμ.sub (integrable_const _)).sup (integrable_const _))
-      ((hμ.neg.sub (integrable_const _)).sup (integrable_const _)),
-    ← integral_const_mul]
-  congr 1
-  apply integral_congr_ae
-  filter_upwards with x
-  rw [ker]
-  rcases le_total 0 x with h | h
-  · rw [abs_of_nonneg h, max_eq_right (show -x - t ≤ 0 by linarith), add_zero]
-  · rw [abs_of_nonpos h, max_eq_right (show x - t ≤ 0 by linarith), zero_add]
+    ((Strike.payoff hμ t).add (Strike.put hμ t)).const_mul _
+  rw [← ofReal_integral_eq_lintegral_ofReal m (.of_forall fun x => by unfold ker; positivity),
+    both, Strike.strike_map measurable_neg, strike,
+    ← integral_add (Strike.payoff hμ t) (Strike.put hμ t), ← integral_const_mul]
+  rfl
 
 /-- A finite third absolute moment transfers under domination in
 symmetric calls. Use the positive-part representation of `|x|³`. -/

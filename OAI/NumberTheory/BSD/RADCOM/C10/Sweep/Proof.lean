@@ -120,13 +120,5 @@ lemma eventually_rep {D : HMat J} (h : D.PosDef)
     (sub_le_self _ (smul_nonneg (div_nonneg (length_pos ..).le (by positivity))
       (HMat.diagId_nonneg _))) _
 
-/-- Sweep estimates for symmetric center volumes (zero background). -/
-theorem of_sky : Law (fun D => S.center 0 D) a where
-  eventually_step := eventually_step S
-  bill_zero := bill_zero S
-  bill_rep := fun h _ _ => bill_rep S h
-  volume_rep := volume_rep S
-  eventually_rep := fun h _ hr hd _ hε => eventually_rep S h hr hd hε
-
 end Sweep
 end OAI.NumberTheory.BSD.RADCOM.C10

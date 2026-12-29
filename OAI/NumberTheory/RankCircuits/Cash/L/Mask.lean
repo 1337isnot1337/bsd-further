@@ -149,19 +149,31 @@ theorem negD (x y : K) (d : Nat) (e : AddOK x y z) (h : D x d) : D y (swapD d) :
   split_ifs
   all_goals rfl
 
+/-- Transpose a list of sign patterns into one row of the solver's table.
+Bit i in each entry records whether pattern i permits that sign in this coordinate. -/
+def Row.ofCases {α : Type} (patterns : List α) (coord : α → Nat) : Row :=
+  let bits (sign : Nat) := patterns.foldr (fun c rest =>
+    2 * rest + ((coord c).testBit sign).toNat) 0
+  ⟨bits 0, bits 1, bits 2⟩
+
 namespace Product
 
-/-
-Sign product in 6 cases:
-left zero, right zero, ++, +-, -+, --.
--/
+/-- For a fixed nonzero sign s, a positive factor preserves s and a negative one flips it. -/
+def nonzeroSigns (s : Nat) : List (Nat × Nat × Nat) :=
+  [(s, signRow.p, s), (s, signRow.n, swapD s)]
 
-def left : Row := ⟨14, 50, 3⟩
-def right : Row := ⟨21, 41, 3⟩
-def out : Row := ⟨36, 24, 3⟩
+/-- Signs of x, y and x * y. A zero factor leaves the other sign unrestricted. -/
+def patterns : List (Nat × Nat × Nat) :=
+  let ⟨pos, neg, zeroMask⟩ := signRow
+  let any := pos ||| neg ||| zeroMask
+  [(zeroMask, any, zeroMask), (any, zeroMask, zeroMask)] ++ nonzeroSigns pos ++ nonzeroSigns neg
+
+def left : Row := Row.ofCases patterns (·.1)
+def right : Row := Row.ofCases patterns (·.2.1)
+def out : Row := Row.ofCases patterns (·.2.2)
 
 theorem sat (x y : K) : left.obs x &&& right.obs y &&& out.obs (x * y) ≠ 0 := by
-  simp only [Row.obs, mul_pos_iff, mul_neg_iff, left, right, out]
+  simp +ground only [Row.obs, mul_pos_iff, mul_neg_iff]
   grind only
 
 theorem conflict

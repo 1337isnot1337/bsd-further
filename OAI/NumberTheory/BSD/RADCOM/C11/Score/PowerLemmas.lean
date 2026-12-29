@@ -42,16 +42,12 @@ lemma measurable_unaryLabel_symm : Measurable (unaryLabel α).symm :=
   Measurable.of_eval (fun _ => measurable_id)
 
 lemma measurable_splitLabel (e : J ⊕ K ≃ I) : Measurable (splitLabel e α) :=
-  (Measurable.of_eval fun j => measurable_pi_apply (e (.inl j))).prodMk
-    (Measurable.of_eval fun k => measurable_pi_apply (e (.inr k)))
+  (MeasurableEquiv.sumPiEquivProdPi (fun _ : J ⊕ K => α)).measurable.comp
+    (Measurable.of_eval fun i => measurable_pi_apply (e i))
 
-lemma measurable_splitLabel_symm (e : J ⊕ K ≃ I) : Measurable (splitLabel e α).symm := by
-  refine Measurable.of_eval fun i => ?_
-  obtain ⟨j|k,rfl⟩ := e.surjective i
-  · simpa [Function.comp_def] using
-      (measurable_pi_apply j (X := fun _ => α)).comp (measurable_fst (β := K → α))
-  · simpa [Function.comp_def] using
-      (measurable_pi_apply k (X := fun _ => α)).comp (measurable_snd (α := J → α))
+lemma measurable_splitLabel_symm (e : J ⊕ K ≃ I) : Measurable (splitLabel e α).symm :=
+  (Measurable.of_eval fun i => measurable_pi_apply (e.symm i)).comp
+    (MeasurableEquiv.sumPiEquivProdPi (fun _ : J ⊕ K => α)).symm.measurable
 
 end C11.Word
 
@@ -136,22 +132,12 @@ lemma law_power (I : Type) [Fintype I] : (L.power I).law = Measure.pi (fun _ => 
 lemma proj_coord_power [DecidableEq I] (i : I) {E : Set α} (hE : MeasurableSet E) :
     ((L.power I).coord i).proj E =
       Finset.univ.ten (fun j => if j = i then L.proj E else X.id) := by
-  let F : I → Set α := Function.update (fun _ => univ) i E
-  have hF (j) : MeasurableSet (F j) := by
-    by_cases h : j = i
-    · simpa [F,h] using hE
-    · simp [F,h]
-  have eq : (fun x : I → α => x i) ⁻¹' E = univ.pi F := by
-    ext x
-    rw [mem_preimage, mem_univ_pi]
-    constructor
-    · intro h j
-      by_cases hj : j = i <;> simp [F,hj,h]
-    · intro h
-      simpa [F] using h i
-  rw [proj_coord _ hE, eq, proj_power L hF]
-  refine Finset.ten_congr' fun j _ => ?_
-  by_cases h : j = i <;> simp [F,h]
+  rw [proj_coord _ hE, ← univ_pi_update_univ (α := fun _ => α) i E, proj_power L]
+  · refine Finset.ten_congr' fun j _ => ?_
+    rw [Function.update_apply, apply_ite L.proj, proj_univ]
+  · intro j
+    rw [Function.update_apply]
+    split <;> simp [hE]
 
 lemma power_unique (I : Type) [Fintype I] [Unique I] :
     (L.power I).Same (L.map (fun x _ => x)) := by

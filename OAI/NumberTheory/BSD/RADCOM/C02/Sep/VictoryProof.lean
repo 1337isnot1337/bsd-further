@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
-public import OAI.NumberTheory.HeckeWeil.T.Volume
+public import OAI.NumberTheory.HeckeWeil.T.Volume.Sum
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Turn
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Cube
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic

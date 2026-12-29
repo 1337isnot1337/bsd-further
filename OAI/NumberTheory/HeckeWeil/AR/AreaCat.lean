@@ -36,33 +36,6 @@ def penalty (x y : X) (t : I) (z : X) :=
 def Sol (x y : X) (t : I) (a : X) : Prop := ∀ z, dist z a ^ 2 ≤ penalty x y t z
 def Has (x y : X) (t : I) : Prop := ∃ a, Sol x y t a
 
-/-- Upper bound on squared distance between solutions of two CN problems. -/
-def mixed (x y : X) (t : I) (u v : X) (s : I) :=
-  (1 - (s : ℝ)) * penalty x y t u + s * penalty x y t v - (1 - (s : ℝ)) * s * dist u v ^ 2
-
-lemma mixed_self (x y : X) (t : I) : mixed x y t x y t = 0 := by
-  unfold mixed penalty
-  rw [dist_self, dist_self, dist_comm y]; ring
-
-lemma mixed_sym (x y : X) (t : I) (u v : X) (s : I) :
-    mixed x y t u v s = mixed u v s x y t := by
-  unfold mixed penalty
-  rw [dist_comm u x, dist_comm u y, dist_comm v x, dist_comm v y]
-  ring
-
-lemma mixed_mono {x y x' y' : X} {t t' : I}
-    (h : penalty x y t ≤ penalty x' y' t') (u v : X) (s : I) :
-    mixed x y t u v s ≤ mixed x' y' t' u v s :=
-  sub_le_sub (add_le_add
-    (mul_le_mul_of_nonneg_left (h _) (sub_nonneg.mpr s.2.2))
-    (mul_le_mul_of_nonneg_left (h _) s.2.1)) le_rfl
-
-lemma mixed_half (x y u v : X) :
-    dist x u ≤ √(4 * mixed x y halfTime u v halfTime + dist x y ^ 2 + dist u v ^ 2) := by
-  apply Real.le_sqrt_of_sq_le
-  simp only [mixed, penalty, coe_halfTime, dist_comm x u]
-  linarith [sq_nonneg (dist u y), sq_nonneg (dist v x), sq_nonneg (dist v y)]
-
 lemma _root_.Filter.Tendsto.cn_penalty {ι : Type*} {l : Filter ι} {x y z : ι → X}
     {t : ι → I} {u v w : X} {s : I}
     (hx : Tendsto x l (𝓝 u)) (hy : Tendsto y l (𝓝 v)) (ht : Tendsto t l (𝓝 s))
@@ -77,10 +50,8 @@ lemma penalty_diag (x z : X) : penalty x x halfTime z = dist z x ^ 2 := by
 
 variable {x y : X} {t : I}
 
-/-- Produce a solution in the limit from approximate solutions of approximating
-problems. Indeed `mixed` on the approximate solutions (pairs with distance tending
-to zero) has asymptotic upper bound zero by comparison with `mixed` for the
-approximating problems. Thus Cauchy. -/
+/-- A pair with vanishing distance whose penalty is bounded by each approximating
+problem yields a solution of the limiting problem. -/
 lemma approx [CompleteSpace X] {u v p q : ℕ → X} {s : ℕ → I}
     (hu : Tendsto u atTop (𝓝 x)) (hv : Tendsto v atTop (𝓝 y)) (hs : Tendsto s atTop (𝓝 t))
     (he : Tendsto (fun n => dist (p n) (q n)) atTop (𝓝 0))
@@ -92,20 +63,28 @@ lemma approx [CompleteSpace X] {u v p q : ℕ → X} {s : ℕ → I}
     have i : Tendsto Prod.fst l atTop := tendsto_fst
     have j : Tendsto Prod.snd l atTop := tendsto_snd
     have r := (continuous_subtype_val.tendsto _).comp (hs.comp j)
-    have g : Tendsto (fun n : ℕ × ℕ => mixed (u n.1) (v n.1) (s n.1)
-        (u n.2) (v n.2) (s n.2)) l (𝓝 (mixed x y t x y t)) :=
+    have g :=
       (((r.const_sub 1).mul ((hu.comp i).cn_penalty (hv.comp i) (hs.comp i) (hu.comp j))).add
         (r.mul ((hu.comp i).cn_penalty (hv.comp i) (hs.comp i) (hv.comp j)))).sub
         (((r.const_sub 1).mul r).mul (((hu.dist hv).comp j).pow 2))
+    have diag : (1 - (t : ℝ)) * penalty x y t x + t * penalty x y t y -
+        (1 - (t : ℝ)) * t * dist x y ^ 2 = 0 := by
+      rw [penalty, penalty, dist_self, dist_self, dist_comm y x]
+      ring
+    rw [diag] at g
     have k := (((g.const_mul 4).add ((he.comp i).pow 2)).add ((he.comp j).pow 2)).sqrt
-    rw [mixed_self, mul_zero, zero_pow (by decide), zero_add, zero_add, Real.sqrt_zero] at k
-    refine squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) k
-    apply (mixed_half _ (q n.1) _ (q n.2)).trans
-    apply Real.sqrt_le_sqrt (add_le_add (add_le_add
-      (mul_le_mul_of_nonneg_left _ (by norm_num)) le_rfl) le_rfl)
-    apply (mixed_mono (h n.1) ..).trans
-    rw [mixed_sym, mixed_sym (u _)]
-    exact mixed_mono (h n.2) ..
+    simp only [mul_zero, zero_pow (by decide : 2 ≠ 0), zero_add, Real.sqrt_zero] at k
+    refine squeeze_zero (fun _ => dist_nonneg) (fun ⟨m, n⟩ => Real.le_sqrt_of_sq_le ?_) k
+    -- Average the first comparison at u n and v n, then use the second one at
+    -- p m and q m. The three other squared distances can only improve the bound.
+    have left := mul_le_mul_of_nonneg_left (h m (u n)) (unitInterval.one_minus_nonneg (s n))
+    have right := mul_le_mul_of_nonneg_left (h m (v n)) (unitInterval.nonneg (s n))
+    have a := h n (p m)
+    have b := h n (q m)
+    simp only [Function.comp_apply, penalty, coe_halfTime, dist_comm (u n) (p m),
+      dist_comm (v n) (p m), dist_comm (u n) (q m), dist_comm (v n) (q m)] at left right a b ⊢
+    linarith only [left, right, a, b, sq_nonneg (dist (p m) (q n)),
+      sq_nonneg (dist (q m) (p n)), sq_nonneg (dist (q m) (q n))]
   obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete hp
   refine ⟨a, fun z => ?_⟩
   rw [← penalty_diag]

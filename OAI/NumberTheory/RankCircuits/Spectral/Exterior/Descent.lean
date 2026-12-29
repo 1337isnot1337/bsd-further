@@ -9,42 +9,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Spectral.Exterior
 
-open EC Matrix Filter
-
-section Limit
-
-variable {I X : Type*}
-
-private theorem limfd
-    (L : (I → ℂ) →ₗ[ℂ] ℂ)
-    (V : Submodule ℂ (X → ℂ)) [FiniteDimensional ℂ V]
-    (f : I → X → ℂ) (h : ∀ i, f i ∈ V)
-    : (fun x => L (fun i => f i x)) ∈ V := by
-  let b := Module.finBasis ℂ V
-  let c j i := b.repr ⟨f i, h i⟩ j
-  have e (i) : (∑ j, c j i • b j) = ⟨f i, h i⟩ := b.sum_repr _
-  have e' x : (fun i => f i x) = ∑ j, ((b j).val x) • c j := by
-    funext i
-    have := congrArg (fun v : V => v.val x) (e i)
-    simpa [Submodule.coe_sum, Finset.sum_apply, mul_comm] using this.symm
-  convert (∑ j, L (c j) • b j).property using 1
-  funext x
-  rw [e' x]
-  simp [Finset.sum_apply, mul_comm]
-
-private theorem linlimit (l : Filter I) [l.NeBot]
-    : ∃ L : (I → ℂ) →ₗ[ℂ] ℂ, (∀ a, L (fun _ => a) = a) ∧ ∀ f g, f =ᶠ[l] g → L f = L g := by
-  let q : (I → ℂ) →ₗ[ℂ] Germ l ℂ := ⟨⟨fun f => f, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-  let i : ℂ →ₗ[ℂ] Germ l ℂ :=
-    q.comp (⟨⟨fun a _ => a, fun _ _ => rfl⟩, fun _ _ => rfl⟩ : ℂ →ₗ[ℂ] (I → ℂ))
-  have inj : Function.Injective i := by
-    intro a b h
-    change (((fun _ => a) : I → ℂ) : Germ l ℂ) = ↑((fun _ => b) : I → ℂ) at h
-    exact (Germ.coe_eq.mp h).exists.choose_spec
-  obtain ⟨L, e⟩ := i.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr inj)
-  exact ⟨L.comp q, fun a => DFunLike.congr_fun e a, fun _ _ h => congrArg L (Germ.coe_eq.mpr h)⟩
-
-end Limit
+open EC Matrix
 
 variable
   {ι : Type*} [Fintype ι] {T : Theta} {n : ℕ} {D E : Matrix ι ι ℤ} {z w : ι → Z} {f g : (ι → Z) → ℂ}
@@ -84,38 +49,29 @@ private theorem upgrade
       congr 1
       exact Finset.sum_congr rfl fun k _ => by rw [deck_comm sym b.2.property (per k), hf.2 b hb]
 
-private theorem lim_good
-    (hn : n ≠ 0)
-    (L : (Finset (Moves ι) → ℂ) →ₗ[ℂ] ℂ) (hL : ∀ u v, u =ᶠ[atTop] v → L u = L v)
-    {f : Finset (Moves ι) → (ι → Z) → ℂ} (hf : ∀ s, Good T n D z s (f s))
-    : Sec T D z (fun x => L (fun s => f s x)) := by
-  classical
-  refine Loose.strict ?_ hn ?_
-  · intro a x
-    refine Theta.Sec.congr
-      (Theta.mem_space.mp
-        (limfd L _ (fun s t => cut D (f s) a x ((n : ℤ) • t)) (fun s => (hf s).1 a x)))
-      ?_
-    intro t
-    simp only [cut]
-    rw [mul_comm (L _), ← smul_eq_mul, ← map_smul]
-    congr 1
-    funext s
-    exact mul_comm _ _
-  · intro a l hl
-    funext x
-    let m : Moves ι := ⟨a, l, hl⟩
-    have comm : deck D a l (fun x => L (fun s => f s x)) x = L (fun s => deck D a l (f s) x) := by
-      simp only [deck_apply, cut]
-      rw [mul_div_assoc, mul_comm (L _), ← smul_eq_mul, ← map_smul]
-      congr 1
-      funext s
-      simp only [Pi.smul_apply, smul_eq_mul]
-      ring
-    rw [comm]
-    refine hL _ _ ?_
-    filter_upwards [eventually_ge_atTop ({m} : Finset (Moves ι))] with s hs
-    exact congrFun ((hf s).2 m (hs (by simp))) x
+/-- For a fixed period the shifts also add in the integer vector.
+Symmetry makes the two cross terms equal, and the squared sign is one. -/
+private theorem deck_add_left (sym : D.IsSymm) {l} (hl : pr l = 0) (a b : ι → ℤ) :
+    deck D (a+b) l f = deck D a l (deck D b l f) := by
+  have cross : eps l ^ ((D *ᵥ b) ⬝ᵥ a) * eps l ^ ((D *ᵥ a) ⬝ᵥ b) = 1 := by
+    rw [swap a b D sym, ← mul_zpow, ← sq, eps_sq hl, _root_.one_zpow]
+  have t : tens (a+b) l = tens a l + tens b l := funext fun _ => add_smul ..
+  funext x
+  simp only [deck_apply, cut, t, add_assoc, mulVec_add, pair_add_left, pair_add_right,
+    pair_tens, phase.add_left, phase.zsmul_left, phase_self, _root_.one_zpow, mul_one,
+    add_dotProduct, dotProduct_add, zpow_add₀ (eps_ne _)]
+  rw [← mul_assoc (eps l ^ ((D *ᵥ b) ⬝ᵥ a)), cross, one_mul]
+  ring
+
+private def stabilizer {A X : Type*} [AddCommGroup A] (op : A → X → X) (x : X)
+    (zero : op 0 x = x) (add : ∀ a b, op (a+b) x = op a (op b x)) : AddSubgroup A where
+  carrier := {a | op a x = x}
+  zero_mem' := zero
+  add_mem' := fun {a b} ha hb => (add a b).trans ((congrArg (op a) hb).trans ha)
+  neg_mem' := fun {a} ha => by
+    have h := add (-a) a
+    rw [neg_add_cancel, zero, show op a x = x from ha] at h
+    exact h.symm
 
 theorem descent
     (hn : n ≠ 0) (sym : D.IsSymm)
@@ -139,13 +95,32 @@ theorem descent
         ← Finset.sum_add_distrib]
       simp_rw [ek, Finset.sum_const, Finset.card_range]
       rw [← Nat.cast_smul_eq_nsmul ℂ, inv_smul_smul₀ (Nat.cast_ne_zero.mpr hn)]
-  choose u v hu hv e using finite
-  obtain ⟨L, hconst, hL⟩ := linlimit (atTop : Filter (Finset (Moves ι)))
-  refine ⟨_, _, lim_good hn L hL hu, lim_good hn L hL hv, ?_⟩
-  funext x
-  rw [← hconst (h x)]
-  simp only [Pi.add_apply, Pi.mul_apply]
-  rw [← smul_eq_mul (s x), ← smul_eq_mul (t x), ← map_smul, ← map_smul, ← map_add]
-  exact congrArg L (funext fun S => congrFun (e S) x)
+  -- It suffices to average along the two lattice generators in each coordinate.
+  let u : pr.ker := ⟨Z.mk 1 0, by simpa using period 1 0⟩
+  let v : pr.ker := ⟨Z.mk 0 1, by simpa using period 0 1⟩
+  let e (i : ι) : ι → ℤ := Pi.single i 1
+  let S : Finset (Moves ι) := Finset.univ.image fun p : ι × Bool =>
+    (e p.1, if p.2 then u else v)
+  have strict {q} (hq : Good T n D z S q) : Sec T D z q := by
+    refine hq.1.strict hn fun a l hl => ?_
+    let V := stabilizer (fun b => ⇑(deck D b l)) q (by ext; simp [deck_apply, cut])
+      (deck_add_left sym hl)
+    change a ∈ V
+    rw [← Finset.univ_sum_single a]
+    refine V.sum_mem fun i _ => ?_
+    let P := stabilizer (fun r : pr.ker => ⇑(deck D (e i) r.val)) q (deck_zero _)
+      (fun r s => deck_add r.property s.property _)
+    have gen (b : Bool) : (if b then u else v) ∈ P :=
+      hq.2 _ (Finset.mem_image.mpr ⟨(i,b), Finset.mem_univ _, rfl⟩)
+    obtain ⟨j, k, eq⟩ := (pr_eq_zero_iff l).mp hl
+    have decomp : (⟨l, hl⟩ : pr.ker) = j • u + k • v := by
+      apply Subtype.ext
+      change l = j • Z.mk 1 0 + k • Z.mk 0 1
+      ext <;> simp [eq]
+    have hi : e i ∈ V := show (⟨l, hl⟩ : pr.ker) ∈ P from
+      decomp.symm ▸ P.add_mem (P.zsmul_mem (gen true) j) (P.zsmul_mem (gen false) k)
+    simpa only [e, ← Pi.single_smul', smul_eq_mul, mul_one] using V.zsmul_mem hi (a i)
+  obtain ⟨a, b, ha, hb, eq⟩ := finite S
+  exact ⟨a, b, strict ha, strict hb, eq⟩
 
 end OAI.NumberTheory.RankCircuits.Spectral.Exterior

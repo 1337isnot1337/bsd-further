@@ -51,10 +51,8 @@ lemma rel_base {I : D K} (hI : 0 ≤ I) :
   have hc : I.lat.comap f = P.toAddSubgroup := by
     ext y
     change (y : K) ∈ I.fi.val ↔ y ∈ P
-    rw [← h,FractionalIdeal.mem_coeIdeal]
-    refine ⟨?_, fun h ↦ ⟨y,h,rfl⟩⟩
-    rintro ⟨z,hz,e⟩
-    rwa [← Subtype.ext e]
+    rw [← h, FractionalIdeal.mem_coeIdeal]
+    simp [IsFractionRing.injective (𝓞 K) K |>.eq_iff]
   have hm : (0 : D K).lat = AddSubgroup.map f ⊤ := by
     ext x; simp only [lat_zero, AddSubgroup.mem_map, AddSubgroup.mem_top, true_and]; rfl
   rw [hm, ← AddSubgroup.relIndex_comap,hc,AddSubgroup.relIndex_top_right,
@@ -73,16 +71,13 @@ lemma scale (I : D K) (x : Kˣ) :
 
 lemma rel_add (J : D K) {I : D K} (h : 0 ≤ I) :
     ((lat (J+I)).relIndex J.lat : ℚ) = I.norm := by
-  obtain ⟨x,hx,-⟩ := hit (-J) ∅
-  rw [← AddSubgroup.relIndex_map_map_of_injective (f := AddMonoidHom.mulLeft (x : K))
-    _ _ (mul_right_injective₀ x.ne_zero), scale, scale, ← add_assoc]
-  set S := divisor (x : K) + J
-  have hs : 0 ≤ S := neg_le_iff_add_nonneg.mp hx
-  apply mul_right_cancel₀ S.norm_ne
-  conv => rhs; rw [mul_comm, ← norm_add]
-  rw [← rel_base hs,← Nat.cast_mul,
-    AddSubgroup.relIndex_mul_relIndex _ _ _ (lat_le.mpr (le_add_of_nonneg_right h))
-      (lat_le.mpr hs), rel_base (add_nonneg hs h)]
+  -- Translation by J preserves the quotient module up to isomorphism.
+  rw [← rel_base h]
+  exact congrArg (Nat.cast : ℕ → ℚ) (Nat.card_congr
+    (FractionalIdeal.quotientEquiv J.fi.val (J+I).fi.val (0 : D K).fi.val I.fi.val
+      (by rw [fi_add, fi_zero, Units.val_one, one_mul, Units.val_mul])
+      (fi_le.mpr (le_add_of_nonneg_right h)) (fi_le.mpr h)
+      I.fi.ne_zero J.fi.ne_zero).toEquiv)
 
 /-- Norm of effective divisors as natural number. -/
 def size (I : D K) := I.lat.relIndex (lat 0)
@@ -147,26 +142,17 @@ lemma sum_rep {A α : Type*} [AddCommMonoid A] [Fintype α] (h : 0 ≤ F) (f : K
     (fun i ↦ periodic _ (mem i) _ (J.rep_mem ..) (hg i))).symm
 
 def repEquiv (h : 0 ≤ F) : Fin F.size × lat (J + F) ≃ J.lat :=
-  Equiv.ofBijective
-    (fun p ↦ ⟨
-      J.rep h p.1 + p.2.val,
-      add_mem (J.rep_mem h _) (lat_le.mpr (le_add_of_nonneg_right h) p.2.prop)
-    ⟩)
-    (by
-      constructor
-      · rintro ⟨i, x⟩ ⟨j, y⟩ e
-        have e : J.rep h i + x.val = J.rep h j + y.val := congrArg Subtype.val e
-        have : i = j :=
-          J.rep_sep h (by
-            rw [show J.rep h i - J.rep h j = y.val - x.val by
-              rw [sub_eq_sub_iff_add_eq_add, e, add_comm]]
-            exact sub_mem y.prop x.prop)
-        subst j
-        have := Subtype.ext (add_left_cancel e)
-        rw [this]
-      · intro x
-        obtain ⟨i, hi⟩ := J.rep_cover h x.prop
-        exact ⟨(i, ⟨_, hi⟩), Subtype.ext (add_sub_cancel ..)⟩)
+  let H := (lat (J + F)).addSubgroupOf J.lat
+  let e : lat (J + F) ≃ H :=
+    (AddSubgroup.addSubgroupOfEquivOfLe (lat_le.mpr (le_add_of_nonneg_right h))).symm.toEquiv
+  -- The fiber over q is the translate of H by its chosen representative.
+  let fiber (q : J.lat ⧸ H) : H ≃ {x : J.lat // (x : J.lat ⧸ H) = q} :=
+    (Equiv.addLeft q.out).subtypeEquiv fun x ↦ by
+      change x ∈ H ↔ (↑(q.out + x) : J.lat ⧸ H) = q
+      rw [QuotientAddGroup.mk_add, QuotientAddGroup.out_eq', add_eq_left,
+        QuotientAddGroup.eq_zero_iff]
+  ((J.cellEq h).prodCongr e).trans ((Equiv.sigmaEquivProd _ _).symm.trans
+    ((Equiv.sigmaCongrRight fiber).trans (Equiv.sigmaFiberEquiv QuotientAddGroup.mk)))
 
 lemma repEquiv_val (h : 0 ≤ F) (i : Fin F.size) (x : lat (J+F)) :
     (J.repEquiv h (i,x)).val = J.rep h i + x.val := rfl
