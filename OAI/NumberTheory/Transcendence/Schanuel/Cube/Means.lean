@@ -96,31 +96,49 @@ private def jump (R b x u : ℕ) := if u = 0 then min b (R - x) else if x = 0 th
 private def move (f : Mesh ι X) (R b : ℕ) (k : (ι → ℕ) × ℕ) (i : ι) :=
   shifts f k.1 (jump R b (k.1 i) k.2) i
 
+/-- The jump sends a uniform pair to a uniform position in {1, …, R}. -/
+private lemma jump_expect (hb : 0 < b) (hR : b ≤ R) (G : ℕ → ℝ) :
+    (𝔼 x ∈ range R, 𝔼 u ∈ range b, G (x + jump R b x u)) =
+      𝔼 x ∈ range R, G (x + 1) := by
+  simp only [expect_eq_sum_div_card, card_range, ← sum_div]
+  congr 1
+  rw [div_eq_iff (by positivity)]
+  obtain ⟨d, rfl : b = d + 1⟩ := Nat.exists_eq_succ_of_ne_zero hb.ne'
+  obtain ⟨n, hn : R = n + (d + 1)⟩ := Nat.exists_eq_add_of_le' hR
+  -- The shared jump visits d + 1 through R - 1 once, then R exactly b times.
+  have shared : (∑ x ∈ range R, G (x + min (d + 1) (R - x))) =
+      (∑ x ∈ range n, G (d + x + 1)) + ↑(d + 1 : ℕ) * G R := by
+    rw [hn, sum_range_add]
+    congr 1
+    · refine sum_congr rfl fun x hx => ?_
+      have := mem_range.mp hx
+      congr 1
+      omega
+    · refine (sum_congr rfl (g := fun _ => G (n + (d + 1))) ?_).trans (by simp)
+      intro x hx
+      have := mem_range.mp hx
+      congr 1
+      omega
+  -- The other d branches leave positive positions fixed. At zero they
+  -- supply precisely the missing positions 1 through d.
+  simp only [sum_range_succ' _ d, jump, Nat.add_one_ne_zero, ↓reduceIte]
+  rw [sum_add_distrib, shared, show R = d + n + 1 by omega,
+    sum_range_succ' _ (d + n), sum_range_succ (fun x => G (x + 1))]
+  simp only [Nat.add_one_ne_zero, ↓reduceIte, add_zero, zero_add, sum_const,
+    card_range, nsmul_eq_mul, ← mul_sum]
+  rw [sum_range_add (fun x => G (x + 1)) d n]
+  push_cast
+  ring
+
 private lemma carry_uniform (hb : 0 < b) (hR : b ≤ R) (i : ι) (G : (ι → ℕ) → ℝ) :
     (𝔼 k ∈ grid ι R ×ˢ range b, G (k.1 + step i (jump R b (k.1 i) k.2))) =
       𝔼 y ∈ grid ι R, G (y + step i 1) := by
-  -- Reset just this coordinate. The permutation now acts on a rectangle of integers.
+  -- Reset just this coordinate and apply the one-dimensional count.
   rw [expect_product, expect_reset (hb.trans_le hR) _ i]
   conv_rhs => rw [expect_reset (hb.trans_le hR) _ i]
   refine expect_congr rfl fun y _ => ?_
-  have e (a n : ℕ) : update y i a + step i n = update y i (a+n) := by
-    ext j; by_cases h : j = i <;> simp [step, h]
-  simp only [update_self, e]
-  rw [← expect_product']
-  let p (k : ℕ × ℕ) := (k.1 + jump R b k.1 k.2 - 1,
-    if k.2 = 0 then k.1 + b - R else if k.1 = 0 then 0 else k.2)
-  let q (k : ℕ × ℕ) :=
-    (if k.2 = 0 then k.1 + 1 - b else if k.1 + 1 = R then R + k.2 - b else k.1 + 1,
-     if k.2 = 0 then (if k.1 + 1 < b then k.1 + 1 else 0) else if k.1 + 1 = R then 0 else k.2)
-  refine Eq.trans (b := 𝔼 k ∈ range R ×ˢ range b, G (update y i (k.1+1))) ?_
-    (by simp [expect_product, expect_const (nonempty_range_iff.mpr hb.ne')])
-  apply expect_nbij' p q
-  all_goals
-    rintro ⟨x,u⟩ h
-    simp only [mem_product, mem_range, p, q, jump, Nat.min_def, Prod.mk.injEq] at h ⊢
-    first | constructor | apply congrArg (fun a => G (update y i a))
-  all_goals split_ifs <;> try dsimp only at *
-  all_goals omega
+  simp only [update_self, update_add_step]
+  exact jump_expect hb hR (fun a => G (update y i a))
 
 private lemma carry_dist (hb : 0 < b) (hR : b ≤ R) {M : ℝ} (hM : 0 ≤ M)
     (f : Mesh ι X) (i : ι)
@@ -128,35 +146,39 @@ private lemma carry_dist (hb : 0 < b) (hR : b ≤ R) {M : ℝ} (hM : 0 ≤ M)
     (𝔼 k ∈ grid ι R ×ˢ range b,
       dist (move f R b k i) (shifts f k.1 (if k.2 = 0 then b else 0) i)) ≤
       3 * M / R := by
+  -- Only the starting face and the final face can contribute. Each has mass 1/R.
   let charge (x u : ℕ) := (if x = 0 then M else 0) +
-    if u = 0 then (if R ≤ x + b then 2 * M else 0) else 0
+    if x + jump R b x u = R then 2 * M else 0
   refine (expect_le_expect (g := fun k : (ι → ℕ) × ℕ => charge (k.1 i) k.2) ?_).trans ?_
-  · rintro ⟨y,u⟩ h
+  · rintro ⟨y, u⟩ h
     obtain ⟨hy, hu⟩ := mem_product.mp h
-    have z : 0 ≤ (if y i = 0 then M else 0) := by split <;> positivity
     simp only [move, charge, jump]
     by_cases h : u = 0
-    · by_cases k : R ≤ y i + b
-      · simp only [h, k, ↓reduceIte]
-        have d := dist_triangle (shifts f y (min b (R-y i)) i) (f y) (shifts f y b i)
-        rw [dist_comm _ (f y)] at d
-        unfold shifts at d ⊢
-        linarith only [d, stepBound y hy _ (min_le_left b (R-y i)), stepBound y hy b le_rfl, z]
-      · simp [h, k, min_eq_left (show b ≤ R-y i by omega), z]
-    · by_cases k : y i = 0
-      · simpa [h, k, shifts, dist_comm, show step i 0 = 0 by ext; simp [step]] using
-          stepBound y hy u (mem_range.mp hu).le
+    · simp only [h, ↓reduceIte]
+      by_cases k : b ≤ R - y i
+      · rw [min_eq_left k, dist_self]
+        positivity
+      have := mem_grid.mp hy i
+      rw [min_eq_right (le_of_not_ge k), Nat.add_sub_of_le this.le, ite_eq_left rfl]
+      refine (dist_triangle _ (f y) _).trans ?_
+      rw [dist_comm _ (f y), two_mul]
+      exact le_add_of_nonneg_of_le (by positivity)
+        (add_le_add (stepBound y hy _ (le_of_not_ge k)) (stepBound y hy b le_rfl))
+    · refine le_add_of_le_of_nonneg ?_ (by positivity)
+      by_cases k : y i = 0
+      · have hz : step i 0 = 0 := by
+          ext j
+          simp [step]
+        simpa [h, k, shifts, dist_comm, hz] using stepBound y hy u (mem_range.mp hu).le
       · simp [h, k]
   have nn := hb.trans_le hR
   rw [expect_product, expect_reset nn _ i]
   refine expect_le (grid_nonempty nn) fun y _ => ?_
-  have he : (range R).filter (fun a => R ≤ a + b) = Ico (R - b) R := by ext; simp; omega
-  simp only [update_self, charge, expect_eq_sum_div_card, card_range, sum_add_distrib,
-    sum_const, nsmul_eq_mul, sum_ite_eq', ite_eq_left (mem_range.mpr hb), div_eq_mul_inv]
-  rw [← sum_mul, sum_add_distrib, ← mul_sum, sum_ite_eq',
-    ite_eq_left (mem_range.mpr nn), ← sum_filter, he, sum_const, Nat.card_Ico,
-    Nat.sub_sub_self hR, nsmul_eq_mul]
-  exact le_of_eq (by field_simp; ring)
+  simp only [update_self, charge, expect_add_distrib, expect_const (nonempty_range_iff.mpr hb.ne')]
+  rw [jump_expect hb hR (fun a => if a = R then 2 * M else 0)]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero nn.ne'
+  simp [expect_eq_sum_div_card, sum_ite_eq']
+  exact le_of_eq (by ring)
 
 /-- A coarse joint cost bound becomes a one-step bound after replacing
 each site by a mean over a box of translates. Couple the means so that
