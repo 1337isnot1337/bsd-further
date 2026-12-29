@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Data.Nat.Order.Lemmas
-public import OAI.NumberTheory.RankCircuits.XL.Silk.Vest
+public import OAI.NumberTheory.RankCircuits.XL.Silk.Cuts
+public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
 
 @[expose] public section
 noncomputable section
@@ -124,18 +125,27 @@ private lemma takes (hv : v ∈ V)
   have e : v (x+y) = v x := by cash only [w]
   rwa [map_mul,map_pow,e, ← map_pow, ← map_mul]
 
+private lemma add_integral (hf : f ∈ K) (hx : x ∈ K) (hy : y ∈ K)
+    (a : f * x ^ n ∈ R) (b : f * y ^ n ∈ R) : f * (x + y) ^ n ∈ R := by
+  refine c.mem.mpr ⟨by silk [c.safe], fun v hv => ?_⟩
+  have : Mist.Ultra v := ⟨c.ultra _ hv⟩
+  by_cases h : v (x + y) ≤ v x
+  · cash only [pow_le_pow_left₀ (v.nonneg _) h n, c.bound hv a]
+  have w : v (x + y) ≤ v y := by cash only [h]
+  cash only [pow_le_pow_left₀ (v.nonneg _) w n, c.bound hv b]
+
 /-- Uncovered zeros of f carry no poles singly supported there. -/
 lemma sweep (h : Noeth R R) (hn : 0 < n)
     (r : CutRoot V K n f) (hf : f ∈ R) :
-    ∃ y ∈ vest K R n f, ∀ a ∈ K,
+    ∃ y ∈ K, f * y ^ n ∈ R ∧ ∀ a ∈ K,
       (∀ v ∈ poles V a, v f < 1 ∧ v (f * y ^ n) < 1) → a ∈ R := by
-  let J := vest K R n f
-  have mem (x : F) : x ∈ J ↔ x ∈ K ∧ f * x ^ n ∈ R := c.mem_vest hn r.mem
+  let J := {x : F | x ∈ K ∧ f * x ^ n ∈ R}
+  have : Nonempty J := ⟨⟨0, zero_mem K, by simp [zero_pow hn.ne']⟩⟩
   let U := {v | v ∈ V ∧ v f < 1}
-  obtain ⟨⟨y,hy⟩,max⟩ := c.maximize_units h
+  obtain ⟨⟨y, yk, hy⟩, max⟩ := c.maximize_units h
     (fun x : J => f * (x : F) ^ n)
-    (fun x => ((mem _).mp x.prop).2) (show U ⊆ V from fun _ w => w.1)
-  refine ⟨y,hy,fun a ha miss => ?_⟩
+    (fun x => x.property.2) (show U ⊆ V from fun _ w => w.1)
+  refine ⟨y, yk, hy, fun a ha miss => ?_⟩
   by_contra g
   obtain ⟨z,hz,sub,v,hv,big,restore⟩ := c.isolated ha g
   obtain ⟨b,hb,w⟩ := r.root v hv
@@ -148,8 +158,8 @@ lemma sweep (h : Noeth R R) (hn : 0 < n)
   have power (u : AbsoluteValue F ℝ) (b : u x ≤ 1) : u (x ^ n) ≤ 1 := by
     rw [map_pow]
     exact pow_le_one₀ (u.nonneg _) b
-  have xj : x ∈ J := by
-    refine (mem _).mpr ⟨xk,restore _ (by silk only [c.safe,r.mem,xk]) ?_ ux.le⟩
+  have xj : f * x ^ n ∈ R := by
+    refine restore _ (by silk only [c.safe, r.mem, xk]) ?_ ux.le
     rintro u ⟨hu,l⟩
     refine s ⟨hu, lt_of_not_ge fun b => ?_⟩
     cash only [l,c.bound hu hf,power u b]
@@ -159,21 +169,11 @@ lemma sweep (h : Noeth R R) (hn : 0 < n)
       (miss u (sub (s ⟨hu.1,l⟩))).2.ne prev
     exact c.takes hu.1 prev (by cash only [hu.2,power u b])
   obtain ⟨hvf,lt⟩ := miss v (sub ⟨hv,big⟩)
-  refine lt.ne (max ⟨y+x,add_mem hy xj⟩ gain v ⟨hv,hvf⟩ ?_)
+  have sum : y + x ∈ J := ⟨add_mem yk xk, c.add_integral r.mem yk xk hy xj⟩
+  refine lt.ne (max ⟨y + x, sum⟩ gain v ⟨hv, hvf⟩ ?_)
   change v (f * (y+x) ^ n) = 1
   rw [add_comm]
   exact c.takes hv ux lt
-
-/-- One test fraction controls cancellation of f. -/
-lemma probe (h : Noeth R R) (hn : 0 < n)
-    (r : CutRoot V K n f) (hf : f ∈ R) :
-    ∃ y ∈ vest K R n f, ∀ a ∈ R, a * y ∈ R → a ^ n / f ∈ R := by
-  obtain ⟨y,hy,detect⟩ := c.sweep h hn r hf
-  refine ⟨y,hy,fun a ha g => detect _ (by silk [c.safe,c.le]) ?_⟩
-  rintro v ⟨hv,p⟩
-  have w := c.bound hv (c.box.pow_mem g n)
-  rw [mul_pow] at w
-  constructor <;> cash only [p,w,c.bound hv (c.box.pow_mem ha n)]
 
 end Cuts
 
