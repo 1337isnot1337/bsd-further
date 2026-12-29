@@ -94,43 +94,6 @@ lemma slope_bdd {m} (h : Chord P Q m) (hp : v.Bdd P.x) (hq : v.Bdd Q.x)
     (ha : v.Bdd (P+Q).x) : v.Bdd m :=
   v.quadratic c.a₁.bdd (((c.a₂.bdd.add hp).add hq).add ha) (by rw [h.x_add]; ring)
 
-omit c in
-private lemma mul_forces_small {m x : F} (hm : ¬v.Bdd m) (hx : v.Bdd (m*x)) :
-    v.Res x 0 := by
-  have h := (v.huge_inv hm).small_mul hx
-  rwa [inv_mul_cancel_left₀ (v.huge_ne hm)] at h
-
-/-- Non-disk points differing by a disk point reduce to the same
-(possibly singular) point. -/
-lemma wet_close {a b} (hp : v.Wet P a b) (hq : ¬v.Disk Q)
-    (hd : v.Disk (P-Q)) : v.Wet Q a b := by
-  by_cases he : P = Q
-  · exact he ▸ hp
-  rw [sub_eq_add_neg] at hd
-  obtain ⟨hq, hx⟩ := not_disk.mp hq
-  have hx' : v.Bdd (-Q).x := by rwa [x_neg]
-  obtain ⟨m,h⟩ := exists_chord hp.ne (neg_ne_zero.mpr hq)
-    (by rw [← sub_eq_add_neg]; exact sub_ne_zero.mpr he)
-  have hm : ¬v.Bdd m := by
-    intro hm
-    apply hd h.ne
-    rw [h.x_add]
-    exact ((((hm.pow 2).add (c.a₁.bdd.mul hm)).sub c.a₂.bdd).sub hp.x.bdd).sub hx'
-  refine ⟨hq,?_,?_⟩
-  · have hh : v.Res (P.x-(-Q).x) 0 :=
-      mul_forces_small hm (by rw [h.through]; exact hp.y.bdd.sub (c.y_bdd hx'))
-    simpa using hp.x.sub hh
-  · have hh : v.Res (P.y-Q.y) 0 := by
-      refine mul_forces_small hm ?_
-      have ee : P.y-Q.y = (-Q).y + P.y + E.a₁*(-Q).x + E.a₃ := by
-        rw [y_neg hq, x_neg]; ring
-      rw [ee, h.symm.cross]
-      have hx := hp.x.bdd
-      have hy := hp.y.bdd
-      have h1 := c.a₁.bdd; have h2 := c.a₂.bdd; have h4 := c.a₄.bdd
-      lagoon_bdd
-    simpa using hp.y.sub hh
-
 lemma dx_bdd (hx : v.Bdd P.x) : v.Bdd P.dx :=
   ((((v.bdd_ofNat 3).mul (hx.pow 2)).add (((v.bdd_ofNat 2).mul c.a₂.bdd).mul hx)).add
     c.a₄.bdd).sub (c.a₁.bdd.mul (c.y_bdd hx))
@@ -138,43 +101,72 @@ lemma dx_bdd (hx : v.Bdd P.x) : v.Bdd P.dx :=
 lemma dy_bdd (hx : v.Bdd P.x) : v.Bdd P.dy :=
   (((v.bdd_ofNat 2).mul (c.y_bdd hx)).add (c.a₁.bdd.mul hx)).add c.a₃.bdd
 
-lemma away_add (hp : ¬v.Disk P) (hq : v.Disk Q) : ¬v.Disk (P+Q) := by
+/-- Adding a disk point preserves the affine reduction, even at a singular residue. -/
+lemma wet_add_disk {a b} (hp : v.Wet P a b) (hq : v.Disk Q) : v.Wet (P + Q) a b := by
   by_cases hz : Q = 0
   · rwa [hz, add_zero]
-  have ha : P + Q ≠ 0 := fun he => hp ((add_eq_zero_iff_eq_neg.mp he).symm ▸ hq.neg)
+  have ha : P + Q ≠ 0 := fun he => hp.not_disk ((add_eq_zero_iff_eq_neg.mp he).symm ▸ hq.neg)
+  obtain ⟨m, h⟩ := exists_chord hp.ne hz ha
 
   -- Normalize the slope m by t = 1/(P.x-Q.x).
-  obtain ⟨hp,hx⟩ := not_disk.mp hp
-  obtain ⟨m,h⟩ := exists_chord hp hz ha
-  let t := (P.x-Q.x)⁻¹
-  have hr : ¬v.Bdd (P.x-Q.x) :=
+  let t := (P.x - Q.x)⁻¹
+  have hx := hp.x.bdd
+  have hr : ¬v.Bdd (P.x - Q.x) :=
     fun hb => hq hz (by simpa using hx.sub hb)
-  have ht : v.Bdd t := (v.huge_inv hr).bdd
-  have tr : t*(P.x-Q.x) = 1 := inv_mul_cancel₀ (v.huge_ne hr)
-  have ez : (P+Q).x = P.x-P.dx*t + (m*t)*P.dy := by
-    linear_combination -t*h.derivative + (P.x-(P+Q).x)*tr
-  have hd := c.dx_bdd hx; have he := c.dy_bdd hx
-  have hm : v.Bdd (m*t) := by
-    have h1 := c.a₁.bdd; have h2 := c.a₂.bdd
-    apply v.quadratic (x := (E.a₁-P.dy*t)*t)
-      (y := ((E.a₂+3*P.x-P.dx*t)*t-1)*t) (by lagoon_bdd) (by lagoon_bdd)
-    linear_combination t^2 * (ez - h.x_add) - t * tr
-  exact not_disk.mpr ⟨ha, by rw [ez]; lagoon_bdd⟩
+  have ht : v.Res t 0 := v.huge_inv hr
+  have tr : t * (P.x - Q.x) = 1 := inv_mul_cancel₀ (v.huge_ne hr)
+  have hdx := c.dx_bdd hx
+  have hdy := c.dy_bdd hx
+  have ez : (P + Q).x = P.x - P.dx * t + (m * t) * P.dy := by
+    linear_combination -t * h.derivative + (P.x - (P + Q).x) * tr
+
+  -- Equating the two formulas for the sum's x-coordinate gives a
+  -- monic quadratic in m * t that reduces to u² = 0.
+  have hm : v.Res (m * t) 0 := by
+    have hlin : v.Res ((E.a₁ - P.dy * t) * t) 0 :=
+      (c.a₁.bdd.sub (hdy.mul ht.bdd)).mul_small ht
+    have hrhs : v.Res (((E.a₂ + 3 * P.x - P.dx * t) * t - 1) * t) 0 := by
+      have hb := (c.a₂.bdd.add ((v.bdd_ofNat 3).mul hx)).sub (hdx.mul ht.bdd)
+      exact ((hb.mul ht.bdd).sub v.bdd_one).mul_small ht
+    apply v.small_quadratic hlin hrhs
+    linear_combination t ^ 2 * (ez - h.x_add) - t * tr
+  have hsum : v.Res (P + Q).x a := by
+    rw [ez]
+    simpa using (hp.x.sub (hdx.mul_small ht)).add (hm.small_mul hdy)
+  refine ⟨ha, hsum, ?_⟩
+
+  -- Eliminate m² from the y-coordinate using the chord's x-coordinate formula.
+  have ey : (P + Q).y = P.y + P.dx * (m * t + E.a₁ * t) -
+      ((P + Q).x + E.a₂ + 2 * P.x) * t * P.dy := by
+    have dy_eq : P.dy = 2 * P.y + E.a₁ * P.x + E.a₃ := rfl
+    linear_combination h.y_add - (m + E.a₁) * ez + P.dy * (t * h.x_add + tr) + dy_eq
+  rw [ey]
+  have hs := (hsum.bdd.add c.a₂.bdd).add ((v.bdd_ofNat 2).mul hx)
+  have hu : v.Res (m * t + E.a₁ * t) 0 := by
+    simpa using hm.add (c.a₁.bdd.mul_small ht)
+  simpa using (hp.y.add (hdx.mul_small hu)).sub ((hs.mul_small ht).small_mul hdy)
+
+/-- Points differing by a disk point have the same affine reduction
+whenever the first has one. -/
+lemma wet_close {a b} (hp : v.Wet P a b) (hd : v.Disk (P - Q)) : v.Wet Q a b := by
+  simpa only [neg_sub, add_sub_cancel] using c.wet_add_disk hp hd.neg
+
+lemma away_add (hp : ¬v.Disk P) (hq : v.Disk Q) : ¬v.Disk (P+Q) := by
+  obtain ⟨_, _, h⟩ := c.exists_wet hp
+  exact (c.wet_add_disk h hq).not_disk
 
 lemma disk_add (hp : v.Disk P) (hq : v.Disk Q) : v.Disk (P+Q) := by
   by_contra ha
   apply c.away_add ha hq.neg
   simpa using hp
 
-lemma wet_add_disk {a b} (hp : v.Wet P a b) (hq : v.Disk Q) : v.Wet (P+Q) a b :=
-  c.wet_close hp (c.away_add hp.not_disk hq) (by simpa using hq.neg)
-
 lemma slope_res {m m'} (hp : P' ≠ 0) (hq : Q' ≠ 0)
     (hP : v.Wet P P'.x P'.y) (hQ : v.Wet Q Q'.x Q'.y)
     (h : Chord P Q m) (hm : v.Res m m') : Chord P' Q' m' := by
-  cases c; cases hP; cases hQ
-  exact ⟨hp,hq,v.transfer h.through (by lagoon_res) (by lagoon_res),
-    v.transfer h.cross (by lagoon_res) (by lagoon_res)⟩
+  refine ⟨hp, hq, v.transfer h.through ?_ ?_, v.transfer h.cross ?_ ?_⟩
+  all_goals
+    apply_rules [Res.mul, Res.add, Res.sub, Res.pow, hP.x, hP.y, hQ.x, hQ.y,
+      c.a₁, c.a₂, c.a₃, c.a₄]
 
 lemma spec_add (hp : v.Spec P P') (hq : v.Spec Q Q') : v.Spec (P+Q) (P'+Q') := by
   rcases hp with ⟨rfl,hP⟩ | ⟨hp,hP⟩ <;> rcases hq with ⟨rfl,hQ⟩ | ⟨hq,hQ⟩
@@ -184,15 +176,18 @@ lemma spec_add (hp : v.Spec P P') (hq : v.Spec Q Q') : v.Spec (P+Q) (P'+Q') := b
   · by_cases hd : v.Disk (P+Q)
     · refine .inl ⟨add_eq_zero_iff_eq_neg.mpr ?_,hd⟩
       have h : v.Spec (-Q) P' :=
-        .inr ⟨hp,c.wet_close hP (disk_neg.not.mpr hQ.not_disk) (by simpa using hd)⟩
+        .inr ⟨hp,c.wet_close hP (by simpa using hd)⟩
       exact h.unique (c.spec_neg (.inr ⟨hq,hQ⟩))
     · obtain ⟨ha,hb⟩ := not_disk.mp hd
       obtain ⟨m,h⟩ := exists_chord hP.ne hQ.ne ha
       obtain ⟨m',hm⟩ := c.slope_bdd h hP.x.bdd hQ.x.bdd hb
       have h' := c.slope_res hp hq hP hQ h hm
-      cases c; cases hP; cases hQ
-      have hx : v.Res (P+Q).x (P'+Q').x := by rw [h.x_add, h'.x_add]; lagoon_res
-      exact .inr ⟨h'.ne,ha,hx,by rw [h.y_add, h'.y_add]; lagoon_res⟩
+      have hx : v.Res (P + Q).x (P' + Q').x := by
+        rw [h.x_add, h'.x_add]
+        apply_rules [Res.sub, Res.add, Res.pow, Res.mul, hP.x, hQ.x, c.a₁, c.a₂]
+      refine .inr ⟨h'.ne, ha, hx, ?_⟩
+      rw [h.y_add, h'.y_add]
+      apply_rules [Res.sub, Res.neg, Res.add, Res.mul, hP.x, hP.y, c.a₁, c.a₃]
 
 lemma spec_sub (hp : v.Spec P P') (hq : v.Spec Q Q') : v.Spec (P-Q) (P'-Q') := by
   rw [sub_eq_add_neg, sub_eq_add_neg]
