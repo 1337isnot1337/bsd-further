@@ -148,6 +148,13 @@ theorem rung_le (hf : Ladder X f) (h : f a = X) : rung X a ≤ f := by
 theorem full_of_le (hf : Ladder X f) (h : g ≤ f) (h' : g a = X) : f a = X :=
   (hf.le a).antisymm (h' ▸ h a)
 
+theorem pair [PartialOrder β] [OrderBot β] {Y : β} {g : ℝ → β}
+    (hf : Ladder X f) (hg : Ladder Y g) : Ladder (X, Y) (fun t => (f t, g t)) where
+  step := hf.step.pair hg.step
+  anti := fun _ _ h => ⟨hf.anti h, hg.anti h⟩
+  full := (hf.full.and hg.full).mono fun _ h => Prod.ext h.1 h.2
+  nil := (hf.nil.and hg.nil).mono fun _ h => Prod.ext h.1 h.2
+
 end Ladder
 
 theorem ladder_rung (X : α) (a) : Ladder X (rung X a) where
@@ -171,15 +178,8 @@ end Order
 section Sup
 variable [SemilatticeSup α] [OrderBot α] {X Y : α} {f g : ℝ → α}
 
-theorem Ladder.sup (hf : Ladder X f) (hg : Ladder Y g) : Ladder (X ⊔ Y) (fun t => f t ⊔ g t) where
-  step := hf.step.sup hg.step
-  anti := fun _ _ h => sup_le_sup (hf.anti h) (hg.anti h)
-  full := by
-    filter_upwards [hf.full,hg.full] with _ hx hy
-    rw [hx, hy]
-  nil := by
-    filter_upwards [hf.nil,hg.nil] with _ hx hy
-    rw [hx, hy, sup_idem]
+theorem Ladder.sup (hf : Ladder X f) (hg : Ladder Y g) : Ladder (X ⊔ Y) (fun t => f t ⊔ g t) :=
+  (hf.pair hg).map (fun p => p.1 ⊔ p.2) (fun _ _ h _ => sup_le_sup h.1 h.2) rfl (sup_idem _)
 
 theorem ladder_sup {s : Finset ι} {X : ι → α} {f : ι → ℝ → α} (hf : ∀ i ∈ s, Ladder (X i) (f i))
     : Ladder (s.sup X) (fun t => s.sup fun i => f i t) := by
