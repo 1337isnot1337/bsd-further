@@ -106,25 +106,16 @@ lemma isClosed_carrier (D : Tits X) : IsClosed (carrier D) := by
 
 open scoped unitInterval
 
-/-- For all sufficiently large s, take all later times t ≥ s. -/
-private def tail : Filter (ℝ × ℝ) :=
-  atTop.bind fun s => (𝓟 (Set.Ici s)).map (Prod.mk s)
-
-private lemma event_tail {P : ℝ × ℝ → Prop} :
-    (∀ᶠ r in tail, P r) ↔ (∀ᶠ s in atTop, ∀ t ≥ s, P (s, t)) := Iff.rfl
-
-private lemma fst_tail : Tendsto Prod.fst tail atTop := fun _ h =>
-  event_tail.mpr (Eventually.mono h fun _ hs _ _ => hs)
-
-private lemma snd_tail : Tendsto Prod.snd tail atTop :=
-  tendsto_atTop_mono' _ (event_tail.mpr (.of_forall fun _ _ h => h)) fst_tail
-
-private lemma good_iff :
-    Good D p ↔ Tendsto (fun r : ℝ × ℝ => dist (flow D (p r.1) (r.2 - r.1)) (p r.2))
-      tail (𝓝 0) := by
+/-- The flow error vanishes along any two time functions with the first
+tending to infinity and the second eventually at least as large. -/
+lemma Good.flow_error (hp : Good D p) {ι : Type*} [Preorder ι] {s t : ι → ℝ}
+    (hs : Tendsto s atTop atTop) (hst : s ≤ᶠ[atTop] t) :
+    Tendsto (fun u => dist (flow D (p (s u)) (t u - s u)) (p (t u))) atTop (𝓝 0) := by
   rw [Metric.tendsto_nhds]
-  simp only [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg, event_tail]
-  rfl
+  intro ε hε
+  filter_upwards [hs.eventually (hp _ hε), hst] with u hu h
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg]
+  exact hu _ h
 
 /-- Closure principle: a Lipschitz binary operation whose flow compatibility
 error is controlled by the distance contraction slack preserves good paths.
@@ -138,21 +129,33 @@ lemma Good.combo (hp : Good D p) (hq : Good D q)
   obtain ⟨a, ha⟩ := hp.near.lim
   obtain ⟨b, hb⟩ := hq.near.lim
   have hd := tendsto_final_dist hp hq (ha.dist hb)
-  let g (r : ℝ × ℝ) x := flow D x (r.2 - r.1)
-  have err := (good_iff.mp hp).add (good_iff.mp hq)
+  -- Let both times tend to infinity, keeping the second at least the first.
+  let t (r : ℝ × ℝ) := max r.1 r.2
+  have hs : Tendsto (Prod.fst : ℝ × ℝ → ℝ) atTop atTop := by
+    rw [← prod_atTop_atTop_eq]
+    exact tendsto_fst
+  have later : Prod.fst ≤ᶠ[atTop] t := .of_forall fun _ => le_max_left ..
+  have ht := tendsto_atTop_mono' _ later hs
+  let g (r : ℝ × ℝ) x := flow D x (t r - r.1)
+  have err := (hp.flow_error hs later).add (hq.flow_error hs later)
   rw [zero_add] at err
   -- Moving both endpoints by vanishing errors preserves the limiting distance.
-  have moved : Tendsto (fun r => dist (g r (p r.1)) (g r (q r.1))) tail (𝓝 (dist a b)) := by
-    apply (hd.comp snd_tail).congr_dist
-    refine squeeze_zero (fun _ => dist_nonneg) (fun r => ?_) err
+  have moved : Tendsto (fun r => dist (g r (p r.1)) (g r (q r.1))) atTop
+      (𝓝 (dist a b)) := by
+    apply (hd.comp ht).congr_dist
+    refine squeeze_zero (fun _ => dist_nonneg) (fun u => ?_) err
     rw [dist_comm]
     exact dist_dist_dist_le ..
-  have bound := ((((hd.comp fst_tail).pow 2).sub (moved.pow 2)).sqrt).add err
+  have bound := ((((hd.comp hs).pow 2).sub (moved.pow 2)).sqrt).add err
   rw [sub_self, Real.sqrt_zero, zero_add] at bound
-  apply good_iff.mpr
-  refine squeeze_zero (fun _ => dist_nonneg) (fun r => ?_) bound
-  exact (dist_triangle _ (f (g r (p r.1)) (g r (q r.1))) _).trans
-    (add_le_add (Real.le_sqrt_of_sq_le (hh ..)) (h ..))
+  intro ε hε
+  obtain ⟨N, hN⟩ := eventually_atTop_prod_self.mp (bound.eventually_lt_const hε)
+  filter_upwards [eventually_ge_atTop N] with i hi
+  intro j hij
+  have small := hN i j hi (hi.trans hij)
+  simp only [Function.comp_apply, g, t, max_eq_right hij] at small
+  refine (dist_triangle _ (f (flow D (p i) (j - i)) (flow D (q i) (j - i))) _).trans_lt ?_
+  exact (add_le_add (Real.le_sqrt_of_sq_le (hh ..)) (h ..)).trans_lt small
 
 lemma Good.chord (hp : Good D p) (hq : Good D q) (u : I) :
     Good D (fun t => chord (p t) (q t) u) :=
