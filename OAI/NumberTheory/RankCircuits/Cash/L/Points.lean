@@ -93,12 +93,10 @@ def registerPair (p q : Point) : Register Unit := do
   let j ← intern q.x
   let a ← intern d
   let b ← intern e
-  pushBox ⟨#[i.stub OrderBox.xRow, j.stub OrderBox.yRow, a.stub OrderBox.dRow, b.stub OrderBox.eRow],
-    2047, fun es => do
-      let es := es.zipWith (fun z r => z.scale r.r) #[i,j,a,b]
-      t.ap ``OrderBox.conflict (#[← vl p.x, ← vl p.l, ← vl q.x, ← vl q.l, ← vl d, ← vl e,
-        ← p.pf, ← q.pf, ← addOk d q.x, ← addOk e q.l] ++
-        es.map (fun z => mkRawNatLit z.d) ++ (← es.mapM (·.pf)) ++ #[rflTrue])⟩
+  registerTable OrderBox.patterns.length
+    #[(i, OrderBox.xRow), (j, OrderBox.yRow), (a, OrderBox.dRow), (b, OrderBox.eRow)] do
+      t.ap ``OrderBox.conflict #[← vl p.x, ← vl p.l, ← vl q.x, ← vl q.l, ← vl d, ← vl e,
+        ← p.pf, ← q.pf, ← addOk d q.x, ← addOk e q.l]
 
 /-! ### Numeric reconstruction -/
 
