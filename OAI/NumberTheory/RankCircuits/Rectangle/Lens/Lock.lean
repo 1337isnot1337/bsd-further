@@ -31,7 +31,7 @@ lemma lock_coat (h : X.j < Y.j) {d g : ℕ}
   rw [pow_mul]
   exact (coat_pow b _).ins_pow _ a k g (by omega)
 
-variable [IsGalois ℚ K] {f n : ℕ}
+variable {f n : ℕ}
 
 /-- If n slabs of size f cover Y, power X.m + n is deep in the high slit. -/
 lemma slit_upper (h : X.j < Y.j) (s : P.e Y.j * f ≤ P.e X.j) (l : Y.m ≤ f * n) :
