@@ -118,23 +118,17 @@ lemma integral_swap_of_compact [T2Space Y] [IsLocallyFiniteMeasure μ]
 variable {ι : Type*} {u : ι → X → ℂ}
 
 omit [WeaklyLocallyCompactSpace X] in
-lemma Within.hasSum (h : A.Within s) (hs : IsCompact s)
+lemma Within.hasSum (h : A.Within s)
     (c : ∀ i, Continuous (u i))
     {b : ι → ℝ} (hb : Summable b) (bd : ∀ i, ∀ x ∈ s, ‖u i x‖ ≤ b i)
     (cf : Continuous f) (e : ∀ x ∈ s, f x = ∑' i, u i x) :
     HasSum (fun i => A (u i)) (A f) := by
-  have := isCompact_iff_compactSpace.mp hs
-  obtain ⟨L,eL⟩ := h.represent
-  simp_rw [← eL f cf, ← eL _ (c _)]
-  apply L.hasSum
-  let g (i : ι) : C(s,ℂ) := ⟨_, (c i).comp continuous_subtype_val⟩
-  have hg : Summable g := hb.norm.of_norm_bounded fun i =>
-    (ContinuousMap.norm_le _ (norm_nonneg _)).mpr fun x =>
-      (bd i x x.2).trans (le_abs_self _)
-  have eq : (⟨_,cf.comp continuous_subtype_val⟩ : C(s,ℂ)) = ∑' i, g i := by
-    ext x
-    exact (e x x.2).trans ((ContinuousMap.evalCLM ℂ x).hasSum hg.hasSum).tsum_eq
-  exact eq.symm ▸ hg.hasSum
+  obtain ⟨_, _, _, H⟩ := A.bounded
+  have t := (tendstoUniformlyOn_tsum hb bd).congr_right (g := f) fun x hx => (e x hx).symm
+  have continuousPartial (v : Finset ι) : Continuous (fun x => ∑ i ∈ v, u i x) :=
+    continuous_finsetSum v fun i _ => c i
+  exact ((H.restrict h).tendsto continuousPartial cf t).congr fun v =>
+    A.eval_sum v (fun i _ => c i)
 
 lemma continuous_tsum_of_compact_dom (c : ∀ i, Continuous (u i))
     (d : ∀ s, IsCompact s → ∃ b, Summable b ∧ ∀ i, ∀ x ∈ s, ‖u i x‖ ≤ b i) :
@@ -150,7 +144,7 @@ lemma eval_hasSum (A : Amp X) (c : ∀ i, Continuous (u i))
     HasSum (fun i => A (u i)) (A (fun x => ∑' i, u i x)) := by
   obtain ⟨s,hs,h⟩ := A.exists_within
   obtain ⟨b,hb,bd⟩ := d s hs
-  exact h.hasSum hs c hb bd (continuous_tsum_of_compact_dom c d) (fun _ _ => rfl)
+  exact h.hasSum c hb bd (continuous_tsum_of_compact_dom c d) (fun _ _ => rfl)
 
 lemma eval_tsum (A : Amp X) (c : ∀ i, Continuous (u i))
     (d : ∀ s, IsCompact s → ∃ b, Summable b ∧ ∀ i, ∀ x ∈ s, ‖u i x‖ ≤ b i) :

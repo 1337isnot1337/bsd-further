@@ -11,6 +11,31 @@ namespace OAI.NumberTheory.RankCircuits.LT.Amp
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
 variable {A B D : Amp X} {s t : Set X} {f g : X → ℂ} {C C' : ℝ}
 
+open Filter Topology
+
+/-- Uniform convergence on the set controlling the bound suffices for evaluation. -/
+lemma Bound.tendsto {α : Type*} {l : Filter α} {u : α → X → ℂ}
+    (h : A.Bound C s) (hu : ∀ a, Continuous (u a)) (hf : Continuous f)
+    (t : TendstoUniformlyOn u f l s) :
+    Tendsto (fun a => A (u a)) l (𝓝 (A f)) := by
+  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+  obtain ⟨δ, hδ, hεδ⟩ := exists_pos_mul_lt hε C
+  filter_upwards [Metric.tendstoUniformlyOn_iff.mp t δ hδ] with a ha
+  rw [dist_comm]
+  exact (h.dist hf (hu a) hδ.le fun x hx => (ha x hx).le).trans_lt hεδ
+
+lemma tendsto_eval {α : Type*} {l : Filter α} (A : Amp X) {f : α → X → ℂ} {g : X → ℂ}
+    (hf : ∀ a, Continuous (f a)) (hg : Continuous g)
+    (t : ∀ x, Tendsto (fun z => f z.1 z.2) (l ×ˢ 𝓝 x) (𝓝 (g x))) :
+    Tendsto (fun a => A (f a)) l (𝓝 (A g)) := by
+  have localLimit : TendstoLocallyUniformly f g l := by
+    refine tendstoLocallyUniformly_iff_forall_tendsto.mpr fun x => ?_
+    exact (((hg.tendsto x).comp tendsto_snd).prodMk_nhds (t x)).mono_right
+      (nhds_le_uniformity _)
+  obtain ⟨_, s, hs, h⟩ := A.bounded
+  exact h.tendsto hf hg ((tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hs).mp
+    localLimit.tendstoLocallyUniformlyOn)
+
 lemma fiber_cont {F : X → Y → ℂ} (h : Continuous fun z : X × Y => F z.1 z.2)
     (x : X) : Continuous (F x) :=
   h.comp (continuous_const.prodMk continuous_id)
@@ -18,18 +43,10 @@ lemma fiber_cont {F : X → Y → ℂ} (h : Continuous fun z : X × Y => F z.1 z
 @[fun_prop] lemma continuous (B : Amp Y) {F : X → Y → ℂ}
     (h : Continuous fun z : X × Y => F z.1 z.2) :
     Continuous fun x => B (fun y => F x y) := by
-  obtain ⟨c,t,ht,H⟩ := B.bounded
-  have := isCompact_iff_compactSpace.mp ht
-  let g : C(X, C(t,ℂ)) := ContinuousMap.curry
-    ⟨_, h.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))⟩
-  rw [continuous_iff_continuousAt]
-  intro x₀
-  apply tendsto_iff_dist_tendsto_zero.mpr
-  refine squeeze_zero (fun _ => dist_nonneg)
-    (fun x => H.dist (fiber_cont h x) (fiber_cont h x₀) (r := dist (g x) (g x₀))
-      dist_nonneg (fun y hy => ContinuousMap.dist_apply_le_dist
-        (f := g x) (g := g x₀) (⟨y,hy⟩ : t))) ?_
-  simpa using ((g.continuous.tendsto x₀).dist (tendsto_const_nhds (x := g x₀))).const_mul c
+  refine continuous_iff_continuousAt.mpr fun x => ?_
+  refine B.tendsto_eval (fiber_cont h) (fiber_cont h x) fun y => ?_
+  rw [← nhds_prod_eq]
+  exact h.tendsto (x, y)
 
 variable {B : Amp Y} {t : Set Y}
 
@@ -115,28 +132,27 @@ lemma swap (A : Amp X) (B : Amp Y) {F : X → Y → ℂ}
   rw [← prod_swap, push_apply _ (by fun_prop) h]
   exact B.prod_apply A (h.comp (by fun_prop : Continuous Prod.swap))
 
+/-- Bilinearity follows by evaluating an arbitrary continuous test in the two variables. -/
 def prodBilin : Amp X →ₗ[ℂ] Amp Y →ₗ[ℂ] Amp (X × Y) :=
   LinearMap.mk₂ ℂ prod
     (by
       intro A A' B
-      apply ext_prod
-      intro f g hf hg
-      simp only [add_apply, prod_apply_mul _ _ hf hg, add_mul])
+      ext f hf
+      simp only [prod_apply _ _ hf, add_apply])
     (by
       intro c A B
-      apply ext_prod
-      intro f g hf hg
-      simp only [smul_apply, prod_apply_mul _ _ hf hg, mul_assoc])
+      ext f hf
+      simp only [prod_apply _ _ hf, smul_apply])
     (by
       intro A B B'
-      apply ext_prod
-      intro f g hf hg
-      simp only [add_apply, prod_apply_mul _ _ hf hg, mul_add])
+      ext f hf
+      simp only [prod_apply _ _ hf, add_apply]
+      exact A.eval_add (by fun_prop) (by fun_prop))
     (by
       intro c A B
-      apply ext_prod
-      intro f g hf hg
-      simp only [smul_apply, prod_apply_mul _ _ hf hg, mul_left_comm _ c])
+      ext f hf
+      simp only [prod_apply _ _ hf, smul_apply]
+      exact A.eval_left c (by fun_prop))
 
 @[simp] lemma zero_prod (B : Amp Y) :
     (0 : Amp X).prod B = 0 :=
@@ -181,9 +197,9 @@ lemma prod_push {W : Type*} [TopologicalSpace W]
     (A : Amp X) (B : Amp Y) {p : X → Z} {q : Y → W}
     (hp : Continuous p) (hq : Continuous q) :
     (A.push p).prod (B.push q) = (A.prod B).push (fun z => (p z.1,q z.2)) := by
-  apply ext_prod; intro f g hf hg
-  rw [prod_apply_mul _ _ hf hg, push_apply _ hp hf,push_apply _ hq hg,
-    push_apply _ (by fun_prop) (by fun_prop)]
-  exact (prod_apply_mul _ _ (hf.comp hp) (hg.comp hq)).symm
+  ext f hf
+  rw [prod_apply _ _ hf, push_apply _ hp (by fun_prop),
+    push_apply _ (by fun_prop) hf, prod_apply _ _ (by fun_prop)]
+  exact congrArg A (funext fun x => B.push_apply hq (by fun_prop))
 
 end OAI.NumberTheory.RankCircuits.LT.Amp
