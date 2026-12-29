@@ -70,52 +70,43 @@ theorem lip
   let z := x + e
   have hz : z ∈ D := D.add_mem hx he
   let K := f (z + e) - f z
-  have hK : 0 ≤ K := sub_nonneg.mpr (s.mono hz he ge)
-  let u := Metric.ball x (1 / 4) ∩ (D : Set E)
-  have bd (a b : E) (ha : a ∈ u) (hb : b ∈ u) : f a - f b ≤ 2 * K * dist a b := by
-    by_cases heq : a = b
-    · simp [heq]
-    have dax := Metric.mem_ball.mp ha.1
-    have dbx := Metric.mem_ball.mp hb.1
-    let t := 2 * dist a b
-    have hd : 0 < dist a b := dist_pos.mpr heq
-    have t0 : 0 < t := mul_pos (by norm_num) hd
-    have t1 : t ≤ 1 := by
-      have h := dist_triangle a x b
-      rw [dist_comm x b] at h
-      unfold t
-      linarith
-    have ht := D.smul_mem t he
-    have h₁ : f a ≤ f (b + t • e) := by
-      apply s.mono' ha.2 (D.add_mem hb.2 ht)
-      rw [show b + t • e - a = t • e - (a - b) by abel]
-      apply dom _ (D.sub_mem ha.2 hb.2)
-      rw [← dist_eq_norm_sub]
-      dsimp [t]
-      linarith
-    have g : P (z - b) := by
-      rw [show z - b = (1 : ℝ) • e - (b - x) by simp [z]; abel]
-      apply dom _ (D.sub_mem hb.2 hx)
-      rw [← dist_eq_norm_sub]
-      linarith
-    have h₂ := s.mixed hb.2 (D.sub_mem hz hb.2) ht g (sc ge t0)
-    rw [add_sub_cancel] at h₂
-    have h₃ := s.chord sc hz he ge t0.le t1
-    simp only [sub_zero, zero_smul, add_zero, one_smul, one_mul] at h₃
-    rw [mul_right_comm]
-    change _ ≤ t * K
-    unfold K
-    linear_combination h₁ + h₂ + h₃
-  refine ⟨
-    ⟨2 * K, by positivity⟩,
-    u,
+  refine ⟨_, Metric.ball x (1 / 4) ∩ (D : Set E),
     inter_mem (mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds _ (by norm_num)))
-      self_mem_nhdsWithin,
-    ?_
-  ⟩
-  refine LipschitzOnWith.of_dist_le_mul fun a ha b hb => ?_
-  rw [Real.dist_eq]
-  exact abs_sub_le_iff.mpr ⟨bd a b ha hb, dist_comm b a ▸ bd b a hb ha⟩
+      self_mem_nhdsWithin, LipschitzOnWith.of_le_add_mul' (2 * K) fun a ha b hb => ?_⟩
+  rw [← sub_le_iff_le_add']
+  by_cases heq : a = b
+  · simp [heq]
+  have dax := Metric.mem_ball.mp ha.1
+  have dbx := Metric.mem_ball.mp hb.1
+  let t := 2 * dist a b
+  have hd : 0 < dist a b := dist_pos.mpr heq
+  have t0 : 0 < t := mul_pos (by norm_num) hd
+  have t1 : t ≤ 1 := by
+    have h := dist_triangle a x b
+    rw [dist_comm x b] at h
+    unfold t
+    linarith
+  have ht := D.smul_mem t he
+  have h₁ : f a ≤ f (b + t • e) := by
+    apply s.mono' ha.2 (D.add_mem hb.2 ht)
+    rw [show b + t • e - a = t • e - (a - b) by abel]
+    apply dom _ (D.sub_mem ha.2 hb.2)
+    rw [← dist_eq_norm_sub]
+    dsimp [t]
+    linarith
+  have g : P (z - b) := by
+    rw [show z - b = (1 : ℝ) • e - (b - x) by simp [z]; abel]
+    apply dom _ (D.sub_mem hb.2 hx)
+    rw [← dist_eq_norm_sub]
+    linarith
+  have h₂ := s.mixed hb.2 (D.sub_mem hz hb.2) ht g (sc ge t0)
+  rw [add_sub_cancel] at h₂
+  have h₃ := s.chord sc hz he ge t0.le t1
+  simp only [sub_zero, zero_smul, add_zero, one_smul, one_mul] at h₃
+  rw [mul_right_comm]
+  change _ ≤ t * K
+  unfold K
+  linear_combination h₁ + h₂ + h₃
 
 theorem broaden
     {Q : E → Prop}
