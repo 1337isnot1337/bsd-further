@@ -40,9 +40,8 @@ def pair (Y : Track L) : Track (L × L) where
   low := X.low.mp <| Y.low.mono <| fun _ h₂ h₁ => Prod.ext h₁ h₂
   high := X.high.mp <| Y.high.mono <| fun _ h₂ h₁ => Prod.ext h₁ h₂
 
-lemma fiber (x) : MeasurableSet {z | X z = x} := by
-  apply Set.OrdConnected.measurableSet
-  exact ⟨fun _ h₁ _ h₂ _ hz => ((X.anti hz.1).trans_eq h₁).antisymm ((X.anti hz.2).trans' (ge_of_eq h₂))⟩
+lemma fiber (x) : MeasurableSet {z | X z = x} :=
+  ((Set.ordConnected_singleton (a := x)).preimage_anti X.anti).measurableSet
 
 lemma locally {F : ℝ → L → ℝ} (cont : ∀ x, Continuous (fun z => F z x)) :
     LocallyIntegrable (fun z => F z (X z)) := by
@@ -54,21 +53,22 @@ lemma locally {F : ℝ → L → ℝ} (cont : ∀ x, Continuous (fun z => F z x)
   exact locallyIntegrable_finsetSum _ fun x _ =>
     (cont x).locallyIntegrable.indicator (X.fiber x)
 
+private lemma support_Ioc {f : ℝ → ℝ} {a b : ℝ}
+    (low : ∀ z ≤ a, f z = 0) (high : ∀ z ≥ b, f z = 0) :
+    Function.support f ⊆ Set.Ioc a b := by
+  intro z hz
+  exact ⟨lt_of_not_ge fun h => hz (low z h), le_of_not_gt fun h => hz (high z h.le)⟩
+
 lemma integrable {F : ℝ → L → ℝ} (cont : ∀ x, Continuous (fun z => F z x))
     (low : ∀ᶠ z in atBot, F z ⊤ = 0) (high : ∀ᶠ z in atTop, F z ⊥ = 0) :
     Integrable (fun z => F z (X z)) := by
   obtain ⟨a, ha⟩ := eventually_atBot.mp (X.low.and low)
   obtain ⟨b, hb⟩ := eventually_atTop.mp (X.high.and high)
-  refine ((X.locally cont).integrableOn_isCompact (isCompact_Icc (a := a) (b := b)))
-    |>.integrable_of_forall_notMem_eq_zero ?_
-  intro z hz
-  cases not_and_or.mp hz with
-  | inl h =>
-    obtain ⟨e, v⟩ := ha z (le_of_not_ge h)
-    rw [e, v]
-  | inr h =>
-    obtain ⟨e, v⟩ := hb z (le_of_not_ge h)
-    rw [e, v]
+  have hs : Function.support (fun z => F z (X z)) ⊆ Set.Ioc a b :=
+    support_Ioc (fun z hz => (congrArg (F z) (ha z hz).1).trans (ha z hz).2)
+      (fun z hz => (congrArg (F z) (hb z hz).1).trans (hb z hz).2)
+  exact (integrableOn_iff_integrable_of_support_subset (hs.trans Set.Ioc_subset_Icc_self)).mp
+    ((X.locally cont).integrableOn_isCompact isCompact_Icc)
 
 lemma cross (Y : Track L) (f : L → L → ℝ) (low : f ⊤ ⊤ = 0) (high : f ⊥ ⊥ = 0) :
     Integrable (fun z => f (X z) (Y z)) :=
@@ -83,37 +83,35 @@ def later (t : ℝ) : Track L where
   low := (tendsto_atBot_add_const_right _ _ tendsto_id).eventually X.low
   high := (tendsto_atTop_add_const_right _ _ tendsto_id).eventually X.high
 
-@[simps]
-private def origin (L : Type*) [Lattice L] [BoundedOrder L] : Track L where
-  atZ z := if z ≤ 0 then ⊤ else ⊥
-  anti _ _ h := by dsimp; split_ifs <;> simp_all; order
-  finite := (Set.toFinite {⊥, ⊤}).subset (by rintro _ ⟨z, rfl⟩; dsimp; split <;> simp)
-  low := (eventually_le_atBot 0).mono fun _ h => ite_eq_left h
-  high := (eventually_gt_atTop 0).mono fun _ h => ite_eq_right (not_le.mpr h)
-
-private lemma origin_shift (v : Val L) {t : ℝ} (t0 : 0 ≤ t) :
-    (∫ z, v (origin L z) - v (origin L (z+t))) = t * (v ⊤ - v ⊥) := by
-  have eq : (fun z => v (origin L z) - v (origin L (z+t))) =
-      (Set.Ioc (-t) 0).indicator fun _ => v ⊤ - v ⊥ := by
-    ext z
-    simp only [origin_atZ, Set.indicator, Set.mem_Ioc]
-    split_ifs <;> grind
-  rw [eq, integral_indicator measurableSet_Ioc, setIntegral_const]
-  simp [Real.volume_real_Ioc_of_le (neg_nonpos.mpr t0)]
-
+open intervalIntegral in
 lemma shift (v : Val L) {t : ℝ} (t0 : 0 ≤ t) :
     (∫ z, v.gap (X z) (X.later t z)) = t * (v ⊤ - v ⊥) := by
-  let f := fun z => v (X z) - v (origin L z)
-  have hi : Integrable f := X.cross _ (fun x y => v x - v y) (sub_self _) (sub_self _)
-  have ho : Integrable fun z => v (origin L z) - v (origin L (z+t)) :=
-    (origin L).cross ((origin L).later t) (fun x y => v x - v y) (sub_self _) (sub_self _)
-  have eq : (fun z => v.gap (X z) (X.later t z)) =
-      (fun z => (v (origin L z) - v (origin L (z+t))) + (f z - f (z+t))) := by
-    ext z
-    rw [later_atZ, v.gap_of_ge (X.anti (le_add_of_nonneg_right t0))]
-    unfold f; ring
-  rw [eq, integral_add ho (hi.sub' (hi.comp_add_right _)), origin_shift v t0,
-    integral_sub hi (hi.comp_add_right _), integral_add_right_eq_self, sub_self, add_zero]
+  obtain ⟨a, ha⟩ := eventually_atBot.mp X.low
+  obtain ⟨b, hb⟩ := eventually_atTop.mp X.high
+  let f := fun z => v (X z)
+  have anti : Antitone f := v.mono.comp_antitone X.anti
+  have hs : Function.support (fun z => f z - f (z + t)) ⊆ Set.Ioc (a - t) b := by
+    apply support_Ioc
+    · intro z hz
+      simp only [f, ha z (hz.trans (sub_le_self _ t0)), ha _ (le_sub_iff_add_le.mp hz), sub_self]
+    · intro z hz
+      simp only [f, hb z hz, hb _ (hz.trans (le_add_of_nonneg_right t0)), sub_self]
+  -- Subtracting the translated interval leaves only the two constant ends.
+  have left : (∫ z in a - t..a, f z) = ∫ _ in a - t..a, v ⊤ :=
+    integral_congr_Ioo_of_le (sub_le_self _ t0) fun z hz => congrArg v (ha z hz.2.le)
+  have right : (∫ z in b..b + t, f z) = ∫ _ in b..b + t, v ⊥ :=
+    integral_congr_Ioo_of_le (le_add_of_nonneg_right t0) fun z hz => congrArg v (hb z hz.1.le)
+  have gap (z) : v.gap (X z) (X.later t z) = f z - f (z + t) :=
+    v.gap_of_ge (X.anti (le_add_of_nonneg_right t0))
+  have shifted : Antitone (fun z => f (z + t)) := v.mono.comp_antitone (X.later t).anti
+  simp_rw [gap]
+  rw [← integral_eq_integral_of_support_subset hs,
+    intervalIntegral.integral_sub anti.intervalIntegrable shifted.intervalIntegrable,
+    integral_comp_add_right f, sub_add_cancel]
+  rw [integral_interval_sub_interval_comm anti.intervalIntegrable anti.intervalIntegrable
+    anti.intervalIntegrable, left, right]
+  simp only [intervalIntegral.integral_const, sub_sub_cancel, add_sub_cancel_left,
+    smul_eq_mul, mul_sub]
 
 end Track
 end OAI.NumberTheory.ShaFiniteness.Thermal
