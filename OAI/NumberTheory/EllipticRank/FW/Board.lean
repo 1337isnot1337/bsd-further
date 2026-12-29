@@ -143,8 +143,6 @@ theorem push_on (i k) : (s.push i k).n i = min (s.n i + k) (p.full i) := by simp
 theorem push_off (i k j) (ne : j ≠ i) : (s.push i k).n j = s.n j := by
   rw [push_n, ite_eq_right ne]
 
-theorem n_le_push (i k j) : s.n j ≤ (s.push i k).n j := s.lower (Pi.single i k) j
-
 theorem push_glyph (i k j) (h : (s.push i k).n j < p.full j) : (s.push i k).glyph j = s.glyph j :=
   s.advance_glyph (Pi.single i k) j h
 
