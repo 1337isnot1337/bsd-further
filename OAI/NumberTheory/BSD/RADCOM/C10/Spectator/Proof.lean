@@ -67,7 +67,7 @@ theorem blockDiag_mix_left {I : Type} [Finite I] (f : C → HMat I) :
     (HMat.blockDiag f).pull (QMat.select (i.left.prodMap (.refl I))) := by
   -- Split the diagonal into its left and spectator blocks. The latter is zero.
   let right : R ↪ J := Embedding.inr.trans i.e.toEmbedding
-  letI : Finite R := Finite.of_injective right right.injective
+  let : Finite R := Finite.of_injective right right.injective
   have split : Split i.left right := Split.ofEquiv i.e
   have hl : i.mix f (fun _ => 0) ∘ i.left = f := funext (i.mix_inl f _)
   have hr : i.mix f (fun _ => 0) ∘ right = fun _ => 0 := funext (i.mix_inr f _)
