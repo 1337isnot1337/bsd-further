@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.FourPoint
@@ -87,18 +88,11 @@ theorem reversed {u v : R} (h : u * v = 1) (a b : Pair k) (x y : Pair d) :
     rcases i with (i|i)|(i|i) <;> rcases j with (j|j)|(j|j) <;> rfl
   rw [e, det_scale, product, det_submatrix_equiv_self]
 
-/-- Padding on one side. It makes the reciprocal degree independent of the
-labels, without changing evaluation at one or mixing the two sides. -/
-def pad (K : ℕ) (a : Pair k) (x : Pair d) := 4 * (K - (power a + power x))
-
-def Q (K : ℕ) (u : R) (a b : Pair k) (x y : Pair d) :=
-  u ^ K * (M u a b x y).det
-
-theorem map_Q {S : Type} [CommRing S] (φ : R →+* S) (K : ℕ) (u : R)
+theorem map_det_M {S : Type} [CommRing S] (φ : R →+* S) (u : R)
     (a b : Pair k) (x y : Pair d) :
-    φ (Q K u a b x y) = Q K (φ u) a b x y := by
-  rw [Q, Q, map_mul, map_pow, RingHom.map_det]
-  congr 2
+    φ (M u a b x y).det = (M (φ u) a b x y).det := by
+  rw [RingHom.map_det]
+  congr 1
   ext i j
   simp only [M, of_apply, RingHom.mapMatrix_apply, Matrix.map_apply]
   cases site i <;> cases site j <;> simp [entry]
@@ -109,56 +103,54 @@ open Polynomial (eval X evalRingHom toLaurent)
 /-- Sum of the first t coefficients of a polynomial. -/
 def low (t : ℕ) (p : Polynomial ℤ) := ∑ i ∈ range t, p.coeff i
 
-private theorem split {t w : ℕ} (p q : Polynomial ℤ) (z : ℤ)
-    (h : toLaurent p = LaurentPolynomial.C z * (T ((t + w : ℕ) : ℤ) * invert (toLaurent q))) :
-    eval 1 p = low (t + 1) p + z * low w q := by
+private theorem split (t D : ℕ) (p q : Polynomial ℤ) (z : ℤ)
+    (h : toLaurent p = LaurentPolynomial.C z * (T D * invert (toLaurent q))) :
+    eval 1 p = low (t + 1) p + z * low (D - t) q := by
   have nat (f : Polynomial ℤ) (n : ℕ) : (toLaurent f).coeff n = f.coeff n := by
     rw [coeff_toLaurent]
     exact Finsupp.mapDomain_apply_of_injective Nat.castEmbedding.injective _ n
-  have co (i : ℕ) : p.coeff i = z * (toLaurent q).coeff (↑(t + w : ℕ) - i) := by
+  have co (i : ℕ) : p.coeff i = z * (toLaurent q).coeff (↑D - i) := by
     rw [← nat, h]
-    change (AddMonoidAlgebra.single 0 z * (AddMonoidAlgebra.single (↑(t + w : ℕ) : ℤ) 1 *
+    change (AddMonoidAlgebra.single 0 z * (AddMonoidAlgebra.single (↑D : ℤ) 1 *
       invert (toLaurent q))).coeff i = _
     simp only [AddMonoidAlgebra.coeff_single_mul_apply, invert_apply,
       neg_zero, zero_add, one_mul, neg_add, neg_neg, sub_eq_add_neg]
-  have bound : p.natDegree ≤ t + w := by
+  have bound : p.natDegree ≤ D := by
     apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
     intro i hi
     rw [co, coeff_toLaurent, Finsupp.mapDomain_of_not_mem_image_support, mul_zero]
     rintro ⟨j, _, hj⟩
-    change (j : ℤ) = ↑(t + w : ℕ) - i at hj
+    change (j : ℤ) = ↑D - i at hj
     omega
-  rw [Polynomial.eval_eq_sum_range' (show p.natDegree < t + 1 + w by omega), sum_range_add,
-    low, low, ← sum_range_reflect q.coeff w, mul_sum]
+  rw [Polynomial.eval_eq_sum_range' (show p.natDegree < t + 1 + (D - t) by omega), sum_range_add,
+    low, low, ← sum_range_reflect q.coeff (D - t), mul_sum]
   simp only [one_pow, mul_one]
   congr 1
   apply sum_congr rfl
   intro i hi
-  rw [co, show (↑(t + w : ℕ) : ℤ) - ↑(t + 1 + i) = ↑(w - 1 - i : ℕ) by simp at hi; omega, nat]
+  have hi' := mem_range.mp hi
+  rw [co, show (D : ℤ) - ↑(t + 1 + i) = ↑(D - t - 1 - i : ℕ) by omega, nat]
 
-/-- Split at degree t. After exchanging the apices the remaining degrees
-are precisely the first w degrees of the reciprocal polynomial. -/
-theorem split_Q {t w K : ℕ} (htw : t + w = 8 * K) (a b : Pair k) (x y : Pair d)
-    (hmax : max (power a) (power b) + max (power x) (power y) ≤ K) :
-    (M (1 : ℤ) a b x y).det = low (t + 1) (Q (pad K a x) Polynomial.X a b x y) +
-      (-1) ^ (power a + power b) * low w (Q (pad K b y) Polynomial.X b a x y) := by
-  have inv : (T 1 : LaurentPolynomial ℤ) * T (-1) = 1 := by rw [← T_add]; simp
-  have e : (M (1 : ℤ) a b x y).det = eval 1 (Q (pad K a x) Polynomial.X a b x y) := by
+/-- Keep degrees through t and read the remaining coefficients from the
+exchanged determinant in reverse order. If t reaches the reciprocal degree,
+the second sum is empty. -/
+theorem split_det (t : ℕ) (a b : Pair k) (x y : Pair d) :
+    (M (1 : ℤ) a b x y).det = low (t + 1) (M Polynomial.X a b x y).det +
+      (-1) ^ (power a + power b) *
+        low (4 * (power a + power b + power x + power y) - t) (M Polynomial.X b a x y).det := by
+  have inv : (T 1 : LaurentPolynomial ℤ) * T (-1) = 1 := by
+    rw [← T_add]
+    simp
+  have e : (M (1 : ℤ) a b x y).det = eval 1 (M Polynomial.X a b x y).det := by
     change _ = evalRingHom _ _
-    rw [map_Q]
-    simp [Q]
+    rw [map_det_M]
+    simp
   rw [e]
-  apply split
-  have hflip : invert (Q (pad K b y) (T 1 : LaurentPolynomial ℤ) b a x y) =
-      Q (pad K b y) (invert (T 1)) b a x y :=
-    map_Q (invert (R := ℤ)).toAlgHom.toRingHom _ _ _ _ _ _
-  rw [map_Q, map_Q, Polynomial.toLaurent_X, hflip, invert_T, Q, Q, reversed inv]
-  simp only [map_pow, map_neg, map_one, T_pow, ← mul_assoc]
-  rw [mul_right_comm _ ((-1 : LaurentPolynomial ℤ) ^ _), ← T_add, mul_comm (T _),
-    mul_assoc ((-1 : LaurentPolynomial ℤ) ^ _) (T _) (T _), ← T_add]
-  congr 3
-  unfold pad
-  simp only [mul_one, mul_neg_one]
-  omega
+  apply split t (4 * (power a + power b + power x + power y))
+  have hflip : invert (M (T 1 : LaurentPolynomial ℤ) b a x y).det =
+      (M (invert (T 1)) b a x y).det :=
+    map_det_M (invert (R := ℤ)).toAlgHom.toRingHom _ _ _ _ _
+  rw [map_det_M, map_det_M, Polynomial.toLaurent_X, hflip, invert_T, reversed inv,
+    map_pow, map_neg, map_one, T_pow, mul_one, mul_assoc]
 
 end OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Compound
