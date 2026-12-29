@@ -75,6 +75,14 @@ theorem prodLinked
   obtain ⟨p, q⟩ := mul_ne_zero_iff.mp hxy
   exact Law.prod x y p q
 
+theorem log_pow (x : K) (n : Nat) : log (x ^ n) = n * log x := by
+  induction n with
+  | zero => rw [pow_zero, Law.one, Nat.cast_zero, zero_mul]
+  | succ n ih =>
+    rcases eq_or_ne x 0 with rfl | hx
+    · rw [zero_pow (Nat.succ_ne_zero n), Law.zero, mul_zero]
+    rw [pow_succ, Law.prod _ _ (pow_ne_zero n hx) hx, ih, Nat.cast_succ, add_mul, one_mul]
+
 /-- Unconditional for squaring. -/
 theorem sqLinked
     (x t l n s d : K)
@@ -83,9 +91,7 @@ theorem sqLinked
   change d = 0
   unfold Link at *
   rw [diffEq ed, sub_eq_zero, ← ht, ← h, ← e, ← hx]
-  rcases eq_or_ne x 0 with rfl | hne
-  · rw [zero_mul, Law.zero, add_zero]
-  exact Law.prod x x hne hne
+  rw [← pow_two, log_pow, Nat.cast_ofNat, two_mul]
 
 theorem atZero (x l : K) (h : Link x l) (a : D x 4) (b : D l 3) : False := by
   have e : x = 0 := unpackD x .eq a
