@@ -134,20 +134,5 @@ lemma e_cut (h : IsCut U x b) (a) :
   obtain ⟨l,hl,r,hr,eq⟩ := G.split h (G.supported h.cell a)
   rw [G.left h hl hr eq,G.left h.flip hr (by simpa using hl) ((add_comm r l).trans eq),eq]
 
-lemma kills_away {a} (ha : ∀ V : Set E, 0 ∈ V → a ∈ R V)
-    (h : IsCell U) (hne : 0 ∉ U) : G.e U a = 0 := by
-  induction h with
-  | univ => exact False.elim (hne trivial)
-  | empty => exact G.e_empty a
-  | @cut U h x b hx hb ih =>
-    have hc : IsCut U x b := ⟨h,hx,hb⟩
-    by_cases hz : 0 ∈ U
-    · apply G.kills hc.left hc.flip.left (sides_disjoint ..).symm (ha _ ⟨hz,?_⟩)
-      have hn : 0 ∉ half x b := fun g => hne ⟨hz,g⟩
-      simp at hn ⊢
-      exact hn.lt_of_ne (hb hz)
-    · have := G.e_inter hc.left h a
-      rwa [ih hz,map_zero, inter_eq_left.mpr inter_subset_left,eq_comm] at this
-
 end Grains
 end OAI.NumberTheory.RankCircuits.Virtual
