@@ -104,12 +104,12 @@ def sameSign (s : Nat) : List (Nat × Nat × Nat × Nat) :=
 /-- Signs of x, y, x - y and log x - log y. When x and y straddle zero
 and at least one is nonzero, we leave the log difference unrestricted. -/
 def patterns : List (Nat × Nat × Nat × Nat) :=
-  let ⟨pos, neg, zero⟩ := signRow
-  let any := pos ||| neg ||| zero
+  let ⟨pos, neg, zeroMask⟩ := signRow
+  let any := pos ||| neg ||| zeroMask
   sameSign pos ++ sameSign neg ++
-    [(pos, neg ||| zero, pos, any), (neg ||| zero, pos, neg, any),
-     (neg, pos ||| zero, neg, any), (pos ||| zero, neg, pos, any),
-     (zero, zero, zero, zero)]
+    [(pos, neg ||| zeroMask, pos, any), (neg ||| zeroMask, pos, neg, any),
+     (neg, pos ||| zeroMask, neg, any), (pos ||| zeroMask, neg, pos, any),
+     (zeroMask, zeroMask, zeroMask, zeroMask)]
 
 def xRow : Row := Row.ofCases patterns (·.1)
 def yRow : Row := Row.ofCases patterns (·.2.1)

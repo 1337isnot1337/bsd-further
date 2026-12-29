@@ -164,9 +164,9 @@ def nonzeroSigns (s : Nat) : List (Nat × Nat × Nat) :=
 
 /-- Signs of x, y and x * y. A zero factor leaves the other sign unrestricted. -/
 def patterns : List (Nat × Nat × Nat) :=
-  let ⟨pos, neg, zero⟩ := signRow
-  let any := pos ||| neg ||| zero
-  [(zero, any, zero), (any, zero, zero)] ++ nonzeroSigns pos ++ nonzeroSigns neg
+  let ⟨pos, neg, zeroMask⟩ := signRow
+  let any := pos ||| neg ||| zeroMask
+  [(zeroMask, any, zeroMask), (any, zeroMask, zeroMask)] ++ nonzeroSigns pos ++ nonzeroSigns neg
 
 def left : Row := Row.ofCases patterns (·.1)
 def right : Row := Row.ofCases patterns (·.2.1)
