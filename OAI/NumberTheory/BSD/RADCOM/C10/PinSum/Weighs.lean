@@ -18,6 +18,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 variable {I J K : Type} [Finite I] [Finite J]
 variable {I' J' K' : Type} [Finite I'] [Finite J']
 
+private theorem select_emb_trans [Finite K] (i : I ↪ K) (e : K ↪ K')
+    : QMat.select i * QMat.select e = QMat.select (i.trans e) :=
+  QMat.select_mul i e
+
 namespace Split
 
 variable {i : I ↪ K} {j : J ↪ K} (s : Split i j)
@@ -46,7 +50,8 @@ theorem right_qblock : QMat.select j * s.qblock t A B = B * QMat.select j' := by
   rw [← s.symm_qblock, left_qblock]
 
 theorem qblock_left : s.qblock t A B * (QMat.select i').adj = (QMat.select i).adj * A := by
-  simp [qblock, QMat.add_mul, QMat.mul_assoc, QMat.select_mul_adj i'.injective, t.symm.orthogonal]
+  apply QMat.adj_eq_iff.mp
+  simp only [QMat.adj_mul, QMat.adj_adj, qblock_adj, left_qblock]
 
 theorem qblock_right : s.qblock t A B * (QMat.select j').adj = (QMat.select j).adj * B := by
   rw [← s.symm_qblock, qblock_left]
@@ -56,9 +61,10 @@ theorem qblock_mul
     {i'' : I'' ↪ K''} {j'' : J'' ↪ K''} (u : Split i'' j'')
     (A' : QMat I' I'') (B' : QMat J' J'')
     : s.qblock t A B * t.qblock u A' B' = s.qblock u (A * A') (B * B') := by
-  apply s.row_ext
-  · rw [← QMat.mul_assoc, left_qblock, QMat.mul_assoc, left_qblock, left_qblock, QMat.mul_assoc]
-  · rw [← QMat.mul_assoc, right_qblock, QMat.mul_assoc, right_qblock, right_qblock, QMat.mul_assoc]
+  -- Each summand of the first factor selects the matching rows of the second.
+  conv_rhs => unfold qblock
+  rw [qblock, QMat.add_mul]
+  simp only [QMat.mul_assoc, left_qblock, right_qblock]
 
 theorem qblock_select
     [Finite K]
@@ -66,10 +72,8 @@ theorem qblock_select
     (hl : l.trans i' = i.trans e) (hr : r.trans j' = j.trans e)
     : QMat.select e = s.qblock t (QMat.select l) (QMat.select r) := by
   apply s.row_ext
-  · rw [left_qblock, QMat.select_mul, QMat.select_mul]
-    exact congrArg (fun u : I ↪ K' => QMat.select u) hl.symm
-  · rw [right_qblock, QMat.select_mul, QMat.select_mul]
-    exact congrArg (fun u : J ↪ K' => QMat.select u) hr.symm
+  · rw [left_qblock, select_emb_trans, select_emb_trans, hl]
+  · rw [right_qblock, select_emb_trans, select_emb_trans, hr]
 
 variable (X : HMat I) (Y : HMat J)
 
