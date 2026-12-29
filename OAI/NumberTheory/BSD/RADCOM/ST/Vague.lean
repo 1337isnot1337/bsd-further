@@ -113,16 +113,13 @@ lemma measure [∀ i, IsFiniteMeasureOnCompacts (μ i)] [IsFiniteMeasureOnCompac
     (h : VagueTendsto μ l ν) {s : Set X} (hb : Bornology.IsBounded s)
     (h0 : ν (frontier s) = 0) :
     Tendsto (fun i ↦ μ i s) l (𝓝 (ν s)) := by
-  have hci : ν (closure s) ≤ ν (interior s) := by
-    rw [← union_sdiff_cancel (interior_subset.trans subset_closure)]
-    exact (measure_union_le (μ := ν) (interior s) (frontier s)).trans_eq (by rw [h0, add_zero])
   refine tendsto_order.2 ⟨fun c hc ↦ ?_, fun c hc ↦ ?_⟩
-  · exact (h.open_lower isOpen_interior (hc.trans_le
-      ((measure_mono subset_closure).trans hci))).mono
-      (fun _ hi ↦ hi.trans_le (measure_mono interior_subset))
-  · exact (h.compact_upper hb.isCompact_closure
-      ((hci.trans (measure_mono interior_subset)).trans_lt hc)).mono
-      (fun _ hi ↦ lt_of_le_of_lt (measure_mono subset_closure) hi)
+  · rw [← measure_interior_of_null_frontier h0] at hc
+    exact (h.open_lower isOpen_interior hc).mono fun _ hi ↦
+      hi.trans_le (measure_mono interior_subset)
+  · rw [← measure_closure_of_null_frontier h0] at hc
+    exact (h.compact_upper hb.isCompact_closure hc).mono fun _ hi ↦
+      (measure_mono subset_closure).trans_lt hi
 
 lemma real [∀ i, IsFiniteMeasureOnCompacts (μ i)] [IsFiniteMeasureOnCompacts ν]
     (h : VagueTendsto μ l ν) {s : Set X} (hb : Bornology.IsBounded s)
@@ -159,16 +156,15 @@ lemma setIntegral [∀ i, IsFiniteMeasureOnCompacts (μ i)] [IsFiniteMeasureOnCo
     simpa only [Measure.real, withDensity_apply _ hm,
       ← integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hn) hg.aestronglyMeasurable]
       using (h.withDensity hg hn).real hb (withDensity_absolutelyContinuous ν _ h0)
-  have cp : Continuous (fun x ↦ max (f x) 0) := hc.max continuous_const
-  have cn : Continuous (fun x ↦ max (-f x) 0) := hc.neg.max continuous_const
-  have sub (m : Measure X) [IsFiniteMeasureOnCompacts m] :
-      (∫ x in s, max (f x) 0 ∂m) - (∫ x in s, max (-f x) 0 ∂m) = ∫ x in s, f x ∂m := by
-    have ip := cp.continuousOn.integrableOn_compact (μ := m) hb.isCompact_closure
-    have in_ := cn.continuousOn.integrableOn_compact (μ := m) hb.isCompact_closure
-    rw [← integral_sub (ip.mono_set subset_closure) (in_.mono_set subset_closure)]
-    exact integral_congr_ae (Eventually.of_forall fun x ↦ posPart_sub_negPart _)
-  simpa only [sub] using (pos _ cp fun _ ↦ le_max_right ..).sub
-    (pos _ cn fun _ ↦ le_max_right ..)
+  have split (m : Measure X) [IsFiniteMeasureOnCompacts m] :
+      (∫ x in s, f x ∂m) =
+        (∫ x in s, max (f x) 0 ∂m) - (∫ x in s, max (-f x) 0 ∂m) := by
+    have hi : IntegrableOn f s m :=
+      (hc.continuousOn.integrableOn_compact hb.isCompact_closure).mono_set subset_closure
+    exact integral_eq_integral_pos_part_sub_integral_neg_part hi
+  simp only [split]
+  exact (pos _ (hc.max continuous_const) fun _ ↦ le_max_right ..).sub
+    (pos _ (hc.neg.max continuous_const) fun _ ↦ le_max_right ..)
 
 lemma ae_closed [IsFiniteMeasureOnCompacts ν] [l.NeBot] (h : VagueTendsto μ l ν)
     {s : Set X} (hs : IsClosed s) (hμ : ∀ᶠ i in l, s ∈ ae (μ i)) :
@@ -188,6 +184,26 @@ lemma near_support [IsFiniteMeasureOnCompacts ν] (h : VagueTendsto μ l ν)
   exact (h.open_lower isOpen_interior hb).mono fun _ hi ↦ hi.le.trans (measure_mono interior_subset)
 
 variable {Y : Type*} [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] {f : X → Y}
+
+/-- If the pushforwards under a continuous map converge vaguely along an ultrafilter
+and are finite on compact sets, as is their limit, then the original measures have a
+vague limit along that ultrafilter. Each compact set has at most the mass of its image. -/
+lemma exists_limit_of_marginal [ProperSpace Y] {U : Ultrafilter ι}
+    {ρ : ι → Measure Y} {τ : Measure Y}
+    [∀ i, IsFiniteMeasureOnCompacts (ρ i)] [IsFiniteMeasureOnCompacts τ]
+    (h : VagueTendsto ρ U τ) (hf : Continuous f) (push : ∀ i, (μ i).map f = ρ i) :
+    (∀ i, IsFiniteMeasureOnCompacts (μ i)) ∧
+      ∃ ν, IsFiniteMeasureOnCompacts ν ∧ VagueTendsto μ U ν := by
+  have bound (i) (K : Set X) : μ i K ≤ ρ i (f '' K) := by
+    rw [← push i]
+    exact Measure.le_map_apply_image hf.measurable.aemeasurable K
+  have fin (i) : IsFiniteMeasureOnCompacts (μ i) :=
+    ⟨fun K hK ↦ (bound i K).trans_lt (hK.image hf).measure_lt_top⟩
+  refine ⟨fin, exists_limit U fun K hK ↦ ?_⟩
+  obtain ⟨c, hc, hfin⟩ := exists_between ((hK.image hf).measure_lt_top (μ := τ))
+  refine ⟨c.toReal, ?_⟩
+  filter_upwards [h.compact_upper (hK.image hf) hc] with i hi
+  exact ENNReal.toReal_mono hfin.ne ((bound i K).trans hi.le)
 
 omit [ProperSpace X] in
 lemma map (h : VagueTendsto μ l ν) (hf : IsProperMap f) :

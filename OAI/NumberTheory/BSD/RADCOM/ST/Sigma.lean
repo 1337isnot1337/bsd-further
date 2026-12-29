@@ -24,20 +24,18 @@ private lemma window_logWindow {s : Set ℝ} (hm : MeasurableSet s)
   classical
   filter_upwards [eventually_logWindow hb.bddBelow
     (show ∀ᶠ p in cofinite, p ∈ B.good from B.cofinite)] with n hn
-  have step :
-      R.window n (Z.t ⁻¹' s) =
-      ∑' p : B.good, if p.val ∈ logWindow n s then ENNReal.ofReal (pWeight p) else 0 := by
-    rw [window, Measure.map_apply (R.measurable_θ n) (Z.measurable_t hm), B.β_apply]
-    refine tsum_congr fun p ↦ ?_
-    by_cases hp : logPrime p - n ∈ s <;>
-      simp [Set.preimage, mem_logWindow hb.bddAbove, hp]
-  let f (p : Nat.Primes) := if p ∈ logWindow n s then ENNReal.ofReal (pWeight p) else 0
-  have supp : support f ⊆ B.good := fun p hp ↦ hn p (by_contra fun hp' ↦ hp (ite_eq_right hp'))
-  rw [Measure.real, step, tsum_subtype_eq_of_support_subset supp,
-    tsum_eq_sum (s := logWindow n s) (fun _ hp ↦ ite_eq_right hp)]
-  rw [Finset.sum_congr (g := fun p ↦ ENNReal.ofReal (pWeight p)) rfl (fun _ hp ↦ ite_eq_left hp),
-    ENNReal.toReal_sum (fun _ _ ↦ ENNReal.ofReal_ne_top)]
-  simp_rw [ENNReal.toReal_ofReal (pWeight_pos _).le]
+  -- Eventually every prime in the window is good, so sum over those sites directly.
+  let primes := (logWindow n s).subtype (· ∈ B.good)
+  have mem (p : B.good) : p ∈ primes ↔ logPrime p - n ∈ s := by
+    rw [Finset.mem_subtype, mem_logWindow hb.bddAbove]
+  rw [Measure.real, window, Measure.map_apply (R.measurable_θ n) (Z.measurable_t hm),
+    B.β_apply, tsum_eq_sum (s := primes)]
+  · rw [ENNReal.toReal_sum (fun p _ ↦ ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+      (measure_ne_top _ _)), ← Finset.sum_subtype_of_mem pWeight hn]
+    refine Finset.sum_congr rfl fun p hp ↦ ?_
+    simp [Set.preimage, (mem p).mp hp, ENNReal.toReal_ofReal (pWeight_pos _).le]
+  · intro p hp
+    simp [Set.preimage, mt (mem p).mpr hp]
 
 lemma tendsto_window_time {s : Set ℝ} (hm : MeasurableSet s)
     (hb : Bornology.IsBounded s) (h0 : volume (frontier s) = 0) :
@@ -56,16 +54,9 @@ lemma vague_window_time :
 
 lemma vague_σ {U : Ultrafilter ℝ} (hU : U.toFilter ≤ atTop) :
     VagueTendsto R.window U (R.σ U) := by
-  have hx : ∃ μ, IsFiniteMeasureOnCompacts μ ∧ VagueTendsto R.window U μ := by
-    refine VagueTendsto.exists_limit U fun K hK ↦ ?_
-    obtain ⟨a,ha⟩ := hK.bddBelow_image Z.continuous_t.continuousOn
-    obtain ⟨b,hb⟩ := hK.bddAbove_image Z.continuous_t.continuousOn
-    have ht := R.tendsto_window_time measurableSet_Icc (Metric.isBounded_Icc a b)
-      (LogDensity.null_frontier_interval Ioo_subset_Icc_self Subset.rfl)
-    obtain ⟨c,hc⟩ := exists_gt (volume.real (Icc a b))
-    exact ⟨c, ((ht.mono_left hU).eventually (gt_mem_nhds hc)).mono fun _ hi ↦ le_trans
-      (measureReal_mono (show K ⊆ Z.t ⁻¹' Icc a b from fun _ hx ↦ ⟨ha ⟨_,hx,rfl⟩, hb ⟨_,hx,rfl⟩⟩)
-        (Z.isCompact_t isCompact_Icc).measure_lt_top.ne) hi.le⟩
+  have fin (n) := VagueTendsto.finite_map (ν := R.window n) Z.isProperMap_t
+  have ht := R.vague_window_time.mono hU
+  have hx := (ht.exists_limit_of_marginal (μ := R.window) Z.continuous_t (fun _ ↦ rfl)).2
   rw [σ, dite_eq_left hx]
   exact hx.choose_spec.2
 
