@@ -1355,6 +1355,10 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 * <https://github.com/1337isnot1337/bsd-further/pull/1281> Maximized the score over signed choices of coordinates. Adding or subtracting copies on disjoint supports stays within this finite family. OpenAI Codex and Cinna Davis used an ordinary local binding for the default signed coordinate choice.
 * <https://github.com/1337isnot1337/bsd-further/pull/1282> Bounded each level of the mixer score by twice the square of the total load. The zero Walsh frequency accounts for the total. The sum of squares of the parts is at most the square of their sum.
 
+### Strong BSD (family 387)
+
+In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Codex and Cinna Davis (1337isnot1337) packaged eleven [OpenAI Math family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) solutions in a separate Lake project. OpenAI supplied the proofs, reference statements and configurations. The [local check](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/checks/Proof.lean) verifies that each exported name denotes a theorem and checks its axiom dependencies. See [what we checked](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/OPENAI-387.md#what-we-checked) for results and limitations. None of these modules enter the weak BSD counts.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
