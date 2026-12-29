@@ -52,30 +52,20 @@ lemma strike_scale {c : ℝ} (hc : 0 < c) (μ : Measure ℝ) (t : ℝ) :
 open scoped BoundedContinuousFunction
 
 private def stop (s t : ℝ) : ℝ →ᵇ ℝ where
-  toFun x := max (x - s) 0 - max (x - t) 0
-  continuous_toFun := by fun_prop
-  map_bounded' := by
-    use 2 * |t - s|
-    intro x y
+  toFun := Strike.spread s t
+  continuous_toFun := by unfold Strike.spread; fun_prop
+  map_bounded' := ⟨|t - s| + |t - s|, fun x y => by
     rw [Real.dist_eq]
-    have h (z : ℝ) : |max (z - s) 0 - max (z - t) 0| ≤ |t - s| := by
-      exact (abs_max_sub_max_le_max _ _ _ _).trans
-        (max_le (by rw [show (z - s) - (z - t) = t - s by ring]) (by simp))
-    exact (abs_sub _ _).trans (by rw [two_mul]; exact add_le_add (h x) (h y))
+    exact (abs_sub _ _).trans (add_le_add (Strike.abs_spread ..) (Strike.abs_spread ..))⟩
 
 private lemma strike_stop (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (h : Integrable (fun x => x ^ 2) μ) (s : ℝ) {t : ℝ} (ht : 0 < t) :
     |strike μ s - ∫ x, stop s t x ∂μ| ≤ (∫ x, x ^ 2 ∂μ) / t := by
-  have hx : Integrable (fun x => x) μ :=
-    ((memLp_two_iff_integrable_sq (by fun_prop)).mpr h).integrable (by simp)
-  have hk (r : ℝ) : Integrable (fun x => max (x - r) 0) μ :=
-    (hx.sub (integrable_const _)).sup (integrable_const _)
-  change |strike μ s - ∫ x, max (x - s) 0 - max (x - t) 0 ∂μ| ≤ _
-  rw [strike, integral_sub (hk s) (hk t), sub_sub_cancel, ← integral_div,
-    abs_of_nonneg (integral_nonneg (fun x => le_max_right _ _))]
-  apply integral_mono (hk t) (h.div_const _)
-  intro x
-  exact max_le ((le_div_iff₀ ht).mpr (by nlinarith [sq_nonneg (x - t)])) (by positivity)
+  change |strike μ s - ∫ x, Strike.spread s t x ∂μ| ≤ _
+  rw [← Strike.strike_sub (Strike.of_sq h), sub_sub_cancel, abs_of_nonneg (Strike.nonneg ..),
+    ← integral_div]
+  exact integral_mono (Strike.payoff (Strike.of_sq h) t) (h.div_const _) fun x =>
+    max_le ((le_div_iff₀ ht).mpr (by nlinarith [sq_nonneg (x - t)])) (by positivity)
 
 /-- Gaussian convergence from characteristic functions, with strikes
 using uniform boundedness of second moments. -/
