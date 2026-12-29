@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Trace
+public import OAI.NumberTheory.RankCircuits.XL.Quasi.Vertical
 import Mathlib.RingTheory.Ideal.GoingUp
 
 /-!

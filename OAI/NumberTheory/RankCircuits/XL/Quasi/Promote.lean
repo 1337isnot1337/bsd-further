@@ -36,7 +36,7 @@ lemma low_order {g : Gauge} {f : ZSer} {h n k : ℕ}
   have lt := fixed_order_bound fit ha qhom bd (sub.trans ps) (fun y hy => hc y (sub hy)) hd
   let m := (order (q.eval 1)).toNat
   have om : order (q.eval 1) = ↑m :=
-    (coe_toNat_order (fixed_eval_one_ne qhom hd)).symm
+    (ENat.natCast_toNat (ne_top_of_lt lt)).symm
   rw [om,ENat.natCast_lt_natCast] at lt
   have oq : order (q.eval f) = ↑(m+d*n) := by
     rw [q.factor f d hd, order_mul, om, order_pow, hf, nsmul_eq_mul, Nat.cast_add, Nat.cast_mul]
