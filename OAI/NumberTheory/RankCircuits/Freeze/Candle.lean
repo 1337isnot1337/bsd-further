@@ -68,26 +68,34 @@ theorem gate_torsion {y : Z} (hy : pr y ∈ J.main) (t : Grid J.d) (w : Z) (hw :
       J.incl a = mult (J.d • w) (J.d • y - J.b.up)
         ∧ ∀ x, J.gate 1 (y + w) x = a * J.gate 1 y x * J.bow x t := by
   let l := J.d • w
-  have hl : pr l = 0 := by unfold l; rw [map_nsmul, hw]; exact t.prop
+  have hl : pr l = 0 := by
+    simp only [l, map_nsmul, hw, t.val_killed]
   let z := J.d • y
-  have hz : pr z ∈ J.full := by unfold z; rw [map_nsmul]; exact J.full.nsmul_mem (J.main_full hy) _
-  have e (x : Grid J.d)
-      : J.incl (J.gate 1 (y + w) x)
-        = mult l (z - J.b.up) * J.incl (J.gate 1 y x) * J.incl (J.bow x t) := by
-    rw [gate, gate, Nat.div_one, one_smul,
-      show J.d • (y + w) = l + z by rw [smul_add]; exact add_comm ..]
-    have hx : pr x.val.up ∈ J.full := by rw [pr_up]; exact J.grid_full _
-    unfold lamp
-    rw [J.incl_candle (by rw [map_add, hl, zero_add]; exact hz) hx, J.incl_candle hz hx,
-      add_sub_assoc, E.T.psi_period_left hl, incl_bow, Grid.chi_eq (pr_up x.val) hw]
-    unfold l
-    rw [phase.nsmul_left, pow_mul]
-    ring
-  let a := J.gate 1 (y + w) 0 / J.gate 1 y 0
-  have val : J.incl a = mult l (z - J.b.up) := by
-    unfold a
-    rw [map_div₀, e, J.bow.zero_left, map_one, mul_one,
-      mul_div_cancel_right₀ _ ((map_ne_zero J.incl).mpr (J.gate_ne _ hy _))]
-  exact ⟨a, val, fun x => J.incl.injective (by rw [e, map_mul, map_mul, val])⟩
+  have hz : pr z ∈ J.full := by
+    simpa only [z, map_nsmul] using J.full.nsmul_mem (J.main_full hy) J.d
+  -- The period multiplier belongs to the field as a sign times a phase.
+  have sign : eps l ∈ J.S := by
+    rcases sq_eq_one_iff.mp (eps_sq hl) with h | h
+    · simp [h]
+    · simp [h]
+  have hm : mult l (z - J.b.up) ∈ J.S := by
+    refine J.S.mul_mem sign (J.phase_mem (by simp [hl]) ?_)
+    rw [map_sub, pr_up]
+    exact J.full.sub_mem hz J.b_full
+  refine ⟨J.read _, J.incl_read hm, ?_⟩
+  intro x
+  apply J.incl.injective
+  rw [map_mul, map_mul, J.incl_read hm, gate, gate, Nat.div_one, one_smul]
+  have hx : pr x.val.up ∈ J.full := by simpa using J.grid_full x
+  have hsum : J.d • (y + w) = l + z := by
+    rw [smul_add]
+    exact add_comm ..
+  have hfull : pr (l + z) ∈ J.full := by simpa [hl] using hz
+  rw [hsum, lamp, lamp, J.incl_candle hfull hx,
+    J.incl_candle hz hx, add_sub_assoc, E.T.psi_period_left hl, incl_bow,
+    Grid.chi_eq (pr_up x.val) hw]
+  unfold l
+  rw [phase.nsmul_left, pow_mul]
+  ring
 
 end OAI.NumberTheory.RankCircuits.EC.Job
