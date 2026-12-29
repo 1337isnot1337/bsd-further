@@ -105,9 +105,6 @@ lemma Disj.translate (h : I.Disj J) (t : ℝ) :
 @[simp] lemma add_mem_translate_oc (t : ℝ) :
     x+t ∈ (I.translate t).oc ↔ x ∈ I.oc := by simp [mem_oc]
 
-lemma mem_translate_oc (t : ℝ) : x ∈ (I.translate t).oc ↔ x-t ∈ I.oc := by
-  rw [← add_mem_translate_oc (I := I) t, sub_add_cancel]
-
 @[gcongr] lemma ell_le_ell (h : I ≤ J) : I.ell ≤ J.ell := sub_le_sub h.2 h.1
 
 @[gcongr] lemma nuLo_le_nuLo (h : I ≤ J) : J.nuLo ≤ I.nuLo := Real.exp_le_exp.mpr h.1
