@@ -80,22 +80,8 @@ variable [l.NeBot]
 omit [FTh M] in
 private lemma isFil_level (hx : Uniform l x) : IsFil (c.level x) := by
   obtain ⟨a, b, hx⟩ := hx
-  have ha : Antitone (c.level x) :=
-    fun _ _ h => le_iInf₂ fun _ hs => c.level_le (hs.trans_le h)
-  refine isFil_bounded _ ha ?_ a b ?_ ?_
-  · intro t
-    apply Metric.tendsto_nhds.mpr
-    intro ε hε
-    let f (s : Set.Iio t) := c.lim (fun i => cut (x i) s)
-    have he : iInf f = c.level x t := iInf_subtype
-    have ht : Tendsto f atTop (𝓝 (c.level x t)) := by
-      rw [← he]
-      exact tendsto_atTop_iInf fun _ _ h => c.monotone fun i => antitone_cut (x i) h
-    obtain ⟨s, hs⟩ := (Metric.tendsto_nhds.mp ht ε hε).exists
-    filter_upwards [Ioc_mem_nhdsLE (show s.val < t from s.2)] with u hu
-    rw [dist_comm, dist_rank_of_le (ha hu.2)]
-    rw [dist_comm, dist_rank_of_le (show _ ≤ f s from c.level_le s.2)] at hs
-    exact (sub_le_sub (len_mono (c.level_le hu.1)) le_rfl).trans_lt hs
+  obtain ⟨ha, left⟩ := leftInf_regular id (fun s => c.lim fun i => cut (x i) s)
+  refine isFil_bounded _ ha left a b ?_ ?_
   · intro t ht
     apply top_unique
     rw [← c.lim_top]

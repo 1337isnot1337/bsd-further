@@ -179,14 +179,6 @@ section Lifting
 
 variable {a b : ℝ}
 
-private def step {N : Type*} [RankLat N] [FTh N] (a b : ℝ) (u : N) : F N :=
-  shift (dil (b - a) (indic u)) a
-
-private lemma cut_step {N : Type*} [RankLat N] [FTh N] (u : N) (t : ℝ) :
-    cut (step a b u) t = if t ≤ a then ⊤ else if t ≤ b then u else ⊥ := by
-  rw [step, cut_shift, cut_dil_ind]
-  simp only [sub_nonpos, sub_le_sub_iff_right]
-
 /-- Lift a bounded flag along a cone surjective on cuts. The finite infimum
 and supremum at each rational include all relevant earlier indices. Thus
 every ordered pair of levels has a common witness at the earlier index. -/
@@ -219,57 +211,53 @@ lemma exists_limF (surj : Function.Surjective c.lim) (hab : a ≤ b)
     rw [map_finset_sup]
     exact Finset.sup_le fun j hj => (hu j).le.trans (antitone_cut z (Finset.mem_filter.mp hj).2)
 
-  let := fun i => WBT.cond (F (L i))
-  let x n i := step a (min b (r n)) (lo n i)
-  let w i := ⨆ n, x n i
-  have cap n i : InCap a b (x n i) := by
-    refine ⟨anchor_le_iff.mpr (by simp [x, cut_step]), le_anchor_iff.mpr ?_⟩
-    intro t ht
-    unfold x
-    rw [cut_step, ite_eq_right (hab.trans_lt ht).not_ge,
-      ite_eq_right ((min_le_left ..).trans_lt ht).not_ge]
-  have le n i : x n i ≤ w i := le_ciSup (f := fun n => x n i)
-    ⟨anchor b, forall_mem_range.mpr fun n => (cap n i).2⟩ n
-  have hw i : InCap a b (w i) :=
-    ⟨(cap 0 i).1.trans (le ..), ciSup_le fun n => (cap n i).2⟩
-  refine ⟨w, hw, c.limF_eq ⟨a, b, .of_forall hw⟩ ?_ ?_⟩
+  -- Regularize the upper lifts directly. The lower lifts control all
+  -- earlier labels, so the two bounds agree in the limit.
+  let v (n : ℕ) : ∀ i, L i := if r n ≤ a then ⊤ else if b < r n then ⊥ else hi n
+  let g (i : ι) (t : ℝ) := ⨅ n, ⨅ (_ : r n < t), v n i
+  have top i t (ht : t ≤ a) : g i t = ⊤ :=
+    top_unique (le_iInf₂ fun n hn => by simp [v, hn.le.trans ht])
+  have bot i t (ht : b < t) : g i t = ⊥ := by
+    obtain ⟨n, h, h'⟩ := dense ht
+    exact bot_unique (iInf₂_le_of_le n h' (by simp [v, (hab.trans_lt h).not_ge, h]))
+  let w i := assemble (F (L i)) (g i)
+  have hw i : cut (w i) = g i := by
+    obtain ⟨anti, left⟩ := leftInf_regular r (fun n => v n i)
+    exact cut_assemble (isFil_bounded (g i) anti left a b (top i) (bot i))
+  have cap i : InCap a b (w i) := by
+    rw [InCap, anchor_le_iff, le_anchor_iff, hw]
+    exact ⟨top i a le_rfl, bot i⟩
+  refine ⟨w, cap, c.limF_eq ⟨a, b, .of_forall cap⟩ ?_ ?_⟩
   · intro t
-    rcases le_or_gt t a with h|ha
-    · exact le_top.trans (hz.cut_top h).ge
     apply ge_of_tendsto ((cut_left z t).mono Iio_subset_Iic_self)
     filter_upwards [self_mem_nhdsWithin] with s hs
     obtain ⟨m, h, ht⟩ := dense (show s < t from hs)
-    refine le_trans (c.monotone ?_) ((upper m).trans (antitone_cut z h.le))
-    intro i
-    have bound : w i ≤ step (max a (r m)) b (hi m i) := by
-      apply ciSup_le
-      intro n
-      apply le_iff_cut.mpr
-      intro v
-      unfold x
-      rw [cut_step, cut_step]
-      rcases le_or_gt v (max a (r m)) with hv|hv
-      · rw [ite_eq_left hv]
-        exact le_top
-      rw [ite_eq_right hv.not_ge, ite_eq_right (max_lt_iff.mp hv).1.not_ge]
+    refine (c.monotone (show (fun i => cut (w i) t) ≤ v m from ?_)).trans
+      (le_trans ?_ (antitone_cut z h.le))
+    · intro i
+      change cut (w i) t ≤ v m i
+      rw [hw]
+      exact iInf₂_le m ht
+    · unfold v
       split
-      · rename_i hv'
-        rw [ite_eq_left (le_min_iff.mp hv').1]
-        exact cross ((max_lt_iff.mp hv).2.le.trans (le_min_iff.mp hv').2) i
-      · exact bot_le
-    refine (cut_mono bound t).trans ?_
-    rw [cut_step, ite_eq_right (max_lt ha ht).not_ge]
-    split <;> first | exact le_rfl | exact bot_le
+      · rename_i ha
+        rw [hz.cut_top ha]
+        exact le_top
+      split
+      · exact c.lim_bot.le.trans bot_le
+      exact upper m
   · intro s t h
-    rcases le_or_gt s a with hs|hs
-    · exact le_top.trans (c.lim_top.ge.trans (c.monotone fun i => ((hw i).cut_top hs).ge))
     rcases lt_or_ge b t with ht|ht
     · exact (hz.cut_bot ht).le.trans bot_le
     obtain ⟨n, hs', ht'⟩ := dense h
     refine (antitone_cut z ht'.le).trans ((lower n).trans (c.monotone fun i => ?_))
-    refine le_trans ?_ (cut_mono (le n i) s)
-    unfold x
-    rw [cut_step, ite_eq_right hs.not_ge, ite_eq_left (le_min (h.le.trans ht) hs'.le)]
+    rw [hw]
+    refine le_iInf₂ fun m hm => ?_
+    have hmn := hm.trans hs'
+    simp only [v, ite_eq_right (hmn.trans_le (ht'.le.trans ht)).not_gt]
+    split
+    · exact le_top
+    exact cross hmn.le i
 
 end Lifting
 end OAI.NumberTheory.BSD.RADCOM.RankCone
