@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Cash.Field
 public import OAI.NumberTheory.RankCircuits.NSA.RTrop
@@ -28,12 +29,8 @@ attribute [cash_rule] Disk.self
 namespace Disk
 variable {g : Scale} (V : Disk g)
 
-public meta section
-macro "dcash" "[" hs:term,* "]" : tactic =>
-  `(tactic| ( $[have := $hs]*; (try simp only [Disk.comm] at *); cash))
-end
 theorem triangle (x y z) : V.d x z ≤ V.d x y + V.d y z := by
-  dcash [V.quad x y y z]
+  cash [V.quad x y y z]
 
 structure Seg (t : g.R) (x y z : V.Pt) : Prop where
   left : 0 ≤ t
@@ -49,46 +46,67 @@ variable {V} {x y z X Y Z : V.Pt} {t : g.R}
 variable (p : V.Seg t x y z) (q : V.Seg t X Y Z)
 
 include p
-theorem starts : V.d x z = t * V.d x y := by
-  have h : V.d x z ≤ t * V.d x y := by dcash [p.cn x,p.left]
-  have k : V.d z y ≤ (1-t) * V.d x y := by dcash [p.cn y,p.right]
-  dcash [p.left,p.right,p.cn x,p.cn y,V.triangle x z y]
+theorem cn_left (w) : V.d w z ^ 2 ≤
+    (1 - t) * V.d w x ^ 2 + t * V.d w y ^ 2 - t * (1 - t) * V.d x y ^ 2 := by
+  rw [V.comm w z, V.comm w x, V.comm w y]
+  exact p.cn w
+
+/-- The two bounds from convexity exhaust the length of the segment. -/
+theorem lengths : V.d x z = t * V.d x y ∧ V.d z y = (1 - t) * V.d x y := by
+  have left : V.d x z ≤ t * V.d x y := by
+    cash [p.cn_left x, p.left]
+  have right : V.d z y ≤ (1 - t) * V.d x y := by
+    cash [p.cn y, p.right]
+  have total := V.triangle x z y
+  constructor
+  · cash
+  · cash
+
+theorem starts : V.d x z = t * V.d x y := p.lengths.1
 
 include q
 theorem dist : V.d z Z ≤ (1-t) * V.d x X + t * V.d y Y := by
-  dcash [p.left,p.right,p.cn Z,q.cn x,q.cn y,V.quad x X y Y]
+  have cross := V.quad x X y Y
+  rw [V.comm X y] at cross
+  have ht := p.left
+  have hs := sub_nonneg.mpr p.right
+  apply le_of_sq_le_sq _ (by cash)
+  -- The quadrilateral bound controls the mixed term in the square.
+  linear_combination p.cn Z + (1 - t) * q.cn_left x + t * q.cn_left y + t * (1 - t) * cross
 end Seg
 
 theorem mid_dist (x y X Y) :
     V.d (V.mid x y) (V.mid X Y) ≤ (V.d x X + V.d y Y)/2 := by
-  dcash [(V.seg_mid x y).dist (V.seg_mid X Y)]
+  cash [(V.seg_mid x y).dist (V.seg_mid X Y)]
 
 def loss (x y z) :=
   (V.d x y ^ 2 + V.d y z ^ 2)/2 - V.d x z ^ 2/4
 
-@[cash_rule rhs] theorem loss_nn (x y z) : 0 ≤ V.loss x y z := by
-  unfold loss
-  dcash [V.midpoint x z y]
+theorem loss_ge (x y z) : V.d y (V.mid x z) ^ 2 ≤ V.loss x y z := by
+  rw [loss, V.comm y (V.mid x z), V.comm y z]
+  exact V.midpoint x z y
+
+@[cash_rule rhs] theorem loss_nn (x y z) : 0 ≤ V.loss x y z :=
+  (sq_nonneg _).trans (V.loss_ge x y z)
 
 /-- Re-centering defect at midpoint. -/
 theorem loss_mid (x z) : V.loss x (V.mid x z) z = 0 := by
-  have n := V.loss_nn x (V.mid x z) z
-  unfold loss at *
-  dcash [V.midpoint x z x, V.midpoint x z z]
-
-theorem loss_ge (x y z) : V.d y (V.mid x z) ^ 2 ≤ V.loss x y z := by
-  unfold loss
-  dcash [V.midpoint x z y]
+  obtain ⟨left, right⟩ := (V.seg_mid x z).lengths
+  rw [loss, left, right]
+  ring
 
 theorem loss_move (x y z X Z) {r : g.R} (dr : V.d x X + V.d z Z ≤ 2*r) :
     V.loss X y Z ≤ V.loss x y z + 2*r*V.d y (V.mid x z) + r^2 := by
   have a := V.loss_ge x (V.mid X Z) z
+  rw [V.comm (V.mid X Z) (V.mid x z)] at a
   have b := V.loss_mid X Z
   have k : V.loss X y Z ≤ V.loss x y z +
       (V.d x X + V.d z Z) * V.d y (V.mid X Z) -
         V.d (V.mid x z) (V.mid X Z) ^ 2 := by
-    unfold loss at *
-    dcash [V.quad x X y (V.mid X Z), V.quad z Z y (V.mid X Z)]
+    -- Pair each endpoint with its replacement, keeping the same two centers.
+    unfold loss at a b ⊢
+    linear_combination
+      (V.quad x X y (V.mid X Z) + V.quad y (V.mid X Z) z Z) / 2 + a + b
   cash only [k,dr,V.triangle y (V.mid x z) (V.mid X Z),V.d (V.mid x z) (V.mid X Z) - r]
 
 end Disk
