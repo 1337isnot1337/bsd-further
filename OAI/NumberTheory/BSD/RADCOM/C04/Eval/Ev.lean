@@ -91,8 +91,9 @@ theorem continuous_eval : Continuous h.eval := continuous_restrict h
 theorem measurable_eval : Measurable h.eval := h.continuous_eval.measurable
 theorem map_eval : w.law.map h.eval = v.law := map_restrict h
 
-theorem len_eval (ω : w.Ev) {X U} (_hx : v.Local X) (hu : U ≤ X.full)
+theorem len_eval (ω : w.Ev) {X U} (hx : v.Local X) (hu : U ≤ X.full)
     : (h.eval ω).len U = ω.len (F.c.cut U) :=
+  let _ := hx -- Keep the named argument for callers. Restriction only needs the bound.
   length_restrict h ω hu
 
 include h in
