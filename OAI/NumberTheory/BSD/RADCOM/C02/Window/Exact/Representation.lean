@@ -36,36 +36,23 @@ lemma act_act (f : Route J K) (g : Route I J) (x) :
 lemma act_id (x : m.El I) : m.act (LinearMap.id : Route I I) x = x :=
   DFunLike.congr_fun (m.act_id _) x
 
-local instance : Module ℚ (m.El one) where
-  smul r := m.act (scalar _ r)
-  smul_add r := map_add (m.act _)
-  smul_zero _ := map_zero (m.act _)
-  one_smul x := by
-    change m.act (scalar _ 1) x = x
-    rw [scalar, one_smul, act_id]
-  mul_smul r t x := by
-    change m.act (scalar _ (r * t)) x = m.act (scalar _ r) (m.act (scalar _ t) x)
-    have mul : scalar one (r * t) = (scalar one r).comp (scalar one t) :=
-      LinearMap.ext fun y => mul_smul r t y
-    rw [act_act, mul]
-  add_smul r t x := by
-    change m.act (scalar _ (r + t)) x = _
-    rw [scalar, add_smul, m.act_add]
-    rfl
-  zero_smul x := by
-    change m.act (scalar _ 0) x = _
-    rw [scalar, zero_smul, m.act_zero]
-    rfl
+/-- Scalar endomorphisms act on the one-slot fiber through the seed model. -/
+local instance : Module ℚ (m.El one) :=
+  Module.compHom (m.El one) (show ℚ →+* AddMonoid.End (m.El one) from {
+    toFun r := m.act (scalar one r)
+    map_zero' := by rw [scalar, zero_smul, m.act_zero]
+    map_one' := by rw [scalar, one_smul]; exact m.act_id _
+    map_add' r t := by simp only [scalar, add_smul, m.act_add]
+    map_mul' r t := by
+      rw [show scalar one (r * t) = (scalar one r).comp (scalar one t) from
+        LinearMap.ext fun y => mul_smul r t y]
+      exact m.act_comp _ _
+  })
 
-def single (i : I) : Route one I where
-  toFun x := Pi.single i (x ())
-  map_add' x y := by funext j; by_cases h : j = i <;> simp [h]
-  map_smul' c x := by funext j; by_cases h : j = i <;> simp [h]
+def single (i : I) : Route one I :=
+  (LinearMap.single ℚ (fun _ : I => ℚ) i).comp (LinearMap.proj ())
 
-def proj (i : I) : Route I one where
-  toFun x _ := x i
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+def proj (i : I) : Route I one := LinearMap.pi fun _ => LinearMap.proj i
 
 lemma single_proj (I : Slots) :
     ∑ i : I, (single i).comp (proj i) = LinearMap.id := by
@@ -75,17 +62,14 @@ lemma single_proj (I : Slots) :
 
 lemma proj_single (i j : I) :
     (proj i).comp (single j) = if i = j then LinearMap.id else 0 := by
-  apply LinearMap.ext
-  intro x
-  funext t
+  refine LinearMap.ext fun x => funext fun t => ?_
   cases t
   by_cases h : i = j <;> simp [h, proj, single]
 
 lemma act_sum (f : I → Route J K) (x : m.El J) :
     ∑ i, m.act (f i) x = m.act (∑ i, f i) x := by
-  let e : Route J K →+ m.El K :=
-    AddMonoidHom.mk' (fun f => m.act f x) fun f g => DFunLike.congr_fun (m.act_add f g) x
-  exact (map_sum e f Finset.univ).symm
+  simpa only [AddMonoidHom.finsetSum_apply] using!
+    DFunLike.congr_fun (map_sum (m.actHom J K) f Finset.univ).symm x
 
 def coord (I : Slots) : m.El I ≃+ (I → m.El one) where
   toFun x i := m.act (proj i) x
