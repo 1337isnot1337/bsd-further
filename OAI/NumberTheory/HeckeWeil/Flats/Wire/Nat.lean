@@ -220,6 +220,14 @@ lemma iteN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
 
 end
 
+/-- Compare the n low bits directly when both inputs fit in n bits. -/
+lemma eqN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
+    (hx : Cost D x k) (hy : Cost D y l) :
+    Cost D (fun s => x s = y s) (k + l + 2 * n) := by
+  have h := ((fin fx hx).pair (fin fy hy)).map Gates.eq_pin
+  rw [width_fin, Nat.clog_pow _ _ (by decide)] at h
+  exact h.congr fun _ => propext Fin.ext_iff
+
 variable [Finite σ]
 
 @[wire_rule] lemma leNat (hx : Cost D x k) (hy : Cost D y l) :
@@ -231,10 +239,8 @@ variable [Finite σ]
 
 @[wire_rule] lemma eqNat (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s = y s) (k + l + 64 * (1 + max (span x) (span y))) := by
-  apply hx.bind₂ hy
-  refine Cost.congr (x := fun s => x s ≤ y s ∧ y s ≤ x s) ?_ ?_
-  · wire; oom
-  · intro; simp only [le_antisymm_iff]
+  have h := eqN _ (below (le_max_left (span x) (span y))) (below (le_max_right ..)) hx hy
+  exact h.le (by omega)
 
 @[wire_rule] lemma minNat (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => min (x s) (y s)) (k + l + 32 * max (span x) (span y)) := by
@@ -276,37 +282,31 @@ lemma ofBits_bits (x : ℕ) (h : x < 2 ^ n) : ofBits (bits n x) = x :=
   congrArg Fin.val ((bitsEquiv n).symm_apply_apply ⟨x, h⟩)
 
 @[wire_rule] lemma Gates.fromBits : Gates (@ofBits n) 0 := by
+  -- Fin.val supplies the high zeros. Each pin of Fin (2 ^ n) is an input bit.
+  apply Cost.fin_val (x := (bitsEquiv n).symm)
   apply Makes.free
-  rintro _ ⟨(i : ℕ), rfl⟩
-  rcases lt_or_ge i n with hl | hg
-  · let j : Fin n := ⟨i, hl⟩
-    exact .inl ⟨⟨j, ()⟩, funext (fun b => (congrFun (bits_ofBits b) j).symm)⟩
-  · exact .inr ⟨false, funext (fun b =>
-      (Nat.testBit_lt_two_pow ((ofBits_lt b).trans_le (Nat.pow_le_pow_right (by decide) hg))).symm)⟩
+  rintro _ ⟨(i : Fin (Nat.clog 2 (2 ^ n))), rfl⟩
+  let j : Fin n := ⟨i.val, i.isLt.trans_le (Nat.clog_pow 2 n (by decide)).le⟩
+  exact .inl ⟨⟨j, ()⟩, funext (fun b => (congrFun (bits_ofBits b) j).symm)⟩
+
+lemma valid_fin_iff (u : Bits (Nat.clog 2 n)) :
+    Valid (Fin n) u ↔ ofBits u < n := by
+  constructor
+  · rintro ⟨i, rfl⟩
+    change ofBits (bits (Nat.clog 2 n) i.val) < n
+    rw [ofBits_bits _ (i.isLt.trans_le (Nat.le_pow_clog (b := 2) (by decide) n))]
+    exact i.isLt
+  · exact fun h => ⟨⟨ofBits u, h⟩, bits_ofBits u⟩
 
 instance : Ready (Fin n) := by
-  by_cases he : Nat.clog 2 n = 0
-  · have : IsEmpty (Pin (Fin n)) := by
-      change IsEmpty (Fin (Nat.clog 2 n))
-      rw [he]
-      infer_instance
-    exact Ready.empty
-  have hn : n ≠ 0 := by rintro rfl; exact he (by simp)
-  apply Ready.of_test
-  rw [width_fin]
-  have hv (u : Bits (Nat.clog 2 n)) :
-      (¬ n - 1 < ofBits u) ↔ Valid (Fin n) u := by
-    constructor
-    · exact fun h => ⟨⟨ofBits u, by omega⟩, bits_ofBits u⟩
-    · rintro ⟨i, rfl⟩
-      change ¬ _ < ofBits (bits _ i.val)
-      rw [ofBits_bits _ (by oom)]
-      omega
-  have c : Cost (.own (Bits (Nat.clog 2 n))) (fun u => n - 1 < ofBits u)
-      (16 * Nat.clog 2 n) := by
-    have hp : n ≤ 2 ^ Nat.clog 2 n := by oom
-    simpa using Cost.ltN (Nat.clog 2 n) (x := fun _ => n - 1)
-      (fun _ => by omega) ofBits_lt (Cost.const _ _) Gates.fromBits
-  exact ((c.map Gates.notProp).congr (fun u => propext (hv u))).le (by omega)
+  -- Compare with n if it fits in the pins. Otherwise every bit string is valid.
+  by_cases hn : n < 2 ^ Nat.clog 2 n
+  · apply Ready.of_test
+    rw [width_fin]
+    have test := Cost.ltN (Nat.clog 2 n) (x := @ofBits (Nat.clog 2 n)) (y := fun _ => n)
+      ofBits_lt (fun _ => hn) Gates.fromBits (Cost.const _ n)
+    apply (test.le (l := 64 * Nat.clog 2 n) (by omega)).congr
+    exact fun u => (propext (valid_fin_iff u)).symm
+  · exact Ready.full fun u => (valid_fin_iff u).mpr ((ofBits_lt u).trans_le (le_of_not_gt hn))
 
 end OAI.NumberTheory.HeckeWeil.Flats
