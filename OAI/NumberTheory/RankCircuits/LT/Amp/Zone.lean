@@ -69,9 +69,6 @@ lemma send_mem_patch {i} (hi : i ∈ s) {x} (hx : x ∈ b.std i) : b.send i x �
   · subst j; simpa
   simp [b.get_send_of_ne e]
 
-lemma commute_send {i j} (h : i ≠ j) (x y) : Commute (b.send i x) (b.send j y) :=
-  b.commute (s := {i}) disjoint_compl_right (b.send_mem (s := {i}) rfl x) (b.send_mem (s := {i}ᶜ) h.symm y)
-
 @[simp] lemma zone_univ : b.zone Set.univ = ⊤ := by ext; simp [mem_zone]
 
 @[simp] lemma zone_empty : b.zone ∅ = ⊥ :=
