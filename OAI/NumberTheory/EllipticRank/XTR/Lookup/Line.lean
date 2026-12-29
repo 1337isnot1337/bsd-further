@@ -59,7 +59,7 @@ lemma recover (t : Fin (m + 1) ↪ K) (a b : Fin m → Bool) (x : V K m) :
     cases a j
     · cases b j
       · simp [sub_eq_add_neg]
-      · simp [sub_add_eq_sub_sub]
+      · simp
     · cases b j
       · simp
       · simp
