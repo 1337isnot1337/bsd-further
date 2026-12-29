@@ -21,7 +21,7 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR Set Sheet.Ob Sheet.Arr
 
 variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
 
-attribute [local wt_fwd] Valid.typing Basis.toValid
+attribute [local wt_fwd] Valid.typing KernelLaw.toValid
 attribute [local wt] Valid.slotKer_le
 
 namespace Valid
@@ -67,9 +67,9 @@ end Valid
 
 attribute [local wt] Valid.ker_le
 
-namespace Basis
+namespace KernelLaw
 
-variable (h : F.Basis)
+variable (h : F.KernelLaw)
 include h
 
 private theorem comap_clip {B A : Box} (ha : A ≤ B) (w P) :
@@ -186,18 +186,8 @@ theorem separating {ι : Type} [Fintype ι] (B : ι → Box)
   intro i
   exact (mem_ker.mp ((h.ker_box (B i) w).le (hx i hmem))).2
 
-theorem tapeLaw : F.TapeLaw where
-  host_ker w P := ⟨h.rf.bundle_T w, h.ker_le w P⟩
-  ker_zero := h.ker_zero
-  ker_sup := h.ker_sup
-  ker_clip := h.ker_clip
-  ker_box := h.ker_box
-  dist_ker_le := h.dist_ker_le
-  ker_congr := h.ker_congr
-  comap_ker_rad := h.comap_ker_rad
-  ker_hom := h.ker_hom
-  len_ker_of_le_box := h.len_ker_of_le_box
-  separating := h.separating
+theorem host_ker (w P) : W.Host (F.fam.T w) (F.ker w P) :=
+  ⟨h.rf.bundle_T w, h.ker_le w P⟩
 
-end Basis
+end KernelLaw
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF
