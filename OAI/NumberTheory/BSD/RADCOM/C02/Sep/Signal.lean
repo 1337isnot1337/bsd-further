@@ -1,18 +1,26 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Triangle
+public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Conversion
 
 /-!
 # Adding branches by a signal
 
 Signal between center and transverse site has a soft cost.
-Used to add unit columns cheaply at low scores, and to bound
-the loss in passing to untagged concatenations.
+Used to add unit columns cheaply at low scores, and to separate
+the common columns in a volume comparison.
 -/
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.BSD.RADCOM.QBox
+variable {A E : Type} {x : QBox A E}
+
+lemma Has.like {u v s} (h : x.Has u s) (e : ∀ a i, v a i = u a i) : x.Has v s := by
+  rw [funext (fun a => funext (e a))]; exact h
+
+end OAI.NumberTheory.BSD.RADCOM.QBox
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sep.Fare
 open OAI.NumberTheory.HeckeWeil T
@@ -108,21 +116,6 @@ lemma w_call (hx : x.Full) (hy : y.Full) (s : I → ℝ)
   change p i (x.col c a) j = r (w.col (c,i) a) j
   simp only [r, LinearMap.sum_apply, LinearMap.comp_apply, hc]
   simp [apply_ite, ite_apply]
-
-lemma w_tag_le (hx : x.Full) (y : QBox A E) :
-    f.w (x.tag y) ≤ f.w (x.concat y) + f.h := by
-  refine (f.w_call (hx.concat y) (hx.tag y) (fun _ : Bool => 0)
-    (fun i => if i then putR E E else putL E E) ?_).trans ?_
-  · intro z hz
-    simp only [shift_zero] at hz
-    exact concat_le ((pass_mono (le_concat_left x y) _).trans (hz false))
-      ((pass_mono (le_concat_right x y) _).trans (hz true))
-
-  · apply add_le_add le_rfl
-    conv_rhs => rw [← mul_one f.h]
-    apply mul_le_mul_of_nonneg_left _ f.pos.le
-    simp
-    exact (log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Fare
 

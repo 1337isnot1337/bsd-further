@@ -21,9 +21,9 @@ variable {D m : ℕ}
 
 variable {I : Type} [Fintype I] [Nonempty I]
 
-def tests (a : I → Fin D → ZMod 2) (h : Fintype.card I ≤ D) : Test D where
+def tests (a : I → Fin D → ZMod 2) (h : ∃ t : ℕ, Fintype.card I = 2 ^ t) : Test D where
   k := Fintype.card I
-  le := h
+  pow := h
   g := signsMixer (a ∘ (Fintype.equivFin I).symm)
 
 def rateSq (D n k : ℕ) := eps n + log k / log D
@@ -47,19 +47,14 @@ theorem separate
     {n} (big : D₀ n ≤ D)
     (d : 2 ≤ D) (pow : D = 2 ^ m)
     {J : Type} [Fintype J] [Nonempty J]
-    (p : I → Fin D → ZMod 2) (q : J → Fin D → ZMod 2) (i : Fintype.card I ≤ D)
-    (j : Fintype.card J ≤ D)
-    (si : ∃ t : ℕ, Fintype.card I = 2 ^ t ∧ 10 ^ 14 * t ≤ m)
-    (sj : ∃ t : ℕ, Fintype.card J = 2 ^ t ∧ 10 ^ 14 * t ≤ m)
+    (p : I → Fin D → ZMod 2) (q : J → Fin D → ZMod 2)
+    (i : ∃ t : ℕ, Fintype.card I = 2 ^ t) (j : ∃ t : ℕ, Fintype.card J = 2 ^ t)
     : ∃ (A : C.Ob) (x : (row A D).total.Flag),
       A.rk = 1 ∧ Simple x ∧ InCap (-0.5) 0.5 x ∧ Controls n A x p ∧ Controls n A x q
         ∧ ∃ a, 2e-11 ^ 2 * D ≤ (row A D).dispSign x a ^ 2 := by
   let : NeZero D := ⟨by omega⟩
   let w : Words D := ⟨m, Fintype.equivOfCardEq (by simp [pow, ZMod.card])⟩
-  let r : Request := ⟨n, D, d, w, ![tests p i, tests q j], m, pow, by
-    intro h; fin_cases h
-    · exact si
-    · exact sj⟩
+  let r : Request := ⟨n, D, d, w, ![tests p i, tests q j]⟩
   obtain ⟨A, U, h⟩ := sep r big
   let V (i : Fin (grid r.p).n) : Set.Iic (row A r.D).total.full := ⟨U i, h.onRow i⟩
   have v : Antitone V := fun _ _ e => h.anti e
@@ -71,7 +66,7 @@ theorem separate
   have pos : 0 < (D : ℝ) := by exact_mod_cast (show 0 < D by omega)
   let y := dil (1 / 40) x
   have controls {T : Type} [Fintype T] [Nonempty T] (a : T → Fin D → ZMod 2)
-      (k : Fintype.card T ≤ D)
+      (k : ∃ t : ℕ, Fintype.card T = 2 ^ t)
       (u : catDispl r A U _ (tests a k).g ≤ 2 * eps n + fee D (Fintype.card T)) :
       Controls n A y a := by
     have L := eq (a ∘ (Fintype.equivFin T).symm)

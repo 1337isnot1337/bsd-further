@@ -54,15 +54,28 @@ structure Gauge (p : ℕ) where
   n : ℕ
   r : ℝ
   nonneg : 0 ≤ r
-  small : r ≤ eps p / 10000000000
+  small : r ≤ eps p / 4
+  fine : r ≤ 1e-9
   full : Mesh.strike r n = 20
 
-lemma gauge_exists (p) : Nonempty (Gauge p) := by
-  refine ⟨400000000000 * (p + 1), eps p / 10000000000, by unfold eps; positivity, le_rfl, ?_⟩
-  unfold Mesh.strike eps
-  push_cast
-  field_simp
-  ring
+/-- The gate estimates and the fixed lower separation impose independent
+requirements on the mesh. It suffices to add their interval counts. -/
+def Gauge.standard (p : ℕ) : Gauge p := by
+  let n := 40000000000 + 160 * (p + 1)
+  have hn : 0 < (n : ℝ) := by unfold n; positivity
+  refine ⟨n, 40 / n, by positivity, ?_, ?_, ?_⟩
+  · unfold eps
+    field_simp
+    unfold n
+    push_cast
+    linarith
+  · rw [div_le_iff₀ hn]
+    unfold n
+    push_cast
+    linarith
+  · unfold Mesh.strike
+    field_simp
+    ring
 
 namespace Gauge
 
@@ -142,26 +155,20 @@ lemma close_interpolant (t : I) :
 
 lemma interpolant_meets (t : I) (ht : 0 < (t : ℝ)) :
     Meets q (fun k _ g => H.dp (fins k) dQ _ g (s.interpolant G t) / Real.sqrt 2 / t) := by
-  have d : dist (s.interpolant G t) (chord s.a s.b t) ≤ t * (eps q.p / 10000000000) :=
-    (s.close_interpolant G t).trans
-      (mul_le_mul_of_nonneg_left G.small ht.le)
+  have d := s.close_interpolant G t
   constructor
   · intro j
     have h := H.dp_sub_le (fins (q.tests j).k) (q.tests j).g
       (d := dQ) (s.interpolant G t) (chord s.a s.b t)
     apply (div_le_iff₀ ht).mpr
     refine le_trans (div_le_self dist_nonneg (by norm_num)) ?_
-    have e : 0 ≤ eps q.p * t := by unfold eps; positivity
-    linarith only [d, h, s.upper t j, e]
+    linarith only [d, h, s.upper t j, mul_le_mul_of_nonneg_left G.small ht.le]
   · rw [le_div_iff₀ ht, le_div_iff₀ (by positivity)]
     have h := H.dp_sub_le dQ q.w.diagonal (d := dQ)
       (chord s.a s.b t) (s.interpolant G t)
     rw [dist_comm] at h
-    have e : eps q.p ≤ 1 := by
-      unfold eps
-      exact (div_le_one (by positivity)).mpr (le_add_of_nonneg_left (by positivity))
     have r : Real.sqrt 2 ≤ 1.5 := by rw [Real.sqrt_le_iff]; norm_num
-    linarith only [ht, d, h, s.lower t, mul_le_mul_of_nonneg_right e ht.le,
+    linarith only [ht, d, h, s.lower t, mul_le_mul_of_nonneg_left G.fine ht.le,
       mul_le_mul_of_nonneg_right r ht.le]
 
 end Segment

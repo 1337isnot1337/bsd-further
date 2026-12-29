@@ -95,40 +95,39 @@ lemma short_gate (a b : ℝ) (i : Bool) {L r m : ℝ}
     cases i <;> cases e <;> simp [port_dist, hq, hd, two_mul]
 
 lemma short_length {L : ℝ} (hl : 32 ≤ L) :
-    6 * (f.h * √L / 2) ≤ f.h * L ^ 10 := by
+    6 * (f.h * √L / 2) ≤ f.h * L ^ 2 := by
   have hr : √L ≤ L := by rw [sqrt_le_iff]; constructor <;> nlinarith
-  have h : 3 * √L ≤ L ^ 10 :=
-    (show 3 * √L ≤ L ^ 2 by nlinarith).trans (pow_le_pow_right₀ (by linarith) (by decide))
+  have h : 3 * √L ≤ L ^ 2 := by nlinarith
   linarith [mul_le_mul_of_nonneg_left h f.pos.le]
 
 omit [Nonempty R] in
 /-- Move both labels across a long interval. They may start together or on separate
 rails. Only a change of rail incurs a diagonal correction. -/
 lemma port_move {L a b : ℝ} (hp : 0 < L) (hL : log (Nat.card R) = L)
-    (hmid : f.h * L ^ 10 / 2 ≤ b - a) (u v : Site) (i j : Bool) (x : Bool → ℝ) :
+    (hmid : f.h * L ^ 2 / 2 ≤ b - a) (u v : Site) (i j : Bool) (x : Bool → ℝ) :
     f.toll R u v (f.port b i) (f.port b (!i)) x ≤
       f.toll R u v (f.port a false) (f.port a j) x +
-      ↑(2 * (b - a) * L + (if i || !j then f.h * (10 * L / L ^ 10) else 0) : ℝ) := by
+      ↑(2 * (b - a) * L + (if i || !j then f.h * (10 * L / L ^ 2) else 0) : ℝ) := by
   have hh := f.pos
   have hpos : 0 < b - a := lt_of_lt_of_le (by positivity) hmid
   refine (f.extend R _ _ _ _ _ _ _).trans (add_le_add le_rfl ?_)
   rw [WithBot.coe_le_coe, hL, port_dist, port_dist, ← neg_sub b a, abs_neg, abs_of_pos hpos, neg_sq]
   have h := (hyp_excess (h := f.h) hpos).trans
     (div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hmid)
-  have cost : f.h ^ 2 / (f.h * L ^ 10 / 2) * L ≤ f.h * (10 * L / L ^ 10) := by
+  have cost : f.h ^ 2 / (f.h * L ^ 2 / 2) * L ≤ f.h * (10 * L / L ^ 2) := by
     field_simp
     norm_num
   have err := (mul_le_mul_of_nonneg_right h hp.le).trans cost
-  have pos : 0 < f.h * (10 * L / L ^ 10) := by positivity
+  have pos : 0 < f.h * (10 * L / L ^ 2) := by positivity
   cases i <;> cases j <;> simp <;> linarith
 
 lemma board_suppressed {L : ℝ} (hl : 32 ≤ L) (he : log (Fintype.card R) = L)
     (i : Bool) (s t : ℝ) :
-    let J := f.h * L ^ 10
+    let J := f.h * L ^ 2
     let r := √L
     f.boardPrice R J (penalty (f.h * s)) (fun e => penalty (f.h * t) (xor i e)) ≤
       ↑(2 * J * L +
-        f.h * (boardTail r s + boardTail r t + if i then 10 * L / L ^ 10 else 0) : ℝ) := by
+        f.h * (boardTail r s + boardTail r t + if i then 10 * L / L ^ 2 else 0) : ℝ) := by
   intro J r
   let m := f.h * r / 2
   have hh := f.pos

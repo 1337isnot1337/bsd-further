@@ -160,10 +160,9 @@ private lemma after_step (L : ℝ) (i : ℕ) :
 
 /-- Opposite choice of the two wires in a band costs at least a
 positive multiple of the square root of the alphabet's log size. -/
-public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R],
-    log (Fintype.card R) = L → 0.205 * f.h * √L ≤ f.w (duplex R) := by
-  filter_upwards [stair_gap, f.board_onset, eventually_ge_atTop (32 : ℝ)] with
-    L gap onset hl R _ _ he
+public lemma cross_lower_effective [Nonempty R] {L : ℝ} (hL : 10 ^ 24 ≤ L)
+    (he : log (Fintype.card R) = L) : 0.21 * f.h * √L ≤ f.w (duplex R) := by
+  have hl : 32 ≤ L := by linarith
   by_contra! hsmall
   have hp : 0 < L := by linarith
   have hh := f.pos
@@ -172,7 +171,7 @@ public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [
   let D := f.test R hj
   let w := J + f.h
   let c := exp (2 * J * L / w)
-  obtain ⟨n, hn, hgap⟩ := gap
+  obtain ⟨n, hn, hgap⟩ := stair_gap hL
   let S := 1 + ∑ _i ∈ Finset.range n, (a L + a L)
   let A (i) := D.mark (f.x L i, f.y L (i + 1)) (a L)
   let B (i) := D.mark (f.x L (i + 1), f.y L (i + 1)) (a L)
@@ -208,7 +207,7 @@ public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [
       have ex : f.x L 0 = penalty 0 := by simp [x]
       have et : t L 0 = 4 * √L := by simp [t, r]
       rw [ex, et]
-      refine (onset R he).trans (WithBot.coe_le_coe.mpr ?_)
+      refine (f.board_onset R hl he).trans (WithBot.coe_le_coe.mpr ?_)
       simp only [U, j, ite_true, et, r]
       linarith
     | succ i =>
@@ -220,5 +219,11 @@ public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [
     ((cv.sum (f.base L n) A B n).trans ?_))
   rw [mul_add, Finset.mul_sum]
   exact add_le_add hbase (Finset.sum_le_sum fun i _ => by rw [mul_add]; exact add_le_add (hu i) (hv i))
+
+public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R],
+    log (Fintype.card R) = L → 0.205 * f.h * √L ≤ f.w (duplex R) := by
+  filter_upwards [eventually_ge_atTop (10 ^ 24 : ℝ)] with L hL R _ _ he
+  refine le_trans ?_ (f.cross_lower_effective R hL he)
+  gcongr <;> first | exact f.pos.le | norm_num
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Fare

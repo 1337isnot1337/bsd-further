@@ -63,15 +63,27 @@ lemma lit_band (I E : Type) [Fintype I] : (band I E).Lit := by
 
 lemma full_band (I E : Type) [Fintype I] [Finite E] : (band I E).Full := (lit_band I E).full
 
-lemma iso_power_band (I E J : Type) [Fintype I] [Fintype J] :
-    ((band I E).power J).Iso (band (J → I) (J → E)) (.arrowProdEquivProdArrow ..) (.refl _) := by
-  let e : (J → Σ _ : I, Unit) ≃ (Σ _ : J → I, Unit) :=
-    { toFun := fun c => ⟨fun j => (c j).1, ()⟩
-      invFun := fun c j => ⟨c.1 j, ()⟩
+/-- At each power the background factors as one common outer wire. -/
+def splitRows (I E B J : Type) :
+    (J → I × E × B) ≃ ((J → I) × (J → E)) × (J → B) where
+  toFun a := ((fun j => (a j).1, fun j => (a j).2.1), fun j => (a j).2.2)
+  invFun a j := (a.1.1 j, a.1.2 j, a.2 j)
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+lemma iso_power_band (I E B J : Type) [Fintype I] [Fintype J] :
+    ((band I (E × B)).power J).Iso ((band (J → I) (J → E)).prod (outer (J → B)))
+      (splitRows I E B J) (.arrowProdEquivProdArrow ..) := by
+  let e : (J → Σ _ : I, Unit) ≃ (Σ _ : J → I, Unit) × Unit :=
+    { toFun := fun c => (⟨fun j => (c j).1, ()⟩, ())
+      invFun := fun c j => ⟨c.1.1 j, ()⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  exact ⟨e, by simp [power, band, repeatOn, stack, outer],
-    by simp [power, band, repeatOn, outer, stack, Fintype.prod_ite_zero, e, funext_iff]⟩
+  refine ⟨e, by simp [power, band, repeatOn, stack, outer, prod], ?_⟩
+  intro c a i
+  simp [power, band, repeatOn, outer, stack, prod, Fintype.prod_ite_zero, e, splitRows,
+    funext_iff, Prod.ext_iff, ite_and]
+  split_ifs <;> rfl
 
 lemma Iso.perm {A' B' : Type} {x : QBox A E} {y : QBox B F} {e i}
     (h : x.Iso y e i) (p : A ≃ A') (q : B ≃ B') {e' : A' ≃ B'} (hp : ∀ a, e' (p a) = q (e a)) :
@@ -115,38 +127,46 @@ lemma w_band (I E : Type) [Fintype I] [Nonempty I] [Finite E] [Nonempty E] :
     f.w (band I E) = 0 :=
   (f.w_repeat (full_outer _) _).trans (f.w_outer _)
 
+/-- Tensoring both alternatives with a common factor adds its volume once. -/
+lemma switch_prod {B F : Type} [Finite B] [Finite F] [Nonempty B]
+    (p : A ≃ A) {x : QBox A E} {y : QBox B F} (hx : x.Full) (hy : y.Full) :
+    f.w ((x.prod y).concat ((x.prod y).perm (p.prodCongr (.refl _)))) =
+      f.w (x.concat (x.perm p)) + f.w y := by
+  rw [← f.w_prod (hx.concat _) hy]
+  exact f.w_iso ⟨(Equiv.sumProdDistrib ..).symm, by rintro (_ | _) <;> rfl,
+    by rintro (_ | _) _ _ <;> rfl⟩ (e := .refl _) (g := .refl _)
+
 end
 
 open Filter Real
 
-lemma gain_band_swap :
-    ∀ᶠ t : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R], log (Nat.card R) = t →
-      0.205 * f.h * √t ≤ f.gain (band R R) ((band R R).perm (.prodComm ..)) := by
-  filter_upwards [f.cross_lower] with t ht R _ _ h
-  rw [gain, w_band, sub_zero]
-  exact (ht R (by simpa only [Nat.card_eq_fintype_card] using h)).trans
-    (f.w_concat (full_band R R) _)
-
 lemma gain_big_swap
-    (E : Type) [Fintype E] [Nonempty E]
+    (E B : Type) [Fintype E] [Nonempty E] [Fintype B] [Nonempty B]
+    (p : Equiv.Perm (E × E × B)) (hp : ∀ i j b, p (i, j, b) = (j, i, b))
     (h : f.h * √(log (Fintype.card E)) = 0.5) :
-    let u := band E E
-    let v := u.perm (.prodComm E E)
+    let u := band E (E × B)
+    let v := u.perm p
     ∀ᶠ m : ℕ in atTop, ∀ (J : Type) [Fintype J], Fintype.card J = m →
-      0.1025 * √m ≤ f.gain (u.power J) (v.power J) := by
+      0.1025 * √m ≤ f.w ((u.power J).concat (v.power J)) := by
   have hl : 0 < log (Fintype.card E) := by
     by_contra! hle
     rw [sqrt_eq_zero_of_nonpos hle, mul_zero] at h; norm_num at h
   intro u v
-  filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const hl).eventually f.gain_band_swap]
+  filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const hl).eventually f.cross_lower]
     with m hm J _ e
   let T := J → E
-  have hu := iso_power_band E E J
-  have hv : (v.power J).Iso ((band T T).perm (.prodComm T T)) (.arrowProdEquivProdArrow ..)
-      (.refl _) := hu.perm ((Equiv.refl J).arrowCongr (.prodComm E E))
-    (.prodComm T T) (e' := .arrowProdEquivProdArrow ..) (fun _ => rfl)
-  rw [f.gain_iso hu hv]
-  refine le_trans ?_ (hm T (by simp [T, Nat.card_eq_fintype_card, log_pow, e]))
+  let q := (Equiv.prodComm T T).prodCongr (Equiv.refl (J → B))
+  have hu := iso_power_band E E B J
+  have hv : (v.power J).Iso (((band T T).prod (outer (J → B))).perm q)
+      (splitRows E E B J) (.arrowProdEquivProdArrow ..) := by
+    refine hu.perm ((Equiv.refl J).arrowCongr p) q (e' := splitRows E E B J) ?_
+    intro a
+    have e : ((Equiv.refl J).arrowCongr p) a =
+        fun j => ((a j).2.1, (a j).1, (a j).2.2) := funext fun _ => hp ..
+    rw [e]
+    rfl
+  rw [f.w_iso (hu.concat hv), f.switch_prod _ (full_band _ _) (full_outer _), w_outer, add_zero]
+  refine le_trans ?_ (hm T (by simp [T, log_pow, e]))
   rw [sqrt_mul (by positivity)]
   apply le_of_eq
   linear_combination -0.205 * √m * h

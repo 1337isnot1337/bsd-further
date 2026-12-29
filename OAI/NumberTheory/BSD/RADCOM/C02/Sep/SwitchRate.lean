@@ -81,35 +81,19 @@ public theorem hub_error (x : QBox A E) (hx : x.Lit) (hs : ∀ c, x.s c = 0)
   rw [f.price_flip hy, f.price_flip hy, ← WithBot.coe_add, WithBot.coe_le_coe] at h
   simpa only [Price.net, rent, Tariff.cold_c, add_zero] using h
 
-/-- A horizon polynomial in entropy gives a sub-square-root error, uniformly
-in both alphabets. -/
-public theorem third_rate : ∀ᶠ L : ℝ in atTop,
-    ∀ {R X : Type} [Fintype R] [Nonempty R] [Fintype X] [Nonempty X] (x : QBox R X),
-    x.Lit → (∀ c, x.s c = 0) → log (Fintype.card X) = L →
-    f.price.hubReal 1 (x.plant f.z) (f.h * L ^ 10 / 3) - f.h * L ^ 10 / 3 * log (Nat.card R) ≤
-      f.w x + f.h * L ^ (1 / 4 : ℝ) := by
-  filter_upwards [eventually_ge_atTop (96 : ℝ)] with L hL
-  intro R X _ _ _ _ x hx hs he
+/-- The quadratic horizon makes the shear charge independent of both alphabets. -/
+public theorem third_rate [Nonempty E] {L : ℝ} (hl : 0 < L)
+    (x : QBox A E) (hx : x.Lit) (hs : ∀ c, x.s c = 0) (he : log (Fintype.card E) = L) :
+    f.price.hubReal 1 (x.plant f.z) (f.h * L ^ 2 / 3) - f.h * L ^ 2 / 3 * log (Nat.card A) ≤
+      f.w x + 97 * f.h := by
   have hh := f.pos
-  have hl : 0 < L := by linarith
-  have hc : 0 < (Fintype.card X : ℝ) := by positivity
-  have units_cost : (Fintype.card X : ℝ) ^ 2 * exp (-(2 * f.h * L) / f.h) = 1 := by
+  have hc : 0 < (Fintype.card E : ℝ) := by positivity
+  have units_cost : (Fintype.card E : ℝ) ^ 2 * exp (-(2 * f.h * L) / f.h) = 1 := by
     rw [show -(2 * f.h * L) / f.h = -(L + L) by field_simp; ring,
       exp_neg, exp_add, ← he, exp_log hc, sq, mul_inv_cancel₀ (by positivity)]
-  have shear_cost : 8 * (2 * f.h * L) ^ 2 / (f.h * L ^ 10 / 3) ≤ f.h := by
-    rw [div_le_iff₀ (by positivity)]
-    calc
-      _ = 96 / 3 * (f.h ^ 2 * L ^ 2) := by ring
-      _ ≤ L ^ 8 / 3 * (f.h ^ 2 * L ^ 2) := by
-        gcongr
-        exact hL.trans (le_self_pow₀ (by linarith : 1 ≤ L) (by decide : 8 ≠ 0))
-      _ = _ := by ring
-  have hr : 2 ≤ L ^ (1 / 4 : ℝ) := by
-    rw [one_div, le_rpow_inv_iff_of_pos (by norm_num) hl.le (by norm_num)]
-    norm_num
-    linarith
-  refine (f.hub_error x hx hs (b := 2 * f.h * L) (by positivity) (by positivity)).trans ?_
-  rw [units_cost, mul_one]
-  linarith [mul_le_mul_of_nonneg_left hr hh.le]
+  refine (f.hub_error x hx hs (b := 2 * f.h * L) (by positivity) (by positivity)).trans_eq ?_
+  rw [units_cost]
+  field_simp
+  ring
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Fare
