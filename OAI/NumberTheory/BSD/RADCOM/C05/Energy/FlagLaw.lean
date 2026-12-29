@@ -61,9 +61,8 @@ private lemma pair_integral (h : ScoreLaw S m) (hx : x ∈ S)
     {U : L} (hu : indic U ∈ S) :
     Integrable (fun ω => ω x * ω (indic U) - t * ω (indic U)) m ∧
     ∫ ω, ω x * ω (indic U) - t * ω (indic U) ∂m = pair x (indic U) - t * len U := by
-  have := h.finite
-  have hi : Integrable (fun ω => ω x * ω (indic U)) m := (h.lp hx).integrable_mul (h.lp hu)
-  have hj := ((h.lp hu).integrable (by norm_num)).const_mul t
+  have hi := h.integrable_mul hx hu
+  have hj := (h.integrable hu).const_mul t
   refine ⟨hi.sub hj, ?_⟩
   rw [integral_sub hi hj, integral_const_mul, h.integral_mul hx hu, h.integral hu,
     len_ind, one_mul, one_mul]
@@ -88,11 +87,8 @@ lemma call_cut : pair x (ind (cut x t)) - t * len (cut x t) = (flagLaw x).call t
   rw [SLaw.call, ← hj', ← hi']
   refine integral_congr_ae ?_
   filter_upwards [h.seen_cut hx t, h.ae_ind hu] with ω hc hω
-  have hc' : ω (ind (cut x t)) = 1 ↔ t ≤ ω x := Iff.of_eq hc
-  rcases hω with hω|hω
-  · have : ω x < t := lt_of_not_ge (mt hc'.mpr (by simp [hω]))
-    simp [hω, this.le]
-  · simp [hω, hc'.mp hω]
+  have hcut : ω (ind (cut x t)) = 1 ↔ t ≤ ω x := Iff.of_eq hc
+  rcases hω with hω | hω <;> simp [hω] at hcut ⊢ <;> linarith
 
 private lemma fee_sq_le (x y r : ℝ) :
     (max (|x|-r) 0)^2/2 ≤ 2 * ((max (|y|-r) 0)^2/2) + (x-y)^2 := by
@@ -107,19 +103,12 @@ lemma tailReal_dist {r : ℝ} (hr : 0 ≤ r) :
   obtain ⟨m, h⟩ := hS.scores
   obtain ⟨hi, hi'⟩ := integral h hx ((square x).tailReal_int hr)
   obtain ⟨hj, hj'⟩ := integral h hy ((square y).tailReal_int hr)
-  have hd : m.map (fun ω => ω x - ω y) = displ y x := by simpa using h.map_diff hy hx
-  have hd' := displ_second (bt_tight y) (bt_tight x)
-  rw [← hd, integral_map] at hd'
-  · rw [dist_comm, ← hd', SLaw.tailReal_eq _ hr, SLaw.tailReal_eq _ hr,
-      ← hi', ← hj', ← integral_const_mul]
-    have hk : Integrable (fun ω => (ω x - ω y)^2) m := by
-      have hfg := (h.lp hx).sub (h.lp hy)
-      simp_rw [sq]
-      exact hfg.integrable_mul hfg
-    rw [← integral_add (hj.const_mul 2) hk]
-    exact integral_mono hi ((hj.const_mul _).add hk) (fun _ => fee_sq_le ..)
-  · exact ((measurable_pi_apply x).sub (measurable_pi_apply y)).aemeasurable
-  · fun_prop
+  have hd := h.second hy hx
+  rw [one_mul, dist_comm] at hd
+  have hk : Integrable (fun ω => (ω x - ω y)^2) m := ((h.lp hx).sub (h.lp hy)).integrable_sq
+  rw [← hd, SLaw.tailReal_eq _ hr, SLaw.tailReal_eq _ hr, ← hi', ← hj',
+    ← integral_const_mul, ← integral_add (hj.const_mul 2) hk]
+  exact integral_mono hi ((hj.const_mul _).add hk) (fun _ => fee_sq_le ..)
 
 end flagLaw
 
