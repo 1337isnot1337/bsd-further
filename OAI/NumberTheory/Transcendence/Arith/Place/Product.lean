@@ -30,24 +30,15 @@ lemma fin_injective : Function.Injective (fin (K := K)) := fun _ _ => fin.inj
 lemma finprod_split {M : Type*} [CommMonoid M] {f : Place K → M}
     (hf : Function.HasFiniteMulSupport f) :
     ∏ᶠ v, f v = (∏ w : InfinitePlace K, f (inf w)) * ∏ᶠ w : FinPlace K, f (fin w) := by
-  have he : Set.range (inf (K := K)) ∪ Set.range fin = Set.univ := by
-    apply Set.eq_univ_of_forall
-    rintro (_ | _)
-    · exact Or.inl ⟨_,rfl⟩
-    · exact Or.inr ⟨_,rfl⟩
-  have hd : Disjoint (Set.range (inf (K := K))) (Set.range fin) := by
-    rw [Set.disjoint_left]
-    rintro _ ⟨w,rfl⟩ ⟨u,h⟩
-    cases h
-  rw [← finprod_mem_univ f, ← he, finprod_mem_union' hd (hf.inter_of_right _)
-    (hf.inter_of_right _), finprod_mem_range inf_injective, finprod_mem_range fin_injective,
-    finprod_eq_prod_of_fintype]
+  rw [← finprod_mem_univ f,
+    ← finprod_mem_mul_sdiff' (Set.subset_univ {v : Place K | v.IsInf}) (hf.inter_of_right _),
+    ← Set.compl_eq_univ_sdiff, ← range_fin, ← range_inf, finprod_mem_range inf_injective,
+    finprod_mem_range fin_injective, finprod_eq_prod_of_fintype]
 
 lemma finprod_abv_pow_deg {x : K} (hx : x ≠ 0) :
     ∏ᶠ v : Place K, v.abv x ^ v.deg = 1 := by
-  have h : Function.HasFiniteMulSupport (fun v : Place K => v.abv x ^ v.deg) := by
-    refine (hasFiniteMulSupport hx).subset ?_
-    exact fun v hv (e : v.abv x = 1) => hv (by change v.abv x ^ _ = _; rw [e, one_pow])
+  have h : Function.HasFiniteMulSupport (fun v : Place K => v.abv x ^ v.deg) :=
+    Filter.eventually_cofinite.mp (eventually_pow_deg_eq_one hx)
   have hf : (∏ᶠ v : FinPlace K, v.mathlib x) = ∏ᶠ v : FinitePlace K, v x :=
     finprod_comp_equiv FinitePlace.equivHeightOneSpectrum.symm (f := fun v => v x)
   rw [finprod_split h]

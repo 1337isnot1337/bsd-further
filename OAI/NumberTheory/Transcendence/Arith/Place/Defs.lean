@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.RingTheory.Ideal.Int
 public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import Mathlib.RingTheory.RamificationInertia.Ramification
+import Mathlib.Analysis.Normed.Field.Ultra
 
 /-! # Places of a number field
 
@@ -207,20 +208,15 @@ abbrev Completion := AbsoluteValue.Completion v.abv
     ‖algebraMap K v.Completion x‖ = v.abv x :=
   UniformSpace.Completion.norm_coe (WithAbs.toAbs v.abv x)
 
-lemma denseRange_algebraMap : DenseRange (algebraMap K v.Completion) := by
-  intro x
-  apply closure_mono _ (UniformSpace.Completion.denseRange_coe x)
-  rintro _ ⟨y, rfl⟩
-  exact ⟨y.ofAbs, rfl⟩
+lemma denseRange_algebraMap : DenseRange (algebraMap K v.Completion) :=
+  UniformSpace.Completion.denseRange_coe.comp (WithAbs.toAbs_surjective v.abv).denseRange
+    (UniformSpace.Completion.continuous_coe _)
 
 lemma isUltrametricDist (h : ¬v.IsInf) : IsUltrametricDist v.Completion := by
-  apply IsUltrametricDist.isUltrametricDist_of_isNonarchimedean_norm
-  change ∀ x y : v.Completion, ‖x+y‖ ≤ _
-  intro x y
-  refine v.denseRange_algebraMap.induction_on₂ ?_ ?_ x y
-  · apply isClosed_le <;> fun_prop
-  · intro a b
-    simpa only [← map_add, norm_algebraMap] using v.isNonarchimedean h a b
+  apply IsUltrametricDist.isUltrametricDist_of_forall_norm_natCast_le_one
+  intro n
+  rw [← map_natCast (algebraMap K v.Completion), norm_algebraMap]
+  exact (v.isNonarchimedean h).apply_natCast_le_one (map_zero_le v.abv 1) (map_one v.abv)
 
 instance (z : FinPlace K) : IsUltrametricDist (fin z).Completion :=
   (fin z).isUltrametricDist (by simp)
