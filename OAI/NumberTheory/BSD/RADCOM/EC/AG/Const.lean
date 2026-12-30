@@ -115,13 +115,13 @@ theorem grid_pi_limit (x : pi F R) (z : Finset ι → pi F R) (h : ∀ t i, i �
       apply le
       refine (eventually_ge_atTop ({i} : Finset ι)).mono fun t ht => ?_
       change 1 - e t ∈ m
-      rw [show e t = 1 from if_pos (Finset.singleton_subset_iff.mp ht), sub_self]
+      rw [show e t = 1 from ite_eq_left (Finset.singleton_subset_iff.mp ht), sub_self]
       exact m.zero_mem
     have hu : e ∉ p := fun he' =>
       hp.ne_top ((Ideal.eq_top_iff_one p).mpr ((p.sub_mem_iff_left he').mp he))
     have unit : IsUnit (g e) :=
       IsLocalization.map_units (Localization.AtPrime p) (⟨e, hu⟩ : p.primeCompl)
-    obtain ⟨k, hk⟩ := g.large_of_unit (fun t => i ∈ t) e unit (fun _ ht => if_neg ht)
+    obtain ⟨k, hk⟩ := g.large_of_unit (fun t => i ∈ t) e unit (fun _ ht => ite_eq_right ht)
     change (F i).map g (fun t => z t i) = (F i).map g (fun _ => x i)
     rw [hk, map_pre, map_pre]
     exact congrArg ((F i).map k) (funext fun t => h t.val i t.property)
