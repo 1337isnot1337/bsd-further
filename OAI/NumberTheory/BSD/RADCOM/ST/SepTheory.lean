@@ -206,14 +206,9 @@ theorem cover {Q : Profile G} (hl : Q.Lsc) {K : Set (Z G × ℝ)}
 
 theorem interpolate {Q Q₀ : Profile G} (hl : Q.Lsc) (hc : Q₀ ≪ₚ Q) :
     ∃ D : ℝ, ∀ t : ℝ,
-      ∃ P : Profile G, P.Lsc ∧ Q₀ ≤ P ∧ P ≤ Q ∧
-        reg (P.rt (Z.tau t)) ∧ cost (P.rt (Z.tau t)) ≤ ↑(D * Real.exp t : ℝ) := by
-  obtain ⟨D, hD⟩ := T.cover hl Q₀.isCompact_closure_hypo hc
-  refine ⟨D, fun t => ?_⟩
-  obtain ⟨P, h1, h2, h3⟩ := hD t
-  refine ⟨P, h1, fun z => ?_, h3⟩
-  by_contra! hz
-  exact lt_irrefl _ (h2 (subset_closure (show (z, P z) ∈ Q₀.hypo from ⟨P.nonneg _, hz⟩))).2
+      ∃ P : Profile G, P.Lsc ∧ Q₀ ≪ₚ P ∧ P ≤ Q ∧
+        reg (P.rt (Z.tau t)) ∧ cost (P.rt (Z.tau t)) ≤ ↑(D * Real.exp t : ℝ) :=
+  T.cover hl Q₀.isCompact_closure_hypo hc
 
 theorem focus (z : Z G) {ε : ℝ} (hε : 0 < ε) :
     ∃ P : Profile G, P.Lsc ∧ reg P ∧ P.ThinAt z ε ∧ 0 < P.mass ∧

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Low
 public import OAI.NumberTheory.BSD.RADCOM.ST.ExcessDefs
+import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
 
 open Filter Set MeasureTheory
 open scoped Topology
@@ -105,27 +106,25 @@ private lemma source
       Continuous f ∧ w < (∫ y, f y ∂(R.σ u)) ∧
       P' ≤ P ∧ reg P' ∧ cost P' ≤ ↑a ∧
       ∀ᶠ z in 𝓝 z₀, ∀ y, 0 < f y → f y + d ≤ P' (z / y) := by
-  let f₀ := P.pull (Homeomorph.divLeft z₀)
-  have hf₀ : Continuous f₀ := hP.comp (Homeomorph.divLeft z₀).continuous
-  change w < ∫ y, f₀ y ∂(R.σ u) at hx
-  obtain ⟨δ, hδ, hf⟩ : ∃ δ : ℝ, 0 < δ ∧ w < ∫ y, shave f₀ δ y ∂(R.σ u) :=
-    (eventually_mem_nhdsWithin.and ((tendsto_shave_integral f₀ _).eventually
-      (lt_mem_nhds hx))).exists
-  have hd : 0 < δ/3 := by positivity
-  obtain ⟨P', hle, happrox, hr, a, hc⟩ := T.approxBelow hP hd
-  refine ⟨_, _, _, _, hd, continuous_shave hf₀ _, hf, hle, hr, hc, ?_⟩
-
-  obtain ⟨η, hη, hunif⟩ := Metric.uniformContinuous_iff.mp
-    (P.hasCompactSupport.uniformContinuous_of_continuous hP) _ hd
-  filter_upwards [Metric.ball_mem_nhds z₀ hη] with z hz
+  -- Choose the test before interpolating. Compact containment in the regular
+  -- profile then gives one margin for both height and displacement.
+  let e := Homeomorph.divLeft z₀
+  have := Measure.IsFiniteMeasureOnCompacts.map (R.σ u) e
+  have bound : w < ∫ x, P x ∂(R.σ u).map e := by
+    rw [e.measurableEmbedding.integral_map]
+    exact hx
+  obtain ⟨A, hA, below, excess⟩ := exists_continuous_below (P := P) hP.lowerSemicontinuous bound
+  rw [e.measurableEmbedding.integral_map] at excess
+  obtain ⟨D, hD⟩ := T.interpolate hP.lowerSemicontinuous below
+  obtain ⟨Q, hl, hbelow, hle, hr, hc⟩ := hD 0
+  rw [Z.tau_zero, rt_one] at hr hc
+  obtain ⟨d, hd, slack⟩ := hbelow.slack hl
+  refine ⟨A.pull e, Q, _, d, hd, hA.comp e.continuous, excess, hle, hr, hc, ?_⟩
+  filter_upwards [Metric.closedBall_mem_nhds z₀ hd] with z hz
   intro y hy
-  have hlt := hunif (a := z₀ / y) (b := z / y) (by rw [dist_div_right, dist_comm]; exact hz)
-  rw [Real.dist_eq, abs_lt] at hlt
-  rw [shave_apply _ hδ.le] at hy ⊢
-  rw [lt_max_iff] at hy
-  rw [max_eq_left (hy.resolve_right (lt_irrefl _)).le]
-  change P (z₀ / y) - δ + _ ≤ _
-  linarith [happrox (z / y)]
+  refine slack (x := z₀ / y) hy ?_
+  rw [dist_div_right, dist_comm]
+  exact hz
 
 /-- Explicit margin beats both constant source cost and quadratic separator cost. -/
 private lemma budget_eventually
