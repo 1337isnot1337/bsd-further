@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.RankCircuits.SPD.Metric
 import Mathlib.Analysis.Matrix.Order
 
 public import OAI.NumberTheory.RankCircuits.Marker.Plumb
