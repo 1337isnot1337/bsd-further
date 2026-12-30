@@ -45,19 +45,6 @@ def diff (g : s.G) (f : s.G → ℂ) := turnBy g f - f
 theorem turn_eta (g : s.G) (a : s.Pole) : turnBy g (s.η a) = s.η (a.shift g) :=
   funext fun _ => congrArg s.T.zeta (add_assoc _ _ _)
 
-theorem Key.turn (hf : Key A f) (g) : Key (shift A g) (turnBy g f) := by
-  cases hf with
-  | one => exact Key.one
-  | @zeta a b ha hb =>
-    change Key _ (turnBy g (s.η a) - turnBy g (s.η b))
-    rw [turn_eta, turn_eta]
-    exact .zeta (mem_shift ha g) (mem_shift hb g)
-  | @mon a i j le pos hj =>
-    have : turnBy g (s.word a i j) = s.word (a.shift g) i j := by
-      funext t; simp [word, turnBy, X, Y, add_assoc]
-    rw [this]
-    exact .mon (by simpa [shift] using map_le_map (f := (Pole.shift · g)) le) pos hj
-
 @[simp]
 theorem diff_zero (f : s.G → ℂ) : diff 0 f = 0 := by funext t; simp [diff, turnBy]
 
@@ -84,8 +71,19 @@ private theorem diff_flat (unit : s.p.Tight 0 s.M) (flat : ∀ g, Approx n 0 (di
 
 variable [Clean s]
 
-theorem Mild.turn (hf : Mild A f) (d : card A < s.M ^ 2) (g) : Mild (shift A g) (turnBy g f) :=
-  mild_hull ((hf.dictionary d).pull (· + g) (fun h => .basic (h.turn g)))
+theorem Mild.turn (hf : Mild A f) (d : card A < s.M ^ 2) (g) : Mild (shift A g) (turnBy g f) := by
+  refine hf.induction d (P := fun u => Mild (shift A g) (turnBy g u)) mild_one
+    (fun h k => h.add k) (fun h hc => h.smul hc) ?_ ?_
+  · intro a b ha hb
+    change Mild _ (turnBy g (s.η a) - turnBy g (s.η b))
+    rw [turn_eta, turn_eta]
+    exact mild_zeta_mem (mem_shift ha g) (mem_shift hb g)
+  · intro a i j _ le _
+    have : turnBy g (s.word a i j) = s.word (a.shift g) i j := by
+      funext t
+      simp [word, turnBy, X, Y, add_assoc]
+    rw [this]
+    exact (word_peak ..).mild.inflate (by simpa [shift] using map_le_map (f := (Pole.shift · g)) le)
 
 theorem Approx.turn (hf : Approx n A f) (d : card A < s.M ^ 2) (g)
     : Approx n (shift A g) (turnBy g f) :=
