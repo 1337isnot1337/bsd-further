@@ -64,16 +64,6 @@ lemma prob_exists {ι : Type*} [Fintype ι] (p : ι → A → Prop) :
 
 end
 
-lemma prob_prod (p : A → Prop) (q : B → Prop) :
-    prob (fun x : A × B => p x.1 ∧ q x.2) = prob p * prob q := by
-  simp only [prob, Nat.card_congr (Equiv.subtypeProdEquivProd (p := p) (q := q)),
-    Nat.card_prod, Nat.cast_mul, mul_div_mul_comm]
-
-lemma mass_prod (f : A → α) (g : B → β) (x : α × β) :
-    mass (fun y : A × B => (f y.1, g y.2)) x = mass f x.1 * mass g x.2 := by
-  simp only [mass, Prod.ext_iff]
-  exact prob_prod (fun a => f a = x.1) (fun b => g b = x.2)
-
 /-! ## Uniform -/
 
 section

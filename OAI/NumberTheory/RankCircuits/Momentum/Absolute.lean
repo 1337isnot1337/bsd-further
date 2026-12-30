@@ -47,9 +47,6 @@ lemma ac_Λ : Λ E ≪ volume := by
   apply ac_stdGaussian
   rw [Measure.addHaar_preimage_smul _ hr.ne', h, mul_zero]
 
-lemma ac_ν (t) : ν E t ≪ volume :=
-  (Measure.absolutelyContinuous_of_le (ν_le_Λ E t)).trans (ac_Λ E)
-
 open scoped RealInnerProductSpace in
 /-- A nonconstant inner product misses each fixed value almost surely. -/
 lemma ae_avoid_wall {u : E} (hu : u ≠ 0) (b : ℝ) : ∀ᵐ q ∂Λ E, ⟪u,q⟫ ≠ b := by

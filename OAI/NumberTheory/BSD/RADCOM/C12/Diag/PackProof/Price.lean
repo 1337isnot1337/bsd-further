@@ -167,13 +167,6 @@ public theorem Price.wit_pair
   hy.wit (le_of_add_le_add_left (le.trans (add_le_add hx.le le_rfl)))
 ⟩
 
-public theorem Wit.project (hx : (P + Q).Wit x)
-    (le : D.deg P.tgt ((P.base.fst Q.base).map x) + D.deg Q.tgt ((P.base.inr Q.base).comap x) ≤
-        D.deg (P + Q).tgt x) :
-    P.Wit ((P.base.fst Q.base).map x) ∧ Q.Wit ((P.base.inr Q.base).comap x) :=
-  let ⟨_, _, a, b, h⟩ := price_project hx.price
-  a.wit_pair b (le.trans h)
-
 variable [D.Here]
 
 public theorem Wit.box (hx : P.Wit x) (hy : Q.Wit y) : (P + Q).Wit (P.base.box Q.base x y) :=

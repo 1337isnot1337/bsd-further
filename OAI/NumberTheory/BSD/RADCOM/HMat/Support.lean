@@ -398,55 +398,6 @@ theorem posDefOn_add_union_iff (ha : A.On s) (hb : B.On t) (hst : Disjoint s t)
   · rintro ⟨hs, ht⟩
     exact hs.add_union ht ha hb
 
-variable {α : Type*} {I : Finset α} {S : α → Finset ι}
-
-theorem on_sum_biUnion {A : α → HMat ι} (hon : ∀ i ∈ I, (A i).On (S i)) :
-    (∑ i ∈ I, A i).On (I.biUnion S) := by
-  apply on_sum
-  intro i hi
-  exact (hon i hi).mono (Finset.subset_biUnion_of_mem S hi)
-
-/-- Positive definite summands give a positive definite form on the union. -/
-theorem posDefOn_sum_biUnion {A : α → HMat ι} (hon : ∀ i ∈ I, (A i).On (S i))
-    (hp : ∀ i ∈ I, (A i).PosDefOn (S i)) :
-    (∑ i ∈ I, A i).PosDefOn (I.biUnion S) := by
-  classical
-  induction I using Finset.induction_on with
-  | empty =>
-    simpa using posDefOn_diagId (∅ : Finset ι)
-  | insert i I hi ih =>
-    rw [Finset.forall_mem_insert] at hon hp
-    rw [Finset.sum_insert hi, Finset.biUnion_insert]
-    exact hp.1.add_union (ih hon.2 hp.2) hon.1 (on_sum_biUnion hon.2)
-
-/-- A sum of supported positive definite forms is positive definite exactly
-on subsets of the union of their supports. -/
-theorem posDefOn_sum_iff_subset {A : α → HMat ι} {u : Finset ι}
-    (hon : ∀ i ∈ I, (A i).On (S i)) (hp : ∀ i ∈ I, (A i).PosDefOn (S i)) :
-    (∑ i ∈ I, A i).PosDefOn u ↔ u ⊆ I.biUnion S := by
-  constructor
-  · intro h i hi
-    by_contra hout
-    exact (h.diagonal_pos hi).ne' ((on_sum_biUnion hon).diagonal_eq_zero hout)
-  · exact (posDefOn_sum_biUnion hon hp).mono
-
-/-- Pairwise disjoint supports let us test positivity one summand at a time. -/
-theorem posDefOn_sum_biUnion_iff {A : α → HMat ι} (hon : ∀ i ∈ I, (A i).On (S i))
-    (hd : (I : Set α).PairwiseDisjoint S) :
-    (∑ i ∈ I, A i).PosDefOn (I.biUnion S) ↔ ∀ i ∈ I, (A i).PosDefOn (S i) := by
-  classical
-  induction I using Finset.induction_on with
-  | empty =>
-    simpa using posDefOn_diagId (∅ : Finset ι)
-  | insert i I hi ih =>
-    rw [Finset.forall_mem_insert] at hon
-    rw [Finset.coe_insert, Set.pairwiseDisjoint_insert_of_notMem (Finset.mem_coe.not.mpr hi)] at hd
-    have hdisj : Disjoint (S i) (I.biUnion S) :=
-      (Finset.disjoint_biUnion_right (S i) I S).mpr hd.2
-    rw [Finset.sum_insert hi, Finset.biUnion_insert,
-      posDefOn_add_union_iff hon.1 (on_sum_biUnion hon.2) hdisj,
-      ih hon.2 hd.1, Finset.forall_mem_insert]
-
 end Sums
 
 end HMat

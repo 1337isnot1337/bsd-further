@@ -24,10 +24,6 @@ lemma dist_reading (t u : ℝ) :
     dist (reading G A B t) (reading G A B u) = |t - u| * Real.sqrt A.rate := by
   simp [reading, dist_anchor, G.rate_eq, mul_comm]
 
-lemma size_reading (t : ℝ) :
-    size (reading G A B t) = |t| * Real.sqrt A.rate := by
-  simpa [size] using dist_reading G A B t 0
-
 @[simp] lemma len_reading (t : ℝ) : len (reading G A B t) = A.rate * t := by
   simp [reading, G.rate_eq]
 

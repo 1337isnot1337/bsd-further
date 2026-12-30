@@ -331,12 +331,6 @@ lemma generate (G : ∀ ⦃A⦄, Obj E A L → Prop)
 
 /-! ### Grading against projected factors -/
 
-lemma proj_ten_spot (h : Proj p) (P : Obj E S L) {Q : Obj E B M} (s : Spot Q) :
-    ten (proj h P) Q = proj (h.prod_right B) (ten P Q) := by
-  obtain ⟨_, _, g, x, hx, rfl⟩ := s
-  rw [ten_proj, ten_proj, proj_ten_atom]
-  exact ext (by simp [← Form.im_comp])
-
 lemma ker_ten_le (h : Grade p i) (P : Obj E S L) (Q : Obj E C M) :
     ten (ker h P) Q ≤ ker (h.prod_right C) (ten P Q) := by
   rw [le_val, ten_val, ker_val, ker_val, ten_val]

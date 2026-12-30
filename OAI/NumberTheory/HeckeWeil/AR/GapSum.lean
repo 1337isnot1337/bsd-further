@@ -10,8 +10,6 @@ public import OAI.NumberTheory.HeckeWeil.AR.Rank
 * Gap from `x` to `y` subadditive on joins (in `x`) or meets (in `y`).
 * `redundancy` = defect in rank additivity on a finite family. Monotone in the
   indexing finset. It vanishes precisely on independent families.
-* `Nominal s x w e` for almost direct family `x` of approximate ranks `w`,
-  both claims within summed error budget `e`.
 -/
 
 @[expose] public section
@@ -81,10 +79,6 @@ lemma redundancy_insert [DecidableEq α] {i} (h : i ∉ s) (x : α → L) :
   unfold redundancy
   rw [Finset.sum_insert h, Finset.sup_insert]
   linarith [len_val (x i) (s.sup x)]
-
-/-- Nominal masses of almost-direct cells. -/
-def Nominal (s : Finset α) (x : α → L) (w : α → ℝ) (e : ℝ) : Prop :=
-  (∑ i ∈ s, |len (x i) - w i|) + redundancy s x ≤ e
 
 variable {ι : Type*} {x : ι → L}
 
