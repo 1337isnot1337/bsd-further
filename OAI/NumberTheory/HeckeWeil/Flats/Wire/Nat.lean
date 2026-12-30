@@ -125,11 +125,29 @@ lemma recLow (x : ℕ) : x = Nat.bit (low x) (x / 2) :=
 lemma eval_rec (d : Bool) (x y : ℕ) (b : Bool) :
     (let z := eval d (x / 2) (y / 2) (maj (xor d (low x)) (low y) b)
      (z.1, Nat.bit (xor b (xor (low x) (low y)) && !z.1) z.2)) = eval d x y b := by
-  conv => rhs; rw [recLow x, recLow y]
-  generalize x / 2 = a; generalize y / 2 = c
-  cases d <;> cases low x <;> cases low y <;> cases b <;>
-    simp [Nat.bit, eval, maj, Bool.cond_eq_ite] <;> try split
-  all_goals omega
+  -- Before truncation both operations give the same low bit. A carry contributes
+  -- two to the sum, while a borrow supplies two to the minuend.
+  have digits : ∀ a c b : Bool,
+      a.toNat + c.toNat + b.toNat =
+        2 * (maj a c b).toNat + (xor b (xor a c)).toNat ∧
+      a.toNat + 2 * (maj (!a) c b).toNat =
+        c.toNat + b.toNat + (xor b (xor a c)).toNat := by decide
+  obtain ⟨carry, borrow⟩ := digits (low x) (low y) b
+  have hx := recLow x
+  have hy := recLow y
+  rw [Nat.bit_val] at hx hy
+  cases d
+  · simp [eval, Bool.false_xor, Nat.bit_val]
+    omega
+  · -- A single low bit cannot cancel a deficit in the high digits.
+    have parity := Bool.toNat_le (xor b (xor (low x) (low y)))
+    have underflow : x / 2 < y / 2 + (maj (!(low x)) (low y) b).toNat ↔
+        x < y + b.toNat := by omega
+    simp only [eval, if_true, Bool.true_xor, underflow, Nat.bit_val]
+    by_cases h : x < y + b.toNat
+    · simp [h, Nat.sub_eq_zero_of_le (underflow.mpr h).le, Nat.sub_eq_zero_of_le h.le]
+    · simp [h]
+      omega
 
 lemma eval_cost (d : Bool) (n) {x y : σ → ℕ} {b : σ → Bool}
     (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
@@ -138,11 +156,11 @@ lemma eval_cost (d : Bool) (n) {x y : σ → ℕ} {b : σ → Bool}
   induction n generalizing D x y b with
   | zero =>
     simp only [pow_zero, Nat.lt_one_iff] at fx fy
+    -- At width zero only the incoming bit remains, on the selected output.
     cases d
-    · have h : Cost D (fun s => (false, (b s).toNat)) 0 := by wire [hb]; oom
-      exact h.congr (by intro s; rw [fx, fy]; cases b s <;> rfl)
-    · have h : Cost D (fun s => (b s, (0 : ℕ))) 0 := by wire [hb]; oom
-      exact h.congr (by intro s; rw [fx, fy]; cases b s <;> rfl)
+    · simpa [eval, fx, fy] using (Cost.const D false).pair (hb.map Gates.boolNat)
+    · have borrow : ∀ c : Bool, decide (0 < c.toNat) = c := by decide
+      simpa [eval, fx, fy, borrow] using hb.pair (Cost.const D (0 : ℕ))
   | succ n ih =>
     have hc : Cost D (fun s => maj (xor d (low (x s))) (low (y s)) (b s)) 8 := by
       wire [hx, hy, hb]; oom
@@ -232,10 +250,8 @@ variable [Finite σ]
 
 @[wire_rule] lemma leNat (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s ≤ y s) (k + l + (16 * max (span x) (span y) + 1)) := by
-  apply hx.bind₂ hy
-  refine Cost.congr (x := fun s => ¬ y s < x s) ?_ ?_
-  · wire; oom
-  · simp
+  simpa only [not_lt, add_comm l k, max_comm (span y), add_assoc] using
+    (ltNat hy hx).map Gates.notProp
 
 @[wire_rule] lemma eqNat (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s = y s) (k + l + 64 * (1 + max (span x) (span y))) := by
@@ -245,9 +261,9 @@ variable [Finite σ]
 @[wire_rule] lemma minNat (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => min (x s) (y s)) (k + l + 32 * max (span x) (span y)) := by
   apply hx.bind₂ hy
-  refine Cost.congr (x := fun s => if x s < y s then x s else y s) ?_ ?_
-  · wire; oom
-  · intro; split <;> omega
+  simp only [min_def_lt]
+  wire
+  oom
 
 attribute [wire_rule] GE.ge GT.gt
 
