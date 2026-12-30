@@ -119,7 +119,7 @@ private lemma reel {G : Type*} {P : ℕ → G → Prop} {M H : ℕ} (b : ℕ)
   gcongr
   exact paid_bound hm' b
 
-lemma film [Canvas] {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.val ≤ N)
+lemma film {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.val ≤ N)
     {L : Subfield ℂ} [NumberField L] (hl : HasRoots L N)
     (d : ∃ D, Lamp L N D)
     {G ι : Type*} [AddGroup G] [Finite ι]
@@ -162,11 +162,11 @@ lemma film [Canvas] {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.va
     ⟨hx.1, free n nn q hq dn x hx.1 hx.2⟩)
     (pow_pos p.prop.pos _) ?_ S (fun x hx => ⟨hs x hx, fun i =>
       let ⟨_,fine,_⟩ := seen x (hs x hx) i
-      fine.start (by omega) hl⟩)
+      fine.start hl⟩)
   intro n nn c hc T hT
   choose r read code spells using fun (x : ↥T) i =>
     let ⟨_,fine,_⟩ := seen x (hT x x.property).1 i
-    fine.digit (by omega) hl nn ((hT x x.property).2 i)
+    fine.digit hl nn ((hT x x.property).2 i)
 
   have : Finite (Alphabet L p.val) := Nat.finite_of_card_ne_zero (by
     rw [card_Alphabet]; exact pow_ne_zero _ p.prop.ne_zero)
