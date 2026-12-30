@@ -51,16 +51,18 @@ theorem ringHom_ext
     : f = g :=
   RingHom.ext fun z => by rw [← decomp z]; simp only [map_add, map_mul, hincl, hgen]
 
-def lift (f : R →+* S) (y : S) (h : y ^ 2 = f m) : Double m →+* S where
-  toFun z := f z.re + f z.im * y
-  map_one' := by simp [QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
-  map_zero' := by simp
-  map_add' := by intros; simp; ring
-  map_mul' := by intros; simp; rw [← h]; ring
+/-- Extend `f` by sending the generator to a square root of `f m`. -/
+def lift (f : R →+* S) (y : S) (h : y ^ 2 = f m) : Double m →+* S := by
+  letI := f.toAlgebra
+  have hy : y * y = m • (1 : S) + (0 : R) • y := by
+    rw [zero_smul, add_zero, ← Algebra.algebraMap_eq_smul_one, ← sq]
+    exact h
+  exact (QuadraticAlgebra.lift ⟨y, hy⟩).toRingHom
 
 theorem lift_apply (f : R →+* S) (y : S) (h : y ^ 2 = f m) (z : Double m)
-    : lift f y h z = f z.re + f z.im * y :=
-  rfl
+    : lift f y h z = f z.re + f z.im * y := by
+  change f z.re * 1 + f z.im * y = _
+  rw [mul_one]
 
 @[simp]
 theorem lift_gen (f : R →+* S) (y : S) (h : y ^ 2 = f m) : lift f y h (gen m) = y := by
@@ -91,31 +93,39 @@ theorem liftAlg_incl (f : R →ₐ[A] S) (y : S) (h : y ^ 2 = f m) (x : R)
 
 end Algebra
 
+theorem eq_zero_of_norm_eq_zero [IsDomain R] (hm : ∀ x y : R, x ^ 2 = m * y ^ 2 → y = 0)
+    {z : Double m} (hz : QuadraticAlgebra.norm z = 0) : z = 0 := by
+  rw [QuadraticAlgebra.norm_def, zero_mul, zero_mul, add_zero, mul_assoc, ← sq, ← sq, sub_eq_zero]
+    at hz
+  have hi := hm _ _ hz
+  rw [hi, zero_pow (by decide), mul_zero, sq_eq_zero_iff] at hz
+  exact QuadraticAlgebra.ext hz hi
+
 theorem domain [IsDomain R] (hm : ∀ x y : R, x ^ 2 = m * y ^ 2 → y = 0) : IsDomain (Double m) := by
-  have hn (z : Double m) (hz : QuadraticAlgebra.norm z = 0) : z = 0 := by
-    rw [QuadraticAlgebra.norm_def, zero_mul, zero_mul, add_zero, mul_assoc, ← sq, ← sq, sub_eq_zero]
-      at hz
-    have hi := hm _ _ hz
-    rw [hi, zero_pow (by decide), mul_zero, sq_eq_zero_iff] at hz
-    exact QuadraticAlgebra.ext hz hi
   refine @NoZeroDivisors.to_isDomain _ _ _ ⟨fun {x y} h ↦ ?_⟩
   have e := congrArg QuadraticAlgebra.norm h
   rw [map_mul, QuadraticAlgebra.norm_zero, mul_eq_zero] at e
-  exact e.imp (hn _) (hn _)
+  exact e.imp (eq_zero_of_norm_eq_zero hm) (eq_zero_of_norm_eq_zero hm)
 
 section Poly
 
 open Polynomial
 
-theorem domain_poly [IsDomain R] {p : R[X]} (hp : Odd p.natDegree) : IsDomain (Double p) := by
-  apply domain
-  intro x y h
+/-- If `p` has odd degree and `y` is nonzero, then `p * y ^ 2` has odd degree
+and cannot be a square. -/
+theorem eq_zero_of_sq_eq_mul_sq [IsDomain R] {p : R[X]} (hp : Odd p.natDegree)
+    (x y : R[X]) (h : x ^ 2 = p * y ^ 2) : y = 0 := by
   by_contra hy
   obtain ⟨k, hk⟩ := hp
-  have hp' : p ≠ 0 := by rintro rfl; simp at hk
+  have hp' : p ≠ 0 := by
+    rintro rfl
+    simp at hk
   have e := congrArg natDegree h
   rw [natDegree_pow, natDegree_mul hp' (pow_ne_zero _ hy), natDegree_pow, hk] at e
   omega
+
+theorem domain_poly [IsDomain R] {p : R[X]} (hp : Odd p.natDegree) : IsDomain (Double p) :=
+  domain (eq_zero_of_sq_eq_mul_sq hp)
 
 variable {p : R[X]}
 
