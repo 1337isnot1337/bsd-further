@@ -260,7 +260,7 @@ private theorem sum_eq_ker (hp : U.Proj f) (hq : (map (1 - f) V).Proj g) :
     {x | ∃ a ∈ U, ∃ b ∈ V, a + b = x} = (ker ((1 - g) * (1 - f)) : Set R) := by
   symm
   ext x
-  rw [SetLike.mem_coe, Set.mem_setOf_eq, mem_ker, mul_assoc, one_sub_zero, ← hq.test, mem_map]
+  rw [SetLike.mem_coe, Set.mem_ofPred_eq, mem_ker, mul_assoc, one_sub_zero, ← hq.test, mem_map]
   constructor
   · rintro ⟨b, hb, he⟩
     refine ⟨x - b, hp.test.mpr ?_, b, hb, sub_add_cancel ..⟩
