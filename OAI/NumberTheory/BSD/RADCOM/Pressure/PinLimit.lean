@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Pin
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Optimizer
 
 /-!
 # Degree recovery by pinning
@@ -25,9 +26,12 @@ lemma Feasible.eventually_le_pinCost_of_near (h : D.Feasible) {c : ℝ}
     (hc : ∀ᶠ y in 𝓝 x, D.Reg y → D.deg y < -c)
     (ht : Tendsto t l atTop) (hs : Tendsto s l atTop) :
     ∀ᶠ i in l, c ≤ D.pinCost x (t i) (s i) := by
-  obtain ⟨δ, hδ, hk⟩ := Metric.eventually_nhds_iff.mp hc
-  obtain ⟨a, ha⟩ : ∃ a : ℝ, c ≤ D.pinCost x a a := h.exists_le_pinCost hδ fun y hy hxy =>
-    by simpa using neg_le_neg (hk ((DistRank.eq y x).trans_lt hxy) hy).le
+  -- The cone slope is a common threshold for the two penalties.
+  obtain ⟨a, cone⟩ := h.exists_cone_of_loc (hc.mono fun _ hnear hy => (hnear hy).le)
+  have ha : c ≤ D.pinCost x a a := by
+    refine h.le_pinCost_diag_iff.mpr fun y hy => ?_
+    rw [d1_comm]
+    linarith only [cone y hy]
   filter_upwards [ht.eventually (eventually_ge_atTop a), hs.eventually (eventually_ge_atTop a)]
     with i ht hs
   exact ha.trans (h.pinCost_mono x ht hs)

@@ -52,28 +52,6 @@ lemma sortLe_push (hw : 0 ≤ w) (l : v ≤ w) (a : L) :
   simp only [deg_penalize_push]
   linear_combination mul_nonneg (sub_nonneg.mpr l) (sub_nonneg.mpr (gap_mono_left lxy a))
 
-lemma sortLe_push' (hv : 0 ≤ v) (l : v ≤ w) (a : L) :
-    (D.penalize (p.push v a)).SortLe (D.penalize (p.push w a)) (v-w) := by
-  refine SortLe.of_increment (h.penalize (hp.push hv a)) (fun _ => .rfl) ?_
-  intro x y _ _ lxy
-  have lab : gap y a - gap x a ≤ len y - len x := by
-    rw [← gap_of_ge lxy]
-    exact sub_le_iff_le_add.mpr (gap_triangle ..)
-  simp only [deg_penalize_push]
-  linear_combination mul_nonneg (sub_nonneg.mpr l) (sub_nonneg.mpr lab)
-
-lemma sortLe_hard' (a : L) (w : ℝ) :
-    (D.penalize (p.push w a)).SortLe ((D.restrict (a ≤ ·)).penalize p) w where
-  inf hx hy := h.inf hx hy.1
-  sup hx hy := ⟨h.sup hx hy.1,hy.2.trans le_sup_right⟩
-  le {x y} hx hy := by
-    have e : gap (x ⊓ y) a = gap x a - gap x y := by
-      rw [gap,gap,gap,inf_assoc,inf_eq_right.mpr hy.2]
-      abel
-    rw [deg_penalize_push,deg_penalize_push,e]
-    change _ + (D.penalize p).deg y + _ ≤ _ + (D.penalize p).deg (x ⊔ y)
-    linear_combination (h.penalize hp).supermod (x := x) (y := y) hx hy.1
-
 end Sortable
 
 end Algebra
@@ -110,24 +88,23 @@ private lemma limit_constraint (δ : L → ℝ) (δc : Continuous δ) (δnn : �
     {f : ℝ → L} {x : L} (tf : Tendsto f atTop (𝓝 x)) {t c : ℝ}
     (bound : ∃ᶠ w in atTop, D.Reg (f w) ∧ c ≤ D.pObj p t (f w) - w * δ (f w)) :
     D.Reg x ∧ δ x = 0 ∧ c ≤ D.pObj p t x := by
-  have large := bound.and_eventually (eventually_gt_atTop (0 : ℝ))
-  -- The penalty cannot exceed the difference between free pressure and c.
-  have zero : δ x = 0 := by
-    refine le_antisymm ?_ (δnn x)
-    refine le_of_tendsto_of_tendsto_of_frequently (δc.continuousAt.tendsto.comp tf)
-      (tendsto_id.const_div_atTop (D.P p t - c)) ?_
-    refine large.mono fun w hlarge => ?_
-    obtain ⟨⟨reg, le⟩, hw⟩ := hlarge
-    apply (le_div_iff₀' hw).mpr
-    exact le_sub_comm.mpr (le.trans (sub_le_sub (h.pObj_le_P p t reg) le_rfl))
   -- Shifting before penalizing gives exactly the objective at width t.
   have usc := ((h.shift t).penalize hp).usc
-  have hx : D.Reg x ∧ c ≤ D.pObj p t x := by
-    refine usc.mem_of_frequently_of_tendsto ?_ (tf.prodMk_nhds tendsto_const_nhds)
-    refine large.mono fun w hlarge => ?_
-    obtain ⟨⟨reg, le⟩, hw⟩ := hlarge
-    exact ⟨reg, le.trans (sub_le_self _ (mul_nonneg hw.le (δnn _)))⟩
-  exact ⟨hx.1, zero, hx.2⟩
+  -- Each fixed weight v underestimates the penalty once w ≥ v.
+  have fixed (v : ℝ) : D.Reg x ∧ c + v * δ x ≤ D.pObj p t x := by
+    have tv := ((δc.tendsto x).comp tf).const_mul v
+    refine usc.mem_of_frequently_of_tendsto ?_ (tf.prodMk_nhds (tv.const_add c))
+    refine (bound.and_eventually (eventually_ge_atTop v)).mono ?_
+    rintro w ⟨⟨reg, le⟩, hv⟩
+    exact ⟨reg, (add_le_add le_rfl (mul_le_mul_of_nonneg_right hv (δnn _))).trans
+      (le_sub_iff_add_le.mp le)⟩
+  have zero : δ x = 0 := by
+    refine le_antisymm ?_ (δnn x)
+    by_contra! pos
+    obtain ⟨v, hv⟩ := exists_gt ((D.pObj p t x - c) / δ x)
+    exact ((div_lt_iff₀ pos).mp hv).not_ge (le_sub_iff_add_le'.mpr (fixed v).2)
+  obtain ⟨reg, le⟩ := fixed 0
+  exact ⟨reg, zero, by simpa using le⟩
 
 variable [IicComplete L]
 
@@ -138,18 +115,34 @@ lemma antitoneOn_PHi_push (a : L) (t : ℝ) :
   exact (h.sortLe_push hp hw l a).hi (h.penalize (hp.push hw a))
     (h.penalize (hp.push hv a)) (by linarith)
 
+/-- To bound the least optimizer by x, it suffices to compare x with cuts above it. -/
+lemma PLo_le_of_pObj {x : L} {t : ℝ} (hx : D.Reg x)
+    (best : ∀ y, D.Reg y → x ≤ y → D.pObj p t y ≤ D.pObj p t x) :
+    D.PLo p t ≤ x := by
+  simp only [pObj_eq_score] at best
+  exact (h.penalize hp).lo_le_of_score hx best
+
 lemma monotoneOn_PLo_push (a : L) (t : ℝ) :
-    MonotoneOn (fun w => D.PLo (p.push w a) (t+w)) (Ici 0) := by
+    MonotoneOn (fun w => D.PLo (p.push w a) (t + w)) (Ici 0) := by
   intro v hv w hw l
-  unfold PLo
-  exact (h.sortLe_push' hp hv l a).lo (h.penalize (hp.push hv a))
-    (h.penalize (hp.push hw a)) (by linarith)
+  have opt := h.PLo_opt (hp.push hw a) (t + w)
+  refine h.PLo_le_of_pObj (hp.push hv a) opt.reg ?_
+  intro y hy lxy
+  -- Above the optimizer, reducing the weight can only reduce the gain.
+  have best := h.pObj_le_of_popt opt hy
+  simp only [pObj_push'] at best ⊢
+  linear_combination best + mul_nonneg (sub_nonneg.mpr l) (sub_nonneg.mpr (gap_anti_right a lxy))
 
 lemma PLo_le_hard (ne : ∃ x, D.Reg x ∧ a ≤ x) (t : ℝ) {w : ℝ} (hw : 0 ≤ w) :
-    D.PLo (p.push w a) (t+w) ≤ (D.restrict (a ≤ ·)).PLo p t := by
-  unfold PLo
-  exact (h.sortLe_hard' hp a w).lo (h.penalize (hp.push hw a))
-    ((h.restrict_ge ne).penalize hp) (by linarith)
+    D.PLo (p.push w a) (t + w) ≤ (D.restrict (a ≤ ·)).PLo p t := by
+  have hard := h.restrict_ge ne
+  have opt := hard.PLo_opt hp t
+  refine h.PLo_le_of_pObj (hp.push hw a) opt.reg.1 ?_
+  intro y hy lxy
+  -- The gap vanishes throughout the interval above the hard optimizer.
+  have lay := opt.reg.2.trans lxy
+  simpa only [pObj_push', gap_of_le lay, gap_of_le opt.reg.2, mul_zero, sub_zero,
+    add_le_add_iff_right, pObj_restrict] using hard.pObj_le_of_popt opt ⟨hy, lay⟩
 
 lemma tendsto_P_push (ne : ∃ x, D.Reg x ∧ x ≤ a) (t : ℝ) :
     Tendsto (fun w => D.P (p.push w a) t) atTop (𝓝 ((D.restrict (· ≤ a)).P p t)) := by

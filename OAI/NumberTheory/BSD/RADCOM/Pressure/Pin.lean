@@ -74,17 +74,4 @@ lemma continuous_pinCost' [TopologicalSpace α] {f : α → L} {g k : α → ℝ
 
 end Feasible
 
-lemma Feasible.exists_le_pinCost (h : D.Feasible) {δ : ℝ} (hδ : 0 < δ)
-    (near : ∀ y, D.Reg y → d1 y x < δ → c ≤ -D.deg y) :
-    ∃ t : ℝ, c ≤ D.pinCost x t t := by
-  obtain ⟨b, hb⟩ := h.bdd
-  let t := max 0 ((c + b) / δ)
-  have ht : 0 ≤ t := le_max_left ..
-  have ht' : c + b ≤ t * δ := (div_le_iff₀ hδ).mp (le_max_right ..)
-  refine ⟨t, h.le_pinCost_diag_iff.mpr fun y hy ↦ ?_⟩
-  rw [d1_comm]
-  rcases lt_or_ge (d1 y x) δ with hl | hl
-  · exact (near y hy hl).trans (le_add_of_nonneg_right (mul_nonneg ht (d1_nonneg ..)))
-  · linarith only [hb hy, ht', mul_le_mul_of_nonneg_left hl ht]
-
 end OAI.NumberTheory.BSD.RADCOM.Deg
