@@ -135,13 +135,6 @@ lemma grade_left (g : Grade p i) (Z : Rows ι) (R : Obj E (Z.prod S) L) :
   apply mul_left_cancel₀ (mass_ne Z)
   simpa only [mass_prod, mul_assoc, mul_add] using h.grade (g.prod_left Z) R
 
-lemma grade_right (g : Grade p i) (Z : Rows ι) (R : Obj E (S.prod Z) L) :
-    mass S * v R =
-      mass A * v (proj (g.prod_right Z).proj R) + mass B * v (ker (g.prod_right Z) R) := by
-  apply mul_left_cancel₀ (mass_ne Z)
-  simpa only [mass_prod, mul_assoc, mul_add, mul_left_comm (mass Z)]
-    using h.grade (g.prod_right Z) R
-
 lemma regular_spin (P : Obj E C L) : Regular (spin P v) where
   mono k := sub_le_sub (h.mono (ten_mono le_rfl k)) le_rfl
   move_eq e r Q := by rw [spin_apply, ten_move_right, h.move_eq, spin_apply]
@@ -156,12 +149,13 @@ lemma regular_spin (P : Obj E C L) : Regular (spin P v) where
   tail Q _ hy := by
     rw [spin_apply, ← ten_assoc, h.gate_eq, h.tail, spin_apply, add_sub_right_comm]
 
-lemma spin_ge (g : Grade p i) (P : Obj E S L) {Q : Obj E C M} (s : Spot Q) :
-    mass A * spin (proj g.proj P) v Q + mass B * spin (ker g P) v Q ≤ mass S * spin P v Q := by
-  rw [spin_apply, spin_apply, spin_apply, proj_ten_spot _ _ s, mul_sub, mul_sub, mul_sub,
-    h.grade g P, h.grade_right g, add_sub_add_comm]
-  exact add_le_add le_rfl (sub_le_sub (mul_le_mul_of_nonneg_left
-    (h.mono (ker_ten_le g P Q)) (mass_pos B).le) le_rfl)
+/-- Moving a projected atom to the left can only increase the excess over additivity. -/
+lemma spin_sub_le (P : Obj E A L) {Q : Obj E B M} (t : Spot Q) :
+    spin P v Q - v Q ≤ spin Q v P - v P := by
+  have k := h.mono (swap_spot_le P t)
+  rw [h.gate_eq] at k
+  rw [spin_apply, spin_apply, sub_right_comm]
+  exact sub_le_sub (sub_le_sub k le_rfl) le_rfl
 
 /-- Regular valuations are determined by values on projected atoms. -/
 lemma unique {w : Value E} (k : Regular w)
@@ -172,6 +166,20 @@ lemma unique {w : Value E} (k : Regular w)
   have a := h.grade (.std b) Y
   rw [e s, k.grade (.std b), e (s.project _)] at a
   exact mul_left_cancel₀ (mass_ne A) (add_left_cancel a.symm)
+
+/-- Comparable regular valuations agree. Atoms have prescribed values, and
+in a grading neither summand can increase if their sum stays fixed. -/
+lemma eq_of_le {w : Value E} (k : Regular w)
+    (le : ∀ ⦃A L⦄ (P : Obj E A L), v P ≤ w P) : v = w := by
+  apply h.unique k
+  intro A L P s
+  obtain ⟨B, b, x, hx, rfl⟩ := s.std
+  have e := h.grade (.std b) (atom hx)
+  rw [h.atom_eq, ← k.atom_eq hx, k.grade (.std b)] at e
+  apply le_antisymm (le _)
+  apply (mul_le_mul_iff_right₀ (mass_pos A)).mp
+  have hk := mul_le_mul_of_nonneg_left (le (ker (.std b) (atom hx))) (mass_pos B).le
+  exact le_of_add_le_add_right (e.le.trans (add_le_add le_rfl hk))
 
 end Regular
 
