@@ -486,7 +486,12 @@ def eqByNormalization (solve : Expr → M (Option Expr)) (x y : Expr)
   let mut chain := l
   unless ← matchesDefEq l.expr r.expr do
     if !solveMiddle || (l.expr == x && r.expr == y) then return none
-    let some h ← solve (← mkEq l.expr r.expr) | return none
+    -- Recursive subgoals can leave temporary failures even when the middle proof succeeds.
+    -- Keep the cost of the search, but do not expose its cache to other goals.
+    let cache ← get
+    let mid ← solve (← mkEq l.expr r.expr)
+    modify fun c => { cache with nodes := c.nodes }
+    let some h := mid | return none
     chain ← l.mkEqTrans { expr := r.expr, proof? := some h }
   let eq ← chain.mkEqTrans (← r.mkEqSymm y)
   return some (← eq.getProof)
