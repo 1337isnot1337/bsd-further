@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Oom.Template
-import Lean.Meta.Tactic.Grind.Main
 
 /-!
 # `oom`: Building the linear relaxation
@@ -24,7 +23,7 @@ Special cases of note:
   (For V (clog x) instead we can just go to L x.)
 * `Binary` recognition gives improved lower bound on L of a quotient.
 
-Lean's arithmetic solver refutes the resulting clauses.
+The clauses get passed to the solver (FM).
 -/
 
 public section
@@ -269,6 +268,7 @@ def laws (d : Driver) (k : Key) (up : Bool) : MetaM (Array Tmpl) := do
 structure Book where
   todo : Array (Key × Bool) := #[]
   seen : Std.HashSet (Key × Bool) := {}
+  deps : Std.HashMap Key (Array Key) := {}
   raws : Array Raw := #[]
 deriving Inhabited
 
@@ -284,13 +284,18 @@ def Book.ask (b : Book) (k : Key) (up : Bool) : Book :=
 
 def Book.add (b : Book) (ts : Array Tmpl) (root? : Option Key := none) : MetaM Book := do
   let mut b := b
+  let mut deps := #[]
   for t in ts do
     for r in ← templates t do
       for l in r.lits do
         for (k, i) in l.vec do
           unless root? == some k do
             b := b.ask k (i >= 0)
+            deps := deps.push k
       b := { b with raws := b.raws.push r }
+  if let some k := root? then
+    let ks := deps
+    b := { b with deps := b.deps.alter k (fun old => some (old.getD #[] ++ ks)) }
   return b
 
 partial def collect (d : Driver) (start : Array Tmpl) : MetaM Book := do
@@ -310,30 +315,40 @@ partial def collect (d : Driver) (start : Array Tmpl) : MetaM Book := do
     i := i + 1
   return b
 
-private def solveClauses (clauses : Array Expr) (diagnostics : Bool) : MetaM (Except MessageData Expr) := do
-  let theorems ← ([``miss_true, ``miss_false, ``dot_eq, ``dotU_eq, ``dotZ_eq] : List Name).foldlM
-    (fun (thms : SimpTheorems) name => thms.addConst name) {}
-  let ctx ← Simp.mkContext (simpTheorems := #[theorems])
-  let goal ← mkFreshExprSyntheticOpaqueMVar (mkConst ``False)
-  let mut mvar := goal.mvarId!
-  for proof in clauses do
-    let (reduced, _) ← simp (← inferType proof) ctx
-    let proof ← match reduced.proof? with
-      | some eq => mkEqMP eq proof
-      | none => pure proof
-    let (_, next) ← (← mvar.assert (← mkFreshUserName `clause) reduced.expr proof).intro1P
-    mvar := next
-  let params ← Grind.mkOnlyParams {}
-  let result ← Grind.main mvar params
-  if result.failure?.isNone then return .ok (← instantiateMVars goal)
-  return .error (← if diagnostics then result.toMessageData else pure m!"")
+structure OrderingData where
+  v : Vars := #[one]
+  idx : Std.HashMap Key Nat := {}
+deriving Inhabited
+
+def bothWays (b : Book) (k : Key) := b.seen.contains (k, false) && b.seen.contains (k, true)
+
+partial def visit (b : Book) (o : OrderingData) (k : Key) : OrderingData :=
+  if o.idx.contains k then
+    o
+  else
+    let o := { o with idx := o.idx.insert k 0 }
+    let o := (b.deps.getD k #[]).foldl (visit b) o
+    ⟨o.v.push ⟨k.expr, ! b.seen.contains (k, false), ! bothWays b k⟩, o.idx.insert k o.v.size⟩
+
+-- Order variables dependencies-first. Especially, try to put core parameters
+-- (demanded both ways, cf. anchor in FM) early.
+def orderVars (b : Book) : OrderingData :=
+  let initial := b.todo.foldl (fun o (k, _) => if bothWays b k then visit b o k else o) {}
+  b.todo.foldl (fun o p => visit b o p.1) initial
+
+structure Failure where
+  v : Vars
+  tr : Trail
 
 initialize registerTraceClass `hw.oom.engine
 
-def search (d : Driver) (start : Array Tmpl) (diagnostics : Bool) : MetaM (Except MessageData Expr) := do
+def search (d : Driver) (start : Array Tmpl) : MetaM (Except Failure Expr) := do
   let b ← collect d start
-  trace[hw.oom.engine] "{b.raws.size} clauses"
-  solveClauses (b.raws.map (·.proof)) diagnostics
+  let ⟨v, idx⟩ := orderVars b
+  trace[hw.oom.engine] "{v.size} vars, {b.raws.size} clauses"
+  match ← FM.solve v (b.raws.map (compile v (fun k => idx[k]!))) with
+  | .sat tr => return .error ⟨v, tr⟩
+  | .unsat p => return .ok p
 
 end
 end OAI.NumberTheory.HeckeWeil.Flats.Oom

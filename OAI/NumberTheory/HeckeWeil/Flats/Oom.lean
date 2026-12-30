@@ -18,6 +18,10 @@ structure Config where
   log : Bool := true
   model : Bool := false
 
+def Failure.report (f : Failure) (label : String) : MessageData :=
+  m!"\n{label} countermodel for the linear relaxation"
+    ++ (Array.zip f.v f.tr).foldl (fun acc (v, a) => acc ++ m!"\n  {a.val} : {v.expr}") m!""
+
 def inequality (cfg : Config) (hints : Hints) (strict : Bool) (x y : Expr) : MetaM Expr := do
   if !strict && x == y then return mkApp (mkConst ``Nat.le_refl) x
   let name := if strict then ``Nat.lt_of_not_ge else ``Nat.le_of_not_gt
@@ -28,11 +32,11 @@ def inequality (cfg : Config) (hints : Hints) (strict : Bool) (x y : Expr) : Met
     let mut failure : MessageData := ""
     for log in [true, false] do
       if !log || cfg.log then
-        match ← search d #[f.tmpl log] cfg.model with
+        match ← search d #[f.tmpl log] with
         | .ok pf => return mkApp3 (mkConst name) y x (← mkLambdaFVars #[contra] pf)
         | .error model =>
-          if cfg.model then failure := failure ++ m!"\n{if log then "log" else "value"} relaxation\n{model}"
-    if !cfg.model then failure := "\nUse +model for details about the failed relaxations."
+          if cfg.model then failure := failure ++ model.report (if log then "log" else "value")
+    if !cfg.model then failure := "\nUse +model for the relaxation model(s)."
     throwError "oom failed for {x} {if strict then "<" else "≤"} {y}.{failure}"
 
 def binary (hints : Hints) (x : Expr) : MetaM Expr := do
