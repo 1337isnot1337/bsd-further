@@ -187,15 +187,15 @@ theorem mask_pow {m : X → K} (hm : L.Pure m) (n : ℕ)
   let mask (i : B) (z) : ℤ := if i = hit z then 1 else 0
   refine ⟨B, inferInstance, ?_, fun i => r ^ n * ∏ s, i.val s, mask,
     fun z => ?_, fun i => ?_, fun i z => by unfold mask; split <;> simp⟩
-  · choose p hp using (fun i : B => i.property)
-    have inj : Function.Injective (fun i => wordType (p i)) := by
-      intro i j e
-      obtain ⟨σ, hσ⟩ := perm_of_wordType_eq e
-      apply Subtype.ext
-      rw [← hp, ← hp]
+  · let products (counts : X → Fin (n + 1)) (s : S) :=
+      ∏ x, f s x ^ (counts x).val
+    have sub : Set.range g ⊆ Set.range products := by
+      rintro _ ⟨z, rfl⟩
+      refine ⟨wordType z, ?_⟩
       funext s
-      exact Fintype.prod_equiv σ _ _ fun k => congrArg (f s) (hσ k).symm
-    simpa using Fintype.card_le_of_injective _ inj
+      simpa [products, wordType, Nat.card_eq_fintype_card, g] using
+        Fintype.prod_fiberwise' z (f s)
+    exact (Set.card_le_card sub).trans (by simpa using Fintype.card_range_le products)
   · rw [Finset.sum_eq_single_of_mem (hit z) (Finset.mem_univ _) (by
       intro i _ hi
       simp [mask, hi])]
