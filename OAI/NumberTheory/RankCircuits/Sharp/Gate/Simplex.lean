@@ -132,19 +132,20 @@ lemma Near.label (h : c.Near (2*r.eta) w X) (hl : c.l.axis ≠ spindle)
 
 lemma Near.cover (h : c.Near (2*r.eta) w X) (hl : c.l.axis ≠ spindle) :
     ∑ k, (c.output k).act _ (w.tri n p X) = w.tri n p X := by
-  have both i :
-      w.R.Mark c.l (-r.out.rad*p.r) (tri n p (diced i (w.triple X))) ∧
-      w.R.Mark (-c.l) (-r.out.rad*p.r) (tri n p (diced i (w.triple X))) := by
-    by_cases zero : tri n p (diced i (w.triple X)) = 0
-    · rw [zero]; exact ⟨Port.zero _,Port.zero _⟩
-    obtain ⟨v,hv,hi⟩ := tri.shape n p (X := w.triple X) (fun j => w.pos _) zero
-    obtain ⟨lo,up⟩ := h.mark n p hl hv hi
-    refine ⟨lo.lower ?_,up.lower ?_⟩
-    all_goals cash [c.avg_bound hv,p.pos,show r.out.rad = 8*r.radius from rfl,
-      r.eta_small,r.gap_le,r.radius_big]
-  have t := tri.triple n p (w.triple X)
-  exact Mesh.cover _ p.pos (tri.rate n p (w.triple X))
-    (l := c.l) (t.port fun i => (both i).1) (t.port fun i => (both i).2)
+  -- Check the sum of the output boxes on each contributing triple.
+  refine tri.of_diced n p (w.triple X) (fun y => ∑ k, (c.output k).act w.R y = y) ?_ ?_
+  · intro f y hf eq
+    have boxes := Tot.sum (s := Finset.univ) (fun k _ => (c.output k).lin.tot hf)
+    exact boxes.eq_of hf eq
+  intro i
+  by_cases zero : tri n p (diced i (w.triple X)) = 0
+  · simp only [zero, map_zero, Finset.sum_const_zero]
+  obtain ⟨v, hv, hi⟩ := tri.shape n p (X := w.triple X) (fun j => w.pos _) zero
+  obtain ⟨lo, up⟩ := h.mark n p hl hv hi
+  refine Mesh.cover r.out p.pos (tri.rate n p _) (l := c.l) (lo.lower ?_) (up.lower ?_)
+  all_goals
+    cash [c.avg_bound hv, p.pos, show r.out.rad = 8 * r.radius from rfl,
+      r.eta_small, r.gap_le, r.radius_big]
 
 end Stencil
 

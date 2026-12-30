@@ -226,40 +226,28 @@ lemma shape (hx : ∀ j, R.Pos (X j)) (hne : tri n p (diced i X) ≠ 0) :
     exact (div_eq_one_iff_eq p.pos.ne').mpr e
   · rw [div_mul_cancel₀ _ p.pos.ne']; exact hi _
 
+/-- A relation preserved by paired admissible sums can be checked on
+matching triples of slices. Sum one slot at a time, starting with the third. -/
+lemma rel_of_diced (X Y : Trio R.A) (P : R.A → R.A → Prop)
+    (sum : ∀ {f g x y}, R.Tot f x → R.Tot g y → (∀ i, P (f i) (g i)) → P x y)
+    (h : ∀ i, P (tri n p (diced i X)) (tri n p (diced i Y))) :
+    P (tri n p X) (tri n p Y) := by
+  refine sum ((lin1 n p (X 1) (X 2)).tot (R.slices (X 0)))
+    ((lin1 n p (Y 1) (Y 2)).tot (R.slices (Y 0))) ?_
+  intro i
+  refine sum ((lin2 n p (R.slice i (X 0)) (X 2)).tot (R.slices (X 1)))
+    ((lin2 n p (R.slice i (Y 0)) (Y 2)).tot (R.slices (Y 1))) ?_
+  intro j
+  refine sum ((lin3 n p (R.slice i (X 0)) (R.slice j (X 1))).tot (R.slices (X 2)))
+    ((lin3 n p (R.slice i (Y 0)) (R.slice j (Y 1))).tot (R.slices (Y 2))) ?_
+  exact fun k => h (tray i j k)
+
+lemma of_diced (X : Trio R.A) (P : R.A → Prop)
+    (sum : ∀ {f x}, R.Tot f x → (∀ i, P (f i)) → P x)
+    (h : ∀ i, P (tri n p (diced i X))) : P (tri n p X) :=
+  rel_of_diced n p X X (fun x _ => P x) (fun hf _ => sum hf) h
+
 end tri
-
-/-- A triple slice expansion, nested as leftmost index first. -/
-def Triple (R : Stage K) (d : Trio R.I → R.A) (x : R.A) :=
-  ∃ g, ∃ h : R.I → _, R.Tot g x ∧ (∀ i, R.Tot (h i) (g i)) ∧
-    ∀ i j, R.Tot (fun k => d (tray i j k)) (h i j)
-
-lemma tri.triple (X : Trio R.A) :
-    R.Triple (fun i => tri n p (diced i X)) (tri n p X) :=
-  ⟨_, (fun i j => tri n p (tray (R.slice i (X 0)) (R.slice j (X 1)) (X 2))),
-    (lin1 n p (X 1) (X 2)).tot (R.slices (X 0)),
-    fun _ => (lin2 n p _ _).tot (R.slices (X 1)),
-    fun i j => (lin3 n p (R.slice i (X 0)) (R.slice j (X 1))).tot (R.slices (X 2))⟩
-
-namespace Triple
-
-variable {d d' : Trio R.I → R.A} {x y : R.A}
-
-lemma port (hx : R.Triple d x) {P : R.Port} (h : ∀ i, P (d i)) : P x := by
-  obtain ⟨_,_,a,b,c⟩ := hx
-  exact a.port fun i => (b i).port fun j => (c i j).port fun _ => h _
-
-lemma map (hx : R.Triple d x) {f} (hf : R.Regular f) :
-    R.Triple (fun i => f (d i)) (f x) := by
-  obtain ⟨_,g,a,b,c⟩ := hx
-  exact ⟨_, (fun i j => f (g i j)), hf a, fun i => hf (b i), fun i j => hf (c i j)⟩
-
-lemma sub (hx : R.Triple d x) (hy : R.Triple d' y) :
-    R.Triple (fun i => d i - d' i) (x-y) := by
-  obtain ⟨_,g,a,b,c⟩ := hx
-  obtain ⟨_,g',u,v,w⟩ := hy
-  exact ⟨_,g-g',a.sub u,fun i => (b i).sub (v i),fun i j => (c i j).sub (w i j)⟩
-
-end Triple
 end Stage
 
 namespace Watch
