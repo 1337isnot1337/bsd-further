@@ -151,27 +151,33 @@ instance instWA : Algebra (Ainf p) (W p M.A) := (scalar M.A).toAlgebra
 
 lemma algebraMap_apply (r : Ainf p) : algebraMap (Ainf p) (W p M.A) r = scalar M.A r := rfl
 
+private lemma ghost_smul (j : ℤ) (r : Ainf p) (x : W p M.A) :
+    ghost j (r • x) = ghost j r • ghost j x := by
+  rw [Algebra.smul_def, M.algebraMap_apply, map_mul, ghost_scalar, Algebra.smul_def]
+
 open Classical in
 private def lift (F : Frame S) (U : Set F.M) : W p M.A →ₗ[Ainf p] W p M.A :=
   if h : IsCell U then {
     toFun := fun x => W.mk _ fun n => M.seq_valid F h (valid x n)
-    map_add' := by intros; apply seq_inj; simp
+    map_add' := by
+      intro x y
+      apply seq_inj
+      simp
     map_smul' := by
       intro r x
-      apply seq_inj
-      simp only [RingHom.id_apply, Algebra.smul_def, M.algebraMap_apply, seq_mk, map_mul]
       ext j
-      change M.act.e F _ (seq (scalar M.A r) j * seq x j) = seq (scalar M.A r) j * _
-      rw [← ghost_eq, ghost_scalar, ← Algebra.smul_def, ← Algebra.smul_def]
-      exact map_smul _ _ _
+      simp only [RingHom.id_apply, ghost_mk, seqAct_apply, ← ghost_eq, M.ghost_smul, map_smul]
   }
   else
     0
 
+private lemma seq_lift (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) :
+    seq (M.lift F U x) = M.seqAct.e F U (seq x) := by
+  simp [lift, h]
+
 private lemma ghost_lift (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (j : ℤ) :
     ghost j (M.lift F U x) = M.act.e F (((p.val : ℝ) ^ j) • U) (ghost j x) := by
-  rw [ghost_eq, ghost_eq]
-  simp [lift, h, seqAct_apply]
+  rw [ghost_eq, ghost_eq, M.seq_lift F h, seqAct_apply]
 
 /-- Lifted action. -/
 def wact : Action S (Ainf p) (W p M.A) :=
@@ -182,9 +188,8 @@ lemma ghost_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (j : ℤ)
   M.ghost_lift F h x j
 
 private lemma seq_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) :
-    seq (M.wact.e F U x) = M.seqAct.e F U (seq x) := by
-  funext j
-  simpa only [ghost_eq, seqAct_apply] using M.ghost_e F h x j
+    seq (M.wact.e F U x) = M.seqAct.e F U (seq x) :=
+  M.seq_lift F h x
 
 lemma D_support (F : Frame S) {U : Set F.M} (h : IsCell U)
     {x : W p M.A} (hx : M.wact.e F U x = x) :
