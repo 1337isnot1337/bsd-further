@@ -186,44 +186,47 @@ lemma clip_bound (j) {x y B : ℝ} (hx : |x| ≤ B) (hy : |y| ≤ B) :
     |clip j x y| ≤ B := by
   unfold clip; split <;> cash
 
-/-- Stop the fine grid one tolerance beyond the fence. This leaves
-the high cut unchanged on the fenced input, even at the fence itself. -/
-def edge (j : Fin 3) (ε x y : ℝ) :=
-  if j = 2 then min x (y + ε) else max x (y - ε)
+/-- Keep the original bin when its closed interval contains the clipped
+label. Otherwise use a zero-width box, also for later substitutions. -/
+def fineInterval (ε x y : ℝ) :=
+  if x ≤ y ∧ y ≤ x + ε then (x, x + ε) else (y, y)
 
-lemma Row.Fence.high {c : r.Row K Ω axis} {w : Watch K Ω} {X}
+lemma fineInterval_bounds {ε : ℝ} (he : 0 < ε) (x y : ℝ) :
+    let b := fineInterval ε x y
+    y - ε ≤ b.1 ∧ b.1 ≤ b.2 ∧ b.2 ≤ y + ε := by
+  by_cases h : x ≤ y ∧ y ≤ x + ε
+  · simp only [fineInterval, if_pos h]
+    exact ⟨sub_le_iff_le_add.mpr h.2, le_add_of_nonneg_right he.le, add_le_add h.1 le_rfl⟩
+  · simp only [fineInterval, if_neg h]
+    exact ⟨sub_le_self _ he.le, le_rfl, le_add_of_nonneg_right he.le⟩
+
+/-- A nonzero bin on the fenced input contains the clipped label. -/
+lemma Row.Fence.box {c : r.Row K Ω axis} {w : Watch K Ω} {X}
     (h : c.Fence w X) (j) (x : ℝ) (p : w.R.Point) :
-    w.R.high c.l (edge j r.eta x (c.s j)) (p.e (w.e (c.x j))) =
-      w.R.high c.l x (p.e (w.e (c.x j))) := by
-  have he := r.eta_pos
-  unfold edge
+    let b := fineInterval r.eta x (clip j x (c.s j))
+    w.R.box c.l b.1 b.2 (p.e (w.e (c.x j))) =
+      w.R.box c.l x (x + r.eta) (p.e (w.e (c.x j))) := by
+  by_cases hit : x ≤ clip j x (c.s j) ∧ clip j x (c.s j) ≤ x + r.eta
+  · simp only [fineInterval, if_pos hit]
+  simp only [fineInterval, if_neg hit]
+  rw [box_def, sub_self]
+  symm
+  by_contra ne
+  apply hit
+  have order : x ≤ x + r.eta := le_add_of_nonneg_right r.eta_pos.le
+  unfold clip
   split
   · subst j
-    rcases le_total x (c.s 2 + r.eta) with hx | hx
-    · rw [min_eq_left hx]
-    rw [min_eq_right hx, h.hi2.high_zero (t := c.s 2 + r.eta) (by cash),
-      h.hi2.high_zero (t := x) (by cash)]
+    have hi := (p.loc _).left_le_of_box p.pos order ne (h.hi2 p)
+    rw [neg_neg] at hi
+    exact ⟨le_min le_rfl hi, (min_le_left ..).trans order⟩
   · rename_i hj
-    have low : w.Slope c.l (c.s j) (c.x j) := by
+    have lo : w.Slope c.l (c.s j) (c.x j) := by
       fin_cases j
       · exact h.lo0
       · exact h.lo1
       · exact (hj rfl).elim
-    rcases le_total (c.s j - r.eta) x with hx | hx
-    · rw [max_eq_left hx]
-    rw [max_eq_right hx, low.high_eq (t := c.s j - r.eta) (by cash),
-      low.high_eq (t := x) (by cash)]
-
-/-- Both adjusted endpoints lie within one tolerance of the clipped label.
-A bin wholly beyond the adjusted fence collapses to a zero-width box. -/
-lemma edge_bounds (j) (x y : ℝ) (ε : ℝ) (he : 0 < ε) :
-    clip j x y - ε ≤ edge j ε x y ∧
-    edge j ε x y ≤ edge j ε (x + ε) y ∧
-    edge j ε (x + ε) y ≤ clip j x y + ε := by
-  unfold edge clip
-  split
-  · exact ⟨by cash, by cash, by cash⟩
-  · exact ⟨by cash, by cash, by cash⟩
+    exact ⟨le_max_left .., max_le order ((p.loc _).le_right_of_box p.pos order ne (lo p))⟩
 
 lemma clip_separated {s t : Trio ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : (a+b)*(s 2 + r.gap) ≤ a*s 0 + b*s 1) :
@@ -241,7 +244,7 @@ lemma total_cube {I : Type} [Fintype I] {X : Trio (Ω → K)}
   congr 1
   exact (tray_eta _).symm
 
-/-- Refine a coarse row by clipping both the labels and the fine cuts. -/
+/-- Refine a coarse row, keeping only the fine cuts that meet the fence. -/
 lemma refine_row (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 10^10*r.p ≤ q)
     {c : r.Row K G.Ω axis} (hc : c.Spec a b (1000*q) 1) :
     G.Get (3*q) (fun U => ∃ d : r.FineIndex → r.Row K G.Ω axis,
@@ -256,11 +259,12 @@ lemma refine_row (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 10^10*r.p ≤ q)
 
   let k (i : r.FineIndex) := tray i.1 i.2.1 i.2.2
   let s i j := r.fine.label (k i j)
-  let cut i j := Cuts.box c.l (edge j r.eta (s i j) (c.s j))
-    (edge j r.eta (s i j + r.eta) (c.s j))
+  let label i j := clip j (s i j) (c.s j)
+  let bin i j := fineInterval r.eta (s i j) (label i j)
+  let cut i j := Cuts.box c.l (bin i j).1 (bin i j).2
   let d (i : r.FineIndex) : r.Row K G.Ω axis :=
     { l := c.l, axis_eq := c.axis_eq
-      s := fun j => clip j (s i j) (c.s j)
+      s := label i
       bound := fun j => clip_bound j (r.fine.bound _) (c.bound j)
       x := fun j => f j (k i j)
       cut := fun j => (c.cut j).thenDo (cut i j)
@@ -269,7 +273,7 @@ lemma refine_row (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 10^10*r.p ≤ q)
   · refine ⟨⟨clip_separated (t := s i) ha hb hc.separation,
       fun j => (fs j _).mono (by cash), fun j => by simp [d,cut,Cuts.length,hc.length]⟩, ?_⟩
     intro j R x t ht hx
-    obtain ⟨lo, order, hi⟩ := edge_bounds j (s i j) (c.s j) r.eta r.eta_pos
+    obtain ⟨lo, order, hi⟩ := fineInterval_bounds r.eta_pos (s i j) (label i j)
     have rate := (c.cut j).rate hx
     exact ⟨(rate.box_lo ht.le order c.l).lower (mul_le_mul_of_nonneg_right lo ht.le),
       (rate.box_hi ht.le order c.l).lower (mul_le_mul_of_nonneg_right (neg_le_neg hi) ht.le)⟩
@@ -278,11 +282,7 @@ lemma refine_row (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 10^10*r.p ≤ q)
   intro j
   apply (fence.read j).chain (v := cut i j)
   intro p
-  rw [fc j w hw (fence.small j) (k i j) p]
-  unfold cut
-  symm
-  rw [Cuts.act, box_def, fence.high, fence.high]
-  rfl
+  exact (fc j w hw (fence.small j) (k i j) p).trans (fence.box j (s i j) p).symm
 
 /-- One-axis separation lemma. -/
 theorem separate (r : Resolution) (hq : 10^10*r.p ≤ q)

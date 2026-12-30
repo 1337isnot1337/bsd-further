@@ -120,15 +120,12 @@ lemma Near.label (h : c.Near (2*r.eta) w X) (hl : c.l.axis ≠ spindle)
     |v.avg c.s - r.out.label k| ≤ 4*r.eta := by
   obtain ⟨lo,up⟩ := h.mark n p hl hv hi
   have rt := tri.rate n p (diced i (w.triple X))
+  -- The output bin meets the barycenter interval.
+  change w.R.box c.l (r.out.label k) (r.out.right k) (tri n p (diced i (w.triple X))) ≠ 0 at hne
+  have left := rt.left_le_of_box p.pos (r.out.order k) hne up
+  have right := rt.le_right_of_box p.pos (r.out.order k) hne lo
   have e : r.out.right k = r.out.label k + r.eta := rfl
-  have pr := p.pos
-  have sm := r.eta_pos
-  rw [abs_le]
-  constructor <;> by_contra! bad <;> apply hne
-  · rw [output,Cuts.act,box_def,e,rt.high_zero up (by cash),
-      rt.high_zero up (by cash),sub_self]
-  · rw [output,Cuts.act,box_def,e,rt.high_eq lo (by cash),
-      rt.high_eq lo (by cash),sub_self]
+  cash only [left, right, e, r.eta_pos]
 
 lemma Near.cover (h : c.Near (2*r.eta) w X) (hl : c.l.axis ≠ spindle) :
     ∑ k, (c.output k).act _ (w.tri n p X) = w.tri n p X := by
