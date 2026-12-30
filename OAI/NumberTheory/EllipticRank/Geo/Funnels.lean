@@ -107,7 +107,7 @@ only the main register can be halved, and the bucket bound covers its rounding. 
 private def correction : ℕ := if r.rate < 1 then 1 else 0
 
 private theorem capacity_step (i) :
-    r.width (i+1) * (r.depth (i+1) - r.correction) ≤
+    r.width (i + 1) * (r.depth (i + 1) - r.correction) ≤
       (r.buckets (r.width i) + 1) * (r.depth i - r.correction) := by
   rw [width_succ, depth_succ]
   cases e : r.mode i with
@@ -125,7 +125,7 @@ private theorem capacity_step (i) :
     exact Nat.mul_le_mul_right _ (by omega)
 
 private theorem corrected_capacity (i) :
-    (r.width i : ℝ) * ↑(r.depth i - r.correction) ≤ p.A * (r.bypass * (r.t/r.u)^i) := by
+    (r.width i : ℝ) * ↑(r.depth i - r.correction) ≤ p.A * (r.bypass * (r.t / r.u) ^ i) := by
   induction i with
   | zero =>
     simp only [width, depth, pow_zero, mul_one]
@@ -134,10 +134,10 @@ private theorem corrected_capacity (i) :
     calc
       _ ≤ ((r.buckets (r.width i) : ℝ) + 1) * ↑(r.depth i - r.correction) := by
         exact_mod_cast r.capacity_step i
-      _ ≤ (r.t/r.u) * (r.width i * (↑(r.depth i - r.correction) : ℝ)) := by
+      _ ≤ (r.t / r.u) * (r.width i * (↑(r.depth i - r.correction) : ℝ)) := by
         rw [← mul_assoc]
         exact mul_le_mul_of_nonneg_right (r.buckets_amp i) (Nat.cast_nonneg _)
-      _ ≤ (r.t/r.u) * (p.A * (r.bypass * (r.t/r.u)^i)) :=
+      _ ≤ (r.t / r.u) * (p.A * (r.bypass * (r.t / r.u) ^ i)) :=
         mul_le_mul_of_nonneg_left ih (div_pos r.t_pos r.u_pos).le
       _ = _ := by
         rw [pow_succ]
