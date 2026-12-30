@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Scales
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
@@ -21,10 +22,8 @@ variable (D : Dust p M)
 
 local notation "V" => B →ₗ[F p] kL p
 
-def op (g : G p) : Module.End (kL p) V where
-  toFun v := v.comp (D.wind g)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+def op (g : G p) : Module.End (kL p) V :=
+  LinearMap.lcomp (kL p) (kL p) (D.wind g)
 
 def gem (n : ℕ) := (D.op (tau p)).eigenspace (D.L.lamp ^ n)
 def cost (n : ℕ) := finrank (kL p) (D.gem n)
@@ -50,16 +49,14 @@ lemma thin_gem [Finite M] (n : ℕ) :
   let v (x : X) : D.gem n := ⟨x.val,D.scales_gem x.property⟩
   refine thin_descent («V» := D.gem n) v (fun _ _ h => Subtype.ext (congrArg (D.gem n).subtype h)) ?_
   intro ι _ a s x hx
-  replace hx := congrArg (D.gem n).subtype hx
-  apply (D.gem n).subtype_injective
-  rw [map_sum] at hx ⊢
-  simp only [map_smul, v, Submodule.subtype_apply] at hx ⊢
+  -- Evaluate the relation at b and its Frobenius transform at wind(frob) b.
+  apply Subtype.ext
   apply LinearMap.ext
   intro b
-  obtain ⟨b,rfl⟩ := D.wind_surj (frob p) b
-
-  replace hx := DFunLike.congr_fun hx b
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul] at hx ⊢
+  obtain ⟨b, rfl⟩ := D.wind_surj (frob p) b
+  replace hx := congrArg (fun u : D.gem n => u.val b) hx
+  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower, v, LinearMap.sum_apply,
+    LinearMap.smul_apply, smul_eq_mul] at hx ⊢
   rw [D.scales_frob x.property, ← hx, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [D.scales_frob (a i).property, map_mul, frobenius_def _ (s i), mul_left_comm]
@@ -83,12 +80,8 @@ lemma gem_frob (hv : v ∈ D.gem n) :
   rw [← wind_mul, frob_mul_tau, wind_mul, D.gem_iter hv,pow_mul]
   rfl
 
-lemma op_inj (g) : Injective (D.op g) := by
-  intro v w h
-  apply LinearMap.ext
-  intro b
-  obtain ⟨b,rfl⟩ := D.wind_surj g b
-  exact DFunLike.congr_fun h b
+lemma op_inj (g) : Injective (D.op g) :=
+  LinearMap.lcomp_injective_of_surjective _ (D.wind_surj g)
 
 lemma cost_frob [Finite M] (n : ℕ) : D.cost n ≤ D.cost (n*p) := by
   refine LinearMap.finrank_le_finrank_of_injective
