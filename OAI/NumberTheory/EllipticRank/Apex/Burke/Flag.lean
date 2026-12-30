@@ -73,78 +73,66 @@ def mat : Matrix r.Node r.Node (MvPolynomial F.Slot K) :=
     else
       X (F.y k (r.row j) i)
 
-def factor (i : r.Node) (a : (F.c k).Col) : MvPolynomial F.Slot K :=
-  if h : r.Mark i then
-    X (F.x k a (lane h))
-  else if a = i then
-    1
-  else
-    0
+/-- Only a marked column expands over all inner indices. -/
+def choices (i : r.Node) : Finset (F.c k).Col :=
+  if r.Mark i then Finset.univ else {i.val}
 
-/-- Select single term per column from column expansion on Y. -/
+/-- Select one term per column from the expansion on Y. -/
 def sel (f : r.Node → (F.c k).Col) : Matrix r.Node r.Node (MvPolynomial F.Slot K) :=
-  of fun j i => factor k r K i (f i) * X (F.y k (r.row j) (f i))
+  of fun j i => monomial (xw k r i (f i)) 1 * X (F.y k (r.row j) (f i))
 
-theorem det_sum : (mat k r K).det = ∑ f, (sel k r K f).det := by
-  have mult j i : mat k r K j i = ∑ a, factor k r K i a * X (F.y k (r.row j) a) := by
+theorem det_sum :
+    (mat k r K).det = ∑ f ∈ Fintype.piFinset (choices k r), (sel k r K f).det := by
+  have mult j i : mat k r K j i = ∑ a ∈ choices k r i,
+      monomial (xw k r i a) 1 * X (F.y k (r.row j) a) := by
     by_cases h : r.Mark i
-    · simp [mat, factor, h, Fleet.quad]
-    · simp [mat, factor, h]
-  simp_rw [det_apply',mult,Fintype.prod_sum,Finset.mul_sum]
+    · simp [mat, choices, xw, h, Fleet.quad, X]
+    · simp [mat, choices, xw, h]
+  simp_rw [det_apply', mult, Finset.prod_univ_sum, Finset.mul_sum]
   rw [Finset.sum_comm]
   rfl
 
-/-- Distinct Y columns, respecting unmarked columns. -/
-def Good (f : r.Node → (F.c k).Col) := Function.Injective f ∧ ∀ i, ¬ r.Mark i → f i = i
-
-/-- Discard other assignments before comparing term weights. -/
-theorem det_zero {f : r.Node → (F.c k).Col} (h : ¬ Good k r f) : (sel k r K f).det = 0 := by
+/-- After factoring out the X monomials, a repeated Y column kills the determinant. -/
+theorem det_zero {f : r.Node → (F.c k).Col} (h : ¬ Function.Injective f) :
+    (sel k r K f).det = 0 := by
+  obtain ⟨i, j, e, ne⟩ := Function.not_injective_iff.mp h
   refine (Matrix.det_mul_row
-    (fun i => factor k r K i (f i))
+    (fun i => monomial (xw k r i (f i)) 1)
     (of fun j i => X (F.y k (r.row j) (f i)))).trans ?_
-  by_cases inj : Function.Injective f
-  · have : ¬ ∀ i, ¬ r.Mark i → f i = i := fun rule => h ⟨inj, rule⟩
-    push Not at this
-    obtain ⟨i, hm, ne⟩ := this
-    exact mul_eq_zero_of_left
-      (Finset.prod_eq_zero (Finset.mem_univ i) (by rw [factor, dite_eq_right hm, ite_eq_right ne]))
-      _
-  · obtain ⟨i, j, e, ne⟩ := Function.not_injective_iff.mp inj
-    exact mul_eq_zero_of_right _ (det_zero_of_column_eq ne fun _ => by simp [e])
+  exact mul_eq_zero_of_right _ (det_zero_of_column_eq ne fun _ => by simp [e])
 
-theorem term_lead {f : r.Node → (F.c k).Col} (h : Good k r f) (p : Equiv.Perm r.Node)
-    : Lead F.weight (∏ i, sel k r K f (p i) i) (tracks k r f p) := by
-  refine Lead.prod _ (fun i _ => ?_)
-  rw [sel, of_apply]
-  apply Lead.mul _ (Lead.mon _ _)
-  rw [factor, xw]
-  split
-  · exact Lead.mon _ _
-  · rw [ite_eq_left (h.2 i ‹_›)]
-    exact Lead.mon _ _
+theorem term_eq (f : r.Node → (F.c k).Col) (p : Equiv.Perm r.Node) :
+    ∏ i, sel k r K f (p i) i = monomial (tracks k r f p) 1 := by
+  rw [tracks, monomial_sum_one]
+  simp only [sel, of_apply, X, yw, monomial_mul_monomial, one_mul]
 
 theorem coeff_edge (b : F.Slot →₀ ℕ) (low : F.weight b ≤ F.weight (path k r))
     : (mat k r K).det.coeff b = (monomial (path k r) 1).coeff b := by
-  -- Restrict to good assignments before expanding each determinant.
-  have keep (f : r.Node → (F.c k).Col) (_ : f ∈ Finset.univ)
-      (hne : (sel k r K f).det ≠ 0) : Good k r f :=
+  -- Discard repeated columns before expanding each determinant.
+  have keep (f) (_ : f ∈ Fintype.piFinset (choices k r))
+      (hne : (sel k r K f).det ≠ 0) : Function.Injective f :=
     by_contra fun h => hne (det_zero k r K h)
   rw [det_sum, ← Finset.sum_filter_of_ne keep]
   -- Priority singles out the pair (diagonal assignment, identity permutation).
-  simp_rw [det_apply]
-  have good : Good k r Subtype.val := ⟨Subtype.val_injective, fun _ _ => rfl⟩
+  simp_rw [det_apply, term_eq]
+  have diag : Subtype.val ∈ Fintype.piFinset (choices k r) := by
+    refine Fintype.mem_piFinset.mpr fun i => ?_
+    by_cases h : r.Mark i
+    · simp [choices, h]
+    · simp [choices, h]
   rw [← Finset.sum_product', coeff_sum]
-  rw [Finset.sum_eq_single_of_mem (Subtype.val, 1) (by simp [good])]
-  · simp only [map_one, one_smul]
-    exact (term_lead k r K good 1).coeff_match low
+  rw [Finset.sum_eq_single_of_mem (Subtype.val, 1) (Finset.mem_product.mpr
+    ⟨Finset.mem_filter.mpr ⟨diag, Subtype.val_injective⟩, Finset.mem_univ _⟩)]
+  · simp only [map_one, one_smul, path]
   rintro ⟨f, p⟩ mem ne
-  have h := (Finset.mem_filter.mp (Finset.mem_product.mp mem).1).2
-  rw [coeff_smul]
-  apply smul_eq_zero_of_right
-  by_contra nz
-  have cheap := ((term_lead k r K h p).lower nz).trans low
-  rw [charge, path, charge] at cheap
-  exact ne (Prod.ext_iff.mpr (r.priority f p h.1 h.2 cheap))
+  obtain ⟨allowed, inj⟩ := Finset.mem_filter.mp (Finset.mem_product.mp mem).1
+  have rule (i) (h : ¬ r.Mark i) : f i = i := by
+    simpa [choices, h] using Fintype.mem_piFinset.mp allowed i
+  have off : tracks k r f p ≠ b := by
+    rintro rfl
+    rw [charge, path, charge] at low
+    exact ne (Prod.ext_iff.mpr (r.priority f p inj rule low))
+  rw [coeff_smul, coeff_monomial, ite_eq_right off, smul_zero]
 
 /-- Route determinant leads with the route monomial (`priority`). -/
 theorem lead : Lead F.weight (mat k r K).det (path k r) where
