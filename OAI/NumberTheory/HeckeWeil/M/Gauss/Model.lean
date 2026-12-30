@@ -195,5 +195,42 @@ lemma zero_ae (h : S.c X X = 0) : ∀ᵐ ω ∂S.P, X ω = 0 := by
   rw [← S.mean X]
   exact ae_eq_integral_of_variance_eq_zero (S.L2 X) ((S.variance_eq X).trans h)
 
+section TailBounds
+
+variable {A : Set (Sample ι)}
+
+lemma chernoff {u : ℝ} (high : ∀ ω ∈ A, S.c X X / 2 - X ω ≤ u) :
+    S.P.real A ≤ exp u := by
+  -- Use the scalar Chernoff bound at parameter one on the containing half-line.
+  have inc : A ⊆ {ω | S.c X X / 2 - u ≤ X ω} :=
+    fun ω hω => sub_le_comm.mp (high ω hω)
+  refine (measureReal_mono inc).trans ?_
+  refine (measure_ge_le_exp_mul_mgf _ zero_le_one ((S.normal X).exp_int 1)).trans_eq ?_
+  rw [mgf_eq, ← exp_add]
+  congr 1
+  ring
+
+lemma chernoff_at {a v : ℝ} (a0 : 0 ≤ a) (v0 : 0 < v)
+    (var : S.c X X ≤ v) (high : ∀ ω ∈ A, a ≤ X ω) :
+    S.P.real A ≤ exp (-a ^ 2 / (2 * v)) := by
+  have hv : Var[X; S.P] ≤ v := (S.variance_eq X).trans_le var
+  have tail := ((S.normal X).subgaussian hv).measure_ge_le a0
+  rw [coe_toNNReal _ v0.le] at tail
+  have inc : A ⊆ {ω | a ≤ X ω} := fun ω => high ω
+  exact (measureReal_mono inc).trans tail
+
+lemma chernoff_abs {a v : ℝ} (a0 : 0 ≤ a) (v0 : 0 < v)
+    (var : S.c X X ≤ v) (high : ∀ ω ∈ A, a ≤ |X ω|) :
+    S.P.real A ≤ 2 * exp (-a ^ 2 / (2 * v)) := by
+  rw [two_mul]
+  have h : A ⊆ {ω | a ≤ X ω} ∪ {ω | a ≤ (-X) ω} :=
+    fun ω hw => le_sup_iff.mp (high ω hw)
+  refine (measureReal_mono h).trans ((measureReal_union_le ..).trans ?_)
+  exact add_le_add
+    (S.chernoff_at X a0 v0 var (fun _ h => h))
+    (S.chernoff_at (-X) a0 v0 (by simpa) (fun _ h => h))
+
+end TailBounds
+
 end Model
 end OAI.NumberTheory.HeckeWeil.M.Gauss
