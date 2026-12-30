@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Tip
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -47,24 +48,32 @@ lemma surj_hit [Finite (tips σ)] (hs : σ = 1 ∨ σ (tau p) ≠ 1) : Surjectiv
   obtain ⟨g,_,h⟩ : f ∈ S := by rw [top]; trivial
   exact ⟨g,h⟩
 
+/-- Evaluation inverts the sum of the two given cocycles with prescribed coefficients.
+The cardinality bound gives the inverse in the other direction. -/
 lemma probes_of_inverse (thin : Thin p 2 (tips σ))
     (x : Idx → tips σ) (q : Idx → G p)
-    (hx : ∀ i j, (x i).val (q j) = if i = j then 1 else 0) : Probes σ q := by
-  let f (u : tips σ) (j : Idx) := hitTip σ (q j) u
-  have onto : Surjective f := by
+    (hx : ∀ i j, (x i).val (q j) = if i = j then 1 else 0) :
+    Probes σ q ∧ ∀ {y}, Tip σ y → ∀ g, ∑ i, y (q i) * (x i).val g = y g := by
+  let eval (u : tips σ) (j : Idx) := hitTip σ (q j) u
+  let combine (v : Idx → F p) := ∑ i, v i • x i
+  have left : LeftInverse eval combine := by
     intro v
-    refine ⟨∑ i, v i • x i, funext fun j => ?_⟩
+    funext j
     have eq (i) : hitTip σ (q j) (x i) = _ := hx i j
-    simp only [f,map_sum,map_smul,eq,smul_eq_mul,mul_ite,mul_zero,mul_one]
+    simp only [eval, combine, map_sum, map_smul, eq, smul_eq_mul, mul_ite, mul_zero, mul_one]
     exact Fintype.sum_ite_eq' j v
   have := thin.1
-  have card : Nat.card (tips σ) = Nat.card (Idx → F p) := le_antisymm
-    (by rw [Nat.card_fun,Nat.card_fin,Thin.card_p]; exact thin.2)
-    (Nat.card_le_card_of_surjective f onto)
   cases nonempty_fintype (tips σ)
-  rw [Nat.card_eq_fintype_card,Nat.card_eq_fintype_card] at card
-  have bij := (Fintype.bijective_iff_surjective_and_card f).mpr ⟨onto,card⟩
-  intro u hu h
-  exact congrArg Subtype.val (show (⟨u,hu⟩ : tips σ) = 0 from bij.1 (funext h))
+  have right : RightInverse eval combine := left.rightInverse_of_card_le (by
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, Nat.card_fun,
+      Nat.card_fin, Thin.card_p]
+    exact thin.2)
+  constructor
+  · intro y hy h
+    exact congrArg Subtype.val (show (⟨y, hy⟩ : tips σ) = 0 from right.injective (funext h))
+  · intro y hy g
+    have e := congrArg (hitTip σ g) (right ⟨y, hy⟩)
+    simp only [combine, map_sum, map_smul, smul_eq_mul] at e
+    exact e
 
 end OAI.NumberTheory.RankCircuits.XL.Pit
