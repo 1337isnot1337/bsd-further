@@ -112,6 +112,20 @@ lemma Rate.box_hi (h : R.Rate r x) (hr : 0 ≤ r) (e : a ≤ b) (l) :
   rw [box_flip]
   exact h.box_lo hr (neg_le_neg e) _
 
+/-- At positive rate, a nonzero box must reach every lower slope bound
+of its input. The box preserves the bound and imposes its own upper bound. -/
+lemma Rate.le_right_of_box (h : R.Rate r x) (hr : 0 < r) (e : a ≤ b)
+    (ne : R.box l a b x ≠ 0) (lo : R.Mark l (s * r) x) : s ≤ b := by
+  by_contra! gap
+  have lower := lo.box (mark_safe (.refl l)) a b
+  exact ne (lower.clash (h.box_hi hr.le e l) (by cash))
+
+/-- Apply the same bound with the line reversed. -/
+lemma Rate.left_le_of_box (h : R.Rate r x) (hr : 0 < r) (e : a ≤ b)
+    (ne : R.box l a b x ≠ 0) (hi : R.Mark (-l) (s * r) x) : a ≤ -s := by
+  rw [box_flip] at ne
+  simpa only [neg_neg] using neg_le_neg (h.le_right_of_box hr (neg_le_neg e) ne hi)
+
 /-- Output y calculated slice-wise from x at positive rates. -/
 def Matches (R : Stage K) (f : R.A → R.A) (x y : R.A) :=
   ∀ p : R.Point, p.e y = f (p.e x)
