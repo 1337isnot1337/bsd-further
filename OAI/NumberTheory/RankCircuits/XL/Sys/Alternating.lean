@@ -43,31 +43,42 @@ lemma in_alt (ne : q ≠ l) {x : b.H} (hx : Inert q x) :
     simp [transfer_det, z, sq]
   · simp [h]
 
-lemma unroll (lp : l ≠ p) (a : ℤ_[p]) (ha : IsUnit (b.seed.trFr l - a))
-    {x : b.H} (hx : Inert q x) (sx : Sph l x) :
-    ∃ y, Inert q y ∧ Sph l y ∧ Hec l y - a • y = x := by
-  have u : IsUnit (a - b.seed.tr (Fr l)) := by simpa using! ha.neg
-  have m := b.mist (Fr l)
-  obtain ⟨y,e⟩ := m.surjective u x
-  change b.tr _ y - a • y = x at e
-  have sy : Sph l y := by
-    intro k _
-    apply m.injective u
-    change b.tr _ _ - a • hereK l k • y = b.tr _ _ - a • y
-    rw [tr_ga, ← smul_comm (hereK l k) a y, ← smul_sub, e, sx.eq]
-  refine ⟨y, fun t h => ?_, sy, (b.es lp sy) ▸ e⟩
-  apply m.injective u
-  change b.tr _ _ - a • loc q t • y = b.tr _ _ - a • y
-  have he : b.tr (Fr l) (loc q t • y) = loc q t • b.tr (Fr l) y :=
-    b.ringing.move _ _ _
-  rw [he, smul_comm a, ← smul_sub, e, hx t h]
+private lemma alt_smul {x : b.H} (hx : x ∈ Alt q b.H) (a : ℤ_[p]) :
+    a • x ∈ Alt q b.H :=
+  Alt.map hx (a • (1 : End ℤ_[p] b.H)) (fun g y => (smul_comm g a y).symm)
+    (fun g y => (smul_comm g a y).symm)
+
+-- Modulo Alt, H_l² acts by (l + 1)² on inertia invariants when l ≠ q.
+private lemma alt_of_deviation (ne : q ≠ l) {t : ℤ_[p]}
+    (hu : IsUnit (t ^ 2 - (l.val + 1 : ℤ_[p]) ^ 2)) {x : b.H}
+    (hx : Inert q x) (hy : Hec l x - t • x ∈ Alt q b.H) : x ∈ Alt q b.H := by
+  -- Apply H_l + t to the deviation to compare the two squares.
+  have he : Hec l (Hec l x - t • x) ∈ Alt q b.H := by
+    rw [Hec_formula]
+    exact (Alt q b.H).sum_mem fun _ _ => Alt.shift hy _
+  have hs := (Alt q b.H).add_mem he (b.alt_smul hy t)
+  rw [Hec_sub, Hec_smul, smul_sub, sub_add_sub_cancel] at hs
+  have diff := (Alt q b.H).sub_mem (b.in_alt ne hx) hs
+  rw [sub_sub_sub_cancel_left] at diff
+  have scaled : (t ^ 2 - (l.val + 1 : ℤ_[p]) ^ 2) • x ∈ Alt q b.H := by
+    rw [sub_smul, sq, sq, mul_smul, mul_smul, ← Nat.cast_succ,
+      Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul]
+    exact diff
+  have cancel := b.alt_smul scaled (↑hu.unit⁻¹)
+  rw [← mul_smul, IsUnit.val_inv_mul, one_smul] at cancel
+  exact cancel
 
 lemma alt {x : b.H} (hx : Inert q x) : x ∈ Alt q b.H := by
-  obtain ⟨l, ⟨hp,hm⟩, lp, lq, sx⟩ := ((b.skews knows).and_eventually
-    ((eventually_cofinite_ne p).and ((eventually_cofinite_ne q).and (eventually_sph x)))).exists
-  obtain ⟨_,hy,sy,rfl⟩ := b.unroll lp _ hp hx sx
-  obtain ⟨z,hz,-,rfl⟩ := b.unroll lp _ hm hy sy
-  rw [neg_smul, sub_neg_eq_add, Hec_add, Hec_smul, smul_add,
-    ← sub_sub, add_sub_cancel_right, ← Nat.cast_succ,
-    Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul]
-  exact b.in_alt lq.symm hz
+  obtain ⟨l, hu, lq, n, hn⟩ := ((b.skews knows).and_eventually
+    ((eventually_cofinite_ne q).and x.localized)).exists
+  -- Localization gives a power of the deviation killing x.
+  induction n generalizing x with
+  | zero =>
+    rw [pow_zero, End.one_apply] at hn
+    rw [hn]
+    exact (Alt q b.H).zero_mem
+  | succ n ih =>
+    rw [pow_succ, End.mul_apply, deviation_apply] at hn
+    refine b.alt_of_deviation lq.symm hu hx (ih ?_ hn)
+    intro i hi
+    rw [smul_sub, ← Hec_smul, smul_comm (loc q i) (b.seed.trFr l), hx i hi]
