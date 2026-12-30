@@ -13,27 +13,14 @@ open Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP.PreFun
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X Y : ∀ i, (C i).Ob} {f g : ∀ i, (C i).Arr}
 
 open Sheet.Arr
 variable {D : Sheet} (p : PreFun U C D)
 
 /-- Factor through a matching mono. -/
-private theorem lift_epi {k} (hf : FitsArr U f) (hk : FitsArr U k)
-    (h : ∀ᶠ i in (U : Filter ι),
-      (k i).Mono ∧ (f i).tgt = (k i).tgt ∧ (f i).im = (k i).im) :
-    ∃ e, FitsArr U e ∧ (∀ i, (e i).tgt = (k i).src) ∧
-      (∀ᶠ i in (U : Filter ι), (e i).Epi) ∧
-      ∀ᶠ i in (U : Filter ι), k i ⊚ e i = f i := by
-  refine ⟨fun i => (f i).into (k i),
-    .of_on hf.src hk.src (.of_forall fun _ => ⟨src_into .., tgt_into ..⟩),
-    fun _ => tgt_into .., h.mono ?_, h.mono ?_⟩
-  · rintro i ⟨m,t,e⟩; exact epi_into m t e
-  · rintro i ⟨m,t,e⟩; exact comp_into m t e.le
+private abbrev imageFactor (f k : ∀ i, (C i).Arr) := fun i => (f i).into (k i)
 
 /-- Componentwise epi-mono factorization. -/
 private theorem factor [∀ i, (C i).Reg] (hf : FitsArr U f) :
@@ -44,9 +31,14 @@ private theorem factor [∀ i, (C i).Reg] (hf : FitsArr U f) :
   let k i := (f i).tgt.incl (f i).im
   have hk : FitsArr U k := hf.tgt.incl
   have m i : (k i).Mono := Ob.mono_incl ..
-  obtain ⟨e, he, h⟩ := lift_epi hf hk (.of_forall fun i =>
-    ⟨m i, (Ob.tgt_incl ..).symm, (Ob.im_incl (f i).im_le_full).symm⟩)
-  exact ⟨k, e, hk, he, m, h⟩
+  let e := imageFactor f k
+  have he : FitsArr U e :=
+    .of_on hf.src hk.src (.of_forall fun _ => ⟨src_into .., tgt_into ..⟩)
+  have t i : (f i).tgt = (k i).tgt := (Ob.tgt_incl ..).symm
+  have im i : (f i).im = (k i).im := (Ob.im_incl (f i).im_le_full).symm
+  exact ⟨k, e, hk, he, m, fun _ => tgt_into ..,
+    .of_forall fun i => epi_into (m i) (t i) (im i),
+    .of_forall fun i => comp_into (m i) (t i) (im i).le⟩
 
 /-- Witness a componentwise kernel. -/
 private theorem kernel_witness [∀ i, (C i).Reg] (hf : FitsArr U f) :
@@ -76,15 +68,13 @@ theorem arr_zero (hx : Fits U X) (hy : Fits U Y) :
 
 variable [p.MidExact]
 
-theorem arr_epi (hf : FitsArr U f) (h : ∀ᶠ i in (U : Filter ι), (f i).Epi) :
-    (p.arr f).Epi := by
+theorem arr_epi (hf : FitsArr U f) (h : ∀ᶠ i in (U : Filter ι), (f i).Epi) : (p.arr f).Epi := by
   have e := (MidExact.mid (p := p) hf (hf.tgt.zero hf.tgt)
     (h.mono fun _ hi => ⟨rfl, hi.trans (Ob.ker_zero ..).symm⟩)).eq
   rw [p.arr_zero hf.tgt hf.tgt, Ob.ker_zero, ← (p.arr_on hf).tgt] at e
   exact e
 
-theorem arr_mono (hf : FitsArr U f) (h : ∀ᶠ i in (U : Filter ι), (f i).Mono) :
-    (p.arr f).Mono := by
+theorem arr_mono (hf : FitsArr U f) (h : ∀ᶠ i in (U : Filter ι), (f i).Mono) : (p.arr f).Mono := by
   have e := (MidExact.mid (p := p) (hf.src.zero hf.src) hf
     (h.mono fun _ hi => ⟨rfl, (Ob.im_zero ..).trans (Eq.symm hi)⟩)).eq.symm
   rw [p.arr_zero hf.src hf.src, Ob.im_zero] at e
@@ -105,8 +95,7 @@ theorem tendsto_ker (hf : FitsArr U f) :
   refine (LengthPreserving.tendsto_rk hk.src).congr fun i => ?_
   rw [← (ex i).eq, Arr.len_im, (mk i).len_eq]
 
-theorem tendsto_len (hf : FitsArr U f) :
-    Tendsto (fun i => len (f i)) U (𝓝 (len (p.arr f))) := by
+theorem tendsto_len (hf : FitsArr U f) : Tendsto (fun i => len (f i)) U (𝓝 (len (p.arr f))) := by
   rw [eq_sub_of_add_eq (p.arr f).len_add_ker, (p.arr_on hf).src]
   exact ((LengthPreserving.tendsto_rk hf.src).sub (p.tendsto_ker hf)).congr fun _ =>
     (eq_sub_of_add_eq (Arr.len_add_ker _)).symm
@@ -127,16 +116,14 @@ end
 variable [Small.{1} ι]
 variable [p.Inverts]
 
-private theorem epi_base (hf : FitsArr U f) (e : (UP.arr U f).Epi) :
-    (p.arr f).Epi := by
+private theorem epi_base (hf : FitsArr U f) (e : (UP.arr U f).Epi) : (p.arr f).Epi := by
   obtain ⟨b, a, hb, ha, mb, hab, ea, ef⟩ := factor hf
   rw [← UP.arr_congr ef, UP.arr_comp hb ha] at e
   have hi := denom_of_iso hb ⟨UP.arr_mono hb (.of_forall mb), e.of_comp⟩
   rw [← p.arr_congr (hb.comp ha) ef, p.arr_comp hb ha (.of_forall hab)]
   exact (Inverts.iso hi).epi.comp (p.arr_epi ha ea) (p.middle ha hb (.of_forall hab))
 
-theorem desc_epi {a : (UP U C).Arr} (h : a.Epi) :
-    (p.desc.arr a).Epi := by
+theorem desc_epi {a : (UP U C).Arr} (h : a.Epi) : (p.desc.arr a).Epi := by
   obtain ⟨s, f, hs, hf, ms, es⟩ := exists_fraction a
   have e := h.comp hs.iso.epi ms
   rw [es] at e

@@ -16,10 +16,8 @@ open Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Build
 
-variable {ι : Type 1} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
+variable {ι : Type 1} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X Y : ∀ i, (C i).Ob} {A B : ∀ i, (C i).Cut}
 variable {f g : ∀ i, (C i).Arr}
 variable {x y : Obj U C}
 variable {D : Sheet} {F : (seed U C).Display D} (s : F.Simulation)
@@ -59,21 +57,24 @@ theorem Presents.sup {a b} (h : Presents F A a) (k : Presents F B b) :
   intro x
   rw [Cut.sup_inf_full_distrib,h x,k x,piece_sup,F.cut_sup]
 
+private theorem rep_full_bound (hx : Fits U X)
+    (h : ∀ᶠ i in (U : Filter _), A i ≤ (X i).full) :
+    ∀ᶠ i in (U : Filter _), A i ≤ ((obj hx).rep i).full := by
+  filter_upwards [rep_obj hx, h] with i e p
+  rwa [e]
+
 include s
 
 theorem exists_pres (ha : FitsCut U A) : ∃ a, Presents F A a := by
   induction ha using FitsCut.induction_sup with
   | single X A hx h =>
-    refine ⟨_,presents_one s (x := obj hx) ?_⟩
-    filter_upwards [rep_obj hx,h] with i e p
-    rwa [e]
+    exact ⟨_, presents_one s (x := obj hx) (rep_full_bound hx h)⟩
   | sup _ _ _ _ p q =>
     obtain ⟨_,h⟩ := p
     obtain ⟨_,k⟩ := q
     exact ⟨_,h.sup k⟩
 
-def image (A : CutFam C) : D.Cut :=
-  if ha : FitsCut U A then (exists_pres s ha).choose else ⊥
+def image (A : CutFam C) : D.Cut := if ha : FitsCut U A then (exists_pres s ha).choose else ⊥
 
 theorem presents (ha : FitsCut U A) : Presents F A (image s A) := by
   rw [image,dite_eq_left ha]; exact (exists_pres s ha).choose_spec
@@ -86,11 +87,9 @@ theorem image_congr (h : ∀ᶠ i in (U : Filter _), A i = B i) : image s A = im
     rw [image,image,dite_eq_right ha,dite_eq_right hb]
 
 theorem image_one (h : ∀ᶠ i in (U : Filter _), A i ≤ (x.rep i).full) :
-    image s A = F.cut (piece x A) :=
-  unique s (presents s (x.fits.cut h)) (presents_one s h)
+    image s A = F.cut (piece x A) := unique s (presents s (x.fits.cut h)) (presents_one s h)
 
-theorem image_sup (ha : FitsCut U A) (hb : FitsCut U B) :
-    image s (A ⊔ B) = image s A ⊔ image s B :=
+theorem image_sup (ha : FitsCut U A) (hb : FitsCut U B) : image s (A ⊔ B) = image s A ⊔ image s B :=
   unique s (presents s (ha.sup hb)) ((presents s ha).sup (presents s hb))
 
 theorem image_ind (a : D.Cut) : ∃ A, FitsCut U A ∧ image s A = a := by
@@ -111,9 +110,7 @@ theorem spans (ha : FitsCut U A) :
       (image s A).support ⊆ S.image F.obj := by
   induction ha using FitsCut.induction_sup with
   | single X A hx h =>
-    have h' : ∀ᶠ i in (U : Filter _), A i ≤ ((obj hx).rep i).full := by
-      filter_upwards [rep_obj hx,h] with i e p
-      rwa [e]
+    have h' := rep_full_bound hx h
     refine ⟨{obj hx}, ?_, ?_⟩
     · filter_upwards [h'] with i p
       rw [Finset.image_singleton]
@@ -142,10 +139,8 @@ theorem image_len [D.Length] (h : ∀ x (a : Cell x), len (F.cut a) = value a)
     Tendsto (fun i => len (A i)) U (𝓝 (len (image s A))) := by
   obtain ⟨S,g,e⟩ := spans s ha
   have t : ∀ᶠ i in (U : Filter _), ∀ x ∈ S, ∀ y ∈ S, x.rep i = y.rep i → x = y := by
-    rw [eventually_all_finset]
-    intro x _
-    rw [eventually_all_finset]
-    intro y _
+    simp only [eventually_all_finset]
+    intro x _ y _
     by_cases e : x = y
     · exact .of_forall fun _ _ => e
     exact (ae_ne e).mono fun _ ne eq => (ne eq).elim
@@ -166,11 +161,9 @@ omit s
 Characterize fitted family images via the unique displaying label/wire.
 -/
 
-def label (U : Ultrafilter ι) (X : ∀ i, (C i).Ob) : Obj U C :=
-  if hx : Fits U X then obj hx else 0
+def label (U : Ultrafilter ι) (X : ∀ i, (C i).Ob) : Obj U C := if hx : Fits U X then obj hx else 0
 
-theorem rep_label (hx : Fits U X) :
-    ∀ᶠ i in (U : Filter _), (label U X).rep i = X i := by
+theorem rep_label (hx : Fits U X) : ∀ᶠ i in (U : Filter _), (label U X).rep i = X i := by
   rw [label,dite_eq_left hx]
   exact rep_obj hx
 
@@ -220,8 +213,7 @@ theorem send_eq (u : Wire x y)
   rw [send,dite_eq_left hf]
   exact congrArg F.arr (Wire.ext (((rep_wire h).and e).mono fun _ p => p.1.trans p.2))
 
-theorem send_congr (e : ∀ᶠ i in (U : Filter _), f i = g i) :
-    send F f = send F g := by
+theorem send_congr (e : ∀ᶠ i in (U : Filter _), f i = g i) : send F f = send F g := by
   by_cases hg : FitsArr U g
   · obtain ⟨_,_,u,h⟩ := wire_lift hg
     rw [send_eq F u h,send_eq F u ((e.and h).mono fun _ p => p.1.trans p.2)]

@@ -16,12 +16,8 @@ open Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι]
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X : ∀ i, (C i).Ob} {f g : ∀ i, (C i).Arr} [Small.{1} ι]
 
 open Sheet.Arr
 
@@ -150,15 +146,12 @@ omit [∀ i, (C i).Reg]
 /-- A fixed choice of representatives for object labels. -/
 def rep (x : (UP U C).Ob) : ∀ i, (C i).Ob := (ob_lift x).choose
 
-theorem fits_rep (x : (UP U C).Ob) : Fits U (rep x) :=
-  (ob_lift x).choose_spec.1
+theorem fits_rep (x : (UP U C).Ob) : Fits U (rep x) := (ob_lift x).choose_spec.1
 
-@[simp] theorem ob_rep (x : (UP U C).Ob) : ob U (rep x) = x :=
-  (ob_lift x).choose_spec.2
+@[simp] theorem ob_rep (x : (UP U C).Ob) : ob U (rep x) = x := (ob_lift x).choose_spec.2
 
 theorem rep_ob (hx : Fits U X) :
-    ∀ᶠ i in (U : Filter ι), rep (ob U X) i = X i :=
-  ob_reflect (fits_rep _) hx (ob_rep _)
+    ∀ᶠ i in (U : Filter ι), rep (ob U X) i = X i := ob_reflect (fits_rep _) hx (ob_rep _)
 
 end
 
@@ -189,15 +182,13 @@ private theorem exists_desc :
   have hq X (hx : Fits U X) : q (UP.ob U X) = p.ob X :=
     p.ob_congr (fits_rep _) (rep_ob hx)
   let Good := fun a : (UP U C).Arr => ∃ f, FitsArr U f ∧ UP.arr U f = a
-  have ex (a : (UP U C).Arr) : ∃ b,
-      ∀ f, FitsArr U f → UP.arr U f = a → b = p.arr f := by
-    by_cases h : Good a
-    · obtain ⟨g, hg, rfl⟩ := h
-      exact ⟨p.arr g, fun _ hf e => p.arr_eq_of_eq hg hf e.symm⟩
-    exact ⟨(0 : D.Ob).id, fun f hf e => (h ⟨f, hf, e⟩).elim⟩
-  let r a := (ex a).choose
-  have hr f (hf : FitsArr U f) : r (UP.arr U f) = p.arr f :=
-    (ex _).choose_spec f hf rfl
+  classical
+  let r (a : (UP U C).Arr) := if h : Good a then p.arr h.choose else (0 : D.Ob).id
+  have hr f (hf : FitsArr U f) : r (UP.arr U f) = p.arr f := by
+    have h : Good (UP.arr U f) := ⟨f, hf, rfl⟩
+    unfold r
+    rw [dif_pos h]
+    exact p.arr_eq_of_eq h.choose_spec.1 hf h.choose_spec.2
   let R : ExtensionData (UP U C) D := {
     Good := Good
     id x := by

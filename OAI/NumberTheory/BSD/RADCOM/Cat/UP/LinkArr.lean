@@ -11,47 +11,38 @@ noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι]
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X Y : ∀ i, (C i).Ob} {A : ∀ i, (C i).Cut}
+variable {f g : ∀ i, (C i).Arr} [Small.{1} ι]
 open Sheet.UP
 variable {D : Sheet} {F : (UP U C).Map D} {l m n p : F.UPLink}
-variable {a b : D.Arr} {u v : D.Cut}
+variable {a b : D.Arr} {u : D.Cut}
 
 theorem arr_of (l m : F.UPLink) (h : ∀ᶠ i in (U : Filter _), f i :ₒ l.src i ⟶ m.src i)
-    (e : l.toLink.arr m.toLink (UP.arr U f) = a) : l.Arr m f a :=
-  ⟨h,e⟩
+    (e : l.toLink.arr m.toLink (UP.arr U f) = a) : l.Arr m f a := ⟨h,e⟩
 
-theorem Arr.square (h : l.Arr m f a) :
-    a ⊚ l.iso = m.iso ⊚ F.arr (UP.arr U f) := by
+theorem Arr.square (h : l.Arr m f a) : a ⊚ l.iso = m.iso ⊚ F.arr (UP.arr U f) := by
   rw [← h.transport]
   exact Link.arr_iso _ _ h.up_on.src
 
 theorem arr_of_square (h : ∀ᶠ i in (U : Filter _), f i :ₒ l.src i ⟶ m.src i)
     (s : a.src = l.tgt)
     (e : a ⊚ l.iso = m.iso ⊚ F.arr (UP.arr U f)) :
-    l.Arr m f a :=
-  arr_of _ _ h (Link.arr_eq _ _ (UP.arr_on h).src s e)
+    l.Arr m f a := arr_of _ _ h (Link.arr_eq _ _ (UP.arr_on h).src s e)
 
 namespace Arr
 
-theorem id (l : F.UPLink) :
-    l.Arr l (fun i => (l.src i).id) l.tgt.id := by
+theorem id (l : F.UPLink) : l.Arr l (fun i => (l.src i).id) l.tgt.id := by
   refine arr_of _ _ (.of_forall fun _ => by wt) ?_
   rw [UP.arr_id l.fits]
   exact Link.arr_id _
 
-theorem zero (l m : F.UPLink) :
-    l.Arr m (fun i => (l.src i).zero (m.src i)) (l.tgt.zero m.tgt) := by
+theorem zero (l m : F.UPLink) : l.Arr m (fun i => (l.src i).zero (m.src i)) (l.tgt.zero m.tgt) := by
   refine arr_of _ _ (.of_forall fun _ => by wt) ?_
   rw [UP.arr_zero l.fits m.fits]
   exact Link.arr_zero _ _
 
-theorem add (h : l.Arr m f a) (k : l.Arr m g b) :
-    l.Arr m (fun i => f i + g i) (a + b) := by
+theorem add (h : l.Arr m f a) (k : l.Arr m g b) : l.Arr m (fun i => f i + g i) (a + b) := by
   apply arr_of
   · filter_upwards [h.host,k.host] with i hi ki
     wt
@@ -59,17 +50,15 @@ theorem add (h : l.Arr m f a) (k : l.Arr m g b) :
       Link.arr_add l.toLink m.toLink h.up_on k.up_on,
       h.transport, k.transport]
 
-theorem sub (h : l.Arr m f a) (k : l.Arr m g b) :
-    l.Arr m (fun i => f i - g i) (a - b) := by
+theorem neg (h : l.Arr m f a) : l.Arr m (fun i => -f i) (-a) := by
   apply arr_of
-  · filter_upwards [h.host,k.host] with i hi ki
-    wt
-  · rw [UP.arr_sub h.fits k.fits,
-      Link.arr_sub l.toLink m.toLink h.up_on k.up_on,
-      h.transport, k.transport]
+  · exact h.host.mono fun i hi => by wt
+  · rw [UP.arr_neg h.fits, Link.arr_neg _ _ h.up_on, h.transport]
 
-theorem comp (h : m.Arr n f a) (k : l.Arr m g b) :
-    l.Arr n (fun i => f i ⊚ g i) (a ⊚ b) := by
+theorem sub (h : l.Arr m f a) (k : l.Arr m g b) :
+    l.Arr m (fun i => f i - g i) (a - b) := h.add k.neg
+
+theorem comp (h : m.Arr n f a) (k : l.Arr m g b) : l.Arr n (fun i => f i ⊚ g i) (a ⊚ b) := by
   apply arr_of
   · filter_upwards [h.host,k.host] with i hi ki
     wt
@@ -106,11 +95,6 @@ theorem plus (h : l.Arr n f a) (k : m.Arr p g b) :
   · rw [UP.arr_plus h.fits k.fits, toLink_plus, toLink_plus,
       Link.arr_plus l.toLink m.toLink n.toLink p.toLink h.up_on k.up_on,
       h.transport, k.transport]
-
-theorem neg (h : l.Arr m f a) : l.Arr m (fun i => -f i) (-a) := by
-  apply arr_of
-  · exact h.host.mono fun i hi => by wt
-  · rw [UP.arr_neg h.fits, Link.arr_neg _ _ h.up_on, h.transport]
 
 theorem fst (l m : F.UPLink) :
     (l.plus m).Arr l (fun i => (l.src i).fst (m.src i)) (l.tgt.fst m.tgt) := by
@@ -159,16 +143,12 @@ end Arr
 
 def cmp (l m : F.UPLink) : D.Arr := l.toLink.cmp m.toLink
 
-@[simp, wt] theorem src_cmp (l m : F.UPLink) : (l.cmp m).src = l.tgt :=
-  Link.src_cmp ..
-@[simp, wt] theorem tgt_cmp (l m : F.UPLink) : (l.cmp m).tgt = m.tgt :=
-  Link.tgt_cmp ..
+@[simp, wt] theorem src_cmp (l m : F.UPLink) : (l.cmp m).src = l.tgt := Link.src_cmp ..
+@[simp, wt] theorem tgt_cmp (l m : F.UPLink) : (l.cmp m).tgt = m.tgt := Link.tgt_cmp ..
 
-@[simp] theorem cmp_self (l : F.UPLink) : l.cmp l = l.tgt.id :=
-  Link.cmp_self _
+@[simp] theorem cmp_self (l : F.UPLink) : l.cmp l = l.tgt.id := Link.cmp_self _
 
-theorem src_ae_iff :
-    (∀ᶠ i in (U : Filter _), l.src i = m.src i) ↔ l.toLink.src = m.toLink.src :=
+theorem src_ae_iff : (∀ᶠ i in (U : Filter _), l.src i = m.src i) ↔ l.toLink.src = m.toLink.src :=
   ⟨ob_congr, ob_reflect l.fits m.fits⟩
 
 theorem arr_cmp (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) :
@@ -181,15 +161,7 @@ theorem iso_cmp (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) :
     (l.cmp m).Iso := Link.iso_cmp _ _ (src_ae_iff.mp h)
 
 theorem eq_of_cmp (h : l.src = m.src) (e : l.cmp m = l.tgt.id) :
-    l = m :=
-  ext_link h (Link.eq_of_cmp (by simp only [src_toLink,h]) e)
-
-/-- Equality of links by comparing arrows to a common target. -/
-theorem eq_of_mono (h : l.src = m.src) (i : l.Arr n f a) (j : m.Arr n f a)
-    (ma : a.Mono) : l = m := by
-  refine ext h (ma.cancel ?_ ?_ (i.square.trans j.square.symm))
-  · exact (tgt_iso l).trans i.src.symm
-  · exact (tgt_iso m).trans j.src.symm
+    l = m := ext_link h (Link.eq_of_cmp (by simp only [src_toLink,h]) e)
 
 section
 
@@ -232,6 +204,19 @@ theorem Arr.inv (h : l.Arr m f a) (e : ∀ᶠ i in (U : Filter _), (f i).Iso) :
   exact (t.comp h).unique ((Arr.id l).congr ((e.and h.host).mono fun i hi => by
     rw [hi.1.inv_comp, hi.2.src]))
 
+theorem exists_up_step (l : F.UPLink) {y : D.Ob} (hy : Fits U Y)
+    (hf : ∀ᶠ i in (U : Filter ι), f i :ₒ l.src i ⟶ Y i)
+    (hi : (UP.arr U f).Iso) (ha : a :ₒ l.tgt ⟶ y) (hj : a.Iso) :
+    ∃ m : F.UPLink, m.src = Y ∧ m.tgt = y ∧ l.Arr m f a := by
+  have q := UP.arr_on hf
+  let s := l.toLink.step (UP.arr U f) a
+  have hs : s.src = UP.ob U Y :=
+    (l.toLink.src_step q.src ha.src hi hj).trans q.tgt
+  refine ⟨ofLink s hy hs.symm, rfl, (l.toLink.tgt_step q.src ha.src hi hj).trans ha.tgt,
+    hf, ?_⟩
+  rw [arr_def, toLink_ofLink]
+  exact l.toLink.arr_step q.src ha.src hi hj
+
 /-- Relink along isomorphisms on both sides. -/
 theorem exists_step (l : F.UPLink) {x : D.Ob}
     (hf : ∀ᶠ i in (U : Filter _), f i :ₒ l.src i ⟶ X i)
@@ -242,14 +227,7 @@ theorem exists_step (l : F.UPLink) {x : D.Ob}
     filter_upwards [hf,ef] with i h e
     rw [← h.tgt, ← h.src]
     exact e.rk_eq.ge)
-  have onF : UP.arr U f :ₒ l.toLink.src ⟶ UP.ob U X := UP.arr_on hf
-  have isoF := UP.arr_iso (.of_on l.fits hx hf) ef
-  refine ⟨ofLink (l.toLink.step (UP.arr U f) a) hx
-    ((l.toLink.src_step onF.src ha.src isoF ea).trans onF.tgt).symm, rfl,
-    (l.toLink.tgt_step onF.src ha.src isoF ea).trans ha.tgt,
-    arr_of _ _ hf ?_⟩
-  rw [toLink_ofLink]
-  exact l.toLink.arr_step onF.src ha.src isoF ea
+  exact exists_up_step l hx hf (UP.arr_iso (.of_on l.fits hx hf) ef) ha ea
 
 end
 
@@ -258,8 +236,7 @@ end
 section
 variable [∀ i, (C i).Reg]
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
-variable [D.Tensor]
-variable [F.Sym]
+variable [D.Tensor] [F.Sym]
 
 theorem Arr.mul (h : l.Arr n f a) (k : m.Arr p g b) :
     (l * m).Arr (n * p) (fun i => f i * g i) (a * b) := by
@@ -284,12 +261,10 @@ end
 namespace Arr
 
 theorem unique_of (h : l.Arr m f a) (k : l.Arr m g b)
-    (e : ∀ᶠ i in (U : Filter ι), f i = g i) : a = b :=
-  (h.congr e).unique k
+    (e : ∀ᶠ i in (U : Filter ι), f i = g i) : a = b := (h.congr e).unique k
 
 theorem id_of (l : F.UPLink) (e : ∀ᶠ i in (U : Filter ι), l.src i = X i) :
-    l.Arr l (fun i => (X i).id) l.tgt.id :=
-  (id l).congr (e.mono fun _ hi => congrArg _ hi)
+    l.Arr l (fun i => (X i).id) l.tgt.id := (id l).congr (e.mono fun _ hi => congrArg _ hi)
 
 theorem shortExact [F.ExactOn] (h : l.Arr m f a) (k : m.Arr n g b)
     (q : ∀ᶠ i in (U : Filter ι), ShortExact (f i) (g i)) : ShortExact a b := by
@@ -341,21 +316,17 @@ theorem cmp (h : l.Same m) : l.cmp m = l.tgt.id := by
   exact Link.cmp_self _
 
 theorem of_cmp (e : ∀ᶠ i in (U : Filter ι), l.src i = m.src i)
-    (h : l.cmp m = l.tgt.id) : l.Same m :=
-  Link.eq_of_cmp (UP.ob_congr e) h
+    (h : l.cmp m = l.tgt.id) : l.Same m := Link.eq_of_cmp (UP.ob_congr e) h
 
-theorem of_mono (h : l.Arr n f a) (k : m.Arr n f a) (b : a.Mono) :
-    l.Same m :=
+theorem of_mono (h : l.Arr n f a) (k : m.Arr n f a) (b : a.Mono) : l.Same m :=
   Link.ext_mono (h.up_on.src.symm.trans k.up_on.src)
     (h.transport.trans k.transport.symm) (k.transport.symm ▸ b)
 
-theorem of_epi (h : n.Arr l f a) (k : n.Arr m f a) (b : a.Epi) :
-    l.Same m :=
+theorem of_epi (h : n.Arr l f a) (k : n.Arr m f a) (b : a.Epi) : l.Same m :=
   Link.ext_epi (h.up_on.tgt.symm.trans k.up_on.tgt) k.up_on.tgt
     (h.transport.trans k.transport.symm) (k.transport.symm ▸ b)
 
-theorem eq (h : l.Same m) (e : l.src = m.src) : l = m :=
-  ext_link e h.toLink
+theorem eq (h : l.Same m) (e : l.src = m.src) : l = m := ext_link e h.toLink
 
 theorem arr (h : l.Same m) (k : n.Same p) : l.arr n = m.arr p := by
   funext f
@@ -370,8 +341,11 @@ theorem mul (h : l.Same m) (k : n.Same p) : (l*n).Same (m*p) := by
 
 end Same
 
-theorem Arr.same (h : l.Arr n f a) (e : l.Same m) (d : n.Same p) :
-    m.Arr p f a where
+/-- Equality of links by comparing arrows to a common target. -/
+theorem eq_of_mono (h : l.src = m.src) (i : l.Arr n f a) (j : m.Arr n f a)
+    (ma : a.Mono) : l = m := (Same.of_mono i j ma).eq h
+
+theorem Arr.same (h : l.Arr n f a) (e : l.Same m) (d : n.Same p) : m.Arr p f a where
   host := by
     filter_upwards [h.host, e.src, d.src] with i hi ei di
     rwa [← ei, ← di]
@@ -382,14 +356,11 @@ theorem Arr.same (h : l.Arr n f a) (e : l.Same m) (d : n.Same p) :
 section
 variable (l : F.UPLink) (e : ∀ᶠ i in (U : Filter ι), l.src i = X i)
 
-def replaceSrc : F.UPLink :=
-  ofLink l.toLink (l.fits.congr e) (UP.ob_congr e).symm
+def replaceSrc : F.UPLink := ofLink l.toLink (l.fits.congr e) (UP.ob_congr e).symm
 
-@[simp] theorem toLink_replaceSrc : (l.replaceSrc e).toLink = l.toLink :=
-  toLink_ofLink ..
+@[simp] theorem toLink_replaceSrc : (l.replaceSrc e).toLink = l.toLink := toLink_ofLink ..
 
-theorem same_replaceSrc : l.Same (l.replaceSrc e) :=
-  (l.toLink_replaceSrc e).symm
+theorem same_replaceSrc : l.Same (l.replaceSrc e) := (l.toLink_replaceSrc e).symm
 
 end
 
@@ -425,19 +396,6 @@ theorem Arr.pre {y : D.Ob} (k : l.Arr m g b)
     (l.post h j).Arr m g (b ⊚ a.inv) := by
   have t := k.cmp_left (n := l.post h j) (.of_forall fun _ => rfl)
   rwa [← inv_cmp (l := l) (m := l.post h j) (.of_forall fun _ => rfl), l.cmp_post] at t
-
-theorem exists_up_step (l : F.UPLink) {y : D.Ob} (hy : Fits U Y)
-    (hf : ∀ᶠ i in (U : Filter ι), f i :ₒ l.src i ⟶ Y i)
-    (hi : (UP.arr U f).Iso) (ha : a :ₒ l.tgt ⟶ y) (hj : a.Iso) :
-    ∃ m : F.UPLink, m.src = Y ∧ m.tgt = y ∧ l.Arr m f a := by
-  have q := UP.arr_on hf
-  let s := l.toLink.step (UP.arr U f) a
-  have hs : s.src = UP.ob U Y :=
-    (l.toLink.src_step q.src ha.src hi hj).trans q.tgt
-  refine ⟨ofLink s hy hs.symm, rfl, (l.toLink.tgt_step q.src ha.src hi hj).trans ha.tgt,
-    hf, ?_⟩
-  rw [arr_def, toLink_ofLink]
-  exact l.toLink.arr_step q.src ha.src hi hj
 
 theorem exists_back (l : F.UPLink) {y : D.Ob} (hy : Fits U Y)
     (hf : ∀ᶠ i in (U : Filter ι), f i :ₒ Y i ⟶ l.src i)

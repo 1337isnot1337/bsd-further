@@ -13,15 +13,10 @@ noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι]
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X : ∀ i, (C i).Ob} {f : ∀ i, (C i).Arr} [Small.{1} ι]
 open Sheet.UP
-variable {D : Sheet} {F : (UP U C).Map D} {l m n p : F.UPLink}
-variable {a b : D.Arr} {u v : D.Cut}
+variable {D : Sheet} {F : (UP U C).Map D} {a : D.Arr}
 open Ob Sheet.Arr
 
 variable [F.Total] [F.PP]
@@ -32,10 +27,9 @@ theorem exists_mono (l : F.UPLink) {x : D.Ob}
     (ef : ∀ᶠ i in (U : Filter _), (f i).Mono) (ea : a.Mono)
     (im : l.cut (fun i => (f i).im) = a.im) :
     ∃ m : F.UPLink, m.src = X ∧ m.tgt = x ∧ m.Arr l f a := by
-  have hx := l.fits.of_le (Y := X) (by
-    filter_upwards [hf,ef] with i h e
-    rw [← h.tgt, ← h.src]
-    exact e.rk_le)
+  have htgt : Fits U (fun i => (f i).tgt) :=
+    l.fits.congr (hf.mono fun _ h => h.tgt.symm)
+  have hx := (Fits.of_mono (f := f) htgt ef).congr (hf.mono fun _ h => h.src)
   have fits := FitsArr.of_on hx l.fits hf
   have onF : UP.arr U f :ₒ UP.ob U X ⟶ l.toLink.src := UP.arr_on hf
   rw [l.cut_eq_of_fits fits.im, UP.cut_im fits] at im
@@ -51,10 +45,9 @@ theorem exists_epi (l : F.UPLink) {x : D.Ob}
     (ef : ∀ᶠ i in (U : Filter _), (f i).Epi) (ea : a.Epi)
     (ker : l.cut (fun i => (f i).ker) = a.ker) :
     ∃ m : F.UPLink, m.src = X ∧ m.tgt = x ∧ l.Arr m f a := by
-  have hx := l.fits.of_le (Y := X) (by
-    filter_upwards [hf,ef] with i h e
-    rw [← h.tgt, ← h.src]
-    exact e.rk_le)
+  have hsrc : Fits U (fun i => (f i).src) :=
+    l.fits.congr (hf.mono fun _ h => h.src.symm)
+  have hx := (Fits.of_epi (f := f) hsrc ef).congr (hf.mono fun _ h => h.tgt)
   have fits := FitsArr.of_on l.fits hx hf
   have onF : UP.arr U f :ₒ l.toLink.src ⟶ UP.ob U X := UP.arr_on hf
   rw [l.cut_eq_of_fits fits.ker, UP.cut_ker fits] at ker
@@ -75,11 +68,9 @@ theorem exists_sub (l : F.UPLink) (A : ∀ i, (C i).Cut) :
     (.of_forall fun _ => mono_incl ..) (mono_incl ..)
   simp only [im_incl_inf, cut_inf, cut_full]
 
-def sub (l : F.UPLink) (A : ∀ i, (C i).Cut) : F.UPLink :=
-  select (exists_sub l A)
+def sub (l : F.UPLink) (A : ∀ i, (C i).Cut) : F.UPLink := select (exists_sub l A)
 
-@[simp, wt] theorem src_sub (l : F.UPLink) (A) :
-    (l.sub A).src = fun i => (l.src i).sub (A i) := rfl
+@[simp, wt] theorem src_sub (l : F.UPLink) (A) : (l.sub A).src = fun i => (l.src i).sub (A i) := rfl
 
 theorem Arr.incl (l : F.UPLink) (A) :
     (l.sub A).Arr l (fun i => (l.src i).incl (A i)) (l.tgt.incl (l.cut A)) :=
@@ -98,8 +89,7 @@ theorem exists_quot (l : F.UPLink) (A : ∀ i, (C i).Cut) :
     (.of_forall fun _ => epi_proj ..) (epi_proj ..)
   simp only [ker_proj_inf, cut_inf, cut_full]
 
-def quot (l : F.UPLink) (A : ∀ i, (C i).Cut) : F.UPLink :=
-  select (exists_quot l A)
+def quot (l : F.UPLink) (A : ∀ i, (C i).Cut) : F.UPLink := select (exists_quot l A)
 
 @[simp, wt] theorem src_quot (l : F.UPLink) (A) :
     (l.quot A).src = fun i => (l.src i).quot (A i) := rfl

@@ -14,10 +14,8 @@ open Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X Y : ∀ i, (C i).Ob} {A B : ∀ i, (C i).Cut}
 variable {f g : ∀ i, (C i).Arr}
 
 theorem Fits.of_le (hx : Fits U X) (h : ∀ᶠ i in (U : Filter ι), (Y i).rk ≤ (X i).rk) :
@@ -28,8 +26,7 @@ theorem Fits.of_le (hx : Fits U X) (h : ∀ᶠ i in (U : Filter ι), (Y i).rk �
 theorem Fits.congr (hx : Fits U X) (h : ∀ᶠ i in (U : Filter ι), X i = Y i) : Fits U Y :=
   hx.of_le (h.mono fun _ he => le_of_eq (congrArg _ he.symm))
 
-theorem Fits.of_tendsto {r : ℝ} (h : Tendsto (fun i => (X i).rk) U (𝓝 r)) :
-    Fits U X := by
+theorem Fits.of_tendsto {r : ℝ} (h : Tendsto (fun i => (X i).rk) U (𝓝 r)) : Fits U X := by
   obtain ⟨b, hb⟩ := exists_gt r
   exact ⟨b, h.eventually (ge_mem_nhds hb)⟩
 
@@ -56,8 +53,7 @@ theorem Fits.id (hx : Fits U X) : FitsArr U (fun i => (X i).id) := ⟨hx, hx⟩
 theorem Fits.zero (hx : Fits U X) (hy : Fits U Y) :
     FitsArr U (fun i => (X i).zero (Y i)) := ⟨hx, hy⟩
 
-theorem Fits.full (hx : Fits U X) : FitsCut U (fun i => (X i).full) :=
-  .full hx
+theorem Fits.full (hx : Fits U X) : FitsCut U (fun i => (X i).full) := .full hx
 
 theorem Fits.cut (hx : Fits U X)
     (h : ∀ᶠ i in (U : Filter ι), A i ≤ (X i).full) :
@@ -66,17 +62,13 @@ theorem Fits.cut (hx : Fits U X)
 theorem FitsArr.comp (hg : FitsArr U g) (hf : FitsArr U f) :
     FitsArr U (fun i => g i ⊚ f i) := ⟨hf.src, hg.tgt⟩
 
-theorem FitsArr.neg (hf : FitsArr U f) : FitsArr U (fun i => -f i) :=
-  ⟨hf.src, hf.tgt⟩
+theorem FitsArr.neg (hf : FitsArr U f) : FitsArr U (fun i => -f i) := ⟨hf.src, hf.tgt⟩
 
-theorem FitsArr.add (hf : FitsArr U f) : FitsArr U (fun i => f i + g i) :=
-  ⟨hf.src, hf.tgt⟩
+theorem FitsArr.add (hf : FitsArr U f) : FitsArr U (fun i => f i + g i) := ⟨hf.src, hf.tgt⟩
 
-theorem FitsArr.sub (hf : FitsArr U f) : FitsArr U (fun i => f i - g i) :=
-  ⟨hf.src, hf.tgt⟩
+theorem FitsArr.sub (hf : FitsArr U f) : FitsArr U (fun i => f i - g i) := ⟨hf.src, hf.tgt⟩
 
-theorem FitsCut.bot : FitsCut U (C := C) (fun _ => ⊥) :=
-  fits_zero.cut (.of_forall fun _ => bot_le)
+theorem FitsCut.bot : FitsCut U (C := C) (fun _ => ⊥) := fits_zero.cut (.of_forall fun _ => bot_le)
 
 theorem FitsCut.inf_left (hb : FitsCut U B) : FitsCut U (fun i => A i ⊓ B i) :=
   hb.mono (.of_forall fun _ => inf_le_right)
@@ -98,16 +90,13 @@ theorem FitsArr.im (hf : FitsArr U f) : FitsCut U (fun i => (f i).im) :=
 
 theorem Fits.of_mono (ht : Fits U (fun i => (f i).tgt))
     (h : ∀ᶠ i in (U : Filter ι), (f i).Mono) :
-    Fits U (fun i => (f i).src) :=
-  ht.of_le (h.mono fun _ => Arr.Mono.rk_le)
+    Fits U (fun i => (f i).src) := ht.of_le (h.mono fun _ => Arr.Mono.rk_le)
 
 theorem Fits.of_epi (hs : Fits U (fun i => (f i).src))
     (h : ∀ᶠ i in (U : Filter ι), (f i).Epi) :
-    Fits U (fun i => (f i).tgt) :=
-  hs.of_le (h.mono fun _ => Arr.Epi.rk_le)
+    Fits U (fun i => (f i).tgt) := hs.of_le (h.mono fun _ => Arr.Epi.rk_le)
 
-theorem Fits.plus (hx : Fits U X) (hy : Fits U Y) :
-    Fits U (fun i => X i ⊞ Y i) := by
+theorem Fits.plus (hx : Fits U X) (hy : Fits U Y) : Fits U (fun i => X i ⊞ Y i) := by
   obtain ⟨x, hx⟩ := hx
   obtain ⟨y, hy⟩ := hy
   refine ⟨x + y, (hx.and hy).mono fun i h => ?_⟩
@@ -115,44 +104,34 @@ theorem Fits.plus (hx : Fits U X) (hy : Fits U Y) :
   exact add_le_add h.1 h.2
 
 theorem Fits.fst (hx : Fits U X) (hy : Fits U Y) :
-    FitsArr U (fun i => (X i).fst (Y i)) :=
-  ⟨hx.plus hy, hx⟩
+    FitsArr U (fun i => (X i).fst (Y i)) := ⟨hx.plus hy, hx⟩
 
 theorem Fits.snd (hx : Fits U X) (hy : Fits U Y) :
-    FitsArr U (fun i => (X i).snd (Y i)) :=
-  ⟨hx.plus hy, hy⟩
+    FitsArr U (fun i => (X i).snd (Y i)) := ⟨hx.plus hy, hy⟩
 
 theorem Fits.inl (hx : Fits U X) (hy : Fits U Y) :
-    FitsArr U (fun i => (X i).inl (Y i)) :=
-  ⟨hx, hx.plus hy⟩
+    FitsArr U (fun i => (X i).inl (Y i)) := ⟨hx, hx.plus hy⟩
 
 theorem Fits.inr (hx : Fits U X) (hy : Fits U Y) :
-    FitsArr U (fun i => (X i).inr (Y i)) :=
-  ⟨hy, hx.plus hy⟩
+    FitsArr U (fun i => (X i).inr (Y i)) := ⟨hy, hx.plus hy⟩
 
 theorem FitsArr.pair (hf : FitsArr U f) (hg : FitsArr U g) :
-    FitsArr U (fun i => (f i).pair (g i)) :=
-  ⟨hf.src, hf.tgt.plus hg.tgt⟩
+    FitsArr U (fun i => (f i).pair (g i)) := ⟨hf.src, hf.tgt.plus hg.tgt⟩
 
 theorem FitsArr.copair (hf : FitsArr U f) (hg : FitsArr U g) :
-    FitsArr U (fun i => (f i).copair (g i)) :=
-  ⟨hf.src.plus hg.src, hf.tgt⟩
+    FitsArr U (fun i => (f i).copair (g i)) := ⟨hf.src.plus hg.src, hf.tgt⟩
 
 theorem FitsArr.graph (hf : FitsArr U f) :
-    FitsCut U (fun i => (f i).graph) :=
-  (hf.src.id.pair hf).im
+    FitsCut U (fun i => (f i).graph) := (hf.src.id.pair hf).im
 
-theorem Fits.incl [∀ i, (C i).Reg] (hx : Fits U X) :
-    FitsArr U (fun i => (X i).incl (A i)) := by
+theorem Fits.incl [∀ i, (C i).Reg] (hx : Fits U X) : FitsArr U (fun i => (X i).incl (A i)) := by
   have ht : Fits U (fun i => ((X i).incl (A i)).tgt) := by simpa only [Ob.tgt_incl]
   exact ⟨ht.of_mono (.of_forall fun _ => Ob.mono_incl ..), ht⟩
 
 theorem Fits.sub [∀ i, (C i).Reg] (hx : Fits U X) :
-    Fits U (fun i => (X i).sub (A i)) :=
-  (hx.incl (A := A)).src
+    Fits U (fun i => (X i).sub (A i)) := (hx.incl (A := A)).src
 
-theorem Fits.proj [∀ i, (C i).Coker] (hx : Fits U X) :
-    FitsArr U (fun i => (X i).proj (A i)) := by
+theorem Fits.proj [∀ i, (C i).Coker] (hx : Fits U X) : FitsArr U (fun i => (X i).proj (A i)) := by
   have hs : Fits U (fun i => ((X i).proj (A i)).src) := by simpa only [Ob.src_proj]
   exact ⟨hs, hs.of_epi (.of_forall fun _ => Ob.epi_proj ..)⟩
 
