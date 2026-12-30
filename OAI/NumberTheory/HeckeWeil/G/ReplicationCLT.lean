@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.G.Cylinder
 public import OAI.NumberTheory.HeckeWeil.G.GaussLaw
 public import OAI.NumberTheory.HeckeWeil.G.Scaled
-import OAI.NumberTheory.HeckeWeil.AR.ProductProof
 
 @[expose] public section
 noncomputable section
