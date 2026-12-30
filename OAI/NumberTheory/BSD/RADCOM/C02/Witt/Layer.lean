@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Scalar
+import Mathlib.RingTheory.Finiteness.Finsupp
 
 noncomputable section
 @[expose] public section
@@ -31,6 +32,12 @@ lemma of_mem (hy : y ∈ L) : Gen L x y :=
 lemma mem (h : Gen L x y) (hle : L ≤ U) (hx : x ∈ U) : y ∈ U := by
   obtain ⟨r,h⟩ := h
   exact mem_of_sub (hle h) (U.smul_mem _ hx)
+
+/-- If L ≤ V and two elements are comparable modulo L, the one outside V
+generates the one inside V modulo L. -/
+lemma of_notMem (h : Gen L x y ∨ Gen L y x) (hle : L ≤ V) (hx : x ∉ V) (hy : y ∈ V) :
+    Gen L x y :=
+  h.resolve_right fun g => hx (g.mem hle hy)
 
 lemma mono (h : Gen L x y) (hle : L ≤ U) : Gen U x y :=
   h.imp fun _ hr => hle hr
@@ -197,11 +204,10 @@ lemma add_eq (h : Layer False L U a) (h₁ : Layer False L V b)
     have hed := hec.le.trans hc
     refine h₁.lower (hd.sub he hed) ?_
     intro y hy
-    rcases h.total (U.smul_mem (theta p e) hx) (h₂.le hy) with g|g
-    · apply g.smul_mem
-      rw [← mul_smul]
-      exact smul_mem_of_dvd (hd.assoc_sub he hed).dvd (hk hx)
-    · exact False.elim (hout (g.mem h₁.le hy))
+    have cmp := h.total (U.smul_mem (theta p e) hx) (h₂.le hy)
+    apply (Gen.of_notMem cmp h₁.le hout hy).smul_mem
+    rw [← mul_smul]
+    exact smul_mem_of_dvd (hd.assoc_sub he hed).dvd (hk hx)
   · exact h.upper (add_nonneg h₁.nonneg h₂.nonneg) fun _ hd hlt =>
       Kills.add_limit h₁.nonneg h₂.nonneg (fun _ hb => h₁.kills hb)
         (fun _ hc => h₂.kills hc) hd hlt
@@ -265,31 +271,21 @@ lemma normal (h : Basic L U a x) (ha : Attain p a) (hle : V ≤ U) (hfg : V.FG) 
     ∃ b, Attain p b ∧ b ≤ a ∧ L ⊔ V = L ⊔ Ainf p ∙ (theta p b • x) := by
   induction V, hfg using Submodule.fg_induction with
   | singleton y => exact h.normal_one ha (hle (Submodule.mem_span_singleton_self y))
-  | sup V V' _ _ ih ih' =>
-    obtain ⟨b,hb,hba,e⟩ := ih (le_sup_left.trans hle)
-    obtain ⟨c,hc,hca,e'⟩ := ih' (le_sup_right.trans hle)
-    rw [show L ⊔ (V ⊔ V') = (L ⊔ V) ⊔ (L ⊔ V') by
-      rw [sup_sup_sup_comm, sup_idem], e, e']
-    rcases le_total b c with hbc|hcb
-    · exact ⟨b,hb,hba, sup_eq_left.mpr (sup_singleton_le le_sup_left
-        (smul_mem_of_dvd (hb.dvd hc hbc) (mem_singleton L _)))⟩
-    · exact ⟨c,hc,hca, sup_eq_right.mpr (sup_singleton_le le_sup_left
-        (smul_mem_of_dvd (hc.dvd hb hcb) (mem_singleton L _)))⟩
-
-private lemma exists_fg (h : Basic L U a x) (hle : V ≤ U) (hfg : V.FG) :
-    ∃ W ≤ L, W.FG ∧ V ≤ W ⊔ Ainf p ∙ x := by
-  induction V, hfg using Submodule.fg_induction with
-  | singleton y =>
-    obtain ⟨r,hr⟩ := h.gen (hle (Submodule.mem_span_singleton_self y))
-    refine ⟨_, (Submodule.span_singleton_le_iff_mem ..).mpr hr,
-      Submodule.fg_span_singleton _, ?_⟩
-    rw [Submodule.span_singleton_le_iff_mem, ← Gen.iff_mem]
-    exact ⟨r, Submodule.mem_span_singleton_self _⟩
-  | sup V V' _ _ ih ih' =>
-    obtain ⟨W,hw,hf,hv⟩ := ih (le_sup_left.trans hle)
-    obtain ⟨W',hw',hf',hv'⟩ := ih' (le_sup_right.trans hle)
-    exact ⟨_, sup_le hw hw', hf.sup hf',
-      sup_le (hv.trans (sup_le_sup_right le_sup_left _)) (hv'.trans (sup_le_sup_right le_sup_right _))⟩
+  | sup V W _ _ ihV ihW =>
+    -- The two summands are comparable modulo L, so only one needs normalization.
+    have hV : V ≤ U := le_sup_left.trans hle
+    have hW : W ≤ U := le_sup_right.trans hle
+    by_cases hWV : W ≤ L ⊔ V
+    · rw [← sup_assoc, sup_eq_left.mpr hWV]
+      exact ihV hV
+    obtain ⟨w, hw, hout⟩ := SetLike.not_le_iff_exists.mp hWV
+    have hVW : V ≤ L ⊔ W := by
+      intro v hv
+      have cmp := h.total (hW hw) (hV hv)
+      have g := Gen.of_notMem cmp le_sup_left hout (Submodule.mem_sup_right hv)
+      exact g.mem le_sup_left (Submodule.mem_sup_right hw)
+    rw [sup_comm V W, ← sup_assoc, sup_eq_left.mpr hVW]
+    exact ihW hW
 
 lemma fg_iff (h : Basic L U a x) (ha : Attain p a) : L.FG ↔ U.FG := by
   constructor
@@ -297,18 +293,20 @@ lemma fg_iff (h : Basic L U a x) (ha : Attain p a) : L.FG ↔ U.FG := by
     rw [h.eq]
     exact hL.sup (Submodule.fg_span_singleton _)
   · intro hU
-    obtain ⟨W,hw,hfg,hU'⟩ := h.exists_fg le_rfl hU
-    suffices L = (W ⊔ Ainf p ∙ (theta p a • x)) ⊔ Ainf p ∙ ((p.val : Ainf p) • x) by
-      rw [this]
-      exact (hfg.sup (Submodule.fg_span_singleton _)).sup (Submodule.fg_span_singleton _)
-    apply le_antisymm _ (sup_singleton_le (sup_singleton_le hw (h.theta_mem ha)) h.p_mem)
-    intro y hy
-    obtain ⟨r,hr⟩ := Gen.iff_mem.mpr (hU' (h.le hy))
-    have hd := (h.ann r).mp (by
-      simpa only [sub_sub_cancel] using L.sub_mem hy (hw hr))
-    refine mem_of_sub (Submodule.mem_sup_left (Submodule.mem_sup_left hr)) ?_
-    exact deep_one_smul_mem ha (Submodule.mem_sup_left (mem_singleton W _))
-      (mem_singleton _ _) hd
+    -- Modulo the generator, L and U have the same image.
+    apply Submodule.fg_of_fg_map_of_fg_inf_ker (Ainf p ∙ x).mkQ
+    · have him := hU.map (Ainf p ∙ x).mkQ
+      rwa [h.eq, Submodule.map_sup, Submodule.mkQ_map_self, sup_bot_eq] at him
+    · -- The kernel on L is the image of the annihilator under r ↦ r • x.
+      have hann : L.comap (LinearMap.toSpanSingleton (Ainf p) M x) =
+          Ideal.span {theta p a, (p.val : Ainf p)} := by
+        ext r
+        rw [Submodule.mem_comap, LinearMap.toSpanSingleton_apply, h.ann,
+          W.deep_ideal ha.teich ha.norm, W.scalar_self, pow_one]
+      rw [Submodule.ker_mkQ, inf_comm, LinearMap.span_singleton_eq_range,
+        ← Submodule.map_comap_eq, hann]
+      apply Submodule.FG.map
+      exact Submodule.fg_span ((Set.finite_singleton _).insert _)
 
 end Basic
 
