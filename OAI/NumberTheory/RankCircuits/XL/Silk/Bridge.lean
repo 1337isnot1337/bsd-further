@@ -20,6 +20,26 @@ def Box.ring (r : Box R) : Subring F where
   one_mem' := r.one_mem
   mul_mem' := r.mul_mem
 
+section Image
+variable {A : Type*} [CommRing A] (φ : A →+* F)
+
+/-- Realize a subring in Silk by its image. -/
+def imageSpan : Span F :=
+  Span.ofPred (· ∈ φ.range) φ.range.zero_mem (fun _ _ => φ.range.sub_mem)
+
+lemma mem_imageSpan : x ∈ imageSpan φ ↔ ∃ a, φ a = x :=
+  Span.mem_ofPred
+
+lemma image_mem (a : A) : φ a ∈ imageSpan φ :=
+  (mem_imageSpan φ).mpr ⟨a, rfl⟩
+
+lemma box_imageSpan : Box (imageSpan φ) := by
+  have mem {x : F} : x ∈ imageSpan φ ↔ x ∈ φ.range := Span.mem_ofPred
+  refine ⟨Span.one_le.mpr (mem.mpr φ.range.one_mem), Span.mul_le.mpr ?_⟩
+  exact fun _ _ hx hy => mem.mpr (φ.range.mul_mem (mem.mp hx) (mem.mp hy))
+
+end Image
+
 def Over.module (m : Over R M) (r : Box R) : Submodule r.ring F where
   carrier := M
   zero_mem' := zero_mem M
