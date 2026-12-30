@@ -56,13 +56,9 @@ theorem latticeCut_join :
 
 theorem latticeCut_meet :
     v.latticeCut l u A (W.meet B C) = v.latticeCut l u A B ⊓ v.latticeCut l u A C := by
-  have e :
-      (v.winProj l u A).comap (v.latticeCut l u A (W.meet B C)) =
-      (v.winProj l u A).comap (v.latticeCut l u A B ⊓ v.latticeCut l u A C) := by
-    rwₒ [comap_inf, (b.meet c).comap_latticeCut,
-      b.comap_latticeCut, c.comap_latticeCut, b.hi.im_meet c.hi]
-  rwₒ [← (v.epi_winProj l u A).map_comap (U := v.latticeCut l u A (W.meet B C)),
-      e, (v.epi_winProj l u A).map_comap]
+  refine ((v.epi_winProj l u A).comap_inj (by wt) (by wt)).mp ?_
+  rwₒ [comap_inf, (b.meet c).comap_latticeCut,
+    b.comap_latticeCut, c.comap_latticeCut, b.hi.im_meet c.hi]
 
 theorem gap_latticeCut :
     W.charge.gap (v.latticeCut l u A B) (v.latticeCut l u A C) = W.formGap B C := by
@@ -73,14 +69,10 @@ theorem gap_latticeCut :
 
 end Bound
 
-namespace Lat
-variable {v}
-
-theorem comm (b : v.Lat A B) : W.Comm A B := by
+variable {v} in
+theorem Lat.comm (b : v.Lat A B) : W.Comm A B := by
   obtain ⟨_,_,h⟩ := b
   exact h.comm
-
-end Lat
 
 section
 variable (p : l ≤ u) (a : W.Bundle A)

@@ -19,9 +19,9 @@ at the place. Also `p.coprime`, `p.bound`, `p.spec_reg`.
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Map
 
-variable {W V Z : Coh} [W.Strict] [V.Strict] [Z.Strict]
-variable {v : W.Place} {w : V.Place} {z : Z.Place}
-variable {F : W.Map V} {G : V.Map Z} {A B : W.C.Ob} {X : W.G.Cut}
+variable {W V : Coh} [W.Strict] [V.Strict]
+variable {v : W.Place} {w : V.Place}
+variable {F : W.Map V} {A : W.C.Ob} {X : W.G.Cut}
 
 @[wt] theorem line (F : W.Map V) (a : W.Line A) : V.Line (F.c.ob A) :=
   ⟨F.bundle a.bundle, by rw [F.eta_ob, a.eta, F.g.ob_one]⟩
@@ -129,10 +129,4 @@ theorem latticeOf {l u U} (e : U ≤ (v.win l u A).full) :
 
 end Places
 
-namespace SpecPlaces
-
-variable (p : F.SpecPlaces v w)
-include p
-
-end SpecPlaces
 end OAI.NumberTheory.BSD.RADCOM.Coh.Map

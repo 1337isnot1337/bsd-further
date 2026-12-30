@@ -89,11 +89,8 @@ theorem map_redArr_reduce (hf : f :ₒ A ⟶ B) (U) :
 
 theorem map_reduce {U} (u : U ≤ A.full) :
     (v.reduce h A).map U = (v.tape h).full * U := by
-  calc
-    _ = (v.tapeProj h * A.id).map ((1 : W.C.Ob).full * U) := by
-      rw [reduce, full_one, one_mul]
-    _ = _ := by
-      rwₒ [map_mul_id _ u, map_full, (v.epi_tapeProj h).im, tgt_tapeProj]
+  conv_lhs => rw [reduce, ← one_mul U, ← full_one]
+  rwₒ [map_mul_id _ u, map_full, (v.epi_tapeProj h).im, tgt_tapeProj]
 
 theorem im_redArr (t : f.tgt = B) :
     (v.redArr h f).im = (v.reduce h B).map f.im := by

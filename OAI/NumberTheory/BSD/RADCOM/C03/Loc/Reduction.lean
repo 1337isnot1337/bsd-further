@@ -21,7 +21,7 @@ open Sheet Arr Ob
 set_option linter.unusedSectionVars false
 
 variable {W : Coh} [W.Strict] (v : W.Place)
-variable (h : ℝ) {A B : W.C.Ob} {f g : W.C.Arr}
+variable (h : ℝ) {A : W.C.Ob}
 
 /-! ## The tape and its quotient map -/
 
@@ -83,9 +83,9 @@ theorem reduce_one : v.reduce h 1 = v.tapeProj h := by
   rw [reduce, id_one, mul_one]
 
 theorem exact_reduce (A) : Exact (v.incoming h A) (v.reduce h A) := by
-  have ex := (v.exact_tapeProj h).mul_id_of_epi (v.epi_tapeProj h) A
-  rw [incoming_one] at ex
-  exact ex
+  have hex := (v.exact_tapeProj h).mul_id_of_epi (v.epi_tapeProj h) A
+  rw [incoming_one] at hex
+  exact hex
 
 theorem ker_reduce (A) : (v.reduce h A).ker = v.power h A :=
   (v.exact_reduce h A).eq.symm
@@ -126,11 +126,8 @@ theorem d_tape {h} (p : 0 ≤ h) :
 theorem red_ne_zero {h} (p : 0 < h) (a : W.Bundle A) (n : A ≠ 0) :
     v.red h A ≠ 0 := by
   intro z
-  have t : 0 < W.d (v.red h A) := by
-    rw [v.d_red p.le a]
-    exact mul_pos (mul_pos v.pos p) (a.r_pos n)
-  rw [z, W.d_zero] at t
-  exact t.false
+  apply (mul_pos (mul_pos v.pos p) (a.r_pos n)).ne
+  rw [← v.d_red p.le a, z, W.d_zero]
 
 theorem red_not_bundle {h} (p : 0 ≤ h) (n : v.red h A ≠ 0) :
     ¬ W.Bundle (v.red h A) :=
