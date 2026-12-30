@@ -36,59 +36,49 @@ lemma max_wt (p : Pair t x y W) :
     ∃ f, Good x y f ∧
       (∑ i, wt x y f i) = -t * finrank K W ∧
       ∀ g, Good x y g → (∑ i, wt x y g i) ≤ -t * finrank K W := by
-  have := goodNonempty x y
-  obtain ⟨⟨f,h⟩, top⟩ := Finite.exists_max (fun f : {f // Good x y f} => ∑ i, wt x y f.1 i)
-  refine ⟨f,h,?_⟩
+  obtain ⟨f, h, top, bound⟩ := exists_max_basis x y (fun _ => 0) (by simp)
+  simp only [zero_add] at top
+  refine ⟨f, h, ?_⟩
   suffices (∑ i, wt x y f i) = -t * finrank K W from
-    ⟨this, fun g hg => (top ⟨g,hg⟩).trans_eq this⟩
+    ⟨this, fun g hg => (top g hg).trans_eq this⟩
   let s := flat h
   have low (i) (hi : s.wt i ≠ 0) : s.wt i = -t :=
     (p.shape (if (f i).1 then y else x) (by split <;> simp) (f i).2).resolve_left hi
+  -- Each original column of weight zero uses only selected columns of weight zero.
   have exchange (i) (hi : s.wt i ≠ 0) (z : Flat K R) (hz : z = x ∨ z = y)
       (j) (hj : z.wt j = 0) : s.trans z i j = 0 := by
-    obtain ⟨b,rfl⟩ : ∃ b : Bool, z = if b then y else x := hz.elim
-      (fun e => ⟨false,e⟩) (fun e => ⟨true,e⟩)
     by_contra ne
-    have g : Good x y (Function.update f i (b,j)) := by
-      rw [Good,det_update h]; exact mul_ne_zero ne h
-    have v := top ⟨_,g⟩
-    dsimp at v
-    rw [wt_update,hj,show wt x y f i = -t from low i hi] at v
+    have le := bound z hz i j ne
+    rw [low i hi, hj] at le
     linarith [p.pos]
-  let L := {i // s.wt i ≠ 0}
-  let q : W →ₗ[K] L → K := LinearMap.pi fun i =>
-    (LinearMap.proj i.val).comp (s.mat.vecMulLinear.comp W.subtype)
-  have inj : Function.Injective q := by
-    intro u v e
-    have r : (u.val ᵥ* s.mat) = (v.val ᵥ* s.mat) := by
-      funext i
-      by_cases hi : s.wt i = 0
-      · exact (p.sel _ u.property i hi).trans (p.sel _ v.property i hi).symm
-      · exact congrFun e ⟨i,hi⟩
-    apply Subtype.ext
-    simpa [Matrix.vecMul_vecMul] using congrArg (· ᵥ* s.inv) r
-  have surj : Function.Surjective q := by
-    intro v
-    let u i := if hi : s.wt i ≠ 0 then v ⟨i,hi⟩ else 0
-    refine ⟨⟨u ᵥ* s.inv, (p.mem _).mpr ?_⟩, ?_⟩
-    · intro z hz j hj
+  -- In the selected basis the free coordinates are exactly those of weight -t.
+  have image : W.map s.mat.vecMulLinear = Pi.spanSubset K {i | s.wt i ≠ 0} := by
+    ext u
+    rw [Pi.mem_spanSubset_iff]
+    simp only [Set.mem_setOf_eq, not_ne_iff]
+    constructor
+    · rintro ⟨v, hv, rfl⟩ i hi
+      exact p.sel (f := f) v hv i hi
+    · intro hu
+      refine ⟨u ᵥ* s.inv, (p.mem _).mpr ?_, by simp [Matrix.vecMul_vecMul]⟩
+      intro z hz j hj
       rw [Matrix.vecMul_vecMul]
       change ∑ i, u i * s.trans z i j = 0
       refine Finset.sum_eq_zero fun i _ => ?_
       by_cases hi : s.wt i = 0
-      · simp [u,hi]
+      · rw [hu i hi, zero_mul]
       · rw [exchange i hi z hz j hj, mul_zero]
-    · funext i
-      change (u ᵥ* s.inv ᵥ* s.mat) i = _
-      simp [Matrix.vecMul_vecMul,u,i.property]
-  rw [(LinearEquiv.ofBijective q ⟨inj,surj⟩).finrank_eq, Module.finrank_fintype_fun_eq_card]
-  change (∑ i, s.wt i) = _
-  unfold L
+  have inj : Function.Injective s.mat.vecMulLinear :=
+    Matrix.vecMul_injective_iff_isUnit.mpr (s.mat.isUnit_iff_isUnit_det.mpr s.unit)
+  rw [(Submodule.equivMapOfInjective _ inj W).finrank_eq, image, Pi.dim_spanSubset,
+    ← Set.fintypeCard_eq_ncard]
+  change (∑ i, s.wt i) = -t * Fintype.card {i // s.wt i ≠ 0}
   rw [Fintype.card_subtype, ← Finset.sum_boole, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   split
   · rw [mul_one, low i ‹_›]
-  · rw [mul_zero]; exact not_not.mp ‹_›
+  · rw [mul_zero]
+    exact not_not.mp ‹_›
 
 end Pair
 
