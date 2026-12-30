@@ -10,7 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CoordTheory
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepKeep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Keep
-import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled
 import OAI.NumberTheory.BSD.RADCOM.C04.FA.AssemblyProof
