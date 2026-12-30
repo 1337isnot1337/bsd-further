@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Tilt
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Pack
+import Mathlib.Analysis.SpecificLimits.Normed
 
 @[expose] public section
 noncomputable section
@@ -27,28 +28,20 @@ structure Thin (D : ι → End ℤ_[p] H) (E : Submodule ℤ_[p] H) (t : ℕ) : 
   finite : ∀ d, {x | x ∈ E ∧ Cool D d x}.Finite
   small : ∀ s : Finset H, (∀ x ∈ s, x ∈ E ∧ Cool D (2 * t) x) → s.card < p.val ^ (t * t)
 
-lemma crosses (p : Primes) (hp : 3 ≤ p.val) (C : ℕ) :
-    ∃ m : ℕ, C * p.val * (m+2)^C < p.val ^ m := by
-  let j := 2*C + 2
-  let k := j + j
-  let m := p.val ^ k
-  have hm : 0 < m := pow_pos p.property.pos _
-  have inc : m + 2 ≤ p.val ^ (k+1) := by
-    rw [pow_succ]
-    change m + 2 ≤ m * _
-    exact le_trans (show m+2 ≤ m*3 by omega) (Nat.mul_le_mul_left _ hp)
-  have cost : C+1 + (k+1)*C ≤ m := calc
-    _ ≤ j*j := by dsimp [k, j]; nlinarith
-    _ ≤ m := by
-      rw [show m = p.val ^ j * p.val ^ j from pow_add ..]
-      exact Nat.mul_le_mul (p_large _ _).le (p_large _ _).le
-  refine ⟨m, ?_⟩
-  have cp : C * p.val < p.val ^ (C+1) := by
-    rw [pow_succ]; exact Nat.mul_lt_mul_of_pos_right (p_large p _) p.property.pos
-  calc
-    _ < p.val ^ (C+1) * (m+2)^C := Nat.mul_lt_mul_of_pos_right cp (by positivity)
-    _ ≤ p.val ^ (C+1) * (p.val ^ (k+1))^C := by gcongr
-    _ ≤ _ := by rw [← pow_mul, ← pow_add]; exact Nat.pow_le_pow_right p.property.pos cost
+open Filter in
+lemma crosses (p : Primes) (C : ℕ) :
+    ∃ m : ℕ, C * p.val * (m + 2) ^ C < p.val ^ m := by
+  have hp : 1 < (p.val : ℝ) := by exact_mod_cast p.property.one_lt
+  have pos := zero_lt_one.trans hp
+  -- The factor p² compensates for evaluating the limit at m + 2.
+  have limit := (tendsto_pow_const_div_const_pow_of_one_lt C hp).const_mul
+    ((p.val : ℝ) ^ 2 * (C * (p.val : ℝ)))
+  rw [mul_zero] at limit
+  obtain ⟨m, hm⟩ := eventually_atTop.mp (limit.eventually (gt_mem_nhds one_pos))
+  have bound := hm (m + 2) (Nat.le_add_right _ _)
+  rw [← mul_div_assoc, div_lt_one (pow_pos pos _), pow_add,
+    mul_comm _ ((p.val : ℝ) ^ 2), mul_assoc, mul_lt_mul_iff_right₀ (pow_pos pos 2)] at bound
+  exact ⟨m, by exact_mod_cast bound⟩
 
 lemma Spin.thin (s : Spin W) (hp : 3 ≤ p.val) (holds : Holds (kPieces W) E)
     (tor : ∀ x ∈ E, p.val • x = 0) (C : ℕ)
@@ -62,7 +55,7 @@ lemma Spin.thin (s : Spin W) (hp : 3 ≤ p.val) (holds : Holds (kPieces W) E)
     intro x hx
     obtain ⟨xe, xc⟩ := hu x hx
     exact ⟨xe, (s.period hp).mp (xc.period_of (tor x xe) hd)⟩
-  obtain ⟨m, hm⟩ := crosses p hp C
+  obtain ⟨m, hm⟩ := crosses p C
   refine ⟨p.val ^ m, s.grade hp, s.cool hp, holds, tor, ?_, ?_⟩
   · intro d
     by_contra hi

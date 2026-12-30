@@ -27,25 +27,22 @@ lemma cylinder_from (D : Fin 3 → End ℤ_[p] H) (k : ℕ) (i : Fin 3) :
   · exact ⟨2,0,drum_cycle ..⟩
   · exact ⟨0,1,(drum_cycle ..).symm⟩
 
-lemma long_block (a : Multiset (Option (Fin 3))) (k : ℕ) (ha : 16*k ≤ a.card) :
-    ∃ i, Multiset.replicate (4*k) i ≤ a := by
-  by_contra! h
-  have lt (i) : a.count i < 4*k := by
-    by_contra! ge
-    exact h i (Multiset.le_count_iff_replicate_le.mp ge)
-  exact lt_irrefl _ (calc
-    16*k ≤ a.card := ha
-    _ = ∑ i, a.count i := (Multiset.sum_count_eq_card (fun _ _ => Finset.mem_univ _)).symm
-    _ < ∑ _i : Option (Fin 3), 4*k :=
-      Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun i _ => lt i)
-    _ = 16*k := by simp; omega)
+/-- A p-free symbol of degree at least 12k contains 4k copies of one of the three letters. -/
+lemma long_block (a : Multiset (Option (Fin 3))) (k : ℕ) (hn : none ∉ a)
+    (ha : 12 * k ≤ a.card) : ∃ i, stud i (4 * k) ≤ a := by
+  rw [← Multiset.sum_count_eq_card (fun _ _ => Finset.mem_univ _), Fintype.sum_option,
+    Multiset.count_eq_zero.mpr hn, zero_add] at ha
+  have bound : ∑ _i : Fin 3, 4 * k ≤ ∑ i, a.count (some i) := by
+    simpa [← mul_assoc] using ha
+  obtain ⟨i, _, hi⟩ := Finset.exists_le_of_sum_le Finset.univ_nonempty bound
+  exact ⟨i, Multiset.le_count_iff_replicate_le.mp hi⟩
 
 variable {k t : ℕ}
 
 lemma Thin.lift (h : Thin D E t) (hk : 0 < k) (lock : Locked D E k)
     (holds : Holds D M) (sub : ∀ x ∈ M, p.val • x = 0 → x ∈ E)
     (xm : x ∈ M) (cx : Cool D d (p.val • x)) (z : cylinder D k x = 0) :
-    Cool D (d + 16*k) x := by
+    Cool D (d + 12 * k) x := by
   apply h.grade.descend (h.depth x)
   intro a ha hx
   by_cases hn : none ∈ a
@@ -53,24 +50,21 @@ lemma Thin.lift (h : Thin D E t) (hk : 0 < k) (lock : Locked D E k)
     rw [Multiset.card_add, Multiset.card_singleton] at ha hx
     rw [h.grade.peel_p hx b le_rfl]
     exact cx.blank b (by omega)
-  obtain ⟨i, hi⟩ := long_block a k (by omega)
-  cases i with
-  | none =>
-    exact (hn (Multiset.count_pos.mp (lt_of_lt_of_le (by omega)
-      (Multiset.le_count_iff_replicate_le.mpr hi)))).elim
-  | some i =>
-    obtain ⟨r, rfl⟩ := exists_add_of_le (show stud i (4*k) ≤ a from hi)
-    rw [Multiset.card_add, stud_card] at ha hx
-    obtain ⟨j, l, e⟩ := cylinder_from D k i
-    rw [e] at z
-    refine drum_vanish i j l h.grade lock hx (fun u => sub _ (holds.tint xm _) ?_) z
-    rw [← map_nsmul]
-    exact cx.blank _ (by rw [Multiset.card_add, stud_card]; omega)
+  obtain ⟨i, hi⟩ := long_block a k hn (by omega)
+  obtain ⟨r, rfl⟩ := exists_add_of_le hi
+  rw [Multiset.card_add, stud_card] at ha hx
+  obtain ⟨j, l, e⟩ := cylinder_from D k i
+  rw [e] at z
+  refine drum_vanish i j l h.grade lock hx (fun u => sub _ (holds.tint xm _) ?_) z
+  rw [← map_nsmul]
+  apply cx.blank
+  rw [Multiset.card_add, stud_card]
+  omega
 
 lemma Thin.roll (h : Thin D E t) : ∃ b C, Roller D E b C := by
   obtain ⟨k, hk, lock⟩ := h.lock
-  refine ⟨cylinder D k, 16*k, rolls_drum D hk 0 1 2, ?_, ?_⟩
-  · apply (h.finite (0 + 16*k)).subset
+  refine ⟨cylinder D k, 12 * k, rolls_drum D hk 0 1 2, ?_, ?_⟩
+  · apply (h.finite (0 + 12 * k)).subset
     rintro x ⟨xe, z⟩
     exact ⟨xe, h.lift hk lock h.holds (fun _ h _ => h) xe (cool_zero_iff.mpr (h.tor x xe)) z⟩
   · intro F holds sub m
