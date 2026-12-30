@@ -39,15 +39,9 @@ theorem bill_float
   rw [sum_comm, sum_comm (s := range g.R), n, ← nsmul_eq_mul, ← card_univ,
     ← sum_const, ← sum_add_distrib]
   refine sum_le_sum fun i _ => ?_
-  have spent :
-      (∑ t ∈ range g.R, (y t i).eval (fun c => g.q t i c * w i c)) =
-        ∑ t ∈ range g.R, (g.float D t i).eval (fun c => g.q t i c * w i c) := by
-    refine sum_congr rfl fun t ht => ?_
-    rw [h t (mem_range.mp ht)]
-  rw [spent]
   have endpt : 0 ≤ (g.float D g.R i).eval (w i) :=
     (g.float D g.R i).nonneg fun c => zero_le_one.trans (hw i c).1
   have start : g.seed.eval (w i) ≤ g.M := (hw i Classical.ofNonempty).2
-  refine (le_add_of_nonneg_left endpt).trans ?_
-  rw [g.balance, add_comm]
-  exact add_le_add le_rfl start
+  rw [← sub_le_iff_le_add']
+  have net := g.balance D g.R i (w i) (fun t => (y t i).toFMeasure) (fun t ht => h t ht i)
+  exact net.trans_le ((sub_le_self _ endpt).trans start)

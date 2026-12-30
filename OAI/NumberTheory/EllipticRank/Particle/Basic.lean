@@ -28,6 +28,13 @@ theorem on_supp
   exact μ.mem_supp_iff.mp hi
     (h (fun j => if i = j then 1 else 0) fun j hj => ite_eq_right fun (e : i = j) => a (e ▸ hj))
 
+theorem supp_map_univ [Fintype I] (μ : FMeasure I) (f : I → J) :
+    (μ.map f).supp ⊆ univ.image f := by
+  intro j hj
+  refine on_supp _ (p := fun k => k ∈ univ.image f) ?_ j hj
+  intro g h
+  exact (μ.congr fun i _ => h _ (mem_image_of_mem f (mem_univ i))).trans μ.eval_zero
+
 /-- Every point of the support of a mixture comes from a contributing measure. -/
 theorem mem_bind (μ : FMeasure I) (ν : I → FMeasure J) {j} (hj : j ∈ (μ.bind ν).supp) :
     ∃ i ∈ μ.supp, j ∈ (ν i).supp := by

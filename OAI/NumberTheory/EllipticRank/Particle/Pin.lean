@@ -29,19 +29,11 @@ theorem pin {s : Finset X} {n} (h : D.Viable L ((s.card + 1) * n))
       ?_
     intro I w
     replace w : I.card ≤ s.card + 1 := by simpa using w
-    let a := I.biUnion Subtype.val
-    obtain ⟨x, hx⟩ :=
-      h.here (s := a)
-        (fun _ hc =>
-          let ⟨t, _, g⟩ := mem_biUnion.mp hc
-          t.property.1 g)
-        ((card_biUnion_le_card_mul _ _ _ (fun t _ => t.property.2)).trans
-          (Nat.mul_le_mul_right _ w))
-
-    exact ⟨
-      p x,
-      Set.mem_iInter₂.mpr (fun t ht => ⟨x, D.locus_anti (subset_biUnion_of_mem _ ht) hx, rfl⟩)
-    ⟩
+    -- Each projected locus costs at most n cells. Gather the Helly subfamily.
+    have mem (t : T) : D.Ded L n (fun x => p x ∈ F t) :=
+      ⟨t.val, t.property.1, t.property.2, fun x hx => ⟨x, hx, rfl⟩⟩
+    obtain ⟨x, hx⟩ := h.witness (gather mem I) (Nat.mul_le_mul_right _ w)
+    exact ⟨p x, Set.mem_iInter₂.mpr hx⟩
   obtain ⟨v, hv⟩ := this
   let c : Cell X :=
     ⟨p ⁻¹' {v}, isClosed_singleton.preimage cp, (convex_singleton _).linear_preimage p⟩

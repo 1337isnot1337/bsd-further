@@ -50,18 +50,22 @@ def float (D : ℕ → g.Plan) : ℕ → g.I → FMeasure g.C
   | 0 => fun _ => g.seed.toFMeasure
   | t + 1 => fun i => g.rise (g.x t) (D t) i (float D t i)
 
-/-- At each task, the remaining stock and all past expenditures account
-for the seed and all arrivals, for any test on colors. -/
-theorem balance (D : ℕ → g.Plan) (t : ℕ) (i : g.I) (f : g.C → ℝ) :
-    (g.float D t i).eval f +
-        ∑ s ∈ range t, (g.float D s i).eval (fun c => g.q s i c * f c) =
-      g.seed.eval f + ∑ s ∈ range t, (g.arrivals (D s) i).eval f := by
-  induction t with
-  | zero => simp [float]
-  | succ t ih =>
-    rw [sum_range_succ, sum_range_succ, float, eval_rise]
-    simp only [sub_mul, one_mul, FMeasure.eval_sub, q] at *
-    linarith
+/-- For any test on colors, spending minus arrivals telescopes to the drop in stock.
+Only the measures before time `t` need to agree with the flow. -/
+theorem balance (D : ℕ → g.Plan) (t : ℕ) (i : g.I) (f : g.C → ℝ)
+    (y : ℕ → FMeasure g.C) (h : ∀ s, s < t → y s = g.float D s i) :
+    (∑ s ∈ range t, (y s).eval (fun c => g.q s i c * f c)) -
+      ∑ s ∈ range t, (g.arrivals (D s) i).eval f =
+        g.seed.eval f - (g.float D t i).eval f := by
+  let stock s := (g.float D s i).eval f
+  refine Eq.trans ?_ (sum_range_sub' stock t)
+  rw [← sum_sub_distrib]
+  refine sum_congr rfl fun s hs => ?_
+  rw [h s (mem_range.mp hs)]
+  unfold stock
+  rw [float, eval_rise]
+  simp only [sub_mul, one_mul, FMeasure.eval_sub, q]
+  ring
 
 theorem card_float
     (D : ℕ → g.Plan) (d : ℕ) (h : ∀ t, t < g.R → (D t).supp.card ≤ d) (t) (ht : t ≤ g.R) (i)
