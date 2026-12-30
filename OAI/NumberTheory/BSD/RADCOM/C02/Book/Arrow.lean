@@ -132,13 +132,6 @@ lemma arrow_trans (h : B.Enc γ) (g : α ≃ β) (k : β ≃ γ) :
   simp only [Arr.comp_assoc]
   rwₒ [← Arr.comp_assoc f.link, f.iso.comp_inv, Arr.id_comp]
 
-lemma arrow_symm (g : α ≃ β) : f.arrow e g.symm = (e.arrow f g).inv := by
-  have a := e.arrow_on f g
-  have b := f.arrow_on e g.symm
-  rwₒ [← Arr.id_comp (show _ = (e.arrow f g).src from b.tgt.trans a.src.symm),
-    ← (e.arrow_iso f g).inv_comp, Arr.comp_assoc, ← arrow_trans,
-    Equiv.self_trans_symm, arrow_refl, Arr.comp_id]
-
 lemma link_prod : (e.prod f).link = e.link * f.link := rfl
 
 lemma arrow_prodAssoc (h : B.Enc γ) :
