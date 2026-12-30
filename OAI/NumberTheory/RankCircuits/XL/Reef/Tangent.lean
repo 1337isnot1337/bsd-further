@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Shift
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import OAI.NumberTheory.RankCircuits.XL.Reef.Island
 
 @[expose] public section
 noncomputable section
@@ -91,6 +91,22 @@ lemma Hinge.flatten (h : Hinge E) (hc : E.c₄ = 0) (ha : Root E a) :
   · unfold Root at ha
     linear_combination -ha
 
+/-- If c₄ vanishes, the double tangent at the origin is defined over the perfect field F. -/
+lemma Hinge.can_flatten [PerfectField F] (h : Hinge E) (hc : E.c₄ = 0) :
+    ∃ a, Flat (leanBy E a) := by
+  by_cases h2 : (2 : F) = 0
+  · have : CharP F 2 :=
+      (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (by exact_mod_cast h2)
+    have h1 : E.a₁ = 0 := by simpa [c₄_of_char_two] using hc
+    obtain ⟨a, ha⟩ := surjective_frobenius F 2 E.a₂
+    change a ^ 2 = E.a₂ at ha
+    exact ⟨a, h.flatten hc (by simp [Root, h1, ha])⟩
+  have hd : E.a₁ ^ 2 + 4 * E.a₂ = 0 := by simpa [h.c4] using hc
+  refine ⟨-E.a₁ / 2, h.flatten hc ?_⟩
+  unfold Root
+  field_simp
+  linear_combination -hd
+
 end
 
 variable {q : Nat.Primes} (D : WeierstrassCurve (ZMod q.val)) (K : Type*) [Field K] [CharP K q.val]
@@ -101,19 +117,6 @@ private lemma root_fr {a : K} (ha : Root (island D K) a) :
     Root (island D K) (a^q.val) := by
   have h := (Root.map_iff (frobenius K q.val)).mpr ha
   rwa [Island.frob_ok] at h
-
-lemma Hinge.can_flatten (h : Hinge D) (hc : D.c₄ = 0) :
-    ∃ a, Flat (leanBy D a) := by
-  let L := AlgebraicClosure (ZMod q.val)
-  obtain ⟨a,ha⟩ := Root.exists (island D L)
-  have hd := (((map_iff (surf q L)).mpr h).double_iff ha).mpr
-    (by rw [map_c₄,hc,map_zero])
-  have he : a^q.val = a := by
-    rcases (root_fr ha).alt ha with he | he
-    · exact he
-    · linear_combination he - hd
-  obtain ⟨a,rfl⟩ := (pow_fixed_iff L _).mp he
-  exact ⟨a,h.flatten hc ((Root.map_iff _).mp ha)⟩
 
 open scoped Classical in
 def pitch (D : WeierstrassCurve (ZMod q.val)) : ℤ := if ∃ a, Root D a then 1 else -1

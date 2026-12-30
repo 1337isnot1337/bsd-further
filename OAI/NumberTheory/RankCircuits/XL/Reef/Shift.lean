@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import OAI.NumberTheory.RankCircuits.XL.Reef.Island
+import Mathlib.FieldTheory.SplittingField.Construction
+public import Mathlib.FieldTheory.Perfect
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Hinge
 
 @[expose] public section
@@ -75,33 +75,6 @@ lemma map_iff {K : Type*} [Field K] (f : F →+* K) :
   exact ⟨fun h => ⟨by simpa using h.a₃,by simpa using h.a₄,by simpa using h.a₆⟩,
     fun h => ⟨by simp [h.a₃],by simp [h.a₄],by simp [h.a₆]⟩⟩
 
-lemma eqn (h : Hinge (move E x y)) : E.toAffine.Equation x y := by
-  rw [Affine.equation_iff]; unfold toAffine
-  have h6 := h.a₆
-  rw [move_a₆] at h6
-  linear_combination -h6
-
-lemma not_ns (h : Hinge (move E x y)) : ¬E.toAffine.Nonsingular x y := by
-  rw [Affine.nonsingular_iff']; unfold toAffine
-  have h3 := h.a₃
-  have h4 := h.a₄
-  rw [move_a₃] at h3
-  rw [move_a₄] at h4
-  rintro ⟨-,h'|h'⟩
-  · apply h'; linear_combination -h4
-  · apply h'; linear_combination h3
-
-private lemma unique_zero (h : Hinge E) (hx : Hinge (move E x y)) :
-    x = 0 ∧ y = 0 := by
-  have hz : x = 0 := of_not_not (fun ne => hx.not_ns (h.smooth hx.eqn ne))
-  exact ⟨hz,h.y_zero hx.eqn hz⟩
-
-lemma unique {u v} (h : Hinge (move E x y)) (hu : Hinge (move E u v)) :
-    x = u ∧ y = v := by
-  rw [← sub_eq_zero,← sub_eq_zero (a:=y)]
-  apply unique_zero hu
-  rwa [move_move,add_sub_cancel,add_sub_cancel]
-
 lemma numerator (h : Hinge (move E x y)) : 18*E.b₆ - E.b₂*E.b₄ = x*E.c₄ := by
   have h4 := h.b4
   have h6 := h.b6
@@ -110,54 +83,73 @@ lemma numerator (h : Hinge (move E x y)) : 18*E.b₆ - E.b₂*E.b₄ = x*E.c₄ 
   rw [c₄]
   linear_combination 18*h6 - (E.b₂ + 12*x)*h4
 
-variable [IsAlgClosed F]
+variable [PerfectField F]
 
+open Polynomial in
+/-- A cubic with zero discriminant over a perfect field has a repeated root
+in that field. A nonconstant factor whose square divides the cubic must be linear. -/
 private lemma repeated (P : Cubic F) (ha : P.a ≠ 0) (hd : P.discr = 0) :
-    ∃ x y, (Cubic.map (RingHom.id F) P).roots = {x,x,y} := by
-  obtain ⟨x,y,z,e⟩ := (Cubic.splits_iff_roots_eq_three (φ := RingHom.id F) ha).mp
-    (IsAlgClosed.splits _)
-  by_cases h : x = y
-  · subst y; exact ⟨x,z,e⟩
-  by_cases h' : x = z
-  · subst z
-    exact ⟨x,y,e.trans (congrArg (Multiset.cons x) (Multiset.cons_swap y x 0))⟩
-  by_cases h'' : y = z
-  · subst z
-    exact ⟨y,x,e.trans ((Multiset.cons_swap x y {y}).trans
-      (congrArg (Multiset.cons y) (Multiset.cons_swap x y 0)))⟩
-  exact ((Cubic.discr_ne_zero_iff_roots_ne ha e).mpr ⟨h,h',h''⟩ hd).elim
+    ∃ x, P.toPoly.IsRoot x ∧ (derivative P.toPoly).IsRoot x := by
+  have hs : ¬Squarefree P.toPoly := by
+    intro h
+    refine (Cubic.discr_ne_zero_iff_roots_nodup ha (SplittingField.splits P.toPoly)).mpr ?_ hd
+    rw [Cubic.map_roots]
+    exact nodup_roots (PerfectField.separable_iff_squarefree.mpr h).map
+  unfold Squarefree at hs
+  push Not at hs
+  obtain ⟨g, hg, hu⟩ := hs
+  have hp := Cubic.ne_zero_of_a_ne_zero ha
+  have hg₀ : g ≠ 0 := left_ne_zero_of_mul (ne_zero_of_dvd_ne_zero hp hg)
+  have hdeg : g.natDegree = 1 := by
+    have hle := natDegree_le_of_dvd hg hp
+    rw [natDegree_mul hg₀ hg₀, Cubic.natDegree_of_a_ne_zero ha] at hle
+    have hne : g.natDegree ≠ 0 := by
+      intro he
+      apply hu
+      rw [isUnit_iff_degree_eq_zero, degree_eq_natDegree hg₀, he, Nat.cast_zero]
+    omega
+  obtain ⟨x, hx⟩ := exists_root_of_degree_eq_one ((degree_eq_iff_natDegree_eq hg₀).mpr hdeg)
+  refine ⟨x, hx.dvd (dvd_of_mul_right_dvd hg), hx.dvd ?_⟩
+  simpa using pow_sub_one_dvd_derivative_of_pow_dvd (show g ^ 2 ∣ P.toPoly by rwa [sq])
 
-private lemma locate_odd (hd : E.Δ = 0) (h2 : (2:F) ≠ 0) :
+open Polynomial in
+private lemma locate_odd (hd : E.Δ = 0) (h2 : (2 : F) ≠ 0) :
     ∃ x y, Hinge (move E x y) := by
-  have ha : (4:F) ≠ 0 := by rw [show (4:F) = 2*2 by ring]; exact mul_ne_zero h2 h2
-  have ha' : E.twoTorsionPolynomial.a ≠ 0 := ha
-  obtain ⟨x,u,e⟩ := repeated _ ha' (by rw [twoTorsionPolynomial_discr,hd,mul_zero])
-  have hb : E.b₂ = 4 * -(x+x+u) := Cubic.b_eq_three_roots ha' e
-  have hc : 2 * E.b₄ = 4 * (x*x + x*u + x*u) := Cubic.c_eq_three_roots ha' e
-  have hd' : E.b₆ = 4 * -(x*x*u) := Cubic.d_eq_three_roots ha' e
-  let y := -(E.a₃ + x*E.a₁)/2
+  have ha : (4 : F) ≠ 0 := by
+    rw [show (4 : F) = 2 * 2 by ring]
+    exact mul_ne_zero h2 h2
+  obtain ⟨x, hx, hdx⟩ := repeated E.twoTorsionPolynomial ha
+    (by rw [twoTorsionPolynomial_discr, hd, mul_zero])
+  -- The value and derivative at x are b₆ and 2 b₄ of the translated curve.
+  let y := -(E.a₃ + x * E.a₁) / 2
   have h3 : (move E x y).a₃ = 0 := by
-    rw [move_a₃]; unfold y
-    field_simp; ring
-  refine ⟨x,y,h3,?_,?_⟩
+    rw [move_a₃]
+    unfold y
+    field_simp
+    ring
+  refine ⟨x, y, h3, ?_, ?_⟩
   · have h4 : (move E x y).b₄ = 0 := by
-      rw [move_b₄,hb]
+      simp only [IsRoot, twoTorsionPolynomial, Cubic.toPoly, derivative_add,
+        derivative_C_mul_X_pow, derivative_C_mul_X, derivative_C] at hdx
+      simp at hdx
+      rw [move_b₄]
       apply mul_left_cancel₀ h2
-      linear_combination hc
-    simpa [b₄,h3,h2] using h4
+      linear_combination hdx
+    simpa [b₄, h3, h2] using h4
   · have h6 : (move E x y).b₆ = 0 := by
-      rw [move_b₆,hb,hd']
-      linear_combination x*hc
-    simpa [b₆,h3,ha] using h6
+      rw [IsRoot, eval_toPoly_twoTorsionPolynomial] at hx
+      rw [move_b₆]
+      linear_combination hx
+    simpa [b₆, h3, ha] using h6
 
 private lemma locate_two [CharP F 2] (hd : E.Δ = 0) : ∃ x y, Hinge (move E x y) := by
   have h2 : (2:F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
   have h3 : (3:F) = 1 := by linear_combination h2
   by_cases h : E.a₁ = 0
   · have ha : E.a₃ = 0 := by simpa [Δ_of_char_two,h] using hd
-    obtain ⟨x,hx⟩ := IsAlgClosed.exists_pow_nat_eq (-E.a₄) (by decide : 0 < 2)
-    obtain ⟨y,hy⟩ := IsAlgClosed.exists_pow_nat_eq
-      (E.a₆ + x*E.a₄ + x^2*E.a₂ + x^3) (by decide : 0 < 2)
+    have square (a : F) : ∃ z : F, z ^ 2 = a := surjective_frobenius F 2 a
+    obtain ⟨x, hx⟩ := square (-E.a₄)
+    obtain ⟨y, hy⟩ := square (E.a₆ + x * E.a₄ + x ^ 2 * E.a₂ + x ^ 3)
     exact ⟨x,y,by simp [move_a₃,h,ha,h2],by simp [move_a₄,h,h2,h3,hx],
       by rw [move_a₆,hy,ha,h]; ring⟩
   let x := -E.a₃ / E.a₁
@@ -172,24 +164,15 @@ private lemma locate_two [CharP F 2] (hd : E.Δ = 0) : ∃ x y, Hinge (move E x 
   have hzero : (move E x y).Δ = 0 := (move_Δ ..).trans hd
   simpa [Δ_of_char_two,b₈_of_char_two,e₃,e₄,move_a₁,h] using hzero
 
-lemma locate {q : Nat.Primes} (D : WeierstrassCurve (ZMod q.val)) (hd : D.Δ = 0) :
+/-- Over a perfect field, a translation puts the singular point of a
+Weierstrass curve with zero discriminant at the origin. -/
+lemma locate (D : WeierstrassCurve F) (hd : D.Δ = 0) :
     ∃ x y, Hinge (move D x y) := by
-  let K := AlgebraicClosure (ZMod q.val)
-  have h : (island D K).Δ = 0 := by rw [island,map_Δ,hd,map_zero]
-  obtain ⟨x,y,he⟩ : ∃ x y, Hinge (move (island D K) x y) := by
-    by_cases hq : q.val = 2
-    · have : CharP K 2 := hq ▸ (inferInstance : CharP K q.val)
-      exact locate_two h
-    apply locate_odd h
-    have hne : ¬ q.val ∣ 2 := by
-      rwa [Nat.prime_dvd_prime_iff_eq q.prop Nat.prime_two]
-    exact_mod_cast (CharP.cast_eq_zero_iff K q.val 2).not.mpr hne
-  have he' := (map_iff (frobenius K q.val)).mpr he
-  rw [map_move,Island.frob_ok] at he'
-  obtain ⟨hx,hy⟩ := he'.unique he
-  obtain ⟨x,rfl⟩ := (pow_fixed_iff K x).mp hx
-  obtain ⟨y,rfl⟩ := (pow_fixed_iff K y).mp hy
-  exact ⟨x,y,(map_iff (surf q K)).mp (by rw [map_move]; exact he)⟩
+  by_cases h2 : (2 : F) = 0
+  · have : CharP F 2 :=
+      (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (by exact_mod_cast h2)
+    exact locate_two hd
+  exact locate_odd hd h2
 
 end Hinge
 end OAI.NumberTheory.RankCircuits.XL.Reef
