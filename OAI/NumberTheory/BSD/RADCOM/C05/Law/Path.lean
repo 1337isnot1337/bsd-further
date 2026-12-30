@@ -126,11 +126,12 @@ def value (D : Snap v ι) (i : ι) (X : Form v) : ℝ := X.dot (D.slope i)
 def pay (D : Snap v ι) (i : ι) (X : Form v) (r : ℝ) (d : Form v) : ℝ :=
   X.dot (d - (D i false).2) - D.value i X * (r - (D i false).1)
 
-/-- Error for one payoff comparison from D' back to D. -/
+/-- Maximal payoff error over the allowed perturbations. At the lower
+endpoint the error in intercepts is signed. Moving the rank across the
+interval adds only the positive part of the slope difference times mass. -/
 def err (D D' : Snap v ι) (ε : ℝ) (i : ι) (X : Form v) : ℝ :=
-  ε * X.dot 1 + (X.dot (D i false).2 - X.dot (D' i false).2)
-    + |D'.value i X| * (ε + |(D' i false).1 - (D i false).1|)
-    + |D.value i X - D'.value i X| * D.mass i
+  ε * (X.dot 1 + |D'.value i X|) + (D'.pay i X (D i false).1 0 - D.pay i X (D i false).1 0)
+    + max (D.value i X - D'.value i X) 0 * D.mass i
 
 theorem pay_compare
     {D D' : Snap v ι} {ε : ℝ} {i : ι} {X : Form v} (hX : 0 ≤ X)
@@ -139,69 +140,22 @@ theorem pay_compare
     : D'.pay i X r' d' ≤ D.pay i X r d + D.err D' ε i X := by
   have a := Form.dot_le_dot hd hX
   rw [Form.dot_comm _ X, Form.dot_comm _ X, map_add, map_smul, smul_eq_mul] at a
-  have b
-      : D'.value i X * ((r - r') + ((D' i false).1 - (D i false).1))
-        ≤ |D'.value i X| * (ε + |(D' i false).1 - (D i false).1|) := by
-    apply (le_abs_self _).trans
-    rw [abs_mul]
-    refine mul_le_mul_of_nonneg_left ((abs_add_le ..).trans ?_) (abs_nonneg _)
-    rw [abs_sub_comm r r']
-    exact add_le_add hr le_rfl
-  have c
-      : (D.value i X - D'.value i X) * (r - (D i false).1)
-        ≤ |D.value i X - D'.value i X| * D.mass i :=
-    mul_le_mul (le_abs_self _) (sub_le_sub hi le_rfl) (sub_nonneg.mpr lo) (abs_nonneg _)
-  simp only [pay, err, map_sub]
-  linarith only [a,b,c]
-
-theorem err_self (D : Snap v ι) (i : ι) (X : Form v) : D.err D 0 i X = 0 := by simp [err]
-
-theorem value_cont (D : Snap v ι) (i : ι) : Continuous (D.value i) :=
-  Form.continuous_dot continuous_id continuous_const
+  have b := mul_le_mul_of_nonneg_left hr (abs_nonneg (D'.value i X))
+  rw [← abs_mul] at b
+  have c := mul_le_mul (le_max_left (D.value i X - D'.value i X) 0)
+    (sub_le_sub hi (le_refl ((D i false).1))) (sub_nonneg.mpr lo) (le_max_right ..)
+  simp only [err, pay, map_sub, map_zero, mass]
+  linarith only [a, (neg_le_abs _).trans b, c]
 
 theorem err_cont (D D' : Snap v ι) (ε : ℝ) (i : ι) : Continuous (D.err D' ε i) := by
-  unfold err value
+  unfold err pay value
   fun_prop
 
 def cov [Fintype ι] (D : Snap v ι) (X Y : Form v) : ℝ := ∑ i, D.mass i * (D.value i X * D.value i Y)
 
-section
-variable {S : Type*} [TopologicalSpace S] {s : S} {D : S → Snap v ι} {X Y : S → Form v}
-
-private theorem end_at (h : ContinuousAt D s) (i : ι) (b : Bool)
-    : ContinuousAt (fun t => D t i b) s := by
-  exact (continuous_apply b).continuousAt.comp ((continuous_apply i).continuousAt.comp h)
-
-private theorem mass_at (h : ContinuousAt D s) (i : ι) : ContinuousAt (fun t => (D t).mass i) s :=
-  (end_at h i true).fst.sub (end_at h i false).fst
-
-private theorem dot_at (hx : ContinuousAt X s) (hy : ContinuousAt Y s)
-    : ContinuousAt (fun t => (X t).dot (Y t)) s :=
-  Form.tendsto_dot hx hy
-
-private theorem value_at (h : ContinuousAt D s) (pos : (D s).Pos) (hx : ContinuousAt X s) (i : ι)
-    : ContinuousAt (fun t => (D t).value i (X t)) s :=
-  dot_at hx
-    (((mass_at h i).inv₀ (pos i).ne').smul ((end_at h i true).snd.sub (end_at h i false).snd))
-
-private theorem cov_at
-    [Fintype ι]
-    (h : ContinuousAt D s) (pos : (D s).Pos) (hx : ContinuousAt X s) (hy : ContinuousAt Y s)
-    : ContinuousAt (fun t => (D t).cov (X t) (Y t)) s :=
-  tendsto_finsetSum _ fun i _ => (mass_at h i).mul ((value_at h pos hx i).mul (value_at h pos hy i))
-
-private theorem err_at
-    (D₀ : Snap v ι) (h : ContinuousAt D s) (pos : (D s).Pos)
-    {ε : S → ℝ} (he : ContinuousAt ε s)
-    (hx : ContinuousAt X s) (i : ι)
-    : ContinuousAt (fun t => D₀.err (D t) (ε t) i (X t)) s :=
-  (((he.mul (dot_at hx continuousAt_const)).add
-        ((dot_at hx continuousAt_const).sub (dot_at hx (end_at h i false).snd))).add
-      ((value_at h pos hx i).abs.mul
-        (he.add ((end_at h i false).fst.sub continuousAt_const).abs))).add
-    ((((D₀.value_cont i).continuousAt.comp hx).sub (value_at h pos hx i)).abs.mul
-      continuousAt_const)
-end
+@[local fun_prop] private theorem dot_at {S : Type*} [TopologicalSpace S] {s : S}
+    {X Y : S → Form v} (hx : ContinuousAt X s) (hy : ContinuousAt Y s) :
+    ContinuousAt (fun t => (X t).dot (Y t)) s := Form.tendsto_dot hx hy
 
 variable [Fintype ι]
 
@@ -216,23 +170,24 @@ private theorem eventually_near
   have hp : ∀ᶠ p in 𝓝 (D, (0:ℝ)), p.1.Pos := by
     apply eventually_all.mpr
     intro i
-    exact Tendsto.eventually (mass_at continuousAt_fst i) (lt_mem_nhds (pos i))
+    have t : ContinuousAt (fun p => p.1.mass i) (D, (0:ℝ)) := by unfold mass; fun_prop
+    exact Tendsto.eventually t (lt_mem_nhds (pos i))
   have he : ∀ᶠ p in 𝓝 (D, (0:ℝ)), ∀ X ∈ K, ∑ i, D.err p.1 p.2 i X ≤ η := by
     apply hK.eventually_forall_of_forall_eventually
     intro X _
-    have c : ContinuousAt (fun a => ∑ i, D.err a.1.1 a.1.2 i a.2) ((D, (0 : ℝ)), X) :=
-      tendsto_finsetSum _ fun i _ =>
-        err_at D continuousAt_fst.fst pos continuousAt_fst.snd continuousAt_snd i
-    exact Tendsto.eventually c (ge_mem_nhds (by simpa [err_self]))
+    have c : ContinuousAt (fun a => ∑ i, D.err a.1.1 a.1.2 i a.2) ((D, (0 : ℝ)), X) := by
+      unfold err pay value slope mass
+      fun_prop (disch := exact (pos _).ne')
+    exact Tendsto.eventually c (ge_mem_nhds (by simpa [err]))
   have hc
       : ∀ᶠ p in 𝓝 (D, (0:ℝ)), ∀ xy ∈ K ×ˢ K,
         |p.1.cov xy.1 xy.2 - D.cov xy.1 xy.2| ≤ η := by
     apply (hK.prod hK).eventually_forall_of_forall_eventually
     intro xy _
     have c
-        : ContinuousAt (fun a => |cov a.1.1 a.2.1 a.2.2 - D.cov a.2.1 a.2.2|) ((D, (0 : ℝ)), xy) :=
-      ((cov_at continuousAt_fst.fst pos continuousAt_snd.fst continuousAt_snd.snd).sub
-        (cov_at continuousAt_const pos continuousAt_snd.fst continuousAt_snd.snd)).abs
+        : ContinuousAt (fun a => |cov a.1.1 a.2.1 a.2.2 - D.cov a.2.1 a.2.2|) ((D, (0 : ℝ)), xy) := by
+      unfold cov value slope mass
+      fun_prop (disch := exact (pos _).ne')
     exact Tendsto.eventually c (ge_mem_nhds (by simpa))
   filter_upwards [hp, he, hc] with p pp pe pc
   exact ⟨pp, fun {X} => pe X, fun {X Y} x y => pc (X, Y) ⟨x, y⟩⟩
