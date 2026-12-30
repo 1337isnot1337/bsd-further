@@ -290,7 +290,7 @@ theorem crude (x : Obj K S)
   obtain ⟨r, rfl⟩ := x.exists_rep
   let := Fintype.ofFinite r.X
   obtain ⟨z, hz, h⟩ := clear r.val
-  obtain ⟨a, ha⟩ := solid_fits h
+  obtain ⟨a, ha⟩ := exists_fits (z • r.val)
   refine ⟨a, fun {T J} P f => ?_⟩
   let L := r.lay.map f
   let x := (Raw.of L r.val).obj

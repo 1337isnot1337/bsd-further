@@ -13,7 +13,7 @@ Scalar and vector triangle inequality in logs; matrix-vector API.
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
-open OAI.NumberTheory.ExtendedRiemannHypothesis (soft)
+open OAI.NumberTheory.ExtendedRiemannHypothesis (soft sum_soft)
 open scoped Classical
 
 namespace Tariff
@@ -116,5 +116,26 @@ lemma mass_equiv [Finite Y] (e : X ≃ Y) (T : Y → K) : C.mass (T ∘ e) = C.m
   rw [mass_eq, mass_eq]; exact OAI.NumberTheory.ExtendedRiemannHypothesis.soft_equiv _ e (fun x => C.scalar (T x))
 
 end Tariff
+
+variable {K : Type} [Field K]
+
+/-- With the sum of the factor scores, the marked mass of a finite tensor product
+is the sum of the marked masses of its factors. -/
+lemma Tariff.marks_tpi {I : Type} [Fintype I] {B : I → Type} [∀ i, Finite (B i)]
+    (C : Tariff K) (t : ∀ i, B i → ℝ) (T : ∀ i, B i → K) :
+    C.marks (fun y => ∑ i, t i (y i)) (tpi T) = ∑ i, C.marks (t i) (T i) := by
+  let : ∀ i, Fintype (B i) := fun i => Fintype.ofFinite _
+  simp_rw [C.marks_eq, sum_soft]
+  refine soft_congr fun y => ?_
+  rw [tpi_apply, C.scalar_prod, WithBot.coe_sum, Finset.sum_add_distrib]
+
+/-- Unweighted tensor products have zero score on every factor. -/
+lemma Tariff.mass_pi {I : Type} [Fintype I] {A : I → Type} [∀ i, Finite (A i)]
+    (C : Tariff K) (T : ∀ i, A i → K) :
+    C.mass (tpi T) = ∑ i, C.mass (T i) := by
+  have zero : (fun y : ∀ i, A i => ∑ i, (0 : A i → ℝ) (y i)) = 0 := by
+    funext y
+    simp
+  simpa only [zero, C.marks_zero_score] using C.marks_tpi (fun _ => 0) T
 
 end OAI.NumberTheory.HeckeWeil.T

@@ -101,10 +101,6 @@ lemma log_natCard_nonneg (I : Type) : 0 ≤ Real.log (Nat.card I) := by
   · simp [h]
   exact Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr h)
 
-/-- Just charge mass, ignoring geometry. -/
-def Tariff.massBook (C : Tariff K) (E : Type) : Book E K where
-  val _ T := C.mass T
-
 namespace Rules
 
 variable {p : Book E K} (h : Rules C p)
