@@ -6,7 +6,7 @@ Please avoid code golf. Keep helpful intermediate lemmas and explanations, even 
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/61058e6cca9c4e38ade3735fd3a194caa0a966d3>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`. The axiom scan covered all 13,269 project modules. The independent kernel comparison covers <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e>. See [verification details](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary).
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/61058e6cca9c4e38ade3735fd3a194caa0a966d3>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`. The axiom scan covered all 13,269 project modules. Comparator matched the solution at <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e> to the challenge using Lean’s built-in kernel. See [verification details](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary).
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
 

@@ -1832,7 +1832,7 @@ Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com
 
 Lake compiled 8,666 project modules and reused 4,603 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
 
-The axiom scan covered all 13,269 project modules. It checked 381,949 declarations, including 250,719 theorems and 57,425 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,650 direct imports matched the sources.
+The axiom scan covered all 13,269 project modules. It checked 381,949 declarations, including 250,719 theorems and 57,425 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,650 distinct direct dependencies matched the sources.
 
 Comparator checked the earlier revision <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e>. Lean’s built-in kernel accepted the proof and Comparator matched it to the separately compiled challenge. The configuration disables Nanoda. The exporter ran without Landlock sandboxing. This comparison covers only that earlier revision.
 
