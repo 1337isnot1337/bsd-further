@@ -37,15 +37,30 @@ of image sum, for every local length). -/
 @[expose] public def Expands (X : C.Ob) (f g : C.Arr) : Prop :=
   ∀ (ℓ : C.LocLen) ⦃U⦄, ℓ.Local U → U ≤ X.full → ℓ U ≤ ℓ (f.map U ⊔ g.map U)
 
-/-- A nonempty family of lengths bounded below cannot have a uniform
-positive drop. Adding the drop to the infimum still gives a lower bound. -/
-private lemma nonpos_of_descent (S : Set ℝ) {d : ℝ} (hne : S.Nonempty) (hb : BddBelow S)
-    (step : ∀ x ∈ S, ∃ y ∈ S, y + d ≤ x) : d ≤ 0 := by
-  apply (add_le_iff_nonpos_right (sInf S)).mp
-  apply le_csInf hne
-  intro x hx
-  obtain ⟨y, hy, h⟩ := step x hx
-  exact (add_le_add (csInf_le hb hy) le_rfl).trans h
+/-- In a commuting square, t carries the kernel of s into that of s'. -/
+public theorem Arr.map_ker_le_of_square {s t s' t' : C.Arr}
+    (mid : t.tgt = s'.src) (comm : s' ⊚ t = t' ⊚ s) : t.map s.ker ≤ s'.ker := by
+  have ht : t.map s.ker ≤ s'.src.full := mid ▸ t.map_le_full _
+  apply (Arr.map_eq_bot_iff ht).mp
+  rw [← Arr.map_comp, comm, Arr.map_comp, Arr.map_ker, Arr.map_bot]
+
+/-- A nonempty family of local cuts cannot lose a uniform positive
+length to the kernel at each step. After n steps the initial length
+bounds n times the common lower bound. -/
+private lemma nonpos_of_kernel_bound {ℓ : C.LocLen} {d : ℝ} (P : C.Cut → Prop)
+    {U : C.Cut} (hl : ℓ.Local U) (hu : P U)
+    (step : ∀ V, ℓ.Local V → P V → ∃ f : C.Arr,
+      V ≤ f.src.full ∧ P (f.map V) ∧ d ≤ ℓ (V ⊓ f.ker)) : d ≤ 0 := by
+  have bound (n : ℕ) : n • d ≤ ℓ U := by
+    induction n generalizing U with
+    | zero => simpa using ℓ.nonneg hl
+    | succ n ih =>
+      obtain ⟨f, hf, hp, hk⟩ := step U hl hu
+      rw [succ_nsmul, ← ℓ.map f hl hf]
+      exact add_le_add (ih (hl.map f) hp) hk
+  by_contra! hd
+  obtain ⟨n, hn⟩ := exists_lt_nsmul hd (ℓ U)
+  exact hn.not_ge (bound n)
 
 namespace MonoBin
 
@@ -73,34 +88,31 @@ private theorem deficit_le {ℓ : C.LocLen} (i : ι) {U : C.Cut}
       rw [(p.right i).src]
       exact inf_le_left.trans hU
     simpa only [hbot, LocLen.zero, add_zero] using ℓ.map (t i) (U := K) hl.inf_left hk
-  have hzero : (s (σ i)).map ((t i).map K) = ⊥ := by
-    rw [← Arr.map_comp, p.comm, Arr.map_comp]
-    have hs : (s i).map K = ⊥ :=
-      (Arr.map_eq_bot_iff (inf_le_right.trans (s i).ker_le_full)).mpr inf_le_right
-    rw [hs, Arr.map_bot]
+  have mid := (p.right i).tgt.trans (p.left (σ i)).src.symm
+  have hsub : (t i).map K ≤ W ⊓ (s (σ i)).ker :=
+    le_inf (le_sup_of_le_right ((t i).map_mono inf_le_left))
+      (((t i).map_mono inf_le_right).trans (Arr.map_ker_le_of_square mid (p.comm i)))
+  have hker : ℓ K ≤ ℓ (W ⊓ (s (σ i)).ker) := ht.ge.trans (ℓ.mono hw.inf_left hsub)
   -- The next image sum is sW. Its length is at most ℓ W - ℓ K.
-  have hsub : (t i).map K ≤ W := le_sup_of_le_right ((t i).map_mono inf_le_left)
-  have hnext := ℓ.gap_map_le (s (σ i)) hw ((t i).map K)
-  rw [hzero, ℓ.gap_bot, ℓ.gap_of_ge hsub, ht] at hnext
-  unfold W at hnext
+  have hnext := ℓ.gap_map_le (s (σ i)) hw (s (σ i)).ker
+  rw [Arr.map_ker, ℓ.gap_bot, ℓ.gap_eq] at hnext
+  unfold W at hnext hker
   rw [Arr.map_sup, ← Arr.map_comp (s (σ i)) (t i), p.comm, Arr.map_comp] at hnext
-  linarith only [hnext, ℓ.map (s i) hl (by rwa [(p.left i).src])]
+  linarith only [hker, hnext, ℓ.map (s i) hl (by rwa [(p.left i).src])]
 
 /-- A commuting mono pencil expands every local cut. -/
 public theorem expands (i : ι) : Expands (X i) (s i) (t i) := by
   intro ℓ U hl hU
   let d := ℓ U - ℓ ((s i).map U ⊔ (t i).map U)
-  let lengths : Set ℝ := {r | ∃ j V, ℓ.Local V ∧ V ≤ (X j).full ∧
-    d ≤ ℓ V - ℓ ((s j).map V ⊔ (t j).map V) ∧ ℓ V = r}
+  let P (V : C.Cut) := ∃ j, V ≤ (X j).full ∧ d ≤ ℓ V - ℓ ((s j).map V ⊔ (t j).map V)
   apply sub_nonpos.mp
-  refine nonpos_of_descent lengths ⟨_, i, U, hl, hU, le_rfl, rfl⟩ ⟨0, ?_⟩ ?_
-  · rintro _ ⟨j, V, hv, -, -, rfl⟩
-    exact ℓ.nonneg hv
-  · rintro _ ⟨j, V, hv, hV, hd, rfl⟩
-    refine ⟨_, ⟨σ j, (s j).map V, hv.map _, (p.left j).tgt ▸ (s j).map_le_full V,
-      hd.trans (p.deficit_le j hv hV), rfl⟩, ?_⟩
-    apply le_sub_iff_add_le'.mp
-    exact hd.trans (sub_le_sub le_rfl (ℓ.mono ((hv.map _).sup (hv.map _)) le_sup_left))
+  refine nonpos_of_kernel_bound P hl ⟨i, hU, le_rfl⟩ ?_
+  rintro V hv ⟨j, hV, hd⟩
+  have hs : V ≤ (s j).src.full := by rwa [(p.left j).src]
+  refine ⟨s j, hs, ⟨σ j, (p.left j).tgt ▸ (s j).map_le_full V,
+    hd.trans (p.deficit_le j hv hV)⟩, hd.trans ?_⟩
+  rw [sub_le_iff_le_add', ← ℓ.map (s j) hv hs]
+  exact add_le_add (ℓ.mono ((hv.map _).sup (hv.map _)) le_sup_left) le_rfl
 
 end MonoBin
 
@@ -135,32 +147,17 @@ variable [ℓ.Strict] (hl : ℓ.Local X.full)
 
 include hf hg hc hl
 
-private lemma chainStep (he : f.map X.full ⊔ g.map X.full = X.full)
-    {K : C.Cut} (hk : K ≤ X.full) (hs : g.map K ≤ K) (hj : K ⊔ g.map X.full = X.full) :
-    g.map (f.map K) ≤ f.map K ∧
-    f.map K ⊔ g.map X.full = X.full ∧
-    ℓ (f.map K) + ℓ (f.ker ⊓ g.ker) ≤ ℓ K := by
-  have ft : ∀ U, f.map U ≤ X.full := fun U => hf.tgt ▸ f.map_le_full U
-  refine ⟨?_, le_antisymm (sup_le (ft _) (hg.tgt ▸ g.map_le_full _)) ?_, ?_⟩
-  · rw [← map_comp, ← hc, map_comp]; exact f.map_mono hs
-  · refine he.ge.trans (sup_le ?_ le_sup_right)
-    calc
-      f.map X.full = f.map (K ⊔ g.map X.full) := congrArg f.map hj.symm
-      _ = f.map K ⊔ g.map (f.map X.full) := by rw [Arr.map_sup, ← map_comp, hc, map_comp]
-      _ ≤ _ := sup_le_sup le_rfl (g.map_mono (ft _))
-
-  · have hK : ℓ.Local K := hl.of_le hk
-    have fixed : K = g.comap K := by
-      have hk' : K ≤ g.comap K := (map_le_iff_le_comap (by rwa [hg.src])).mp hs
-      have hcx : g.comap K ≤ X.full := hg.src ▸ comap_le_full _ _
-      have h := ℓ.gap_map g hl (hg.src ▸ le_rfl) K
-      rw [ℓ.gap_eq_sup (hl.map g) hK, sup_comm, hj, ℓ.gap_eq,
-        inf_eq_right.mpr hcx] at h
-      exact ℓ.eq_of_le (hl.of_le hcx) hk' (sub_right_inj.mp h).symm.le
-    have hker : g.ker ≤ K := by rw [fixed]; exact ker_le_comap _ _
-    have hsmall : ℓ (f.ker ⊓ g.ker) ≤ ℓ (K ⊓ f.ker) :=
-      ℓ.mono hK.inf_left (le_inf (inf_le_right.trans hker) inf_le_left)
-    exact (add_le_add le_rfl hsmall).trans (ℓ.map f hK (by rwa [hf.src])).le
+omit hf hc in
+/-- On the quotient by a g-stable cut K, surjectivity of g forces
+injectivity by equality of lengths. In particular K contains ker g. -/
+private lemma ker_le_of_sup {K : C.Cut} (hk : K ≤ X.full)
+    (hs : g.map K ≤ K) (hj : K ⊔ g.map X.full = X.full) : g.ker ≤ K := by
+  have hcx : g.comap K ≤ X.full := hg.src ▸ comap_le_full _ _
+  have h := ℓ.gap_map g hl (hg.src ▸ le_rfl) K
+  rw [ℓ.gap_eq_sup (hl.map g) (hl.of_le hk), sup_comm, hj, ℓ.gap_of_ge hcx] at h
+  have hle : K ≤ g.comap K := (map_le_iff_le_comap (by rwa [hg.src])).mp hs
+  have fixed := ℓ.eq_of_le (hl.of_le hcx) hle (sub_right_inj.mp h).symm.le
+  exact (ker_le_comap g K).trans fixed.ge
 
 /-- For commuting endomorphisms, joint surjectivity implies joint
 injectivity on objects of strict local length. Consider all g-stable
@@ -171,20 +168,25 @@ public theorem ker_inf_eq_bot_of_im_sup (h : f.im ⊔ g.im = X.full) :
     f.ker ⊓ g.ker = ⊥ := by
   unfold im at h
   rw [hf.src, hg.src] at h
-  let lengths : Set ℝ := {r | ∃ K : C.Cut, K ≤ X.full ∧ g.map K ≤ K ∧
-    K ⊔ g.map X.full = X.full ∧ ℓ K = r}
+  let P (K : C.Cut) := K ≤ X.full ∧ g.map K ≤ K ∧ K ⊔ g.map X.full = X.full
+  have ft (U) : f.map U ≤ X.full := hf.tgt ▸ f.map_le_full U
+  have gt : g.map X.full ≤ X.full := hg.tgt ▸ g.map_le_full _
   have hh : ℓ.Local f.ker := hl.of_le (hf.src ▸ f.ker_le_full)
   symm
   apply ℓ.eq_of_le hh.inf_left bot_le
   rw [LocLen.zero]
-  refine nonpos_of_descent lengths ?_ ⟨0, ?_⟩ ?_
-  · have hx : g.map X.full ≤ X.full := hg.tgt ▸ g.map_le_full _
-    exact ⟨_, X.full, le_rfl, hx, sup_eq_left.mpr hx, rfl⟩
-  · rintro _ ⟨K, hk, -, -, rfl⟩
-    exact ℓ.nonneg (hl.of_le hk)
-  · rintro _ ⟨K, hk, hs, hj, rfl⟩
-    obtain ⟨h₁, h₂, h₃⟩ := chainStep hf hg hc hl h hk hs hj
-    exact ⟨_, ⟨f.map K, hf.tgt ▸ f.map_le_full _, h₁, h₂, rfl⟩, h₃⟩
+  refine nonpos_of_kernel_bound P hl ⟨le_rfl, gt, sup_eq_left.mpr gt⟩ ?_
+  rintro K hK ⟨hk, hs, hj⟩
+  refine ⟨f, by rwa [hf.src], ⟨ft K, ?_, ?_⟩, ?_⟩
+  · rw [← map_comp, ← hc, map_comp]
+    exact f.map_mono hs
+  · refine le_antisymm (sup_le (ft _) gt) (h.ge.trans (sup_le ?_ le_sup_right))
+    calc
+      f.map X.full = f.map (K ⊔ g.map X.full) := congrArg f.map hj.symm
+      _ = f.map K ⊔ g.map (f.map X.full) := by rw [Arr.map_sup, ← map_comp, hc, map_comp]
+      _ ≤ _ := sup_le_sup le_rfl (g.map_mono (ft _))
+  · have hker := ker_le_of_sup hg hl hk hs hj
+    exact ℓ.mono hK.inf_left (le_inf (inf_le_right.trans hker) inf_le_left)
 
 end Endo
 
