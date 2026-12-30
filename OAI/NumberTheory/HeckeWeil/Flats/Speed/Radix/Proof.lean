@@ -25,18 +25,20 @@ def Reduced (n b w k count : ℕ) :=
 variable {t b B m n w k count : ℕ}
 
 private def widen (c : Call b w) : Call b (4 * w) :=
-  ⟨c.dst, fun i => pad _ (c.src i), fun i => pad _ (c.tgt i)⟩
+  let encode := enc (show width (Bits w) ≤ 4 * w by oom)
+  ⟨c.dst, fun i => encode (c.src i), fun i => encode (c.tgt i)⟩
 
 /-- Already at target arity: just pad. -/
 lemma base : Reduced b b w 0 1 := by
   have g : Gates (fun p : Call b w × Unit => (True, fun _ : Fin 1 => widen p.1)) (cost 0 b w) := by
-    wire [widen]; oom
+    wire [widen]
+    oom
   refine ⟨{ α := Unit }, (fun p => (True, fun _ => widen p.1)), fun _ => (), ?_, g, ?_⟩
   · change width Unit ≤ _
     oom
   · rintro c ⟨⟩
     simp only [Call.Valid, widen, true_and, forall_const]
-    simp only [(pad_inj (W := 4 * w) (α := Bits w) (by oom)).eq_iff]
+    simp only [(enc_injective (show width (Bits w) ≤ 4 * w by oom)).eq_iff]
 
 @[wire_rule] def flatten {α : Type} (x : Fin n → Fin m → α) : Fin (n * m) → α :=
   fun i => x (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2
@@ -55,10 +57,10 @@ lemma step (f : Frame t b B m n) (ht : 256 ≤ t) (hb : b = t ^ 32)
   obtain ⟨p, V, wit, wide, gates, ok⟩ := h
   let W := Frame.Witness B b n w × (Fin t → p.α)
   let V' (q : Call n w × W) :=
-    let first := f.run q.1 q.2.1
+    let first := f.run hw q.1 q.2.1
     let more := fun i => V (first.2.2 i, q.2.2 i)
     (first.1 ∧ (∀ i, (more i).1),
-      concat first.2.1 (flatten (fun i => (more i).2)))
+      Fin.append first.2.1 (flatten (fun i => (more i).2)))
   have g : Gates V' (cost (k + 1) n w) := by
     unfold V'
     wire [f.run_gates ht hb hB hn hm hw, gates]
@@ -67,10 +69,10 @@ lemma step (f : Frame t b B m n) (ht : 256 ≤ t) (hb : b = t ^ 32)
   have wide' : width W ≤ cost (k + 1) n w := by
     unfold W; oom
   let wit' (c : Call n w) : W :=
-    (f.witness c, fun i => wit ((f.run c (f.witness c)).2.2 i))
+    (f.witness c, fun i => wit ((f.run hw c (f.witness c)).2.2 i))
   have check (c : Call n w) (u : W) :
       ((V' (c, u)).1 ∧ ∀ i, ((V' (c, u)).2 i).Valid) ↔ u = wit' c ∧ c.Valid := by
-    simp only [V', concat_all, flatten_all]
+    simp only [V', Frame.append_all, flatten_all]
     constructor
     · obtain ⟨u, y⟩ := u
       rintro ⟨⟨a, b⟩, c1, c2⟩
@@ -112,11 +114,7 @@ private lemma flag_value (v : Prop) (X : Fin count → Call b w) :
     ((if v then (1 : SignType) else 0) : SignType) * (∏ i, (X i).eval) =
       (if v ∧ ∀ i, (X i).Valid then (1 : ℚ) else 0) := by
   by_cases h : v
-  · by_cases g : ∀ i, (X i).Valid
-    · simp [h, g, Call.eval]
-    obtain ⟨i, hi⟩ := not_forall.mp g
-    rw [Finset.prod_eq_zero (Finset.mem_univ i) (by simp [Call.eval, hi])]
-    simp [g]
+  · simp [h, Call.eval, Fintype.prod_boole]
   · simp [h]
 
 /-- Back to sum-product formula; optionally pad call count too. -/
@@ -130,9 +128,9 @@ lemma realise {target : ℕ} (le : count ≤ target) (h : Reduced n b w k count)
   obtain ⟨p, V, wit, wide, gates, ok⟩ := h
   refine ⟨p, (fun q =>
     let v := V q
-    (if v.1 then 1 else 0, concat v.2 (fun _ => Call.idle _ _))), wide, ?_, fun c => ?_⟩
+    (if v.1 then 1 else 0, Fin.append v.2 (fun _ => Call.idle _ _))), wide, ?_, fun c => ?_⟩
   · wire [gates]; oom
-  · simp only [flag_value, concat_all, Call.valid_idle, implies_true, and_true, ok]
+  · simp only [flag_value, Frame.append_all, Call.valid_idle, implies_true, and_true, ok]
     by_cases h : c.Valid <;> simp [h, Call.eval]
 
 /--
