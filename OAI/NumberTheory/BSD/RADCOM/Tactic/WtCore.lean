@@ -476,12 +476,24 @@ partial def guessBound (k : DiscrTree.Key) (x : Expr) : M (Option Expr) := do
   modify fun c => {c with bounds := c.bounds.insert (k,x) y?}
   return y?
 
-/-- Shortcut: normalized terms coincide (at our transparency). -/
-def quickEq (solve : Expr → M (Option Expr)) (x y : Expr) : M (Option Expr) := do
+/-- Join the two normalization proofs by transitivity. For a guessed bound the
+normal forms must coincide. For an equation we can also prove the middle equality. -/
+def eqByNormalization (solve : Expr → M (Option Expr)) (x y : Expr)
+    (solveMiddle : Bool := false) : M (Option Expr) := do
   let l ← normalize solve x
   let r ← normalize solve y
-  unless ← matchesDefEq l.expr r.expr do return none
-  let eq ← l.mkEqTrans (← r.mkEqSymm y)
+  -- Chain x = x' = y' = y without rewriting the proposition x = y.
+  let mut chain := l
+  unless ← matchesDefEq l.expr r.expr do
+    if !solveMiddle || (l.expr == x && r.expr == y) then return none
+    -- Recursive subgoals can leave temporary failures even when the middle proof succeeds.
+    -- Keep the cost of the search, but do not expose its cache to other goals.
+    let cache ← get
+    let mid ← solve (← mkEq l.expr r.expr)
+    modify fun c => { cache with nodes := c.nodes }
+    let some h := mid | return none
+    chain ← l.mkEqTrans { expr := r.expr, proof? := some h }
+  let eq ← chain.mkEqTrans (← r.mkEqSymm y)
   return some (← eq.getProof)
 
 /-- Given `h : R x u` and goal `R x y`, reduce the goal to `u ≤ y` by transitivity.
@@ -524,7 +536,7 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
       if let some z ← guessBound (← localKey y) x then
         if y != z then
           trace[OAI.NumberTheory.BSD.RADCOM.wt] "bound guess {z}"
-          if let some h ← quickEq solve y z then
+          if let some h ← eqByNormalization solve y z then
             if let some pf ← solveAtBound solve goal z h then return some pf
 
   unless (view goal) matches .eq .. do
@@ -543,7 +555,7 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
   match view goal with
   | .eq x y =>
     if ← matchesDefEq x y then return some (← mkEqRefl x)
-    if let some h ← quickEq solve x y then return some h
+    if let some h ← eqByNormalization solve x y (solveMiddle := true) then return some h
   | .rel r x y =>
     for rule in ← rules (.left r) x do
       let some (ty, h) ← matchRule solve (.left r) rule x | continue
@@ -552,7 +564,7 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
         return some (mkApp step hu)
   | _ => pure ()
 
-  -- Normalize when direct rules don't suffice
+  -- A rule may also rewrite the whole proposition, even an equation.
   let ch ← normalize solve goal
   if let some h := ch.proof? then
     if let some endpf ← solve ch.expr then
