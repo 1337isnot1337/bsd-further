@@ -36,7 +36,7 @@ theorem L_step (r : ℝ) (p : Param) (t : ℝ) :
 
 -- For reciprocal shear t, completing the square isolates the loss from misalignment.
 private theorem L_align (r : ℝ) (q : Param) {t : ℝ} (ht : t ≠ 0) :
-    L r (align q t⁻¹) * (q.row.mat.det + (q.row.mat 0 0 * t - q.row.mat 0 1)^2) =
+    L r (align q t⁻¹) * (q.row.mat.det + (q.row.mat 0 0 * t - q.row.mat 0 1) ^ 2) =
       J r q * q.row.mat.det := by
   rw [L, align, exp_add, view, SPD.exp_logH, SPD.mat_swap, J]
   simp [row, shear, SPD.mat_hv, Matrix.det_fin_two]
@@ -48,7 +48,7 @@ private theorem exists_align (q : Param) {H w : ℝ} (hh : H < J r q * w) :
   let M := q.row.mat
   have hd : 0 < M.det := q.row.det_pos
   -- The square vanishes at M₀₁ / M₀₀. Strict slack lets us avoid t = 0 even when M₀₁ = 0.
-  let f (t : ℝ) := H * (M.det + (M 0 0 * t - M 0 1)^2)
+  let f (t : ℝ) := H * (M.det + (M 0 0 * t - M 0 1) ^ 2)
   have h : f (M 0 1 / M 0 0) < J r q * w * M.det := by
     have h₀ : 0 < M 0 0 := q.row.posDef.diag_pos
     unfold f
@@ -61,7 +61,7 @@ private theorem exists_align (q : Param) {H w : ℝ} (hh : H < J r q * w) :
     (isOpen_lt hf continuous_const) ⟨_, h⟩
   have hz : t ≠ 0 := ht
   refine ⟨t⁻¹, inv_ne_zero hz, ?_⟩
-  have hpos : 0 < M.det + (M 0 0 * t - M 0 1)^2 := by positivity
+  have hpos : 0 < M.det + (M 0 0 * t - M 0 1) ^ 2 := by positivity
   apply (mul_lt_mul_iff_left₀ hpos).mp
   rw [mul_right_comm (L ..), L_align r q hz, mul_right_comm (J ..)]
   exact hl
