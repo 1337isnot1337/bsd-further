@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Trace
+public import OAI.NumberTheory.RankCircuits.XL.TraceFrame
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
@@ -39,6 +39,7 @@ lemma trace (two : (2 : L) ≠ 0) (g) : (frame c h t g).trace = t g := by
   field_simp
   ring
 
+open TraceFrame in
 lemma known (two : (2 : L) ≠ 0) (V : G → Matrix (Fin 2) (Fin 2) L)
     (mul : ∀ g k, V (g*k) = V g * V k)
     (tr : ∀ g, t g = (V g).trace)
@@ -46,23 +47,16 @@ lemma known (two : (2 : L) ≠ 0) (V : G → Matrix (Fin 2) (Fin 2) L)
     (one : V h 0 1 = 1)
     (nz : V h 1 0 ≠ 0) :
     test c h t ∧ ∀ g, frame c h t g = V g := by
-  have ha g : a c t g = V g 0 0 := by
-    simp only [a, tr, mul, sgn, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-    simp
-    field_simp
-    ring
-  have hd g : d c t g = V g 1 1 := by
-    simp only [d, tr, mul, sgn, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-    simp
-    field_simp
-    ring
-  have hi' g : hi c h t g = V g 0 1 * V h 1 0 := by
-    simp [hi, ha, mul, Matrix.mul_apply, Fin.sum_univ_two]
-  have lo' g : lo c h t g = V g 1 0 := by
-    simp [lo, hd, mul, Matrix.mul_apply, Fin.sum_univ_two, one]
-  refine ⟨by simpa [test, hi', lo', one] using nz, fun g => ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [frame, ha, hd, hi', lo', one, nz]
+  have half : (2 : L) * 2⁻¹ = 1 := mul_inv_cancel₀ two
+  -- At the normalizing element both defects equal the same nonzero lower entry.
+  have good : δ (A t c 2⁻¹) h h ≠ 0 ∧ δ (D t c 2⁻¹) h h ≠ 0 := by
+    rw [δ_A V t c mul tr sgn _ half, δ_D V t c mul tr sgn _ half, one, one_mul, mul_one]
+    exact ⟨nz, nz⟩
+  constructor
+  · simpa only [test, hi, lo, a, d, div_eq_mul_inv, δ, A, D] using good
+  · intro g
+    simpa only [frame, hi, lo, a, d, div_eq_mul_inv, δ, A, D] using
+      recover V t c mul tr sgn _ half h one _ (mul_inv_cancel₀ good.1) g
 
 variable {M : Type} [AddCommGroup M] [Module L M]
 variable (U : G →* End L M) (S : Submodule L M)
