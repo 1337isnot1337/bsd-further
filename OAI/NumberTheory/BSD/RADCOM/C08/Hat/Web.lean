@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
