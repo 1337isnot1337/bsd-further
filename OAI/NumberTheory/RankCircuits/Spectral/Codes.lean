@@ -27,21 +27,22 @@ theorem pull_mono (p : Y → X) (h : U ≤ V) : pull p U ≤ pull p V := by
   rintro _ ⟨f, hf, rfl⟩
   exact pull_mem p (h hf)
 
-private def pullFn (p : Y → X) : (X → ℂ) →ₗ[ℂ] (Y → ℂ) where
-  toFun f := f ∘ p
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 theorem pull_span (p : Y → X) (s : Set (X → ℂ))
     : pull p (Submodule.span ℂ s) = Submodule.span ℂ ((fun f => f ∘ p) '' s) := by
-  calc
-    _ = Submodule.map (pullFn p) (Submodule.span ℂ s) := by ext; rfl
-    _ = _ := Submodule.map_span _ _
+  rw [pull, Submodule.mapHom_apply]
+  exact Submodule.map_span _ _
 
 /-- Containment up to scalar system. -/
 def Below (U V : Submodule ℂ (X → ℂ)) : Prop := ∃ k, (∀ x, k x ≠ 0) ∧ ∀ u ∈ U, k * u ∈ V
 
 namespace Below
+
+open scoped Pointwise
+
+/-- The same nowhere-zero multiplier acts on the whole submodule. -/
+theorem iff_smul : Below U V ↔ ∃ k : X → ℂ, (∀ x, k x ≠ 0) ∧ k • U ≤ V :=
+  exists_congr fun k => and_congr_right fun _ =>
+    Submodule.mem_div_iff_smul_subset (x := k) (I := V) (J := U)
 
 theorem of_le (h : U ≤ V) : Below U V :=
   ⟨1, fun _ => one_ne_zero, fun u hu => by rw [one_mul]; exact h hu⟩
@@ -56,21 +57,19 @@ theorem trans (h : Below U V) (h' : Below V W) : Below U W := by
 
 theorem mul {U' V' : Submodule ℂ (X → ℂ)} (h : Below U V) (h' : Below U' V')
     : Below (U * U') (V * V') := by
-  obtain ⟨k, n, e⟩ := h
-  obtain ⟨k', n', e'⟩ := h'
-  refine ⟨k * k', fun x => mul_ne_zero (n x) (n' x), fun u hu => ?_⟩
-  induction hu using Submodule.mul_induction_on' with
-  | mem_mul_mem _ h₁ _ h₂ =>
-    rw [mul_mul_mul_comm]
-    exact Submodule.mul_mem_mul (e _ h₁) (e' _ h₂)
-  | add _ _ _ _ h₁ h₂ =>
-    rw [mul_add]
-    exact Submodule.add_mem _ h₁ h₂
+  obtain ⟨k, n, e⟩ := iff_smul.mp h
+  obtain ⟨k', n', e'⟩ := iff_smul.mp h'
+  refine iff_smul.mpr ⟨k * k', fun x => mul_ne_zero (n x) (n' x), ?_⟩
+  rw [mul_smul_mul_comm]
+  exact mul_le_mul' e e'
 
 theorem pow (h : Below U V) (n : ℕ) : Below (U ^ n) (V ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero]; exact refl _
-  | succ n ih => rw [pow_succ, pow_succ]; exact ih.mul h
+  obtain ⟨k, nz, le⟩ := iff_smul.mp h
+  refine iff_smul.mpr ⟨k ^ n, fun x => ?_, ?_⟩
+  · rw [Pi.pow_apply]
+    exact pow_ne_zero n (nz x)
+  · rw [← smul_pow]
+    exact pow_le_pow_left' le n
 
 theorem prod
     {I : Type*} {s : Finset I} {U V : I → Submodule ℂ (X → ℂ)} (h : ∀ i ∈ s, Below (U i) (V i))
@@ -79,12 +78,8 @@ theorem prod
 
 theorem of_span {s : Set (X → ℂ)} {k : X → ℂ} (n : ∀ x, k x ≠ 0) (h : ∀ u ∈ s, k * u ∈ V)
     : Below (Submodule.span ℂ s) V := by
-  refine ⟨k, n, fun u hu => ?_⟩
-  induction hu using Submodule.span_induction with
-  | mem u hu => exact h u hu
-  | zero => simp
-  | add _ _ _ _ h₁ h₂ => rw [mul_add]; exact V.add_mem h₁ h₂
-  | smul c _ _ h₁ => rw [mul_smul_comm]; exact V.smul_mem c h₁
+  refine iff_smul.mpr ⟨k, n, ?_⟩
+  exact (Submodule.map_span_le (LinearMap.mulLeft ℂ k) s V).mpr h
 
 end Below
 
@@ -94,13 +89,14 @@ def cell (u : X → ℂ) := Submodule.span ℂ {1,u}
 theorem one_mem_cell (u : X → ℂ) : 1 ∈ cell u := Submodule.subset_span (by simp)
 theorem mem_cell (u : X → ℂ) : u ∈ cell u := Submodule.subset_span (by simp)
 
+open scoped Pointwise in
+theorem smul_cell (k u : X → ℂ) : k • cell u = Submodule.span ℂ {k, k * u} := by
+  rw [cell, Submodule.smul_span, Set.smul_set_insert, Set.smul_set_singleton]
+  simp only [smul_eq_mul, mul_one]
+
 theorem below_cell {u : X → ℂ}
     : Below (cell u) V ↔ ∃ k : X → ℂ, (∀ x, k x ≠ 0) ∧ k ∈ V ∧ k * u ∈ V := by
-  constructor
-  · rintro ⟨k, n, h⟩
-    exact ⟨k, n, by simpa using h _ (one_mem_cell u), h _ (mem_cell u)⟩
-  · rintro ⟨k, n, h₁, h₂⟩
-    exact Below.of_span n (by simp [h₁, h₂])
+  simp only [Below.iff_smul, smul_cell, Submodule.span_le, Set.pair_subset_iff, SetLike.mem_coe]
 
 theorem pull_cell (p : Y → X) (u : X → ℂ) : pull p (cell u) = cell (u ∘ p) := by
   rw [cell, pull_span, Set.image_pair]; rfl
