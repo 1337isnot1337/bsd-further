@@ -8,12 +8,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+
+section
 open Config Clock Filter
 open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K]
 variable {Ω Ω' α β : Type}
-
 namespace Reel
 
 variable {A : Type} {n : ℕ}
@@ -31,23 +31,18 @@ lemma batch_onto (hf : Function.Surjective f) : Function.Surjective (batch n f) 
 
 end Reel
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Factory -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XReel
-export OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Reel (batch senders batch_onto)
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XReel
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
+variable {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
 namespace XReel
+export OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Reel (batch senders batch_onto)
 
+section
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {x : XReel C Ω α} {y : XReel C Ω' β}
 variable {T U : XCfg S K α}
@@ -109,6 +104,7 @@ lemma Roll.H_ignore (hx : x.Roll) (hy : y.Roll)
     ((Iso.refl x).prod (prod_comm_iso y z))).trans (prod_assoc_iso x z y).symm
   exact (i.H ((hx.prod hz).prod hy) (f ∘ Prod.fst)).trans ((hx.prod hz).H_left hy f)
 
+section
 variable {A : Type} {n : ℕ}
 
 abbrev copies (x : XReel C Ω α) (n : ℕ) := pi (fun _ : Fin n => x)
@@ -238,26 +234,10 @@ lemma Ready.rate_range (hx : x.Ready) (f : α → A) :
     hx.rate (Set.rangeFactorization f) = hx.rate f :=
   congrArg (· - hx.cap) (cap_congr (residual_range f) _ _)
 
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
+end
 /-! ## Source: RC DeskTheory.Liquidity -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
 open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
-
-variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
-variable {x : XReel C Ω α} {y : XReel C Ω' β}
-variable {T U : XCfg S K α}
-
 def up (x : XReel C Ω α) (v : Flavor K) (T : XCfg S K α) :=
   x.price v T - x.price v 0
 
@@ -397,22 +377,10 @@ lemma kernel_rebate (hx : x.Ready) (f : α → β) (ht : ∀ w, (t w).Good)
     exact le_sub_iff_add_le.mp (hx.residual_bound _ f (ht w) (hd w))
 
 end Ready
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
+end
 /-! ## Source: RC DeskTheory.Support -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
 open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
-
 variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α} {T U : XCfg S K α}
 
 lemma Stock.collapse_na (hx : x.Stock) {v : Flavor K} (hv : v.NA)

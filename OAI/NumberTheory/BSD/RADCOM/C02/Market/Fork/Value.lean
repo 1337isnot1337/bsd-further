@@ -17,12 +17,9 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
-
-open scoped Pointwise
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
@@ -32,6 +29,9 @@ namespace XWorld
 variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
   {x y : ℝ}
 
+section
+open scoped Classical RealInnerProductSpace
+open scoped Pointwise
 lemma band_mul (hU : IsCell U) (hV : IsCell V) {D} (h : U + V ⊆ D) {a b : W.A x}
     (ha : a ∈ W.band x F U) (hb : b ∈ W.band x F V) :
     a*b ∈ W.band x F D := by
@@ -102,35 +102,18 @@ def action (W : XWorld S v α) (x) : Action S L (W.A x) where
     (e_fixed i).mpr (band_mul h g j ((e_fixed h).mp ha) ((e_fixed g).mp hb))
   cross h _ ha := (e_fixed h.symm.cell).mpr (band_cross h ((e_fixed h.cell).mp ha))
 
-end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Execute -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual.XWorld
 export OAI.NumberTheory.RankCircuits.Virtual.World (trail trail_mem trail_insert)
-end OAI.NumberTheory.RankCircuits.Virtual.XWorld
 
 /-!
 # Executing projections; transporting among horizontal centers
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
+section
 open scoped Classical RealInnerProductSpace
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
-  {z w : Sig S L α}
-
-namespace XWorld
-
-variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
-  {x y : ℝ}
-
 variable {T : Lines F} {h a : ℝ}
 
 lemma trail_keeps (g : W.Tapped F z (trail T x h s)) :
@@ -247,33 +230,15 @@ lemma transport (hx : W.Eval x z) (hy : W.Eval y z) (hU : IsCell U)
   rw [← Real.exp_add,show d + -a = -(a-d) by ring]
   exact transport_bound hx hy hU ha.le (fun k hk => by cash [hd k hk])
 
-end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Recover -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual.XWorld
 export OAI.NumberTheory.RankCircuits.Virtual.World (across)
-end OAI.NumberTheory.RankCircuits.Virtual.XWorld
 
 /-!
 # Horizontal recovery
 -/
-
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
-  {z w : Sig S L α}
-
-namespace XWorld
-
-variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
-  {x y : ℝ}
 
 lemma recover (hx : W.Eval x z) (hy : W.Eval y z)
     (h : F.Window U) {b : ℝ}
@@ -291,33 +256,14 @@ lemma recover (hx : W.Eval x z) (hy : W.Eval y z)
     (known V hV vu (b+(y-x)*j.a-ε/2) (fun k hk => by cash [osc k hk]))
     (fun k hk => by cash [osc k hk])
 
-end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
-
 /-! ## Source: RC Virtual.Value -/
 
 /-!
 # Word profile of a physical seed
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
 open scoped Classical RealInnerProductSpace
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
 open Chip
-
-variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
-  {z w : Sig S L α}
-
-namespace XWorld
-
-variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
-  {x y : ℝ}
-
 variable (W)
 
 lemma tap_leaf {f : α → L} {q} (h : W.c.Holds q f) {a}
