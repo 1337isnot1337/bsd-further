@@ -3,11 +3,15 @@ module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Game.Basic
 public import OAI.NumberTheory.ShaFiniteness.Flags.LivesProj
+import Mathlib.Order.Zorn
 
 /-!
 ## Existence and projection of minimizers
 
-Existence on a rank lattice by taking limsup of near minimizers.
+For a continuous submodular cost on a rank lattice, take the supremum
+of the cuts in the interval that can be joined to any other cut in
+the interval without increasing its cost.
+
 Projection: when the objective is built from negative pairings with
 flags living on a complete sublattice D, the minimizer may be taken
 in D as well, by projecting an indicator to the flag cone over D.
@@ -23,57 +27,55 @@ open OAI.NumberTheory.HeckeWeil.AR MeasureTheory Filter Set Topology
 section
 variable {p : Param} {L : Type*} [RankLat L]
 
-lemma Submod.exists_min {f : L → ℝ} (hf : Submod f) (hc : Continuous f)
-    (I : Seg L) (hb : BddBelow (f '' (I : Set L))) :
-    ∃ x ∈ I, ∀ y ∈ I, f x ≤ f y := by
-  let a := sInf (f '' (I : Set L))
-  have lower (x) (h : x ∈ I) : a ≤ f x := csInf_le hb ⟨x, h, rfl⟩
-  have ex (n : ℕ) : ∃ x ∈ I, f x ≤ a + (1/2)^(n+1) := by
-    obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := exists_lt_of_csInf_lt (I.coe_nonempty.image f)
-      (show a < a + (1/2)^(n+1) by simp)
-    exact ⟨x, hx, h.le⟩
-  choose x hx hx' using ex
-  let z : ℕ → ℕ → L := Nat.rec x (fun _ u n => x n ⊔ u (n+1))
-  have hz (k n) : z k n ∈ I ∧ f (z k n) ≤ a + (1/2)^n := by
-    induction k generalizing n with
-    | zero =>
-      refine ⟨hx n, (hx' n).trans ?_⟩
-      exact add_le_add_right (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) _
-    | succ k ih =>
-      obtain ⟨hm, ht⟩ := ih (n+1)
-      refine ⟨I.sup_mem (hx n) hm, ?_⟩
-      change f (x n ⊔ z k (n+1)) ≤ _
-      linarith [hx' n, lower _ (I.inf_mem (hx n) hm), hf (x n) (z k (n+1)),
-        pow_succ (1/2 : ℝ) n]
-  have mono (n) : Monotone (fun k => z k n) := by
-    refine monotone_nat_of_le_succ (fun k => ?_)
-    induction k generalizing n with
-    | zero => exact le_sup_left
-    | succ k ih => exact sup_le_sup_left (ih _) _
-  let y (n : ℕ) := ⨆ k, z k n
-  have hy (n) : y n ∈ I :=
-    ⟨le_iSup_of_le 0 (hz 0 n).1.1, iSup_le (fun k => (hz k n).1.2)⟩
-  have anti : Antitone y :=
-    antitone_nat_of_succ_le (fun n => iSup_le (fun k => le_iSup_of_le (k+1) le_sup_right))
+/-- Each member of a closed set of cuts lies above a minimal member.
+Every nonempty chain converges to its infimum along the reverse order. -/
+private lemma exists_minimal_cut {s : Set L} (hs : IsClosed s) {x : L} (hx : x ∈ s) :
+    ∃ y, y ≤ x ∧ Minimal (· ∈ s) y := by
+  refine zorn_ge_nonempty₀ s (fun c hcs hchain z hz => ?_) x hx
+  have : Nonempty ↥c := ⟨⟨z, hz⟩⟩
+  have : IsCodirectedOrder ↥c := ⟨hchain.directedOn.directed_val⟩
+  have lim := InfConvergenceClass.tendsto_coe_atBot_isGLB _ _ (isGLB_sInf c)
+  exact ⟨sInf c, hs.mem_of_tendsto lim (.of_forall fun a => hcs a.2), fun _ ha => sInf_le ha⟩
 
-  refine ⟨⨅ n, y n, ⟨le_iInf (fun n => (hy n).1), iInf_le_of_le 0 (hy 0).2⟩,
-    fun u hu => le_trans ?_ (lower u hu)⟩
-  have hp := (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num)
-    (by norm_num : (1/2:ℝ) < 1)).const_add a
-  rw [add_zero] at hp
-  refine le_of_tendsto_of_tendsto' ((hc.tendsto _).comp (tendsto_atTop_iInf anti)) hp (fun n => ?_)
-  exact le_of_tendsto' ((hc.tendsto _).comp (tendsto_atTop_iSup (mono n))) (fun k => (hz k n).2)
+lemma Submod.exists_min {f : L → ℝ} (hf : Submod f) (hc : Continuous f) (I : Seg L) :
+    ∃ x ∈ I, ∀ y ∈ I, f x ≤ f y := by
+  let S : Set L := {x ∈ I | ∀ y ∈ I, f (x ⊔ y) ≤ f y}
+  -- Joining two such cuts preserves the property.
+  have first : I.fst ∈ S := ⟨I.fst_mem, fun y hy => by rw [sup_eq_right.mpr hy.1]⟩
+  have : Nonempty ↥S := ⟨⟨_, first⟩⟩
+  have : IsDirectedOrder ↥S := by
+    apply DirectedOn.isDirectedOrder
+    apply directedOn_of_sup_mem
+    intro x y hx hy
+    refine ⟨I.sup_mem hx.1 hy.1, ?_⟩
+    intro z hz
+    rw [sup_assoc]
+    exact (hx.2 _ (I.sup_mem hy.1 hz)).trans (hy.2 z hz)
+  have lim := SupConvergenceClass.tendsto_coe_atTop_isLUB _ _ (isLUB_sSup S)
+  have hI : IsClosed (I : Set L) := isClosed_Icc
+  refine ⟨sSup S, hI.mem_of_tendsto lim (.of_forall fun x => x.2.1), ?_⟩
+  intro y hy
+  -- A minimal cut in the sublevel of y belongs to S by submodularity.
+  have closed : IsClosed {x ∈ I | f x ≤ f y} :=
+    hI.inter (isClosed_le hc continuous_const)
+  obtain ⟨x, -, ⟨hx, hxy⟩, minimal⟩ := exists_minimal_cut closed (x := y) ⟨hy, le_rfl⟩
+  have good : x ∈ S := by
+    refine ⟨hx, fun z hz => ?_⟩
+    have h : f x ≤ f (x ⊓ z) := by
+      by_contra! lt
+      have le : x ≤ x ⊓ z := minimal ⟨I.inf_mem hx hz, lt.le.trans hxy⟩ inf_le_left
+      exact lt.ne (congrArg f (le_antisymm inf_le_left le))
+    linear_combination hf x z + h
+  -- Above x in S, every cost is at most f x. Pass this bound to the supremum.
+  apply le_of_tendsto ((hc.tendsto _).comp lim)
+  filter_upwards [eventually_ge_atTop (⟨x, good⟩ : S)] with z hz
+  have bound := z.2.2 x hx
+  rw [sup_eq_left.mpr (show x ≤ z.val from hz)] at bound
+  exact bound.trans hxy
 
 lemma Game.exists_opt (g : Game p L) (I : Seg L) (z : ℝ) (hc : Continuous (g.obj z)) :
     ∃ x, g.Opt I z x := by
-  have hb : BddBelow (g.obj z '' (I : Set L)) := by
-    refine ⟨Real.exp (K p * z) * g.a I.fst - g.b I.snd, ?_⟩
-    rintro _ ⟨x,hx,rfl⟩
-    unfold Game.obj
-    gcongr
-    · exact g.mono_a hx.1
-    · exact g.mono_b hx.2
-  obtain ⟨x,hx,h⟩ := Submod.exists_min (g.obj_sub z) hc I hb
+  obtain ⟨x, hx, h⟩ := Submod.exists_min (g.obj_sub z) hc I
   exact ⟨x, hx, fun hy => h _ hy⟩
 
 end
