@@ -159,24 +159,29 @@ theorem Proj.test (h : U.Proj f) : x ∈ U ↔ f * x = x := by rw [← h.im_eq, 
 
 theorem proj_of_pinv (h : f * y * f = f) : (im f).Proj (f * y) := ⟨mul_mem_im _ _, fixed_im.mpr h⟩
 
-/-- Generator for adding a kernel equation, via pseudoinverse. -/
-theorem mem_residual (h : f * g * y * (f * g) = f * g)
-    : x ∈ im (g - g * y * f * g) ↔ x ∈ im g ∧ f * x = 0 := by
-  constructor
-  · intro hx
-    obtain ⟨a, rfl⟩ := mem_im.mp hx
-    refine ⟨mul_mem (sub_mem (mem_im_self _) ?_) _, ?_⟩
-    · rw [mul_assoc, mul_assoc]
-      exact mul_mem_im _ _
-    · apply tail_zero
-      rw [mul_sub, mul_assoc (g * y), ← mul_assoc f, ← mul_assoc f, h, sub_self]
-  · rintro ⟨hx, he⟩
-    obtain ⟨a, rfl⟩ := mem_im.mp hx
-    exact mem_im.mpr ⟨a, by rw [sub_mul, mul_assoc, mul_assoc, he, mul_zero, sub_zero]⟩
-
 end Cut
 
+/-- A pseudoinverse gives a projection onto the kernel of left multiplication. -/
+private theorem mem_kernel_proj (h : f * y * f = f) :
+    x ∈ im (1 - y * f) ↔ f * x = 0 := by
+  constructor
+  · exact test_im_zero (by rw [mul_sub, mul_one, ← mul_assoc, h, sub_self])
+  · intro hx
+    exact mem_im.mpr ⟨x, by rw [sub_mul, one_mul, mul_assoc, hx, mul_zero, sub_zero]⟩
+
 variable [Lab R] {s t : Set ℕ}
+
+def ker (f : R) : Cut R where
+  carrier := {x | f * x = 0}
+  principal := by
+    obtain ⟨y, h⟩ := pinv f
+    exact ⟨1 - y * f, Set.ext fun _ => (mem_kernel_proj h).symm⟩
+
+@[simp]
+theorem mem_ker : x ∈ ker f ↔ f * x = 0 := Iff.rfl
+
+theorem ker_of_pinv (h : f * y * f = f) : ker f = im (1 - y * f) :=
+  Cut.ext fun _ => (mem_kernel_proj h).symm
 
 namespace Cut
 
@@ -203,35 +208,32 @@ theorem Local.proj (h : U.Local s) (hs : s.Nonempty) : ∃ p, On s p ∧ U.Proj 
 
 theorem local_top : (⊤ : Cut R).Local s := (Lab.on_one s).im
 
-/-- Impose one equation. -/
-def impose (U : Cut R) (f : R) : Cut R where
-  carrier := {x | x ∈ U ∧ f * x = 0}
-  principal := by
-    obtain ⟨g, rfl⟩ := U.exists_im
-    obtain ⟨y, h⟩ := pinv (f * g)
-    exact ⟨_, Set.ext fun _ => (mem_residual h).symm⟩
+theorem _root_.OAI.NumberTheory.BSD.RADCOM.C08.Approx.Lab.On.ker
+    (hf : On s f) (hs : s.Nonempty) : (ker f).Local s := by
+  obtain ⟨_, hy, h⟩ := hf.pinv hs
+  rw [ker_of_pinv h]
+  exact ((Lab.on_one s).sub (hy.mul hf)).im
 
-@[simp]
-theorem mem_impose : x ∈ U.impose f ↔ x ∈ U ∧ f * x = 0 := Iff.rfl
+theorem Proj.ker_eq (h : V.Proj f) : ker (1 - f) = V :=
+  ext fun _ => mem_ker.trans (one_sub_zero.trans h.test.symm)
 
-theorem residual_eq (h : f * g * y * (f * g) = f * g) : im (g - g * y * f * g) = (im g).impose f :=
-  ext fun _ => mem_residual h
-
-theorem Local.impose (hU : U.Local s) (hs : s.Nonempty) (hf : On s f) : (U.impose f).Local s := by
-  obtain ⟨_, hg, rfl⟩ := hU
-  obtain ⟨_, hy, he⟩ := (hf.mul hg).pinv hs
-  rw [← residual_eq he]
-  exact (hg.sub (((hg.mul hy).mul hf).mul hg)).im
+/-- Intersect the image of g with a kernel by taking the image of its preimage. -/
+private theorem inter_ker (g f : R) :
+    (im g : Set R) ∩ (ker f : Set R) = (map g (ker (f * g)) : Set R) := by
+  have pre : (ker (f * g) : Set R) = (g * ·) ⁻¹' (ker f : Set R) := by
+    ext x
+    simp [mul_assoc]
+  change Set.range (g * ·) ∩ (ker f : Set R) = (g * ·) '' (ker (f * g) : Set R)
+  rw [pre, Set.image_preimage_eq_inter_range, Set.inter_comm]
 
 instance : Min (Cut R) where
   min U V := {
-    carrier := {x | x ∈ U ∧ x ∈ V}
+    carrier := (U : Set R) ∩ (V : Set R)
     principal := by
+      obtain ⟨g, rfl⟩ := U.exists_im
       obtain ⟨p, hp⟩ := V.exists_proj
-      have he : {x | x ∈ U ∧ x ∈ V} = (U.impose (1 - p)).carrier :=
-        Set.ext fun x => and_congr Iff.rfl (hp.test.trans one_sub_zero.symm)
-      rw [he]
-      exact principal _
+      rw [← hp.ker_eq, inter_ker]
+      exact (map g (ker ((1 - p) * g))).principal
   }
 
 instance : SemilatticeInf (Cut R) where
@@ -243,45 +245,37 @@ instance : SemilatticeInf (Cut R) where
 @[simp]
 theorem mem_inf : x ∈ U ⊓ V ↔ x ∈ U ∧ x ∈ V := Iff.rfl
 
-theorem Proj.inf_eq (h : V.Proj f) (U : Cut R) : U ⊓ V = U.impose (1 - f) :=
-  ext fun _ => and_congr Iff.rfl (h.test.trans one_sub_zero.symm)
+theorem im_inf_ker (g f : R) : im g ⊓ ker f = map g (ker (f * g)) :=
+  SetLike.coe_injective (inter_ker g f)
 
 theorem Local.inf (hU : U.Local s) (hV : V.Local s) (hs : s.Nonempty) : (U ⊓ V).Local s := by
-  obtain ⟨_, hf, hp⟩ := hV.proj hs
-  rw [hp.inf_eq]
-  exact hU.impose hs ((Lab.on_one _).sub hf)
+  obtain ⟨_, hg, rfl⟩ := hU
+  obtain ⟨_, hp, proj⟩ := hV.proj hs
+  rw [← proj.ker_eq, im_inf_ker]
+  have loc := ((Lab.on_one s).sub hp).mul hg
+  exact (loc.ker hs).map hg
 
-omit [Lab R] in
-private theorem sum_gen (hp : U.Proj f) (hq : (map (1 - f) V).Proj g)
-    : x ∈ im (f + g * (1 - f)) ↔ ∃ a ∈ U, ∃ b ∈ V, a + b = x := by
+/-- Modulo U, membership in U + V means membership in the image of V. -/
+private theorem sum_eq_ker (hp : U.Proj f) (hq : (map (1 - f) V).Proj g) :
+    {x | ∃ a ∈ U, ∃ b ∈ V, a + b = x} = (ker ((1 - g) * (1 - f)) : Set R) := by
+  symm
+  ext x
+  rw [SetLike.mem_coe, Set.mem_setOf_eq, mem_ker, mul_assoc, one_sub_zero, ← hq.test, mem_map]
   constructor
-  · intro hx
-    obtain ⟨y, rfl⟩ := mem_im.mp hx
-    rw [add_mul, mul_assoc]
-    obtain ⟨b, hb, he⟩ := mem_map.mp (mul_mem hq.mem ((1 - f) * y))
-    exact ⟨
-      _,
-      sub_mem (mul_mem hp.mem y) (mul_mem hp.mem b),
-      b,
-      hb,
-      by rw [← he, sub_mul, one_mul]; abel
-    ⟩
+  · rintro ⟨b, hb, he⟩
+    refine ⟨x - b, hp.test.mpr ?_, b, hb, sub_add_cancel ..⟩
+    rw [← one_sub_zero, mul_sub, he, sub_self]
   · rintro ⟨a, ha, b, hb, rfl⟩
-    apply add_mem
-    · exact mem_im.mpr
-        ⟨a, by rw [add_mul, mul_assoc, one_sub_zero.mpr (hp.fix ha), mul_zero, hp.fix ha, add_zero]⟩
-    · exact mem_im.mpr ⟨
-        b,
-        by rw [add_mul, mul_assoc, hq.fix (mem_map_of_mem _ hb), sub_mul, one_mul, add_sub_cancel]
-      ⟩
+    exact ⟨b, hb, by rw [mul_add, one_sub_zero.mpr (hp.fix ha), zero_add]⟩
 
 instance : Max (Cut R) where
   max U V := {
     carrier := {x | ∃ a ∈ U, ∃ b ∈ V, a + b = x}
     principal := by
       obtain ⟨p, hp⟩ := U.exists_proj
-      obtain ⟨_, hq⟩ := (map (1 - p) V).exists_proj
-      exact ⟨_, Set.ext fun _ => (sum_gen hp hq).symm⟩
+      obtain ⟨q, hq⟩ := (map (1 - p) V).exists_proj
+      rw [sum_eq_ker hp hq]
+      exact (ker ((1 - q) * (1 - p))).principal
   }
 
 instance : Lattice (Cut R) where
@@ -301,13 +295,6 @@ theorem map_sup (f : R) (U V : Cut R) : map f (U ⊔ V) = map f U ⊔ map f V :=
   exact mem_sup.mpr ⟨_, mem_map_of_mem f ha, _, mem_map_of_mem f hb, (mul_add ..).symm⟩
 
 end Cut
-
-def ker (f : R) : Cut R := (⊤ : Cut R).impose f
-
-@[simp]
-theorem mem_ker : x ∈ ker f ↔ f * x = 0 := by simp [ker]
-
-theorem Lab.On.ker (hf : On s f) (hs : s.Nonempty) : (ker f).Local s := Cut.local_top.impose hs hf
 
 theorem rk_mono (h : im f ≤ im g) : rk f ≤ rk g := by
   obtain ⟨x, rfl⟩ := mem_im.mp (im_le.mp h)
@@ -336,27 +323,24 @@ theorem mass_bot : mass (⊥ : Cut R) = 0 := by rw [← im_zero, mass_im, Lab.rk
 
 namespace Cut
 
-theorem inf_ker (U : Cut R) (f : R) : U ⊓ ker f = U.impose f := by ext; simp
-
-/-- Rank-nullity. -/
-theorem mass_impose (U : Cut R) (f : R) : mass (U.impose f) + mass (map f U) = mass U := by
+/-- Rank-nullity on a principal right ideal. -/
+theorem mass_inf_ker (U : Cut R) (f : R) : mass (U ⊓ ker f) + mass (map f U) = mass U := by
   obtain ⟨g, rfl⟩ := U.exists_im
   obtain ⟨y, h⟩ := pinv (f * g)
-  rw [map_im, mass_im, mass_im]
+  rw [im_inf_ker, ker_of_pinv h, map_im, map_im, mass_im, mass_im, mass_im]
   apply le_antisymm
-  · obtain ⟨z, hz⟩ := ((im g).impose f).exists_im
-    have ⟨hi, he⟩ := mem_impose.mp (im_le.mp hz.le)
-    obtain ⟨x, rfl⟩ := mem_im.mp hi
-    rw [← hz, mass_im, add_comm]
-    exact Lab.ker_le g f x he
-  · rw [← residual_eq h, mass_im, mul_assoc (g * y)]
+  · rw [add_comm]
+    apply Lab.ker_le
+    rw [← mul_assoc]
+    exact (mem_kernel_proj h).mp (mem_im_self _)
+  · rw [mul_sub, mul_one, ← mul_assoc g y]
     exact calc
       _ ≤ rk (g - g * y * (f * g)) + rk (g * y * (f * g)) := by
         simpa using Lab.add_le (g - g * y * (f * g)) (g * y * (f * g))
       _ ≤ _ := add_le_add le_rfl (Lab.mul_le_r _ _)
 
 theorem mass_map_le (U : Cut R) (f : R) : mass (map f U) ≤ mass U :=
-  (le_add_of_nonneg_left (mass_nn _)).trans (U.mass_impose f).le
+  (le_add_of_nonneg_left (mass_nn _)).trans (U.mass_inf_ker f).le
 
 section
 omit [Lab R]
@@ -383,10 +367,10 @@ end
 theorem mass_inf_sup (U V : Cut R) : mass (U ⊓ V) + mass (U ⊔ V) = mass U + mass V := by
   obtain ⟨p, hp⟩ := V.exists_proj
   have hz : map (1 - p) V = ⊥ := map_eq_bot fun _ hx => one_sub_zero.mpr (hp.fix hx)
-  have h := U.mass_impose (1 - p)
-  have k := (U ⊔ V).mass_impose (1 - p)
-  rw [← hp.inf_eq] at h
-  rw [map_sup, hz, sup_bot_eq, ← hp.inf_eq, inf_eq_right.mpr le_sup_right] at k
+  have h := U.mass_inf_ker (1 - p)
+  have k := (U ⊔ V).mass_inf_ker (1 - p)
+  rw [hp.ker_eq] at h
+  rw [map_sup, hz, sup_bot_eq, hp.ker_eq, inf_eq_right.mpr le_sup_right] at k
   linarith only [h, k]
 
 theorem mass_sup_le (U V : Cut R) : mass (U ⊔ V) ≤ mass U + mass V :=
@@ -402,11 +386,14 @@ theorem Local.preserved (hU : U.Local s) (hf : On t f) (hd : Disjoint t s) : Cut
   rw [map_im, (hf.comm hg hd).eq]
   exact im_le.mpr (mul_mem_im ..)
 
-theorem Local.inf_idem (hU : U.Local s) (hf : On t f) (hd : Disjoint t s) (he : IsIdempotentElem f)
-    : U ⊓ im f = Cut.map f U := by
-  refine le_antisymm ?_ (le_inf (hU.preserved hf hd) (map_le_im ..))
+theorem inf_idem_preserved (hf : map f U ≤ U) (he : IsIdempotentElem f) : U ⊓ im f = map f U := by
+  refine le_antisymm ?_ (le_inf hf (map_le_im ..))
   intro x hx
   exact mem_map.mpr ⟨_, hx.1, (mem_im_idem he).mp hx.2⟩
+
+theorem Local.inf_idem (hU : U.Local s) (hf : On t f) (hd : Disjoint t s) (he : IsIdempotentElem f)
+    : U ⊓ im f = Cut.map f U :=
+  inf_idem_preserved (hU.preserved hf hd) he
 
 variable {σ : Equiv.Perm ℕ}
 

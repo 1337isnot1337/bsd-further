@@ -47,9 +47,8 @@ theorem congr (h : ∀ x ∈ U, f * x = g * x) : out f U = out g U := by
   obtain ⟨_, rfl⟩ := U.exists_im
   rw [im_eq, im_eq, h _ (mem_im_self _)]
 
-theorem nullity (f : R) (U : Cut R) : mass (U ⊓ ker f) + out f U = mass U := by
-  rw [Cut.inf_ker]
-  exact U.mass_impose f
+theorem nullity (f : R) (U : Cut R) : mass (U ⊓ ker f) + out f U = mass U :=
+  U.mass_inf_ker f
 
 /-- Bound output rank by loss to any annihilated subcut. -/
 theorem vanishes (h : V ≤ U) (hk : V ≤ ker f) : out f U ≤ mass U - mass V :=
@@ -186,8 +185,10 @@ def leak (f : R) (U : Cut R) := out f U - mass (U.map f ⊓ U)
 namespace leak
 
 theorem proj (h : U.Proj g) (f : R) : leak f U = out ((1 - g) * f) U := by
-  rw [leak, h.inf_eq, out.mul]
-  exact sub_eq_of_eq_add' ((U.map f).mass_impose (1 - g)).symm
+  rw [leak, out.mul]
+  have hnull := out.nullity (1 - g) (U.map f)
+  rw [h.ker_eq] at hnull
+  exact sub_eq_of_eq_add' hnull.symm
 
 theorem sup (f : R) (U : Cut R) : leak f U + mass U = mass (U.map f ⊔ U) := by
   unfold leak out
