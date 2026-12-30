@@ -31,9 +31,7 @@ lemma spherical (hx : Stable q det.ker x) :
   h.anchor.read s fun _ hg => h.plain _ (s.held_top hg hx)
 
 lemma alt : Alt q (Sect W) ≤ field C := by
-  intro x hx
-  refine Alt.induction (P := fun x => x ∈ field C) hx ?_
-    (field C).zero_mem (fun _ _ => (field C).add_mem) (fun _ => (field C).neg_mem)
+  apply Alt.le
   intro u hu d x hi
   refine h.anchor.read s fun g hg => ?_
   have d' (l) : (evG l (g * u * g⁻¹)).det = 1 := by simp [d]

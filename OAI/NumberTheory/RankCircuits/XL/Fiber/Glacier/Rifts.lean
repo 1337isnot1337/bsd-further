@@ -25,25 +25,19 @@ open Finset
 variable (q) in
 def Low (x : M) : Prop := ∀ k, downstream q (hereK q k • x) = 0
 
-variable (q M) in
-def low : AddSubgroup M where
-  carrier := {x | Low q x}
-  zero_mem' := by intro k; simp [downstream, swell, echoTame]
-  add_mem' := by
-    intro x y hx hy k
-    convert add_eq_zero_iff_eq_neg.mpr (show downstream q (hereK q k • x) =
-      -downstream q (hereK q k • y) by rw [hx k, hy k, neg_zero]) using 1
-    simp [downstream, swell, echoTame, sum_add_distrib]
-  neg_mem' := by
-    intro x hx k
-    convert show -(downstream q (hereK q k • x)) = 0 from by rw [hx k, neg_zero] using 1
-    simp [downstream, swell, echoTame]
+/-- The split-side test after a fixed integral translate is additive.
+Thus `Low q x` means that `x` lies in the kernel for every translate. -/
+private def downstreamAt (q : Primes) (k : Kq q) : M →+ M :=
+  AddMonoidHom.mk' (fun x : M => downstream q (hereK q k • x)) fun x y => by
+    simp only [downstream, echoTame, swell, smul_add, sum_add_distrib]
 
 lemma Low.shift (h : Low q x) (k) : Low q (hereK q k • x) := by
   intro g
   rw [← mul_smul, ← map_mul, h]
 
-lemma Low.nsmul (h : Low q x) (n : ℕ) : Low q (n • x) := (low q M).nsmul_mem h n
+lemma Low.nsmul (h : Low q x) (n : ℕ) : Low q (n • x) := by
+  intro k
+  exact (downstreamAt (M := M) q k).ker.nsmul_mem (h k) n
 
 section
 variable [SMulCommClass GA GQ M]
@@ -64,8 +58,11 @@ lemma Low.pow (h : Low q x) (i : ℕ) : Low q (loc q (tau q) ^ i • x) := by
   intro k
   rw [smul_comm, downstream_pow, h, smul_zero]
 
-lemma Low.echo (h : Low q x) (t) (n) : Low q (echoTame q t n x) :=
-  (low q M).sum_mem fun _ _ => (h.pow _).shift _
+lemma Low.echo (h : Low q x) (t) (n) : Low q (echoTame q t n x) := by
+  intro k
+  change echoTame q t n x ∈ (downstreamAt q k).ker
+  unfold echoTame
+  exact (downstreamAt q k).ker.sum_mem fun i _ => (h.pow i).shift (t ^ i) k
 
 end
 
