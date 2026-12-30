@@ -17,16 +17,6 @@ variable {x y : M}
 section Inert
 omit [DistribMulAction GA M]
 
-lemma Inert.zero : Inert q (0 : M) := by intro _ _; simp
-
-lemma Inert.add (hx : Inert q x) (hy : Inert q y) : Inert q (x+y) := by
-  intro t ht
-  rw [smul_add, hx _ ht, hy _ ht]
-
-lemma Inert.neg (hx : Inert q x) : Inert q (-x) := by
-  intro t ht
-  rw [smul_neg, hx _ ht]
-
 lemma Inert.sub (hx : Inert q x) (hy : Inert q y) : Inert q (x-y) := by
   intro t ht
   rw [smul_sub, hx _ ht, hy _ ht]
@@ -48,55 +38,53 @@ lemma diff {g : GA} (e : evG q g = 1) (d : ∀ r, (evG r g).det = 1)
     (hx : Inert q x) : g • x - x ∈ Alt q M :=
   AddSubgroup.subset_closure ⟨g, e, d, x, hx, rfl⟩
 
-lemma induction {P : M → Prop} (mem : x ∈ Alt q M)
-    (diff : ∀ (g : GA), evG q g = 1 → (∀ r, (evG r g).det = 1) →
-      ∀ x, Inert q x → P (g • x - x))
-    (zero : P 0) (add : ∀ x y, P x → P y → P (x+y)) (neg : ∀ x, P x → P (-x)) :
-    P x := by
-  refine AddSubgroup.closure_induction (p := fun x _ => P x) ?_ zero
-    (fun x y _ _ => add x y) (fun x _ => neg x) mem
-  rintro _ ⟨_, e, d, _, hx, rfl⟩
-  exact diff _ e d _ hx
+/-- To contain `Alt`, a subgroup need only contain the generating differences. -/
+lemma le (H : AddSubgroup M)
+    (gen : ∀ (g : GA), evG q g = 1 → (∀ r, (evG r g).det = 1) →
+      ∀ x, Inert q x → g • x - x ∈ H) :
+    Alt q M ≤ H := by
+  apply (AddSubgroup.closure_le _).mpr
+  rintro _ ⟨g, e, d, x, hx, rfl⟩
+  exact gen g e d x hx
 
 lemma map {F : Type*} [FunLike F M N] [AddMonoidHomClass F M N]
     (mem : x ∈ Alt q M) (f : F)
     (a : ∀ (g : GA) x, f (g • x) = g • f x)
     (b : ∀ (s : GQ) x, f (s • x) = s • f x) :
     f x ∈ Alt q N := by
-  refine induction (P := fun z => f z ∈ _) mem ?_ ?_ ?_ ?_
-  · intro g e d _ hx
-    rw [map_sub, a]
-    exact diff e d (by intro _ ht; rw [← b, hx _ ht])
-  · simp
-  · intro _ _; rw [map_add]; exact (Alt q N).add_mem
-  · intro _; rw [map_neg]; exact (Alt q N).neg_mem
+  refine le ((Alt q N).comap (f : M →+ N)) ?_ mem
+  intro g e d y hy
+  change f (g • y - y) ∈ Alt q N
+  rw [map_sub, a]
+  apply diff e d
+  intro t ht
+  rw [← b, hy t ht]
 
 variable [SMulCommClass GA GQ M]
 
-lemma inert (mem : x ∈ Alt q M) : Inert q x :=
-  induction mem
-    (fun _ _ _ _ hx => (hx.shift _).sub hx)
-    Inert.zero (fun _ _ => Inert.add) (fun _ => Inert.neg)
+lemma inert (mem : x ∈ Alt q M) : Inert q x := by
+  intro t ht
+  let σ := DistribSMul.toAddMonoidHom M (loc q t)
+  refine le (σ.eqLocus (AddMonoidHom.id M)) ?_ mem
+  intro g _ _ y hy
+  exact ((hy.shift g).sub hy) t ht
 
 lemma shift (mem : x ∈ Alt q M) (g : GA) : g • x ∈ Alt q M := by
-  refine induction (P := fun z => g • z ∈ _) mem ?_ ?_ ?_ ?_
-  · intro k e d x hx
-    have s := diff (g := g * k * g⁻¹) (by simp [e]) (by intro; simp [d]) (hx.shift g)
-    rw [← mul_smul, inv_mul_cancel_right, mul_smul] at s
-    rwa [smul_sub]
-  · simp
-  · intro _ _; rw [smul_add]; exact (Alt q M).add_mem
-  · intro _; rw [smul_neg]; exact (Alt q M).neg_mem
+  refine le ((Alt q M).comap (DistribSMul.toAddMonoidHom M g)) ?_ mem
+  intro k e d y hy
+  change g • (k • y - y) ∈ Alt q M
+  have det (r) : (evG r (g * k * g⁻¹)).det = 1 := by simp [d]
+  have h := diff (g := g * k * g⁻¹) (by simp [e]) det (hy.shift g)
+  rw [← mul_smul, inv_mul_cancel_right, mul_smul] at h
+  rwa [smul_sub]
 
 lemma localGal (mem : x ∈ Alt q M) (u : GLoc q) :
     loc q u • x ∈ Alt q M := by
-  refine induction (P := fun z => loc q u • z ∈ _) mem ?_ ?_ ?_ ?_
-  · intro k e d x hx
-    rw [smul_sub, ← smul_comm k]
-    exact diff e d (hx.localGal u)
-  · simp
-  · intro _ _; rw [smul_add]; exact (Alt q M).add_mem
-  · intro _; rw [smul_neg]; exact (Alt q M).neg_mem
+  refine le ((Alt q M).comap (DistribSMul.toAddMonoidHom M (loc q u))) ?_ mem
+  intro k e d y hy
+  change loc q u • (k • y - y) ∈ Alt q M
+  rw [smul_sub, ← smul_comm k]
+  exact diff e d (hy.localGal u)
 
 end Alt
 
