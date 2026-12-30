@@ -106,6 +106,7 @@ lemma factor {k} (hk : R.Fits k) {r} (hr : R.strip.Free r) :
     simp_rw [right]
     exact vary_scalar_one ..
 
+omit [Fintype S] [DecidableEq S] in
 /-- Archimedean entry bound for rails of controlled gap. -/
 lemma encode_bound {w : ℝ} (hw : 0 ≤ w) (hgap : ∀ s, |(R.gap s : ℝ)| ≤ m * Real.exp w) (s t) :
     |(R.encode s t : ℝ)| ≤ Real.exp (2*m*(2+w)) := by
