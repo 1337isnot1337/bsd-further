@@ -195,9 +195,9 @@ lemma fineInterval_bounds {ε : ℝ} (he : 0 < ε) (x y : ℝ) :
     let b := fineInterval ε x y
     y - ε ≤ b.1 ∧ b.1 ≤ b.2 ∧ b.2 ≤ y + ε := by
   by_cases h : x ≤ y ∧ y ≤ x + ε
-  · simp only [fineInterval, if_pos h]
+  · simp only [fineInterval, ite_eq_left h]
     exact ⟨sub_le_iff_le_add.mpr h.2, le_add_of_nonneg_right he.le, add_le_add h.1 le_rfl⟩
-  · simp only [fineInterval, if_neg h]
+  · simp only [fineInterval, ite_eq_right h]
     exact ⟨sub_le_self _ he.le, le_rfl, le_add_of_nonneg_right he.le⟩
 
 /-- A nonzero bin on the fenced input contains the clipped label. -/
@@ -207,8 +207,8 @@ lemma Row.Fence.box {c : r.Row K Ω axis} {w : Watch K Ω} {X}
     w.R.box c.l b.1 b.2 (p.e (w.e (c.x j))) =
       w.R.box c.l x (x + r.eta) (p.e (w.e (c.x j))) := by
   by_cases hit : x ≤ clip j x (c.s j) ∧ clip j x (c.s j) ≤ x + r.eta
-  · simp only [fineInterval, if_pos hit]
-  simp only [fineInterval, if_neg hit]
+  · simp only [fineInterval, ite_eq_left hit]
+  simp only [fineInterval, ite_eq_right hit]
   rw [box_def, sub_self]
   symm
   by_contra ne
