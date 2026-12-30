@@ -57,6 +57,11 @@ lemma θ_ge (t i) : t ≤ q.θ t i := by
   · exact le_rfl
   · exact le_add_of_nonneg_left (mul_nonneg q.k_nn q.c_pos.le)
 
+lemma θ_add (t h i) : q.θ (t + h) i = q.θ t i + h := by
+  cases i
+  · rfl
+  · exact (add_assoc _ _ _).symm
+
 /-- Fixing t and v, this card identifies the labels at velocity v. -/
 def slice (t v : ℝ) : Card := ⟨
   (fun
@@ -97,8 +102,9 @@ lemma tick_bound (t u i v) {z} (hz : |z| ≤ 1) :
       rw [add_sub_add_left_eq_sub]
       exact clip_sub_left_le ..
   · apply (soft_sub_left ..).trans
-    have h : q.θ t i - q.θ u i = t-u := by cases i <;> simp [θ]
-    rw [h]
+    have shift := q.θ_add u (t - u) i
+    rw [add_comm u, sub_add_cancel] at shift
+    rw [shift, add_sub_cancel_left]
 
 def lip := q.k + 6
 
@@ -180,35 +186,26 @@ lemma strand_sorted {s} (hs : IsSign s) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) 
 
 def leg (k r t v h : ℝ) {s} (hs : IsSign s) := (q.strand k r t v).kick s t h (q.direction hs t v)
 
-lemma leg_slope {t} (ht : 0 ≤ t) (v i) :
-    ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ k r,
-      ((q.leg k r t v h (Or.inl rfl)).m i + (q.leg k r t v h (Or.inr rfl)).m i)/2 =
-        (q.strand k r (t+h) v).m i := by
-  filter_upwards [aim_tick (ht.trans (q.θ_ge t i)) (q.η*v)] with h e k r
-  simp only [leg, Card.m_kick, direction, strand, slice, Card.lift]
-  rw [show q.θ (t+h) i = q.θ t i + h by cases i <;> simp [θ, add_assoc], e]
-  ring
-
-lemma leg_b {t} (ht : 0 ≤ t) (v) :
-    ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ k r i,
-      ((q.leg k r t v h (Or.inl rfl)).b i + (q.leg k r t v h (Or.inr rfl)).b i)/2 =
-        (q.strand k r (t+h) v).b i := by
-  filter_upwards [aim_tick ht v] with h e k r i
-  unfold soft at e
-  cases i <;> simp only [leg, Card.b_kick, Dir.b, direction, strand, slice, Card.lift]
-  · linear_combination -e
-  · linear_combination e
-
-/-- The key midpoint computation on strands. -/
+/-- Averaging the two kicks advances the strand by h. The pulse terms cancel,
+and the offset and slope follow the same soft threshold update. -/
 lemma tick {t} (ht : 0 ≤ t) (v) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ k r,
       halfSum ((q.leg k r t v h (Or.inl rfl)).stripe k)
         ((q.leg k r t v h (Or.inr rfl)).stripe k) =
       q.line k r (t+h) v := by
-  filter_upwards [eventually_all.mpr (q.leg_slope ht v), q.leg_b ht v] with h slopes offsets k r
+  have slope (i) := aim_tick (ht.trans (q.θ_ge t i)) (q.η * v)
+  filter_upwards [aim_tick ht v, eventually_all.mpr slope] with h offset slopes k r
   funext i w z
-  simp only [halfSum, Card.stripe, line]
-  linear_combination offsets k r i + z * slopes i k r
+  simp only [halfSum, Card.stripe, leg, Card.b_kick, Card.m_kick, direction,
+    line, strand, Card.lift, slice]
+  rw [q.θ_add, slopes i]
+  -- The clipped velocity enters the two offsets with opposite signs.
+  unfold soft at offset
+  cases i
+  · simp only [Dir.b]
+    linear_combination -offset
+  · simp only [Dir.b]
+    linear_combination offset
 
 end Round
 end OAI.NumberTheory.RankCircuits.Sticky
