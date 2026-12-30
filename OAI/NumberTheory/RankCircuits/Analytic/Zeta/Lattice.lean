@@ -100,12 +100,15 @@ lemma qf_lat (J : FI K) (y : Y K) (x) :
 lemma lat_star_inj (J : FI K) (y : Y K) :
     Function.Injective (fun i σ ↦ lat J y i (star σ)) := by
   intro a b h
-  obtain ⟨T⟩ := lat_tile J y
-  obtain ⟨g,hg⟩ := (T.partitions 0).exists
-  have e : lat J y a = lat J y b := funext fun σ ↦ by simpa using congrFun h (star σ)
-  refine (T.partitions (0 - lat J y g + lat J y a)).unique ?_ ?_
-  · rwa [add_sub_cancel_right]
-  · rwa [e, add_sub_cancel_right]
+  -- One embedding and its conjugate recover both real coordinates.
+  obtain ⟨σ⟩ := (inferInstance : Nonempty (Arch K))
+  have he (τ : Arch K) : hart τ a.val = hart τ b.val := by
+    apply mul_left_cancel₀ (exp_pos (y (.mk τ))).ne'
+    simpa only [star_star, lat_apply] using congrFun h (star τ)
+  apply Subtype.ext
+  apply σ.injective
+  rw [← sub_eq_zero, ← map_sub, ← norm_eq_zero, ← sq_eq_zero_iff, norm_sq_hart]
+  simp [he]
 
 lemma pairing (J : FI K) (y : Y K) (i : Node (dual J)) (g : Node J) :
     ∃ n : ℤ, (fun σ ↦ lat (dual J) (-y) i (star σ)) ⬝ᵥ lat J y g = n := by
