@@ -15,23 +15,27 @@ variable (K : Type) [Field K] (n : ℕ)
 def switch (k : ℕ) : Matrix (Fin n) (Fin n) K :=
   Matrix.of fun i j => if i.val = j.val + k then 1 else 0
 
+/-- Right multiplication reads the column at offset `k`, or zero past the last column. -/
+private theorem mul_switch_apply [Fintype (Fin n)] (A : Matrix (Fin n) (Fin n) K)
+    (k : ℕ) (i j : Fin n) :
+    (A * switch K n k) i j = if h : j.val + k < n then A i ⟨_, h⟩ else 0 := by
+  rw [mul_apply]
+  split
+  next h =>
+    have entry (a : Fin n) : a.val = j.val + k ↔ a = ⟨_, h⟩ := by
+      rw [Fin.ext_iff]
+    simp [switch, entry, mul_ite]
+  · have outside (a : Fin n) : a.val ≠ j.val + k := by omega
+    simp [switch, outside]
+
 theorem switch_mul [Fintype (Fin n)] (k l : ℕ)
     : switch K n k * switch K n l = switch K n (l + k) := by
   ext i j
-  simp only [mul_apply, switch, of_apply]
+  rw [mul_switch_apply]
   split
-  next e =>
-    let a : Fin n := ⟨j.val + l, by omega⟩
-    rw [Finset.sum_eq_single a]
-    · simp [e, a, Nat.add_assoc]
-    · intro b _ h
-      have : b.val ≠ j.val + l := fun q => h (Fin.ext q)
-      simp [this]
-    · simp
-  · apply Finset.sum_eq_zero
-    intro a _
-    split_ifs <;> simp
-    omega
+  · simp [switch, Nat.add_assoc]
+  · have outside : i.val ≠ j.val + (l + k) := by omega
+    simp [switch, outside]
 
 theorem switch_pow [Fintype (Fin n)] [DecidableEq (Fin n)] (k : ℕ)
     : (switch K n 1) ^ k = switch K n k := by
@@ -44,12 +48,8 @@ theorem switch_vanish : switch K n n = 0 := by ext; simp [switch]; omega
 theorem switch_reverse
     [Fintype (Fin n)] [DecidableEq (Fin n)] (k : ℕ) (i j : Fin n) (h : j.val + k < n)
     : ((switch K n k)ᵀ * switch K n k) i j = (1 : Matrix (Fin n) (Fin n) K) i j := by
-  simp only [mul_apply, switch, transpose_apply, of_apply]
-  rw [Finset.sum_eq_single ⟨_, h⟩]
-  · simp [one_apply, Fin.ext_iff, eq_comm]
-  · intro a _ e
-    simp [show a.val ≠ j.val + k from fun q => e (Fin.ext q)]
-  · simp
+  rw [mul_switch_apply, dite_eq_left h]
+  simp [switch, one_apply, Fin.ext_iff, eq_comm]
 
 variable [NumberField K]
 
@@ -64,15 +64,12 @@ private theorem guarded
     · exact isIntegral_one
     · exact isIntegral_zero
   refine rowHt_le.mpr ⟨le_rfl, fun σ i => ?_⟩
-  simp only [Real.exp_zero]
-  by_cases h : ∃ j, p i j
-  · obtain ⟨j, h⟩ := h
-    rw [Finset.sum_eq_single j]
-    · simp [r, h]
-    · intro l _ e
-      simp [r, show ¬ p i l from fun g => e (u i l j g h)]
-    · simp
-  · push Not at h; simp [r, h]
+  -- The row sum counts the columns where the entry is one.
+  have count : (Finset.univ.filter (p i)).card ≤ 1 := by
+    apply Finset.card_le_one_iff.mpr
+    intro j l hj hl
+    exact u i j l (Finset.mem_filter.mp hj).2 (Finset.mem_filter.mp hl).2
+  simpa [r, apply_ite] using count
 
 theorem switch_ok (k : ℕ) : Integral (switch K n k) ∧ rowHt (switch K n k) ≤ 0 :=
   guarded K n _ (fun i j => i.val = j.val + k) (by intros; omega) (by intros; simp [switch])
