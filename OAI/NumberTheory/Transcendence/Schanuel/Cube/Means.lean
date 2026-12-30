@@ -60,7 +60,7 @@ lemma jensen [Space X] (hs : s.Nonempty) (hδ : 0 < δ) {Y : Ω → ι → X} {c
     refine ⟨0, ?_⟩
     rintro _ ⟨z, rfl⟩
     exact add_nonneg (mul_nonneg hδ.le (nn z)) (sum_nonneg fun _ _ => sq_nonneg _)
-  letI : Nonempty (ι → X) := ⟨c⟩
+  let : Nonempty (ι → X) := ⟨c⟩
   -- Average the chord inequality. The marginal means give a lower bound
   -- for the quadratic correction V z that is independent of z.
   have upper : iInf G ≤ δ * (𝔼 k ∈ s, F (Y k)) + V c - (V c - Fintype.card ι * δ ^ 2) := by
