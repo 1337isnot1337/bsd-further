@@ -1,5 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Algebra.Order.Rearrangement
+import Mathlib.Logic.Equiv.Fintype
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Route
 
 @[expose] public section
@@ -55,53 +57,75 @@ theorem lane_eq {i : r.Node} (h : r.Mark i) (j : Fin n) : r.x i j ↔ lane h = j
   · rintro rfl
     apply lane_mem
 
-def base (l : ℕ) : ℤ := 2 * ((l : ℤ) ^ 2 + 1)
-
+open Finset Equiv.Perm in
 /--
-Add a nonnegative column potential to twice the cost. Every displaced
-row pays strictly more, and injectivity bounds the total potential.
+An injection on a prefix minimizes the weighted column sum at the identity
+if the weights on the moved nodes are positive and strictly decreasing.
+Extend the injection to a permutation and give the extra columns weight zero.
 -/
 private theorem priority_aux
-    (cost : r.Node → Fin l → ℤ)
-    (f : r.Node → Fin l) (inj : Function.Injective f)
-    (wt : r.Node → ℕ) (lin : ∀ i, f i ≠ i → ∀ j, cost i j = base l ^ wt i * j.val)
+    (cost : r.Node → Fin l → ℤ) (f : r.Node → Fin l) (inj : Function.Injective f)
+    (wt : r.Node → ℤ) (lin : ∀ i j, cost i j = wt i * j.val)
+    (pos : ∀ i, f i ≠ i → 0 < wt i)
     (strict : ∀ i j, f i ≠ i → f j ≠ j → i.val < j.val → wt j < wt i)
-    (ne : f ≠ Subtype.val)
-    : ∑ i, cost i i < ∑ i, cost i (f i) := by
-  let w (j : Fin l) : ℤ := if h : ∃ k, r.y j k then base l ^ wt ⟨j, h⟩ else 0
-  have W (i : r.Node) : w i = base l ^ wt i := dite_eq_left i.property
-  have bp : 1 ≤ base l := by unfold base; nlinarith
-  have nn j : 0 ≤ w j := by unfold w; split; exact pow_nonneg (by omega) _; exact le_rfl
-  have total : (∑ i, w (f i)) ≤ ∑ i : r.Node, w i := by
-    rw [r.sum_nodes (fun i => w i) w (fun _ h => dite_eq_right h) (fun _ => rfl)]
-    exact Finset.sum_le_sum_of_injOn f inj.injOn (Finset.subset_univ _)
-      (fun _ _ => le_rfl) (fun j _ _ => nn j)
-  have move (i : r.Node) (hi : f i ≠ i) : 2 * cost i i + w i < 2 * cost i (f i) + w (f i) := by
-    rw [lin i hi, lin i hi, W i]
-    have pos := pow_pos (show 0 < base l by omega) (wt i)
-    rcases lt_or_gt_of_ne hi with h | h
-    · let j : r.Node := ⟨f i, r.closed (r.row_mem i) h.le⟩
-      have hj : f j ≠ j := fun he => hi (congrArg Subtype.val (show j = i from inj he))
-      have bound : base l ^ (wt i + 1) ≤ base l ^ wt j := pow_le_pow_right₀ bp (strict j i hj hi h)
-      rw [pow_succ] at bound
-      rw [show w (f i) = _ from W j]
-      have gap : 2 * (i.val.val : ℤ) + 1 < base l := by
-        unfold base
-        nlinarith [sq_nonneg ((l : ℤ) - 1), show (i.val.val : ℤ) < l by omega]
-      nlinarith [mul_lt_mul_of_pos_left gap pos, mul_nonneg pos.le (Int.natCast_nonneg (f i).val)]
-    · nlinarith [nn (f i), mul_le_mul_of_nonneg_left
-        (show (i.val.val : ℤ) + 1 ≤ (f i).val by omega) pos.le]
-  obtain ⟨i, hi⟩ := Function.ne_iff.mp ne
-  have weak (j : r.Node) : 2 * cost j j + w j ≤ 2 * cost j (f j) + w (f j) := by
-    by_cases e : f j = j
-    · rw [e]
-    exact (move j e).le
-  have h := Finset.sum_lt_sum (fun j _ => weak j) ⟨i, Finset.mem_univ _, move i hi⟩
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h
-  omega
+    (ne : f ≠ Subtype.val) :
+    ∑ i, cost i i < ∑ i, cost i (f i) := by
+  obtain ⟨σ, ext⟩ := Equiv.Perm.exists_extending_pair Subtype.val f Subtype.val_injective inj
+  have moved (i : r.Node) (hi : i.val ∈ σ.support) : f i ≠ i := by
+    rw [← ext i]
+    exact mem_support.mp hi
+  let w (i : Fin l) := if h : ∃ k, r.y i k then wt ⟨i, h⟩ else 0
+  let col (i : Fin l) : ℤ := i.val
+  have decrease {i j : Fin l} (hi : i ∈ σ.support) (hj : j ∈ σ.support) (lt : i < j)
+      (node : ∃ k, r.y i k) : w j < w i := by
+    rw [show w i = wt ⟨i, node⟩ from dite_eq_left node]
+    unfold w
+    split
+    · rename_i other
+      exact strict ⟨i, node⟩ ⟨j, other⟩ (moved _ hi) (moved _ hj) lt
+    · exact pos ⟨i, node⟩ (moved _ hi)
+  have anti : AntivaryOn w col σ.support := by
+    intro i hi j hj lt
+    have ij : i < j := Int.ofNat_lt.mp lt
+    by_cases h : ∃ k, r.y i k
+    · exact (decrease hi hj ij h).le
+    have miss : ¬ ∃ k, r.y j k := fun ⟨k, hk⟩ => h (r.closed hk ij.le)
+    simp [w, h, miss]
+  -- The least moved column and its preimage reverse order under σ.
+  obtain ⟨a, ha⟩ := Function.ne_iff.mp ne
+  have ma : a.val ∈ σ.support := by
+    rw [mem_support, ext]
+    exact ha
+  let i := σ.support.min' ⟨a, ma⟩
+  have hi : i ∈ σ.support := min'_mem _ _
+  have node := r.closed (r.row_mem a) (show i ≤ a.val from min'_le _ _ ma)
+  have hj : σ.symm i ∈ σ.support := apply_mem_support.mp (by simpa using hi)
+  have left : i < σ.symm i :=
+    lt_of_le_of_ne (min'_le _ _ hj) fun e => mem_support.mp hi (by simpa using congrArg σ e)
+  have right : i < σ i :=
+    lt_of_le_of_ne (min'_le _ _ (apply_mem_support.mpr hi)) (mem_support.mp hi).symm
+  have inversion : ¬ AntivaryOn w (col ∘ σ) σ.support := by
+    intro h
+    apply (decrease hi hj left node).not_ge
+    apply h hj hi
+    simp only [Function.comp_apply, Equiv.apply_symm_apply]
+    exact Int.ofNat_lt.mpr right
+  have cmp := (anti.sum_mul_lt_sum_mul_comp_perm_iff (σ := σ)
+    (coe_support_eq_set_support σ).symm.subset).mpr inversion
+  -- Outside the support the difference is zero. Outside the route the weight is zero.
+  rw [← sub_pos, ← sum_sub_distrib] at cmp ⊢
+  refine cmp.trans_eq ((sum_subset (subset_univ σ.support) ?_).trans ?_)
+  · intro j _ hj
+    rw [notMem_support.mp hj, sub_self]
+  symm
+  refine r.sum_nodes _ _ (fun j hj => by simp [w, hj]) ?_
+  intro j
+  simp [lin, w, col, j.property, ext]
 
-def cx (i : Fin l) (j : Fin n) : ℤ := base l ^ j.val * i.val
-def cy (k : Fin m) (i : Fin l) : ℤ := base l ^ (m - k.val) * i.val
+/-- The X lanes decrease along marked nodes and the Y rows increase.
+Both choices give strictly decreasing positive multipliers there. -/
+def cx (i : Fin l) (j : Fin n) : ℤ := (j.val + 1 : ℤ) * i.val
+def cy (k : Fin m) (i : Fin l) : ℤ := (m - (k.val : ℤ)) * i.val
 
 variable (r)
 
@@ -125,20 +149,25 @@ theorem priority
   have x (ne : f ≠ Subtype.val) : ∑ i, r.cx' i i < ∑ i, r.cx' i (f i) := by
     have mark i (ne : f i ≠ i) : r.Mark i := of_not_not fun h => ne (rule i h)
     refine priority_aux _ f inj
-      (fun i => if h : r.Mark i then (lane h).val else 0)
-      (fun i h _ => by rw [cx', dite_eq_left (mark i h), dite_eq_left (mark i h)]; rfl)
+      (fun i => if h : r.Mark i then ((lane h).val + 1 : ℤ) else 0)
+      (fun i j => by simp [cx', cx, dite_mul])
+      (fun i hi => by
+        rw [dite_eq_left (mark i hi)]
+        positivity)
       ?_ ne
     intro i j hi hj lt
     rw [dite_eq_left (mark i hi), dite_eq_left (mark j hj)]
-    exact Fin.val_fin_lt.mpr (lt_of_not_ge fun le =>
-      lt.ne (r.xchain (lane_mem (mark i hi)) (lane_mem (mark j hj)) lt.le le).1)
+    have dec : lane (mark j hj) < lane (mark i hi) := lt_of_not_ge fun le =>
+      lt.ne (r.xchain (lane_mem (mark i hi)) (lane_mem (mark j hj)) lt.le le).1
+    omega
   have y (ne : f ∘ p.symm ≠ Subtype.val)
       : ∑ i, cy (r.row i) i.val < ∑ i, cy (r.row i) ((f ∘ p.symm) i) := by
     refine priority_aux
       (fun i => cy (r.row i))
       _ (inj.comp p.symm.injective)
-      (fun i => m - (r.row i).val)
-      (fun _ _ _ => rfl)
+      (fun i => m - ((r.row i).val : ℤ))
+      (fun _ _ => rfl)
+      (fun i _ => by omega)
       ?_ ne
     intro i j _ _ lt
     have : r.row i < r.row j :=
