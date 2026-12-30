@@ -27,19 +27,18 @@ theorem nullity
     : e f.tgt (f.map U) + e f.src (U ⊓ f.ker) = e f.src U := by
   obtain ⟨V, a, b, wa, wb, h⟩ := w.exists_cover f
   let L := V ⊓ a.comap U
-  have le : L ≤ a.src.full := inf_le_left.trans h.full
-  have A : a.map L = U := by rw [show L = _ from rfl, map_inf_comap, h.surj, inf_eq_right.mpr hu]
-  have B : b.map L = f.map U := (h.map hu).symm
-  have K : a.map (L ⊓ b.ker) = U ⊓ f.ker := by
-    dsimp only [L]
-    rw [inf_right_comm, map_inf_comap, inf_comm U, Arr.ker, ← h.comap]
-    rfl
-  have Z : L ⊓ b.ker ⊓ a.ker = L ⊓ a.ker := by
+  have sub : L ≤ V := inf_le_left
+  have le := sub.trans h.full
+  have image : a.map L = U := by
+    unfold L
+    rw [map_inf_comap, h.surj, inf_eq_right.mpr hu]
+  -- Restricting a from L to L ⊓ b.ker leaves its kernel unchanged.
+  have kernel : L ⊓ b.ker ⊓ a.ker = L ⊓ a.ker := by
     rw [inf_right_comm]
-    exact inf_eq_left.mpr ((inf_le_inf inf_le_left le_rfl).trans h.ker)
-  rw [← K, ← B, ← h.src, ← h.tgt, ← A]
+    exact inf_eq_left.mpr ((inf_le_inf sub le_rfl).trans h.ker)
+  rw [← image, h.map_eq sub, Arr.ker, ← h.map_inf_comap sub, comap_bot, ← h.src, ← h.tgt]
   apply add_right_cancel (b := e a.src (L ⊓ a.ker))
-  rw [wire a wa L le, add_assoc, ← Z, wire a wa _ (inf_le_left.trans le), h.mid,
+  rw [wire a wa L le, add_assoc, ← kernel, wire a wa _ (inf_le_left.trans le), h.mid,
     wire b wb L (h.mid ▸ le)]
 
 end Wires
