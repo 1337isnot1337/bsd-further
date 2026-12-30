@@ -147,34 +147,29 @@ theorem specFn_negExp : p.specFn (fun x => - exp (-x)) = -p.mat⁻¹ := by
   simp only [Pi.zero_apply, zero_sub, flatOp]
   rw [← diagonal_neg, mul_neg, neg_mul]
 
-private theorem trace_cross (A B : Matrix n n ℝ) (g h : GL n ℝ)
-    : (A * B).trace = ((g.val * A * h⁻¹.val) * (h.val * B * g⁻¹.val)).trace := by
-  simp only [mul_assoc, Units.inv_mul_cancel_left]
-  rw [← mul_assoc A, ← mul_assoc, trace_mul_cycle _ _ g⁻¹.val, Units.inv_mul, one_mul]
-
-private theorem cross_coord (g h : GL n ℝ) (v w : n → ℝ) (i j : n)
-    : (g.val * (flatOp g v - flatOp h w) * h⁻¹.val) i j = (v i - w j) * (g.val * h⁻¹.val) i j := by
-  simp only [flatOp, mul_sub, sub_mul, mul_assoc, Units.mul_inv_cancel_left, Units.mul_inv, mul_one]
-  rw [← mul_assoc _ _ (diagonal w), Matrix.sub_apply, diagonal_mul, mul_diagonal]
-  ring
+/-- Compute the trace pairing in two orthogonal frames. -/
+private theorem trace_cross {g h : GL n ℝ} (hg : 1 = flat g 0) (hh : 1 = flat h 0)
+    (A B : Matrix n n ℝ) :
+    (A * B).trace = ∑ i, ∑ j, (g.val * A * h⁻¹.val) i j * (g.val * Bᵀ * h⁻¹.val) i j := by
+  have e : h.val * B * g⁻¹.val = (g.val * Bᵀ * h⁻¹.val)ᵀ := by
+    rw [transpose_mul, transpose_mul, transpose_transpose, ← orth_of_flat hh,
+      transpose_transpose, orth_of_flat hg, mul_assoc]
+  calc
+    _ = ((g.val * A * h⁻¹.val) * (h.val * B * g⁻¹.val)).trace := by
+      rw [← trace_units_conj g (A * B)]
+      simp only [mul_assoc, Units.inv_mul_cancel_left]
+    _ = _ := by
+      rw [e]
+      simp only [trace, diag_apply, Matrix.mul_apply, transpose_apply]
 
 theorem overlap {g h : GL n ℝ} (hg : 1 = flat g 0) (hh : 1 = flat h 0) (a b : n → ℝ) (f k : ℝ → ℝ)
     : (((flat g a).specFn f - (flat h b).specFn f)
         * ((flat g a).specFn k - (flat h b).specFn k)).trace
       = ∑ i, ∑ j, ((f (a i)-f (b j)) * (k (a i)-k (b j))) * (g.val * h⁻¹.val) i j ^ 2 := by
-  let A := (flat g a).specFn k - (flat h b).specFn k
-  have sym : Aᵀ = A := by simp [A, transpose_specFn]
-  have e : h.val * A * g⁻¹.val = (g.val * A * h⁻¹.val)ᵀ := by
-    rw [transpose_mul, transpose_mul, sym, ← orth_of_flat hh, transpose_transpose, orth_of_flat hg,
-      mul_assoc]
-  unfold A at e
-  rw [trace_cross _ _ g h, e]
-  simp only [specFn_flat hg, specFn_flat hh]
-  unfold trace
+  rw [trace_cross hg hh, transpose_sub, transpose_specFn, transpose_specFn]
+  simp only [specFn_flat hg, specFn_flat hh, cross_coord]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [diag_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [transpose_apply, cross_coord, cross_coord]
   ring
 
 omit [DecidableEq n] in

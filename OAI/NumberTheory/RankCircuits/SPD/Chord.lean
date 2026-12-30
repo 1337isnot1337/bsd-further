@@ -66,7 +66,7 @@ theorem exists_flat (p q : SPD n) :
 
 theorem trace_flatOp (g : GL n ℝ) (v : n → ℝ) :
     (flatOp g v).trace = ∑ i, v i := by
-  rw [flatOp, trace_mul_cycle, Units.mul_inv, one_mul, trace_diagonal]
+  rw [flatOp, trace_units_conj', trace_diagonal]
 
 theorem mul_flatOp (g : GL n ℝ) (v w : n → ℝ) :
     flatOp g v * flatOp g w = flatOp g (fun i => v i * w i) := by
@@ -93,26 +93,20 @@ theorem ratio_flat (g : GL n ℝ) (a b : n → ℝ) :
     simp [flat, gl_pull, mul_assoc]
   rw [e, Units.val_mul, Units.val_mul, val_gl, mat_diagE]; rfl
 
+/-- In frames `g` and `h`, each entry of the difference is the corresponding
+change-of-basis entry multiplied by the difference of the two diagonal values. -/
+theorem cross_coord (g h : GL n ℝ) (v w : n → ℝ) (i j : n)
+    : (g.val * (flatOp g v - flatOp h w) * h⁻¹.val) i j = (v i - w j) * (g.val * h⁻¹.val) i j := by
+  simp only [flatOp, mul_sub, sub_mul, mul_assoc, Units.mul_inv_cancel_left, Units.mul_inv, mul_one]
+  rw [← mul_assoc _ _ (diagonal w), Matrix.sub_apply, diagonal_mul, mul_diagonal]
+  ring
+
 private theorem changeBasis_iff (g h : GL n ℝ) (v w : n → ℝ) :
     flatOp g v = flatOp h w ↔ ∀ i j, (g.val * h⁻¹.val) i j ≠ 0 → v i = w j := by
-  let M := g.val * h⁻¹.val
-  have e : flatOp g v = flatOp h w ↔ diagonal v * M = M * diagonal w := by
-    unfold M flatOp
-    constructor
-    · intro e
-      have e' := congr(g.val * $e * h⁻¹.val)
-      simpa only [mul_assoc, Units.mul_inv_cancel_left, Units.mul_inv, mul_one] using e'
-    · intro e
-      have e' := congr(g⁻¹.val * $e * h.val)
-      simpa only [mul_assoc, Units.inv_mul_cancel_left, Units.inv_mul, mul_one] using e'
-  rw [e, ← Matrix.ext_iff]
-  simp only [diagonal_mul, mul_diagonal]
-  refine forall_congr' fun i => forall_congr' fun j => ?_
-  change v i * M i j = M i j * w j ↔ (M i j ≠ 0 → _)
-  by_cases z : M i j = 0
-  · simp [z]
-  · rw [mul_comm, mul_right_inj' z]
-    simp [z]
+  rw [← sub_eq_zero, ← Units.mul_right_inj g, ← Units.mul_left_inj h⁻¹,
+    mul_zero, zero_mul, ← Matrix.ext_iff]
+  simp only [cross_coord, Matrix.zero_apply, mul_eq_zero, sub_eq_zero,
+    Classical.or_iff_not_imp_right]
 
 private theorem flatOp_consistent {g h : GL n ℝ} {a b c d : n → ℝ}
     (hp : flat g a = flat h c) (hq : flat g b = flat h d) (f : ℝ → ℝ) :
