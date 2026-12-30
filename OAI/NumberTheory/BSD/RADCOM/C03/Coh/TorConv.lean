@@ -51,9 +51,7 @@ theorem charge (x : W.TorConv A l X U) :
 
 theorem inf (x : W.TorConv A l X U) (y : W.TorConv A l Y V) :
     W.TorConv A l (fun i => X i ⊓ Y i) (U ⊓ V) := by
-  have b := x.tends.add y.tends
-  rw [add_zero] at b
-  refine of_bound x.tor (inf_le_left.trans x.le) b ?_
+  refine of_bound x.tor (inf_le_left.trans x.le) ((add_zero (0 : ℝ)) ▸ x.tends.add y.tends) ?_
   filter_upwards [x.eventually_le, y.eventually_le] with i u v
   exact ⟨inf_le_left.trans u, x.tor.strict.d1_inf_le u v x.le y.le⟩
 
@@ -85,9 +83,7 @@ theorem map (x : W.TorConv A l X U) {f : W.C.Arr} (t : f.tgt = B) (b : W.Tor B) 
 private theorem d1_mul_right (x : W.TorConv A l X U) (b : ∀ᶠ i in l, Y i ≤ B.full) :
     Tendsto (fun i => W.charge.d1 (X i * Y i) (U * Y i)) l (𝓝 0) := by
   obtain ⟨p, t, a, e⟩ := W.exists_cover B
-  have h := x.tends.mul_const (W.r p.src)
-  rw [zero_mul] at h
-  refine squeeze_zero' ?_ ?_ h
+  refine squeeze_zero' ?_ ?_ (zero_mul (W.r p.src) ▸ x.tends.mul_const (W.r p.src))
   · filter_upwards [x.eventually_le, b] with i u v
     exact (x.tor.mul_right B).strict.d1_nonneg (Cut.mul_le_full u v) (Cut.mul_le_full x.le v)
   · filter_upwards [x.eventually_le, b] with i u v
@@ -102,9 +98,8 @@ theorem mul_const (x : W.TorConv A l X U) (v : V ≤ B.full) :
 theorem const_mul (y : W.TorConv B l Y V) (u : U ≤ A.full) :
     W.TorConv (A * B) l (fun i => U * Y i) (U * V) := by
   obtain ⟨p, t, b, e⟩ := W.exists_cover A
-  have h := y.tends.const_mul (W.r p.src)
-  rw [mul_zero] at h
-  refine of_bound (y.tor.mul_left A) (Cut.mul_le_full u y.le) h ?_
+  refine of_bound (y.tor.mul_left A) (Cut.mul_le_full u y.le)
+    (mul_zero (W.r p.src) ▸ y.tends.const_mul (W.r p.src)) ?_
   filter_upwards [y.eventually_le] with i v
   exact ⟨Cut.mul_le_full u v, W.d1_mul_left ⟨rfl, t⟩ b e v y.le
     ((y.tor.cut v).trans (y.tor.cut y.le).symm) u⟩

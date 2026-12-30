@@ -19,11 +19,11 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Arr Ob
 
-variable (W : Coh) [W.Strict] {A B : W.C.Ob} {r : ℝ}
+variable {W : Coh} [W.Strict] {A B : W.C.Ob}
 
 namespace Line
 
-variable {W} {L : W.C.Ob} (l : W.Line L)
+variable {L : W.C.Ob} (l : W.Line L)
 include l
 
 private theorem eta_mulPlus (A B) :
@@ -89,10 +89,8 @@ private theorem mul_incl_of (u : U ≤ A.full)
 
 theorem mul_incl (u : U ≤ A.full) :
     L.id * A.incl U = (L * A).incl (L.full * U) := by
-  apply l.mul_incl_of u
-  intro _
-  apply l.mul_incl_of (by wt)
-  intro n
+  refine l.mul_incl_of u fun _ => ?_
+  refine l.mul_incl_of (by wt) fun n => ?_
   exact (n (by wt)).elim
 
 theorem mul_sub (u : U ≤ A.full) :

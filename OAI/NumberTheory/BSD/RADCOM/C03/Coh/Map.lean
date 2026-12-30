@@ -29,8 +29,7 @@ theorem reflects_of_full {C D : Sheet} [C.Ab] (F : C.Map D) [F.Total] [F.PP]
   have reflect {X : C.Ob} {U : C.Cut} (u : U ≤ X.full) (e : F.cut U = ⊥) : U = ⊥ := by
     rw [← Ob.full_sub_eq_bot u]
     apply h
-    have m := F.mono_arrT (X.mono_incl U)
-    have eq := m.src_full_eq_bot
+    have eq := (F.mono_arrT (X.mono_incl U)).src_full_eq_bot
     rw [F.src_arr, Ob.src_incl, ← F.cut_imT, Ob.im_incl u] at eq
     exact eq.mpr e
   constructor
@@ -80,7 +79,7 @@ end
 namespace Map
 
 variable {W V : Coh} [W.Strict] [V.Strict] (F : W.Map V)
-variable {A B : W.C.Ob} {U D : W.C.Cut} {f : W.C.Arr} {X Y : W.G.Cut}
+variable {A B : W.C.Ob} {U D : W.C.Cut} {X Y : W.G.Cut}
 
 theorem r (A) : V.r (F.c.ob A) = W.r A := by
   rw [Coh.r, F.eta_ob, F.rk]
@@ -137,15 +136,9 @@ attribute [wt] bundle
 
 theorem saturated_iff (u : U ≤ A.full) :
     V.Saturated (F.c.ob A) (F.c.cut U) ↔ W.Saturated A U := by
-  constructor
-  · intro h
-    refine ⟨u, ?_⟩
-    rw [← F.bundle_iff, F.c.ob_quotT u]
-    exact h.bundle
-  · intro h
-    refine ⟨F.c.cut_le_fullT u, ?_⟩
+  have q : V.Bundle ((F.c.ob A).quot (F.c.cut U)) ↔ W.Bundle (A.quot U) := by
     rw [← F.c.ob_quotT u, F.bundle_iff]
-    exact h.bundle
+  exact ⟨fun h => ⟨u, q.mp h.bundle⟩, fun h => ⟨F.c.cut_le_fullT u, q.mpr h.bundle⟩⟩
 
 @[wt] theorem saturated (h : W.Saturated A U) :
     V.Saturated (F.c.ob A) (F.c.cut U) := (F.saturated_iff h.le).mpr h
@@ -175,8 +168,7 @@ theorem ob_post (h : W.Reg A X) : F.c.ob (W.post A X) = V.post (F.c.ob A) (F.g.c
 @[wt] theorem visible (h : W.Visible A X) : V.Visible (F.c.ob A) (F.g.cut X) := by
   refine ⟨F.host h.toHost, ?_⟩
   have cont := (F.g.lipschitzOn_cut (F.g.dom_all (W.η.ob A))).continuousOn
-  let s := {Y | W.Reg A Y}
-  have c : ContinuousWithinAt F.g.cut s X :=
+  have c : ContinuousWithinAt F.g.cut {Y | W.Reg A Y} X :=
     (cont X h.le).mono (fun _ (u : W.Reg A _) => u.le)
   exact c.mem_closure h.mem_closure (fun _ u => F.reg u)
 
