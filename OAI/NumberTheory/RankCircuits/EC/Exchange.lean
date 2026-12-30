@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Read
+import OAI.NumberTheory.RankCircuits.EC.Sampling
 
 /-!
 # ψ exchange at a clean place
@@ -84,30 +85,23 @@ lemma psi (hx : pr x ∈ J.full) (hy : pr y ∈ J.full) :
   rw [E.v_psi,E.logN_level w (J.full.add_mem hy hx)]
   cash only [c.slack]
 
+omit [Mist.Ultra w.v] in
 private lemma escape (X Y : Pt) :
     ∃ r, pr r ∈ J.full ∧ E.rho w (pr r + X) = 1 ∧ E.rho w (pr r + Y) = 1 := by
-  -- at most one forbidden point each
-  have select (P) : ∃ s : Grid J.fullN, ∀ t : Grid J.fullN, t ≠ s → E.rho w (t.val + P) = 1 := by
-    by_cases h : ∀ t : Grid J.fullN, E.rho w (t.val + P) = 1
-    · exact ⟨0,fun _ _ ↦ h _⟩
-    push Not at h
-    obtain ⟨s,hs⟩ := h
-    refine ⟨s,fun t ne ↦ ?_⟩
-    have sep := c.sep_grid ((grid _).sub_mem t.prop s.prop) (sub_ne_zero.mpr
-      (fun e ↦ ne (Subtype.ext e)))
-    rw [show t.val + P = t.val - s.val + (s.val + P) by abel]
-    cash only [hs,sep]
-  obtain ⟨s,hs⟩ := select X
-  obtain ⟨t,ht⟩ := select Y
-  classical
-
-  obtain ⟨r,_,hr⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := {s,t}) (t := Finset.univ) (by
-    refine lt_of_le_of_lt (Finset.card_insert_le ..) ?_
-    rw [Finset.card_singleton,Finset.card_univ,Grid.card]
-    exact lt_of_lt_of_le (by decide : 1+1 < 100^2) (Nat.pow_le_pow_left (J.d_large.trans J.d_le_full) _))
-  simp only [Finset.mem_insert,Finset.mem_singleton,not_or] at hr
-  exact ⟨r.up,E.grid_level _ r.up_mem,by rw [r.pr_up];exact hs r hr.1,
-    by rw [r.pr_up];exact ht r hr.2⟩
+  -- Each of -X and -Y can exclude at most one point of the separated grid.
+  let shift (b : Bool) := if b then X else Y
+  have size : Fintype.card Bool < Fintype.card (Grid J.fullN) := by
+    rw [Fintype.card_bool, Grid.card]
+    exact lt_of_lt_of_le (by decide : 2 < 100 ^ 2)
+      (Nat.pow_le_pow_left (J.d_large.trans J.d_le_full) _)
+  have sep (i j : Grid J.fullN) (ne : i ≠ j) : 1 ≤ E.rho w (i.val - j.val) * 1 := by
+    rw [mul_one, c.sep_grid ((grid _).sub_mem i.prop j.prop) (sub_ne_zero.mpr (mt Subtype.ext ne))]
+  obtain ⟨r, hr⟩ := E.avoidance w (fun i : Grid J.fullN => i.val) le_rfl sep
+    (fun b => -shift b) size
+  have unit (b) : E.rho w (pr r.up + shift b) = 1 := by
+    rw [Grid.pr_up, ← sub_neg_eq_add]
+    cash only [c.slack, hr b]
+  exact ⟨r.up, E.grid_level _ r.up_mem, unit true, unit false⟩
 
 lemma exchange {x' y'} (hx : pr x ∈ J.full) (hx' : pr x' ∈ J.full)
     (hy : pr y ∈ J.full) (hy' : pr y' ∈ J.full)
