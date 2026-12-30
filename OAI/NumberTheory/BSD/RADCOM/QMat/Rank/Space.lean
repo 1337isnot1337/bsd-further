@@ -93,6 +93,28 @@ theorem rowLE_rowProj : A.RowLE B.rowProj ↔ A.RowLE B := by
 theorem rowProj_rowLE : A.rowProj.RowLE B ↔ A.RowLE B :=
   ⟨fun h => (show A.RowLE A.rowProj by simp).trans h, fun h => h.mul_left A.pinv⟩
 
+theorem isRowProj_rowProj (A : QMat ι κ) : A.IsRowProj A.rowProj :=
+  ⟨mul_rowLE A.pinv A, adj_rowProj A, mul_rowProj A⟩
+
+/-- Two self-adjoint projectors onto the same rows fix each other. -/
+theorem IsRowProj.unique {p q : QMat κ κ} (hp : A.IsRowProj p) (hq : A.IsRowProj q) :
+    p = q := by
+  calc
+    p = p * q := (hq.mul_eq hp.1).symm
+    _ = q := by rw [← adj_eq_iff, adj_mul, hp.2.1, hq.2.1, hp.mul_eq hq.1]
+
+/-- Removing the component in a contained row space subtracts its projector. -/
+theorem RowLE.residual_proj (h : B.RowLE A) :
+    (A - A * B.rowProj).rowProj = A.rowProj - B.rowProj := by
+  apply (isRowProj_rowProj _).unique
+  apply (isRowProj_add_iff (adj_rowProj B) (rowProj_mul_self B) (rowProj_rowLE.mpr h)).mp
+  rw [sub_add_cancel]
+  exact isRowProj_rowProj A
+
+theorem RowLE.rowProj_sub_rowProj (h : B.RowLE A) :
+    (A.rowProj - B.rowProj).rowProj = A.rowProj - B.rowProj := by
+  rw [← h.residual_proj, rowProj_rowProj]
+
 theorem RowLE.proj_mul_proj (h : A.RowLE B) : A.rowProj * B.rowProj = A.rowProj :=
   (rowProj_rowLE.mpr h).mul_rowProj
 
