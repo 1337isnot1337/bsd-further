@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Process
 
-/-! Translation of Gaussian space via tilting and large-deviation inequalities. -/
+/-! Translation of Gaussian space via tilting and bounds for translated events. -/
 
 @[expose] public section
 noncomputable section
@@ -96,41 +96,6 @@ lemma lower {B : Set (Sample ι)} {u : ℝ} (h : MeasurableSet A)
       ext
       simp [shift]
     exact e ▸ inc _ hw
-
-lemma chernoff {u : ℝ} (high : ∀ ω ∈ A, S.c X X / 2 - X ω ≤ u) :
-    S.P.real A ≤ exp u := by
-  -- Enlarge A to the measurable threshold event, then bound its pullback by the whole space.
-  let E := {ω | S.c X X / 2 - X ω ≤ u}
-  have hE : MeasurableSet E := measurableSet_le (by fun_prop) measurable_const
-  have inc : A ⊆ E := fun ω => high ω
-  refine (measureReal_mono inc).trans ?_
-  simpa only [probReal_univ, mul_one] using
-    S.upper X (B := univ) (u := u) hE (fun _ h => h) (fun ω _ => mem_univ ω)
-
-lemma chernoff_at {a v : ℝ} (a0 : 0 ≤ a) (v0 : 0 < v)
-    (var : S.c X X ≤ v) (high : ∀ ω ∈ A, a ≤ X ω) :
-    S.P.real A ≤ exp (-a ^ 2 / (2 * v)) := by
-  -- Use the scale a / v that minimizes v * r² / 2 - r * a.
-  apply S.chernoff ((a / v) • X)
-  intro ω hω
-  rw [c_smul_left, c_smul_right, RV.smul_eval]
-  calc
-    _ ≤ a / v * (a / v * v) / 2 - a / v * a := by
-      rel [var, high ω hω]
-    _ = -a ^ 2 / (2 * v) := by
-      field_simp
-      ring
-
-lemma chernoff_abs {a v : ℝ} (a0 : 0 ≤ a) (v0 : 0 < v)
-    (var : S.c X X ≤ v) (high : ∀ ω ∈ A, a ≤ |X ω|) :
-    S.P.real A ≤ 2 * exp (-a ^ 2 / (2 * v)) := by
-  rw [two_mul]
-  have h : A ⊆ {ω | a ≤ X ω} ∪ {ω | a ≤ (-X) ω} :=
-    fun ω hw => le_sup_iff.mp (high ω hw)
-  refine (measureReal_mono h).trans ((measureReal_union_le ..).trans ?_)
-  exact add_le_add
-    (S.chernoff_at X a0 v0 var (fun _ h => h))
-    (S.chernoff_at (-X) a0 v0 (by simpa) (fun _ h => h))
 
 end Model
 end OAI.NumberTheory.HeckeWeil.M.Gauss
