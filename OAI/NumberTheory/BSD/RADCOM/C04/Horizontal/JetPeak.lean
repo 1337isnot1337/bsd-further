@@ -301,23 +301,29 @@ open OAI.NumberTheory.RankCircuits.EC C14.Beacon Sheet Arr Coh Real
 
 variable (E : Curve)
 
-private def pair : Pt →+ C14.Beacon.Tor where
-  toFun x i := if i = 0 then (Pt.coord x).1 else (Pt.coord x).2
-  map_zero' := by ext i; simp
-  map_add' x y := by ext i; simp; split <;> rfl
+/-- Read the two coordinates of a complex point in Beacon order. -/
+@[expose] public def pair : Pt →+ C14.Beacon.Tor :=
+  (Pt.coord.trans (TorusGrid.two UnitAddCircle).symm).toAddMonoidHom
 
-private lemma pair_inj : Function.Injective pair := by
-  intro x y h
-  refine Pt.coord.injective (Prod.ext ?_ ?_)
-  · simpa [pair] using congrFun h 0
-  · simpa [pair] using congrFun h 1
+/-- The two parametrizations agree on each pair of residues. -/
+public lemma pair_grid_pair {N : ℕ} [NeZero N] (y : Dig N) :
+    pair (RankCircuits.EC.Grid.pair (TorusGrid.two (ZMod N) y)) = torMk y := by
+  apply (TorusGrid.two UnitAddCircle).injective
+  rfl
 
-private lemma pair_dist (x y : Pt) : dist (pair x) (pair y) ≤ dist x y := by
-  refine (dist_pi_le_iff dist_nonneg).mpr (fun i => ?_)
-  change dist (if _ then _ else _) (if _ then _ else _) ≤ max _ _
-  split
-  · exact le_max_left ..
-  · exact le_max_right ..
+public lemma pair_dist (x y : Pt) : dist (pair x) (pair y) = dist x y := by
+  apply le_antisymm
+  · refine (dist_pi_le_iff dist_nonneg).mpr fun i => ?_
+    fin_cases i
+    · exact le_max_left _ _
+    · exact le_max_right _ _
+  · exact max_le (dist_le_pi_dist (pair x) (pair y) 0) (dist_le_pi_dist (pair x) (pair y) 1)
+
+public lemma pair_isometry : Isometry pair :=
+  Isometry.of_dist_eq pair_dist
+
+private lemma pair_inj : Function.Injective pair :=
+  pair_isometry.injective
 
 private def chart (D : ℕ) [NeZero D] (σ : Emb KB none) : Chart (E.grid D) D :=
   chartOf ((pair.comp (E.arch σ)).comp (E.grid D).subtype)
@@ -379,7 +385,7 @@ private lemma shines (p : Prism E w R W σs x t f) (hw : 1 ≤ w)
     refine ⟨_, inferInstance, p.blocks,
       (fun g j => dist (E.arch (σs j.1) g.val) (x j.2) < 2 * (R / √w)), ?_, ?_⟩
     · intro g h j hg hh
-      refine (pair_dist _ _).trans ((dist_triangle_right _ _ (x j.2)).trans
+      refine (pair_dist _ _).le.trans ((dist_triangle_right _ _ (x j.2)).trans
         ((add_le_add hg.le hh.le).trans ?_))
       rw [← add_mul, ← mul_div_assoc, show (2:ℝ)+2 = 4 from by norm_num]
       exact div_le_div_of_nonneg_right hr (sqrt_nonneg w)

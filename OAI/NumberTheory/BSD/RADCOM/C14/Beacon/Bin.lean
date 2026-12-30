@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.TorusGrid
 public import Mathlib.Analysis.Normed.Group.AddCircle
 public import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.GroupTheory.Complement
@@ -115,10 +116,11 @@ abbrev Dig (N : ℕ) := Fin 2 → ZMod N
 @[simp] lemma card_dig (N : ℕ) [NeZero N] : Nat.card (Dig N) = N^2 := by
   simp [Dig, Nat.card_eq_fintype_card, ZMod.card]
 
-def torMk {N : ℕ} [NeZero N] : Dig N →+ Tor where
-  toFun y i := ZMod.toAddCircle (y i)
-  map_zero' := funext fun _ => map_zero _
-  map_add' x y := funext fun i => map_add _ (x i) (y i)
+def torMk {N : ℕ} [NeZero N] : Dig N →+ Tor :=
+  (TorusGrid.K Tor N).subtype.comp (TorusGrid.coords (Fin 2) N).toAddMonoidHom
+
+lemma torMk_eq_coords {N : ℕ} [NeZero N] (y : Dig N) :
+    torMk y = (TorusGrid.coords (Fin 2) N y).val := rfl
 
 def bin (H : ℕ) (x : Tor) : Dig H := fun i => Bin.idx H (x i)
 
@@ -159,24 +161,16 @@ variable {N : ℕ}
 
 lemma dig_kill (y : Dig N) : N • y = 0 := by ext; simp [nsmul_eq_mul]
 
-lemma torMk_injective [NeZero N] : Function.Injective (torMk (N := N)) := fun _ _ h =>
-  funext fun i => ZMod.toAddCircle_injective _ (congrFun h i)
+lemma torMk_injective [NeZero N] : Function.Injective (torMk (N := N)) :=
+  Subtype.val_injective.comp (TorusGrid.coords (Fin 2) N).injective
 
-lemma torMk_kill [NeZero N] (y : Dig N) : N • torMk y = 0 := by
-  rw [← map_nsmul, dig_kill, map_zero]
+lemma torMk_kill [NeZero N] (y : Dig N) : N • torMk y = 0 :=
+  (TorusGrid.coords (Fin 2) N y).property
 
 lemma exists_torMk [NeZero N] (x : Tor) (h : N • x = 0) :
     ∃ y : Dig N, torMk y = x := by
-  have (i : Fin 2) : ∃ y : ZMod N, ZMod.toAddCircle y = x i := by
-    have hi : N • x i = 0 := congrFun h i
-    obtain ⟨r, hr⟩ := QuotientAddGroup.mk_surjective (x i)
-    rw [← hr, ← coe_nsmul] at hi
-    obtain ⟨k, hk⟩ := (coe_eq_zero_iff _).mp hi
-    rw [zsmul_one, nsmul_eq_mul] at hk
-    refine ⟨k, ?_⟩
-    rw [ZMod.toAddCircle_intCast, ← hr, hk, mul_div_cancel_left₀ _ (NeZero.ne _)]
-  choose y hy using this
-  exact ⟨y, funext hy⟩
+  obtain ⟨y, hy⟩ := (TorusGrid.coords (Fin 2) N).surjective ⟨x, h⟩
+  exact ⟨y, congrArg Subtype.val hy⟩
 
 variable {G A B : Type} [AddCommGroup G] [AddCommGroup A] [AddCommGroup B] {D : ℕ}
 
@@ -199,9 +193,8 @@ def top (h : ∀ g : G, N • g = 0) : Grid G N G := ⟨.id _, fun _ _ => id, h,
 lemma kill_self (p : Grid G N A) (a : A) : N • a = 0 :=
   p.inj (by rw [map_nsmul, p.kill, map_zero])
 
-lemma enlarge (h : N ∣ D) {g : G} (hg : N • g = 0) : D • g = 0 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [Nat.mul_comm, mul_smul, hg, smul_zero]
+lemma enlarge (h : N ∣ D) {g : G} (hg : N • g = 0) : D • g = 0 :=
+  TorusGrid.enlarge h hg
 
 lemma lift_exists (p : Grid G D B) (f : A →+ G) (hf : ∀ a, D • f a = 0) :
     ∃ g : A →+ B, ∀ a, p.val (g a) = f a := by

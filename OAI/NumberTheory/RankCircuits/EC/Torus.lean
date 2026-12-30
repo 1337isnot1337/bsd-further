@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.TorusGrid
 public import Mathlib.Analysis.Normed.Group.AddCircle
 
 /-!
@@ -149,7 +150,7 @@ lemma isQuotientMap_pr : Topology.IsQuotientMap pr :=
 instance : DivisibleBy Pt ℕ := AddGroup.divisibleByNatOfDivisibleByInt Pt
 
 /-- n-torsion grid. -/
-def grid (n : ℕ) : AddSubgroup Pt := (nsmulAddMonoidHom n).ker
+def grid (n : ℕ) : AddSubgroup Pt := TorusGrid.K Pt n
 
 /-- n-torsion grid. -/
 abbrev Grid (n : ℕ) := ↥(grid n)
@@ -158,10 +159,8 @@ variable {n m : ℕ}
 
 lemma mem_grid {x : Pt} : x ∈ grid n ↔ n • x = 0 := Iff.rfl
 
-lemma grid_mono (h : n ∣ m) : grid n ≤ grid m := by
-  obtain ⟨k, rfl⟩ := h
-  intro x hx
-  rw [mem_grid, mul_comm, mul_smul, mem_grid.mp hx, smul_zero]
+lemma grid_mono (h : n ∣ m) : grid n ≤ grid m :=
+  fun _ hx => TorusGrid.enlarge h (mem_grid.mp hx)
 
 lemma one_le_norm {z : Z} (hz : pr z = 0) (hne : z ≠ 0) : 1 ≤ ‖z‖ := by
   obtain ⟨i, j, rfl⟩ := (pr_eq_zero_iff z).mp hz
@@ -195,12 +194,7 @@ lemma killed (x : Grid n) : n • x = 0 := Subtype.ext x.val_killed
 variable [NeZero n]
 
 def pair : ZMod n × ZMod n →+ Grid n :=
-  let q : ZMod n × ZMod n →+ Pt :=
-    Pt.coord.symm.toAddMonoidHom.comp (ZMod.toAddCircle.prodMap ZMod.toAddCircle)
-  q.codRestrict (grid n) fun (x, y) ↦ by
-    rw [mem_grid, ← map_nsmul, Prod.smul_mk]
-    simp [nsmul_eq_mul]
-    exact map_zero q
+  (TorusGrid.prodCoords n).toAddMonoidHom
 
 lemma coord_pair (x : ZMod n × ZMod n) :
     Pt.coord (pair x) = (ZMod.toAddCircle x.1, ZMod.toAddCircle x.2) := rfl
@@ -211,23 +205,8 @@ lemma pair_intCast (i j : ℤ) :
   rw [coord_pair, coord_pr, Z.u_mk, Z.v_mk]
   simp only [ZMod.toAddCircle_intCast]
 
-lemma pair_bijective : Bijective (pair (n := n)) := by
-  constructor
-  · intro x y h
-    replace h := congrArg (fun z : Grid n ↦ Pt.coord z) h
-    simp only [coord_pair, Prod.mk.injEq, (ZMod.toAddCircle_injective n).eq_iff] at h
-    exact Prod.ext h.1 h.2
-  · rintro ⟨x, hx⟩
-    obtain ⟨z, rfl⟩ := pr_surjective x
-    rw [mem_grid, ← map_nsmul, pr_eq_zero_iff] at hx
-    obtain ⟨i, j, h⟩ := hx
-    refine ⟨(i,j), Subtype.ext ?_⟩
-    rw [pair_intCast]
-    change _ = pr z
-    apply congrArg pr
-    rw [← smul_right_inj (NeZero.ne n), h]
-    have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
-    ext <;> simp <;> field_simp
+lemma pair_bijective : Bijective (pair (n := n)) :=
+  (TorusGrid.prodCoords n).bijective
 
 /-- Canonical identification with pairs modulo n. -/
 def ofPair : ZMod n × ZMod n ≃+ Grid n := AddEquiv.ofBijective pair pair_bijective
