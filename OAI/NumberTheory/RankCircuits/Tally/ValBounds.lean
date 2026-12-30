@@ -82,10 +82,10 @@ instance : Ascend S (vaeq s) full where
   Side := side
   Along := Q
   surely := t.sure
-  lift b {_ _} hf hg hp := by
-    rcases Attains.abs_diff S full hp hf hg with eq | ⟨i, hi, bound⟩
-    · rtrop only [eq]
-    · rtrop only [bound, hi, h.elim b d.eq_mass]
+  lift b {_ _} hf hg hp :=
+    AlmostLE.antisymm
+      (vale_of S s full hf hg b hp fun _ hi => (vaeq.values hi).le)
+      (vale_of S s full hg hf b hp fun _ hi => (vaeq.values hi).symm.le)
 
 instance : Ascend S (vtiny s) full where
   Side := side
