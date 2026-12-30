@@ -45,6 +45,17 @@ theorem Packing.pow (c : p.Seat) :
   single i := by simpa using Moves.single c i
   eval i := ⟨_,Moves.eval c i,by simp⟩
 
+/-- The projection onto coordinate `i` retracts its inclusion into the packing. -/
+theorem Packing.projection (k : Packing a b f) (i : I) :
+    ∃ r, Moves b (a i) r ∧ r.comp f = Hom.eval (fun j => (a j).X) i ∧
+      r.comp (f.comp (Hom.single (fun j => (a j).X) i)) = Hom.id _ := by
+  obtain ⟨r, hr, e⟩ := k.eval i
+  refine ⟨r, hr, e, ?_⟩
+  rw [← Hom.comp_assoc, e]
+  have ha : Legal a := k.legal
+  ext
+  simp (disch := licit)
+
 /-- Score additivity for packing. Here one-coordinate splits are exact
   due to product structure and `split_eq`. -/
 theorem Score.pack {v : Form p} (h : Score v) (k : Packing a b f)
@@ -56,12 +67,11 @@ theorem Score.pack {v : Form p} (h : Score v) (k : Packing a b f)
   have e := sum_before fun q : IPred I => v b (f.image (T.tail q))
   rw [T.tail_emptyP,T.tail_fullP,Hom.image_bot,h.bot,sub_zero] at e
   refine e.symm.trans (congrArg Scale.sum (funext fun i => ?_))
-  obtain ⟨r,hr,w⟩ := k.eval i
+  obtain ⟨r, hr, w, back⟩ := k.projection i
   have x : r.image (f.image (T.tail (before i))) = U i := by
     rw [←Hom.image_comp,w]
     exact HX.Obj.Sub.fragment_pi U i
-  have s := h.split_eq hr (k.single i)
-    (by rw [←Hom.comp_assoc,w]; ext; simp (disch := licit))
+  have s := h.split_eq hr (k.single i) back
     (f.image (T.tail (before i))) (by
       rw [x,Hom.image_comp]
       exact f.image_mono (HX.Obj.Sub.inject_tail_pi U i))

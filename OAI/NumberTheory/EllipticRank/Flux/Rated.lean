@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Flux.Embed
+public import OAI.NumberTheory.EllipticRank.Flux.Slots
 public import OAI.NumberTheory.EllipticRank.Flux.Security
 
 @[expose] public section
@@ -20,22 +20,29 @@ variable {p : Job m} {I J : NSA.Obj.{0}} [z.G.Small I] [z.G.Small J]
 namespace Seat
 
 /-- Price cap and monotonicity (on safe cuts, through fee scale), with
-  seat dimension moderate at pay scale. Holds through `Big` by embedding and additivity. -/
+  seat dimension moderate at pay scale. Holds through `Big` by packing and additivity. -/
 structure Rated (a : p.Seat) : Prop where
   mass : payScale.Mod a.X.dim.val
   cap (j) : a.price j ⊤ ≤ (p.target j / 1000) * a.X.dim
   mono (j) {U V} : a.Safe U → a.Safe V → U ≤ V →
     (a.price j U).val ≤ₐ[feeScale.v] (a.price j V).val
 
-theorem mono_of_embed {a : p.Seat} (e : Embed a (p.deck Big)) (j : p.tests)
-    {U V} (u : a.Safe U) (v : a.Safe V) (le : U ≤ V) :
-    (a.price j U).val ≤ₐ[feeScale.v] (a.price j V).val := by
-  rw [← e.score (score_price j) U, ← e.score (score_price j) V]
-  have s {W} (w : a.Safe W) : p.Sync (e.f.image W) := by
+/-- Each coordinate packed into the big deck inherits price monotonicity on safe cuts.
+The projection makes the inclusion preserve both price and security. -/
+theorem mono_of_packing {a : I → p.Seat} {f : row a ⟶ₕ (p.deck Big).X}
+    (k : Packing a (p.deck Big) f) (i : I) (j : p.tests)
+    {U V} (u : (a i).Safe U) (v : (a i).Safe V) (le : U ≤ V) :
+    ((a i).price j U).val ≤ₐ[feeScale.v] ((a i).price j V).val := by
+  obtain ⟨r, hr, _, back⟩ := k.projection i
+  let g := f.comp (Hom.single (fun j => (a j).X) i)
+  have price (W) : (p.deck Big).price j (g.image W) = (a i).price j W :=
+    (score_price j).inject (k.single i) hr back W
+  have sync {W} (w : (a i).Safe W) : p.Sync (g.image W) := by
     apply Safe.sync
-    rw [Safe, neg_inj.mp (e.score score_security W)]
+    rw [Safe, neg_inj.mp (score_security.inject (k.single i) hr back W)]
     exact w
-  exact p.ok.price_mono j (s u) (s v) (e.f.image_mono le)
+  rw [← price U, ← price V]
+  exact p.ok.price_mono j (sync u) (sync v) (g.image_mono le)
 
 theorem pow_price_top (a : p.Seat) (j : p.tests) :
     (a.pow I).price j ⊤ = z.G.res (hcard I) * a.price j ⊤ := by
@@ -57,7 +64,7 @@ theorem base_rated (p : Job m) : p.base.Rated where
   mono j {_ _} := by
     have h : 0 < EjN 12 := by exact_mod_cast (show (0 : ℝˢ) < EjN 12 by xrtrop)
     have ne : Nonempty Big := by unfold Big; standardize with h; exact ⟨⟨0,h⟩⟩
-    exact Seat.mono_of_embed (.single p.base ne.some) j
+    exact Seat.mono_of_packing (Packing.pow p.base) ne.some j
 
 theorem deck_rated (p : Job m) (hI : hcard I ≤ hcard Big) : (p.deck I).Rated where
   mass := by
@@ -67,4 +74,13 @@ theorem deck_rated (p : Job m) (hI : hcard I ≤ hcard Big) : (p.deck I).Rated w
   cap j := by
     rw [deck,Seat.pow_price_top,Seat.pow_mass,mul_left_comm]
     exact mul_le_mul_of_nonneg_left (p.base_rated.cap j) (by xrtrop [z.G.small_mod I])
-  mono j := Seat.mono_of_embed (Embed.by_hcard p.base hI).some j
+  mono j {_ _} := by
+    -- Pack one copy of the entire deck, including when I is empty.
+    have card : hcard (fixed Unit) = 1 := by
+      standardize
+      simp
+    have room : hcard (fixed Unit) * hcard I ≤ hcard Big := by
+      rw [card, one_mul]
+      exact hI
+    obtain ⟨_, k⟩ := p.slots room
+    exact Seat.mono_of_packing k (std ()) j
