@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Analysis.Normed.Group.AddCircle
 public import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.GroupTheory.Complement
 
 @[expose] public section
 noncomputable section
@@ -21,22 +22,15 @@ lemma exists_short (x : UnitAddCircle) : ∃ r : ℝ, (r : UnitAddCircle) = x �
 namespace Bin
 variable (H : ℕ)
 
-def data (x : UnitAddCircle) : ZMod H × ℝ :=
-  let r := H * (exists_short x).choose
-  (⌊r⌋, Int.fract r)
+/-- Replacing `x` by `x + 1` adds `H` to `⌊H * x⌋` and preserves `Int.fract (H * x)`. -/
+def data : UnitAddCircle → ZMod H × ℝ :=
+  Function.Periodic.lift (f := fun x : ℝ => ((⌊H * x⌋ : ZMod H), Int.fract (H * x)))
+    (c := 1) (by
+      intro x
+      simp [mul_add, Int.floor_add_natCast, Int.fract_add_natCast])
 
 lemma data_coe (x : ℝ) :
-    data H x = ((⌊H * x⌋ : ZMod H), Int.fract (H * x)) := by
-  unfold data
-  have := (exists_short (x : UnitAddCircle)).choose_spec.1
-  generalize (exists_short (x : UnitAddCircle)).choose = y at *
-  obtain ⟨n, hn⟩ := (coe_eq_zero_iff _).mp (show ((y - x : ℝ) : UnitAddCircle) = 0 by
-    rw [coe_sub, this, sub_self])
-  rw [zsmul_one] at hn
-  have hy : H * y = H * x + ((H * n : ℤ) : ℝ) := by push_cast; rw [hn]; ring
-  dsimp only
-  rw [hy, Int.floor_add_intCast, Int.fract_add_intCast]
-  simp
+    data H x = ((⌊H * x⌋ : ZMod H), Int.fract (H * x)) := rfl
 
 def idx (x : UnitAddCircle) : ZMod H := (data H x).1
 def res (x : UnitAddCircle) : ℝ := (data H x).2
@@ -59,9 +53,8 @@ lemma idx_carry (x y : UnitAddCircle) :
   rw [← coe_add, idx_coe, idx_coe, idx_coe, mul_add, ← Int.cast_sub, ← Int.cast_sub]
   generalize (H:ℝ) * x = a
   generalize (H:ℝ) * y = b
-  have hl : ⌊a⌋ + ⌊b⌋ ≤ ⌊a+b⌋ :=
-    Int.le_floor.mpr (by rw [Int.cast_add]; exact add_le_add (Int.floor_le _) (Int.floor_le _))
   have hor : ⌊a+b⌋ - ⌊b⌋ - ⌊a⌋ = 0 ∨ ⌊a+b⌋ - ⌊b⌋ - ⌊a⌋ = 1 := by
+    have := Int.le_floor_add a b
     have := Int.le_floor_add_floor a b
     omega
   rcases hor with h|h <;> simp [h]
@@ -316,25 +309,19 @@ lemma dyad_equiv [Finite A] [Finite B] [NeZero N]
       (∀ i a, q.val (e (i,a)) = p.val a + rep i) ∧ (∀ i, (2*N) • rep i = 0) := by
   have hn : N ∣ 2*N := dvd_mul_left _ _
   obtain ⟨f, hf⟩ := q.sub_exists p hn
-  let S := f.val.range
-  let z : A ≃+ S := AddMonoidHom.ofInjective f.inj
-  -- Use the coset decomposition both to count the cosets and to translate by their representatives.
-  let t : (B ⧸ S) × A ≃ B := calc
-    (B ⧸ S) × A ≃ A × (B ⧸ S) := Equiv.prodComm _ _
-    _ ≃ S × (Set.univ : Set (B ⧸ S)) := z.toEquiv.prodCongr (Equiv.Set.univ _).symm
-    _ ≃ (Set.univ : Set B) :=
-      (QuotientAddGroup.preimageMkEquivAddSubgroupProdSet S Set.univ).symm
-    _ ≃ B := Equiv.Set.univ B
-  let := Fintype.ofFinite (B ⧸ S)
-  have hc := Nat.card_congr t
-  rw [Nat.card_prod, p.card c (hn.trans h), q.card c h,
-    mul_pow, Nat.card_eq_fintype_card] at hc
-  let w : Fin 4 ≃ B ⧸ S := Fintype.equivOfCardEq (by
-    rw [Fintype.card_fin]
-    exact (mul_right_cancel₀ (NeZero.ne _) hc).symm)
-  refine ⟨(w.prodCongr (Equiv.refl A)).trans t, fun i => q.val (w i).out, ?_, fun i => q.kill _⟩
+  -- A transversal gives both the count and the translation formula.
+  obtain ⟨T, hT, _⟩ := f.val.range.exists_isComplement_left 0
+  let z : A ≃+ f.val.range := AddMonoidHom.ofInjective f.inj
+  let add : T × f.val.range ≃ B := Equiv.ofBijective (fun x => x.1.val + x.2.val) hT
+  have hc : Nat.card T * Nat.card f.val.range = Nat.card B := hT.card_mul_card
+  rw [← Nat.card_congr z.toEquiv, p.card c (hn.trans h), q.card c h, mul_pow] at hc
+  have four : Nat.card (Fin 4) = Nat.card T := by
+    rw [Nat.card_fin]
+    exact (mul_right_cancel₀ (NeZero.ne _) hc).symm
+  obtain ⟨w⟩ := Finite.card_eq.mp four
+  refine ⟨(w.prodCongr z.toEquiv).trans add, fun i => q.val (w i), ?_, fun i => q.kill _⟩
   intro i a
-  change q.val ((w i).out + f.val a) = _
+  change q.val ((w i).val + f.val a) = _
   rw [map_add, hf, add_comm]
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Beacon
