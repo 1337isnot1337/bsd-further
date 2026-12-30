@@ -28,10 +28,6 @@ lemma size_reading (t : ℝ) :
     size (reading G A B t) = |t| * Real.sqrt A.rate := by
   simpa [size] using dist_reading G A B t 0
 
-lemma size_sq_reading (t : ℝ) :
-    size (reading G A B t) ^ 2 = A.rate * t ^ 2 := by
-  rw [size_reading, mul_pow, Real.sq_sqrt A.rate_nonneg, sq_abs, mul_comm]
-
 @[simp] lemma len_reading (t : ℝ) : len (reading G A B t) = A.rate * t := by
   simp [reading, G.rate_eq]
 
