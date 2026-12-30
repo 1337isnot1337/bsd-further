@@ -62,28 +62,27 @@ lemma logDeriv_dist {f : ℂ → ℂ} {a z : ℂ} {R M : ℝ} (hR : 0 < R) (hM :
     (hb : ∀ w ∈ ball a (4 * R), ‖f w‖ ≤ ‖f a‖ * Real.exp M)
     (hz : dist z a < R) :
     dist (logDeriv f z) (logDeriv f a) ≤ (4 * M / R ^ 2) * dist z a := by
-  have h4 : 0 < 4 * R := by positivity
-  have hD : DifferentiableOn ℂ (logDeriv f) (ball a (4 * R)) :=
-    (hd.deriv isOpen_ball).div hd hn
-  obtain ⟨F, hF, _, bound⟩ := log_ratio_bound h4 hM hd hn hb
+  obtain ⟨F, hF, _, bound⟩ := log_ratio_bound (by positivity) hM hd hn hb
   have hf : DifferentiableOn ℂ F (ball a (4 * R)) :=
     fun w hw => (hF w hw).differentiableAt.differentiableWithinAt
   have half (w) (hw : w ∈ ball a (2 * R)) : ‖F w‖ ≤ 2 * M :=
     bound w (by linarith [mem_ball.mp hw])
   have sub : ball a R ⊆ ball a (4 * R) := ball_subset_ball (by linarith)
-  -- Cauchy controls the derivative on the inner disk, then Schwarz its oscillation.
-  have first (w) (hw : w ∈ ball a R) : ‖logDeriv f w‖ ≤ 2 * M / R := by
-    have hs : closedBall w R ⊆ ball a (2 * R) := fun y hy => by
-      rw [mem_closedBall] at hy
-      rw [mem_ball] at hw ⊢
-      linarith [dist_triangle y w a]
-    rw [← (hF w (sub hw)).deriv]
-    exact norm_deriv_le_of_forall_mem_sphere_norm_le hR
-      (hf.diffContOnCl_ball (hs.trans (ball_subset_ball (by linarith))))
-      (fun y hy => half y (hs (sphere_subset_closedBall hy)))
-  rw [show 4 * M / R ^ 2 = (2 * M / R + 2 * M / R) / R by ring]
-  exact dist_le_div_mul_dist_of_mapsTo_ball (hD.mono sub) (fun w hw => by
-    rw [mem_closedBall, dist_eq_norm]
-    exact (norm_sub_le ..).trans (add_le_add (first w hw) (first a (mem_ball_self hR)))) hz
+  -- Cauchy's second derivative estimate gives a Lipschitz bound for F' on the inner disk.
+  have second (w) (hw : w ∈ ball a R) : ‖deriv (deriv F) w‖ ≤ 4 * M / R ^ 2 := by
+    have hs : closedBall w R ⊆ ball a (2 * R) :=
+      closedBall_subset_ball' (by linarith [mem_ball.mp hw])
+    rw [← iteratedDeriv_one (f := F), ← iteratedDeriv_succ]
+    calc
+      _ ≤ (Nat.factorial 2 : ℝ) * (2 * M) / R ^ 2 :=
+        norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le 2 hR
+          (hf.diffContOnCl_ball (hs.trans (ball_subset_ball (by linarith))))
+          (fun y hy => half y (hs (sphere_subset_closedBall hy)))
+      _ = _ := by norm_num [← mul_assoc]
+  rw [← (hF z (sub hz)).deriv, ← (hF a (mem_ball_self (by positivity))).deriv,
+    dist_eq_norm, dist_eq_norm]
+  exact (convex_ball a R).norm_image_sub_le_of_norm_deriv_le
+    (fun w hw => (hf.deriv isOpen_ball).differentiableAt (isOpen_ball.mem_nhds (sub hw)))
+    second (mem_ball_self hR) hz
 
 end OAI.NumberTheory.HeckeWeil.E1
