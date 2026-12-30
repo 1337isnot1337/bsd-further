@@ -52,22 +52,14 @@ lemma ten_chord (x x' : W A) (y y' : W B) (t : I) :
 lemma box (x x' : W A) (y y' : W B) :
     dist (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 + dist (x ⊗ᵍ y') (x' ⊗ᵍ y) ^ 2 =
       2 * dist x x' ^ 2 + 2 * dist y y' ^ 2 := by
-  apply le_antisymm
-  · have h := cross_le (x ⊗ᵍ y) (x ⊗ᵍ y') (x' ⊗ᵍ y) (x' ⊗ᵍ y')
-    simp only [cross, dist_ten_l, dist_ten_r] at h
-    linarith
-  · let m := halfChord x x'
-    have h₀ := cn (x ⊗ᵍ y') (x' ⊗ᵍ y') halfTime (x ⊗ᵍ y)
-    have h₁ := cn (x ⊗ᵍ y') (x' ⊗ᵍ y') halfTime (x' ⊗ᵍ y)
-    have h₂ := cn (x ⊗ᵍ y) (x' ⊗ᵍ y) halfTime (m ⊗ᵍ y')
-    rw [← ten_chord_r] at h₀ h₁ h₂
-    change dist (x ⊗ᵍ y) (m ⊗ᵍ y') ^ 2 ≤ _ at h₀
-    change dist (x' ⊗ᵍ y) (m ⊗ᵍ y') ^ 2 ≤ _ at h₁
-    change dist (m ⊗ᵍ y') (m ⊗ᵍ y) ^ 2 ≤ _ at h₂
-    simp only [dist_ten_l, dist_ten_r, coe_halfTime] at h₀ h₁ h₂
-    rw [dist_comm (x' ⊗ᵍ y) (x ⊗ᵍ y')] at h₁
-    rw [dist_comm y', dist_comm (m ⊗ᵍ y'), dist_comm (m ⊗ᵍ y')] at h₂
-    linarith
+  have upper := cross_le (x ⊗ᵍ y) (x ⊗ᵍ y') (x' ⊗ᵍ y) (x' ⊗ᵍ y')
+  -- The midpoints of opposite sides are still exactly dist y y' apart.
+  -- Joint comparison therefore forces equality in the cross bound.
+  have lower := OAI.NumberTheory.Transcendence.Schanuel.CAT.cn_joint
+    (x ⊗ᵍ y) (x ⊗ᵍ y') (x' ⊗ᵍ y) (x' ⊗ᵍ y') halfTime
+  rw [← ten_chord_r, ← ten_chord_r] at lower
+  simp only [cross, dist_ten_l, dist_ten_r, coe_halfTime] at upper lower
+  linarith
 
 end
 
