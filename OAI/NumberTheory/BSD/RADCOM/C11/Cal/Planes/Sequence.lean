@@ -91,18 +91,18 @@ public lemma pairs
     {β} {u : Ultrafilter ℕ} {A : ℕ → StageA C} {G : Guard C}
     (hu : (u : Filter ℕ) ≤ atTop)
     (ha : StageA.ValidSeq β u A) (hg : ∀ n, G.Holds (A n).raw) :
-    ∃ α b, Pair.Sequence u β G α b := by
+    ∃ v : Ultrafilter ℕ, (v : Filter ℕ) ≤ atTop ∧ ∃ α b, Pair.Sequence v β G α b := by
   obtain ⟨m,hm,hj,input⟩ := exists_input ha
   obtain ⟨α,M,pos,h⟩ := FrameBridge.extraction hu input
-  obtain ⟨c,W,dense,out⟩ := h 2 le_rfl (fun n => Hand.dense (m n))
+  obtain ⟨v,f,hv,c,W,dense,out⟩ := h 2 le_rfl (fun n => Hand.dense (m n))
     (fun n => Hand.dense_dense (hm n))
   choose s hs using fun n => harbor (input.valid n)
-  let H (n) : Hand C β := ⟨A n, m n, W n, fun k => cond k (c n) (s n)⟩
-  refine ⟨α, _, Hand.sequence (H := H) ?_ pos out⟩
-  obtain ⟨_,_,_,_,_,_,v⟩ := ha.valid
+  let H (n) : Hand C β := ⟨A (f n), m (f n), W n, fun k => cond k (c n) (s (f n))⟩
+  refine ⟨v, hv, α, _, Hand.sequence (H := H) ?_ pos out⟩
+  obtain ⟨_,_,_,_,_,_,valid⟩ := ha.valid
   intro n
-  refine ⟨?_, hm n, hj n, dense n, out.graded n, hs n⟩
-  have a := (v n).2
-  exact ⟨a.raw,hg n,a.grid,Grid.Selection.spare_inr (),a.integral⟩
+  refine ⟨?_, hm (f n), hj (f n), dense n, out.graded n, hs (f n)⟩
+  have a := (valid (f n)).2
+  exact ⟨a.raw,hg (f n),a.grid,Grid.Selection.spare_inr (),a.integral⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

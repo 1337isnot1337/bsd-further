@@ -108,17 +108,24 @@ theorem double_pull (s i j) :
   rw [double,Hom.image_comp]
   exact Hom.image_mono _ (Hom.image_le.mpr inf_le_right)
 
+/-- A preimage inside the starting space counts the kernel and the part of
+`U` reached by the completion. -/
+theorem dim_restricted_preimage (s i) (U : V.Sub) :
+    (a.store s ⊓ (a.ride s i).preimage U).dim =
+      (a.drop s i).dim + ((a.ride s i).image (a.store s) ⊓ U).dim := by
+  rw [drop, ← (a.ride s i).dim_inf_ker_add_image, inf_assoc,
+    inf_eq_right.mpr ((a.ride s i).ker_le_preimage U), Hom.image_inf_preimage]
+
 theorem pull_dim (s i j) : (a.arm (s.fill i) j).dim - a.δ ≤ (a.pull s i).dim := by
-  refine le_trans ?_ ((a.ride s i).dim_image_le _)
-  rw [pull, Hom.image_inf_preimage, arm]
   let X := (a.ride s i).image (a.store s)
   let K := a.drop (s.fill i) F
-  have le : X ⊔ K ≤ a.store (s.fill i) :=
-    sup_le (a.ride_in s i) inf_le_left
-  have cost : (a.store (s.fill i)).dim - X.dim ≤ a.δ := a.ride_short s i
-  change ((a.ride (s.fill i) j).image K).dim - a.δ ≤ (X ⊓ K).dim
-  linarith only [cost,Sub.dim_mono le,(a.ride (s.fill i) j).dim_image_le K,
-    X.dim_inf_add_sup K]
+  have missed : K.leak X ≤ a.δ := by
+    refine (Sub.leak_mono_left (show K ≤ a.store (s.fill i) from inf_le_left) X).trans ?_
+    rw [Sub.leak, inf_eq_right.mpr (a.ride_in s i)]
+    exact a.ride_short s i
+  rw [pull, a.dim_restricted_preimage, inf_comm X, arm]
+  unfold Sub.leak at missed
+  linarith only [missed, (a.ride (s.fill i) j).dim_image_le K, Sub.dim_nonneg (a.drop s i)]
 
 theorem common_paid {s : Scene p} (h : s.Fresh) {i j} (hi : i ≠ F) (hj : j ≠ F)
     (ne : i ≠ j) :
@@ -135,37 +142,33 @@ theorem common_paid {s : Scene p} (h : s.Fresh) {i j} (hi : i ≠ F) (hj : j ≠
     Sub.dim_mono sup_in,Sub.dim_inf_add_sup (a.pull s i) (a.pull s j),
     Sub.dim_inf_add_sup (a.arm (s.fill i) j) (a.arm (s.fill j) i)]
 
-theorem fog_pull (s i) (nf : i ≠ F) :
-    (a.ride s F).image (a.pull s i) ≤ a.drop (s.fill F) i := by
-  have in_store : (a.ride s F).image (a.pull s i) ≤ a.store (s.fill F) :=
-    (Hom.image_mono _ (show a.pull s i ≤ a.store s from inf_le_left)).trans (a.ride_in ..)
-  refine le_inf in_store ?_
-  rw [Hom.image_le, Hom.ker, ← Hom.preimage_comp,
-    a.ride_comm _ _ _ (Ne.symm nf), Hom.preimage_comp]
-  exact le_trans (show a.pull s i ≤ (a.ride s i).preimage (a.drop (s.fill i) F) from inf_le_right)
-    (Hom.preimage_mono _ inf_le_right)
+/-- Commuting the square identifies the pull with the preimage under fog
+of the kernel of the subsequent color completion. -/
+theorem pull_via_fog (s i) (nf : i ≠ F) :
+    a.pull s i = a.store s ⊓ (a.ride s F).preimage (a.ride (s.fill F) i).ker := by
+  rw [pull, drop, Hom.preimage_inf, ← inf_assoc,
+    inf_eq_left.mpr (Hom.image_le.mp (a.ride_in s i))]
+  unfold Hom.ker
+  rw [← Hom.preimage_comp, a.ride_comm s i F nf, Hom.preimage_comp]
 
-/-- Red-blue upper bound. The pull intersection is sent by fog
-completion to a joint kernel (small by `joint`), while the kernel cost
-of this completion is governed by the initial count. -/
+/-- The two pulls intersect in the preimage of the joint kernel.
+Rank-nullity adds the initial fog kernel to the part of the joint kernel
+reached by fog completion. -/
 theorem common_upper {s : Scene p} (h : s.Fresh) (state : ★(s.n red = 0 ∧ s.n blue = 0)) :
     (a.arm (s.fill R) B ⊓ a.arm (s.fill B) R).dim ≤
       a.signal * G.res s.count + 12 * a.δ := by
   refine (a.common_paid h red_nf blue_nf red_blue).trans ?_
-  let J := a.pull s R ⊓ a.pull s B
-  have null : J ⊓ (a.ride s F).ker ≤ a.drop s F :=
-    inf_le_inf ((show J ≤ a.pull s R from inf_le_left).trans inf_le_left) le_rfl
-  have inR : (a.ride s F).image J ≤ a.drop (s.fill F) R :=
-    (Hom.image_mono _ (show J ≤ a.pull s R from inf_le_left)).trans (a.fog_pull _ _ red_nf)
-  have inB : (a.ride s F).image J ≤ a.drop (s.fill F) B :=
-    (Hom.image_mono _ (show J ≤ a.pull s B from inf_le_right)).trans (a.fog_pull _ _ blue_nf)
-  have im : ((a.ride s F).image J).dim ≤ a.δ := by
-    refine le_trans (Sub.dim_mono ?_) (a.joint (s.fill F)
-      (by standardize with state; simp [state.1,state.2,Stage.full]))
-    exact le_inf inB (inR.trans inf_le_right)
-  change J.dim + _ ≤ _
-  linarith only [im,Sub.dim_mono null,(a.ride s F).dim_inf_ker_add_image J,
-    (a.fog_bill s h).2]
+  let K := (a.ride (s.fill F) B).ker ⊓ (a.ride (s.fill F) R).ker
+  have reached : ((a.ride s F).image (a.store s) ⊓ K).dim ≤ a.δ := by
+    refine (Sub.dim_mono (inf_le_inf (a.ride_in s F) (le_refl K))).trans ?_
+    unfold K
+    rw [← inf_assoc]
+    refine a.joint (s.fill F) ?_
+    standardize with state
+    simp [state.1, state.2, Stage.full]
+  rw [inf_comm (a.pull s R), a.pull_via_fog s B blue_nf, a.pull_via_fog s R red_nf,
+    inf_inf_inf_comm, inf_idem, ← Hom.preimage_inf, a.dim_restricted_preimage]
+  linarith only [reached, (a.fog_bill s h).2]
 
 end Cube
 end OAI.NumberTheory.EllipticRank.FW

@@ -41,16 +41,10 @@ lemma spun {m r} (t : Teeth m r) (D : Dir) {σ} (h : IsSign σ) (b i) :
 lemma spoke_steer {m r} (t : Teeth m r) (D : Dir) {σ} (h : IsSign σ) (b i) :
     2 * spoke (m := m) r 1 ((steer D σ).pos (b,i)) =
       -D.b (bin b) - D.m (bin b) * (σ * jitter r i) := by
-  rw [← mul_assoc, ← spun t D h, high D σ]
+  rw [← mul_assoc, ← spun t D h, high D σ, Route.pos_row]
   split
-  next e =>
-    rw [show (steer D σ).pos (b,i) = fstRow (orient ((steer D σ).rev b) i) from ?_,
-      t.spoke_fst, neg_neg]
-    exact Fin.ext (by rw [Route.pos_apply, ite_eq_left e, val_fstRow, zero_add])
-  next e =>
-    rw [show (steer D σ).pos (b,i) = sndRow (orient ((steer D σ).rev b) i) from ?_,
-      t.spoke_snd]
-    exact Fin.ext (by rw [Route.pos_apply, ite_eq_right e, val_sndRow])
+  · rw [t.spoke_fst, neg_neg]
+  · rw [t.spoke_snd]
 
 lemma range_order {A : Card} {D} (h : A.Sorted D 0) {i j}
     (p : D.b i = -1) (q : D.b j = 1) {u v} (hu : |u| ≤ 1) (hv : |v| ≤ 1) :
@@ -105,9 +99,8 @@ lemma stripe_ordered (p : ∀ s, IsSign (σ s)) (h : Teeth m r) {A : Card} {D}
     have pt := (R.pos_chunk (r := fun u => steer D (σ u)) t).mpr ht
     have hs := (R.pos_chunk (r := fun u => steer D (σ u)) s).mp (lt_of_le_of_lt l pt)
     exact e (hs.trans ht.symm)
-  have g : R.bit.get s = (steer D (σ t)).first := by
-    revert e f
-    cases R.bit.get s <;> cases R.bit.get t <;> cases (steer D (σ t)).first <;> decide
+  have g : R.bit.get s = (steer D (σ t)).first :=
+    (Bool.eq_not_of_ne e).trans (Bool.eq_not_of_ne f.symm).symm
   exact range_order d (by rw [high D (σ t), ite_eq_left g]) (by rw [high D (σ t), ite_eq_right f])
     (R.wind_abs p h s) (R.wind_abs p h t)
 

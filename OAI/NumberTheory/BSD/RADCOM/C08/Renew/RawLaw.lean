@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.FlowOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Red
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
-import OAI.NumberTheory.BSD.RADCOM.C07.E.InputProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
 
 /-! # Arrows on tape and hat slices, before taking limits -/

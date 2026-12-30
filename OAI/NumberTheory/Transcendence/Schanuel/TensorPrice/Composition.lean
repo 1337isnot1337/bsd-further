@@ -254,18 +254,25 @@ lemma words_pad {k : ℕ} (hk : 0 < k) : Words A m ⊆ Words (pad k A) (k*m) := 
   exact ⟨I,inferInstance,fun i => k*l i,w,fun i => Nat.mul_pos hk (hl i),
     fun i => ⟨_,hw i,rfl⟩,(Finset.mul_sum ..).symm,rfl⟩
 
+/-- Count each use of the supply as a block of length `m`. Pad the finite
+alphabet obtained at precision coefficient `c * m` and slack `ε * m`. -/
+private lemma AsymptoticSpan.blocks (h : AsymptoticSpan x U) (hm : 0 < m) :
+    Rate (pad m (Packets U)) m x 0 := by
+  intro c _ ε he
+  obtain ⟨D, fd, sub, t⟩ := h (c * m) (ε * m) (by positivity)
+  refine ⟨pad m D, fd.image _, Set.image_mono sub, ?_⟩
+  filter_upwards [t] with n hn
+  rw [zero_add, Nat.cast_mul, ← mul_assoc, ← mul_assoc ε]
+  exact hn.mono (words_pad hm) le_rfl le_rfl
+
 lemma AsymptoticSpan.padded (h : AsymptoticSpan x (V ^ m)) (hm : 0 < m) :
     Rate (Packets V) m x 0 := by
-  intro c _ ε he
-  obtain ⟨D,f,g,t⟩ := h (c*m) (ε*m) (by positivity)
-  refine ⟨pad m D, f.image _, ?_, t.mono fun _ tn =>
-    tn.mono (words_pad hm) ?_ ?_⟩
-  · rintro _ ⟨⟨n,y⟩,hy,rfl⟩
-    obtain ⟨z,hz,r⟩ := g hy
-    exact show ∃ w ∈ V ^ (m*n), w.Res y from
-      ⟨z,by rw [pow_mul]; exact hz,r⟩
-  · rw [Nat.cast_mul,mul_assoc]
-  · rw [zero_add,mul_assoc,Nat.cast_mul]
+  refine (h.blocks hm).mono ?_ le_rfl
+  rintro _ ⟨⟨n, y⟩, ⟨z, hz, r⟩, rfl⟩
+  refine ⟨z, ?_, r⟩
+  change z ∈ V ^ (m * n)
+  rw [pow_mul]
+  exact hz
 
 lemma AsymptoticSpan.substitute (h : AsymptoticSpan x U) (hl : Live V)
     (g : ∀ m y, (m,y) ∈ Packets U → 0 < m → AsymptoticSpan y (V ^ m)) :
@@ -549,19 +556,18 @@ lemma AsymptoticOrder.of_iterates {g : Obj K S} (l : Live V)
     unfold W g'
     rw [mul_pow,Set.singleton_pow,pow_mul _ j, mul_assoc]
     exact t _ (Set.pow_mem_pow hx) _ _ (by rw [← mul_pow]; exact r.pow _)
-  obtain ⟨D,fd,sd,t⟩ := a (c*k) (ε*k) (by positivity)
-  refine ⟨k,hk,pad k D,fd.image _,?_,?_⟩
+  -- A packet from i blocks uses i copies of the same catalyst supply.
+  obtain ⟨D, fd, sub, tests⟩ := a.blocks hk c hc ε he
+  refine ⟨k, hk, D, fd, ?_, ?_⟩
   · intro n y hy hn
-    obtain ⟨⟨i,v⟩,hv,e⟩ := hy
-    obtain ⟨e1,e2⟩ := Prod.mk.inj e
-    dsimp only at e1 e2
-    subst n v
-    obtain ⟨u,hu,ru⟩ := sd hv
+    obtain ⟨⟨i, v⟩, ⟨u, hu, ru⟩, e⟩ := sub hy
+    change (k * i, v) = (n, y) at e
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
     change u ∈ (_ * _) ^ i at hu
     rw [mul_pow, ← pow_mul, ← pow_mul, Set.singleton_pow] at hu
-    obtain ⟨x,hx,_,rfl,rfl⟩ := hu
+    obtain ⟨x, hx, _, rfl, rfl⟩ := hu
     have b := ((Supplied.of_mem hx).mul (hr.pow (j*m*i))).res ru
-    rw [one_pow,mul_one,zero_add] at b
+    rw [one_pow, mul_one, zero_add] at b
     refine Single.rate ((b.single hn).mono Set.Subset.rfl ?_)
     unfold k
     push_cast
@@ -569,9 +575,6 @@ lemma AsymptoticOrder.of_iterates {g : Obj K S} (l : Live V)
       _ = (R*m) * j * i := by ring
       _ ≤ (ε*d) * j * i := by gcongr
       _ = _ := by ring
-  · filter_upwards [t] with n tn
-    rw [one_mul,pow_mul]
-    exact tn.mono (words_pad hk) (by rw [Nat.cast_mul,mul_assoc])
-      (by rw [mul_assoc,← Nat.cast_mul])
+  · simpa only [one_mul, zero_add, pow_mul z k] using tests
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorPrice

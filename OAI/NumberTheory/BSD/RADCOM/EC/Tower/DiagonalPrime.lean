@@ -49,47 +49,50 @@ private lemma inv_mem_local {u : ℤ} (hu : ¬(p : ℤ) ∣ u) : (u : ℍ)⁻¹ 
   · rw [h, mul_inv_cancel₀ u0]; exact one_mem _
   · rw [h, Int.cast_neg, neg_mul, mul_inv_cancel₀ u0]; exact neg_mem (one_mem _)
 
+/-- An integer prime to `p` is a unit, so it does not affect divisibility by `x`. -/
+private lemma cancel_unit {u : ℤ} (hu : ¬(p : ℤ) ∣ u) :
+    y * u ∈ multiples L x ↔ y ∈ multiples L x := by
+  have h0 : (u : ℍ) ≠ 0 := Int.cast_ne_zero.mpr fun h => hu (h ▸ dvd_zero _)
+  constructor
+  · intro h
+    have h' := mul_mem_multiples h (inv_mem_local hp g c hu)
+    rwa [mul_inv_cancel_right₀ h0] at h'
+  · exact fun h => mul_mem_multiples h (intCast_mem _ u)
+
 private lemma exists_fraction {a : ℝ} (ha : (a : ℍ) ∈ L) :
-    ∃ n : ℤ, ¬(p : ℤ) ∣ n ∧ ∃ m : ℤ, a * n = m := by
+    ∃ n : ℤ, ¬(p : ℤ) ∣ n ∧ ∃ m : ℤ, (a : ℍ) * n = m := by
   obtain ⟨n, hn, hm⟩ := ha
   rw [nsmul_eq_mul, ← Quaternion.coe_natCast, ← Quaternion.coe_mul,
     Color.ofReal_mem_intCoeff] at hm
   obtain ⟨m, hm⟩ := hm
-  exact ⟨n, mt Int.natCast_dvd_natCast.mp hn, m, by rw [mul_comm, hm, Int.cast_natCast]⟩
+  refine ⟨n, mt Int.natCast_dvd_natCast.mp hn, m, ?_⟩
+  rw [← Quaternion.coe_intCast, ← Quaternion.coe_mul, Int.cast_natCast,
+    mul_comm a, ← hm, Quaternion.coe_intCast]
 
 /-- A numerator with the fewest factors `p` divides every other one, up to a unit. -/
 private lemma least_divisor (D : Set ℝ) (hD : D.Nonempty) (hm : ∀ a ∈ D, (a : ℍ) ∈ L) :
     ∃ d ∈ D, ∀ a ∈ D, (a : ℍ) ∈ multiples L d := by
   choose! n hn m hm using fun a ha => exists_fraction hp g c (hm a ha)
-  have n0 {a} (ha : a ∈ D) : (n a : ℝ) ≠ 0 :=
-    Int.cast_ne_zero.mpr fun h => hn a ha (h ▸ dvd_zero _)
   obtain ⟨d, hd, hmin⟩ :=
     exists_minimalFor_of_wellFoundedLT (· ∈ D) (fun a => emultiplicity (p : ℤ) (m a)) hD
   refine ⟨d, hd, fun a ha => ?_⟩
   have hle : emultiplicity (p : ℤ) (m d) ≤ emultiplicity (p : ℤ) (m a) :=
     (le_total _ _).elim id (hmin ha)
-  have hda := hm d hd
-  have haa := hm a ha
+  -- Cancel the denominator of a, then compare the two integer numerators.
+  rw [← cancel_unit hp g c (hn a ha), hm a ha]
   by_cases hf : FiniteMultiplicity (p : ℤ) (m d)
   · obtain ⟨u, hu, hpu⟩ := hf.exists_eq_pow_mul_and_not_dvd
     obtain ⟨w, hw⟩ := pow_dvd_of_le_emultiplicity (hf.emultiplicity_eq_multiplicity ▸ hle)
-    have u0 : (u : ℝ) ≠ 0 := Int.cast_ne_zero.mpr fun h => hpu (h ▸ dvd_zero _)
-    refine ⟨((w * n d * (u : ℝ)⁻¹ * (n a : ℝ)⁻¹ : ℝ) : ℍ), ?_, ?_⟩
-    · change _ ∈ L
-      push_cast
-      exact mul_mem (mul_mem (mul_mem (intCast_mem _ w) (intCast_mem _ _))
-        (inv_mem_local hp g c hpu)) (inv_mem_local hp g c (hn a ha))
-    · refine (Quaternion.coe_mul ..).symm.trans (congrArg _ ?_)
-      rw [hu, Int.cast_mul] at hda
-      rw [hw, Int.cast_mul] at haa
-      field_simp [n0 hd, n0 ha]
-      linear_combination (w : ℝ) * hda - u * haa
+    have hdvd : (m d : ℍ) ∈ multiples L d :=
+      ⟨n d, intCast_mem L _, hm d hd⟩
+    rw [hu, Int.cast_mul, cancel_unit hp g c hpu] at hdvd
+    rw [hw, Int.cast_mul]
+    exact mul_mem_multiples hdvd (intCast_mem L w)
   · have hz : m a = 0 := by
       rw [emultiplicity_eq_top.mpr hf, top_le_iff, emultiplicity_eq_top,
         Int.finiteMultiplicity_iff, Int.natAbs_natCast] at hle
       exact of_not_not fun h => hle ⟨hp.ne_one, h⟩
-    rw [hz, Int.cast_zero, mul_eq_zero, or_iff_left (n0 ha)] at haa
-    rw [haa, Quaternion.coe_zero]
+    rw [hz, Int.cast_zero]
     exact zero_mem _
 
 private lemma split (hx : x ∈ L) :
@@ -115,10 +118,9 @@ private lemma hasPivots_local (h2 : p ≠ 2) : HasPivots L := by
   have h4 : 4 ∈ den hp := mul_mem h2' h2'
   have pair (y) (hy : y ∈ L) : ((x * y).re : ℍ) ∈ multiples L d := by
     obtain ⟨a,ha,b,hb,e⟩ := hpair y hy
-    have := mul_mem_multiples (sub_mem (h a ha) (h b hb))
-      (inv_mem_local hp g c (mt Int.natCast_dvd_natCast.mp h4))
-    rwa [← Quaternion.coe_sub, e, mul_comm (4 : ℝ), Quaternion.coe_mul, mul_assoc,
-      show ((4 : ℝ) : ℍ) = ((4 : ℕ) : ℤ) from rfl, mul_inv_cancel₀ (by norm_num), mul_one] at this
+    apply (cancel_unit hp g c (mt Int.natCast_dvd_natCast.mp h4)).mp
+    have hab := sub_mem (h a ha) (h b hb)
+    rwa [← Quaternion.coe_sub, e, mul_comm (4 : ℝ), Quaternion.coe_mul] at hab
   have real : (x.re : ℍ) ∈ multiples L d := by simpa only [mul_one] using pair 1 (one_mem _)
   change x ∈ multiples L d
   rcases split hp g c hx with he | ⟨hq,he⟩

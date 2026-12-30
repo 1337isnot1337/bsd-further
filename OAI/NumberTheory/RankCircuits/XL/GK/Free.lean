@@ -45,7 +45,7 @@ lemma step_phase (q : Primes) (i : Fin q.val) (hd : q.val ∣ n) :
   have : (N : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne _
   field_simp
 
-lemma pass_free [Canvas] [DistribMulAction QG (V p)] [SMulCommClass QG ℤ_[p] (V p)]
+lemma pass_free [DistribMulAction QG (V p)] [SMulCommClass QG ℤ_[p] (V p)]
     (move : ∀ (g : QG) (w : V p) (f : X), Rep p.val w f → Rep p.val (g • w) (ratAct g f))
     {s : Sect (V p)} (hs : Fixed (Level.full N) s) (c : Centered s)
     {q : Primes} (hq : ¬ q.val ∣ N) (hne : p ≠ q)

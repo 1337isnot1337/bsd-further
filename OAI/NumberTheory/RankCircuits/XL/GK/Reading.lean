@@ -78,7 +78,7 @@ lemma Reading.neg (h : Reading N n w b) (hn : 0 < n) :
   have r := h.nsmul hn (p.val-1)
   rwa [eq_neg_of_add_eq_zero_left e,Nat.cast_sub hp,Nat.cast_one, sub_mul,one_mul] at r
 
-lemma Reading.dead [Canvas] (h : Reading N n (0 : V p) b) (hn : 0 < n) :
+lemma Reading.dead (h : Reading N n (0 : V p) b) (hn : 0 < n) :
     b / p.val ∈ atP p := by
   obtain ⟨L,hL,G,hg,m,f⟩ := h
   exact (mem_stock.mp (f.value_zero p.prop.ne_zero hn
@@ -92,7 +92,7 @@ lemma Reading.cut (h : Reading N n w b) {m} (hm : 0 < m) (hlt : m < n) :
 lemma Hidden.cut (h : Hidden N n w) {m} (hm : 0 < m) (hlt : m < n) :
     Reading N m w 0 := let ⟨_,hb⟩ := h; hb.cut hm hlt
 
-lemma Reading.low [Canvas] (h : Reading N n w b) (hn : 0 < n)
+lemma Reading.low (h : Reading N n w b) (hn : 0 < n)
     (h0 : Reading N n w 0) : b / p.val ∈ atP p := by
   have r := h.add (h0.neg hn) hn
   rw [add_neg_cancel, mul_zero, sub_zero, add_zero] at r
@@ -116,31 +116,30 @@ lemma Reading.grow_sub (h : Reading N n w b) (h' : Reading N n w' b')
     mul_div_cancel_left₀ _ (by exact_mod_cast p.prop.ne_zero)]
   exact add_mem hb h'.value
 
-variable [Canvas] {L : Subfield ℂ} [NumberField L]
+variable {L : Subfield ℂ} [NumberField L]
 
-lemma Fine.start (h : Fine L N w G) (hN : 3 ≤ N) (hL : HasRoots L N) :
+lemma Fine.start (h : Fine L N w G) (hL : HasRoots L N) :
     Hidden N 1 w :=
-  let ⟨b,hb⟩ := h.fleck hN hL p
+  let ⟨b,hb⟩ := h.fleck hL p
   ⟨b,L,‹_›,G,h.ink_mem,h.mark,hb⟩
 
-lemma Fine.deep (h : Fine L N w G) (hN : 3 ≤ N) (hL : HasRoots L N)
+lemma Fine.deep (h : Fine L N w G) (hL : HasRoots L N)
     (hn : 0 < n) (hw : Hidden N n w) :
     ∃ b, Fleck (stock L p) p.val n (G^p.val) b := by
   induction n, hn using Nat.le_induction with
-  | base => exact h.fleck hN hL p
+  | base => exact h.fleck hL p
   | succ n hn ih =>
     have old := hw.cut hn (by omega)
     obtain ⟨b,f⟩ := ih old.hidden
     have r : Reading N n w b := ⟨L,‹_›,G,h.ink_mem,h.mark,f⟩
     exact f.push hn p.prop.ne_zero (lift_value f.value (r.low hn old))
 
-lemma Fine.digit (h : Fine L N w G) (hN : 3 ≤ N) (hL : HasRoots L N)
+lemma Fine.digit (h : Fine L N w G) (hL : HasRoots L N)
     (hn : 0 < n) (hw : Hidden N n w) :
     ∃ b, Reading N n w b ∧ ∃ d : Alphabet L p.val, spellsNear p b d :=
-  let ⟨b,f⟩ := h.deep hN hL hn hw
+  let ⟨b,f⟩ := h.deep hL hn hw
   ⟨b,⟨L,‹_›,G,h.ink_mem,h.mark,f⟩, spellsNear_exists f.value⟩
 
-omit [Canvas] in
 lemma atP_inv_other {q : Primes} (h : p ≠ q) : (p.val : ℂ)⁻¹ ∈ atP q := by
   have : ¬ (q.val:ℤ) ∣ (p.val:ℤ) := by
     rw [Int.natCast_dvd_natCast]
@@ -151,7 +150,7 @@ lemma atP_inv_other {q : Primes} (h : p ≠ q) : (p.val : ℂ)⁻¹ ∈ atP q :=
   simpa only [Int.cast_natCast] using atP_inv this
 
 /-- Tiny rescaling gives globally integral coefficients. -/
-lemma Fine.integral_scaled (h : Fine L N w G) (hN : 3 ≤ N) (hL : HasRoots L N)
+lemma Fine.integral_scaled (h : Fine L N w G) (hL : HasRoots L N)
     (hn : 0 < n) (hw : Hidden N n w) {c : ℂ} (hc : c^n = (p.val:ℂ)^2) (i : ℕ) :
     IsIntegral ℤ (coeff i (rescale c G)) := by
   apply integral_of_loc
@@ -160,11 +159,11 @@ lemma Fine.integral_scaled (h : Fine L N w G) (hN : 3 ≤ N) (hL : HasRoots L N)
   apply fun e => mem_ink.mp e i
   by_cases he : p = q
   · subst q
-    obtain ⟨_,f⟩ := h.deep hN hL hn hw
+    obtain ⟨_,f⟩ := h.deep hL hn hw
     apply (f.widen (show stock L p ≤ atP p from inf_le_right)).scaled_root p.prop.ne_zero hcq
     rw [hc,div_self (pow_ne_zero _ (by exact_mod_cast p.prop.ne_zero))]
     exact one_mem _
-  · obtain ⟨_,f⟩ := h.fleck hN hL q
+  · obtain ⟨_,f⟩ := h.fleck hL q
     apply (f.widen (show stock L q ≤ atP q from inf_le_right)).scaled_root p.prop.ne_zero hcq
     rw [pow_one,div_eq_mul_inv, ← inv_pow]
     exact mul_mem hcq (pow_mem (atP_inv_other he) _)

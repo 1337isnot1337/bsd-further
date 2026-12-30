@@ -16,7 +16,6 @@ structure Model (S : Scene) (K : Type) [NormedField K] where
   [complete : CompleteSpace A]
   [ultra : IsUltrametricDist A]
   [algebra : NormedAlgebra K A]
-  unit : ‖(1 : A)‖ ≤ 1
   power (a : A) (n : ℕ) (hn : 0 < n) : ‖a ^ n‖ = ‖a‖ ^ n
   act : Action S K A
   contraction (F : Frame S) {U : Set F.M} (h : IsCell U) (a : A) : ‖act.e F U a‖ ≤ ‖a‖
@@ -65,6 +64,11 @@ lemma all_of_forall {p} (h : ∀ f, p f) (w : Word S K α) : w.All p := by
 end Word
 
 variable [NormedField K]
+
+/-- The power law makes the norm of the unit idempotent. -/
+lemma Model.unit (M : Model S K) : ‖(1 : M.A)‖ ≤ 1 := by
+  have h : IsPowMul (fun a : M.A => ‖a‖) := fun a {n} hn => M.power a n hn
+  exact h.map_one_le_one
 
 /-- Realization of a symbol x : α, by idempotents in A. -/
 structure Model.Symbol (M : Model S K) (α : Type) where

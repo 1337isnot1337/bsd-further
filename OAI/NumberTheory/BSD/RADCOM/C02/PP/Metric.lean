@@ -71,21 +71,6 @@ lemma fee_slope (P Q : Obj E A L) (s t) :
 
 variable {p : Mat S A} {i : Mat B S}
 
-lemma fee_proj (g : Proj p) (P Q : Obj E S L) (t) :
-    mass A * fee v (proj g P) (proj g Q) t ≤ mass S * fee v P Q t := by
-  rw [fee, fee, mul_add, mul_add, ← proj_lift, ← proj_lift]
-  exact add_le_add (h.regular.δ_proj ..) (h.regular.δ_proj ..)
-
-lemma fee_ker (g : Grade p i) (P Q : Obj E S L) (t) :
-    mass B * fee v (Obj.ker g P) (Obj.ker g Q) t ≤ mass S * fee v P Q t := by
-  rw [fee, fee, mul_add, mul_add, ← ker_lift, ← ker_lift]
-  exact add_le_add (h.regular.δ_ker ..) (h.regular.δ_ker ..)
-
-lemma fee_atom_le {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) (t) :
-    fee v (atom hx) (atom hy) t ≤ fee (firstVal E) (atom hx) (atom hy) t := by
-  rw [fee, fee, lift_atom, lift_atom]
-  exact add_le_add (h.δ_atom ..) (h.δ_atom ..)
-
 omit h in
 lemma fee_atom_first {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) (t) :
     fee (firstVal E) (atom hx) (atom hy) t = E.rawCall x y t + E.rawCall y x t := by
@@ -108,19 +93,10 @@ lemma integrable_atom {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) :
 
 lemma integrable_zero (P : Obj E A L) :
     IntegrableOn (fee v P 0) (Ioi 0) := by
-  refine generate (fun _ P => IntegrableOn (fee v P 0) (Ioi 0)) ?_ ?_ P
-  · intro _ _ hx
-    rw [← origin]
-    exact h.integrable_atom ..
-  · intro A B b Y hi
-    have k := hi.const_mul (mass (A.sum B))
-    constructor
-    · rw [← proj_zero (.std b)]
-      exact h.integrable_of_le (k.div_const (mass A))
-        fun _ => (le_div_iff₀' (mass_pos A)).mpr (h.fee_proj ..)
-    · rw [← ker_zero (.std b)]
-      exact h.integrable_of_le (k.div_const (mass B))
-        fun _ => (le_div_iff₀' (mass_pos B)).mpr (h.fee_ker ..)
+  obtain ⟨S, x, hx, bound⟩ := reach_fee_bound P
+  have hi := (reach_first E).integrable_atom hx (Env.Laws.gen_o S L)
+  exact h.integrable_of_le ((hi.const_mul (mass S)).div_const (mass A))
+    fun t => (le_div_iff₀' (mass_pos A)).mpr (bound h t)
 
 omit h in
 lemma integrable_scale {f : ℝ → ℝ} (hi : IntegrableOn f (Ioi 0)) {k : ℝ} (hk : 0 < k) :

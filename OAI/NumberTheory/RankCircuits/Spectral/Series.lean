@@ -45,30 +45,22 @@ def Reads (p : Pencil T) (x : X → Z) (u : X → ℂ) : Prop :=
 
 variable {p q : Pencil T}
 
+open scoped Pointwise
+
+/-- Multiplying the generators 1 and u by the sampled denominator recovers
+the two sections spanning the sampled pencil. -/
+theorem Reads.series_eq (h : p.Reads x u) :
+    series T 2 p.label x = (p.den ∘ x) • cell u := by
+  have num : (p.den ∘ x) * u = p.num ∘ x := funext fun i => (h i).2.symm
+  rw [series, p.span, pull_span, Set.image_pair, smul_cell, num]
+
 theorem Reads.below (h : p.Reads x u) : Below (cell u) (series T 2 p.label x) :=
-  below_cell.mpr ⟨
-    _,
-    fun i => (h i).1,
-    mem_series_of p.den_sec x,
-    mem_series.mpr ⟨_, p.num_sec, funext fun i => (h i).2⟩
-  ⟩
+  Below.iff_smul.mpr ⟨p.den ∘ x, fun i => (h i).1, h.series_eq.ge⟩
 
 theorem Reads.above (h : p.Reads x u) : Below (series T 2 p.label x) (cell u) := by
-  rw [series, p.span, pull_span, Set.image_pair]
-  let k := fun i => (p.den (x i))⁻¹
-  refine Below.of_span (k := k) (fun i => inv_ne_zero (h i).1) ?_
-  intro v hv
-  rcases Set.mem_insert_iff.mp hv with rfl | hv
-  · have e : k * (p.den ∘ x) = 1 := funext fun i => inv_mul_cancel₀ (h i).1
-    rw [e]
-    exact one_mem_cell _
-  · rw [Set.mem_singleton_iff.mp hv]
-    have e : k * (p.num ∘ x) = u :=
-      funext fun i => by
-        simp only [Pi.mul_apply, Function.comp_apply, k, (h i).2]
-        rw [inv_mul_cancel_left₀ (h i).1]
-    rw [e]
-    exact mem_cell _
+  refine Below.iff_smul.mpr ⟨(p.den ∘ x)⁻¹, fun i => inv_ne_zero (h i).1, ?_⟩
+  have cancel : (p.den ∘ x)⁻¹ * (p.den ∘ x) = 1 := funext fun i => inv_mul_cancel₀ (h i).1
+  rw [h.series_eq, ← mul_smul, cancel, one_smul]
 
 /-- Erosion ingredient: one main probe and one helper probe. -/
 theorem Reads.cover

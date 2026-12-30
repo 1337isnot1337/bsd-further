@@ -11,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX HX.Obj
 open scoped HX.Sizes
 
-set_option synthInstance.maxSize 4096
-
 namespace Curve.Bundle
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {W : Curve C H t}
@@ -24,29 +22,27 @@ variable {X₀ Y₀ : HPrime → H.Obj}
   {i : ∀ p, X₀ p ⟶ₕ X' p} {j : ∀ p, Y₀ p ⟶ₕ Y' p}
   {s : Scale}
 
-/-- Effect on pole locally: graph wear minus source wear. -/
-@[legal_def 7] def damage (a : W.Bundle X X') (b : W.Bundle Y Y')
-    (i : ∀ p, X₀ p ⟶ₕ X' p) (j : ∀ p, Y₀ p ⟶ₕ Y' p)
-    (f : X ⟶ₕ Y) (p : HPrime) : G.R :=
-  (a ×ᵥ b).wear (fun p => (i p).prod (j p)) f.graph p - a.wear i ⊤ p
+/-- At a prime of specialisation, first restrict the reduced domain to the
+source lattice image. The remaining graph wear measures how much of its
+image under the specialised map lies outside the target lattice image. -/
+theorem Spec.wear_graphOver [W.Sound] {f f'} (hf : a.Spec b p f f')
+    (i : ∀ p, X₀ p ⟶ₕ X' p) (j : ∀ p, Y₀ p ⟶ₕ Y' p) (U : X.Sub) :
+    (a ×ᵥ b).wear (fun p => (i p).prod (j p)) (f.graphOver U) p =
+      a.wear i U p + (f'.image (a.red p U ⊓ (i p).range)).leak (j p).range := by
+  have preimage : ((Hom.id _).pair f').preimage ((i p).range.prod (j p).range) =
+      (i p).range ⊓ f'.preimage (j p).range := by
+    ext
+    simp
+  rw [wear, hf.graphOver, range_prod_eq, Hom.graphOver_eq_image, Hom.leak_image,
+    preimage, Sub.leak_inf, Hom.leak_image, wear]
 
-/-- Formula for damage at a prime where the map specialises. -/
-theorem Spec.damage_eq [W.Sound] {f f'} (hf : a.Spec b p f f')
-    (i : ∀ p, X₀ p ⟶ₕ X' p) (j : ∀ p, Y₀ p ⟶ₕ Y' p) :
-    a.damage b i j f p = (f'.image (i p).range).leak (j p).range := by
-  rw [damage,a.wear_top i hf.mem,wear,hf.graph,range_prod_eq,Hom.leak_image]
-  have e : f'.graph ⊓ (i p).range.prod (j p).range =
-      f'.graphOver ((i p).range ⊓ f'.preimage (j p).range) := by
-    ext x
-    by_cases h : f' x.fst = x.snd <;> simp [h]
-  rw [Sub.leak,Sub.leak,e,Hom.dim_graphOver,Hom.dim_graph]
-  abel
-
-theorem damage_zero (a : W.Bundle X X') (b : W.Bundle Y Y')
-    (f : X ⟶ₕ Y) (hi : (i p).Surjective) (hj : (j p).Surjective) :
-    a.damage b i j f p = 0 := by
-  have etop : (⊤ : (X' p).Sub).prod (⊤ : (Y' p).Sub) = ⊤ := by ext; simp
-  simp [damage,wear,range_prod_eq,hi.range,hj.range,etop]
+theorem wear_eq_of_surjective (a : W.Bundle X X') (b : W.Bundle Y Y')
+    (U : (X ×ₕ Y).Sub) (V : X.Sub) (hi : (i p).Surjective) (hj : (j p).Surjective) :
+    (a ×ᵥ b).wear (fun p => (i p).prod (j p)) U p = a.wear i V p := by
+  have etop : (⊤ : (X' p).Sub).prod (⊤ : (Y' p).Sub) = ⊤ := by
+    ext
+    simp
+  simp [wear, range_prod_eq, hi.range, hj.range, etop]
 
 theorem pole_affordable [C.Compact] [W.Sound] (a : W.Bundle X X') (b : W.Bundle Y Y')
     (f : X ⟶ₕ Y) :
@@ -59,33 +55,40 @@ namespace Shrink
 variable (h : a.Shrink a₀ i s) (k : b.Shrink b₀ j s)
 include h k
 
-theorem legal_damage_p (f : X ⟶ₕ Y) : Legal (a.damage b i j f) := by
-  have hx : Legal X₀ := a₀.legal_hot
-  have hy : Legal Y₀ := b₀.legal_hot
-  have ha : Legal X' := a.legal_hot
-  have hb : Legal Y' := b.legal_hot
-  have hi : Legal i := h.legal_i
-  have hj : Legal j := k.legal_i
-  legal
-
 variable [C.Compact] [W.Graded]
+
+/-- The graph over any subspace has the same fee as that subspace if both
+models specialise at each paying prime where either lattice map is not surjective. -/
+theorem fee_graphOver (f : X ⟶ₕ Y) (U : X.Sub)
+    (hf : ∀ p ∈ t.pays, ((∃ g, a.Spec b p f g) ∧ (∃ g, a₀.Spec b₀ p f g)) ∨
+      ((i p).Surjective ∧ (j p).Surjective)) :
+    (a ×ᵥ b).fee (fun p => (i p).prod (j p)) (f.graphOver U) = a.fee i U := by
+  refine Scale.sumOn_congr t.pays ((h.prod k).legal_wear_p _) (h.legal_wear_p _) ?_
+  intro p hp
+  rcases hf p hp with ⟨⟨g, hg⟩, ⟨g₀, hg₀⟩⟩ | ⟨hi, hj⟩
+  · have maps : g.image (i p).range ≤ (j p).range := by
+      have u := hg.comp (h.spec hp)
+      have v := (k.spec hp).comp hg₀
+      rw [Hom.comp_id] at u
+      rw [Hom.id_comp] at v
+      rw [← Hom.image_top, ← Hom.image_comp, u.unique v, Hom.image_comp]
+      exact Hom.image_le_range ..
+    rw [hg.wear_graphOver i j, add_eq_left, Sub.leak_eq_zero]
+    exact (g.image_mono inf_le_right).trans maps
+  · exact wear_eq_of_surjective a b _ _ hi hj
 
 theorem mod_pole (f : X ⟶ₕ Y) :
     t.r.Mod (a₀.pole b₀ f) ↔ t.r.Mod (a.pole b f) := by
   rw [pole_affordable,pole_affordable]
   exact (h.prod k).mod_degree _
 
-/-- Pole change is the sum of local damage. -/
+/-- Shrinking adds the graph fee to the pole and subtracts the source fee. -/
 theorem pole_change (f : X ⟶ₕ Y) (pf : t.r.Mod (a.pole b f)) :
-    a₀.pole b₀ f =ₐ[s.v] a.pole b f + Scale.sumOn t.pays (a.damage b i j f) := by
+    a₀.pole b₀ f =ₐ[s.v] a.pole b f +
+      (a ×ᵥ b).fee (fun p => (i p).prod (j p)) f.graph - a.fee i ⊤ := by
   have d := (h.prod k).degree ((a.pole_affordable b f).mp pf)
-  have e := h.volume
-  have z : Scale.sumOn t.pays (a.damage b i j f) =
-      (a ×ᵥ b).fee (fun p => (i p).prod (j p)) f.graph - a.fee i ⊤ :=
-    Scale.sumOn_sub t.pays ((h.prod k).legal_wear_p _) (h.legal_wear_p _)
-  rw [z]
   unfold pole
-  rtrop -triggers only [d,e]
+  rtrop -triggers only [d, h.volume]
 
 /-- In particular the pole doesn't change when both the larger and smaller
 labels specialise (at primes where the shrinking matters). -/
@@ -93,22 +96,9 @@ theorem pole_eq (f : X ⟶ₕ Y) (pf : t.r.Mod (a.pole b f))
     (hf : ∀ p ∈ t.pays, ((∃ g, a.Spec b p f g) ∧ (∃ g, a₀.Spec b₀ p f g)) ∨
       ((i p).Surjective ∧ (j p).Surjective)) :
     a₀.pole b₀ f =ₐ[s.v] a.pole b f := by
-  have d := h.pole_change k f pf
-  have e : Scale.sumOn t.pays (a.damage b i j f) = 0 := by
-    rw [← reval_zero (HMeasure.count t.pays)]
-    refine Scale.sumOn_congr t.pays (h.legal_damage_p k f) ?_ ?_
-    · legal
-    · intro p hp
-      rcases hf p hp with ⟨⟨g,hg⟩,⟨g₀,hg₀⟩⟩ | ⟨e₁,e₂⟩
-      · rw [hg.damage_eq, Sub.leak_eq_zero]
-        have u := hg.comp (h.spec hp)
-        have v := (k.spec hp).comp hg₀
-        rw [Hom.comp_id] at u
-        rw [Hom.id_comp] at v
-        rw [← Hom.image_top,← Hom.image_comp,u.unique v,Hom.image_comp]
-        exact Hom.image_le_range ..
-      · exact damage_zero _ _ _ e₁ e₂
-  rtrop -triggers only [d,e]
+  have fees := h.fee_graphOver k f ⊤ hf
+  rw [Hom.graphOver_top] at fees
+  simpa only [fees, add_sub_cancel_right] using h.pole_change k f pf
 
 end Shrink
 

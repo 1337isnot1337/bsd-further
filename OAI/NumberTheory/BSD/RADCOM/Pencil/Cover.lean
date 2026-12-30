@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Cols
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Basic
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Cover
 
 /-!

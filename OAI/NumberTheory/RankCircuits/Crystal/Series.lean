@@ -2,7 +2,6 @@
 module
 public import Mathlib.Algebra.Module.Pi
 public import OAI.NumberTheory.RankCircuits.Crystal.Radius
-import Mathlib.Algebra.Ring.GeomSum
 
 @[expose] public section
 noncomputable section
@@ -113,7 +112,7 @@ theorem Pack.smul (hf : S.Pack d b f) (ha : p.B 0 a) : S.Pack d b (a • f) := �
   hf.1,
   hf.2.1,
   by
-    rw [show b * a • f = a • (b * f) from funext fun x => mul_left_comm (b x) a (f x)]
+    rw [mul_smul_comm]
     exact hf.2.2.smul ha
 ⟩
 
@@ -161,11 +160,11 @@ theorem Fr.inflate (hf : S.Fr d f) (h : d ≤ e) : S.Fr e f :=
   (hf.inflate h).solo
 
 theorem Fr.add (hf : S.Fr d f) (hg : S.Fr e g) : S.Fr (d + e) (f + g) := by
-  obtain ⟨a, ha, ha', hf⟩ := hf
-  obtain ⟨b, hb, hb', hg⟩ := hg
-  refine ⟨a * b, fun x => (ha x).mul₀ (hb x), ha'.mul hb', ?_⟩
-  rw [mul_add, mul_right_comm a b f, mul_assoc a b g]
-  exact (hf.mul hb').add (ha'.mul hg)
+  obtain ⟨_, ha⟩ := hf
+  obtain ⟨_, hb⟩ := hg
+  -- Represent both summands over the product of the two denominators.
+  have sum := (ha.mul hb.one).add (ha.one.mul hb)
+  simpa only [mul_one, one_mul] using sum.solo
 
 theorem Fr.neg (hf : S.Fr d f) : S.Fr d (-f) :=
   let ⟨_, hv, hb, hf⟩ := hf
@@ -219,33 +218,31 @@ theorem harden {n} (hn : 0 < n) (h : (S.soft n).Fr d f)
   ⟩
 
 /--
-Soft inverse by geometric series. f unit width d. At depth 1 inverse width e.
-At depth n get inverse width O(n(d+e)).
+Lift a depth-one inverse of degree e to depth n. Each correction multiplies
+the error by 1 - f * b and increases the degree bound by d + e.
 -/
 theorem soft_inv (hf : (S.soft n).At d f) (uf : ∀ x, p.Tight 0 (f x)) (he : (S.soft 1).At e f⁻¹)
     : (S.soft n).At (n • (d + e)) f⁻¹ := by
-  obtain ⟨b, hb, he⟩ := he
-  let u := 1 - f * b
-  have hu : (S.soft n).At (d + e) u := at_one.sub (hf.mul hb.soft)
-  have vu (x) : p.B 1 (u x) := by
-    change p.B 1 (1 - f x * b x)
-    rw [← mul_inv_cancel₀ (uf x).ne, ← mul_sub]
-    exact (uf x).down.lmul (he x)
-  -- The geometric sum times b has error u ^ n * f⁻¹.
-  have approx : (S.soft n).At (n • (d + e)) ((1 - u ^ n) * f⁻¹) := by
-    have first : (1 - u) * f⁻¹ = b := by
-      rw [show 1 - u = f * b by simp [u], mul_comm f, mul_assoc,
-        show f * f⁻¹ = 1 from funext fun x => mul_inv_cancel₀ (uf x).ne, mul_one]
-    rw [← geom_sum_mul_neg, mul_assoc, first, Finset.sum_mul]
-    refine at_sum fun i hi => ?_
-    have le : i + 1 ≤ n := Finset.mem_range.mp hi
-    have term := (hu.pow i).mul (hb.soft.inflate (le_add_self : e ≤ d + e))
-    rw [← succ_nsmul] at term
-    exact term.inflate (nsmul_le_nsmul_left zero_le le)
-  refine approx.near fun x => ?_
-  change p.B n ((f x)⁻¹ - (1 - (u x) ^ n) * (f x)⁻¹)
-  rw [sub_mul, one_mul, sub_sub_cancel]
-  exact (((vu x).pow n).mono (by omega)).rmul (uf x).inv.down
+  obtain ⟨b, hb, near⟩ := he
+  induction n with
+  | zero => exact at_tiny fun x => (uf x).inv.down.mono (by simp)
+  | succ n ih =>
+    obtain ⟨g, hg, err⟩ := ih (hf.haze (Nat.le_succ n))
+    have step := (at_one.sub (hf.mul hb.soft)).mul hg.soft
+    rw [succ_nsmul']
+    have base : e ≤ d + e + n • (d + e) := le_add_self.trans le_self_add
+    refine ((hb.soft.inflate base).add step).near fun x => ?_
+    have small : p.B 1 (1 - f x * b x) := by
+      rw [← mul_inv_cancel₀ (uf x).ne, ← mul_sub]
+      exact (uf x).down.lmul (near x)
+    have fixed : (f x)⁻¹ = b x + (1 - f x * b x) * (f x)⁻¹ := by
+      rw [sub_mul, one_mul, mul_right_comm (f x), mul_inv_cancel₀ (uf x).ne,
+        one_mul, add_sub_cancel]
+    change p.Same (↑(n + 1 : ℕ)) (f x)⁻¹ (b x + (1 - f x * b x) * g x)
+    rw [fixed]
+    refine Fog.Same.add (.refl _) ?_
+    rw [Fog.Same, ← mul_sub]
+    exact (small.mul (err x)).mono (by omega)
 
 end Series
 end OAI.NumberTheory.RankCircuits.Crystal

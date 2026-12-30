@@ -251,23 +251,36 @@ lemma det_update (h : Good x y f) (i : R) (b : Bool × R) :
 
 lemma goodNonempty (x y : Flat K R) : Nonempty {f // Good x y f} := ⟨⟨_,good_left x y⟩⟩
 
+/-- Maximize the sum of the column weights plus the log value of the determinant.
+Exchanging one column bounds each nonzero coordinate of either original basis.
+Taking the log value identically zero maximizes the weights alone. -/
+lemma exists_max_basis (x y : Flat K R) (v : K → ℝ)
+    (mul : ∀ {a b}, a ≠ 0 → b ≠ 0 → v (a * b) = v a + v b) :
+    ∃ f, ∃ h : Good x y f,
+      (∀ g, Good x y g → v (mat x y g).det + ∑ i, wt x y g i ≤
+        v (mat x y f).det + ∑ i, wt x y f i) ∧
+      ∀ z : Flat K R, z = x ∨ z = y → ∀ i j, (flat h).trans z i j ≠ 0 →
+        v ((flat h).trans z i j) ≤ (flat h).wt i - z.wt j := by
+  have := goodNonempty x y
+  obtain ⟨⟨f, h⟩, top⟩ := Finite.exists_max (fun g : {g // Good x y g} =>
+    v (mat x y g.val).det + ∑ i, wt x y g.val i)
+  refine ⟨f, h, fun g hg => top ⟨g, hg⟩, ?_⟩
+  intro z hz i j ne
+  obtain ⟨b, rfl⟩ : ∃ b : Bool, z = if b then y else x :=
+    hz.elim (fun e => ⟨false, e⟩) (fun e => ⟨true, e⟩)
+  have good : Good x y (Function.update f i (b, j)) := by
+    rw [Good, det_update h]
+    exact mul_ne_zero ne h
+  have bound := top ⟨_, good⟩
+  dsimp only at bound
+  rw [det_update h, mul ne h, wt_update] at bound
+  change v _ ≤ wt x y f i - _
+  linarith
+
 lemma exists_lub (C : Cost K) (x y : Flat K R) :
     ∃ f, ∃ (h : Good x y f), C.Lub x y (flat h) := by
-  have := goodNonempty x y
-  obtain ⟨⟨f,h⟩, top⟩ :=
-    Finite.exists_max (fun g : {f // Good x y f} => C.vol (flat g.property))
-  have dom (b : Bool) : C.Fits (if b then y else x) (flat h) := by
-    intro i j ne
-    have g : Good x y (Function.update f i (b,j)) := by
-      rw [Good, det_update h]
-      exact mul_ne_zero ne h
-    have t := top ⟨_,g⟩
-    change C.val (mat x y _).det + ∑ j, wt x y _ j ≤
-      C.val (mat x y f).det + ∑ j, wt x y f j at t
-    rw [det_update h, C.val_mul ne h, wt_update] at t
-    change C.val _ ≤ wt x y f i - _
-    linarith
-  exact ⟨_,h,dom false,dom true,fun hx hy => fits hx hy h⟩
+  obtain ⟨f, h, _, bound⟩ := exists_max_basis x y C.val C.val_mul
+  exact ⟨f, h, bound x (.inl rfl), bound y (.inr rfl), fun hx hy => fits hx hy h⟩
 
 end Selection
 end OAI.NumberTheory.BSD.RADCOM.Graph.Song

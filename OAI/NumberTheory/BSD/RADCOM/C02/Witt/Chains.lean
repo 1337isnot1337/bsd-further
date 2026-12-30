@@ -54,18 +54,17 @@ end Chain
 lemma Layer.chain (h : Layer tight L U a) : Chain tight L U a := by
   simpa only [zero_add] using Chain.refl.step h
 
-/-- Isomorphism of subquotients, witnessed by a linear relation. -/
+/-- A linear relation projecting onto both upper submodules. The two lower
+submodules have the same preimage, so the relation identifies the subquotients. -/
 structure Link (L U : Submodule (Ainf p) M) (L' U' : Submodule (Ainf p) N) where
   le : L ≤ U
   le' : L' ≤ U'
-  rel : M → N → Prop
-  mem : ∀ ⦃x y⦄, rel x y → x ∈ U
-  mem' : ∀ ⦃x y⦄, rel x y → y ∈ U'
-  hit : ∀ ⦃x⦄, x ∈ U → ∃ y, rel x y
-  hit' : ∀ ⦃y⦄, y ∈ U' → ∃ x, rel x y
-  add : ∀ ⦃x y z w⦄, rel x y → rel z w → rel (x + z) (y + w)
-  smul : ∀ (r : Ainf p) ⦃x y⦄, rel x y → rel (r • x) (r • y)
-  low : ∀ ⦃x y⦄, rel x y → (x ∈ L ↔ y ∈ L')
+  rel : Submodule (Ainf p) (M × N)
+  mem : ∀ ⦃z⦄, z ∈ rel → z.1 ∈ U
+  mem' : ∀ ⦃z⦄, z ∈ rel → z.2 ∈ U'
+  hit : ∀ ⦃x⦄, x ∈ U → ∃ y, (x, y) ∈ rel
+  hit' : ∀ ⦃y⦄, y ∈ U' → ∃ x, (x, y) ∈ rel
+  low : ∀ ⦃z⦄, z ∈ rel → (z.1 ∈ L ↔ z.2 ∈ L')
 
 namespace Link
 
@@ -74,33 +73,23 @@ variable (l : Link L U L' U') {x z : M} {y w : N}
 def symm : Link L' U' L U where
   le := l.le'
   le' := l.le
-  rel y x := l.rel x y
-  mem _ _ h := l.mem' h
-  mem' _ _ h := l.mem h
+  rel := l.rel.comap (LinearEquiv.prodComm (Ainf p) N M).toLinearMap
+  mem z h := l.mem' (z := z.swap) h
+  mem' z h := l.mem (z := z.swap) h
   hit _ h := l.hit' h
   hit' _ h := l.hit h
-  add _ _ _ _ h := l.add h
-  smul r _ _ h := l.smul r h
-  low _ _ h := (l.low h).symm
+  low z h := (l.low (z := z.swap) h).symm
 
 include l
 
-lemma zero : l.rel 0 0 := by
-  obtain ⟨y,h⟩ := l.hit U.zero_mem
-  simpa only [zero_smul] using l.smul 0 h
-
-lemma sub (h : l.rel x y) (g : l.rel z w) : l.rel (x - z) (y - w) := by
-  rw [sub_eq_add_neg, sub_eq_add_neg]
-  exact l.add h (by simpa only [neg_one_smul] using l.smul (-1) g)
-
-lemma gen (h : l.rel x y) (g : l.rel z w) (hz : Gen L x z) : Gen L' y w := by
-  obtain ⟨r,hr⟩ := hz
-  exact ⟨r, (l.low (l.sub g (l.smul r h))).mp hr⟩
+lemma gen (h : (x, y) ∈ l.rel) (g : (z, w) ∈ l.rel) (hz : Gen L x z) : Gen L' y w := by
+  obtain ⟨r, hr⟩ := hz
+  exact ⟨r, (l.low (l.rel.sub_mem g (l.rel.smul_mem r h))).mp hr⟩
 
 lemma kills (hk : Kills L U a) : Kills L' U' a := by
   intro y hy
   obtain ⟨x,h⟩ := l.hit' hy
-  exact (l.low (l.smul _ h)).mp (hk (l.mem h))
+  exact (l.low (l.rel.smul_mem (theta p a) h)).mp (hk (l.mem h))
 
 lemma layer (h : Layer tight L U a) : Layer tight L' U' a where
   le := l.le'
@@ -114,7 +103,7 @@ lemma layer (h : Layer tight L U a) : Layer tight L' U' a where
   strict ht := by
     obtain ⟨ha,x,hx⟩ := h.basic ht
     obtain ⟨y,r⟩ := l.hit hx.mem
-    refine ⟨ha,y,l.mem' r, ?_, fun c => (l.low (l.smul c r)).symm.trans (hx.ann c)⟩
+    refine ⟨ha,y,l.mem' r, ?_, fun c => (l.low (l.rel.smul_mem c r)).symm.trans (hx.ann c)⟩
     intro w hw
     obtain ⟨z,s⟩ := l.hit' hw
     exact l.gen r s (hx.gen (l.mem s))
@@ -126,40 +115,38 @@ lemma eq (h : L = U) : L' = U' := by
   obtain ⟨x,r⟩ := l.hit' hy
   exact (l.low r).mp (l.mem r)
 
-/-- Lift any cut. -/
+/-- Lift a cut by restricting the relation over V and projecting to the other factor. -/
 lemma cut (h₁ : L ≤ V) (h₂ : V ≤ U) :
     ∃ V', Nonempty (Link L V L' V') ∧ Nonempty (Link V U V' U') := by
-  let V' : Submodule (Ainf p) N :=
-    { carrier := {y | ∃ x ∈ V, l.rel x y}
-      zero_mem' := ⟨0, V.zero_mem, l.zero⟩
-      add_mem' := by
-        rintro _ _ ⟨x,hx,r⟩ ⟨z,hz,s⟩
-        exact ⟨_, V.add_mem hx hz, l.add r s⟩
-      smul_mem' := by
-        rintro c _ ⟨x,hx,r⟩
-        exact ⟨_, V.smul_mem c hx, l.smul c r⟩ }
+  let R := l.rel ⊓ V.comap (LinearMap.fst (Ainf p) M N)
+  let V' := R.map (LinearMap.snd (Ainf p) M N)
   have lo : L' ≤ V' := by
     intro y hy
-    obtain ⟨x,r⟩ := l.hit' (l.le' hy)
-    exact ⟨x, h₁ ((l.low r).mpr hy), r⟩
-  have hi : V' ≤ U' := by rintro _ ⟨_,_,r⟩; exact l.mem' r
+    obtain ⟨x, r⟩ := l.hit' (l.le' hy)
+    exact ⟨(x, y), ⟨r, h₁ ((l.low r).mpr hy)⟩, rfl⟩
+  have hi : V' ≤ U' := Submodule.map_le_iff_le_comap.mpr fun _ r => l.mem' r.1
   refine ⟨V', ⟨?_⟩, ⟨?_⟩⟩
   · exact
       { le := h₁
         le' := lo
-        rel := fun x y => x ∈ V ∧ l.rel x y
-        mem := fun _ _ r => r.1
-        mem' := fun x _ r => ⟨x,r⟩
-        hit := fun _ hx => (l.hit (h₂ hx)).imp (fun _ r => ⟨hx,r⟩)
-        hit' := fun _ hy => hy
-        add := fun _ _ _ _ r s => ⟨V.add_mem r.1 s.1, l.add r.2 s.2⟩
-        smul := fun c _ _ r => ⟨V.smul_mem c r.1, l.smul c r.2⟩
-        low := fun _ _ r => l.low r.2 }
+        rel := R
+        mem := fun _ r => r.2
+        mem' := fun z r => ⟨z, r, rfl⟩
+        hit := fun _ hx => (l.hit (h₂ hx)).imp fun _ r => ⟨r, hx⟩
+        hit' := by
+          rintro _ ⟨⟨x, y⟩, r, rfl⟩
+          exact ⟨x, r⟩
+        low := fun _ r => l.low r.1 }
   · refine { l with le := h₂, le' := hi, low := ?_ }
-    intro x y r
-    refine ⟨fun hx => ⟨x,hx,r⟩, ?_⟩
-    rintro ⟨z,hz,s⟩
-    exact mem_of_sub (h₁ ((l.low (l.sub r s)).mpr (by rw [sub_self]; exact L'.zero_mem))) hz
+    intro z r
+    refine ⟨fun hx => ⟨z, ⟨r, hx⟩, rfl⟩, ?_⟩
+    -- Two lifts of the same second coordinate differ in the first by an element of L.
+    rintro ⟨w, hw, he⟩
+    have hzero : z.2 - w.2 ∈ L' := by
+      change w.2 = z.2 at he
+      rw [he, sub_self]
+      exact L'.zero_mem
+    exact mem_of_sub (h₁ ((l.low (l.rel.sub_mem r hw.1)).mpr hzero)) hw.2
 
 lemma chain (h : Chain tight L U a) : Chain tight L' U' a := by
   induction h generalizing L' U' with
@@ -181,22 +168,18 @@ def linear
     : Link L U L' U' where
   le := hl
   le' := hl'
-  rel x y := x ∈ U ∧ y - f x ∈ L'
-  mem _ _ r := r.1
-  mem' _ _ r := mem_of_sub (hl' r.2) (hinto r.1)
-  hit x hx := ⟨f x, hx, by rw [sub_self]; exact L'.zero_mem⟩
+  rel := U.comap (LinearMap.fst (Ainf p) M N) ⊓
+    L'.comap (LinearMap.snd (Ainf p) M N - f.comp (LinearMap.fst (Ainf p) M N))
+  mem _ r := r.1
+  mem' z r := by
+    have h : z.2 - f z.1 ∈ L' := r.2
+    exact mem_of_sub (hl' h) (hinto r.1)
+  hit x hx := ⟨f x, hx, show f x - f x ∈ L' by simp⟩
   hit' _ hy := honto hy
-  add _ _ _ _ r s := by
-    refine ⟨U.add_mem r.1 s.1, ?_⟩
-    rw [map_add, add_sub_add_comm]
-    exact L'.add_mem r.2 s.2
-  smul c _ _ r := by
-    refine ⟨U.smul_mem c r.1, ?_⟩
-    rw [map_smul, ← smul_sub]
-    exact L'.smul_mem c r.2
-  low x y r := by
-    rw [hker r.1]
-    exact ⟨mem_of_sub r.2, mem_of_sub (by rw [← neg_sub]; exact L'.neg_mem r.2)⟩
+  low z r := by
+    have h : z.2 - f z.1 ∈ L' := r.2
+    rw [hker (x := z.1) r.1]
+    exact ⟨mem_of_sub h, mem_of_sub (by simpa only [neg_sub] using L'.neg_mem h)⟩
 
 @[no_expose]
 def image (f : M →ₗ[Ainf p] N) (U : Submodule (Ainf p) M) (L' : Submodule (Ainf p) N)
@@ -246,22 +229,18 @@ lemma loose_cut (h : Chain False L U a) (hl : L ≤ V) (hu : V ≤ U) :
     ∃ b c, Chain False L V b ∧ Chain False V U c ∧ b + c = a := by
   simpa only [sup_eq_right.mpr hl] using h.cut hu False.elim
 
-lemma layer_eq (h : Chain False L U a) (g : Layer False L U b) : a = b := by
+/-- Compare weights by cutting the second chain at the last step of the first.
+Every scalar that kills the upper piece also kills the last layer. -/
+lemma weight_le (h : Chain tight L U a) (g : Chain False L U b) : a ≤ b := by
   induction h generalizing b with
-  | refl => exact g.unique (.refl (tight := False) _) |>.symm
+  | refl => exact g.nonneg
   | step h i ih =>
-    obtain ⟨_,_,h₁,h₂,e⟩ := g.loose_cut h.le i.le
-    rw [ih h₁, i.unique h₂, e]
-
-lemma unique_loose (h : Chain False L U a) (g : Chain False L U b) : a = b := by
-  induction h generalizing b with
-  | refl => exact (g.layer_eq (.refl _)).symm
-  | step h i ih =>
-    obtain ⟨_,_,g₁,g₂,e⟩ := g.loose_cut h.le i.le
-    rw [ih g₁, ← g₂.layer_eq i, e]
+    obtain ⟨_, _, lower, upper, sum⟩ := g.loose_cut h.le i.le
+    rw [← sum]
+    exact add_le_add (ih lower) (i.upper upper.nonneg fun _ hd => upper.kills hd)
 
 lemma unique {t : Prop} (h : Chain tight L U a) (g : Chain t L U b) : a = b :=
-  h.loose.unique_loose g.loose
+  le_antisymm (h.weight_le g.loose) (g.weight_le h.loose)
 
 end Chain
 

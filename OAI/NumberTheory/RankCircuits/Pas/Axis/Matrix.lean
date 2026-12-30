@@ -83,13 +83,14 @@ lemma vary_mulVec (M : S → Matrix A A R) (v : S → R) (s : S) :
 
 lemma vary_mul (M N : S → Matrix A A R) (h : x.Free N) :
     x.vary (fun s => M s * N s) = x.vary M * x.vary N := by
-  classical
-  apply Matrix.ext_of_mulVec_single
-  intro i; funext s
-  rw [← mulVec_mulVec]
-  simp only [vary_mulVec, h _ _, get_put, put_put, Matrix.mul_apply, Finset.sum_mul,
-    mul_assoc, Finset.mul_sum]
-  rw [Finset.sum_comm]
+  apply Matrix.ext_iff_mulVec.mpr
+  intro v
+  funext s
+  -- Restrict the input to the fiber before applying its matrix.
+  have action (P : S → Matrix A A R) (w : S → R) (t : S) :
+      (x.vary P *ᵥ w) t = (P t *ᵥ (w ∘ x.put t)) (x.get t) :=
+    x.vary_mulVec P w t
+  simp only [← mulVec_mulVec, action, Function.comp_def, h _ _, get_put, put_put]
 
 lemma infM_mul (M N : Matrix A A R) :
     x.infM (M*N) = x.infM M * x.infM N :=
@@ -107,9 +108,9 @@ lemma Orth.slide (h : x.Orth y)
     (hc : ∀ s a b, M s (x.get s) a * N (x.put s a) (y.get s) b =
       N' s (y.get s) b * M' (y.put s b) (x.get s) a) :
     x.vary M * y.vary N = y.vary N' * x.vary M' := by
-  classical
-  apply Matrix.ext_of_mulVec_single
-  intro i; funext s
+  apply Matrix.ext_iff_mulVec.mpr
+  intro v
+  funext s
   simp only [← mulVec_mulVec, vary_mulVec, Finset.mul_sum, h.free _ _, h.other _ _,
     ← mul_assoc, hc, h.put]
   rw [Finset.sum_comm]

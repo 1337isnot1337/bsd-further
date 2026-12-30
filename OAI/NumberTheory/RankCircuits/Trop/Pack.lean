@@ -155,6 +155,17 @@ def Basis.spot (i : Nat) : Pack := .spot (Nat.pow b.base i)
 theorem spot_intro (i : Nat) : Mag.Val k b (Basis.spot k b i) (b.env i) :=
   Decode.spot i
 
+-- Keep the original term and the numeric base in the generated certificate.
+theorem spot_value (i : Nat) (x : k.K) (q : Nat) (hx : b.env i = x) (hq : q = b.base) :
+    Mag.Val k b (.spot (Nat.pow q i)) x := by
+  subst q x
+  exact spot_intro k b i
+
 def Checked (c : Pack) : Prop := c.check b.base = true
+
+theorem checked (c : Pack) (q : Nat) (hq : q = b.base) (hc : c.check q = true) :
+    Checked k b c := by
+  subst q
+  exact hc
 
 end OAI.NumberTheory.RankCircuits.Tropic

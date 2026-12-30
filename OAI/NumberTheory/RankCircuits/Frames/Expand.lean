@@ -117,52 +117,24 @@ private theorem raw_bounds {i : n} {s : Sample n t} {v : n → ℝ} {D : ℝ} (h
 
 variable [Nonempty n]
 
-private theorem ticket
+private theorem short_vector
     {i : n} {s : Sample n t} {g : GL n ℝ} {δ : ℝ} (δ0 : 0 < δ) (bad : thick (A i s * g) < δ ^ 2)
-    : ∃ x : n → ℤ, ∃ d : ℤ,
-      Prim x ∧ 0 < d ∧ d • x ∈ ballPts g ((2 * Fintype.card n + 6) * δ * (t + 1))
-        ∧ let v := g.val *ᵥ zv x
-          r s ⬝ᵥ v + 2 * ((t + 1) * δ) ∈ Set.Ico (((d : ℝ) - 1) * ‖v‖) (d * ‖v‖) := by
-  unfold thick at bad
+    : ∃ x : n → ℤ, Prim x ∧
+        let v := g.val *ᵥ zv x
+        let D := (t + 1 : ℝ) * δ
+        |r s ⬝ᵥ v| ≤ 2 * D ∧ ‖v‖ ≤ (2 * Fintype.card n + 2) * D := by
   obtain ⟨x, px, e⟩ := exists_prim_min (gram (A i s * g))
+  refine ⟨x, px, ?_⟩
   let v := g.val *ᵥ zv x
-  have v0 : 0 < ‖v‖ := by
-    rw [norm_pos_iff]
-    intro h
-    apply px.ne_zero
-    rw [← zv_eq_zero]
-    exact mulVec_injective_iff_isUnit.mpr g.isUnit (by rw [mulVec_zero]; exact h)
   let T : ℝ := t + 1
   have T0 : 0 < T := by unfold T; positivity
-  let D := T * δ
-  have b : ‖raw i s *ᵥ v‖ ≤ D := by
-    rw [← e, eval_gram] at bad
-    have h := (sup_sq_le_dot _).trans bad.le
-    have a := le_of_sq_le_sq h δ0.le
-
-    rw [Units.val_mul, ← mulVec_mulVec] at a
-    change ‖(T⁻¹ • raw i s) *ᵥ v‖ ≤ _ at a
-    rwa [smul_mulVec, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos T0, inv_mul_le_iff₀ T0] at a
-  obtain ⟨dot, norm⟩ := raw_bounds b
-  rw [abs_le] at dot
-  let w := (r s ⬝ᵥ v + 2 * D) / ‖v‖
-  let d := ⌊w⌋ + 1
-  have d0 : 0 < d :=
-    add_pos_of_nonneg_of_pos (Int.floor_nonneg.mpr (div_nonneg (by linarith) v0.le)) zero_lt_one
-  have dl : ((d : ℝ) - 1) * ‖v‖ ≤ r s ⬝ᵥ v + 2 * D := by
-    rw [← le_div_iff₀ v0]
-    simpa [d, w] using Int.floor_le w
-  refine ⟨x, d, px, d0, ?_, dl, ?_⟩
-  · unfold ballPts
-    rw [Set.mem_ofPred_eq, zv_zsmul, mulVec_smul, norm_smul, Real.norm_eq_abs,
-      abs_of_pos (Int.cast_pos.mpr d0)]
-    change (d : ℝ) * ‖v‖ ≤ _ * T
-    unfold D at *
-    linarith
-  · rw [← div_lt_iff₀ v0]
-    unfold d
-    push_cast
-    exact Int.lt_floor_add_one w
+  apply raw_bounds
+  unfold thick at bad
+  rw [← e, eval_gram] at bad
+  have a := le_of_sq_le_sq ((sup_sq_le_dot _).trans bad.le) δ0.le
+  rw [Units.val_mul, ← mulVec_mulVec] at a
+  change ‖(T⁻¹ • raw i s) *ᵥ v‖ ≤ _ at a
+  rwa [smul_mulVec, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos T0, inv_mul_le_iff₀ T0] at a
 
 omit [DecidableEq n] in
 private theorem max_coord (v : n → ℝ) : ∃ j, |v j| = ‖v‖ := by
@@ -173,32 +145,55 @@ private theorem max_coord (v : n → ℝ) : ∃ j, |v j| = ‖v‖ := by
       ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun k => h k (Finset.mem_univ k))
   ⟩
 
-omit [Nonempty n] in
-private theorem recover
-    {s s' : Sample n t} {j : n} {a b} (e : Function.update s j a = Function.update s' j b)
-    (v : n → ℝ) (hj : |v j| = ‖v‖) (h : |r s ⬝ᵥ v - r s' ⬝ᵥ v| < ‖v‖)
-    : s = s' ∧ a = b := by
-  have off k (ne : k ≠ j) : s k = s' k := by simpa [ne] using congrFun e k
-  rw [← sub_dotProduct] at h
-  unfold dotProduct at h
-  rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ _) (by
-        intro k _ ne
-        simp [r, off k ne]),
-      abs_mul, hj, Pi.sub_apply]
-    at h
-  refine ⟨?_, by simpa using congrFun e j⟩
-  funext k
-  by_cases ne : k ≠ j
-  · exact off k ne
-  rw [not_ne_iff] at ne
-  subst k
-  have close : |r s j - r s' j| < 1 := by
-    by_contra! ge
-    exact h.not_ge (le_mul_of_one_le_left (norm_nonneg _) ge)
-  simp only [r, add_sub_add_left_eq_sub, abs_lt, sub_lt_iff_lt_add] at close
-  rw [lt_sub_iff_add_lt, neg_add_eq_sub, sub_lt_iff_lt_add] at close
-  norm_cast at close
-  exact Fin.ext (by omega)
+section
+omit [Nonempty n]
+open Function
+
+/-- Count from the least entry at `j` that satisfies the dot product bound. -/
+private def offset (D : ℝ) (v : n → ℝ) (j : n) (s : Sample n t) : ℤ :=
+  let first := sInf {a : Fin (N n t) | |r (update s j a) ⬝ᵥ v| ≤ 2 * D}
+  (s j).val - (first.val : ℤ) + 1
+
+/-- At a largest coordinate of `v`, each step changes the dot product by `‖v‖`
+in absolute value. The two admissible dot products differ by at most `4 * D`. -/
+private theorem offset_bound {D : ℝ} {v : n → ℝ} {j : n} {s : Sample n t}
+    (hj : |v j| = ‖v‖) (h : |r s ⬝ᵥ v| ≤ 2 * D) :
+    0 < offset D v j s ∧ (offset D v j s : ℝ) * ‖v‖ ≤ 4 * D + ‖v‖ := by
+  let entries := {a : Fin (N n t) | |r (update s j a) ⬝ᵥ v| ≤ 2 * D}
+  have mem : s j ∈ entries := by simpa [entries] using h
+  let a := sInf entries
+  have le : a.val ≤ (s j).val := Fin.le_def.mp (sInf_le mem)
+  have bound : |r (update s j a) ⬝ᵥ v| ≤ 2 * D := csInf_mem (show entries.Nonempty from ⟨_, mem⟩)
+  rw [show offset D v j s = ((s j).val : ℤ) - a.val + 1 from rfl]
+  constructor
+  · omega
+  have diff : |r s ⬝ᵥ v - r (update s j a) ⬝ᵥ v| ≤ 4 * D :=
+    (abs_sub _ _).trans ((add_le_add h bound).trans_eq (by ring))
+  rw [← sub_dotProduct, dotProduct, Finset.sum_eq_single_of_mem j (Finset.mem_univ _)
+    (by
+      intro k _ ne
+      simp [r, ne]), abs_mul, hj] at diff
+  have nonneg : (a.val : ℝ) ≤ (s j).val := Nat.cast_le.mpr le
+  simp only [Pi.sub_apply, r, update_self, add_sub_add_left_eq_sub,
+    abs_of_nonneg (sub_nonneg.mpr nonneg)] at diff
+  push_cast
+  rw [add_mul, one_mul]
+  exact add_le_add diff le_rfl
+
+-- Overwriting entry `j` leaves the set of admissible replacements unchanged.
+private theorem recover {D : ℝ} {v : n → ℝ} {s s' : Sample n t} {j : n} {a b}
+    (e : update s j a = update s' j b) (h : offset D v j s = offset D v j s') :
+    s = s' ∧ a = b := by
+  have same (k : Fin (N n t)) : update s j k = update s' j k := by
+    simpa using congrArg (fun f => update f j k) e
+  have eq : s j = s' j := by
+    apply Fin.ext
+    simpa [offset, same] using h
+  have original := same (s j)
+  rw [update_eq_self, eq, update_eq_self] at original
+  exact ⟨original, by simpa using congrFun e j⟩
+
+end
 
 def Bad (g : GL n ℝ) (δ : ℝ) (i : n) (t : ℕ) : Set (Sample n t) := {s | thick (A i s * g) < δ^2}
 
@@ -207,9 +202,21 @@ theorem counting (g : GL n ℝ) {δ : ℝ} (δ0 : 0 < δ) (i : n) (t : ℕ)
       ≤ Nat.card (Sample n t) * Nat.card (ballPts g ((2 * Fintype.card n + 6) * δ * (t + 1))) := by
   let P := ballPts g ((2 * Fintype.card n + 6) * δ * (t + 1))
   have : Finite P := finite_ballPts ..
-  choose x d p d0 mem key using fun s : Bad g δ i t => ticket δ0 s.property
+  choose x p short using fun s : Bad g δ i t => short_vector δ0 s.property
   choose j mj using max_coord (n := n)
+  let D := (t + 1 : ℝ) * δ
   let v s := g.val *ᵥ zv (x s)
+  let d s := offset D (v s) (j (v s)) s.val
+  -- Store the overwritten entry as a positive multiple of the primitive vector.
+  have bounds s : 0 < d s ∧ (d s : ℝ) * ‖v s‖ ≤ 4 * D + ‖v s‖ :=
+    offset_bound (mj _) (short s).1
+  have mem (s) : d s • x s ∈ P := by
+    change ‖g.val *ᵥ zv (d s • x s)‖ ≤ _
+    rw [zv_zsmul, mulVec_smul, norm_smul, Real.norm_eq_abs, abs_of_pos (Int.cast_pos.mpr (bounds s).1)]
+    apply (bounds s).2.trans
+    have norm : ‖v s‖ ≤ (2 * Fintype.card n + 2) * D := (short s).2
+    unfold D at norm ⊢
+    linarith only [norm]
   let f : Bad g δ i t × Fin (N n t) → Sample n t × P
     | (s, a) => (Function.update s.val (j (v s)) a, ⟨_, mem s⟩)
   have inj : Function.Injective f := by
@@ -217,17 +224,12 @@ theorem counting (g : GL n ℝ) {δ : ℝ} (δ0 : 0 < δ) (i : n) (t : ℕ)
     have eq : Function.update s.val (j (v s)) a = Function.update s'.val (j (v s')) a' :=
       congrArg Prod.fst e
     obtain ⟨ed, ex⟩ :=
-      prim_smul_unique (p s) (p s') (d0 s) (d0 s') (congrArg Subtype.val (congrArg Prod.snd e))
-    rw [show v s = v s' by unfold v; rw [ex]] at eq
-    have close : |r s.val ⬝ᵥ v s' - r s'.val ⬝ᵥ v s'| < ‖v s'‖ := by
-      have h := key s
-      rw [ed, ex] at h
-      obtain ⟨l, u⟩ := h
-      obtain ⟨l', u'⟩ := key s'
-      unfold v
-      rw [abs_lt]
-      constructor <;> linarith
-    obtain ⟨es, ea⟩ := recover eq _ (mj _) close
+      prim_smul_unique (p s) (p s') (bounds s).1 (bounds s').1
+        (congrArg Subtype.val (congrArg Prod.snd e))
+    have ev : v s = v s' := congrArg (fun z => g.val *ᵥ zv z) ex
+    unfold d at ed
+    rw [ev] at eq ed
+    obtain ⟨es, ea⟩ := recover eq ed
     exact Prod.ext (Subtype.ext es) ea
   simpa [Nat.card_prod, P] using Nat.card_le_card_of_injective f inj
 

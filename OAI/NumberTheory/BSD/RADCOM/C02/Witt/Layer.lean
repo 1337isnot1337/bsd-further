@@ -26,9 +26,6 @@ lemma mem_of_sub {x y : M} (h : x - y ∈ L) (hy : y ∈ L) : x ∈ L := by
 
 namespace Gen
 
-lemma of_mem (hy : y ∈ L) : Gen L x y :=
-  ⟨0, by rwa [zero_smul, sub_zero]⟩
-
 lemma mem (h : Gen L x y) (hle : L ≤ U) (hx : x ∈ U) : y ∈ U := by
   obtain ⟨r,h⟩ := h
   exact mem_of_sub (hle h) (U.smul_mem _ hx)
@@ -129,14 +126,6 @@ lemma layer (h : Basic L U a x) (ha : 0 ≤ a) (ht : tight → Attain p a) :
   lower _ hb := (h.kills_iff hb).mp
   strict ht' := ⟨ht ht', x, h.mem, fun _ hy => h.gen hy, h.ann⟩
 
-lemma refl (L : Submodule (Ainf p) M) : Basic L L 0 0 where
-  le := le_rfl
-  mem := L.zero_mem
-  gen _ := Gen.of_mem
-  ann r := by
-    rw [smul_zero]
-    exact iff_of_true L.zero_mem (W.deep_nonpos le_rfl)
-
 lemma p_mem (h : Basic L U a x) : (p.val : Ainf p) • x ∈ L :=
   (h.ann _).mpr deep_one_p
 
@@ -146,9 +135,6 @@ lemma theta_mem (h : Basic L U a x) (ha : Attain p a) : theta p a • x ∈ L :=
 end Basic
 
 namespace Layer
-
-lemma refl (L : Submodule (Ainf p) M) : Layer tight L L 0 :=
-  (Basic.refl L).layer le_rfl fun _ => Attain.zero p
 
 lemma basic (h : Layer tight L U a) (ht : tight) :
     Attain p a ∧ ∃ x, Basic L U a x := by
@@ -164,10 +150,6 @@ lemma loose (h : Layer tight L U a) : Layer False L U a :=
 lemma upper (h : Layer tight L U a) (hb : 0 ≤ b)
     (hbound : ∀ d, Attain p d → b < d → Kills L U d) : a ≤ b :=
   Attain.le_of_gt p hb fun d hd hlt => h.lower hd (hbound d hd hlt)
-
-lemma unique {t : Prop} (h : Layer tight L U a) (h' : Layer t L U b) : a = b :=
-  le_antisymm (h.upper h'.nonneg fun _ hd => h'.kills hd)
-    (h'.upper h.nonneg fun _ hd => h.kills hd)
 
 /-- Any subinterval still thin; choose its weight. -/
 lemma interval {L' U' : Submodule (Ainf p) M} (h : Layer tight L U a)

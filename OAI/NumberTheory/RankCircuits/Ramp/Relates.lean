@@ -61,42 +61,46 @@ theorem relates_tagged
       let z := move (t p) y
       ∀ M, G.Mod M → min (C p y) (D p z) ≤ M → G.Tiny (D p z - C p y)) :
     Relates G (prod (hot C) (delta t)) (prod (hot D) (delta t)) := by
+  -- Maximize the error where at least one cost is at most M.
+  have peak (M : ℝˢ) (m0 : 0 ≤ M) : ∃ p y,
+      min (C p y) (D p (move (t p) y)) ≤ M ∧
+      ∀ q x, min (C q x) (D q (move (t q) x)) ≤ M →
+        |D q (move (t q) x) - C q x| ≤ |D p (move (t p) y) - C p y| := by
+    standardize with fp np fa c m0
+    let S : Set (P × A) := {u | min (C u.1 u.2) (D u.1 (move (t u.1) u.2)) ≤ M}
+    obtain ⟨p⟩ := np
+    obtain ⟨y, hy⟩ := c p
+    have ne : S.Nonempty := ⟨(p, y), (min_le_left ..).trans (hy.trans m0)⟩
+    obtain ⟨⟨q, x⟩, hx, best⟩ := Set.exists_max_image S
+      (fun u => |D u.1 (move (t u.1) u.2) - C u.1 u.2|) (Set.toFinite _) ne
+    exact ⟨q, x, hx, fun p y => best (p, y)⟩
+  -- This cutoff cancels the cardinality factor in the Gibbs tail.
   let M := G.v + info A
-  have bm : G.Mod M := by unfold M; trop
-  let s : P ⟶ᵢ A ⟶ᵢ ℝˢ := ★(fun p y =>
-    let z := move (t p) y
-    if min (C p y) (D p z) ≤ M then |D p z - C p y| else 0)
-  have max2 (k : P ⟶ᵢ A ⟶ᵢ ℝˢ) :
-      ∃ p y, ∀ p' y', k p' y' ≤ k p y := by
-    standardize with fp np fa na
-    obtain ⟨⟨p,y⟩,b⟩ := Finite.exists_max (fun z : P × A => k z.1 z.2)
-    exact ⟨p,y,fun p' y' => b (p',y')⟩
-  obtain ⟨p,y,b⟩ := max2 s
-  have eq (p : P) (y : A) :
-      s p y = if min (C p y) (D p (move (t p) y)) ≤ M
-        then |D p (move (t p) y)-C p y| else 0 := by standardize; rfl
-  have rp : 0 ≤ s p y := by rw [eq]; split <;> trop
-  have rt : G.Tiny (s p y) := by rw [eq]; split <;> trop [h p y M bm]
-  have h' (p' : P) (y' : A)
-      (hyp : min (C p' y') (D p' (move (t p') y')) ≤ M) :
-      |D p' (move (t p') y') - C p' y'| ≤ s p y :=
-    le_trans (by rw [eq, ite_eq_left hyp]) (b p' y')
-  refine ⟨s p y + hcard A * hexp (-M), ?_, ?_⟩
+  have bm : G.Mod M := by
+    unfold M
+    trop
+  obtain ⟨p, y, low, bound⟩ := peak M (add_nonneg (by trop) (info_nonneg A))
+  have rt := (h p y M bm low).abs
+  refine ⟨|D p (move (t p) y) - C p y| + hcard A * hexp (-M), ?_, ?_⟩
   · have e : hcard A * hexp (-M) = (hexp G.v)⁻¹ := by
       standardize with fa na
       rw [neg_add_rev,Real.exp_add,Real.exp_neg,Real.exp_neg,
         Real.exp_log (Nat.cast_pos.mpr Nat.card_pos),← mul_assoc,
         mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Nat.card_pos.ne'),one_mul]
-    rw [e]; trop [bigExp (x:=G.v) (by trop) big]
-  · standardize with fa na fb rp c d h'
-    exact heat_match C D t move rp c d h'
+    rw [e]
+    exact rt.add (by trop [bigExp (x := G.v) (by trop) big])
+  · standardize with fa na fb c d bound
+    exact heat_match C D t move (abs_nonneg _) c d bound
+
+@[internal] def boil [HFinite A] [Nonempty A] (c : P → A → ℝˢ) : HChannel P :=
+  hot (opack fun p => opack (c p))
 
 /-- Curried version of heat + tag. -/
 @[internal] def tagged [HFinite A] [Nonempty A] [HFinite B]
     (C : P → A → ℝˢ) (t : P → B) : HChannel P :=
-  prod (hot (opack fun x => opack (C x))) (delta (opack t))
+  prod (boil C) (delta (opack t))
 
-private theorem getArray [Testable P] [Testable A] {C : P → A → ℝˢ} (leg : Legal C) :
+theorem getArray [Testable P] [Testable A] {C : P → A → ℝˢ} (leg : Legal C) :
     ∃ f : P ⟶ᵢ A ⟶ᵢ ℝˢ, C = fun p y => f p y := by
   let f := opack fun x => opack (C x)
   refine ⟨f, ?_⟩

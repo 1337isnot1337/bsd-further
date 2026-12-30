@@ -15,6 +15,8 @@ public theorem frames : Claim.{u, v, w} := by
   obtain ⟨m, p, hp⟩ := (hi.strong u).central
   obtain ⟨q, hq⟩ := hp.ready
   obtain ⟨M, hM⟩ := hq.select
-  exact ⟨_, M, hq.alpha_pos, fun m _ S hs => ⟨_, hM m S hs⟩⟩
+  refine ⟨_, M, hq.alpha_pos, fun m _ S hs => ?_⟩
+  obtain ⟨v, f, hv, W, hW, out⟩ := hM m S hs
+  exact ⟨v, f, hv, _, W, hW, out⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Frames

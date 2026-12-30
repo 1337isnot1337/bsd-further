@@ -129,14 +129,16 @@ lemma bin_var : (β q)⁻¹ ^ 2 * log ((H q : ℝ)^2) ≤ 1e-16 := by
 
 lemma refine_error :
     (β q)⁻¹ ^ 2 * (log ((B q : ℝ)^2) - log ((H q : ℝ)^2)) ≤ 1e-52 := by
-  -- `log (r ^ 2) / (10 ^ 16 * log (B ^ 2)) = 1 / (10 ^ 16 * (t + 1))` and `t ≥ 10 ^ 100`.
+  -- The extra digit accounts for one of the t + 1 equal shares of the base variance.
   have ht : (10 : ℝ) ^ 100 ≤ q.t := by exact_mod_cast q.t_ge
-  have hL := half_le_log_X q
-  rw [β, inv_pow, mul_pow, sq_sqrt (log_B_sq_pos q).le, log_B_sq, H_real,
-    ← pow_mul, Real.log_pow,
-    inv_mul_le_iff₀ (mul_pos (by norm_num) (mul_pos (by positivity) (by linarith)))]
-  push_cast
-  nlinarith [mul_le_mul_of_nonneg_right ht (by linarith : (0 : ℝ) ≤ log q.X)]
+  apply le_of_mul_le_mul_right _ (show 0 < (q.t : ℝ) + 1 by positivity)
+  calc
+    _ = (β q)⁻¹ ^ 2 * log ((B q : ℝ) ^ 2) := by
+      rw [log_B_sq, H_real, ← pow_mul, Real.log_pow]
+      push_cast
+      ring
+    _ = 1e-16 := base_var q
+    _ ≤ _ := by linarith
 
 /-- Gaussian tail scale coefficient, before multiplying by fourth root
 of torus distance (and extra factor 16 for calls at that strike). -/
@@ -189,6 +191,17 @@ lemma loss_nonneg {J d w a : ℝ} (hJ : 0 ≤ J) (hd : 1 ≤ d) (hw : 1 ≤ w)
   have := ha.1
   unfold loss; positivity
 
+/-- The tangent bound for `x * (1 + log (C / x))` at `x = C / U`.
+We can replace the intercept `C / U` by any upper bound `b`. -/
+private lemma loss_tangent {x C U b : ℝ} (hx : 0 < x) (hC : 0 < C) (hU : 0 < U)
+    (h : C ≤ U * b) :
+    x * (1 + log (C / x)) ≤ x * log U + b := by
+  have ht := Real.log_le_sub_one_of_pos (show 0 < C / x / U by positivity)
+  rw [Real.log_div (by positivity) hU.ne'] at ht
+  have bound := mul_le_mul_of_nonneg_left ht hx.le
+  rw [mul_sub x (_ / _), ← mul_div_assoc, mul_div_cancel₀ _ hx.ne'] at bound
+  linear_combination bound + (div_le_iff₀' hU).mpr h
+
 lemma sum_loss {J w a : ℝ} (hJ : 0 ≤ J) {d : ℕ} (hd : 1 ≤ (d:ℝ)) (hw : 1 ≤ w)
     (ha : a ∈ Set.Ioc 0 1) (b : Fin d → ℝ) (hb : ∀ i, 0 < b i) (hs : ∑ i, b i ≤ a) :
     ∑ i, J * b i * log (2*w/b i) ≤ loss J d w a := by
@@ -199,20 +212,18 @@ lemma sum_loss {J w a : ℝ} (hJ : 0 ≤ J) {d : ℕ} (hd : 1 ≤ (d:ℝ)) (hw :
   have hd' : 0 < (d:ℝ) := zero_lt_one.trans_le hd
   refine le_trans (b := ∑ i, (b i * l + a/d)) (Finset.sum_le_sum ?_) ?_
   · intro i _
+    -- Give each coordinate the same intercept a/d.
     have ha' := ha.1
-    have hi := hb i
-    rw [show 2*w/b i = 2*d*w/a * (a/d/b i) by field_simp,
-      log_mul (by positivity) (by positivity), mul_add]
-    refine add_le_add le_rfl ?_
-    rw [mul_comm, ← le_div_iff₀ hi]
-    exact (Real.log_le_sub_one_of_pos (by positivity)).trans (sub_le_self _ zero_le_one)
+    have eq : 2 * w = 2 * d * w / a * (a / d) := by field_simp
+    refine le_trans ?_ (loss_tangent (hb i) (by positivity) (by positivity) eq.le)
+    exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left zero_le_one) (hb i).le
   · rw [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul, mul_div_cancel₀ _ hd'.ne']
     unfold l
     linarith [mul_le_mul_of_nonneg_right hs (log_nonneg₂ hd hw ha)]
 
-/-- For all three grids, only a one-sided depth bound is needed. Majorize
-the logarithm at the cap plus a linear error in cap / depth. -/
+/-- For all three grids, use the depth cap as the intercept.
+The slope is at most `(1 + e + k) * log T`, regardless of the actual depth. -/
 private lemma capped_loss {T J d w a : ℝ} {e k r : ℕ} (ht : 10 ^ 100 ≤ T)
     (hj : J ∈ Set.Icc 1 T) (hd : 0 < d) (hw : 0 < w)
     (he : d * w ≤ T ^ e) (hn : (e : ℝ) ≤ T ^ 3)
@@ -221,27 +232,25 @@ private lemma capped_loss {T J d w a : ℝ} {e k r : ℕ} (ht : 10 ^ 100 ≤ T)
   have t : 1 ≤ T := by linarith
   have tp := zero_lt_one.trans_le t
   obtain ⟨ap, ak⟩ := ha
-  have logb : log (2 * d * w / a) ≤ T ^ 5 + (1 / T ^ k / a - 1) := by
-    have le : 2 * d * w / a ≤ T ^ (1 + e + k) * (1 / T ^ k / a) := by
-      rw [← mul_div_assoc, pow_add, mul_assoc (T ^ (1 + e)), mul_one_div, div_self (by positivity),
-        mul_one, pow_add, pow_one, mul_assoc 2]
-      gcongr; linarith
-    apply (Real.log_le_log (by positivity) le).trans
-    rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]
-    refine add_le_add ?_ (Real.log_le_sub_one_of_pos (by positivity))
+  have size : 2 * d * w ≤ T ^ (1 + e + k) * (1 / T ^ k) := by
+    rw [pow_add, mul_assoc (T ^ (1 + e)), mul_one_div, div_self (by positivity), mul_one,
+      pow_add, pow_one, mul_assoc 2]
+    exact mul_le_mul (by linarith) he (by positivity) tp.le
+  have slope : log (T ^ (1 + e + k)) ≤ T ^ 5 := by
     have h : ((1 + e + k : ℕ) : ℝ) ≤ T ^ 4 := by
       have := mul_le_mul_of_nonneg_right ht (pow_nonneg tp.le 3)
       have : (k : ℝ) ≤ 50 := by exact_mod_cast hk
       push_cast
       linarith [one_le_pow₀ t (n := 3)]
-    rw [show T ^ 5 = T ^ 4 * T by ring]
+    rw [Real.log_pow, pow_succ T 4]
     exact mul_le_mul h (Real.log_le_self tp.le) (Real.log_nonneg t) (by positivity)
   have few : a * (1 + log (2 * d * w / a)) ≤ 1 / T ^ k * T ^ 6 := by
-    have h := mul_le_mul_of_nonneg_left logb ap.le
-    rw [mul_add a, mul_sub a (_ / _), mul_div_cancel₀ _ ap.ne'] at h
-    have t5 : T ^ 5 + 1 ≤ T ^ 6 := by
-      nlinarith [one_le_pow₀ t (n := 5), mul_le_mul_of_nonneg_right ht (pow_nonneg tp.le 5)]
-    linear_combination h + T ^ 5 * ak + 1 / T ^ k * t5
+    refine (loss_tangent ap (by positivity) (by positivity) size).trans ?_
+    have linear := mul_le_mul ak slope (Real.log_nonneg (one_le_pow₀ t)) (by positivity)
+    refine (add_le_add linear le_rfl).trans ?_
+    rw [← mul_add_one]
+    gcongr
+    nlinarith [one_le_pow₀ t (n := 5), mul_le_mul_of_nonneg_right ht (pow_nonneg tp.le 5)]
   rw [loss, mul_assoc]
   refine (mul_le_mul_of_nonneg_left few (zero_le_one.trans hj.1)).trans ?_
   exact (mul_le_mul_of_nonneg_right hj.2 (by positivity)).trans_eq (by rw [hr]; field_simp; ring)

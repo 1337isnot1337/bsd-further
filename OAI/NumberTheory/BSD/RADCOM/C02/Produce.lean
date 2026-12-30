@@ -25,7 +25,7 @@ variable (K : Type) [Field K] (v : P → K → ℝ) (active : P → Prop) (D₀ 
 theorem Productive.stable : Stable (ν := ν) (Productive K v active D₀) :=
   let w := WindowsService.stable (ν := ν)
   let s := Sep.stable (ν := ν) (D₀ := D₀)
-  let g := Graph.Service.stable (ν := ν) K v active
+  let g := Graph.stable (ν := ν) K v active
   {
     trim h := ⟨w.trim h.windows, s.trim h.sep, g.trim h.graph⟩
     focus h t := ⟨w.focus h.windows t, s.focus h.sep t, g.focus h.graph t⟩
@@ -56,7 +56,7 @@ theorem Productive.cycle [LiftAPI] (s : Scale) (active : ℕ → P → Prop)
   exact ⟨
     WindowsService.stable.ultra u T (fun i => (h i).windows),
     Sep.stable.ultra u T (fun i => (h i).sep),
-    Graph.Service.ultra u (fun i => (h i).graph) (fun p _ => hn.eventually (all p))
+    Graph.has_ultra u (fun i => (h i).graph) (fun p _ => hn.eventually (all p))
   ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C02

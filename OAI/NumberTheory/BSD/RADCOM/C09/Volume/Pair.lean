@@ -82,11 +82,6 @@ lemma pair_mono_left (h : a ≤ b) (hc : 0 ≤ c) : pair d a c ≤ pair d b c :=
 lemma pair_mono_right (ha : 0 ≤ a) (h : b ≤ c) : pair d a b ≤ pair d a c :=
   sum_le_sum fun _ _ => mul_le_mul_of_nonneg_left (h _) (ha _)
 
-lemma pair_tendsto {α : Type*} {l : Filter α} {x y : α → ℕ → ℝ}
-    (hx : Tendsto x l (𝓝 a)) (hy : Tendsto y l (𝓝 b)) :
-    Tendsto (fun i => pair d (x i) (y i)) l (𝓝 (pair d a b)) :=
-  tendsto_finsetSum _ fun _ _ => (tendsto_pi_nhds.mp hx _).mul (tendsto_pi_nhds.mp hy _)
-
 /-- Weighting the two directions of a coupling recursion.
 `a,b` are ranks, `x,y` early losses. -/
 lemma pair_bound {x y : ℕ → ℝ} {n m phi : ℝ} (hn : 1 ≤ n) (hm : 1 ≤ m)

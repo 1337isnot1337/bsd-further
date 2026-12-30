@@ -10,8 +10,6 @@ public import OAI.NumberTheory.HeckeWeil.AR.Rank
 * Gap from `x` to `y` subadditive on joins (in `x`) or meets (in `y`).
 * `redundancy` = defect in rank additivity on a finite family. Monotone in the
   indexing finset. It vanishes precisely on independent families.
-* `Nominal s x w e` for almost direct family `x` of approximate ranks `w`,
-  both claims within summed error budget `e`.
 -/
 
 @[expose] public section

@@ -52,16 +52,23 @@ theorem zero (h : ∀ x ∈ M, x = 0) : Tiny M 1 := by
   have : Subsingleton M := ⟨fun x y => Subtype.ext ((h _ x.property).trans (h _ y.property).symm)⟩
   exact ⟨inferInstance, by simp⟩
 
+/-- One coordinate in `K` distinguishes elements within each coset of `K`. -/
+theorem exists_coset_coordinate {G : Type} [AddCommGroup G] (K : AddSubgroup G) :
+    ∃ c : G → K, ∀ x y : G, x - y ∈ K → c x = c y → x = y := by
+  let e : G ≃ (G ⧸ K) × K := AddSubgroup.addGroupEquivQuotientProdAddSubgroup
+  refine ⟨fun x => (e x).2, ?_⟩
+  intro x y hxy hc
+  apply e.injective
+  exact Prod.ext (QuotientAddGroup.eq_iff_sub_mem.mpr hxy) hc
+
 theorem partition
     (hx : Tiny X m) (hk : Tiny K n) (f : M → X) (h : ∀ x y, f x = f y → x.val - y.val ∈ K)
     : Tiny M (m * n) := by
-  refine (hx.prod hk).pull (fun x => (f x, ⟨_, h x _ Function.apply_invFun_apply.symm⟩)) ?_
+  obtain ⟨c, inj⟩ := exists_coset_coordinate K.toAddSubgroup
+  refine (hx.prod hk).pull (fun x => (f x, c x.val)) ?_
   intro x y e
-  rw [Prod.mk.injEq] at e
-  have hc := congrArg Subtype.val e.2
-  change x.val - (Function.invFun f (f x)).val = y.val - (Function.invFun f (f y)).val at hc
-  rw [e.1, sub_left_inj] at hc
-  exact Subtype.ext hc
+  obtain ⟨hf, hc⟩ := Prod.mk.inj e
+  exact Subtype.ext (inj _ _ (h x y hf) hc)
 
 theorem step
     (hn : Tiny N m) (hk : Tiny K n)

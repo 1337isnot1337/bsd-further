@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Finish
+public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Covariance
 
 /-!
 
@@ -46,7 +46,7 @@ end Fast
 
 attribute [local fun_prop] Fast.cont_quad Fast.cont_bilin
 
-abbrev Test (l : ℕ) := Bool × Bool × Mesh (Param l) × Mesh (Param l)
+abbrev Test (l : ℕ) := Bool × Bool × Param l × Param l
 
 section
 
@@ -54,6 +54,18 @@ variable {A : Arena κ} {m : ℕ}
 
 namespace Shape
 variable (p : Shape A m)
+
+def entry (w : Col m l) (a b : Fin l) := p.cxy (w.1 a) (w.2 b)
+
+theorem c_eval_le (w : Col m l) (s) :
+    ‖p.c (eval w s)‖ ≤ ∑ a, ∑ b, |s.1 a| * (|s.2 b| * ‖p.entry w a b‖) := by
+  rw [c_xy, eval]
+  rw [map_sum p.cxy, LinearMap.sum_apply]
+  simp only [map_sum, map_smul, LinearMap.smul_apply]
+  apply (norm_sum_le ..).trans
+  refine Finset.sum_le_sum fun a _ => ?_
+  apply (norm_sum_le ..).trans
+  exact Finset.sum_le_sum fun _ _ => by simp [entry, norm_smul, mul_left_comm]
 
 /-- Push columns to original domain. -/
 def send (w : Col m l) : Col A.r l := (fun a => p.x (w.1 a), fun b => p.y (w.2 b))
@@ -73,11 +85,10 @@ namespace Plan
 variable (p : Plan A m)
 
 def cost (α : ℝ) (q : Test l) (w : Col m l) : ℝ :=
-  let (i,j,x,y) := q
-  let s := onMesh x
-  let t := onMesh y
+  let (i,j,s,t) := q
   |p.err i j (eval w s) (eval w t)| +
-    |p.errorCov α w i j s t| + p.off i (eval w s) ^ 2
+    |p.H i j (eval w s) (eval w t) - targetCov κ α i j s t| +
+    dist (p.G i (eval w s)) (p.center i (eval w s)) ^ 2
 
 theorem cost_nn (α) (q : Test l) (w) : 0 ≤ p.cost α q w := by
   rcases q with ⟨_,_,_,_⟩
@@ -87,7 +98,7 @@ theorem cost_nn (α) (q : Test l) (w) : 0 ≤ p.cost α q w := by
 theorem cost_send (α) (q : Test l) (w) :
     (Plan.init A p.h).cost α q (p.send w) = p.cost α q w := by
   rcases q with ⟨_,_,_,_⟩
-  simp only [cost, errorCov, p.toShape.eval_send]
+  simp only [cost, p.toShape.eval_send]
   rfl
 
 @[fun_prop] theorem cont_H (i j) :
@@ -99,17 +110,13 @@ variable [A.Valid]
 
 @[fun_prop] theorem ple_cost (α) (q : Test l) :
     Pleasant (p.cost α q) := by
-  unfold cost errorCov off
+  unfold cost
   fun_prop
 
 @[fun_prop] theorem cont_cost (α) (q : Test l) :
     Continuous (p.cost α q) := by
-  unfold cost errorCov off
+  unfold cost center
   fun_prop
-
-theorem eval_off (i) (s : Param l) :
-    avg (gauss _) (fun w => p.off i (eval w s) ^ 2) = (p.sizeAt s).residual i := by
-  simpa only [p.dist_center, off] using p.eval_residual i s
 
 theorem eval_E (s : Param l) :
     avg (gauss _) (fun w => A.env (p.L (eval w s))) = (p.sizeAt s).E :=
@@ -142,21 +149,12 @@ theorem err (i j) (s t : Param l) :
 theorem cost (q : Test l) :
     u.g (fun n => avg (gauss _) ((p n).cost (p.alpha u) q)) ≺ 1 := by
   rcases q with ⟨i,j,a,b⟩
-  have ho : u.g (fun n => ((p n).sizeAt (onMesh a)).residual i) ≺ 1 :=
+  have ho : u.g (fun n => ((p n).sizeAt a).residual i) ≺ 1 :=
     h.resize_residual _ _ i
   unfold Plan.cost
-  gtrop u [h.err i j (onMesh a) (onMesh b), h.cov i j (onMesh a) (onMesh b), ho]
-    with [Plan.errorCov, avg_pull, Plan.eval_off]
+  gtrop u [h.err i j a b, h.cov i j a b, ho]
+    with [avg_pull, Plan.eval_residual]
 
 end Ready
-
-theorem Pass.of_cost {w : FramesOn m l}
-    (he : ∀ a b, u.g (fun n => ‖(p n).entry (w n) a b‖) ≼ 1)
-    (hc : ∀ q, u.g (fun n => (p n).cost α q (w n)) ≺ 1) :
-    Pass u p α w where
-  entry := he
-  meshErr i j a b := by gtrop u [hc (i,j,a,b)] with [Plan.cost]
-  meshCov i j a b := by gtrop u [hc (i,j,a,b)] with [Plan.cost]
-  meshOff i a := by gtrop u [hc (i,i,a,a)] with [Plan.cost]
 
 end OAI.NumberTheory.BSD.RADCOM.Frames

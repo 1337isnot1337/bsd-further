@@ -251,7 +251,7 @@ private theorem to_arena (h : Input l κ A)
     exact hn.2.e_error i j z u
 
 private theorem of_arena
-    (h : Input l κ A)
+    (valid : ∀ n, (A n).Valid) (kappa : ∀ n i, (A n).κ i = κ i)
     {α M} {ε : ℕ → ℝ} {m : ℕ} {G : ∀ n, Grade (A n)} {W : ∀ n, Col (A n).r m}
     (out : Frames.Output l (fun n ↦ (A n).arena κ (ε n)) α M G W)
     : Output l κ A α M (fun n ↦ (G n).c) W where
@@ -260,7 +260,7 @@ private theorem of_arena
     obtain ⟨C, hC⟩ := out.c_bound s
     refine ⟨C ^ 2, ?_⟩
     filter_upwards [hC] with n hn
-    rw [(A n).arena_cgram κ (ε n) (h.valid n), real_inner_self_eq_norm_sq]
+    rw [(A n).arena_cgram κ (ε n) (valid n), real_inner_self_eq_norm_sq]
     exact pow_le_pow_left₀ (norm_nonneg _) hn _
   g_bound i s := by
     obtain ⟨C, hC⟩ := out.g_bound i s
@@ -270,14 +270,14 @@ private theorem of_arena
     exact pow_le_pow_left₀ (norm_nonneg _) hn _
   moment j k k' := by
     filter_upwards [out.moment j k k'] with n hn
-    rw [(A n).arena_moment κ (ε n) (h.valid n)]
+    rw [(A n).arena_moment κ (ε n) (valid n)]
     exact hn
   err i j s t := by
-    simp_rw [fun n ↦ (A n).arena_err κ (ε n) (h.valid n) (funext (h.kappa n))]
+    simp_rw [fun n ↦ (A n).arena_err κ (ε n) (valid n) (funext (kappa n))]
     exact out.err ..
   covariance i j s t := by
     simp_rw [fun n ↦ (A n).arena_gram κ (ε n),
-      fun n ↦ (A n).arena_cgram κ (ε n) (h.valid n)]
+      fun n ↦ (A n).arena_cgram κ (ε n) (valid n)]
     exact out.covariance ..
   residual i s := by
     simp_rw [fun n ↦ (A n).arena_residual κ (ε n)]
@@ -286,18 +286,23 @@ private theorem of_arena
     simp_rw [← Grade.residual_sq, fun n ↦ (A n).arena_residual κ (ε n)]
     simpa using! (out.residual i s).pow 2
 
-/-- Simultaneous Gaussian frames (applied form). -/
+/--
+Simultaneous Gaussian frames, with a choice of free ultrafilter and stages
+for each prescribed number of columns.
+-/
 public theorem extraction {l : Ultrafilter ℕ} {κ : Bool → ℝ} {A : ℕ → Data.{u}}
     (hl : (l : Filter ℕ) ≤ atTop) (h : Input l κ A) :
     ∃ (α : ℝ) (M : ℕ → ℝ), 0 < α ∧ ∀ m : ℕ, 2 ≤ m → ∀ S : (n : ℕ) → Set (Col (A n).r m),
-      (∀ n, Dense (S n)) → ∃ c W, (∀ n, W n ∈ S n) ∧ Output l κ A α M c W := by
+      (∀ n, Dense (S n)) → ∃ (v : Ultrafilter ℕ) (f : ℕ → ℕ), (v : Filter ℕ) ≤ atTop ∧
+        ∃ c W, (∀ n, W n ∈ S (f n)) ∧ Output v κ (A ∘ f) α M c W := by
   obtain ⟨ε, G, hG⟩ := to_arena h
   have hv (n) : ((A n).arena κ (ε n)).Valid := by
     rw [← show (A n).κ = κ from funext (h.kappa n)]
     exact (A n).arena_valid _ (h.valid n)
   obtain ⟨α, M, hα, hframe⟩ := Frames.frames l hl _ hv G hG
   refine ⟨α, M, hα, fun m hm S hS ↦ ?_⟩
-  obtain ⟨G', W, hW, hout⟩ := hframe m hm S hS
-  exact ⟨_, W, hW, of_arena h hout⟩
+  obtain ⟨v, f, hv, G', W, hW, hout⟩ := hframe m hm S hS
+  exact ⟨v, f, hv, _, W, hW, of_arena (A := A ∘ f) (ε := ε ∘ f)
+    (fun n => h.valid (f n)) (fun n => h.kappa (f n)) hout⟩
 
 end OAI.NumberTheory.BSD.RADCOM.FrameBridge

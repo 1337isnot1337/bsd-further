@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Width.PowX
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Cartier
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
-import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
 import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofDeck
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
 

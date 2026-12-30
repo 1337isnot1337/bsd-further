@@ -38,21 +38,15 @@ theorem radius_abs (v : e.Valid) (hz : e.s ^ 50 * e.zmin ≤ z)
     abs_norm_sub_norm_le (WithLp.toLp 2 p) (WithLp.toLp 2 c)
   apply h.trans
   rw [he]
-  have hsq : radius (p - c) ^ 2 ≤ (e.d+7) * (e.s⁻¹ ^ 10)^2 := by
+  have error : ∀ i, |(p - c) i| ≤ e.s⁻¹ ^ 10
+    | none => by simpa [c] using hn
+    | some (.inl i) => hb i
+    | some (.inr i) => by simpa [c] using ht i
+  have hsq : radius (p - c) ^ 2 ≤ (e.d + 7) * (e.s⁻¹ ^ 10) ^ 2 := by
     rw [radius_sq]
-    calc
-      _ ≤ ∑ _ : Option (Axis e.d), (e.s⁻¹ ^ 10)^2 := by
-        apply Finset.sum_le_sum
-        intro i _
-        rw [←sq_abs]
-        apply pow_le_pow_left₀ (abs_nonneg _)
-        cases i with
-        | none => simpa [c] using hn
-        | some i =>
-          cases i with
-          | inl i => exact hb i
-          | inr i => simpa [c] using ht i
-      _ = _ := by simp [add_assoc]
+    refine (Finset.sum_le_card_nsmul _ _ ((e.s⁻¹ ^ 10) ^ 2) ?_).trans_eq ?_
+    · exact fun i _ => sq_le_sq.mpr ((error i).trans (le_abs_self _))
+    · simp [nsmul_eq_mul, add_assoc]
   housing v [hz,hsq]
 
 theorem GoodCell.radius (hx : GoodCell e x) (v : e.Valid)
@@ -100,6 +94,14 @@ private theorem mass_of_close {ι : Type} [Fintype ι] (K : Sector ι) {a M : �
     exact (h q hq).down.trans_le (angular_lower K.compact.measurableSet
       _ (hp q) (fun _ g => u g))
 
+/-- Removing a fraction `u ∈ [0, 1/2]` costs at most `2 * u` in logarithmic error. -/
+theorem Close.trim {u : ℝ} (hu : u ∈ Icc (0 : ℝ) (1 / 2)) : Close (2 * u) (1 - u) 1 := by
+  apply Close.of_unit (by linarith only [hu.2])
+  rw [abs_le]
+  constructor
+  · linarith only [hu.1]
+  · linarith only [hu.1]
+
 /-- The logarithmic errors from the density, the d ballast widths and the six
 tag widths add. Each trim fraction must lie between zero and one half. -/
 theorem trimmed_mass (v : e.Valid) {r R V s t : ℝ}
@@ -107,12 +109,8 @@ theorem trimmed_mass (v : e.Valid) {r R V s t : ℝ}
     (hs : s ∈ Icc (0 : ℝ) (1 / 2)) (ht : t ∈ Icc (0 : ℝ) (1 / 2)) :
     Close (e.s ^ 498 + (e.d * (2 * s) + 6 * (2 * t)))
       (r * ((1 - s) ^ e.d * V * ((1 - t) * e.eps) ^ 6)) (R * (V * e.eps ^ 6)) := by
-  have trim {u : ℝ} (hu : u ∈ Icc (0 : ℝ) (1 / 2)) : Close (2 * u) (1 - u) 1 := by
-    apply Close.of_unit (by linarith only [hu.2])
-    rw [abs_le]
-    constructor <;> linarith only [hu.1]
-  have ballast := ((trim hs).pow e.d).mul_right hV
-  have tags := ((trim ht).mul_right v.eps_pos.le).pow 6
+  have ballast := ((Close.trim hs).pow e.d).mul_right hV
+  have tags := ((Close.trim ht).mul_right v.eps_pos.le).pow 6
   simpa only [one_pow, one_mul, Nat.cast_ofNat] using hd.mul (ballast.mul tags)
 
 namespace GoodCell

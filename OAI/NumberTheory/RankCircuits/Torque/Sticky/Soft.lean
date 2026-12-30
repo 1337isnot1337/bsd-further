@@ -91,32 +91,54 @@ lemma aim_soft {t} (ht : 0 ≤ t) {t'} (ht' : t ≤ t') (s v) :
   · rw [soft_eq (h.trans ht'), mul_zero, abs_zero]
   rw [aim_mul_soft ht h s (ht.trans ht'), abs_soft (ht.trans ht')]
 
-lemma eventually_walk {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
-    (h : f 0 < g 0) : ∀ᶠ t in 𝓝[>] (0:ℝ), f t ≤ g t :=
-  (Tendsto.eventually_lt (hf.continuousWithinAt) (hg.continuousWithinAt) h).mono fun _ => le_of_lt
+/-- For each real a and nonnegative threshold t, all sufficiently small
+positive steps h give the affine update and the signed margin a * h.
+The same steps work for both signs and every lower threshold 0 ≤ u ≤ t. -/
+lemma aim_step {t} (ht : 0 ≤ t) (v a : ℝ) :
+    ∀ᶠ h in 𝓝[>] (0 : ℝ),
+      soft (t + h) v = soft t v - h * (aim 1 t v + aim (-1) t v) / 2 ∧
+      ∀ {s}, IsSign s → ∀ {u}, 0 ≤ u → u ≤ t →
+        a * h ≤ aim s t v * (soft u v + s * (t - u + a * h)) := by
+  rcases le_or_gt |v| t with hv | hv
+  · filter_upwards [self_mem_nhdsWithin] with h (hp : 0 < h)
+    constructor
+    · have inside := hv.trans (le_add_of_nonneg_right hp.le)
+      rw [aim_eq 1 hv, aim_eq (-1) hv, soft_eq hv, soft_eq inside]
+      ring
+    -- The extra pulse t - u covers the residual at the lower threshold.
+    intro s hs u hu hut
+    have bound : |s * soft u v| ≤ t - u := by
+      rw [abs_mul, hs.abs, one_mul, abs_soft hu]
+      exact max_le (sub_le_sub hv le_rfl) (sub_nonneg.mpr hut)
+    rw [aim_eq s hv, mul_add, ← mul_assoc, ← pow_two, hs.square, one_mul]
+    linarith only [(abs_le.mp bound).1]
+  -- The excess must cover h for the update and 2 * a * h for an opposing pulse.
+  obtain ⟨d, hd, direction, residual⟩ := aim_outside ht hv
+  have pos : 0 < max 1 (2 * a) := lt_of_lt_of_le zero_lt_one (le_max_left ..)
+  filter_upwards [Ioo_mem_nhdsGT (div_pos (sub_pos.mpr hv) pos)] with h ⟨hp, small⟩
+  rw [lt_div_iff₀ pos, mul_max_of_nonneg _ _ hp.le, mul_one, max_lt_iff] at small
+  constructor
+  · have below : t + h ≤ |v| := by linarith only [small.1]
+    rw [direction, direction, residual (t + h) (add_nonneg ht hp.le), residual t ht,
+      max_eq_left (sub_nonneg.mpr below), max_eq_left (sub_nonneg.mpr hv.le)]
+    ring
+  intro s hs u hu hut
+  have sign : |aim s t v * s| = 1 := by
+    rw [direction, abs_mul, hd.abs, hs.abs, one_mul]
+  rw [mul_add, aim_mul_soft ht hv s hu, max_eq_left (sub_nonneg.mpr (hut.trans hv.le)),
+    ← mul_assoc]
+  rcases (abs_eq zero_le_one).mp sign with same | opposite
+  · rw [same, one_mul]
+    linarith only [hv, hut]
+  · rw [opposite, neg_one_mul]
+    linarith only [small.2]
 
 /-- A pulse of size t - u compensates for using threshold u instead of t.
 For 0 ≤ u ≤ t and fixed a, the signed margin is at least a * h for all
 sufficiently small positive h. -/
 lemma aim_margin {u t} (hu : 0 ≤ u) (hut : u ≤ t) (v) {s} (hs : IsSign s) (a : ℝ) :
-    ∀ᶠ h in 𝓝[>] (0:ℝ), a * h ≤ aim s t v * (soft u v + s * (t - u + a * h)) := by
-  rcases le_or_gt |v| t with hv | hv
-  · have bound : |s * soft u v| ≤ t - u := by
-      rw [abs_mul, hs.abs, one_mul, abs_soft hu]
-      exact max_le (sub_le_sub hv le_rfl) (sub_nonneg.mpr hut)
-    filter_upwards with h
-    rw [aim_eq s hv, mul_add, ← mul_assoc, ← pow_two, hs.square, one_mul]
-    linarith [(abs_le.mp bound).1]
-  -- Outside the threshold the margin is already strict at h = 0.
-  apply eventually_walk
-  · fun_prop
-  · fun_prop
-  have lower : -1 ≤ aim s t v * s := by
-    apply (abs_le.mp _).1
-    rw [abs_mul, (aim_sign hs ..).abs, hs.abs, one_mul]
-  rw [mul_zero, add_zero, mul_add, aim_mul_soft (hu.trans hut) hv s hu, ← mul_assoc,
-    max_eq_left (sub_nonneg.mpr (hut.trans hv.le))]
-  linarith only [hv, mul_le_mul_of_nonneg_right lower (sub_nonneg.mpr hut)]
+    ∀ᶠ h in 𝓝[>] (0:ℝ), a * h ≤ aim s t v * (soft u v + s * (t - u + a * h)) :=
+  (aim_step (hu.trans hut) v a).mono fun _ step => step.2 hs hu hut
 
 lemma aim_slope {t} (ht : 0 ≤ t) (v) {s} (hs : IsSign s) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), h ≤ aim s t v * (soft t v + s*h) := by
@@ -124,17 +146,7 @@ lemma aim_slope {t} (ht : 0 ≤ t) (v) {s} (hs : IsSign s) :
 
 lemma aim_tick {t} (ht : 0 ≤ t) (v) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), soft (t+h) v =
-      soft t v - h*(aim 1 t v + aim (-1) t v)/2 := by
-  rcases le_or_gt |v| t with u|u
-  · filter_upwards [self_mem_nhdsWithin] with h (hp : 0 < h)
-    rw [aim_eq 1 u, aim_eq (-1) u, soft_eq u, soft_eq (u.trans (by linarith))]
-    ring
-  -- Until the threshold reaches |v|, the excess decreases by exactly h.
-  obtain ⟨d, _, direction, residual⟩ := aim_outside ht u
-  filter_upwards [Ioo_mem_nhdsGT (sub_pos.mpr u)] with h ⟨hp, tick⟩
-  have below : t + h ≤ |v| := by linarith
-  rw [direction, direction, residual (t + h) (add_nonneg ht hp.le), residual t ht,
-    max_eq_left (sub_nonneg.mpr below), max_eq_left (sub_nonneg.mpr u.le)]
-  ring
+      soft t v - h*(aim 1 t v + aim (-1) t v)/2 :=
+  (aim_step ht v 1).mono fun _ step => step.1
 
 end OAI.NumberTheory.RankCircuits.Sticky
