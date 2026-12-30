@@ -98,14 +98,11 @@ theorem both (x y u v s t r : K) (a : AddOK x u s) (b : AddOK y v t) (c : AddOK 
 theorem left0 (x y u t r : K) (a : AddOK x u t) (b : AddOK t y r) : AddOK (node x y) u r :=
   ((add_right_comm x y u).trans (congrArg (· + y) a)).trans b
 
-theorem left1 (x y u t r : K) (a : AddOK y u t) (b : AddOK x t r) : AddOK (node x y) u r := by
-  simpa only [node, add_comm y x] using left0 y x u t r a ((add_comm t x).trans b)
+theorem left1 (x y u t r : K) (a : AddOK y u t) (b : AddOK x t r) : AddOK (node x y) u r :=
+  ((add_assoc x y u).trans (congrArg (x + ·) a)).trans b
 
-theorem right0 (x y u t r : K) (a : AddOK u x t) (b : AddOK t y r) : AddOK u (node x y) r :=
-  (add_comm u (node x y)).trans (left0 x y u t r ((add_comm x u).trans a) b)
-
-theorem right1 (x y u t r : K) (a : AddOK u y t) (b : AddOK x t r) : AddOK u (node x y) r :=
-  (add_comm u (node x y)).trans (left1 x y u t r ((add_comm y u).trans a) b)
+theorem AddOK.swap (x y r : K) (h : AddOK y x r) : AddOK x y r :=
+  (add_comm x y).trans h
 
 theorem aLeaf (m : K) (a b c : Q) (h : okAdd a b c = true)
     : AddOK (leaf a m) (leaf b m) (leaf c m) := by
@@ -128,10 +125,8 @@ theorem mulL (x y u s t r : K) (a : MulOK x u s) (b : MulOK y u t) (c : AddOK s 
   rw [add_mul, a, b]
   exact c
 
-theorem mulR (x y u s t r : K) (a : MulOK u x s) (b : MulOK u y t) (c : AddOK s t r)
-    : MulOK u (node x y) r :=
-  (mul_comm u (node x y)).trans
-    (mulL x y u s t r ((mul_comm x u).trans a) ((mul_comm y u).trans b) c)
+theorem MulOK.swap (x y r : K) (h : MulOK y x r) : MulOK x y r :=
+  (mul_comm x y).trans h
 
 theorem mLeaf (m n r : K) (a b c : Q) (h : MulOK m n r) (p : okMul a b c = true)
     : MulOK (leaf a m) (leaf b n) (leaf c r) := by
@@ -146,11 +141,6 @@ theorem preL (x u v r : K) (n : Nat) (h : MulOK u v r) : MulOK (pre x n u) v (pr
   unfold MulOK at *
   unfold pre
   rw [mul_assoc, h]
-
-theorem preR (x u v r : K) (n : Nat) (h : MulOK u v r) : MulOK u (pre x n v) (pre x n r) := by
-  unfold MulOK at *
-  unfold pre
-  rw [mul_left_comm, h]
 
 theorem preB (x u v r : K) (m n : Nat) (h : MulOK u v r)
     : MulOK (pre x m u) (pre x n v) (pre x (Nat.add m n) r) := by
