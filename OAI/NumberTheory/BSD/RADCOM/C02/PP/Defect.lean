@@ -175,9 +175,6 @@ end IsRank
 
 variable {E : Env X} [E.Laws]
 
-/-- Two-direction cost at a threshold. -/
-def fee (v : Value E) (P Q : Obj E A L) (t : ℝ) := δ v P (Q.lift (-t)) + δ v Q (P.lift (-t))
-
 lemma wg_lim (P Q : Obj E A L) :
     Tendsto (fun J => J * wg (E.rank J) P.val Q.val / mass A)
       atTop (𝓝 (δ (firstVal E) P Q)) := by

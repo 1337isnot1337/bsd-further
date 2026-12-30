@@ -34,6 +34,9 @@ lemma reach_first (E : Env X) [E.Laws] : Reach (firstVal E) := by
   rw [← (regular_first E).spin_atom (Env.Laws.gen_o (Rows.unit ι) .empty)]
   exact reach_spin_first _
 
+/-- Two-direction cost at a threshold. -/
+def fee (v : Value E) (P Q : Obj E A L) (t : ℝ) := δ v P (Q.lift (-t)) + δ v Q (P.lift (-t))
+
 namespace Reach
 
 variable {v : Value E}
@@ -74,26 +77,54 @@ lemma δ_atom (h : Reach v) {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) :
   rw [δ, δ, h.regular.atom_eq, first_atom]
   exact sub_le_sub (h.spot_le (spot_sup ..)) le_rfl
 
+/-! ## Uniform control by one generator -/
+
+variable (h : Reach v) {p : Mat S A} {i : Mat B S}
+include h
+
+lemma fee_proj (g : Proj p) (P Q : Obj E S L) (t) :
+    mass A * fee v (proj g P) (proj g Q) t ≤ mass S * fee v P Q t := by
+  rw [fee, fee, mul_add, mul_add, ← proj_lift, ← proj_lift]
+  exact add_le_add (h.regular.δ_proj ..) (h.regular.δ_proj ..)
+
+lemma fee_ker (g : Grade p i) (P Q : Obj E S L) (t) :
+    mass B * fee v (Obj.ker g P) (Obj.ker g Q) t ≤ mass S * fee v P Q t := by
+  rw [fee, fee, mul_add, mul_add, ← ker_lift, ← ker_lift]
+  exact add_le_add (h.regular.δ_ker ..) (h.regular.δ_ker ..)
+
+lemma fee_atom_le {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) (t) :
+    fee v (atom hx) (atom hy) t ≤ fee (firstVal E) (atom hx) (atom hy) t := by
+  rw [fee, fee, lift_atom, lift_atom]
+  exact add_le_add (h.δ_atom ..) (h.δ_atom ..)
+
 end Reach
+
+/-- One generator bounds the mass-weighted fee to zero at every real threshold
+for all reachable valuations. -/
+lemma reach_fee_bound (P : Obj E A L) :
+    ∃ S, ∃ x : X S L, ∃ hx : E.Gen x, ∀ ⦃v : Value E⦄, Reach v → ∀ t,
+      mass A * fee v P 0 t ≤ mass S * fee (firstVal E) (atom hx) 0 t := by
+  obtain ⟨C, b, Y, s, rfl⟩ := P.restrict
+  obtain ⟨S, p, g, x, hx, rfl⟩ := s
+  refine ⟨S, x, hx, fun v h t => ?_⟩
+  have kernel := h.fee_ker (.std b) (proj g (atom hx)) 0 t
+  have projection := h.fee_proj g (atom hx) 0 t
+  rw [ker_zero] at kernel
+  rw [proj_zero] at projection
+  exact (kernel.trans projection).trans
+    (mul_le_mul_of_nonneg_left (h.fee_atom_le hx (Env.Laws.gen_o S L) t) (mass_pos S).le)
 
 lemma reach_bound_δ (P : Obj E A L) :
     ∃ K : ℝ, ∀ ⦃v : Value E⦄, Reach v →
       mass A * δ v 0 P ≤ K ∧ mass A * δ v P 0 ≤ K := by
-  refine generate (fun A P => ∃ K : ℝ, ∀ ⦃v : Value E⦄, Reach v →
-    mass A * δ v 0 P ≤ K ∧ mass A * δ v P 0 ≤ K) ?_ ?_ P
-  · intro A x hx
-    rw [← origin]
-    exact ⟨_, fun _ h =>
-      ⟨le_max_of_le_left (mul_le_mul_of_nonneg_left (h.δ_atom ..) (mass_pos A).le),
-       le_max_of_le_right (mul_le_mul_of_nonneg_left (h.δ_atom ..) (mass_pos A).le)⟩⟩
-  · rintro A B b P ⟨K,hK⟩
-    constructor
-    · refine ⟨K, fun _ h => ?_⟩
-      rw [← proj_zero (.std b)]
-      exact ⟨(h.regular.δ_proj ..).trans (hK h).1, (h.regular.δ_proj ..).trans (hK h).2⟩
-    · refine ⟨K, fun _ h => ?_⟩
-      rw [← ker_zero (.std b)]
-      exact ⟨(h.regular.δ_ker ..).trans (hK h).1, (h.regular.δ_ker ..).trans (hK h).2⟩
+  obtain ⟨S, x, hx, bound⟩ := reach_fee_bound P
+  refine ⟨mass S * fee (firstVal E) (atom hx) 0 0, fun v h => ?_⟩
+  -- At threshold zero the fee dominates both directed gaps.
+  have k := bound h 0
+  rw [fee, neg_zero, lift_zero, lift_zero, mul_add] at k
+  have nonneg (Q R : Obj E A L) := mul_nonneg (mass_pos A).le (h.regular.δ_nonneg Q R)
+  exact ⟨(le_add_of_nonneg_left (nonneg P 0)).trans k,
+    (le_add_of_nonneg_right (nonneg 0 P)).trans k⟩
 
 lemma reach_bounded (P : Obj E A L) :
     ∃ K : ℝ, ∀ ⦃v : Value E⦄, Reach v → v P ∈ Icc (-K) K := by
