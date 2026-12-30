@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Flight
@@ -111,7 +112,7 @@ theorem free_weaken {x : Desk P α} {Y : α → A} {t u : Exact α} {d : ℝ}
 
 open Function (curry curry_injective)
 
-theorem Gap.seed [Nonempty N] [Spectrum.WAPI] [IsGalois ℚ K]
+theorem Gap.seed [Nonempty N] [IsGalois ℚ K]
     (g : Gap t s ε) (gate : Encoder.SeedGate P ι D) (p : 0 ≤ v)
     {z f : Batch.On P K (N × Fin t.L)}
     (zf : s.low.Fly ι v z.batch) (ff : Cubic v f.signal) :

@@ -15,13 +15,13 @@ open Sheet Coh Filter
 
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
-  {F : W.Strong V} {L : Joint U V D} [FreeUl U]
+  {F : W.Strong V} {L : Joint U V D}
 
 namespace OuterData
 
 variable (o : OuterData F L) {P Q : Pack F L}
 
-omit [D.Here] [FreeUl U] in
+omit [D.Here] in
 private theorem lift_price {y t} (h : P.Price y t) :
     ∃ x, x ≤ (o.link P).src.full ∧ (o.link P).cut x = y := by
   obtain ⟨X,hX,hx⟩ := UP.ob_lift (o.link P).src
@@ -52,7 +52,7 @@ private theorem wit_iff (h : P.NL) {y} :
   rw [hi]
   exact W.clear_νη (hz i)
 
-omit [D.Here] [FreeUl U] in
+omit [D.Here] in
 private theorem lift_graph {f} (h : P.Graph Q f) :
     ∃ e, (e :ₒ (o.link P).src ⟶ (o.link Q).src) ∧ (o.link P).arr (o.link Q) e = f := by
   obtain ⟨x,hx,e⟩ := o.lift_price h.wit.price

@@ -47,6 +47,34 @@ theorem diff (h : Q p) (hf : Valid S f) (hg : Valid S g) :
 
 variable [IsStrictOrderedRing K]
 
+/-- Compare the absolute sum of `f` with the sum of `g` at one index.
+Choose the sign of `f` from its sum. This avoids assuming that `|f|` is valid. -/
+theorem abs_sub_bound {x y : K} (h : Q p) (hf : Sums S f x) (hg : Sums S g y) :
+    |x| = y ∨ ∃ i, p i ∧ |x| - y ≤ mass S * (|f i| - g i) := by
+  obtain ⟨u, hu, upper⟩ : ∃ u, Sums S u |x| ∧ ∀ i, u i ≤ |f i| := by
+    rcases abs_choice x with pos | neg
+    · rw [pos]
+      exact ⟨f, hf, fun i => le_abs_self _⟩
+    · rw [neg]
+      exact ⟨fun i => -f i, Sums.neg S hf, fun i => neg_le_abs _⟩
+  have excess := Sums.sub S hu hg
+  rcases t.bound h excess.valid with zero | ⟨m, i, hi, bound⟩
+  · exact .inl (sub_eq_zero.mp (excess.eq.symm.trans zero.2))
+  · rw [excess.eq] at bound
+    have le := sub_le_sub (upper i) (le_refl (g i))
+    exact .inr ⟨i, hi, bound.trans (mul_le_mul_of_nonneg_left le m.le)⟩
+
+/-- A nonzero sum has a witness for its absolute value. -/
+theorem abs_bound {x : K} (h : Q p) (hf : Sums S f x) :
+    x = 0 ∨ ∃ i, p i ∧ |x| ≤ mass S * |f i| := by
+  simpa only [abs_eq_zero, sub_zero] using abs_sub_bound S full h hf (Sums.zero S)
+
+/-- Test the difference at one index, chosen for the larger of the two sums. -/
+theorem abs_diff (h : Q p) (hf : Valid S f) (hg : Valid S g) :
+    S f = S g ∨ ∃ i, p i ∧ |S f - S g| ≤ mass S * |f i - g i| := by
+  have sub := Sums.sub S (Sums.self S f hf) (Sums.self S g hg)
+  exact (abs_bound S full h sub).imp_left sub_eq_zero.mp
+
 theorem le (h : Q p) (hf : Valid S f) (hg : Valid S g) (r : ∀ i, p i → f i ≤ g i) :
     S f ≤ S g := by
   rcases diff S full h hf hg with k | ⟨e,i,hi,k⟩
@@ -61,8 +89,10 @@ instance (priority := low) : Ascend S (· ≤ ·) full where
 instance (priority := low) : Ascend S Eq full where
   Along := Q
   surely := t.sure
-  lift _ {_ _} hf hg h := (le S full h hf hg fun _ e => e.le).antisymm
-    (le S full h hg hf fun _ e => e.ge)
+  lift _ {_ _} hf hg h := by
+    rcases abs_diff S full h hf hg with eq | ⟨i, hi, bound⟩
+    · exact eq
+    · simpa only [hi, sub_self, abs_zero, mul_zero, abs_nonpos_iff, sub_eq_zero] using bound
 
 theorem ale {s} (h : Q p) (hf : Valid S f) (hg : Valid S g)
     (small : mass S ≼ₐ[s] 1) (r : ∀ i, p i → f i ≤ₐ[s] g i) :
@@ -81,9 +111,12 @@ instance (priority := low) (s) {m} [d : Display S m] : Ascend S (AlmostEq s) ful
   Side := m ≼ₐ[s] 1
   Along := Q
   surely := t.sure
-  lift small {_ _} hf hg h :=
-    (ale S full h hf hg (d.eq_mass ▸ small) fun _ e => e.le).antisymm
-    (ale S full h hg hf (d.eq_mass ▸ small) fun _ e => e.symm.le)
+  lift small {_ _} hf hg h := by
+    have mass_bound : mass S ≼ₐ[s] 1 := d.eq_mass ▸ small
+    rcases abs_diff S full h hf hg with eq | ⟨i, hi, bound⟩
+    · rw [eq]
+      exact AlmostEq.refl _
+    · trop only [mass_bound, hi, bound]
 
 end Attains
 end OAI.NumberTheory.RankCircuits.Tally

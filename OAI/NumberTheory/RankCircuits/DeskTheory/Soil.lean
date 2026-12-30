@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Sky
-public import OAI.NumberTheory.RankCircuits.DeskTheory.InverseSum
+import OAI.NumberTheory.BSD.RADCOM.ST.PNT
 
 @[expose] public section
 noncomputable section
@@ -27,16 +27,20 @@ lemma soil_pay (pnt : Basic) (a : Entry K) :
     Tendsto (fun t => exp (-t) * d.bill *
         ∑ p ∈ d.soil a.band t, coin (d.tube (-t)) d.k 1 a p)
       atTop (𝓝 ((a.order:ℝ) * max 0 (a.band.ell - 4*d.η))) := by
-  rw [show a.band.ell - 4*d.η = d.ly a.band - d.lx a.band by
-    rw [Band.ell_eq,Pitch.lx,Pitch.ly]; ring]
-  convert (Reciprocal.tendsto_window pnt _ _).const_mul (a.order:ℝ) using 1
-  ext t
-  rw [Finset.mul_sum, Reciprocal.window, Finset.mul_sum]
+  have lim := (BSD.RADCOM.logDensity_of_pnt pnt).tendsto_interval
+    (le_max_left (d.lx a.band) (d.ly a.band)) measurableSet_Ioc
+    Set.Ioo_subset_Ioc_self Set.Ioc_subset_Icc_self
+  have len : d.ly a.band - d.lx a.band = a.band.ell - 4 * d.η := by
+    rw [Band.ell_eq, Pitch.lx, Pitch.ly]
+    ring
+  rw [mul_one, ← max_sub_sub_right, sub_self, len] at lim
+  refine (lim.const_mul (a.order : ℝ)).congr fun t => ?_
+  rw [Pitch.soil, ← Pitch.primesOC_max, BSD.RADCOM.primesOC_eq_logWindow,
+    Finset.mul_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro p _
-  rw [coin,d.cost,mul_div_cancel₀ _ (mul_pos (exp_pos _) d.bill_pos).ne']
-  simp [Shadow.toll,logp, div_eq_mul_inv]
-  left; ring
+  rw [coin, d.cost, mul_div_cancel₀ _ (mul_pos (exp_pos _) d.bill_pos).ne']
+  simp [Shadow.toll, BSD.RADCOM.pWeight, BSD.RADCOM.logPrime, div_eq_mul_inv, mul_comm]
 
 variable [Fintype I] {e : I → Entry K}
 
@@ -64,7 +68,7 @@ lemma floor_le (e : I → Entry K)
       rw [← mul_sub]
       exact mul_le_mul_of_nonneg_left (le_max_right _ _) (Nat.cast_nonneg _)
 
-lemma soil_palette [PrismAPI] [IsGalois ℚ K] (pnt : Basic) (P : Setup K S)
+lemma soil_palette [IsGalois ℚ K] (pnt : Basic) (P : Setup K S)
     (sep : Separate e) (be : breadth e * d.η ≤ 1) (ee : ell e * d.η ≤ 1) :
     ∀ᶠ t in atTop, ∃ σ, Offer P e (d.tube (-t)) σ ((ell e - 6)/exp (-t)) := by
   have lim := (tendsto_finsetSum Finset.univ
@@ -105,7 +109,7 @@ lemma compare {a u w h k x y n : ℝ}
   rw [← mul_div_assoc,← mul_div_assoc,add_div' _ _ _ ep.ne',le_div_iff₀ ep]
   linarith only [z,mul_le_mul_of_nonneg_left change ep.le]
 
-variable [Fintype J] [PrismAPI] [IsGalois ℚ K] [WAPI] [DeskTheory.Laws P]
+variable [Fintype J] [IsGalois ℚ K] [DeskTheory.Laws P]
 variable {x : Desk P α} {f : J → α → 𝓞 K}
 
 lemma fresh_tag (pnt : Basic) (inj : Separates f) {b}
@@ -147,21 +151,18 @@ lemma harvest (pnt : Basic) (sep : Separate e)
     rw [← area d (-t),mul_assoc,mul_left_comm _ (wt K),← mul_assoc (wt K)]
     exact mul_le_mul_of_nonneg_left (fresh_tag pnt inj' tag) (exp_pos _).le
 
-omit [PrismAPI] [WAPI] in
 lemma log_big {D : ℝ} (hD : 4 ≤ D) : 1/2 ≤ log D := by
   have p : 0 < D := by linarith
   have h := log_le_sub_one_of_pos (inv_pos.mpr p)
   rw [log_inv] at h
   linarith [inv_anti₀ (by norm_num) hD]
 
-omit [PrismAPI] [WAPI] in
 lemma fee_bound {D : ℝ} (hD : 4 ≤ D) : 100 * exp (-(6*log D)) ≤ (1/D)^2 := by
   have pos : 0 < D := by linarith
   rw [exp_neg,show (6:ℝ) = ((6:ℕ):ℝ) by norm_num, exp_nat_mul, exp_log pos]
   field_simp
   exact le_trans (by norm_num : (100:ℝ) ≤ 4^4) (by gcongr)
 
-omit [PrismAPI] [WAPI] in
 lemma slack_bound {D L : ℝ} (hD : 4 ≤ D) (le : L ≤ D) :
     (1+(1/D)^2)*((L+6+6*log D)+1)+(1/D)^2 ≤ L + 100*log D := by
   have pos : 0 < D := by linarith

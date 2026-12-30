@@ -26,25 +26,59 @@ theorem below (u : b.C.Zone a) : b.ht u < b.limit a := by
   exact (mul_le_mul_of_nonneg_left (Zone.dim_mono (Spool.roof_all u))
     b.τ_nonneg).trans_lt (lt_add_of_pos_right _ zero_lt_one)
 
-abbrev pool : Pool b.bar b.τ b.pct where
-  Bid := b.Bid
-  ht := b.ht
-  legal_ht := b.legal_ht
-  lip_nn := b.τ_nonneg
-  pct_nn := b.pct_nonneg
-  minimum u :=
-    let ⟨V,v,cheap,e,w⟩ := b.sold u
-    have h : b.cost V < b.limit _ :=
-      (le_add_of_nonneg_right (mul_nonneg b.τ_nonneg (rink_nonneg u v))).trans_lt
-        (w.ge.trans_lt (b.below u))
-    ⟨v, b.cost V, ⟨V,cheap,e,Tune.clip_span (b.total_nonneg _) h⟩,w⟩
-  offered := b.offered
-  nonneg := b.bid_nonneg
-  prod := b.bid_prod
-  grade := b.bid_grade
+theorem minimum (u : b.C.Zone a) :
+    ∃ v x, b.Bid v x ∧ b.ht u = x + b.τ * rink u v := by
+  obtain ⟨V,v,cheap,e,w⟩ := b.sold u
+  have h : b.cost V < b.limit _ :=
+    (le_add_of_nonneg_right (mul_nonneg b.τ_nonneg (rink_nonneg u v))).trans_lt
+      (w.ge.trans_lt (b.below u))
+  exact ⟨v, b.cost V, ⟨V,cheap,e,Tune.clip_span (b.total_nonneg _) h⟩,w⟩
 
-abbrev gauge : QGauge b.L b.P b.labels b.d b.reel.sig :=
-  b.pool.gauge (max b.pct (b.L.res b.L.v)⁻¹) (le_max_left ..) (by
+theorem ht_weight : IsWeight (@b.ht) where
+  isLegal := b.legal_ht
+  nonneg U := by
+    obtain ⟨_,_,k,e⟩ := b.minimum U
+    rw [e]; exact add_nonneg (b.bid_nonneg k) (mul_nonneg b.τ_nonneg (rink_nonneg ..))
+  prod_le U V := by
+    obtain ⟨_,_,k,e⟩ := b.minimum U
+    obtain ⟨_,_,j,d⟩ := b.minimum V
+    obtain ⟨_,t,w⟩ := b.bid_prod k j
+    apply (b.offered _ t).trans
+    rw [e,d,rink_prod]
+    linarith
+  grade U f := by
+    obtain ⟨V,_,k,e⟩ := b.minimum U
+    obtain ⟨_,_,h,g,le,-⟩ := b.bid_grade f k
+    rw [e]
+    apply (add_le_add (b.offered _ h) (b.offered _ g)).trans
+    linarith [mul_le_mul_of_nonneg_left (rink_grade U V f) b.τ_nonneg]
+
+theorem ht_grade (μ : b.L.R) (m : b.pct ≤ μ) (n : factor b.bar ≤ μ * b.τ)
+    (U : b.C.Zone a) (f : b.reel.sig.Arr a c) :
+    b.ht (U.ker f) + b.ht (U.image f) + back b.bar U f ≤ (1+μ)*b.ht U := by
+  obtain ⟨V,x,k,e⟩ := b.minimum U
+  obtain ⟨_,_,h,g,-,le⟩ := b.bid_grade f k
+  rw [e]
+  apply (add_le_add (add_le_add (b.offered _ h) (b.offered _ g)) (back_lip b.bar U V f)).trans
+  linarith [mul_le_mul_of_nonneg_left (rink_grade U V f) b.τ_nonneg,
+    mul_le_mul_of_nonneg_right m (b.bid_nonneg k), mul_le_mul_of_nonneg_right n (rink_nonneg U V)]
+
+theorem ht_change (U V : b.C.Zone a) : b.ht U ≤ b.ht V + b.τ * rink U V := by
+  obtain ⟨W,_,k,e⟩ := b.minimum V
+  rw [e]
+  apply (b.offered U k).trans
+  linarith [mul_le_mul_of_nonneg_left (rink_tri U V W) b.τ_nonneg]
+
+abbrev gauge : QGauge b.L b.P b.labels b.d b.reel.sig where
+  toQBar := b.bar
+  δ := max b.pct (b.L.res b.L.v)⁻¹
+  δ_nonneg := b.pct_nonneg.trans (le_max_left ..)
+  lip := b.τ
+  lip_nonneg := b.τ_nonneg
+  ht := b.ht
+  ht_isWeight := b.ht_weight
+  ht_change := b.ht_change
+  ht_grade := b.ht_grade _ (le_max_left ..) (by
     apply le_trans _ (mul_le_mul_of_nonneg_right (le_max_right ..) b.τ_nonneg)
     rw [τ,mul_comm (factor _),← mul_assoc,inv_mul_cancel₀ b.v_pos.ne',one_mul])
 

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
-public import Mathlib.Topology.Algebra.Group.SubmonoidClosure
+public import OAI.NumberTheory.ClosedGeneration
 
 @[expose] public section
 noncomputable section
@@ -27,16 +27,9 @@ private lemma close_in {g x : GLoc q} (hx : x ∈ spur g) :
 
 lemma spread {P : GLoc q → Prop} {i} (hi : i ∈ inertia q)
     (hc : IsClosed {i | P i}) (h : ∀ (n : ℕ), ∀ w ∈ wild q, P (tau q ^ n * w)) :
-    P i := by
-  have hs : inertia q ≤ spur (tau q) ⊔ wild q := by
-    refine inertia_generates q _ ?_ le_sup_right (Subgroup.mem_sup_left (sits _))
-    rw [Subgroup.mul_normal]
-    exact ((compact _).mul (isClosed_wild q).isCompact).isClosed
-  have ht : i ∈ (↑(spur (tau q) ⊔ wild q) : Set (GLoc q)) := hs hi
-  rw [Subgroup.mul_normal] at ht
-  obtain ⟨x,hx,w,hw,rfl⟩ := Set.mem_mul.mp ht
-  exact (hc.preimage (continuous_id.mul_const w)).closure_subset_iff.mpr
-    (Set.range_subset_iff.mpr fun n => h n w hw) (close_in hx)
+    P i :=
+  closed_generated_ind_coset (inertia_generates q)
+    (fun w hw => Subgroup.Normal.conj_mem' inferInstance w hw (tau q)) hc h i hi
 
 private lemma spur_disjoint {g : GLoc q} (hg : g ∈ spur (frob q)) (hi : g ∈ inertia q) :
     g = 1 := by

@@ -19,20 +19,20 @@ structure Lock (p : Nat.Primes) where
   bh (i) : Tip (ω p) (B i)
   readout : Sheet p →ₗ[F p] F p
   kills : basin p ≤ readout.ker
-  orth (i j) : readout (cup (B i) (A j)) = if i = j then 1 else 0
   flat : Idx → G p
+  read_cup (i) {x : Line p} : Tip 1 x → readout (cup (B i) x) = x (flat i)
   high : Idx → G p
   flat_ok : Probes 1 flat
   high_ok : Probes (ω p) high
   flat_val (i j) : A i (flat j) = if i = j then 1 else 0
-  high_val (i j) : B i (high j) = if i = j then 1 else 0
+  expand_high {y : Line p} : Tip (ω p) y → ∀ g, ∑ i, y (high i) * B i g = y g
 
 namespace Lock
 
-lemma opposite (L : Lock p) (i j) :
-    L.readout (cap (L.A j) (L.B i)) = -(if i = j then 1 else 0) := by
-  have h := LinearMap.mem_ker.mp (L.kills (cup_cap (L.bh i) (L.ah j)))
-  rw [map_add,L.orth] at h
+lemma read_cap (L : Lock p) (i) {x : Line p} (hx : Tip 1 x) :
+    L.readout (cap x (L.B i)) = -x (L.flat i) := by
+  have h := LinearMap.mem_ker.mp (L.kills (cup_cap (L.bh i) hx))
+  rw [map_add, L.read_cup i hx] at h
   exact eq_neg_of_add_eq_zero_right h
 
 private lemma read_two {x y : Sheet p} (hx : x ∉ basin p) (hy : y ∉ basin p) :
@@ -70,14 +70,15 @@ private lemma pack (hp : 2 < (p : ℕ)) (z : Line p) (A B : Idx → Line p)
     (r.comp ((cup.flip (A j)).comp (tips (ω p)).subtype))
   have ss (x) (hx : Tip (ω p) x) (j) : x (s j) = r (cup x (A j)) :=
     DFunLike.congr_fun (hs j) ⟨_,hx⟩
+  have read_cup (j) {x : Line p} (hx : Tip 1 x) : r (cup (B j) x) = x (q j) :=
+    (DFunLike.congr_fun (hq j) ⟨_, hx⟩).symm
   have aq (i j) : A i (q j) = if i = j then 1 else 0 := by
-    have e : A i (q j) = r (cup (B j) (A i)) := DFunLike.congr_fun (hq j) ⟨_,ha i⟩
-    simp only [e,orth,eq_comm]
+    simp only [← read_cup j (ha i), orth, eq_comm]
   have bs (i j) : B i (s j) = if i = j then 1 else 0 :=
     (ss _ (hb i) j).trans (orth i j)
-  refine ⟨⟨A,B,ha,hb,r,kills,orth,q,s,
-    probes_of_inverse (thin_horiz hp) (fun i => ⟨_,ha i⟩) q aq,
-    probes_of_inverse (thin_vert hp) (fun i => ⟨_,hb i⟩) s bs,aq,bs⟩,
+  obtain ⟨flat_ok, -⟩ := probes_of_inverse (thin_horiz hp) (fun i => ⟨_, ha i⟩) q aq
+  obtain ⟨high_ok, expand_high⟩ := probes_of_inverse (thin_vert hp) (fun i => ⟨_, hb i⟩) s bs
+  refine ⟨⟨A, B, ha, hb, r, kills, q, read_cup, s, flat_ok, high_ok, aq, expand_high⟩,
     rfl, fun h => ?_⟩
   change z (s 0) = 0 ∨ z (s 1) = 0
   rwa [ss z h,ss z h]

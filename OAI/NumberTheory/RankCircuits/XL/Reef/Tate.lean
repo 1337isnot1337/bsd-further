@@ -6,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.EC.Ratio
 public import OAI.NumberTheory.RankCircuits.XL.North.Global
 public import OAI.NumberTheory.RankCircuits.XL.North.Axis
 import OAI.NumberTheory.RankCircuits.Analytic.HW.Model
+import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 
 @[expose] public section
 noncomputable section
@@ -126,12 +127,12 @@ lemma det (g : Gal(ℂ/ℚ)) (A : Mat ℤ_[p])
   rw [arch_resC,map_pow]
   exact e
 
-lemma tate_berth [Geometry] [E.IsElliptic] (b : Berth M.T (spread E ℂ)) :
+lemma tate_berth [E.IsElliptic] (b : Berth M.T (spread E ℂ)) :
     ∃ V : GRep p, Realizes E V := by
   have hw (g : Gal(ℂ/ℚ)) (P) :
       b.equiv (M.auto g.toRingEquiv P) = Pt.act (g : ℂ →+* ℂ) (b.equiv P) := by
     apply Pt.ext <;> simp [b.x_equiv,b.y_equiv]
-  obtain ⟨r,hr⟩ := Mesh.pull (Geometry.fibrous (spread E QB)) (Geometry.fibrous (spread E ℂ))
+  obtain ⟨r,hr⟩ := Mesh.pull (fibrous (spread E QB)) (fibrous (spread E ℂ))
     (Pt.act arch) (Pt.act_injective arch) ((torus p).transport b.equiv)
   change ∀ k v, Pt.act arch (r.node k v) = b.equiv ((torus p).node k v) at hr
   obtain ⟨ρ,hc,ha⟩ := r.galois
@@ -147,7 +148,7 @@ end LoomWork
 
 open WeierstrassCurve in
 /-- Tate representation with cyclotomic determinant. -/
-theorem tate [Geometry] (E : WeierstrassCurve ℚ) [E.IsElliptic] (p : Nat.Primes)
+theorem tate (E : WeierstrassCurve ℚ) [E.IsElliptic] (p : Nat.Primes)
     : ∃ V : GRep p, Realizes E V := by
   obtain ⟨W, c, hc⟩ := HW.exists_short E
   obtain ⟨T, hT⟩ := EC.exists_fits W.disc

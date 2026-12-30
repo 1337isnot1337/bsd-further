@@ -30,10 +30,6 @@ lemma step_of_ne {j i : ι} (h : j ≠ i) (k : ℕ) : step i k j = 0 := ite_eq_r
 lemma step_le (i : ι) (k : ℕ) (j : ι) : step i k j ≤ k := by
   unfold step; split <;> simp
 
-lemma step_add (i : ι) (k l : ℕ) : step i (k+l) = step i k + step i l := by
-  ext j
-  by_cases h : j = i <;> simp [step, h]
-
 variable [Fintype ι] {m n : ℕ} {x y : ι → ℕ}
 
 lemma mem_grid : x ∈ grid ι n ↔ ∀ i, x i < n := by simp [grid]
@@ -62,6 +58,14 @@ section Telescoping
 
 open Function
 
+omit [Fintype ι] in
+lemma update_add_step (x : ι → ℕ) (i : ι) (k n : ℕ) :
+    update x i k + step i n = update x i (k + n) := by
+  ext j
+  by_cases h : j = i
+  · simp [h]
+  · simp [update_of_ne h, step_of_ne h]
+
 lemma expect_reset (hn : 0 < n) (f : (ι → ℕ) → ℝ) (i : ι) :
     (𝔼 x ∈ grid ι n, f x) = 𝔼 x ∈ grid ι n, 𝔼 k ∈ range n, f (update x i k) := by
   symm
@@ -83,11 +87,8 @@ lemma expect_derivative_bound (hm : 0 < m) (hn : n ≤ 2*m) (i : ι)
     |𝔼 x ∈ grid ι m, (n:ℝ) * (f x - f (x + step i 1))| ≤ 4*C := by
   rw [expect_reset hm _ i]
   refine (abs_expect_le ..).trans (expect_le (grid_nonempty hm) fun x hx => ?_)
-  have e (k : ℕ) : update x i k + step i 1 = update x i (k+1) := by
-    ext j
-    by_cases h : j = i <;> simp [h, update_of_ne, step_of_ne]
   rw [← mul_expect, expect_eq_sum_div_card, card_range]
-  simp_rw [e]
+  simp_rw [update_add_step]
   rw [sum_range_sub' (fun k => f (update x i k))]
   have hx' (k : ℕ) (hk : k ≤ m) : update x i k ∈ box ι m :=
     mem_box.mpr fun j => by by_cases h : j = i <;> simp [h, hk, (mem_grid.mp hx j).le]

@@ -114,15 +114,6 @@ def stdTuple {I : Type} (A : StdWire) (W : I → StdWire)
     stdTuple A W (fun i => ⟨_,f i⟩) = AddMonoidHom.pi f := by
   simp [stdTuple]
 
-open Classical in
-def stdSingle {I : Type} (W : I → StdWire) (i : I) (A : StdWire) : A →+ StdWire.pi W :=
-  if h : W i = A then h ▸ AddMonoidHom.single (fun i => (W i).G) i else 0
-
-open Classical in
-@[simp] theorem stdSingle_self {I : Type} (W : I → StdWire) (i : I) :
-    stdSingle W i (W i) = AddMonoidHom.single (fun i => (W i).G) i := by
-  simp [stdSingle]
-
 end Wire
 
 open Wire in
@@ -134,16 +125,12 @@ abbrev ordinary : Knobs where
   idCore A := ★(AddMonoidHom.id A)
   fstCore A B := ★(AddMonoidHom.fst A B)
   sndCore A B := ★(AddMonoidHom.snd A B)
-  inlCore A B := ★(AddMonoidHom.inl A B)
-  inrCore A B := ★(AddMonoidHom.inr A B)
   compCore g f := ★(g.comp f)
   pairCore f g := ★(f.prod g)
   piCore A := ★[P := opack A](StdWire.pi P)
   evalCore A i := ★[P := opack A, T := A i](stdEval P i T)
-  diagCore _ _ := ★({toFun := fun x _ => x, map_zero' := rfl, map_add' := fun _ _ => rfl})
   tupleCore {A _ W} f :=
     ★[w := opack W, F := opack fun i => ibox (f i)](stdTuple A w F)
-  singleCore W i := ★[w := opack W, T := W i](stdSingle w i T)
   subtotalCore A p := ★(stdSubtotal A p)
 
 @[legal_def 0, internal] abbrev Wire.prod (A B : Wire) : Wire := @Knobs.prod ordinary A B
@@ -174,31 +161,15 @@ Semantics require internal `A` (e.g. `Legal A` and `Testable I`). The HX structu
 products in a bounded range of arities. -/
 @[internal] abbrev pi (A : I → Wire) : Wire := @Knobs.pi ordinary _ A
 @[internal] abbrev eval (A : I → Wire) (i : I) : pi A ⇾ₕ A i := @Knobs.eval ordinary _ A i
-@[legal_def 0, internal] abbrev diag (I : NSA.Obj.{0}) (A : Wire) :
-    A ⇾ₕ pi (fun _ : I => A) := @Knobs.diag ordinary I A
 @[legal_def 0, internal] abbrev subtotal (A : Wire) (p : IPred I) :
     pi (fun _ : I => A) ⇾ₕ A := @Knobs.subtotal ordinary _ A p
-/-- Codiagonal on finite powers. -/
-@[internal] abbrev codiag (I : NSA.Obj.{0}) (A : Wire) :
-    pi (fun _ : I => A) ⇾ₕ A := @Knobs.codiag ordinary I A
 @[internal] abbrev tuple (f : ∀ i, A ⇾ₕ W i) : A ⇾ₕ pi W := @Knobs.tuple ordinary _ _ _ f
-@[internal] abbrev block (f : ∀ i, W i ⇾ₕ Z i) : pi W ⇾ₕ pi Z := @Knobs.block ordinary _ _ _ f
-@[internal] abbrev single (W : I → Wire) (i : I) : W i ⇾ₕ pi W := @Knobs.single ordinary _ W i
 
 -- Speed up legality without unfolding the ★ terms every time.
 @[legal] theorem legal_zero : Legal (fun A : Wire => (0:A)) := by legal
 @[legal] theorem legal_hadd : Legal (fun (A : Wire) (x y : A) => x+y) := by legal
 @[legal] theorem legal_neg : Legal (fun (A : Wire) (x : A) => -x) := by legal
 @[legal] theorem legal_hsub : Legal (fun (A : Wire) (x y : A) => x-y) := by legal
-
-@[simp] theorem eval_diag (A : Wire) (i : I) :
-    (eval (fun _ => A) i).comp (diag _ _) = id A := by
-  standardize
-  simp
-  rfl
-
-@[legal] theorem legal_pi : Legal (fun (I : NSA.Obj) [Testable I] => @pi I) := by legal
-@[legal] theorem legal_eval : Legal (fun (I : NSA.Obj) [Testable I] => @eval I) := by legal
 
 @[simp] theorem subtotal_empty [fin : HFinite I] :
     subtotal (I := I) A IPred.emptyP = 0 := by
@@ -218,8 +189,6 @@ theorem subtotal_plus [fin : HFinite I] (A : Wire) {p : IPred I} {i : I} (hi : i
   · subst j; simp [hi]
   · simp [hj, Ne.symm hj]
 
-@[legal] theorem legal_tuple : Legal (fun A (I : NSA.Obj) [Testable I] => @tuple A I) := by legal
-
 theorem eval_tuple [Testable I] {f : ∀ i, A ⇾ₕ W i} {i : I}
     (hW : Legal W := by legal) (hf : Legal f := by legal) :
     (eval W i).comp (tuple f) = f i := by
@@ -227,37 +196,6 @@ theorem eval_tuple [Testable I] {f : ∀ i, A ⇾ₕ W i} {i : I}
   obtain ⟨f,h,rfl⟩ := hf.sections
   standardize
   simp; rfl
-
-@[legal] theorem legal_single : Legal (fun (I : NSA.Obj) [Testable I] => @single I) := by legal
-
-theorem eval_single_self [Testable I] {i : I} (hW : Legal W := by legal) :
-    (eval W i).comp (single W i) = Wire.id _ := by
-  obtain ⟨W,rfl⟩ := hW.internal
-  standardize
-  ext; simp
-
-theorem eval_single_of_ne [Testable I] {i j : I} (h : j ≠ i) (hW : Legal W := by legal) :
-    (eval W j).comp (single W i) = 0 := by
-  obtain ⟨W,rfl⟩ := hW.internal
-  standardize with h
-  ext; simp [h]
-
-theorem codiag_single [fin : HFinite I] (A : Wire) (i : I) :
-    (codiag I A).comp (single (fun _ => A) i) = Wire.id _ := by
-  standardize with fin
-  classical
-  let := Fintype.ofFinite I
-  dsimp [StdWire.pi]
-  ext; simp
-
-theorem comp_codiag [fin : HFinite I] (f : A ⇾ₕ B) :
-    f.comp (codiag I A) = (codiag I B).comp (block (fun _ => f)) := by
-  standardize with fin
-  classical
-  let := Fintype.ofFinite I
-  dsimp [StdWire.pi]
-  apply AddMonoidHom.ext; intro x
-  simp
 
 end Wire
 
@@ -277,18 +215,10 @@ instance : ordinary.Coherent where
   legal_pair := by legal
   legal_fst := by legal
   legal_snd := by legal
-  legal_inl := by legal
-  legal_inr := by legal
   legal_pi := by legal
   legal_tuple := by legal
   legal_eval := by legal
-  legal_diag := by legal
-  legal_single := by legal
   legal_subtotal := by legal
-  fst_inl := by intros; standardize; rfl
-  fst_inr := by intros; standardize; rfl
-  snd_inl := by intros; standardize; rfl
-  snd_inr := by intros; standardize; rfl
   sum_id := by
     intros
     standardize
@@ -297,14 +227,9 @@ instance : ordinary.Coherent where
   fst_pair := by intros; standardize; rfl
   snd_pair := by intros; standardize; rfl
 
-  eval_diag A i := Wire.eval_diag A i
   subtotal_empty {_} _ {_} := @Wire.subtotal_empty _ _ (@Testable.finite _ toTest)
   subtotal_plus {_} _ := @Wire.subtotal_plus _ (@Testable.finite _ toTest)
   eval_tuple {_} _ {_ _} := @Wire.eval_tuple _ _ _ toTest
-  eval_single_self {_} _ {_} := @Wire.eval_single_self _ _ toTest
-  eval_single_of_ne {_} _ {_} := @Wire.eval_single_of_ne _ _ toTest
-  codiag_single {_} _ := @Wire.codiag_single _ (@Testable.finite _ toTest)
-  comp_codiag {_} _ {_ _} := @Wire.comp_codiag _ _ _ (@Testable.finite _ toTest)
 
 abbrev ordinarySig (G : Scale) : Sig G where
   toKnobs := ordinary

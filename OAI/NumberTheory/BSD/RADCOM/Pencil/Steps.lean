@@ -1,14 +1,24 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
+public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Decompose
 
-/-! # Discharging small-width steps -/
+/-!
+# Induction between comparable widths by small steps
 
-namespace OAI.NumberTheory.BSD.RADCOM.Pen
-open HMat
+PSD increments are sums of small rank-one steps.
+-/
+
+namespace OAI.NumberTheory.BSD.RADCOM.HMat
+
+/-- A form supported on `S` lies below a multiple of the identity on `S`. -/
+public theorem bound_diag {S : Finset ℕ} {u : HMat ℕ} (hu : u.On S) :
+    ∃ q : ℚ, 0 < q ∧ u ≤ q • diagId S := by
+  obtain ⟨q, hq⟩ := exists_rat_gt ‖u‖
+  refine ⟨q, by exact_mod_cast lt_of_le_of_lt (norm_nonneg _) hq, ?_⟩
+  rw [← Rat.cast_smul_eq_qsmul ℝ]
+  exact hu.le_norm_smul_diagId.trans (smul_le_smul_of_nonneg_right hq.le (diagId_nonneg _))
 
 private theorem shrink {S} {d : HMat ℕ} (hon : d.On S) (hd : d.Step) {q : ℚ} (hq : 0 < q)
     : ∃ (n : ℕ) (e : HMat ℕ), e.On S ∧ e.Step ∧ e ≤ q • diagId S ∧ n • e = d := by
@@ -24,28 +34,34 @@ private theorem shrink {S} {d : HMat ℕ} (hon : d.On S) (hd : d.Step) {q : ℚ}
           (diagId_nonneg _)
   · rw [← Nat.cast_smul_eq_nsmul ℚ, smul_smul, mul_inv_cancel₀ hn'.ne', one_smul]
 
-public theorem steps : Steps where
-  bound := bound_diag
-  walk {S a b} ha hb h {q} hq {P} base step := by
-    rw [← add_sub_cancel a b]
-    refine (hb.sub ha).step_induction (P := fun u => P (a + u)) (sub_nonneg.mpr h) (by simpa) ?_
-    intro u d hu hu₀ hd hon le ih
-    have wu := ha.add hu
-    have lo : a ≤ a + u := le_add_of_nonneg_right hu₀
-    rw [← add_assoc]
-    have hi : a + u + d ≤ b := by rwa [add_assoc, ← le_sub_iff_add_le']
-    obtain ⟨n, e, he, se, bound', eq⟩ := shrink hon hd hq
-    rw [← eq] at hi ⊢
-    clear eq
-    induction n with
-    | zero => simpa
-    | succ n ih =>
-      rw [succ_nsmul, ← add_assoc] at hi ⊢
-      apply step _ _ _ he se bound' (lo.trans (le_add_of_nonneg_right (nsmul_nonneg se.nonneg n)))
-        hi
-      · exact ih ((le_add_of_nonneg_right se.nonneg).trans hi)
-      · apply wu.add
-        rw [← Nat.cast_smul_eq_nsmul ℚ]
-        exact (se.width he).rat_smul _
+/-- Induction between comparable widths by small steps. -/
+public theorem Width.walk
+    {S : Finset ℕ} {a b : HMat ℕ} (ha : a.Width S) (hb : b.Width S) (h : a ≤ b)
+    {q : ℚ} (hq : 0 < q)
+    {P : HMat ℕ → Prop} (base : P a)
+    (step : ∀ u d : HMat ℕ,
+      u.Width S → d.On S → d.Step → d ≤ q • HMat.diagId S → a ≤ u → u + d ≤ b →
+        P u → P (u + d))
+    : P b := by
+  rw [← add_sub_cancel a b]
+  refine (hb.sub ha).step_induction (P := fun u => P (a + u)) (sub_nonneg.mpr h) (by simpa) ?_
+  intro u d hu hu₀ hd hon le ih
+  have wu := ha.add hu
+  have lo : a ≤ a + u := le_add_of_nonneg_right hu₀
+  rw [← add_assoc]
+  have hi : a + u + d ≤ b := by rwa [add_assoc, ← le_sub_iff_add_le']
+  obtain ⟨n, e, he, se, bound', eq⟩ := shrink hon hd hq
+  rw [← eq] at hi ⊢
+  clear eq
+  induction n with
+  | zero => simpa
+  | succ n ih =>
+    rw [succ_nsmul, ← add_assoc] at hi ⊢
+    apply step _ _ _ he se bound' (lo.trans (le_add_of_nonneg_right (nsmul_nonneg se.nonneg n)))
+      hi
+    · exact ih ((le_add_of_nonneg_right se.nonneg).trans hi)
+    · apply wu.add
+      rw [← Nat.cast_smul_eq_nsmul ℚ]
+      exact (se.width he).rat_smul _
 
-end OAI.NumberTheory.BSD.RADCOM.Pen
+end OAI.NumberTheory.BSD.RADCOM.HMat

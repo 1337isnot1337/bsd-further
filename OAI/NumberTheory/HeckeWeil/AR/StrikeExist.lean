@@ -2,13 +2,18 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Strike
+public import Mathlib.MeasureTheory.Measure.FiniteMeasure
+import Mathlib.Analysis.Convex.Continuous
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.MeasureTheory.Measure.Stieltjes
 
 /-!
 # Existence of strike law
 
-Construct decreasing quantiles by minimizing the tilts of a convex price curve.
-Secant bounds place the tails of their distribution, and identify the
-expectations of capped payoffs by subdivision. Pass to uncapped payoffs.
+This construction adapts the supporting slopes of OpenAI Math result 387 (`BSD/H2/CallLaw`
+and `BSD/P2/Calls`). At each strike, the open tail mass is the negated supporting slope.
+Put-call parity fixes its total mass by determining the slope at minus infinity.
+Secant bounds identify capped payoffs, then monotone convergence removes the cap.
 
 This gives the `PricePair` construction theorem (`law`, `call`, `mean`, etc.).
 Next, `Displ` applies this with `C` and `D` the calls in the two orientations in WBT.
@@ -50,8 +55,13 @@ lemma reverse (h : Tracks μ C)
   linarith
 
 /-- Recover integrability of the payoff and exact price by monotone convergence. -/
-lemma payoff (h : Tracks μ C) (hc : 0 ≤ C) (ht : Tendsto C atTop (𝓝 0)) (s : ℝ) :
+lemma payoff (h : Tracks μ C) (ht : Tendsto C atTop (𝓝 0)) (s : ℝ) :
     Integrable (fun x => max (x - s) 0) μ ∧ strike μ s = C s := by
+  have hc : 0 ≤ C s := by
+    apply le_of_tendsto ht
+    filter_upwards [eventually_gt_atTop s] with t hst
+    rw [← sub_nonneg, h s t hst]
+    exact integral_nonneg (spread_nonneg hst.le)
   have e : (∫⁻ x, ENNReal.ofReal (max (x - s) 0) ∂μ) = ENNReal.ofReal (C s) := by
     have hlim : Tendsto (fun n : ℕ => ENNReal.ofReal (C s - C n))
         atTop (𝓝 (ENNReal.ofReal (C s))) := by
@@ -72,7 +82,7 @@ lemma payoff (h : Tracks μ C) (hc : 0 ≤ C) (ht : Tendsto C atTop (𝓝 0)) (s
   have hp : 0 ≤ᵐ[μ] fun x => max (x - s) 0 := .of_forall fun _ => le_max_right ..
   have hm : AEStronglyMeasurable (fun x => max (x - s) 0) μ := by fun_prop
   refine ⟨⟨hm, (hasFiniteIntegral_iff_ofReal hp).mpr (e.trans_lt ENNReal.ofReal_lt_top)⟩, ?_⟩
-  rw [strike, integral_eq_lintegral_of_nonneg_ae hp hm, e, ENNReal.toReal_ofReal (hc s)]
+  rw [strike, integral_eq_lintegral_of_nonneg_ae hp hm, e, ENNReal.toReal_ofReal hc]
 
 /-- A telescoping secant test, by iterative error-halving. -/
 lemma unique {G V : ℝ → ℝ}
@@ -120,132 +130,109 @@ lemma of_bounds (h : ∀ s t, s < t → (C s - C t) / (t - s) ∈
 end Tracks
 
 /--
-Sufficient conditions for the existence of a law of mass `R`, first moment `m`,
-with `strike` equal to `C`, and for its reflection equal to `D`.
+A convex call curve and its reflected put determine a law of mass `R` and first moment `m`.
+The zero limits and parity force both prices to be nonnegative and decreasing.
 -/
 structure PricePair (C D : ℝ → ℝ) (R m : ℝ) : Prop where
-  rate : 0 ≤ R
-  call_nonneg : 0 ≤ C
-  put_nonneg : 0 ≤ D
-  anti_call : Antitone C
-  anti_put : Antitone D
   parity (s : ℝ) : C s - D (-s) = m - R * s
-  cont : Continuous C
   convex : ConvexOn ℝ univ C
   call_tail : Tendsto C atTop (𝓝 0)
   put_tail : Tendsto D atTop (𝓝 0)
 
 namespace PricePair
 
-/-- Minimizer at tilt `r`, for use on the open interval from 0 to `R`. -/
-def quant (C : ℝ → ℝ) (r : ℝ) : ℝ := Classical.epsilon fun x => ∀ y, C x + r * x ≤ C y + r * y
+/-- Passing to right limits preserves the supporting inequalities and gives the
+right continuity needed to assign the mass at each atom. -/
+private lemma supporting_slope {C : ℝ → ℝ} (hc : ConvexOn ℝ univ C) :
+    ∃ F : StieltjesFunction ℝ, ∀ s t, (t - s) * F s ≤ C t - C s := by
+  have hi (s : ℝ) : s ∈ interior (univ : Set ℝ) := by simp
+  let g (s : ℝ) := derivWithin C (Ioi s) s
+  have hm : Monotone g := fun x y h => hc.monotoneOn_rightDeriv (hi x) (hi y) h
+  have support (s t) : (t - s) * g s ≤ C t - C s := by
+    rcases lt_trichotomy s t with h | rfl | h
+    · rw [← le_div_iff₀' (sub_pos.mpr h), ← slope_def_field]
+      exact hc.rightDeriv_le_slope_of_mem_interior (hi s) trivial h
+    · simp
+    · have u := (hc.slope_le_leftDeriv_of_mem_interior trivial (hi s) h).trans
+        (hc.leftDeriv_le_rightDeriv_of_mem_interior (hi s))
+      rw [slope_def_field, div_le_iff₀ (sub_pos.mpr h)] at u
+      unfold g
+      linarith only [u]
+  refine ⟨hm.stieltjesFunction, fun s t => ?_⟩
+  have hs : Tendsto id (𝓝[>] s) (𝓝 s) := tendsto_id.mono_left nhdsWithin_le_nhds
+  have hC := (continuousOn_univ.mp (hc.continuousOn isOpen_univ)).tendsto s
+  exact le_of_tendsto_of_tendsto' ((hs.const_sub t).mul (hm.tendsto_rightLim s))
+    ((hC.comp hs).const_sub (C t)) (fun x => support x t)
 
-def secant (C : ℝ → ℝ) (s t : ℝ) := (C s - C t) / (t - s)
+/-- Adjacent unit secants squeeze every supporting slope at infinity. -/
+private lemma slope_limit {C f : ℝ → ℝ} (ht : Tendsto C atTop (𝓝 0))
+    (hf : ∀ s t, (t - s) * f s ≤ C t - C s) : Tendsto f atTop (𝓝 0) := by
+  have step (a : ℝ) : Tendsto (fun x => C (x + a)) atTop (𝓝 0) :=
+    ht.comp (tendsto_atTop_add_const_right _ _ tendsto_id)
+  have lower := ht.sub (step (-1))
+  have upper := (step 1).sub ht
+  rw [sub_zero] at lower upper
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le lower upper
+    (fun x => by linarith only [hf x (x + -1)]) (fun x => by linarith only [hf x (x + 1)])
 
-/-- Distribution of minimizers. -/
-def law (C : ℝ → ℝ) (R : ℝ) : Measure ℝ := (volume.restrict (Ioo 0 R)).map (quant C)
+/-- The finite law of mass `R` reproducing the increments of `C`. -/
+def law (C : ℝ → ℝ) (R : ℝ) : Measure ℝ :=
+  (Classical.epsilon fun μ : FiniteMeasure ℝ =>
+    (μ : Measure ℝ).real univ = R ∧ Tracks μ C).toMeasure
 
-variable {C D : ℝ → ℝ} {R m r s t : ℝ}
+instance (C : ℝ → ℝ) (R : ℝ) : IsFiniteMeasure (law C R) := by
+  unfold law
+  infer_instance
 
-instance : IsFiniteMeasure (law C R) := by unfold law; infer_instance
-
-variable (h : PricePair C D R m)
+variable {C D : ℝ → ℝ} {R m : ℝ} (h : PricePair C D R m)
 include h
 
-lemma quant_min (hr : r ∈ Ioo 0 R) :
-    ∀ y, C (quant C r) + r * quant C r ≤ C y + r * y := by
-  refine Classical.epsilon_spec (p := fun x => ∀ y, C x + r * x ≤ C y + r * y) ?_
-  apply (h.cont.add (continuous_const.mul continuous_id')).exists_forall_le' 0
-  simp only [Pi.add_apply, Pi.mul_apply]
-  rw [cocompact_eq_atBot_atTop, eventually_sup]
-  constructor
-  · filter_upwards [eventually_le_atBot ((m - C 0) / (R - r))] with x hx
-    have hp : 0 ≤ D (-x) := h.put_nonneg _
-    linarith [(le_div_iff₀ (sub_pos.mpr hr.2)).mp hx, h.parity x]
-  · filter_upwards [eventually_ge_atTop (C 0 / r)] with x hx
-    have hp : 0 ≤ C x := h.call_nonneg _
-    linarith [(div_le_iff₀ hr.1).mp hx]
+private lemma law_spec : (law C R).real univ = R ∧ Tracks (law C R) C := by
+  obtain ⟨F, hF⟩ := supporting_slope h.convex
+  have top : Tendsto F atTop (𝓝 0) := slope_limit h.call_tail hF
+  -- Put-call parity reflects each supporting slope into one for the put.
+  have put : Tendsto (fun s => -R - F (-s)) atTop (𝓝 0) := by
+    apply slope_limit h.put_tail
+    intro s t
+    have a := h.parity (-s)
+    have b := h.parity (-t)
+    rw [neg_neg] at a b
+    linarith only [hF (-s) (-t), a, b]
+  have bot : Tendsto F atBot (𝓝 (-R)) := by
+    simpa [Function.comp_def] using (put.const_sub (-R)).comp tendsto_neg_atBot_atTop
+  have mass : F.measure univ = ENNReal.ofReal R := by
+    rw [F.measure_univ bot top, zero_sub, neg_neg]
+  have fin : IsFiniteMeasure F.measure := ⟨mass.trans_lt ENNReal.ofReal_lt_top⟩
+  have nonpos (s) : F s ≤ 0 :=
+    ge_of_tendsto top ((eventually_ge_atTop s).mono fun _ hs => F.mono hs)
+  have tail (s) : F.measure.real (Ioi s) = -F s := by
+    rw [Measure.real, F.measure_Ioi top, zero_sub,
+      ENNReal.toReal_ofReal (neg_nonneg.mpr (nonpos s))]
+  refine Classical.epsilon_spec (p := fun μ : FiniteMeasure ℝ =>
+    (μ : Measure ℝ).real univ = R ∧ Tracks μ C) ⟨⟨F.measure, fin⟩, ?_, ?_⟩
+  · change F.measure.real univ = R
+    rw [Measure.real, mass, ENNReal.toReal_ofReal (neg_nonpos.mp (le_of_tendsto' bot nonpos))]
+  · apply Tracks.of_bounds (μ := F.measure)
+    intro s t hst
+    rw [tail, tail, mem_Icc, le_div_iff₀ (sub_pos.mpr hst), div_le_iff₀ (sub_pos.mpr hst)]
+    constructor <;> linarith only [hF s t, hF t s]
 
-lemma quant_anti : AntitoneOn (quant C) (Ioo 0 R) := by
-  intro a ha b hb hab
-  rcases hab.eq_or_lt with rfl | hlt
-  · exact le_rfl
-  apply le_of_mul_le_mul_left _ (sub_pos.mpr hlt)
-  linarith [h.quant_min ha (quant C b), h.quant_min hb (quant C a)]
+lemma mass : (law C R).real univ = R := h.law_spec.1
 
-lemma quant_meas : AEMeasurable (quant C) (volume.restrict (Ioo 0 R)) := by
-  apply aemeasurable_restrict_of_measurable_subtype measurableSet_Ioo
-  apply Antitone.measurable
-  exact fun a b hab => h.quant_anti a.2 b.2 hab
-
-lemma law_apply {s : Set ℝ} (hs : MeasurableSet s) :
-    law C R s = volume (quant C ⁻¹' s ∩ Ioo 0 R) := by
-  rw [law, Measure.map_apply_of_aemeasurable h.quant_meas hs,
-    Measure.restrict_apply' measurableSet_Ioo]
-
-lemma mass : (law C R).real univ = R := by
-  rw [Measure.real, h.law_apply MeasurableSet.univ, preimage_univ, univ_inter,
-    Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal h.rate]
-
-lemma secant_mem (hst : s < t) : secant C s t ∈ Icc 0 R := by
-  rw [secant, mem_Icc, le_div_iff₀ (sub_pos.mpr hst), div_le_iff₀ (sub_pos.mpr hst)]
-  constructor
-  · linarith [h.anti_call hst.le]
-  · linarith [h.parity s, h.parity t, h.anti_put (neg_le_neg hst.le)]
-
-lemma secant_adj {u : ℝ} (hst : s < t) (htu : t < u) : secant C t u ≤ secant C s t := by
-  unfold secant
-  rw [← neg_sub (C u), ← neg_sub (C t) (C s), neg_div, neg_div, neg_le_neg_iff]
-  exact h.convex.slope_mono_adjacent trivial trivial hst htu
-
-lemma secant_hi (hst : s < t) (hr : r ∈ Ioo 0 R) (hq : quant C r ≤ s) :
-    secant C s t ≤ r := by
-  rcases hq.eq_or_lt with rfl | hlt
-  · rw [secant, div_le_iff₀ (sub_pos.mpr hst)]
-    linarith [h.quant_min hr t]
-  · refine (h.secant_adj hlt hst).trans ?_
-    rw [secant, div_le_iff₀ (sub_pos.mpr hlt)]
-    linarith [h.quant_min hr s]
-
-lemma secant_lo (hst : s < t) (hr : r ∈ Ioo 0 R) (hq : t < quant C r) :
-    r ≤ secant C s t := by
-  refine le_trans ?_ (h.secant_adj hst hq)
-  rw [secant, le_div_iff₀ (sub_pos.mpr hq)]
-  linarith [h.quant_min hr t]
-
-/-- Secant bounds vs. quantiles imply matching secant bounds as in `Tracks.of_bounds`. -/
-lemma tracks : Tracks (law C R) C := by
-  apply Tracks.of_bounds
-  intro s t hst
-  let p := secant C s t
-  have hp : p ∈ Icc 0 R := h.secant_mem hst
-  constructor
-  · have g : law C R (Ioi t) ≤ ENNReal.ofReal p := by
-      rw [h.law_apply measurableSet_Ioi,
-        ← show volume (Ioc 0 p) = ENNReal.ofReal p from by rw [Real.volume_Ioc, sub_zero]]
-      exact measure_mono fun r hr => ⟨hr.2.1, h.secant_lo hst hr.2 hr.1⟩
-    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top g).trans_eq (ENNReal.toReal_ofReal hp.1)
-  · have g : ENNReal.ofReal p ≤ law C R (Ioi s) := by
-      rw [h.law_apply measurableSet_Ioi,
-        ← show volume (Ioo 0 p) = ENNReal.ofReal p from by rw [Real.volume_Ioo, sub_zero]]
-      apply measure_mono
-      intro r hr
-      have he : r ∈ Ioo 0 R := ⟨hr.1, hr.2.trans_le hp.2⟩
-      exact ⟨lt_of_not_ge fun hn => hr.2.not_ge (h.secant_hi hst he hn), he⟩
-    exact (ENNReal.toReal_ofReal hp.1).symm.trans_le (ENNReal.toReal_mono (measure_ne_top _ _) g)
+lemma tracks : Tracks (law C R) C := h.law_spec.2
 
 lemma tracks_rev : Tracks (rev (law C R)) D :=
   h.tracks.reverse (by rw [h.mass]; exact h.parity)
 
 lemma call (s : ℝ) : strike (law C R) s = C s :=
-  (h.tracks.payoff h.call_nonneg h.call_tail s).2
+  (h.tracks.payoff h.call_tail s).2
 
 lemma put (s : ℝ) : strike (rev (law C R)) s = D s :=
-  (h.tracks_rev.payoff h.put_nonneg h.put_tail s).2
+  (h.tracks_rev.payoff h.put_tail s).2
 
 lemma int : Integrable (fun x => x) (law C R) := by
-  have hp := (h.tracks.payoff h.call_nonneg h.call_tail 0).1
-  have hn := (h.tracks_rev.payoff h.put_nonneg h.put_tail 0).1.comp_measurable measurable_neg
+  have hp := (h.tracks.payoff h.call_tail 0).1
+  have hn := (h.tracks_rev.payoff h.put_tail 0).1.comp_measurable measurable_neg
   apply (hp.sub hn).congr
   filter_upwards with x
   change max (x - 0) 0 - max (-x - 0) 0 = x

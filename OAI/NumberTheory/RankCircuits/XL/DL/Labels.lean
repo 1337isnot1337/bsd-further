@@ -159,25 +159,19 @@ theorem seed_pair {x y} (h : S.label x = S.label y) (ne : x ≠ y)
 
 theorem labels_count (l : Key q) : # {x | S.label x = l} = 2 := by
   have bound l : # {x | S.label x = l} ≤ 2 := by
-    have diff
-        {x y z} (ex : S.label x = l) (ey : S.label y = l) (ez : S.label z = l) (a : x ≠ y)
-        (b : x ≠ z) (c : y ≠ z)
-        : y.1.isLeft ≠ z.1.isLeft := by
-      intro side
-      apply c
-      apply S.seed_inj side (by rw [ey, ez])
-      exact mul_left_cancel ((S.seed_pair (ex.trans ey.symm) a).trans
-        (S.seed_pair (ex.trans ez.symm) b).symm)
-    by_contra! h
-    rw [two_lt_card_iff] at h
-    simp only [mem_filter, mem_univ, true_and] at h
-    obtain ⟨x, y, z, hx, hy, hz, a, b, c⟩ := h
-    have k := diff hx hy hz a b c
-    have i := diff hy hx hz a.symm c b
-    have j := diff hz hx hy b.symm c.symm a
-    revert k i j
-    generalize x.1.isLeft = u, y.1.isLeft = v, z.1.isLeft = w
-    cases u <;> cases v <;> cases w <;> simp
+    by_contra! many
+    -- Two tags must come from the same torus.
+    have more : #(univ : Finset Bool) < # {x | S.label x = l} := by simpa using many
+    obtain ⟨x, hx, y, hy, ne, side⟩ :=
+      exists_ne_map_eq_of_card_lt_of_maps_to more (f := fun x => x.1.isLeft)
+        (fun _ _ => mem_univ _)
+    -- A third tag would force both seeds to be its complementary root.
+    obtain ⟨z, hz, outside⟩ := exists_mem_notMem_of_card_lt_card ((card_pair ne).trans_lt many)
+    simp only [mem_filter, mem_univ, true_and] at hx hy hz
+    simp only [mem_insert, mem_singleton, not_or] at outside
+    have zx := S.seed_pair (hz.trans hx.symm) outside.1
+    have zy := S.seed_pair (hz.trans hy.symm) outside.2
+    exact ne (S.seed_inj side (by rw [hx, hy]) (mul_left_cancel (zx.trans zy.symm)))
   refine (sum_eq_sum_iff_of_le (s := univ) (fun l _ => bound l)).mp ?_ l (mem_univ _)
   rw [sum_card_fiberwise_eq_card_filter]
   simp only [mem_univ, filter_true, card_univ, Tag, Fintype.card_prod, Fintype.card_sum,

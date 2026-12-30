@@ -51,7 +51,7 @@ lemma TransferAt.transport [M.Action] (a : M.TransferAt b Q)
 
 end
 
-public theorem transferAPI [Match.Service] [Coh.HWallsAPI]
+public theorem transferAPI [Match.Service]
     : TransferAPI where
   transfer M _ _ sat := by
     rw [M.transfer_iff]

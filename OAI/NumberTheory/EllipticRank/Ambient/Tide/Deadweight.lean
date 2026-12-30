@@ -38,7 +38,7 @@ lemma cargo (h : z.Laden x f) :
       ←Scale.res_mul z.strings_spec.2.2 (h.mass.mul z.full_mod)]
   rtrop only [z.strings_spec,h.mass,z.full_mod]
 
-variable [PrismAPI] [HFinite I]
+variable [HFinite I]
 
 lemma weight_flood (h : z.Laden x f) (hp : z.cfg.Has p) :
     (z.flood p x).dim.val =ₐ[z.G.v]
@@ -66,7 +66,7 @@ lemma lock_sea (h : z.Laden x f) (hp : z.cfg.Has p) :
   rw [rangeLog,mul_sub]
   trop only [z.facts,z.weather]
 
-omit [PrismAPI] [HFinite I] in
+omit [HFinite I] in
 private lemma lower_err (h : z.Laden x f) :
     2*z.bar * ((z.rangeLog z.master + 8)*(z.strings * z.cfg.multiple I / z.n)
         - z.heard x (Knobs.id (K := z.feed.knobs) R))
@@ -79,7 +79,7 @@ private lemma lower_err (h : z.Laden x f) :
   rw [←mul_div_assoc,mul_comm (z.rangeLog z.master + 8),mul_div_assoc,mul_assoc z.strings]
   trop only [b,k,z.cargo h]
 
-variable [Spectrum.WAPI] (g : Provisions z.p)
+variable (g : Provisions z.p)
 include g
 
 open Params

@@ -37,8 +37,6 @@ lemma int_le {f : ℝ → ℝ} {a b C : ℝ} (hab : a ≤ b)
     (∫ t in a..b, f t) ≤ (b-a) * C := by
   simpa using intervalIntegral.integral_mono_on hab hi.intervalIntegrable intervalIntegrable_const h
 
-variable [CutTheory X]
-
 lemma int_gap {a b : ℝ} (hab : a ≤ b) {x y : X}
     (hx : InCap a b x) (hy : InCap a b y) :
     (∫ t in a..b, gap (cut x t) (cut y t)) = gap x y := by
@@ -110,29 +108,7 @@ variable {x : X} {s C : ℝ}
 
 lemma Thin.soft (h : Thin x s C) {D : ℝ} (hD : 0 < D) :
     d1 (ind (cut x s) : X) (clip (dil D (shift x (D⁻¹-s))) 0 1) ≤ C * D⁻¹ := by
-  let z := clip (dil D (shift x (D⁻¹-s))) 0 1
-  have h₁ : ind (cut x s) ≤ z := by
-    rw [le_iff_cut]
-    intro t
-    rw [cut_ind, cut_clip, cut_dil hD, cut_shift]
-    split_ifs with ht ht'
-    · exact le_rfl
-    · apply antitone_cut
-      rw [div_eq_mul_inv]
-      linarith [mul_le_mul_of_nonneg_right ht' (inv_pos.mpr hD).le]
-    · exact le_rfl
-  have h₂ : z ≤ ind (cut x (s-D⁻¹)) := by
-    rw [le_iff_cut]
-    intro t
-    rw [cut_ind, cut_clip, cut_dil hD, cut_shift]
-    split_ifs with ht ht'
-    · exact le_rfl
-    · apply antitone_cut
-      linarith [div_nonneg (le_of_not_ge ht) hD.le]
-    · exact le_rfl
-  rw [d1_of_le h₁]
-  refine (sub_le_sub (len_mono h₂) le_rfl).trans ?_
-  rw [len_ind, len_ind]
-  exact h _ (by positivity)
+  rw [dil_shift hD.le, mul_sub, mul_inv_cancel₀ hD.ne']
+  exact (d1_ind_ramp_le x s hD).trans (h _ (inv_nonneg.mpr hD.le))
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Level

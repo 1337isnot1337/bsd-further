@@ -21,10 +21,6 @@ def dot (f : α → A) : Multiset α →+ A where
 @[simp]
 theorem dot_singleton (f : α → A) (a : α) : dot f {a} = f a := by simp [dot]
 
-@[simp]
-theorem dot_cons (f : α → A) (a : α) (b : Multiset α) : dot f (a ::ₘ b) = f a + dot f b := by
-  simp [dot]
-
 theorem dot_map (f : β → A) (b : Multiset α) (g : α → β)
     : dot f (b.map g) = dot (fun x => f (g x)) b := by
   simp [dot]

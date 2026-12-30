@@ -27,7 +27,7 @@ theorem domain : Pen.Domain N.S N.D := by
   rw [← h.src.supp, ← h.src.dom]
   exact h.src.domain
 
-variable [T.Laws] [Pen.Steps]
+variable [T.Laws]
 
 theorem sum_diff
     {s : Finset I} {e : E} (he : ∀ i ∈ s, e ∈ σ i) (hv : v ∈ N.D) (hd : d ∈ N.D) (hle : v ≤ d)

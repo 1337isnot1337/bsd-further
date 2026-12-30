@@ -51,7 +51,7 @@ theorem stable_sec {Λ : Type*} {sel : Selector W.End Λ}
     (sel.cols S).Stable (P.sec a w L q S) :=
   ⟨P.sec_le_full .., fun s => (h s).map_sec ..⟩
 
-variable [C.Length] [C11EC.PathFacts]
+variable [C.Length]
 
 theorem Comm.len_map_sec (h : P.Comm p) {L q} (hL : IsTwist L q) (hq : 0 < q)
     (a w) {S : Finset Γ} (hS : q < S.card) :
@@ -92,7 +92,7 @@ theorem res_surfSec (L B) {S T : Finset Tor2} (h : T ⊆ S) :
     (W.colsRes h).map (P.surfSec L B S) = P.surfSec L B T := by
   rw [surfSec, ← Arr.im_comp, res_surfSecArr, surfSec]
 
-theorem len_surfSec [C.Length] [C11EC.PathFacts] {L B} (h : IsMat L B) (hp : BinPos B)
+theorem len_surfSec [C.Length] {L B} (h : IsMat L B) (hp : BinPos B)
     {S : Finset Tor2} {S₁ S₂ : Finset Γ}
     (h₁ : B 0 0 < S₁.card) (h₂ : B 1 1 < S₂.card)
     (hS : ∀ x ∈ S₁, ∀ y ∈ S₂, ![x,y] ∈ S) :

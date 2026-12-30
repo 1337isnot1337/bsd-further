@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
+import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Monotone
 
 noncomputable section
 /-! ## Scalar summation
@@ -27,32 +28,6 @@ private lemma scale_pos {T : ℝ} (h : 0 < T) (n : ℕ) : 0 < scale T n := by
 private lemma scale_succ (T : ℝ) (n : ℕ) : scale T (n+1) = scale T n / 2 := by
   unfold scale; rw [pow_succ]; ring
 
-private lemma majorize {μ : Measure ℝ} {F : ℕ → ℝ → ℝ} {M : ℝ}
-    (nn : ∀ n t, 0 ≤ F n t) (mono : Monotone F)
-    (meas : ∀ n, Measurable (F n)) (int : ∀ n, Integrable (F n) μ)
-    (le : ∀ n, (∫ t, F n t ∂μ) ≤ M) :
-    ∃ H, (∀ t, 0 ≤ H t) ∧ Integrable H μ ∧ (∫ t, H t ∂μ) ≤ M ∧
-      ∀ᵐ t ∂μ, ∀ n, F n t ≤ H t := by
-  let g t := ⨆ n, ENNReal.ofReal (F n t)
-  have gm : Measurable g := Measurable.iSup fun n => (meas n).ennreal_ofReal
-  have gl : (∫⁻ t, g t ∂μ) ≤ ENNReal.ofReal M := by
-    unfold g
-    rw [lintegral_iSup (fun n => (meas n).ennreal_ofReal)
-      (fun _ _ h t => ENNReal.ofReal_le_ofReal (mono h t))]
-    refine iSup_le fun n => ?_
-    rw [← ofReal_integral_eq_lintegral_ofReal (int n) (Eventually.of_forall (nn n))]
-    exact ENNReal.ofReal_le_ofReal (le n)
-  have gt := (gl.trans_lt ENNReal.ofReal_lt_top).ne
-  have ae := ae_lt_top gm gt
-  refine ⟨fun t => (g t).toReal, fun _ => ENNReal.toReal_nonneg,
-    integrable_toReal_of_lintegral_ne_top gm.aemeasurable gt, ?_, ?_⟩
-  · have hM : 0 ≤ M := (integral_nonneg (nn 0)).trans (le 0)
-    rw [integral_toReal gm.aemeasurable ae]
-    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top gl).trans_eq (ENNReal.toReal_ofReal hM)
-  · filter_upwards [ae] with t ht n
-    exact (ENNReal.toReal_ofReal (nn n t)).symm.trans_le
-      (ENNReal.toReal_mono ht.ne (le_iSup (fun n => ENNReal.ofReal (F n t)) n))
-
 private lemma bounded_ii {f : ℝ → ℝ} {C : ℝ}
     (mf : Measurable f) (bd : ∀ t, f t ∈ Icc 0 C) (a b : ℝ) :
     IntervalIntegrable f volume a b :=
@@ -68,15 +43,14 @@ private lemma edge {f : ℝ → ℝ}
     {d : ℝ} (hd : 0 ≤ d) (T : ℝ) :
     (∫ t in (0:ℝ)..T, f t) - (∫ t in (0:ℝ)..T, f (t - d)) =
       ∫ t in T-d..T, f t := by
+  rw [intervalIntegral.integral_comp_sub_right,
+    intervalIntegral.integral_interval_sub_interval_comm' (ii ..) (ii ..) (ii ..)]
   have h : (∫ t in 0-d..0, f t) = 0 := by
     rw [intervalIntegral.integral_congr (g := fun _ => 0) ?_,
       intervalIntegral.integral_const, smul_zero]
     rw [uIcc_of_le (sub_le_self _ hd)]
     exact fun t ht => hz t ht.2
-  rw [intervalIntegral.integral_comp_sub_right,
-    ← intervalIntegral.integral_add_adjacent_intervals (ii (0-d) 0) (ii _ (T-d)),
-    h, zero_add, sub_eq_iff_eq_add', intervalIntegral.integral_add_adjacent_intervals
-      (ii 0 (T-d)) (ii _ T)]
+  rw [h, sub_zero]
 
 private lemma int_bound {a b C : ℝ} {f : ℝ → ℝ} (hab : a ≤ b)
     (ii : IntervalIntegrable f volume a b) (bd : ∀ t, f t ≤ C) :
@@ -122,58 +96,46 @@ private lemma scalar {T J K : ℝ}
       (∫ t in Ioc 0 T, H t) ≤ T * (2 * J + 12 * K) ∧
       ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ∀ n,
         ∑ j ∈ Finset.range n, inc T E p j t ≤ H t := by
-  let q j u := p j (u - scale T j)
-  let g j u := (E (j+2) u - E j u) + (p j u - q j u)
-  let f := inc T E p
-  have qm j : Monotone (q j) := fun _ _ h => pm j (sub_le_sub_right h _)
-  have gm j : Measurable (g j) :=
-    ((Em _).sub (Em _)).add ((pm _).measurable.sub (qm _).measurable)
-  have gb (j : ℕ) u : g j u ∈ Icc 0 (J + K * ((j:ℝ)+1)^2) := by
-    constructor
-    · exact add_nonneg (sub_nonneg.mpr (El _ _)) (sub_nonneg.mpr
-        (pm j (sub_le_self _ (scale_pos hT j).le)))
-    · exact add_le_add
-        ((sub_le_self _ (Eb _ _).1).trans (Eb _ _).2)
-        ((sub_le_self _ (pb _ _).1).trans (pb _ _).2)
-  have gz j t (ht : t ≤ 0) : g j t = 0 := by
-    simp [g, q, Ez _ _ ht, pz _ _ ht,
-      pz _ _ (sub_nonpos.mpr (ht.trans (scale_pos hT j).le))]
-  have fm j : Measurable (f j) :=
-    (gm j).comp (measurable_id'.sub_const _)
-  have fi j : IntervalIntegrable (f j) volume 0 T :=
-    bounded_ii (fm j) (fun t => gb j _) _ _
-  have fn j t : 0 ≤ f j t := (gb j _).1
-  refine majorize (fun n t => Finset.sum_nonneg fun j _ => fn j t)
-    (monotone_nat_of_le_succ fun n t => ?_) (fun _ => ?_) (fun _ => ?_) (fun n => ?_)
+  let g j u := (E (j+2) u - E j u) + (p j u - p j (u - scale T j))
+  have gn j u : 0 ≤ g j u := add_nonneg (sub_nonneg.mpr (El _ _))
+    (sub_nonneg.mpr (pm j (sub_le_self _ (scale_pos hT j).le)))
+  have Ei j := bounded_ii (Em j) (Eb j)
+  have pi j (a b : ℝ) : IntervalIntegrable (p j) volume a b := (pm j).intervalIntegrable
+  have qi j (a b : ℝ) : IntervalIntegrable (fun u => p j (u - scale T j)) volume a b :=
+    (show Monotone (fun u => p j (u - scale T j)) from fun _ _ h => pm j (sub_le_sub_right h _)).intervalIntegrable
+  have gi j a b : IntervalIntegrable (g j) volume a b :=
+    ((Ei _ _ _).sub (Ei _ _ _)).add ((pi _ _ _).sub (qi _ _ _))
+  -- Each increment is a right translate of a nonnegative, locally integrable function.
+  have fi j : IntervalIntegrable (inc T E p j) volume 0 T := by
+    let d := scale T j / 8
+    simpa only [sub_add_cancel] using! (gi j (0-d) (T-d)).comp_sub_right d
+  refine C05.GridLaw.integrable_majorant (fun n t => ∑ j ∈ Finset.range n, inc T E p j t)
+    (fun n t => Finset.sum_nonneg fun j _ => gn j _)
+    (monotone_nat_of_le_succ fun n t => ?_) (fun _ => ?_) (fun n => ?_)
   · dsimp
     rw [Finset.sum_range_succ]
-    exact le_add_of_nonneg_right (fn _ _)
-  · exact Finset.measurable_sum _ fun j _ => fm j
+    exact le_add_of_nonneg_right (gn _ _)
   · exact integrable_finsetSum _ fun j _ => (fi j).1
-  change (∫ t in Ioc 0 T, ∑ j ∈ Finset.range n, f j t) ≤ _
+  change (∫ t in Ioc 0 T, ∑ j ∈ Finset.range n, inc T E p j t) ≤ _
   rw [← intervalIntegral.integral_of_le hT.le,
     intervalIntegral.integral_finsetSum fun j _ => fi j]
-  have Ei j := bounded_ii (Em j) (Eb j) 0 T
   apply recurrence hT hK _ (fun j => ∫ t in (0:ℝ)..T, E j t)
   · exact fun j => ⟨intervalIntegral.integral_nonneg hT.le (fun t _ => (Eb j t).1),
-      by simpa using int_bound hT.le (Ei j) (fun t => (Eb j t).2)⟩
+      by simpa using int_bound hT.le (Ei j _ _) (fun t => (Eb j t).2)⟩
   intro j
   apply le_trans (b := ∫ t in (0:ℝ)..T, g j t)
   · have d := div_nonneg (scale_pos hT j).le (show (0:ℝ) ≤ 8 by norm_num)
+    have gz t (ht : t ≤ 0) : g j t = 0 := by
+      simp [g, Ez _ _ ht, pz _ _ ht, pz _ _ (sub_nonpos.mpr (ht.trans (scale_pos hT j).le))]
     change (∫ t in (0:ℝ)..T, g j (t - scale T j / 8)) ≤ _
-    rw [← sub_nonneg, edge (gz j) (bounded_ii (gm j) (gb j)) d]
-    exact intervalIntegral.integral_nonneg (sub_le_self _ d) (fun t _ => (gb j t).1)
-  have pi : IntervalIntegrable (p j) volume 0 T := (pm j).intervalIntegrable
-  have qi : IntervalIntegrable (q j) volume 0 T := (qm j).intervalIntegrable
-  have pg : IntervalIntegrable (fun u => p j u - q j u) volume 0 T := pi.sub qi
-  have eg : IntervalIntegrable (fun u => E (j+2) u - E j u) volume 0 T :=
-    (Ei _).sub (Ei _)
+    rw [← sub_nonneg, edge gz (gi j) d]
+    exact intervalIntegral.integral_nonneg (sub_le_self _ d) (fun t _ => gn _ _)
   dsimp only [g]
-  rw [intervalIntegral.integral_add eg pg,
-    intervalIntegral.integral_sub (Ei _) (Ei _), intervalIntegral.integral_sub pi qi]
+  rw [intervalIntegral.integral_add ((Ei _ _ _).sub (Ei _ _ _)) ((pi _ _ _).sub (qi _ _ _)),
+    intervalIntegral.integral_sub (Ei _ _ _) (Ei _ _ _),
+    intervalIntegral.integral_sub (pi _ _ _) (qi _ _ _),
+    edge (pz j) (pi j) (scale_pos hT j).le]
   refine add_le_add le_rfl ?_
-  dsimp only [q]
-  rw [edge (pz j) (fun _ _ => (pm j).intervalIntegrable) (scale_pos hT j).le]
   simpa using int_bound (sub_le_self T (scale_pos hT j).le) (pm j).intervalIntegrable
     (fun t => (pb j t).2)
 

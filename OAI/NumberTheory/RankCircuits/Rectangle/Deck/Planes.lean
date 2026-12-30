@@ -45,7 +45,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 variable {z} {K L M N : z.soil p}
 

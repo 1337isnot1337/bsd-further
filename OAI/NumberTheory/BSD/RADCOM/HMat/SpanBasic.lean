@@ -37,11 +37,7 @@ private lemma span_weight (A : HMat ι) (s : Finset ι) (v : QRow ι) (r : ℝ) 
 
 private lemma restr_sub (A : HMat ι) (s : Finset ι) (v : QRow ι) (r : ℝ) :
     (A - r • v.sq).restr s = A.restr s + -r • (QMat.pick s * v.adj).cov := by
-  rw [sub_restr, smul_restr, neg_smul, sub_eq_add_neg]
-  suffices v.sq.restr s = (QMat.pick s * v.adj).cov by rw [this]
-  rw [restr_eq]
-  apply ext
-  simp [QMat.mul_assoc]
+  rw [sub_restr, smul_restr, neg_smul, sub_eq_add_neg, QMat.cov_mul, QMat.cov_adj, ← restr_eq]
 
 namespace PosDefOn
 
@@ -110,23 +106,16 @@ lemma PosDefOn.span_unitRow (ha : A.PosDefOn s) {i : ι}
     A.span s (.unitRow i) = A.diagonal i := by
   classical
   let p : s := ⟨i, hi⟩
-  have col : (A.restr s).mat * QMat.unitCol p = A.diagonal i • QMat.unitCol p := by
-    apply QMat.ext
-    intro j k
-    rw [QMat.mul_unitCol_apply, restr_apply, QMat.smul_apply, QMat.unitCol_apply]
-    by_cases h : j = p
-    · subst j
-      simp [p, Algebra.smul_def]
-    · rw [ite_eq_right h, smul_zero]
-      exact hd (fun he => h (Subtype.ext he))
-  have col' := congrArg (fun x : QCol s => (A.restr s)⁻¹.mat * x) col
-  rw [← QMat.mul_assoc, ha.restr.inv_mul, QMat.one_mul, QMat.mul_smul] at col'
-  have one := congrArg (fun x : QCol s => (x p ()).re) col'
-  change (QMat.unitCol p p ()).re = _ at one
-  simp only [QMat.unitCol_apply, ite_true, QMat.smul_apply, QMat.mul_unitCol_apply] at one
-  rw [HMat.span_unitRow _ hi]
-  apply inv_eq_of_mul_eq_one_left
-  exact one.symm
+  -- In the (p,p) entry of the inverse identity, only the diagonal term survives.
+  have h := congrArg (fun M : QMat s s => M p p) ha.restr.inv_mul
+  rw [QMat.mul_apply_fintype, QMat.one_apply, ite_eq_left rfl,
+    Finset.sum_eq_single_of_mem p (Finset.mem_univ _)] at h
+  · rw [HMat.span_unitRow _ hi]
+    apply inv_eq_of_mul_eq_one_left
+    rw [mul_comm, ← Quaternion.coe_inj, Quaternion.coe_mul, coe_diagonal, coe_diagonal]
+    simpa [p] using h
+  · intro j _ hj
+    rw [restr_apply, hd (fun e => hj (Subtype.ext e)), mul_zero]
 
 end OAI.NumberTheory.BSD.RADCOM.HMat
 
@@ -136,16 +125,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.HMat.On
 
 variable {ι : Type} {s t : Finset ι} {A B : HMat ι}
 
-theorem restr_eq_zero (ha : A.On s) (h : Disjoint s t) : A.restr t = 0 := by
-  apply ext_apply
-  intro i j
-  rw [restr_apply, ha.rows.eq_zero (Finset.disjoint_left.mp h.symm i.property)]
-  rfl
-
-theorem restr_add_right (hb : B.On t) (h : Disjoint s t) (A : HMat ι)
-    : (A + B).restr s = A.restr s := by
-  rw [add_restr, hb.restr_eq_zero h.symm, add_zero]
-
 variable [DecidableEq ι]
 
 theorem select_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
@@ -154,16 +133,10 @@ theorem select_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
   have l (i : s) : (i : ι) ∉ t := Finset.disjoint_left.mp h i.property
   have r (i : t) : (i : ι) ∉ s := Finset.disjoint_left.mp h.symm i.property
   apply ext_apply
-  rintro (i | i) (j | j)
-    <;> rw [select_apply, restr_apply, mat_add, QMat.add_apply, mat_block, QMat.adj_zero]
-  · rw [Equiv.Finset.union_inl, Equiv.Finset.union_inl, QMat.block_inl_inl, restr_apply]
-    simp only [hb.rows.eq_zero (l i), add_zero]
-  · rw [Equiv.Finset.union_inl, Equiv.Finset.union_inr, QMat.block_inl_inr]
-    simp only [ha.cols.eq_zero (r j), hb.rows.eq_zero (l i), add_zero, QMat.zero_apply]
-  · rw [Equiv.Finset.union_inr, Equiv.Finset.union_inl, QMat.block_inr_inl]
-    simp only [ha.rows.eq_zero (r i), hb.cols.eq_zero (l j), add_zero, QMat.zero_apply]
-  · rw [Equiv.Finset.union_inr, Equiv.Finset.union_inr, QMat.block_inr_inr, restr_apply]
-    simp only [ha.rows.eq_zero (r i), zero_add]
+  rintro (i | i) (j | j) <;>
+    simp [fun i : s => hb.rows.eq_zero (l i),
+      fun j : s => hb.cols.eq_zero (l j), fun i : t => ha.rows.eq_zero (r i),
+      fun j : t => ha.cols.eq_zero (r j)]
 
 theorem det_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
     : ((A + B).restr (s ∪ t)).det = (A.restr s).det * (B.restr t).det := by
@@ -174,9 +147,8 @@ theorem detP_restr_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
   rw [← detP_select _ (Equiv.Finset.union s t h), ha.select_restr_add_union hb h, detP_block_diag]
 
 theorem posDefOn_add_union (ha : A.On s) (hb : B.On t) (h : Disjoint s t)
-    : (A + B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t := by
-  rw [← posDef_restr_iff, ← detP_pos, ha.detP_restr_add_union hb h, mul_pos_iff, detP_pos, detP_pos,
-    posDef_restr_iff, posDef_restr_iff, or_iff_left (fun hn => not_lt.mpr (detP_nonneg _) hn.1)]
+    : (A + B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t :=
+  posDefOn_add_union_iff ha hb h
 
 end OAI.NumberTheory.BSD.RADCOM.HMat.On
 

@@ -79,14 +79,6 @@ lemma longitude_proj (x : X) : longitude (proj D x) = rayPair D x := by
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   rw [rayPair_flow _ _ ht, add_sub_cancel_right]
 
-lemma longitude_slide (a : Tra D) (s : ℝ) :
-    longitude (slide a s) = longitude a + s * size (D 1) ^ 2 := by
-  apply tendsto_nhds_unique (a.lim_rep.slide s).longitude_limit
-  exact (((a.lim_rep.longitude_limit).comp
-    (tendsto_atTop_add_const_right _ s tendsto_id)).add_const _).congr fun _ => by
-      simp only [Function.comp_apply, id_eq]
-      ring
-
 lemma pair_slide (a b : Tra D) (s : ℝ) : pair (slide a s) b = pair a b + s * longitude b := by
   rw [pair, pair, slide_size, dist_sq_slide]
   ring

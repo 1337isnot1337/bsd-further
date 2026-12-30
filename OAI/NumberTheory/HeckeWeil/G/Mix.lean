@@ -60,15 +60,8 @@ def mixOrd : W (F.copy I ▣ A) ≃o W (F.copy I ▣ A) where
 lemma mix_sup : mix I g (x ⊔ y) = mix I g x ⊔ mix I g y :=
   map_sup (mixOrd I g) x y
 
-lemma mix_chord (t : unitInterval) :
-    mix I g (chord x y t) = chord (mix I g x) (mix I g y) t :=
-  ((fraction_chord x y t).map (isometry_mix I g)).eq
-
-lemma mix_dil [Conic W] (s : ℝ) : mix I g (dil s x) = dil s (mix I g x) := by
-  refine radial_extends dil (fun _ h _ => by simp [dil_nonpos h])
-    (fun _ h => inv_dil_dil h) (mix I g) ?_ s x
-  intro t z
-  rw [← chord_zero_left, mix_chord, mix_zero, chord_zero_left]
+lemma mix_dil [Conic W] (s : ℝ) : mix I g (dil s x) = dil s (mix I g x) :=
+  (isometry_mix I g).map_dil (mix_zero I g) x s
 
 lemma clip_mix (a b : ℝ) : clip (mix I g x) a b = mix I g (clip x a b) := by
   simp [clip, mix_sup, mix_inf]

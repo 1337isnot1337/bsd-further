@@ -82,63 +82,50 @@ lemma coeff_bound (hM : M = ∑ i, (L i).pull (Space.proj X i))
     (hc : ∀ i, (F i).Loss v (L i) (C i))
     (h : ∀ x, M.size v ((external F).synth a) x ≤ B)
     (k : ∀ i, κ i) : v.abs (a k) ≤ (∏ i, C i) * B := by
-  suffices ∀ (S : Finset ι) (f : ∀ i, (X i).Fn →ₗ[KB] KB) (w : ι → ℝ),
-      (∀ i, 0 < w i) →
-      (∀ i ∈ S, f i = δ F i (k i) ∧ w i = 1) →
-      (∀ i ∉ S, ∃ x, f i = (Fn.eval x).toLinearMap ∧ w i = (L i).gauge v x) →
-      v.abs (tensorVal F a f) * (∏ i, w i) ≤ (∏ i ∈ S, C i) * B by
-    simpa [tensorVal_δ _ _ hb] using
-      this Finset.univ _ (fun _ => 1) (by simp) (fun _ _ => ⟨rfl, rfl⟩) (by simp)
+  -- Use coordinates on S and evaluate at x on the remaining axes.
+  let f (S : Finset ι) (x : ∀ i, X i (LR.self KB)) (i : ι) :=
+    if i ∈ S then δ F i (k i) else (Fn.eval (x i)).toLinearMap
+  let w (S : Finset ι) (x : ∀ i, X i (LR.self KB)) :=
+    ∏ i ∈ Sᶜ, (L i).gauge v (x i)
+  suffices ∀ S x, v.abs (tensorVal F a (f S x)) * w S x ≤ (∏ i ∈ S, C i) * B by
+    simpa [f, w, tensorVal_δ _ _ hb] using this Finset.univ 0
   intro S
   induction S using Finset.induction_on with
-
   | empty =>
-    intro f w _ _ hout
-    choose x hf hw using fun i => hout i (Finset.notMem_empty i)
-    rw [funext hf, funext hw, tensorVal_eval, Finset.prod_empty, one_mul]
+    intro x
+    simp only [f, Finset.notMem_empty, ↓reduceIte, tensorVal_eval, w, Finset.compl_empty,
+      Finset.prod_empty, one_mul]
     have hx := h x
     rw [hM, Line.size, Line.gauge_sum] at hx
     exact le_trans (le_of_eq (congrArg (_ * ·) (Finset.prod_congr rfl fun i _ =>
       ((hL i).gauge_pull Hom.Additive.proj v x).symm))) hx
   | @insert i S hi ih =>
-    intro f w hw hin hout
-    obtain ⟨he, hew⟩ := hin i (Finset.mem_insert_self ..)
-    have hm : fiber F a f i ∈ (L i).sects :=
+    intro x
+    let g := f (insert i S) x
+    have hm : fiber F a g i ∈ (L i).sects :=
       Submodule.sum_mem _ fun _ _ => Submodule.smul_of_tower_mem _ _ ((hF i).sec_mem _)
-    have hp : 0 < ∏ j, w j := Finset.prod_pos fun j _ => hw j
-    have htensor : tensorVal F a f = (F i).coord (fiber F a f i) (k i) := by
-      have e := tensorVal_update F a f i (f i)
-      rw [Function.update_eq_self, he] at e
+    have hp : 0 < w (insert i S) x := Finset.prod_pos fun _ _ => Line.gauge_pos ..
+    have htensor : tensorVal F a g = (F i).coord (fiber F a g i) (k i) := by
+      have e := tensorVal_update F a g i (g i)
+      rw [Function.update_eq_self, show g i = δ F i (k i) by simp [g, f]] at e
       exact e
     rw [htensor, Finset.prod_insert hi, mul_assoc, ← le_div_iff₀ hp, mul_div_assoc]
-    refine (hc i).coord hm (fun x => ?_) (k i)
+    refine (hc i).coord hm (fun y => ?_) (k i)
     rw [le_div_iff₀ hp, Line.size, mul_assoc]
-    have prod :
-        (∏ j, (Function.update w i ((L i).gauge v x)) j) =
-        (L i).gauge v x * ∏ j, w j := by
-      rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
-          ← Finset.mul_prod_erase _ w (Finset.mem_univ i), Function.update_self, hew, one_mul]
-
-      exact congrArg (_ * ·) (Finset.prod_congr rfl fun j hj =>
-        Function.update_of_ne (Finset.mem_erase.mp hj).1 ..)
-    change v.abs ((Fn.eval x).toLinearMap (fiber F a f i)) * _ ≤ _
-    rw [← tensorVal_update, ← prod]
-    apply ih
-    · intro j
-      by_cases hj : j = i
-      · subst j; rw [Function.update_self]; exact Line.gauge_pos ..
-      · rw [Function.update_of_ne hj]
-        exact hw j
-    · intro j hj
-      have hji : j ≠ i := by rintro rfl; contradiction
-      rw [Function.update_of_ne hji, Function.update_of_ne hji]
-      exact hin j (Finset.mem_insert_of_mem hj)
-    · intro j hj
-      by_cases hji : j = i
-      · subst j; rw [Function.update_self, Function.update_self]
-        exact ⟨x, rfl, rfl⟩
-      rw [Function.update_of_ne hji, Function.update_of_ne hji]
-      exact hout j (Finset.mem_insert.not.mpr (not_or.mpr ⟨hji, hj⟩))
+    have hf : f S (Function.update x i y) = Function.update g i (Fn.eval y).toLinearMap := by
+      funext j
+      by_cases e : j = i
+      · subst j; simp [f, hi]
+      · simp [g, f, e]
+    have hw : w S (Function.update x i y) = (L i).gauge v y * w (insert i S) x := by
+      unfold w
+      rw [← Finset.mul_prod_erase _ _ (Finset.mem_compl.mpr hi), Function.update_self,
+        Finset.compl_insert]
+      exact congrArg (_ * ·) (Finset.prod_congr rfl fun j hj => by
+        rw [Function.update_of_ne (Finset.mem_erase.mp hj).1])
+    have bound := ih (Function.update x i y)
+    rw [hf, tensorVal_update, hw] at bound
+    exact bound
 
 end External
 

@@ -174,22 +174,6 @@ theorem dsq_via_cosh (p q : SPD B) (u : ℝ) (hu : q.logdet - p.logdet = 2 * u)
     Real.cosh_eq, Real.exp_add]
   constructor <;> ring
 
-private theorem sq_gap {x y : ℝ} (h : cosh x ≤ cosh y)
-    : 0 ≤ y ^ 2 - x ^ 2 ∧ y ^ 2 - x ^ 2 ≤ 2 * (cosh y - cosh x) := by
-  have xy := Real.cosh_le_cosh.mp h
-  refine ⟨sub_nonneg.mpr (sq_le_sq.mpr xy), ?_⟩
-  let u := (|y| + |x|) / 2
-  let v := (|y| - |x|) / 2
-  have hu : 0 ≤ u := by unfold u; positivity
-  have hv : 0 ≤ v := div_nonneg (sub_nonneg.mpr xy) (by norm_num)
-  rw [← sq_abs y, ← sq_abs x, ← Real.cosh_abs y, ← Real.cosh_abs x,
-    show |y| = u + v by unfold u v; ring, show |x| = u - v by unfold u v; ring, Real.cosh_add,
-    Real.cosh_sub]
-  have ht : u * v ≤ Real.sinh u * Real.sinh v :=
-    mul_le_mul (Real.self_le_sinh_iff.mpr hu) (Real.self_le_sinh_iff.mpr hv) hv
-      (Real.sinh_nonneg_iff.mpr hu)
-  linear_combination 4*ht
-
 theorem dsq_excess_hv
     : (hv a b θ).dsq (hv c d φ) - ((c - a) ^ 2 + (d - b) ^ 2)
       ∈ Set.Icc 0 (2 * (exp ((b - a + d - c) / 2) * (φ - θ) ^ 2)) := by
@@ -244,42 +228,29 @@ theorem mat_inv_hv
 /-- Move horizontal log down by `u` and vertical up by `u` at both endpoints. -/
 theorem exists_mid_hv (u : ℝ) (hu : 0 ≤ u)
     : ∃ z w, (hv (a - u) (b + u) z).chord (hv (a - u) (b + u) w) (1 / 2) = hv a b θ := by
-  suffices h : ∃ z w, (hv (a - u) (b + u) z).chord (hv (a - u) (b + u) w) (1 / 2) = hv a b 0 by
-    obtain ⟨z, w, e⟩ := h
-    exact ⟨
-      z + θ,
-      w + θ,
-      by rw [← pull_shear_hv, ← pull_shear_hv, ← pull_chord, e, pull_shear_hv, zero_add]
-    ⟩
-  let z := √((exp (u - b) - exp (-(b + u))) / exp (-(a - u)))
+  -- At shear zero, choose opposite shears so the diagonal entries of both
+  -- endpoints are exp (a + u) and exp (b + u).
+  let z := √((exp (a + u) - exp (a - u)) / exp (b + u))
+  have gap : 0 ≤ exp (a + u) - exp (a - u) :=
+    sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith))
+  have hz : z ^ 2 = (exp (a + u) - exp (a - u)) / exp (b + u) :=
+    Real.sq_sqrt (div_nonneg gap (Real.exp_pos _).le)
   let p := hv (a - u) (b + u) z
-  have e : p⁻¹.mat 1 1 = exp (u - b) := by
+  -- Reflection in the diagonal center changes only the sign of the shear.
+  have reflect : p.chord (hv a b 0) 2 = hv (a - u) (b + u) (-z) := by
+    apply SPD.ext
     unfold p
-    rw [mat_inv_hv]
-    change exp (-(b + u)) + exp (-(a - u)) * z ^ 2 = _
-    have hn : 0 ≤ exp (u - b) - exp (-(b + u)) := sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith))
-    rw [Real.sq_sqrt (div_nonneg hn (Real.exp_pos _).le), mul_div_cancel₀ _ (Real.exp_pos _).ne']
-    ring
-  let q := p.chord (hv a b 0) 2
-  have v : q.logV = b + u := by
-    apply Real.exp_injective
-    rw [exp_logV]
-    unfold q
-    rw [chord_two, mat_pull, val_gl, transpose, hv_zero, mat_diagE, mul_diagonal, diagonal_mul, e]
-    simp only [← Real.exp_add]
-    congr 1
-    change b + (u - b) + b = b + u
-    ring
-  have h : q.logH = a - u := by
-    rw [logH, v]
-    unfold q p
-    rw [logdet_chord, logdet_hv, logdet_hv]
-    ring
-  refine ⟨z, q.theta, ?_⟩
-  change p.chord _ _ = _
-  have r := q.hv_coords
-  rw [h, v] at r
-  rw [r]
-  simpa [q] using chord_chord p (hv a b 0) 0 2 (1 / 2)
+    rw [chord_two, mat_pull, val_gl, transpose, hv_zero, mat_diagE, mat_inv_hv, mat_hv,
+      neg_sq, hz]
+    ext i j
+    rw [mul_diagonal, diagonal_mul]
+    fin_cases i <;> fin_cases j
+    all_goals simp [Real.exp_add, Real.exp_sub, Real.exp_neg]
+    all_goals field_simp
+    all_goals ring
+  have mid : p.chord (p.chord (hv a b 0) 2) (1 / 2) = hv a b 0 := by
+    simpa using p.chord_chord (hv a b 0) 0 2 (1 / 2)
+  refine ⟨z + θ, -z + θ, ?_⟩
+  rw [← pull_shear_hv, ← pull_shear_hv, ← pull_chord, ← reflect, mid, pull_shear_hv, zero_add]
 
 end OAI.NumberTheory.RankCircuits.SPD

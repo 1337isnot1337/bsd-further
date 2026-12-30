@@ -69,7 +69,7 @@ open Ctx
 
 namespace Gets
 
-lemma k_piece1 (hg : g.In s) (hh : h.In s)
+lemma piece1 (hg : g.In s) (hh : h.In s)
     {Z : Type} (x : Z → g.X) (y : Z → h.X)
     (rel : ∀ t i j, g.view.rel t (x i) (x j) ↔ h.view.rel t (y i) (y j))
     (cost : ∀ j i, g.T j (x i) ≠ 0 → g.s (x i) ≤ h.s (y i) + c)
@@ -114,16 +114,16 @@ lemma k_piece1 (hg : g.In s) (hh : h.In s)
     obtain ⟨z, rfl⟩ := box j i hj hull
     exact ⟨(_, some z), rfl⟩
 
-lemma k_zero (hg : g.In s) (hh : h.In s) (he : g.T = 0) (c) :
+protected lemma zero (hg : g.In s) (hh : h.In s) (he : g.T = 0) (c) :
     Gets C r s c g h :=
-  k_piece1 hg hh Empty.elim Empty.elim (by simp) (by simp) (by simp)
+  piece1 hg hh Empty.elim Empty.elim (by simp) (by simp) (by simp)
     (by simp [he]) (by simp)
 
-lemma k_iso (hg : g.In s) {e} (he : Iso g h e) : Gets C r s 0 g h :=
-  k_piece1 hg (hg.iso he) id e he.rel (by simp [he.s]) he.tensor
+protected lemma iso (hg : g.In s) {e} (he : Iso g h e) : Gets C r s 0 g h :=
+  piece1 hg (hg.iso he) id e he.rel (by simp [he.s]) he.tensor
     (fun _ i _ => ⟨i, rfl⟩) (fun _ i _ _ => e.surjective i)
 
-lemma k_face (hg : g.In s) {w} (hw : g.view.Score w)
+protected lemma face (hg : g.In s) {w} (hw : g.view.Score w)
     (hn : ∀ i x, g.T i x ≠ 0 → 0 ≤ w x)
     {U : Matrix R g.X K} (ht : ∀ i x, U i x = if w x = 0 then g.T i x else 0) :
     Gets C r s 0 (g.set U) g := by
@@ -142,10 +142,10 @@ lemma k_face (hg : g.In s) {w} (hw : g.view.Score w)
     · exact (ite_eq_left rfl).symm
     · by_cases hx : w x = 0 <;> simp [arr, set, ht, hx]
 
-lemma k_recog (p : Gets C r s c g h) {g' h' : Gen K R}
+lemma recog (p : Gets C r s c g h) {g' h' : Gen K R}
     (e : g'.X ≃ g.X) (f : h'.X ≃ h.X) (he : Iso g' g e) (hf : Iso h' h f) :
     Gets C r s c g' h' :=
-  ((k_iso (p.outIn.iso he.symm) he).k_then p).k_through (k_iso p.inIn hf.symm)
+  ((Gets.iso (p.outIn.iso he.symm) he).zero_trans p).trans_zero (Gets.iso p.inIn hf.symm)
 
 end Gets
 end Gen

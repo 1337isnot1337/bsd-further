@@ -151,22 +151,19 @@ theorem mid_tv (x : ZMod n)
     : (gibbs (cost σ (mid h m x))).tv (gibbs (cost σ x)) ≤ ε + tailCut n R := by
   obtain ⟨r, c, u⟩ := mid_close g x
   have e : 0 ≤ ε := le_trans (by have := g.pos; have := g.radius; positivity) g.tolerance
-  refine (tv_gibbs _ _ (Equiv.refl _) e
-    (fun y => bad σ R (y - mid h m x))
-    (fun y => bad σ R (y - x))
-    ?_ ?_).trans (add_le_add le_rfl (max_le (low_tail g _) (low_tail g _)))
-  · intro y k
-    change cost σ x y ≤ _
-    unfold cost
-    refine cost_jump g (not_not.mp k) (r := -r) ?_ (by rwa [abs_neg])
-    convert c.neg using 1
-    abel
-  · intro y k
-    change cost σ (mid h m x) y ≤ _
-    unfold cost
-    refine cost_jump g (not_not.mp k) ?_ u
-    convert c using 1
-    abel
+  -- Both centers give the same partition sum, so one cost comparison suffices.
+  have shift (a : ZMod n) :=
+    partition_comp_equiv (fun z : ZMod n => (torLift z / σ) ^ 2) (Equiv.subRight a)
+  have equal : partition (cost σ (mid h m x)) = partition (cost σ x) :=
+    (shift (mid h m x)).trans (shift x).symm
+  rw [Prob.tv_comm]
+  refine (gibbs_tv_mono equal.le (Equiv.refl _) e (fun y => bad σ R (y - x)) ?_).trans
+    (add_le_add le_rfl (low_tail g x))
+  intro y hy
+  change cost σ (mid h m x) y ≤ _
+  unfold cost
+  refine cost_jump g (not_not.mp hy) ?_ u
+  rwa [sub_sub_sub_cancel_left]
 
 omit [NeZero n] g in
 private theorem tv_dump

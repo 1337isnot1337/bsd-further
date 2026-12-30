@@ -38,11 +38,6 @@ variable (p : Primes)
 
 instance : Module.Injective ℤ_[p] (Divs p) := (baer_of_divisible (divisible p)).injective
 
-instance : Module.Injective ℤ (Divs p) :=
-  (baer_of_divisible fun (a : ℤ) h (x : Divs p) => by
-    simpa only [Int.cast_smul_eq_zsmul] using
-      divisible p (a : ℤ_[p]) (by exact_mod_cast h) x).injective
-
 variable {X Y : Type*} [AddCommGroup X] [Module ℤ_[p] X] [AddCommGroup Y] [Module ℤ_[p] Y]
 
 lemma extend (f : X →ₗ[ℤ_[p]] Y) (g : X →ₗ[ℤ_[p]] Divs p)

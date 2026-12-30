@@ -1,5 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.LinearAlgebra.Basis.Fin
 public import OAI.NumberTheory.RankCircuits.EC.Job
 
 @[expose] public section
@@ -42,39 +44,25 @@ theorem bow_perfect : J.bow.Perfect where
   self x := J.incl.injective ((Grid.perfect _).self x)
   detect x h := (Grid.perfect _).detect x (fun y => congrArg J.incl (h y))
 
+section
+
+local instance gridModule (n : ℕ) : Module (ZMod n) (Grid n) :=
+  AddCommGroup.zmodModule Grid.killed
+
+/-- Transport the standard basis of the pair of residues to the torsion grid. -/
+def gridBasis : Module.Basis (Fin 2) (ZMod J.d) (Grid J.d) :=
+  (Module.Basis.finTwoProd (ZMod J.d)).map
+    (Grid.ofPair.toLinearEquiv (ZMod.map_smul Grid.ofPair))
+
 /-- A basis of the grid. -/
-def strut : Fin 2 → Grid J.d := ![Grid.ofPair (1,0), Grid.ofPair (0,1)]
+def strut : Fin 2 → Grid J.d := J.gridBasis
 
-theorem strut_span (x : Grid J.d) : ∃ i j : ℤ, x = i • J.strut 0 + j • J.strut 1 := by
-  obtain ⟨⟨a, b⟩, rfl⟩ := Grid.ofPair.surjective x
-  refine ⟨a.val, b.val, ?_⟩
-  change _ = _ • Grid.ofPair (1, 0) + _ • Grid.ofPair (0, 1)
-  rw [← map_zsmul, ← map_zsmul, ← map_add]
-  congr 1
-  ext <;> simp
+/-- An additive endomorphism is linear over the residues, so its two columns determine it. -/
+def doStrut : (Grid J.d →+ Grid J.d) ≃+ (Fin 2 → Grid J.d) :=
+  (AddMonoidHom.toZModLinearMapEquiv J.d).trans
+    (J.gridBasis.constr (ZMod J.d)).symm.toAddEquiv
 
-theorem exists_on_strut (v : Fin 2 → Grid J.d)
-    : ∃ f : Grid J.d →+ Grid J.d, ∀ i, f (J.strut i) = v i := by
-  let g := Grid.ofPair (n := J.d)
-  let f : ZMod J.d × ZMod J.d →+ ZMod J.d × ZMod J.d := {
-    toFun := fun x => x.1 • g.symm (v 0) + x.2 • g.symm (v 1)
-    map_zero' := by simp
-    map_add' := by intros; simp [add_smul]; abel
-  }
-  refine ⟨g.toAddMonoidHom.comp (f.comp g.symm.toAddMonoidHom), ?_⟩
-  intro i
-  fin_cases i <;> simp [f, g, strut]
-
-def doStrut : (Grid J.d →+ Grid J.d) ≃+ (Fin 2 → Grid J.d) where
-  toFun f i := f (J.strut i)
-  invFun v := (J.exists_on_strut v).choose
-  right_inv v := funext ((J.exists_on_strut v).choose_spec)
-  left_inv f := by
-    apply AddMonoidHom.ext
-    intro x
-    obtain ⟨i, j, rfl⟩ := J.strut_span x
-    simp only [map_add, map_zsmul, (J.exists_on_strut _).choose_spec]
-  map_add' _ _ := rfl
+end
 
 open Classical in
 /-- Galois drift at master level. -/

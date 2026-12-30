@@ -5,6 +5,7 @@ public import OAI.NumberTheory.RankCircuits.XL.EC.Cardinal
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Ledge
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import OAI.NumberTheory.RankCircuits.XL.Reef.Based
 
 @[expose] public section
 noncomputable section
@@ -63,13 +64,13 @@ lemma strictHasse (A : Classic.Atlas) (q : Primes) (hq : 4 < q.val) :
   have := Nat.le_of_dvd (show 0 < n by nlinarith) (q.prop.dvd_of_dvd_pow this)
   nlinarith
 
-theorem dark_tate [Ledge] (m : Matches E A) (b : ℕ)
+theorem dark_tate (m : Matches E A) (b : ℕ)
     : ∃ p : Primes, 2 < p.val ∧ b < p.val ∧ ∃ V : GRep p, Realizes E V ∧ V.Irred := by
   obtain ⟨q, g, hq⟩ := (A.often.and (large_val 4)).exists
   obtain ⟨p, hp, d⟩ := dark_prime (sub_neg.mpr (strictHasse A q hq)) (b + q.val)
   have neq : p ≠ q := by rintro rfl; omega
   have h : 2 < p.val := by omega
-  obtain ⟨V, v⟩ := Ledge.tate E p
+  obtain ⟨V, v⟩ := Reef.tate E p
   refine ⟨p, h, by omega, V, v, irred_of_dark h (loc q (frob q)) ?_⟩
   rw [cycl₁_frob neq, V.bar_tr]
   have e := (m p h V v q (Ne.symm neq)).good g
@@ -78,7 +79,7 @@ theorem dark_tate [Ledge] (m : Matches E A) (b : ℕ)
   push_cast at d
   exact d
 
-theorem pervasive [Ledge] (m : Matches E A) : A.Pervasive := by
+theorem pervasive (m : Matches E A) : A.Pervasive := by
   intro q
   obtain ⟨p, h, hq, V, v, i⟩ := dark_tate m q.val
   exact ⟨p, by rintro rfl; omega, h, V, i, m p h V v⟩

@@ -21,13 +21,9 @@ abbrev Reel.knobs (r : Reel) : Knobs where
   pairCore := Cable.pair
   fstCore := Cable.fst
   sndCore := Cable.snd
-  inlCore := Cable.inl
-  inrCore := Cable.inr
   piCore := Cable.pi
   tupleCore := Cable.tuple
   evalCore := Cable.eval
-  diagCore := Cable.diag
-  singleCore := Cable.single
   subtotalCore := Cable.subtotal
 
 namespace Cable
@@ -67,8 +63,6 @@ theorem up_pair (f : r.knobs.Arr c a) (g : r.knobs.Arr c b) :
 
 theorem up_fst : up (Knobs.fst a b) = Knobs.fst (core a) (core b) := rfl
 theorem up_snd : up (Knobs.snd a b) = Knobs.snd (core a) (core b) := rfl
-theorem up_inl : up (Knobs.inl a b) = Knobs.inl (core a) (core b) := rfl
-theorem up_inr : up (Knobs.inr a b) = Knobs.inr (core a) (core b) := rfl
 
 section
 variable [r.L.Small I] {A : I → r.knobs.Wire}
@@ -78,11 +72,6 @@ theorem up_tuple {f : ∀ i, r.knobs.Arr a (A i)} (hA : Legal A) (hf : Legal f) 
 
 theorem up_eval (hA : Legal A) (i : I) :
     up (Knobs.eval A i) = Knobs.eval (fun i => core (A i)) i := eval_map hA i
-
-theorem up_single (hA : Legal A) (i : I) :
-    up (Knobs.single A i) = Knobs.single (fun i => core (A i)) i := single_map hA i
-
-theorem up_diag : up (Knobs.diag I a) = Knobs.diag I (core a) := diag_map
 
 theorem up_subtotal (p : IPred I) :
     up (Knobs.subtotal a p) = Knobs.subtotal (core a) p := subtotal_map p
@@ -110,22 +99,12 @@ private theorem legEval :
   dsimp only [core_pi]
   legal
 
-attribute [local legal] legComp legEval
-
 instance arLow [r.L.Small I] : r.knobs.Ar I := ⟨inferInstance⟩
-
-theorem up_block [r.L.Small I] {A B : I → r.knobs.Wire}
-    {f : ∀ i, r.knobs.Arr (A i) (B i)} (hA : Legal A) (hB : Legal B) (hf : Legal f) :
-    up (Knobs.block f) = Knobs.block (fun i => up (f i)) := by
-  unfold block
-  rw [up_tuple hB (by legal)]
-  simp only [up_comp, up_eval hA]
 
 /-- A family of arrows is legal once its upstairs arrows are. -/
 local macro "legal_up" : tactic => `(tactic| (
   refine plotUp ?_
-  dsimp only [up_id, up_zero, up_add, up_neg, up_sub, up_pair, up_fst, up_snd, up_inl, up_inr,
-    core_prod]
+  dsimp only [up_id, up_zero, up_add, up_neg, up_sub, up_pair, up_fst, up_snd, core_prod]
   legal))
 
 instance : r.knobs.Coherent where
@@ -153,12 +132,6 @@ instance : r.knobs.Coherent where
   legal_snd := by
     legal_intro P a ha b hb
     legal_up
-  legal_inl := by
-    legal_intro P a ha b hb
-    legal_up
-  legal_inr := by
-    legal_intro P a ha b hb
-    legal_up
   legal_comp := legComp
   legal_prod := legal_prod
   legal_eval := legEval
@@ -173,18 +146,6 @@ instance : r.knobs.Coherent where
     dsimp only [core_pi]
     legal
 
-  legal_diag := by
-    legal_intro P I hI h _h a ha
-    refine plotUp ?_
-    simp only [up_diag]
-    dsimp only [core_pi]
-    legal
-  legal_single := by
-    legal_intro P I hI h _h A hA i hi
-    refine plotUp ?_
-    simp only [up_single (hA.legal _)]
-    dsimp only [core_pi]
-    legal
   legal_subtotal := by
     legal_intro P I hI h _h a ha p hp
     refine plotUp ?_
@@ -192,17 +153,10 @@ instance : r.knobs.Coherent where
     dsimp only [core_pi]
     legal
 
-  fst_inl a b := byUp (Coherent.fst_inl (core a) (core b))
-  fst_inr a b := byUp (Coherent.fst_inr (core a) (core b))
-  snd_inl a b := byUp (Coherent.snd_inl (core a) (core b))
-  snd_inr a b := byUp (Coherent.snd_inr (core a) (core b))
   sum_id a b := byUp (Coherent.sum_id (core a) (core b))
   fst_pair f g := byUp (Coherent.fst_pair (up f) (up g))
   snd_pair f g := byUp (Coherent.snd_pair (up f) (up g))
 
-  eval_diag a i := byUp (by
-    rw [up_comp, up_eval (by legal), up_diag]
-    exact Coherent.eval_diag _ _)
   subtotal_empty := byUp (by rw [up_subtotal]; exact Coherent.subtotal_empty)
   subtotal_plus a _ _ hi := byUp (by
     rw [up_add, up_subtotal, up_subtotal, up_eval (by legal)]
@@ -210,21 +164,6 @@ instance : r.knobs.Coherent where
   eval_tuple hA hf := byUp (by
     rw [up_comp, up_eval hA, up_tuple hA hf]
     exact Coherent.eval_tuple (by legal) (by legal))
-
-  eval_single_self hA := byUp (by
-    rw [up_comp, up_eval hA, up_single hA]
-    exact Coherent.eval_single_self (by legal))
-  eval_single_of_ne h hA := byUp (by
-    rw [up_comp, up_eval hA, up_single hA]
-    exact Coherent.eval_single_of_ne h (by legal))
-  codiag_single a i := byUp (by
-    rw [up_comp, up_single (by legal), codiag, up_subtotal]
-    exact Coherent.codiag_single _ _)
-  comp_codiag f := byUp (by
-    rw [up_comp, up_comp, up_block (by legal) (by legal) (by legal)]
-    unfold codiag
-    rw [up_subtotal, up_subtotal]
-    exact Coherent.comp_codiag (up f))
 
 end Cable
 

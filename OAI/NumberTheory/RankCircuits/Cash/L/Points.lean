@@ -3,6 +3,7 @@ module
 
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Nums
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Box
+public meta import Mathlib.Data.Nat.MaxPowDiv
 
 /-!
 Log points, relations and construction of the point set. In particular,
@@ -93,12 +94,10 @@ def registerPair (p q : Point) : Register Unit := do
   let j ← intern q.x
   let a ← intern d
   let b ← intern e
-  pushBox ⟨#[i.stub OrderBox.xRow, j.stub OrderBox.yRow, a.stub OrderBox.dRow, b.stub OrderBox.eRow],
-    2047, fun es => do
-      let es := es.zipWith (fun z r => z.scale r.r) #[i,j,a,b]
-      t.ap ``OrderBox.conflict (#[← vl p.x, ← vl p.l, ← vl q.x, ← vl q.l, ← vl d, ← vl e,
-        ← p.pf, ← q.pf, ← addOk d q.x, ← addOk e q.l] ++
-        es.map (fun z => mkRawNatLit z.d) ++ (← es.mapM (·.pf)) ++ #[rflTrue])⟩
+  registerTable OrderBox.patterns.length
+    #[(i, OrderBox.xRow), (j, OrderBox.yRow), (a, OrderBox.dRow), (b, OrderBox.eRow)] do
+      t.ap ``OrderBox.conflict #[← vl p.x, ← vl p.l, ← vl q.x, ← vl q.l, ← vl d, ← vl e,
+        ← p.pf, ← q.pf, ← addOk d q.x, ← addOk e q.l]
 
 /-! ### Numeric reconstruction -/
 
@@ -109,7 +108,7 @@ def divide (p q : Point) : Point :=
   let l := p.l + -q.l
   ⟨x,l,do
     t.ap ``ratio #[← vl p.x, ← vl q.x, ← vl x, ← vl p.l, ← vl q.l, ← vl l,
-      ← p.pf, ← q.pf, ← pos x, ← pos q.x, ← mulOk x q.x, ← addOk l q.l]⟩
+      ← p.pf, ← q.pf, ← pos p.x, ← mulOk x q.x, ← addOk l q.l]⟩
 
 def twoBounds (p : Point) : Array Fact :=
   let u := Vec.const (69314719/100000000)
@@ -138,13 +137,6 @@ def bounds (n : Nat) (two p : Point) : Array Fact :=
 
 end Theory
 
-/-- Strip all copies of n (>1) from positive x. -/
-partial def strip (x n : Nat) : Nat × Nat :=
-  if n <= 1 || x < n || x%n != 0 then (x,0)
-  else
-    let (y,k) := strip x (n*n)
-    if y%n == 0 then (y/n,k+k+1) else (y,k+k)
-
 /-- Pairwise coprime integer generators by gcd refinement. -/
 def bases (xs : Array Nat) : Work (Array Nat) := do
   let mut xs := xs
@@ -159,11 +151,13 @@ def bases (xs : Array Nat) : Work (Array Nat) := do
       let a := as[i]!
       let d := x.gcd a
       if d == 1 then continue
+      -- Remove all powers of the common divisor before refining the cofactors.
+      let rest := x.divMaxPow d
       if d == a then
-        xs := xs.push (strip x d).1
+        xs := xs.push rest
       else
         as := as.eraseIdx! i
-        xs := ((xs.push (strip a d).1).push (strip x d).1).push d
+        xs := ((xs.push (a.divMaxPow d)).push rest).push d
       keep := false
       break
     if keep then as := as.push x
@@ -204,39 +198,27 @@ def save (p : Point) : Make Unit := do
     return
   modify fun s => {s with map := (s.map.insert (-p.x) (s.theory.neg p)).insert p.x p, all := s.all.push p}
 
-/-- Read a sum of generator logs with positive integer coefficients as a product.
-The same tree gives the value and the proof that its logarithm is the sum. -/
-def integerProof (t : Theory) (generators : Array Nat) (start : Nat) :
-    Vec → Build (Nat × Expr)
-  | .zero => do
-    return (1, ← t.one.pf)
-  | .one key coeff => do
-    -- Generator logs are the first fresh atoms, in basis order.
-    let n := generators[Key.var key - start]!
-    let k := coeff.num.toNat
-    return (n ^ k, ← t.ap ``linkPower #[mkRawNatLit n, mkRawNatLit k])
-  | .fork _ _ _ _ u v => do
-    let (x, hx) ← integerProof t generators start u
-    let (y, hy) ← integerProof t generators start v
-    let pf ← t.ap ``linkProduct #[mkRawNatLit x, mkRawNatLit y, ← vl u, ← vl v,
-      hx, hy, rflTrue, rflTrue]
-    return (x * y, pf)
-
+/-- As we strip powers from x, accumulate a proof that log (x / rest) equals l. -/
 def integer (x : Nat) : Make Point := do
   let s ← get
   if let some r := s.nums[x]? then return r
   let mut rest := x
   let mut l : Vec := 0
+  let mut pf := s.theory.one.pf
   for n in s.gen do
     if rest == 1 then break
     spend 1
-    let (y, k) := strip rest n
+    let (k, cofactor) := n.maxPowDvdDiv rest
     if k != 0 then
-      l := l + Vec.scale k s.nums[n]!.l
-      rest := y
+      let term := Vec.scale k s.nums[n]!.l
+      let sum := l + term
+      pf := do
+        s.theory.ap ``linkFactor #[mkRawNatLit (x / rest), mkRawNatLit n, mkRawNatLit k,
+          ← vl l, ← vl sum, ← pf, ← addOk l term, rflTrue]
+      l := sum
+      rest := cofactor
   if rest != 1 then throwError "lcash: internal error (not factored)"
-  let pf := integerProof s.theory s.gen s.atomStart l
-  let p ← memo ⟨.const x, l, Prod.snd <$> pf⟩
+  let p ← memo ⟨.const x, l, pf⟩
   modify fun s => { s with nums := s.nums.insert x p }
   return p
 

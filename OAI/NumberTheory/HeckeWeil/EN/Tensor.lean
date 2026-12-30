@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Geometry
 public import OAI.NumberTheory.HeckeWeil.AR.Axial
+import Mathlib.Analysis.Normed.Lp.ProdLp
 
 @[expose] public section
 
@@ -59,27 +60,18 @@ lemma dist_act_eq : dist (g.act x) y = dist x (g.symm.act y) := by
 @[simp] lemma len_act : len (g.act x) = len x := by
   simpa using g.pair_act x (anchor 1)
 
-lemma act_shift : g.act (shift x t) = shift (g.act x) t := by
-  apply pair_ext
-  intro y
-  rw [← g.act_symm_act y, pair_act, pair_shift_left, pair_shift_left, pair_act, g.len_act]
+lemma act_shift : g.act (shift x t) = shift (g.act x) t :=
+  g.isometry_act.map_shift g.act_zero (g.act_anchor 1) x t
 
 lemma act_chord (r : I) : g.act (chord x x' r) = chord (g.act x) (g.act x') r :=
   g.isometry_act.map_chord ..
 
-lemma act_halfChord : g.act (halfChord x x') = halfChord (g.act x) (g.act x') :=
-  g.act_chord ..
-
-lemma act_dil [Conical G] : g.act (dil t x) = dil t (g.act x) := by
-  rcases le_total t 0 with ht | ht
-  · simp [dil_nonpos ht]
-  apply pair_ext
-  intro y
-  rw [← g.act_symm_act y, pair_act, pair_dil_left ht, pair_dil_left ht, pair_act]
+lemma act_dil [Conical G] : g.act (dil t x) = dil t (g.act x) :=
+  g.isometry_act.map_dil g.act_zero x t
 
 lemma act_cadd [Conical G] :
-    g.act (cadd x x') = cadd (g.act x) (g.act x') := by
-  rw [cadd, cadd, act_dil, act_halfChord]
+    g.act (cadd x x') = cadd (g.act x) (g.act x') :=
+  g.isometry_act.map_cadd g.act_zero x x'
 
 end Gate
 
@@ -89,45 +81,21 @@ variable (x x' : G A) (y y' : G B)
 lemma dist_sq_tensor :
     dist (x ⊗ₑ y) (x' ⊗ₑ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 := G.dist_cross ..
 
-lemma dist_tensor_le :
-    dist (x ⊗ₑ y) (x' ⊗ₑ y') ≤ dist x x' + dist y y' := by
-  apply le_of_sq_le_sq _ (by positivity)
-  rw [dist_sq_tensor, add_sq]
-  have : 0 ≤ 2 * dist x x' * dist y y' := by positivity
-  linarith
-
-lemma lipschitz_tensor :
-    LipschitzWith 2 (Function.uncurry tensor : (G A × G B) → _) := by
-  apply LipschitzWith.of_dist_le_mul
-  rintro ⟨x, y⟩ ⟨x', y'⟩
-  refine (dist_tensor_le ..).trans ?_
-  push_cast
-  rw [Prod.dist_eq, two_mul]
-  exact add_le_add (le_max_left ..) (le_max_right ..)
-
-lemma dist_left_le :
-    dist x x' ≤ dist (x ⊗ₑ y) (x' ⊗ₑ y') := by
-  apply le_of_sq_le_sq _ dist_nonneg
-  rw [dist_sq_tensor]
-  exact le_add_of_nonneg_right (sq_nonneg _)
-
-lemma dist_right_le :
-    dist y y' ≤ dist (x ⊗ₑ y) (x' ⊗ₑ y') := by
-  apply le_of_sq_le_sq _ dist_nonneg
-  rw [dist_sq_tensor]
-  exact le_add_of_nonneg_left (sq_nonneg _)
-
-lemma antilipschitz_tensor :
-    AntilipschitzWith 1 (Function.uncurry tensor : (G A × G B) → _) := by
-  apply AntilipschitzWith.of_le_mul_dist
-  rintro ⟨x, y⟩ ⟨x', y'⟩
-  push_cast
-  rw [one_mul, Prod.dist_eq]
-  exact max_le (dist_left_le ..) (dist_right_le ..)
+/-- The tensor map preserves the metric of the Euclidean product. -/
+lemma uniformEmbedding_tensor :
+    IsUniformEmbedding (Function.uncurry tensor : (G A × G B) → _) := by
+  let f (p : WithLp 2 (G A × G B)) := p.fst ⊗ₑ p.snd
+  have h : Isometry f := by
+    apply Isometry.of_dist_eq
+    intro p q
+    apply (sq_eq_sq₀ dist_nonneg dist_nonneg).mp
+    rw [WithLp.prod_dist_eq_add (by norm_num), ← Real.rpow_mul_natCast (by positivity)]
+    norm_num [f, dist_sq_tensor]
+  exact h.isUniformEmbedding.comp (WithLp.uniformEquivProd 2 (G A) (G B)).symm.isUniformEmbedding
 
 lemma closedEmbedding_tensor :
     Topology.IsClosedEmbedding (Function.uncurry tensor : (G A × G B) → _) :=
-  antilipschitz_tensor.isClosedEmbedding lipschitz_tensor.uniformContinuous
+  uniformEmbedding_tensor.isClosedEmbedding
 
 @[simp] lemma tensor_inj :
     x ⊗ₑ y = x' ⊗ₑ y' ↔ x = x' ∧ y = y' :=
@@ -140,6 +108,10 @@ lemma closedEmbedding_tensor :
 @[simp] lemma dist_tensor_right : dist (x ⊗ₑ y) (x ⊗ₑ y') = dist y y' := by
   apply (sq_eq_sq₀ dist_nonneg dist_nonneg).mp
   simp [dist_sq_tensor]
+
+lemma dist_tensor_le :
+    dist (x ⊗ₑ y) (x' ⊗ₑ y') ≤ dist x x' + dist y y' := by
+  simpa using dist_triangle (x ⊗ₑ y) (x' ⊗ₑ y) (x' ⊗ₑ y')
 
 @[simp] lemma tensor_anchor (t : ℝ) :
     anch G A t ⊗ₑ anch G B t = anchor t := G.cross_anchor ..
@@ -160,11 +132,12 @@ lemma size_sq_tensor :
   simpa using pair_tensor x (anchor 1) y (anchor 1)
 
 lemma shift_tensor (t : ℝ) : shift (x ⊗ₑ y) t = shift x t ⊗ₑ shift y t := by
-  apply dist_eq_zero.mp
-  apply sq_eq_zero_iff.mp
-  rw [dist_sq_shift, dist_sq_tensor, dist_sq_shift_right, dist_sq_shift_right]
-  simp only [len_tensor, dist_self, len_shift, G.rate_eq, Reg.rate_prod]
-  ring
+  symm
+  apply eq_shift
+  · simp only [len_tensor, len_shift, G.rate_eq, Reg.rate_prod]
+    ring
+  · simp only [dist_sq_tensor, dist_sq_shift, dist_self, G.rate_eq, Reg.rate_prod]
+    exact le_of_eq (by ring)
 
 lemma chord_tensor (r : I) :
     chord (x ⊗ₑ y) (x' ⊗ₑ y') r = chord x x' r ⊗ₑ chord y y' r := by
@@ -184,13 +157,10 @@ lemma dil_tensor [Conical G] (t : ℝ) :
     dil t (x ⊗ₑ y) = dil t x ⊗ₑ dil t y := by
   rcases le_total t 0 with ht | ht
   · simp [dil_nonpos ht]
-  apply dist_eq_zero.mp
-  apply sq_eq_zero_iff.mp
-  have P : pair (dil t (x ⊗ₑ y)) (dil t x ⊗ₑ dil t y) =
-      t * (t * size x ^ 2 + t * size y ^ 2) := by
-    simp [pair_dil_left ht, pair_dil_right ht]
-  rw [pair, size_dil ht, mul_pow, size_sq_tensor, size_sq_tensor, size_dil ht, size_dil ht] at P
-  linarith
+  symm
+  apply eq_dil ht
+  · simp only [mul_pow, size_sq_tensor, size_dil ht]; ring
+  · simp only [pair_tensor, pair_dil_left ht, pair_self, size_sq_tensor]; ring
 
 lemma cadd_tensor [Conical G] :
     cadd (x ⊗ₑ y) (x' ⊗ₑ y') = cadd x x' ⊗ₑ cadd y y' := by
@@ -200,7 +170,7 @@ end
 
 @[fun_prop] lemma continuous_tensor :
     Continuous (fun p : G A × G B => p.1 ⊗ₑ p.2) :=
-  lipschitz_tensor.continuous
+  closedEmbedding_tensor.continuous
 
 lemma tendsto_tensor {ι : Type*} {l : Filter ι}
     {x : ι → G A} {y : ι → G B} {a : G A} {b : G B}

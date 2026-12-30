@@ -93,6 +93,28 @@ theorem rowLE_rowProj : A.RowLE B.rowProj ↔ A.RowLE B := by
 theorem rowProj_rowLE : A.rowProj.RowLE B ↔ A.RowLE B :=
   ⟨fun h => (show A.RowLE A.rowProj by simp).trans h, fun h => h.mul_left A.pinv⟩
 
+theorem isRowProj_rowProj (A : QMat ι κ) : A.IsRowProj A.rowProj :=
+  ⟨mul_rowLE A.pinv A, adj_rowProj A, mul_rowProj A⟩
+
+/-- Two self-adjoint projectors onto the same rows fix each other. -/
+theorem IsRowProj.unique {p q : QMat κ κ} (hp : A.IsRowProj p) (hq : A.IsRowProj q) :
+    p = q := by
+  calc
+    p = p * q := (hq.mul_eq hp.1).symm
+    _ = q := by rw [← adj_eq_iff, adj_mul, hp.2.1, hq.2.1, hp.mul_eq hq.1]
+
+/-- Removing the component in a contained row space subtracts its projector. -/
+theorem RowLE.residual_proj (h : B.RowLE A) :
+    (A - A * B.rowProj).rowProj = A.rowProj - B.rowProj := by
+  apply (isRowProj_rowProj _).unique
+  apply (isRowProj_add_iff (adj_rowProj B) (rowProj_mul_self B) (rowProj_rowLE.mpr h)).mp
+  rw [sub_add_cancel]
+  exact isRowProj_rowProj A
+
+theorem RowLE.rowProj_sub_rowProj (h : B.RowLE A) :
+    (A.rowProj - B.rowProj).rowProj = A.rowProj - B.rowProj := by
+  rw [← h.residual_proj, rowProj_rowProj]
+
 theorem RowLE.proj_mul_proj (h : A.RowLE B) : A.rowProj * B.rowProj = A.rowProj :=
   (rowProj_rowLE.mpr h).mul_rowProj
 
@@ -216,9 +238,6 @@ theorem ColLE.proj_mul_proj (h : A.ColLE B) : B.colProj * A.colProj = A.colProj 
 theorem ColLE.proj_mul_proj' (h : A.ColLE B) : A.colProj * B.colProj = A.colProj := by
   rw [← adj_eq_iff, adj_mul, adj_colProj, adj_colProj, h.proj_mul_proj]
 
-theorem colProj_eq_iff : A.colProj = B.colProj ↔ A.ColLE B ∧ B.ColLE A := by
-  rw [← rowProj_adj, ← rowProj_adj, rowProj_eq_iff, rowLE_adj_adj, rowLE_adj_adj]
-
 theorem IsFullRow.colLE (h : B.IsFullRow) (A : QMat κ ι) : A.ColLE B := by
   have := h.finite
   rw [colLE_iff_colProj_mul, colProj_eq_one.mpr h, one_mul]
@@ -238,10 +257,6 @@ theorem colSpace_eq_map (A : QMat κ ι) :
   rw [Submodule.mem_map_equiv, ← colLE_iff_mem, ← rowLE_iff_mem]
   exact rowLE_adj_adj.symm
 
-theorem colLE_iff_cols : A.ColLE B ↔ ∀ i : ι, (A * unitCol i).ColLE B := by
-  simpa only [← adj_unitCol, ← adj_mul, rowLE_adj_adj] using
-    rowLE_iff_rows (A := A.adj) (B := B.adj)
-
 theorem colLE_iff_space_le : A.ColLE B ↔ A.colSpace ≤ B.colSpace := by
   rw [← rowLE_adj_adj, rowLE_iff_space_le, colSpace_eq_map, colSpace_eq_map]
   exact (Submodule.orderIsoMapComap adjLinearEquiv).le_iff_le.symm
@@ -257,12 +272,6 @@ theorem disjoint_rowSpace_adj_adj :
   exact (disjoint_map_orderIso_iff (Submodule.orderIsoMapComap adjLinearEquiv)).symm
 
 theorem ColLE.space_le (h : A.ColLE B) : A.colSpace ≤ B.colSpace := colLE_iff_space_le.mp h
-
-theorem colSpace_eq_iff : A.colSpace = B.colSpace ↔ A.ColLE B ∧ B.ColLE A := by
-  rw [le_antisymm_iff, ← colLE_iff_space_le, ← colLE_iff_space_le]
-
-theorem colSpace_eq_iff_proj : A.colSpace = B.colSpace ↔ A.colProj = B.colProj := by
-  rw [colSpace_eq_iff, colProj_eq_iff]
 
 end
 
@@ -326,9 +335,6 @@ section
 
 variable {A : QMat κ ι} {B : QMat κ η}
 
-theorem colSpace_pinv (A : QMat κ ι) : A.pinv.colSpace = A.adj.colSpace := by
-  rw [colSpace_eq_iff_proj, colProj_pinv, colProj_adj]
-
 theorem IsFullRow.colSpace_eq_top (h : A.IsFullRow) : A.colSpace = ⊤ :=
   top_unique fun _ _ => colLE_iff_mem.mp (h.colLE _)
 
@@ -350,11 +356,6 @@ theorem Rows.rowSpace_pick {s} (h : A.Rows s) : (pick s * A).rowSpace = A.rowSpa
   refine ⟨mul_rowLE .., (pick s).adj, ?_⟩
   rw [← mul_assoc, adj_mul_pick, h.diagId_mul]
 
-theorem Cols.colSpace_pick {s} (h : A.Cols s) : (A * (pick s).adj).colSpace = A.colSpace := by
-  rw [colSpace_eq_iff]
-  refine ⟨mul_colLE .., pick s, ?_⟩
-  rw [mul_assoc, adj_mul_pick, h.mul_diagId]
-
 instance (A : QMat ι κ) : FiniteDimensional ℝ A.rowSpace := by
   obtain ⟨s, h⟩ := A.exists_rows
   rw [← h.rowSpace_pick, rowSpace]
@@ -368,17 +369,12 @@ instance (A : QMat ι κ) : FiniteDimensional ℝ A.colSpace := by
 theorem pinv_smul (x : ℝ) (A : QMat ι κ) : (x • A).pinv = x⁻¹ • A.pinv := by
   obtain rfl | hx := eq_or_ne x 0
   · simp
-  have h : (x • A) * (x⁻¹ • A.pinv) = A.colProj := by
-    rw [smul_mul, mul_smul, smul_inv_smul₀ hx]; rfl
-  have h' : (x⁻¹ • A.pinv) * (x • A) = A.rowProj := by
-    rw [smul_mul, mul_smul, inv_smul_smul₀ hx]; rfl
+  -- Reciprocal factors cancel in each of the four Moore–Penrose equations.
   apply IsPinv.pinv_eq
-  exact ⟨
-    by rw [h, mul_smul, colProj_mul],
-    by rw [h', mul_smul, rowProj_mul_pinv],
-    by rw [h, adj_colProj],
-    by rw [h', adj_rowProj]
-  ⟩
+  have h := isPinv_pinv A
+  constructor <;>
+    simp only [smul_mul, mul_smul, smul_inv_smul₀ hx, inv_smul_smul₀ hx,
+      h.aba, h.bab, h.adj_ab, h.adj_ba]
 
 theorem rowProj_smul {x : ℝ} (hx : x ≠ 0) (A : QMat ι κ) : (x • A).rowProj = A.rowProj := by
   rw [rowProj, pinv_smul, smul_mul, mul_smul, inv_smul_smul₀ hx]; rfl

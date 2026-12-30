@@ -1,11 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import Mathlib.Topology.Algebra.Group.ContinuousDiv
 public import OAI.NumberTheory.BSD.RADCOM.C13.Sparse
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
 open Filter Topology
 
 @[expose] public noncomputable section
@@ -94,84 +91,61 @@ namespace Squeeze
 variable {m k : Meter A} (w : Squeeze D L p v m k)
 include w
 
-/-- Energy convexity from large positive twists. -/
-private theorem inc_convex (hb : b ∈ D) {s : ℚ} (hs : 0 < s)
-    : diff m.d (b + s • p) v + diff m.d (b + s • p) v
-      ≤ diff m.d b v + diff m.d (b + s • p + s • p) v := by
-  have hb₁ := w.up hb hs.le
-  have hb₂ := w.up hb₁ hs.le
-  let a := b + s • p
-  let a' := a + s • p
-  -- The endpoint calls and the middle degree give a bound independent of the twist.
-  rw [← sub_nonpos]
-  apply rat_slope_nonpos _ (m.c 0 b + m.c 0 a' - 2 * m.d a)
-  intro t ht
-  have vm := L.smul_mem t w.vm
-  have lo := (w.cut (w.stable hb₁ vm)).1 0
-  have eq : m.d (a + t • v) - m.d a = t * diff m.d a v := w.growth hb₁ t
-  have up := w.slow hb 0 ht.le
-  have up' := w.slow hb₂ 0 ht.le
-  rw [w.growth hb₂] at up'
-  rw [w.growth hb] at up
-  have cv := w.convex (w.stable hb vm) 0 hs
-  unfold d2 diff at cv
-  rw [add_right_comm b, add_right_comm (b + _)] at cv
-  linear_combination up + up' + cv + 2 * lo - 2 * eq
-
-private theorem exists_leftDiff (hb : b ∈ D) : ∃ δ, LeftDiff m.d p v b δ := by
-  obtain ⟨s, sp, hb'⟩ := w.down hb
-  have cv : MidConvex s (fun t => diff m.d (b + t • p) v) := by
-    intro x y hx hy
-    simp only [add_smul, ← add_assoc]
-    exact w.inc_convex (w.up.mem hb' hx) hy
-  simpa [LeftDiff, sub_eq_add_neg] using cv.left_deriv sp
+/-- After subtracting the free gain, the bounds do not depend on the free width t. -/
+private theorem free_bounds (hb : b ∈ D) {t : ℚ} (ht : 0 ≤ t) (u : ℝ) :
+    m.c u (b + t • v) - t * diff m.d b v ∈ Set.Icc (m.d b + u * m.r b) (m.c u b) := by
+  rw [← w.growth hb]
+  constructor
+  · have hv := L.smul_mem t w.vm
+    have lower := (w.cut (w.stable hb hv)).1 u
+    rw [w.rk hb hv] at lower
+    unfold diff
+    linear_combination lower
+  · exact sub_le_iff_le_add.mpr (w.slow hb u ht)
 
 private theorem sandwich
     (hb : b ∈ D) {s : ℚ} (sp : 0 ≤ s) (hs : b - s • p ∈ D) {t : ℚ} (tp : 0 ≤ t) (u : ℝ)
     : let Md := diff (fun x => m.d x + k.d x) b p
       let Mr := diff (fun x => m.r x + k.r x) b p
       m.c u (b - s • p + t • v) - t * diff m.d (b - s • p) v - u * m.r b ∈ Set.Icc
-        (m.d b + k.d b - (k.c u b - u * k.r b) - s * Md - u * s * Mr) (m.c u b - u * m.r b) := by
-  let z := b - s • p
-  have tpd := L.smul_mem t w.vm
+        (m.d b + k.d b - (k.c u b - u * k.r b) - (s * Md + u * s * Mr)) (m.c u b - u * m.r b) := by
+  have bounds := w.free_bounds hs tp u
   have hb' : b + -s • p ∈ D := by simpa [sub_eq_add_neg] using hs
   have md := w.da.secant w.up hb hb'
   have mr := w.ra.secant w.up hb hb'
   rw [neg_smul, ← sub_eq_add_neg, Rat.cast_neg] at md mr
   constructor
-  · have lo := (w.cut (w.stable hs tpd)).1 u
-    have eq : m.d (z + t • v) - m.d z = t * diff m.d z v := w.growth hs t
-    rw [w.rk hs tpd] at lo
-    have hi := (w.quot hs).1 u |>.trans (w.mono' hs u sp)
+  · have hi := (w.quot hs).1 u |>.trans (w.mono' hs u sp)
     rw [sub_add_cancel] at hi
-    linear_combination hi + lo - eq - md - u * mr
+    linear_combination hi + bounds.1 - md - u * mr
   · have lo := w.mono hs u sp
     rw [sub_add_cancel] at lo
-    have hi := w.slow hs u tp
-    rw [w.growth hs] at hi
-    linear_combination hi + lo
+    exact sub_le_sub (bounds.2.trans lo) le_rfl
 
-omit w
+/-- Large positive twists make the growth coefficient midpoint convex. -/
+private theorem exists_leftDiff (hb : b ∈ D) : ∃ δ, LeftDiff m.d p v b δ := by
+  obtain ⟨s, sp, hb'⟩ := w.down hb
+  have cv : MidConvex s (fun t => diff m.d (b + t • p) v) := by
+    intro x y hx hy
+    let a := b + x • p
+    let a' := a + y • p
+    have ha : a ∈ D := w.up.mem hb' hx
+    have ha' := w.up ha hy.le
+    simp only [add_smul, ← add_assoc]
+    rw [← sub_nonpos]
+    -- At call parameter zero the bounds only involve the cut itself.
+    apply rat_slope_nonpos _ (m.c 0 a + m.c 0 (a' + y • p) - 2 * m.d a')
+    intro t ht
+    have mid := (w.free_bounds ha' ht.le 0).1
+    rw [zero_mul, add_zero] at mid
+    have cv := w.convex (w.stable ha (L.smul_mem t w.vm)) 0 hy
+    unfold d2 diff at cv
+    rw [add_right_comm a, add_right_comm (a + _)] at cv
+    linear_combination (w.free_bounds ha ht.le 0).2 + (w.free_bounds (w.up ha' hy.le) ht.le 0).2
+      + cv + 2 * mid
+  simpa [LeftDiff, sub_eq_add_neg] using cv.left_deriv sp
+
 local notation "l" => 𝓝[>] (0:ℚ)
-
-private theorem lt0 : ∀ᶠ t in l, 0 < t := self_mem_nhdsWithin
-
-private theorem id0 : Tendsto (fun t => t) l (𝓝 0) := tendsto_id.mono_right nhdsWithin_le_nhds
-
-private theorem cast0 {f : ℚ → ℚ} (h : Tendsto f l (𝓝 0))
-    : Tendsto (fun t => (f t : ℝ)) l (𝓝 0) := by
-  simpa [Function.comp_def] using (Rat.continuous_coe_real.tendsto 0).comp h
-
-private theorem sh0 (σ : ℚ) : Tendsto (fun t => σ * t ^ 2) l (𝓝 0) := by
-  simpa using (id0.pow 2).const_mul σ
-
-private theorem u_top : Tendsto (fun t => (t : ℝ)⁻¹ : ℚ → ℝ) l atTop := by
-  apply tendsto_inv_nhdsGT_zero.comp
-  apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (cast0 id0)
-  filter_upwards [lt0] with t ht
-  exact Set.mem_Ioi.mpr (by exact_mod_cast ht)
-
-include w
 
 private theorem eventually_near (hb : b ∈ D) : ∀ᶠ u in 𝓝 (0:ℚ), b - u • p ∈ D := by
   obtain ⟨s, sp, hb'⟩ := w.down hb
@@ -179,169 +153,133 @@ private theorem eventually_near (hb : b ∈ D) : ∀ᶠ u in 𝓝 (0:ℚ), b - u
   have hb'' := w.up.mem hb' (show s ≤ -u from le_neg.mpr hu.le)
   rwa [neg_smul, ← sub_eq_add_neg] at hb''
 
-private theorem eventually (hb : b ∈ D) (σ : ℚ) : ∀ᶠ t in l, b - (σ*t^2) • p ∈ D :=
-  (sh0 σ).eventually (w.eventually_near hb)
+private theorem leftDiff_add {δ : ℝ} (hδ : LeftDiff m.d p v b δ) (hb : b ∈ D) {x : A} (hx : x ∈ L)
+    : LeftDiff m.d p v (b + x) δ := by
+  refine hδ.congr' ?_
+  filter_upwards [(w.eventually_near hb).filter_mono nhdsWithin_le_nhds] with t hb''
+  rw [w.inc hb hx, show b + x - t • p = b - t • p + x by abel, w.inc hb'' hx]
 
-private theorem tendsto_centered (hb : b ∈ D) {σ θ : ℚ} (hs : 0 ≤ σ) (ht : 0 ≤ θ)
+omit w
+
+/-- Delay the marker by σh and increase the unrestricted width by θ/h. -/
+private def shifted (p v b x : A) (σ θ h : ℚ) := b + x - (σ * h) • p + (θ / h) • v
+
+/-- Use step t² and twist 1/t as t tends to zero from the right.
+The marker delay σt² and its product σt with the twist both vanish. -/
+private theorem scaled_lag {σ : ℚ} (hs : 0 < σ) :
+    Tendsto (fun t : ℚ => σ * t ^ 2) l l := by
+  apply tendsto_nhdsWithin_iff.mpr
+  constructor
+  · have small : Tendsto (fun t : ℚ => t) l (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
+    simpa using (small.pow 2).const_mul σ
+  · exact eventually_mem_nhdsWithin.mono fun _ ht => mul_pos hs (pow_pos ht _)
+
+include w
+
+private theorem centered (hb : b ∈ D) {σ θ : ℚ} (hs : 0 < σ) (ht : 0 ≤ θ)
+    (near : ∀ᶠ t in l, b - (σ * t ^ 2) • p ∈ D)
     : Tendsto
       (fun t : ℚ =>
         m.c (t : ℝ)⁻¹ (b - (σ * t ^ 2) • p + (θ / t ^ 2) • v)
           - ((θ / t ^ 2 : ℚ) : ℝ) * diff m.d (b - (σ * t ^ 2) • p) v - (t : ℝ)⁻¹ * m.r b)
       l (𝓝 (m.d b)) := by
-  let Md := diff (fun x => m.d x + k.d x) b p
-  let Mr := diff (fun x => m.r x + k.r x) b p
-  have up := (w.cut hb).2.comp u_top
-  have lo := (w.quot hb).2.comp u_top
-  have prod0 : Tendsto (fun t : ℚ => (t : ℝ)⁻¹ * (↑(σ * t ^ 2 : ℚ))) l (𝓝 0) := by
-    have g : Tendsto (fun t : ℚ => (σ : ℝ) * t) l (𝓝 0) := by
-      simpa using (cast0 id0).const_mul (σ : ℝ)
-    refine g.congr' ?_
-    filter_upwards [lt0] with t tp
-    push_cast
-    field_simp
-  have lo' :=
-    ((lo.const_sub (m.d b + k.d b)).sub ((cast0 (sh0 σ)).mul_const Md)).sub (prod0.mul_const Mr)
-  rw [add_sub_cancel_right, zero_mul, zero_mul, sub_zero, sub_zero] at lo'
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo' up
-  · filter_upwards [w.eventually hb σ] with t hd
-    exact (w.sandwich hb (by positivity) hd (div_nonneg ht (sq_nonneg t)) _).1
-  · filter_upwards [w.eventually hb σ] with t hd
-    exact (w.sandwich hb (by positivity) hd (div_nonneg ht (sq_nonneg t)) _).2
+  have cast : Tendsto (fun t : ℚ => (t : ℝ)) l (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa using (Rat.continuous_coe_real.tendsto 0).mono_left nhdsWithin_le_nhds
+    · exact eventually_mem_nhdsWithin.mono fun _ hp => Rat.cast_pos.mpr hp
+  have twist := tendsto_inv_nhdsGT_zero.comp cast
+  have small := cast.mono_right nhdsWithin_le_nhds
+  let Md := diff (fun a => m.d a + k.d a) b p
+  let Mr := diff (fun a => m.r a + k.r a) b p
+  have penalty : Tendsto (fun t : ℚ => σ * (t : ℝ) ^ 2 * Md + σ * (t : ℝ) * Mr) l (𝓝 0) := by
+    simpa using (((small.pow 2).const_mul (σ : ℝ)).mul_const Md).add
+      ((small.const_mul (σ : ℝ)).mul_const Mr)
+  have lower := (tendsto_const_nhds (x := m.d b + k.d b)).sub ((w.quot hb).2.comp twist)
+  have lo := lower.sub penalty
+  rw [add_sub_cancel_right, sub_zero] at lo
+  have pos : ∀ᶠ t in l, 0 < t := self_mem_nhdsWithin
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo ((w.cut hb).2.comp twist)
+  · filter_upwards [near, pos] with t hz hp
+    have bound := (w.sandwich hb (mul_nonneg hs.le (sq_nonneg t)) hz
+      (div_nonneg ht (sq_nonneg t)) (t : ℝ)⁻¹).1
+    have scale : (t : ℝ)⁻¹ * ((σ * t ^ 2 : ℚ) : ℝ) = σ * (t : ℝ) := by
+      have ht0 : (t : ℝ) ≠ 0 := by exact_mod_cast hp.ne'
+      rw [Rat.cast_mul, Rat.cast_pow, mul_left_comm, sq, inv_mul_cancel_left₀ ht0]
+    rw [scale, Rat.cast_mul, Rat.cast_pow] at bound
+    exact bound
+  · filter_upwards [near] with t hz
+    exact (w.sandwich hb (mul_nonneg hs.le (sq_nonneg t)) hz (div_nonneg ht (sq_nonneg t)) _).2
 
-private theorem leftDiff_add {δ : ℝ} (hδ : LeftDiff m.d p v b δ) (hb : b ∈ D) {x : A} (hx : x ∈ L)
-    : LeftDiff m.d p v (b + x) δ := by
-  refine hδ.congr' ?_
-  filter_upwards [id0.eventually (w.eventually_near hb)] with t hb''
-  rw [w.inc hb hx, show b + x - t • p = b - t • p + x by abel, w.inc hb'' hx]
-
-omit w
-
-/--
-Shift the base cross by x, lag the marker by `σ*t^2` and advance
-the unrestricted width by `θ/t^2`.
--/
-private def shifted (p v b x : A) (σ θ t : ℚ) := b + x - (σ * t ^ 2) • p + (θ / t ^ 2) • v
-
-include w
-
+/-- The same rank and linear growth terms can be removed at every vertex. -/
 private theorem expansion
-    {δ : ℝ} (hδ : LeftDiff m.d p v b δ)
-    (hb : b ∈ D)
-    {x : A} (hx : x ∈ L)
-    {σ θ : ℚ} (hs : 0 ≤ σ) (ht : 0 ≤ θ)
-    : Tendsto
-      (fun t : ℚ =>
-        m.c (t : ℝ)⁻¹ (shifted p v b x σ θ t) - ((θ / t ^ 2 : ℚ) : ℝ) * diff m.d b v
-          - (t : ℝ)⁻¹ * m.r b)
+    {δ : ℝ} (hδ : LeftDiff m.d p v b δ) (hb : b ∈ D) {x : A} (hx : x ∈ L)
+    {σ θ : ℚ} (hs : 0 < σ) (ht : 0 ≤ θ)
+    : (∀ᶠ t in l, shifted p v b x σ θ (t ^ 2) ∈ D) ∧
+      Tendsto (fun t : ℚ => m.c (t : ℝ)⁻¹ (shifted p v b x σ θ (t ^ 2))
+        - ((θ / t ^ 2 : ℚ) : ℝ) * diff m.d b v - (t : ℝ)⁻¹ * m.r b)
       l (𝓝 (m.d (b + x) - θ * (σ * δ))) := by
-  have h := w.tendsto_centered (w.stable hb hx) hs ht
+  have hy := w.stable hb hx
+  have sh := scaled_lag hs
+  have near := (sh.mono_right nhdsWithin_le_nhds).eventually (w.eventually_near hy)
+  refine ⟨near.mono fun _ hz => w.stable hz (L.smul_mem _ w.vm), ?_⟩
+  have center := w.centered hy hs ht near
   rw [← w.inc hb hx, ← w.rk hb hx]
-  obtain se | sp := hs.eq_or_lt
-  · subst σ
-    simpa [shifted] using h
-  have sh : Tendsto (fun t => σ * t ^ 2) l l := by
-    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (sh0 σ)
-    filter_upwards [lt0] with t tp
-    exact mul_pos sp (by positivity)
-  refine (h.sub (((w.leftDiff_add hδ hb hx).comp sh).const_mul _ |>.const_mul _)).congr' ?_
-  filter_upwards [lt0] with t tp
+  refine (center.sub (((w.leftDiff_add hδ hb hx).comp sh).const_mul _ |>.const_mul _)).congr' ?_
+  filter_upwards with t
   dsimp only [Function.comp_apply, shifted]
   push_cast
-  have sp' : (σ : ℝ) ≠ 0 := by exact_mod_cast sp.ne'
-  rw [div_mul_eq_div_div_swap, mul_div_cancel₀ _ sp']
+  rw [div_mul_eq_div_div_swap, mul_div_cancel₀ _ (by exact_mod_cast hs.ne' : (σ : ℝ) ≠ 0)]
   ring
-
-/--
-Expansion for second differences (backward form), with lag σ and advance θ
-at final step; step increments C,F,y for lag (backward lag increase),
-advance, cross.
--/
-private theorem back_lim
-    {δ : ℝ} (hδ : LeftDiff m.d p v b δ)
-    (hb : b ∈ D)
-    {x y : A} (hx : x ∈ L) (hy : y ∈ L)
-    (σ θ C F : ℚ) (hs : 0 ≤ σ) (hc : 0 ≤ C) (hf : 0 ≤ F) (ht : F + F ≤ θ)
-    : Tendsto
-      (fun t : ℚ =>
-        back (m.c (t : ℝ)⁻¹) (shifted p v b x σ θ t) ((C * t ^ 2) • p + y + (F / t ^ 2) • v))
-      l (𝓝 (back m.d (b + x) y + 2 * F * C * δ)) := by
-  have e0 := w.expansion hδ hb hx hs (show 0 ≤ θ from (add_nonneg hf hf).trans ht)
-  have e1 :=
-    w.expansion hδ hb (L.sub_mem hx hy) (add_nonneg hs hc)
-      (show 0 ≤ θ - F from sub_nonneg.mpr ((le_add_of_nonneg_right hf).trans ht))
-  have e2 :=
-    w.expansion hδ hb (L.sub_mem (L.sub_mem hx hy) hy) (add_nonneg (add_nonneg hs hc) hc)
-      (show 0 ≤ θ - F - F by rwa [sub_sub, sub_nonneg])
-  have lim := (e0.add e2).sub (e1.const_mul 2)
-  convert lim using 2
-  · rename_i t
-    have step (x : A) (σ θ : ℚ)
-        : shifted p v b x σ θ t - ((C * t ^ 2) • p + y + (F / t ^ 2) • v)
-          = shifted p v b (x - y) (σ + C) (θ - F) t := by
-      unfold shifted
-      module
-    rw [back, step, step]
-    push_cast
-    ring
-  · unfold back
-    simp only [add_sub_assoc b]
-    push_cast
-    ring
-
-private theorem shifted_mem (hb : b ∈ D) {x : A} (hx : x ∈ L) (σ θ : ℚ)
-    : ∀ᶠ t in l, shifted p v b x σ θ t ∈ D := by
-  filter_upwards [w.eventually (w.stable hb hx) σ] with t ht
-  exact w.stable ht (L.smul_mem _ w.vm)
-
-omit w
-omit [Module ℚ A] in
-private theorem back_zero (f : A → ℝ) (b : A) : back f b 0 = 0 := by
-  rw [back, sub_zero, sub_zero]
-  ring
-
-include w
 
 private theorem q_eq
-    {δ : ℝ} (hδ : LeftDiff m.d p v b δ)
-    (hb : b ∈ D)
-    {X : A} (hx : X ∈ L) (mix : MixedStep D p v X m)
-    : q m.d b X X = δ := by
+    {δ : ℝ} (hδ : LeftDiff m.d p v b δ) (hb : b ∈ D)
+    {X : A} (hx : X ∈ L) (mix : MixedStep D p v X m) :
+    q m.d b X X = δ := by
+  -- Start one lag back so all seven vertices use the same left derivative.
   let x := X + X
-  have hx2 : x ∈ L := L.add_mem hx hx
-  have hL := w.back_lim hδ hb hx2 L.zero_mem 0 5 5 0 le_rfl (by norm_num) le_rfl (by norm_num)
-  have hM := w.back_lim hδ hb hx2 L.zero_mem 0 10 0 5 le_rfl le_rfl (by norm_num) (by norm_num)
-  have hJ := w.back_lim hδ hb hx2 hx 0 10 1 1 le_rfl (by norm_num) (by norm_num) (by norm_num)
-  simp only [zero_mul, zero_div, zero_smul, zero_add, add_zero, back_zero, Rat.cast_zero, mul_zero]
-    at hL hM
-  simp only [one_mul, one_div, Rat.cast_one, mul_one] at hJ
-  have lag
-      : ∀ᶠ t : ℚ in l,
-        let z := shifted p v b x 0 10 t
-        let z' := shifted p v b x 0 5 t
-        let lstep := (5*t^2) • p
-        let M := (5/t^2) • v
-        let J := t^2 • p + X + (t^2)⁻¹ • v
-        let c := m.c (t:ℝ)⁻¹
-        0 ≤ back c z J ∧ back c z J ≤ 2 * back c z' lstep + back c z M := by
-    filter_upwards [lt0, w.shifted_mem hb L.zero_mem 2 8, w.shifted_mem hb hx2 0 0,
-      w.shifted_mem hb hx2 10 5] with t tp h1 h2 h3
-    intro z z' ls M J c
-    rw [show z' = z - M by dsimp [z', z, M, shifted]; module]
-    apply mix (h := t ^ 2) (by positivity)
-    · rw [show z - J - J = shifted p v b 0 2 8 t by dsimp [z, J, shifted, x]; module]
-      exact h1
-    · rw [show z - M - M = shifted p v b x 0 0 t by dsimp [z, M, shifted]; module]
-      exact h2
-    · rw [show z - M - ls - ls = shifted p v b x 10 5 t by dsimp [z, M, ls, shifted]; module]
-      exact h3
-  have lo := ge_of_tendsto hJ (lag.mono fun _ ht => ht.1)
-  have up := le_of_tendsto_of_tendsto hJ ((hL.const_mul 2).add hM) (lag.mono fun _ ht => ht.2)
-  have e := le_antisymm (by simpa using up) lo
-  rw [back, show b + x - X = b + X by dsimp [x]; abel, add_sub_cancel_right,
-      show b + x = b + X + X by dsimp [x]; abel]
-    at e
+  have xx : x ∈ L := L.add_mem hx hx
+  have pt {a : A} (ha : a ∈ L) (σ θ : ℚ) (hs : 0 < σ) (ht : 0 ≤ θ) :=
+    w.expansion hδ hb ha hs ht
+  -- Subtracting the mixed step changes (a, σ, θ) to (a - X, σ + 1, θ - 1).
+  have z := (pt xx 1 10 (by decide) (by decide)).2
+  have y := (pt xx 1 5 (by decide) (by decide)).2
+  have endJ := pt L.zero_mem 3 8 (by decide) (by decide)
+  have endP := pt xx 11 5 (by decide) (by decide)
+  have endV := pt xx 1 0 (by decide) le_rfl
+  have mixed := (z.add endJ.2).sub ((pt hx 2 9 (by decide) (by decide)).2.const_mul 2)
+  have pureP := (y.add endP.2).sub ((pt xx 6 5 (by decide) (by decide)).2.const_mul 2)
+  have pureV := (z.add endV.2).sub (y.const_mul 2)
+  have pass {f g : ℚ → ℝ} {a c : ℝ} (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 c))
+      (h : ∀ᶠ t in l, 0 ≤ f t ∧ f t ≤ g t) : 0 ≤ a ∧ a ≤ c :=
+    ⟨ge_of_tendsto hf (h.mono fun _ h => h.1),
+      le_of_tendsto_of_tendsto hf hg (h.mono fun _ h => h.2)⟩
+  have lim := pass mixed ((pureP.const_mul 2).add pureV) (by
+    have pos : ∀ᶠ t in l, 0 < t := self_mem_nhdsWithin
+    filter_upwards [pos, endJ.1, endV.1, endP.1] with r hr a c d
+    let t := r ^ 2
+    have tp : 0 < t := pow_pos hr _
+    let Z := shifted p v b x 1 10 t
+    let J := t • p + X + t⁻¹ • v
+    let V := (5/t) • v
+    let P := (5*t) • p
+    have mJ : Z - J = shifted p v b X 2 9 t := by unfold Z J shifted x; module
+    have eJ : Z - J - J = shifted p v b 0 3 8 t := by unfold Z J shifted x; module
+    have mV : Z - V = shifted p v b x 1 5 t := by unfold Z V shifted; module
+    have eV : Z - V - V = shifted p v b x 1 0 t := by unfold Z V shifted; module
+    have mP : Z - V - P = shifted p v b x 6 5 t := by unfold Z V P shifted; module
+    have eP : Z - V - P - P = shifted p v b x 11 5 t := by unfold Z V P shifted; module
+    have h := mix (h := t) tp Z (r : ℝ)⁻¹
+      (eJ.symm ▸ a) (eV.symm ▸ c) (eP.symm ▸ d)
+    dsimp only [back] at h
+    rw [eP, mP, eJ, mJ, eV, mV] at h
+    unfold Z t at h
+    push_cast
+    exact ⟨by linear_combination h.1, by linear_combination h.2⟩)
+  push_cast at lim
+  rw [show b + x = b + X + X from (add_assoc ..).symm, add_zero] at lim
   unfold q d2 diff
-  linear_combination -e/2
+  have eq := lim.1.antisymm (by linear_combination lim.2)
+  linear_combination eq / 2
 
 theorem good_dir {X : A} (hx : X ∈ L) (mix : MixedStep D p v X m) : GoodDir D L m.d X := by
   intro b y hb hy
@@ -357,7 +295,8 @@ theorem q_eq_unit
     : q m.d b X X = diff m.d (b + p) v - diff m.d b v := by
   refine w.q_eq ?_ hb hx mix
   refine tendsto_const_nhds.congr' ?_
-  filter_upwards [lt0,id0.eventually (w.eventually_near hb)] with t tp ht
+  filter_upwards [show ∀ᶠ t in l, 0 < t from self_mem_nhdsWithin,
+    (w.eventually_near hb).filter_mono nhdsWithin_le_nhds] with t tp ht
   have h := ha.secant w.up hb (show b + -t • p ∈ D by rwa [neg_smul, ← sub_eq_add_neg])
   rw [neg_smul, ← sub_eq_add_neg, Rat.cast_neg] at h
   apply (eq_div_iff (by exact_mod_cast tp.ne')).mpr

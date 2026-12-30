@@ -18,6 +18,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 variable {I J K : Type} [Finite I] [Finite J]
 variable {I' J' K' : Type} [Finite I'] [Finite J']
 
+private theorem select_emb_trans [Finite K] (i : I ↪ K) (e : K ↪ K')
+    : QMat.select i * QMat.select e = QMat.select (i.trans e) :=
+  QMat.select_mul i e
+
 namespace Split
 
 variable {i : I ↪ K} {j : J ↪ K} (s : Split i j)
@@ -46,41 +50,21 @@ theorem right_qblock : QMat.select j * s.qblock t A B = B * QMat.select j' := by
   rw [← s.symm_qblock, left_qblock]
 
 theorem qblock_left : s.qblock t A B * (QMat.select i').adj = (QMat.select i).adj * A := by
-  simp [qblock, QMat.add_mul, QMat.mul_assoc, QMat.select_mul_adj i'.injective, t.symm.orthogonal]
+  apply QMat.adj_eq_iff.mp
+  simp only [QMat.adj_mul, QMat.adj_adj, qblock_adj, left_qblock]
 
 theorem qblock_right : s.qblock t A B * (QMat.select j').adj = (QMat.select j).adj * B := by
   rw [← s.symm_qblock, qblock_left]
-
-include s in
-theorem row_ext
-    {L : Type} {M N : QMat K L}
-    (hl : QMat.select i * M = QMat.select i * N) (hr : QMat.select j * M = QMat.select j * N)
-    : M = N := by
-  apply QMat.ext
-  intro k l
-  induction k using s.eliminate with
-  | left a => simpa only [QMat.select_mul_apply] using congrArg (fun m : QMat I L => m a l) hl
-  | right a => simpa only [QMat.select_mul_apply] using congrArg (fun m : QMat J L => m a l) hr
-
-include s in
-theorem col_ext
-    {L : Type} {M N : QMat L K} (hl : M * (QMat.select i).adj = N * (QMat.select i).adj)
-    (hr : M * (QMat.select j).adj = N * (QMat.select j).adj)
-    : M = N := by
-  apply QMat.ext
-  intro l k
-  induction k using s.eliminate with
-  | left a => simpa only [QMat.mul_adj_select_apply] using congrArg (fun m : QMat L I => m l a) hl
-  | right a => simpa only [QMat.mul_adj_select_apply] using congrArg (fun m : QMat L J => m l a) hr
 
 theorem qblock_mul
     {I'' J'' K'' : Type} [Finite I''] [Finite J'']
     {i'' : I'' ↪ K''} {j'' : J'' ↪ K''} (u : Split i'' j'')
     (A' : QMat I' I'') (B' : QMat J' J'')
     : s.qblock t A B * t.qblock u A' B' = s.qblock u (A * A') (B * B') := by
-  apply s.row_ext
-  · rw [← QMat.mul_assoc, left_qblock, QMat.mul_assoc, left_qblock, left_qblock, QMat.mul_assoc]
-  · rw [← QMat.mul_assoc, right_qblock, QMat.mul_assoc, right_qblock, right_qblock, QMat.mul_assoc]
+  -- Each summand of the first factor selects the matching rows of the second.
+  conv_rhs => unfold qblock
+  rw [qblock, QMat.add_mul]
+  simp only [QMat.mul_assoc, left_qblock, right_qblock]
 
 theorem qblock_select
     [Finite K]
@@ -88,10 +72,8 @@ theorem qblock_select
     (hl : l.trans i' = i.trans e) (hr : r.trans j' = j.trans e)
     : QMat.select e = s.qblock t (QMat.select l) (QMat.select r) := by
   apply s.row_ext
-  · rw [left_qblock, QMat.select_mul, QMat.select_mul]
-    exact congrArg (fun u : I ↪ K' => QMat.select u) hl.symm
-  · rw [right_qblock, QMat.select_mul, QMat.select_mul]
-    exact congrArg (fun u : J ↪ K' => QMat.select u) hr.symm
+  · rw [left_qblock, select_emb_trans, select_emb_trans, hl]
+  · rw [right_qblock, select_emb_trans, select_emb_trans, hr]
 
 variable (X : HMat I) (Y : HMat J)
 
@@ -254,18 +236,6 @@ end Pins
 variable {P : Pins I} {Q : Pins J} {R : Pins K}
 variable {L : Type} {S : Pins L}
 
-/-- Check embedding compatibility on columns coming from a smaller system. -/
-theorem PinEmb.compat_cols
-    (e : PinEmb P R) (u : PinEmb P S)
-    {a : K ↪ L} {p : R.J ↪ S.J} (ha : e.anc.trans a = u.anc) (hp : e.pin.trans p = u.pin)
-    : S.mat * (QMat.select p).adj * (QMat.select e.pin).adj
-      = (QMat.select a).adj * R.mat * (QMat.select e.pin).adj := by
-  rw [QMat.mul_assoc, ← QMat.adj_mul, QMat.select_mul, QMat.mul_assoc _ R.mat, e.compat,
-    ← QMat.mul_assoc (QMat.select a).adj, ← QMat.adj_mul, QMat.select_mul]
-  rw [show p ∘ e.pin = u.pin from congrArg DFunLike.coe hp,
-    show a ∘ e.anc = u.anc from congrArg DFunLike.coe ha]
-  exact u.compat
-
 namespace PinSum
 
 variable {e : PinEmb P R} {f : PinEmb Q R} (s : PinSum e f)
@@ -277,15 +247,10 @@ variable (u : PinEmb P S) (v : PinEmb Q S) (ha : Sep u.anc v.anc) (hp : Sep u.pi
 /-- Glue embeddings whose anchor images and pin images are disjoint. -/
 def glue
     (s : PinSum e f) (u : PinEmb P S) (v : PinEmb Q S) (ha : Sep u.anc v.anc) (hp : Sep u.pin v.pin)
-    : PinEmb R S where
-  anc := s.anc.glue u.anc v.anc ha
-  pin := s.pin.glue u.pin v.pin hp
-  compat := by
-    apply s.pin.col_ext
-    · exact e.compat_cols u (Function.Embedding.ext (s.anc.glue_left u.anc v.anc ha))
-        (Function.Embedding.ext (s.pin.glue_left u.pin v.pin hp))
-    · exact f.compat_cols v (Function.Embedding.ext (s.anc.glue_right u.anc v.anc ha))
-        (Function.Embedding.ext (s.pin.glue_right u.pin v.pin hp))
+    : PinEmb R S :=
+  PinEmb.glue e f s.pin u v hp (s.anc.glue u.anc v.anc ha)
+    (Function.Embedding.ext (s.anc.glue_left _ _ ha))
+    (Function.Embedding.ext (s.anc.glue_right _ _ ha))
 
 theorem left_glue : e.trans (s.glue u v ha hp) = u :=
   PinEmb.ext (Function.Embedding.ext (s.anc.glue_left u.anc v.anc ha))

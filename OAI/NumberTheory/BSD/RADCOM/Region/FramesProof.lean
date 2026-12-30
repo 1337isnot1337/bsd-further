@@ -22,12 +22,8 @@ theorem isTFrame_zero {ι : Type} {I : HMat ι} {κ : Type} {Y : QMat ι κ} :
     exact ⟨by simpa using h.card, h.posDef, by simp⟩
 
 theorem rank_tproj (h : I.IsCost C) :
-    (I.tproj C).rank = I.mat.rank - C.mat.rank := by
-  apply Nat.eq_sub_of_add_eq
-  have htr : ((I.tproj C).rank : ℝ) + C.mat.rank = I.mat.rank := by
-    rw [← QMat.tr_rowProj, h.tproj_rowProj]
-    simp [tproj, QMat.tr_rowProj]
-  exact_mod_cast htr
+    (I.tproj C).rank = I.mat.rank - C.mat.rank :=
+  Nat.eq_sub_of_add_eq h.rowLE.rank_sub_rowProj
 
 theorem exists_tframe_in {ι : Type} {I C : HMat ι} (h : I.IsCost C)
     {K : QField} (hiK : I.EntriesIn K) (hcK : C.EntriesIn K)
@@ -110,10 +106,6 @@ theorem tle_iff {ι : Type} {I C W Z : HMat ι} (h : I.IsCost C)
   rw [quad_eq_support hw hu, quad_eq_support hz hu, ← pull_quad, ← pull_quad]
   exact quad_le hh u
 
-theorem strict_quad (h : I.Strict W) {x : QCol ι} (hx : 0 < I.quad x) : 0 < W.quad x := by
-  obtain ⟨ε, hε, h⟩ := h
-  exact lt_of_lt_of_le (by rw [smul_quad]; exact mul_pos hε hx) (quad_le h x)
-
 theorem posDef_tframe_of_quad {Y : QMat ι κ} (hy : I.IsTFrame C Y)
     (h : ∀ x : QCol ι, C.mat * x = 0 → 0 < I.quad x → 0 < W.quad x) :
     (W.pull Y).PosDef := by
@@ -126,9 +118,9 @@ theorem posDef_tframe_of_quad {Y : QMat ι κ} (hy : I.IsTFrame C Y)
 
 theorem tstrict_quad (h : I.TStrict C W) {x : QCol ι} (ht : C.mat * x = 0)
     (hx : 0 < I.quad x) : 0 < W.quad x := by
-  obtain ⟨s, hs⟩ := h
+  obtain ⟨s, ε, hε, hs⟩ := h
   rw [← teq_add_smul C W s ht]
-  exact strict_quad hs hx
+  exact lt_of_lt_of_le (by rw [smul_quad]; exact mul_pos hε hx) (quad_le hs x)
 
 theorem posDef_of_tstrict (h : I.TStrict C W) {Y : QMat ι κ} (hy : I.IsTFrame C Y) :
     (W.pull Y).PosDef :=
@@ -151,14 +143,6 @@ theorem strict_iff_posDef {ι : Type} {I W : HMat ι} (hi : 0 ≤ I)
   have hs : (ε • I).mat.RowLE I.mat := (QMat.RowLE.refl _).smul ε
   rw [← smul_pull, ← tle_iff (isCost_zero hi) hs hw ht] at hle
   exact ⟨ε, hε, le_iff.mpr fun _ => hle (by simp)⟩
-
-theorem strict_iff_quad {ι : Type} {I W : HMat ι} (hi : 0 ≤ I)
-    (hw : W.mat.RowLE I.mat) :
-    I.Strict W ↔ ∀ x, 0 < I.quad x → 0 < W.quad x := by
-  refine ⟨fun h _ => strict_quad h, fun h => ?_⟩
-  obtain ⟨X, hx, -⟩ := getF hi
-  exact (strict_iff_posDef hi hw hx).mpr
-    (posDef_tframe_of_quad (isTFrame_zero.mpr hx) fun x _ => h x)
 
 /-! ## Concatenation and separation -/
 

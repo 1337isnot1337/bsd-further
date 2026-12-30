@@ -49,7 +49,6 @@ lemma crossing {G : Frame S} {U V}
 def action : Action S K (K ⊗[ℤ] A) where
   e := op K p
   univ F a := by induction a using TensorProduct.inductionOn <;> simp_all [p.univ]
-  empty F a := by induction a using TensorProduct.inductionOn <;> simp_all [p.empty]
   cut F _ _ _ h a := by
     induction a using TensorProduct.inductionOn with
     | tmul => simp only [op_tmul, ← TensorProduct.tmul_add, p.cut F h]
@@ -59,8 +58,6 @@ def action : Action S K (K ⊗[ℤ] A) where
   inter F _ _ hU hV a := by
     induction a using TensorProduct.inductionOn <;> simp_all [p.inter F hU hV]
   one F _ h h0 := by rw [Algebra.TensorProduct.one_def, op_tmul, p.one F h h0]
-  one_zero F _ h h0 := by
-    rw [Algebra.TensorProduct.one_def, op_tmul, p.one_zero F h h0, TensorProduct.tmul_zero]
   mul F _ _ _ hu hv hw h _ _ ha hb := by
     rw [← ha, ← hb]
     exact times K p F hu hv hw h _ _

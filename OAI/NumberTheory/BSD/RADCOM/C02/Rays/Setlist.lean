@@ -125,8 +125,6 @@ lemma song_ray (h : q.Tune m fee x) (a : q.Beat) : IsRay (q.song x a) := by
     mul_pow, sq_abs, q.song_dist h a hs ht, q.song_dist h a le_rfl zero_le_one]
   ring
 
-variable [StrikeAPI] [DisplAPI.{1}] [ProductDisplAPI.{1}]
-
 lemma song_sharp (h : q.Tune m fee x) (a : q.Beat) :
     Sharp (displ (q.song x a 1) 0) m := by
   have r := rate_pos a.i
@@ -159,7 +157,6 @@ lemma play {A : Reg M.scale} {x : Ranges F S (labels A)} (h : q.Tune m fee x) (a
 
 variable [Records]
 
-omit [StrikeAPI] [DisplAPI.{1}] [ProductDisplAPI.{1}] in
 lemma record_tune (A : Reg M.scale) :
     q.Tune A.rate 0 (Ranges.records F S (labels A)) where
   good _ := Records.good ..

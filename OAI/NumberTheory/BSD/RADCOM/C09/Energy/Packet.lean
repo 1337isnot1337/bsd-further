@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.Z
+import Mathlib.Tactic.Simps.Basic
 
 @[expose] public section
 
@@ -19,6 +20,8 @@ structure Wave where
   right : ℝ
   amp : 8 * ‖q‖ ≤ b
   len : left + 1 < right
+
+initialize_simps_projections Wave (as_prefix q, as_prefix b, as_prefix left, as_prefix right)
 
 namespace Wave
 
@@ -76,15 +79,8 @@ lemma mass_nonneg : 0 ≤ w.mass := by
 lemma comass_nonneg : 0 ≤ w.comass := (star w).mass_nonneg
 
 /-- Change the sign of the mixed entry. -/
+@[simps q b left right]
 def oppo : Wave := { w with q := -w.q, amp := by simpa only [norm_neg] using w.amp }
-
-@[simp] lemma q_oppo : (w.oppo).q = -w.q := rfl
-
-@[simp] lemma b_oppo : (w.oppo).b = w.b := rfl
-
-@[simp] lemma left_oppo : (w.oppo).left = w.left := rfl
-
-@[simp] lemma right_oppo : (w.oppo).right = w.right := rfl
 
 @[simp] lemma δ_oppo : (w.oppo).δ = w.δ := rfl
 
@@ -95,6 +91,7 @@ def oppo : Wave := { w with q := -w.q, amp := by simpa only [norm_neg] using w.a
 lemma star_oppo : star w.oppo = (star w).oppo := by apply Wave.ext <;> simp
 
 /-- Scale the profile (negative inputs treated as zero). -/
+@[simps q b left right]
 def scale (c : ℝ) (u : Wave) : Wave := {
   u with
   q := (max 0 c) • u.q
@@ -107,14 +104,6 @@ def scale (c : ℝ) (u : Wave) : Wave := {
 section
 variable (c : ℝ)
 
-@[simp] lemma q_scale : (w.scale c).q = (max 0 c) • w.q := rfl
-
-@[simp] lemma b_scale : (w.scale c).b = (max 0 c) * w.b := rfl
-
-@[simp] lemma left_scale : (w.scale c).left = w.left := rfl
-
-@[simp] lemma right_scale : (w.scale c).right = w.right := rfl
-
 @[simp] lemma L_scale : (w.scale c).L = w.L := rfl
 
 @[simp] lemma mass_scale : (w.scale c).mass = (max 0 c) * w.mass := by
@@ -123,6 +112,7 @@ variable (c : ℝ)
 end
 
 /-- Right translate by `y`: profile at z is old profile at `z * y⁻¹`. -/
+@[simps q b left right]
 def rt (y : Z G) (u : Wave) : Wave where
   q := u.q * y.s
   b := Real.exp (y.t / 2) * u.b
@@ -136,14 +126,6 @@ def rt (y : Z G) (u : Wave) : Wave where
 
 section
 variable (y : Z G)
-
-@[simp] lemma q_rt : (w.rt y).q = w.q * y.s := rfl
-
-@[simp] lemma b_rt : (w.rt y).b = Real.exp (y.t/2) * w.b := rfl
-
-@[simp] lemma left_rt : (w.rt y).left = w.left + y.t := rfl
-
-@[simp] lemma right_rt : (w.rt y).right = w.right + y.t := rfl
 
 @[simp] lemma L_rt : (w.rt y).L = w.L := by simp [L]
 
@@ -189,21 +171,24 @@ lemma induction {motive : Packet → Prop} (p : Packet)
     rw [← Multiset.singleton_add]
     exact add w.packet s (wave w) ih
 
-/-- Additive extension from waves. -/
+/-- Sum a wave observable over a packet. -/
 def fold (f : Wave → M) (p : Packet) : M := (Multiset.map f p).sum
+
+/-- The additive map underlying the packet observables and transformations. -/
+def lift (f : Wave → M) : Packet →+ M :=
+  Multiset.sumAddMonoidHom.comp (Multiset.mapAddMonoidHom f)
 
 section
 variable (f : Wave → M)
 
-@[simp] lemma fold_zero : fold f 0 = 0 := by
-  change (Multiset.map f 0).sum = 0
-  rw [Multiset.map_zero, Multiset.sum_zero]
+@[simp] lemma fold_zero : fold f 0 = 0 := map_zero (lift f)
 
 @[simp] lemma fold_packet (w : Wave) : fold f w.packet = f w := by
   rw [fold, Wave.packet, Multiset.map_singleton, Multiset.sum_singleton]
 
-@[simp] lemma fold_add (p t : Packet) : fold f (p+t) = fold f p + fold f t := by
-  exact (congrArg Multiset.sum (Multiset.map_add f p t)).trans (Multiset.sum_add ..)
+private lemma lift_packet (w : Wave) : lift f w.packet = f w := fold_packet f w
+
+@[simp] lemma fold_add (p t : Packet) : fold f (p+t) = fold f p + fold f t := map_add (lift f) p t
 
 end
 
@@ -222,50 +207,39 @@ instance : StarAddMonoid Packet where
     have ha (p t : Packet) : star (p + t) = star p + star t := fold_add _ _ _
     induction p <;> simp [*]
 
-def q : Packet → ℍ := fold (Wave.q)
+def q : Packet →+ ℍ := lift (Wave.q)
 
-@[simp] lemma q_zero : q 0 = 0 := fold_zero _
+@[simp] lemma q_packet (w : Wave) : w.packet.q = w.q := lift_packet _ _
 
-@[simp] lemma q_packet (w : Wave) : w.packet.q = w.q := fold_packet _ _
+lemma q_add (p t : Packet) : (p+t).q = p.q + t.q := map_add q p t
 
-@[simp] lemma q_add (p t : Packet) : (p+t).q = p.q + t.q :=
-  fold_add _ _ _
+def b : Packet →+ ℝ := lift (Wave.b)
 
-def b : Packet → ℝ := fold (Wave.b)
+@[simp] lemma b_packet (w : Wave) : w.packet.b = w.b := lift_packet _ _
 
-@[simp] lemma b_zero : b 0 = 0 := fold_zero _
+def δ : Packet →+ ℝ := lift (Wave.δ)
 
-@[simp] lemma b_packet (w : Wave) : w.packet.b = w.b := fold_packet _ _
+lemma δ_zero : δ 0 = 0 := map_zero δ
 
-@[simp] lemma b_add (p t : Packet) : (p+t).b = p.b + t.b :=
-  fold_add _ _ _
+@[simp] lemma δ_packet (w : Wave) : w.packet.δ = w.δ := lift_packet _ _
 
-def δ : Packet → ℝ := fold (Wave.δ)
+lemma δ_add (p t : Packet) : (p+t).δ = p.δ + t.δ := map_add δ p t
 
-@[simp] lemma δ_zero : δ 0 = 0 := fold_zero _
+def mass : Packet →+ ℝ := lift (Wave.mass)
 
-@[simp] lemma δ_packet (w : Wave) : w.packet.δ = w.δ := fold_packet _ _
+lemma mass_zero : mass 0 = 0 := map_zero mass
 
-@[simp] lemma δ_add (p t : Packet) : (p+t).δ = p.δ + t.δ :=
-  fold_add _ _ _
+@[simp] lemma mass_packet (w : Wave) : w.packet.mass = w.mass := lift_packet _ _
 
-def mass : Packet → ℝ := fold (Wave.mass)
+lemma mass_add (p t : Packet) : (p+t).mass = p.mass + t.mass := map_add mass p t
 
-@[simp] lemma mass_zero : mass 0 = 0 := fold_zero _
+def comass : Packet →+ ℝ := lift (Wave.comass)
 
-@[simp] lemma mass_packet (w : Wave) : w.packet.mass = w.mass := fold_packet _ _
+lemma comass_zero : comass 0 = 0 := map_zero comass
 
-@[simp] lemma mass_add (p t : Packet) : (p+t).mass = p.mass + t.mass :=
-  fold_add _ _ _
+@[simp] lemma comass_packet (w : Wave) : w.packet.comass = w.comass := lift_packet _ _
 
-def comass : Packet → ℝ := fold (Wave.comass)
-
-@[simp] lemma comass_zero : comass 0 = 0 := fold_zero _
-
-@[simp] lemma comass_packet (w : Wave) : w.packet.comass = w.comass := fold_packet _ _
-
-@[simp] lemma comass_add (p t : Packet) : (p+t).comass = p.comass + t.comass :=
-  fold_add _ _ _
+lemma comass_add (p t : Packet) : (p+t).comass = p.comass + t.comass := map_add comass p t
 
 @[simp] lemma q_star (p : Packet) : (star p).q = star p.q := by
   induction p <;> simp [*]
@@ -287,32 +261,17 @@ lemma comass_nonneg (p : Packet) : 0 ≤ p.comass := fold_nonneg Wave.comass_non
 @[simp] lemma comass_star (p : Packet) : (star p).comass = p.mass := by
   induction p <;> simp [*]
 
-def oppo : Packet → Packet := fold (fun w => (w.oppo).packet)
+def oppo : Packet →+ Packet := lift (fun w => (w.oppo).packet)
 
-@[simp] lemma oppo_zero : oppo 0 = 0 := fold_zero _
+@[simp] lemma oppo_packet (w : Wave) : w.packet.oppo = (w.oppo).packet := lift_packet _ _
 
-@[simp] lemma oppo_packet (w : Wave) : w.packet.oppo = (w.oppo).packet := fold_packet _ _
+def scale (c : ℝ) : Packet →+ Packet := lift (fun w => (w.scale c).packet)
 
-@[simp] lemma oppo_add (p t : Packet) : (p+t).oppo = p.oppo + t.oppo :=
-  fold_add _ _ _
+@[simp] lemma scale_packet (c : ℝ) (w : Wave) : w.packet.scale c = (w.scale c).packet := lift_packet _ _
 
-def scale (c : ℝ) : Packet → Packet := fold (fun w => (w.scale c).packet)
+def rt (y : Z G) : Packet →+ Packet := lift (fun w => (w.rt y).packet)
 
-@[simp] lemma scale_zero (c : ℝ) : scale c 0 = 0 := fold_zero _
-
-@[simp] lemma scale_packet (c : ℝ) (w : Wave) : w.packet.scale c = (w.scale c).packet := fold_packet _ _
-
-@[simp] lemma scale_add (c : ℝ) (p t : Packet) : (p+t).scale c = p.scale c + t.scale c :=
-  fold_add _ _ _
-
-def rt (y : Z G) : Packet → Packet := fold (fun w => (w.rt y).packet)
-
-@[simp] lemma rt_zero (y : Z G) : rt y 0 = 0 := fold_zero _
-
-@[simp] lemma rt_packet (y : Z G) (w : Wave) : w.packet.rt y = (w.rt y).packet := fold_packet _ _
-
-@[simp] lemma rt_add (y : Z G) (p t : Packet) : (p+t).rt y = p.rt y + t.rt y :=
-  fold_add _ _ _
+@[simp] lemma rt_packet (y : Z G) (w : Wave) : w.packet.rt y = (w.rt y).packet := lift_packet _ _
 
 section
 variable (p : Packet)
@@ -331,14 +290,6 @@ variable (p : Packet)
 
 @[simp] lemma comass_oppo : (p.oppo).comass = p.comass := by
   induction p <;> simp [*]
-
-end
-
-section
-variable (p : Packet) (c : ℝ)
-
-@[simp] lemma b_scale : (p.scale c).b = (max 0 c) * p.b := by
-  induction p <;> simp [*, mul_add]
 
 end
 

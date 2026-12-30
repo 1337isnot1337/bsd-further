@@ -115,10 +115,8 @@ include bill in
 lemma sum_pull (m) (cost : Box g B Y → ℝ) :
     (∑ z, ∑ c, cost ((p.plan m).pullNode (z, c)).1) =
     Fintype.card g.S.ty * ∑ b, cost b := by
-  rw [← Fintype.sum_prod_type']
-  have h := Equiv.sum_comp (Equiv.ofBijective _ (bill.valid.bij m)) (fun z => cost z.1)
-  refine h.trans ?_
-  simp [Fintype.sum_prod_type, mul_sum]
+  refine (p.sum_nodes bill.valid m _ (fun b _ => cost b) (fun _ _ => rfl)).trans ?_
+  simp [mul_sum]
 
 end
 

@@ -42,14 +42,8 @@ public theorem tr_id : I.tr LinearMap.id = LinearMap.id := by
 @[expose]
 public def dual (g : I.GLQ) : I.GLQ :=
   LinearEquiv.ofLinearMap (I.tr g.symm.toLinearMap) (I.tr g.toLinearMap)
-    (by
-      rw [← tr_comp, ← tr_id I]
-      congr 1
-      exact LinearMap.ext fun x => g.apply_symm_apply x)
-    (by
-      rw [← tr_comp, ← tr_id I]
-      congr 1
-      exact LinearMap.ext fun x => g.symm_apply_apply x)
+    (by rw [← tr_comp, g.comp_symm, tr_id])
+    (by rw [← tr_comp, g.symm_comp, tr_id])
 
 public theorem toMatrix'_dual [DecidableEq I] (g : I.GLQ)
     : LinearMap.toMatrix' (I.dual g).toLinearMap
@@ -66,10 +60,6 @@ public theorem dual_dual (g : I.GLQ) : I.dual (I.dual g) = g := by
   rw [toMatrix'_dual, symm_dual, toMatrix'_dual, Matrix.transpose_transpose]
   rfl
 
-public theorem dual_refl : I.dual (.refl ..) = .refl .. := by
-  apply LinearEquiv.toLinearMap_injective
-  exact tr_id I
-
 public theorem dual_trans (g h : I.GLQ) : I.dual (g.trans h) = (I.dual g).trans (I.dual h) := by
   apply LinearEquiv.toLinearMap_injective
   exact tr_comp I g.symm.toLinearMap h.symm.toLinearMap
@@ -85,30 +75,8 @@ variable {V : Type 1} [AddCommGroup V] [Module ℚ V]
 local notation "D" => Module.Dual ℚ
 
 open scoped Classical in
-private def along (I : Slots) : (I → D V) ≃ₗ[ℚ] D (I → V) where
-  toFun φ := ∑ i : I, (φ i).comp (LinearMap.proj i)
-  invFun ψ i := ψ.comp (LinearMap.single ℚ (fun _ => V) i)
-  map_add' φ ψ :=
-    LinearMap.ext fun _ => by
-      simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.comp_apply, Pi.add_apply,
-        Finset.sum_add_distrib]
-  map_smul' c φ :=
-    LinearMap.ext fun _ => by
-      simp only [RingHom.id_apply, LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.comp_apply,
-        Pi.smul_apply, Finset.smul_sum]
-  left_inv φ := by
-    ext i x
-    simp only [LinearMap.comp_apply, LinearMap.sum_apply, LinearMap.single_apply,
-      LinearMap.proj_apply]
-    rw [Finset.sum_eq_single i]
-    · rw [Pi.single_eq_same]
-    · intro j _ h; rw [Pi.single_eq_of_ne h, map_zero]
-    · simp
-  right_inv ψ := by
-    refine LinearMap.ext fun x => ?_
-    simp only [LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.single_apply,
-      LinearMap.proj_apply]
-    rw [← map_sum, Finset.univ_sum_single]
+private def along (I : Slots) : (I → D V) ≃ₗ[ℚ] D (I → V) :=
+  LinearMap.lsum ℚ (fun _ : I => V) ℚ
 
 private theorem along_apply (I : Slots) (φ : I → D V) (x : I → V) : along I φ x = ∑ i, φ i (x i) :=
   LinearMap.sum_apply Finset.univ (fun i => (φ i).comp (LinearMap.proj i)) x
@@ -128,33 +96,25 @@ private theorem perp_striped (K I : Slots) (B : K → Submodule ℚ (I → V))
   classical
   ext φ
   rw [mem_perp, mem_striped]
-  have eq (x : (K.prod I) → V)
-      : along (K.prod I) φ x = ∑ k : K, along I (fun i => φ (k,i)) (fun i => x (k,i)) := by
+  let F (k : K) := along I (fun i => φ (k, i))
+  have eq (x : (K.prod I) → V) :
+      along (K.prod I) φ x = along K F (Function.curry x) := by
     rw [along_apply (K.prod I) φ x]
-    simp only [along_apply]
+    simp only [F, along_apply, Function.curry_apply]
     exact Fintype.sum_prod_type (fun i : K × I => φ i (x i))
   constructor
   · intro h k
     rw [mem_perp]
     intro x hx
-    let r : K → I → V := Pi.single k x
-    let y : K × I → V := fun p => r p.1 p.2
-    have hy : y ∈ striped _ B := by
-      rw [mem_striped]
-      intro j
-      change (Pi.single k x : K → I → V) j ∈ B j
-      by_cases hj : j = k
-      · subst j; simpa using hx
-      · rw [Pi.single_eq_of_ne hj]; exact (B j).zero_mem
+    -- Test with a vector supported in the kth stripe.
+    let y := Function.uncurry (Pi.single k x : K → I → V)
+    have hy : y ∈ striped _ B := fun j =>
+      (Submodule.le_comap_single_pi B (I := Set.univ) (i := k) hx) j (Set.mem_univ j)
     have ht := h y hy
     rw [eq] at ht
-    change ∑ j, along I (fun i => φ (j,i)) ((Pi.single k x : K → I → V) j) = 0 at ht
-    rw [Finset.sum_eq_single k] at ht
-    · rwa [Pi.single_eq_same] at ht
-    · intro j _ hj; rw [Pi.single_eq_of_ne hj, map_zero]
-    · simp
+    exact (LinearMap.lsum_piSingle ℚ (fun _ : K => I → V) ℚ F k x).symm.trans ht
   · intro h x hx
-    rw [eq]
+    rw [eq, along_apply]
     exact Finset.sum_eq_zero fun j _ => (mem_perp ..).mp (h j) _ ((mem_striped ..).mp hx j)
 
 private theorem perp_map

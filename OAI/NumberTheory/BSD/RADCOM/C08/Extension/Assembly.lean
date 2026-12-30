@@ -15,13 +15,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag Filter
 universe u
 
-variable [Pen.Laws]
-
 section
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
 variable {W D : Coh} [W.Here] [D.Here] [D.Linear KB]
 variable {S : GoodSet} {G : QGroup} {T : Tower} [T.Laws]
-variable {L : Joint U W D} [Shifted L]
+variable {L : Joint U W D}
 variable {i : W.Map D} {Φ : CoreAction W G} [Φ.Optimal]
 variable {old : PhaseRF W S G → Prop} {new : PhaseRF D S G → Prop}
 
@@ -102,7 +100,6 @@ public theorem extension_of_joint [PadTheory.{u}] [AbilityTheory.{u}]
     {S : GoodSet} {G : QGroup} (R : Rotation (W.evalBase S) G) [R.rotor.action.Optimal]
     (pad : R.rotor.action.PadSupply) (T : Tower) [T.Laws] :
     Extension T L i.toMap R.rotor.action (·.Ready R) (·.Ready (R.push i.toStrong)) := by
-  let : Shifted L := ⟨(L.place none).toLines⟩
   intro x K h
   exact extension (T := T) pad (AbilityTheory.ability L i R) h
 

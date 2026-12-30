@@ -115,13 +115,9 @@ theorem push_tmul [Finite X] [Finite Y] (f : X → X') (g : Y → Y') (T : X →
   let := Fintype.ofFinite X
   let := Fintype.ofFinite Y
   ext ⟨x, y⟩
-  rw [push_apply, tmul_apply, push_apply, push_apply, Fintype.sum_prod_type, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro x' _
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro y' _
-  by_cases hx : f x' = x <;> by_cases hy : g y' = y <;> simp [hx, hy]
+  -- Membership in the product fiber is the conjunction of the two fiber conditions.
+  rw [push_apply, tmul_apply, push_apply, push_apply, Fintype.sum_prod_type, Fintype.sum_mul_sum]
+  simp only [Prod.map, Prod.mk.injEq, tmul_apply, ite_zero_mul_ite_zero]
 
 theorem push_tpi
     {I : Type} [Fintype I]
@@ -133,13 +129,8 @@ theorem push_tpi
   funext y
   simp only [push_apply, tpi_apply]
   rw [Fintype.prod_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  by_cases h : ∀ i, f i (x i) = y i
-  · simp [h]
-  · rw [ite_eq_right (fun e => h (congrFun e))]
-    obtain ⟨i, hi⟩ := not_forall.mp h
-    exact (Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)).symm
+  -- A tuple lies in the fiber exactly when each coordinate does.
+  simp only [Fintype.prod_ite_zero, funext_iff]
 
 end
 

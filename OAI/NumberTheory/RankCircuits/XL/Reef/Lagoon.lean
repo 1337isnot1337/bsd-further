@@ -108,33 +108,12 @@ lemma quadratic (hx : v.Bdd x) (hy : v.Bdd y) (h : u^2 + x*u = y) : v.Bdd u := b
   have H := v.transfer e (v.one.add (hx.mul_small hi)) ((hy.mul_small hi).small_mul hi.bdd)
   simp at H
 
-/-- Discharge ring-operation reduction (`Res`) goals. -/
-scoped macro "lagoon_res" : tactic =>
-  `(tactic| focus with_reducible_and_instances (repeat' first
-    | assumption
-    | apply Res.mul
-    | apply Res.add
-    | apply Res.pow
-    | apply Res.sub
-    | apply Res.neg
-    | apply zero
-    | apply one
-    | apply natCast
-    | apply ofNat))
-
-/-- Discharge ring-operation boundedness goals. -/
-scoped macro "lagoon_bdd" : tactic =>
-  `(tactic| focus with_reducible_and_instances (repeat' first
-    | assumption
-    | apply Bdd.mul
-    | apply Bdd.add
-    | apply Bdd.pow
-    | apply Bdd.sub
-    | apply Bdd.neg
-    | apply bdd_zero
-    | apply bdd_one
-    | apply bdd_natCast
-    | apply bdd_ofNat))
+lemma small_quadratic (hx : v.Res x 0) (hy : v.Res y 0) (h : u ^ 2 + x * u = y) :
+    v.Res u 0 := by
+  obtain ⟨a, ha⟩ := v.quadratic hx.bdd hy.bdd h
+  have hzero : a = 0 := by
+    simpa using v.transfer h ((ha.pow 2).add (hx.mul ha)) hy
+  exact hzero ▸ ha
 
 open WeierstrassCurve
 variable {E : WeierstrassCurve F} {D : WeierstrassCurve k}
@@ -158,17 +137,27 @@ lemma of_map {R : Type*} [CommRing R] (A : WeierstrassCurve R)
 lemma equation (c : v.Coast E D) (he : E.toAffine.Equation x y)
     (hx : v.Res x a) (hy : v.Res y b) : D.toAffine.Equation a b := by
   cases c
-  exact (Affine.equation_iff ..).mpr (v.transfer ((Affine.equation_iff ..).mp he)
-    (by lagoon_res) (by lagoon_res))
+  apply (Affine.equation_iff ..).mpr
+  apply v.transfer ((Affine.equation_iff ..).mp he)
+  all_goals apply_rules [Res.add, Res.mul, Res.pow]
 
 lemma disc (c : v.Coast E D) : v.Res E.Δ D.Δ := by
-  cases c
-  have h₂ : v.Res E.b₂ D.b₂ := by unfold b₂; lagoon_res
-  have h₄ : v.Res E.b₄ D.b₄ := by unfold b₄; lagoon_res
-  have h₆ : v.Res E.b₆ D.b₆ := by unfold b₆; lagoon_res
-  have h₈ : v.Res E.b₈ D.b₈ := by unfold b₈; lagoon_res
-  unfold Δ
-  lagoon_res
+  -- The coefficient pairs lie in the graph of reduction, a subring of F × k.
+  -- Project its discriminant to the two fields.
+  let R : Subring (F × k) :=
+    { carrier := {z | v.Res z.1 z.2}
+      zero_mem' := v.zero
+      one_mem' := v.one
+      add_mem' := fun hx hy => Res.add hx hy
+      neg_mem' := fun hx => Res.neg hx
+      mul_mem' := fun hx hy => Res.mul hx hy }
+  let pair {x : F} {a : k} (h : v.Res x a) : R := ⟨(x, a), h⟩
+  let A : WeierstrassCurve R := ⟨pair c.a₁, pair c.a₂, pair c.a₃, pair c.a₄, pair c.a₆⟩
+  let f := (RingHom.fst F k).comp R.subtype
+  let g := (RingHom.snd F k).comp R.subtype
+  change v.Res (A.map f).Δ (A.map g).Δ
+  rw [map_Δ, map_Δ]
+  exact A.Δ.property
 
 lemma elliptic (c : v.Coast E D) [D.IsElliptic] : E.IsElliptic :=
   ⟨isUnit_iff_ne_zero.mpr (c.disc.ne D.isUnit_Δ.ne_zero)⟩

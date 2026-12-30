@@ -22,20 +22,17 @@ omit [FlagTheory.{u}] in
 lemma exp_second {B : Type*} {u : Filter B} {s : B → ℝ}
     (hs : Tendsto s u (𝓝 0)) (hp : ∀ b, 0 < s b) (x : ℝ) :
     Tendsto (fun b => (exp (s b*x) - 1 - s b*x) / s b^2) u (𝓝 (x^2/2)) := by
-  have h := (hs.mul_const x).abs
-  rw [zero_mul, abs_zero] at h
-  have g := hs.mul_const (|x|^3*(4/(6*3)))
-  rw [zero_mul] at g
-  refine tendsto_iff_dist_tendsto_zero.mpr
-    (squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ g)
-  filter_upwards [h.eventually (ge_mem_nhds zero_lt_one)] with b hb
-  have a := hp b
-  have e := exp_bound hb (by decide : 0 < 3)
-  norm_num [Finset.sum_range_succ, Nat.factorial, abs_mul, abs_of_pos a] at e
-  rw [Real.dist_eq, div_sub' (by positivity), abs_div,
-    abs_of_pos (sq_pos_of_pos a), div_le_iff₀ (by positivity)]
-  ring_nf at e ⊢
-  exact e
+  -- The quadratic Taylor remainder at x * s is o(s²) for each fixed x.
+  have hx := hs.const_mul x
+  rw [mul_zero] at hx
+  have rem := (Real.exp_sub_sum_range_succ_isLittleO_pow 2).comp_tendsto hx
+  have scale := ((Asymptotics.isBigO_refl s u).const_mul_left x).pow 2
+  rw [← tendsto_sub_nhds_zero_iff]
+  refine (rem.trans_isBigO scale).tendsto_div_nhds_zero.congr fun b => ?_
+  have := hp b
+  norm_num [Function.comp_def, Finset.sum_range_succ, Nat.factorial, mul_comm x (s b)]
+  field_simp
+  ring
 
 namespace Bin
 variable (b : Bin D)

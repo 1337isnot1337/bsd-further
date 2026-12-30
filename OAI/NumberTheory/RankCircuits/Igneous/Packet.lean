@@ -235,22 +235,7 @@ variable {E}
 
 @[internal] def cellShift (ρ : Registry E) : HPerm (Cell E) := ★(Rack.cellShift ρ)
 
-@[internal] def hearPod (p : HPerm (Packet E)) : HPerm (Pod E) := ★(Rack.hearPod p)
-
 @[internal] def observe (a : Cell E) : Pod E := ★(Rack.observe a)
-
-@[internal] def packCell (ρ : Registry E) (ω : Pod E) : Cell E :=
-  ★(Rack.packCell ρ ω)
-
-@[simp] theorem fst_packCell (ρ : Registry E) (ω : Pod E) :
-    ifst (packCell ρ ω) = ρ := by standardize; rfl
-
-@[simp] theorem observe_packCell (ρ : Registry E) (ω : Pod E) :
-    observe (packCell ρ ω) = ω := by standardize; exact Rack.observe_packCell ..
-
-@[simp] theorem packCell_observe (a : Cell E) :
-    packCell (ifst a) (observe a) = a := by
-  standardize; exact Rack.packCell_observe ..
 
 -- In scope here for Cell and other products.
 universe u v

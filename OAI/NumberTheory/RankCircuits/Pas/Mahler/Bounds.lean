@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Matrix
 public import Mathlib.NumberTheory.Chebyshev
@@ -45,18 +46,13 @@ open Real
 
 lemma choose_exp_aux (n j : ℕ) (s : ℝ) :
     (n.choose j : ℝ) ≤ exp (n * exp (-s) + j*s) := by
-  by_cases hj : j ≤ n
-  · rw [exp_add, ← div_le_iff₀ (exp_pos _), div_eq_mul_inv, ← exp_neg, ← mul_neg,
-      exp_nat_mul, exp_nat_mul, mul_comm]
-    calc
-      _ ≤ (exp (-s) + 1)^n := by
-        rw [add_pow]
-        simp only [one_pow, mul_one]
-        exact Finset.single_le_sum (f := fun i => exp (-s)^i * n.choose i)
-          (fun _ _ => by positivity) (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))
-      _ ≤ _ := pow_le_pow_left₀ (by positivity) (add_one_le_exp _) _
-  rw [Nat.choose_eq_zero_of_lt (by omega)]
-  simp [exp_nonneg]
+  rw [exp_add, ← div_le_iff₀ (exp_pos _), div_eq_mul_inv, ← exp_neg, ← mul_neg, exp_nat_mul]
+  calc
+    _ ≤ (n * exp (-s)) ^ j / j.factorial := by
+      rw [mul_pow, mul_div_right_comm]
+      gcongr
+      exact Nat.choose_le_pow_div j n
+    _ ≤ _ := pow_div_factorial_le_exp (x := n * exp (-s)) (by positivity) j
 
 variable {s : ℝ}
 
@@ -79,11 +75,6 @@ lemma abs_bin_le (hs : 0 ≤ s) {x : ℤ} (hx : |(x : ℝ)| ≤ m * exp s)
   · rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _)]
     exact hn'
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hj) hs
-
-lemma abs_binM_le (hs : 0 ≤ s) {ι : Type*} (z : ι → ℤ) (i : ι)
-    (hx : |(z i : ℝ)| ≤ m * exp s) (j : Fin m) :
-    |(binM m z i j : ℝ)| ≤ exp (m*(2+s)) :=
-  abs_bin_le hs hx j.isLt.le
 
 lemma abs_diffM_le (i j : Fin m) :
     |(diffM m i j : ℝ)| ≤ exp m := by

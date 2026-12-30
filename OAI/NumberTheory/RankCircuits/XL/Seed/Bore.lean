@@ -5,6 +5,7 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Dab
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Tuned
 
 import OAI.NumberTheory.RankCircuits.XL.North.Current
+import OAI.NumberTheory.RankCircuits.XL.Seed.Glassy
 import Mathlib.Data.ZMod.QuotientGroup
 
 @[expose] public section
@@ -21,36 +22,9 @@ variable {K : Type} [Field K] [NumberField K] (p : Nat.Primes)
 
 private lemma period (killed : ∀ g ∈ wild p, ∀ a : Emb K, loc p g • a = a)
     (a : Emb K) (n : ℕ) : loc p (tau p)^n • a = a ↔ (post p a).e ∣ n := by
-  let f := MulAction.toPermHom GQ (Emb K)
-  let j := f.comp (loc p)
-  let H := (Subgroup.zpowers (j (tau p))).comap j
-  have contained : inertia p ≤ H := by
-    apply inertia_generates
-    · apply isClosed_iff_frequently.mpr
-      intro x hx
-      obtain ⟨y,hy,e⟩ := (hx.and_eventually (eventually_all.mpr fun a : Emb K ↦
-        (continuous_loc p).continuousAt.eventually (a.eventually_smul (loc p x)))).exists
-      change j x ∈ Subgroup.zpowers (j (tau p))
-      rw [show j x = j y from Equiv.ext fun a ↦ (e a).symm]
-      exact hy
-    · intro x hx
-      change j x ∈ Subgroup.zpowers (j (tau p))
-      rw [show j x = 1 from Equiv.ext (killed x hx)]
-      exact one_mem _
-    · exact Subgroup.mem_zpowers _
-  have eq : MulAction.orbit (Subgroup.zpowers (loc p (tau p))) a =
-      {b | ∃ g ∈ inertia p, loc p g • a = b} := by
-    ext b : 1
-    constructor
-    · rintro ⟨⟨g,z,rfl⟩,rfl⟩
-      exact ⟨_, (inertia p).zpow_mem (tau_mem p) z, by rw [map_zpow]; rfl⟩
-    · rintro ⟨g,m,rfl⟩
-      obtain ⟨z,e⟩ : j g ∈ Subgroup.zpowers (f (loc p (tau p))) := contained m
-      beta_reduce at e
-      rw [← map_zpow] at e
-      exact ⟨⟨_,z,rfl⟩,congrArg (fun u ↦ u a) e⟩
-  rw [MulAction.pow_smul_eq_iff_minimalPeriod_dvd,MulAction.minimalPeriod_eq_card,
-    ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, eq,(post_spec p).inertia_count]
+  rw [MulAction.pow_smul_eq_iff_minimalPeriod_dvd, MulAction.minimalPeriod_eq_card,
+    ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq,
+    generated_orbit (tau_mem p) (inertia_generates p) killed, (post_spec p).inertia_count]
 
 lemma sum_post (f : V K → ℂ) :
     ∑ a, f (post p a) = ∑ v ∈ above K p, (v.e*v.f : ℂ) * f v := by

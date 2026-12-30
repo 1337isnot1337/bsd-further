@@ -270,11 +270,6 @@ def reading : V.Reading (Mold.Good ⊤) (fun A => A.Global ⊤) where
     refine a.map_eq (x := a.obj X) (by simp [a.mul, a.one]) rfl (.id _) ?_
     filter_upwards [a.compat hx] with i h
     rw [(R i).map_lunit h.1, h.2]
-  map_runit {X} hx := by
-    rw [BLink.eta_tgt]
-    refine a.map_eq (x := a.obj X) (by simp [a.mul, a.one]) rfl (.id _) ?_
-    filter_upwards [a.compat hx] with i h
-    rw [(R i).map_runit h.1, h.2]
   map_assoc {X Y Z} hx hy hz := by
     simp only [BLink.eta_tgt]
     let x := a.obj X * a.obj Y * a.obj Z

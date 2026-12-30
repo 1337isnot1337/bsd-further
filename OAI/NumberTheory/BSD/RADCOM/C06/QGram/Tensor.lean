@@ -116,8 +116,6 @@ namespace Test
 variable (h : Test J)
 include h
 
-lemma tensorial : Tensorial J ∅ J := h.toTensorial
-
 lemma zero (e : Edge) : J {e} 0 = 0 := by simpa using h.diag e 0 0
 
 lemma diagId (e : Edge) (r : ℝ) : J {e} (r • HMat.diagId e.supp) = 2 * r := by

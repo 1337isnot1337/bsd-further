@@ -48,27 +48,25 @@ private lemma slicer {ι : Type} [Fintype ι] [DecidableEq ι]
   have hq : IsUnit Q := s.prod_isUnit hok
 
   change (rs Q tj).map _ ≤ rs Q ts ∧ (rs Q tj).map _ ≤ rs Q th
-  rw [rs_map, rs_map]
   by_cases hu : u ≤ R.B.h
-  · have hiA : rs A univ ≤ rs Q ts := by
-      refine (rs_le_rs hq).mpr ?_
-      intro x _ y hy
-      have hs : s.count i R.d ≤ (y.2 i).val :=
-        not_lt.mp fun lt => hy (R.hit_inside hu ((s.pos_le_iff i hi _ _).mpr lt))
-      unfold A Q
-      rw [s.inv_prod hok, Slot.blade, ← s.prod_mul]
-      by_contra hne
-      apply (Slot.prod_entry_ne hne).2 i
-      rw [Function.update_self]
-      exact h.right (hok i) hs _
+  · -- Inside the box the whole image of A lies in the cone prefix.
     constructor
-    · refine le_trans (rs_le.mpr ?_) hiA
-      intro x _
-      change Q x ᵥ* A ∈ _
-      rw [Matrix.vecMul_eq_sum]
-      exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (mem_rs _ (mem_univ i))
-    · rw [show th = univ by ext; simp [th,hu], rs_top hq]
+    · refine LinearMap.map_le_range.trans ?_
+      rw [range_vecMulLinear, ← rs_univ]
+      apply Slot.row_le (A := Function.update (fun _ => 1) i L)
+        (U := univ) (V := {y | R.hit u (y i)}) hok
+      intro x y _ factors
+      apply R.hit_inside hu
+      apply (s.pos_le_iff i hi _ _).mpr
+      by_contra hge
+      apply factors i
+      rw [Function.update_self]
+      exact h.right (hok i) (not_lt.mp hge) _
+    · have full : th = univ := eq_univ_of_forall fun _ => hu
+      rw [full, rs_top hq]
       exact le_top
+  -- Above the box A acts by z on every selected row.
+  rw [rs_map, rs_map]
   have hit : tj ⊆ ts := fun _ (hx : _ ∨ _) => hx.resolve_right hu
   have he (x : s.idx) (hx : x ∈ tj) : (Q * A) x = z • Q x := by
     have hj := (s.pos_le_iff i hi _ _).mp (R.hit_outside (le_of_not_ge hu) (hit hx))
@@ -170,7 +168,7 @@ private lemma unify {M : WeightPlan} (d : Dim M) (m) [DecidableEq (d.idx m)] :
     IMat.one d m = 1 := by
   unfold IMat.one; congr!
 
-lemma fork [GeometryAPI] (R : Rig a) (P : Label E k) :
+lemma fork (R : Rig a) (P : Label E k) :
     ∃ s ≥ 0, ∀ {w : ℝ} (G : Stage C D a c w) (_ : R.outer.mass ≤ w) (q),
       ∀ᶠ n in G.U, (G.T n).Fork q s
         (G.cut w (R.sail P) n) (G.cut w (bare R.B) n) (G.cut (w+s) (R.joint P) n) := by

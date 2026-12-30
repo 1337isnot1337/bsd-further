@@ -18,7 +18,7 @@ variable {L : Label X.End α} {D : Deg C.Cut ℝ} {s : α → ℝ}
 
 /-- Any regular cut inside the union of two disjoint events splits
 into two regular cuts in the pieces. Ranks add, summed degree dominates. -/
-private lemma split (h : L.Scored D s) (hd : D.Law)
+public lemma split (h : L.Scored D s) (hd : D.Law)
     {E F U} (he : MeasurableSet E) (hf : MeasurableSet F) (dis : Disjoint E F)
     (hu : D.Reg U) (hle : U ≤ L.cut (E ∪ F)) (t) :
     D.Reg (U ⊓ L.cut E) ∧ D.Reg ((U ⊔ L.cut E) ⊓ L.cut F) ∧

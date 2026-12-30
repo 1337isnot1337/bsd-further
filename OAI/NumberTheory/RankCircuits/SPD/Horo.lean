@@ -13,23 +13,26 @@ open Matrix
 variable {n : Type*} [Fintype n] [DecidableEq n]
 open Real (exp)
 
+private theorem le_of_affine_bound {a b : ℝ} (K : ℝ)
+    (h : ∀ t ∈ Set.Ioc (0 : ℝ) 1, a ≤ (1 - t) * b + t * K) : a ≤ b := by
+  have cont : Continuous fun t : ℝ => (1 - t) * b + t * K := by fun_prop
+  suffices a ≤ (1 - 0) * b + 0 * K by simpa
+  apply ge_of_tendsto (cont.continuousWithinAt (x := 0) (s := Set.Ioi 0))
+  filter_upwards [Ioc_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht using h t ht
+
 /-- A convex function doesn't increase along a ray where it's bounded above. -/
 theorem ray_le
     {f : ℝ → ℝ} (hc : ∀ s, 0 ≤ s → ∀ t ∈ Set.Icc (0 : ℝ) 1, f (t * s) ≤ (1 - t) * f 0 + t * f s)
     (K : ℝ) (hb : ∀ s, 0 ≤ s → f s ≤ K)
     {r : ℝ} (hr : 0 ≤ r)
     : f r ≤ f 0 := by
-  by_contra! bad
-  have hK := hb r hr
-  let t := (f r - f 0) / (K - f 0 + 1)
-  have p : 0 < K - f 0 + 1 := by linarith
-  have t0 : 0 < t := div_pos (sub_pos.mpr bad) p
-  have t1 : t ≤ 1 := (div_le_one p).mpr (by linarith)
-  have s0 := div_nonneg hr t0.le
-  have h := hc _ s0 t ⟨t0.le, t1⟩
-  rw [mul_div_cancel₀ _ t0.ne'] at h
-  have e : t * (K - f 0 + 1) = f r - f 0 := div_mul_cancel₀ _ p.ne'
-  linarith only [e, t0, h, mul_le_mul_of_nonneg_left (hb _ s0) t0.le]
+  -- Write r as the point at fraction t of the way from 0 to r / t.
+  apply le_of_affine_bound K
+  rintro t ⟨ht, ht₁⟩
+  have hs := div_nonneg hr ht.le
+  have bound := hc _ hs t ⟨ht.le, ht₁⟩
+  rw [mul_div_cancel₀ _ ht.ne'] at bound
+  exact bound.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hb _ hs) ht.le))
 
 omit [DecidableEq n] in
 theorem exists_expand {p q : SPD n} {x : n → ℝ} (hx : x ≠ 0) (h : q.eval x < p.eval x)
@@ -98,10 +101,9 @@ theorem horo_le
     have m := chord_mono le (show 1 - s ≤ 1 by linarith)
     rw [chord_one] at m
     exact m x
-  have cont : Continuous fun t : ℝ => (1 - t) * f p + t * f (p.scale 1) := by fun_prop
-  suffices f q ≤ (1 - 0) * f p + 0 * f (p.scale 1) by simpa
-  apply ge_of_tendsto (cont.continuousWithinAt (x := 0) (s := Set.Ioi 0))
-  filter_upwards [Ioc_mem_nhdsGT (show (0:ℝ) < 1 by norm_num)] with t ht
+  -- Scaling p by any positive t gives the strict inequality needed for expansion.
+  apply le_of_affine_bound (f (p.scale 1))
+  intro t ht
   have bound := hc (p.scale 0) (p.scale 1) t ⟨ht.1.le, ht.2⟩
   rw [chord_scale, chord_self, mul_zero, mul_one, zero_add, scale_zero] at bound
   refine le_trans ?_ bound

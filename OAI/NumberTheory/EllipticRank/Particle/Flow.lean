@@ -50,34 +50,49 @@ def float (D : ℕ → g.Plan) : ℕ → g.I → FMeasure g.C
   | 0 => fun _ => g.seed.toFMeasure
   | t + 1 => fun i => g.rise (g.x t) (D t) i (float D t i)
 
-theorem card_rise x D i μ : (g.rise x D i μ).supp.card ≤ μ.supp.card + D.supp.card * g.R := by
-  have h : ∀ c ∈ (g.rise x D i μ).supp, c ∈ μ.supp ∪ (g.arrivals D i).supp := by
-    refine on_supp _ fun f hf => ?_
-    rw [eval_rise]
-    exact add_eq_zero_iff_eq_neg.mpr (by
-      rw [show (g.arrivals D i).eval f = 0 from
-          ((g.arrivals D i).congr (fun _ h => hf _ (mem_union_right _ h))).trans
-            (FMeasure.eval_zero _),
-        neg_zero]
-      refine (μ.congr ?_).trans μ.eval_zero
-      intro c hc
-      rw [hf c (mem_union_left _ hc), mul_zero])
-  exact (card_le_card (fun c => h c)).trans
-    ((card_union_le ..).trans (Nat.add_le_add_left (card_bind (fun a => g.sparse a i)) _))
+/-- For any test on colors, spending minus arrivals telescopes to the drop in stock.
+Only the measures before time `t` need to agree with the flow. -/
+theorem balance (D : ℕ → g.Plan) (t : ℕ) (i : g.I) (f : g.C → ℝ)
+    (y : ℕ → FMeasure g.C) (h : ∀ s, s < t → y s = g.float D s i) :
+    (∑ s ∈ range t, (y s).eval (fun c => g.q s i c * f c)) -
+      ∑ s ∈ range t, (g.arrivals (D s) i).eval f =
+        g.seed.eval f - (g.float D t i).eval f := by
+  let stock s := (g.float D s i).eval f
+  refine Eq.trans ?_ (sum_range_sub' stock t)
+  rw [← sum_sub_distrib]
+  refine sum_congr rfl fun s hs => ?_
+  rw [h s (mem_range.mp hs)]
+  unfold stock
+  rw [float, eval_rise]
+  simp only [sub_mul, one_mul, FMeasure.eval_sub, q]
+  ring
 
 theorem card_float
     (D : ℕ → g.Plan) (d : ℕ) (h : ∀ t, t < g.R → (D t).supp.card ≤ d) (t) (ht : t ≤ g.R) (i)
     : (g.float D t i).supp.card ≤ 1 + t * (d * g.R) := by
   induction t with
   | zero =>
-    have : g.seed.supp = {Classical.ofNonempty} := by
-      ext; simp [FMeasure.mem_supp_iff, seed, FProb.dirac, FMeasure.weight]
-    rw [float, this]
-    simp
+    have sub : ∀ c ∈ (g.float D 0 i).supp, c ∈ ({Classical.ofNonempty} : Finset g.C) :=
+      on_supp _ fun _ hf => hf _ (mem_singleton_self _)
+    simpa using card_le_card (fun c => sub c)
   | succ t ih =>
-    rw [float, Nat.succ_mul, ← add_assoc]
-
-    exact (g.card_rise ..).trans (Nat.add_le_add (ih (by omega)) (Nat.mul_le_mul_right _ (h t ht)))
+    -- A surviving color was already present. Only arrivals can enlarge the support.
+    have sub : ∀ c ∈ (g.float D (t + 1) i).supp, c ∈
+        (g.float D t i).supp ∪ (g.arrivals (D t) i).supp := by
+      refine on_supp _ fun f hf => ?_
+      rw [float, eval_rise, ← zero_add (0 : ℝ)]
+      refine congrArg₂ (· + ·) ?_ ?_
+      · rw [← (g.float D t i).eval_zero]
+        refine (g.float D t i).congr fun c hc => ?_
+        rw [hf c (mem_union_left _ hc), mul_zero]
+      · rw [← (g.arrivals (D t) i).eval_zero]
+        exact (g.arrivals (D t) i).congr fun c hc => hf c (mem_union_right _ hc)
+    have incoming : (g.arrivals (D t) i).supp.card ≤ d * g.R :=
+      (card_bind (μ := (D t).toFMeasure) (fun a _ => g.sparse a i)).trans
+        (Nat.mul_le_mul_right _ (h t ht))
+    rw [Nat.succ_mul, ← add_assoc]
+    exact (card_le_card (fun c => sub c)).trans ((card_union_le ..).trans
+      (Nat.add_le_add (ih (Nat.le_of_succ_le ht)) incoming))
 
 /-- Time-wise tests on presentations to ensure a given inventory integral. -/
 theorem due (t : ℕ) (i) (f : g.C → ℝ)

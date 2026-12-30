@@ -23,17 +23,10 @@ include hf hon hd
 
 private lemma map_ker_step' (hu : u ∈ F.dom) {s t : T.A} (hs : s ∈ T.H d) (ht : t ∈ T.H d) :
     (F.map u (u+d) t).map (F.map u (u+d) s).ker ≤ (F.map (u+d) (u+d+d) s).ker := by
-  rw [Arr.map_le_iff]
-  intro x hx
   have hv := hf.add_step hu hon hd
-  have hw := hf.add_step hv hon hd
-  rw [Arr.mem_ker, src_map]
-  refine ⟨(F.map_on ..).apply_mem _, ?_⟩
-  have s' (w) : s ∈ T.H (w+d-w) := by simpa
-  have t' (w) : t ∈ T.H (w+d-w) := by simpa
-  rw [hf.map_comp_apply hu hv hw (t' _) (s' _), mul_comm,
-    ← hf.map_comp_apply hu hv hw (s' _) (t' _),
-    (Arr.mem_ker.mp hx).2, map_zero]
+  have square := hf.map_square hu hv hv (hf.add_step hv hon hd)
+    (s := t) (t := s) (by simpa using ht) (by simpa using hs) (by simp)
+  exact Arr.map_ker_le_of_square (by simp) square
 
 lemma disjoint_ker (hu : u ∈ F.dom) {s : T.A} {t : ι → T.A}
     {I : Finset ι} (hp : ∀ i ∈ I, T.Pencil d s (t i)) :

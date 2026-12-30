@@ -102,36 +102,43 @@ lemma strip (p : Pack) {w : ℕ} (hp : p.Homog 2 w)
     {x : ZSer} {f : ℍ → ℂ} (hf : Shows 1 (castS x) f)
     (eq : p.eval x = 0) {r : ℕ} (fixI : ∀ q ∈ p.s, q.i = r) :
     FiniteOrbit f := by
-  let a (q : Quad) := castS ((p.c q:ZSer) * (tower^q.j * disc^q.k))
-  have split (q : Quad) (hq : q ∈ p.s) (y : ZSer) :
-      castS anomaly ^ r * (a q * castS y ^ q.l) = castS (p.term y q) := by
-    simp [a,Pack.term,Quad.term,fixI q hq]
+  let b (q : Quad) := (p.c q : ZSer) * (tower ^ q.j * disc ^ q.k)
+  let a (q : Quad) := castS (b q)
+  have split (q : Quad) (hq : q ∈ p.s) :
+      castS anomaly ^ r * (a q * castS x ^ q.l) = castS (p.term x q) := by
+    simp [a, b, Pack.term, Quad.term, fixI q hq]
     ring
-  obtain ⟨z,hz⟩ := p.ne
+  obtain ⟨z, hz, least⟩ := Finset.exists_min_image p.s Quad.k p.ne
   refine finite p.s Quad.l (fun q => 12*q.j + 12*q.k) a ?_ z.l ?_ (w - 2*r) ?_ hf ?_
   · intro q
-    unfold a
+    unfold a b
     rw [map_mul,map_mul,map_pow,map_pow,map_intCast, ← zsmul_eq_mul]
     exact (hol 1 _).toAddSubgroup.zsmul_mem
       (hol_mul (hol_pow (tower_hol 1) _) (hol_pow (disc_hol 1) _)) _
-  · intro e
-    let t := p.restrict (p.s.filter (fun q => q.l = z.l)) (Finset.filter_subset ..)
-      ⟨z,Finset.mem_filter.mpr ⟨hz,rfl⟩⟩
-    have sub : t.s ⊆ p.s := Finset.filter_subset ..
-    have tw : t.Homog 2 w := fun q h => hp q (sub h)
-    apply Pack.fixed_eval_one_ne tw (d := z.l) (fun q h => (Finset.mem_filter.mp h).2)
-    apply castS_injective
-    change ∑ q ∈ t.s, a q = 0 at e
-    refine Eq.trans ?_ (show castS anomaly ^ r * ∑ q ∈ t.s, a q = castS 0 by rw [e]; simp)
-    rw [Pack.eval,map_sum,Finset.mul_sum]
-    exact Finset.sum_congr rfl (fun q h => by simpa using! (split q (sub h) 1).symm)
+  · -- At fixed i and l, the weight determines j from k. Only z contributes at order z.k.
+    have ord (q : Quad) (hq : q ∈ p.s) : order (b q) = ↑q.k := by
+      have c : order (p.c q : ZSer) = ↑(0 : ℕ) :=
+        order_eq_nat.mpr (by simp [p.nz q hq])
+      simp [b, order_mul, order_pow, c, order_tower, order_disc]
+    unfold a
+    rw [← map_sum, map_ne_zero_iff _ castS_injective, ← order_finite_iff_ne_zero]
+    have mem : z ∈ p.s.filter (fun q => q.l = z.l) := Finset.mem_filter.mpr ⟨hz, rfl⟩
+    refine (Pack.order_sum_lowest mem b (ord z hz) ?_).trans_lt (WithTop.coe_lt_top _)
+    intro q hq ne
+    obtain ⟨hq, hl⟩ := Finset.mem_filter.mp hq
+    rw [ord q hq, ENat.natCast_lt_natCast]
+    refine (least q hq).lt_of_ne fun hk => ne ?_
+    have weight := (hp q hq).trans (hp z hz).symm
+    unfold Quad.wt Quad.base at weight
+    rw [fixI q hq, fixI z hz, hl] at weight
+    exact Quad.ext ((fixI q hq).trans (fixI z hz).symm) (by omega) hk.symm hl
   · intro q h
     have := hp q h
     rw [Quad.wt,Quad.base,fixI q h] at this
     omega
   · apply mul_left_cancel₀ (pow_ne_zero r ((map_ne_zero_iff _ castS_injective).mpr anomaly_ne))
     rw [Finset.mul_sum,mul_zero, ← map_zero castS, ← eq, Pack.eval, map_sum]
-    exact Finset.sum_congr rfl fun q h => split q h x
+    exact Finset.sum_congr rfl split
 
 end Roots
 
@@ -142,7 +149,7 @@ theorem finite_orbit
   obtain ⟨_, g⟩ := h.grows
   obtain ⟨f, hf, m⟩ := g.moderate
   obtain ⟨_, t, w, i⟩ := relation hv hp h ha
-  obtain ⟨_, e⟩ := Vertical.removal h w i
+  obtain ⟨_, e⟩ := Vertical.removal h i
   exact ⟨f, by rwa [← castS_mk], m, Roots.strip t w hf i.1 e⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Quasi

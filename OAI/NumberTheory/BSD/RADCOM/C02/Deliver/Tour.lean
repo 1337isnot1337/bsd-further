@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Form
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Theory
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic
 import OAI.NumberTheory.BSD.RADCOM.C02.BoxSquare
 import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Light

@@ -189,11 +189,10 @@ lemma Wide.loss_pos (h : Wide p w c H) : 0 < loss p w c :=
 
 /-- `d * A * c ≤ d ^ 2 * A * c`, since `d ≥ 1`. -/
 lemma Wide.dAc_le (h : Wide p w c H) : (p.d : ℝ) * A p * c ≤ (p.d : ℝ) ^ 2 * A p * c := by
-  have hAc : 0 ≤ (p.d : ℝ) * A p * c :=
-    (mul_pos (mul_pos (Nat.cast_pos.mpr p.d_pos) (A_pos p)) h.weight).le
-  calc (p.d : ℝ) * A p * c = 1 * ((p.d : ℝ) * A p * c) := (one_mul _).symm
-    _ ≤ p.d * ((p.d : ℝ) * A p * c) := mul_le_mul_of_nonneg_right (one_le_d p) hAc
-    _ = (p.d : ℝ) ^ 2 * A p * c := by ring
+  have ha := A_pos p
+  have hc := h.weight
+  gcongr
+  exact le_self_pow₀ (one_le_d p) (by decide)
 
 /-- `loss w c = d * A * c / w ≤ 1 / 100`, since
 `100 * d * A * c ≤ 10 ^ 8 * d ^ 2 * A * c ≤ w`. -/
@@ -210,29 +209,18 @@ lemma Wide.aw (h : Wide p w c H) : A p * c ≤ w := by
   have h1 : A p * c ≤ p.d * (A p * c) := le_mul_of_one_le_left hAc (one_le_d p)
   linarith [h.dAc_le, h.width]
 
-/-- For `n ≥ 2 / loss` we have `1 / n ≤ loss / 2 ≤ loss`; for
-`m ≥ 1000 * d * grain w / (c * tick n)` we have
-`bump w m = d * grain w / m ≤ c * tick n / 1000 ≤ c * tick n / 100`. -/
+/-- First make the age error small, then shrink the vertical mesh at that age. -/
 lemma Wide.fine (h : Wide p w c H) :
     ∀ᶠ n in atTop, ∀ᶠ m in atTop, Fine p w c H n m := by
-  filter_upwards [eventually_gt_atTop 0,
-    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (2 / loss p w c))]
-    with n hn hnl
-  filter_upwards [eventually_gt_atTop 0, tendsto_natCast_atTop_atTop.eventually
-    (eventually_ge_atTop (1000 * p.d * grain p w / (c * tick p n)))]
-    with m hm hmb
-  have hl := h.loss_pos
-  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  have hm' : (0 : ℝ) < m := Nat.cast_pos.mpr hm
-  have hct : 0 < c * tick p n := mul_pos h.weight (tick_pos p hn)
-  have hdg : 0 < (p.d : ℝ) * grain p w := mul_pos (Nat.cast_pos.mpr p.d_pos) (grain_pos p h.pos)
-  rw [div_le_iff₀ hl] at hnl
-  rw [div_le_iff₀ hct] at hmb
-  refine ⟨h, hn, hm, ?_, ?_⟩
-  · rw [div_le_iff₀ hn']
-    nlinarith
-  · rw [bump, mul_div_assoc', div_le_div_iff₀ hm' (by norm_num)]
-    linarith
+  have shrink (x : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+      ∀ᶠ n : ℕ in atTop, 0 < n ∧ x / n ≤ δ :=
+    (eventually_gt_atTop 0).and
+      ((tendsto_const_nhds.div_atTop (a := x) tendsto_natCast_atTop_atTop).eventually
+        (ge_mem_nhds hδ))
+  filter_upwards [shrink 1 h.loss_pos] with n hn
+  have pos := div_pos (mul_pos h.weight (tick_pos p hn.1)) (by norm_num : (0 : ℝ) < 100)
+  filter_upwards [shrink (p.d * grain p w) pos] with m hm
+  exact ⟨h, hn.1, hm.1, hn.2, by rw [bump, mul_div_assoc']; exact hm.2⟩
 
 lemma fines (p : Param) (s : Finset ℝ) (hs : ∀ c ∈ s, 0 < c) (hH : 0 < H) :
     ∀ᶠ w in atTop, ∃ n m, ∀ c ∈ s, Fine p w c H n m := by
@@ -346,44 +334,35 @@ lemma Fine.ratio (h : Fine p w c H n m) (e : ℝ)
 
 variable (p)
 
-/-- Logarithmic parameter in amplified cost. -/
-def powCount : ℕ := (100 * Param.B) * p.t
+/-- Pay for the marker volume, the reciprocal gate and the numerical factor.
+The energy grid size D can be much larger than this amplification needs. -/
+def powCount : ℕ := (100 * p.t) * (300 + Param.C) + p.t * 20 + 34
 
-/-- With `gate ≥ 1 / P` this follows from
-`10 ^ 10 * d ^ 3 * A * P = 10 ^ 10 * P ^ (300 + C + 1) ≤ P ^ (300 + C + 2) ≤ P ^ B = D`,
-where `10 ^ 10 ≤ 2 ^ 40 ≤ P`. -/
 lemma powers : 1e10 * (p.d : ℝ)^3 * A p ≤ 2 ^ powCount p * gate p := by
-  have : (p.D : ℝ) = 2 ^ powCount p := by
-    rw [p.D_dyadic, powCount]; push_cast; rfl
-  rw [← this]
-  have hP := p.P_pos
-  have hc : (1e10 : ℝ) ≤ p.P := le_trans (by norm_num) (p.two_pow_le_P (k := 40) (by norm_num))
-  have h : (1e10 : ℝ) * p.P ^ (300 + Param.C) * p.P ≤ p.P ^ Param.B :=
-    calc (1e10 : ℝ) * p.P ^ (300 + Param.C) * p.P ≤ p.P * p.P ^ (300 + Param.C) * p.P :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc (pow_nonneg hP.le _)) hP.le
-      _ = p.P ^ (300 + Param.C + 2) := by ring
-      _ ≤ p.P ^ Param.B := pow_le_pow_right₀ p.one_lt_P.le (by norm_num [Param.C, Param.B])
-  calc 1e10 * (p.d : ℝ) ^ 3 * A p = 1e10 * p.P ^ (300 + Param.C) * p.P * (1 / p.P) := by
-        rw [d_eq_P, A_eq, mul_assoc _ p.P, mul_one_div_cancel hP.ne', mul_one]; ring
-    _ ≤ p.P ^ Param.B * gate p :=
-        mul_le_mul h (inv_P_le_gate p) (one_div_pos.mpr hP).le (pow_nonneg hP.le _)
-    _ = p.D * gate p := by rw [D_eq_P]
+  have hx := p.X_pos
+  have hp := p.P_pos
+  rw [powCount, pow_add, pow_add, pow_mul (2 : ℝ) (100 * p.t),
+    pow_mul (2 : ℝ) p.t 20, ← p.P_eq, ← p.X_eq, gate_eq]
+  calc
+    _ = 1e10 * p.P ^ (300 + Param.C) := by rw [d_eq_P, A_eq]; ring
+    _ ≤ 2 ^ 34 * p.P ^ (300 + Param.C) := by gcongr; norm_num
+    _ = _ := by field_simp
 
 /-- Both the number of doublings and C grow at most linearly in L. -/
 lemma amplified {C : ℝ} (h : C ≤ (p.t : ℝ)) :
     C * (3 + (10/p.P + gate p) * (powCount p + 1 : ℝ)^2) ≤ p.L := by
-  have hs : (powCount p + 1 : ℝ) ≤ 1e9 * p.L := by
+  have hs : (powCount p + 1 : ℝ) ≤ 1e8 * p.L := by
     rw [powCount]
     push_cast
-    norm_num [Param.B]
+    norm_num [Param.C]
     linarith [p.L_lower, p.L_large]
   have hg : 10 / p.P + gate p ≤ 11 * gate p := by
     linear_combination 10 * inv_P_le_gate p
   have gpos := gate_pos p
   have hF : (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2 ≤ 1 := by
     have hX := p.X_pos
-    calc _ ≤ 11 * gate p * (1e9 * p.L) ^ 2 := by gcongr
-      _ = 11e18 * p.L ^ 2 / p.X ^ 20 := by rw [gate_eq]; ring
+    calc _ ≤ 11 * gate p * (1e8 * p.L) ^ 2 := by gcongr
+      _ = 11e16 * p.L ^ 2 / p.X ^ 20 := by rw [gate_eq]; ring
       _ ≤ 1 := (div_le_one (by positivity)).mpr (p.absorb (by norm_num) (by decide) (by decide))
   have := p.P_pos
   calc _ ≤ p.t * (3 + (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2) :=

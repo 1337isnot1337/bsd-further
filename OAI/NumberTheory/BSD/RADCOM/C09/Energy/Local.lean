@@ -117,17 +117,13 @@ end Square
 
 private lemma root_bound {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (d : ℝ) :
     2 * d * |Real.sqrt a - Real.sqrt b| ≤ |a - b| + d^2 := by
-  have h : |Real.sqrt a - Real.sqrt b| ^ 2 ≤ |a - b| := by
-    rw [pow_two]
-    calc
-      _ ≤ |Real.sqrt a - Real.sqrt b| * |Real.sqrt a + Real.sqrt b| := by
-        apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-        rw [abs_le]
-        exact ⟨by linarith [Real.sqrt_nonneg a, le_abs_self (Real.sqrt a + Real.sqrt b)],
-          by linarith [Real.sqrt_nonneg b, le_abs_self (Real.sqrt a + Real.sqrt b)]⟩
-      _ = _ := by
-        rw [← abs_mul, mul_comm, ← sq_sub_sq, Real.sq_sqrt ha, Real.sq_sqrt hb]
-  linarith [sq_nonneg (|Real.sqrt a - Real.sqrt b| - d)]
+  wlog h : b ≤ a generalizing a b
+  · rw [abs_sub_comm, abs_sub_comm a]
+    exact this hb ha (le_of_not_ge h)
+  have hs := Real.sqrt_le_sqrt h
+  rw [abs_of_nonneg (sub_nonneg.mpr hs), abs_of_nonneg (sub_nonneg.mpr h)]
+  nlinarith only [Real.sq_sqrt ha, Real.sq_sqrt hb, sq_nonneg (Real.sqrt a - Real.sqrt b - d),
+    mul_le_mul_of_nonneg_right hs (Real.sqrt_nonneg b)]
 
 lemma Local.dist_root_sq (hP : Local I P) (hQ : Local I Q) :
     dist (Energy.root P) (Energy.root Q) ^ 2 ≤ dist P Q := by
@@ -135,30 +131,24 @@ lemma Local.dist_root_sq (hP : Local I P) (hQ : Local I Q) :
   let V := Energy.root Q
   let d := dist U V
   let s := I.strip (G := G)
-  have hi : Integrable (s.indicator (fun _ => d^2)) (kappa G) :=
-    (integrable_indicator_iff I.measurableSet_strip).mpr
-      (integrableOn_const I.isBounded_strip.measure_lt_top.ne)
-  have h :
-      2*d * dist U V ≤ dist P Q + I.ell * d^2 := by
+  have h : 2*d * dist U V - dist P Q ≤ I.ell * d^2 := by
     rw [U.dist_eq, P.dist_eq, ← integral_const_mul]
-    rw [show I.ell * d^2 = ∫ z, s.indicator (fun _ => d^2) z ∂(kappa G) by
-      rw [integral_indicator I.measurableSet_strip, setIntegral_const, Band.kappa_real_strip,
-        smul_eq_mul]]
-    have hj : Integrable (fun z => |P z - Q z|) (kappa G) :=
-      (P.integrable.sub Q.integrable).abs
-    rw [← integral_add hj hi]
-    apply integral_mono ((U.integrable.sub V.integrable).abs.const_mul _) (hj.add hi)
-    intro z
-    change 2*d * |Real.sqrt (P z) - Real.sqrt (Q z)| ≤ |P z - Q z| + _
-    by_cases hz : z ∈ s
-    · rw [indicator_of_mem hz]
-      exact root_bound (P.nonneg z) (Q.nonneg z) d
-    · have hp : P z = 0 := by_contra fun h => hz (hP.supp h)
+    have hi := (U.integrable.sub V.integrable).abs.const_mul (2*d)
+    have hj := (P.integrable.sub Q.integrable).abs
+    simp only [Pi.sub_apply] at hi hj
+    rw [← integral_sub hi hj, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := s) (by
+      intro z hz
+      have hp : P z = 0 := by_contra fun h => hz (hP.supp h)
       have hq : Q z = 0 := by_contra fun h => hz (hQ.supp h)
-      simp [hp, hq, hz]
+      simp [U, V, hp, hq])]
+    have hc : IntegrableOn (fun _ => d^2) s (kappa G) :=
+      integrableOn_const I.isBounded_strip.measure_lt_top.ne
+    refine (integral_mono (hi.sub hj).integrableOn hc (fun z =>
+      sub_le_iff_le_add'.mpr (root_bound (P.nonneg z) (Q.nonneg z) d))).trans_eq ?_
+    rw [setIntegral_const, smul_eq_mul, Band.kappa_real_strip]
   change d^2 ≤ _
   have hh := mul_le_mul_of_nonneg_right (show I.ell ≤ 1 by linarith [I.ell_le]) (sq_nonneg d)
-  change 2*d*d ≤ _ at h
+  change 2*d*d - dist P Q ≤ _ at h
   linarith
 
 lemma Local.dist_root (hP : Local I P) (hQ : Local I Q) :

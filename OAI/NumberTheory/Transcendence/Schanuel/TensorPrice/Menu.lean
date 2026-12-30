@@ -113,6 +113,35 @@ lemma compatible : Tropical.Compatible (R (K := K) (S := S)) where
     obtain ⟨x,h,z⟩ := m.live
     exact Dominated.tx (by rintro _ rfl; exact ⟨_,h,Obj.Res.one z⟩)
 
+/-- A menu value that respects transactions and takes unions to maxima
+is attained on a nonzero singleton. Multiplicativity is not needed. -/
+private lemma achieve_of_sup {v : Menu K S → ℝ}
+    (mono : ∀ {m n}, R m n → v m ≤ v n)
+    (sup : ∀ m n, v (m ⊔ n) = max (v m) (v n)) (m : Menu K S) :
+    ∃ x ∈ m, ∃ hx, v m = v (single x hx) := by
+  obtain ⟨y, hy, y0⟩ := m.live
+  let T := {x : m // (x : Obj K S) ≠ 0}
+  let y' : T := ⟨⟨y, hy⟩, y0⟩
+  have : Nonempty T := ⟨y'⟩
+  let f : T → Menu K S := fun x => single x.1 x.2
+  let n := Finset.univ.sup' Finset.univ_nonempty f
+  -- The union omits only zero, which any member can supply.
+  have mem (x : T) : (x.1 : Obj K S) ∈ n :=
+    le_iff.mp (Finset.le_sup' f (Finset.mem_univ x)) (Set.mem_singleton _)
+  have h : R m n := by
+    apply Dominated.tx
+    intro x hx
+    by_cases z : x = 0
+    · subst x
+      exact ⟨_, mem y', Obj.Res.zero _⟩
+    exact ⟨_, mem ⟨⟨x, hx⟩, z⟩, Obj.Res.refl _⟩
+  have bound := mono h
+  unfold n at bound
+  rw [Finset.apply_sup'_eq_sup'_comp _ _ sup] at bound
+  obtain ⟨x, _, e⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (v ∘ f)
+  refine ⟨_, x.1.2, x.2, le_antisymm (bound.trans e.le) ?_⟩
+  exact mono (AsymptoticOrder.of_sub (Set.singleton_subset_iff.mpr x.1.2))
+
 end Menu
 
 namespace Price
@@ -132,30 +161,19 @@ lemma pay_le {m : Menu K S} {a : ℝ} : p.pay m ≤ a ↔ ∀ x ∈ m, p x ≤ a
 lemma le_pay {m : Menu K S} (hx : x ∈ m) : p x ≤ p.pay m :=
   p.pay_le.mp le_rfl x hx
 
-lemma pay_achieve (m : Menu K S) : ∃ x ∈ m, x ≠ 0 ∧ p.pay m = p x := by
-  obtain ⟨⟨x,hx⟩,hx'⟩ := Finite.exists_max (fun i : m => p i)
-  have b : p.pay m ≤ p x := p.pay_le.mpr (fun _ h => hx' ⟨_,h⟩)
-  by_cases z : x = 0
-  · obtain ⟨y,hy,zy⟩ := m.live
-    rw [z,p.zero] at b
-    exact ⟨_,hy,zy,le_antisymm (b.trans (p.nonneg y)) (p.le_pay hy)⟩
-  · exact ⟨_,hx,z,le_antisymm b (p.le_pay hx)⟩
-
 @[simp]
-lemma pay_single (h : x ≠ 0) : p.pay (Menu.single x h) = p x :=
-  let ⟨_,h',_,e⟩ := p.pay_achieve (Menu.single x h)
-  e.trans (congrArg p h')
+lemma pay_single (h : x ≠ 0) : p.pay (Menu.single x h) = p x := by
+  refine eq_of_forall_ge_iff fun a => ?_
+  rw [pay_le]
+  exact Set.forall_mem_singleton (a := x) (P := fun y => p y ≤ a)
 
 lemma pay_nonneg (m : Menu K S) : 0 ≤ p.pay m :=
   let ⟨x,h⟩ := m.nonempty; (p.nonneg x).trans (p.le_pay h)
 
 lemma pay_le_pay {m n : Menu K S} :
     p.pay m ≤ p.pay n ↔ ∀ x ∈ m, ∃ y ∈ n, p x ≤ p y := by
-  obtain ⟨y,hy,_,e⟩ := p.pay_achieve n
-  refine ⟨fun h _ hx => ⟨y,hy,(p.le_pay hx).trans (h.trans e.le)⟩, fun h =>
-    p.pay_le.mpr (fun x hx => ?_)⟩
-  obtain ⟨_,hz,k⟩ := h x hx
-  exact k.trans (p.le_pay hz)
+  rw [pay_le]
+  simp [pay, Finset.le_sup'_iff]
 
 lemma pay_tx {m n : Menu K S} (h : AsymptoticOrder (m : Set (Obj K S)) n) : p.pay m ≤ p.pay n :=
   p.pay_le_pay.mpr (fun _ hx =>
@@ -163,6 +181,15 @@ lemma pay_tx {m n : Menu K S} (h : AsymptoticOrder (m : Set (Obj K S)) n) : p.pa
 
 lemma pay_mono : Monotone p.pay :=
   fun _ _ h => p.pay_tx (AsymptoticOrder.of_sub h)
+
+@[simp] lemma pay_sup (m n : Menu K S) : p.pay (m ⊔ n) = max (p.pay m) (p.pay n) := by
+  refine eq_of_forall_ge_iff fun a => ?_
+  rw [pay_le, max_le_iff, pay_le, pay_le]
+  exact Set.forall_mem_union (s := ↑m) (t := ↑n) (p := fun x => p x ≤ a)
+
+lemma pay_achieve (m : Menu K S) : ∃ x ∈ m, x ≠ 0 ∧ p.pay m = p x := by
+  obtain ⟨x, hx, z, e⟩ := Menu.achieve_of_sup (v := p.pay) p.pay_tx p.pay_sup m
+  exact ⟨x, hx, z, e.trans (p.pay_single z)⟩
 
 @[simp] lemma pay_mul (m n : Menu K S) : p.pay (m*n) = p.pay m + p.pay n := by
   apply le_antisymm
@@ -173,13 +200,6 @@ lemma pay_mono : Monotone p.pay :=
     obtain ⟨y,hy,zy,ey⟩ := p.pay_achieve n
     rw [ex,ey,← p.mul zx zy]
     exact p.le_pay (Menu.mul_mem hx hy)
-
-@[simp] lemma pay_sup (m n : Menu K S) : p.pay (m ⊔ n) = max (p.pay m) (p.pay n) := by
-  refine le_antisymm (p.pay_le.mpr ?_)
-    (max_le (p.pay_mono le_sup_left) (p.pay_mono le_sup_right))
-  rintro x (h | h)
-  · exact le_max_of_le_left (p.le_pay h)
-  · exact le_max_of_le_right (p.le_pay h)
 
 /-- Prices induce tropical prices. -/
 lemma tropical : Tropical.IsPrice Menu.R p.pay := ⟨p.pay_tx, p.pay_mul, p.pay_sup⟩
@@ -192,24 +212,19 @@ lemma tropical : Tropical.IsPrice Menu.R p.pay := ⟨p.pay_tx, p.pay_mul, p.pay_
 @[simp]
 lemma pay_pull (f : S' → S) (m : Menu K S') :
     (p.pull f).pay m = p.pay (Menu.map f m) := by
-  refine le_antisymm ((p.pull f).pay_le.mpr (fun x hx => ?_)) (p.pay_le.mpr ?_)
-  · rw [pull_apply]
-    exact p.le_pay (Menu.mem_map.mpr ⟨x,hx,rfl⟩)
-  · rintro _ ⟨_,hx,rfl⟩
-    exact (p.pull f).le_pay hx
+  refine eq_of_forall_ge_iff fun a => ?_
+  rw [pay_le, pay_le]
+  exact (Set.forall_mem_image (f := Obj.map (K := K) f) (s := (m : Set (Obj K S')))
+    (p := fun x => p x ≤ a)).symm
 
 @[simp]
-lemma pay_scale (c : ℝ) (hc : 0 ≤ c) (m : Menu K S) : (p.scale c hc).pay m = c * p.pay m := by
-  apply le_antisymm
-  · exact (p.scale c hc).pay_le.mpr
-      (fun _ hx => mul_le_mul_of_nonneg_left (p.le_pay hx) hc)
-  · obtain ⟨x,hx,_,e⟩ := p.pay_achieve m
-    rw [e]
-    exact (p.scale c hc).le_pay hx
+lemma pay_scale (c : ℝ) (hc : 0 ≤ c) (m : Menu K S) : (p.scale c hc).pay m = c * p.pay m :=
+  (Finset.apply_sup'_eq_sup'_comp Finset.univ_nonempty (f := fun x : m => p x)
+    (c * ·) (fun x y => mul_max_of_nonneg x y hc)).symm
 
 @[simp]
 lemma pay_zero (m : Menu K S) : (0 : Price K S).pay m = 0 :=
-  let ⟨_,_,_,e⟩ := (0 : Price K S).pay_achieve m; e
+  Finset.sup'_const (Finset.univ_nonempty (α := m)) 0
 
 lemma ext_pay {p q : Price K S} (e : ∀ m, p.pay m = q.pay m) : p = q := by
   ext x
@@ -219,11 +234,7 @@ lemma ext_pay {p q : Price K S} (e : ∀ m, p.pay m = q.pay m) : p = q := by
 
 end Price
 
-/-! ### Unbundling tropical prices
-
-A nonzero singleton sub-menu achieves the menu price: throw
-away zero, then induct on the remaining possibilities.
--/
+/-! ### Unbundling tropical prices -/
 
 namespace Menu
 variable {v : Menu K S → ℝ} (hv : Tropical.IsPrice R v)
@@ -234,26 +245,8 @@ lemma single_le {x : Obj K S} {m : Menu K S} (hx : x ≠ 0) (h : x ∈ m) :
   hv.mono (AsymptoticOrder.of_sub (Set.singleton_subset_iff.mpr h))
 
 lemma achieve (m : Menu K S) :
-    ∃ x ∈ m, ∃ hx, v m = v (single x hx) := by
-  let T := {x : m // (x : Obj K S) ≠ 0}
-  obtain ⟨y,hy,y0⟩ := m.live
-  let y' : T := ⟨⟨_,hy⟩,y0⟩
-  have : Nonempty T := ⟨y'⟩
-  let f : T → Menu K S := fun x => single x.1 x.2
-  let n := Finset.univ.sup' Finset.univ_nonempty f
-  have mem (z : T) : (z.1 : Obj K S) ∈ n := by
-    have le : f z ≤ n := Finset.le_sup' f (Finset.mem_univ _)
-    exact le (Set.mem_singleton _)
-  have r : R m n := Dominated.tx (by
-    intro x hx
-    by_cases z : x = 0
-    · subst x; exact ⟨_,mem y', Obj.Res.zero _⟩
-    · exact ⟨_,mem ⟨⟨_,hx⟩,z⟩,Obj.Res.refl _⟩)
-  have k := hv.mono r
-  dsimp only [n] at k
-  rw [Finset.apply_sup'_eq_sup'_comp _ _ hv.sup] at k
-  obtain ⟨x,_,e⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (v ∘ f)
-  exact ⟨_, x.1.2, x.2, le_antisymm (k.trans e.le) (single_le hv _ x.1.2)⟩
+    ∃ x ∈ m, ∃ hx, v m = v (single x hx) :=
+  achieve_of_sup (v := v) hv.mono hv.sup m
 
 end Menu
 

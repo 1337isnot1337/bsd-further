@@ -59,9 +59,6 @@ lemma put_mul (t) : (a * b).put t = ∫ x, b.put (t - x) ∂a.μ := by
   rw [put, a.integral_mul_iter b ((a * b).put_int t)]
   simp only [put, ← sub_sub]
 
-lemma put_mul_int (t) : Integrable (fun x ↦ b.put (t - x)) a.μ := by
-  simpa only [put, ← sub_sub] using (a.prod_int b ((a * b).put_int t)).integral_prod_left
-
 lemma call_mul_le (s t) :
     (a * b).call (s + t) ≤ a.call s * b.mass + a.mass * b.call t := by
   rw [call, integral_mul _ _ ((a * b).call_int _), call, call,
@@ -137,18 +134,12 @@ lemma mul_right (h : a.CallLE b) (c : SLaw) : (a * c).CallLE (b * c) := by
 
 end CallLE
 
-lemma PutLE.mul_left {a b : SLaw} (h : a.PutLE b) (c : SLaw) : (c * a).PutLE (c * b) := by
-  intro t; rw [put_mul, put_mul]
-  exact integral_mono (c.put_mul_int ..) (c.put_mul_int ..) (fun _ ↦ h _)
-
 namespace PutLE
 variable {a b : SLaw} {c d : SLaw}
 
 lemma rfl : a.PutLE a := fun _ ↦ le_rfl
 lemma trans (h : a.PutLE b) (h' : b.PutLE c) : a.PutLE c :=
   fun _ ↦ le_trans (h _) (h' _)
-lemma mul_right (h : a.PutLE b) (c : SLaw) : (a * c).PutLE (b * c) := by
-  rw [mul_comm a, mul_comm b]; exact h.mul_left _
 
 end PutLE
 
@@ -215,11 +206,6 @@ lemma put_dilate {c : ℝ} (hc : 0 ≤ c) (t) :
 lemma dev_dilate (c t) : (a.dilate c).dev (c * t) = |c| * a.dev t := by
   rw [dilate, dev_map, dev, ← integral_const_mul]
   congr 1; funext x; rw [← mul_sub, abs_mul]
-
-lemma dilate_neg (c) : a.dilate (-c) = (a.dilate c).reflect := by
-  apply ext
-  rw [μ_dilate, μ_reflect, μ_dilate, Measure.map_map (by fun_prop) (by fun_prop)]
-  simp [Function.comp_def]
 
 lemma callLE_dirac (t) (h : a.mass * t ≤ a.moment) : ((dirac t).scale a.mass).CallLE a := by
   intro s

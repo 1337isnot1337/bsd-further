@@ -78,6 +78,10 @@ theorem pull_cut (i : γ) (U : C.Cut) :
   rw [pull, hf.pr_cut]
   exact (hf.cell i).pull_push' U
 
+theorem pull_sup (i : γ) (U V : C.Cut) : f.pull i (U ⊔ V) = f.pull i U ⊔ f.pull i V := by
+  rw [pull, Arr.map_sup]
+  exact (hf.cell i).pull_sup ..
+
 theorem push_pull (i : γ) (V : C.Cut) :
     (f.cell i).push (f.pull i V) = (f.stack.pr i).map V :=
   (hf.cell i).push_pull (hf.proj_le V i)
@@ -185,6 +189,12 @@ theorem over_id : f.Over f f.base.id f.gr.id := by
   rw [← hf.host i, ← hf.obj]
   exact (hf.cell i).over_id
 
+theorem over_zero : f.Over g (f.base.zero g.base) (f.gr.zero g.gr) := by
+  rw [gr, gr, ← f.stack.diag_zero g.stack]
+  refine hf.over_diag hg (by simp) (fun i => ?_)
+  rw [← hf.host i, ← hg.host i, ← hf.obj, ← hg.obj]
+  exact (hf.cell i).over_zero (hg.cell i)
+
 end Valid
 
 namespace Over
@@ -199,6 +209,28 @@ theorem neg (h : f.Over g x y) : f.Over g (-x) (-y) := by
   rw [← h.diag, ← Stack.diag_neg]
   exact h.src.over_diag h.tgt (by simp [h.arr.src, h.arr.tgt]) fun i => (h.cell_over i).neg
 
+theorem add (h : f.Over g x y) (h' : f.Over g x' y') :
+    f.Over g (x + x') (y + y') := by
+  rw [← h.diag, ← h'.diag,
+    ← Stack.diag_add _ _ (fun i => (h.cell_on i).par (h'.cell_on i))]
+  exact h.src.over_diag h.tgt (by simp [h.arr.src, h.arr.tgt]) fun i =>
+    (h.cell_over i).add (h'.cell_over i)
+
 end Over
+
+/-- Grading preserves sums of parallel arrows, including the empty sum. -/
+theorem Valid.over_sumAll (hf : f.Valid) (hg : g.Valid) {ι : Type*} [Finite ι]
+    {x y : ι → C.Arr} (h : ∀ i, f.Over g (x i) (y i)) :
+    f.Over g (f.base.sumAll g.base x) (f.gr.sumAll g.gr y) := by
+  classical
+  let := Fintype.ofFinite ι
+  rw [Ob.sumAll_eq, Ob.sumAll_eq]
+  induction (Finset.univ : Finset ι) using Finset.induction_on with
+  | empty =>
+    rw [Ob.sum_empty, Ob.sum_empty]
+    exact hf.over_zero hg
+  | @insert i s hi ih =>
+    rw [Ob.sum_insert hi (h i).arr, Ob.sum_insert hi (h i).gr]
+    exact (h i).add ih
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Fil

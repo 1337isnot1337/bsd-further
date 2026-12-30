@@ -147,21 +147,15 @@ theorem post_image (f : Little.Arr A B) (hx : b.Tight x) :
 /-- Tightness of image and kernel. -/
 theorem io (f : Little.Arr A B) (hx : b.Tight x) :
     b.Tight (x.image (run p f) ⊔ b.s.pow _) ∧
-    b.Tight (x ⊓ (b.s.pow _).preimage (run p f)) := by
-  have e := b.splice (x := x) (y := b.s.pow _) (moves_run f)
-  have g := e.crisp hx.2.2 b.tight_s.2.2
-  exact ⟨(hx.codes.image f).of_crisp g.2,(hx.codes.ker f).of_crisp g.1⟩
+    b.Tight (x ⊓ (b.s.pow _).preimage (run p f)) :=
+  hx.image_ker f
 
 /-- Kernel accounting from image correspondence and length conservation. -/
 theorem dim_kernel (f : Little.Arr A B) (hx : b.Tight x) :
     ((w.post A x) ⊓ (w.act f).ker).dim = b.length (x ⊓ (b.s.pow _).preimage (run p f)) := by
-  have e := b.splice (x := x) (y := b.s.pow _) (moves_run f)
   have h := (w.act f).dim_inf_ker_add_image (w.post A x)
-  obtain ⟨r,s⟩ := io f hx
-  rw [w.post_image f hx,w.dim_post B r,w.dim_post A hx] at h
-  have t := e.add hx b.tight_s s r
-  rw [Band.length_s,add_zero] at t
-  exact add_right_cancel (h.trans t.symm)
+  rw [w.post_image f hx, w.dim_post B (io f hx).1, w.dim_post A hx] at h
+  exact add_right_cancel (h.trans (hx.length_split f).symm)
 
 @[simp] theorem act_comp {C : Wire} (g : Little.Arr B C) (f : Little.Arr A B) :
     w.act (g.comp f) = (w.act g).comp (w.act f) :=

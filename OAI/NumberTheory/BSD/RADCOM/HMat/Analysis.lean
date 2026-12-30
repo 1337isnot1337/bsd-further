@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Analysis
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Frobenius inner product space of Hermitian matrices
@@ -128,38 +129,27 @@ theorem continuous_herm : Continuous (herm : QMat ι ι → HMat ι) := by
   simp only [HMat.mat_herm]
   fun_prop
 
+-- On finite axes the Frobenius topology agrees with the product topology.
+private theorem toMatrix_isEmbedding [Finite ι] [Finite κ] :
+    IsEmbedding (toMatrix : QMat ι κ → Matrix ι κ ℍ) :=
+  toMatrixLinearEquiv.toContinuousLinearEquiv.toHomeomorph.isEmbedding
+
 theorem tendsto_iff_apply [Finite ι] [Finite κ] {f : X → QMat ι κ} {l : Filter X} {A}
     : Tendsto f l (𝓝 A) ↔ ∀ i j, Tendsto (fun x => f x i j) l (𝓝 (A i j)) := by
-  constructor
-  · exact fun h i j => h.qmat_entry i j
-  · intro h
-    let := Fintype.ofFinite ι
-    let := Fintype.ofFinite κ
-    have H (B : QMat ι κ) : ∑ i, ∑ j, single i j (B i j) = B :=
-      sum_single (rows_univ _) (cols_univ _)
-    have t
-        : Tendsto (fun x => ∑ i, ∑ j, single i j (f x i j)) l (𝓝 (∑ i, ∑ j, single i j (A i j))) :=
-      tendsto_finsetSum _ fun i _ =>
-        tendsto_finsetSum _ fun j _ => ((continuous_single i j).continuousAt.tendsto.comp (h i j) :)
-    simpa only [H] using t
+  rw [toMatrix_isEmbedding.tendsto_nhds_iff]
+  change Tendsto (fun x i j => f x i j) l (𝓝 fun i j => A i j) ↔ _
+  simp_rw [tendsto_pi_nhds]
 
 theorem continuous_iff_apply [Finite ι] [Finite κ] [TopologicalSpace X] {f : X → QMat ι κ}
     : Continuous f ↔ ∀ i j, Continuous (fun x => f x i j) := by
-  constructor
-  · exact fun h i j => (continuous_entry i j).comp h
-  · exact fun h =>
-      continuous_iff_continuousAt.mpr fun _ => tendsto_iff_apply.mpr fun i j => (h i j).continuousAt
+  rw [toMatrix_isEmbedding.isInducing.continuous_iff]
+  change Continuous (fun x i j => f x i j) ↔ _
+  simp_rw [continuous_pi_iff]
 
 @[fun_prop]
 theorem continuous_diag [Finite ι] : Continuous (diag : (ι → ℍ) → QMat ι ι) := by
   classical
-  refine continuous_iff_apply.mpr fun i j => ?_
-  simp only [diag_apply]
-  by_cases h : i = j
-  · simp only [ite_eq_left h]
-    fun_prop
-  · simp only [ite_eq_right h]
-    fun_prop
+  exact toMatrix_isEmbedding.isInducing.continuous_iff.mpr continuous_id.matrix_diagonal
 
 end QMat
 

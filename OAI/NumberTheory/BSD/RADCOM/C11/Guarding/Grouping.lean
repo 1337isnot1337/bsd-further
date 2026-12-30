@@ -110,8 +110,6 @@ theorem horizontal_group
 
 end Valid
 
-variable [FreeUl U]
-
 namespace Valid
 variable (h : r.Valid X)
 include h
@@ -162,7 +160,6 @@ theorem Agrees.group (h : r.Agrees w t) (hr : r.Valid X)
 
 variable {β : ℝ} {c : Corr P}
 
-omit [FreeUl U] in
 theorem Compared.group (h : r.Compared w t β c) (hr : r.Valid X)
     : (r.group J).Compared (w.group J) (groupTranslate t) β (c.group J) where
   cmp A m := by

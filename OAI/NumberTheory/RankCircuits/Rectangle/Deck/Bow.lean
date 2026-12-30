@@ -17,7 +17,7 @@ open HX DeskTheory
 
 namespace Boat
 open Params
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 variable {z} {X Y Z : z.Stage} {K L M N P Q : z.soil p}
 

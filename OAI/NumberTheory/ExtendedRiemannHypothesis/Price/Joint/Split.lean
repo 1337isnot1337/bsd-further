@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Grid
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits Geo
+open Filter Topology OAI.NumberTheory.BSD.RADCOM.TPM.Motion
 
 variable
   {S M K X : Type} [DecidableEq S] [Field K] [Finite X]
@@ -76,18 +77,27 @@ public theorem real_between
       max (vol (N.Leg jk.1)) (q.dist o (site jk.1 jk.2)))).bddAbove
   have hb (j : L.supp) (k : Knot) : vol (N.Leg j) ≤ max 0 c ∧ q.dist o (site j k) ≤ max 0 c :=
     max_le_iff.mp ((hc ⟨(j, k), rfl⟩).trans (le_max_right 0 c))
-  let f (w : Grid L.supp) := q.real (N.map (place site w)) T
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  obtain ⟨η, hη, interp⟩ :=
-    landscape (f := f) (show t ∈ Set.Ioo 0 1 from ⟨ht₀, ht₁⟩) (length := len)
-      (lt_add_of_pos_right _ hε) (le_max_left 0 c)
-  have hi :=
-    interp q site o (by rw [self]; exact le_max_left ..)
-      (fun j k => (hb j k).2)
-      (fun j i k => by simpa [grid] using hη.le)
-      N T
-      (fun j => (hb j .L).1)
-      (fun w => q.val_le_real (N.map (place site w)) T)
-  simpa only [q.val_eq_real _ hT, WithBot.coe_le_coe] using! hi
+  let C := max 0 c
+  have hC : 0 ≤ C := le_max_left ..
+  have bound (j i k) : q.dist (site j i) (site j k) ≤ C + C :=
+    (q.dist_triangle _ o _).trans (add_le_add ((q.dist_comm ..).le.trans (hb j i).2) (hb j k).2)
+  have split (j) (cap : ℝ) : CanSplit q (site j) t cap 0 := by
+    intro s Y _ _ _
+    obtain ⟨Z, _, _, U, V, hv, _, _, _, hr⟩ :=
+      sparse_splice (X := Y) q ht (length := len j) (site := site j) (grid j) s
+    exact ⟨Z, inferInstance, inferInstance, U, V, hv, hr⟩
+  -- Only the finite-grid error remains. Both terms tend to zero.
+  let rhs := (1-t) * q.real (N.map (fun j => a j.val)) T + t * q.real (N.map (fun j => b j.val)) T
+  have u := (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)).const_div_atTop
+    ((Fintype.card L.supp : ℝ) * ((C + C) * C))
+  have w := tendsto_natCast_atTop_atTop.const_div_atTop (0 + tollCap L.supp (C + C))
+  have lim := ((u.add w).const_mul (Fintype.card L.supp : ℝ)).const_add rhs
+  rw [add_zero, mul_zero, add_zero] at lim
+  refine le_of_tendsto_of_tendsto tendsto_const_nhds lim ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  exact OAI.NumberTheory.BSD.RADCOM.TPM.Motion.grid q site ⟨ht₀, ht₁⟩ o
+    (by rw [self]; exact add_nonneg hC hC)
+    (fun j i => (hb j i).2.trans (le_add_of_nonneg_right hC)) bound hC hn N
+    (fun j => (hb j .L).1) (fun j => split j _) T hT
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price

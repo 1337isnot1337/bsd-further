@@ -86,61 +86,58 @@ lemma span₂ (N : Normal B U) {ν} (hm : ν ∈ U 2) (ho : ν 0 = 1)
   obtain ⟨r, hr⟩ := N.down₂ (N.c2.sub hf (N.c2.mul hm (f 0))) (by simp [ho])
   exact ⟨r, by rw [← hr, add_sub_cancel]⟩
 
-lemma span (N : Normal B U) {d} (hd : 2 ≤ d) {f} (hf : f ∈ U (d+1)) :
-    ∃ g ∈ U d, ∃ b ∈ B.H d, ∃ r : R, f = sm B.s g + (fun t => b t • r) := by
-  obtain ⟨D, _, dd, b, hb, z⟩ := B.boost d hd {0}
-  let r := (b 0)⁻¹ • f 0
-  have hh : b 0 • r = f 0 :=
-    smul_inv_smul₀ ((z 0).not.mpr (disjoint_singleton_right.mp dd)) _
-  obtain ⟨g, hg, e⟩ := N.down (by omega)
-    ((N.code (by omega)).sub hf (N.scalar hb r)) (by simp [hh])
-  exact ⟨g, hg, b, hb, r, sub_eq_iff_eq_add.mp e⟩
+/-- In degree d + 2 with d positive, match the value at the origin by
+multiplying a degree-d word by x. The difference is divisible by s. -/
+lemma span (N : Normal B U) {d} (hd : 1 ≤ d) {f} (hf : f ∈ U (d + 2)) :
+    ∃ g ∈ U d, ∃ h ∈ U (d + 1), f = sm B.x g + sm B.s h := by
+  obtain ⟨g, hg, e⟩ := (N.code hd).eval hd 0 (f 0)
+  have diff := (N.code (by omega)).sub hf (N.mult hd hg B.x_mem)
+  obtain ⟨h, hh, he⟩ := N.down (d := d + 1) (by omega) diff (by simp [B.x0, e])
+  exact ⟨g, hg, h, hh, sub_eq_iff_eq_add'.mp he⟩
 
 lemma map_of_generator (N : Normal B U)
     {R' : Type*} [Ring R'] [Algebra k R'] {U'} (N' : Normal B U')
     (φ : R →ₐ[k] R') {ν} (hm : ν ∈ U 2) (ho : ν 0 = 1)
     (hm' : (fun t => φ (ν t)) ∈ U' 2) {d} (hd : 1 ≤ d) {f} (hf : f ∈ U d) :
     (fun t => φ (f t)) ∈ U' d := by
-  induction d, hd using Nat.le_induction generalizing f with
-  | base => rw [N.deg_one hf]; exact N'.const _
-  | succ d hd ih =>
-    rcases hd.eq_or_lt with rfl | hd'
-    · obtain ⟨r, e⟩ := N.span₂ hm ho hf
-      rw [e]
-      simp only [Pi.add_apply, rm_apply, map_add, map_mul, map_smul]
-      exact N'.c2.add (N'.c2.mul hm' _) (N'.scalar B.s_mem _)
-    · obtain ⟨g, hg, b, hb, r, rfl⟩ := N.span hd' hf
-      simp only [Pi.add_apply, sm_apply, map_add, map_smul]
-      exact (N'.code (by omega)).add (N'.up hd (ih hg)) (N'.scalar hb _)
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hd)
+  clear hd
+  induction n using Nat.twoStepInduction generalizing f with
+  | zero =>
+    rw [N.deg_one hf]
+    exact N'.const _
+  | one =>
+    obtain ⟨r, e⟩ := N.span₂ hm ho hf
+    rw [e]
+    simp only [Pi.add_apply, rm_apply, map_add, map_mul, map_smul]
+    exact N'.c2.add (N'.c2.mul hm' _) (N'.scalar B.s_mem _)
+  | more n ih₀ ih₁ =>
+    obtain ⟨g, hg, h, hh, rfl⟩ := N.span (d := n + 1) (by omega) hf
+    simp only [Pi.add_apply, sm_apply, map_add, map_smul]
+    exact (N'.code (by omega)).add (N'.mult (by omega) (ih₀ hg) B.x_mem)
+      (N'.up (by omega) (ih₁ hh))
 
 /-- Choose the degree-two generator normalized to take value 1 at the
 origin, adjusted so the expansion of `xν` does not require an `x` term. -/
 lemma generator (N : Normal B U) :
     ∃ ν ∈ U 2, ν 0 = 1 ∧ ∃ X Y : R,
       ∀ t, t ≠ 0 → ι (B.x t) * ν t = ν t * X + ι (B.y t) + Y := by
-  obtain ⟨f, hf, hf0⟩ := N.c2.eval (by decide) 0 1
-  have c4 : Code 4 (U 4) := N.code (by decide)
-  obtain ⟨g, hg, e⟩ := N.down (d := 3) (by decide)
-    (c4.sub (N.mult (by decide) hf B.x_mem) (N.scalar' B.y_mem))
-    (by simp [B.x0, B.y0, hf0])
-  have c3 : Code 3 (U 3) := N.code (by decide)
-  obtain ⟨v, hv, e'⟩ := N.down (d := 2) (by decide)
-    (c3.sub hg (N.scalar B.x_mem (g 0))) (by simp [B.x0])
-  let ν := f - (fun t => B.s t • g 0)
-  have hm : ν ∈ U 2 := N.c2.sub hf (N.scalar B.s_mem _)
-  have ho : ν 0 = 1 := by simp [ν, B.s0, hf0]
-  obtain ⟨Y, e''⟩ := N.span₂ hm ho hv
-  refine ⟨ν, hm, ho, v 0, Y, fun t ht => ?_⟩
-  have h := congrFun e t
-  have h' := congrFun e' t
-  have h'' := congrFun e'' t
-  simp only [Pi.sub_apply, sm_apply, B.s1 t ht, one_smul, Pi.add_apply, rm_apply] at h h' h''
+  -- Expand y = x f + s g and g = x a + s v, then collect the x terms.
+  obtain ⟨f, hf, g, hg, ey⟩ := N.span (d := 2) (by decide) (N.scalar' B.y_mem)
+  obtain ⟨a, ha, v, hv, eg⟩ := N.span le_rfl hg
+  let ν := f + sm B.s a
+  have hm : ν ∈ U 2 := N.c2.add hf (N.up le_rfl ha)
+  have ho : ν 0 = 1 := by
+    simpa [ν, B.s0, B.x0, B.y0] using (congrFun ey 0).symm
+  obtain ⟨Y, ev⟩ := N.span₂ hm ho (N.c2.neg hv)
+  refine ⟨ν, hm, ho, (-v) 0, Y, fun t ht => ?_⟩
+  have h : ι (B.y t) = ι (B.x t) * ν t + v t := by
+    rw [← Algebra.smul_def]
+    simpa [eg, ν, B.s1 t ht, smul_add, add_assoc] using congrFun ey t
   calc
-    _ = B.x t • f t - B.x t • g 0 := by
-      rw [← Algebra.smul_def]; simp [ν, B.s1 t ht, smul_sub]
+    _ = ι (B.y t) + (-v) t := by rw [h, Pi.neg_apply, add_neg_cancel_right]
     _ = _ := by
-      rw [sub_eq_iff_eq_add.mp h, sub_eq_iff_eq_add.mp h', h'']
-      grind
+      rw [congrFun ev t, Pi.add_apply, rm_apply, B.s1 t ht, one_smul, add_left_comm, add_assoc]
 
 omit [Infinite T] in
 lemma bump (N : Normal B U) {d} (hd : 1 ≤ d) {f} (hf : f ∈ U d)

@@ -121,15 +121,12 @@ def ofReal (G : Scale) (x : ℝ) : G.R := ⟨std x, G.std_mem x⟩
     (G.ofReal x).val = std x := rfl
 @[simp] theorem res_std (x : ℝ) : G.res (std x) = G.ofReal x := res_val (G.ofReal x)
 
-
 @[simp] theorem res_zero : G.res 0 = 0 := res_val (0 : G.R)
 @[simp] theorem res_one : G.res 1 = 1 := res_val (1 : G.R)
 @[simp] theorem res_natCast (n : ℕ) : G.res n = n := res_val (n : G.R)
 @[simp] theorem res_ofNat (n : ℕ) [n.AtLeastTwo] :
     G.res (ofNat(n)) = ofNat(n) := res_val (ofNat(n) : G.R)
 
-theorem res_eq_iff (hx : G.Mod x) (hy : G.Mod y) :
-    G.res x = G.res y ↔ x =ₐ[G.v] y := by rw [R.eq_iff]; trop
 theorem res_le_iff (hx : G.Mod x) (hy : G.Mod y) :
     G.res x ≤ G.res y ↔ x ≤ₐ[G.v] y := by rw [R.le_iff]; trop
 
@@ -142,7 +139,6 @@ theorem res_neg (x : ℝˢ) : G.res (-x) = -G.res x := by
   by_cases h : G.Mod x
   · apply res_eq; rw [R.val_neg]; trop
   · rw [res_of_not_mod h, res_of_not_mod (by trop),neg_zero]
-
 
 theorem res_add (hx : G.Mod x) (hy : G.Mod y) :
     G.res (x+y) = (G.res x)+(G.res y) := by

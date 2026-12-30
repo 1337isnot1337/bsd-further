@@ -85,7 +85,7 @@ theorem sound_one (hv : WordClosed V) (h : F.IsOne) : F.Sound V := by
   exact hv.one
 
 theorem sound
-    [T.Laws] [Laws]
+    [T.Laws]
     (hv : WordClosed V) (hf : F.Sound V) (hg : G.Sound V) (j : H.Joint F G) (hh : H.Ex)
     (lh : H.Linear)
     : H.Sound V := ⟨
@@ -212,7 +212,7 @@ theorem supp (h : StrictOn P color S)
     (by simp [h.unit.supp]) (by simp)
     (fun _ _ _ _ _ p ha hb => by rw [p.supp, ha, hb, Finset.union_biUnion])
 
-theorem sound [T.Laws] [Laws] (h : StrictOn P color S) (hi : WordInput P color S V)
+theorem sound [T.Laws] (h : StrictOn P color S) (hi : WordInput P color S V)
     : ∀ ⦃a⦄, a ⊆ S → (P a).Sound V :=
   h.induction
     (fun _ F => F.Sound V)

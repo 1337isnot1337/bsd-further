@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.DenseLipschitz
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Metric
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.OnForms
 
@@ -25,12 +26,8 @@ variable [CompleteSpace γ] {i : α → β}
 
 def fill (hi : DenseRange i) (f : α → γ) (K : ℝ) (hK : 0 ≤ K)
     (h : ∀ x y, dist (f x) (f y) ≤ K * dist (i x) (i y)) : Fill i f := by
-  let := PseudoMetricSpace.induced i inferInstance
-  have hui : Isometry i := Isometry.of_dist_eq (fun _ _ => rfl)
-  have hl : LipschitzWith ⟨K,hK⟩ f := LipschitzWith.of_dist_le_mul h
-  have he := (uniformContinuous_uniformly_extend hui.isUniformInducing hi
-    hl.uniformContinuous).continuous
-  exact ⟨_, he, fun x => IsDenseInducing.extend_eq _ hl.continuous x⟩
+  let extension := (denseLipschitzDist hi f ⟨K, hK⟩ h).exists
+  exact ⟨extension.choose, extension.choose.continuous, extension.choose_spec.2⟩
 
 def fillSq (hi : DenseRange i) (f : α → γ) (a b : ℝ) (ha : 0 < a) (hb : 0 ≤ b)
     (h : ∀ x y, a * dist (f x) (f y) ^ 2 ≤ b * dist (i x) (i y) ^ 2) : Fill i f :=
@@ -57,12 +54,6 @@ lemma extend₃ (hf : DenseRange f) (hg : DenseRange g) (hh : DenseRange h)
     (hp : ∀ a b c, P (f a) (g b) (h c)) (x y z) : P x y z :=
   (hf.prodMap (hg.prodMap hh)).induction_on
     (p := fun x => P x.1 x.2.1 x.2.2) (x,y,z) hc (fun _ => hp ..)
-
-lemma extend₄ (hf : DenseRange f) (hg : DenseRange g) (hh : DenseRange h) (hk : DenseRange k)
-    {P : A → B → C → D → Prop} (hc : IsClosed {x : A × B × C × D | P x.1 x.2.1 x.2.2.1 x.2.2.2})
-    (hp : ∀ a b c d, P (f a) (g b) (h c) (k d)) (x y z w) : P x y z w :=
-  (hf.prodMap (hg.prodMap (hh.prodMap hk))).induction_on
-    (p := fun x => P x.1 x.2.1 x.2.2.1 x.2.2.2) (x,y,z,w) hc (fun _ => hp ..)
 
 end
 
@@ -114,13 +105,19 @@ lemma act_put (g : A.Gate B) (r : L.Hom M) (P : Obj E A L) :
     act g r (put P) = put (P.gate g r) :=
   motion_put ..
 
+/-- Select the extension together with both distance identities. -/
+theorem existsTensorFill :
+    ∃ F : Fill (Prod.map put put) (fun x : Obj E A L × Obj E B M => put (x.1.ten x.2)),
+      LipschitzWith 2 F.val ∧
+      (∀ x x' y, dist (F.val (x, y)) (F.val (x', y)) = dist x x') ∧
+      (∀ x y y', dist (F.val (x, y)) (F.val (x, y')) = dist y y') := by
+  obtain ⟨g, lip, map, left, right⟩ := (denseTensor densePut densePut
+    (fun (P : Obj E A L) (Q : Obj E B M) => put (P.ten Q)) ten_d d_ten).exists
+  exact ⟨⟨g, g.continuous, fun p => map p.1 p.2⟩, lip, left, right⟩
+
 def tensorFill :
     Fill (Prod.map put put) (fun x : Obj E A L × Obj E B M => put (x.1.ten x.2)) :=
-  fill (densePut.prodMap densePut) _ 2 (by norm_num) fun ⟨P,Q⟩ ⟨R,S⟩ => by
-    refine (dist_triangle _ (put (P.ten S)) _).trans ?_
-    dsimp
-    rw [dist_put, dist_put, d_ten, ten_d, Prod.dist_eq, two_mul]
-    exact add_le_add (le_max_right ..) (le_max_left ..)
+  existsTensorFill.choose
 
 def tensor (x : Space E A L) (y : Space E B M) : Space E (A.prod B) (L ++ₗ M) :=
   tensorFill.val (x, y)
@@ -129,62 +126,16 @@ lemma tensor_put (P : Obj E A L) (Q : Obj E B M) :
     tensor (put P) (put Q) = put (P.ten Q) :=
   tensorFill.map (P,Q)
 
-def plusFill (b : Bal A B) :
-    Fill (Prod.map put put) (fun x : Obj E A L × Obj E B L => put (x.1.sum b x.2)) :=
-  fillSq (densePut.prodMap densePut) _ (mass (A.sum B)) (mass (A.sum B))
-    (mass_pos _) (mass_pos _).le fun ⟨P,Q⟩ ⟨R,S⟩ => by
-      dsimp
-      rw [dist_put, Reach.d_sum, mass_sum, add_mul, Prod.dist_eq, ← dist_put, ← dist_put]
-      exact add_le_add
-        (mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ dist_nonneg (le_max_left ..) _) (mass_pos A).le)
-        (mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ dist_nonneg (le_max_right ..) _) (mass_pos B).le)
-
-def plus (b : Bal A B) (x : Space E A L) (y : Space E B L) : Space E (A.sum B) L :=
-  (plusFill b).val (x, y)
-
-lemma plus_put (b : Bal A B) (P : Obj E A L) (Q : Obj E B L) :
-    plus b (put P) (put Q) = put (P.sum b Q) :=
-  (plusFill b).map (P,Q)
-
-def leftFill (b : Bal A B) :
-    Fill put (fun P : Obj E (A.sum B) L => put (P.proj (.std b))) :=
-  fillSq densePut _ _ _ (mass_pos _) (mass_pos _).le fun _ _ => Reach.d_proj ..
-
-def rightFill (b : Bal A B) :
-    Fill put (fun P : Obj E (A.sum B) L => put (P.ker (.std b))) :=
-  fillSq densePut _ _ _ (mass_pos _) (mass_pos _).le fun _ _ => Reach.d_ker ..
-
-def left (b : Bal A B) : Space E (A.sum B) L → Space E A L := (leftFill b).val
-def right (b : Bal A B) : Space E (A.sum B) L → Space E B L := (rightFill b).val
-
-lemma left_put (b : Bal A B) (P : Obj E (A.sum B) L) :
-    left b (put P) = put (P.proj (.std b)) := (leftFill b).map _
-lemma right_put (b : Bal A B) (P : Obj E (A.sum B) L) :
-    right b (put P) = put (P.ker (.std b)) := (rightFill b).map _
-
 variable {α : Type*} [TopologicalSpace α]
 
 @[fun_prop] lemma continuous_motion (e : Iso A B) (r : L.Hom M) {x : α → Space E A L}
     (hx : Continuous x) : Continuous (fun a => motion e r (x a)) :=
   (motionFill e r).continuous.comp hx
 
-@[fun_prop] lemma continuous_left (b : Bal A B) :
-    Continuous (left (E := E) (L := L) b) := (leftFill b).continuous
-
-@[fun_prop] lemma continuous_right (b : Bal A B) :
-    Continuous (right (E := E) (L := L) b) := (rightFill b).continuous
-
 @[fun_prop] lemma continuous_tensor {x : α → Space E A L} {y : α → Space E B M}
     (hx : Continuous x) (hy : Continuous y) :
     Continuous (fun a => tensor (x a) (y a)) :=
   tensorFill.continuous.comp (hx.prodMk hy)
-
-@[fun_prop] lemma continuous_plus (b : Bal A B)
-    {x : α → Space E A L} {y : α → Space E B L} (hx : Continuous x) (hy : Continuous y) :
-    Continuous (fun a => plus b (x a) (y a)) :=
-  (plusFill b).continuous.comp (hx.prodMk hy)
 
 /-! ## Motion -/
 
@@ -247,10 +198,8 @@ lemma tensor_assoc :
 
 lemma tensor_dist :
     ∀ (x x' : Space E A L) (y : Space E B M),
-      dist (tensor x y) (tensor x' y) = dist x x' := by
-  refine extend₃ densePut densePut densePut
-    (isClosed_eq (by fun_prop) (by fun_prop)) fun P P' Q => ?_
-  rw [tensor_put, tensor_put, dist_put, dist_put, ten_d]
+      dist (tensor x y) (tensor x' y) = dist x x' :=
+  (existsTensorFill (E := E) (A := A) (B := B) (L := L) (M := M)).choose_spec.2.1
 
 lemma tensor_shift (x : Space E A L) (t) (y : Space E B M) :
     tensor (shift x t) y = shift (tensor x y) t := by
@@ -271,93 +220,6 @@ lemma act_inf (g : A.Gate B) (r : L.Hom M) (x y : Space E A L) :
 lemma inf_tensor (x x' : Space E A L) (y : Space E B M) :
     tensor (x ⊓ x') y = tensor x y ⊓ tensor x' y := by
   rw [← tensor_swap y, tensor_inf, act_inf, tensor_swap, tensor_swap]
-
-/-! ## Plus -/
-
-lemma plus_zero (b : Bal A B) : plus b (0 : Space E A L) 0 = 0 := by
-  rw [← put_zero, ← put_zero (A := B), plus_put, sum_zero, put_zero]
-
-lemma plus_shift (b : Bal A B) (x : Space E A L) (y : Space E B L) (t) :
-    plus b (shift x t) (shift y t) = shift (plus b x y) t := by
-  revert x y
-  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
-  rw [← put_lift, ← put_lift, plus_put, plus_put, sum_lift, put_lift]
-
-lemma plus_len (b : Bal A B) :
-    ∀ (x : Space E A L) (y : Space E B L),
-      mass (A.sum B) * len (plus b x y) = mass A * len x + mass B * len y := by
-  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
-  rw [plus_put, put_len, put_len, put_len, (regular_final E).sum_eq]
-
-lemma plus_inf (b : Bal A B) :
-    ∀ (x x' : Space E A L) (y y' : Space E B L),
-      plus b (x ⊓ x') (y ⊓ y') = plus b x y ⊓ plus b x' y' := by
-  refine extend₄ densePut densePut densePut densePut
-    (isClosed_eq (by fun_prop) (by fun_prop)) fun P P' Q Q' => ?_
-  rw [← put_inf, ← put_inf, plus_put, plus_put, plus_put, sum_inf, put_inf]
-
-lemma plus_dist (b : Bal A B) :
-    ∀ (x x' : Space E A L) (y y' : Space E B L),
-      mass (A.sum B) * dist (plus b x y) (plus b x' y') ^ 2 =
-        mass A * dist x x' ^ 2 + mass B * dist y y' ^ 2 := by
-  refine extend₄ densePut densePut densePut densePut
-    (isClosed_eq (by fun_prop) (by fun_prop)) fun P P' Q Q' => ?_
-  rw [plus_put, plus_put, dist_put, dist_put, dist_put, Reach.d_sum]
-
-lemma tensor_plus (b : Bal A B) :
-    ∀ (x : Space E A L) (y : Space E B L) (t : Space E C M),
-      motion (.prodAdd C A B) (.refl _) (tensor t (plus b x y)) =
-        plus (Bal.rfl.prod b) (tensor t x) (tensor t y) := by
-  refine extend₃ densePut densePut densePut
-    (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q T => ?_
-  rw [plus_put, tensor_put, tensor_put, tensor_put, plus_put, motion_put,
-    move_refl_right, ten_sum]
-
-lemma plus_mix (b : Bal A B)
-    (x x' : Space E A L) (y y' : Space E B L) (u v : Space E C M) :
-    mass (A.sum B) * dist (tensor u (plus b x y)) (tensor v (plus b x' y')) ^ 2 =
-      mass A * dist (tensor u x) (tensor v x') ^ 2 +
-      mass B * dist (tensor u y) (tensor v y') ^ 2 := by
-  apply mul_left_cancel₀ (mass_ne C)
-  rw [← motion_dist (.prodAdd C A B) (.refl _), tensor_plus, tensor_plus]
-  simpa only [mass_sum, mass_prod, mul_add, mul_assoc, add_mul] using
-    plus_dist (Bal.rfl.prod b) (tensor u x) (tensor v x') (tensor u y) (tensor v y')
-
-/-! ## Density between given bounds -/
-
-lemma extend_interval {p : Space E A L → Prop} {lo hi : Obj E A L}
-    (h : IsClosed {x | p x}) (le : lo ≤ hi)
-    (k : ∀ P, lo ≤ P → P ≤ hi → p (put P))
-    (x) (lower : put lo ≤ x) (upper : x ≤ put hi) : p x := by
-  have a : ∀ y, p (y ⊓ put hi ⊔ put lo) := by
-    refine extend₁ (h.preimage
-      ((continuous_id.inf (continuous_const (y := put hi))).sup
-        (continuous_const (y := put lo)))) ?_
-    intro P
-    rw [← put_inf, ← put_sup]
-    exact k _ le_sup_right (sup_le inf_le_right le)
-  simpa only [inf_eq_left.mpr upper, sup_eq_left.mpr lower] using a x
-
-lemma put_anchor (t : ℝ) :
-    put ((0 : Obj E A L).lift t) = anchor t := by rw [anchor, put_lift, put_zero]
-
-lemma split (b : Bal A B) {s t : ℝ} (z : Space E (A.sum B) L)
-    (h : InCap s t z) :
-    z ⊔ plus b (anchor s) (anchor t) = plus b (left b z) (anchor t) ∧
-    z ⊓ plus b (anchor s) (anchor t) = plus b (anchor s) (right b z) := by
-  have st := len_mono (h.1.trans h.2)
-  rw [anchor, anchor, len_shift, len_shift, (reach_final E).rate_one,
-    one_mul, one_mul, add_le_add_iff_left] at st
-  rw [InCap, ← put_anchor, ← put_anchor] at h
-  obtain ⟨hl,hu⟩ := h
-  revert z
-  refine extend_interval ?_ (lift_mono 0 st) ?_
-  · exact (isClosed_eq (by fun_prop) (by fun_prop)).inter (isClosed_eq (by fun_prop) (by fun_prop))
-  · intro P hp hp'
-    rw [← sum_zero b, ← sum_lift] at hp hp'
-    rw [← put_anchor, ← put_anchor, left_put, right_put,
-      plus_put, plus_put, plus_put, ← put_sup, ← put_inf]
-    exact ⟨congrArg put (splitting hp hp').1, congrArg put (splitting hp hp').2⟩
 
 end Target
 end OAI.NumberTheory.BSD.RADCOM.PP

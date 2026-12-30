@@ -112,8 +112,6 @@ def Ob.center (X : C.Ob) : C.Center →+* X.End where
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
 
-@[simp] theorem Ob.arr_center (X : C.Ob) (z) : (X.center z).arr = z.app X := rfl
-
 universe u
 variable {K : Type u} [Field K]
 
@@ -215,9 +213,6 @@ theorem add_smul (a b : K) (f : C.Arr) : (a+b) • f = a • f + b • f := by
 
 @[simp] theorem neg_smul (a : K) (f : C.Arr) : (-a) • f = -(a • f) := by
   rw [← sca_comp _ rfl, Ob.sca_neg, neg_comp, sca_comp a rfl]
-
-@[simp] theorem smul_neg (a : K) (f : C.Arr) : a • (-f) = -(a • f) := by
-  rw [← sca_comp _ (tgt_neg f), comp_neg, sca_comp a rfl]
 
 theorem sub_smul (a b : K) (f : C.Arr) : (a-b) • f = a • f - b • f := by
   rw [sub_eq_add_neg, add_smul, neg_smul]

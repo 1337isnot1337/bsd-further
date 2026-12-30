@@ -1,11 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.AR.ExtendedAPI
+public import OAI.NumberTheory.HeckeWeil.AR.EGap
 
 /-!
 # Extended calls define a distance
 
-Steps toward `ExtendedAPI`, in particular the extended metric (triangle by
+Steps toward the extended metric (triangle by
 splitting strikes in proportion to distances) and lower semicontinuity in `eD1`.
 -/
 
@@ -150,19 +151,6 @@ lemma triangle (x y z : X) : eD x z ≤ eD x y + eD y z := by
     ← lintegral_add_left (f := fun s => density x y (a * s))
       ((measurable_density ..).comp (measurable_const.mul measurable_id'))]
   exact lintegral_mono fun s => by simp only [add_mul]; exact density_triangle ..
-
-lemma compare {x y z w : X} {c : ℝ} (hc : 0 < c)
-    (h₁ : ∀ s : ℝ, 0 < s → eCall x y (c * s) ≤ ENNReal.ofReal c * eCall z w s)
-    (h₂ : ∀ s : ℝ, 0 < s → eCall y x (c * s) ≤ ENNReal.ofReal c * eCall w z s) :
-    eD x y ≤ ENNReal.ofReal c * eD z w := by
-  apply (ENNReal.pow_le_pow_left_iff (by decide : 2 ≠ 0)).mp
-  rw [sq_scaled x y hc, mul_pow, sq_density, sq, mul_assoc,
-    ← lintegral_const_mul _ (measurable_density ..)]
-  apply mul_le_mul_right
-  refine setLIntegral_mono' measurableSet_Ioi fun s hs => ?_
-  simp only [density]
-  rw [mul_left_comm (ENNReal.ofReal _), mul_add (ENNReal.ofReal _)]
-  exact mul_le_mul_right (add_le_add (h₁ s hs) (h₂ s hs)) _
 
 lemma liminf_bound {u v : ℕ → X} {x y : X}
     (hu : Tendsto (fun n => eD1 (u n) x) atTop (𝓝 0))

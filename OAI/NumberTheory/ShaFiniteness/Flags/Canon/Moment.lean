@@ -29,21 +29,14 @@ private theorem calls_zero (x : First L) {s : ℝ} (hs : 0 < s)
   have hae : ∀ᵐ t ∂volume, t ≠ -s := by simp [ae_iff]
   filter_upwards [hae] with t ht
   rw [tail_abs, move_apply, move_apply, zero_apply, zero_apply, zero_apply]
-  simp only [sub_nonpos]
-  rcases lt_or_ge t (-s) with h | h
-  · have h' : t ≤ s := by linarith
-    have h'' : t ≤ 0 := by linarith
-    have hs : s < |t| := by rw [abs_of_nonpos h'']; linarith
-    rw [ite_eq_left h.le, ite_eq_left h', ite_eq_left h'', ite_eq_left hs, gap_of_le le_top,
-      gap_of_ge le_top, dist_top]
-    simp
-  · rw [ite_eq_right (lt_of_le_of_ne h ht.symm).not_ge, gap_of_le bot_le]
-    rcases le_or_gt t s with k | k
-    · rw [ite_eq_left k, gap_of_le le_top, ite_eq_right (abs_le.mpr ⟨h, k⟩).not_gt]
-      simp
-    · rw [ite_eq_right k.not_ge, gap_of_ge bot_le, ite_eq_left (k.trans_le (le_abs_self _)),
-        ite_eq_right (hs.trans k).not_ge, dist_bot]
-      simp
+  -- Outside the central window exactly one shifted step contributes.
+  have out : s < |t| ↔ ¬ (-s ≤ t ∧ t ≤ s) := by rw [← abs_le, not_le]
+  have left : t ≤ -s ↔ s < |t| ∧ t ≤ 0 := by rw [out]; grind
+  have right : t ≤ s ↔ ¬ s < |t| ∨ t ≤ 0 := by rw [out]; grind
+  simp only [sub_nonpos, left, right]
+  by_cases far : s < |t| <;> by_cases neg : t ≤ 0 <;>
+    simp [far, neg, gap_of_le le_top, gap_of_le bot_le, gap_of_ge le_top, gap_of_ge bot_le,
+      dist_top, dist_bot]
 
 theorem sq_zero (x : First L) : eD x 0 ^ 2 = 2 * ∫⁻ t, ENNReal.ofReal ‖|t| * tailLen x t‖ := by
   rw [sq_eD, eDsq]
@@ -64,20 +57,11 @@ theorem sq_zero (x : First L) : eD x 0 ^ 2 = 2 * ∫⁻ t, ENNReal.ofReal ‖|t|
 theorem near_iff (x : First L) : eD x 0 < ⊤ ↔ IsFil x := by
   have hm := (measurable_id.norm.mul (measurable_tail x.anti))
   have hpow : eD x 0 < ⊤ ↔ eD x 0 ^ 2 < ⊤ := by simp [ENNReal.pow_lt_top_iff]
-  rw [hpow, sq_zero, ENNReal.mul_lt_top_iff, ← hasFiniteIntegral_iff_norm]
-  constructor
-  · intro h
-    have hi : Integrable (fun t => |t| * tailLen x t) := by
-      refine ⟨hm.aestronglyMeasurable, ?_⟩
-      rcases h with h | h | h
-      · exact h.2
-      · simp at h
-      · rw [hasFiniteIntegral_iff_norm, h]; simp
-    exact ⟨x.anti, x.left, by simpa only [add_mul, one_mul] using! x.int.add hi⟩
-  · intro h
-    have hi : Integrable (fun t => |t| * tailLen x t) := by
-      exact (h.tail.sub x.int).congr (Eventually.of_forall fun t => by simp [add_mul])
-    exact Or.inl ⟨by simp, hi.2⟩
+  have hfil : IsFil x ↔ Integrable (fun t => (1 + |t|) * tailLen x t) :=
+    ⟨IsFil.tail, fun h => ⟨x.anti, x.left, h⟩⟩
+  rw [hpow, sq_zero, two_mul, ENNReal.add_lt_top, and_self, ← hasFiniteIntegral_iff_norm, hfil]
+  simp only [add_mul, one_mul, integrable_add_iff_integrable_right' x.int]
+  exact ⟨fun h => ⟨hm.aestronglyMeasurable, h⟩, fun h => h.2⟩
 
 end First
 end OAI.NumberTheory.ShaFiniteness.FrameFlags

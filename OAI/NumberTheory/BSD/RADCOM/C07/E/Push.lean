@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Rotation
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Ops
 
 /-!
-# Profile kernel calculus along strong maps and tensoring (signature)
+# Profile kernel calculus along strong maps and tensoring (statements)
 -/
 
 @[expose] public section
@@ -26,30 +26,5 @@ structure PushLaw {V : Coh} [V.Here] (f : W.Strong V) [f.Here] : Prop where
 structure RightLaw (A : W.C.Ob) : Prop where
   slotKer (B w P) : (F.right A).slotKer B w P = F.slotKer B w P * (W.η.ob A).full
   ready {R} : F.Ready R → (F.right A).Ready R
-
-class PushThm : Prop where
-  push
-    {W V : Coh} [W.Here] [V.Here]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} (h : F.Valid)
-    (f : W.Strong V) [f.Here]
-    : F.PushLaw f
-  right
-    {W : Coh} [W.Here]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} (h : F.Valid)
-    {A} (ha : W.Neutral A) (hp : 0 < W.r A)
-    : F.RightLaw A
-
-variable [PushThm] {F} {R : Rotation (W.evalBase S) G} {V : Coh} [V.Here]
-
-theorem Valid.pushLaw (h : F.Valid) (f : W.Strong V) [f.Here] : F.PushLaw f := PushThm.push h f
-
-theorem Valid.rightLaw (h : F.Valid) {A} (ha : W.Neutral A) (hp : 0 < W.r A) : F.RightLaw A :=
-  PushThm.right h ha hp
-
-theorem Ready.push (h : F.Ready R) (f : W.Strong V) [f.Here] : (F.push f).Ready (R.push f) :=
-  (h.pushLaw f).ready h
-
-theorem Ready.right (h : F.Ready R) {A} (ha : W.Neutral A) (hp : 0 < W.r A) : (F.right A).Ready R :=
-  (h.rightLaw ha hp).ready h
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

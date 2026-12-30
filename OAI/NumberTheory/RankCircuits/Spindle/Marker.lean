@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Place.Uniformizer
 public import OAI.NumberTheory.RankCircuits.WBase
-import OAI.NumberTheory.RankCircuits.Place.Split
 import Mathlib.Topology.MetricSpace.Contracting
 
 @[expose] public section
@@ -16,12 +15,9 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
 
-open IntermediateField
-
 structure Marker (v : FinEmb K p) where
   t : 𝓞 K
   c : Ainf p
-  primitive : ℚ⟮(t : K)⟯ = ⊤
   periodic : W.phi (padF K p) c = c
   radius : ‖W.ghost 0 c - v t‖ = padRadius K p
   mass : ‖∏ σ : Gal(K/ℚ), (W.ghost 0 c - v (σ t))‖ = ‖(p.val : Cp p)‖
@@ -92,32 +88,6 @@ lemma periodic_lift (f : ℕ) (hf : 0 < f) (z : Cp p) (hz : ‖z‖ ≤ 1)
   rw [W.ghost_phi]; simp [W.ghost_eq,hc,a]
 
 variable [IsGalois ℚ K]
-open Filter Topology
-
-lemma primitive_approx (a : 𝓞 K) (p : Nat.Primes) (ε : ℝ) (hε : 0 < ε) :
-    ∃ t : 𝓞 K, ℚ⟮(t : K)⟯ = ⊤ ∧ ∀ v : FinEmb K p, dist (v t) (v a) < ε := by
-  obtain ⟨b,-,hb⟩ := exists_integral_primitive K
-  have crit := Field.primitive_element_iff_algHom_eq_of_eval ℚ K
-    (E := K) (Normal.splits inferInstance)
-  have hd : ∀ᶠ n : ℕ in cofinite, ℚ⟮(a : K) + n * (b : K)⟯ = ⊤ := by
-    simp only [fun x : K => crit x 1, eventually_all]
-    intro ψ
-    by_cases h : (b : K) = ψ b
-    · exact .of_forall fun _ _ => (crit _ 1).mp hb ψ h
-    filter_upwards [Nat.cast_injective (R := K) |>.tendsto_cofinite.eventually
-      (eventually_cofinite_ne ((ψ a - a)/(b - ψ b)))] with n hn e
-    exfalso
-    apply hn
-    rw [eq_div_iff (sub_ne_zero.mpr h), mul_sub, sub_eq_sub_iff_add_eq_add]
-    simpa [add_comm] using e
-
-
-  rw [Nat.cofinite_eq_atTop] at hd
-  obtain ⟨n,hn,he⟩ := (((tendsto_pow_atTop_atTop_of_one_lt p.prop.one_lt).eventually hd).and
-    ((tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) (cp_p_lt p)).eventually (gt_mem_nhds hε))).exists
-  refine ⟨a + (p.val:𝓞 K)^n * b, by simpa using hn, fun v => ?_⟩
-  simp [dist_eq_norm]
-  exact (mul_le_of_le_one_right (by positivity) (finEmb_norm_le_one v b)).trans_lt he
 
 local notation "G" => Gal(K/ℚ)
 local notation "r" => padRadius K p
@@ -191,10 +161,9 @@ theorem marker_exists (v : FinEmb K p) : Nonempty (Marker v) := by
 
   obtain ⟨c, hc, hcz⟩ := periodic_lift f padF_pos z hz1 hf
   obtain ⟨ϖ, hϖ⟩ := exists_uniform_all K p
-  obtain ⟨t, ht, hb⟩ := primitive_approx (a ^ p.val ^ f + ϖ) p r h0
+  let t := a ^ p.val ^ f + ϖ
   have ht' (w : FinEmb K p) : dist (w t) (w a ^ p.val ^ f) = r := by
-    apply snap (hb w)
-    simpa [dist_eq_norm] using hϖ w
+    simpa [t, dist_eq_norm] using hϖ w
   have fact (σ : G) : dist z (v (σ t)) = if σ ∈ padInertia v then r else 1 := by
     let w := padTwist v σ
     change dist z (w t) = _
@@ -219,7 +188,7 @@ theorem marker_exists (v : FinEmb K p) : Nonempty (Marker v) := by
       refine le_antisymm ((dist_triangle_max _ 0 _).trans ?_) (not_lt.mp (mt (ha σ).mp h))
       simp only [dist_zero_left, dist_zero_right]
       exact max_le (finEmb_norm_le_one _ _) (finEmb_norm_le_one _ _)
-  refine ⟨t, c, ht, hc, ?_, ?_⟩
+  refine ⟨t, c, hc, ?_, ?_⟩
   · rw [hcz, ← dist_eq_norm]
     simpa using fact 1
   · rw [hcz, norm_prod]

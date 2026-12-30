@@ -95,70 +95,55 @@ omit [IsD1 X] in
 
 local instance : Lattice (Completion X) := by
   apply Lattice.mk'
-  · refine fun x y => induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [sup_coe, sup_coe, sup_comm]
-  · refine fun x y z => induction_on₃ x y z ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [sup_coe, sup_coe, sup_coe, sup_coe, sup_assoc]
-  · refine fun x y => induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [inf_coe, inf_coe, inf_comm]
-  · refine fun x y z => induction_on₃ x y z ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [inf_coe, inf_coe, inf_coe, inf_coe, inf_assoc]
-  · refine fun x y => induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [inf_coe, sup_coe, sup_inf_self]
-  · refine fun x y => induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intros; rw [sup_coe, inf_coe, inf_sup_self]
+  · exact fun x y => induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ => by rw [sup_coe, sup_coe, sup_comm]
+  · exact fun x y z => induction_on₃ x y z (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ _ => by rw [sup_coe, sup_coe, sup_coe, sup_coe, sup_assoc]
+  · exact fun x y => induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ => by rw [inf_coe, inf_coe, inf_comm]
+  · exact fun x y z => induction_on₃ x y z (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ _ => by rw [inf_coe, inf_coe, inf_coe, inf_coe, inf_assoc]
+  · exact fun x y => induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ => by rw [inf_coe, sup_coe, sup_inf_self]
+  · exact fun x y => induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop))
+      fun _ _ => by rw [sup_coe, inf_coe, inf_sup_self]
 
 local instance : ShiftLat (Completion X) where
   len_mono := by
     have k (x y : Completion X) : len (x ⊓ y) ≤ len y := by
-      refine induction_on₂ x y ?_ ?_
-      · apply isClosed_le <;> fun_prop
-      · intro a b; rw [inf_coe, len_coe, len_coe]; exact len_mono inf_le_right
+      refine induction_on₂ x y (isClosed_le (by fun_prop) (by fun_prop)) fun a b => ?_
+      rw [inf_coe, len_coe, len_coe]; exact len_mono inf_le_right
     intro x y h
     simpa only [inf_eq_left.mpr h] using k x y
   len_val x y := by
-    refine induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · simp only [inf_coe, sup_coe, len_coe, len_val, implies_true]
+    refine induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+    simp only [inf_coe, sup_coe, len_coe, len_val, implies_true]
   rate_nonneg := rate_nonneg (X := X)
   shift_zero x := by
-    refine induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a; rw [shift_coe, shift_zero]
+    refine induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+    rw [shift_coe, shift_zero]
   shift_shift x s t := by
-    refine induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a; rw [shift_coe, shift_coe, shift_coe, shift_shift]
+    refine induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+    rw [shift_coe, shift_coe, shift_coe, shift_shift]
   len_zero := (len_coe (0 : X)).trans len_zero
   len_shift x s := by
-    refine induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a; rw [shift_coe, len_coe, len_coe]; exact len_shift a s
+    refine induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+    rw [shift_coe, len_coe, len_coe]; exact len_shift a s
   shift_mono s := by
     have k (x y : Completion X) : shift (x ⊓ y) s = shift x s ⊓ shift y s := by
-      refine induction_on₂ x y ?_ ?_
-      · apply isClosed_eq <;> fun_prop
-      · intro a b; rw [inf_coe, shift_coe, shift_coe, shift_coe, inf_coe, shift_inf]
+      refine induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop)) fun a b => ?_
+      rw [inf_coe, shift_coe, shift_coe, shift_coe, inf_coe, shift_inf]
     intro x y h
     exact inf_eq_left.mp ((k x y).symm.trans (by rw [inf_eq_left.mpr h]))
   monotone_shift x s t h := by
     rw [← inf_eq_left]
-    refine induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a; rw [shift_coe, shift_coe, inf_coe, inf_eq_left.mpr (monotone_shift a h)]
+    refine induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+    rw [shift_coe, shift_coe, inf_coe, inf_eq_left.mpr (monotone_shift a h)]
 
 local instance : IsD1 (Completion X) where
   dist_d1 x y := by
-    refine induction_on₂ x y ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro a b
-      rw [Completion.dist_eq, dist_d1, d1_eq_sub, d1_eq_sub, sup_coe, inf_coe, len_coe, len_coe]
+    refine induction_on₂ x y (isClosed_eq (by fun_prop) (by fun_prop)) fun a b => ?_
+    rw [Completion.dist_eq, dist_d1, d1_eq_sub, d1_eq_sub, sup_coe, inf_coe, len_coe, len_coe]
 
 lemma coe_hom : PoolHom ((↑) : X → Completion X) :=
   ⟨rfl, fun _ _ => (inf_coe ..).symm, fun _ _ => (sup_coe ..).symm, len_coe,
@@ -179,8 +164,6 @@ lemma d1_exists (A : Type u) [ShiftLat A] :
 end
 
 /-! ## Passing to BT via extended distance theory -/
-
-attribute [local instance] extendedAPI
 
 open ELat
 variable {X : Type u} [ShiftLat X]
@@ -267,23 +250,46 @@ lemma dense_of_d1 {B : Type*} [BT B] {f : X → B}
   exact (lt_div_iff₀' hp).mp ((d1_clip_le ..).trans_lt hx)
 
 /-- Step 2. Component of zero for `eD` gives the desired BT space. -/
-lemma of_d1 (cap : ∀ x : X, Capped x) {f : X → Y} (hf : PoolHom f) (hd : DenseRange f) :
-    ∃ (B : Type u) (_ : BT B) (g : X → B), PoolHom g ∧ DenseRange g := by
-  let g (x : X) : Part (0 : Y) := ⟨f x, finite (hf.capped (cap x))⟩
+lemma of_d1 {f : X → Y} (hf : PoolHom f) (hd : DenseRange f)
+    (hfin : ∀ x, eD (f x) 0 < ⊤) :
+    Nonempty (RevalKit (lenVal X)) := by
+  let g (x : X) : Part (0 : Y) := ⟨f x, hfin x⟩
   have h : PoolHom g :=
     { zero := ELat.Part.ext (hf.zero.trans Part.val_zero.symm)
       inf := fun x y => ELat.Part.ext ((hf.inf ..).trans (Part.val_inf (g x) (g y)).symm)
       sup := fun x y => ELat.Part.ext ((hf.sup ..).trans (Part.val_sup (g x) (g y)).symm)
       len := fun _ => (len_of_val _).symm.trans (hf.len _)
       shift := fun x s => ELat.Part.ext ((hf.shift ..).trans (Part.val_shift (g x) s).symm) }
-  refine ⟨_, inferInstance, g, h, dense_of_d1 h fun y ε he => ?_⟩
+  refine ⟨{ Y := Part (0 : Y), map := g, zero := h.zero, shift := h.shift, len := h.len,
+            inf := h.inf, sup := h.sup, dense := dense_of_d1 h fun y ε he => ?_ }⟩
   obtain ⟨_, ⟨x, rfl⟩, hx⟩ := Metric.mem_closure_iff.mp (hd y.val) ε he
   exact ⟨x, by rwa [← dist_val, dist_comm]⟩
 
 lemma exists_bt (cap : ∀ x : X, Capped x) :
-    ∃ (B : Type u) (_ : BT B) (g : X → B), PoolHom g ∧ DenseRange g := by
+    Nonempty (RevalKit (lenVal X)) := by
   obtain ⟨_, _, _, _, _, _, hf, hd⟩ := d1_exists X
-  exact of_d1 cap hf hd
+  exact of_d1 hf hd fun x => finite (hf.capped (cap x))
+
+/-- It suffices to integrate the two calls against the origin. -/
+lemma of_integrable (hi : ∀ x : X, IntegrableOn (fun t => call x 0 t + call 0 x t) (Ioi 0)) :
+    Nonempty (RevalKit (lenVal X)) := by
+  obtain ⟨Y, _, _, _, _, f, hf, hd⟩ := d1_exists X
+  have e (x y : X) (t : ℝ) : eCall (f x) (f y) t = ENNReal.ofReal (call x y t) := by
+    change ENNReal.ofReal (call (f x) (f y) t) = _
+    rw [call, gap, ← hf.shift, ← hf.inf, hf.len, hf.len]
+    rfl
+  have fin (x : X) : eD (f x) 0 < ⊤ := by
+    have small : eD (f x) 0 ^ 2 < ⊤ := by
+      rw [← hf.zero, sq_eD, eDsq]
+      refine ENNReal.mul_lt_top (by simp) ?_
+      simp only [e, ← ENNReal.ofReal_add (call_nonneg ..) (call_nonneg ..)]
+      rw [← ofReal_integral_eq_lintegral_ofReal (hi x)
+        (.of_forall fun _ => add_nonneg (call_nonneg ..) (call_nonneg ..))]
+      exact ENNReal.ofReal_lt_top
+    apply lt_top_iff_ne_top.mpr
+    intro h
+    simp [h] at small
+  exact of_d1 hf hd fin
 
 /-- Same structure with new valuation. -/
 abbrev newLat (v : Val X) (hv : v 0 = 0) (r : ℝ) (hs : ∀ x t, v (shift x t) = v x + r * t)
@@ -309,9 +315,7 @@ end Revaluation
 
 lemma revalAPI : RevalAPI where
   exists_reval {X} _ cap v hv r hs := by
-    obtain ⟨Y, bt, g, h, d⟩ := @Revaluation.exists_bt X (Revaluation.newLat v hv r hs) cap
-    obtain ⟨z, i, s, l, t⟩ := h
-    exact ⟨{ Y := Y, bt := bt, map := g, zero := z, shift := t, len := l,
-             inf := i, sup := s, dense := d }⟩
+    obtain ⟨k⟩ := @Revaluation.exists_bt X (Revaluation.newLat v hv r hs) cap
+    exact ⟨{ k with }⟩
 
 end OAI.NumberTheory.HeckeWeil.AR

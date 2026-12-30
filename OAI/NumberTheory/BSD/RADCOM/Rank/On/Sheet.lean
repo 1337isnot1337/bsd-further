@@ -29,8 +29,6 @@ theorem Local.isValOn (h : ℓ.Local V) (hle : U ≤ V) : IsValOn U V ℓ := ⟨
   fun hx hy => ℓ.val (h.of_le hx.2) (h.of_le hy.2)
 ⟩
 
-theorem dist_dom (x y : ℓ.Dom) : dist x y = rankDist ℓ x.val y.val := d1_eq_sub x y
-
 variable [ℓ.Strict]
 
 theorem Local.isStrictOn (h : ℓ.Local V) (hle : U ≤ V) : IsStrictOn U V ℓ :=

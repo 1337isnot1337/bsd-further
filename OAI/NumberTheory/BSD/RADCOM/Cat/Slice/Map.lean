@@ -33,15 +33,6 @@ theorem over_slice_of_valid (h : s.Over t f g) (ds : F.SliceDom s) (dt : F.Slice
   · rwₒ [i_slice,i_slice,← arr_comp,a,arr_comp]
   · rwₒ [p_slice,p_slice,← arr_comp,b,arr_comp]
 
-theorem same_slice_of_valid (h : s.Same t) (ds : F.SliceDom s) (dt : F.SliceDom t)
-    (vs : (F.slice s).Valid) (vt : (F.slice t).Valid) :
-    (F.slice s).Same (F.slice t) := by
-  have a := F.over_slice_of_valid h.over ds dt vs vt
-  have b := F.over_slice_of_valid h.symm.over dt ds vt vs
-  rw [F.arr_id ds.host,F.arr_id ds.obj] at a
-  rw [F.arr_id dt.host,F.arr_id dt.obj] at b
-  exact a.same (le_antisymm a.hi b.hi)
-
 theorem subFlat_slice_of_valid (h : s.SubFlat t u)
     (ds : F.SliceDom s) (dt : F.SliceDom t) (du : F.SliceDom u)
     (vs : (F.slice s).Valid) (vt : (F.slice t).Valid) (vu : (F.slice u).Valid) :
@@ -65,9 +56,6 @@ theorem over_slice (h : s.Over t f g) (ds : F.SliceDom s) (dt : F.SliceDom t) :
     (F.slice s).Over (F.slice t) (F.arr f) (F.arr g) :=
   F.over_slice_of_valid h ds dt (by wt) (by wt)
 
-theorem same_slice (h : s.Same t) (ds : F.SliceDom s) (dt : F.SliceDom t) :
-    (F.slice s).Same (F.slice t) :=
-  F.same_slice_of_valid h ds dt (F.valid_slice h.src ds) (F.valid_slice h.tgt dt)
 end
 
 section
@@ -107,13 +95,6 @@ theorem Valid.map [F.MidExact] (h : s.Valid) : (F.slice s).Valid := by wt
 theorem Over.map [F.MidExact] (h : Over s t f g) :
     Over (F.slice s) (F.slice t) (F.arr f) (F.arr g) :=
   F.over_slice h (by wt) (by wt)
-
-theorem Span.map [F.MidExact] (h : Span s t f) :
-    Span (F.slice s) (F.slice t) (F.arr f) :=
-  (h.over.map F).span
-
-theorem Same.map [F.MidExact] (h : Same s t) : Same (F.slice s) (F.slice t) :=
-  F.same_slice h (by wt) (by wt)
 
 variable [F.PP]
 

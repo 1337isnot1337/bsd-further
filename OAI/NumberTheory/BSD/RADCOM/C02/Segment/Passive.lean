@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Active
 
 /-!
-# Mixer-fixed points have a passive representation
+# Row shears and the center of the mixer orbit
 -/
 
 @[expose] public section
@@ -20,115 +20,94 @@ open scoped Classical
 
 variable {H : Hall} {i d : Slots}
 
-lemma Face.join {α : Type*} [Finite α] {x : H.Pt i} {B : H.Shapes i}
-    (hb : H.Face x B) {D : α → H.Shapes i} (hd : ∀ a, H.Face x (D a)) :
-    H.Face x (fun n => B n ⊔ ⨆ a, D a n) := by
-  have h (s : Set α) : H.Face x (fun n => B n ⊔ ⨆ a ∈ s, D a n) := by
-    induction s, Set.toFinite s using Set.Finite.induction_on with
-    | empty => simpa using hb
-    | @insert a s _ _ ih =>
-      simpa only [iSup_insert, sup_left_comm (B _), sup_idem] using (hd a).sup ih
-  simpa using h Set.univ
-
-def tweak (d : Slots) (a b : d) : d.GLQ where
-  toFun x c := if c = a then x c + x b else x c
-  map_add' x y := by
-    funext c
-    simp only [Pi.add_apply]
-    split <;> ring
-  map_smul' s x := by
-    funext c
-    simp only [Pi.smul_apply, RingHom.id_apply]
-    split <;> simp [mul_add]
-  invFun x c := if c = a then (if b = a then x c / 2 else x c - x b) else x c
-  left_inv x := by
-    funext c
-    by_cases h : c = a
-    · subst c
-      by_cases g : b = a
-      · subst b; simp
-      simp [g]
-    simp [h]
-  right_inv x := by
-    funext c
-    by_cases h : c = a
-    · subst c
-      by_cases g : b = a
-      · subst b; simp
-      simp [g]
-    simp [h]
-
 section
+variable {J : Type} [Fintype J] [Nonempty J]
+
+abbrev paired (J : Type) [Fintype J] [Nonempty J] := Slots.of (Bool × J)
+
+/-- Add every auxiliary row to its paired primary row in one operation. -/
+def shear (e : Equiv.Perm J) : (paired J).GLQ where
+  toFun v c := if c.1 then v c + v (false, e c.2) else v c
+  invFun v c := if c.1 then v c - v (false, e c.2) else v c
+  map_add' x y := by
+    funext ⟨b, j⟩
+    cases b <;> simp [add_add_add_comm]
+  map_smul' t v := by
+    funext ⟨b, j⟩
+    cases b <;> simp [mul_add]
+  left_inv v := by funext ⟨b, j⟩; cases b <;> simp
+  right_inv v := by funext ⟨b, j⟩; cases b <;> simp
+
+def joined {α : Type*} [SemilatticeSup α] (e : Equiv.Perm J) (A : paired J → α)
+    (c : paired J) : α := if c.1 then A c ⊔ A (false, e c.2) else A c
+
 variable {U : Type*} [AddCommGroup U] [Module ℚ U]
 
-private def inject (d : Slots) (a : d) : (i → U) →ₗ[ℚ] (d.prod i → U) where
-  toFun v p := if p.1 = a then v p.2 else 0
-  map_add' x y := by
-    funext p
-    simp only [Pi.add_apply]
-    split <;> simp
-  map_smul' t v := by
-    funext p
-    simp only [Pi.smul_apply, RingHom.id_apply]
-    split <;> simp
-
-private lemma tweak_delta (d : Slots) (a b : d) (u : d.prod i → U) :
-    expand U (extendGL d i (tweak d a b)).toLinearMap u - u =
-      inject d a (fun s => u (b, s)) := by
-  funext ⟨c, s⟩
+private lemma shear_expand (e : Equiv.Perm J) (u : (paired J).prod i → U) (c : paired J) :
+    (fun s => expand U (extendGL _ i (shear e)).toLinearMap u (c, s)) =
+      if c.1 then (fun s => u (c, s)) + (fun s => u ((false, e c.2), s)) else
+        (fun s => u (c, s)) := by
+  funext s
   refine dual_ext fun φ => ?_
-  rw [Pi.sub_apply, map_sub, eval_expand]
-  change (if c = a then φ (u (c, s)) + φ (u (b, s)) else _) - _ =
-    φ (if c = a then _ else _)
-  split <;> simp
+  rw [eval_expand]
+  rcases c with ⟨_ | _, j⟩
+  · rfl
+  · simp only [↓reduceIte, Pi.add_apply, map_add]
+    rfl
 
-private def compTweak (a b : d) := expand U (extendGL d i (tweak d a b)).toLinearMap
-
-private lemma rack_tweaks (E : Submodule ℚ (d.prod i → U)) :
-    ∃ B, rack d (i := i) B =
-      E ⊔ (⨆ p : d × d, E.map (compTweak p.1 p.2)) := by
-  let S := E ⊔ (⨆ p : d × d, E.map (compTweak p.1 p.2))
-  let B := ⨅ a : d, S.comap (inject d a)
-  have sub : E ≤ rack d B := by
-    intro u hu b
-    refine (Submodule.mem_iInf _).mpr fun a => ?_
-    rw [Submodule.mem_comap, ← tweak_delta]
-    refine S.sub_mem ?_ ((le_sup_left : E ≤ S) hu)
-    have le : E.map (compTweak a b) ≤ S :=
-      le_sup_of_le_right (le_iSup_of_le (a, b) le_rfl)
-    exact le ⟨u, hu, rfl⟩
-  refine ⟨B, le_antisymm ?_ (sup_le sub (iSup_le fun p => ?_))⟩
+private lemma shear_join (e : Equiv.Perm J) (A : paired J → Submodule ℚ (i → U)) :
+    (striped U A).map (expand U (extendGL _ i (shear e)).toLinearMap) ⊔ striped U A =
+      striped U (joined e A) := by
+  let T := expand U (extendGL _ i (shear e)).toLinearMap
+  apply le_antisymm
+  · apply sup_le
+    · rintro _ ⟨u, hu, rfl⟩ c
+      rw [shear_expand]
+      rcases c with ⟨_ | _, j⟩
+      · exact hu _
+      · exact Submodule.add_mem_sup (hu (true, j)) (hu (false, e j))
+    · rintro u hu ⟨_ | _, j⟩
+      · exact hu _
+      · exact Submodule.mem_sup_left (hu (true, j))
   · intro u hu
-    have eq : u = ∑ a, inject d a (fun s => u (a, s)) := by
-      funext ⟨a, s⟩; simp [inject]
-    rw [eq]
-    refine S.sum_mem fun a _ => ?_
-    exact (Submodule.mem_iInf _).mp (hu a) a
-  · rintro _ ⟨u, hu, rfl⟩
-    exact rack_le d B _ (sub hu)
+    -- Every primary decomposition can be lifted simultaneously since
+    -- the sources used by distinct primary rows are disjoint.
+    choose v hv w hw eq using fun j => Submodule.mem_sup.mp (hu (true, j))
+    let y : (paired J).prod i → U := fun p => if p.1.1 then 0 else w (e.symm p.1.2) p.2
+    have hy : y ∈ striped U A := by
+      rintro ⟨_ | _, j⟩
+      · simpa [y] using hw (e.symm j)
+      · exact (A (true, j)).zero_mem
+    refine Submodule.mem_sup.mpr ⟨T y, ⟨y, hy, rfl⟩, u - T y, ?_, add_sub_cancel ..⟩
+    intro c
+    change (fun s => u (c, s)) - (fun s => T y (c, s)) ∈ A c
+    unfold T
+    rw [shear_expand]
+    rcases c with ⟨_ | _, j⟩
+    · exact (A _).sub_mem (hu (false, j)) (hy (false, j))
+    · rw [← eq j]
+      simpa [y, show (fun _ : i => (0 : U)) = 0 from rfl] using hv j
+
+/-- A shear joined with the original stack performs all the paired joins. -/
+lemma shear_pack (e : Equiv.Perm J) (x : paired J → H.Pt i) :
+    H.act _ (shear e) (H.pack _ i x) ⊔ H.pack _ i x =
+      H.pack _ i (joined e x) := by
+  let hx c := H.faces (x c)
+  let hy := Face.pack _ _ hx
+  refine ((hy.mix_map _).sup hy).eq (Face.pack _ _ ?_) (fun _ => shear_join ..)
+  rintro ⟨_ | _, j⟩
+  · exact hx _
+  · exact (hx (true, j)).sup (hx (false, e j))
 
 end
 
-lemma passive_of_fixed (x : H.Pt (d.prod i))
-    (h : ∀ g, H.act d g x = x) : H.Passive x := by
-  choose B hB using fun n => rack_tweaks (H.shape x n)
-  refine ⟨B, ?_⟩
-  simp_rw [hB]
-  apply (H.faces x).join (D := fun (p : d × d) n => (H.shape x n).map (compTweak p.1 p.2))
-  intro p
-  have hp : H.Face (H.act d (tweak d p.1 p.2) x)
-      (fun n => (H.shape x n).map (compTweak p.1 p.2)) :=
-    (H.faces x).mix_map (extendGL d i (tweak d p.1 p.2))
-  rw [h] at hp
-  exact hp
-
 open OAI.NumberTheory.Transcendence.Schanuel.CAT
 
-/-- Mixer orbit circumcenter in invariant closed interval is passive. -/
+/-- The circumcenter in an invariant closed interval is fixed by all mixers. -/
 lemma circumcenter {lo hi : H.Pt (d.prod i)}
     (hl : ∀ g, H.act d g lo = lo) (hh : ∀ g, H.act d g hi = hi)
     {b} (hb : b ∈ Set.Icc lo hi) :
-    ∃ a ∈ Set.Icc lo hi, H.Passive a ∧
+    ∃ a ∈ Set.Icc lo hi, (∀ g, H.act d g a = a) ∧
       ∀ y ∈ Set.Icc lo hi, ∀ R, (∀ g, dist (H.act d g b) y ≤ R) → dist a b ≤ R := by
   let s := Set.Icc lo hi
   let e : d.GLQ := LinearEquiv.refl ..
@@ -163,7 +142,7 @@ lemma circumcenter {lo hi : H.Pt (d.prod i)}
     rw [eq]
     exact isClosed_iInter fun _ => isClosed_le (by fun_prop) continuous_const
   obtain ⟨a, ha, hm⟩ := q.exists_min gc cl.isComplete ⟨b, hb⟩ below cl'
-  refine ⟨a, ha, passive_of_fixed a (fun g => q.unique gc ha hm ?_ ?_), ?_⟩
+  refine ⟨a, ha, fun g => q.unique gc ha hm ?_ ?_, ?_⟩
   · exact ⟨hl g ▸ (H.actRow d g).mono ha.1,
       hh g ▸ (H.actRow d g).mono ha.2⟩
   · refine ciSup_le fun h => ?_

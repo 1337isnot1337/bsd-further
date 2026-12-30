@@ -15,11 +15,6 @@ abbrev Pull (n : ℕ) (Q : G) := {P : G // n • P = Q}
 def Fibrous (G : Type) [AddCommGroup G] : Prop :=
   ∀ n : ℕ, n ≠ 0 → ∀ Q : G, Nat.card (Pull n Q) = n ^ 2
 
-/-- Characteristic-zero torsion result. Discharged in Reef. -/
-class Geometry : Prop where
-  fibrous {F : Type} [Field F] [CharZero F] [IsAlgClosed F] (E : WeierstrassCurve F) [E.IsElliptic]
-    : Fibrous (Pt E)
-
 namespace Pull
 variable {H : Type} [AddCommGroup H] {n : ℕ} {Q : G}
 

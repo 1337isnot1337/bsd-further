@@ -403,7 +403,8 @@ lemma separates (hsup : Supply F) : F.Separates := by
 
 end Helps
 
-public theorem separation : SeparatorThm where
-  separates h := Helps.separates h
+public theorem separates {W : Coh} [W.Here] {P : GoodSet} {G : QGroup} {F : PhaseRF W P G}
+    (h : F.Valid) : Supply F → F.Separates :=
+  Helps.separates h
 
 end OAI.NumberTheory.BSD.RADCOM.Trials

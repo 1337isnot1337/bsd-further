@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Tail
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Uniform energy tails
@@ -23,22 +24,13 @@ open scoped unitInterval Topology ENNReal NNReal
 
 variable {a b : SLaw} {r s t : ℝ} {ι : Type*} {l : Filter ι} {f g : ι → SLaw}
 
-lemma _root_.Filter.Tendsto.slFee (h : Tendsto f l (𝓝 a)) (t) :
-    Tendsto (fun i => (f i).fee t) l (𝓝 (a.fee t)) :=
-  (h.slCall _).add (h.slPut _)
-
 lemma continuous_head (r) : Continuous (fun a : SLaw => a.head r) := by
-  rw [continuous_iff_continuousAt]
-  intro a
-  apply tendsto_integral_filter_of_dominated_convergence (fun _ => a.fee 0 + 1)
-  · exact .of_forall fun b => b.fee_continuous.aestronglyMeasurable
-  · filter_upwards [(tendsto_id.slFee 0).eventually
-      (ge_mem_nhds (show a.fee 0 < a.fee 0 + 1 by linarith))] with b hb
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    rw [Real.norm_of_nonneg (b.fee_nonneg _)]
-    exact (b.fee_antitone ht.1.le).trans hb
-  · exact integrableOn_const (by simp)
-  · exact .of_forall fun t => tendsto_id.slFee t
+  rcases le_total 0 r with hr | hr
+  · simp_rw [head, ← intervalIntegral.integral_of_le hr]
+    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    unfold Function.uncurry fee
+    fun_prop
+  · simp [head, Ioc_eq_empty_of_le hr, continuous_const]
 
 lemma _root_.Filter.Tendsto.slHead (h : Tendsto f l (𝓝 a)) (r) :
     Tendsto (fun i => (f i).head r) l (𝓝 (a.head r)) :=
@@ -57,11 +49,8 @@ lemma lower_moment2 : LowerSemicontinuous moment2 := by
 lemma moment2_le_of_tendsto [l.NeBot] (h : Tendsto f l (𝓝 a))
     {c : ι → ℝ≥0∞} {C} (hc : Tendsto c l (𝓝 C)) (he : ∀ᶠ i in l, (f i).moment2 ≤ c i) :
     a.moment2 ≤ C := by
-  by_contra! hlt
-  obtain ⟨x, hx, hx'⟩ := exists_between hlt
-  obtain ⟨i, hi, hi', hi''⟩ := (he.and ((h.eventually (lower_moment2 a x hx')).and
-    (hc.eventually (gt_mem_nhds hx)))).exists
-  exact hi.not_gt (lt_trans hi'' hi')
+  exact (lowerSemicontinuous_iff_isClosed_epigraph.mp lower_moment2).mem_of_tendsto
+    (h.prodMk_nhds hc) he
 
 lemma square_of_tendsto [l.NeBot] (h : Tendsto f l (𝓝 a))
     {c : ι → ℝ} {C} (hc : Tendsto c l (𝓝 C))
@@ -160,9 +149,8 @@ lemma square_limit [l.NeBot] (h : UI2 f l) (ht : Tendsto f l (𝓝 a)) : a.Squar
 
 lemma tendsto_ms (h : UI2 f l) (ht : Tendsto f l (𝓝 a)) :
     Tendsto (fun i => (f i).ms) l (𝓝 a.ms) := by
-  rcases eq_or_ne l ⊥ with rfl | hn
+  rcases l.eq_or_neBot with rfl | hn
   · exact tendsto_bot
-  have : l.NeBot := ⟨hn⟩
   have ha := h.square_limit ht
   apply Metric.tendsto_nhds.mpr
   intro ε hε
@@ -190,10 +178,9 @@ lemma of_tendsto (ht : Tendsto f l (𝓝 a))
     (hs : ∀ᶠ i in l, (f i).Square)
     (hm : Tendsto (fun i => (f i).ms) l (𝓝 a.ms)) :
     UI2 f l := by
-  rcases eq_or_ne l ⊥ with rfl | hn
+  rcases l.eq_or_neBot with rfl | hn
   · simp [UI2]
     exact fun _ _ => ⟨0, le_rfl⟩
-  have : l.NeBot := ⟨hn⟩
   exact of_tendsto_le ht (square_of_tendsto ht hm (hs.mono fun _ hi => ⟨hi, le_rfl⟩)).1
     hs (fun _ hc => hm.eventually (ge_mem_nhds hc))
 
@@ -210,10 +197,7 @@ lemma of_dom (h : UI2 g l) (he : ∀ᶠ i in l, (f i).CallLE (g i) ∧ (f i).Put
   exact (tail_mono_fee (fun t _ => add_le_add (hi.1 t) (hi.2 (-t)))).trans hi'
 
 lemma add (hf : UI2 f l) (hg : UI2 g l) : UI2 (fun i => f i + g i) l := by
-  obtain ⟨M, hM⟩ := hf.mass
-  obtain ⟨N, hN⟩ := hg.mass
-  refine ⟨⟨M + N, (hM.and hN).mono fun i hi => (mass_add ..).trans_le (add_le_add hi.1 hi.2)⟩,
-    fun ε hε => ?_⟩
+  refine ⟨(hf.ui.add hg.ui).mass, fun ε hε => ?_⟩
   obtain ⟨r, hr0, hr⟩ := hf.2 _ (half_pos hε)
   obtain ⟨s, -, hs⟩ := hg.2 _ (half_pos hε)
   refine ⟨max r s, hr0.trans (le_max_left ..), (hr.and hs).mono fun i hi => ?_⟩

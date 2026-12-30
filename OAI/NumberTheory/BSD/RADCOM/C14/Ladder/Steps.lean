@@ -50,14 +50,21 @@ theorem eq_of_last (hf : OnGrid s f) {b : α} (hb : ∀ᶠ x in atTop, f x = b) 
   obtain ⟨y, hxy, hy⟩ := ((eventually_ge_atTop x).and hb).exists
   exact (hf.eq_of_min hxy fun t ht hxt => (not_le.mpr (h t ht) hxt).elim).trans hy
 
+/-- Either the grid ends before `x`, or its first point at or above `x`
+passes exactly the same grid tests as `x`. -/
+private theorem first_or_last (s : Finset ℝ) (x : ℝ) :
+    (∀ t ∈ s, t < x) ∨ ∃ t ∈ s, x ≤ t ∧ ∀ u ∈ s, x ≤ u ↔ t ≤ u := by
+  by_cases h : (s.filter (x ≤ ·)).Nonempty
+  · obtain ⟨t, ht, hmin⟩ := (s.filter (x ≤ ·)).exists_min_image id h
+    obtain ⟨ht, hxt⟩ := Finset.mem_filter.mp ht
+    exact Or.inr ⟨t, ht, hxt, fun u hu =>
+      ⟨fun hxu => hmin u (Finset.mem_filter.mpr ⟨hu, hxu⟩), hxt.trans⟩⟩
+  · exact Or.inl fun t ht => lt_of_not_ge fun hxt => h ⟨t, Finset.mem_filter.mpr ⟨ht, hxt⟩⟩
+
 theorem pick (hf : OnGrid s f) {b : α} (hb : ∀ᶠ x in atTop, f x = b) (hne : f x ≠ b)
     : ∃ t ∈ s, x ≤ t ∧ f x = f t := by
-  obtain ⟨u, hu, hxu⟩ : ∃ u ∈ s, x ≤ u := by
-    by_contra! hh
-    exact hne (hf.eq_of_last hb hh)
-  obtain ⟨t, ht, ht'⟩ := (s.filter (x ≤ ·)).exists_min_image id ⟨u, Finset.mem_filter.mpr ⟨hu, hxu⟩⟩
-  obtain ⟨ht, hxt⟩ := Finset.mem_filter.mp ht
-  exact ⟨t, ht, hxt, hf.eq_of_min hxt fun _ hv hxv => ht' _ (Finset.mem_filter.mpr ⟨hv, hxv⟩)⟩
+  obtain ⟨t, ht, hxt, head⟩ := (first_or_last s x).resolve_left fun h => hne (hf.eq_of_last hb h)
+  exact ⟨t, ht, hxt, hf head⟩
 
 theorem left_all (s : Finset ℝ) : ∀ᶠ x in atBot, ∀ t ∈ s, x ≤ t :=
   s.eventually_all.mpr fun _ _ => eventually_le_atBot _
@@ -195,14 +202,8 @@ theorem shift (hf : Stepped f) (c : ℝ) : Stepped (fun x => f (x - c)) :=
 theorem shift' (hf : Stepped f) (c : ℝ) : Stepped (fun x => f (x + c)) := by
   simpa only [sub_neg_eq_add] using hf.shift (-c)
 
-theorem add [Add α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) : Stepped (fun x => f x + g x) :=
-  hf.zip hg (· + ·)
-
 theorem sub [Sub α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) : Stepped (fun x => f x - g x) :=
   hf.zip hg (· - ·)
-
-theorem mul [Mul α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) : Stepped (fun x => f x * g x) :=
-  hf.zip hg (· * ·)
 
 theorem sup [Max α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) : Stepped (fun x => f x ⊔ g x) :=
   hf.zip hg (· ⊔ ·)
@@ -244,47 +245,6 @@ theorem Stepped.of_anti
   exact ⟨le_csSup hb rfl, lt_y _ he⟩
 
 namespace OnGrid
-variable [AddCommGroup β] {a b : α}
-
-/-- Telescoping sum over the grid points. -/
-theorem expand_filter (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
-    : ∑ t ∈ s with x ≤ t, (k (f t) - k (after f t)) = k (f x) - k b := by
-  generalize he : s.filter (x ≤ ·) = r
-  induction r using Finset.induction_on_min generalizing x with
-  | empty =>
-    have hx : ∀ t ∈ s, t < x := fun t ht =>
-      lt_of_not_ge fun h => Finset.notMem_empty t (he ▸ Finset.mem_filter.mpr ⟨ht, h⟩)
-    rw [Finset.sum_empty, hf.eq_of_last hb hx, sub_self]
-  | insert t r hmin ih =>
-    have hr (u) : u ∈ s ∧ x ≤ u ↔ u = t ∨ u ∈ r := by simpa using congrArg (u ∈ ·) he
-    obtain ⟨_, hxt⟩ := (hr t).mpr (Or.inl rfl)
-    have hhead : f x = f t :=
-      hf.eq_of_min hxt fun u hu hxu => ((hr u).mp ⟨hu, hxu⟩).elim (·.ge) fun h => (hmin _ h).le
-    obtain ⟨y, hy, hy'⟩ := ((right s t).and (hf.stepped.right t)).exists
-    have htail : s.filter (y ≤ ·) = r := by
-      ext u
-      rw [Finset.mem_filter]
-      constructor
-      · rintro ⟨hu, hyu⟩
-        have htu := (hy u hu).mp hyu
-        exact ((hr u).mp ⟨hu, hxt.trans htu.le⟩).resolve_left htu.ne'
-      · intro h
-        have hu := ((hr u).mpr (Or.inr h)).1
-        exact ⟨hu, (hy u hu).mpr (hmin _ h)⟩
-    rw [Finset.sum_insert (fun h => lt_irrefl _ (hmin _ h)), ih y htail, hy', sub_add_sub_cancel,
-      hhead]
-
-theorem expand (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
-    : k (f x) = k b + ∑ t ∈ s, if x ≤ t then k (f t) - k (after f t) else 0 := by
-  rw [← Finset.sum_filter, hf.expand_filter hb, add_sub_cancel]
-
-theorem telescope
-    (hf : OnGrid s f) (ha : ∀ᶠ x in atBot, f x = a) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β)
-    : ∑ t ∈ s, (k (f t) - k (after f t)) = k a - k b := by
-  obtain ⟨x, e, hx⟩ := (ha.and (left_all s)).exists
-  have h := hf.expand_filter hb k x
-  rwa [e, Finset.filter_true_of_mem hx] at h
-
 theorem mem (hf : OnGrid s f) (hne : f x ≠ after f x) : x ∈ s := by
   obtain ⟨y, h, e⟩ := ((right s x).and (hf.stepped.right x)).exists
   by_contra hh
@@ -338,5 +298,39 @@ theorem Stepped.jump_upper
   by_contra! hh
   obtain ⟨y, hxy, e⟩ := hf.exists_after x
   exact hf.mem_jumps.mp h (by rw [← e, ha _ hh, ha _ (hh.trans hxy)])
+
+namespace OnGrid
+variable [AddCommGroup β] {a b : α}
+
+/-- Telescoping sum over the grid points. -/
+theorem expand_filter (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
+    : ∑ t ∈ s with x ≤ t, (k (f t) - k (after f t)) = k (f x) - k b := by
+  generalize hr : s.filter (x ≤ ·) = r
+  induction r using Finset.eraseInduction generalizing x with
+  | _ r ih =>
+    subst r
+    rcases first_or_last s x with last | ⟨t, ht, hxt, head⟩
+    · rw [Finset.filter_false_of_mem (fun u hu => (last u hu).not_ge),
+        Finset.sum_empty, hf.eq_of_last hb last, sub_self]
+    -- Just to the right of the first point t, only its summand has disappeared.
+    obtain ⟨y, hy, he⟩ := ((right s t).and (hf.stepped.right t)).exists
+    have tail : s.filter (y ≤ ·) = (s.filter (x ≤ ·)).erase t := by
+      rw [Finset.filter_congr head, ← Finset.filter_ne, Finset.filter_filter]
+      exact Finset.filter_congr fun u hu => (hy u hu).trans lt_iff_le_and_ne
+    have mem : t ∈ s.filter (x ≤ ·) := Finset.mem_filter.mpr ⟨ht, hxt⟩
+    rw [← Finset.add_sum_erase _ _ mem, ih t mem y tail, he, sub_add_sub_cancel, hf head]
+
+theorem expand (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
+    : k (f x) = k b + ∑ t ∈ s, if x ≤ t then k (f t) - k (after f t) else 0 := by
+  rw [← Finset.sum_filter, hf.expand_filter hb, add_sub_cancel]
+
+theorem telescope
+    (hf : OnGrid s f) (ha : ∀ᶠ x in atBot, f x = a) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β)
+    : ∑ t ∈ s, (k (f t) - k (after f t)) = k a - k b := by
+  obtain ⟨x, e, hx⟩ := (ha.and (left_all s)).exists
+  have h := hf.expand_filter hb k x
+  rwa [e, Finset.filter_true_of_mem hx] at h
+
+end OnGrid
 
 end OAI.NumberTheory.BSD.RADCOM.C14

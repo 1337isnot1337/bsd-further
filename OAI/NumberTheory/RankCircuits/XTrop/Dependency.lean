@@ -46,77 +46,54 @@ theorem lack (m : Bool) (x a : k.K) (e : x = a) (h : ¬ Promo k m t x) :
   · exact .inl g
   · exact .inr (fun l => h ⟨l,g⟩)
 
-/--
-Negation flips the prescribed sign of a cone element: if `x` has sign `m` modulo terms
-small compared with `t`, then `-x` has the opposite sign modulo the same terms.
-(In unsigned mode both signs mean "vanishes".) Smallness is unaffected since `|-x| = |x|`.
--/
-private theorem neg_cone (m : Bool) (x : k.K) (hx : Cone k signed t m x) :
-    Cone k signed t (!m) (-x) := by
+/-- Multiplying by a bounded coefficient combines signs and preserves smallness.
+In unsigned mode a vanishing term stays zero. -/
+private theorem Cone.mul {a x y : k.K} {m n : Bool}
+    (ha : Good k true m a) (bound : a ≼ 1) (hx : Cone k signed t n x)
+    (h : a * x = y) : Cone k signed t (m ^^ n) y := by
   rcases hx with good | small
   · left
     cases signed with
-    | false => exact neg_eq_zero.mpr (show x = 0 from good)
-    | true =>
-      cases m with
-      | false => exact neg_nonpos.mpr (show 0 ≤ x from good)
-      | true => exact neg_nonneg.mpr (show x ≤ 0 from good)
-  · exact .inr ((Grow.of_abs_le (abs_neg x).le).trans_much small)
+    | false => exact Step.prod_right k a x y h good
+    | true => exact Step.prod_sign k a x y h m n ha good
+  · right
+    have hy := bound.mul (Grow.refl x)
+    rw [h, one_mul] at hy
+    exact hy.trans_much small
 
-theorem negate (x y : k.K) (hx : Cone k signed t true x) (h : AddOK x y z) :
-    Cone k signed t false y := by
-  have hy : -x = y := neg_eq_of_add_eq_zero_right h
-  subst y
-  exact neg_cone k signed t true x hx
+/-- A coefficient of `-1` and a sum equal to `-t` use the same sign reversal.
+Cash certifies the additive inverse by checking that the two polynomials sum to zero. -/
+theorem negate (m : Bool) (x y : k.K) (hx : Cone k signed t m x) (h : AddOK x y z) :
+    Cone k signed t (!m) y := by
+  have sign : Good k true true (-1) := neg_nonpos.mpr zero_le_one
+  have bound : (-1 : k.K) ≼ 1 := Grow.of_abs_le (abs_neg _).le
+  have product : -1 * x = y := (neg_one_mul x).trans (neg_eq_of_add_eq_zero_right h)
+  simpa only [Bool.true_xor] using Cone.mul k signed t sign bound hx product
 
-private theorem coef (i j : Nat) :
-    0 ≤ (i:k.K)/((j:k.K)+1) ∧ (i:k.K)/((j:k.K)+1) ≼ 1 := by
-  have hj : 1 ≤ (j:k.K)+1 := le_add_of_nonneg_left (Nat.cast_nonneg j)
-  exact ⟨div_nonneg (Nat.cast_nonneg i) (zero_le_one.trans hj),
-    (Grow.div_of_one_le hj).trans (Grow.natCast i)⟩
+/-- The Cash coefficient ±i/(j+1) has the prescribed weak sign and is bounded. -/
+private theorem coef (m : Bool) (i j : Nat) :
+    let a : k.K := leaf (cond m ⟨0, i, j⟩ ⟨i, 0, j⟩) eps
+    Good k true m a ∧ a ≼ 1 := by
+  have hj : 1 ≤ (j : k.K) + 1 := le_add_of_nonneg_left (Nat.cast_nonneg j)
+  have nonneg := div_nonneg (Nat.cast_nonneg i) (zero_le_one.trans hj)
+  have bound := (Grow.div_of_one_le (g := 2) hj).trans (Grow.natCast i)
+  -- The growth bound depends only on the absolute value of the coefficient.
+  cases m
+  · simpa [Good, leaf, val, eps] using! And.intro nonneg bound
+  · simpa [Good, leaf, val, eps, neg_div, Grow] using! And.intro nonneg bound
 
 theorem scale (m : Bool) (i j : Nat) (x y : k.K)
     (hx : Cone k signed t m x)
     (h : MulOK (leaf (cond m ⟨0,i,j⟩ ⟨i,0,j⟩) eps) x y) :
     Cone k signed t false y := by
-  -- Move the sign of the coefficient to `x`; then scale by the bounded coefficient `i/(j+1)`.
-  obtain ⟨nonneg, bounded⟩ := coef k i j
-  have hy : (i:k.K)/((j:k.K)+1) * cond m (-x) x = y := by
-    cases m <;> simpa [MulOK,leaf,val,eps,neg_div] using! h
-  have hx' : Cone k signed t false (cond m (-x) x) := by
-    cases m with
-    | false => exact hx
-    | true => exact neg_cone k signed t true x hx
-  rw [← hy]
-  rcases hx' with good | small
-  · left
-    cases signed with
-    | false => exact mul_eq_zero_of_right _ (show cond m (-x) x = 0 from good)
-    | true => exact mul_nonneg nonneg (show 0 ≤ cond m (-x) x from good)
-  · right
-    have bound := bounded.mul (Grow.refl (g := 2) (cond m (-x) x))
-    rw [one_mul] at bound
-    exact bound.trans_much small
+  obtain ⟨sign, bound⟩ := coef k m i j
+  simpa only [Bool.xor_self] using Cone.mul k signed t sign bound hx h
 
-theorem donePos (x : k.K)
-    (hx : Cone k signed t false x)
-    (eq : t = x) :
-    Good k signed false t := by
+/-- At the target itself, the smallness alternative is impossible. -/
+theorem finish (m : Bool) (x : k.K) (hx : Cone k signed t m x) (eq : t = x) :
+    Good k signed m t := by
   subst x
   exact Or.resolve_right hx fun small => small (Grow.refl t)
-
-theorem doneNeg (x a : k.K)
-    (hx : Cone k signed t false x)
-    (eq : t = a) (h : AddOK x a z) :
-    Good k signed true t := by
-  subst a
-  have hx' : x = -t := eq_neg_of_add_eq_zero_left h
-  subst x
-  -- Negating `-t` gives `t` with the opposite sign; as in `donePos`, `t` is not small
-  -- compared with itself.
-  have ht := neg_cone k signed t false (-t) hx
-  rw [neg_neg] at ht
-  exact Or.resolve_right ht fun small => small (Grow.refl t)
 
 end D
 end
@@ -178,6 +155,8 @@ private partial def fold (plus : Expr) (terms : Array (Vec × Expr)) (lo hi : Na
 
 def Claim.proof (d : Claim) (f : FieldCtx) (hyps : Array Expr) : Build Expr := do
   let fn n := mkApp2 (f.fn n) (atomBool d.signed) d.t.v.e
+  let negate (m : Bool) (x y : Vec) (h : Expr) : Build Expr := do
+    return mkApp5 (fn ``D.negate) (atomBool m) (← vl x) (← vl y) h (← Cash.addOk x y)
   let terms ← d.body.mapIdxM fun i u => do
     let x := u.x.poly
     let via := match u.via with
@@ -189,17 +168,15 @@ def Claim.proof (d : Claim) (f : FieldCtx) (hyps : Array Expr) : Build Expr := d
     if u.c == 1 then return (x,h)
     if u.c == -1 then
       let y := -x
-      return (y,mkApp4 (fn ``D.negate) (← vl x) (← vl y) h (← Cash.addOk x y))
+      return (y, ← negate true x y h)
     let p ← Cash.mul (.const u.c) x
     return (p.v,mkAppN (fn ``D.scale) #[m,mkRawNatLit u.c.num.natAbs,mkRawNatLit (u.c.den-1),
       ← vl x, ← vl p.v, h,p.pf])
 
   let (p,h) ← if terms.isEmpty then pure (0,fn ``D.zc)
               else fold (fn ``D.plus) terms 0 terms.size
-  if d.minus then
-    return mkApp5 (fn ``D.doneNeg) (← vl p) (← vl d.t.poly) h (← d.t.eq)
-      (← Cash.addOk p d.t.poly)
-  return mkApp3 (fn ``D.donePos) (← vl p) h (← d.t.eq)
+  let h ← if d.minus then negate false p d.t.poly h else pure h
+  return mkApp4 (fn ``D.finish) (atomBool d.minus) (← vl d.t.poly) h (← d.t.eq)
 
 /-- Construct certified clause, possibly introducing literals. -/
 def Claim.clause (d : Claim) (pc : ProofCache) : Input.M Cdcl.Clause := do

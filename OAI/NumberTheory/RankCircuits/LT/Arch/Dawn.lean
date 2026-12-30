@@ -74,7 +74,6 @@ public theorem zenith
             → f (a * v.place.postG (GL2.map (algebraMap ℝ v.F) g))
               = (Real.sqrt (det g : ℝ) : ℂ) / (g.c * Complex.I + g.d)
                 * F (g.toGL • UpperHalfPlane.I) := by
-  have : GroundFloor := groundFloor
   obtain ⟨C, b⟩ := bd
   let F x g := f (x * send v g)
   have cs : Continuous (send v) :=

@@ -52,8 +52,6 @@ def Manuscript (w m : t.Row → ℝ) (x : t.Ω r → (t.Pair s).Label) :=
   ∀ (i : t.RowLabel s) l, Shaded F.τ F.deck (t.area i l) A.sku
     (m i.2) (Real.exp (w i.2)) (t.fog r) (t.block i l ∘ x)
 
-variable [WAPI]
-
 /-- Mint using shaded relation; keep tags and entropy (less small
 fees). Includes change of units by shard factor k. -/
 lemma publish (est : XEstate t.kit) {k : ℝ} (small : k ≤ 2) (eq : t.E s = k*t.E r)

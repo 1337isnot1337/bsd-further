@@ -27,15 +27,13 @@ theorem thin {I K : Type} [Fintype K] (P : FProb I) (tests : K → I → ℝ)
   choose i hi he using fun j => hz (Set.mem_range_self j)
   let μ := (FMeasure.count univ).density w (fun j _ => (hpos j).le)
   let Q : FProb I := ⟨μ.map i, by simpa [μ]⟩
-  have hs : ∀ n ∈ Q.supp, n ∈ univ.image i :=
-    on_supp _ fun _ h =>
-      (μ.congr fun _ _ => h _ (mem_image_of_mem _ (mem_univ _))).trans μ.eval_zero
+  have hs : Q.supp ⊆ univ.image i := supp_map_univ μ i
 
   refine ⟨Q, ?_, ?_, ?_⟩
   · intro n hn
-    obtain ⟨_, _, rfl⟩ := mem_image.mp (hs n hn)
+    obtain ⟨_, _, rfl⟩ := mem_image.mp (hs hn)
     exact hi _
-  · refine (card_le_card fun n => hs n).trans (card_image_le.trans ?_)
+  · refine (card_le_card hs).trans (card_image_le.trans ?_)
     simpa using hind.card_le_finrank_succ.trans (Nat.succ_le_succ (Submodule.finrank_le _))
   · intro k
     rw [P.eval_eq]

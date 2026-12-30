@@ -21,18 +21,6 @@ open scoped ENNReal Topology
 
 variable {X : Type*} [Flags X]
 
-/-- The events of the cuts in a maximal flat, before computing the moments. -/
-structure Tiles (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ) : Prop where
-  maximal : MaxFlat S
-  finite : IsFiniteMeasure μ
-  nonneg : 0 ≤ c
-  mass {U} : ind U ∈ S → μ.real (seen U) = c * len U
-  seen_cut {x} : x ∈ S → ∀ t, seen (cut x t) =ᵐ[μ] {ω | t ≤ ω x}
-  seen_bot : seen (⊥ : Obj X) =ᵐ[μ] (∅ : Set _)
-  seen_top : seen (⊤ : Obj X) =ᵐ[μ] univ
-  seen_inf {U V} : ind U ∈ S → ind V ∈ S → seen (U ⊓ V) =ᵐ[μ] (seen U ∩ seen V : Set _)
-  seen_sup {U V} : ind U ∈ S → ind V ∈ S → seen (U ⊔ V) =ᵐ[μ] (seen U ∪ seen V : Set _)
-
 namespace Stone
 
 def high (w : World (Obj X)) (x : X) : EReal := ⨆ t : ℝ, ⨆ (_ : w ∈ holds (cut x t)), (t : EReal)
@@ -74,8 +62,6 @@ lemma Model.tail (hx : x ∈ supported D) (t : ℝ) :
   rw [Function.comp_apply, ← h.seen (hx s)]
   exact measureReal_mono fun w hw => of_lt_high ((EReal.coe_lt_coe_iff.mpr hs).trans_le hw)
 
-variable [CutTheory X]
-
 lemma Model.ae_lt_top (hx : x ∈ supported D) : ∀ᵐ w ∂ν, high w x ≠ ⊤ := by
   have := h.finite
   rw [ae_iff, ← ofReal_measureReal, ENNReal.ofReal_eq_zero]
@@ -109,7 +95,6 @@ lemma Model.iff_score (hx : x ∈ supported D) (t : ℝ) :
 
   rw [score, ← EReal.coe_le_coe_iff, EReal.coe_toReal tw bw]
 
-omit [CutTheory X] in
 lemma Model.preimage_seen (U : Obj X) : score ⁻¹' AR.seen U =ᵐ[ν] holds U := by
   classical
   filter_upwards [h.ae_bot] with w bw
@@ -129,7 +114,7 @@ lemma Model.preimage_seen (U : Obj X) : score ⁻¹' AR.seen U =ᵐ[ν] holds U 
   change (score w (ind U) = 1) = (w ∈ holds U)
   simp [score, e, t]
 
-omit h [CutTheory X] in
+omit h in
 lemma lift {A B : Set (X → ℝ)} (ha : MeasurableSet A) (hb : MeasurableSet B)
     (g : score ⁻¹' A =ᵐ[ν] score ⁻¹' B) : A =ᵐ[ν.map score] B := by
   suffices ∀ᵐ ω ∂ν.map score, ω ∈ A ↔ ω ∈ B from this.mono fun _ => propext
@@ -138,11 +123,11 @@ lemma lift {A B : Set (X → ℝ)} (ha : MeasurableSet A) (hb : MeasurableSet B)
 
 omit h in
 lemma Model.tiles {S : Set X} (m : Model {U | ind U ∈ S} ν c) (d : MaxFlat S) :
-    Tiles S (ν.map score) c where
+    ScoreLaw S (ν.map score) c where
   maximal := d
   finite := by have := m.finite; infer_instance
   nonneg := m.nonneg
-  mass hu := by
+  measure_seen hu := by
     rw [map_measureReal_apply measurable_score (measurableSet_seen _),
       measureReal_congr (m.preimage_seen _), m.seen hu]
   seen_cut hx t := lift (measurableSet_seen _)

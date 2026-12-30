@@ -41,38 +41,13 @@ lemma place_wact (w : World) (g : AutC) :
       (place (K.map g.toRingHom.toRatAlgHom) w) := by
   cases w <;> rfl
 
-lemma place_eq_iff {w w'} :
-    place K w = place K w' ↔ ∃ g, Fixes g K ∧ w = wact w' g := by
-  constructor
-  · cases w <;> cases w' <;> simp only [place,Place.arch.injEq,Place.fin.injEq]
-    · rename_i e e'
-      intro h
-      refine ⟨e.trans e'.symm, fun x hx => ?_, by simp [wact]; ext x; simp⟩
-      exact e'.symm_apply_eq.mpr (RingHom.congr_fun h ⟨x,hx⟩)
-    · rintro ⟨⟩
-    · rintro ⟨⟩
-    · rename_i p e q e'
-      simp only [Sigma.mk.injEq]
-      rintro ⟨rfl,h⟩
-      refine ⟨e.trans e'.symm, fun x hx => ?_, by simp [wact]; ext x; simp⟩
-      exact e'.symm_apply_eq.mpr (RingHom.congr_fun (eq_of_heq h) ⟨x,hx⟩)
-  · rintro ⟨g,hg,rfl⟩
-    cases w' with
-    | inf e => exact congrArg Place.arch (RingHom.ext fun x => congrArg e (hg _ x.property))
-    | @fin p e =>
-      exact congrArg (fun v => Place.fin ⟨p,v⟩) (RingHom.ext fun x => congrArg e (hg _ x.property))
-
-lemma over_iff {f : World → α} :
-    Over K f ↔ ∀ w g, Fixes g K → f (wact w g) = f w := by
-  refine ⟨fun h w g hg => h (place_eq_iff.mpr ⟨g,hg,rfl⟩), fun h w w' hww' => ?_⟩
-  obtain ⟨g,hg,rfl⟩ := place_eq_iff.mp hww'
-  exact h _ _ hg
-
 lemma over_place (f : Place K → α) : Over K (fun w => f (place K w)) :=
   fun _ _ h => congrArg f h
 
-lemma Over.mono {f : World → α} (hf : Over K f) (h : K ≤ L) : Over L f :=
-  over_iff.mpr fun w g hg => over_iff.mp hf w g (hg.mono h)
+lemma Over.mono {f : World → α} (hf : Over K f) (h : K ≤ L) : Over L f := by
+  intro w w' he
+  apply hf
+  rw [← restrict_place h w, ← restrict_place h w', he]
 
 /-- Predicate transport between cofinite places and cofinite primes. -/
 lemma cofinite_place_iff [NumberField K] {P : Place K → Prop} :
@@ -88,10 +63,10 @@ lemma cofinite_place_iff [NumberField K] {P : Place K → Prop} :
   rw [← hv]
   exact h e
 
-def liftWorld [NumberField K] (v : Place K) : World := (place_surjective K v).choose
-
 @[simp] lemma place_liftWorld [NumberField K] (v : Place K) :
-    place K (liftWorld v) = v := (place_surjective K v).choose_spec
+    place K (liftWorld v) = v := by
+  let : Nonempty World := ⟨.inf (RingEquiv.refl ℂ)⟩
+  exact Classical.epsilon_spec (place_surjective K v)
 
 lemma Over.lift_place [NumberField K] {f : World → α} (hf : Over K f) (w) :
     f (liftWorld (place K w)) = f w := hf (place_liftWorld _)
@@ -110,30 +85,17 @@ lemma lift_cofinite (hf : WFinite f) [NumberField K] (hK : Over K f) :
   simp_rw [hK.lift_place]
   exact hf.fin
 
-lemma zero : WFinite (fun _ => 0) :=
-  ⟨⟨⊥,inferInstance,fun _ _ _ => rfl⟩, Eventually.of_forall fun _ _ => rfl⟩
-
 lemma field₂ (hf : WFinite f) (hg : WFinite g) :
     ∃ K : Amb, NumberField K ∧ Over K f ∧ Over K g := by
   obtain ⟨K,_,hK⟩ := hf.field
   obtain ⟨L,_,hL⟩ := hg.field
   exact ⟨K ⊔ L,inferInstance,hK.mono le_sup_left,hL.mono le_sup_right⟩
 
-lemma map₂ (hf : WFinite f) (hg : WFinite g) (op : ℝ → ℝ → ℝ) (h : op 0 0 = 0) :
-    WFinite (fun w => op (f w) (g w)) := by
-  obtain ⟨K,_,hf',hg'⟩ := hf.field₂ hg
-  refine ⟨⟨K,inferInstance,fun _ _ h => congrArg₂ op (hf' h) (hg' h)⟩,?_⟩
-  filter_upwards [hf.fin,hg.fin] with p hf hg e
-  rw [hf,hg,h]
-
-lemma add (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w + g w) :=
-  hf.map₂ hg (· + ·) (by simp)
-
-lemma sub (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w - g w) :=
-  hf.map₂ hg (· - ·) (by simp)
-
-lemma const_mul (hf : WFinite f) (a : ℝ) : WFinite (fun w => a * f w) :=
-  hf.map₂ hf (fun x _ => a*x) (by simp)
+lemma add (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w + g w) := by
+  obtain ⟨K, _, hx, hy⟩ := hf.field₂ hg
+  refine ⟨⟨K, inferInstance, fun _ _ h => congrArg₂ (· + ·) (hx h) (hy h)⟩, ?_⟩
+  filter_upwards [hf.fin, hg.fin] with p hf hg e
+  rw [hf, hg, add_zero]
 
 end WFinite
 

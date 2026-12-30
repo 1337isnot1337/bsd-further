@@ -113,18 +113,6 @@ lemma zero_batch : g.Batch ∅ 0 0 where
   centered := by simp
   dual := ⟨0, by simp [T.blk.on_zero]⟩
 
-lemma exists_batch : ∃ A c x, c.v = 1 ∧ g.Batch A c x := by
-  obtain ⟨x,hx,h⟩ := g.approx g.best (dust_pos p)
-  obtain ⟨s,hs⟩ := hx.support
-  refine ⟨↑g.best.s ∪ ↑s, g.best, x, g.best_v,
-    g.best.s.finite_toSet.union s.finite_toSet, Set.subset_union_left,
-    hs.mono (Set.sdiff_subset.trans (zone_mono Set.subset_union_right)),
-    hx.capped, hx.centered, g.K g.best, g.K_centered _, ?_⟩
-  rw [g.best_v,mul_one,mul_one, ← g.best_size]
-  exact ⟨rfl, pow_le_pow_left₀ dist_nonneg h _, fun _ hi hs =>
-    g.K_on hi (Set.subset_union_left.trans hs), fun _ hz =>
-    (g.pair_K hz).trans_eq (pair_comm ..)⟩
-
 namespace Batch
 
 variable {g}
@@ -254,23 +242,23 @@ lemma radius (hx : g.Batch A c x) (hv : c.v = 1) (k) :
   obtain ⟨y,hy,hd⟩ := hx.approx_unit hv
   have hm := (hy.pass c (.refl c) (Load.nonempty_of_pos (hv ▸ zero_lt_one))).motion k
   rw [hv,mul_one] at hm
-  have he : dist (run (T.hit c.s k) (T.root c y)) (T.endpoint c y k) = 1 := by
-    rw [endpoint,dist_run,root,dist_cadd_left,size_gen_unit g hv]
+  -- The hit preserves the unit distance from the root to x.
+  have he : dist (run (T.hit c.s k) (T.root c x)) (T.endpoint c x k) = 1 := by
+    rw [endpoint, dist_run, root, dist_cadd_left, size_gen_unit g hv]
   rw [← he]
-  have abs_sub (a b c d : F L) : |dist a b - dist c d| ≤ dist a c + dist b d := by
-    apply (abs_sub_le _ (dist c b) _).trans
-    exact add_le_add (abs_dist_sub_le ..) (by rw [dist_comm c b, dist_comm c d]; exact abs_dist_sub_le ..)
-  refine (abs_sub ..).trans ?_
-  rw [dist_endpoint]
-  refine (add_le_add ((dist_triangle _ (T.root c y) _).trans (add_le_add
-    ((T.dist_root_le ..).trans hd) (le_of_sq_le_sq hm (tol_pos p).le))) hd).trans ?_
+  refine (abs_dist_sub_le ..).trans ?_
+  -- Bound the root motion via the nearby good play and its image.
+  have hxy := (T.dist_root_le c x y).trans hd
+  refine (dist_triangle4 _ (T.root c y) (run (T.hit c.s k) (T.root c y)) _).trans ?_
+  rw [dist_run, dist_comm (T.root c y) (T.root c x)]
+  have motion := le_of_sq_le_sq hm (tol_pos p).le
   -- `6 · dust ≤ 6 / P^12001 ≤ 1 / P^12000 = tol`
   have : 6 * dust p ≤ tol p := by
     have h₁ := dust_le p (k := 12001) (by norm_num)
     have h₂ : 6 / p.P ^ 12001 ≤ 1 / p.P ^ 12000 := p.div_P_pow_le (by norm_num) (by norm_num)
     unfold tol
     linear_combination 6 * h₁ + h₂
-  linarith only [this]
+  linarith only [this, hxy, motion]
 
 lemma small (hx : g.Batch A c x) (hv : c.v = 1) (l) :
     size (T.row c x l)^2 < p.P := by
@@ -303,6 +291,24 @@ lemma small (hx : g.Batch A c x) (hv : c.v = 1) (l) :
   exact pow_lt_pow_right₀ p.one_lt_X (by norm_num)
 
 end Batch
+
+/-- Normalize the whole batch once, after choosing a load of positive variance. -/
+lemma exists_batch : ∃ A c x, c.v = 1 ∧ g.Batch A c x := by
+  obtain ⟨c, hv, hs⟩ := g.rate_attained
+  have ht := Real.sqrt_pos.mpr hv
+  obtain ⟨x, hx, hd⟩ := g.approx c (mul_pos (dust_pos p) ht)
+  obtain ⟨s, ho⟩ := hx.support
+  have hb : g.Batch (↑c.s ∪ ↑s) c x := by
+    refine ⟨c.s.finite_toSet.union s.finite_toSet, Set.subset_union_left,
+      ho.mono (Set.sdiff_subset.trans (zone_mono Set.subset_union_right)),
+      hx.capped, hx.centered, g.K c, g.K_centered c, hs, ?_, ?_, ?_⟩
+    · simpa only [mul_pow, Real.sq_sqrt hv.le] using pow_le_pow_left₀ dist_nonneg hd 2
+    · exact fun _ hi h => g.K_on hi (Set.subset_union_left.trans h)
+    · intro z hz
+      exact hs.ge.trans ((g.pair_K hz).trans_eq (pair_comm ..))
+  refine ⟨_, _, _, ?_, hb.scale (inv_pos.mpr ht)⟩
+  rw [Load.v_scale _ (inv_pos.mpr ht), inv_pow, Real.sq_sqrt hv.le, inv_mul_cancel₀ hv.ne']
+
 end Context
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Crash.Arena

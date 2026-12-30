@@ -20,7 +20,7 @@ variable (z : Run)
 
 abbrev Mask := IPred z.feed.loc
 
-variable [PrismAPI] {p : HPrime}
+variable {p : HPrime}
 
 /-- This cell's place (given p retained). -/
 @[internal] def morse (hp : z.cfg.Has p) (c : z.cfg.Cell p) : z.feed.loc :=

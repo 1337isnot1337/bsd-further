@@ -88,21 +88,25 @@ theorem Q_dpi
   let sb := Sum.elim s (fun _ : y.I ↦ d)
   let mix (p : a.Ω) := f p.1.2 + g p.2
   let joint (p : a.Ω) := (p.1.1, mix p)
-  let p₁ (p : a.Ω) := p.1.1
-  let p₂ (p : a.Ω) := p.1.2
+  -- Both the test and the mask read only the spectator and the sum.
+  let experiment := t.pull (fun z : c.Ω × A ↦ k z.1 + l z.2)
+  let mask : Test (F.ports v) (c.Ω × A) :=
+    (c.reveals s).pull Prod.fst + Test.exact d Prod.snd
+  obtain ⟨e, he⟩ := (experiment + mask).exists_bounded
+  have read : experiment.pull joint + mask.pull joint ≤ Test.exact e joint := by
+    rw [← Test.add_pull]
+    exact he.pull_le (Test.exact_le.mp le_rfl)
 
-  let C : Test (F.ports v) a.Ω := (c.reveals s).pull p₁
-  let Y : Test (F.ports v) a.Ω := (y.reveals (fun _ ↦ d)).pull p₂
+  -- Given the source, the sum determines the target by cancellation.
   let X : Test (F.ports v) a.Ω := (x.reveals r).pull Prod.snd
-  let mask := C + Test.exact d mix
-  have rev : a.reveals (Sum.elim sb r) = C + Y + X := by
+  have knowX : Test.exact d Prod.snd ≤ X := Test.pull_mono (x.exact_id_le_reveals start) Prod.snd
+  have rev : a.reveals (Sum.elim sb r) =
+      (c.reveals s).pull (Prod.fst ∘ Prod.fst) +
+      (y.reveals (fun _ ↦ d)).pull (Prod.snd ∘ Prod.fst) + X := by
     unfold a b sb
     rw [reveals_prod, reveals_prod, Test.add_pull, Test.pull_pull, Test.pull_pull]
-    rfl
-  have knowX : Test.exact d Prod.snd ≤ X := Test.pull_mono (x.exact_id_le_reveals start) Prod.snd
-  have knowY : Test.exact d p₂ ≤ Y := Test.pull_mono (y.exact_id_le_reveals (fun _ ↦ le_rfl)) p₂
-  have decode : a.reveals (Sum.elim sb r) ≤ mask + X := by
-    rw [rev]
+  have decode : a.reveals (Sum.elim sb r) ≤ mask.pull joint + X := by
+    rw [rev, Test.add_pull, Test.pull_pull, Test.exact_pull]
     refine Test.add_le.mpr ⟨Test.add_le.mpr ⟨Test.fst_le.trans Test.fst_le, ?_⟩, Test.snd_le⟩
     apply (y.reveals_bounded (d := d) (fun _ ↦ le_rfl)).pull_le
     intro p q h
@@ -111,26 +115,15 @@ theorem Q_dpi
     unfold mix at hm
     rw [hx] at hm
     exact inj (add_right_cancel hm)
-  have free : mask ≤ a.reveals (Sum.elim sb r) := by
-    rw [rev]
-    exact Test.add_le.mpr ⟨
-      Test.fst_le.trans Test.fst_le,
-      Test.exact_le.mpr fun _ _ h ↦
-        congrArg₂ (· + ·) (congrArg f (h.eq ((knowY.trans Test.snd_le).trans Test.fst_le)))
-          (congrArg g (h.eq (knowX.trans Test.snd_le)))
-    ⟩
-  let h₀ (p : b.Ω) := k p.1 + l (f p.2)
-  let T := t.pull (fun p : a.Ω ↦ h₀ p.1 + l (g p.2))
-  -- Both the test and the mask read only the spectator and the sum.
-  let request : Test (F.ports v) (c.Ω × A) :=
-    t.pull (fun z ↦ k z.1 + l z.2) + ((c.reveals s).pull Prod.fst + Test.exact d Prod.snd)
-  have pull : request.pull joint = T + mask := by
-    simp only [request, Test.add_pull, Test.pull_pull, Test.exact_pull, Function.comp_def,
-      joint, mix, map_add, T, h₀, mask, C, p₁, add_assoc]
-  obtain ⟨e, he⟩ := request.exists_bounded
-  have read : T + mask ≤ Test.exact e joint := by
-    rw [← pull]
-    exact he.pull_le (Test.exact_le.mp le_rfl)
+  have free : mask.pull joint ≤ a.reveals (Sum.elim sb r) := by
+    rw [rev, Test.add_pull, Test.pull_pull, Test.exact_pull]
+    refine Test.add_le.mpr ⟨Test.fst_le.trans Test.fst_le, Test.exact_le.mpr ?_⟩
+    intro p q h
+    have hy : p.1.2 = q.1.2 :=
+      h.eq ((Test.pull_mono (y.exact_id_le_reveals (fun _ ↦ le_rfl))
+        (Prod.snd ∘ Prod.fst)).trans (Test.snd_le.trans Test.fst_le))
+    have hx : p.2 = q.2 := h.eq (knowX.trans Test.snd_le)
+    exact congrArg₂ (· + ·) (congrArg f hy) (congrArg g hx)
 
   have ej : a.ent joint = c.ent id + (y.prod x).ent (fun p ↦ f p.1 + g p.2) :=
     (c.ent_assoc y x (fun p ↦ (p.1, f p.2.1 + g p.2.2))).trans
@@ -138,19 +131,16 @@ theorem Q_dpi
   have eb : b.ent id = c.ent id + y.ent f := by
     rw [show y.ent f = y.ent id from y.ent_comp_eq inj id]
     exact c.ent_prod y id id
-  have qt : a.Q v (Sum.elim sb (fun j ↦ r j + w)) T = b.Q v sb (t.pull h₀) := by
-    have h :=
-      b.Q_free_snd x v sb
-        (fun j ↦ r j + w)
-        add h₀
-        (fun z ↦ l (g z))
-        bound
-        (fun j ↦ add_le_add_left (start j) _)
-        0
-    rw [Test.zero_pull, add_zero, Q_zero, add_zero] at h
-    exact h
+  -- At the later source starts, its contribution to the experiment is free.
+  let h₀ (p : b.Ω) := k p.1 + l (f p.2)
   have step := b.Q_mask x v sb r hw read decode free
-  rw [ej, eb, add_sub_add_left_eq_sub, qt] at step
+  have later (j) : d + w ≤ r j + w := add_le_add_left (start j) _
+  have cost := b.Q_free_snd x v sb _ add h₀ (fun z ↦ l (g z)) bound later 0
+  rw [Test.zero_pull, add_zero, Q_zero, add_zero] at cost
+  rw [ej, eb, add_sub_add_left_eq_sub] at step
+  simp only [experiment, Test.pull_pull, Function.comp_def, joint, mix, map_add,
+    ← add_assoc] at step
+  rw [cost] at step
   exact step
 
 end OAI.NumberTheory.RankCircuits.Flow.Ctx

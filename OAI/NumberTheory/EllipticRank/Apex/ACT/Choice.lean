@@ -17,43 +17,35 @@ variable {G : Grouping A} {s : Spec ι} {B : Block G}
 
 namespace Grid
 
-/-- Knot counts with right-label/left-label ratio at most about `1+t`. -/
+/-- The ratio of row labels to column labels is at most `(1+t)/(1-q)²`.
+One factor of `1-q` covers rounding up `U`, the other covers adding `U` to `H`. -/
 lemma sizes {q P t : ℝ} (hq : 0 < q) (hq' : q ≤ 1/10^6)
     (hP : 1/q ≤ P) (ht : 0 < t) (ht' : t ≤ P) :
     ∃ U V H : ℕ, P ≤ V ∧ (1+t)*V ≤ U ∧ (0:ℝ) < H ∧
-      H * (V : ℝ) ≤ P^8 ∧
-      (1 - 3*q) * ((H+(U:ℝ))*U) ≤ (1+t) * (H*(V:ℝ)) := by
+      H * (V : ℝ) ≤ P^5 ∧
+      (1 - q) ^ 2 * ((H + (U : ℝ)) * U) ≤ (1+t) * (H*(V:ℝ)) := by
   let V := ⌈P⌉₊
   let U := ⌈(1+t)*V⌉₊
   have hv : P ≤ V ∧ (V:ℝ) ≤ P+1 := ⟨Nat.le_ceil _,(Nat.ceil_lt_add_one (by cash)).le⟩
   have hu : (1+t)*V ≤ U ∧ (U:ℝ) ≤ (1+t)*V + 1 := ⟨Nat.le_ceil _,(Nat.ceil_lt_add_one (by positivity)).le⟩
   refine ⟨U,V,U*V,hv.1,hu.1,?_,?_,?_⟩
   · cash
-  · have p : 1 ≤ P := by cash
+  · have hp : 0 < P := ht.trans_le ht'
+    have hv' : (V:ℝ) ≤ 2*P := by cash
+    have hu' : (U:ℝ) ≤ 4*P^2 := by
+      have h := mul_le_mul (add_le_add_right ht' 1) hv' (by positivity) (by positivity)
+      nlinarith only [h, hu.2, show 16 ≤ P by cash]
     rw [Nat.cast_mul]
-    rw [show P^8 = P^4*P^2*P^2 by ring]
-    have vv : V ≤ P^2 := by cash
-    have uu : U ≤ P^4 := by
-      rw [show P^4 = (P^2)^2 by ring]
-      cash
-    gcongr
+    calc
+      _ ≤ (4*P^2)*(2*P)*(2*P) := by gcongr
+      _ = 16*P^4 := by ring
+      _ ≤ P*P^4 := mul_le_mul_of_nonneg_right (by cash) (by positivity)
+      _ = P^5 := by ring
   · have u : (1-q)*U ≤ (1+t)*V := by cash
     have w : (1-q)*(U*V+(U:ℝ)) ≤ U*V := by cash
-    rw [Nat.cast_mul,mul_left_comm (1+t)]
-    have q1 : 0 ≤ 1-q := by cash
-    refine le_trans ?_ (mul_le_mul w u (by positivity) (by positivity))
-    rw [mul_mul_mul_comm (1-q)]
-    exact mul_le_mul_of_nonneg_right (by cash) (by positivity)
-
-open Filter Topology
-
-lemma trim {q : ℝ} (hq : 0 < q) (n : ℕ) :
-    ∃ r : ℝ, 0 < r ∧ r < 1 ∧ 1 - q ≤ r^n := by
-  refine Eventually.exists (f := 𝓝[<] 1) ?_
-  have e : ∀ᶠ r in 𝓝 (1:ℝ), 1-q < r^n :=
-    (isOpen_lt continuous_const (by fun_prop)).mem_nhds (by simp [hq])
-  filter_upwards [Ioo_mem_nhdsLT zero_lt_one,eventually_nhdsWithin_of_eventually_nhds e]
-    with r hr w using ⟨hr.1,hr.2,w.le⟩
+    have q1 : 0 ≤ 1 - q := by cash
+    rw [Nat.cast_mul, mul_left_comm (1 + t), pow_two, mul_mul_mul_comm (1 - q)]
+    exact mul_le_mul w u (by positivity) (by positivity)
 
 omit [Fintype ι] in
 lemma assign {m n k : ℕ} {T : Type} [Finite T]
@@ -84,21 +76,16 @@ lemma exists_good (g : s.Valid) (e : B.Valid s 1) :
     unfold Block.load
     positivity
   have p1 : 1 ≤ s.P := le_trans (by norm_num) g.P_big
-  have dx : D ≤ s.P^100 := by
-    refine (pow_le_pow_left₀ (by positivity) d _).trans ?_
-    rw [← pow_mul]
-    exact pow_le_pow_right₀ p1 (by have := g.axes_card; omega)
-  have hx := columns g.q_pos p1 g.P_ge dx (by positivity) e.cols
+  have hx := columns g.q_pos p1 g.P_ge (by positivity) d g.axes_card (by positivity) e.cols
   have fr := fraction g.q_pos g.q_le (by positivity) g.axes_card p
   obtain ⟨l,m,vx,vy,earn,sz,rr⟩ :=
     round g.q_pos g.q_le hD hF (by positivity) (by positivity) hb hx
       fun n => rows hD hF (by positivity) hb fr (e.rows (Nat.card_pos_iff.mp n).1)
-  obtain ⟨r,r0,r1,rt⟩ := trim g.q_pos (dim ι)
   obtain ⟨col⟩ := assign vx
   unfold F at vy
   rw [← Nat.cast_add] at vy
   obtain ⟨row⟩ := assign vy
-  exact ⟨⟨U,V,H,l,m,r,col,row⟩,g,e,v,u,r0,r1,rt,earn,sz,rr⟩
+  exact ⟨⟨U,V,H,l,m,col,row⟩,g,e,v,u,earn,sz,rr⟩
 
 end Grid
 end ACT

@@ -23,7 +23,6 @@ attribute [local instance] ink_continuousSMul
 namespace Bay
 
 variable {p : Primes} {b : Bay p} {S : Submodule ℤ_[p] b.H}
-variable [Chebot] [Sea]
 
 lemma Post.portrait (h : b.Post S) {α : GQ → QL p} {x : b.sea}
     (m : x ∈ Wave.over (QL p) S) (n : x ≠ 0) (e : ∀ g, b.lap g x = α g • x) :
@@ -38,8 +37,6 @@ lemma Post.portrait (h : b.Post S) {α : GQ → QL p} {x : b.sea}
     change b.lap g (f • y) = α g • f • y
     rw [this, hy g, smul_comm f]
   · exact fun z => n (show x ∈ (⊥ : Submodule (QL p) b.sea) from z.le e)
-
-variable [Cross.Fan]
 
 lemma Post.trim (h : b.Post S) :
     ∀ᶠ q in cofinite, Trim (b.lap (Fr q)) (Wave.over (QL p) S) := by
@@ -66,18 +63,60 @@ lemma Post.radiance (h : b.Post S) (B : Submodule (QL p) b.sea)
   obtain ⟨V,rfl⟩ := h.portrait hx n e
   exact hit V x hx n e
 
-theorem flowing (b : Bay p) : Flow b where
-  diagnostic := b.diagnostic
-  floats := b.floats
-  spills := b.spills
-  es := b.es
-  ringing := b.ringing
-  alt := b.alt
-  spectral := Post.radiance
+variable (b)
+
+lemma tr_gq (g f : GQ) (x : b.H) :
+    b.tr g (f • x) = f • b.tr g x := b.ringing.move _ _ _
+
+lemma tr_comm (g f : GQ) : Commute (b.tr g) (b.tr f) := b.ringing.comm _ _
+
+lemma lap_gq (g f : GQ) (x : b.sea) :
+    b.lap g (f • x) = f • b.lap g x :=
+  Wave.ext fun _ => b.tr_gq _ _ _
+
+lemma lap_frob {q} (h : q ≠ p) {x : b.sea} (hx : Sph q x) :
+    b.lap (loc q (frob q)) x = Hec q x :=
+  Wave.ext fun z => by rw [lap_sample, Wave.hec_apply, b.es h (Wave.sph.mp hx z)]
+
+variable {b} {V : b.packets} {x : b.sea}
+
+lemma Eigen.gq (hx : b.Eigen V x) (f : GQ) : b.Eigen V (f • x) :=
+  fun _ => by rw [lap_gq, hx, smul_comm]
+
+lemma Eigen.frob (hx : b.Eigen V x) {q} (h : q ≠ p) (hs : Sph q x) :
+    Hec q x = V.trFr q • x := (b.lap_frob h hs).symm.trans (hx _)
+
+variable {S : Submodule ℤ_[p] b.H}
+
+lemma Post.induct (hp : b.Post S) (P : b.sea → Prop)
+    (zero : P 0) (add : ∀ x y, P x → P y → P (x+y))
+    (hit : ∀ W, ∀ y ∈ Wave.over (QL p) S, y ≠ 0 → b.Eigen W y → P y)
+    {y} (hy : y ∈ Wave.over (QL p) S) : P y := by
+  let B : Submodule (QL p) b.sea := {
+    carrier := {x | ∀ a : QL p, P (a • x)}
+    zero_mem' := fun _ => by simpa
+    add_mem' := fun h k a => by rw [smul_add]; exact add _ _ (h a) (k a)
+    smul_mem' := fun _ _ h _ => by rw [smul_smul]; exact h _
+  }
+  have le := hp.radiance B (fun W z hz _ e a => by
+    by_cases h : a • z = 0
+    · rwa [h]
+    exact hit _ _ ((Wave.over _ S).smul_mem a hz) h (e.smul a))
+  simpa using le hy 1
+
+lemma Post.detect (hp : b.Post S) (hs : Spills S) (P : b.H → Prop)
+    (zero : P 0) (add : ∀ x y, P x → P y → P (x+y))
+    (hit : ∀ W, ∀ y ∈ Wave.over (QL p) S, y ≠ 0 → b.Eigen W y → P (y 1))
+    {x} (hx : x ∈ S) : P x := by
+  obtain ⟨_, hy, rfl⟩ := hs.envelope hx
+  exact hp.induct (fun y => P (y 1)) zero (fun _ _ => add _ _) hit hy
+
+lemma Post.vanish (hp : b.Post S) (hs : Spills S)
+    (hit : ∀ W, ¬ b.Occurs S W) {x} (hx : x ∈ S) : x = 0 :=
+  hp.detect hs (· = 0) rfl (by rintro _ _ rfl rfl; exact add_zero _)
+    (fun W y hy n e => (hit W ⟨y,hy,n,e⟩).elim) hx
 
 end Bay
-
-variable [Chebot] [Sea]
 
 lemma Plays.song {p : Primes} {V : GRep p} {x} (h : Plays V x) :
     ∃ (b : Bay p) (W : b.packets) (y : b.sea),
@@ -103,7 +142,3 @@ lemma Plays.song {p : Primes} {V : GRep p} {x} (h : Plays V x) :
   rw [s _ (by simp), d]
   apply SymH.val_injective
   rw [SymH.val_Hec, map_smul, e, hq z]
-
-theorem water [Cross.Fan] : Current where
-  flow := Bay.flowing
-  plays := Plays.song

@@ -13,7 +13,7 @@ open NSA Growth
 open HX Params Obj
 
 namespace Boat
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s : Slot} {x y h : ℝˢ}
 
 lemma launch₂_kernel (hp : z.Has p) (hs : z.Live s) (hx : z.Width x) :

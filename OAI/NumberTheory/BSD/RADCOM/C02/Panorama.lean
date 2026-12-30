@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Density
 public import OAI.NumberTheory.RankCircuits.Prism
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
 import OAI.NumberTheory.BSD.RADCOM.C02.Panorama.Rates
 
 /-!
@@ -196,7 +196,7 @@ private lemma errors (B : Box) {C G : ℝ} (hC : 1 ≤ C) (hG : 1 ≤ G)
     ring
 
 public theorem panorama
-    [PrismAPI] [WAPI] [DigitAPI] [BranchAPI] [Density] (supply : Supplied)
+    [DigitAPI] [BranchAPI] [Density] (supply : Supplied)
     : Panorama := by
   obtain ⟨C, hC, hs⟩ := supply
   refine ⟨coeff C, by unfold coeff; linarith, ?_⟩

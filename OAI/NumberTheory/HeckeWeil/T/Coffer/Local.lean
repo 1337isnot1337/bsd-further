@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Local
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Places
+public import OAI.NumberTheory.HeckeWeil.T.Norm.Scalar
 
 /-!
 # Column bounds
@@ -49,79 +50,72 @@ def Fits (t : Till K) (v : X → K) (a : ℝ) : Prop :=
   | .inl t => ∀ x, Small t a (v x)
   | .inr σ => ∑ x, ‖σ.embedding (v x)‖ ^ 2 ≤ ((2 : ℝ) ^ a) ^ 2
 
+open OAI.NumberTheory.HeckeWeil.T (Tariff placeTariff)
+
 namespace Fits
 
 variable {t : Till K} {σ : NumberField.InfinitePlace K} {a b : ℝ} {v : X → K}
 
-theorem zero : Fits t (0 : X → K) a := by
+/-- The local bound is the sup norm bound at a finite place and the Euclidean
+norm bound at an infinite place. The tariff scale does not affect this norm. -/
+theorem iff_F : Fits t v a ↔ (placeTariff (listed t).val zero_lt_one).F v ≤ (2 : ℝ) ^ a := by
+  rw [Tariff.F, Tariff.magnitude]
   cases t with
-  | inl => exact fun x => Small.zero
-  | inr => simp [Fits, sq_nonneg]
+  | inl w =>
+    have finite : ¬ (placeTariff (listed (.inl w)).val zero_lt_one).arch :=
+      Arith.Place.not_isInf_fin _
+    rw [ite_eq_right finite]
+    change (∀ x, w.val.abv (v x) ≤ (2 : ℝ) ^ a) ↔ (⨆ x, w.val.abv (v x)) ≤ (2 : ℝ) ^ a
+    exact ⟨fun h => Real.iSup_le h (by positivity), fun h x => (Finite.le_ciSup _ x).trans h⟩
+  | inr σ =>
+    have infinite : (placeTariff (listed (.inr σ)).val zero_lt_one).arch := rfl
+    rw [ite_eq_left infinite, finsum_eq_sum_of_fintype, Real.sqrt_le_left (by positivity)]
+    change Fits (.inr σ) v a ↔ ∑ x, σ (v x) ^ 2 ≤ ((2 : ℝ) ^ a) ^ 2
+    simp only [Fits, σ.norm_embedding_eq]
 
-theorem mono (h : Fits t v a) (e : a ≤ b) : Fits t v b := by
-  cases t with
-  | inl => exact fun x => (h x).mono e
-  | inr =>
-    simp only [Fits] at h ⊢
-    exact h.trans (pow_le_pow_left₀ (by positivity) (two_mono e) _)
+/-- Convert a base-two size bound to logged mass at any positive scale. -/
+theorem iff_mass {r : ℝ} (hr : 0 < r) :
+    Fits t v a ↔ (placeTariff (listed t).val hr).mass v ≤ ↑(r * a * Real.log 2) := by
+  let C := placeTariff (listed t).val hr
+  rw [iff_F, Tariff.mass, C.charge_le (C.F_nonneg _)]
+  change C.F v ≤ _ ↔ C.F v ≤ Real.exp (r⁻¹ * (r * a * Real.log 2))
+  rw [← mul_assoc, inv_mul_cancel_left₀ hr.ne', mul_comm a, Real.rpow_def_of_pos (by norm_num)]
+
+theorem mono (h : Fits t v a) (e : a ≤ b) : Fits t v b :=
+  iff_F.mpr ((iff_F.mp h).trans (two_mono e))
 
 theorem comap (h : Fits t v a) (e : Y ≃ X) : Fits t (v ∘ e) a := by
-  cases t with
-  | inl => exact fun x => h _
-  | inr =>
-    simp only [Fits, Function.comp_apply] at h ⊢
-    simpa only [← e.sum_comp] using h
+  rw [iff_mass zero_lt_one, Tariff.mass_equiv]
+  exact (iff_mass zero_lt_one).mp h
 
-theorem entry (h : Fits (.inr σ) v a) (x) : ‖σ.embedding (v x)‖ ≤ (2 : ℝ) ^ a :=
-  le_of_sq_le_sq
-    ((Finset.single_le_sum
-      (f := fun y => ‖σ.embedding (v y)‖ ^ 2)
-      (fun _ _ => sq_nonneg _)
-      (Finset.mem_univ x)).trans (show (∑ y, ‖σ.embedding (v y)‖ ^ 2) ≤ ((2 : ℝ) ^ a) ^ 2 from h))
-    (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) _)
+theorem entry (h : Fits (.inr σ) v a) (x) : ‖σ.embedding (v x)‖ ≤ (2 : ℝ) ^ a := by
+  rw [σ.norm_embedding_eq]
+  exact ((placeTariff (listed (.inr σ)).val zero_lt_one).le_F v x).trans (iff_F.mp h)
 
 theorem prod {u : Y → K} (h : Fits t v a) (k : Fits t u b) : Fits t (tmul v u) (a + b) := by
-  cases t with
-  | inl => exact fun _ => (h _).mul (k _)
-  | inr =>
-    simp only [Fits] at h k ⊢
-    simp_rw [Fintype.sum_prod_type, tmul_apply, map_mul, norm_mul, mul_pow,
-      ← Finset.mul_sum, ← Finset.sum_mul]
-    rw [two_add, mul_pow]
-    exact mul_le_mul h k (Finset.sum_nonneg fun _ _ => sq_nonneg _) (sq_nonneg _)
+  rw [iff_mass zero_lt_one, Tariff.mass_tmul, mul_add, add_mul, WithBot.coe_add]
+  exact add_le_add ((iff_mass zero_lt_one).mp h) ((iff_mass zero_lt_one).mp k)
+
+theorem pow (h : Fits t v a) (n : ℕ) : Fits t (tpow v n) (n * a) := by
+  rw [iff_mass zero_lt_one, tpow, Tariff.mass_pi]
+  refine (Finset.sum_le_sum fun _ _ => (iff_mass zero_lt_one).mp h).trans_eq ?_
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← WithBot.coe_nsmul,
+    nsmul_eq_mul, one_mul, one_mul, mul_assoc]
 
 end Fits
 
-theorem solid_fits {v : X → K} (h : IntegralEntries v) : ∃ a : ℝ, ∀ t, Fits t v a := by
-  obtain ⟨c, hc⟩ :=
-    (Set.finite_range (fun σ : NumberField.InfinitePlace K =>
-      ∑ x, ‖σ.embedding (v x)‖ ^ 2)).bddAbove
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt c (by norm_num : (1 : ℝ) < 2)
-  refine ⟨n, ?_⟩
-  rintro (_ | σ)
-  · exact fun x => (Small.of_int (h x)).mono (by positivity)
-  · simp only [Fits, Real.rpow_natCast]
-    refine (hc (Set.mem_range_self σ)).trans (hn.le.trans ?_)
-    rw [sq]
-    exact le_mul_of_one_le_right (by positivity) (one_le_pow₀ (by norm_num))
+/-- A finite set of places admits a common size bound for any tensor. -/
+theorem exists_fits (v : X → K) : ∃ a : ℝ, ∀ t, Fits t v a := by
+  let size (t : Till K) := (placeTariff (listed t).val zero_lt_one).F v
+  obtain ⟨t, ht⟩ := Finite.exists_max size
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (size t) (by norm_num : (1 : ℝ) < 2)
+  refine ⟨n, fun w => Fits.iff_F.mpr ?_⟩
+  rw [Real.rpow_natCast]
+  exact (ht w).trans hn.le
 
 theorem Fits.unit [Unique X] (t : Till K) : Fits t (fun _ : X => 1) 0 := by
   cases t with
   | inl => exact fun _ => Small.of_int isIntegral_one
   | inr => simp [Fits]
-
-theorem Fits.pow {t : Till K} {v : X → K} {a} (h : Fits t v a) (n : ℕ)
-    : Fits t (tpow v n) (n * a) := by
-  induction n with
-  | zero =>
-    rw [show tpow v 0 = (fun _ => 1) by funext; simp, Nat.cast_zero, zero_mul]
-    exact unit t
-  | succ n ih =>
-    let e := (Fin.consEquiv (fun _ : Fin (n + 1) => X)).symm
-    have eq : tpow v (n + 1) = tmul v (tpow v n) ∘ e := by
-      funext x
-      exact Fin.prod_univ_succ _
-    rw [eq, Nat.cast_succ, add_mul, one_mul, add_comm _ a]
-    exact (h.prod ih).comap e
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.PlaceGrid

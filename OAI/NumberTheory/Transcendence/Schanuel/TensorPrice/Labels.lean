@@ -166,15 +166,11 @@ lemma Raw.format [Finite I] (g : I → S) (r : Raw K S) [Nonempty r.X]
     (hr : r.lay.supp ⊆ Set.range g) :
     (label K g r.X).obj.Res r.obj := by
   let := Fintype.ofFinite r.X
-  let u (x y : r.X) := (if y = x then (1:K) else 0) * r.val x
-  have h (x) : (Raw.one K S).obj.Res (Raw.of r.lay (u x)).obj :=
-    Obj.Res.pure one_ne_zero ((Layout.pure_eq r.lay.local_id
-      (r.lay.local_const _ x)).mul (r.lay.pure_const _))
-  have e : ∑ x, u x = r.val := by ext; simp [u]
+  obtain ⟨u, e, hu⟩ := r.pure_sum
   have a := Raw.select g (Raw.one K S) (by
       rintro _ ⟨x,y,n⟩
-      exact (n trivial).elim) r.lay hr u h
-  rw [one_obj,one_mul,e] at a
+      exact (n trivial).elim) r.lay hr u hu
+  rw [one_obj, one_mul, ← e] at a
   exact a
 
 lemma Price.cost [Finite I] (p : Price K S) (r : Raw K S) (g : I → S)
@@ -222,6 +218,20 @@ lemma AsymptoticOrder.of_prices (U V : Set (Obj K S)) (hu : U.Finite) (hu' : Liv
     AsymptoticOrder U V :=
   Menu.compare_of_unit coin_ne coin_unit (m := ⟨U,hu,hu'⟩) (n := ⟨V,hv,hv'⟩)
     (fun p => p.pay_le_pay.mpr (h p))
+
+lemma buy_of_prices [Nonempty S] (x : Obj K S)
+    (V : Set (Obj K S)) (hV : V.Finite) (hl : Live V)
+    (h : ∀ p : Price K S, ∃ y ∈ V, p x ≤ p y) :
+    AsymptoticSpan x V := by
+  by_cases hx : x = 0
+  · rw [hx]
+    exact AsymptoticSpan.zero _
+  have t := AsymptoticOrder.of_prices {x} V (Set.finite_singleton _)
+    (Live.singleton hx) hV hl (by
+      rintro p _ rfl
+      exact h p)
+  have res : ((1 : Obj K S) * x).Res x := by rw [one_mul]
+  simpa using t.run (Set.mem_singleton x) res
 
 end Compare
 
@@ -279,17 +289,6 @@ lemma colocate (x : Obj K S') (a : S) :
   have h : (r.lay.map (fun _ => a)).At a r.val :=
     fun _ _ e => congrArg r.val (r.lay.separate (fun i => e i rfl))
   exact h.pure
-
-lemma width_star [Fintype I] (g : I → S) (a : S) :
-    p.width g ≤ ∑ i, p.d a (g i) := by
-  let r := Raw.label K g (Fin 2)
-  let c (i : I) (x : I → Fin 2) := x i
-  have h (i : I) : r.lay.At (g i) (c i) := fun _ _ e => e i rfl
-  refine (p.relay_cost r.val (r.lay.map (fun _ => a)) r.lay c g (fun _ => a)
-    (fun i => (h i).map _) h (fun _ _ e => funext e)).trans ?_
-  change p (Obj.map (fun _ => a) r.obj) + _ ≤ _
-  simp_rw [p.colocate, zero_add, bits_two, mul_one]
-  exact le_of_eq (Finset.sum_congr rfl (fun i _ => p.d_symm _ _))
 
 lemma move (r : Raw K S') (s : Finset S') (hs : r.lay.supp ⊆ s) (f g : S' → S) :
     p (Obj.map f r.obj) ≤ p (Obj.map g r.obj) + (∑ i ∈ s, p.d (f i) (g i)) * bits r.X := by
@@ -362,6 +361,12 @@ lemma ultralimit {A : Type*} (D : S → S → ℝ) (f : A → Price K S) (l : Ul
 
 end Price
 
+lemma obj_motion [Fintype S] (x : Obj K S) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {T} (p : Price K T) (f g : S → T),
+      p (Obj.map f x) ≤ p (Obj.map g x) + (∑ i, p.d (f i) (g i)) * C := by
+  obtain ⟨r,rfl⟩ := x.exists_rep
+  exact ⟨bits r.X, bits_nonneg _, fun p => p.move r _ (by simp)⟩
+
 /-! ### Sharp shared-label summation -/
 
 section Sum
@@ -380,35 +385,36 @@ lemma tx_sum (L : Layout S X) (t : J → X → K)
   let w (f : Fin n → J) := tpi (fun i => t (f i))
   have eq (f) : (Raw.of (L.pow n) (w f)).obj = ∏ i, (Raw.of L (t (f i))).obj :=
     Raw.pi_obj (fun i => Raw.of L (t (f i)))
-  refine ⟨n,hn,(Raw.of L (∑ j, t j)).power n, Raw.power_obj ..,
-    J → Fin (n+1), inferInstance, inferInstance, hcard,
-    fun a => ∑ f, if wordType f = a then w f else 0, ?_, ?_⟩
+  -- Group the expansion by the multiplicities that actually occur.
+  let typeOf := Set.rangeFactorization (wordType (I := J) (n := n))
+  refine ⟨n, hn, (Raw.of L (∑ j, t j)).power n, Raw.power_obj ..,
+    Set.range (wordType (I := J) (n := n)), inferInstance, inferInstance, ?_,
+    fun a => ∑ f : {f // typeOf f = a}, w f.val, ?_, ?_⟩
+  · refine le_trans ?_ hcard
+    rw [bits_le_iff, rpow_bits, Nat.cast_le]
+    exact Fintype.card_le_of_injective Subtype.val Subtype.val_injective
   · intro x
     change ∏ i, (∑ j, t j) (x i) = ∑ _, _
-    rw [show (∑ j, t j) = fun y => ∑ j, t j y by ext; simp, Fintype.prod_sum]
-    simp only [Finset.sum_apply]
-    rw [Finset.sum_comm]
-    simp [w,ite_apply]
+    simp only [Finset.sum_apply, Fintype.prod_sum]
+    exact (Fintype.sum_fiberwise typeOf (fun f => w f x)).symm
+  -- One representative supplies the whole fiber. Restrict the label to that fiber.
   intro a
-  obtain ⟨f,hf⟩ : ∃ f : Fin n → J, ∀ b, wordType b = a → wordType f = a := by
-    by_cases k : ∃ f : Fin n → J, wordType f = a
-    · exact ⟨_,fun _ _ => k.choose_spec⟩
-    · exact ⟨Classical.ofNonempty,fun _ q => (k ⟨_,q⟩).elim⟩
+  obtain ⟨f, hf⟩ := a.property
+  let incl := Function.Embedding.subtype (fun b => typeOf b = a)
+  have : Nonempty {b // typeOf b = a} := ⟨f, Subtype.ext hf⟩
   have hs := (L.supp_pow n).trans h
-  refine ⟨_,?_,Raw.select g (Raw.of (L.pow n) (w f)) hs (L.pow n) hs _ (fun b => ?_)⟩
+  refine ⟨_, ?_, Obj.Res.trans
+    ((Obj.Res.refl _).mul (Raw.label_inj K g incl))
+    (Raw.select g (Raw.of (L.pow n) (w f)) hs (L.pow n) hs _ ?_)⟩
   · rw [eq, ← Raw.label_pow]
     exact Set.mem_pow_iff_prod.mpr
       ⟨fun i => (Raw.of L (t (f i))).obj * (Raw.label K g J).obj, fun i => hV _,
         by simp [Finset.prod_mul_distrib]⟩
-  · dsimp only
-    split
-    next hb =>
-      obtain ⟨e,he⟩ := perm_of_wordType_eq ((hf b hb).trans hb.symm)
-      rw [eq,eq,Fintype.prod_equiv e _ (fun i => (Raw.of L (t (b i))).obj)
-        (fun i => by simp only [he])]
-    next =>
-      rw [(Raw.obj_zero (r := Raw.of _ 0)).mpr rfl]
-      exact Obj.Res.zero _
+  · intro b
+    have hb : wordType b.val = a.val := congrArg Subtype.val b.property
+    obtain ⟨e, he⟩ := perm_of_wordType_eq (hf.trans hb.symm)
+    rw [eq, eq, Fintype.prod_equiv e _ (fun i => (Raw.of L (t (b.val i))).obj)
+      (fun i => by simp only [he])]
 
 namespace Price
 variable (p : Price K S)
@@ -426,21 +432,11 @@ lemma sum_hit (L : Layout S X) (t : J → X → K)
   let V : Menu K S := ⟨Set.range y, Set.finite_range _,
     y i, Set.mem_range_self _, mul_ne_zero (Raw.obj_ne.mpr hi) (Raw.label_ne _ _ _)⟩
   obtain ⟨_,⟨j,rfl⟩,hz,e⟩ := p.pay_achieve V
-  obtain ⟨_,hx,k⟩ := p.tx V.finite V.live
-    (tx_sum L t g h _ V.live (fun _ => Set.mem_range_self _))
+  have bound : p.pay (Menu.single _ z) ≤ p.pay V :=
+    p.pay_tx (tx_sum L t g h _ V.live (fun _ => Set.mem_range_self _))
+  rw [p.pay_single, e] at bound
   rw [← p.label]
-  exact ⟨j,(mul_ne_zero_iff.mp hz).1,
-    k.trans ((p.le_pay hx).trans (e.le.trans (p.mul_le _ _)))⟩
-
-lemma summation (L : Layout S X) (t : J → X → K)
-    (g : I → S) (h : L.supp ⊆ Set.range g) :
-    ∃ j, p (Raw.of L (∑ j, t j)).obj ≤ p (Raw.of L (t j)).obj + p.width g * bits J := by
-  by_cases z : (Raw.of L (∑ j, t j)).obj = 0
-  · rw [z,p.zero]
-    exact ⟨Classical.ofNonempty,
-      add_nonneg (p.nonneg _) (mul_nonneg (p.width_nonneg _) (bits_nonneg _))⟩
-  obtain ⟨_,_,b⟩ := p.sum_hit L t g h z
-  exact ⟨_,b⟩
+  exact ⟨j, (mul_ne_zero_iff.mp hz).1, bound.trans (p.mul_le _ _)⟩
 
 end Price
 

@@ -30,7 +30,7 @@ variable [C.Reg] [C.Linear KB] [C.Tensor]
 
 /-- Successful trial at a number `n` of pairs and a test `S`. -/
 structure Success
-    (k : Kinds) (p : Pairs) (Y : PadGrid T C) (n : ℕ) (S : ScoreTest) (ε B : ℝ) (U : Ultrafilter ℕ)
+    (k : Kinds) (p : Pairs) (Y : PadGrid T C) (n : ℕ) (S : ScoreTest) (w : ℝ) (U : Ultrafilter ℕ)
     (W : ℕ → PadGrid T C) (g : HMat ℕ)
     : Prop where
   free : FreeUl U
@@ -39,15 +39,10 @@ structure Success
   good {a}
     : a ⊆ p.pad
       → (Grid.passed U (fun i => (W i).grid a) g).Good (k.coord (p.axes n ∪ a)) (p.form n) 1
-  score
-    : ε
-      ≤ S.eval
-        ((Grid.passed U (fun i => (W i).grid ∅) g).freeze (k.coord (p.axes n \ p.axes 2)).std 0) 1
-  deficit (A)
-    : (k.coord (p.axes n)).Valid false A
-      → (Grid.passed U (fun i => (W i).grid ∅) g).deficit (k.coord (p.axes n)) 1
-          (k.coord (p.axes n \ p.axes 1)).std A
-        ≤ B
+  paid (A) : (k.coord (p.axes n)).Valid false A →
+    let Z := Grid.passed U (fun i => (W i).grid ∅) g
+    Z.deficit (k.coord (p.axes n)) 1 (k.coord (p.axes n \ p.axes 1)).std A + 2
+      ≤ w * S.eval (Z.freeze (k.coord (p.axes n \ p.axes 2)).std 0) 1
 
 end OAI.NumberTheory.BSD.RADCOM.C05.GridSelection
 
@@ -85,7 +80,7 @@ variable {T : Tower} {C : Sheet} [C.Length]
 
 variable
   [C.Ab] [C.Linear KB] [C.Tensor]
-  {k : Kinds} {p : Pairs} {pool : Set ℕ} {Y : PadGrid T C} {n : ℕ} {S : ScoreTest} {ε B : ℝ}
+  {k : Kinds} {p : Pairs} {pool : Set ℕ} {Y : PadGrid T C} {n : ℕ} {S : ScoreTest} {w : ℝ}
 
 theorem coord_diff (k : Kinds) {a b : Finset ℕ} (h : a ⊆ b)
     : k.coord (b \ a) + k.coord a = k.coord b := by
@@ -93,7 +88,7 @@ theorem coord_diff (k : Kinds) {a b : Finset ℕ} (h : a ⊆ b)
 
 namespace Success
 
-variable {U V : Ultrafilter ℕ} {W : ℕ → PadGrid T C} {g : HMat ℕ} (a : Success k p Y n S ε B U W g)
+variable {U V : Ultrafilter ℕ} {W : ℕ → PadGrid T C} {g : HMat ℕ} (a : Success k p Y n S w U W g)
 include a
 
 theorem ground : Grid.Passes U (fun i => (W i).grid ∅) (k.coord (p.axes n)) true g := by
@@ -103,20 +98,15 @@ theorem pre
     [T.Laws]
     (hn : 2 ≤ n) (v : S.Balanced (k.coord (p.axes 2)))
     {t : ℕ → ℕ} (h : Tendsto t V U)
-    : Success k p Y n S ε B V (W ∘ t) g where
+    : Success k p Y n S w V (W ∘ t) g where
   free := let := a.free; FreeUl.of_tendsto h
   passes ha := (a.passes ha).pre h
   split _ := a.split _
   good ha := let := a.free; (a.passes ha).good_pre h (a.good ha)
-  deficit A ha := by
+  paid A ha := by
     let := a.free
-    let s := k.coord (p.axes n \ p.axes 1)
-    have hf : (k.coord (p.axes n)).IsFace s.std :=
-      s.point_std.face.mono_fits (k.fits_coord Finset.sdiff_subset)
-    change (Grid.passed V ((fun i => (W i).grid ∅) ∘ t) g).deficit _ _ _ _ ≤ B
-    rw [Grid.deficit, a.ground.vol_pre h hf ha.real]
-    exact a.deficit A ha
-  score := by
+    have fd : (k.coord (p.axes n)).IsFace (k.coord (p.axes n \ p.axes 1)).std :=
+      (Shape.point_std _).face.mono_fits (k.fits_coord Finset.sdiff_subset)
     classical
     have sub := p.axes_mono hn
     let s := k.coord (p.axes n \ p.axes 2)
@@ -125,10 +115,11 @@ theorem pre
       exact v.valid.freeze (fun _ hg =>
         (k.apart_coord Finset.disjoint_sdiff).symm.node_right s.point_std hg)
     have va := v.width.real.mono (k.fits_coord sub)
-    have sc := a.score
-    change ε ≤ S.eval ((Grid.passed V ((fun i => (W i).grid ∅) ∘ t) g).freeze s.std 0) 1
-    rw [ScoreTest.eval, ResTest.len_freeze, zero_add] at sc ⊢
-    rwa [a.ground.len_pre h hf va]
+    have hi := a.paid A ha
+    dsimp only [ScoreTest.eval, Grid.deficit] at hi ⊢
+    rw [ResTest.len_freeze, zero_add] at hi ⊢
+    rw [← a.ground.vol_pre h fd ha.real, ← a.ground.len_pre h hf va] at hi
+    exact hi
 
 variable [C.Rectangle] [C.ProductLength]
 
@@ -160,12 +151,11 @@ theorem extract
     (hp : p.Valid k pool) (y : Y.Tail k true p.pad)
     {ι : Type} [Finite ι] {test : ι → ScoreTest}
     (v : ∀ i, (test i).Balanced (k.coord (p.axes 2)))
-    (pos : 0 < ε)
-    (bound : ScoreTest → ℝ)
-    (trials : ∀ n, 2 ≤ n → ∃ i U W g, Success k p Y n (test i) ε (bound (test i)) U W g)
+    (pos : 0 < w)
+    (trials : ∀ n, 2 ≤ n → ∃ i U W g, Success k p Y n (test i) w U W g)
     : ∃ V : Ultrafilter ℕ, FreeUl V ∧ GridOutput k p (Y.map (UP.diag V C)) := by
   have often : ∃ᶠ n in atTop, ∃ i, 2 ≤ n ∧
-      ∃ U W g, Success k p Y n (test i) ε (bound (test i)) U W g := by
+      ∃ U W g, Success k p Y n (test i) w U W g := by
     apply Eventually.frequently
     filter_upwards [eventually_ge_atTop 2] with n hn
     obtain ⟨i, h⟩ := trials n hn
@@ -173,9 +163,9 @@ theorem extract
   obtain ⟨i, freq⟩ := frequently_exists.mp often
   choose n ge hn U W g ok using frequently_atTop.mp freq
   obtain ⟨V, free, lift⟩ := exists_joint_ultrafilter U
-  refine ⟨V, FreeUl.of_nat free, test i, v i, ε, pos, bound (test i), fun N => ?_⟩
+  refine ⟨V, FreeUl.of_nat free, test i, v i, w, pos, fun N => ?_⟩
   obtain ⟨t, ht⟩ := lift N
   have a := (ok N).pre (hn N) (v i) (t := t) (V := V) (by rw [← ht]; exact le_rfl)
-  exact ⟨n N, ge N, _, a.padded hp y, a.score, a.deficit⟩
+  exact ⟨n N, ge N, _, a.padded hp y, a.paid⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.GridSelection

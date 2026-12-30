@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.EnergyProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Hilbert
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ProductSystem
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Sheet
 
@@ -49,20 +50,6 @@ private theorem pair_flag (L : Label X.End α) (u v : Cell α)
     real_inner_smul_right, unit_inner_unit, Set.inter_univ, Set.univ_inter]
   ring
 
-private theorem empty_energy [IsEmpty α] {d : Deg (lat X) ℝ} (hd : d.EBase) (f : Room L.law)
-    : d.energy = (sqHalf f : EReal) := by
-  have z : X.full = ⊥ := by
-    rw [← L.cut_univ, show (Set.univ : Set α) = ∅ from Set.ext (fun x => isEmptyElim x),
-      L.cut_empty]
-  have h (U : lat X) : U = ⊥ := Subtype.ext <| le_bot_iff.mp <| U.property.trans z.le
-  have e : d = 0 :=
-    Deg.ext
-      (fun U => by rw [h U]; exact iff_of_true hd.bot trivial)
-      (fun U => by rw [h U]; exact hd.deg_bot)
-  rw [e, Deg.energy_zero]
-  have : f = 0 := Lp.ext (Filter.Eventually.of_forall fun x => isEmptyElim x)
-  simp [this, sqHalf]
-
 variable {ι : Type} [Fintype ι]
 
 private def charged (L : Label X.End α) (D : Deg C.Cut ℝ) (u : ι → Cell α) (a : ι → ℝ)
@@ -81,7 +68,7 @@ private theorem charged_on (L : Label X.End α) (D : Deg C.Cut ℝ) (u : ι → 
   ring
 
 private theorem charged_energy
-    [C.Ab]
+    [C.Ab] [Nonempty α]
     {D : Deg C.Cut ℝ} (hd : (onX X D).EBase) (host : ∀ {U}, D.Reg U → U ≤ X.full)
     {f : α → ℝ} (hs : L.Scored D f)
     {g : Room L.law} (hg : g =ᵐ[L.law] f)
@@ -91,8 +78,6 @@ private theorem charged_energy
       = (sqHalf (g + put L.law u a) : EReal) := by
   let G := g + put L.law u a
   have hd' := hd.charges (fun i => flag L (u i)) ha
-  cases isEmpty_or_nonempty α
-  · exact empty_energy hd' G
   rw [← charged_on] at hd' ⊢
   have hl : D.Law := (Deg.law_comap_Iic_iff @host).mp hd.toLaw
   have hl' : (charged L D u a).Law :=
@@ -143,46 +128,51 @@ private theorem cost_eq
   · exact sl.integrable_mul sr
   · exact (sb.integrable_mul sb).const_mul _
 
-/-- Recovery of the quadratic cost from scores via mixed charges. -/
-public theorem bound
-    [C.Ab]
-    {p q : Probe v} {l r b : α → ℝ} (s : CostCert L d p q l r b)
-    {e : ℝ} (cb : CrossBound (d.comap (Subtype.val : Set.Iic X.full → C.Cut)) p q e)
-    : e ≤ ∫ x, l x * r x - p.k q * b x ^ 2 ∂L.law := by
-  rw [cost_eq s.sl s.sr s.sb]
-  apply recover
+/-- Recover the total quadratic cost in one application of the mixed
+inequality, varying the cells independently at each factor. -/
+public theorem bound [C.Ab] [Nonempty α] {I : Type} [Fintype I]
+    {d : I → Deg C.Cut (Form v)} {p q : Probe v} {l r b : I → α → ℝ}
+    (s : ∀ i, CostCert L (d i) p q (l i) (r i) (b i))
+    {e : ℝ} (cb : CrossBound (fun i => (d i).comap (Subtype.val : Set.Iic X.full → C.Cut)) p q e)
+    : e ≤ ∑ i, ∫ x, l i x * r i x - p.k q * b i x ^ 2 ∂L.law := by
+  let l' (i) := (s i).sl.toLp (l i)
+  let r' (i) := (s i).sr.toLp (r i)
+  let b' (i) := (s i).sb.toLp (b i)
+  simp_rw [fun i => cost_eq (s i).sl (s i).sr (s i).sb]
+  apply recover l' r' b'
   intro j _ u a c z h
-  let d' := onX X d
-  let f (i : j) := flag L (u i)
-  have hr (E) : d.Reg (L.cut E) := s.scored.reg E
-  have reg (i) : d'.FinReg (f i) :=
-    SimpleOn.shift (s.base.finReg_indic (show d'.Reg (evt L _) from hr _)) _
-  let m (i) := d'.fd (f i)
-  let g i i' := pair (f i) (f i')
-  let l' := s.sl.toLp l
-  let r' := s.sr.toLp r
-  let b' := s.sb.toLp b
-  have gp (i i') : g i i' = ⟪(u i).weight L.law,(u i').weight L.law⟫ := pair_flag ..
-  have mix (i) : (p.xy q).dot (m i) = ⟪(u i).weight L.law,b'⟫ :=
-    flag_fee s.base hr _ b s.sb s.cross _
+  let d' i := onX X (d i)
+  let f (i : I) (t : j) := flag L (u i t)
+  have hr (i E) : (d i).Reg (L.cut E) := (s i).scored.reg E
+  have reg (i t) : (d' i).FinReg (f i t) :=
+    SimpleOn.shift ((s i).base.finReg_indic (show (d' i).Reg (evt L _) from hr i _)) _
+  have bill_eq (i) :
+      (d' i).adjust 0 (f i) (p.sq, a) (q.sq, c) (p.xy q, z) (p.k q) =
+        bill (l' i) (r' i) (put L.law (u i) a) (put L.law (u i) c) -
+          p.k q * bill (b' i) (b' i) (put L.law (u i) z) (put L.law (u i) z) := by
+    let m t := (d' i).fd (f i t)
+    let g t t' := pair (f i t) (f i t')
+    have gp t t' : g t t' = ⟪(u i t).weight L.law,(u i t').weight L.law⟫ := pair_flag ..
+    have mix t : (p.xy q).dot (m t) = ⟪(u i t).weight L.law,b' i⟫ :=
+      flag_fee (s i).base (hr i) _ _ (s i).sb (s i).cross _
+    exact congrArg₂ (· - ·)
+      (payment_eq _ _ (l' i) (r' i) m g (u i)
+        (fun t => flag_fee (s i).base (hr i) _ _ (s i).sl (s i).left (u i t))
+        (fun t => flag_fee (s i).base (hr i) _ _ (s i).sr (s i).right (u i t)) gp a c)
+      (congrArg (p.k q * ·) (payment_eq _ _ (b' i) (b' i) m g (u i) mix mix gp z z))
+  have side_eq (i) :
+      ((d' i).side (f i) ((p.sq, a) + (q.sq, c))).energy =
+        (sqHalf (l' i + r' i + (put L.law (u i) a + put L.law (u i) c)) : EReal) := by
+    have hd : (onX X ((d i).test (p.sq + q.sq))).EBase :=
+      (s i).base.test (add_nonneg p.sq_nonneg q.sq_nonneg)
+    have hg : (l' i + r' i : Room L.law) =ᵐ[L.law] (l i + r i) :=
+      (Lp.coeFn_add _ _).trans ((s i).sl.coeFn_toLp.add (s i).sr.coeFn_toLp)
+    rw [← put_add]
+    exact charged_energy hd (s i).host (s i).scored hg (u i) _ (add_nonneg h.left h.right)
   have h0 := cb reg h
-  let D := d.test (p.sq + q.sq)
-  change ((e + (payment 0 m g (p.sq, a) (q.sq, c) - p.k q * payment 0 m g (p.xy q, z) (p.xy q, z))
-          : ℝ)
-        : EReal)
-      ≤ ((onX X D).charges (fun i => flag L (u i)) (a + c)).energy
-    at h0
-  have hd : (onX X D).EBase := s.base.test (add_nonneg p.sq_nonneg q.sq_nonneg)
-  have hg : (l'+r' : Room L.law) =ᵐ[L.law] (l+r) :=
-    (Lp.coeFn_add _ _).trans (s.sl.coeFn_toLp.add s.sr.coeFn_toLp)
-  rw [payment_eq _ _ l' r' m g u
-        (fun i => flag_fee s.base hr _ l s.sl s.left (u i))
-        (fun i => flag_fee s.base hr _ r s.sr s.right (u i))
-        gp a c,
-      payment_eq _ _ b' b' m g u mix mix gp z z,
-      charged_energy hd s.host s.scored hg u _ (add_nonneg h.left h.right), put_add,
-      EReal.coe_le_coe_iff]
-    at h0
+  change ((e + ∑ i, (d' i).adjust 0 (f i) (p.sq, a) (q.sq, c) (p.xy q, z) (p.k q) : ℝ) : EReal) ≤
+    ∑ i, ((d' i).side (f i) ((p.sq, a) + (q.sq, c))).energy at h0
+  simp_rw [bill_eq, side_eq, ← Deg.ereal_coe_sum, EReal.coe_le_coe_iff] at h0
   exact h0
 
 end

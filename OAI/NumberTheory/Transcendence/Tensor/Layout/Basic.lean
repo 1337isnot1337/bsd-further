@@ -235,19 +235,6 @@ theorem coord_out (s : S) (x : L.Leg s) : L.coord s x.out = x := Quotient.out_eq
 
 instance [Nonempty X] (s : S) : Nonempty (L.Leg s) := ⟨L.coord s (Classical.arbitrary X)⟩
 
-/-- Product decomposition, explicit when the format is nonempty. -/
-def legEquiv [Nonempty X] : X ≃ ∀ s, L.Leg s :=
-  Equiv.ofBijective (fun x s => L.coord s x) (by
-    constructor
-    · intro x y e
-      exact L.separate fun s => (L.coord_eq_iff s x y).mp (congrFun e s)
-    · intro f
-      obtain ⟨x, hx⟩ := L.glue (Classical.arbitrary X) fun s => (f s).out
-      exact ⟨x, funext fun s => ((L.coord_eq_iff s ..).mpr (hx s)).trans (L.coord_out s _)⟩)
-
-@[simp]
-theorem legEquiv_apply [Nonempty X] (x : X) (s : S) : L.legEquiv x s = L.coord s x := rfl
-
 /-- Decomposition over a site subset containing the support. -/
 def legEquivOn [Nonempty X] (B : Set S) (hB : L.supp ⊆ B) : X ≃ ∀ s : B, L.Leg s :=
   Equiv.ofBijective (fun x s => L.coord s x) (by
@@ -256,9 +243,20 @@ def legEquivOn [Nonempty X] (B : Set S) (hB : L.supp ⊆ B) : X ≃ ∀ s : B, L
     · intro x y e
       exact (L.coord_eq_on_iff hB x y).mp fun s hs => congrFun e ⟨s, hs⟩
     · intro f
-      let g (s : S) : L.Leg s := if hs : s ∈ B then f ⟨s, hs⟩ else Classical.arbitrary _
-      obtain ⟨x, e⟩ := L.legEquiv.surjective g
-      exact ⟨x, funext fun s => by simpa [g, s.property] using congrFun e s.val⟩)
+      -- Glue representatives on B. Outside B any index will do.
+      let x₀ := Classical.arbitrary X
+      let g (s : S) := if hs : s ∈ B then (f ⟨s, hs⟩).out else x₀
+      obtain ⟨x, hx⟩ := L.glue x₀ g
+      refine ⟨x, funext fun s => ?_⟩
+      simpa [g, s.property, L.coord_out] using L.at_coord s _ _ (hx s))
+
+/-- Product decomposition, explicit when the format is nonempty. -/
+def legEquiv [Nonempty X] : X ≃ ∀ s, L.Leg s :=
+  (L.legEquivOn Set.univ (Set.subset_univ _)).trans
+    (Equiv.piCongrLeft' (fun s => L.Leg s.val) (Equiv.Set.univ S))
+
+@[simp]
+theorem legEquiv_apply [Nonempty X] (x : X) (s : S) : L.legEquiv x s = L.coord s x := rfl
 
 theorem local_legEquiv [Nonempty X] : L.Local (pi fun s => atom s (L.Leg s)) L.legEquiv :=
   local_pi (fun s => (L.at_coord s).local_atom)

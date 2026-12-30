@@ -37,12 +37,6 @@ structure Small (x : H) : Prop where
   nonneg : 0 ≤ x
   bd : ∃ N, 0 < N ∧ x ≤ p.cost N
 
-/-- Of unit size in the moderate scale. -/
-structure Mid (x : H) : Prop where
-  pos : 0 < x
-  small : p.Small x
-  invSmall : p.Small x⁻¹
-
 variable {p} {x y : H}
 
 theorem Small.mono (hx : p.Small x) (hy : 0 ≤ y) (h : y ≤ x) : p.Small y := by
@@ -82,28 +76,19 @@ theorem Small.factorial {z : ℕ → ℝ} (hz : p.Small (hg z))
   exact (h₁.and h₂).mono fun n hn =>
     hn.1.trans (kCost_mono _ n.factorial_pos (Nat.dvd_factorial hN hn.2))
 
-theorem Mid.inv (hx : p.Mid x) : p.Mid x⁻¹ :=
-  ⟨inv_pos.mpr hx.pos, hx.invSmall, (inv_inv x).symm ▸ hx.small⟩
+/-- A moderate factor cancels if its product with another moderate element is at least one. -/
+theorem Small.mul_iff {a b : H} (ha : p.Small a) (hb : p.Small b) (h : 1 ≤ a * b)
+    (hx : 0 ≤ x) : p.Small (x * a) ↔ p.Small x := by
+  refine ⟨fun hxa => (hxa.mul hb).mono hx ?_, fun h => h.mul ha⟩
+  rw [mul_assoc]
+  exact le_mul_of_one_le_right hx h
 
-theorem Mid.mul (hx : p.Mid x) (hy : p.Mid y) : p.Mid (x * y) :=
-  ⟨mul_pos hx.pos hy.pos, hx.small.mul hy.small, by rw [mul_inv]; exact hx.invSmall.mul hy.invSmall⟩
-
-theorem Mid.mono (hx : p.Mid x) (hy : p.Small y) (h : x ≤ y) : p.Mid y :=
-  ⟨hx.pos.trans_le h, hy, hx.invSmall.mono (inv_nonneg.mpr hy.nonneg) (inv_anti₀ hx.pos h)⟩
-
-theorem Mid.of_sq (hx : 0 < x) (h : p.Mid (x ^ 2)) : p.Mid x :=
-  ⟨hx, h.small.of_sq hx.le, Small.of_sq (inv_pos.mpr hx).le (by rw [inv_pow]; exact h.invSmall)⟩
-
-theorem Mid.of_bounds {N : ℕ} (hN : 0 < N) (h : (p.cost N)⁻¹ ≤ x) (k : x ≤ p.cost N) : p.Mid x := by
-  have h₁ := inv_pos.mpr (p.cost_pos hN)
-  have hx := h₁.trans_le h
-  exact ⟨hx, ⟨hx.le, N, hN, k⟩, ⟨(inv_pos.mpr hx).le, N, hN, (inv_anti₀ h₁ h).trans_eq (inv_inv _)⟩⟩
-
-theorem Mid.factorial {z : ℕ → ℝ} (hz : p.Mid (hg z))
-    : ∀ᶠ n in F, (kCost (p.r n) n.factorial)⁻¹ ≤ z n := by
-  filter_upwards [Germ.coe_pos.mp hz.pos, hz.invSmall.factorial (z := fun n => (z n)⁻¹)]
-    with n h hn
-  exact (inv_anti₀ (inv_pos.mpr h) hn).trans_eq (inv_inv _)
+theorem Small.mul_iff_of_bounds {N : ℕ} (hN : 0 < N)
+    (low : (p.cost N)⁻¹ ≤ y) (high : y ≤ p.cost N) (hx : 0 ≤ x) :
+    p.Small (x * y) ↔ p.Small x := by
+  have hc : p.Small (p.cost N) := ⟨(p.cost_pos hN).le, N, hN, le_rfl⟩
+  have hy : p.Small y := ⟨(inv_pos.mpr (p.cost_pos hN)).le.trans low, N, hN, high⟩
+  exact hy.mul_iff hc ((inv_le_iff_one_le_mul₀ (p.cost_pos hN)).mp low) hx
 
 variable (p)
 
@@ -181,13 +166,18 @@ def Places.inc : p.R →ₐ[KB] S := ⟨p.O.subtype, fun _ => rfl⟩
 
 theorem Places.small_inc (a : p.R) : p.Small (p.abs (p.inc a)) := a.property
 
-theorem Places.mid_inc {a : p.R} (h : IsUnit a) : p.Mid (p.abs (p.inc a)) := by
-  refine ⟨p.abs_pos (h.map p.inc), p.small_inc _, ?_⟩
-  obtain ⟨b, hb⟩ := h.exists_right_inv
-  have e : p.abs (p.inc a) * p.abs (p.inc b) = 1 := by
-    rw [← map_mul, ← map_mul, hb, map_one, map_one]
-  rw [inv_eq_of_mul_eq_one_right e]
-  exact p.small_inc b
+/-- At the lift, one generator is a unit. Its inverse suffices for the whole maximum. -/
+theorem Places.small_mul_max_iff {a b : p.R} (h : IsUnit a ∨ IsUnit b) {z : H} (hz : 0 ≤ z) :
+    p.Small (z * max (p.abs (p.inc a)) (p.abs (p.inc b))) ↔ p.Small z := by
+  let m := max (p.abs (p.inc a)) (p.abs (p.inc b))
+  obtain ⟨u, hu, hle⟩ : ∃ u : p.R, IsUnit u ∧ p.abs (p.inc u) ≤ m :=
+    h.elim (fun ha => ⟨a, ha, le_max_left ..⟩) (fun hb => ⟨b, hb, le_max_right ..⟩)
+  obtain ⟨v, hv⟩ := hu.exists_right_inv
+  refine ((p.small_inc a).max (p.small_inc b)).mul_iff (p.small_inc v) ?_ hz
+  calc
+    1 = p.abs (p.inc u) * p.abs (p.inc v) := by
+      rw [← map_mul, ← map_mul, hv, map_one, map_one]
+    _ ≤ m * p.abs (p.inc v) := mul_le_mul_of_nonneg_right hle (p.abs_nonneg _)
 
 namespace Places
 
@@ -204,11 +194,6 @@ theorem factor_add (L M : Line X) : p.factor x y (L + M) = p.factor x y L * p.fa
   rw [Line.add_act, Line.add_act]
   exact mul_div_mul_comm ..
 
-theorem factor_neg (L : Line X) : p.factor x y (-L) = (p.factor x y L)⁻¹ := by
-  unfold factor
-  rw [Line.neg_act, Line.neg_act]
-  exact (inv_div' ..).symm
-
 theorem amp_pos (L : Line X) (g : Gauge X) : 0 < p.amp x y L g :=
   mul_pos (p.abs_pos (Units.isUnit _))
     (Germ.coe_pos.mpr (Eventually.of_forall fun n => g.pos (p.v n) (x n)))
@@ -219,10 +204,9 @@ theorem amp_add (L M : Line X) (g h : Gauge X)
   rw [factor_add, Units.val_mul, map_mul, mul_mul_mul_comm _ (hg _)]
   exact congrArg (_ * ·) (hg_eq fun n => weight_add g h (p.v n) (x n))
 
-theorem amp_neg (L : Line X) (g : Gauge X) : p.amp x y (-L) (-g) = (p.amp x y L g)⁻¹ := by
-  unfold amp
-  rw [factor_neg, Units.val_inv_eq_inv_val, map_inv₀, mul_inv]
-  exact congrArg (_ * ·) (hg_eq fun n => weight_neg g (p.v n) (x n))
+theorem amp_zero : p.amp x y 0 0 = 1 := by
+  rw [amp, factor, Line.zero_act, Line.zero_act, div_one, Units.val_one, map_one, one_mul]
+  exact hg_eq (y := fun _ => 1) fun n => weight_zero (p.v n) (x n)
 
 variable (e : X.mapOne p.inc y = X.map grid x) {s t : X.Fn}
 include e
@@ -258,33 +242,26 @@ theorem amp_sq_eq (g : Gauge X) (hs : s ∈ (2 • L).sects) (ht : t ∈ (2 • 
   rw [weight_nsmul, max_mul_of_nonneg _ _ (sq_nonneg _)]
 
 /--
-The frame at the lift to the valuation ring has moderate-unit size
-in any tame gauge.
+Multiplication by the squared frame size preserves and reflects moderation.
+The square lets us use the pencil bounds on the doubled line directly.
 -/
-theorem mid_amp (h : Tame L g) : p.Mid (p.amp x y L g) := by
-  induction h with
+theorem small_mul_amp_sq_iff (h : Tame L g) {z : H} (hz : 0 ≤ z) :
+    p.Small (z * p.amp x y L g ^ 2) ↔ p.Small z := by
+  induction h generalizing z with
   | @pencil L g s t hp =>
-    apply Mid.of_sq (p.amp_pos ..)
-    let m := max (p.abs (p.inc (s y))) (p.abs (p.inc (t y)))
-    have hm : p.Mid m := by
-      have hm' : p.Small m := (p.small_inc _).max (p.small_inc _)
-      rcases hp.gen y with hs | ht
-      · exact (p.mid_inc hs).mono hm' (le_max_left ..)
-      · exact (p.mid_inc ht).mono hm' (le_max_right ..)
-    have ha : p.Mid (m * p.amp x y L g ^ 2) := by
-      unfold m
-      rw [p.amp_sq_eq x y e g hp.left hp.right]
-      obtain ⟨N, hN, hb⟩ := hp.bound
-      exact Mid.of_bounds hN (Germ.coe_le.mpr (Eventually.of_forall fun n => (hb (p.v n) (x n)).1))
-        (Germ.coe_le.mpr (Eventually.of_forall fun n => (hb (p.v n) (x n)).2))
-    have h' := hm.inv.mul ha
-    rwa [inv_mul_cancel_left₀ hm.pos.ne'] at h'
+    -- Insert the maximum at the lift to recover the bounded pencil expression.
+    rw [← p.small_mul_max_iff (hp.gen y) (mul_nonneg hz (sq_nonneg _)),
+      mul_assoc, mul_comm (_ ^ 2), p.amp_sq_eq x y e g hp.left hp.right]
+    obtain ⟨N, hN, hb⟩ := hp.bound
+    refine Small.mul_iff_of_bounds hN ?_ ?_ hz
+    · exact Germ.coe_le.mpr (Eventually.of_forall fun n => (hb (p.v n) (x n)).1)
+    · exact Germ.coe_le.mpr (Eventually.of_forall fun n => (hb (p.v n) (x n)).2)
   | add _ _ ih₁ ih₂ =>
-    rw [amp_add]
-    exact ih₁.mul ih₂
-  | neg _ ih =>
-    rw [amp_neg]
-    exact ih.inv
+    rw [amp_add, mul_pow, ← mul_assoc, ih₂ (mul_nonneg hz (sq_nonneg _)), ih₁ hz]
+  | @neg L g _ ih =>
+    have hz' := mul_nonneg hz (sq_nonneg (p.amp x y (-L) (-g)))
+    rw [← ih hz', mul_assoc, ← mul_pow, ← amp_add, neg_add_cancel, neg_add_cancel,
+      amp_zero, one_pow, mul_one]
 
 omit e in
 theorem exists_lift [X.ValProper] : ∃ y' : X p.R, X.mapOne p.inc y' = X.map grid x :=
@@ -302,28 +279,11 @@ public theorem Tame.bound {s : X.Fn} (h : Tame L g) (hs : s ∈ L.sects)
   choose r v x hx using fun n : ℕ => bad n.factorial n.factorial_pos
   let p : Places := ⟨r, v⟩
   obtain ⟨y, e⟩ := p.exists_lift x
-  have hsmall := (p.small_inc (s y)).mul (p.mid_amp x y e h).small
+  have hsq := (p.small_mul_amp_sq_iff x y e h (z := 1) zero_le_one).mpr Places.Small.one
+  rw [one_mul] at hsq
+  have hsmall := (p.small_inc (s y)).mul (Places.Small.of_sq (p.amp_pos ..).le hsq)
   rw [← p.size_eq x y e g hs] at hsmall
   obtain ⟨n, hn⟩ := hsmall.factorial.exists
   exact (hx n).not_ge hn
-
-/-- The other direction, for any generating family. -/
-public theorem Tame.lower
-    {ι : Sort*}
-    (h : Tame L g)
-    (s : ι → X.Fn) (hs : ∀ i, s i ∈ L.sects) (hgen : ∀ ⦃R⦄ (x : X R), ∃ i, IsUnit (s i x))
-    : ∃ N,
-      0 < N
-        ∧ ∀ ⦃r⦄ (v : Abs r) (x : X (LR.self KB)), ∃ i,
-          (kCost r N)⁻¹ ≤ v.abs (s i x) * g.weight v x := by
-  by_contra! bad
-  choose r v x hx using fun n : ℕ => bad n.factorial n.factorial_pos
-  let p : Places := ⟨r, v⟩
-  obtain ⟨y, e⟩ := p.exists_lift x
-  obtain ⟨i, hi⟩ := hgen y
-  have hm := (p.mid_inc hi).mul (p.mid_amp x y e h)
-  rw [← p.size_eq x y e g (hs i)] at hm
-  obtain ⟨n, hn⟩ := hm.factorial.exists
-  exact (hx n i).not_ge hn
 
 end OAI.NumberTheory.BSD.RADCOM.AG.Gauge

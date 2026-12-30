@@ -36,9 +36,6 @@ lemma center_dist (hr : rate X = 1) (x y : X) : dist (center x) (center y) ≤ d
 lemma rnd_len (hr : rate X = 1) (g : Levels) (x : X) : len (rnd g x) = 0 := by
   simp [rnd, center, len_shift, hr]
 
-section
-variable [FlagTheory.{u}]
-
 lemma rnd_simple (g : Levels) (x : X) : Simple (rnd g x) :=
   (g.supports_round x).simple.shift _
 
@@ -59,22 +56,9 @@ lemma rnd_error (hr : rate X = 1) (g : Levels) (x : X) (hx : len x = 0) :
   simpa only [hr, sqrt_one, one_mul] using g.dist_round_clip x
 
 lemma gauss_len {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v) : len x = 0 := by
-  have hx := @displ_mean X inferInstance _ 0 x
+  have hx := displ_mean 0 x
   rw [h, integral_id_gaussianReal, len_zero, sub_zero] at hx
   exact hx.symm
-
-lemma rnd_error_tiny (hr : rate X = 1) (g : Levels)
-    (hl : g.lo = -(1/2)) (hu : g.hi = 1/2) (hm : g.mesh ≤ 1e-27)
-    {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v) (hv : (v:ℝ) ≤ 1e-16) :
-    dist x (rnd g x) ≤ 1e-26 := by
-  refine (rnd_error hr g x (gauss_len h)).trans ?_
-  rw [hl, hu]
-  refine le_trans (b := 1e-27 + 1e-27) (add_le_add ?_ hm) (by norm_num)
-  apply le_of_sq_le_sq _ (by norm_num)
-  refine (gaussian_clip h (by norm_num)).trans ?_
-  refine le_trans (b := 1e6*(1e-16)^4/(1/2)^6) (by gcongr) (by norm_num)
-
-end
 
 private lemma expInt (v : ℝ≥0) (a b : ℝ) :
     (∫ t, exp (a*t+b) ∂gaussianReal 0 v) = exp (v*a^2/2 + b) := by
@@ -88,33 +72,44 @@ private lemma expIntegrable (v : ℝ≥0) (a b : ℝ) :
   simp_rw [Real.exp_add]
   exact (integrable_exp_mul_gaussianReal a).mul_const _
 
-private lemma clip_point {M : ℝ} (hM : 0 ≤ M) (t : ℝ) :
-    (max (min t M) (-M) - t)^2 ≤
-      2 * (exp (1*t + -M) + exp (-1*t + -M)) := by
-  rcases le_total M t with ht|ht
-  · rw [min_eq_right ht, max_eq_left (by linarith)]
-    linarith [quadratic_le_exp_of_nonneg (show 0 ≤ 1*t + -M by linarith), exp_pos (-1*t + -M)]
-  rw [min_eq_left ht]
-  rcases le_total t (-M) with h|h
-  · rw [max_eq_right h]
-    linarith [quadratic_le_exp_of_nonneg (show 0 ≤ -1*t + -M by linarith), exp_pos (1*t + -M)]
-  · rw [max_eq_left h, sub_self, zero_pow (by decide)]
-    positivity
-
-lemma clip_exp [FlagTheory.{u}] {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v)
-    {M : ℝ} (hM : 0 ≤ M) :
-    dist x (clip x (-M) M) ≤ 2 * exp ((v/2 - M)/2) := by
+private lemma clip_exp_scaled {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v)
+    {M c : ℝ} (hM : 0 ≤ M) (hc : 1 ≤ c) :
+    dist x (clip x (-M) M) ≤ 2 * exp ((v*c^2/2 - c*M)/2) := by
+  have hi (r : ℝ) := integrable_exp_mul_gaussianReal (μ := 0) (v := v) r
+  have he (r : ℝ) : (∫ t, exp (r*t) ∂gaussianReal 0 v) = exp (v*r^2/2) := by
+    simpa using expInt v r 0
   apply le_of_sq_le_sq _ (by positivity)
   rw [dist_sq_clip, h]
-  refine (integral_mono_of_nonneg (.of_forall fun _ => sq_nonneg _) ?_
-    (.of_forall (clip_point hM))).trans ?_
-  · exact ((expIntegrable _ _ _).add (expIntegrable _ _ _)).const_mul _
-  · rw [integral_const_mul, integral_add (expIntegrable ..) (expIntegrable ..),
-      expInt, expInt, neg_sq, one_pow, mul_one, mul_pow,
-      ← exp_nat_mul, show (↑(2:ℕ) * ((v/2-M)/2)) = v/2 + -M by push_cast; ring]
-    exact le_of_eq (by ring)
+  refine (integral_mono_of_nonneg (.of_forall fun _ => sq_nonneg _)
+    (((hi _).add (hi _)).const_mul _) (.of_forall (clip_point_exp hM hc))).trans ?_
+  rw [integral_const_mul]
+  simp only [Pi.add_apply]
+  rw [integral_add (hi _) (hi _), he, he, neg_sq, ← two_mul,
+    mul_mul_mul_comm, ← exp_add, neg_add_eq_sub, mul_pow, ← exp_nat_mul]
+  exact le_of_eq (by push_cast; ring_nf)
 
-lemma rnd_error_exp [FlagTheory.{u}] (hr : rate X = 1) (g : Levels)
+lemma clip_exp {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v)
+    {M : ℝ} (hM : 0 ≤ M) :
+    dist x (clip x (-M) M) ≤ 2 * exp ((v/2 - M)/2) := by
+  simpa using clip_exp_scaled h hM (le_refl (1 : ℝ))
+
+lemma rnd_error_tiny (hr : rate X = 1) (g : Levels)
+    (hl : g.lo = -(1/2)) (hu : g.hi = 1/2) (hm : g.mesh ≤ 1e-27)
+    {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v) (hv : (v:ℝ) ≤ 1e-16) :
+    dist x (rnd g x) ≤ 1e-26 := by
+  -- At this variance a steeper tilt makes the exponential tail tiny.
+  refine (rnd_error hr g x (gauss_len h)).trans ?_
+  rw [hl, hu]
+  refine (add_le_add (clip_exp_scaled h (by norm_num) (show (1:ℝ) ≤ 512 by norm_num)) hm).trans ?_
+  have h100 : (2 : ℝ)^100 ≤ exp 100 := by
+    have h2 : (2 : ℝ) ≤ exp 1 := by linarith [add_one_le_exp 1]
+    simpa [← exp_nat_mul] using pow_le_pow_left₀ (by norm_num) h2 100
+  calc
+    _ ≤ 2 * exp (-100) + 1e-27 := by gcongr; linarith only [hv]
+    _ ≤ 2 * ((2:ℝ)^100)⁻¹ + 1e-27 := by rw [exp_neg]; gcongr
+    _ ≤ _ := by norm_num
+
+lemma rnd_error_exp (hr : rate X = 1) (g : Levels)
     {M : ℝ} (hM : 0 ≤ M) (hl : g.lo = -M) (hu : g.hi = M)
     {x : X} {v : ℝ≥0} (h : displ 0 x = gaussianReal 0 v) :
     dist x (rnd g x) ≤ 2 * exp ((v/2 - M)/2) + g.mesh := by
@@ -143,8 +138,6 @@ lemma clip_call (x y : X) (a b : ℝ) {t : ℝ} (ht : 0 ≤ t) :
   rw [gap_of_le (le_shift (anchor a : X) ht), add_zero]
   refine (gap_inf_le ..).trans ?_
   rw [gap_of_le (le_shift (anchor b : X) ht), add_zero]
-
-variable [FlagTheory.{u}]
 
 lemma dist_round (hr : rate X = 1) (g : Levels) (x y : X) :
     dist (g.round x) (g.round y) ≤ 2*g.mesh + dist x y := by

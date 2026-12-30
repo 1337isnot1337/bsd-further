@@ -55,32 +55,9 @@ theorem rowsOn_smul (r : ℝ) : (r • A).rowsOn s = r • A.rowsOn s := by
   refine ext fun i j => ?_
   by_cases h : i ∈ s <;> simp [rowsOn_apply, h]
 
-/-- rowsOn as a linear map. -/
-def rowsOnLinear : QMat ι κ →ₗ[ℝ] QMat ι κ where
-  toFun := rowsOn s
-  map_add' := rowsOn_add s
-  map_smul' r A := rowsOn_smul s A r
-
 @[simp]
-theorem rowsOnLinear_apply : rowsOnLinear s A = A.rowsOn s := rfl
-
-@[simp]
-theorem rowsOn_zero : (0 : QMat ι κ).rowsOn s = 0 := map_zero (rowsOnLinear s)
-
-@[simp]
-theorem rowsOn_neg : (-A).rowsOn s = - A.rowsOn s := map_neg (rowsOnLinear s) _
-
-@[simp]
-theorem rowsOn_sub : (A - B).rowsOn s = A.rowsOn s - B.rowsOn s := map_sub (rowsOnLinear s) _ _
-
-@[simp]
-theorem rowsOn_rat_smul (r : ℚ) : (r • A).rowsOn s = r • A.rowsOn s :=
-  map_rat_smul (rowsOnLinear s) r A
-
-@[simp]
-theorem rowsOn_sum {α : Type*} (t : Finset α) (a : α → QMat ι κ)
-    : (∑ i ∈ t, a i).rowsOn s = ∑ i ∈ t, (a i).rowsOn s :=
-  map_sum (rowsOnLinear s) _ _
+theorem rowsOn_zero : (0 : QMat ι κ).rowsOn s = 0 :=
+  ext fun _ _ => by simp [rowsOn_apply]
 
 theorem rowsOn_eq_self : A.rowsOn s = A ↔ ∀ ⦃i j⦄, A i j ≠ 0 → i ∈ s := by
   simp only [QMat.ext_iff, rowsOn_apply, ite_eq_left_iff]
@@ -111,68 +88,45 @@ end
 
 section
 
-/-- Keep only cols with indices in the given set; all other entries become zero. -/
-def colsOn (s : Set κ) (A : QMat ι κ) : QMat ι κ :=
-  QMat.of (fun i j => if j ∈ s then A i j else 0) <| by
-    obtain ⟨a, b, h⟩ := A.isFinite
-    refine ⟨a, b, fun i j hij => h ?_⟩
-    exact fun e => hij (by simp [e])
+/-- Keep the selected columns by masking the corresponding rows of the adjoint. -/
+def colsOn (s : Set κ) (A : QMat ι κ) : QMat ι κ := (A.adj.rowsOn s).adj
 
 variable (s : Set κ) (A B : QMat ι κ)
 
 theorem colsOn_apply (i : ι) (j : κ) [Decidable (j ∈ s)]
     : A.colsOn s i j = if j ∈ s then A i j else 0 := by
-  rw [colsOn, of_apply]; split <;> rfl
+  by_cases h : j ∈ s <;> simp [colsOn, rowsOn_apply, h]
 
 theorem colsOn_ne_zero_iff (i : ι) (j : κ) : A.colsOn s i j ≠ 0 ↔ j ∈ s ∧ A i j ≠ 0 := by
   simp [colsOn_apply]
 
 @[simp]
-theorem colsOn_empty : A.colsOn ∅ = 0 := by exact ext fun _ _ => by simp [colsOn_apply]
+theorem colsOn_empty : A.colsOn ∅ = 0 := by simp [colsOn]
 
 theorem colsOn_colsOn (t : Set κ) : (A.colsOn s).colsOn t = A.colsOn (s ∩ t) := by
-  refine ext fun i j => ?_
-  by_cases h : j ∈ t <;> simp [colsOn_apply, h]
+  simp [colsOn, rowsOn_rowsOn]
 
 @[simp]
 theorem colsOn_idem : (A.colsOn s).colsOn s = A.colsOn s := by rw [colsOn_colsOn, Set.inter_self]
 
 @[simp]
 theorem colsOn_add : (A + B).colsOn s = A.colsOn s + B.colsOn s := by
-  refine ext fun i j => ?_
-  by_cases h : j ∈ s <;> simp [colsOn_apply, h]
+  simp [colsOn]
 
 @[simp]
 theorem colsOn_smul (r : ℝ) : (r • A).colsOn s = r • A.colsOn s := by
-  refine ext fun i j => ?_
-  by_cases h : j ∈ s <;> simp [colsOn_apply, h]
-
-/-- colsOn as a linear map. -/
-def colsOnLinear : QMat ι κ →ₗ[ℝ] QMat ι κ where
-  toFun := colsOn s
-  map_add' := colsOn_add s
-  map_smul' r A := colsOn_smul s A r
+  simp [colsOn]
 
 @[simp]
-theorem colsOnLinear_apply : colsOnLinear s A = A.colsOn s := rfl
+theorem colsOn_zero : (0 : QMat ι κ).colsOn s = 0 := by simp [colsOn]
 
 @[simp]
-theorem colsOn_zero : (0 : QMat ι κ).colsOn s = 0 := map_zero (colsOnLinear s)
+theorem colsOn_sub : (A - B).colsOn s = A.colsOn s - B.colsOn s := by
+  rw [sub_eq_add_neg, ← neg_one_smul ℝ B, colsOn_add, colsOn_smul, neg_one_smul, sub_eq_add_neg]
 
 @[simp]
-theorem colsOn_neg : (-A).colsOn s = - A.colsOn s := map_neg (colsOnLinear s) _
-
-@[simp]
-theorem colsOn_sub : (A - B).colsOn s = A.colsOn s - B.colsOn s := map_sub (colsOnLinear s) _ _
-
-@[simp]
-theorem colsOn_rat_smul (r : ℚ) : (r • A).colsOn s = r • A.colsOn s :=
-  map_rat_smul (colsOnLinear s) r A
-
-@[simp]
-theorem colsOn_sum {α : Type*} (t : Finset α) (a : α → QMat ι κ)
-    : (∑ i ∈ t, a i).colsOn s = ∑ i ∈ t, (a i).colsOn s :=
-  map_sum (colsOnLinear s) _ _
+theorem colsOn_rat_smul (r : ℚ) : (r • A).colsOn s = r • A.colsOn s := by
+  simp only [← Rat.cast_smul_eq_qsmul ℝ, colsOn_smul]
 
 theorem colsOn_eq_self : A.colsOn s = A ↔ ∀ ⦃i j⦄, A i j ≠ 0 → j ∈ s := by
   simp only [QMat.ext_iff, colsOn_apply, ite_eq_left_iff]
@@ -201,12 +155,11 @@ variable (s : Set ι) (t : Set κ) (A : QMat ι κ)
 
 @[simp]
 theorem adj_rowsOn : (A.rowsOn s).adj = A.adj.colsOn s := by
-  refine ext fun i j => ?_
-  by_cases h : j ∈ s <;> simp [rowsOn_apply, colsOn_apply, h]
+  rw [colsOn, adj_adj]
 
 @[simp]
 theorem adj_colsOn : (A.colsOn t).adj = A.adj.rowsOn t := by
-  rw [← adj_eq_iff, adj_rowsOn, adj_adj, adj_adj]
+  rw [colsOn, adj_adj]
 
 theorem colsOn_rowsOn : (A.rowsOn s).colsOn t = (A.colsOn t).rowsOn s := by
   refine ext fun i j => ?_

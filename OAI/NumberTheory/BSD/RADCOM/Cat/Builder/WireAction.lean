@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WireTests
+import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 
 /-!
 # Wire actions
@@ -56,24 +57,20 @@ theorem exists_cover (wa : w.Has a) (wb : w.Has b) (h : Cover f U a b)
 theorem cut_sup (hu : U ≤ X.full) (hv : V ≤ X.full) : A.cut X (U ⊔ V) = A.cut X U ⊔ A.cut X V := by
   have huv := sup_le hu hv
   refine le_antisymm ?_ (sup_le (A.cut_mono le_sup_left huv) (A.cut_mono le_sup_right huv))
-  let p := X.fst X
-  let q := X.snd X
-  have wp : w.Has p := w.fst ..
-  have wq : w.Has q := w.snd ..
-  have par : p.Par q := ⟨rfl, rfl⟩
-  have le : U ⊔ V ≤ (p + q).map (p.comap U ⊓ q.comap V) := by
-    intro z hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := Cut.mem_sup.mp hz
-    rw [mem_map]
-    refine ⟨X.zip X x y, ?_⟩
-    simpa [Cut.mem_inf, mem_comap, p, q, id_apply (hu hx), id_apply (hv hy)] using And.intro hx hy
-  refine (A.cut_mono le (map_le_full ..)).trans ?_
-  rw [A.laws.cut_map (w.add par wp wq) (inf_le_left.trans (p.comap_le_full _)),
-    A.laws.arr_add par wp wq, src_add, A.laws.cut_inf (p.comap_le_full _) (q.comap_le_full _),
-    A.laws.cut_comap wp hu, par.src, A.laws.cut_comap wq hv]
-  rintro _ ⟨z, hz, rfl⟩
-  rw [add_apply (A.arr_par par wp wq)]
-  exact Cut.add_mem_sup hz.1.2 hz.2.2
+  -- The sum of the two projections maps the box onto the join.
+  have sum := map_copair_box (f := X.id) (g := X.id) rfl rfl rfl U V
+  rw [Arr.copair, src_id, id_comp (tgt_fst X X), id_comp (tgt_snd X X),
+    map_id, map_id, inf_eq_left.mpr hu, inf_eq_left.mpr hv] at sum
+  have par : (X.fst X).Par (X.snd X) := ⟨rfl, rfl⟩
+  have bound := X.box_le_full X U V
+  have image := A.laws.cut_map (w.add par (w.fst ..) (w.snd ..)) bound
+  rw [sum, A.laws.arr_add par (w.fst ..) (w.snd ..)] at image
+  refine image.le.trans ((map_add_le ..).trans ?_)
+  have left := A.laws.cut_map (w.fst X X) bound
+  have right := A.laws.cut_map (w.snd X X) bound
+  rw [map_fst_box, inf_eq_left.mpr hu] at left
+  rw [map_snd_box, inf_eq_left.mpr hv] at right
+  exact sup_le_sup left.ge right.ge
 
 end Action
 end Wires

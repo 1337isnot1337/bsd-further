@@ -43,7 +43,7 @@ lemma cubed (d : A.det = 1) (t : A.trace = -1) : A^3 = 1 := by
     ← pow_two,sq,t,d,neg_one_smul,one_smul]
   abel
 
-variable [CharZero K] [IsAlgClosed K]
+variable [CharZero K]
 
 lemma cube_value (d : A.det = 1) (h : A^3 = 1) (hn : A ≠ 1) : A.trace = -1 := by
   have s := zero_sum d (by decide) h hn

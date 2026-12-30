@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Axis.Interpolate
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Bounds
@@ -16,15 +17,6 @@ lemma zHeight_nonneg (P : Matrix S S ℤ) : 0 ≤ zHeight P := rowHt_nonneg _
 
 section
 variable [Finite S] (P Q : Matrix S S ℤ)
-
-lemma zHeight_neg : zHeight (-P) = zHeight P := by
-  have e : icast ℚ (-P) = - icast ℚ P := by ext; simp [icast_apply]
-  rw [zHeight,e,rowHt_neg,zHeight]
-
-lemma zHeight_add : zHeight (P+Q) ≤ max (zHeight P) (zHeight Q) + 1 := by
-  have e : icast ℚ (P+Q) = icast ℚ P + icast ℚ Q := by ext; simp [icast_apply]
-  rw [zHeight,e]
-  exact rowHt_add ..
 
 lemma zHeight_zero : zHeight (0 : Matrix S S ℤ) = 0 := by
   have e : icast ℚ (0 : Matrix S S ℤ) = 0 := by ext; simp [icast_apply]
@@ -54,13 +46,10 @@ lemma icast_zHeight (K : Type*) [Field K] [NumberField K] (P : Matrix S S ℤ) :
 lemma zHeight_le_of_entry {P : Matrix S S ℤ} {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ i j, |(P i j : ℝ)| ≤ exp r) :
     zHeight P ≤ r + log (Fintype.card S) := by
-  cases isEmpty_or_nonempty S
-  · simpa [zHeight_le]
-  have hc : (1:ℝ) ≤ Fintype.card S := by exact_mod_cast Fintype.card_pos
-  refine zHeight_le.mpr ⟨add_nonneg hr (log_nonneg hc), fun i => ?_⟩
+  refine zHeight_le.mpr ⟨add_nonneg hr (log_natCast_nonneg _), fun i => ?_⟩
   apply (Finset.sum_le_sum (fun j _ => h i j)).trans
-  rw [exp_add,exp_log (by positivity),mul_comm]
-  simp
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, exp_add, mul_comm]
+  exact mul_le_mul_of_nonneg_left (le_exp_log _) (exp_pos r).le
 
 lemma zHeight_vary [Fintype A] (x : Port S A) (M : S → Matrix A A ℤ)
     {r : ℝ} (hr : 0 ≤ r) (h : ∀ s, zHeight (M s) ≤ r) :
@@ -89,19 +78,16 @@ private lemma zh_aux {m : ℕ} {P : Matrix (Fin m) (Fin m) ℤ} (r : ℝ) (hr : 
     zHeight P ≤ r+m := by
   refine (zHeight_le_of_entry hr h).trans ?_
   rw [Fintype.card_fin]
-  gcongr
-  cases m with
-  | zero => simp
-  | succ n => exact log_le_self (by positivity)
+  exact add_le_add le_rfl (log_le_self (by positivity))
 
 lemma zHeight_diffM (m : ℕ) : zHeight (diffM m) ≤ 2*m :=
   (zh_aux m (by positivity) abs_diffM_le).trans_eq (by ring)
 
 lemma zHeight_pasM (m : ℕ) : zHeight (pasM m) ≤ 3*m := by
-  apply (zh_aux ((m:ℝ)*(2+0)) (by positivity) _).trans_eq
-  · ring
-  intro i j
-  exact abs_binM_le le_rfl (fun i : Fin m => i) i (by simp) j
+  -- The inverse Pascal matrix differs only by signs.
+  have h : zHeight (pasM m) ≤ 2 * m := by
+    simpa [zHeight_le, pasM_apply, diffM_apply, abs_mul, abs_pow] using zHeight_diffM m
+  exact h.trans (mul_le_mul_of_nonneg_right (by norm_num) (Nat.cast_nonneg m))
 
 lemma zHeight_shiftM {m : ℕ} {t : ℤ} {s : ℝ} (hs : 0 ≤ s)
     (ht : |(t:ℝ)| ≤ m * exp s) :

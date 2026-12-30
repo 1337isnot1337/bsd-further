@@ -43,15 +43,6 @@ lemma lambertDomain_ball (hq : ‖q‖ < 1) (hu : ‖u‖ < 1) : LambertDomain q
     exact (mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hq.le)).trans_lt hu
   simp [e] at this
 
-lemma lambertDomain_unit (hq : ‖q‖ < 1) (hu : ‖u‖ ≤ 1) (hu' : u ≠ 1) :
-    LambertDomain q u := by
-  refine ⟨hq, ?_⟩
-  rintro (_ | n)
-  · simpa
-  rw [pow_succ', ← mul_assoc]
-  exact (lambertDomain_ball hq (by rw [norm_mul]
-                                   exact (mul_le_of_le_one_left (norm_nonneg _) hu).trans_lt hq)).2 n
-
 lemma lambertDomain_zero (hu : u ≠ 1) : LambertDomain 0 u := by
   refine ⟨by simp, ?_⟩
   rintro (_ | n) <;> simp [hu]

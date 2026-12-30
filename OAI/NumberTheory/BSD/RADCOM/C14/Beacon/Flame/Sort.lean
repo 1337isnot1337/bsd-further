@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Level
@@ -61,15 +62,6 @@ theorem d₁_disp {f : C.Arr} (h : f.src = f.tgt) (i : f.Iso)
   refine (d₁_triangle (y := y) (by wt) (by wt)).trans ?_
   refine (add_le_add le_rfl (d₁_triangle (y := f.act y) (by wt) (by wt))).trans ?_
   rw [i.push.d₁ hy hx, d₁_comm (x := y) (y := x) (by wt)]
-  exact le_of_eq (by ring)
-
-/-- Displacement error estimate. -/
-theorem d₂_disp {f : C.Arr} (h : f.src = f.tgt) (i : f.Iso)
-    (hx : x.host = f.src) (hy : y.host = f.src) :
-    x.d₂ (f.act x) ≤ y.d₂ (f.act y) + 2 * x.d₂ y := by
-  refine (d₂_triangle (y := y) (by wt) (by wt)).trans ?_
-  refine (add_le_add le_rfl (d₂_triangle (y := f.act y) (by wt) (by wt))).trans ?_
-  rw [i.push.d₂ hy hx, d₂_comm (x := y) (y := x) (by wt)]
   exact le_of_eq (by ring)
 
 variable [C.Tensor] [C.Rectangle] [C.PureRects] [C.ProductLength]

@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.GK.Canvas
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Proper
+public import OAI.NumberTheory.RankCircuits.XL.GK.Puff
+public import OAI.NumberTheory.RankCircuits.XL.GK.Cavity
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Diagonal
 
 @[expose] public section
 noncomputable section
@@ -16,6 +17,12 @@ open PowerSeries hiding X
 
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
+def port (N : ℕ) [NeZero N] (R : Subring ℂ) : R⟦X⟧ →+* Series :=
+  (puff N).comp (PowerSeries.map R.subtype)
+
+lemma port_inj {N} [NeZero N] {R} : Function.Injective (port N R) :=
+  puff_inj.comp (map_injective R.subtype Subtype.val_injective)
+
 variable {L : Subfield ℂ} [NumberField L] {x : X} {N : ℕ} [NeZero N]
 lemma primitive_denominator (hx : Light x) (hb : x ∈ based L) :
     ∃ d : ℤ, d ≠ 0 ∧ ∀ r, IsIntegral ℤ (d*((qxp x).coeff r)) := by
@@ -25,16 +32,15 @@ lemma primitive_denominator (hx : Light x) (hb : x ∈ based L) :
     obtain ⟨i,e⟩ := hs z.property
     rw [← e]; exact mem_based.mp hb _⟩
   obtain ⟨d,hd,he⟩ := exists_integral_multiples ℤ ℚ (s.attach.image f)
-  refine ⟨d,hd,fun r => ?_⟩
-  specialize h r
-  generalize (qxp x).coeff r = z at *
-  induction h using Submodule.span_induction with
-  | zero => rw [mul_zero]; exact isIntegral_zero
-  | add _ _ _ _ hx hy => rw [mul_add]; exact hx.add hy
-  | smul _ _ _ hx => rw [zsmul_eq_mul,mul_left_comm]; exact (isIntegral_intCast _).mul hx
-  | mem y hy =>
-    have b := (he (f ⟨y,hy⟩) (Finset.mem_image_of_mem _ (by simp))).map L.subtype.toIntAlgHom
-    rwa [zsmul_eq_mul,map_mul,map_intCast] at b
+  -- Multiplication by d sends the whole coefficient span into the integral closure.
+  let M := (integralClosure ℤ ℂ).toSubmodule.comap (LinearMap.mulLeft ℤ (d : ℂ))
+  have hspan : Submodule.span ℤ (s : Set ℂ) ≤ M := by
+    refine Submodule.span_le.mpr ?_
+    intro y hy
+    change IsIntegral ℤ ((d : ℂ) * y)
+    have b := (he (f ⟨y, hy⟩) (Finset.mem_image_of_mem _ (by simp))).map L.subtype.toIntAlgHom
+    rwa [zsmul_eq_mul, map_mul, map_intCast] at b
+  exact ⟨d, hd, fun r => hspan (h r)⟩
 
 private lemma thin (hx : x ∈ fiber N L) (hl : Light x) (q : Primes) :
     qxp x ∈ Subfield.closure (port N (stock L q)).range := by
@@ -59,20 +65,19 @@ private lemma thin (hx : x ∈ fiber N L) (hl : Light x) (q : Primes) :
     refine div_mem (Subfield.subset_closure ⟨a,?_⟩) (intCast_mem ..)
     rw [port, RingHom.comp_apply,ha,map_intCast,map_mul,map_intCast]
 
-theorem tack : Canvas where
-  horizontal {N} hn _ _ hL v h _ f hf := by
-    have : NeZero N := ⟨by omega⟩
-    exact hf.val_ring hL v h f
-  frac _ _ _ _ q _ hx := by
-    obtain ⟨a, ha, b, hb, la, lb, _, rfl⟩ := fiber_light hx
-    rw [map_div₀]
-    have h := div_mem (thin ha la q) (thin hb lb q)
-    rw [Subfield.mem_closure_iff, Subring.closure_eq] at h
-    obtain ⟨_, ⟨A, rfl⟩, _, ⟨B, rfl⟩, e⟩ := h
-    rw [← e]
-    by_cases zero : B = 0
-    · rw [zero, map_zero, div_zero]
-      exact ⟨0, 1, one_ne_zero, by rw [zero_mul, map_zero]⟩
-    exact ⟨A, B, zero, div_mul_cancel₀ _ ((map_ne_zero_iff _ port_inj).mpr zero)⟩
+/-- At any nonzero level, a function in the fiber expands as a fraction
+of power series over the elements of L integral at q. -/
+lemma qxp_fraction (q : Primes) (hx : x ∈ fiber N L) :
+    fraction (port N (stock L q)) (qxp x) := by
+  obtain ⟨a, ha, b, hb, la, lb, _, rfl⟩ := fiber_light hx
+  rw [map_div₀]
+  have h := div_mem (thin ha la q) (thin hb lb q)
+  rw [Subfield.mem_closure_iff, Subring.closure_eq] at h
+  obtain ⟨_, ⟨A, rfl⟩, _, ⟨B, rfl⟩, e⟩ := h
+  rw [← e]
+  by_cases zero : B = 0
+  · rw [zero, map_zero, div_zero]
+    exact ⟨0, 1, one_ne_zero, by rw [zero_mul, map_zero]⟩
+  exact ⟨A, B, zero, div_mul_cancel₀ _ ((map_ne_zero_iff _ port_inj).mpr zero)⟩
 
 end OAI.NumberTheory.RankCircuits.XL.GK

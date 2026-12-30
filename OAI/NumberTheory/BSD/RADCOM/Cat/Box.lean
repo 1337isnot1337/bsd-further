@@ -271,20 +271,8 @@ theorem epi_pair (h : f.src = g.src) :
 /-- Transport along a commutative square. -/
 theorem map_graph_le_iff (ha : a :ₒ f.src ⟶ g.src) (hb : b :ₒ f.tgt ⟶ g.tgt) :
     (a ⊞ b).map f.graph ≤ g.graph ↔ b ⊚ f = g ⊚ a := by
-  constructor
-  · intro h
-    refine Arr.ext ha.src.symm hb.tgt fun x => ?_
-    have hxy := h (mem_map_of_mem (a ⊞ b) (f.mem_graph_apply x))
-    rw [ha.plus_zip hb, zip_mem_graph (hb.apply_mem _)] at hxy
-    exact hxy.symm
-  · intro h
-    rw [map_le_iff]
-    intro z hz
-    obtain ⟨x, _, y, hy, rfl⟩ := exists_zip (f.graph_le_full hz)
-    rw [zip_mem_graph hy] at hz
-    rw [ha.plus_zip hb, zip_mem_graph (hb.apply_mem _), ← hz]
-    exact congr_apply h.symm x
-
+  rw [map_graph_eq_pair ha.src hb.src]
+  exact (g.on_self.pair_graph_projections ha (hb.comp f.on_self)).1.trans eq_comm
 
 /-- Read forward and backward image as lattice operations on graph. -/
 theorem map_via_graph (f : C.Arr) (U : C.Cut) :

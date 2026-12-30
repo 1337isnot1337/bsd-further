@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Reed
+public import Mathlib.Topology.MetricSpace.Ultra.Pi
 
 @[expose] public section
 noncomputable section
@@ -19,29 +20,15 @@ variable (t : Duet K L)
 open Auto GL2 MeasureTheory
 variable (v : Spot K (some p))
 
-scoped instance : IsUltrametricDist (t.J v) where
-  dist_triangle_max x y z := by
-    simp only [dist_eq_norm]
-    rw [pi_norm_le_iff_of_nonneg (by positivity)]
-    intro w
-    have := IsUltrametricDist.dist_triangle_max (x w) (y w) (z w)
-    simp only [dist_eq_norm] at this
-    exact this.trans (max_le_max (norm_le_pi_norm (x - y) w) (norm_le_pi_norm (y - z) w))
-
-def disk {X : Type} [NormedAddCommGroup X] [IsUltrametricDist X] (r : ℝ) (h : 0 ≤ r)
-    : AddSubgroup X where
-  carrier := Metric.closedBall 0 r
-  zero_mem' := Metric.mem_closedBall_self h
-  add_mem' := by
-    intro a b ha hb
-    simp only [Metric.mem_closedBall, dist_zero_right] at *
-    exact (IsUltrametricDist.norm_add_le_max ..).trans (max_le ha hb)
-  neg_mem' := by simp
+/-- The closed ball of positive radius around zero, as a subgroup. -/
+abbrev disk {X : Type} [NormedAddCommGroup X] [IsUltrametricDist X] (r : ℝ) (h : 0 < r) :
+    AddSubgroup X :=
+  (IsUltrametricDist.closedBall_openAddSubgroup X h).toAddSubgroup
 
 lemma canvas {s : Set (t.J v)} (hs : IsCompact s) :
     ∃ C : AddSubgroup (t.J v), IsCompact (C : Set (t.J v)) ∧ s ⊆ C := by
   obtain ⟨r,h⟩ := hs.isBounded.subset_closedBall 0
-  exact ⟨disk (max 0 r) (le_max_left ..),isCompact_closedBall ..,
+  exact ⟨disk (max 1 r) (one_pos.trans_le (le_max_left ..)),isCompact_closedBall ..,
     Set.Subset.trans h (Metric.closedBall_subset_closedBall (le_max_right ..))⟩
 
 lemma slide {X : Type} [NormedAddCommGroup X] [MeasurableSpace X] [BorelSpace X]
@@ -88,20 +75,17 @@ lemma stroke_master {s : Set v.F} (hs : IsCompact s) {f : t.J v → ℂ}
             t.chirp v (-a⁻¹) (t.ι v d⁻¹ * z + t.ι v c⁻¹ * y) * f y ∂(t.breath v) := by
   let b y := t.ι v d⁻¹ * z + t.ι v c⁻¹ * y
   let shift (u : v.F × t.J v) := t.ι v (-u.1) * b u.2
-  have css : Continuous shift :=
-    ((t.continuous_ι v).comp continuous_fst.neg).mul
-      (continuous_const.add (continuous_const.mul continuous_snd))
+  have css : Continuous shift := by fun_prop
   have support : IsCompact (tsupport (t.whirl v c f)) := (hf.whirl hc).supp
   refine ⟨_,support.union ((hs.prod hf.supp).image css), ?_⟩
   intro C hC sub a ha hs'
   let F x y := t.ping v d z x * (t.chirp v a x * (t.ping v c x y * f y))
   let μ := t.breath v
   let ν := μ.restrict (C : Set (t.J v))
-  have hF : Continuous (Function.uncurry F) :=
-    (t.continuous_ping v d continuous_const continuous_fst).mul
-      (((t.chirp_lc v a).continuous.comp continuous_fst).mul
-        ((t.continuous_ping v c continuous_fst continuous_snd).mul
-          (hf.cont.comp continuous_snd)))
+  have hF : Continuous (Function.uncurry F) := by
+    have := (t.chirp_lc v a).continuous
+    have := hf.cont
+    fun_prop
   have hi : Integrable (Function.uncurry F) (ν.prod μ) := by
     have i : Integrable (fun _ => (1 : ℂ)) ν := continuous_const.continuousOn.integrableOn_compact hC
     apply (i.mul_prod hf.integ).mono hF.aestronglyMeasurable
@@ -137,8 +121,7 @@ lemma stroke_stable {s : Set v.F} (hs : IsCompact s) :
       ∀ C : AddSubgroup (t.J v), IsCompact (C : Set (t.J v)) → S ⊆ C →
         ∀ a : v.F, a ≠ 0 → a⁻¹ ∈ s → t.stroke v C a = R a := by
   have h := lc_eventually (f := fun y b => v.ψ (-b * t.q v y))
-    (v.isLocallyConstant_ψ.comp_continuous <|
-      continuous_snd.neg.mul ((t.continuous_q v).comp continuous_fst)) hs 0
+    (v.isLocallyConstant_ψ.comp_continuous (by fun_prop)) hs 0
   simp only [q_zero,mul_zero,AddChar.map_zero_eq_one] at h
   obtain ⟨r,hr,hs'⟩ := Metric.nhds_basis_closedBall.mem_iff.mp h
   let D := Metric.closedBall (0 : t.J v) r

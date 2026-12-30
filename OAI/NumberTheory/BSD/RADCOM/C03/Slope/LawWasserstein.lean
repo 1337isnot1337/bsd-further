@@ -1,10 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Analysis.Asymptotics.Lemmas
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 
 /-!
-# Continuity of convolution and dilation
+# Continuity of convolution
 
 The call of a product is the integral of calls of one factor against the other. When a law
 converges, its calls converge uniformly, up to an error growing linearly in the strike.
@@ -87,26 +88,19 @@ lemma tendsto_call_mul (a b : SLaw) (t : ℝ) :
   have hsnd : Tendsto (fun p : SLaw × SLaw ↦ p.2) (𝓝 (a, b)) (𝓝 b) := continuous_snd.tendsto _
   have hR : Tendsto R (𝓝 (a, b)) (𝓝 (R (a, b))) :=
     (hfst.slMass.add (hfst.slDev t)).add tendsto_const_nhds
-  have hR0 : 0 ≤ R (a, b) := add_nonneg (add_nonneg a.mass_nonneg (a.dev_nonneg t))
-    (add_nonneg b.mass_nonneg (b.dev_nonneg t))
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  have hR1 : 0 < R (a, b) + 1 := add_pos_of_nonneg_of_pos hR0 one_pos
-  let δ := ε / (R (a, b) + 1)
-  have hδ : 0 < δ := div_pos hε hR1
+  -- The error is little-o of R, which stays bounded near (a, b).
+  refine tendsto_iff_dist_tendsto_zero.mpr ((Asymptotics.isLittleO_one_iff ℝ).mp
+    (Asymptotics.IsLittleO.trans_isBigO ?_ (hR.isBigO_one ℝ)))
+  refine Asymptotics.isLittleO_iff.mpr fun δ hδ ↦ ?_
   filter_upwards [hfst.eventually (a.eventually_call_near hδ),
-    hsnd.eventually (b.eventually_call_near hδ),
-    hR.eventually (eventually_lt_nhds (lt_add_one _))] with p ha hb hp
+    hsnd.eventually (b.eventually_call_near hδ)] with p ha hb
   have h₁ := call_mul_near hb p.1 t
   have h₂ := call_mul_near ha b t
   rw [mul_comm b, mul_comm b] at h₂
-  calc
-    dist ((p.1 * p.2).call t) ((a * b).call t)
-      ≤ |(p.1 * p.2).call t - (p.1 * b).call t| + |(p.1 * b).call t - (a * b).call t| :=
-        abs_sub_le _ _ _
-    _ ≤ δ * R p := (add_le_add h₁ h₂).trans_eq (mul_add _ _ _).symm
-    _ < δ * (R (a, b) + 1) := mul_lt_mul_of_pos_left hp hδ
-    _ = ε := div_mul_cancel₀ _ hR1.ne'
+  rw [Real.norm_of_nonneg dist_nonneg, Real.norm_eq_abs, Real.dist_eq]
+  refine (abs_sub_le _ ((p.1 * b).call t) _).trans ((add_le_add h₁ h₂).trans ?_)
+  rw [← mul_add]
+  exact mul_le_mul_of_nonneg_left (le_abs_self _) hδ.le
 
 variable {a b}
 
@@ -120,40 +114,5 @@ lemma tendsto_mul (h : Tendsto f l (𝓝 a)) {g : ι → SLaw} (k : Tendsto g l 
 instance : ContinuousMul SLaw where
   continuous_mul := continuous_iff_continuousAt.mpr fun _ ↦
     tendsto_mul (continuous_fst.tendsto _) (continuous_snd.tendsto _)
-
-private lemma tendsto_dilate_pos (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} {c : ℝ}
-    (hg : Tendsto g l (𝓝 c)) (hc : 0 < c) :
-    Tendsto (fun i ↦ (f i).dilate (g i)) l (𝓝 (a.dilate c)) := by
-  apply tendsto_of_call
-  · simpa using h.slMass
-  · simpa using hg.mul h.slMoment
-  intro t
-  have e : (a.dilate c).call t = c * a.call (t / c) := by
-    rw [← call_dilate _ hc.le, mul_div_cancel₀ _ hc.ne']
-  rw [e]
-  refine (hg.mul (h.slCall₂ (tendsto_const_nhds.div hg hc.ne'))).congr' ?_
-  filter_upwards [hg.eventually (eventually_gt_nhds hc)] with i hi
-  rw [← call_dilate _ hi.le, Pi.div_apply, mul_div_cancel₀ _ hi.ne']
-
-@[simp] lemma dilate_zero (a : SLaw) : a.dilate 0 = (dirac 0).scale a.mass := by
-  have hd : (a.dilate 0).dev 0 = 0 := by simpa using a.dev_dilate 0 0
-  rw [dev_eq_zero] at hd
-  simpa using eq_dirac hd.2 hd.1
-
-lemma _root_.Filter.Tendsto.slDilate (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} {c : ℝ}
-    (hg : Tendsto g l (𝓝 c)) :
-    Tendsto (fun i ↦ (f i).dilate (g i)) l (𝓝 (a.dilate c)) := by
-  rcases lt_trichotomy 0 c with hc|hc|hc
-  · exact tendsto_dilate_pos h hg hc
-  · subst c
-    rw [dilate_zero]
-    apply tendsto_dirac_scale a.mass_nonneg
-    · simpa only [mass_dilate] using h.slMass
-    · have hd (a : SLaw) (c : ℝ) : (a.dilate c).dev 0 = |c| * a.dev 0 := by
-        simpa only [mul_zero] using a.dev_dilate c 0
-      simpa only [hd, abs_zero, zero_mul] using hg.abs.mul (h.slDev 0)
-  · have hd := tendsto_dilate_pos h hg.neg (neg_pos.mpr hc)
-    simpa only [Function.comp_def, dilate_neg, reflect_reflect]
-      using (continuous_reflect.tendsto _).comp hd
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw

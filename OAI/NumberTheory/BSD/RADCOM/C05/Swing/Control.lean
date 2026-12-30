@@ -12,7 +12,8 @@ reading has bounded excess from above, the near from below, just by
 the source and target comparisons respectively. So no large negative
 (amplified) bleeding is possible: release and the positive low endpoint
 estimate (up to a bounded cost) control q from below. Unravelling its
-accounting identity gives both bounds on the readings and the close law.
+accounting identity bounds any positive gap z − a directly. This also
+bounds both readings by comparison with the opposite one-sided bound.
 
 The charge terms in that accounting need upper bounds on far reading
 excesses also at the intersections with the charge; these follow by
@@ -111,52 +112,36 @@ lemma intersections_bounded :
     he i, R.gain_lower ht,
     A.gain_le R.small A.pd.nonneg R.small.le_add (A.fits.fresh_sup (R.fresh ht) (R.ready i))]
 
-lemma raw_close :
-    ∃ C ≥ (0:ℝ), ∀ᶠ R in A.fine, ∀ k : Params v A.b, Valid A.D k →
-      ∀ t ∈ A.window, R.pulse.z k t - R.pulse.a k t ≤
-        R.s * (C + A.budget * |R.pulse.a k t|) := by
-  obtain ⟨i, ni, hi⟩ := A.intersections_bounded
-  obtain ⟨c, nc, hc⟩ := A.low_bounded
-  refine ⟨A.Q.size * i + c + ((A.h - A.l)*A.speed + 1), ?_, ?_⟩
-  · exact add_nonneg (add_nonneg (mul_nonneg A.Q.size_nn ni) nc)
-      (add_nonneg (mul_nonneg (sub_nonneg.mpr A.covers.lt.le) A.speed_nn) zero_le_one)
-  filter_upwards [hi, hc] with R hi hc k hk t ht
-  have net : A.Q.net t (R.excess A.D k) (R.pick t) ≤
-      A.Q.size * i + A.budget * |R.pulse.a k t| := by
-    refine add_le_add (A.Q.sum_le (hi k hk t ht)) ((le_abs_self _).trans ?_)
-    rw [abs_mul]
-    exact mul_le_mul_of_nonneg_right (A.slope_abs ht) (abs_nonneg _)
-  have q := R.q_lower hk ht
-  rw [div_le_iff₀' R.pos |>.symm, ← neg_sub, neg_div]
-  linarith only [q, hc k hk, R.q_eq k t, net]
-
-private lemma bootstrap {a z s c b K : ℝ} (nk : 0 ≤ K) (small : s*b ≤ 1/2)
-    (small' : s*c ≤ 1) (au : a ≤ K) (zl : -K ≤ z)
-    (raw : z-a ≤ s*(c + b*|a|)) : |a| ≤ 2*(K+1) := by
-  have := mul_le_mul_of_nonneg_right small (abs_nonneg a)
-  rcases abs_choice a with h | h <;> linarith
-
-lemma a_bounded :
-    ∀ᶠ R in A.fine, ∀ k : Params v A.b, Valid A.D k →
-      ∀ t ∈ A.window, |R.pulse.a k t| ≤ 2*(A.speed+1) := by
-  obtain ⟨c, _, hc⟩ := A.raw_close
-  filter_upwards [hc,
-    (A.step.mul_const A.budget).eventually (ge_mem_nhds (by norm_num : 0*A.budget < 1/2)),
-    (A.step.mul_const c).eventually (ge_mem_nhds (by norm_num : 0*c < 1))]
-    with R h hs hs' k hk t ht
-  exact bootstrap A.speed_nn hs hs' (R.a_upper hk ht) (R.z_lower hk ht) (h k hk t ht)
-
+/-- At a positive gap g = z − a the one-sided bounds give |a| ≤ speed + g.
+The charge therefore costs a constant plus budget times g. Its gap term
+is absorbed directly because the coefficient s * budget tends to zero. -/
 lemma close {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ R in A.fine, ∀ k : Params v A.b, Valid A.D k →
       ∀ t ∈ A.window, R.pulse.z k t ≤ R.pulse.a k t + ε := by
-  obtain ⟨c, _, hc⟩ := A.raw_close
-  let K := c + A.budget * (2*(A.speed+1))
-  filter_upwards [hc, A.a_bounded,
-    (A.step.mul_const K).eventually (ge_mem_nhds (by simpa : 0*K < ε))]
-    with R h hb he k hk t ht
-  exact sub_le_iff_le_add'.mp ((h k hk t ht).trans ((mul_le_mul_of_nonneg_left
-    (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hb k hk t ht) A.budget_nn))
-    R.pos.le).trans he))
+  obtain ⟨i, _, hi⟩ := A.intersections_bounded
+  obtain ⟨c, _, hc⟩ := A.low_bounded
+  let K := A.Q.size * i + c + ((A.h - A.l)*A.speed + 1) + A.budget * A.speed
+  filter_upwards [hi, hc, (A.step.mul_const K).eventually (ge_mem_nhds
+    (by simpa using half_pos he : 0*K < ε/2)),
+    (A.step.mul_const A.budget).eventually (ge_mem_nhds (by norm_num : 0*A.budget < 1/2))]
+    with R hi hc small hs k hk t ht
+  by_contra! h
+  let g := R.pulse.z k t - R.pulse.a k t
+  have hg : 0 < g := sub_pos.mpr ((lt_add_of_pos_right _ he).trans h)
+  have cost : |R.pulse.a k t| ≤ A.speed + g := abs_le'.mpr
+    ⟨(R.a_upper hk ht).trans (le_add_of_nonneg_right hg.le), by
+      unfold g; linarith only [R.z_lower hk ht]⟩
+  have net : A.Q.net t (R.excess A.D k) (R.pick t) ≤ A.Q.size*i + A.budget * (A.speed + g) := by
+    refine add_le_add (A.Q.sum_le (hi k hk t ht)) ((le_abs_self _).trans ?_)
+    rw [abs_mul]
+    exact mul_le_mul (A.slope_abs ht) cost (abs_nonneg _) A.budget_nn
+  have gap : g ≤ R.s * (K + A.budget * g) := by
+    rw [← div_le_iff₀' R.pos]
+    unfold g K
+    rw [← neg_sub, neg_div]
+    linarith only [R.q_lower hk ht, hc k hk, R.q_eq k t, net]
+  have ge : ε < g := by unfold g; linarith only [h]
+  linarith only [ge, gap, small, mul_le_mul_of_nonneg_right hs hg.le]
 
 /-! Finally show that the run's optimizing value upper bounds scores
 on **all** limiting degrees up to a small error. This handles another
@@ -173,17 +158,15 @@ lemma tendsto_rank {U} (hu : P.Named U) :
   filter_upwards [A.fresh_late hu] with R h
   rw [A.gain_eq R.pos, h.2, sub_add_cancel]
 
-lemma tendsto_obj {U} (hu : P.Named U)
-    {l : Filter A.Run} (hl : l ≤ A.fine) {t : A.Run → ℝ} {b : ℝ}
-    (ht : Tendsto t l (𝓝 b)) :
-    Tendsto (fun R => A.obj R.s R.stage (t R) U) l
+lemma tendsto_obj {U} (hu : P.Named U) (b : ℝ) :
+    Tendsto (fun z : A.Run × ℝ => A.obj z.1.s z.1.stage z.2 U) (A.fine ×ˢ 𝓝 b)
       (𝓝 (A.prize.score A.D b (H.cut U, P.d U))) := by
   rw [A.prize_score _ _ hu]
-  refine ((A.tendsto_endpoint hu).mono_left hl).add ?_
+  refine ((A.tendsto_endpoint hu).comp tendsto_fst).add ?_
   unfold Charge.net
   exact (tendsto_finsetSum _ fun a _ =>
-    ((A.tendsto_rank (P.named_inf hu (A.named a))).mono_left hl).const_mul _).add
-      ((tendsto_const_nhds.sub ht).mul ((A.tendsto_rank hu).mono_left hl))
+    ((A.tendsto_rank (P.named_inf hu (A.named a))).comp tendsto_fst).const_mul _).add
+      ((tendsto_const_nhds.sub tendsto_snd).mul ((A.tendsto_rank hu).comp tendsto_fst))
 
 lemma challenger (b : ℝ) {δ : ℝ} (hd : 0 < δ) :
     ∃ U, P.Named U ∧ ∀ x ∈ closure H.graph,
@@ -214,21 +197,21 @@ lemma strike_diff (b t : ℝ) (x) :
 lemma dominates {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ R in A.fine, ∀ t ∈ A.window, ∀ x ∈ closure H.graph,
       A.prize.score A.D t x ≤ A.obj R.s R.stage t (R.pick t) + ε := by
-  by_contra! hf
-  obtain ⟨u, hu, h⟩ := ultra hf
-  obtain ⟨t, ht⟩ := h.choice
-  obtain ⟨b, _, tb⟩ := extract isCompact_Icc (ht.mono fun _ h => h.1)
+  -- A fixed challenger near each strike suffices throughout a neighborhood.
+  -- Compactness then makes the bound simultaneous on the whole window.
+  apply tube isCompact_Icc
+  intro b _
   obtain ⟨U, hU, challenge⟩ := A.challenger b (half_pos he)
   let c := A.prize.score A.D b (H.cut U, P.d U)
-  have le : c - (0:ℝ)^2 + ε ≤ c + ε/2 + |b-b| := by
-    apply le_of_tendsto_of_tendsto
-      (((A.tendsto_obj hU hu tb).sub ((A.step.mono_left hu).pow 2)).add_const ε)
-      (((tb.sub_const b).abs).const_add (c+ε/2))
-    filter_upwards [ht, (A.fresh_late hU).filter_mono hu] with R h fr
-    obtain ⟨htR, x, hx, bad⟩ := h
-    dsimp only [c]
-    linarith only [R.near htR fr.1, bad, challenge x hx, A.strike_diff b (t R) x]
-  rw [sub_self, abs_zero] at le
-  linarith only [le,he]
+  have t := ((A.tendsto_obj hU b).sub ((A.step.comp tendsto_fst).pow 2)).sub
+    ((tendsto_snd.sub_const b).abs)
+  have e : c - ε/2 < c - 0^2 - |b-b| := by simp [he]
+  have val := (t.eventually (le_mem_nhds e)).filter_mono
+    (Filter.prod_mono le_rfl (nhdsWithin_le_nhds (s := A.window)))
+  filter_upwards [val, tendsto_fst.eventually (A.fresh_late hU),
+    tendsto_snd.eventually self_mem_nhdsWithin]
+    with z val fr ht x hx
+  simp only [c, Function.comp_apply] at val
+  linarith only [z.1.near ht fr.1, val, challenge x hx, A.strike_diff b z.2 x]
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard.Trial

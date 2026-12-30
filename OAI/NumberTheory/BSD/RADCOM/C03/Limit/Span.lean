@@ -22,26 +22,13 @@ variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 variable [L.BundleLaws] [∀ i, (W i).Strict] [V.Strict]
 
-private theorem projections {S : Sheet} [S.Reg] {A B : S.Ob} {f i : S.Arr}
-    (on : f :ₒ A ⟶ B) (t : i.tgt = A ⊞ B) (m : i.Mono) (e : i.im = f.graph) :
-    (A.fst B ⊚ i).Iso ∧ f ⊚ (A.fst B ⊚ i) = A.snd B ⊚ i := by
-  rw [Arr.graph, on.src] at e
-  have n : (A.id.pair f).Mono := A.mono_id.pair_left f
-  have ti : i.tgt = (A.id.pair f).tgt := by wt
-  rw [← Arr.comp_into n ti e.le]
-  constructor
-  · rwₒ [← Arr.comp_assoc, Arr.fst_comp_pair, Arr.id_comp]
-    exact Arr.iso_into m n ti e
-  · rwₒ [← Arr.comp_assoc (g := A.id.pair f),
-      Arr.fst_comp_pair, Arr.id_comp, ← Arr.comp_assoc (g := A.id.pair f), Arr.snd_comp_pair]
-
 public theorem BLink.span (a b : L.BLink) {f} (on : f :ₒ a.tgt ⟶ b.tgt) :
     ∃ c : L.BLink, ∃ g g' h, c.Arr a g g' ∧ c.Arr b h (f ⊚ g') ∧ g'.Iso := by
   have r := V.reg_graph on a.bundle_tgt b.bundle_tgt
   obtain ⟨X, k⟩ := (a.plus b).exists_recover r
-  have p := projections on (V.tgt_inc ..) (V.mono_inc ..)
+  obtain ⟨iso, comm⟩ := on.iso_fst_of_im_eq_graph (V.mono_inc ..)
     (r.im_inc.trans (V.sat_graph on b.bundle_tgt))
   exact ⟨k.pre, _, _, _, (BLink.Arr.fst a b).comp k.inc,
-    p.2.symm ▸ (BLink.Arr.snd a b).comp k.inc, p.1⟩
+    comm.symm ▸ (BLink.Arr.snd a b).comp k.inc, iso⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

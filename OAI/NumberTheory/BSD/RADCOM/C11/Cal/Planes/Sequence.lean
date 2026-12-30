@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Pair
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.HandEnergy
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
@@ -35,7 +34,6 @@ lemma polar_lane (A : FrameBridge.Data) (L : Axis →ₗ[ℝ] Param A.r) (x y : 
 namespace Hand
 
 variable
-  [C11EC.CodeFacts]
   {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle] [C.Ab]
   {G : Guard C} {β : Beta}
 
@@ -87,24 +85,24 @@ lemma sequence {f : Filter ℕ} {α M} {H : ℕ → Hand C β}
 
 end Hand
 
-public lemma pairs [C11EC.CodeFacts]
+public lemma pairs
     {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
     {β} {u : Ultrafilter ℕ} {A : ℕ → StageA C} {G : Guard C}
     (hu : (u : Filter ℕ) ≤ atTop)
     (ha : StageA.ValidSeq β u A) (hg : ∀ n, G.Holds (A n).raw) :
-    ∃ α b, Pair.Sequence u β G α b := by
+    ∃ v : Ultrafilter ℕ, (v : Filter ℕ) ≤ atTop ∧ ∃ α b, Pair.Sequence v β G α b := by
   obtain ⟨m,hm,hj,input⟩ := exists_input ha
   obtain ⟨α,M,pos,h⟩ := FrameBridge.extraction hu input
-  obtain ⟨c,W,dense,out⟩ := h 2 le_rfl (fun n => Hand.dense (m n))
+  obtain ⟨v,f,hv,c,W,dense,out⟩ := h 2 le_rfl (fun n => Hand.dense (m n))
     (fun n => Hand.dense_dense (hm n))
   choose s hs using fun n => harbor (input.valid n)
-  let H (n) : Hand C β := ⟨A n, m n, W n, fun k => cond k (c n) (s n)⟩
-  refine ⟨α, _, Hand.sequence (H := H) ?_ pos out⟩
-  obtain ⟨_,_,_,_,_,_,v⟩ := ha.valid
+  let H (n) : Hand C β := ⟨A (f n), m (f n), W n, fun k => cond k (c n) (s (f n))⟩
+  refine ⟨v, hv, α, _, Hand.sequence (H := H) ?_ pos out⟩
+  obtain ⟨_,_,_,_,_,_,valid⟩ := ha.valid
   intro n
-  refine ⟨?_, hm n, hj n, dense n, out.graded n, hs n⟩
-  have a := (v n).2
-  exact ⟨a.raw,hg n,a.grid,Grid.Selection.spare_inr (),a.integral⟩
+  refine ⟨?_, hm (f n), hj (f n), dense n, out.graded n, hs (f n)⟩
+  have a := (valid (f n)).2
+  exact ⟨a.raw,hg (f n),a.grid,Grid.Selection.spare_inr (),a.integral⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

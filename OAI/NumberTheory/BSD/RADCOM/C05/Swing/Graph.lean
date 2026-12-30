@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Ceiling
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Hull
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.PathAPI
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Ultra
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
 
 /-!
@@ -121,9 +120,9 @@ lemma extract_trace {ι : Type*} {u : Ultrafilter ι} {f : ι → H.L} {m : ι �
     (hm : ∀ᶠ i in (u : Filter ι), H.Limits (f i) (m i))
     (ha : ∀ᶠ i in (u : Filter ι), a ≤ Form.dot 1 (m i)) :
     ∃ e, H.Limits x e ∧ Tendsto m (u : Filter ι) (𝓝 e) := by
-  obtain ⟨e, _, he⟩ := extract (u := u) (x := m)
-    (Form.pd_one.compact_cap O.ceiling a) ((hm.and ha).mono fun i hi => ⟨hi.1.bound h, hi.2⟩)
-  exact ⟨e, H.limits_of_tendsto hf he hm, he⟩
+  obtain ⟨e, _, he⟩ := (Form.pd_one.compact_cap O.ceiling a).ultrafilter_le_nhds' (u.map m)
+    ((hm.and ha).mono fun i hi => ⟨hi.1.bound h, hi.2⟩)
+  exact ⟨e, H.limits_of_tendsto hf (show Tendsto m (u : Filter ι) (𝓝 e) from he) hm, he⟩
 
 lemma extract_lower {ι : Type*} {u : Ultrafilter ι} {f : ι → H.L} {m k : ι → Form v}
     (hf : Tendsto f (u : Filter ι) (𝓝 x))
@@ -228,14 +227,14 @@ lemma Regular.limits (hx : H.Regular x) : H.Limits x (H.degree x) :=
 
 lemma Optimal.near (hx : H.Optimal x d) {r : ℝ} (hr : Form.dot 1 d < r) :
     ∀ᶠ y in 𝓝 x, ∀ m, H.Limits y m → Form.dot 1 m ≤ r := by
-  by_contra! w
-  obtain ⟨u, hu, he⟩ := ultra w
-  obtain ⟨m, hm⟩ := he.choice
-  have high : ∀ᶠ y in (u : Filter H.L), r ≤ Form.dot 1 (m y) := hm.mono fun _ hy => hy.2.le
-  obtain ⟨a, ha, ht⟩ := H.extract_trace h (tendsto_id'.mpr hu)
-    (hm.mono fun _ hy => hy.1) high
-  exact (lt_of_le_of_lt (hx.trace ha) hr).not_ge
-    (ge_of_tendsto (Form.tendsto_dot tendsto_const_nhds ht) high)
+  -- Every degree above the target trace lies in one compact cap. The
+  -- closed graph misses this entire cap at x, so it misses it nearby.
+  have cap := Form.pd_one.compact_cap O.ceiling r
+  have away := cap.eventually_forall_of_forall_eventually
+    (x₀ := x) (P := fun y m => (y,m) ∉ closure H.graph) fun m hm =>
+      isClosed_closure.isOpen_compl.mem_nhds (fun l => hr.not_ge (hm.2.trans (hx.trace l)))
+  filter_upwards [away] with y hy m hm
+  exact le_of_not_ge fun high => hy m ⟨hm.bound h, high⟩ hm
 
 omit h
 

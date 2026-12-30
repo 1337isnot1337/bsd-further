@@ -29,17 +29,8 @@ variable {W : Coh} [W.Strict] {A B C D : W.C.Ob} {p q : W.G.Arr}
 
 theorem pair_im_le_graph {S : Sheet} {L M N : S.Ob} {p f g : S.Arr}
     (hp : p :ₒ M ⟶ N) (hf : f :ₒ L ⟶ M) (hg : g :ₒ L ⟶ N) :
-    (f.pair g).im ≤ p.graph ↔ p ⊚ f = g := by
-  constructor
-  · intro h
-    refine Arr.ext (by wt) (by wt) fun x => ?_
-    have hx := h ((f.pair g).apply_mem_im x)
-    rwa [hf.pair_apply hg, hp.zip_mem_graph (by wt)] at hx
-  · rintro rfl
-    rwₒ [Arr.graph, hp.src]
-    have le := Arr.im_comp_le_im (M.id.pair p) f
-    rwₒ [Arr.pair_comp, Arr.id_comp] at le
-    exact le
+    (f.pair g).im ≤ p.graph ↔ p ⊚ f = g :=
+  (hp.pair_graph_projections hf hg).1
 
 namespace Below
 

@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import Mathlib.Algebra.Module.ZLattice.Basic
 
 /-!
 # A little tiling API
@@ -120,42 +121,39 @@ theorem tiling_basis
     (h : |(Matrix.of fun i j ↦ e i (b j)).det| = Real.exp v)
     : ∃ T : Tiling (fun g i ↦ e i g) v, T.rad = 1 + ∑ j, ‖fun i ↦ e i (b j)‖ := by
   let A := Matrix.of fun i j ↦ e i (b j)
-  have hA : |LinearMap.det (A.toLin')| = Real.exp v := by
+  have hA : |LinearMap.det A.toLin'| = Real.exp v := by
     rwa [← LinearMap.det_toMatrix', LinearMap.toMatrix'_toLin']
-  have hne : LinearMap.det A.toLin' ≠ 0 := abs_pos.mp (hA ▸ Real.exp_pos _)
-  let f := (A.toLin'.equivOfDetNeZero hne).toContinuousLinearEquiv
-  have hf (g : G) : f.symm (fun i ↦ e i g) = fun j ↦ (b.equivFun g j : ℝ) := by
-    apply f.injective
-    rw [f.apply_symm_apply]
-    obtain ⟨y, rfl⟩ := b.equivFun.symm.surjective g
-    rw [b.equivFun.apply_symm_apply, Module.Basis.equivFun_symm_apply]
-    funext i
-    change _ = ∑ j, e i (b j) * (y j)
-    simp [mul_comm]
-  let U : Set (ι → ℝ) := univ.pi fun _ ↦ Ico 0 1
-  have hrad : 0 ≤ ∑ j, ‖fun i ↦ e i (b j)‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-  refine
-    ⟨⟨f.symm ⁻¹' U, 1 + ∑ j, ‖fun i ↦ e i (b j)‖, le_add_of_nonneg_right hrad, ?_, ?_, ?_, ?_⟩, rfl⟩
+  let f := A.toLin'.equivOfDetNeZero (abs_pos.mp (hA ▸ Real.exp_pos _))
+  -- The columns of A are a real basis, and their integer span is the image of G.
+  let β := (Pi.basisFun ℝ ι).map f
+  have hβ (j : ι) : β j = fun i ↦ e i (b j) := by
+    rw [Module.Basis.map_apply, Pi.basisFun_apply]
+    change A.mulVec (Pi.single j 1) = _
+    rw [Matrix.mulVec_single_one]
+    rfl
+  let lattice := Submodule.span ℤ (Set.range β)
+  let eL : G ≃ₗ[ℤ] lattice := b.equiv (β.restrictScalars ℤ) (Equiv.refl ι)
+  let linearE : G →ₗ[ℤ] (ι → ℝ) := LinearMap.pi fun i ↦ (e i).toIntLinearMap
+  have hlinear : lattice.subtype.comp eL.toLinearMap = linearE := by
+    apply b.ext
+    intro j
+    change (eL (b j) : ι → ℝ) = fun i ↦ e i (b j)
+    dsimp only [eL]
+    rw [Module.Basis.equiv_apply, Equiv.refl_apply, Module.Basis.restrictScalars_apply]
+    exact hβ j
+  have embeds (g : G) : (eL g : ι → ℝ) = fun i ↦ e i g := DFunLike.congr_fun hlinear g
+  refine ⟨⟨ZSpan.fundamentalDomain β, 1 + ∑ j, ‖fun i ↦ e i (b j)‖,
+    le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _), ?_,
+    ZSpan.fundamentalDomain_measurableSet β, ?_, ?_⟩, rfl⟩
   · intro y hy
-    refine le_trans ?_ (le_add_of_nonneg_left zero_le_one)
-    rw [← f.apply_symm_apply y, pi_norm_le_iff_of_nonneg hrad]
-    intro i
-    change ‖∑ j, e i (b j) * f.symm y j‖ ≤ _
-    refine (norm_sum_le ..).trans (Finset.sum_le_sum fun j _ ↦ ?_)
-    have hj := hy j trivial
-    rw [norm_mul, Real.norm_of_nonneg hj.1]
-    exact (mul_le_of_le_one_right (norm_nonneg _) hj.2.le).trans
-      (norm_le_pi_norm (fun i ↦ e i (b j)) i)
-  · exact (MeasurableSet.univ_pi (fun _ ↦ measurableSet_Ico)).preimage f.symm.continuous.measurable
-  · rw [← f.image_eq_preimage_symm]
-    change volume (A.toLin' '' U) = _
-    rw [Measure.addHaar_image_linearMap, hA]
-    simp [U, volume_pi, Measure.pi_pi]
+    simpa only [ZSpan.fract_eq_self.mpr hy, hβ] using
+      (ZSpan.norm_fract_le β y).trans (le_add_of_nonneg_left (show (0 : ℝ) ≤ 1 from zero_le_one))
+  · have hmat : Matrix.of β = A.transpose := Matrix.ext fun i j ↦ congrFun (hβ i) j
+    rw [ZSpan.volume_fundamentalDomain, hmat, Matrix.det_transpose, h]
   · intro x
-    simp only [mem_preimage, map_sub, hf, U, mem_univ_pi, Pi.sub_apply, mem_Ico, sub_nonneg,
-      sub_lt_iff_lt_add', ← Int.floor_eq_iff]
-    refine (existsUnique_congr ?_).mp (b.equivFun.bijective.existsUnique (fun i ↦ ⌊f.symm x i⌋))
-    intro g
-    rw [eq_comm, funext_iff]
+    refine ((eL.toEquiv.trans (Equiv.neg lattice)).existsUnique_congr fun g ↦ ?_).mpr
+      (ZSpan.exist_unique_vadd_mem_fundamentalDomain β x)
+    change x - (fun i ↦ e i g) ∈ _ ↔ -(eL g : ι → ℝ) + x ∈ _
+    rw [embeds, sub_eq_add_neg, add_comm]
 
 end OAI.NumberTheory.RankCircuits.HR

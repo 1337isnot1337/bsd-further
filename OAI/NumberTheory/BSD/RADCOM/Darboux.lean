@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.Linarith
-import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Comparing integrals of antitone profiles
@@ -54,18 +53,6 @@ lemma telescope (hf : Antitone f) (a b c : ℝ) :
     (∫ u in a..b, f u) + (∫ u in b..c, f u) = ∫ u in a..c, f u :=
   intervalIntegral.integral_add_adjacent_intervals hf.intervalIntegrable hf.intervalIntegrable
 
-/-- A right endpoint lower bound on each increment pays for the entire integral.
-The left endpoint bounds the integral from above. The gap between the two
-estimates is the length times the drop of f, so it disappears by bisection. -/
-theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
-    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → (y - x) * f y ≤ ℓ y - ℓ x) :
-    (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
-  have e := le_of_drop_bound (fun x => ℓ x - ∫ u in a..x, f u) f hab (by
-    intro x y hx hxy hy
-    linarith only [upper hf hxy, h x y hx hxy hy, telescope hf a x y])
-  rw [intervalIntegral.integral_same, sub_zero] at e
-  linarith only [e]
-
 /-- For an antitone function on an interval, the change in its integral
 from a fixed base point lies between the two endpoint rectangles. -/
 private lemma primitive_bounds {s : Set ℝ} [hs : OrdConnected s] {c : ℝ}
@@ -75,32 +62,6 @@ private lemma primitive_bounds {s : Set ℝ} [hs : OrdConnected s] {c : ℝ}
     (hf.mono (hs.uIcc_subset hx hy)).intervalIntegrable
   rw [intervalIntegral.integral_interval_sub_left (int hc hb) (int hc ha)]
   exact integral_bounds (hf.mono (hs.out ha hb)) hab
-
-/-- Compare two antitone families against the drop of a fixed antitone profile.
-On each short interval the error is bounded by the mesh times the drop,
-plus the endpoint tolerance times the length. Both quantities telescope. -/
-theorem integral_sub_lt {ι : Type*} {L : Filter ι} {u v : ι → ℝ → ℝ} {f : ℝ → ℝ}
-    (hab : a ≤ b) (hf : AntitoneOn f (Ici a))
-    (hu : ∀ᶠ i in L, AntitoneOn (u i) (Ici a))
-    (hv : ∀ᶠ i in L, AntitoneOn (v i) (Ici a))
-    (point : ∀ x y, a ≤ x → x ≤ y → ∀ z, f x - f y < z → ∀ᶠ i in L, u i x - v i y ≤ z)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ i in L, (∫ t in a..b, u i t) - (∫ t in a..b, v i t) < ε := by
-  obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hε (f a - f b + (b - a))
-  -- Keep the base point fixed so each new increment adds to the previous bound.
-  let P (x : ℝ) := ∀ᶠ i in L, (∫ t in a..x, u i t) - (∫ t in a..x, v i t) ≤
-    (f a - f x + (x - a)) * d
-  suffices P b from this.mono fun _ h => h.trans_lt small
-  refine Subdivision.advance (P := P) hd hab (by simp [P]) ?_
-  intro x y hx hxy _ width prev
-  filter_upwards [hu, hv, prev, point x y hx hxy.le _ (lt_add_of_pos_right _ hd)]
-    with i h k left gap
-  have hy := hx.trans hxy.le
-  have top := (primitive_bounds h self_mem_Ici hx hy hxy.le).2
-  have bot := (primitive_bounds k self_mem_Ici hx hy hxy.le).1
-  have drop := sub_nonneg.mpr (hf hx hy hxy.le)
-  linarith only [left, top, bot, mul_le_mul_of_nonneg_left gap (sub_nonneg.mpr hxy.le),
-    mul_le_mul_of_nonneg_right width drop]
 
 /-- Pointwise limits commute with integration on a finite interval for eventually
 antitone profiles. A single finite subdivision works for the whole filter. -/
@@ -112,17 +73,26 @@ theorem tendsto_integral {ι : Type*} {f : ι → ℝ → ℝ} {g : ℝ → ℝ}
     fun _ hx _ hy h => le_of_tendsto_of_tendsto (ht _ hy) (ht _ hx)
       (hm.mono (fun _ hm => hm hx hy h))
   refine Metric.tendsto_nhds.mpr fun ε hp => ?_
-  -- Apply the same endpoint comparison in both directions.
-  have fixed : ∀ᶠ _ in l, AntitoneOn g (Ici a) := Eventually.of_forall fun _ => gm
-  have upper := integral_sub_lt (u := f) (v := fun _ => g) hab gm hm fixed
-    (fun x y hx _ z hz => (((ht x hx).sub_const (g y)).eventually_lt_const hz).mono
-      fun _ hi => hi.le) hp
-  have lower := integral_sub_lt (u := fun _ => g) (v := f) hab gm fixed hm
-    (fun x y hx hxy z hz => (((ht y (hx.trans hxy)).const_sub (g x)).eventually_lt_const hz).mono
-      fun _ hi => hi.le) hp
-  filter_upwards [upper, lower] with i up lo
-  rw [Real.dist_eq, abs_lt]
-  exact ⟨by linarith only [lo], up⟩
+  obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hp (g a - g b + (b - a))
+  -- Track the absolute error. On each subinterval the endpoint errors
+  -- cost at most d times the length, and the drops of g telescope.
+  let P (x : ℝ) := ∀ᶠ i in l, |(∫ t in a..x, f i t) - (∫ t in a..x, g t)| ≤
+    (g a - g x + (x - a)) * d
+  simp only [Real.dist_eq]
+  suffices P b from this.mono fun _ h => h.trans_lt small
+  refine Subdivision.advance (P := P) hd hab (by simp [P]) ?_
+  intro x y hx hxy _ width prev
+  have hy := hx.trans hxy.le
+  filter_upwards [hm, prev, Metric.tendsto_nhds.mp (ht x hx) d hd,
+    Metric.tendsto_nhds.mp (ht y hy) d hd] with i hi h ex ey
+  rw [Real.dist_eq, abs_lt] at ex ey
+  have u := primitive_bounds hi self_mem_Ici hx hy hxy.le
+  have v := primitive_bounds gm self_mem_Ici hx hy hxy.le
+  have drop := mul_le_mul_of_nonneg_right width (sub_nonneg.mpr (gm hx hy hxy.le))
+  rw [abs_le] at h ⊢
+  constructor
+  · linarith only [h.1, u.1, v.2, drop, mul_le_mul_of_nonneg_left ey.1.le (sub_nonneg.mpr hxy.le)]
+  · linarith only [h.2, u.2, v.1, drop, mul_le_mul_of_nonneg_left ex.2.le (sub_nonneg.mpr hxy.le)]
 
 theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
     (hf : AntitoneOn f (Icc a b)) (hg : AntitoneOn g (Icc a b))
@@ -157,6 +127,23 @@ theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
   rw [intervalIntegral.integral_sub (hf.mono sub).intervalIntegrable (hg.mono sub).intervalIntegrable]
   simp only [D, intervalIntegral.integral_same] at bound
   linarith only [bound]
+
+/-- If each increment of ℓ dominates the right endpoint rectangle, the total
+increment dominates the integral. For every mesh bound r > 0, quadrature
+bounds the integral minus the total increment by r times the drop of f. -/
+theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
+    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → (y - x) * f y ≤ ℓ y - ℓ x) :
+    (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨r, hr, small⟩ := exists_pos_mul_lt hε (f a - f b)
+  -- The right endpoint enters quadrature with a minus sign, so integrate 0 - f.
+  have step {x y : ℝ} (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) :
+      ℓ x - ℓ y ≤ (y - x) * (0 - f y) + 0 := by
+    simpa only [zero_sub, mul_neg, add_zero, neg_sub] using neg_le_neg (h x y hx hxy hy)
+  have bound := quadrature (f := fun _ => 0) (F := ℓ) antitoneOn_const
+    (hf.antitoneOn (Icc a b)) step (le_refl 0) hr le_rfl hab le_rfl
+  simp at bound
+  linarith only [bound, small]
 
 
 end OAI.NumberTheory.BSD.RADCOM.Darboux

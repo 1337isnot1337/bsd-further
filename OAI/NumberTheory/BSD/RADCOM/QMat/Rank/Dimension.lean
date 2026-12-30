@@ -129,6 +129,14 @@ theorem tr_rowProj (A : QMat ι κ) : A.rowProj.tr = A.rank := by
   rw [rank_eq_of_rowSpace_eq h, hf.rank_eq, rowSpace_eq_iff_proj.mp h, rowProj, tr_mul_comm,
     hf.mul_pinv_self, tr_one]
 
+/-- The ranks of a contained row space and its orthogonal complement inside
+the ambient row space add to the ambient rank. -/
+theorem RowLE.rank_sub_rowProj (h : B.RowLE A) :
+    (A.rowProj - B.rowProj).rank + B.rank = A.rank := by
+  apply Nat.cast_injective (R := ℝ)
+  rw [Nat.cast_add, ← tr_rowProj, h.rowProj_sub_rowProj, tr_sub, tr_rowProj, tr_rowProj,
+    sub_add_cancel]
+
 @[simp]
 theorem tr_colProj (A : QMat ι κ) : A.colProj.tr = A.rank := by
   rw [colProj, tr_mul_comm, pinv_mul_self, tr_rowProj]
@@ -231,13 +239,6 @@ theorem rank_eq_card_row_iff [Finite κ] : A.rank = Nat.card κ ↔ A.IsFullRow 
   fun h => ((colLE_one A).symm_of_rank_le (by rw [rank_one, h])).isFullRow isFullRow_one,
   IsFullRow.rank_eq
 ⟩
-
-variable {C : QMat κ δ}
-
-theorem rank_eq_add_iff_of_colSpace_eq_sup (he : C.colSpace = A.colSpace ⊔ B.colSpace)
-    : C.rank = A.rank + B.rank ↔ Disjoint A.colSpace B.colSpace := by
-  simpa only [rank_adj, disjoint_rowSpace_adj_adj] using
-    rank_eq_add_iff_of_rowSpace_eq_sup (colSpace_eq_sup_iff.mp he)
 
 end
 

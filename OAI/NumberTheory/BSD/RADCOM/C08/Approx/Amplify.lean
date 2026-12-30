@@ -102,18 +102,30 @@ variable {K : Type*} [Fintype K] {j : ℕ}
 
 /-- Lift estimates into internal cell colors. -/
 theorem intoPlay
-    {C : Cells R K j} {u v : R} {uu vv : K → R}
-    (z : F.Zone s) (hj : j ∈ s) (hu : C.By u uu) (hv : C.By v vv) (lu : ∀ i, On (F.field s) (uu i))
-    (lv : ∀ i, On (F.wing ∪ s) (vv i)) (wing_v : ∀ i, F.B * vv i = vv i)
-    (mix : Mix (F.region s) s u) (high : 𝔼 i, out (uu i) F.J ≤ (F.rate + F.κ) * mass F.J)
-    (err : 𝔼 i, out (uu i * (vv i - F.m)) F.J ≤ F.ζ * mass F.J)
-    : F.Play s u v := by
+    (C : Cells R K j) {u v : K → R}
+    (z : F.Zone (insert j s)) (hd : F.field s ⊆ {j}ᶜ)
+    (lu : ∀ i, On (F.field s) (u i)) (lv : ∀ i, On (F.wing ∪ s) (v i))
+    (wing_v : ∀ i, F.B * v i = v i)
+    (mix : Mix (F.region (insert j s)) (insert j s) (C.roll u))
+    (high : 𝔼 i, out (u i) F.J ≤ (F.rate + F.κ) * mass F.J)
+    (err : 𝔼 i, out (u i * (v i - F.m)) F.J ≤ F.ζ * mass F.J)
+    : F.Play (insert j s) (C.roll u) (C.roll v) := by
   have h0 : F.core ∪ F.wing ⊆ {j}ᶜ :=
-    z.away.trans (compl_subset_compl.mpr (singleton_subset_iff.mpr hj))
-  refine ⟨z, hu.on (.inr (.inr hj)) lu, hv.on (.inr hj) lv, mix, ?_, ?_, ?_⟩
-  · exact ((C.by_const (F.locB.mono (subset_union_right.trans h0))).mul hv).eq hv wing_v
-  · rw [hu.out (F.locJ.mono h0)]; exact high
-  · rw [(hu.mul (hv.sub (C.by_const (F.locM.mono h0)))).out (F.locJ.mono h0)]
+    (union_subset_union Subset.rfl subset_union_left).trans hd
+  have hb := F.locB.mono (subset_union_right.trans h0)
+  have hu i := (lu i).mono hd
+  have hv i := (lv i).mono (subset_union_right.trans hd)
+  have hs := subset_insert j s
+  have hj := mem_insert j s
+  refine ⟨z, C.roll_on (.inr (.inr hj)) (fun i => (lu i).mono (F.field_mono hs)),
+    C.roll_on (.inr hj) (fun i => (lv i).mono (union_subset_union Subset.rfl hs)),
+    mix, ?_, ?_, ?_⟩
+  · rw [← C.roll_const F.B, C.roll_mul (fun _ => hb)]
+    exact congrArg C.roll (funext wing_v)
+  · rw [C.out_roll hu (F.locJ.mono h0)]
+    exact high
+  · rw [← C.roll_const F.m, C.roll_sub, C.roll_mul hu,
+      C.out_roll (fun i => (hu i).mul ((hv i).sub (F.locM.mono h0))) (F.locJ.mono h0)]
     exact err
 
 end
@@ -140,22 +152,14 @@ theorem Seed.toRow [HasCodes R] [Nonempty I] {u v : I → R} (h : F.Seed s u v)
   obtain ⟨j, hd, z⟩ := h.toZone.freshColor
   obtain ⟨C⟩ := HasCodes.cells (R := R) I j
   have lu i := (h.loc_u i).mono (F.region_subset ..)
-  have hu := C.by_roll (fun i => (lu i).mono hd)
-  have hv := C.by_roll (fun i => (h.loc_v i).mono ((F.wing_subset _).trans hd))
+  have hu i := (lu i).mono hd
   have hs := subset_insert j s
   have hj := mem_insert j s
-  refine ⟨
-    _,
-    _,
-    _,
-    intoPlay z hj hu hv
-      (fun i => (lu i).mono (F.field_mono hs))
-      (fun i => (h.loc_v i).mono (union_subset_union Subset.rfl hs))
-      h.wing_v (Mix.selector hu hj fun i => (h.loc_u i).mono (F.region_mono hs i)) h.high h.err,
-    ?_
-  ⟩
+  have mix : Mix (F.region (insert j s)) (insert j s) (C.roll u) :=
+    Mix.selector C hu hj fun i => (h.loc_u i).mono (F.region_mono hs i)
+  refine ⟨_, _, _, intoPlay C z hd lu h.loc_v h.wing_v mix h.high h.err, ?_⟩
   intro W hW
-  rw [hu.out (hW.mono (compl_subset_compl.mpr (singleton_subset_iff.mpr hj)))]
+  rw [C.out_roll hu (hW.mono (compl_subset_compl.mpr (singleton_subset_iff.mpr hj)))]
   exact h.low W (hW.mono (compl_subset_compl.mpr hs))
 
 theorem Row.move
@@ -217,15 +221,12 @@ theorem amplifyRows
   have hj := mem_insert j (⋃ i, zone i)
   have all i := subset_iUnion zone i
   have mono i := (all i).trans (subset_insert j _)
-  have dis i := (F.field_mono (all i)).trans hd
-  have hu := C.by_roll (fun i => (row i).loc_u.mono (dis i))
-  have hv := C.by_roll (fun i => (row i).loc_v.mono ((F.wing_subset _).trans (dis i)))
+  have lu i := (row i).loc_u.mono (F.field_mono (all i))
+  have lv i := (row i).loc_v.mono (union_subset_union Subset.rfl (all i))
+  have hu i := (lu i).mono hd
   have play :=
-    intoPlay z hj hu hv
-      (fun i => (row i).loc_u.mono (F.field_mono (mono i)))
-      (fun i => (row i).loc_v.mono (union_subset_union Subset.rfl (mono i)))
-      (fun i => (row i).wing_v)
-      (Mix.average hu hj (fun i => (row i).mix.mono (F.region_mono (mono i)) (mono i)))
+    intoPlay C.toCells z hd lu lv (fun i => (row i).wing_v)
+      (Mix.average C.toCells hu hj (fun i => (row i).mix.mono (F.region_mono (mono i)) (mono i)))
       (Finset.expect_le Finset.univ_nonempty fun i _ => (row i).high)
       (Finset.expect_le Finset.univ_nonempty fun i _ => (row i).err)
   refine ⟨
@@ -241,12 +242,14 @@ theorem amplifyRows
     ?_
   ⟩
   intro W hW
-  refine Kernel.bound C _ _ u hu.spec
+  have hrow i : C.cell i * C.roll u = u i * C.cell i :=
+    (cell_sum C.meas u i).trans ((C.loc i).comm (hu i) disjoint_compl_right).eq
+  refine Kernel.bound C _ _ u hrow
     (fun i => (zone i)ᶜ)
     ?_ ?_
     (fun i => hW.mono (compl_subset_compl.mpr (mono i)))
     (hW.mono (compl_subset_compl.mpr (singleton_subset_iff.mpr hj))) ?_ hn hk F.κ_pos large
-  · exact fun i h => dis i (.inr (.inr h)) rfl
+  · exact fun i h => hd (.inr (.inr (all i h))) rfl
   · intro i j ne
     apply (row j).loc_u.mono
     rw [field, ← union_assoc]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Width
@@ -15,18 +16,18 @@ variable {K : Type} [Field K]
 /-- Constant for selectors and cuts. -/
 structure Fuel (z : Zoom K) (C : ℝ) : Prop where
   big : 1 ≤ C
-  digits : ∃ D : ℝ, 1 ≤ D ∧ 1000000 + D ≤ C ∧ Digitizes z 1000000 D
+  digits : ∃ D : ℝ, 1 ≤ D ∧ 150000 + D ≤ C ∧ Digitizes z 150000 D
 
 lemma fuel_supply (h : DigitSupply) :
     ∃ C : ℝ, 1 ≤ C ∧
       ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] [IsTotallyComplex K],
       (∀ σ : Arch K, Fuel (.focus σ) C) ∧
       (∃ D, Fuel (.wide (K := K)) D) := by
-  obtain ⟨C,hC,h⟩ := h 1000000 (by cash)
-  refine ⟨1000000+C, by cash, ?_⟩
+  obtain ⟨C,hC,h⟩ := h 150000 (by cash)
+  refine ⟨150000+C, by cash, ?_⟩
   intro K _ _ _ _
   obtain ⟨hf,D,hD,hw⟩ := h K
-  exact ⟨fun σ => ⟨by cash,C,hC,le_rfl,hf σ⟩,1000000+D,by cash,D,hD,le_rfl,hw⟩
+  exact ⟨fun σ => ⟨by cash,C,hC,le_rfl,hf σ⟩,150000+D,by cash,D,hD,le_rfl,hw⟩
 
 namespace Game
 
@@ -72,8 +73,8 @@ theorem selector (hf : Fuel z C) {d : Knife} (hg : 32 ≤ g)
   intro U h
   choose v hv hc using h
   refine ⟨∑ i, e.coeff i • ∑ j, f.coeff j • v i j, ?_, ?_⟩
-  · exact (e.combine (D+b+1000000*g) (fun i =>
-      (f.combine (1000000*(g+e.cost i))
+  · exact (e.combine (D+b+150000*g) (fun i =>
+      (f.combine (150000*(g+e.cost i))
         (fun j => ((hv i j).width z).mono (by cash))).mono (by cash))).mono (by cash)
   · intro w hw
     rw [← ex, ← fy]

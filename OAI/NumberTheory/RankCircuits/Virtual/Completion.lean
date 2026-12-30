@@ -83,15 +83,11 @@ lemma cut_cross {G V} (h : Tandem false F G U V) (a) :
 def action : Action S L (Completion A) where
   e F U := (P.cut F U).toLinearMap
   univ := P.cut_univ
-  empty := P.cut_empty
   cut _ _ _ _ h a := P.cut_add h a
   inter _ _ _ h g a := P.cut_inter h g a
   one F U h g := by
     change P.cut F U _ = _
     rw [← coe_one, P.cut_coe h, P.act.one F h g]
-  one_zero F U h g := by
-    change P.cut F U _ = _
-    rw [← coe_one, P.cut_coe h, P.act.one_zero F h g, coe_zero]
   mul _ _ _ _ h g i j _ _ ha hb := by rw [← ha, ← hb]; exact P.cut_mul h g i j _ _
   cross h _ ha := by rw [← ha]; exact P.cut_cross h _
 
@@ -118,7 +114,6 @@ def model : Model S L where
       intro a b c
       rw [dist_eq_norm, dist_eq_norm, dist_eq_norm]
       simpa using P.ultra_complete (a - b) (b - c)⟩
-  unit := by rw [← coe_one, norm_coe]; exact P.unit
   power := P.power_complete
   act := P.action
   contraction _ _ h a := P.norm_cut h a

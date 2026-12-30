@@ -90,22 +90,23 @@ lemma ψ_of_norm_le_one (v : Spot K (some p)) {x : v.F} (h : ‖x‖ ≤ 1) :
 lemma isLocallyConstant_ψ (v : Spot K (some p)) : IsLocallyConstant v.ψ :=
   B.isLocallyConstant_ψ.comp_continuous v.continuous_send
 
+/-- Only embeddings above v contribute to the trace of a value sent from v. -/
+private lemma trace_send (x : v.F) :
+    algebraMap (Ground r) (Air r) (B.trace r (v.send x)) = ∑ a ∈ v.fiber, v.send x a := by
+  rw [B.trace_eq]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+  intro a _ ha
+  have h : of r a ≠ v := mt (v.mem_fiber a).mpr ha
+  rw [← lift_read (a := a) rfl, read_send_of_ne h, map_zero]
+
 lemma ψ_scalar (x : Ground r) :
     v.ψ (algebraMap _ _ x) = Ground.ψ r (v.deg * x) := by
   rw [← ψ_send, B.ψ_def]
   congr 1
   apply (algebraMap (Ground r) (Air r)).injective
-  let c := algebraMap (Ground r) (Air r) x
-  have key (a : Emb K) :
-      (v.send (algebraMap _ _ x)) a = if a ∈ v.fiber then c else 0 := by
-    simp only [mem_fiber]
-    split
-    next h => rw [← lift_read h, read_send, AlgHom.commutes]
-    next h => rw [← lift_read (a:=a) rfl, read_send_of_ne h, map_zero]
-  rw [B.trace_eq, map_mul, map_natCast]
-  simp_rw [key]
-  rw [← Finset.sum_filter]
-  simp [c, deg, -mem_fiber]
+  rw [trace_send, map_mul, map_natCast, deg, ← nsmul_eq_mul, ← Finset.sum_const]
+  refine Finset.sum_congr rfl fun a ha => ?_
+  rw [← lift_read ((v.mem_fiber a).mp ha), read_send, AlgHom.commutes]
 
 lemma ψ_nontrivial : ∃ x, v.ψ x ≠ 1 := by
   obtain ⟨x,hx⟩ := Ground.ψ_nontrivial r
@@ -116,35 +117,24 @@ lemma ψ_nontrivial : ∃ x, v.ψ x ≠ 1 := by
 lemma ψ_cplx (v : Spot K none) (h : v.deg = 2) (x : v.F) :
     v.ψ x = Complex.exp ((v.cplx h x).re * (4 * Real.pi * Complex.I)) := by
   rw [← ψ_send, B.ψ_def, Ground.ψ_none]
-  let y := v.send x
-  let z := v.cplx h x
-  have key (a : Emb K) :
-      Complex.re (y a) = if a ∈ v.fiber then z.re else 0 := by
-    simp only [mem_fiber]; split
-    next e =>
-      obtain ⟨g,rfl⟩ := of_eq.mp (v.of_rep.trans e.symm)
-      rw [B.equiv, ← embed_read]
-      dsimp [y,z]
-      rw [read_send,cplx_apply]
-      rcases galAir_arch g with rfl|rfl <;> rfl
-    next e =>
-      rw [← lift_read (a:=a) rfl]
-      dsimp [y]
-      rw [read_send_of_ne e, map_zero]
-      rfl
-  have tr : (B.trace none y : ℝ) = 2 * z.re := by
-    change Complex.re (algebraMap (Ground none) (Air none) (B.trace none y)) = _
-    rw [B.trace_eq]
-    change Complex.re (∑ a : Emb K, (y a : ℂ)) = _
+  have tr : (B.trace none (v.send x) : ℝ) = 2 * (v.cplx h x).re := by
+    change Complex.re (algebraMap (Ground none) (Air none) (B.trace none (v.send x))) = _
+    rw [trace_send]
+    change Complex.re (∑ a ∈ v.fiber, (v.send x a : ℂ)) = _
+    have card : v.fiber.card = 2 := h
     rw [Complex.re_sum]
-    simp_rw [key]
-    rw [← Finset.sum_filter]
-    have : v.fiber.card = 2 := h
-    simp [this, -mem_fiber]
+    calc
+      _ = ∑ _a ∈ v.fiber, (v.cplx h x).re := by
+        refine Finset.sum_congr rfl fun a ha => ?_
+        obtain ⟨g, rfl⟩ := of_eq.mp (v.of_rep.trans ((v.mem_fiber a).mp ha).symm)
+        rw [B.equiv, ← embed_read, read_send, cplx_apply]
+        rcases galAir_arch g with rfl | rfl
+        · rfl
+        · rfl
+      _ = _ := by simp [card]
   rw [tr]
   push_cast
   congr 1
-  unfold z
   ring
 
 lemma bounded_dual {s : Set v.F} (h : s ∈ 𝓝 0) :
@@ -172,8 +162,4 @@ lemma B.ψ_spots (x : B K r) : B.ψ x = ∏ v : Spot K r, v.ψ (v.read x) := by
     · simp
     · intro v h; exact Spot.read_send_of_ne h.symm _
   conv_lhs => rw [← e]
-  generalize (Finset.univ : Finset (Spot K r)) = s
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s h ih =>
-    rw [Finset.sum_insert h, Finset.prod_insert h, AddChar.map_add_eq_mul, ih, a.ψ_send]
+  exact Flute.map_sum_eq_prod B.ψ Finset.univ (fun v : Spot K r => v.send (v.read x))

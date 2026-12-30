@@ -71,31 +71,32 @@ private lemma setup (z : Z G) :
     linear_combination f (.test (h (t.mono (min_le_left ..)))) +
       k * h' (t.mono (min_le_right ..))
 
-private lemma solve (z : Z G) :
-    (∀ U, U ≤ T.Γ R A X ↔ T.Pass R A X U) ∧
-    len (T.Γ R A X) = T.ρ * (W.cap A (R.action.tr A X z) (z.R * T.width) / z.R) ∧
-    Greedy.Limit (T.Paid R A X) (T.Γ R A X) 0 ∧
-    ∀ ⦃U p⦄, T.Paid R A X U p → gap (T.Γ R A X) U ≤ p := by
-  obtain ⟨x,hx,great,len,lim,leak⟩ := (setup hT hX z).solve
-  have e (U) : U ≤ x ↔ T.Pass R A X U := ⟨hx.of_le,great U⟩
-  rw [T.Γ_eq_of_greatest R e]
-  exact ⟨e,len,lim,leak⟩
+private lemma greatest : IsGreatest {U | T.Pass R A X U} (T.Γ R A X) :=
+  (setup hT hX 1).greatest
 
 public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Input.pass_Γ : T.Pass R A X (T.Γ R A X) :=
-  ((solve hT hX 1).1 _).mp le_rfl
+  (greatest hT hX).1
+
+private lemma limit_Γ : Greedy.Limit (T.Paid R A X) (T.Γ R A X) 0 :=
+  (setup hT hX 1).exactLimit (greatest hT hX)
 
 private lemma core : R.action.Core (T.obj * A) (T.Γ R A X) :=
-  limit_core hT hX (solve hT hX 1).2.2.1
+  limit_core hT hX (limit_Γ hT hX)
 
 public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Input.clear_Γ
     : W.Clear (T.obj * A) (T.Γ R A X) :=
   (core hT hX).clear fun z => eq_of_len_eq
-    (((solve hT hX 1).1 _).mpr ((hT.pass_Γ hX).tr hT hX (core hT hX) z))
+    ((greatest hT hX).2 ((hT.pass_Γ hX).tr hT hX (core hT hX) z))
     ((core hT hX).len_tr z)
+
+/-- The same zero-price section gives the length formula at every translate. -/
+private lemma len_Γ_tr (z : Z G) :
+    len (T.Γ R A X) = T.ρ * (W.cap A (R.action.tr A X z) (z.R * T.width) / z.R) :=
+  (setup hT hX z).len_eq (hT.pass_Γ hX) (limit_Γ hT hX)
 
 public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Kernel.Input.len_Γ
     : len (T.Γ R A X) = T.ρ * W.cap A X T.width := by
-  simpa [hX.tr_one] using (solve hT hX 1).2.1
+  simpa [hX.tr_one] using len_Γ_tr hT hX 1
 
 private lemma length_mask [R.action.Scaling] (M : Profile G) :
     len (T.masked R A X M) = T.ρ * W.cap A X (T.width - M.mass) := by
@@ -103,7 +104,7 @@ private lemma length_mask [R.action.Scaling] (M : Profile G) :
   · simpa [hX.tr_one, masked] using
       (hT.pass_Γ hX).upper_mask hT hX (core hT hX) M 1
   · let H := T.ρ * W.cap A X (T.width - M.mass)
-    have k := (solve hT hX 1).2.2.1.ind
+    have k := (limit_Γ hT hX).ind
       (P := fun u p => H ≤ len (u ⊓ T.ker M * e[A]) + p)
       (isClosed_le continuous_const
         ((continuous_fst.inf continuous_const).len.add continuous_snd))
@@ -123,7 +124,7 @@ public theorem _root_.OAI.NumberTheory.BSD.RADCOM.CoreAction.Core.uniform_masked
   have c := (core hT hX).inf ((hT.core M).mul (hX.neutral.core_full _))
   have a := (hT.collapse M P).cyl (hX.tr y).collapse_tr
   refine a.gap_le c.visible (Eventually.of_forall fun n => ?_)
-  have leak := (solve hT hX 1).2.2.2 (.test (h (t.rt (Z.tau (-n)))))
+  have leak := (setup hT hX 1).gap_le (hT.pass_Γ hX) (.test (h (t.rt (Z.tau (-n)))))
   rw [Profile.mass_rt] at leak
   rw [hX.tr_tr, Coh.cyl_inf_left (hT.ker_le _) (hT.ker_le _) (hX.tr _).le, masked,
     inf_comm (T.Γ R A X)]
@@ -139,7 +140,7 @@ public instance capScaling : R.action.CapScaling where
     · rw [hX.neutral.cap_nonpos _ (mul_nonpos_of_nonneg_of_nonpos z.R_pos.le ht),
         hX.neutral.cap_nonpos _ ht, mul_zero]
     have hT := R.tape_input t
-    have e := (solve hT hX z).2.1
+    have e := len_Γ_tr hT hX z
     rw [hT.len_Γ hX, R.tape_width_of_nonneg ht, R.tape_ρ, one_mul, one_mul] at e
     rw [e, mul_div_cancel₀ _ z.R_pos.ne']
 
@@ -158,7 +159,7 @@ variable {W : Coh} [W.Core] [W.Scaled] {G : QGroup} {R : Rotor W G} [R.Law]
 
 theorem le_Γ_iff (hT : T.Input R) (hX : R.action.Core A X) :
     U ≤ T.Γ R A X ↔ T.Pass R A X U :=
-  (C08.Construct.solve hT hX 1).1 _
+  ⟨(hT.pass_Γ hX).of_le, fun h => (C08.Construct.greatest hT hX).2 h⟩
 
 theorem len_masked [R.HasTapes] (hT : T.Input R) (hX : R.action.Core A X) (M : Profile G) :
     len (T.masked R A X M) = T.ρ * W.cap A X (T.width - M.mass) :=

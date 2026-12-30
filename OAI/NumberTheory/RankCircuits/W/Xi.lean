@@ -24,29 +24,30 @@ lemma head_scalar (t : Ainf p) : head (scalar A t) = scalar A (head t) :=
 
 lemma ghost_head_unit (t : Ainf p) (i) :
     ‖ghost i t‖ = 1 ↔ ‖ghost i (head t)‖ = 1 := by
-  have d := lt_of_le_of_lt (ghost_head_le t i) (inv_lt_one_of_one_lt₀ (q_gt p))
-  constructor
-  · intro h
-    by_contra! h'
-    have := IsUltrametricDist.norm_add_le_max (ghost i t - ghost i (head t)) (ghost i (head t))
-    rw [sub_add_cancel, h] at this
-    exact lt_irrefl _ (this.trans_lt (max_lt d ((norm_ghost_le ..).lt_of_ne h')))
-  · intro h
-    by_contra! h'
-    rw [norm_sub_rev] at d
-    have := IsUltrametricDist.norm_add_le_max (ghost i (head t) - ghost i t) (ghost i t)
-    rw [sub_add_cancel, h] at this
-    exact lt_irrefl _ (this.trans_lt (max_lt d ((norm_ghost_le ..).lt_of_ne h')))
+  have d := (ghost_head_le t i).trans_lt (inv_lt_one_of_one_lt₀ (q_gt p))
+  have balls : Metric.ball (ghost i (head t)) 1 = Metric.ball (ghost i t) 1 :=
+    IsUltrametricDist.ball_eq_of_mem (by rwa [Metric.mem_ball, dist_eq_norm_sub])
+  -- Both norms are at most one. Test whether the open balls contain zero.
+  simpa only [Metric.mem_ball, dist_zero_left, lt_iff_le_and_ne, norm_ghost_le,
+    true_and, ne_eq, not_iff_not] using Set.ext_iff.mp balls.symm 0
+
+/-- Divide modulo p by dividing the Teichmüller representatives. -/
+private lemma lift_head_div (t : Ainf p) (x : W p A)
+    (h : ‖ghost 0 (head x)‖ ≤ ‖ghost 0 (head t)‖) :
+    ∃ y, pW ∣ x - scalar A t * y := by
+  obtain ⟨y, hy, he⟩ := teich_div (head_teich t) (head_teich x) h
+  have hd := head_dvd (scalar A t * y)
+  rw [head_mul, head_scalar, hy.head, ← he] at hd
+  exact ⟨y, by simpa using dvd_sub (head_dvd x) hd⟩
 
 private lemma unit_ghost_zero (t : Ainf p) (h : ‖ghost 0 t‖ = 1) : IsUnit t := by
   rw [ghost_head_unit] at h
-  obtain ⟨y,_,e⟩ := teich_div (head_teich t) (x := (1 : Ainf p)) .one (by simp [h])
-  rw [scalar_self] at e
-  have u : IsUnit (t*y) := by
-    have h' : t*y = 1 + (t-head t)*y := by rw [e]; ring
-    rw [h']
-    exact unit_one_add (dvd_mul_of_dvd_left (head_dvd _) _)
-  exact isUnit_of_mul_isUnit_left u
+  obtain ⟨y, hy⟩ := lift_head_div t (1 : Ainf p) (by
+    rw [h]
+    exact norm_ghost_le ..)
+  rw [scalar_self] at hy
+  exact isUnit_of_mul_isUnit_left (show IsUnit (t * y) by
+    simpa using unit_one_add (dvd_sub_comm.mp hy))
 
 lemma unit_ghost (t : Ainf p) (i) : IsUnit t ↔ ‖ghost i t‖ = 1 := by
   constructor
@@ -59,23 +60,31 @@ lemma unit_ghost (t : Ainf p) (i) : IsUnit t ↔ ‖ghost i t‖ = 1 := by
   · intro h
     simpa using (unit_ghost_zero (phi i t) (by simpa)).map (phi i).symm
 
-lemma scalar_cancel_p (t : Ainf p) (ht : head t ≠ 0) (x : W p A)
-    (n : ℕ) (h : pW^n ∣ scalar A t * x) : pW^n ∣ x := by
+/-- Cancellation modulo a regular element lifts to every power of that element. -/
+lemma cancel_mod_pow {R : Type*} [CommMonoid R] {a b : R} (ha : IsLeftRegular a)
+    (cancel : ∀ x, a ∣ b * x → a ∣ x) (n : ℕ) {x : R} (h : a ^ n ∣ b * x) :
+    a ^ n ∣ x := by
   induction n generalizing x with
   | zero => simp
   | succ n ih =>
-    have hx := head_eq_zero.mpr ((dvd_pow_self _ n.succ_ne_zero).trans h)
-    rw [head_mul, head_scalar] at hx
-    have hxg := congrArg (ghost 0) hx
-    rw [map_mul, ghost_scalar, map_zero] at hxg
-    have hu : IsUnit (ghost 0 (head t)) :=
-      isUnit_iff_ne_zero.mpr (fun h => ht ((head_teich _).eq_zero_of_ghost 0 h))
-    obtain ⟨y,rfl⟩ := head_eq_zero.mp ((head_teich x).eq_zero_of_ghost 0
-      ((hu.map (algebraMap _ A)).mul_right_inj.mp (by rw [hxg,mul_zero])))
-    obtain ⟨z,e⟩ := h
-    rw [mul_left_comm, pow_succ', mul_assoc] at e
-    rw [pow_succ']
-    exact mul_dvd_mul_left _ (ih y ⟨z,regular.left e⟩)
+    obtain ⟨y, rfl⟩ := cancel x ((dvd_pow_self _ n.succ_ne_zero).trans h)
+    rw [mul_left_comm, pow_succ', ha.dvd_cancel_left] at h
+    rw [pow_succ', ha.dvd_cancel_left]
+    exact ih h
+
+lemma scalar_cancel_p (t : Ainf p) (ht : head t ≠ 0) (x : W p A)
+    (n : ℕ) (h : pW^n ∣ scalar A t * x) : pW^n ∣ x := by
+  refine cancel_mod_pow regular.left ?_ n h
+  intro y hy
+  have he := head_eq_zero.mpr hy
+  rw [head_mul, head_scalar] at he
+  have hg := congrArg (ghost 0) he
+  rw [map_mul, ghost_scalar, map_zero] at hg
+  have hu : IsUnit (ghost 0 (head t)) :=
+    isUnit_iff_ne_zero.mpr fun e => ht ((head_teich t).eq_zero_of_ghost 0 e)
+  apply head_eq_zero.mp
+  apply (head_teich y).eq_zero_of_ghost 0
+  exact (hu.map (algebraMap _ A)).mul_right_eq_zero.mp hg
 
 lemma scalar_regular_head (t : Ainf p) (ht : head t ≠ 0) : IsRegular (scalar A t) := by
   rw [Commute.isRegular_iff (Commute.all _)]
@@ -89,15 +98,7 @@ private lemma peel (t : Ainf p) (ht : ghost 0 t = 0)
     (x : W p A) (hx : ghost 0 x = 0) :
     ∃ y z, ghost 0 z = 0 ∧ x = scalar A t * y + pW*z := by
   have h : ‖ghost 0 (head x)‖ ≤ q⁻¹ := by simpa [hx] using ghost_head_le x 0
-  obtain ⟨y,_,he⟩ := teich_div (head_teich t) (head_teich x) (h.trans hne)
-  have d : pW ∣ scalar A (head t) - scalar A t := by
-    rw [← map_sub, ← map_natCast (scalar A)]
-    exact map_dvd _ (dvd_sub_comm.mpr (head_dvd _))
-  obtain ⟨z,hz⟩ : pW ∣ x - scalar A t * y := by
-    rw [← sub_add_sub_cancel _ (head x)]
-    apply dvd_add (head_dvd _)
-    rw [he, ← sub_mul]
-    exact dvd_mul_of_dvd_left d _
+  obtain ⟨y, z, hz⟩ := lift_head_div t x (h.trans hne)
   refine ⟨y,z,?_,sub_eq_iff_eq_add'.mp hz⟩
   apply (p_unit_alg p A).mul_right_inj.mp
   simpa [hx,ht] using congrArg (ghost 0) hz.symm

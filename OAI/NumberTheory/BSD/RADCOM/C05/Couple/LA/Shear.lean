@@ -28,7 +28,8 @@ namespace ShearProof
 variable {k : Kinds} {ad : Slot k → Prop} {v : Slot k → Slot k → ℝ}
 variable {L L' M M' R : Slot k}
 
-theorem scale (M : Slot k) {q : ℚ} (hq : 0 < q) : ∃ N, M.Same N ∧ N.width = (q : ℝ) • M.width := ⟨
+public theorem scale (M : Slot k) {q : ℚ} (hq : 0 < q)
+    : ∃ N, M.Same N ∧ N.width = (q : ℝ) • M.width := ⟨
   _,
   Slot.rewidth_strict (by rw [Rat.cast_smul_eq_qsmul]; exact M.valid_width.rat_smul q)
     (M.width.strict_smul_self (by positivity))
@@ -36,10 +37,11 @@ theorem scale (M : Slot k) {q : ℚ} (hq : 0 < q) : ∃ N, M.Same N ∧ N.width 
 
 /-- Boost response while keeping width tiny on the tangent space. -/
 theorem boost
-    (r : Response ad v) (h : ad (M + R)) (c : Bool)
+    (r : Response ad v) (h : ad (M + R)) {d : Shape k}
+    (hm : M.pair = 0 ∨ ∃ c, (M.shape.part c).Fits d)
     {s : Shape k} (hs : M.shape.Fits s)
     (ε : ℝ) (he : 0 < ε)
-    : ∃ N, M.Same N ∧ (M.shape.part c).I.TLe N.width (ε • s.I) ∧ 1 - ε ≤ v N R := by
+    : ∃ N, M.Same N ∧ d.I.TLe N.width (ε • s.I) ∧ 1 - ε ≤ v N R := by
   obtain ⟨x, hx, hx'⟩ := (Shape.fits_iff_strict.mp hs).smul he
   obtain ⟨q, hq, hqx⟩ := exists_rat_btwn hx
   obtain ⟨B, hb, hbw⟩ := scale M (show 0 < q by exact_mod_cast hq)
@@ -48,48 +50,50 @@ theorem boost
     refine le_trans ?_ hx'
     rw [← sub_nonneg, ← sub_smul]
     exact smul_nonneg (sub_nonneg.mpr hqx.le) M.nonneg
-  obtain ⟨N, hn, hp, hv⟩ := r.cofinal (r.change h (hb.add_right R)) c ε he
+  have had := r.change h (hb.add_right R)
+  rcases hm with heq | ⟨c, hc⟩
+  · rw [hb.pair] at heq
+    exact ⟨B, hb, .of_le hbs, (sub_le_self _ he.le).trans_eq (r.full had heq).symm⟩
+  obtain ⟨N, hn, hp, hv⟩ := r.cofinal had c ε he
   refine ⟨N, hb.trans hn, ?_, hv⟩
   refine HMat.TLe.trans ?_ (.of_le hbs)
   have split (B : Slot k) : (B.shape.part c).I + (B.shape.part (!c)).I = B.width :=
     congrArg Shape.I (B.shape.part_add_part_not c)
   rw [← split, ← split B, hp]
   refine HMat.TLe.add ?_ (.refl ..)
-  exact (HMat.teq_zero_of_rowLE (((hb.trans hn).symm.shape.part c).fits)).tle.trans
+  exact (HMat.teq_zero_of_rowLE (((hb.trans hn).symm.shape.part c).fits.trans hc)).tle.trans
     (.of_le (B.shape.part c).nonneg)
 
-theorem comparison
+/-- Tangent order suffices if one color of the old spectator is retained,
+or if the old spectator has no pairing at all. -/
+public theorem comparison
     (r : Response ad v) (h : ad (L + M + R)) (hs : (L + M).Same (L' + M'))
-    (c : Bool) (hm : (M.shape.part c).Fits M'.shape)
+    (hm : M.pair = 0 ∨ ∃ c, (M.shape.part c).Fits M'.shape)
     (ht : M'.width.TLe L.width L'.width)
     : v L (M + R) ≤ v L' (M' + R) := by
-  by_contra! hgt
-  let d := v L (M + R) - v L' (M' + R)
-  have hd : 0 < d := sub_pos.mpr hgt
-  let δ (x : ℝ) := L'.width.relDelta ((1 + 2 * x) • L'.width)
-  have hc : Continuous δ := by
-    unfold δ
-    rw [← funext (HMat.capacity_zero_cost L'.width)]
-    exact (HMat.isCost_zero L'.nonneg).continuous_capacity.comp (by fun_prop)
-  have h0 : δ 0 < 1 + d / 2 := by simpa [δ, HMat.relDelta_self L'.nonneg] using half_pos hd
-  obtain ⟨a, b, ⟨ha, hb⟩, hg⟩ :=
-    mem_nhds_iff_exists_Ioo_subset.mp (show {x | δ x < 1 + d/2} ∈ 𝓝 0 from
-      hc.continuousAt (gt_mem_nhds h0))
-  obtain ⟨e, he, he'⟩ := exists_rat_btwn (lt_min hb (half_pos hd))
-  obtain ⟨heb, hed⟩ := lt_min_iff.mp he'
-  have hδ : δ (e : ℝ) < 1 + d / 2 := hg ⟨ha.trans he, heb⟩
-  have heQ : 0 < e := by exact_mod_cast he
+  -- After padding, the perturbed deficit is bounded directly.
+  let δ (e : ℚ) := L'.width.relDelta ((1 + 2 * (e : ℝ)) • L'.width)
+  have hc : Continuous δ := by unfold δ HMat.relDelta; fun_prop
+  have lim : Tendsto (fun e : ℚ => δ e * (1 - (v L (M + R) - e))) (𝓝[>] 0)
+      (𝓝 (1 - v L (M + R))) := by
+    have f : Continuous (fun e : ℚ => δ e * (1 - (v L (M + R) - e))) := by fun_prop
+    simpa [ContinuousWithinAt, δ, HMat.relDelta_self L'.nonneg] using
+      f.continuousWithinAt (x := 0) (s := Set.Ioi 0)
+  refine (sub_le_sub_iff_left (1 : ℝ)).mp (ge_of_tendsto lim ?_)
+  filter_upwards [self_mem_nhdsWithin] with e heQ
+  change 0 < e at heQ
+  have he : 0 < (e : ℝ) := by positivity
   obtain ⟨Y, hy, hyw⟩ := scale L' (show 0 < 1 + 2 * e by positivity)
   push_cast at hyw
   let I := (L' + M').width
   obtain ⟨N, hn, hnt, hnv⟩ :=
-    boost r (M := M) (R := L + R) (by rwa [← add_assoc, add_comm M]) c
+    boost r (M := M) (R := L + R) (by rwa [← add_assoc, add_comm M]) hm
       ((Shape.fits_add_right L.shape M.shape).trans hs.shape.fits) e he
   have hn' := (hn.symm.add_left L).trans hs
   have hcst : I.IsCost M'.width := ⟨(L' + M').nonneg, M'.nonneg, Shape.fits_add_right _ _⟩
   have hz : (L'.width + (e : ℝ) • I).mat.RowLE I.mat :=
     QMat.RowLE.add (Shape.fits_add_left L'.shape M'.shape) ((QMat.RowLE.refl _).smul _)
-  have hev := hcst.eventually_le_padding hn'.shape.fits hz (ht.add (hnt.mono hm)) he
+  have hev := hcst.eventually_le_padding hn'.shape.fits hz (ht.add hnt) he
   obtain ⟨u, hu⟩ := eventually_atTop.mp hev
   obtain ⟨t, ht⟩ := exists_rat_gt (max u 0)
   have ht0 : 0 < t := by exact_mod_cast (max_lt_iff.mp ht).2
@@ -112,13 +116,9 @@ theorem comparison
   have hly : L'.width ≤ Y.width := by
     rw [hyw, add_smul, one_smul]
     exact le_add_of_nonneg_right (smul_nonneg (by positivity) L'.nonneg)
-  have hdef := r.deficit ha hy hly
-  rw [hyw] at hdef
-  change _ ≤ δ _ * _ at hdef
-  obtain ⟨hlo, hhi⟩ := r.bounds (r.change ha (hy.add_right _))
-  have h2 := hdef.trans (mul_le_mul_of_nonneg_right hδ.le (sub_nonneg.mpr hhi))
-  linarith only [h1, h2, hed, mul_nonneg hd.le hlo,
-    show d = v L (M + R) - v L' (M' + R) from rfl]
+  refine (r.deficit ha hy hly).trans ?_
+  rw [hyw]
+  exact mul_le_mul_of_nonneg_left (sub_le_sub_left h1 _) (HMat.relDelta_nonneg ..)
 
 theorem invariant
     (r : Response ad v) (h : ad (L + M + R)) (hs : (L + M).Same (L' + M'))
@@ -127,8 +127,8 @@ theorem invariant
     : v L (M + R) = v L' (M' + R) := by
   have h1 : (M.shape.part c).Fits M'.shape := (Shape.ext hm).symm ▸ M'.shape.part_fits c
   have h2 : (M'.shape.part c).Fits M.shape := Shape.ext hm ▸ M.shape.part_fits c
-  exact le_antisymm (comparison r h hs c h1 (ht.mono h1).tle)
-    (comparison r (r.change h (hs.add_right R)) hs.symm c h2
+  exact le_antisymm (comparison r h hs (.inr ⟨c, h1⟩) (ht.mono h1).tle)
+    (comparison r (r.change h (hs.add_right R)) hs.symm (.inr ⟨c, h2⟩)
       (ht.symm.mono (M.shape.part_fits c)).tle)
 
 variable (a b : AtomPair k)

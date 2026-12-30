@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
+public import OAI.NumberTheory.HeckeWeil.AR.Displ
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Prod
@@ -125,7 +125,7 @@ private lemma formula (J : ℝ) (h : a ≤ b) (s : ℝ) :
   · rw [max_eq_right (le_min ha h), min_eq_right ha]; ring
   · rw [min_eq_left ha, min_eq_left (ha.trans h), max_eq_left ha]; ring
 
-variable {Z : Type*} [WBT Z] [LawTheory Z]
+variable {Z : Type*} [WBT Z]
 
 private lemma kernel_int (J a b : ℝ) (x y : Z) :
     Integrable (Function.uncurry (kernel J))
@@ -155,7 +155,7 @@ public def part {Z : Type*} [WBT Z] (J a b : ℝ) (x y : Z) : ℝ := ∫ s, ramp
 public def callOp (J a b : ℝ) (C : ℝ → ℝ) : ℝ :=
   exp (a / J) / J * C a - exp (b / J) / J * C b + ∫ t in a..b, exp (t/J) / J^2 * C t
 
-variable {J a b : ℝ} {Z : Type*} [WBT Z] [LawTheory Z]
+variable {J a b : ℝ} {Z : Type*} [WBT Z]
 
 public lemma part_eq (J : ℝ) (h : a ≤ b) (x y : Z) :
     part J a b x y = callOp J a b (call x y) := by

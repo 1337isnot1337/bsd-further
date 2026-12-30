@@ -15,31 +15,9 @@ open scoped unitInterval Topology
 variable {F : Frame} {A B : F} {W : Web F} [CompleteCat W]
 variable {x x' : W A} {y y' : W B}
 
-/-- Simultaneous interpolation follows automatically from
-separate isometry. -/
-lemma ten_chord (x x' : W A) (y y' : W B) (t : I) :
-    chord x x' t ⊗ᵍ chord y y' t = chord (x ⊗ᵍ y) (x' ⊗ᵍ y') t :=
-  ((fraction_chord ..).ten (fraction_chord ..)).eq
-
 lemma powPt_chord (x x' : W A) (t : I) (n : ℕ) :
     powPt (chord x x' t) n = chord (powPt x n) (powPt x' n) t := by
   induction n <;> simp [powPt_succ, *, ten_chord]
-
-lemma drift_triangle (x y z : W A) : drift x z ≤ drift x y + drift y z :=
-  Short.drift_triangle (short ..) (short ..) (short ..)
-
-lemma drift_ten_le (x x' : W A) (y y' : W B) :
-    drift (x ⊗ᵍ y) (x' ⊗ᵍ y') ≤ drift x x' + drift y y' :=
-  Short.drift_ten (short ..) (short ..)
-
-lemma tendsto_drift (x y : W A) :
-    Tendsto (fun n => dist (powPt x n) (powPt y n) / n) atTop (𝓝 (drift x y)) :=
-  (short ..).tendsto_drift
-
-lemma dist_sq_pow (x y : W A) (n : ℕ) :
-    dist (powPt x n) (powPt y n) ^ 2 =
-      n * dist x y ^ 2 + n * ((n : ℝ) - 1) * drift x y ^ 2 := by
-  rw [(short ..).dist_sq_pow, (short ..).drift_sq]; ring
 
 lemma drift_chord_le (x y z w : W A) (t : I) :
     drift (chord x y t) (chord z w t) ≤ (1 - t) * drift x z + t * drift y w := by
@@ -50,15 +28,34 @@ lemma drift_chord_le (x y z w : W A) (t : I) :
   exact div_le_div_of_nonneg_right (dist_chord_le ..) (by positivity)
 
 lemma center_iff_drift : Center x ↔ drift x 0 = 0 :=
-  ⟨Center.drift_zero, (short ..).center⟩
+  ⟨Center.drift_zero, fun h => center_iff_coupling.mpr <| by
+    linarith [drift_sq x 0, congrArg (· ^ 2) h]⟩
+
+lemma drift_sq_ten (x x' : W A) (y y' : W B) :
+    drift (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 =
+      drift x x' ^ 2 + drift y y' ^ 2 + coupling x x' y y' := by
+  simp only [drift_sq, coupling_ten_left, coupling_ten_right, coupling_comm y y' x x']
+  ring
+
+/-- If the first pair has zero drift, tensoring adds squared distances
+and preserves the drift of the second pair. -/
+lemma ten_of_drift_eq_zero (h : drift x x' = 0) (y y' : W B) :
+    dist (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 ∧
+    drift (x ⊗ᵍ y) (x' ⊗ᵍ y') = drift y y' := by
+  -- The same cross term occurs in both square identities.
+  have hc : coupling x x' y y' = 0 := by
+    simpa [h] using coupling_bound x x' y y'
+  constructor
+  · rw [dist_sq_ten, hc, add_zero]
+  · rw [← sq_eq_sq₀ (drift_nonneg ..) (drift_nonneg ..), drift_sq_ten, h, hc]
+    simp
 
 namespace Center
 
-/-- Drift is subadditive under tensoring, so `x ⊗ᵍ y` has drift zero to `0 ⊗ᵍ 0 = 0`. -/
+/-- Tensoring two centers preserves their zero drift to the origin. -/
 lemma ten (hx : Center x) (hy : Center y) : Center (x ⊗ᵍ y) := by
-  rw [center_iff_drift]
-  refine le_antisymm ?_ (drift_nonneg ..)
-  simpa [hx.drift_zero, hy.drift_zero] using drift_ten_le x 0 y 0
+  rw [center_iff_drift, ← W.ten_zero A B, (ten_of_drift_eq_zero hx.drift_zero y 0).2]
+  exact hy.drift_zero
 
 /-- Two centers have drift zero to each other, by the triangle inequality through `0`. -/
 lemma drift_eq (hx : Center x) (hx' : Center x') : drift x x' = 0 := by
@@ -67,7 +64,7 @@ lemma drift_eq (hx : Center x) (hx' : Center x') : drift x x' = 0 := by
 
 lemma dist_sq_ten (hx : Center x) (hx' : Center x') (y y' : W B) :
     dist (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 :=
-  (short ..).dist_sq_ten_of_drift (hx.drift_eq hx') y y'
+  (ten_of_drift_eq_zero (hx.drift_eq hx') y y').1
 
 lemma size_sq_ten (hx : Center x) (y : W B) :
     size (x ⊗ᵍ y) ^ 2 = size x ^ 2 + size y ^ 2 := by
@@ -107,16 +104,6 @@ lemma chord (hx : Center x) (hx' : Center x') (t : I) :
   simpa [hx.drift_zero, hx'.drift_zero] using drift_chord_le x x' 0 0 t
 
 end Center
-
-lemma drift_sq_ten (x x' : W A) (y y' : W B) :
-    drift (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 =
-      drift x x' ^ 2 + drift y y' ^ 2 + coupling x x' y y' := by
-  simp only [(short ..).drift_sq]
-  rw [(short ..).couple_ten (short ..),
-    coupling_comm x, (short ..).couple_ten (short ..),
-    coupling_comm y _ (x ⊗ᵍ y), (short ..).couple_ten (short ..),
-    coupling_comm y _ x]
-  ring
 
 lemma Center.drift_left (hx : Center x) (x' : W A) : drift x x' = drift 0 x' := by
   have h := hx.drift_zero

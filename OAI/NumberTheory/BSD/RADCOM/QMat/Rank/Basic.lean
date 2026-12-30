@@ -23,6 +23,59 @@ namespace OAI.NumberTheory.BSD.RADCOM.QMat
 
 variable {ι κ η : Type}
 
+/-- A self-adjoint matrix projects onto the rows of `A` if its rows lie in that
+space and it fixes every row of `A`. -/
+@[expose]
+def IsRowProj (A : QMat ι κ) (q : QMat κ κ) : Prop :=
+  q.RowLE A ∧ q.adj = q ∧ A * q = A
+
+/-- The projector fixes every matrix whose rows lie in the projected space. -/
+theorem IsRowProj.mul_eq {A : QMat ι κ} {q : QMat κ κ} {B : QMat η κ}
+    (h : A.IsRowProj q) (hle : B.RowLE A) : B * q = B := by
+  obtain ⟨X, rfl⟩ := hle
+  rw [mul_assoc, h.2.2]
+
+/-- Combine the two factorizations through `A` without using an identity matrix.
+The explicit multiplier also lets elimination track its closure certificate. -/
+private theorem residual_factor {A : QMat ι κ} {p : QMat κ κ} {Z : QMat κ ι}
+    (hZ : Z * A = p) (Y : QMat κ ι) :
+    (Y - (Y * A) * Z + Z) * A = Y * (A - A * p) + p := by
+  rw [add_mul, sub_mul, mul_assoc (Y * A), hZ, mul_sub, mul_assoc]
+
+/-- Splitting off a projector supported on the rows of `A` leaves the projector
+onto the residual rows. This characterization precedes pseudoinverse existence. -/
+theorem isRowProj_add_iff {A : QMat ι κ} {p q : QMat κ κ}
+    (hp : p.adj = p) (hi : p * p = p) (hle : p.RowLE A) :
+    A.IsRowProj (q + p) ↔ (A - A * p).IsRowProj q := by
+  have hperp : (A - A * p) * p = 0 := by
+    rw [sub_mul, mul_assoc, hi, sub_self]
+  constructor
+  · intro h
+    -- The full projector fixes the rows of p on both sides.
+    have hleft : p * (q + p) = p := h.mul_eq hle
+    obtain ⟨⟨X, hX⟩, hs, hfix⟩ := h
+    have hright : (q + p) * p = p := by
+      rw [← adj_eq_iff, adj_mul, hp, hs, hleft]
+    refine ⟨⟨X, ?_⟩, ?_, ?_⟩
+    · rw [mul_sub, ← mul_assoc, ← hX, hright, add_sub_cancel_right]
+    · rw [adj_add, hp] at hs
+      exact add_right_cancel hs
+    · have hres : (A - A * p) * (q + p) = A - A * p := by
+        rw [sub_mul, mul_assoc A p, hleft, hfix]
+      rwa [mul_add, hperp, add_zero] at hres
+  · rintro ⟨⟨Y, hY⟩, hs, hfix⟩
+    obtain ⟨Z, hZ⟩ := hle
+    -- Every residual row is orthogonal to p, hence p also annihilates q.
+    have hqp : q * p = 0 := by
+      rw [hY, mul_assoc, hperp, mul_zero]
+    have hpq : p * q = 0 := by
+      rw [← adj_eq_iff, adj_mul, hs, hp, hqp, adj_zero]
+    refine ⟨⟨Y - (Y * A) * Z + Z, ?_⟩, ?_, ?_⟩
+    · rw [residual_factor hZ.symm, ← hY]
+    · rw [adj_add, hs, hp]
+    · rw [sub_mul, mul_assoc A p, hpq, mul_zero, sub_zero] at hfix
+      rw [mul_add, hfix, sub_add_cancel]
+
 section Elimination
 
 /--
@@ -97,19 +150,12 @@ private theorem ElimClosed.elimRows (hp : ElimClosed P) {A : QMat ι κ} {a b} (
     have hZA : Z * A = p := mul_assoc u (unitRow i) A
     let X := Y - (Y * A) * Z + Z
     have hX : P X b a := hp.add (hp.sub hY (hp.mul (hp.mul hY hA) hZ)) hZ
-    have hXA : X * A = Y * B + p := by
-      unfold X B
-      rw [add_mul, sub_mul, mul_assoc (Y * A), hZA, mul_sub, mul_assoc]
-    refine ⟨X, hX, by rw [hXA, adj_add, hsymm', hsymm], ?_⟩
-    have ho : p * (Y * B) = 0 := by
-      rw [← adj_eq_iff, adj_mul, hsymm', hsymm, mul_assoc]
-      have h : B * p = 0 := by unfold B; rw [sub_mul, mul_assoc, hidem, sub_self]
-      rw [h, mul_zero, adj_zero]
-    -- The residual projector kills the part removed from A.
-    have hres : (A - A * p) * (Y * B) = B := hfix
-    rw [sub_mul, mul_assoc A p, ho, mul_zero, sub_zero] at hres
-    rw [hXA, mul_add, hres]
-    exact sub_add_cancel ..
+    have hXA : X * A = Y * B + p := residual_factor hZA Y
+    have hres : B.IsRowProj (Y * B) := ⟨⟨Y, rfl⟩, hsymm', hfix⟩
+    have hproj : A.IsRowProj (Y * B + p) :=
+      (isRowProj_add_iff hsymm hidem ⟨Z, hZA.symm⟩).mpr hres
+    rw [← hXA] at hproj
+    exact ⟨X, hX, hproj.2⟩
 
 private theorem ElimClosed.exists_isPinv (hp : ElimClosed P) {A : QMat ι κ} {a b} (hA : P A a b)
     : ∃ X : QMat κ ι, P X b a ∧ A.IsPinv X := by

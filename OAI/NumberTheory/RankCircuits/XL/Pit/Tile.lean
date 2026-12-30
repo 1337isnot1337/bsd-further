@@ -53,10 +53,8 @@ lemma cnt_perm {l m : Word α} : cnt l = cnt m ↔ l.Perm m := by
 
 lemma cnt_div {l m : Word α} (h : ∀ a ∈ l, cnt l a ≤ cnt m a) :
     ∃ k, m.Perm (l++k) := by
-  have s := List.subperm_ext_iff.mpr (show ∀ a ∈ l, l.count a ≤ m.count a from
-    fun a ha => Int.ofNat_le.mp (h _ ha))
-  exact ⟨m.diff l,List.perm_iff_count.mpr fun a => by
-    rw [List.count_append,List.count_diff,Nat.add_sub_of_le (s.count_le a)]⟩
+  refine ⟨m.diff l, (List.subperm_append_diff_self_of_count_le ?_).symm⟩
+  exact fun a ha => Int.ofNat_le.mp (h a ha)
 
 variable (F : Floor α ρ)
 

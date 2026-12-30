@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Topology.Algebra.Ring.Real
 public import OAI.NumberTheory.Amortize
-import Mathlib.Order.Zorn
+import OAI.NumberTheory.HeckeWeil.G.Separation
 
 @[expose] public section
 noncomputable section
@@ -93,11 +93,6 @@ lemma pow (x) (n : ℕ) : v (x ^ n) = n * v x := by
 private lemma weaken {S : A → A → Prop} (h : S ≤ R) : IsPrice S v :=
   ⟨fun g => hv.mono (h _ _ g), hv.mul, hv.sup⟩
 
-private lemma scale {c : ℝ} (hc : 0 ≤ c) : IsPrice R (fun x => c * v x) :=
-  ⟨fun h => mul_le_mul_of_nonneg_left (hv.mono h) hc,
-    fun x y => by rw [hv.mul, mul_add],
-    fun x y => by rw [hv.sup, mul_max_of_nonneg _ _ hc]⟩
-
 end IsPrice
 
 /-! ### Extending to a cancellative total preorder avoiding forbidden comparisons -/
@@ -108,184 +103,181 @@ private structure CancelOrder (R : A → A → Prop) : Prop extends Compatible R
 private structure TotalOrder (R : A → A → Prop) : Prop extends CancelOrder R where
   total (x y : A) : R x y ∨ R y x
 
-private lemma closure_cancelOrder [SupDistrib A] (hR : Compatible R)
-    {S P : A → A → Prop} (hiff : ∀ x y, S x y ↔ ∃ c d, P c d ∧ R (x * c) (y * d))
-    (h1 : P 1 1)
-    (hmul : ∀ {c d c' d'}, P c d → P c' d' → P (c * c') (d * d'))
-    (hle : ∀ {c d}, P c d → R c d)
-    (hcan : ∀ {x y c d e}, P c d → R (x * e * c) (y * e * d) → S x y) :
-    CancelOrder S where
-  of_le h := (hiff _ _).mpr ⟨1, 1, h1, by simpa using hR.of_le h⟩
-  one_le x := (hiff _ _).mpr ⟨1, 1, h1, by simpa using hR.one_le x⟩
-  cancel h := let ⟨_, _, hP, g⟩ := (hiff _ _).mp h; hcan hP g
-  mul_right z h :=
-    let ⟨c, d, hP, g⟩ := (hiff _ _).mp h
-    (hiff _ _).mpr ⟨c, d, hP, by rw [mul_right_comm, mul_right_comm _ z]; exact hR.mul_right z g⟩
-  trans h g := by
-    obtain ⟨c, d, hP, h⟩ := (hiff _ _).mp h
-    obtain ⟨c', d', hP', g⟩ := (hiff _ _).mp g
-    refine (hiff _ _).mpr ⟨c * c', d * d', hmul hP hP', ?_⟩
-    rw [← mul_assoc]
-    refine hR.trans (hR.mul_right c' h) ?_
-    rw [mul_right_comm, mul_comm d d', ← mul_assoc]
-    exact hR.mul_right d g
-  sup_le h g := by
-    obtain ⟨c, d, hP, h⟩ := (hiff _ _).mp h
-    obtain ⟨c', d', hP', g⟩ := (hiff _ _).mp g
-    refine (hiff _ _).mpr ⟨c * c', d * d', hmul hP hP', ?_⟩
-    rw [SupDistrib.sup_mul]
-    refine hR.sup_le ?_ ?_
-    · rw [← mul_assoc, ← mul_assoc]; exact hR.mul h (hle hP')
-    · rw [mul_comm c c', ← mul_assoc, mul_comm d d', ← mul_assoc]
-      exact hR.mul g (hle hP)
+/-- If each side of a join gives the comparison after some power, cancel the join. -/
+private lemma CancelOrder.of_both [SupDistrib A] (hR : CancelOrder R) {n m : ℕ}
+    (hn : R (x * b ^ n) (y * (a ⊔ b) ^ n))
+    (hm : R (x * a ^ m) (y * (a ⊔ b) ^ m)) : R x y := by
+  -- Cancel one join. Its two terms each use one fewer factor from one witness.
+  induction n generalizing x y m with
+  | zero => simpa using hn
+  | succ n ih =>
+    induction m generalizing x y with
+    | zero => simpa using hm
+    | succ m jh =>
+      refine hR.cancel (c := a ⊔ b) ?_
+      rw [SupDistrib.mul_sup]
+      apply hR.sup_le
+      · apply jh
+        · rw [mul_right_comm, mul_right_comm y]
+          exact hR.mul hn (hR.of_le le_sup_left)
+        · rwa [pow_succ', pow_succ' (a ⊔ b), ← mul_assoc, ← mul_assoc] at hm
+      · apply ih (m := m + 1)
+        · rwa [pow_succ', pow_succ' (a ⊔ b), ← mul_assoc, ← mul_assoc] at hn
+        · rw [mul_right_comm, mul_right_comm y]
+          exact hR.mul hm (hR.of_le le_sup_right)
 
-/-- Impose comparison `a ≤ b`. -/
-private def impose (R : A → A → Prop) (a b x y : A) : Prop :=
-  ∃ n : ℕ, R (x * b ^ n) (y * (a ⊔ b) ^ n)
+open Additive OAI.NumberTheory.HeckeWeil.G.Separation
 
-private lemma Compatible.expand_impose (hR : Compatible R) {n : ℕ}
-    (h : R (x * b ^ n) (y * (a ⊔ b) ^ n)) (m : ℕ) :
-    R (x * b ^ (n + m)) (y * (a ⊔ b) ^ (n + m)) := by
-  rw [pow_add, pow_add, ← mul_assoc, ← mul_assoc]
-  exact hR.mul h (hR.pow _ (hR.of_le le_sup_right))
-
-private lemma CancelOrder.imposed [SupDistrib A] (hR : CancelOrder R) (a b) :
-    CancelOrder (impose R a b) :=
-  closure_cancelOrder hR.toCompatible (P := fun c d => ∃ n : ℕ, c = b ^ n ∧ d = (a ⊔ b) ^ n)
-    (fun _ _ => ⟨fun ⟨n, h⟩ => ⟨_, _, ⟨n, rfl, rfl⟩, h⟩, fun ⟨_, _, ⟨n, rfl, rfl⟩, h⟩ => ⟨n, h⟩⟩)
-    ⟨0, by simp⟩
-    (by rintro _ _ _ _ ⟨n, rfl, rfl⟩ ⟨m, rfl, rfl⟩; exact ⟨n + m, by simp [pow_add]⟩)
-    (by rintro _ _ ⟨n, rfl, rfl⟩; exact hR.pow n (hR.of_le le_sup_right))
-    (by rintro _ _ _ _ e ⟨n, rfl, rfl⟩ h
-        rw [mul_right_comm, mul_right_comm _ e] at h; exact ⟨n, hR.cancel h⟩)
-
-private lemma Compatible.sup_pow_le [SupDistrib A] (hR : Compatible R) {k : ℕ}
-    (h : ∀ i j : ℕ, i + j = k → R (x * a ^ i * b ^ j) z) :
-    R (x * (a ⊔ b) ^ k) z := by
-  induction k generalizing x with
-  | zero => simpa using h 0 0 rfl
-  | succ k ih =>
-    rw [pow_succ', ← mul_assoc, SupDistrib.mul_sup, SupDistrib.sup_mul]
-    exact hR.sup_le
-      (ih fun i j hij => by rw [mul_assoc x, ← pow_succ']; exact h _ _ (by omega))
-      (ih fun i j hij => by rw [mul_right_comm x, mul_assoc _ b, ← pow_succ']; exact h _ _ (by omega))
-
-/-- If a comparison follows from imposing in either direction, it already holds. -/
-private lemma CancelOrder.of_both [SupDistrib A] (hR : CancelOrder R)
-    (h : impose R a b x y) (g : impose R b a x y) : R x y := by
-  obtain ⟨n, hn⟩ := h
-  obtain ⟨m, hm⟩ := g
-  refine hR.cancel (c := (a ⊔ b) ^ (n + m)) (hR.sup_pow_le fun i j hij => ?_)
-  by_cases hj : n ≤ j
-  · rw [mul_right_comm, ← hij, add_comm, pow_add, ← mul_assoc y]
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hj
-    exact hR.mul (hR.expand_impose hn k) (hR.pow _ (hR.of_le le_sup_left))
-  · rw [sup_comm, ← hij, pow_add, ← mul_assoc y]
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (show m ≤ i by omega)
-    exact hR.mul (hR.expand_impose hm k) (hR.pow _ (hR.of_le le_sup_left))
-
+/-- Choose a maximal multiplicative family of pairs `(c, d)` with `R c d` for which
+`R (x * c) (y * d)` never holds for a forbidden comparison `(x, y)`.
+The diagonal pairs give cancellation. Maximality forces totality. -/
 private lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
     {bad : A → A → Prop}
     (hd : ∀ ⦃x y a b⦄, bad x y → bad a b → ∃ p q, bad p q ∧
-      ∀ S, Compatible S → (S x y ∨ S a b) → S p q)
+      ∀ S, Compatible S → ∀ c d,
+        (S (x * c) (y * d) ∨ S (a * c) (b * d)) → S (p * c) (q * d))
     (ha : ∀ x y, bad x y → ¬ catalytic R x y) :
     ∃ S, TotalOrder S ∧ R ≤ S ∧ ∀ x y, bad x y → ¬ S x y := by
-  have hcat : CancelOrder (catalytic R) :=
-    closure_cancelOrder hR (P := (· = ·))
-      (fun _ _ => ⟨fun ⟨c, h⟩ => ⟨c, c, rfl, h⟩, fun ⟨_, _, rfl, h⟩ => ⟨_, h⟩⟩)
-      rfl (by rintro _ _ _ _ rfl rfl; rfl) (by rintro _ _ rfl; exact hR.refl _)
-      (by rintro _ _ _ _ e rfl h; exact ⟨e * _, by simpa only [mul_assoc] using h⟩)
-  let good := {S | CancelOrder S ∧ ∀ x y, bad x y → ¬ S x y}
-  obtain ⟨S, hRS, ⟨hS, hs⟩, hmax⟩ := zorn_le_nonempty₀ good (fun c hc hchain t ht => by
-    have hdir := hchain.directedOn
-    refine ⟨fun x y => ∃ s ∈ c, s x y, ⟨{
-      of_le := fun h => ⟨t, ht, (hc ht).1.of_le h⟩
-      one_le := fun x => ⟨t, ht, (hc ht).1.one_le x⟩
-      cancel := fun ⟨s, hsc, h⟩ => ⟨s, hsc, (hc hsc).1.cancel h⟩
-      mul_right := fun z ⟨s, hsc, h⟩ => ⟨s, hsc, (hc hsc).1.mul_right z h⟩
-      trans := fun ⟨s, hsc, h⟩ ⟨s', hsc', g⟩ =>
-        let ⟨r, hrc, hsr, hsr'⟩ := hdir s hsc s' hsc'
-        ⟨r, hrc, (hc hrc).1.trans (hsr _ _ h) (hsr' _ _ g)⟩
-      sup_le := fun ⟨s, hsc, h⟩ ⟨s', hsc', g⟩ =>
-        let ⟨r, hrc, hsr, hsr'⟩ := hdir s hsc s' hsc'
-        ⟨r, hrc, (hc hrc).1.sup_le (hsr _ _ h) (hsr' _ _ g)⟩ },
-      fun _ _ h ⟨s, hsc, g⟩ => (hc hsc).2 _ _ h g⟩, fun s h _ _ p => ⟨s, h, p⟩⟩)
-    (catalytic R) ⟨hcat, ha⟩
-  have violation (a b) (hn : ¬ S a b) : ∃ x y, bad x y ∧ impose S a b x y := by
-    by_contra! h
-    have hself : impose S a b a b := ⟨1, by
-      rw [pow_one, pow_one, mul_comm]; exact hS.mul_left _ (hS.of_le le_sup_left)⟩
-    exact hn (hmax ⟨hS.imposed a b, h⟩ (fun _ _ g => ⟨0, by simpa⟩) _ _ hself)
-  refine ⟨S, ⟨hS, fun a b => ?_⟩, fun _ _ g => hRS _ _ ⟨1, by simpa using g⟩, hs⟩
+  let diagonal : AddSubmonoid (Additive A × Additive A) := {
+    carrier := {t | t.1 = t.2}
+    zero_mem' := rfl
+    add_mem' := fun h k => congrArg₂ (· + ·) h k }
+  let forbidden := {t : Additive A × Additive A | ¬ R t.1.toMul t.2.toMul ∨
+    ∃ x y, bad x y ∧ R (x * t.1.toMul) (y * t.2.toMul)}
+  have avoids : Avoids forbidden diagonal := by
+    rintro ⟨c, d⟩ h
+    change c = d at h
+    subst d
+    rintro (hn | ⟨x, y, h, g⟩)
+    · exact hn (hR.refl _)
+    · exact ha x y h ⟨_, g⟩
+  obtain ⟨q, hdiag, hmax⟩ := extend avoids
+  have ordered {c d} (ht : (ofMul c, ofMul d) ∈ q) : R c d :=
+    of_not_not fun hn => hmax.1 _ ht (.inl hn)
+  let S (x y : A) := ∃ c d, (ofMul c, ofMul d) ∈ q ∧ R (x * c) (y * d)
+  have hRS : R ≤ S := fun _ _ h => ⟨1, 1, q.zero_mem, by simpa using h⟩
+  have hS : CancelOrder S := {
+    of_le := fun h => hRS _ _ (hR.of_le h)
+    one_le := fun x => hRS _ _ (hR.one_le x)
+    cancel := by
+      rintro x y e ⟨c, d, ht, h⟩
+      have he : (ofMul e, ofMul e) ∈ q := hdiag rfl
+      rw [mul_assoc, mul_assoc] at h
+      exact ⟨e * c, e * d, add_mem he ht, h⟩
+    mul_right := by
+      rintro x y z ⟨c, d, ht, h⟩
+      refine ⟨c, d, ht, ?_⟩
+      rw [mul_right_comm, mul_right_comm y]
+      exact hR.mul_right z h
+    trans := by
+      rintro x y z ⟨c, d, ht, h⟩ ⟨e, f, hu, g⟩
+      refine ⟨c * e, d * f, add_mem ht hu, ?_⟩
+      have left := hR.mul_right e h
+      have right := hR.mul_right d g
+      simp only [mul_left_comm, mul_comm] at left right ⊢
+      exact hR.trans left right
+    sup_le := by
+      rintro x y z ⟨c, d, ht, h⟩ ⟨e, f, hu, g⟩
+      refine ⟨c * e, d * f, add_mem ht hu, ?_⟩
+      rw [SupDistrib.sup_mul]
+      apply hR.sup_le
+      · simpa only [mul_assoc] using hR.mul h (ordered hu)
+      · simpa only [mul_assoc, mul_left_comm, mul_comm] using hR.mul g (ordered ht) }
+  -- Adjoining (b, a ⊔ b) would give S a b. A failed comparison thus has a power witness.
+  have violation (a b) (hn : ¬ S a b) :
+      ∃ x y, ∃ n : ℕ, bad x y ∧ S (x * b ^ n) (y * (a ⊔ b) ^ n) := by
+    have outside : (ofMul b, ofMul (a ⊔ b)) ∉ q := by
+      intro ht
+      apply hn
+      refine ⟨_, _, ht, ?_⟩
+      rw [mul_comm]
+      exact hR.mul_left _ (hR.of_le le_sup_left)
+    obtain ⟨n, _, ⟨c, d⟩, ht, h⟩ := witness hmax outside
+    rcases h with h | ⟨x, y, hxy, h⟩
+    · have hb : R b (a ⊔ b) := hR.of_le le_sup_right
+      have hcd : R c.toMul d.toMul := ordered ht
+      exact (h (hR.mul (hR.pow n hb) hcd)).elim
+    · refine ⟨x, y, n, hxy, c.toMul, d.toMul, ht, ?_⟩
+      rw [mul_assoc, mul_assoc]
+      exact h
+  have safe : ∀ x y, bad x y → ¬ S x y :=
+    fun x y h ⟨_, _, ht, g⟩ => hmax.1 _ ht (.inr ⟨x, y, h, g⟩)
+  refine ⟨S, ⟨hS, fun a b => ?_⟩, hRS, safe⟩
   by_contra! h
-  obtain ⟨_, _, p, f⟩ := violation _ _ h.1
-  obtain ⟨_, _, q, g⟩ := violation _ _ h.2
-  obtain ⟨_, _, r, hu⟩ := hd p q
-  exact hs _ _ r (hS.of_both
-    (hu _ (hS.imposed a b).toCompatible (.inl f))
-    (hu _ (hS.imposed b a).toCompatible (.inr g)))
+  obtain ⟨_, _, n, hx, f⟩ := violation _ _ h.1
+  obtain ⟨_, _, m, hz, g⟩ := violation _ _ h.2
+  obtain ⟨_, _, hp, combine⟩ := hd hx hz
+  rw [sup_comm] at g
+  have both := combine S hS.toCompatible
+  exact safe _ _ hp (hS.of_both (a := a) (b := b) (n := n) (m := m)
+    (both _ _ (.inl f)) (both _ _ (.inr g)))
 
 /-! ### Normalization in a total preorder -/
 
 namespace TotalOrder
 
-private lemma bracket (hR : TotalOrder R) (hu : IsPowerUnit R u) (x) :
-    ∃ m : ℕ, R (u ^ m) x ∧ R x (u ^ (m + 1)) := by
-  obtain ⟨k, hk⟩ := hu x
-  induction k with
-  | zero => exact ⟨0, by simpa using hR.one_le x, hR.trans hk (hR.pow_mono _ (Nat.zero_le _))⟩
-  | succ k ih => exact (hR.total x (u ^ k)).elim ih fun h => ⟨k, h, hk⟩
+/-- Separate the upper bounds from all strict violations of lower bounds.
+Maximality makes the cut downward closed in the object, and the power unit
+ensures its additive price is finite. Totality then takes care of joins. -/
+private lemma realize (hR : TotalOrder R) (hu : IsPowerUnit R u)
+    {L U : AddSubmonoid (Additive A × ℝ)} {c : ℝ} (hc : (ofMul u, c) ∈ U) (sub : L ≤ U)
+    (bound : ∀ ⦃x y⦄, x ∈ L → y ∈ U → R x.1.toMul y.1.toMul → x.2 ≤ y.2) :
+    ∃ v, IsPrice R v ∧ (∀ x p, (ofMul x, p) ∈ L → v x = p) ∧
+      (∀ x p, (ofMul x, p) ∈ U → v x ≤ p) := by
+  let bad := {z : Additive A × ℝ | ∃ w ∈ L, R w.1.toMul z.1.toMul ∧ z.2 < w.2}
+  have avoids : Avoids bad U := by
+    rintro _ hy ⟨_, hx, h, lt⟩
+    exact lt.not_ge (bound hx hy h)
+  obtain ⟨q, hq, hmax⟩ := extend avoids
+  have cut : Cut q := by
+    refine ⟨fun hx => le_of_not_gt fun lt =>
+      hmax.1 _ hx ⟨_, L.zero_mem, hR.one_le _, lt⟩, complement hmax ?_⟩
+    rintro _ ⟨_, hx, h, hlt⟩ _ ⟨_, hy, k, klt⟩
+    exact ⟨_, add_mem hx hy, hR.mul h k, add_lt_add hlt klt⟩
+  have mono {x y} (h : R x y) : price q (ofMul x) ≤ price q (ofMul y) := by
+    refine le_price fun a ha => cut.price_le ?_
+    by_contra hn
+    obtain ⟨n, _, z, hz, w, hw, le, lt⟩ := witness hmax hn
+    exact hmax.1 _ (add_mem (nsmul_mem ha n) hz)
+      ⟨w, hw, hR.trans le (hR.mul_right z.1.toMul (hR.pow n h)), lt⟩
+  have finite (x) : price q (ofMul x) ≠ ⊤ := by
+    obtain ⟨n, hn⟩ := hu x
+    have huq : (ofMul u, c) ∈ q := hq hc
+    have he := (mono hn).trans (cut.price_le (nsmul_mem huq n))
+    exact ne_top_of_le_ne_top WithTop.coe_ne_top he
+  choose v hv using fun x => WithTop.ne_top_iff_exists.mp (finite x)
+  have mv {x y} (h : R x y) : v x ≤ v y := by
+    apply WithTop.coe_le_coe.mp
+    rw [hv, hv]
+    exact mono h
+  have ub (x p) (h : (ofMul x, p) ∈ U) : v x ≤ p :=
+    WithTop.coe_le_coe.mp ((hv x).le.trans (cut.price_le (hq h)))
+  refine ⟨v, ⟨mv, fun x y => ?_, fun x y => ?_⟩, fun x p h => (ub x p (sub h)).antisymm ?_, ub⟩
+  · apply WithTop.coe_injective
+    rw [WithTop.coe_add, hv, hv, hv]
+    exact cut.price_add _ _
+  · refine le_antisymm ?_ (max_le (mv (hR.of_le le_sup_left)) (mv (hR.of_le le_sup_right)))
+    exact (hR.total x y).elim
+      (fun h => le_max_of_le_right (mv (hR.sup_le h (hR.refl _))))
+      (fun h => le_max_of_le_left (mv (hR.sup_le (hR.refl _) h)))
+  · refine WithTop.coe_le_coe.mp ((le_price ?_).trans (hv x).symm.le)
+    exact fun _ ha => WithTop.coe_le_coe.mpr (le_of_not_gt fun lt =>
+      hmax.1 _ ha ⟨_, h, hR.refl _, lt⟩)
 
 private lemma normalize (hR : TotalOrder R) (hu : IsPowerUnit R u) (hn : ¬ R u 1) :
     ∃ v, IsPrice R v ∧ v u = 1 := by
-  have pow_reflect {m n : ℕ} (h : R (u ^ m) (u ^ n)) : m ≤ n := by
-    by_contra! hnm
-    have g := hR.trans (hR.pow_mono u (show n + 1 ≤ m from hnm)) h
-    exact hn (hR.cancel (c := u ^ n) (by rwa [one_mul, ← pow_succ']))
-  have slope (x) : ∃ p : ℝ, ∀ n : ℕ, 0 < n → ∀ m : ℕ,
-      (R (u ^ m) (x ^ n) → m ≤ n * p) ∧ (R (x ^ n) (u ^ m) → n * p ≤ m) := by
-    let s := {a : ℝ | ∃ n : ℕ, 0 < n ∧ ∃ m : ℕ, R (u ^ m) (x ^ n) ∧ a = m / (n : ℝ)}
-    have upper {n m : ℕ} (hn' : 0 < n) (h : R (x ^ n) (u ^ m)) : (m / (n : ℝ)) ∈ upperBounds s := by
-      rintro _ ⟨k, hk, i, g, rfl⟩
-      refine (div_le_div_iff₀ (Nat.cast_pos.mpr hk) (Nat.cast_pos.mpr hn')).mpr ?_
-      norm_cast
-      refine pow_reflect ?_
-      rw [pow_mul, pow_mul]
-      exact hR.trans (hR.pow n g) (by rw [← pow_mul, mul_comm k, pow_mul]; exact hR.pow k h)
-    obtain ⟨i, hlo, hhi⟩ := hR.bracket hu (x ^ 1)
-    have hs : s.Nonempty := ⟨_, 1, Nat.one_pos, i, hlo, rfl⟩
-    have hb : BddAbove s := ⟨_, upper Nat.one_pos hhi⟩
-    exact ⟨sSup s, fun n hpos m =>
-      ⟨fun h => (div_le_iff₀' (Nat.cast_pos.mpr hpos)).mp (le_csSup hb ⟨n, hpos, m, h, rfl⟩),
-       fun h => (le_div_iff₀' (Nat.cast_pos.mpr hpos)).mp (csSup_le hs (upper hpos h))⟩⟩
-  choose v hv using slope
-  have mono {x y} (h : R x y) : v x ≤ v y :=
-    le_of_amortized 1 fun n hpos => by
-      obtain ⟨m, hl, hr⟩ := hR.bracket hu (x ^ n)
-      refine ((hv x n hpos _).2 hr).trans ?_
-      rw [Nat.cast_succ]
-      exact add_le_add_left ((hv y n hpos m).1 (hR.trans hl (hR.pow n h))) _
-  refine ⟨v, ⟨mono, fun x y => le_antisymm ?_ ?_, fun x y => ?_⟩, ?_⟩
-  · refine le_of_amortized (1 + 1) fun n hp => ?_
-    obtain ⟨i, hil, hir⟩ := hR.bracket hu (x ^ n)
-    obtain ⟨j, hjl, hjr⟩ := hR.bracket hu (y ^ n)
-    rw [mul_add]
-    refine ((hv (x * y) n hp ((i + 1) + (j + 1))).2 (by rw [mul_pow, pow_add]; exact hR.mul hir hjr)).trans ?_
-    rw [add_add_add_comm i, Nat.cast_add, Nat.cast_add, Nat.cast_add, Nat.cast_one]
-    exact add_le_add_left (add_le_add ((hv x n hp i).1 hil) ((hv y n hp j).1 hjl)) _
-  · refine le_of_amortized (1 + 1) fun n hp => ?_
-    obtain ⟨i, hil, hir⟩ := hR.bracket hu (x ^ n)
-    obtain ⟨j, hjl, hjr⟩ := hR.bracket hu (y ^ n)
-    rw [mul_add]
-    refine (add_le_add ((hv x n hp _).2 hir) ((hv y n hp _).2 hjr)).trans ?_
-    rw [Nat.cast_succ, Nat.cast_succ, add_add_add_comm, ← Nat.cast_add]
-    exact add_le_add_left ((hv (x * y) n hp _).1 (by rw [pow_add, mul_pow]; exact hR.mul hil hjl)) _
-  · refine le_antisymm ?_ (max_le (mono (hR.of_le le_sup_left)) (mono (hR.of_le le_sup_right)))
-    exact (hR.total x y).elim
-      (fun h => le_max_of_le_right (mono (hR.sup_le h (hR.refl _))))
-      (fun h => le_max_of_le_left (mono (hR.sup_le (hR.refl _) h)))
-  · obtain ⟨l, r⟩ := hv u 1 Nat.one_pos 1
-    simpa using le_antisymm (r (hR.refl _)) (l (hR.refl _))
+  -- Prescribe the price 1 for u and hence the price n for u ^ n.
+  let L := AddSubmonoid.multiples (ofMul u, (1 : ℝ))
+  have h1 : (ofMul u, (1 : ℝ)) ∈ L := ⟨1, one_smul _ _⟩
+  obtain ⟨v, hv, he, _⟩ := hR.realize hu h1 (le_refl L) (by
+    rintro _ _ ⟨i, rfl⟩ ⟨m, rfl⟩ ha
+    change R (u ^ i) (u ^ m) at ha
+    change i • (1 : ℝ) ≤ m • (1 : ℝ)
+    simp only [nsmul_eq_mul, mul_one, Nat.cast_le]
+    by_contra! hmi
+    have g := hR.trans (hR.pow_mono u (show m + 1 ≤ i from hmi)) ha
+    exact hn (hR.cancel (c := u ^ m) (by rwa [one_mul, ← pow_succ'])))
+  exact ⟨v, hv, he _ _ h1⟩
 
 end TotalOrder
 
@@ -302,7 +294,8 @@ theorem Compatible.iterates
       hR.exists_total
         (bad := fun a b => a = x ^ (m * 2) ∧ b = y ^ (m * 2) * u)
         (by
-          rintro _ _ _ _ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩; exact ⟨_, _, ⟨rfl, rfl⟩, fun _ _ => or_self_iff.mp⟩)
+          rintro _ _ _ _ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩
+          exact ⟨_, _, ⟨rfl, rfl⟩, fun _ _ _ _ => or_self_iff.mp⟩)
         (by rintro _ _ ⟨rfl, rfl⟩; exact hn)
     have hns : ¬ S u 1 := fun he => by
       obtain ⟨k, hk⟩ := hu (x ^ (m * 2))
@@ -333,18 +326,14 @@ structure Constraints (L U : A → ℝ → Prop) : Prop where
 def Consistent (R : A → A → Prop) (L U : A → ℝ → Prop) : Prop :=
   ∀ ⦃x y p q⦄, L x p → U y q → R x y → p ≤ q
 
-variable {L U : A → ℝ → Prop} {c p : ℝ}
+variable {L U : A → ℝ → Prop} {c : ℝ}
 
-private lemma Constraints.pow (hC : Constraints L U) (h : L x p) (n : ℕ) : L (x ^ n) (n * p) := by
-  induction n with
-  | zero => simpa using hC.one
-  | succ n ih => rw [pow_succ]; push_cast; rw [add_mul, one_mul]; exact hC.mul ih h
-
-private lemma Constraints.pow_upper (hC : Constraints L U) (h : U x p) (n : ℕ) :
-    U (x ^ n) (n * p) := by
-  induction n with
-  | zero => simpa using hC.upper hC.one
-  | succ n ih => rw [pow_succ]; push_cast; rw [add_mul, one_mul]; exact hC.mul_upper ih h
+omit [SemilatticeSup A] in
+/-- Repeating an assignment multiplies its price by the number of repetitions. -/
+private lemma price_pow_mem {P : AddSubmonoid (Additive A × ℝ)} {p : ℝ}
+    (h : (ofMul x, p) ∈ P) (n : ℕ) : (ofMul (x ^ n), n * p) ∈ P := by
+  rw [← nsmul_eq_mul]
+  exact nsmul_mem h n
 
 /-- Tropical price extension principle. -/
 theorem Compatible.extend
@@ -352,16 +341,14 @@ theorem Compatible.extend
     (hR : Compatible R) (hu : IsPowerUnit R u) (hc : U u c) (hC : Constraints L U)
     (h : Consistent R L U)
     : ∃ v, IsPrice R v ∧ (∀ x p, L x p → v x = p) ∧ (∀ x p, U x p → v x ≤ p) := by
-  by_cases hex : ∃ w d, L w d ∧ 0 < d
-  swap
-  · have hn {x p} (hx : U x p) : 0 ≤ p := h hC.one hx (hR.one_le _)
-    exact ⟨
-      fun _ => 0,
-      ⟨fun _ => le_rfl, fun _ _ => (add_zero _).symm, fun _ _ => (max_self _).symm⟩,
-      fun _ _ hx => le_antisymm (hn (hC.upper hx)) (le_of_not_gt fun hp => hex ⟨_, _, hx, hp⟩),
-      fun _ _ => hn
-    ⟩
-  obtain ⟨w, d, hw, hd⟩ := hex
+  let lower : AddSubmonoid (Additive A × ℝ) := {
+    carrier := {z | L z.1.toMul z.2}
+    zero_mem' := hC.one
+    add_mem' := fun hx hy => hC.mul hx hy }
+  let upper : AddSubmonoid (Additive A × ℝ) := {
+    carrier := {z | U z.1.toMul z.2}
+    zero_mem' := hC.upper hC.one
+    add_mem' := fun hx hy => hC.mul_upper hx hy }
   obtain ⟨S, hs, hRS, hall⟩ :=
     hR.exists_total
       (bad := fun x y => ∃ p q, L x p ∧ U y q ∧ q < p)
@@ -377,50 +364,31 @@ theorem Compatible.extend
             hC.sup (hC.mul_upper hy (hC.upper ha)) (hC.mul_upper (hC.upper hx) hb),
             max_lt (by gcongr) (by gcongr)
           ⟩,
-          fun S hS g =>
-            g.elim
-              (fun g => hS.trans (hS.mul_right _ g) (hS.of_le le_sup_left))
-              (fun g => hS.trans (hS.mul_left _ g) (hS.of_le le_sup_right))
+          by
+            intro S hS c d g
+            rw [SupDistrib.sup_mul]
+            rcases g with g | g
+            · rw [mul_right_comm, mul_right_comm y]
+              exact hS.trans (hS.mul_right _ g) (hS.of_le le_sup_left)
+            · rw [mul_assoc, mul_assoc x]
+              exact hS.trans (hS.mul_left _ g) (hS.of_le le_sup_right)
         ⟩)
       (by
         rintro x y ⟨p, q, hx, hy, hqp⟩ hxy
         obtain ⟨k, hk⟩ := hR.powers_of_catalytic hu hxy
-        exact not_le_of_gt hqp
-          (le_of_amortized (k * c) fun n _ =>
-            h (hC.pow hx n) (hC.mul_upper (hC.pow_upper hy n) (hC.pow_upper hc k)) (hk n)))
-  have g : Consistent S L U := fun _ _ _ _ hx hy hxy =>
-    le_of_not_gt fun hlt => hall _ _ ⟨_, _, hx, hy, hlt⟩ hxy
-  have hwu : IsPowerUnit S w := by
-    obtain ⟨k, hk⟩ := exists_nat_gt (c / d)
-    have huv :=
-      (hs.total u (w ^ k)).resolve_right fun huv =>
-        not_lt_of_ge (g (hC.pow hw k) hc huv) ((div_lt_iff₀ hd).mp hk)
-    exact fun x =>
-      let ⟨n, hn⟩ := hu x
-      ⟨k * n, by rw [pow_mul]; exact hs.trans (hRS _ _ hn) (hs.pow n huv)⟩
-  have hpos : ¬ S w 1 := fun hw1 => not_lt_of_ge (g hw (hC.upper hC.one) hw1) hd
-  obtain ⟨v, hv, hvw⟩ : ∃ v, IsPrice S v ∧ v w = d :=
-    let ⟨v, hv, hvw⟩ := hs.normalize hwu hpos
-    ⟨_, hv.scale hd.le, by rw [hvw, mul_one]⟩
-  have upper (x p) (hx : U x p) : v x ≤ p :=
-    le_of_amortized d fun n _ => by
-      obtain ⟨m, hl, hr⟩ := hs.bracket hwu (x ^ n)
-      rw [← hv.pow]
-      refine (hv.mono hr).trans ?_
-      rw [hv.pow, hvw, Nat.cast_succ, add_mul, one_mul]
-      exact add_le_add_left (g (hC.pow hw m) (hC.pow_upper hx n) hl) _
-  refine ⟨
-    v,
-    hv.weaken hRS,
-    fun x p hx =>
-      le_antisymm (upper _ _ (hC.upper hx))
-        (le_of_amortized d fun n _ => by
-          obtain ⟨m, hl, hr⟩ := hs.bracket hwu (x ^ n)
-          refine (g (hC.pow hx n) (hC.upper (hC.pow hw _)) hr).trans ?_
-          rw [Nat.cast_succ, add_mul, one_mul, ← hvw, ← hv.pow, ← hv.pow]
-          exact add_le_add_left (hv.mono hl) _),
-    upper
-  ⟩
+        have unit := price_pow_mem (P := upper) (x := u) (p := c) hc k
+        apply hqp.not_ge
+        apply le_of_amortized (k * c)
+        intro n _
+        have left := price_pow_mem (P := lower) (x := x) (p := p) hx n
+        have right := price_pow_mem (P := upper) (x := y) (p := q) hy n
+        exact h left (hC.mul_upper right unit) (hk n))
+  have sub : lower ≤ upper := fun _ hx => hC.upper hx
+  obtain ⟨v, hv, he, hb⟩ := hs.realize (fun x => (hu x).imp fun _ => hRS _ _)
+    (U := upper) (c := c) hc sub (by
+      intro x y hx hy hxy
+      exact le_of_not_gt fun hlt => hall _ _ ⟨_, _, hx, hy, hlt⟩ hxy)
+  exact ⟨v, hv.weaken hRS, he, hb⟩
 
 /-! ### Special cases of extension -/
 

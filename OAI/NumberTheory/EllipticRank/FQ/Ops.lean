@@ -25,16 +25,10 @@ variable (z : Input) {I : NSA.Obj.{0}}
   ★[W := z.skeleton w, g := z.g](
     want _ (LinearMap.proj (R := g.𝕜) (φ := fun j => (W j).Sig) i))
 
-@[internal] def single (w : I → z.Reg) (i : I) : z.Map (w i) (z.many w) :=
-  ★[W := z.skeleton w, g := z.g](want _ (LinearMap.single g.𝕜 (fun j => (W j).Sig) i))
-
 @[internal] def tuple {a : z.Reg} {w : I → z.Reg} (f : ∀ i, z.Map a (w i)) :
     z.Map a (z.many w) :=
   ★[W := z.skeleton w, a := a.val, F := opack fun i => ibox (f i)](
     want _ (LinearMap.pi (fun i => want (a.Hom (W i)) (F i).val)))
-
-@[internal] def diag (I : NSA.Obj.{0}) (a : z.Reg) : z.Map a (z.many fun _ : I => a) :=
-  ★[a := a.val](want _ (LinearMap.pi (fun _ : I => (LinearMap.id : a.Hom a))))
 
 @[internal] def subtotal (a : z.Reg) (p : IPred I) :
     z.Map (z.many fun _ : I => a) a :=
@@ -42,9 +36,7 @@ variable (z : Input) {I : NSA.Obj.{0}}
     LinearMap.proj (R := g.𝕜) (φ := fun _ : I => a.Sig) i else 0))
 
 @[legal] theorem legal_eval : Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => @eval z I) := by legal
-@[legal] theorem legal_single : Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => @single z I) := by legal
 @[legal] theorem legal_tuple : Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => @tuple z I) := by legal
-@[legal] theorem legal_diag : Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => z.diag I) := by legal
 @[legal] theorem legal_subtotal : Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => @subtotal z I) := by legal
 
 abbrev knobs : HX.Knobs where
@@ -60,13 +52,7 @@ abbrev knobs : HX.Knobs where
     (★(LinearMap.fst _ _ _) : z.Map ⟨z.pairShape A.val B.val, (z.pair A B).property⟩ A)
   sndCore A B :=
     (★(LinearMap.snd _ _ _) : z.Map ⟨z.pairShape A.val B.val, (z.pair A B).property⟩ B)
-  inlCore A B :=
-    (★(LinearMap.inl _ _ _) : z.Map A ⟨z.pairShape A.val B.val, (z.pair A B).property⟩)
-  inrCore A B :=
-    (★(LinearMap.inr _ _ _) : z.Map B ⟨z.pairShape A.val B.val, (z.pair A B).property⟩)
   piCore := z.many
   tupleCore := z.tuple
   evalCore := z.eval
-  diagCore := z.diag
-  singleCore := z.single
   subtotalCore := z.subtotal

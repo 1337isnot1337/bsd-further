@@ -1,18 +1,26 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Triangle
+public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Conversion
 
 /-!
 # Adding branches by a signal
 
 Signal between center and transverse site has a soft cost.
-Used to add unit columns cheaply at low scores, and to bound
-the loss in passing to untagged concatenations.
+Used to add unit columns cheaply at low scores, and to separate
+the common columns in a volume comparison.
 -/
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.BSD.RADCOM.QBox
+variable {A E : Type} {x : QBox A E}
+
+lemma Has.like {u v s} (h : x.Has u s) (e : ∀ a i, v a i = u a i) : x.Has v s := by
+  rw [funext (fun a => funext (e a))]; exact h
+
+end OAI.NumberTheory.BSD.RADCOM.QBox
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sep.Fare
 open OAI.NumberTheory.HeckeWeil T
@@ -36,20 +44,18 @@ lemma cloud_dist (x y : Plane) : dist (cloud 1 x) (cloud 1 y) = dist x y := by
 variable (f : Fare)
 
 lemma score_diagonal {X : Type} [Finite X] {V : View Site X} (hV : V.Separates)
-    {s} (hs : V.Score s) {T : X → ℚ} (x : I → X) (a b : Site)
+    {s} {T : X → ℚ} (x : I → X) (a b : Site)
     (rel : ∀ v i j, V.rel v (x i) (x j) ↔ (v = a ∨ v = b → i = j))
     (cov : ∀ l, T l ≠ 0 → l ∈ Set.range x)
     (col : ∀ i, T (x i) = 1) :
     f.price.score V s T = soft (dist a b) (fun i => ↑(s (x i))) := by
   let W := View.copies {a,b} (id : I → I)
   have hw : W.Separates := fun _ _ h => h a (by simp)
-  have ht : W.Score (s ∘ x) := .site a fun _ _ h => congrArg (s ∘ x) (h (by simp))
-  rw [Price.score_congr f.price hV hw hs ht (U := fun _ => 1) x id
+  rw [f.price.sc_match_sep hV hw (U := fun _ => 1) (t := s ∘ x) x id
     (by simp [rel, W, View.rel_copies]) cov (fun _ _ => ⟨_,rfl⟩) (fun _ => rfl) col]
   unfold W
-  rw [Price.score_ghz _ (by simp)]
+  rw [Price.ghz_score _ (by simp)]
   simp [width_pair]
-  congr! 1
 
 variable [Nonempty I]
 
@@ -64,13 +70,14 @@ private lemma full_signal (s : I → ℝ) : (signal s).Full := by
 
 private lemma w_signal (s : I → ℝ) :
     f.w (signal s) = f.h * log (∑ i, exp (s i / f.h)) := by
-  rw [w_def, Law.vol_subsingleton _ _ _ ()]
+  unfold w
+  rw [Price.vol_subsingleton _ _ _ ()]
   let g := (signal s).plant f.z
   let V := g.view.map (cloud 1)
   have hv : V.Separates := fun _ _ h => g.sep (fun p => h _ p rfl)
   change f.price.scoreReal V g.s (g.T ()) = _
   unfold Price.scoreReal
-  rw [f.score_diagonal hv (g.hs.map _) (fun i : I => (i,i)) (cloud 1 0) (cloud 1 f.z)]
+  rw [f.score_diagonal hv (fun i : I => (i,i)) (cloud 1 0) (cloud 1 f.z)]
   · rw [cloud_dist, dist_zero_left, soft_real (norm_pos_iff.mpr f.nz)]
     rfl
   · intro v i j
@@ -109,21 +116,6 @@ lemma w_call (hx : x.Full) (hy : y.Full) (s : I → ℝ)
   change p i (x.col c a) j = r (w.col (c,i) a) j
   simp only [r, LinearMap.sum_apply, LinearMap.comp_apply, hc]
   simp [apply_ite, ite_apply]
-
-lemma w_tag_le (hx : x.Full) (y : QBox A E) :
-    f.w (x.tag y) ≤ f.w (x.concat y) + f.h := by
-  refine (f.w_call (hx.concat y) (hx.tag y) (fun _ : Bool => 0)
-    (fun i => if i then putR E E else putL E E) ?_).trans ?_
-  · intro z hz
-    simp only [shift_zero] at hz
-    exact concat_le ((pass_mono (le_concat_left x y) _).trans (hz false))
-      ((pass_mono (le_concat_right x y) _).trans (hz true))
-
-  · apply add_le_add le_rfl
-    conv_rhs => rw [← mul_one f.h]
-    apply mul_le_mul_of_nonneg_left _ f.pos.le
-    simp
-    exact (log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Fare
 

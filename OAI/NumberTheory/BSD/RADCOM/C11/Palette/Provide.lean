@@ -133,11 +133,10 @@ lemma boxLaws :
     rw [Chart.free_deg, z hx, z ((law hw 0).sliced_free ha).lo, sub_zero]
 
 variable
-  [FreeUl U]
   {W V : Coh} [W.Here] [V.Here]
-  {F : W.Strong V} [F.Here]
-  {L : Joint U V D} [Shifted L]
-  {Φ : CoreAction W G} [Φ.Optimal]
+  {F : W.Strong V}
+  {L : Joint U V D}
+  {Φ : CoreAction W G}
   {M : Rig F L Φ} {r : Realize G F L PProbe} {p : Realize.Pad G F L PProbe}
   (hr : r.Final w.words PProbe.translate) (hp : p.Works r M X (fun i _ _ _ => (w.chart i).Reg))
 
@@ -148,9 +147,6 @@ local notation "pD" m:arg n:arg => p.pairColumn r X (dual (I := I) m n)
 local notation "pP" m:arg n:arg => p.pairInk r X (dual (I := I) m n)
 
 include hw hr hp
-
-section
-omit [F.Here] [Shifted L] [Φ.Optimal]
 
 lemma showU (m : Dial G ι) : Display Q (uc (m.val U)) (uD m) ∧
     (m.IsH → Packed Q (uc (m.val U)) (uD m) (uP m)) :=
@@ -178,9 +174,7 @@ lemma packPairs (m n : Dial G ι) :
     show dual (I := I) m n ∘ Sum.inr = unary n from rfl] at this
   exact this
 
-end
-
-lemma ready (q : ℍˣ) :
+lemma ready [FreeUl U] [Φ.Optimal] (q : ℍˣ) :
     ∃ c, ∀ A : (US).Free, (w.frameShell I).Ok A →
       M.Ready c (extendPack US Q (uP .blank) A)
         (fun z => extendObj US Q (uD (.V q z)) A) := by
@@ -190,9 +184,6 @@ lemma ready (q : ℍˣ) :
   have hb := showU (I := I) hw hr hp .blank
   exact h.slice ((hb.2 trivial).sliceOk (law hw _) hb.1 ha)
     ((showU hw hr hp _).1.sliceOk (law hw _) ha)
-
-section
-omit [F.Here] [Shifted L] [Φ.Optimal]
 
 lemma prefixed [OutDescent F L] {A : (US).Free} (ha : (w.frameShell I).Ok A) :
     _root_.Dense {t | PrefixAt ((w.unaryChart I 1).D A)
@@ -229,7 +220,7 @@ lemma neutral (m : Dial G ι) :
   rw [Neutral, ((hp.valid hr.valid).form _).bundle.semi_iff, hp.slope]
   exact ⟨(hr.neutral _).lower,(hr.neutral _).upper⟩
 
-end
+variable [FreeUl U] [F.Here] [Shifted L] [Φ.Optimal]
 
 /-- Construct the palette on the same free box used by the successful
 spectral summand. -/

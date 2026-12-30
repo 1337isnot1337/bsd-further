@@ -166,10 +166,9 @@ lemma raw [R.Length] [R.Ranked] {e : Rep Q R} (h : e.Valid)
 
 lemma carry_kernel {f g a b : C.Arr} (ha : a.tgt = g.src)
     (h : g ⊚ a = b ⊚ f) : a.map f.ker ≤ g.ker := by
-  apply Arr.map_le_iff.mpr
-  intro x hx
-  refine Arr.mem_ker.mpr ⟨ha ▸ a.apply_mem _, ?_⟩
-  rw [← Arr.comp_apply, h, Arr.comp_apply, (Arr.mem_ker.mp hx).2, map_zero]
+  apply Arr.map_le_iff_inf_le_comap.mpr
+  rw [← Arr.ker_comp ha, h]
+  exact inf_le_left.trans (Arr.ker_le_ker_comp b f)
 
 lemma Rep.Hom.formula {a b : Rep Q C} {m} (h : a.Hom b m)
     (ha : a.Valid) (hb : b.Valid) (u : Formula X) :
@@ -250,17 +249,32 @@ lemma trans_ext {η θ : F.Trans G} (h : ∀ x, η.app (c.ob x) = θ.app (c.ob x
   apply (G.iso_addatorT A B).mono.cancel (by simp) (by simp)
   rw [η.addator_app, ha, hb, θ.addator_app] <;> simp
 
+/-- In a generated sheet every cut below an object's full cut is the image of
+a kernel. Thus it suffices to check kernels and closure under direct images. -/
+lemma cut_induction {P : C.Ob → C.Cut → Prop} {A : C.Ob} {U} (hu : U ≤ A.full)
+    (ker : ∀ f : C.Arr, P f.src f.ker)
+    (map : ∀ (f : C.Arr) {V}, V ≤ f.src.full → P f.src V → P f.tgt (f.map V)) :
+    P A U := by
+  obtain ⟨X, rfl⟩ := g.bij.2 A
+  obtain ⟨u, rfl⟩ := g.formula hu
+  have out := g.valid.eval u.out
+  rw [Formula.val, ← out.tgt]
+  apply map
+  · rw [out.src, ← (g.valid.eval u.eqn).src]
+    exact Arr.ker_le_full _
+  · rw [out.src, ← (g.valid.eval u.eqn).src]
+    exact ker _
+
 lemma pres [F.PP] [G.PP] (η : F.Trans G) : η.Pres := by
   intro A _ U hu
-  obtain ⟨X,rfl⟩ := g.bij.2 A
-  obtain ⟨u,rfl⟩ := g.formula hu
-  have s := (g.valid.eval u.eqn).src.trans (g.valid.eval u.out).src.symm
-  rw [Formula.val, F.cut_mapT (by rw [← s]; exact Arr.ker_le_full _),
-    G.cut_mapT (by rw [← s]; exact Arr.ker_le_full _), F.cut_kerT, G.cut_kerT,
-    ← Arr.map_comp, ← η.natural_on (g.valid.eval u.out) (by simp) (by simp),
-    Arr.map_comp]
-  exact Arr.map_mono _ (carry_kernel (by simp [(g.valid.eval _).src])
-    (η.natural_on (g.valid.eval u.eqn) (by simp) (by simp)))
+  apply g.cut_induction hu
+  · intro f
+    rw [F.cut_kerT, G.cut_kerT]
+    exact carry_kernel (by simp) (η.natural' f (by simp) (by simp))
+  · intro f V hv ih
+    rw [F.cut_mapT hv, G.cut_mapT hv, ← Arr.map_comp,
+      ← η.natural' f (by simp) (by simp), Arr.map_comp]
+    exact Arr.map_mono _ ih
 
 variable [C.Length] [D.Length] [F.PP] {k : ℝ}
 

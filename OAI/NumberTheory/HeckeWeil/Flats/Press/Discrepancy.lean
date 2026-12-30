@@ -67,38 +67,39 @@ lemma center_zero : cf (center f) 0 = 0 := by
   simp [center, sum_sub_distrib]
   field_simp; simp
 
-lemma center_energy : ∑ z, center f z ^ 2 ≤ ∑ z, f z ^ 2 := by
-  let a := (∑ z, f z) / Fintype.card (Lane n l)
-  have hz := center_zero f; rw [cf_zero] at hz
-  calc
-    _ = ∑ z, (center f z ^ 2 + 2 * a * center f z) := by
-      rw [sum_add_distrib, ← mul_sum, hz, mul_zero, add_zero]
-    _ ≤ _ := sum_le_sum fun z _ => by
-      change (f z - a) ^ 2 + 2 * a * (f z - a) ≤ _
-      nlinarith only [sq_nonneg a]
+/-- Centering removes exactly the zero frequency from the dispersion formula. -/
+lemma variance_eq :
+    (Fintype.card (Lane n l) : ℝ) * m.variance f =
+      ∑ w ∈ univ.erase 0, m.total w * cf f w ^ 2 := by
+  rw [variance, dispersion_eq]
+  refine (sum_erase univ (a := 0) ?_).symm.trans ?_
+  · simp [center_zero]
+  refine sum_congr rfl fun w hw => ?_
+  have h := ch_vanish (mem_erase.mp hw).1
+  simp only [cf, center, mul_sub, sum_sub_distrib, ← sum_mul, h, zero_mul, sub_zero]
 
 /-- Short deck of mixers with low average total penalty on each nontrivial character. -/
 def deck (he : n = h + k) (l : ℕ) : Fin (rounds n k l) → Mix n h k l := (short_deck he).choose
 
-/-- Applying to centered function, averaging over deck where average penalty is controlled
-away from zero frequency. -/
+/-- Apply the deck bound at each nonzero frequency, then use Walsh energy. -/
 lemma avg_variance (he : n = h + k) :
     ∑ i, (deck he l i).variance f ≤ rounds n k l * (4 * (k + 1 : ℝ)) * ∑ z, f z ^ 2 := by
   let b : ℝ := rounds n k l * (4 * (k + 1 : ℝ))
   apply le_of_mul_le_mul_left _
     (show 0 < (Fintype.card (Lane n l) : ℝ) by exact_mod_cast Fintype.card_pos)
-  rw [mul_sum]; simp_rw [variance, dispersion_eq]; rw [sum_comm]
+  rw [mul_sum]
+  simp_rw [variance_eq]
+  rw [sum_comm]
   calc
-    _ ≤ ∑ w, b * cf (center f) w ^ 2 := by
-      refine sum_le_sum fun w _ => ?_
+    _ ≤ ∑ w ∈ univ.erase 0, b * cf f w ^ 2 := by
+      refine sum_le_sum fun w hw => ?_
       rw [← sum_mul]
-      by_cases hw : w = 0
-      · simp [hw, center_zero]
-      · exact mul_le_mul_of_nonneg_right ((short_deck he).choose_spec w hw) (sq_nonneg _)
-    _ ≤ _ := by
-      rw [← mul_sum, energy, mul_left_comm]
-      gcongr ?_ * (?_ * ?_)
-      exact center_energy f
+      exact mul_le_mul_of_nonneg_right ((short_deck he).choose_spec w (mem_erase.mp hw).1)
+        (sq_nonneg _)
+    _ ≤ ∑ w, b * cf f w ^ 2 := by
+      unfold b
+      exact sum_le_sum_of_subset_of_nonneg (erase_subset ..) (fun _ _ _ => by positivity)
+    _ = _ := by rw [← mul_sum, energy, mul_left_comm]
 
 theorem best_variance
     {A : Type} [Fintype A]

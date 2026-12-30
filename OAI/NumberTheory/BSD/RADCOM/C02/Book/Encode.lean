@@ -1,8 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Enc
-import OAI.NumberTheory.BSD.RADCOM.C02.Book.Reading
-import OAI.NumberTheory.BSD.RADCOM.C02.Book.Arrow
+public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Reading
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Geometry
 import OAI.NumberTheory.ShaFiniteness.Flags.CutAdd
@@ -41,7 +39,7 @@ lemma cut_compl {X : Type*} [Flags X] {x y : X} (h : cadd x y = 0) (t : ℝ) :
 
 variable {W : Coh} [W.Metric]
 
-lemma free_compl [BackAPI] {A : W.C.Ob} {x y : W.G.Back.NFlag}
+lemma free_compl {A : W.C.Ob} {x y : W.G.Back.NFlag}
     (hx : x.host = W.H A) (hy : W.FreeF A y) (h : x + y = (W.H A).anchor 0) :
     ∃ Y : ℝ → W.G.Back.Cut, Monotone Y ∧ ∀ t, W.Free A (Y t) ∧
       Disjoint (x.cut t) (Y t) ∧ x.cut t ⊔ Y t = (W.H A).full := by
@@ -60,19 +58,17 @@ lemma free_compl [BackAPI] {A : W.C.Ob} {x y : W.G.Back.NFlag}
 
 variable {B : W.Book} {α β : Type} (e : B.Enc α)
 
-variable [BackAPI] [StrikeAPI]
-
-lemma mean_read' {r : α → β} (hr : Uniform r) : (e.read r).mean = 0 := by
-  have l := e.law_read' hr
+public lemma mean_read {r : α → β} (hr : Uniform r) : (e.read r).mean = 0 := by
+  have l := e.law_read hr
   rw [NFlag.law] at l
-  have m := @displ_mean _ inferInstance inferInstance 0 (e.read r).val
+  have m := displ_mean 0 (e.read r).val
   rw [l, integral_id_gaussianReal, len_zero, sub_zero] at m
   exact m.symm
 
-lemma size_read' {r : α → β} (hr : Uniform r) :
+public lemma size_read {r : α → β} (hr : Uniform r) :
     (e.read r).size = √(Real.log (Nat.card β)) := by
   let v := (Real.log (Nat.card β)).toNNReal
-  have l : displ 0 (e.read r).val = gaussianReal 0 v := e.law_read' hr
+  have l : displ 0 (e.read r).val = gaussianReal 0 v := e.law_read hr
   have z := variance_of_integral_eq_zero (X := id) (μ := gaussianReal 0 v)
     aemeasurable_id integral_id_gaussianReal
   rw [variance_id_gaussianReal] at z
@@ -82,7 +78,7 @@ lemma size_read' {r : α → β} (hr : Uniform r) :
   rw [NFlag.size, ← Real.sqrt_sq (size_nonneg _), m, Real.sqrt, Real.sqrt,
     Real.toNNReal_coe]
 
-lemma read_subsingleton' [Subsingleton β] (r : α → β) :
+public lemma read_subsingleton [Subsingleton β] (r : α → β) :
     e.read r = (W.H e.box).anchor 0 := by
   have : Nonempty β := e.nonempty.map r
   have hr : Uniform r := by
@@ -91,12 +87,11 @@ lemma read_subsingleton' [Subsingleton β] (r : α → β) :
     exact Nat.card_congr ⟨Subtype.val, fun a => ⟨a, Subsingleton.elim _ _⟩,
       fun _ => rfl, fun _ => rfl⟩
   have h : (e.read r).size = 0 := by
-    rw [size_read' e hr, Nat.card_unique, Nat.cast_one, Real.log_one, Real.sqrt_zero]
-  have host := host_read' e r
+    rw [size_read e hr, Nat.card_unique, Nat.cast_one, Real.log_one, Real.sqrt_zero]
+  have host := host_read e r
   flag_at (W.H e.box) at h ⊢
   rw [anchor_zero]; exact size_eq_zero.mp h
 
-omit [BackAPI] [StrikeAPI] in
 lemma fourth {x p l : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (hl : 0 ≤ l)
     (h : x ^ 2 ≤ 64 * (2 * √p + p * l)) :
     x ≤ 1000 * (l + 1) * √(√p) := by
@@ -109,14 +104,14 @@ lemma fourth {x p l : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (hl : 0 ≤ l)
     _ ≤ _ := mul_le_mul_of_nonneg_right
       (by linarith only [hl, sq_nonneg l]) (Real.sqrt_nonneg _)
 
-lemma rare {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
+public lemma d₂_le {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
     (e.read r).d₂ (e.read s) ≤
       1000 * (Real.log (Nat.card β) + 1) * √(√(prob (fun a => r a ≠ s a))) := by
   have := e.finite; have := e.nonempty; have := hr.finite; have := hr.nonempty
   have := NeZero.of_pos (Nat.card_pos (α := β))
   let := (Finite.equivFin β).addCommGroup
   let d (a) := r a - s a
-  have pair := pow_le_pow_left₀ (NFlag.d₂_nonneg ..) (d₂_le_info' e hr hs) 2
+  have pair := pow_le_pow_left₀ (NFlag.d₂_nonneg ..) (d₂_le_info e hr hs) 2
   rw [mul_pow, Real.sq_sqrt (info_nonneg _), show (8 : ℝ) ^ 2 = 64 by norm_num] at pair
   rw [show (fun a => r a ≠ s a) = (fun a => d a ≠ 0) by simp only [d, ne_eq, sub_eq_zero]]
   have hl : 0 ≤ Real.log (Nat.card β) := Real.log_nonneg (by exact_mod_cast Nat.card_pos (α := β))
@@ -125,37 +120,17 @@ lemma rare {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
 
 lemma laws [W.Strict] [W.TensorCompat] : Laws B where
   register e := register' e
-  rank e := rank' e
-  arrow_on e f := arrow_on' e f
-  arrow_iso e f := arrow_iso' e f
-  arrow_refl e := arrow_refl' e
-  arrow_trans e f := arrow_trans' e f
-  arrow_symm e f := arrow_symm' e f
-  arrow_prod e f := arrow_prod' e f
-  arrow_prodComm e f := arrow_prodComm' e f
-  arrow_prodAssoc e f := arrow_prodAssoc' e f
-  act_read e f := act_read' e f
-  host_read e := host_read' e
-  read_map e := read_map' e
-  read_joint e := read_joint' e
-  read_subsingleton e := read_subsingleton' e
   read_fst e f := read_fst' e f
   read_snd e f := read_snd' e f
   read_prod e f := read_prod' e f
   freeF_read e := freeF_read' e
-  law_read e := law_read' e
-  mean_read e := mean_read' e
-  size_read e := size_read' e
-  displ_read e := displ_read' e
-  d₂_le_info e _ _ _ hr := d₂_le_info' e hr
   compl_read e _ hr := by
     obtain ⟨_,hy,h⟩ := opp_read' e hr
-    exact free_compl (host_read' ..) hy h
-  d₂_le e _ _ hr hs := rare e hr hs
+    exact free_compl (host_read ..) hy h
 
 end Enc
 
-public theorem encAPI [BackAPI] [StrikeAPI] : EncAPI where
+public theorem encAPI : EncAPI where
   laws _ := Enc.laws
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Book

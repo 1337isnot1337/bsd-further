@@ -2,18 +2,19 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Canon.Full
+public import OAI.NumberTheory.HeckeWeil.AR.ExtendedProof
+import OAI.NumberTheory.HeckeWeil.AR.Rayed
 import OAI.NumberTheory.HeckeWeil.AR.WBT
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Cone on the finite-distance component
 
-Scaling the score parameter gives homotheties, by scaling of calls.
-To see radiality, cut inequalities and length equality suffice: if two flags
-both dominate U at (respective) levels a,b, the shifted meet dominates U
-at level 0, hence by monotonicity of chords so does the chord of the two
-shifted flags. In particular for a chord out of zero with parameter t>0,
-the chord point dominates the t-rescaling, but lengths agree.
+Scaling the score parameter scales both the strike and the call value,
+so the squared distance scales quadratically. For a chord out of zero,
+shift the cuts to level zero and use monotonicity of chords to bound
+the rescaled flag by the chord point. Their lengths agree, giving equality.
+Thus the rescalings of any fixed flag form a constant-speed ray.
 -/
 
 @[expose] public section
@@ -75,44 +76,29 @@ theorem eCall_scale (hs : 0 < s) (x y : First L) (a : ℝ)
     rw [sub_div, mul_div_cancel_left₀ _ hs.ne']
   rw [eCall, h, eGap_scale, eCall]
 
-variable [ExtendedAPI.{u}]
-
-private theorem eD_scale_le (hs : 0 < s) (x y : First L)
-    : eD (scale hs x) (scale hs y) ≤ ENNReal.ofReal s * eD x y :=
-  eD_le_of_calls hs (fun _ _ => (eCall_scale ..).le) (fun _ _ => (eCall_scale ..).le)
-
 theorem eD_scale (hs : 0 < s) (x y : First L)
     : eD (scale hs x) (scale hs y) = ENNReal.ofReal s * eD x y := by
-  apply le_antisymm (eD_scale_le ..)
-  have h := eD_scale_le (inv_pos.mpr hs) (scale hs x) (scale hs y)
-  have e (x : First L) : scale (inv_pos.mpr hs) (scale hs x) = x := by
-    ext t
-    change x (t / s⁻¹ / s) = x t
-    rw [div_inv_eq_mul, mul_div_cancel_right₀ _ hs.ne']
-  rw [e, e] at h
-  refine (mul_le_mul_right h (ENNReal.ofReal s)).trans ?_
-  rw [← mul_assoc, ← ENNReal.ofReal_mul hs.le, mul_inv_cancel₀ hs.ne', ENNReal.ofReal_one, one_mul]
+  -- Rescale the integration variable and the call values, one factor each.
+  apply (ENNReal.pow_right_strictMono (by decide : 2 ≠ 0)).injective
+  dsimp only
+  rw [Raw.sq_scaled _ _ hs, mul_pow, Raw.sq_density, sq, mul_assoc,
+    ← lintegral_const_mul _ (Raw.measurable_density ..)]
+  congr 1
+  refine lintegral_congr fun t => ?_
+  rw [Raw.density, Raw.density, eCall_scale, eCall_scale, ← mul_add, mul_left_comm]
 
 end First
 
 abbrev Space (L : Type u) [RankLat L] := Part (0 : First L)
 
-variable [ExtendedAPI.{u}]
-
 namespace Space
 
-private theorem trace_sub {x y : Space L} (h : x ≤ y)
-    : len y - len x = y.val.trace - x.val.trace := by
-  rw [← First.eGap_toReal (Part.le_iff_val.mp h), Part.eGap_val,
-    ENNReal.toReal_ofReal (gap_nonneg ..), gap_of_ge h]
-
 theorem len_trace (x : Space L) : len x = x.val.trace := by
-  have h := trace_sub (inf_le_left (a := x) (b := 0))
-  have k := trace_sub (inf_le_right (a := x) (b := 0))
-  -- cancel against common lower bound
-  conv_lhs at k => lhs; rw [len_zero]
-  conv_rhs at k => lhs; rw [Part.val_zero, First.trace_zero]
-  linarith
+  -- Component length is the difference of the two gaps to zero.
+  change (eGap x.val 0).toReal - (eGap 0 x.val).toReal = _
+  rw [← eGap_inf, ← eGap_inf (0 : First L), inf_comm (0 : First L),
+    First.eGap_toReal inf_le_left, First.eGap_toReal inf_le_right, First.trace_zero]
+  ring
 
 variable {s t : ℝ}
 
@@ -144,33 +130,23 @@ theorem dist_posScale (hs : 0 < s) (x y : Space L)
   change (eD (First.scale hs x.val) (First.scale hs y.val)).toReal = _
   rw [First.eD_scale, ENNReal.toReal_mul, ENNReal.toReal_ofReal hs.le, Part.eD_val, ← dist_edist]
 
-theorem size_posScale (hs : 0 < s) (x : Space L) : size (posScale hs x) = s * size x := by
-  simpa only [size, posScale_zero] using dist_posScale hs x 0
-
 open scoped unitInterval
-
-private theorem chord_cut_le (x y : Space L) (a b : ℝ) (r : I)
-    : x.val a ⊓ y.val b ≤ (chord x y r).val ((1 - r.val) * a + r.val * b) := by
-  have h :=
-    chord_mono (inf_le_left (a := shift x (-a)) (b := shift y (-b)))
-      (inf_le_right (a := shift x (-a)) (b := shift y (-b))) r
-  rw [chord_same, chord_shift, Part.le_iff_val, Part.val_inf, Part.val_shift, Part.val_shift,
-      Part.val_shift]
-    at h
-  have h0 := h 0
-  change x.val (0 - -a) ⊓ y.val (0 - -b) ≤ (chord x y r).val (0 - ((1 - r.val) * -a + r.val * -b))
-    at h0
-  simpa only [mul_neg, ← neg_add, sub_neg_eq_add, zero_add] using h0
 
 theorem posScale_chord (r : I) (hr : 0 < (r : ℝ)) (x : Space L) : posScale hr x = chord 0 x r := by
   apply eq_of_len_eq
   · rw [Part.le_iff_val]
     intro t
-    have h := chord_cut_le 0 x 0 (t / r) r
-    rw [Part.val_zero, First.zero_apply, ite_eq_left le_rfl, top_inf_eq, mul_zero, zero_add,
-        mul_div_cancel₀ _ hr.ne']
-      at h
-    exact h
+    -- Shift the two cuts being compared to level zero.
+    let y := shift x (-(t / r.val))
+    have e : chord 0 y r = shift (chord 0 x r) (-t) := by
+      simpa [y, mul_div_cancel₀ _ hr.ne'] using chord_shift 0 x 0 (-(t / r.val)) r
+    have h : chord (0 ⊓ y) (0 ⊓ y) r ≤ chord 0 y r :=
+      chord_mono inf_le_left inf_le_right r
+    rw [chord_same, e, Part.le_iff_val] at h
+    have h0 : (0 : First L) 0 ⊓ x.val (0 - -(t / r.val)) ≤
+        (chord 0 x r).val (0 - -t) := h 0
+    simp [First.zero_apply] at h0
+    exact h0
   · rw [len_chord, len_zero, mul_zero, zero_add, len_trace, len_trace]
     exact First.trace_scale hr _
 
@@ -184,24 +160,16 @@ theorem expand_mul (hs : 0 ≤ s) (ht : 0 ≤ t) (x : Space L)
   · simp [expand, hs, posScale_zero]
   simp [expand, hs, ht, mul_pos hs ht, posScale_mul]
 
-theorem dist_expand_of_le (hs : 0 ≤ s) (hst : s ≤ t) (x : Space L)
-    : dist (expand s x) (expand t x) = |s - t| * size x := by
-  rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hst)]
-  rcases hst.eq_or_lt with rfl | hst
-  · simp
-  have ht := hs.trans_lt hst
+private theorem expand_isRay (x : Space L) : IsRay (fun t => expand t x) := by
+  refine isRay_of_radial fun t ht s hs hst => ?_
+  have h0 : expand 0 x = 0 := by simp [expand]
+  rw [h0]
   rcases hs.eq_or_lt with rfl | hs
-  · rw [dist_comm]
-    simpa [expand, ht, size] using size_posScale ht x
-  let r : I := ⟨s / t, (div_pos hs ht).le, (div_le_one ht).mpr hst.le⟩
-  have hr : 0 < (r : ℝ) := div_pos hs ht
-  have e : (r : ℝ) * t = s := div_mul_cancel₀ s ht.ne'
-  rw [← e, expand_mul hr.le ht.le]
-  simp only [expand, hr, ht, dite_true]
-  rw [posScale_chord, dist_chord_right, dist_comm 0]
-  change _ * size (posScale ht x) = _
-  rw [size_posScale]
-  ring
+  · rw [fraction_nonpos le_rfl ht.le, chord_zero, h0]
+  have hr : 0 < (fraction s t : ℝ) := (fraction_eq hs.le hst).symm ▸ div_pos hs ht
+  have e : expand (fraction s t) (expand t x) = chord 0 (expand t x) (fraction s t) :=
+    (dite_eq_left hr).trans (posScale_chord _ hr _)
+  rw [← e, ← expand_mul hr.le ht.le, fraction_mul hs.le hst]
 
 instance : BTCone (Space L) where
   toBT := inferInstance
@@ -214,10 +182,7 @@ instance : BTCone (Space L) where
     · simp [expand]
     · simp [expand, ht, dist_posScale]
   dist_dil_self {t s} ht hs x := by
-    rcases le_total t s with h | h
-    · exact dist_expand_of_le ht h x
-    rw [dist_comm, abs_sub_comm]
-    exact dist_expand_of_le hs h x
+    simpa [expand, posScale_one, dist_origin_left] using expand_isRay x ht hs
   dil_mono t := by
     intro x y h
     by_cases ht : 0 < t

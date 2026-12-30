@@ -16,25 +16,15 @@ variable {p : Nat.Primes}
 
 private lemma D_int (p : Nat.Primes) (x : ℤ) :
     ∃ y : ℤ, D (x : Ainf p) = y ∧ p.val * y = x - x ^ p.val := by
-
-  have e : (p.val:ℤ) ∣ x - x ^ p.val := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    push_cast
-    exact sub_eq_zero.mpr (map_intCast (frobenius (ZMod p.val) p.val) x).symm
-  obtain ⟨y,hy⟩ := e
+  obtain ⟨y, hy⟩ := Int.modEq_iff_dvd.mp (Int.ModEq.pow_prime_eq_self p.prop x)
   refine ⟨y,regular.left ?_,hy.symm⟩
   beta_reduce
   rw [D_spec,map_intCast]
   simpa using congrArg (Int.cast : ℤ → Ainf p) hy
 
 lemma unit_int {x : ℤ} (hx : ¬(p.val:ℤ) ∣ x) : IsUnit (x : Ainf p) := by
-  have h : Prime (p.val:ℤ) := Nat.prime_iff_prime_int.mp p.prop
-  obtain ⟨a,b,e⟩ := h.coprime_iff_not_dvd.mpr hx
-  have e' : (b:Ainf p) * x = 1 + -(a * (p.val:Ainf p)) := by
-    rw [← sub_eq_add_neg,eq_sub_iff_add_eq']
-    simpa using congrArg (Int.cast : ℤ → Ainf p) e
-  exact isUnit_of_mul_isUnit_right (show IsUnit ((b:Ainf p) * x) by
-    rw [e']; exact unit_one_add (by simp))
+  rw [unit_ghost _ 0, map_intCast, cp_norm_int_unit]
+  exact hx
 
 /-- Separation of residues by δ iterates. -/
 lemma digit_separate {x y : ℤ} {k : ℕ} (h : ¬x ≡ y [ZMOD (p.val:ℤ)^k]) :
@@ -48,24 +38,18 @@ lemma digit_separate {x y : ℤ} {k : ℕ} (h : ¬x ≡ y [ZMOD (p.val:ℤ)^k]) 
     have h0 : (p.val:ℤ) ∣ x-y := by
       by_contra g
       exact h 0 (by omega) (by simpa using unit_int g)
-    rcases k with _|n
-    · simpa using h0
-    have hp : (p.val:ℤ)^(n+1) ∣ x-y := ih (fun i hi => h i (by omega))
-    have he : (p.val:ℤ)^(n+1+1) ∣ x^p.val-y^p.val := by
-      nth_rw 1 [← sub_add_cancel x y]
-      apply p.prop.dvd_add_pow_sub_pow_of_dvd
-      · exact (pow_dvd_pow _ (show n+1+1 ≤ (n+1)*p.val by nlinarith [p.prop.two_le])).trans
-          (by rw [pow_mul]; exact pow_dvd_pow_of_dvd hp _)
-      · rw [pow_succ']; exact mul_dvd_mul_left _ hp
+    have hp : (p.val : ℤ) ^ k ∣ x - y := ih (fun i hi => h i (by omega))
+    have he := dvd_pow_sub_pow_succ (p := p) h0 hp
     obtain ⟨a,ha,hx⟩ := D_int p x
     obtain ⟨b,hb,hy⟩ := D_int p y
 
-    have hx' : (p.val:ℤ)^(n+1) ∣ a-b := ih (by
+    have hx' : (p.val : ℤ) ^ k ∣ a - b := ih (by
       intro i hi
       rw [← ha,← hb]
       exact h (i+1) (by omega))
     rw [show x-y = (x^p.val-y^p.val) + p.val*(a-b) by linarith]
-    exact dvd_add he (by rw [pow_succ']; exact mul_dvd_mul_left _ hx')
+    rw [pow_succ'] at he ⊢
+    exact dvd_add he (mul_dvd_mul_left _ hx')
 
 end W
 
@@ -88,30 +72,39 @@ lemma Model.Symbol.wval_iter {M : Model S (Cp p)} (x : M.Symbol α) (f) (i : ℕ
   | zero => rfl
   | succ i ih => simp only [Function.iterate_succ_apply',wval_D,ih]
 
+/-- Every digit of a residue-class function lies in a filtered subring
+containing the constants and the first k digits of the integer input. -/
+lemma Model.Symbol.filtered_digit {M : Model S (Cp p)} [Finite α] (σ : M.Symbol α)
+    {G : ℝ → W p M.A → Prop} (hg : Filtered G)
+    (hc : ∀ r : Ainf p, G 0 (algebraMap (Ainf p) _ r)) {k : ℕ} (x : α → ℤ)
+    (hx : ∀ l < k, G 0 (D^[l] (σ.wval (fun a => x a))))
+    (f : α → Ainf p) (hf : ∀ i j, x i ≡ x j [ZMOD (p.val:ℤ)^k] → f i = f j) (m : ℕ) :
+    G 0 (D^[m] (σ.wval f)) := by
+  let B : Subring (W p M.A) :=
+    { carrier := {y | G 0 y}
+      zero_mem' := hg.zero _
+      one_mem' := by simpa using hg.int 1
+      add_mem' := hg.add
+      neg_mem' := hg.neg
+      mul_mem' := fun ha hb => by simpa using hg.mul (h := 0) (g := 0) ha hb }
+  rw [← σ.wval_iter]
+  change (fun i => D^[m] (f i)) ∈ B.comap σ.wval.toRingHom
+  refine interpolate (B.comap σ.wval.toRingHom) ?_ _ ?_
+  · intro r
+    change G 0 (σ.wval (algebraMap _ _ r))
+    rw [AlgHom.commutes]
+    exact hc r
+  · intro i j h
+    obtain ⟨l,hl,u⟩ := digit_separate
+      (show ¬ x i ≡ x j [ZMOD (p.val:ℤ)^k] from fun e => h (congrArg _ (hf i j e)))
+    refine ⟨fun a => D^[l] (x a : Ainf p), ?_, u⟩
+    change G 0 (σ.wval _)
+    rw [σ.wval_iter]
+    exact hx l hl
+
 namespace World
 
 variable {w : World S p α} {F : Frame S} {d : ℝ} {k : ℕ}
-
-private lemma slope_const (r : Ainf p) :
-    w.M.Slope F k d 0 (w.x.wval (fun _ => r)) := by
-  change w.M.Slope _ _ _ _ (w.x.wval (algebraMap _ _ r))
-  rw [AlgHom.commutes,w.M.algebraMap_apply]
-  exact Model.slope_scalar r
-
-private def slopeRing (w : World S p α) (F : Frame S) (k : ℕ) (d : ℝ) : Subring (α → Ainf p) where
-  carrier := {f | w.M.Slope F k d 0 (w.x.wval f)}
-  zero_mem' := slope_const 0
-  one_mem' := slope_const 1
-  add_mem' := by
-    simp only [Set.mem_ofPred_eq, map_add]
-    exact fun hf hg => Model.Slope.add hf hg
-  neg_mem' := by
-    simp only [Set.mem_ofPred_eq, map_neg]
-    exact fun hf => (w.M.slope_filtered ..).neg hf
-  mul_mem' := by
-    simp only [Set.mem_ofPred_eq, map_mul]
-    intro f g hf hg
-    simpa using hf.mul hg
 
 /-- Integer digits slope readout on finite alphabets. -/
 lemma finite_digit [Finite α] (hw : w.Forward) (x : α → ℤ)
@@ -120,15 +113,11 @@ lemma finite_digit [Finite α] (hw : w.Forward) (x : α → ℤ)
     w.M.Slope F n d 0 (w.x.wval f) := by
   rw [Model.slope_iff (hw.wval F f)]
   intro m _
-  rw [← w.x.wval_iter]
-  apply interpolate (w.slopeRing F 1 d) (fun _ => slope_const _)
-  intro i j h
-  obtain ⟨l,hl,u⟩ := digit_separate
-    (show ¬x i ≡ x j [ZMOD (p.val:ℤ)^k] from fun e => h (congrArg _ (hf i j e)))
-  refine ⟨fun a => D^[l] (x a:Ainf p), ?_, u⟩
-  change w.M.Slope ..
-  rw [w.x.wval_iter]
-  exact (Model.slope_iff hx.forward).mp hx l hl
+  refine w.x.filtered_digit (w.M.slope_filtered F 1 d) ?_ x
+    ((Model.slope_iff hx.forward).mp hx) f hf m
+  intro r
+  rw [w.M.algebraMap_apply]
+  exact Model.slope_scalar r
 
 lemma Forward.mapped_digit {β : Type} (hw : w.Forward) (f : α → β) :
     (w.map f).Forward := by

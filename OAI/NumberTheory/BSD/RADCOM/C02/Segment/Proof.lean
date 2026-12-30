@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Mesh
-import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Diagonal
+import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Literal
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Clipper
 
 noncomputable section
@@ -80,118 +80,94 @@ namespace Segment
 variable {q : Request} (s : Segment H q) (G : Gauge q.p)
 local notation "dQ" => fins q.D
 
-abbrev blocks (_s : Segment H q) (G : Gauge q.p) := Slots.of (Bool × G.Nodes)
-abbrev ids (_s : Segment H q) (G : Gauge q.p) := Slots.of (Option (G.Nodes × G.Nodes))
+abbrev blocks (_s : Segment H q) (G : Gauge q.p) := paired G.Nodes
+abbrev ids (_s : Segment H q) (G : Gauge q.p) := Slots.of (Option G.Nodes)
 abbrev inner := (s.blocks G).prod ((dQ).prod s.i)
 
+/-- Store the meet in each auxiliary block. Every shear used below fixes
+the resulting stack because its source lies below the primary block. -/
 def base : s.blocks G → H.Pt ((dQ).prod s.i)
   | (true, _) => s.a
-  | (false, j) => shift s.b (- G.u j)
-
-def liftBase (t : ℝ) (c : s.blocks G) := shift (s.base G c) (t * if c.1 then 0 else 40)
-
-def target (t : ℝ) (c : s.blocks G) :=
-  if c.1 then s.interpolant G t else shift (s.liftBase G t c) (t * (-20))
+  | (false, j) => s.a ⊓ shift s.b (- G.u j)
 
 lemma base_capped (c) : Capped (s.base G c) := by
   rcases c with ⟨_ | _, j⟩
-  · exact s.capB.shift _
+  · exact s.capA.inf (s.capB.shift _)
   · exact s.capA
 
-def line : (s.ids G) → ℝ → H.Pt (s.inner G)
-  | none => fun t => H.pack _ _ (s.liftBase G t)
-  | some (j, l) =>
-    diagonal (k := s.blocks G) (a := (true, j)) (b := (false, l)) (by simp) (s.base G) (G.u l + 20)
+/-- Every line uses the same speeds. -/
+def moving (t : ℝ) (c : s.blocks G) :=
+  shift (s.base G c) (t * if c.1 then -20 else G.u c.2)
 
-lemma line_literal (w) : H.Literal _ (s.line G w) := by
-  rcases w with _ | ⟨j, l⟩
-  · exact literal_stack ..
-  · exact diagonal_literal _ _ (by linarith [(G.limits l).1])
+/-- Use one bare stack and one simultaneous shear per cyclic offset.
+Every primary row receives each auxiliary row exactly once. -/
+def mixBy : s.ids G → (s.blocks G).GLQ
+  | none => LinearEquiv.refl ..
+  | some k => shear (Equiv.addRight k)
 
 abbrev y := H.pack _ _ (s.base G)
 
-lemma base_le_lift {t : ℝ} (ht : 0 ≤ t) (c) : s.base G c ≤ s.liftBase G t c :=
-  le_shift _ (mul_nonneg ht (by split <;> norm_num))
+def line (w : s.ids G) (t : ℝ) :=
+  H.act _ (s.mixBy G w) (H.pack _ _ (s.moving G t))
+
+lemma line_literal (w) : H.Literal _ (s.line G w) :=
+  (literal_stack _ _ (s.base G) (fun c => if c.1 then -20 else G.u c.2)).mix _
 
 lemma line_bounds (w) {t : ℝ} (ht : 0 ≤ t) :
-    s.y G ≤ s.line G w t ∧ s.line G w t ≤ shift (s.y G) (t*40) := by
-  rcases w with _ | ⟨j, l⟩
-  · rw [y, line, pack_shift]
-    exact ⟨H.pack_le _ _ (s.base_le_lift G ht), H.pack_le _ _ fun c =>
-      monotone_shift _ (mul_le_mul_of_nonneg_left (by split <;> norm_num) ht)⟩
-  · rw [line]
-    have hl := G.limits l
-    exact (diagonal_bounds _ _ (by linarith [hl.1]) ht).imp id (fun h =>
-      h.trans (monotone_shift _ (mul_le_mul_of_nonneg_left (by linarith [hl.2]) ht)))
-
-abbrev down (w) (t) := shift (s.line G w t) (t * (-20))
-
-def part (t : ℝ) : s.ids G → s.blocks G → H.Pt ((dQ).prod s.i)
-  | none, c => shift (s.liftBase G t c) (t * (-20))
-  | some (j, l), c =>
-    let v := shift (s.liftBase G t c) (t * (-20))
-    if c = (true, j) then v ⊔ Mesh.term s.a s.b t (G.u l) else v
-
-lemma part_eq (w) {t : ℝ} (ht : 0 ≤ t) :
-    s.down G w t ⊔ s.down G none t = H.pack _ _ (s.part G t w) := by
-  rw [down, down, ← shift_sup]
-  rcases w with _ | ⟨j, l⟩
-  · rw [sup_idem, line, pack_shift]; rfl
-  rw [line, line, diagonal_join _ _ _ _ _ (s.base_le_lift G ht), pack_shift]
-  · congr 1
-    funext c
-    rw [part]
-    dsimp only
+    shift (s.y G) (-20*t) ≤ s.line G w t ∧ s.line G w t ≤ shift (s.y G) (20*t) := by
+  have e : H.act _ (s.mixBy G w) (s.y G) = s.y G := by
+    cases w with
+    | none => exact H.act_refl _
+    | some k =>
+      refine eq_of_len_eq ?_ ((H.actRow _ _).len_eq _)
+      rw [← sup_eq_right, mixBy, y, shear_pack]
+      congr 1
+      funext ⟨b, j⟩
+      cases b <;> simp [joined, base]
+  rw [line, ← e, ← (H.actRow _ _).shift_eq, ← (H.actRow _ _).shift_eq,
+    y, pack_shift, pack_shift, mul_comm (-20) t, mul_comm 20 t]
+  have h (c : s.blocks G) : -20 ≤ (if c.1 then -20 else G.u c.2) ∧
+      (if c.1 then -20 else G.u c.2) ≤ 20 := by
     split
-    · subst c
-      rw [shift_sup, shift_shift, show t*(G.u l+20)+t*(-20)=t*G.u l by ring]
-      rfl
-    · rfl
-  · refine (shift_mono _ inf_le_right).trans (monotone_shift _ ?_)
-    exact mul_le_mul_of_nonneg_left (by simp; linarith [(G.limits l).2]) ht
+    · norm_num
+    · exact G.limits _
+  exact ⟨(H.actRow _ _).mono (H.pack_le _ _ fun c =>
+    monotone_shift _ (mul_le_mul_of_nonneg_left (h c).1 ht)),
+    (H.actRow _ _).mono (H.pack_le _ _ fun c =>
+    monotone_shift _ (mul_le_mul_of_nonneg_left (h c).2 ht))⟩
 
-abbrev unite (t) (c) := Finset.univ.sup' Finset.univ_nonempty (fun w => s.part G t w c)
+def target (t : ℝ) (c : s.blocks G) :=
+  if c.1 then s.interpolant G t else s.moving G t c
 
-lemma unite_eq (t) (c) : s.unite G t c = s.target G t c := by
-  rcases c with ⟨_ | _, j⟩
-  · apply le_antisymm
-    · refine Finset.sup'_le _ _ (fun w _ => ?_)
-      rcases w with _ | ⟨j', l⟩ <;> simp [part, target]
-    · exact Finset.le_sup' (fun w => s.part G t w (false, j)) (Finset.mem_univ none)
-  · change _ = s.interpolant G t
-    have low (l) : Mesh.term s.a s.b t (G.u l) ≤ s.interpolant G t :=
-      (s.interpolant_le G).mp le_rfl l
-    have hbase : shift (s.liftBase G t (true, j)) (t*(-20)) ≤ s.interpolant G t := by
-      have h := low 0
-      change Mesh.term _ _ _ (Mesh.strike _ 0) ≤ _ at h
-      rw [Mesh.first s.close.1] at h
-      simpa [liftBase, base] using h
-    apply le_antisymm
-    · refine Finset.sup'_le _ _ (fun w _ => ?_)
-      rcases w with _ | ⟨j', l⟩
-      · exact hbase
-      · rw [part]
-        dsimp only
-        split
-        · exact sup_le hbase (low l)
-        · exact hbase
-    · rw [s.interpolant_le G]
-      intro l
-      refine le_trans ?_ (Finset.le_sup' _ (Finset.mem_univ (some (j, l))))
-      rw [part]; simp
-
-lemma line_sup {t} (ht : 0 ≤ t) :
-    Finset.univ.sup' Finset.univ_nonempty (fun w => s.down G w t) =
+lemma line_sup (t) :
+    Finset.univ.sup' Finset.univ_nonempty (fun w => s.line G w t) =
       H.pack _ _ (s.target G t) := by
-  rw [← show s.unite G t = s.target G t from funext (s.unite_eq G t)]
-  unfold unite
-  rw [pack_sups]
-  simp_rw [← s.part_eq G _ ht]
-  apply le_antisymm
-  · exact Finset.sup'_le _ _ (fun w hw => le_sup_left.trans
-      (Finset.le_sup' (fun x => s.down G x t ⊔ s.down G none t) hw))
-  · have h (w) := Finset.le_sup' (fun x => s.down G x t) (Finset.mem_univ w)
-    exact Finset.sup'_le _ _ (fun w _ => sup_le (h w) (h none))
+  let F (k : G.Nodes) := joined (Equiv.addRight k) (s.moving G t)
+  have corners (k : G.Nodes) : H.pack _ _ (F k) = s.line G (some k) t ⊔ s.line G none t := by
+    rw [line, line, mixBy, mixBy, act_refl]
+    exact (shear_pack ..).symm
+  have eq : s.target G t = fun c => Finset.univ.sup' Finset.univ_nonempty (fun k => F k c) := by
+    funext ⟨b, j⟩
+    cases b
+    · simp [target, F, joined]
+    refine eq_of_forall_ge_iff fun z => ?_
+    change s.interpolant G t ≤ z ↔ _
+    rw [s.interpolant_le G, Finset.sup'_le_iff]
+    constructor
+    · intro h k _
+      exact sup_le ((Mesh.first s.close.1 t).symm.le.trans (h 0)) (h (j + k))
+    · intro h l
+      have m := (sup_le_iff.mp (h (l - j) (Finset.mem_univ _))).2
+      change s.moving G t (false, l) ≤ z
+      simpa using m
+  rw [eq, pack_sups]
+  simp_rw [corners]
+  refine eq_of_forall_ge_iff fun z => ?_
+  simp only [Finset.sup'_le_iff, Finset.mem_univ, forall_true_left, sup_le_iff]
+  refine ⟨fun h k => ⟨h _, h _⟩, fun h w => ?_⟩
+  cases w with
+  | none => exact (h 0).2
+  | some k => exact (h k).1
 
 abbrev up : H.Pt (s.inner G) → H.Pt ((dQ).prod (s.inner G)) := H.blow _ _ _ Prod.fst
 
@@ -201,7 +177,7 @@ lemma up_start : s.up G (s.y G) = H.rep dQ (s.y G) := by
   funext c
   rcases c with ⟨_ | _, j⟩
   · rfl
-  · exact s.passive.flip_rep
+  · exact s.passive
 
 lemma dp_up (k : Slots) (g : (k.prod dQ).GLQ) (t : ℝ) :
     H.dp k dQ _ g (s.up G (H.pack _ _ (s.target G t))) =
@@ -221,21 +197,18 @@ lemma dp_up (k : Slots) (g : (k.prod dQ).GLQ) (t : ℝ) :
   simp [prim, aux]
   field_simp
 
-abbrev ray (w : s.ids G) (t : ℝ) := s.up G (s.down G w t)
+abbrev ray (w : s.ids G) (t : ℝ) := s.up G (s.line G w t)
 
 lemma ray_literal (w) : H.Literal _ (s.ray G w) :=
-  (((s.line_literal G w).scalar_shift (-20)).rep dQ).perm _
+  ((s.line_literal G w).rep dQ).perm _
 
 lemma ray_bounds (w) {t : ℝ} (ht : 0 ≤ t) :
     shift (H.rep dQ (s.y G)) (-20*t) ≤ s.ray G w t ∧
       s.ray G w t ≤ shift (H.rep dQ (s.y G)) (20*t) := by
   have r : RowMap (s.up G) := H.blowRow ..
   obtain ⟨h, k⟩ := s.line_bounds G w ht
-  rw [← s.up_start G, ← r.shift_eq, ← r.shift_eq, mul_comm (-20) t]
-  refine ⟨r.mono (shift_mono _ h), r.mono ((shift_mono _ k).trans ?_)⟩
-  dsimp
-  rw [shift_shift]
-  exact monotone_shift _ (le_of_eq (by ring))
+  rw [← s.up_start G, ← r.shift_eq, ← r.shift_eq]
+  exact ⟨r.mono h, r.mono k⟩
 
 lemma ray_zero (w) : s.ray G w 0 = H.rep dQ (s.y G) := by
   have h := s.ray_bounds G w (t := 0) le_rfl
@@ -247,7 +220,7 @@ lemma separates_ray :
       (fun t => Finset.univ.sup' Finset.univ_nonempty (fun w => s.ray G w t)) := by
   intro t ht ht'
   have r : RowMap (s.up G) := H.blowRow ..
-  simp_rw [ray, ← r.sup_nonempty, s.line_sup G ht.le, s.dp_up]
+  simp_rw [ray, ← r.sup_nonempty, s.line_sup G, s.dp_up]
   exact s.interpolant_meets G ⟨t, ht.le, ht'⟩ ht
 
 def witness : H.Witness q where
@@ -263,10 +236,15 @@ def witness : H.Witness q where
 
 end Segment
 
+/-- One ray for the bare stack, plus one per node of the uniform mesh. -/
+public theorem segment_witness {H : Hall} {q : Request} (s : H.Segment q) :
+    ∃ w : H.Witness q, Fintype.card w.rays = 40000000000 + 160 * (q.p + 1) + 2 := by
+  refine ⟨s.witness (Gauge.standard q.p), ?_⟩
+  change Fintype.card (Option (Fin ((Gauge.standard q.p).n + 1))) = _
+  rw [Fintype.card_option, Fintype.card_fin]
+  rfl
+
 public theorem segment_api : SegmentAPI where
-  segment {H q B} h := by
-    obtain ⟨s⟩ := h.segment
-    obtain ⟨G⟩ := gauge_exists q.p
-    exact ⟨s.witness G⟩
+  segment h := h.elim fun s => (segment_witness s).nonempty
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Hall

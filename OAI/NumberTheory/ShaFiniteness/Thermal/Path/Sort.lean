@@ -49,16 +49,18 @@ private lemma slip_later {t : ℝ} (t0 : 0 ≤ t) :
   exact integral_mono (int_slip ..) ((int_slip ..).add (int_slip ..))
     (fun _ => v.gap_triangle ..)
 
-private lemma slip_le {t : ℝ} (t0 : 0 ≤ t) (h : ∀ z, X (z+t) ≤ Y z) :
-    slip v X Y ≤ t * (v ⊤ - v ⊥) := by
-  refine (slip_later v X Y t0).trans (add_le_of_nonpos_right ?_)
-  exact integral_nonpos fun z => (v.gap_of_le (h z)).le
+-- Shift each track once. Only the two directed gaps at separated thresholds remain.
+private lemma error_le_shifted {t : ℝ} (t0 : 0 ≤ t) :
+    error v X Y ≤ 2 * t * (v ⊤ - v ⊥) + (slip v (X.later t) Y + slip v (Y.later t) X) := by
+  rw [error_eq]
+  linear_combination slip_later v X Y t0 + slip_later v Y X t0
 
 lemma error_interleave {t : ℝ} (t0 : 0 ≤ t)
     (h : ∀ z, X (z+t) ≤ Y z) (g : ∀ z, Y (z+t) ≤ X z) :
     error v X Y ≤ 2*t * (v ⊤ - v ⊥) := by
-  rw [error_eq]
-  linear_combination slip_le v X Y t0 h + slip_le v Y X t0 g
+  refine (error_le_shifted v X Y t0).trans (add_le_of_nonpos_right ?_)
+  exact add_nonpos (integral_nonpos fun z => (v.gap_of_le (h z)).le)
+    (integral_nonpos fun z => (v.gap_of_le (g z)).le)
 
 /-- Regret sorting assumptions. -/
 structure Sorts (F : ℝ → L → ℝ) : Prop where
@@ -81,9 +83,8 @@ lemma sort (s : Sorts v F) (z t x y) :
   linear_combination s.sub z x y - s.slope z t x (x ⊓ y) +
     s.nn (z+t) (x ⊓ y) + s.nn z (x ⊔ y)
 
-private lemma part (s : Sorts v F) {t} (ht : 0 < t) :
-    slip v X Y ≤ t * (v ⊤ - v ⊥) + ((∫ z, F z (X z)) + (∫ z, F z (Y z)))/t := by
-  refine (slip_later v X Y ht.le).trans (add_le_add_right ((le_div_iff₀' ht).mpr ?_) _)
+private lemma shifted_slip (s : Sorts v F) (t : ℝ) :
+    t * slip v (X.later t) Y ≤ (∫ z, F z (X z)) + (∫ z, F z (Y z)) := by
   rw [slip, ← integral_const_mul, ← integral_add_right_eq_self (fun z => F z (X z)) t,
     ← integral_add ((s.integrable X).comp_add_right _) (s.integrable Y)]
   exact integral_mono ((int_slip ..).const_mul _)
@@ -92,8 +93,9 @@ private lemma part (s : Sorts v F) {t} (ht : 0 < t) :
 lemma bound (s : Sorts v F) {t} (ht : 0 < t) :
     error v X Y ≤ 2*t * (v ⊤ - v ⊥) +
       (2/t) * ((∫ z, F z (X z)) + (∫ z, F z (Y z))) := by
-  rw [error_eq]
-  linear_combination s.part X Y ht + s.part Y X ht
+  refine (error_le_shifted v X Y ht.le).trans (add_le_add_right ?_ _)
+  rw [div_mul_eq_mul_div, le_div_iff₀' ht]
+  linear_combination s.shifted_slip X Y t + s.shifted_slip Y X t
 
 end Sorts
 

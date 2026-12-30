@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.C11.ThetaMat
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Move
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Code.Exists
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Code.Length
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 /-!
 # The surface code and its curve restrictions
@@ -39,7 +40,7 @@ def code : SectCode V Site :=
 
 section
 
-variable [Fintype Λ] [CodeFacts]
+variable [Fintype Λ]
 
 theorem separable_over (S : Finset Γ) (h : ∀ i, p.total A i 0 0 < S.card) :
     ∃ U : Set Site, U.Finite ∧ (∀ a ∈ U, a 0 ∈ S) ∧ Separates (p.scalar A) U := by
@@ -47,7 +48,7 @@ theorem separable_over (S : Finset Γ) (h : ∀ i, p.total A i 0 0 < S.card) :
     (fun i ↦ p.total A i 1 1)
   refine ⟨_, S.finite_toSet.image2 (fun x y ↦ ![x,y]) T.finite_toSet,
     by rintro _ ⟨x,hx,y,_,rfl⟩; exact hx, ?_⟩
-  exact fun w _ hu hz ↦ CodeFacts.surf_detect (p.shape A w) hu (h _) (hT _)
+  exact fun w _ hu hz ↦ surf_detect (p.shape A w) hu (h _) (hT _)
     (fun x hx y hy ↦ hz _ ⟨x,hx,y,hy,rfl⟩)
 
 theorem separable : ∃ U, U.Finite ∧ Separates (p.scalar A) U := by
@@ -71,7 +72,7 @@ theorem rk [C.Length] [C.Complete] (h : p.Positive A) :
   obtain ⟨_,hu,hs⟩ := p.separable A
   refine (p.model g A).rk_obj hu hs _ _ Prod.fst_surjective g.lane_eq_mask (fun i ↦ _) ?_
   intro w
-  rw [scalar, CodeFacts.surf_finrank (p.shape A w) (h.total _)]
+  rw [scalar, surf_finrank (p.shape A w) (h.total _)]
   exact_mod_cast Int.toNat_of_nonneg (h.total w.1).det_pos.le
 
 end
@@ -93,7 +94,7 @@ def Restricts (x : I → ℤ) (H : Twist) (e : Γ → Site) : Prop :=
   ∃ f : (p.code g A).obj.Hom (g.sec A x H).obj, ∀ X t,
     (g.sec A x H).valAt (f.arr.map X) t = (p.code g A).valAt X (e t)
 
-theorem restrict [Fintype Λ] [CodeFacts] [C.Reg] (a w) :
+theorem restrict [Fintype Λ] [C.Reg] (a w) :
     p.Restricts g A (p.matrix *ᵥ w) (p.twist a w) (pathT a w) := by
   obtain ⟨j,hj⟩ := g.curve_offset A (p.matrix *ᵥ w) (affT 0 p.matrix a) (p.twist a w)
   suffices ∃ f, ∀ t,
@@ -125,7 +126,7 @@ end
 /-- Horizontal coordinate on a graph at height z -/
 def atGraph (b : J → Γ) (j : J) (z : Γ) : Γ := b j + p.r j • z
 
-variable [Fintype Λ] [CodeFacts] [C.Reg]
+variable [Fintype Λ] [C.Reg]
 
 theorem restrict_row (z) : p.Restricts g A p.x (p.row z) (fun s ↦ ![s,z]) := by
   have eq : pathT ![0,z] hor = fun s ↦ ![s,z] := by

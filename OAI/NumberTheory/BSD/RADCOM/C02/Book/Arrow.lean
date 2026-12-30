@@ -93,21 +93,17 @@ lemma tgt_perm {n m} (g : Wire n ≃ Wire m) : (perm B g).tgt = B.bit ^ m :=
 
 attribute [local wt] src_link tgt_link iso src_perm tgt_perm perm_iso
 
-variable [BackAPI]
-
-lemma arrow_on' (g : α ≃ β) : e.arrow f g :ₒ f.box.back ⟶ e.box.back := by
+lemma arrow_on (g : α ≃ β) : e.arrow f g :ₒ f.box.back ⟶ e.box.back := by
   rw [arrow_eq]; wt
 
-lemma arrow_iso' (g : α ≃ β) : (e.arrow f g).Iso := by
+lemma arrow_iso (g : α ≃ β) : (e.arrow f g).Iso := by
   rw [arrow_eq]; wt
 
-omit [BackAPI] in
 lemma arrow_eq_of (g : α ≃ β) (a : W.C.Arr) (ha : a.tgt = f.box)
     (h : perm B (e.code f g) ⊚ e.link = f.link ⊚ a) :
     e.arrow f g = a.back := by
   rwₒ [arrow_eq, h, ← Arr.comp_assoc, f.iso.inv_comp, Arr.id_comp]
 
-omit [BackAPI] in
 lemma perm_code_id (g : α ≃ β) (h : e.n = f.n)
     (label : ∀ x, f.label (g x) = cast (congrArg Wire h) (e.label x)) :
     perm B (e.code f g) = (B.bit ^ e.n).id :=
@@ -122,10 +118,10 @@ lemma arrow_id (g : α ≃ β) (h : e.n = f.n)
   rw [arrow_eq, perm_code_id _ _ _ h label, Arr.id_comp e.on.tgt,
     ← link, e.iso.inv_comp, src_link, Ob.back_id]
 
-lemma arrow_refl' : e.arrow e (Equiv.refl _) = e.box.back.id :=
+lemma arrow_refl : e.arrow e (Equiv.refl _) = e.box.back.id :=
   arrow_id _ _ _ rfl (fun _ => rfl) rfl
 
-lemma arrow_trans' (h : B.Enc γ) (g : α ≃ β) (k : β ≃ γ) :
+lemma arrow_trans (h : B.Enc γ) (g : α ≃ β) (k : β ≃ γ) :
     e.arrow h (g.trans k) = e.arrow f g ⊚ f.arrow h k := by
   have codeTrans : e.code h (g.trans k) = (e.code f g).trans (f.code h k) := by
     refine Equiv.ext fun x => ?_
@@ -136,17 +132,9 @@ lemma arrow_trans' (h : B.Enc γ) (g : α ≃ β) (k : β ≃ γ) :
   simp only [Arr.comp_assoc]
   rwₒ [← Arr.comp_assoc f.link, f.iso.comp_inv, Arr.id_comp]
 
-lemma arrow_symm' (g : α ≃ β) : f.arrow e g.symm = (e.arrow f g).inv := by
-  have a := e.arrow_on' f g
-  have b := f.arrow_on' e g.symm
-  rwₒ [← Arr.id_comp (show _ = (e.arrow f g).src from b.tgt.trans a.src.symm),
-    ← (e.arrow_iso' f g).inv_comp, Arr.comp_assoc, ← arrow_trans',
-    Equiv.self_trans_symm, arrow_refl', Arr.comp_id]
-
-omit [BackAPI] in
 lemma link_prod : (e.prod f).link = e.link * f.link := rfl
 
-lemma arrow_prodAssoc' (h : B.Enc γ) :
+lemma arrow_prodAssoc (h : B.Enc γ) :
     ((e.prod f).prod h).arrow (e.prod (f.prod h)) (Equiv.prodAssoc _ _ _) =
       ((e.box * f.box) * h.box).back.id := by
   refine arrow_id _ _ _ (Nat.add_assoc e.n f.n h.n) ?_ (mul_assoc e.link f.link h.link)
@@ -155,7 +143,7 @@ lemma arrow_prodAssoc' (h : B.Enc γ) :
   exact (Wire.cast_zip (Wire.zip rfl (e.label x,f.label y)) (h.label z)
     (Nat.add_assoc ..)).trans (Wire.zip_assoc rfl rfl _ rfl ..)
 
-lemma arrow_prod' (e' : B.Enc α') (f' : B.Enc β') (g : α ≃ α') (k : β ≃ β') :
+lemma arrow_prod (e' : B.Enc α') (f' : B.Enc β') (g : α ≃ α') (k : β ≃ β') :
     (e.prod f).arrow (e'.prod f') (g.prodCongr k) = e.arrow e' g * f.arrow f' k := by
   have p : perm B ((e.prod f).code (e'.prod f') (g.prodCongr k)) =
       perm B (e.code e' g) * perm B (f.code f' k) := by
@@ -167,7 +155,7 @@ lemma arrow_prod' (e' : B.Enc α') (f' : B.Enc β') (g : α ≃ α') (k : β ≃
   rwₒ [arrow_eq, arrow_eq, arrow_eq, link_prod, link_prod, Arr.Iso.inv_mul, p,
     ← Arr.back_mul, Arr.comp_mul_comp, Arr.comp_mul_comp]
 
-lemma arrow_prodComm' :
+lemma arrow_prodComm :
     (e.prod f).arrow (f.prod e) (Equiv.prodComm _ _) = f.box.back.swap e.box.back := by
   have p : perm B ((e.prod f).code (f.prod e) (Equiv.prodComm _ _)) =
       (B.bit ^ e.n).swap (B.bit ^ f.n) := by
@@ -178,5 +166,7 @@ lemma arrow_prodComm' :
   rw [← Ob.back_swap]
   refine arrow_eq_of _ _ _ _ (by rw [box_prod]; wt) ?_
   rw [p, link_prod, link_prod, Ob.swap_nat_on e.on f.on]
+
+attribute [wt] arrow_on arrow_iso
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Book.Enc

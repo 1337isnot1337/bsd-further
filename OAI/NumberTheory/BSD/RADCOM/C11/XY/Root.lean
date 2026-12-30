@@ -47,9 +47,19 @@ variable (z : Root B U)
 lemma secant {t} (ht : t ≠ 0) : z.ν t * (ι (B.x t) - z.X) = ι (B.y t) + z.Y := by
   rw [mul_sub, ← Algebra.commutes, z.x_eq t ht, add_assoc, add_sub_cancel_left]
 
+/-- Subtract the secant equations at two nonzero sites. The difference
+of their x-coordinates gives the scalar coefficient of ν t. -/
+lemma secant_diff {t u} (ht : t ≠ 0) (hu : u ≠ 0) :
+    (z.ν t - z.ν u) * (ι (B.x u) - z.X) - ι (B.y t - B.y u) =
+      z.ν t * ι (B.x u - B.x t) := by
+  rw [sub_mul, z.secant hu, map_sub,
+    ← add_sub_add_right_eq_sub (ι (B.y t)) (ι (B.y u)) z.Y,
+    sub_sub_sub_cancel_right, ← z.secant ht, ← mul_sub, sub_sub_sub_cancel_right, map_sub]
+
 lemma same_x {t u} (ht : t ≠ 0) (hu : u ≠ 0) (e : B.x t = B.x u) :
     (z.ν t - z.ν u) * (ι (B.x t) - z.X) = ι (B.y t - B.y u) := by
-  rw [sub_mul, z.secant ht, e, z.secant hu, map_sub, add_sub_add_right_eq_sub]
+  apply sub_eq_zero.mp
+  rw [e, z.secant_diff ht hu, e, sub_self, map_zero, mul_zero]
 
 omit [Algebra k R] in
 private lemma branch_identity (x X Y v : R) (hx : v * (x - X) = Y)
@@ -100,18 +110,14 @@ variable [DecidableEq T]
 
 lemma read_diff {u} (hu : u ≠ 0) {t} (ht : t ≠ 0) :
     z.ν t - z.ν u = coeff (U 2) {0,u} 0 t := by
-  let f := z.ν - (fun t => B.s t • z.ν u)
+  -- Subtract s times ν u to make the word vanish at u and keep its value at 0.
   have c := z.normal.c2
-  have m : f ∈ U 2 := c.sub z.mem (z.normal.scalar B.s_mem _)
-  have hc : ({0,u} : Finset T).card = 2 := card_pair hu.symm
-  have h : f = coeff (U 2) {0,u} 0 := by
-    refine c.ext m (c.coeff_mem hc _) hc (fun r hr => ?_)
-    rw [(c.coeff_spec hc _).2 r hr]
-    rw [mem_insert, mem_singleton] at hr
-    rcases hr with rfl|e
-    · simp [f, B.s0, z.at_zero]
-    · rw [e, ite_eq_right hu]; simp [f, B.s1 u hu]
-  rw [← h]; simp [f, B.s1 t ht]
+  have m := c.sub z.mem (z.normal.scalar B.s_mem (z.ν u))
+  have h := c.by_site m (card_pair hu.symm) 0 (by
+    intro r hr ne
+    obtain rfl := mem_singleton.mp (mem_of_mem_insert_of_ne hr ne)
+    simp [B.s1 _ hu]) t
+  simpa [B.s1 t ht, B.s0, z.at_zero] using h
 
 lemma read_X {t u} (ht : t ≠ 0) (hu : u ≠ 0)
     (e : B.x t = B.x u) (ne : t ≠ u) :
@@ -124,12 +130,8 @@ lemma read_ν {t v} (ht : t ≠ 0) (hv : v ≠ 0) (ne : B.x t ≠ B.x v) :
     z.ν t =
       (coeff (U 2) {0,v} 0 t * (ι (B.x v) - z.X) - ι (B.y t - B.y v)) *
         ι ((B.x v - B.x t)⁻¹) := by
-  rw [← z.read_diff hv ht, sub_mul (z.ν t), z.secant hv, map_sub]
-  have a : ι (B.x v) - z.X = (ι (B.x t) - z.X) + ι (B.x v - B.x t) := by
-    rw [map_sub]; grind
-  rw [a, mul_add, z.secant ht]
-  have b (s t w x : R) : (s+w+x) - (t+w) - (s-t) = x := by grind
-  rw [b, mul_assoc, ← map_mul, mul_inv_cancel₀ (sub_ne_zero.mpr ne.symm), map_one, mul_one]
+  rw [← z.read_diff hv ht, z.secant_diff ht hv, mul_assoc, ← map_mul,
+    mul_inv_cancel₀ (sub_ne_zero.mpr ne.symm), map_one, mul_one]
 
 omit [DecidableEq T] in
 lemma read_Y {t} (ht : t ≠ 0) : z.Y = z.ν t * (ι (B.x t) - z.X) - ι (B.y t) := by

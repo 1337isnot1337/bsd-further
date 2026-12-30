@@ -56,9 +56,6 @@ theorem dist_boxFlag_sq : dist (s.boxFlag x) (s.boxFlag y) ^ 2 = ∑ i, dist (x 
   rw [boxFlag_eq_push, boxFlag_eq_push, s.embed_ungrade.dist_pushF_sq, WProd.dist_sq_get]
   simp
 
-theorem pushF_ungrade (z : F s.Gr) : pushF s.ungrade z = s.boxFlag (WProd.get z) := by
-  rw [boxFlag_eq_push, WProd.join_get]
-
 end
 
 variable [Finite ι] (s : C.Stack ι) (x y : ∀ i, (s.part i).Flag)
@@ -67,12 +64,5 @@ theorem atCut_boxFlag (t : ℝ) : (s.boxFlag x).atCut t = s.box fun i => (x i).a
   let := Fintype.ofFinite ι
   rw [boxFlag_eq_push, atCut_pushF s.embed_ungrade.toPush, WProd.cut_join]
   rfl
-
-theorem boxFlag_dil (a : ℝ) : s.boxFlag (fun i => dil a (x i)) = dil a (s.boxFlag x) := by
-  let := Fintype.ofFinite ι
-  rw [s.boxFlag_eq_push x, ← s.embed_ungrade.toPush.pushF_dil, pushF_ungrade]
-  congr 1
-  funext
-  simp
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Stack

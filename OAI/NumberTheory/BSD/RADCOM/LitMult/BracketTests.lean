@@ -49,6 +49,13 @@ private lemma match_aux {S : Type*} [CommRing S] {A B x y : Bool → S}
   rw [Pi.pow_apply,mul_pow,((hj.pow _).pow _).mul_right_eq_zero] at h
   exact h
 
+/-- Once both depths are exact at D, scaling the depth scales the exponent. -/
+private lemma k_scaled {D : ℕ} {r s : ℚ} (u : ℕ)
+    (hr : (k r D : ℚ) = r * D ^ 2) (hs : (k s D : ℚ) = s * D ^ 2)
+    (e : s = u * r) : k s D = u * k r D := by
+  apply Nat.cast_injective (R := ℚ)
+  rw [Nat.cast_mul, hr, hs, e, mul_assoc]
+
 public lemma against_rect
     (hi : d.Sound E i) (hj : d.Sound E j) (hn : 1 ≤ n)
     {u : ℕ} (hu : u = 1 ∨ u = q.val)
@@ -65,10 +72,7 @@ public lemma against_rect
   obtain ⟨y,hy⟩ := hc.pair hj
   obtain ⟨A,hA⟩ := hc.column hm.low
   obtain ⟨B,hB⟩ := hc.column hm.high
-  have hu' : k (0.002*(u*n)) D = u * k (0.002*n) D := by
-    apply_fun (fun m : ℕ => (m : ℚ))
-    · push_cast; rw [h1,h2]; ring
-    · exact Nat.cast_injective
+  have hu' := k_scaled u h1 h2 (mul_left_comm ..)
   refine (hx.eval_br hy u h3).eq_of (match_aux q.prop hu hp hA.unit hB.unit
     (hc.dvd hm.match_abs (hA.brkt_val hB u))
     (hx.brkt_zero_of_killed hA h1 hz.head)
@@ -121,12 +125,8 @@ public lemma against_prime
   obtain ⟨a,ha⟩ := hc.pair hz
   refine ((hx.eval_pencil s h4).mul
     ((hy.eval_pencil t h5).mul (ha.eval_br ha _ h4))).eq_of ?_
-  have h5' : k (q.val*n/20) D = q.val * k (n/20) D := by
-    apply (Nat.cast_injective (R := ℚ))
-    push_cast; rw [h5,h4]; ring
-  have h3' : k (q.val*n/100000) D = q.val * k (n/100000) D := by
-    apply (Nat.cast_injective (R := ℚ))
-    push_cast; rw [h3,h2]; ring
+  have h3' := k_scaled q.val h2 h3 (mul_div_assoc ..)
+  have h5' := k_scaled q.val h4 h5 (mul_div_assoc ..)
   rw [h5']
   refine brkt.primeTest q.prop hp (hk.head (hx.eval_br hy _ h1))
     (hk.tail.head (ha.eval_br_one hx h2))

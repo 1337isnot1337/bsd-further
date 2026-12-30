@@ -58,11 +58,6 @@ with `offers_mix`. -/
       (hf.onExtend hD).pull (hD.pair i)
   simpa using reval_sub (μ i) (f := fun _ => 0) (by legal) p.legal
 
-@[rich] theorem reval_twoway (hD : IsInternal D) (hμ : Boxed μ)
-    (hf : UnderBox D f (fun _ => TwoWay)) :
-    TwoWay (fun i => reval (μ i) (f i)) := by
-  exact ⟨reval_reward hD hμ (by rich), reval_penalty hD hμ (by rich)⟩
-
 variable {P : ∀ i, HDist (D i)} {s : ∀ i, HFinset (D i)}
 
 @[rich] theorem measure_boxed (hD : IsInternal D) (hP : Boxed P) :

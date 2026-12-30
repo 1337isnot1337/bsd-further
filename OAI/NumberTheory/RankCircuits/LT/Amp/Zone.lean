@@ -69,9 +69,6 @@ lemma send_mem_patch {i} (hi : i ∈ s) {x} (hx : x ∈ b.std i) : b.send i x �
   · subst j; simpa
   simp [b.get_send_of_ne e]
 
-lemma commute_send {i j} (h : i ≠ j) (x y) : Commute (b.send i x) (b.send j y) :=
-  b.commute (s := {i}) disjoint_compl_right (b.send_mem (s := {i}) rfl x) (b.send_mem (s := {i}ᶜ) h.symm y)
-
 @[simp] lemma zone_univ : b.zone Set.univ = ⊤ := by ext; simp [mem_zone]
 
 @[simp] lemma zone_empty : b.zone ∅ = ⊥ :=
@@ -112,13 +109,6 @@ lemma compact_patch (s) : IsCompact (b.patch s : Set G) := by
   simp [hi]
   rintro rfl; exact one_mem _
 
-lemma eventually_outside {P : ι → Prop} (h : ∀ᶠ i in cofinite, P i) :
-    ∀ᶠ s : Finset ι in atTop, ∀ i ∉ s, P i := by
-  have f := eventually_cofinite.mp h
-  filter_upwards [eventually_ge_atTop f.toFinset] with s hs i hi
-  by_contra hn
-  exact hi (hs (f.mem_toFinset.mpr hn))
-
 lemma eventually_open_window :
     ∀ᶠ s : Finset ι in atTop, IsOpen (b.window s : Set G) :=
   (eventually_outside b.open_std).mono fun _ => b.open_window
@@ -131,21 +121,17 @@ lemma eventually_window {S : Set G} (h : IsCompact S) :
 supported on some cofinite set of indices. -/
 lemma exists_patch_subset {S : Set G} (h : S ∈ 𝓝 (1 : G)) :
     ∃ t ∈ (cofinite : Filter ι), (b.patch t : Set G) ⊆ S := by
-  let L := cofinite.lift' fun t => (b.patch t : Set G)
-  have small : L ≤ 𝓝 (1 : G) := by
-    rw [← tendsto_id', b.tendsto]
-    constructor
-    · intro i
-      -- Excluding i from the support makes the i-th coordinate constant.
-      have hi : (b.patch {i}ᶜ : Set G) ∈ L := mem_lift' (by simp)
-      apply tendsto_const_nhds.congr'
-      filter_upwards [hi] with x hx
-      rw [map_one]
-      exact (hx.1 i (by simp)).symm
-    · have hstd : (b.patch Set.univ : Set G) ∈ L := mem_lift' univ_mem
-      filter_upwards [tendsto_fst.eventually hstd] with p hp
-      exact hp.2 p.2
-  exact (mem_lift'_sets (fun _ _ h => b.patch_mono h)).mp (small h)
+  obtain ⟨U, _, h1, hstd, sub⟩ := b.rip.refine_box b.open_std h
+  refine ⟨{i | U i = (b.std i : Set (X i))}, hstd, ?_⟩
+  intro x hx
+  apply sub
+  intro i
+  by_cases hi : U i = (b.std i : Set (X i))
+  · rw [hi]
+    exact hx.2 i
+  · -- Excluding i from the support makes the i-th coordinate constant.
+    rw [hx.1 i hi]
+    simpa using h1 i
 
 lemma eventually_tail {S : Set G} (h : S ∈ 𝓝 (1 : G)) :
     ∀ᶠ s : Finset ι in atTop, (b.tail s : Set G) ⊆ S := by

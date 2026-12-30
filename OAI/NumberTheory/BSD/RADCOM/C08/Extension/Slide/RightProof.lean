@@ -84,11 +84,9 @@ universe u
 
 section
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
-  {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {W V D : Coh} [W.Here] [V.Here]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]
-
-variable [FreeUl U]
 
 public theorem Pack.termNeutral (Q : Pack F L) :
     ∀ᶠ i in U, W.Neutral (Q.n i) :=
@@ -106,6 +104,8 @@ theorem aligned_rhs {r : ι → W.C.Slice} (h : ∀ᶠ i in U, W.Sat (r i)) (Q :
     F.g.slice_whole (by wt), he]
 
 /-! ## New presentation -/
+
+variable [D.Here]
 
 public theorem Placed.mulDiag {P Q : Pack F L} {B C : ZSeq G ι → D.C.Ob}
     (h : Placed P B) (k : Placed Q C) :

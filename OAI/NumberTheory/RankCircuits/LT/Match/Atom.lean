@@ -122,65 +122,45 @@ private def moment : ℝ[X] →ₗ[ℝ] ℂ where
 open scoped Classical in
 private theorem peel (h : Summable (fun n : ℕ ↦ moment hw hx (T ℝ n))) (a : ℝ)
     : (∑' i, if x i = a then w i else 0) = 0 := by
-  -- A bounded real polynomial peaking at a on the spectra and [−1,1].
+  -- One bound on the powers suffices both for the integral and for the sum over the spectrum.
   obtain ⟨M, hM⟩ := (show Bdd x from hx)
-
   let b := max 1 M
   let r := b + |a|
   have hb : 1 ≤ b := le_max_left ..
   have hr : 0 < r := by unfold r; positivity
   let p : ℝ[X] := 1 - ((X - C a) * C (r⁻¹)) ^ 2
-  have hp (y : ℝ) (hy : |y| ≤ b) : 0 ≤ p.eval y ∧ p.eval y ≤ 1 := by
-    have d : |(y-a)/r| ≤ 1 := by
-      rw [abs_div, abs_of_pos hr, div_le_one hr]
-      exact (abs_sub ..).trans (add_le_add_left hy _)
-    simpa [p, ← div_eq_mul_inv] using
-      And.intro
-        (sub_nonneg.mpr (show ((y - a) / r) ^ 2 ≤ 1 by
-          rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) d))
-        (sub_le_self 1 (sq_nonneg ((y - a) / r)))
-  have hone : p.eval a = 1 := by simp [p]
-  have hlow (y : ℝ) (hy : |y| ≤ b) (hya : y ≠ a)
-      : Tendsto (fun n : ℕ ↦ p.eval y ^ n) atTop (𝓝 0) := by
-    apply tendsto_pow_atTop_nhds_zero_of_lt_one (hp y hy).1
-    simp [p, sq_pos_iff, sub_ne_zero.mpr hya, hr.ne']
-  have hx' (i) : |x i| ≤ b := (hM i).trans (le_max_right ..)
-
-  have hsmall : Tendsto (fun n : ℕ ↦ ∫ x, |(p^n).eval x| ∂measureT) atTop (𝓝 0) := by
-    simpa using
-      tendsto_integral_of_dominated_convergence (μ := measureT)
-        (F := fun n x ↦ |(p^n).eval x|)
-        (f := fun _ ↦ 0)
-        (fun _ ↦ 1)
-        (fun n ↦ (show Continuous _ from by fun_prop).aestronglyMeasurable)
-        (integrable_measureT continuousOn_const)
-        (fun n ↦ by
-          filter_upwards [ae_small] with x hx
-          rw [Real.norm_eq_abs, abs_abs, eval_pow, abs_pow, abs_of_nonneg (hp x (hx.trans hb)).1]
-          exact pow_le_one₀ (hp _ (hx.trans hb)).1 (hp _ (hx.trans hb)).2)
-        (by
-          have h' : ∀ᵐ y ∂measureT, y ≠ a := by
-            unfold measureT
-            rw [ae_iff]
-            simp only [not_not, ne_eq, Set.ofPred_eq_eq_singleton, measure_singleton]
-          filter_upwards [ae_small, h'] with y hy hya
-          simpa using (hlow y (hy.trans hb) hya).abs)
+  have hp (y : ℝ) (hy : |y| ≤ b) : 0 ≤ p.eval y := by
+    simp only [p, eval_sub, eval_one, eval_pow, eval_mul, eval_X, eval_C,
+      sub_nonneg, sq_le_one_iff_abs_le_one, ← div_eq_mul_inv, abs_div, abs_of_pos hr, div_le_one hr]
+    exact (abs_sub ..).trans (add_le_add_left hy _)
+  have bound (n : ℕ) {y : ℝ} (hy : |y| ≤ b) : |(p ^ n).eval y| ≤ 1 := by
+    rw [eval_pow, abs_pow, abs_of_nonneg (hp y hy)]
+    exact pow_le_one₀ (hp y hy) (by simp [p, sq_nonneg])
+  have decay {y : ℝ} (hy : |y| ≤ b) (hne : y ≠ a) :
+      Tendsto (fun n : ℕ ↦ (p ^ n).eval y) atTop (𝓝 0) := by
+    simp_rw [eval_pow]
+    apply tendsto_pow_atTop_nhds_zero_of_lt_one (hp y hy)
+    simp [p, sq_pos_iff, sub_ne_zero.mpr hne, hr.ne']
+  have hsmall : Tendsto (fun n : ℕ ↦ ∫ y, |(p^n).eval y| ∂measureT) atTop (𝓝 0) := by
+    have hne : ∀ᵐ y ∂measureT, y ≠ a := by unfold measureT; exact Measure.ae_ne _ a
+    simpa using tendsto_integral_of_dominated_convergence (μ := measureT)
+      (F := fun n y ↦ |(p^n).eval y|) (f := fun _ ↦ 0) (fun _ ↦ 1)
+      (fun _ ↦ (show Continuous _ from by fun_prop).aestronglyMeasurable)
+      (integrable_measureT continuousOn_const)
+      (fun n ↦ ae_small.mono fun y hy ↦ by simpa using bound n (hy.trans hb))
+      ((ae_small.and hne).mono fun y hy ↦ by simpa using (decay (hy.1.trans hb) hy.2).abs)
   have hlim : Tendsto (fun n : ℕ ↦ moment hw hx (p ^ n)) atTop (𝓝 0) := by
     apply squeeze_zero_norm (fun n ↦ controlled _ h _)
     simpa using hsmall.mul_const (∑' n : ℕ, ‖moment hw hx (T ℝ n)‖)
-
+  have hx' (i) : |x i| ≤ b := (hM i).trans (le_max_right ..)
   refine tendsto_nhds_unique ?_ hlim
-  exact tendsto_tsum_of_dominated_convergence
-    (f := fun n i ↦ w i * (p ^ n).eval (x i))
-    hw.norm
-    (fun i ↦ by
-      by_cases e : x i = a
-      · simp [e, hone]
-      · simpa [e] using ((hlow _ (hx' i) e).ofReal.const_mul (w i)))
-    (.of_forall fun n i ↦ by
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, eval_pow, abs_pow,
-        abs_of_nonneg (hp _ (hx' i)).1]
-      exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (hp _ (hx' i)).1 (hp _ (hx' i)).2))
+  refine tendsto_tsum_of_dominated_convergence (f := fun n i ↦ w i * (p ^ n).eval (x i))
+    hw.norm (fun i ↦ ?_) (.of_forall fun n i ↦ ?_)
+  · by_cases e : x i = a
+    · simp [e, p]
+    · simpa [e] using (decay (hx' i) e).ofReal.const_mul (w i)
+  · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_of_le_one_right (norm_nonneg _) (bound n (hx' i))
 end
 
 private lemma geometric {f : ℕ → ℂ} {r : ℂ} (hr : ‖r‖ < 1)

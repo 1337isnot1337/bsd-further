@@ -66,9 +66,9 @@ variable
   {U : Ultrafilter ι} [FreeUl U]
   {W D : Coh} [W.Here] [D.Here] [D.Linear KB]
   {G : QGroup} {T : Tower} [T.Laws]
-  {L : Joint U W D} [Shifted L]
+  {L : Joint U W D}
   {Φ : CoreAction W G} [Φ.Optimal]
-  {x : ℕ} {K : ZSeq G ι → Pen T D.C} [Pen.Laws]
+  {x : ℕ} {K : ZSeq G ι → Pen T D.C}
 
 /--
 Normalize the vertical pitch to literal generic compatibility

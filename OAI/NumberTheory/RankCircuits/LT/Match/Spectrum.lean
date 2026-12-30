@@ -104,8 +104,6 @@ private theorem zero
     (x : A → ℂ)
     : t.atom x = 0 := by
   let f (C : Finset A) i := if ∀ c ∈ C, t.read i c = x c then t.w i else 0
-  have H (a : A) : ∀ᶠ C : Finset A in atTop, a ∈ C :=
-    (eventually_ge_atTop {a}).mono fun _ h ↦ h (by simp)
   have ht : Tendsto (fun C ↦ ∑' i, f C i) atTop (𝓝 (t.atom x)) := by
     apply tendsto_tsum_of_dominated_convergence t.summable.norm
     · intro i
@@ -114,23 +112,19 @@ private theorem zero
       next e =>
         obtain ⟨c, hc⟩ := Function.ne_iff.mp e
         apply tendsto_const_nhds.congr'
-        filter_upwards [H c] with C h
+        filter_upwards [eventually_finset_mem_atTop c] with C h
         exact (ite_eq_right (fun h' ↦ hc (h' c h))).symm
     · exact .of_forall fun _ _ ↦ by unfold f; split <;> simp
   apply tendsto_nhds_unique ht
   apply tendsto_const_nhds.congr'
-  filter_upwards [H esc] with C hC
+  filter_upwards [eventually_finset_mem_atTop esc] with C hC
   symm
   have hi :=
     finite_zero (t.cut esc (x esc)) s x (C.erase esc).toList fun l hl hv ↦
       cut_zero t s esc l (h l (by simp [hl, Finset.nodup_toList]) hv) _
   refine (tsum_congr (fun i ↦ ?_)).trans hi
-  have he
-      : ((∀ c ∈ C, t.read i c = x c))
-        ↔ ((∀ c ∈ C.erase esc, t.read i c = x c) ∧ t.read i esc = x esc) := by
-    rw [and_comm]
-    nth_rewrite 1 [← Finset.insert_erase hC]
-    simp only [Finset.forall_mem_insert]
+  have he := Finset.forall_mem_insert esc (C.erase esc) (fun c ↦ t.read i c = x c)
+  rw [Finset.insert_erase hC, and_comm] at he
   simp only [f, cut, he, Finset.mem_toList, ← ite_and]
 
 /-- Extraction theorem comparing two spectral tapes with ratio d. -/

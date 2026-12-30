@@ -7,8 +7,9 @@ import Mathlib.Topology.Instances.Real.Lemmas
 
 Choose a common rational root `r` tending to zero. At lower endpoint `x`,
 choose a positive rational `z` tending to `√(exp x)` from below. The scales
-are `s = r²` and `c = z² s`. After cancelling `s`, the two ratios in
-`Shrinks` only need the limits of these squares, with no relative rate.
+are `s = r²` and `c = z² s`. Cancelling `s` in `press` leaves the ratio
+of `floorTerm` to `νHi`. Both tend to `exp x`, with no relative rate
+required of the two sequences.
 -/
 
 noncomputable section
@@ -97,8 +98,7 @@ lemma exists_side {L : Filter ℕ} (h : L ≤ atTop) (lim : Tendsto (scaleSq r) 
     s := by simpa only [make_s] using lim
     c := by simpa only [make_c, mul_zero] using factor.mul lim
     packet := ?_
-    ratio := ?_
-    low := ?_ }⟩
+    press := ?_ }⟩
   · filter_upwards [quarter, mass.eventually (gt_mem_nhds zero_lt_one)] with n q m
     exact good_make hr x ha z n (hz n) m.le q.le
   · intro A
@@ -109,10 +109,8 @@ lemma exists_side {L : Filter ℕ} (h : L ≤ atTop) (lim : Tendsto (scaleSq r) 
     apply t.congr
     intro n
     rw [sq, ← mul_assoc a, mul_div_cancel_right₀ _ (pos n).ne']
-  · simp only [make_s, make_c, mul_div_mul_right _ _ (pos _).ne']
-    simpa using! hi.div factor (Real.exp_pos _).ne'
-  · simp only [floor_eq, make_c, mul_div_mul_right _ _ (pos _).ne']
-    simpa using! low.div factor (Real.exp_pos _).ne'
+  · simp only [press, floor_eq, make_s, mul_div_mul_right _ _ (pos _).ne']
+    simpa using! low.div hi (Real.exp_pos _).ne'
 
 /-- Two aligned shrinking chambers with common vertical scale. -/
 public lemma exists_shrinks (p : Nat.Primes) {L : Filter ℕ} (h : L ≤ atTop) :

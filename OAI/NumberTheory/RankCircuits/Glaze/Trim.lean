@@ -32,19 +32,12 @@ namespace Guard
 variable [Finite I]
 
 lemma err (h : Guard u A) (d : ℕ) : Guard u (d • A - pushZ (trim d A)) := by
-  cases nonempty_fintype I
-  apply iff.mpr; intro i
-  refine le_trans (Finset.sum_le_sum fun j _ => ?_) (iff.mp h i)
-  simp only [pushZ,trim,Matrix.sub_apply,Matrix.smul_apply,Matrix.map_apply,
-    Int.coe_castRingHom]
-  rw [nsmul_eq_mul]
-  by_cases hz : A i j = 0
-  · simp [hz]
-  refine le_trans ?_ (weight_ne hz)
-  rw [weight]
-  split
-  · exact zero_le_one
-  exact max_le le_rfl ((abs_sub_round _).trans (by norm_num))
+  apply h.of_support
+  · intro i j hz
+    simp [pushZ, trim, hz]
+  intro i j
+  rw [Matrix.sub_apply, Matrix.smul_apply, nsmul_eq_mul]
+  exact (abs_sub_round ((d : ℝ) * A i j)).trans (by norm_num)
 
 variable {d : ℕ}
 
@@ -60,12 +53,29 @@ lemma snap (h : Guard u A) (p : 1 ≤ (d : ℝ)) :
   simpa [max_eq_left (by linarith [log_nonneg p] : u ≤ log d + u)] using
     (h.scaled p).sub (h.err d)
 
-lemma err_add (h : Guard u A) (g : Guard v B) (d : ℕ) :
-    Guard (max u v + 1 + 1) (pushZ (trim d (A+B) - trim d A - trim d B)) := by
-  have a := ((h.err d).add (g.err d)).sub ((h.add g).err d)
-  rw [smul_add, max_self] at a
-  convert a using 1
-  ext; simp only [pushZ,Matrix.map_apply,Matrix.add_apply,Matrix.sub_apply,map_sub]; abel
+-- The three rounding errors sum in absolute value to at most 3/2.
+-- Their signed sum is an integer, hence at most one in absolute value.
+private lemma round_add_bound (x y : ℝ) :
+    |round (x + y) - round x - round y| ≤ 1 := by
+  have hx := abs_le.mp (abs_sub_round x)
+  have hy := abs_le.mp (abs_sub_round y)
+  have hxy := abs_le.mp (abs_sub_round (x + y))
+  have lt : |((round (x + y) - round x - round y : ℤ) : ℝ)| < 2 := by
+    push_cast
+    exact abs_lt.mpr ⟨by linarith, by linarith⟩
+  exact Int.le_of_lt_add_one (by exact_mod_cast lt)
+
+/-- The addition defect vanishes off the support of either summand. -/
+lemma err_add (h : Guard u A) (B : Matrix I I ℝ) (d : ℕ) :
+    Guard u (pushZ (trim d (A+B) - trim d A - trim d B)) := by
+  apply h.of_support
+  · intro i j hz
+    simp [pushZ, trim, hz]
+  intro i j
+  rw [Real.norm_eq_abs]
+  change |((round (d * (A i j + B i j)) - round (d * A i j) - round (d * B i j) : ℤ) : ℝ)| ≤ 1
+  rw [mul_add]
+  exact_mod_cast round_add_bound (d * A i j) (d * B i j)
 
 end Guard
 

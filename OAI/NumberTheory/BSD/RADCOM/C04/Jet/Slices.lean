@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Slot
+import Mathlib.LinearAlgebra.StdBasis
 
 /-!
 # Slicing row bases
@@ -92,37 +93,22 @@ variable {B : Matrix n n K}
 
 lemma mem_rs_iff (h : IsUnit B) {x : n → K} {U} :
     x ∈ rs B U ↔ ∀ i ∉ U, (x ᵥ* B⁻¹) i = 0 := by
-  have hh := (Matrix.isUnit_iff_isUnit_det _).mp h
-  constructor
-  · intro hx i hi
-    let f := (LinearMap.proj i).comp B⁻¹.vecMulLinear
-    refine LinearMap.mem_ker (f := f) |>.mp ((rs_le.mpr ?_) hx)
-    intro j hj
-    have : j ≠ i := by rintro rfl; contradiction
-    rw [LinearMap.mem_ker]
-    change (B * B⁻¹) j i = 0
-    rw [Matrix.mul_nonsing_inv _ hh, Matrix.one_apply_ne this]
-  intro hx
-  rw [show x = x ᵥ* B⁻¹ ᵥ* B by
-        rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ hh, Matrix.vecMul_one]]
-  rw [Matrix.vecMul_eq_sum]
-  refine Submodule.sum_mem _ fun i _ => ?_
-  by_cases hi : i ∈ U
-  · exact Submodule.smul_mem _ _ (mem_rs _ hi)
-  simp [hx i hi]
+  -- Right multiplication by B⁻¹ takes the selected rows to coordinate vectors.
+  have inj : Function.Injective B⁻¹.vecMulLinear :=
+    Matrix.vecMul_injective_of_isUnit (Matrix.isUnit_nonsing_inv_iff.mpr h)
+  have rows : (1 : Matrix n n K).row = ⇑(Pi.basisFun K n) := by
+    funext i j
+    simp [Matrix.row, Matrix.one_apply, Pi.basisFun_apply, Pi.single_apply, eq_comm]
+  rw [← Submodule.comap_map_eq_of_injective inj (rs B U), Submodule.mem_comap,
+    rs_map, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp h), rs, rows]
+  exact Pi.mem_spanSubset_iff
 
 lemma rs_top (h : IsUnit B) : rs B univ = ⊤ := by ext; simp [mem_rs_iff h]
 
 lemma rs_inter (h : IsUnit B) (S R) : rs B (S ∩ R) = rs B S ⊓ rs B R := by
-  refine le_antisymm (le_inf (rs_mono _ inter_subset_left) (rs_mono _ inter_subset_right)) ?_
-  intro x hx
-  rw [Submodule.mem_inf, mem_rs_iff h, mem_rs_iff h] at hx
-  obtain ⟨hu,hv⟩ := hx
-  rw [mem_rs_iff h]
-  intro i hi
-  by_cases u : i ∈ S
-  · exact hv _ fun v => hi ⟨u,v⟩
-  exact hu _ u
+  ext x
+  simp only [Submodule.mem_inf, mem_rs_iff h, ← Function.support_subset_iff',
+    Set.subset_inter_iff]
 
 lemma finrank_rs (h : IsUnit B) (S) : Module.finrank K (rs B S) = Nat.card S := by
   classical
@@ -156,6 +142,29 @@ lemma row_union (A : s.Ops K) (U V) :
 lemma prod_entry_ne {x y : s.idx} (h : s.prod A x y ≠ 0) :
     x.1 = y.1 ∧ ∀ i, A i (x.2 i) (y.2 i) ≠ 0 := by
   simpa [Slot.prod_apply, Finset.prod_eq_zero_iff] using h
+
+/-- A nonzero masked entry preserves coordinates off the active axes.
+Only the active factors contribute to its value. -/
+lemma mask_prod_of_ne {I : Finset ι} (inactive : ∀ i ∉ I, A i = 1)
+    {S : Set s.idx} {x y : s.idx} (h : mask (s.prod A) S x y ≠ 0) :
+    x ∈ S ∧ (∀ i ∉ I, x.2 i = y.2 i) ∧
+      mask (s.prod A) S x y = ∏ i ∈ I, A i (x.2 i) (y.2 i) := by
+  have hx : x ∈ S := by
+    by_contra he
+    rw [mask_neg _ he] at h
+    exact h rfl
+  rw [mask_pos _ hx] at h ⊢
+  obtain ⟨aux, factors⟩ := prod_entry_ne h
+  have same (i) (hi : i ∉ I) : x.2 i = y.2 i := by
+    by_contra hne
+    apply factors i
+    rw [inactive i hi, Matrix.one_apply_ne hne]
+  refine ⟨hx, same, ?_⟩
+  rw [prod_apply, ite_eq_left aux]
+  symm
+  apply Finset.prod_subset (Finset.subset_univ I)
+  intro i _ hi
+  rw [inactive i hi, same i hi, Matrix.one_apply_eq]
 
 variable [DecidableEq ι]
 

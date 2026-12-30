@@ -14,12 +14,12 @@ variable {z : Station} {p : z.Scope}
 
 variable {o : Obs z.G} {A B : z.realGrid}
 
-private lemma Tender.snap_add (a : p.Tender o A) (b : p.Tender o B) :
+private lemma Tender.snap_add (a : p.Tender o A) (B : z.realGrid) :
     p.Tender o (z.gloss (p.snap (A+B) - p.snap A - p.snap B)) := by
-  obtain ⟨u,_,_,h⟩ := a; obtain ⟨v,_,_,g⟩ := b
-  refine ⟨max u v + 1 + 1,by trop,by trop,?_⟩
-  zstd z with h g
-  exact h.err_add g _
+  obtain ⟨u, nn, small, h⟩ := a
+  refine ⟨u, nn, small, ?_⟩
+  zstd z with h
+  exact h.err_add _ _
 
 private lemma Tender.snap_mul (a : p.Tender o A) (b : p.Tender o B) :
     ∃ u : ℝˢ, 0 ≤ u ∧ u ≺ₐ[o.q.v] p.pay ∧
@@ -38,7 +38,7 @@ variable (r : p.Reads o) (x : (z.V p.w).El o)
 include r in
 lemma add (a : p.Tender o A) (b : p.Tender o B) :
     p.project (A+B) x = p.project A x + p.project B x := by
-  obtain ⟨_,nn,t,g⟩ := a.snap_add b
+  obtain ⟨_,nn,t,g⟩ := a.snap_add B
   have d := strut_over_same r g nn t (Zone.val_mem _ x)
   rw [strut_sub,strut_sub,act_sub_map, act_sub_map] at d
   apply r.project_eq (a.add b)

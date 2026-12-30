@@ -80,7 +80,7 @@ private lemma no_odd (n d : ZSer) (dn : d ≠ 0) (ord : order n = order d)
     one_pow, one_mul, ← two_mul] at hc
   exact mul_ne_zero two_ne_zero (order_eq_nat.mp oq).1 hc
 
-theorem removal (h : RoughHecke B a) {w : ℕ} (hp : p.Homog 2 w) (hi : p.Irred (PowerSeries.mk a))
+theorem removal (h : RoughHecke B a) (hi : p.Irred (PowerSeries.mk a))
     : ∃ k, ∀ x ∈ p.s, x.i = k := by
   obtain ⟨δ, hv⟩ := exists_vertical
   apply hi.fixed
@@ -89,19 +89,26 @@ theorem removal (h : RoughHecke B a) {w : ℕ} (hp : p.Homog 2 w) (hi : p.Irred 
   let n := -(f * p.marked Quad.i f)
   let d := anomaly * p.marked Quad.l f
   have nn : n ≠ 0 := neg_ne_zero.mpr (mul_ne_zero h.series_ne hn)
-  have dn : d ≠ 0 := mul_ne_zero anomaly_ne (hi.marked_l_ne hp h.series_ne)
   have eq (u : Aff)
       : incl (u.sub (castS d)) * across δ (intSeries a) u = incl (u.sub (castS n)) := by
     rw [← castS_mk]
     exact hv.across_eq hi.1 u
-  have ord := Reduction.orders B n d _ nn dn eq (fun l hl hb => ⟨a l, across_trace δ h hl hb⟩)
-  refine no_odd n d dn ord (δ (incl (intSeries a))) ?_ ?_
-  · have e := eq (Aff.dil 1 one_ne_zero)
+  have identity : incl (castS d) * δ (incl (intSeries a)) = incl (castS n) := by
+    have e := eq (Aff.dil 1 one_ne_zero)
     rw [across, Aff.sub_dil, Aff.sub_dil, Aff.sub_dil] at e
     simpa [Aff.dil] using e
-  · have e := eq (Aff.twist 2 (by decide) 1)
-    rw [across, h.series_odd, map_neg, map_neg, Aff.sub_twist, Aff.sub_twist] at e
-    simpa [Aff.twist, root_two] using e
+  -- At the identity substitution a zero denominator would force a zero numerator.
+  have dn : d ≠ 0 := by
+    intro zero
+    apply nn
+    apply castS_injective
+    apply incl_injective
+    rw [← identity, zero, map_zero, map_zero, zero_mul]
+  have ord := Reduction.orders B n d _ nn dn eq (fun l hl hb => ⟨a l, across_trace δ h hl hb⟩)
+  refine no_odd n d dn ord _ identity ?_
+  have e := eq (Aff.twist 2 (by decide) 1)
+  rw [across, h.series_odd, map_neg, map_neg, Aff.sub_twist, Aff.sub_twist] at e
+  simpa [Aff.twist, root_two] using e
 
 end Vertical
 end OAI.NumberTheory.RankCircuits.XL.Quasi

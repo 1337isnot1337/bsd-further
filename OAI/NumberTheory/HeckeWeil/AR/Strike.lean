@@ -3,16 +3,18 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
 public import OAI.NumberTheory.HeckeWeil.AR.Area
+import OAI.NumberTheory.HeckeWeil.AR.Layers
 
 /-!
 # Scalar strike transform
 
 Finite-measure uniqueness, dominance and second moment.
 
-Includes proof of `StrikeAPI`. Uniqueness is by tail masses via left derivatives.
+Uniqueness is by tail masses via left derivatives.
 Under equal-mass and equal-mean assumptions, strike dominance implies superiority
 in second moment; strict dominance at any strike makes that superiority strict when
-second moments are finite, by the area formula.
+second moments are finite, by the area formula. The second moment calculation adapts
+the real-valued kernel argument of OpenAI Math result 387 (`BSD/H2/Disp`).
 -/
 
 @[expose] public section
@@ -91,22 +93,12 @@ lemma secant (hμ : Integrable (fun t => t) μ) (h : s < t) :
 lemma slope_left (hμ : Integrable (fun x => x) μ) (t : ℝ) :
     Tendsto (fun s => (strike μ s - strike μ t) / (t - s)) (𝓝[<] t)
       (𝓝 (μ.real (Ici t))) := by
-  -- As s increases to t, the open tails decrease to the closed tail, including any atom at t.
-  have htail : Tendsto (fun s => μ (Ioi s)) (𝓝[<] t) (𝓝 (μ (Ici t))) := by
-    have hinter : (⋂ s < t, Ioi s) = Ici t := by
-      ext x
-      simp only [mem_iInter, mem_Ioi, mem_Ici]
-      exact forall_lt_iff_le
-    rw [← hinter]
-    obtain ⟨s, hs⟩ := exists_lt t
-    have h := tendsto_measure_biInter_gt (μ := μ) (a := OrderDual.toDual t)
-      (s := fun r : ℝᵒᵈ => Ioi r.ofDual) (fun _ _ => nullMeasurableSet_Ioi)
-      (fun _ _ _ h => Ioi_subset_Ioi h) ⟨OrderDual.toDual s, hs, measure_ne_top _ _⟩
-    exact h
-  have upper : Tendsto (fun s => μ.real (Ioi s)) (𝓝[<] t) (𝓝 (μ.real (Ici t))) :=
-    (ENNReal.tendsto_toReal (measure_ne_top μ _)).comp htail
-  apply (tendsto_const_nhds.Icc upper).of_smallSets
-  exact eventually_mem_nhdsWithin.mono fun _ hs => secant hμ hs
+  -- Both secant bounds tend to the closed tail, including any atom at t.
+  have upper := (Layers.tail_left μ t).mono Iio_subset_Iic_self
+  apply (tendsto_const_nhds.Icc upper.tendsto).of_smallSets
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  obtain ⟨lo, hi⟩ := secant hμ hs
+  exact ⟨lo, hi.trans (measureReal_mono Ioi_subset_Ici_self)⟩
 
 lemma ext (hμ : Integrable (fun t => t) μ) (hν : Integrable (fun t => t) ν)
     (h : ∀ s, strike μ s = strike ν s) :
@@ -169,71 +161,55 @@ def both (μ : Measure ℝ) (s : ℝ) := 2 * (strike μ s + strike (rev μ) s)
 lemma both_cont (hμ : Integrable (fun x => x) μ) : Continuous (both μ) :=
   continuous_const.mul ((continuous hμ).add (continuous (rev_int hμ)))
 
-lemma both_nonneg (μ : Measure ℝ) (s : ℝ) : 0 ≤ both μ s :=
-  mul_nonneg (by norm_num) (add_nonneg (nonneg ..) (nonneg ..))
+/-- The call and the reflected call form a triangle of area `x ^ 2` on positive strikes. -/
+private def triangle (x s : ℝ) := 2 * (max (x - s) 0 + max (-x - s) 0)
 
-lemma triangle_int (x : ℝ) :
-    (∫⁻ s in Ioi 0, ENNReal.ofReal (2 * (|x| - s))) = ENNReal.ofReal (x ^ 2) := by
-  calc
-    _ = ∫⁻ s in Ioi 0,
-        (Ioc 0 |x|).indicator (fun y => ENNReal.ofReal (2 * (|x| - y))) s := by
-          apply lintegral_congr_ae
-          filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
-          rw [indicator_apply]
-          split_ifs with h
-          · rfl
-          · have : |x| < s := lt_of_not_ge fun he => h ⟨hs, he⟩
-            exact ENNReal.ofReal_of_nonpos (by linarith)
-    _ = ENNReal.ofReal (∫ s in Ioc 0 |x|, 2 * (|x| - s)) := by
-      rw [lintegral_indicator measurableSet_Ioc,
-        Measure.restrict_restrict_of_subset Ioc_subset_Ioi_self]
-      symm
-      apply ofReal_integral_eq_lintegral_ofReal
-      · exact Continuous.integrableOn_Ioc (by fun_prop)
-      · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-        exact mul_nonneg (by norm_num) (sub_nonneg.mpr hs.2)
-    _ = _ := by
-      rw [← intervalIntegral.integral_of_le (abs_nonneg x),
-        intervalIntegral.integral_const_mul, intervalIntegral.integral_sub,
-        intervalIntegral.integral_const, smul_eq_mul, integral_id]
-      · congr 1
-        linarith [sq_abs x]
-      · exact continuous_const.intervalIntegrable ..
-      · exact continuous_id.intervalIntegrable ..
+private lemma triangle_area (x : ℝ) :
+    IntegrableOn (triangle x) (Ioi 0) ∧ (∫ s in Ioi 0, triangle x s) = x ^ 2 := by
+  have h : triangle x =ᵐ[volume.restrict (Ioi 0)]
+      (Ioc 0 |x|).indicator (fun s => 2 * (|x| - s)) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+    simp only [triangle, indicator_apply, mem_Ioc, mem_Ioi] at *
+    grind
+  have hi : IntegrableOn (fun s => 2 * (|x| - s)) (Ioc 0 |x|) :=
+    Continuous.integrableOn_Ioc (by fun_prop)
+  refine ⟨(hi.integrable_indicator measurableSet_Ioc).integrableOn.congr h.symm, ?_⟩
+  rw [integral_congr_ae h, integral_indicator measurableSet_Ioc,
+    Measure.restrict_restrict_of_subset Ioc_subset_Ioi_self,
+    ← intervalIntegral.integral_of_le (abs_nonneg x), intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_sub intervalIntegrable_const (continuous_id'.intervalIntegrable ..),
+    intervalIntegral.integral_const, smul_eq_mul, integral_id]
+  linarith [sq_abs x]
 
-lemma both_ennreal (hμ : Integrable (fun x => x) μ) (hs : 0 ≤ s) :
-    ENNReal.ofReal (both μ s) = ∫⁻ x, ENNReal.ofReal (2 * (|x| - s)) ∂μ := by
-  rw [both, strike_map measurable_neg, strike,
-    ← integral_add (payoff hμ _) (put hμ _), ← integral_const_mul,
-    ofReal_integral_eq_lintegral_ofReal]
-  · apply lintegral_congr
-    intro x
-    rcases le_total s |x| with h | h
-    · congr 1
-      grind
-    · rw [ENNReal.ofReal_of_nonpos, ENNReal.ofReal_of_nonpos] <;> grind
-  · exact ((payoff hμ _).add (put hμ _)).const_mul _
-  · exact .of_forall fun _ => mul_nonneg (by norm_num) (add_nonneg
-      (le_max_right ..) (le_max_right ..))
+private lemma triangle_price (hμ : Integrable (fun x => x) μ) (s : ℝ) :
+    Integrable (fun x => triangle x s) μ ∧ (∫ x, triangle x s ∂μ) = both μ s := by
+  refine ⟨((payoff hμ s).add (put hμ s)).const_mul 2, ?_⟩
+  rw [both, strike_map measurable_neg, strike, ← integral_add (payoff hμ _) (put hμ _),
+    ← integral_const_mul]
+  rfl
 
-/-- Area formula (unnormalized). -/
-lemma sq_ennreal (hμ : Integrable (fun x => x) μ) :
-    (∫⁻ s in Ioi 0, ENNReal.ofReal (both μ s)) =
-      ∫⁻ x, ENNReal.ofReal (x ^ 2) ∂μ := by
-  simp only [← triangle_int]
-  rw [lintegral_lintegral_swap (by unfold Function.uncurry; fun_prop)]
-  apply lintegral_congr_ae
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
-  exact both_ennreal hμ (le_of_lt hs)
+/-- Use the two orders of Fubini's integrability criterion on the same nonnegative kernel. -/
+private lemma triangle_prod (hμ : Integrable (fun x => x) μ) :
+    let p := Integrable (Function.uncurry triangle) (μ.prod (volume.restrict (Ioi 0)))
+    (p ↔ Integrable (fun x => x ^ 2) μ) ∧ (p ↔ IntegrableOn (both μ) (Ioi 0)) := by
+  dsimp only
+  have hm : Measurable (Function.uncurry triangle) := by
+    unfold Function.uncurry triangle
+    fun_prop
+  have hn (x s) : ‖triangle x s‖ = triangle x s := Real.norm_of_nonneg (by
+    unfold triangle
+    positivity)
+  constructor
+  · rw [integrable_prod_iff hm.aestronglyMeasurable]
+    refine (and_iff_right (.of_forall fun x => (triangle_area x).1)).trans ?_
+    simp only [Function.uncurry, hn, fun x => (triangle_area x).2]
+  · rw [integrable_prod_iff' hm.aestronglyMeasurable]
+    refine (and_iff_right (.of_forall fun s => (triangle_price hμ s).1)).trans ?_
+    simp only [Function.uncurry, hn, fun s => (triangle_price hμ s).2, IntegrableOn]
 
 lemma sq_integrable_iff (hμ : Integrable (fun x => x) μ) :
-    Integrable (fun x => x ^ 2) μ ↔ IntegrableOn (both μ) (Ioi 0) := by
-  have e : HasFiniteIntegral (fun x => x ^ 2) μ ↔
-      HasFiniteIntegral (both μ) (volume.restrict (Ioi 0)) := by
-    rw [hasFiniteIntegral_iff_ofReal (.of_forall fun _ => sq_nonneg _),
-      hasFiniteIntegral_iff_ofReal (.of_forall (both_nonneg μ)), sq_ennreal hμ]
-  exact ⟨fun h => ⟨(both_cont hμ).aestronglyMeasurable, e.mp h.2⟩,
-    fun h => ⟨by fun_prop, e.mpr h.2⟩⟩
+    Integrable (fun x => x ^ 2) μ ↔ IntegrableOn (both μ) (Ioi 0) :=
+  (triangle_prod hμ).1.symm.trans (triangle_prod hμ).2
 
 lemma of_sq (hμ : Integrable (fun x => x ^ 2) μ) : Integrable (fun x => x) μ := by
   have hid : AEStronglyMeasurable (fun x : ℝ => x) μ := by fun_prop
@@ -246,9 +222,9 @@ lemma both_integrable (hμ : Integrable (fun x => x ^ 2) μ) :
 
 lemma sq_integral (hμ : Integrable (fun x => x ^ 2) μ) :
     (∫ x, x ^ 2 ∂μ) = ∫ s in Ioi 0, both μ s := by
-  rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun x => sq_nonneg x) hμ.1,
-    integral_eq_lintegral_of_nonneg_ae (.of_forall (both_nonneg μ)) (both_integrable hμ).1,
-    sq_ennreal (of_sq hμ)]
+  have hi := of_sq hμ
+  have h := integral_integral_swap ((triangle_prod hi).1.mpr hμ)
+  simpa only [fun x => (triangle_area x).2, fun s => (triangle_price hi s).2] using h
 
 /-- Strict quadratic superiority unless laws coincide. -/
 lemma dominance (hμ : Integrable (fun t => t ^ 2) μ) (hν : Integrable (fun t => t ^ 2) ν)
@@ -283,10 +259,5 @@ lemma dominance (hμ : Integrable (fun t => t ^ 2) μ) (hν : Integrable (fun t 
     linarith [E (mem_Ici.mpr (neg_nonneg.mpr r)), h s, h (-s)]
 
 end Strike
-
-lemma strikeAPI : StrikeAPI where
-  strike_ext := Strike.ext
-  strike_secant h _ _ := Strike.secant h
-  strike_dominance := Strike.dominance
 
 end OAI.NumberTheory.HeckeWeil.AR

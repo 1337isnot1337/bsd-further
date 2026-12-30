@@ -4,17 +4,18 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import OAI.NumberTheory.Amortize
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.Instances.RealVectorSpace
+import Mathlib.Algebra.Module.Rat
 import Mathlib.Tactic.Linarith
+import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Affine rates
 
 Flow degrees and costs of stable strips both have translation-invariant
 increments. After subtracting the initial value, each is a monotone additive
-map on the reals. Boundedness on a neighborhood of zero gives continuity,
-so the value at one determines the map.
+map `g` on the reals. Additivity gives `g q = q * g 1` for every rational
+`q`. Approximating each real number by rationals from below and above
+then gives the same formula by monotonicity.
 -/
 
 public section
@@ -91,16 +92,21 @@ theorem of_incr (mon : Monotone f)
         linarith only [e]
   }
   have gm : Monotone g := fun _ _ h => sub_le_sub_right (mon h) _
-  have gc := g.continuous_of_isBounded_nhds_zero
-    (Icc_mem_nhds (show (-1 : ℝ) < 0 by norm_num) zero_lt_one)
-    (isCompact_Icc.isBounded.subset gm.image_Icc_subset)
+  have on_rat (q : ℚ) : g q = q * g 1 := by
+    simpa only [smul_eq_mul, mul_one] using map_ratCast_smul g ℝ ℝ q 1
+  have linear (x : ℝ) : g x = x * g 1 := by
+    apply le_antisymm
+    · obtain ⟨q, _, hq, lim⟩ := Real.exists_seq_rat_strictAnti_tendsto x
+      refine ge_of_tendsto' (lim.mul_const (g 1)) fun n ↦ ?_
+      simpa only [on_rat] using gm (hq n).le
+    · obtain ⟨q, _, hq, lim⟩ := Real.exists_seq_rat_strictMono_tendsto x
+      refine le_of_tendsto' (lim.mul_const (g 1)) fun n ↦ ?_
+      simpa only [on_rat] using gm (hq n).le
   intro x y
-  have e : f y - f x = g (y - x) := by
-    rw [map_sub]
-    simp [g]
-  rw [e, mul_comm]
-  change g (y - x) = (y - x) * g 1
-  simpa only [smul_eq_mul, mul_one] using map_real_smul g gc (y - x) (1 : ℝ)
+  calc
+    f y - f x = g y - g x := (sub_sub_sub_cancel_right _ _ (f 0)).symm
+    _ = g (y - x) := (map_sub g y x).symm
+    _ = (f 1 - f 0) * (y - x) := (linear _).trans (mul_comm _ _)
 
 end HasRate
 

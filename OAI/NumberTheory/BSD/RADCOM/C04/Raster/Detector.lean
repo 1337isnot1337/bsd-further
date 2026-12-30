@@ -99,7 +99,7 @@ private lemma slope_mul (d : Detector s) (k a) :
     d.slope k a * tall k = d.charge k a :=
   div_mul_cancel₀ _ (tall_pos k).ne'
 
-private lemma mesh_ok [GeometryAPI] (hd : d.Valid) : s.MeshOK d.mesh where
+private lemma mesh_ok (hd : d.Valid) : s.MeshOK d.mesh where
   gen := by
     filter_upwards [d.usable s.Wpos] with k hk
     apply Generated.pond
@@ -117,7 +117,7 @@ private lemma mesh_ok [GeometryAPI] (hd : d.Valid) : s.MeshOK d.mesh where
     rw [Screen.height, slope_mul]
     exact hz' _ _
 
-lemma Valid.listed [GeometryAPI] (hd : d.Valid) : s.Z d.field :=
+lemma Valid.listed (hd : d.Valid) : s.Z d.field :=
   (mesh_ok hd).listed
 
 variable (d)
@@ -135,8 +135,6 @@ private lemma safe (hd : d.Valid) :
     ∀ᶠ i in s.U, ∀ a, s.IsSafe i (d.q (s.k i) a) :=
   s.late_event (P := fun k n => ∀ a, (s.spray k).Safe (s.T n) (d.q k a))
     (fun k => eventually_all.mpr (fun a => s.safe_eventually (hd.test k a) k))
-
-variable [GeometryAPI]
 
 private lemma strip_stencil (hd : d.Valid) {i : s.Ω} {w : ℝ} (a b)
     (hs : s.IsSafe i (d.q (s.k i) a))
@@ -194,7 +192,6 @@ lemma Valid.kill (hd : d.Valid) (h : Hatch s x)
 
 variable {B : Box}
 
-omit [GeometryAPI] in
 private lemma named (hd : d.Valid) (h : Hatch s x) (a : ∀ k, d.ι k → s.Patch)
     (ha : ∀ k j, (d.q k j).Attached h.r (a k j)) :
     ∀ᶠ i in s.U, ∀ j, s.IsNamed i (a (s.k i) j) :=
@@ -202,7 +199,6 @@ private lemma named (hd : d.Valid) (h : Hatch s x) (a : ∀ k, d.ι k → s.Patc
     (fun k => eventually_all.mpr (fun j =>
       s.mask_eventually ((hd.test k j).attached (ha k j))))
 
-omit [GeometryAPI] in
 private lemma eventually_room (hd : d.Valid) (x : TI) {T : ℝ}
     (hc : ∀ᶠ k in atTop, ∀ j, s.bill x.1 k (d.q k j) + T ≤ d.charge k j)
     (B : Box) {t e : ℝ} (he : t < T - e) :

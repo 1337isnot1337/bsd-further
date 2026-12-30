@@ -45,11 +45,8 @@ lemma val_aug (V : Finset ι) (p : ∀ v, Em (S.L v) A) (f x : Em S.G A) :
   simp only [aug, reward, val_charge, val_pair, Sys.emH]
 
 lemma fix_diff (x : Em G A) :
-    (Gate.difference (Value.id A)).act (x.val ⊗ₑ x.val) = x.val ⊗ₑ x.val := by
-  have e : Gate.difference (Value.id A) =
-      (Gate.shear (-(Value.id A))).trans (Gate.swap _ _) := by
-    apply Gate.ext; intros; simp
-  rw [e, Gate.act_trans, (member_self x.mem).neg, Gate.act_swap]
+    (Gate.difference (Value.id A)).act (x.val ⊗ₑ x.val) = x.val ⊗ₑ x.val :=
+  difference_emit (member_self x.mem)
 
 lemma arithmetic (A : Reg s) : Arithmetic ν (S.emR (A := A)) S.emH where
   weights := (good S A).weights

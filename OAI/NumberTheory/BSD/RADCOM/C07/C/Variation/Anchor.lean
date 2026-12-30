@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Variation.Net
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
@@ -28,11 +29,9 @@ theorem nonempty' (hf : Good ℓ S D F) : D.Nonempty := by rw [← hf.dom]; exac
 
 variable [T.Laws]
 
-theorem all_epi [Pen.Steps] (hg : Good ℓ S D G) (ha : F.HomOn G a D)
+theorem all_epi (hg : Good ℓ S D G) (ha : F.HomOn G a D)
     (he : ∀ d ∈ D, ∃ u ∈ D, u ≤ d ∧ (a u).Epi) : ∀ d ∈ D, (a d).Epi :=
   ha.all_epi hg.ex hg.dom.ge he
-
-variable [Pen.Laws]
 
 theorem anchor (hf : Good ℓ S D F) (hg : Good ℓ S D G)
     (ha : F.HomOn G a D) (hb : F.HomOn G b D)
@@ -55,18 +54,6 @@ namespace Net
 
 variable {I : Type*} {E : Type*} (N : Net T C I E)
 
-/-- Structural part of validity. -/
-structure Frame (ℓ : C.LocLen) : Prop where
-  color {i} : i ∈ N.S → color i = .E
-  src : Good ℓ N.S N.D N.src
-  tgt : Good ℓ N.S N.D N.tgt
-  node (e) : Good ℓ N.S N.D (N.node e)
-  aux : Good ℓ N.S N.D N.aux
-  f (i) : N.src.HomOn N.tgt (N.f i) N.D
-  q (e) : N.src.HomOn (N.node e) (N.q e) N.D
-  r : N.aux.HomOn N.src N.r N.D
-  sep (i) : N.aux.HomOn N.src (N.sep i) N.D
-
 /-- Epic part, check coinitially. -/
 structure Epis (d : HMat ℕ) : Prop where
   q (e) : (N.q e d).Epi
@@ -81,7 +68,7 @@ structure Anchor (σ : I → Finset E) (d : HMat ℕ) : Prop where
 
 variable {N}
 
-theorem Frame.valid [Pen.Laws] [T.Laws]
+theorem Frame.valid [T.Laws]
     (h : N.Frame ℓ) (he : ∀ d ∈ N.D, ∃ u ∈ N.D, u ≤ d ∧ N.Epis u)
     {σ d} (hd : d ∈ N.D) (ha : N.Anchor σ d) :
     N.Valid ℓ σ := by

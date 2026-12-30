@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.FareBasic
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Transfer
 import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 import OAI.NumberTheory.HeckeWeil.T.Core.Local
 
@@ -85,8 +85,8 @@ variable [Finite A] [Finite E] {x : QBox A E}
 lemma w_mix (_hx : x.Full) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
     f.w (x.mix g) = f.w x := by
   let := Fintype.ofFinite A
-  have h := Law.vol_left f.law 1 (x.plant f.z) (QBox.mix_det g).ne_zero
-  rw [Law.vol_iso _ _ (QBox.plant_mix g x f.z)] at h
+  have h := Price.vol_left f.price 1 (x.plant f.z) (QBox.mix_det g).ne_zero
+  rw [Price.vol_iso _ _ (QBox.plant_mix g x f.z)] at h
   exact h
 
 lemma w_face (hx : x.Full) (a : A → ℝ) (b : x.C → ℝ)
@@ -95,7 +95,7 @@ lemma w_face (hx : x.Full) (a : A → ℝ) (b : x.C → ℝ)
     (hv : ∀ c i j, v c i j = if a i = b c then x.col c i j else 0)
     (hu : QBox.Full {x with col := v}) :
     f.w {x with col := v} ≤ f.w x :=
-  Law.vol_face f.law 1 (hx.plant f.z) (U := Matrix.of fun i cj => v cj.1 i cj.2)
+  Price.vol_face f.price 1 (hx.plant f.z) (U := Matrix.of fun i cj => v cj.1 i cj.2)
     hu a (b := b ∘ Prod.fst) ((x.rescore b).plant f.z).hs (fun _ _ => h _ _ _) (fun _ _ => hv ..)
 
 end
@@ -111,8 +111,8 @@ lemma score_place (g : Gen ℚ A) (J : ℝ) :
 variable [Finite A]
 
 lemma price_real [Nonempty A] {g : Gen ℚ A} (hg : g.Full) (J : ℝ) :
-    ↑(f.law.hubReal 1 g J) = f.price.hubPrice 1 g J :=
-  Price.scoreReal_mk f.price (sep_place ..) _ hg.tensor_ne_zero
+    ↑(f.price.hubReal 1 g J) = f.price.hubPrice 1 g J :=
+  f.price.hub_coe 1 hg.tensor_ne_zero J
 
 private lemma as_layout [Finite E] (x : QBox A E) (J : ℝ) :
     (x.plant f.z).place 1 (hub J) =
@@ -138,7 +138,7 @@ lemma hub_pass (p : (F → ℚ) →ₗ[ℚ] (E → ℚ)) (h : x ≤ y.pass p) (J
   have sy := score_place (y.plant f.z) J
   rw [as_layout] at sx sy
   rw [Price.hubPrice, Price.hubPrice, as_layout, as_layout, ← hmv]
-  refine (Price.score_mv f.price sy sx (A := M)
+  refine (Price.sc_mv f.price sy sx (A := M)
     ((IsLocal.atom ..).kron ((IsLocal.atom ..).kron (IsLocal.atom ..))) _).trans ?_
   apply add_le_of_nonpos_right
   refine Tariff.toll_le_of_nonarch _ not_false _ _ _ fun i j => ?_
@@ -153,8 +153,8 @@ variable [Nonempty A]
 lemma w_pass (hx : x.Full) (p : (F → ℚ) →ₗ[ℚ] (E → ℚ)) (h : x ≤ y.pass p) :
     f.w x ≤ f.w y := by
   have hy := (hx.mono h).of_pass.plant f.z
-  refine le_of_tendsto_of_tendsto' (Law.vol_limit f.law 1 (hx.plant f.z))
-    (Law.vol_limit f.law 1 hy) fun J => sub_le_sub_right ?_ _
+  refine le_of_tendsto_of_tendsto' (f.price.net_lim 1 (hx.plant f.z))
+    (f.price.net_lim 1 hy) fun J => sub_le_sub_right ?_ _
   rw [← WithBot.coe_le_coe, price_real _ (hx.plant _), price_real _ hy]
   exact f.hub_pass p h J
 

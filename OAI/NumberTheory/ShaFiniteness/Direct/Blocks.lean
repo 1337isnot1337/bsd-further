@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Finset.Sort
 public import OAI.NumberTheory.HeckeWeil.AR.GapSum
 
 /-!
@@ -34,45 +35,23 @@ def glue (A : ι → L) : L := ⨆ i, b.block i ⊓ A i
 /-- Splitting of a cut over the blocks. -/
 def Split (A : L) : Prop := b.glue (fun _ => A) = A
 
+private lemma independent : iSupIndep b.block := by
+  rw [iSupIndep_iff_len, b.cover, b.mass, len_top]
+
 lemma len_iSup {A : ι → L} (h : ∀ i, A i ≤ b.block i) :
-    len (⨆ i, A i) = ∑ i, len (A i) := by
-  have hb : redundancy Finset.univ b.block = 0 := by
-    simp [redundancy, Finset.sup_eq_iSup, b.mass, b.cover]
-  have ha : redundancy Finset.univ A = 0 :=
-    le_antisymm ((redundancy_mono (fun i _ => h i)).trans_eq hb) (redundancy_nonneg ..)
-  symm
-  simpa [redundancy, sub_eq_zero, Finset.sup_eq_iSup] using ha
+    len (⨆ i, A i) = ∑ i, len (A i) :=
+  b.independent.len_iSup_of_le h
 
 lemma len_glue (A : ι → L) : len (b.glue A) = ∑ i, len (b.block i ⊓ A i) :=
   b.len_iSup (fun _ => inf_le_left)
 
 lemma iSup_inf {A B : ι → L} (ha : ∀ i, A i ≤ b.block i) (hb : ∀ i, B i ≤ b.block i) :
-    (⨆ i, A i) ⊓ (⨆ i, B i) = ⨆ i, A i ⊓ B i := by
-  symm
-  apply eq_of_len_eq (iSup_le (fun i => inf_le_inf (le_iSup _ i) (le_iSup _ i)))
-  have hs : (⨆ i, A i) ⊔ (⨆ i, B i) = ⨆ i, A i ⊔ B i := by rw [iSup_sup_eq]
-  have h := len_val (⨆ i, A i) (⨆ i, B i)
-  rw [hs, b.len_iSup (fun i => sup_le (ha i) (hb i)), b.len_iSup ha, b.len_iSup hb] at h
-  rw [b.len_iSup (fun i => inf_le_of_left_le (ha i))]
-  apply add_right_cancel (b := ∑ i, len (A i ⊔ B i))
-  rw [h, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  simp_rw [len_val]
+    (⨆ i, A i) ⊓ (⨆ i, B i) = ⨆ i, A i ⊓ B i :=
+  b.independent.inf_iSup_iSup ha hb
 
 @[simp] lemma block_inf_glue (A : ι → L) (i : ι) :
-    b.block i ⊓ b.glue A = b.block i ⊓ A i := by
-  classical
-  let B (j : ι) := if j = i then b.block j else ⊥
-  have hj (j : ι) : B j ≤ b.block j := by dsimp [B]; split <;> simp
-  have hi : B i = b.block i := ite_eq_left rfl
-  have hs : (⨆ j, B j) = b.block i := by
-    refine le_antisymm (iSup_le fun j => ?_) (le_trans hi.symm.le (le_iSup _ i))
-    by_cases j = i <;> simp [B, *]
-  unfold glue
-  conv_lhs => lhs; rw [← hs]
-  rw [b.iSup_inf hj (by exact fun _ => inf_le_left)]
-  refine le_antisymm (iSup_le fun j => ?_) (le_iSup_of_le i ?_)
-  · by_cases j = i <;> simp [B, *]
-  · simp [hi]
+    b.block i ⊓ b.glue A = b.block i ⊓ A i :=
+  b.independent.inf_iSup_component (x := fun j => b.block j ⊓ A j) (fun _ => inf_le_left) i
 
 lemma glue_le_iff {A : ι → L} {X : L} :
     b.glue A ≤ X ↔ ∀ i, b.block i ⊓ A i ≤ b.block i ⊓ X := by simp [glue]
@@ -167,10 +146,7 @@ lemma block_inf_mask (s : Set ι) (i : ι) [Decidable (i ∈ s)] :
 lemma mono_mask : Monotone b.mask := fun _ _ h => iSup₂_le fun _ hi => b.block_le_mask (h hi)
 
 lemma mask_union (s t : Set ι) : b.mask (s ∪ t) = b.mask s ⊔ b.mask t :=
-  le_antisymm
-    (iSup₂_le fun _ h => h.elim (fun hs => le_sup_of_le_left (b.block_le_mask hs))
-      (fun ht => le_sup_of_le_right (b.block_le_mask ht)))
-    (sup_le (b.mono_mask Set.subset_union_left) (b.mono_mask Set.subset_union_right))
+  iSup_union
 
 lemma mask_inter (s t : Set ι) : b.mask (s ∩ t) = b.mask s ⊓ b.mask t := by
   classical
@@ -207,13 +183,10 @@ lemma Split.coarsen {b : Blocks L ι} {A : L} (h : b.Split A) (p : ι → κ) :
 
 lemma mask_coarsen (p : ι → κ) (s : Set κ) :
     (b.coarsen p).mask s = b.mask (p ⁻¹' s) := by
-  apply le_antisymm
-  · refine iSup₂_le fun k hk => b.mono_mask ?_
-    rintro i (hi : p i = k)
-    show p i ∈ s
-    exact hi.symm ▸ hk
-  · refine iSup₂_le fun i hi => le_trans ?_ ((b.coarsen p).block_le_mask hi)
-    exact b.block_le_mask (show p i = p i from rfl)
+  apply eq_of_forall_ge_iff
+  intro x
+  simp only [mask, coarsen_block, iSup_le_iff, Set.mem_preimage, Set.mem_ofPred_eq]
+  grind
 
 section Grade
 variable [LinearOrder ι]
@@ -238,35 +211,19 @@ lemma Split.grade {b : Blocks L ι} {A : L} (h : b.Split A) : b.grade A = A := b
 
 lemma sum_prefix_diff (f : Set ι → ℝ) :
     ∑ i, (f (Set.Iic i) - f (Set.Iio i)) = f Set.univ - f ∅ := by
-  suffices ∀ (s : Finset ι), IsLowerSet (s : Set ι) →
-      ∑ i ∈ s, (f (Set.Iic i) - f (Set.Iio i)) = f s - f ∅ by
-    simpa using this Finset.univ (by simp [IsLowerSet])
-  intro s
-  induction s using Finset.induction_on_max with
-  | empty => simp
-  | insert a s hlt ih =>
-    intro h
-    have hic : Set.Iic a = (insert a s : Finset ι) := by
-      apply Set.Subset.antisymm
-      · exact fun _ hi => h hi (Finset.mem_insert_self ..)
-      · rintro i hi
-        rcases Finset.mem_insert.mp hi with rfl|hi
-        · exact le_rfl
-        · exact (hlt i hi).le
-    have hio : Set.Iio a = (s : Set ι) := by
-      apply Set.Subset.antisymm
-      · rintro i (hi : i < a)
-        exact (Finset.mem_insert.mp (hic.le hi.le)).resolve_left hi.ne
-      · exact fun i hi => hlt i hi
-    rw [Finset.sum_insert (fun ha => (hlt a ha).false), ih (by rw [← hio]; exact isLowerSet_Iio _),
-      hic, hio]
-    ring
+  -- Enumerate in increasing order. The first k elements give a single
+  -- sequence of prefixes, so successive differences telescope.
+  let e := Fintype.orderIsoFinOfCardEq ι rfl
+  let g (k : ℕ) := f {i | (e.symm i).val < k}
+  have tel := Finset.sum_range_sub g (Fintype.card ι)
+  rw [← Fin.sum_univ_eq_sum_range] at tel
+  rw [← e.toEquiv.sum_comp]
+  simpa [g, Nat.lt_succ_iff, ← Fin.le_def, ← Fin.lt_def, e.symm_apply_le, e.symm_apply_lt,
+    Fin.isLt] using! tel
 
 lemma mask_Iic (i : ι) : b.mask (Set.Iic i) = b.block i ⊔ b.mask (Set.Iio i) := by
-  rw [← b.mask_singleton i, ← b.mask_union]
-  congr
-  ext
-  simp [le_iff_eq_or_lt]
+  rw [show Set.Iic i = insert i (Set.Iio i) from Set.ext fun _ => le_iff_eq_or_lt]
+  exact iSup_insert
 
 lemma len_grade (A : L) : len (b.grade A) = len A := by
   have h (i : ι) :

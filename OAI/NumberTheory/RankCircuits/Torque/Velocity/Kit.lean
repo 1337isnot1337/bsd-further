@@ -6,6 +6,7 @@ public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Module
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 @[expose] public section
 noncomputable section
@@ -118,27 +119,21 @@ lemma D_bot (x y : P) : D x (x ⊓ y) + D (x ⊓ y) y = D x y := by
 lemma D_sort (x y : P) : D (x ⊓ y) (x ⊔ y) = D x y :=
   (rectangle x y).2
 
-/-- Quadratic remainder for positive-part square. -/
-lemma D_taylor (x y : P) (c : ℝ) :
-    |D (shift x c ⊔ y) y - D (x ⊔ y) y - 2 * c * (tr (x ⊔ y) - tr y)| ≤ c ^ 2 := by
-  -- Test each projection against the other join.
-  have lower := D_project (shift x c) (show y ≤ x ⊔ y from le_sup_right)
-  have upper := D_project x (show y ≤ shift x c ⊔ y from le_sup_right)
-  have shifted := D_top (shift x c) y
-  rw [D_shift x (x ⊔ y)] at lower
-  rw [D_shift x y] at shifted
-  have nonneg : 0 ≤ D (shift x c ⊔ y) y - D (x ⊔ y) y - 2 * c * (tr (x ⊔ y) - tr y) := by
-    linear_combination lower + D_nn (shift x c ⊔ y) (x ⊔ y) - shifted + D_top x y
-  rw [abs_of_nonneg nonneg]
-  -- The squared distance from the shifted old join to the new join
-  -- accounts for the gap in the upper bound.
-  have gap := D_nn (shift (x ⊔ y) c) (shift x c ⊔ y)
-  rw [D_shift] at gap shifted
-  linear_combination upper + gap + shifted - D_top x y
+/-- Twice the trace difference gives a supporting slope for the squared positive part. -/
+lemma D_support (x y : P) (s t : ℝ) :
+    (t - s) * (2 * (tr (shift x s ⊔ y) - tr y)) ≤
+      D (shift x t ⊔ y) y - D (shift x s ⊔ y) y := by
+  -- Test the projection at t against the join at s.
+  have bound := D_project (shift x t) (show y ≤ shift x s ⊔ y from le_sup_right)
+  have first := D_top (shift x s) y
+  have last := D_top (shift x t) y
+  rw [D_shift x (shift x s ⊔ y)] at bound first
+  rw [D_shift x y] at first last
+  linear_combination bound + D_nn (shift x t ⊔ y) (shift x s ⊔ y) + first - last
 
 end Kit
 
-export Kit (D_top D_bot D_sort D_taylor)
+export Kit (D_top D_bot D_sort D_support)
 
 lemma D_mid (x y z w : P) :
     2 * D (seg x y (1/2)) (seg z w (1/2)) ≤ D x z + D y w := by
@@ -344,19 +339,16 @@ lemma Runs.reparam {f : ℝ → P} {k} (h : Runs f k) (a b : ℝ) :
 lemma Runs.parallel {f g : ℝ → P} {k k'} (hf : Runs f k) (hg : Runs g k') {M : ℝ}
     (h : ∀ t, D (f t) (g t) ≤ M) (a b : ℝ) :
     D (f a) (g a) = D (f b) (g b) := by
-  let d (x : ℝ) := D (f x) (g x)
-  let R := ⨆ x, d x
-  have hb : BddAbove (Set.range d) := ⟨M, Set.forall_mem_range.mpr h⟩
-  have e (x) : d x = R := by
-    have q : R ≤ (d x + R)/2 := by
-      refine ciSup_le fun t => ?_
-      let y := 2*t-x
-      have m := D_mid (f x) (f y) (g x) (g y)
-      rw [hf.seg_eq _ _ half, hg.seg_eq _ _ half, show (1-1/2)*x+1/2*y=t by unfold y; ring] at m
-      change 2 * d t ≤ d x + d y at m
-      linear_combination (m + le_ciSup hb y)/2
-    exact le_antisymm (le_ciSup hb x) (by linarith only [q])
-  exact (e a).trans (e b).symm
+  have le (u v : ℝ) : D (f u) (g u) ≤ D (f v) (g v) := by
+    refine OAI.NumberTheory.BSD.RADCOM.le_of_double (P := fun _ => True)
+      (f := fun t => D (f t) (g t)) (fun t _ => h t) ?_ (x := u) trivial
+    intro t _
+    -- Reflect v across t. Midpoint convexity doubles any excess over the value at v.
+    refine ⟨2 * t - v, trivial, ?_⟩
+    have mid := D_mid (f (2 * t - v)) (f v) (g (2 * t - v)) (g v)
+    rwa [hf.seg_eq _ _ half, hg.seg_eq _ _ half,
+      show (1 - 1 / 2) * (2 * t - v) + 1 / 2 * v = t by ring] at mid
+  exact le_antisymm (le a b) (le b a)
 
 lemma Runs.parallel_shift {f g : ℝ → P} {k k'} (hf : Runs f k) (hg : Runs g k') {M : ℝ}
     (h : ∀ t, D (f t) (g t) ≤ M) (a b t : ℝ) :

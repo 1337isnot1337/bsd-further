@@ -14,7 +14,7 @@ attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
 open Filter
-variable [PrismAPI] (z : Run)
+variable (z : Run)
 
 abbrev Dot := Pixel z.base
 
@@ -34,13 +34,11 @@ lemma sonar_iff (P : z.Dot p o → Prop) :
 variable {R : z.feed.sig.Wire} {r : z.Horn R} {x : z.Pool R} {m : z.H.Pin o R}
     (q : z.Cued x r) (mem : m ∈ₕ z.flood p x)
 
-omit [PrismAPI] in
 abbrev session : z.Session p o :=
   ⟨_,_,_,q,_,mem⟩
 
 include q mem
 
-omit [PrismAPI] in
 lemma reached :
     ∀ᶠ b in atTop, ∃ g, Session.Access b (z.session q mem) g :=
   Session.reaches _

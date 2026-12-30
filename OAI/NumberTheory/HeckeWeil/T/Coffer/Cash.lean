@@ -210,8 +210,6 @@ namespace Bond
 
 variable {P : Policy K S I} {x y : Obj K S} {a a' : ℝ} {b b' : I → ℝ}
 
-lemma zero : Bond P (0 : Obj K S) a b := fun h => (h rfl).elim
-
 lemma mono (h : Bond P x a b) (ha : a ≤ a') (hb : ∀ i, b i ≤ b' i) :
     Bond P x a' b' := by
   intro hx
@@ -280,11 +278,10 @@ lemma prod {J : Type*} (t : Finset J) (x : J → Obj K S) (a : J → ℝ) (b : J
 
 lemma pow (h : Bond P x a b) (n : ℕ) :
     Bond P (x ^ n) (n * a) (fun i => n * b i) := by
-  induction n with
-  | zero => simpa using (one (P := P))
-  | succ n ih =>
-    simp only [pow_succ, Nat.cast_succ, add_mul, one_mul]
-    exact ih.mul h
+  simpa only [Finset.prod_const, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul] using
+    prod (P := P) (Finset.univ : Finset (Fin n)) (fun _ => x) (fun _ => a) (fun _ => b)
+      (fun _ _ => h)
 
 /-- Crude bound on a fixed object after arbitrary site relabeling. -/
 theorem crude (x : Obj K S)
@@ -293,7 +290,7 @@ theorem crude (x : Obj K S)
   obtain ⟨r, rfl⟩ := x.exists_rep
   let := Fintype.ofFinite r.X
   obtain ⟨z, hz, h⟩ := clear r.val
-  obtain ⟨a, ha⟩ := solid_fits h
+  obtain ⟨a, ha⟩ := exists_fits (z • r.val)
   refine ⟨a, fun {T J} P f => ?_⟩
   let L := r.lay.map f
   let x := (Raw.of L r.val).obj

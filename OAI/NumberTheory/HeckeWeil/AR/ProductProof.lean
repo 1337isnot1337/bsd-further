@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Slab
-public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
 public import OAI.NumberTheory.HeckeWeil.AR.Displ
+import OAI.NumberTheory.HeckeWeil.AR.Sun
 
 @[expose] public section
 noncomputable section
@@ -13,8 +13,6 @@ open Set Filter MeasureTheory
 open scoped ENNReal Topology
 
 namespace Slab
-
-attribute [local instance] displAPI strikeAPI
 
 variable {X Y Z : Type*} [BT X] [BT Y] [BT Z]
 
@@ -40,21 +38,9 @@ lemma lengths (x y : X) : len (f y) - len (f x) = len y - len x := by
 
 lemma sort (x y : X) :
     f (x ⊓ y) = f x ⊓ f y ∧ f (x ⊔ y) = f x ⊔ f y := by
-  have a := le_inf (k.mono (inf_le_left (a := x) (b := y))) (k.mono inf_le_right)
-  have b : f x ⊓ f y ≤ f x ⊔ f y := inf_le_left.trans le_sup_left
-  have c : f x ⊔ f y ≤ f (x ⊔ y) := sup_le (k.mono le_sup_left) (k.mono le_sup_right)
-  have p := dist_sq_chain a (b.trans c)
-  have q := dist_sq_chain b c
-  rw [dist_inf_sup, k.iso] at q
-  rw [k.iso, dist_inf_sup] at p
-  rw [← dist_eq_zero, eq_comm (a := f (x ⊔ y)), ← dist_eq_zero (x := _ ⊔ _)]
-  constructor
-  · apply sq_eq_zero_iff.mp
-    linarith [sq_nonneg (dist (f x ⊔ f y) (f (x ⊔ y))),
-      sq_nonneg (dist (f (x ⊓ y)) (f x ⊓ f y))]
-  · apply sq_eq_zero_iff.mp
-    linarith [sq_nonneg (dist (f x ⊔ f y) (f (x ⊔ y))),
-      sq_nonneg (dist (f (x ⊓ y)) (f x ⊓ f y))]
+  have h (a b : X) : dist (f a) (f b) = dist a b :=
+    (sq_eq_sq₀ dist_nonneg dist_nonneg).mp (k.iso a b)
+  exact sort_map_of_dist k.mono (fun a b => (h a b).le) (h x y)
 
 lemma clip (o x : X) (a b : ℝ) :
     f (clipTo o a b x) = clipTo (f o) a b (f x) := by
@@ -163,7 +149,7 @@ lemma law (rz : rate Z = 1) :
   have m := (d.meas.comp measurable_fst).sub (e.meas.comp measurable_snd)
   change Measurable (fun z : ℝ × ℝ => u z.1 - v z.2) at m
   obtain ⟨ip, hp⟩ := k.energy d e
-  refine (strike_dominance
+  refine (Strike.dominance
     ((integrable_map_measure (by fun_prop) m.aemeasurable).mpr ip)
     (displ_sq ..) ?_ ?_ ?_).resolve_right ?_
   · rw [displ_mass, rz, map_measureReal_apply m .univ]
@@ -185,21 +171,32 @@ lemma prob (r : rate X = 1) (a b : X) : IsProbabilityMeasure (displ a b) :=
 end Slab
 open Slab
 
-attribute [local instance] displAPI
-
-lemma productDisplAPI : ProductDisplAPI where
-  displ_prod rX rY f mono sx sy mixed x x' y y' := by
-    have k : Axes x y' (fun u => f u y') (fun v => f x v) := by
-      refine ⟨⟨fun _ _ h => mono h le_rfl, fun u => sx u _, fun u v => ?_⟩,
-        ⟨fun _ _ h => mono le_rfl h, sy x, fun u v => ?_⟩, rfl, fun u v => ?_⟩
-      · simp [mixed]
-      · simp [mixed]
-      · rw [mixed, dist_comm u x]
-        ring
-    have := prob rX x x'
-    have := prob rY y y'
-    have d : Draw (displ x x') x x' id := ⟨measurable_id, Measure.map_id⟩
-    have e : Draw (displ y y') y' y (fun t => -t) := ⟨measurable_neg, displ_rev ..⟩
-    simpa using (k.law d e (k.left.rate_eq.trans rX)).symm
+/--
+Displacement convolution for any monotone, shift-compatible product
+of normalized BT spaces satisfying the squared-distance identity
+(i.e. the desired measure equality tested against `t ↦ t²`).
+-/
+lemma displ_prod {X Y Z : Type*} [BT X] [BT Y] [BT Z]
+    (rX : rate X = 1) (rY : rate Y = 1)
+    (f : X → Y → Z) (mono : ∀ {x x' y y'}, x ≤ x' → y ≤ y' → f x y ≤ f x' y')
+    (sx : ∀ x y t, f (shift x t) y = shift (f x y) t)
+    (sy : ∀ x y t, f x (shift y t) = shift (f x y) t)
+    (mixed : ∀ x x' y y',
+    dist (f x y) (f x' y') ^ 2
+      = dist x x' ^ 2 + dist y y' ^ 2 + 2 * (len x' - len x) * (len y' - len y))
+    (x x' y y')
+    : displ (f x y) (f x' y') = ((displ x x').prod (displ y y')).map (fun p => p.1 + p.2) := by
+  have k : Axes x y' (fun u => f u y') (fun v => f x v) := by
+    refine ⟨⟨fun _ _ h => mono h le_rfl, fun u => sx u _, fun u v => ?_⟩,
+      ⟨fun _ _ h => mono le_rfl h, sy x, fun u v => ?_⟩, rfl, fun u v => ?_⟩
+    · simp [mixed]
+    · simp [mixed]
+    · rw [mixed, dist_comm u x]
+      ring
+  have := prob rX x x'
+  have := prob rY y y'
+  have d : Draw (displ x x') x x' id := ⟨measurable_id, Measure.map_id⟩
+  have e : Draw (displ y y') y' y (fun t => -t) := ⟨measurable_neg, displ_rev ..⟩
+  simpa using (k.law d e (k.left.rate_eq.trans rX)).symm
 
 end OAI.NumberTheory.HeckeWeil.AR

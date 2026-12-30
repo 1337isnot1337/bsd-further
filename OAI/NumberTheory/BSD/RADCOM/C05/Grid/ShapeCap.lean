@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeAdd
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 public import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.TintDensity
+import OAI.NumberTheory.BSD.RADCOM.HMat.Cone
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 
 /-! # Geometry and capacities in a shape
@@ -25,42 +26,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Shape
 
 open scoped Quaternion
 
-private theorem pivot
-    {A : HMat ℕ} (ha : 0 ≤ A)
-    (x : QCol ℕ) (v : QRow ℕ) (t : ℝ) (hv : A.mat * x = v.adj) (ht : t • (v * x) = 1)
-    : 0 ≤ A - t • v.sq ∧ (A - t • v.sq).mat * x = 0 := by
-  let B := A - t • v.sq
-  have hb : B.mat = A.mat - t • (v.adj * v) := rfl
-  have hx : B.mat * x = 0 := by
-    rw [hb, QMat.sub_mul, hv, QMat.smul_mul, QMat.mul_assoc, ← QMat.mul_smul, ht, QMat.mul_one,
-      sub_self]
-  refine ⟨HMat.nonneg_iff.mpr ?_, hx⟩
-  intro z
-  change 0 ≤ B.quad z
-  let y := z - x * (t • (v * z))
-  have eq : A.mat * y = B.mat * z := by
-    dsimp only [y]
-    rw [hb, QMat.mul_sub, ← QMat.mul_assoc, hv, QMat.sub_mul, QMat.smul_mul, QMat.mul_assoc,
-      QMat.mul_smul]
-  have hx' : x.adj * B.mat = 0 := by simpa using congrArg QMat.adj hx
-  have hy : y.adj * B.mat = z.adj * B.mat := by
-    dsimp only [y]
-    rw [QMat.adj_sub, QMat.adj_mul, QMat.sub_mul, QMat.mul_assoc, hx', QMat.mul_zero, sub_zero]
-  have : 0 ≤ A.quad y := HMat.nonneg_iff.mp ha _
-  rw [HMat.quad, QMat.mul_assoc, eq, ← QMat.mul_assoc, hy] at this
-  exact this
-
 private theorem exists_pos_diagonal {A : HMat ℕ} (ha : 0 ≤ A) (hn : A ≠ 0)
     : ∃ i, 0 < A.diagonal i := by
   by_contra! h
-  apply hn
-  apply HMat.ext_apply
-  intro i j
-  have e : A.mat * QMat.unitCol j = 0 := by
-    rw [← HMat.quad_eq_zero ha, HMat.quad_unitCol]
-    exact (h j).antisymm (HMat.diagonal_nonneg ha j)
-  rw [← QMat.mul_unitCol_apply A.mat j i (), e]
-  rfl
+  have diagonal_zero (i : ℕ) : A.diagonal i = 0 := (h i).antisymm (HMat.diagonal_nonneg ha i)
+  apply hn ((HMat.tr_eq_zero ha).mp ?_)
+  change (∑ᶠ i, A.diagonal i) = 0
+  simp only [diagonal_zero, finsum_zero]
 
 variable {k : Kinds} {s : Shape k} {A : HMat ℕ}
 
@@ -69,22 +41,13 @@ private theorem exists_wall (h : s.Valid false A) (ha : 0 ≤ A) (hn : A ≠ 0)
       s.Step false w ∧ 0 < w.t ∧ 0 ≤ A - w.wt ∧ (A - w.wt).mat.rank < A.mat.rank
         ∧ ¬ w.v.RowLE (A - w.wt).mat := by
   obtain ⟨i, hi⟩ := exists_pos_diagonal ha hn
-  let x := QMat.unitCol i
   let v := QMat.unitRow i * A.mat
-  have hv : A.mat * x = v.adj := by simp [v, x]
   let t := (A.diagonal i)⁻¹
-  have ht : t • (v * x) = 1 := by
-    apply QMat.ext
-    rintro ⟨⟩ ⟨⟩
-    dsimp only [x, v, t]
-    rw [QMat.smul_apply, QMat.one_apply, ite_eq_left rfl, QMat.mul_unitCol_apply,
-      QMat.unitRow_mul_apply, ← HMat.coe_diagonal, ← Quaternion.coe_smul, smul_eq_mul,
-      inv_mul_cancel₀ hi.ne', Quaternion.coe_one]
-  have ne : v * x ≠ 0 := by
-    intro hz
-    rw [hz, smul_zero] at ht
-    have := congrArg QMat.rank ht
-    simp at this
+  have ne : v * QMat.unitCol i ≠ 0 := by
+    intro hzero
+    have hdiag := congrArg (fun M : QMat Unit Unit ↦ (M () ()).re) hzero
+    exact hi.ne' (by simpa only [v, HMat.diagonal, QMat.mul_unitCol_apply, QMat.unitRow_mul_apply,
+      QMat.zero_apply, Quaternion.re_zero] using hdiag)
   have vn : v ≠ 0 := fun hz => ne (by rw [hz, QMat.zero_mul])
   have vl : v.RowLE A.mat := QMat.mul_rowLE ..
   have hr : RatReal t := by
@@ -94,7 +57,17 @@ private theorem exists_wall (h : s.Valid false A) (ha : 0 ≤ A) (hn : A ≠ 0)
   let w : Wall ℤ := ⟨v, 0, t⟩
   have ray : s.Ray v := ⟨vl.trans h.rowLE, vn, k i, (QMat.Graded.unitRow i).mul h.width.mat⟩
   have hw : s.Step false w := ⟨ray, hr, tp.le⟩
-  obtain ⟨hb, bx⟩ := pivot ha x v t hv ht
+  -- The wall uses the unnormalized pivot row, with the same rank-one weight as LDL.
+  have peel_eq : A.peel i = A - w.wt := by
+    have scale : A.diagonal i * t ^ 2 = t := by
+      rw [pow_two, ← mul_assoc, show A.diagonal i * t = 1 from mul_inv_cancel₀ hi.ne', one_mul]
+    change A.peel i = A - t • v.sq
+    rw [HMat.peel, HMat.pivotRow, ite_eq_right hi.ne']
+    change A - A.diagonal i • (t • v).sq = _
+    rw [QMat.sq_smul, smul_smul, scale]
+  have hb : 0 ≤ A - w.wt := peel_eq ▸ HMat.peel_nonneg ha i
+  have bx : (A - w.wt).mat * QMat.unitCol i = 0 := by
+    rw [← HMat.quad_eq_zero hb, HMat.quad_unitCol, ← peel_eq, HMat.diagonal_peel_self]
   have nl : ¬ v.RowLE (A - w.wt).mat := fun e => ne (e.mul_eq_zero bx)
   refine ⟨w, hw, tp, hb, ?_, nl⟩
   have le : (A - w.wt).mat.RowLE A.mat :=

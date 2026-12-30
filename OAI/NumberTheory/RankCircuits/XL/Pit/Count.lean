@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Pile
+import OAI.NumberTheory.RankCircuits.XL.Gal.Still
 
 @[expose] public section
 noncomputable section
@@ -21,80 +22,48 @@ variable {x y : G p → M}
 lemma Bare.sub {D : Dust p M} (hx : D.Bare x) (hy : D.Bare y) : D.Bare (x-y) :=
   ⟨hx.1.sub hy.1, fun h => by rw [Pi.sub_apply,hx.2,hy.2,sub_self]⟩
 
-def spring := 1 - D.act (tau p)
-
-open Finset
-
-private lemma slide (f : ℕ → M) (n : ℕ) (h : f n = f 0) :
-    ∑ i ∈ range n, f (i+1) = ∑ i ∈ range n, f i := by
-  cases n with
-  | zero => simp
-  | succ n => rw [sum_range_succ,h,sum_range_succ']
-
-lemma range_spring (hx : D.Bare x) : x (tau p) ∈ D.spring.range := by
-  let f (i : ℕ) := x (tau p ^ i)
-  have last : f D.L.e = f 0 := by
-    dsimp [f]
-    rw [pow_zero]
-    exact (hx.2 ⟨_,D.L.tau_pow⟩).trans (hx.2 1).symm
-  let t := ∑ i ∈ range D.L.e, f i
-  have hi (i : ℕ) : f (i+1) = x (tau p) + D.act (tau p) (f i) :=
-    (congrArg x (pow_succ' _ _)).trans (hx.1.law _ _)
-  have he : (D.L.e : F p) • x (tau p) = D.spring t := by
-    change _ = t - D.act (tau p) t
-    rw [eq_sub_iff_add_eq]
-    simpa only [hi,sum_add_distrib,sum_const,card_range,← map_sum,
-      Nat.cast_smul_eq_nsmul] using slide f D.L.e last
-
-  have en : (D.L.e : F p) ≠ 0 := fun e => D.L.tame ((CharP.cast_eq_zero_iff _ _ _).mp e)
-  exact ⟨(D.L.e : F p)⁻¹ • t, by rw [map_smul,← he,inv_smul_smul₀ en]⟩
-
-lemma bare_zero (hx : D.Bare x) (ht : x (tau p) = 0) :
-    x (frob p) ∈ D.spring.ker ∧ (x (frob p) = 0 → x = 0) := by
-  have x1 : x 1 = 0 := hx.2 1
-  let S : Subgroup (G p) :=
-    { carrier := {g | x g = 0}
-      one_mem' := x1
-      mul_mem' := fun {g h} (hg : x g = 0) (hh : x h = 0) =>
-        show x (g*h) = 0 by rw [hx.1.law,hg,hh,map_zero,add_zero]
-      inv_mem' := fun {g} (hg : x g = 0) =>
-        show x g⁻¹ = 0 by
-          have := hx.1.law g⁻¹ g
-          rw [inv_mul_cancel,x1,hg,map_zero,add_zero] at this
-          exact this.symm }
-  have hc : IsClosed (S : Set (G p)) :=
-    isOpen_compl_iff.mp (hx.1.locally ({0}ᶜ))
-  have hw : wild p ≤ S := fun _ hg => hx.2 ⟨_,D.L.wild_le hg⟩
-  constructor
-  · let f := frob p
-    have hi := inertia_generates p S hc hw ht
-    have hz : x (f⁻¹ * tau p * f) = 0 := hi (by
-      simpa only [inv_inv] using Subgroup.Normal.conj_mem inferInstance _ (tau_mem p) f⁻¹)
-
-    have := hx.1.law f (f⁻¹ * tau p * f)
-    rw [hz,map_zero,add_zero,mul_assoc f⁻¹,mul_inv_cancel_left,hx.1.law,ht,zero_add] at this
-    exact show x f - D.act (tau p) (x f) = 0 from sub_eq_zero.mpr this.symm
-  · intro hf
-    have he := gloc_generates p S hc hw ht hf
-    exact funext fun g => show g ∈ S by rw [he]; trivial
+/-- A bare cocycle is determined by its sum over the Frobenius translate
+of a set of representatives for inertia modulo `D.L.H`. -/
+lemma thin_bare [Finite M] : Thin p (finrank (F p) M) (Subtype D.Bare) := by
+  let : NeZero D.L.e := ⟨D.L.ne⟩
+  have cancel (a : M) (h : ∑ _i : ZMod D.L.e, a = 0) : a = 0 := by
+    have en : (D.L.e : F p) ≠ 0 := fun e => D.L.tame ((CharP.cast_eq_zero_iff _ _ _).mp e)
+    rw [Finset.sum_const, Finset.card_univ, ZMod.card, ← Nat.cast_smul_eq_nsmul (F p)] at h
+    exact (smul_eq_zero.mp h).resolve_left en
+  obtain ⟨t, ht, perm⟩ := D.L.tame_representatives
+  let f := frob p
+  refine (thin_module p M).inj (fun x => ∑ i, x.val (f * t i)) ?_
+  intro x y eq
+  let z := x.val - y.val
+  have hz : D.Bare z := x.property.sub y.property
+  have total : ∑ i, z (f * t i) = 0 := by
+    simp only [z, Pi.sub_apply, Finset.sum_sub_distrib]
+    exact sub_eq_zero.mpr eq
+  -- Inertia permutes the translated cosets. The cocycle law adds e copies of z g.
+  have hi (g) (hg : g ∈ inertia p) : z g = 0 := by
+    obtain ⟨σ, hσ⟩ := perm _ (Subgroup.Normal.conj_mem' inferInstance g hg f)
+    have sum : ∑ i, (z g + D.act g (z (f * t i))) = ∑ i, z (f * t i) := by
+      refine Fintype.sum_equiv σ _ _ fun i => ?_
+      obtain ⟨k, hk⟩ := hσ i
+      have step : g * (f * t i) = f * t (σ i) * k.val := by
+        rw [mul_assoc f, ← hk]
+        simp only [mul_assoc, mul_inv_cancel_left]
+      rw [← hz.1.law, step, hz.1.law, hz.2, map_zero, add_zero]
+    rw [Finset.sum_add_distrib, ← map_sum, total, map_zero, add_zero] at sum
+    exact cancel _ sum
+  have hf : z f = 0 := by
+    have ht0 (i) : z (t i) = 0 := hi _ (ht i)
+    apply cancel
+    simpa only [hz.1.law f, ht0, map_zero, add_zero] using total
+  apply Subtype.ext
+  apply sub_eq_zero.mp
+  have hc : IsClosed {g | z g = 0} := isOpen_compl_iff.mp (hz.1.locally ({0}ᶜ))
+  refine funext (Gal.Still.gloc_ind (fun g => z g = 0)
+    (fun g hg => hi g (wild_le_inertia p hg)) (hi _ (tau_mem p)) hf hc ?_)
+  intro g h hg hh
+  rw [hz.1.law, hg, hh, map_zero, add_zero]
 
 variable [Finite M]
-
-lemma thin_bare : Thin p (finrank (F p) M) (Subtype D.Bare) := by
-  let Q (x : G p → M) := D.Bare x ∧ x (tau p) = 0
-  have z {x y} (hx : D.Bare x) (hy : D.Bare y) (h : x (tau p) = y (tau p)) : Q (x-y) :=
-    ⟨hx.sub hy, sub_eq_zero.mpr h⟩
-  have hq : Thin p (finrank (F p) D.spring.ker) (Subtype Q) := by
-    refine (thin_module p D.spring.ker).inj
-      (fun x => ⟨_,(D.bare_zero x.property.1 x.property.2).1⟩) ?_
-    intro x y he
-    have h := z x.property.1 y.property.1 (x.property.2.trans y.property.2.symm)
-    have hf : x.val (frob p) = y.val (frob p) := congrArg Subtype.val he
-    exact Subtype.ext (sub_eq_zero.mp ((D.bare_zero h.1 h.2).2 (sub_eq_zero.mpr hf)))
-  rw [← D.spring.finrank_range_add_finrank_ker]
-  exact thin_step (thin_module p D.spring.range) hq
-    (fun x => ⟨_,D.range_spring x.property⟩)
-    (fun x y he => z x.property y.property (congrArg Subtype.val he))
 
 /-- Dimension upper bound, by tracing Kummer grades. -/
 theorem count {h : ℕ} (top : Thin p h (Subtype D.Top))

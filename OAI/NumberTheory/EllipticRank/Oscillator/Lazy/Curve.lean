@@ -47,6 +47,12 @@ theorem step_loss (r) : X.step r = V.loss (X.x (-r)) (X.x 0) (X.x r) := by
 @[cash_rule rhs] theorem step_nn (r) : 0 ≤ X.step r := by
   rw [step_loss]; cash
 
+def miss (r) := V.d (X.x 0) (X.hump r)
+
+theorem miss_sq (r) : X.miss r ^ 2 ≤ X.step r := by
+  rw [step_loss]
+  exact V.loss_ge ..
+
 /-- Defect cost change when just replacing center point. -/
 def kick (r) :=
   X.step r - V.loss (X.x (-r)) (Y.x 0) (X.x r)
@@ -67,35 +73,37 @@ private theorem off (a) :
     |(X.e a + Y.e a) - (V.d (X.x a) (Y.x 0) ^ 2 + V.d (X.x 0) (Y.x a) ^ 2)| ≤
       X.nudge Y ^ 2 + V.d (X.x a) (Y.x a) ^ 2 := by
   unfold nudge e
-  have : 0 ≤ (V.d (X.x 0) (Y.x 0) - V.d (X.x a) (Y.x a)) ^ 2 := sq_nonneg _
-  dcash [V.quad (X.x 0) (Y.x 0) (X.x a) (Y.x a), V.quad (X.x 0) (Y.x 0) (Y.x a) (X.x a)]
+  have upper := V.quad (X.x 0) (Y.x 0) (X.x a) (Y.x a)
+  have lower := V.quad (X.x 0) (Y.x 0) (Y.x a) (X.x a)
+  rw [V.comm (Y.x 0) (X.x a)] at upper lower
+  rw [V.comm (Y.x a) (X.x a)] at lower
+  cash only [upper, lower, sq_nonneg (V.d (X.x 0) (Y.x 0) - V.d (X.x a) (Y.x a))]
 
 /-- Kick per endpoint predicts the edge drop, up to the movement squared. -/
 theorem kicks (r) :
     |(X.e r - Y.e r) - 2 * X.kick Y r| ≤ 2 * X.nudge Y ^ 2 := by
-  have k := h (-r) 0 0 (-r) r
-  rw [neg_add_cancel,zero_add] at k
-  unfold kick; rw [step_loss]
-  have a := off (X:=X) (Y:=Y) (-r)
-  have b := off (X:=X) (Y:=Y) r
-  have c := X.e_left r
-  have d := Y.e_left r
-  have t := h.affine r
+  -- Average the two edge estimates. Compatibility cancels the shifted cross terms.
+  have shift := h (-r) 0 0 (-r) r
+  rw [neg_add_cancel, zero_add] at shift
+  have left := off (X := X) (Y := Y) (-r)
+  unfold e at left
+  rw [V.comm (X.x 0) (X.x (-r)), V.comm (Y.x 0) (Y.x (-r)), X.e_left, Y.e_left] at left
+  unfold kick
+  rw [step_loss]
   unfold loss
-  unfold e at *
-  simp only [Disk.comm] at *
-  cash
+  rw [X.e_left, V.comm (Y.x 0) (X.x r)]
+  cash only [left, off (X := X) (Y := Y) r, shift, h.affine r] unfold [e]
 
 theorem slope (r) {s : g.R} (sp : 0 ≤ s) (sep : X.step r ≤ s^2) :
     X.e r - Y.e r ≤ 4*s*X.nudge Y + 2*s^2 := by
-  have d : X.nudge Y ≤ V.d (Y.x 0) (X.hump r) + s := by
-    unfold nudge hump; rw [step_loss] at sep
-    dcash [V.loss_ge (X.x (-r)) (X.x 0) (X.x r),
-      V.triangle (X.x 0) (V.mid (X.x (-r)) (X.x r)) (Y.x 0)]
+  have near := le_of_sq_le_sq ((X.miss_sq r).trans sep) sp
+  have d : X.nudge Y ≤ s + V.d (Y.x 0) (X.hump r) := by
+    rw [V.comm (Y.x 0) (X.hump r)]
+    exact (V.triangle (X.x 0) (X.hump r) (Y.x 0)).trans (add_le_add near le_rfl)
   have u := h.kicks r
   unfold kick at u
   unfold hump at d
-  cash [V.loss_ge (X.x (-r)) (Y.x 0) (X.x r),X.nudge Y - V.d (Y.x 0) (V.mid (X.x (-r)) (X.x r))]
+  cash [V.loss_ge (X.x (-r)) (Y.x 0) (X.x r), X.nudge Y - V.d (Y.x 0) (V.mid (X.x (-r)) (X.x r))]
 
 end Compatible
 
@@ -105,11 +113,6 @@ structure Lazy (r : T) (t : g.R) : Prop where
   compatible : X.Compatible Y
   light : 2*t ≤ 1
   gate (a) : V.Seg t (X.x a) (V.mid (X.x (-r+a)) (X.x (r+a))) (Y.x a)
-
-def miss (r) := V.d (X.x 0) (X.hump r)
-
-theorem miss_sq (r) : X.miss r ^ 2 ≤ X.step r := by
-  rw [step_loss]; exact V.loss_ge ..
 
 namespace Lazy
 variable {X Y} {r : T} {t : g.R} (p : X.Lazy Y r t)
@@ -130,17 +133,18 @@ theorem e_nonincrease (a) : Y.e a ≤ X.e a := by
   unfold e; cash [p.here.left]
 
 theorem kick : t * X.step r + t * (1-t) * (X.miss r)^2 ≤ X.kick Y r := by
-  unfold Curve.kick miss; rw [step_loss]
-  have h : V.loss (X.x (-r)) (X.hump r) (X.x r) = 0 := V.loss_mid ..
-  unfold loss at *
-  dcash [p.here.cn (X.x (-r)),p.here.cn (X.x r)]
+  -- Average the two convexity inequalities at the endpoints.
+  have center : V.loss (X.x (-r)) (X.hump r) (X.x r) = 0 := V.loss_mid ..
+  unfold Curve.kick miss
+  rw [step_loss]
+  unfold loss at center ⊢
+  linear_combination (p.here.cn_left (X.x (-r)) + p.here.cn (X.x r)) / 2 + t * center
 
 theorem drop : 2*t*X.step r + 2*t*(1-2*t) * (X.miss r)^2 ≤ X.e r - Y.e r := by
   cash [p.kick,p.compatible.kicks r,p.movement]
 
 theorem cleaner : Y.step r ≤ X.step r := by
-  have m : V.d (Y.x 0) (X.hump r) ≤ (1-t) * X.miss r := by
-    unfold miss; cash [p.light,p.here.cn (X.hump r)]
+  have m : V.d (Y.x 0) (X.hump r) = (1 - t) * X.miss r := p.here.lengths.2
   have a : V.d (X.x (-r)) (Y.x (-r)) + V.d (X.x r) (Y.x r) ≤ 2 * X.nudge Y := by
     cash only [p.compatible.affine r,V.d (X.x (-r)) (Y.x (-r)) - V.d (X.x r) (Y.x r)]
   have h := V.loss_move _ (Y.x 0) _ _ _ a

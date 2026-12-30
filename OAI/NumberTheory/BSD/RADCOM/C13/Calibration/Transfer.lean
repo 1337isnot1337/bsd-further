@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.TransferService
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Move
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Deficit
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedRank
@@ -24,7 +24,7 @@ open Sheet Pen Filter
 open scoped Quaternion
 
 variable {d : ℕ} {M : Marks d} {ta tw : ℚ}
-variable {T : Tower} [T.Laws] [Laws] {W : Coh} [W.Linear KB]
+variable {T : Tower} [T.Laws] {W : Coh} [W.Linear KB]
 variable {A P : Pen T W.G} {u : Finset ℕ} {Y : Tests T W.G}
 variable {S : W.G.Ob} {e : HMat ℕ → W.G.Arr}
 variable {X l r X₀ l₀ r₀ : HMat ℕ → W.G.Cut}
@@ -32,7 +32,6 @@ variable {X l r X₀ l₀ r₀ : HMat ℕ → W.G.Cut}
 private def diagonals (M : Marks d) (ta tw : ℚ) : Set (HMat ℕ) :=
   {b | ∃ a w, (∀ i, ta < a i) ∧ (∀ i, tw < w i) ∧ b = M.diag a w}
 
-omit [Laws] in
 private theorem cofinal (h : M.Valid) : Cofinal M.markers (diagonals M ta tw) := by
   intro b hb
   obtain ⟨r, le, ha, hw⟩ :=
@@ -45,7 +44,6 @@ private theorem cofinal (h : M.Valid) : Cofinal M.markers (diagonals M ta tw) :=
     le
   ⟩
 
-omit [Laws] in
 private theorem subset (h : M.Valid) : diagonals M ta tw ⊆ tail M ta tw := by
   rintro _ ⟨a, w, ha, hw, rfl⟩
   exact ⟨by simpa using M.width_diag a w, (h.diag_mem ha hw).2⟩
@@ -53,10 +51,10 @@ private theorem subset (h : M.Valid) : diagonals M ta tw ⊆ tail M ta tw := by
 variable (ha : A.IsMixed M.markers u (M.tail ta tw))
 include ha
 
-omit [T.Laws] [Laws] in
+omit [T.Laws] in
 private theorem fine : A.Fine := ⟨ha.toEx, ha.toLinear, by rw [ha.dom]; exact mixedDom.nonempty ..⟩
 
-omit [T.Laws] [Laws] in
+omit [T.Laws] in
 private theorem dom : (A.slice M.markers 0).dom = tail M ta tw := by
   simpa using mixedDom.slice_fewer_free ha.dom (Finset.empty_subset u) .zero (by simp)
 
@@ -75,8 +73,7 @@ private theorem pixel_of_slice
     fun h => r'.le_all hl ha.toDomain (by simpa using hb.2) (p.le hb) _ h
   ⟩
 
-public theorem transfer [Eul.GramTheory]
-    (m : M.Valid) (y : Y.Good) (hp : P.IsMixed M.markers ∅ (M.tail ta tw))
+public theorem transfer (m : M.Valid) (y : Y.Good) (hp : P.IsMixed M.markers ∅ (M.tail ta tw))
     (iso : A.IsoOn (P.tensR S) e (tail M ta tw)) (x : From M ta tw A S e X X₀)
     (hl : From M ta tw A S e l l₀) (hr : From M ta tw A S e r r₀)
     {ε : ℝ} {q : ℍ} (cal : Calibrated P Y M ta tw X₀ l₀ r₀ ε q)

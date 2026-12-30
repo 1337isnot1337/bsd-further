@@ -144,22 +144,26 @@ theorem cube
 
 variable {b : I → S → ZMod 2}
 
+/-- Each lost separator costs at least M² / 2 in squared radius. -/
 theorem Separates.live_half
-    {M m : ℝ} (h : Separates b univ m) (hM : 2 ≤ M) {x} (hx : ss x ≤ M ^ 2 * m / 8)
+    {M m : ℝ} (h : Separates b univ m) (hM : 4 ≤ M) {x} (hx : ss x ≤ M ^ 2 * m / 4)
     : Separates b (live M x) (m / 2) := by
-  apply h.reduce
-  suffices ((univ.filter fun i => i ∉ live M x).card : ℝ) * (M / 2) ^ 2 ≤ ss x by
-    apply le_of_mul_le_mul_right _ (show 0 < (M / 2) ^ 2 by positivity)
-    linarith
-  rw [← nsmul_eq_mul, ← sum_const, sum_filter]
-  apply sum_le_sum
-  intro i _
-  split
-  · rename_i e
-    have k : M - 1 < |x i| := by simpa [live] using e
-    rw [← sq_abs (x i)]
-    exact pow_le_pow_left₀ (by positivity) (by linarith) _
-  · exact sq_nonneg _
+  intro i j ne
+  let D := univ.filter fun k => b k i ≠ b k j
+  have loss : ((D \ live M x).card : ℝ) * (M ^ 2 / 2) ≤ ss x := by
+    rw [← nsmul_eq_mul, ← sum_const]
+    refine le_trans (sum_le_sum fun k hk => ?_)
+      (sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => sq_nonneg _))
+    have lt : M - 1 < |x k| := by simpa [live] using (mem_sdiff.mp hk).2
+    rw [← sq_abs (x k)]
+    exact le_trans (show M ^ 2 / 2 ≤ (M - 1) ^ 2 by nlinarith)
+      (pow_le_pow_left₀ (by linarith) lt.le 2)
+  have cnt := h i j ne
+  change m ≤ (D.card : ℝ) at cnt
+  rw [← card_sdiff_add_card_inter D (live M x), Nat.cast_add] at cnt
+  simp only [D, filter_inter, univ_inter] at cnt loss
+  apply le_of_mul_le_mul_right _ (show 0 < M ^ 2 by positivity)
+  linarith only [loss, hx, mul_le_mul_of_nonneg_right cnt (sq_nonneg M)]
 
 variable [Fintype S] [Nonempty I] {d : ℝ}
 local notation "N" => (Fintype.card I : ℝ)
@@ -170,10 +174,11 @@ private theorem estimate
     (a : S → ZMod 2)
     (T : ℕ) (M : ℝ)
     (g : Regular W (shifts S) G)
-    {w : ℝ} (hw : 0 < w) (wle : w ≤ W (signVec a))
-    (ht : 0 < T) (err : ∀ x, |G x - W x| ≤ T * w / 8) (hM : 2 ≤ M)
-    (small : M * rademacher W b ≤ T * w / 8)
-    : (d * T * w / 32) * (M ^ 2 * (d * N) / 8) ≤ T ^ 2 * (M * rademacher W b) := by
+    (hw : 0 < W (signVec a))
+    (ht : 0 < T) (hM : 4 ≤ M)
+    (err : ∀ x, |G x - W x| ≤ T * W (signVec a) / 8)
+    (small : M * rademacher W b ≤ T * W (signVec a) / 8)
+    : (d * T * W (signVec a) / 32) * (M ^ 2 * (d * N) / 4) ≤ T ^ 2 * (M * rademacher W b) := by
   apply cube (sym b (pot G (signVec a) T)) (by linarith : 0 ≤ M) (by positivity)
   · intro x hx
     calc
@@ -195,16 +200,20 @@ private theorem estimate
         expect_add_distrib, expect_const univ_nonempty, ← mul_expect, expect_sum_comm]
       at tr
     simp_rw [dd_sym]
-    have e : sym b W x ≤ T * w / 8 := (h.sym_le b (by linarith) hx).trans small
-    have e₂ : T * w ≤ 2 * T * W (signVec a) - 4 * (T * w / 8 + sym b W x) := by
-      linarith [mul_le_mul_of_nonneg_left wle (Nat.cast_nonneg T)]
-    have q := (mul_le_mul_of_nonneg_left e₂ p).trans tr
-    linarith only [q]
+    have e : sym b W x ≤ T * W (signVec a) / 8 := (h.sym_le b (by linarith) hx).trans small
+    unfold sym at e
+    linarith only [tr, mul_le_mul_of_nonneg_left e p]
 
-theorem Width.compare
-    (h : Width W) (hd : 0 < d) (hd' : d ≤ 1) (sep : Separates b univ (d * N)) (a : S → ZMod 2)
-    : d ^ 2 / 256 * W (signVec a) * √N ≤ rademacher W b := by
+/-- The cube may grow inversely with separation. This balances its
+squared radius against the cost of symmetrization, giving linear dependence on d. -/
+theorem Width.compare_linear
+    (h : Width W) (sep : Separates b univ (d * N)) (a : S → ZMod 2)
+    : d / 32 * W (signVec a) * √N ≤ rademacher W b := by
   classical
+  rcases le_or_gt d 0 with hd | hd
+  · refine le_trans ?_ (show 0 ≤ rademacher W b from expect_nonneg fun _ _ => h.nonneg _)
+    exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg
+      (div_nonpos_of_nonpos_of_nonneg hd (by norm_num)) (h.nonneg _)) (sqrt_nonneg _)
   let w := W (signVec a)
   rcases (h.nonneg (signVec a)).eq_or_lt with e | hw
   · rw [← e, mul_zero, zero_mul]
@@ -212,29 +221,24 @@ theorem Width.compare
   change 0 < w at hw
   obtain ⟨G, B, g, err⟩ := h.exists_regular finite_shifts
   have np : 0 < N := by exact_mod_cast Fintype.card_pos
-  obtain ⟨T, t⟩ := exists_nat_gt (max (8 * B / w) (2 * √N))
+  obtain ⟨T, t⟩ := exists_nat_gt (max (8 * B / w) (d * √N))
   obtain ⟨e, s⟩ := max_le_iff.mp t.le
   have tp : 0 < (T : ℝ) := lt_of_lt_of_le (by positivity) s
-  let M := T / √N
-  have mh : 2 ≤ M := (le_div_iff₀ (by positivity)).mpr s
-  have mp : 0 < M := lt_of_lt_of_le (by norm_num) mh
-  have mt : M * √N = T := div_mul_cancel₀ _ (by positivity)
+  let M := 4 * T / (d * √N)
+  have mh : 4 ≤ M := (le_div_iff₀ (by positivity)).mpr (by gcongr)
+  have mt : M * (d * √N) = 4 * T := div_mul_cancel₀ _ (by positivity)
   rw [div_le_iff₀ hw] at e
   by_contra! k
-  have k' : M * rademacher W b < d ^ 2 / 256 * w * T := by
-    rw [← mt, mul_left_comm _ M]
-    exact mul_lt_mul_of_pos_left k mp
-  have small : M * rademacher W b ≤ T * w / 8 := by
-    apply k'.le.trans
-    rw [show T * w / 8 = (32 : ℝ) / 256 * w * T by ring]
-    gcongr
-    exact (pow_le_one₀ hd.le hd').trans (by norm_num)
-  have q :=
-    estimate h hd sep a T M g hw le_rfl (by exact_mod_cast tp)
-      (fun x => (err x).trans (by linarith))
-      mh small
-  have mt' : M ^ 2 * N = T ^ 2 := by rw [← mt, mul_pow, sq_sqrt np.le]
-  rw [mul_left_comm (M ^ 2), mt'] at q
-  linarith only [q, mul_lt_mul_of_pos_left k' (show 0 < (T:ℝ)^2 by positivity)]
+  have small : M * rademacher W b < T * w / 8 := by
+    have bound := mul_lt_mul_of_pos_left k (show 0 < M by linarith)
+    change M * rademacher W b < M * (d / 32 * w * √N) at bound
+    linarith only [bound, congrArg (fun u => u * w) mt]
+  have q := estimate h hd sep a T M g hw (by exact_mod_cast tp) mh
+    (fun x => (err x).trans (by linarith)) small.le
+  unfold w at small
+  have sq : (M * (d * √N)) ^ 2 = (4 * T : ℝ) ^ 2 := congrArg (· ^ 2) mt
+  simp only [mul_pow, sq_sqrt np.le] at sq
+  linarith only [q, mul_lt_mul_of_pos_left small (sq_pos_of_pos tp),
+    congrArg (fun u => u * (T * W (signVec a))) sq]
 
 end OAI.NumberTheory.BSD.RADCOM.Permutations.Discrete

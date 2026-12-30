@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Prism
+import OAI.NumberTheory.RankCircuits.LT.Finite.Shuttle
 
 @[expose] public section
 noncomputable section
@@ -25,58 +26,26 @@ structure Sail (i : S →+* R) (σ : R →+* R) (n : ℕ) : Prop where
 
 open Polynomial
 
-private theorem matrix_sample
-    (r : Prism R)
-    (n : ℕ) (M : ℕ → Pane R) (P : ℕ → R[X]) (u : R)
-    (h : IsUnit (∑ j ∈ Finset.range n, (P j).eval u • M j))
-    : ∃ t : ℕ, IsUnit (∑ j ∈ Finset.range n, (P j).eval (t : R) • M j) := by
-  let B := ∑ j ∈ Finset.range n, P j • C.mapMatrix (M j)
-  have e (t : R) : IsUnit (B.det.eval t) ↔ IsUnit (∑ j ∈ Finset.range n, (P j).eval t • M j) := by
-    change IsUnit (evalRingHom t B.det) ↔ _
-    rw [RingHom.map_det, ← Matrix.isUnit_iff_isUnit_det]
-    apply iff_of_eq
+-- The determinant is a polynomial in the scalar. A unit value can
+-- therefore be detected at a natural number, which is fixed by σ.
+private lemma sample_line (r : Prism R) (A B : Pane R) (t : R) (h : IsUnit (A - t • B).det) :
+    IsUnit B.det ∨ ∃ n : ℕ, IsUnit (A + (n:R) • B).det := by
+  let P := C.mapMatrix A + (X : R[X]) • C.mapMatrix B
+  have e (x : R) : P.det.eval x = (A + x • B).det := by
+    change evalRingHom x P.det = _
+    rw [RingHom.map_det]
     congr 1
-    unfold B
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
     ext
-    simp [RingHom.mapMatrix_apply]
-  obtain ⟨t, ht⟩ := r.sample B.det fun _ _ _ f v => (((e u).mpr h).map f).ne_zero (v u)
-  exact ⟨t, (e _).mp ht⟩
+    simp only [P, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply,
+      smul_eq_mul, map_add, coe_evalRingHom, eval_mul, eval_C, eval_X]
+  have u : IsUnit (P.det.eval (-t)) := by rwa [e, neg_smul, ← sub_eq_add_neg]
+  obtain ⟨n, hn⟩ := r.sample P.det fun _ _ _ f v => (u.map f).ne_zero (v _)
+  exact .inr ⟨n, by rwa [e] at hn⟩
 
 namespace Sail
 
 variable (s : Sail i σ n)
 include s
-
-private theorem averageUnit (M : ℕ → Pane R) (hu : IsUnit (M 0))
-    : ∃ x : R, IsUnit (∑ j ∈ Finset.range n, σ^[j] x • M j) := by
-  obtain ⟨u, h⟩ := s.free
-  let P (j : ℕ) := ∏ k ∈ Finset.Ioo 0 n, (X - C (σ^[j] (σ^[k] u)))
-  have ev (j : ℕ) (x) : (P j).eval x = ∏ k ∈ Finset.Ioo 0 n, (x - σ^[j] (σ^[k] u)) := by
-    simp [P, eval_prod]
-  have unit : IsUnit ((P 0).eval u) := by
-    rw [ev]
-    exact Finset.prod_induction _ _
-      (fun _ _ => IsUnit.mul)
-      isUnit_one
-      fun k hk => h k (Finset.mem_Ioo.mp hk).1 (Finset.mem_Ioo.mp hk).2
-  have v : IsUnit (∑ j ∈ Finset.range n, (P j).eval u • M j) := by
-    rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr s.pos)]
-    · rw [Algebra.smul_def]; exact (unit.map _).mul hu
-    intro j hj hn
-    rw [Finset.mem_range] at hj
-    rw [ev, Finset.prod_eq_zero (i := n - j) (Finset.mem_Ioo.mpr (by omega)), zero_smul]
-    rw [← Function.iterate_add_apply, Nat.add_sub_of_le hj.le, s.period, sub_self]
-  obtain ⟨t, ht⟩ := matrix_sample s.prism n M P u v
-  have e (j) : σ^[j] ((P 0).eval (t : R)) = (P j).eval (t : R) := by
-    rw [ev, ev]
-    change (σ ^ j) _ = _
-    rw [map_prod]
-    refine Finset.prod_congr rfl fun k _ => ?_
-    rw [map_sub, map_natCast]
-    rfl
-  exact ⟨(P 0).eval (t : R), by simp_rw [e]; exact ht⟩
 
 /-- Matrix Hilbert-90 trick. -/
 theorem hilbert {x y : GL2 R} (h : bfold (GL2.map σ) n x = bfold (GL2.map σ) n y)
@@ -84,28 +53,17 @@ theorem hilbert {x y : GL2 R} (h : bfold (GL2.map σ) n x = bfold (GL2.map σ) n
   let c (j) := bfold (GL2.map σ) j x * (bfold (GL2.map σ) j y)⁻¹
   have step (j) : x * GL2.map σ (c j) = c (j + 1) * y := by
     simp [c, bfold_succ', bfold_map_self, mul_assoc]
-  let M (j) := GL2.mat (c j)
-  obtain ⟨z, hz⟩ := s.averageUnit M ((Group.isUnit _).map GL2.mat)
-  let B (j) := σ^[j] z • M j
-  have shift (j) : GL2.mat x * σ.mapMatrix (B j) = B (j + 1) * GL2.mat y := by
-    have e : σ.mapMatrix (B j) = σ^[j+1] z • GL2.mat (GL2.map σ (c j)) := by
-      rw [Function.iterate_succ_apply', GL2.mat_map]
-      ext
-      simp [RingHom.mapMatrix_apply, B, M]
-    rw [e, mul_smul_comm, ← map_mul, step, map_mul, ← smul_mul_assoc]
-  have loop : B n = B 0 := by simp [B, M, c, h, bfold_zero, s.period, -map_mul]
-  have sum : ∑ j ∈ Finset.range n, B (j+1) = ∑ j ∈ Finset.range n, B j := by
-    apply add_right_cancel (b := B 0)
-    rw [← Finset.sum_range_succ', Finset.sum_range_succ, loop]
-  use GL2.ofGL hz.unit
+  obtain ⟨u,hu⟩ := s.free
+  have sep (j) (hj : j ∈ Set.Ioo 0 n) : ∃ t, IsUnit (t - (σ ^ j) t) :=
+    ⟨u, by simpa only [RingHom.coe_pow] using hu j hj.1 hj.2⟩
+  obtain ⟨a,ha⟩ := Threader.unit_sweep σ sep (sample_line s.prism) n s.pos le_rfl
+    (fun j => GL2.mat (c j)) (by simp [c, bfold_zero])
+  use GL2.ofGL ((Matrix.isUnit_iff_isUnit_det _).mpr ha).unit
   rw [mul_assoc, inv_mul_eq_iff_eq_mul]
   apply GL2.mat_injective
   rw [map_mul, map_mul, GL2.mat_map, GL2.mat_ofGL]
-  change GL2.mat x * σ.mapMatrix (∑ j ∈ Finset.range n, B j)
-    = (∑ j ∈ Finset.range n, B j) * GL2.mat y
-  rw [map_sum, Finset.mul_sum]
-  simp_rw [shift]
-  rw [← Finset.sum_mul, sum]
+  exact Threader.intertwine_sweep σ (d := n) (by simpa only [RingHom.coe_pow] using s.period)
+    x y c (by simp [c, h, bfold_zero]) step a
 
 theorem base (x) : σ (i x) = i x := (s.fixed _).mpr ⟨_, rfl⟩
 

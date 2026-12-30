@@ -200,16 +200,23 @@ lemma phi_scalar (x : Ainf p) (i : ℤ) :
 lemma IsTeich.scalar {x : Ainf p} (h : IsTeich x) : IsTeich (scalar A x) := by
   rw [iff, phi_scalar, ← map_pow, iff.mp h]
 
-private lemma contract (x y : W p A) (n : ℕ) (h : pW ^ (n+1) ∣ x-y) :
-    pW ^ (n+1+1) ∣ phi (-1) x ^ p.val - phi (-1) y ^ p.val := by
-  rw [← map_pow, ← map_pow, ← map_sub, ← map_natCast (phi (-1) (p:=p) (A:=A)),
-    ← map_pow]
-  apply map_dvd
+/-- Raising to the p-th power gains one power of p when the inputs agree modulo p. -/
+lemma dvd_pow_sub_pow_succ {R : Type*} [CommRing R] {x y : R} {n : ℕ}
+    (h₁ : (p.val : R) ∣ x - y) (hn : (p.val : R) ^ n ∣ x - y) :
+    (p.val : R) ^ (n + 1) ∣ x ^ p.val - y ^ p.val := by
   nth_rw 1 [← sub_add_cancel x y]
   apply p.prop.dvd_add_pow_sub_pow_of_dvd
-  · exact (pow_dvd_pow _ (show n+1+1 ≤ (n+1)*p.val by
-      nlinarith [p.prop.two_le])).trans (by rw [pow_mul]; exact pow_dvd_pow_of_dvd h _)
-  · rw [pow_succ']; exact mul_dvd_mul_left _ h
+  · -- The pure power contains at least two factors of the difference.
+    refine dvd_trans ?_ (pow_dvd_pow (x - y) p.prop.two_le)
+    rw [pow_succ, sq]
+    exact mul_dvd_mul hn h₁
+  · rw [pow_succ']
+    exact mul_dvd_mul_left _ hn
+
+private lemma contract (x y : W p A) (n : ℕ) (h : pW ^ (n+1) ∣ x-y) :
+    pW ^ (n+1+1) ∣ phi (-1) x ^ p.val - phi (-1) y ^ p.val := by
+  have hp := (dvd_pow_self pW n.succ_ne_zero).trans h
+  simpa using map_dvd (phi (-1)) (dvd_pow_sub_pow_succ (p := p) hp h)
 
 private lemma exists_head (x : W p A) : ∃ y, IsTeich y ∧ pW ∣ x - y := by
   obtain ⟨y,e,h⟩ := fixed _ contract x
@@ -258,17 +265,27 @@ lemma ghost_head_le (x : W p A) (i) :
   rw [← map_sub]
   simpa using norm_ghost_le_of_dvd (n:=1) (x:=x-head x) (by simpa using head_dvd x) i
 
+/-- The norm at ghost index zero determines all Teichmüller ghost norms. -/
+lemma IsTeich.ghost_norm_rpow {x : W p A} (hx : IsTeich x) (j : ℤ) :
+    ‖W.ghost j x‖ = ‖W.ghost 0 x‖ ^ (q ^ j : ℝ) := by
+  -- Both sides are raised to the p-th power when the index increases by one.
+  have periodic : Function.Periodic
+      (fun i : ℤ => ‖W.ghost i x‖ = ‖W.ghost 0 x‖ ^ (q ^ i : ℝ)) 1 := by
+    intro i
+    dsimp only
+    rw [hx.ghost, WBase.norm_pow _ _ p.prop.ne_zero, zpow_add_one₀ (q_pos p).ne',
+      Real.rpow_mul_natCast (norm_nonneg _)]
+    exact propext (pow_left_inj₀ (norm_nonneg _) (Real.rpow_nonneg (norm_nonneg _) _)
+      p.prop.ne_zero)
+  simpa using (periodic.int_mul_eq j).mpr (by simp)
+
 lemma IsTeich.eq_zero_of_ghost {x : W p A} (h : IsTeich x) (i : ℤ) (hi : W.ghost i x = 0) :
     x = 0 := by
+  have hz := congrArg norm hi
+  rw [h.ghost_norm_rpow, norm_zero, Real.rpow_eq_zero (norm_nonneg _)
+    (zpow_pos (q_pos p) i).ne'] at hz
   ext j
-  rw [map_zero]
-  induction j using (Int.inductionOn' (b:=i)) with
-  | zero => exact hi
-  | succ j _ e => rw [h.ghost, e, zero_pow p.prop.ne_zero]
-  | pred j _ e =>
-    have h' := congrArg norm (h.ghost (j-1))
-    rw [sub_add_cancel, e, norm_zero, WBase.norm_pow _ _ p.prop.ne_zero] at h'
-    simpa [p.prop.ne_zero] using h'.symm
+  rw [map_zero, ← norm_eq_zero, h.ghost_norm_rpow, hz, Real.zero_rpow (zpow_pos (q_pos p) j).ne']
 
 lemma teich_div {t : Ainf p} {x : W p A} (ht : IsTeich t) (hx : IsTeich x)
     (h : ‖ghost 0 x‖ ≤ ‖ghost 0 t‖) :

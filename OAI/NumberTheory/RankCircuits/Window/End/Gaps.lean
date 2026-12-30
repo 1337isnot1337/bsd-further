@@ -18,22 +18,24 @@ private lemma near_pi {p : Nat.Primes} {x δ : ℝ} (ht : TraceAngle p x) (hd : 
     ∃ k : ℕ, 0 < k ∧ |cos (2*k*x) - -1| < δ := by
   by_cases h : x = π/2
   · exact ⟨1,zero_lt_one,by simpa [h,mul_div_cancel₀] using hd⟩
-  by_contra! h'
-  have lower (φ : Angle) : min δ 1 ≤ |(φ + φ).cos - -1| := by
-    refine (denseAngle (ht.irrational h)).induction_on
-      (p := fun y => min δ 1 ≤ |(y + y).cos - -1|) φ
-      (isClosed_le continuous_const
-        (((Angle.continuous_cos.comp (continuous_id.add continuous_id)).sub continuous_const).abs)) ?_
-    intro n
-    rcases n.eq_zero_or_pos with rfl | hn
-    · apply (min_le_right δ 1).trans
-      norm_num
-    rw [← Angle.coe_nsmul, nsmul_eq_mul, ← Angle.coe_add, Angle.cos_coe,
-      ← two_mul, ← mul_assoc]
-    exact (min_le_left δ 1).trans (h' n hn)
-  have hp := lower (↑(π/2 : ℝ))
-  rw [← Angle.coe_add, add_halves, Angle.cos_coe, cos_pi, sub_self, abs_zero] at hp
-  exact (lt_min hd zero_lt_one).not_ge hp
+  -- Shift the dense orbit by one step to get a positive index.
+  let F (φ : Angle) := |((φ + x) + (φ + x)).cos - -1|
+  have cont : Continuous F := by
+    have := Angle.continuous_cos
+    unfold F
+    fun_prop
+  have small : F (↑(π / 2 : ℝ) - (x : Angle)) < δ := by
+    unfold F
+    rw [sub_add_cancel, ← Angle.coe_add, add_halves, Angle.cos_coe, cos_pi, sub_self, abs_zero]
+    exact hd
+  obtain ⟨n, hn⟩ := (denseAngle (ht.irrational h)).exists_mem_open
+    (isOpen_lt cont (continuous_const (y := δ))) ⟨_, small⟩
+  refine ⟨n + 1, Nat.succ_pos _, ?_⟩
+  change F (n • (x : Angle)) < δ at hn
+  unfold F at hn
+  rw [← succ_nsmul, ← Angle.natCast_mul_eq_nsmul, ← Angle.coe_add, Angle.cos_coe,
+    ← two_mul, ← mul_assoc] at hn
+  exact hn
 
 lemma CellBound.gap {X U D c : ℝ} {G : ℝ → Prop}
     (h : CellBound S θ X U D c) (hS : Sᶜ.Finite)

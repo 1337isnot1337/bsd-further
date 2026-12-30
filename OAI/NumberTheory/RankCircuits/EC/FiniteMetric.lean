@@ -177,7 +177,7 @@ lemma exact_or (P) (hex : E.ExactAt w P) : d P < 1 ∨ v (Δ:ℂ) = 1 := by
   | inf => exact hex.elim
   | fin => exact hex.elim (fun h ↦ .inr (Good.unit h _)) Or.inl
 
-lemma finite_metric : ∃ q D, E.MetricAt w (|(Δ:ℝ)|^2) q D := by
+lemma finite_metric : ∃ q D, E.MetricAt w |(Δ:ℝ)| q D := by
   let safe (P) := d P < 1 ∨ v (Δ:ℂ) = 1
   obtain ⟨one,low,-⟩ := w.v_int_both _ E.disc_ne
   have stable (P) : safe P → safe (P+P) := by unfold safe; xtrop +cash only

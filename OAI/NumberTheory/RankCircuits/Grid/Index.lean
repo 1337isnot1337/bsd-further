@@ -70,4 +70,14 @@ theorem legal_idxDec : Legal (@idxDec) := by
   legal_intro P I hI i h
   exact h.2
 
+/-- A finite set gains no elements in its nonstandard extension. -/
+theorem std_surjective {α : Type*} [Finite α] : Function.Surjective (@std α) := by
+  intro i
+  obtain ⟨j, a, hi⟩ := exists_rep_hy i
+  -- The representing sequence is constant on a set in the stage ultrafilter.
+  have h : ∀ᶠ t in base j, ∃ x, x = a t :=
+    Filter.Eventually.of_forall fun t => ⟨a t, rfl⟩
+  obtain ⟨x, hx⟩ := Ultrafilter.eventually_exists_iff.mp h
+  exact ⟨x, ((rep_std j x).eq_iff hi).mpr hx⟩
+
 end OAI.NumberTheory.RankCircuits.NSA

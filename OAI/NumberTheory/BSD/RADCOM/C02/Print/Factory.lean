@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Press
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Sane
+import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Scale
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Concrete
 
 /-!
@@ -82,8 +84,6 @@ theorem mix (P : Slots) {J} (hJ : 0 < J) (g h : P.GLQ)
   congr 2
   exact (mixer F _ _ _).symm.trans (congrArg _ c)
 
-variable [Glue.API]
-
 theorem sane : F.Sane where
   Q_prod hJ _ _ _ _ h k := by
     rw [link t H hJ empty] at h k
@@ -92,13 +92,13 @@ theorem sane : F.Sane where
     exact H.laws.ten hJ h k
   Q_perm hJ g x y := by
     rw [link t H hJ empty, link t H hJ empty, F.pad_perm g (.refl _)]
-    refine Eq.trans ?_ ((Glue.API.full H.laws).Q_gate hJ g x _)
+    refine Eq.trans ?_ (H.laws.Q_gate hJ g x _)
     congr 2
     · exact (F.table.act_gate ..).symm
     · exact (F.table.actY_gate ..).symm
   Q_stk P A _ hJ x y := by
     simp only [link t H hJ empty, F.pad_stk]
-    rw [← (Glue.API.full H.laws).Q_stack hJ P x]
+    rw [← H.laws.Q_stack hJ P x]
     rw [F.table.left_stack, F.table.right_stack, mul_comm, ENNReal.mul_div_cancel_right]
     · rfl
     · positivity
@@ -107,7 +107,7 @@ theorem sane : F.Sane where
 
 end Factory
 
-public theorem saneGoal [Factory] [Glue.API] : SaneGoal where
+public theorem saneGoal [Factory] : SaneGoal where
   sane {I} _ _ _ _ _ _ _ _ F r _ t := by
     obtain ⟨_, h⟩ := Factory.press r F.table
     exact Factory.sane t h

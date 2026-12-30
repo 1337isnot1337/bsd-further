@@ -55,39 +55,23 @@ lemma tighten (hf : p.Plane f) : ∃ q : Ice S ℚ, q.width ≤ p.width ∧ q.Ti
 lemma Tight.reverse (hp : p.Tight f) (x z : E) (y : S) :
     p.dist (f x) y ^ 2 + p.dist (f z) y ^ 2 ≤
       2 * p.dist (f (lineMap z x (1/2 : ℝ))) y ^ 2 + dist z x ^ 2 / 2 := by
-  have ht : (1/2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-  obtain ⟨T,q,g,h,W,D,H⟩ := p.fill (fun _ => f z) id _ (fun _ => ht)
-  simp only [id_eq] at H
-  let r : Ice S ℚ := rescale (q.pull h) zero_le_two
-  have rwid : r.width ≤ p.width := by
-    intro s
-    rw [rescale_width]
-    rcases s.eq_empty_or_nonempty with rfl|hs
-    · simp [QPrice.width_empty]
-    have c := q.joint_width s _ _ h ht H
-    rw [W, QPrice.pull_width _ (fun _ => g (f z)), Finset.image_const hs,
-      q.width_singleton_na] at c
-    linarith only [c]
-  let m (x : E) := lineMap z x (1/2 : ℝ)
-  have reach (a : E) : q.Between (1/2) (g (f z)) (g (f a)) (g (f (m a))) :=
-    q.between_flat (f := g ∘ f) (fun _ _ => (D ..).trans (hp.1 ..)) z a ht
-  have zero (a : E) : q.dist (h (f a)) (g (f (m a))) = 0 := by
-    have c := q.joint_dist ht (H (f a)) (reach a)
-    simpa [dist_self] using le_antisymm c (by simp [dist_self]; exact q.dist_nonneg ..)
+  have ht : (1/2 : ℝ) ∈ Set.Ioc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  obtain ⟨r, hr, bound, shrink⟩ := p.contract (f z) ht
+  let m (a : E) := lineMap z a (1/2 : ℝ)
+  have reach (a : E) : p.Between (1/2) (f z) (f a) (f (m a)) :=
+    p.between_flat hp.1 z a ⟨ht.1.le, ht.2⟩
+  -- On the flat, the images of both points are known midpoints.
   have rf : r.Plane f := by
     intro a b
-    rw [rescale_dist, QPrice.pull_dist, q.zero_eq (zero a), q.dist_comm, q.zero_eq (zero b),
-      q.dist_comm, D, hp.1]
+    have d := shrink {a,b} f (f ∘ m) (fun i _ => reach i)
+    simp only [Finset.image_insert, Finset.image_singleton, ← QPrice.dist_eq,
+      Function.comp_apply] at d
+    rw [d, hp.1]
     unfold m
-    rw [lineMap_apply_module,lineMap_apply_module,dist_add_left, dist_smul₀, Real.norm_of_nonneg ht.1]
-    ring
-  have e : p.dist (f x) y = 2 * q.dist (h y) (g (f (m x))) := by
-    have a : p.dist (f x) y = r.dist (f x) y := by
-      rw [QPrice.dist_eq,QPrice.dist_eq,hp.2 r rf rwid]
-    rw [a, rescale_dist, QPrice.pull_dist, q.zero_eq (zero x), q.dist_comm]
-  have c := q.cat ht (H y) (g (f (m x)))
-  rw [(reach x).1, D,D,D,hp.1,p.dist_comm y] at c
-  rw [e]
+    rw [lineMap_apply_module, lineMap_apply_module, dist_add_left, dist_smul₀,
+      Real.norm_of_nonneg ht.1.le, mul_div_cancel_left₀ _ ht.1.ne']
+  have c := bound (reach x) y
+  rw [QPrice.dist_eq, hp.2 r rf hr, ← QPrice.dist_eq, (reach x).1, hp.1, p.dist_comm y] at c
   linear_combination 4 * c
 
 variable [FiniteDimensional ℝ E]

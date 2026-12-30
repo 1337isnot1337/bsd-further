@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Frames.Ambient
 public import Mathlib.Topology.Algebra.Group.Units
+import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
 
 /-!
 # A fundamental domain with q-good bases
@@ -67,26 +68,25 @@ theorem measurable_eligible : MeasurableSet (eligible (n := n)) := by
 
 def Separated (s : Set (GL n ℝ)) : Prop := ∀ g ∈ s, ∀ γ, g * zg γ ∈ s → γ = 1
 
-theorem exists_windows
-    : ∃ U : ℕ → Set (GL n ℝ), (∀ i, IsOpen (U i)) ∧ (∀ i, Separated (U i)) ∧ ∀ g, ∃ i, g ∈ U i := by
-  obtain ⟨V, o, pre⟩ :=
-    closedEmbedding_zg.isInducing.isOpen_iff.mp (isOpen_discrete ({1} : Set (GL n ℤ)))
-  have one : 1 ∈ V := by
-    have : (1 : GL n ℤ) ∈ zg ⁻¹' V := pre.symm ▸ Set.mem_singleton _
-    simpa using this
-  have loc (g : GL n ℝ) : ∃ U, IsOpen U ∧ Separated U ∧ g ∈ U := by
-    obtain ⟨u, v, ou, ov, gu, gv, sub⟩ :=
-      isOpen_prod_iff.mp (o.preimage (continuous_fst.inv.mul continuous_snd)) g g (by simpa)
-    refine ⟨_, ou.inter ov, ?_, gu, gv⟩
-    intro x hx γ h
-    have mem : x⁻¹ * (x * zg γ) ∈ V := @sub (x, x * zg γ) ⟨hx.1, h.2⟩
-    have : γ ∈ zg ⁻¹' V := by simpa using mem
-    rwa [pre, Set.mem_singleton_iff] at this
-  choose W o s m using loc
-  obtain ⟨f, c⟩ :=
-    isLindelof_univ.indexed_countable_subcover W o (fun x _ => Set.mem_iUnion.mpr ⟨_, m x⟩)
-  exact ⟨W ∘ f, fun _ => o _, fun _ => s _, fun g => Set.mem_iUnion.mp (c (Set.mem_univ g))⟩
 end
+
+/-- The dual minimum is constant on the orbit, so eligibility bounds the
+norm of the integral change of basis for a fixed frame. -/
+private theorem finite_eligible (g : GL n ℝ) : {γ | g * zg γ ∈ eligible}.Finite := by
+  let R := √(basisFactor (Fintype.card n) / thick (dual g))
+  have bound {γ} (h : g * zg γ ∈ eligible) : ‖(g * zg γ).val‖ ≤ R := by
+    apply Real.le_sqrt_of_sq_le
+    rw [le_div_iff₀ (show 0 < thick (dual g) from minSq_pos _), mul_comm, ← thick_dual_zg g γ]
+    exact h.1
+  have compact := isCompact_closedBall (0 : Matrix n n ℝ) (‖g⁻¹.val‖ * R)
+  have fin := (closedEmbedding_zm.isCompact_preimage compact).finite_of_discrete
+  refine (fin.preimage Units.val_injective.injOn).subset ?_
+  intro γ hγ
+  change zm γ.val ∈ Metric.closedBall (0 : Matrix n n ℝ) _
+  rw [Metric.mem_closedBall, dist_zero_right, ← val_zg]
+  calc
+    _ = ‖g⁻¹.val * (g * zg γ).val‖ := by rw [← Units.val_mul, inv_mul_cancel_left]
+    _ ≤ _ := (norm_mul_le ..).trans (mul_le_mul_of_nonneg_left (bound hγ) (norm_nonneg _))
 
 structure IsRegion (s : Set (GL n ℝ)) : Prop where
   measurable : MeasurableSet s
@@ -95,35 +95,28 @@ structure IsRegion (s : Set (GL n ℝ)) : Prop where
   cover (g : GL n ℝ) : ∃ γ, g * zg γ ∈ s
 
 theorem exists_region : ∃ s : Set (GL n ℝ), IsRegion s := by
-  classical
-  obtain ⟨U, o, sep, c⟩ := exists_windows (n := n)
-  let V i := U i ∩ eligible
-  have m i : MeasurableSet (V i) := (o i).measurableSet.inter measurable_eligible
-  refine ⟨⋃ i, (V i ∩ {g | ∀ j, ∀ γ, g * zg γ ∈ V j → i ≤ j}), ?_, ?_, ?_, ?_⟩
-  · refine MeasurableSet.iUnion fun i => (m i).inter ?_
-    rw [Set.ofPred_forall]
-    refine MeasurableSet.iInter fun j => ?_
-    rw [Set.ofPred_forall]
+  -- Order the eligible representatives by a measurable, injective real coordinate.
+  obtain ⟨code, hc⟩ := exists_measurableEmbedding_real (n × n → ℝ)
+  let f := code ∘ (ambientVec (n := n))
+  have hf : MeasurableEmbedding f := hc.comp openEmbedding_ambientVec.measurableEmbedding
+  refine ⟨eligible ∩ {g | ∀ γ, g * zg γ ∈ eligible → f g ≤ f (g * zg γ)},
+    measurable_eligible.inter ?_, Set.inter_subset_left, ?_, ?_⟩
+  · rw [Set.ofPred_forall]
     refine MeasurableSet.iInter fun γ => ?_
-    by_cases h : i ≤ j
-    · simp [h]
-    simp only [h]
-    exact ((m j).preimage (measurable_id.mul_const (zg γ))).compl
-  · exact Set.iUnion_subset fun i _ h => h.1.2
+    have m := (measurable_id (α := GL n ℝ)).mul_const (zg γ)
+    simp only [imp_iff_not_or, Set.ofPred_or]
+    exact (measurable_eligible.preimage m).compl.union
+      (measurableSet_le hf.measurable (hf.measurable.comp m))
   · intro g hg γ h
-    obtain ⟨i, vi, mi⟩ := Set.mem_iUnion.mp hg
-    obtain ⟨j, vj, mj⟩ := Set.mem_iUnion.mp h
-    obtain rfl := le_antisymm (mi _ _ vj) (mj i γ⁻¹ (by simpa))
-    exact sep _ g vi.1 γ vj.1
+    have le : f (g * zg γ) ≤ f g := by simpa using h.2 γ⁻¹ (by simpa using hg.1)
+    apply closedEmbedding_zg.injective
+    have eq : g * zg γ = g := hf.injective (le.antisymm (hg.2 γ h.1))
+    exact mul_left_cancel (eq.trans (by simp : g = g * zg 1))
   · intro g
-    have ex : ∃ i, ∃ γ, g * zg γ ∈ V i := by
-      obtain ⟨γ, h⟩ := exists_eligible g
-      obtain ⟨i, hi⟩ := c (g * zg γ)
-      exact ⟨i, γ, hi, h⟩
-    obtain ⟨γ, h⟩ := Nat.find_spec ex
-    refine ⟨γ, Set.mem_iUnion.mpr ⟨_, h, ?_⟩⟩
-    intro j k h'
-    exact Nat.find_min' ex (show ∃ δ, g * zg δ ∈ V j from ⟨γ * k, by simpa [← mul_assoc]⟩)
+    obtain ⟨γ, hγ, least⟩ := Set.exists_min_image _ (fun γ => f (g * zg γ))
+      (finite_eligible g) (exists_eligible g)
+    refine ⟨γ, hγ, fun δ hδ => ?_⟩
+    simpa [mul_assoc] using least (γ * δ) (by simpa [mul_assoc] using hδ)
 
 def region : Set (GL n ℝ) := exists_region.choose
 
@@ -183,6 +176,21 @@ theorem μ_pos : 0 < μ (Set.univ : Set (GL n ℝ)) := by
   rw [vol_preimage abdet_one (abdet_zg _) measurable_body]
   exact nonpos_iff_eq_zero.mp h
 
+/-- Decompose a return event by the unique integral change of basis.
+The starting set `t` need not lie in the region. -/
+private theorem vol_return (a : GL n ℝ) {s t : Set (GL n ℝ)}
+    (hs : MeasurableSet s) (ht : MeasurableSet t)
+    : vol ((fun g => returnTo (a * g)) ⁻¹' s ∩ t) =
+      ∑' γ, vol ((fun g => a * g * zg γ) ⁻¹' (s ∩ region) ∩ t) := by
+  change vol ((a * ·) ⁻¹' (returnTo ⁻¹' s) ∩ t) = _
+  rw [return_preimage, Set.preimage_iUnion, Set.iUnion_inter]
+  apply measure_iUnion
+  · intro γ δ ne
+    exact Set.disjoint_left.mpr fun _ h k => ne (unique h.1.2 k.1.2)
+  · intro γ
+    exact (((hs.inter isRegion.measurable).preimage (measurable_id.mul_const (zg γ))).preimage
+      (measurable_id.const_mul a)).inter ht
+
 theorem preserving {a : GL n ℝ} (ha : abdet a = 1)
     : MeasurePreserving (fun g => returnTo (a * g)) μ μ := by
   have m : Measurable (fun g => returnTo (a * g)) :=
@@ -190,41 +198,17 @@ theorem preserving {a : GL n ℝ} (ha : abdet a = 1)
   refine ⟨m, ?_⟩
   ext s hs
   rw [Measure.map_apply m hs, μ_apply, μ_apply]
-  let F γ (g : GL n ℝ) := a * g * zg γ
-  let G γ (g : GL n ℝ) := a⁻¹ * g * zg γ⁻¹
-  let T γ := (s ∩ body) ∩ G γ ⁻¹' body
-  let S γ := F γ ⁻¹' T γ
-  have em γ g : g ∈ S γ ↔ F γ g ∈ s ∩ body ∧ g ∈ body := by
-    have : G γ (F γ g) = g := by simp [G, F, ← mul_assoc]
-    exact and_congr Iff.rfl (show G γ (F γ g) ∈ body ↔ _ from by rw [this])
-  have e : (fun g => returnTo (a * g)) ⁻¹' s ∩ body = ⋃ γ, S γ := by
-    ext g
-    rw [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_preimage]
-    simp only [em]
-    constructor
-    · rintro ⟨h, hg⟩
-      have b : a * g ∈ band := by simpa [band, abdet_mul, ha] using hg.2
-      exact ⟨adjust (a * g), ⟨h, return_body b⟩, hg⟩
-    · rintro ⟨γ, ⟨h, h'⟩, hg⟩
-      rw [return_of_mem h'.1]
-      exact ⟨h, hg⟩
-  have e' : s ∩ body = ⋃ γ, T γ := by
-    apply Set.Subset.antisymm _ (Set.iUnion_subset fun _ _ h => h.1)
-    intro g hg
-    have b : a⁻¹ * g ∈ band := by simpa [band, abdet_mul, ha] using hg.2.2
-    refine Set.mem_iUnion.mpr ⟨(adjust (a⁻¹ * g))⁻¹, hg, ?_⟩
-    rw [Set.mem_preimage]
-    unfold G
-    rw [inv_inv]
-    exact return_body b
-  have mt γ : MeasurableSet (T γ) :=
-    (hs.inter measurable_body).inter (measurable_body.preimage (by unfold G; fun_prop))
-  have ms γ : MeasurableSet (S γ) := (mt γ).preimage (by unfold F; fun_prop)
-  have dt : Pairwise (Function.onFun Disjoint T) := fun _ _ ne =>
-    Set.disjoint_left.mpr fun _ h k => ne (inv_injective (unique h.2.1 k.2.1))
-  have ds : Pairwise (Function.onFun Disjoint S) := fun _ _ ne =>
-    Set.disjoint_left.mpr fun _ h k => ne (unique h.1.2.1 k.1.2.1)
-  rw [e, e', measure_iUnion ds ms, measure_iUnion dt mt]
-  exact tsum_congr fun γ => vol_preimage ha (abdet_zg γ) (mt γ)
+  -- Count the same transitions backwards, pairing γ with γ⁻¹.
+  have back := vol_return a⁻¹ MeasurableSet.univ (hs.inter measurable_body)
+  simp only [Set.preimage_univ, Set.univ_inter] at back
+  rw [← (Equiv.inv (GL n ℤ)).tsum_eq] at back
+  rw [vol_return a hs measurable_body, back]
+  refine tsum_congr fun γ => ?_
+  have mγ : MeasurableSet ((fun g => a⁻¹ * g * zg γ⁻¹) ⁻¹' region ∩ (s ∩ body)) :=
+    (isRegion.measurable.preimage (by fun_prop)).inter (hs.inter measurable_body)
+  refine Eq.trans ?_ (vol_preimage ha (abdet_zg γ) mγ)
+  congr 1
+  ext g
+  simp [body, band, abdet_mul, ha, ← mul_assoc, and_assoc, and_left_comm, and_comm]
 
 end OAI.NumberTheory.RankCircuits.Frames

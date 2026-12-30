@@ -8,8 +8,7 @@ public import OAI.NumberTheory.EllipticRank.Apex.Wind.Faces
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
--- Compare OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Match's Motzkin lemma; using explicit
--- upper/lower indexing here, avoiding that additional dependency.
+-- Fourier–Motzkin elimination keeps the lower and upper bounds in separate finite sets.
 
 open Set
 open scoped Classical
@@ -35,6 +34,23 @@ lemma preimage {s : Set A} (h : PolyCone s) (g : B →L[ℝ] A) :
   obtain ⟨F,h⟩ := h
   exact ⟨F.image (·.comp g), by simp [h]⟩
 
+/-- A finite system of weak lower and upper bounds has a solution exactly when
+each lower bound is at most each upper bound. -/
+private lemma bounds_iff (L H : Finset ℝ) :
+    (∃ t, (∀ l ∈ L, l ≤ t) ∧ ∀ u ∈ H, t ≤ u) ↔ ∀ l ∈ L, ∀ u ∈ H, l ≤ u := by
+  constructor
+  · rintro ⟨t, lo, hi⟩ l hl u hu
+    exact (lo l hl).trans (hi u hu)
+  intro compatible
+  -- Adjoin a common lower bound for H so the maximum exists even when L is empty.
+  obtain ⟨b, hb⟩ := H.bddBelow
+  refine ⟨(insert b L).max' (Finset.insert_nonempty _ _), ?_, ?_⟩
+  · intro l hl
+    exact Finset.le_max' _ _ (Finset.mem_insert_of_mem hl)
+  · intro u hu
+    rw [Finset.max'_le_iff, Finset.forall_mem_insert]
+    exact ⟨hb hu, fun l hl => compatible l hl u hu⟩
+
 /-- Eliminate one scalar by comparing each lower bound with each upper bound.
 Inequalities whose functionals vanish on `a` stay unchanged. -/
 lemma sweep {s : Set A} (h : PolyCone s) (a : A) :
@@ -45,43 +61,21 @@ lemma sweep {s : Set A} (h : PolyCone s) (a : A) :
   let H := F.filter fun f => 0 < f a
   let bound (f : A →L[ℝ] ℝ) := (f a)⁻¹ • (-f)
   refine ⟨Z ∪ Finset.image₂ (fun f g => bound f - bound g) L H, fun x => ?_⟩
-  rw [Finset.forall_mem_union, Finset.forall_mem_image₂]
-  simp only [sub_apply, sub_nonpos]
-  have lower (t : ℝ) (f : A →L[ℝ] ℝ) (e : f a < 0) :
-      f (x + t • a) ≤ 0 ↔ bound f x ≤ t := by
-    rw [map_add, map_smul, smul_eq_mul, ← le_neg_iff_add_nonpos_left]
-    simp only [bound, smul_apply, neg_apply, smul_eq_mul, ← div_eq_inv_mul,
-      div_le_iff_of_neg e]
-  have upper (t : ℝ) (f : A →L[ℝ] ℝ) (e : 0 < f a) :
-      f (x + t • a) ≤ 0 ↔ t ≤ bound f x := by
-    rw [map_add, map_smul, smul_eq_mul, ← le_neg_iff_add_nonpos_left]
-    simp only [bound, smul_apply, neg_apply, smul_eq_mul, ← div_eq_inv_mul,
-      le_div_iff₀ e]
-  constructor
-  · rintro ⟨t, ht⟩
-    rw [h] at ht
-    constructor
-    · intro f hf
-      obtain ⟨m, e⟩ := Finset.mem_filter.mp hf
-      simpa [e] using ht f m
-    · intro f hf g hg
-      obtain ⟨mf, ef⟩ := Finset.mem_filter.mp hf
-      obtain ⟨mg, eg⟩ := Finset.mem_filter.mp hg
-      exact ((lower t f ef).mp (ht f mf)).trans ((upper t g eg).mp (ht g mg))
-  · rintro ⟨fixed, compatible⟩
-    -- If L is empty, choose any t below all the upper bounds at x.
-    -- Otherwise the largest lower bound works.
-    obtain ⟨t, lo, hi⟩ : ∃ t, (∀ f ∈ L, bound f x ≤ t) ∧ ∀ g ∈ H, t ≤ bound g x := by
-      rcases L.eq_empty_or_nonempty with empty | nonempty
-      · obtain ⟨t, ht⟩ := (H.image fun g => bound g x).bddBelow
-        exact ⟨t, by simp [empty], fun g hg => ht (Finset.mem_image_of_mem _ hg)⟩
-      obtain ⟨f, hf, max⟩ := L.exists_max_image (fun f => bound f x) nonempty
-      exact ⟨bound f x, max, compatible f hf⟩
-    refine ⟨t, (h _).mpr fun f m => ?_⟩
+  let value := fun f => bound f x
+  have constraints (t : ℝ) : x + t • a ∈ s ↔
+      (∀ f ∈ Z, f x ≤ 0) ∧ (∀ l ∈ L.image value, l ≤ t) ∧ ∀ u ∈ H.image value, t ≤ u := by
+    rw [h]
+    simp only [Z, L, H, Finset.forall_mem_image, Finset.mem_filter, and_imp, ← forall_and]
+    refine forall_congr' fun f => forall_congr' fun _ => ?_
+    simp only [map_add, map_smul, value, bound, smul_apply, neg_apply, smul_eq_mul,
+      ← div_eq_inv_mul]
     rcases lt_trichotomy (f a) 0 with e | e | e
-    · exact (lower t f e).mpr (lo f (Finset.mem_filter.mpr ⟨m, e⟩))
-    · simpa [e] using fixed f (Finset.mem_filter.mpr ⟨m, e⟩)
-    · exact (upper t f e).mpr (hi f (Finset.mem_filter.mpr ⟨m, e⟩))
+    · simp [e, e.ne, e.not_gt, div_le_iff_of_neg e, ← le_neg_iff_add_nonpos_left]
+    · simp [e]
+    · simp [e, e.ne', e.not_gt, le_div_iff₀ e, ← le_neg_iff_add_nonpos_left]
+  simp only [mem_ofPred_eq, constraints, exists_and_left, bounds_iff]
+  simp only [Finset.forall_mem_union, Finset.forall_mem_image₂, Finset.forall_mem_image,
+    sub_apply, sub_nonpos, value]
 
 /-- Adjoining one generator to the subspace of allowed translations adds one sweep. -/
 private lemma sweep_subspace {s : Set (A × B)} (h : PolyCone s)
@@ -100,6 +94,14 @@ lemma proj {s : Set (A × B)} (h : PolyCone s) [FiniteDimensional ℝ B] :
   -- Allow every translation in B, then restrict to the slice (x, 0).
   simpa using (h.sweep_subspace ⊤ Module.Finite.fg_top).preimage
     (ContinuousLinearMap.inl ℝ A B)
+
+/-- Add the linear image of a polyhedral cone by projecting out its parameter. -/
+lemma add_image [FiniteDimensional ℝ B] {s : Set A} {t : Set B}
+    (hs : PolyCone s) (ht : PolyCone t) (g : B →L[ℝ] A) :
+    PolyCone {x | ∃ y ∈ t, x - g y ∈ s} := by
+  let x := ContinuousLinearMap.fst ℝ A B
+  let y := ContinuousLinearMap.snd ℝ A B
+  exact ((ht.preimage y).inter (hs.preimage (x - g.comp y))).proj
 
 open Wind
 

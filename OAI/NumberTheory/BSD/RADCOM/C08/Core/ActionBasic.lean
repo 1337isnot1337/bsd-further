@@ -36,8 +36,8 @@ private lemma mismatch_map (vx : ∀ z, W.Visible A (x z))
     (g : R.rotation.Germ) (z) {d : ℝ} (hd : 0 < d) :
     R.mismatch B (fun z => f.map (x z)) g z d = R.mismatch A x g z d :=
   congrArg₂ (· + ·)
-    (Passage.leak_map g hd a b i m (high_seq vx z) (low_seq vx g z))
-    (Passage.leak_map g hd a b i m (low_seq vx g z) (high_seq vx z))
+    (R.leak_map g hd a b i m (high_seq vx z) (low_seq vx g z))
+    (R.leak_map g hd a b i m (low_seq vx g z) (high_seq vx z))
 
 lemma map_mono (hx : R.Family A x) (i : W.Integral A B f) (m : f.Mono)
     (b : W.Neutral B) : R.Family B (fun z => f.map (x z)) :=
@@ -110,7 +110,7 @@ lemma leak_triangle (hu : W.VisibleSeq A u) (hv : W.VisibleSeq A v) (hu' : W.Vis
 
 lemma leak_right_le (hu : W.VisibleSeq A u) (hu' : W.VisibleSeq A u') (hv : W.VisibleSeq B v) :
     R.leak g d (A * B) (cylSeq W A B u v) (cylSeq W A B u' v) ≤ W.r B * R.leak g d A u u' := by
-  rw [Passage.leak_cyl_right g hd hu hu' hv, mul_comm]
+  rw [R.leak_cyl_right g hd hu hu' hv, mul_comm]
   exact mul_le_mul_of_nonneg_right (sub_le_self _ (hv.ulen_nonneg _)) (leak_nonneg g hd hu hu')
 
 public lemma leak_cyl_le (hu : W.VisibleSeq A u) (hv : W.VisibleSeq B v)
@@ -119,7 +119,7 @@ public lemma leak_cyl_le (hu : W.VisibleSeq A u) (hv : W.VisibleSeq B v)
       W.r B * R.leak g d A u u' + W.r A * R.leak g d B v v' := by
   refine (leak_triangle g hd (hu.cyl hv) (hu'.cyl hv) (hu'.cyl hv')).trans
     (add_le_add (leak_right_le g hd hu hu' hv) ?_)
-  rw [Passage.leak_cyl_left g hd hu' hv hv']
+  rw [R.leak_cyl_left g hd hu' hv hv']
   exact mul_le_mul_of_nonneg_right (sub_le_self _ (hu'.ulen_nonneg _)) (leak_nonneg g hd hv hv')
 
 lemma miss_cyl_le (hu : W.VisibleSeq A u) (hv : W.VisibleSeq B v)
@@ -136,8 +136,8 @@ lemma cancel_miss (hu : W.VisibleSeq A u) (hv : W.VisibleSeq B v)
         W.r B * R.miss g d A u u' := by
   have h := leak_triangle g hd (hu.cyl hv) (hu'.cyl hv') (hu.cyl hv')
   have k := leak_triangle g hd (hu.cyl hv') (hu'.cyl hv') (hu.cyl hv)
-  rw [Passage.leak_cyl_left g hd hu hv hv'] at h
-  rw [Passage.leak_cyl_left g hd hu hv' hv] at k
+  rw [R.leak_cyl_left g hd hu hv hv'] at h
+  rw [R.leak_cyl_left g hd hu hv' hv] at k
   unfold miss
   linarith only [h, k, leak_right_le g hd hu hu' hv', leak_right_le g hd hu' hu hv']
 

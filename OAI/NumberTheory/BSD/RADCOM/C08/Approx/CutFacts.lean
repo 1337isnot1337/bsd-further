@@ -47,9 +47,8 @@ theorem congr (h : ∀ x ∈ U, f * x = g * x) : out f U = out g U := by
   obtain ⟨_, rfl⟩ := U.exists_im
   rw [im_eq, im_eq, h _ (mem_im_self _)]
 
-theorem nullity (f : R) (U : Cut R) : mass (U ⊓ ker f) + out f U = mass U := by
-  rw [Cut.inf_ker]
-  exact U.mass_impose f
+theorem nullity (f : R) (U : Cut R) : mass (U ⊓ ker f) + out f U = mass U :=
+  U.mass_inf_ker f
 
 /-- Bound output rank by loss to any annihilated subcut. -/
 theorem vanishes (h : V ≤ U) (hk : V ≤ ker f) : out f U ≤ mass U - mass V :=
@@ -73,18 +72,6 @@ theorem move (σ : Equiv.Perm ℕ) (f : R) (U : Cut R) : out (ren σ f) (U.move 
   rw [out, out, ← Cut.move_map, Cut.mass_move]
 
 end out
-
-theorem Cells.out_of_as
-    {I : Type*} [Fintype I]
-    {j : ℕ} (C : Cells R I j)
-    (v : I → R) (h : ∀ i, As (C.cell i) f (v i)) (hv : ∀ i, On {j}ᶜ (v i))
-    (hU : U.Local {j}ᶜ)
-    : out f U = (Fintype.card I : ℝ)⁻¹ * ∑ i, out (v i) U := by
-  obtain ⟨g, hg, rfl⟩ := hU
-  simp only [out.im_eq]
-  exact C.rk_of_as _
-    (fun i => (h i).mul (.refl ((C.loc i).comm hg disjoint_compl_right)))
-    (fun i => (hv i).mul hg)
 
 namespace Cut
 variable {I : Type*} {w : Finset I} {F : I → Cut R} {x : R}
@@ -170,6 +157,23 @@ theorem cover [Fintype I] {a : I → R} (ha : CompleteOrthogonalIdempotents a) (
 
 end Cut
 
+/-- The images of orthogonal blocks form a direct sum. Right multiplication
+by each cell recovers its block from the sum. -/
+theorem rk_sum_blocks {I : Type*} {c : I → R}
+    (w : Finset I) (hc : OrthogonalIdempotents c) (f : I → R) (h : ∀ i, Commute (c i) (f i))
+    : rk (∑ i ∈ w, c i * f i) = ∑ i ∈ w, rk (c i * f i) := by
+  let V i := im (c i * f i)
+  have direct : Cut.Direct V := (Cut.direct_im hc).mono fun i => im_le.mpr (mul_mem_im ..)
+  have sub : w.sup V ≤ im (∑ i ∈ w, c i * f i) := by
+    refine Finset.sup_le fun i hi => im_le.mpr (mem_im.mpr ⟨c i, ?_⟩)
+    rw [Finset.sum_mul, Finset.sum_eq_single_of_mem i hi]
+    · rw [(h i).eq, mul_assoc, (hc.idem i).eq]
+    · intro j _ ne
+      rw [(h j).eq, mul_assoc, hc.ortho ne, mul_zero]
+  have lower := mass_mono sub
+  rw [direct.mass_sup] at lower
+  exact le_antisymm (rk_sum_le ..) (by simpa only [V, mass_im] using lower)
+
 theorem mass_le_sum_out
     {I : Type*} [Fintype I] {a : I → R} (ha : CompleteOrthogonalIdempotents a) (U : Cut R)
     : mass U ≤ ∑ i, out (a i) U :=
@@ -181,8 +185,10 @@ def leak (f : R) (U : Cut R) := out f U - mass (U.map f ⊓ U)
 namespace leak
 
 theorem proj (h : U.Proj g) (f : R) : leak f U = out ((1 - g) * f) U := by
-  rw [leak, h.inf_eq, out.mul]
-  exact sub_eq_of_eq_add' ((U.map f).mass_impose (1 - g)).symm
+  rw [leak, out.mul]
+  have hnull := out.nullity (1 - g) (U.map f)
+  rw [h.ker_eq] at hnull
+  exact sub_eq_of_eq_add' hnull.symm
 
 theorem sup (f : R) (U : Cut R) : leak f U + mass U = mass (U.map f ⊔ U) := by
   unfold leak out

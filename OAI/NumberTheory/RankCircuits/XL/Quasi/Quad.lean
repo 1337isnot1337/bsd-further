@@ -2,7 +2,9 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Goal
-public import OAI.NumberTheory.RankCircuits.XL.Quasi.Vertical
+public import OAI.NumberTheory.RankCircuits.XL.Quasi.Serre
+public import Mathlib.RingTheory.Derivation.Basic
+public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
 /-!
 # Homogeneous relations among integral series
@@ -79,9 +81,6 @@ def Quad.wt (u : ℕ) (x : Quad) := x.base + u * x.l
 
 def Quad.term (f : ZSer) (x : Quad) : ZSer := anomaly ^ x.i * tower ^ x.j * disc ^ x.k * f ^ x.l
 
-lemma Quad.order_one_term (x : Quad) : order (x.term 1) = ↑x.k := by
-  simp [Quad.term, order_mul, order_pow, order_anomaly, order_tower, order_disc]
-
 structure Pack where
   s : Finset Quad
   c : Quad → ℤ
@@ -147,14 +146,16 @@ lemma Irred.fixed (h : p.Irred f) {wgt : Quad → ℕ} (hm : p.marked wgt f = 0)
     have : wgt y = d := not_not.mp fun h => hn (Finset.mem_filter.mpr ⟨hy,h⟩)
     simp [term, q, this]
 
-variable {δ : Derivation ℤ QField QField}
+variable {R : Type} [CommRing R] {δ : Derivation ℤ R R}
 
+/-- Differentiate a relation while keeping the tower and discriminant constant.
+Multiplying by the images of both varying series avoids division. -/
 lemma vertical_identity (h : p.eval f = 0)
-    (ι : ZSer →+* QField) (ht : δ (ι tower) = 0) (hd : δ (ι disc) = 0) :
+    (ι : ZSer →+* R) (ht : δ (ι tower) = 0) (hd : δ (ι disc) = 0) :
     ι (anomaly * p.marked Quad.l f) * δ (ι f) =
       ι (-(f * p.marked Quad.i f)) * δ (ι anomaly) := by
   let c := ι anomaly * ι f
-  let L (u r : QField) := c * δ u = u * r
+  let L (u r : R) := c * δ u = u * r
   have mul {u r v s} (hu : L u r) (hv : L v s) : L (u*v) (r+s) := by
     unfold L at *
     rw [δ.leibniz,smul_eq_mul,smul_eq_mul]
@@ -165,11 +166,15 @@ lemma vertical_identity (h : p.eval f = 0)
     | succ n ih =>
       rw [pow_succ,Nat.cast_succ,add_mul,one_mul]
       exact mul ih hu
-  have const {u} (hu : δ u = 0) : L u 0 := by unfold L; rw [hu,mul_zero,mul_zero]
+  have const {u} (hu : δ u = 0) : L u 0 := by
+    unfold L
+    rw [hu, mul_zero, mul_zero]
   let r := ι f * δ (ι anomaly)
   let s := ι anomaly * δ (ι f)
-  have a : L (ι anomaly) r := by unfold L r c; ring
-  have b : L (ι f) s := by unfold L s c; ring
+  have a : L (ι anomaly) r := mul_assoc _ _ _
+  have b : L (ι f) s := by
+    unfold L s c
+    ring
   have termL (x : Quad) : L (ι (p.term f x)) (x.i * r + x.l * s) := by
     simpa [term, Quad.term] using mul (const (δ.map_intCast (p.c x)))
       (mul (mul (mul (pow x.i a) (pow x.j (const ht))) (pow x.k (const hd))) (pow x.l b))
@@ -183,20 +188,6 @@ lemma vertical_identity (h : p.eval f = 0)
   rw [map_neg, map_mul, map_mul]
   linear_combination -e
 
-def includeZ : ZSer →+* QField := incl.comp castS
-
-lemma Irred.fixed_i (h : p.Irred f) (hf : f ≠ 0)
-    (hv : Vertical δ) (hz : δ (includeZ f) = 0) :
-    ∃ d, ∀ x ∈ p.s, x.i = d := by
-  have v := vertical_identity h.1 includeZ (hv.vanish one_pos (tower_hol 1))
-    (hv.vanish one_pos (disc_hol 1))
-  have rise : δ (includeZ anomaly) = 1 := by
-    rw [includeZ, RingHom.comp_apply, cast_anomaly, hv.rise]
-  have inj : Function.Injective includeZ := incl_injective.comp castS_injective
-  apply h.fixed
-  rw [hz, mul_zero, rise, mul_one, eq_comm, map_eq_zero_iff _ inj, neg_eq_zero, mul_eq_zero] at v
-  exact v.resolve_left hf
-
 lemma order_sum_lowest {α : Type} {s : Finset α} {x : α} (hx : x ∈ s) (g : α → ZSer)
     {n : ℕ} (hn : order (g x) = ↑n)
     (h : ∀ y ∈ s, y ≠ x → ↑n < order (g y)) :
@@ -205,38 +196,6 @@ lemma order_sum_lowest {α : Type} {s : Finset α} {x : α} (hx : x ∈ s) (g : 
   rw [map_sum, Finset.sum_eq_single_of_mem x hx]
   · exact (order_eq_nat.mp hn).1
   · exact fun _ hy ne => coeff_of_lt_order _ (h _ hy ne)
-
-lemma order_term_one (x : Quad) (hx : x ∈ p.s) :
-    order (p.term 1 x) = ↑x.k := by
-  have c : order (↑(p.c x) : ZSer) = ↑(0:ℕ) :=
-    order_eq_nat.mpr (by simp [p.nz x hx])
-  rw [term, order_mul, c, x.order_one_term, Nat.cast_zero, zero_add]
-
-lemma fixed_eval_one_ne (hw : p.Homog u w) {d : ℕ} (hd : ∀ x ∈ p.s, x.l = d) :
-    p.eval 1 ≠ 0 := by
-  intro hz
-  obtain ⟨q,sub,h⟩ := extract hz
-  obtain ⟨δ,hv⟩ := Vertical.exists_vertical
-  obtain ⟨i,hi⟩ := h.fixed_i one_ne_zero hv (by simp)
-  obtain ⟨x,hx,mn⟩ := Finset.exists_min_image q.s Quad.k q.ne
-  refine ((order_sum_lowest hx (q.term 1) (order_term_one _ hx) ?_).trans_lt
-    (WithTop.coe_lt_top _)).ne (order_eq_top.mpr h.1)
-  intro y hy ne
-  rw [order_term_one _ hy, ENat.natCast_lt_natCast]
-  refine (mn y hy).lt_of_ne (fun e => ne ?_)
-  have e₁ := (hi _ hy).trans (hi _ hx).symm
-  have e₂ := (hd _ (sub hy)).trans (hd _ (sub hx)).symm
-  have e₃ := (hw _ (sub hy)).trans (hw _ (sub hx)).symm
-  unfold Quad.wt Quad.base at e₃
-  rw [e₂] at e₃
-  ext <;> omega
-
-lemma Irred.marked_l_ne (h : p.Irred f) (hw : p.Homog u w) (hf : f ≠ 0) :
-    p.marked Quad.l f ≠ 0 := by
-  intro hz
-  obtain ⟨d,hd⟩ := h.fixed hz
-  exact mul_ne_zero (fixed_eval_one_ne hw hd) (pow_ne_zero d hf)
-    ((p.factor f d hd).symm.trans h.1)
 
 end Pack
 end OAI.NumberTheory.RankCircuits.XL.Quasi

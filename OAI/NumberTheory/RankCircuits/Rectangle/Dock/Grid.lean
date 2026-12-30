@@ -37,7 +37,7 @@ end Cabin
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def grid (i : ℕˢ) (d : z.Pulse p) (K : z.soil p) :=
   z.stroke 4 ◃ K ⊔ (z.ballast i ◃ K ⊔ z.gust d ◃ K)

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Cost
 
 @[expose] public section
 
@@ -12,48 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} (F : PhaseRF W S G)
-
-structure SlotLaw : Prop where
-  host_slotKer (B w P) : W.Host (F.fam.S B w) (F.slotKer B w P)
-  slotKer_zero (B w) : F.slotKer B w 0 = (W.η.ob (F.fam.S B w)).full
-  slotKer_box (B w) : F.slotKer B w B.profile = ⊥
-  slotKer_clip (B w P) : F.slotKer B w (P ⊓ B.profile) = F.slotKer B w P
-  slotKer_anti (B w) : Antitone (F.slotKer B w)
-  slotKer_sup (B w P Q) : F.slotKer B w (P ⊔ Q) = F.slotKer B w P ⊓ F.slotKer B w Q
-  slotKer_inf (B w P Q) : F.slotKer B w (P ⊓ Q) = F.slotKer B w P ⊔ F.slotKer B w Q
-  slotKer_piece (B w P) {E} (hE : MeasurableSet E)
-    : F.slotKer B w (P.piece E) = (F.proj B w E).comap (F.slotKer B w P)
-  len_slotKer (B w P) : len (F.slotKer B w P) = F.fam.ρ * (B.mass - F.intensity.m (P ⊓ B.profile))
-  dist_slotKer (B w P Q)
-    : dist (F.slotKer B w P) (F.slotKer B w Q)
-      = F.fam.ρ * F.intensity.δ (P ⊓ B.profile) (Q ⊓ B.profile)
-  slotKer_congr (B w) {P Q} (h : F.intensity.δ P Q = 0) : F.slotKer B w P = F.slotKer B w Q
-  slotKer_res {B A : Box} (h : A ≤ B) (w P)
-    : (W.η.arr (F.fam.res B A w)).comap (F.slotKer A w P) = F.slotKer B w (P ⊓ A.profile)
-  map_slotKer_rad (B) {q} (hq : q ∈ S) {u v} (hu : u ≤ v) (P)
-    : (W.η.arr ((F.fam.slot B).rad q u v)).map (F.slotKer B u P) = F.slotKer B v P
-
-structure TapeLaw : Prop where
-  host_ker (w P) : W.Host (F.fam.T w) (F.ker w P)
-  ker_zero (w) : F.ker w 0 = (W.η.ob (F.fam.T w)).full
-  ker_sup (w P Q) : F.ker w (P ⊔ Q) = F.ker w P ⊓ F.ker w Q
-  ker_clip (B : Box) (w P)
-    : F.ker w (P ⊓ B.profile) = (W.η.arr (F.fam.eval B w)).comap (F.slotKer B w P)
-  ker_box (B : Box) (w) : F.ker w B.profile = F.fam.evalKer B w
-  dist_ker_le (w P Q) : dist (F.ker w P) (F.ker w Q) ≤ F.fam.ρ * F.intensity.δ P Q
-  ker_congr (w) {P Q} (h : F.intensity.δ P Q = 0) : F.ker w P = F.ker w Q
-  comap_ker_rad {q} (hq : q ∈ S) {u v} (hu : u ≤ v) (P)
-    : (W.η.arr (F.fam.tape.rad q u v)).comap (F.ker v P) = F.ker u P
-  ker_hom {F' : PhaseRF W S G} (h' : F'.Valid) {f} (hf : F.IsHom F' f) (w P)
-    : (W.η.arr (f (.tape w))).map (F.ker w P) ≤ F'.ker w P
-  len_ker_of_le_box {B : Box} {P : Profile G} (hP : P ≤ B.profile) {w} (hw : B.mass ≤ w)
-    : len (F.ker w P) = F.fam.ρ * (w - F.intensity.m P)
-  separating
-    {ι : Type} [Fintype ι]
-    (B : ι → Box) (disj : Pairwise (fun j k => (B j).Disj (B k).band))
-    {w} (hw : 0 < w) (mass : ∑ j, (B j).mass = w)
-    (x) (hx : ∀ j, x ≤ F.ker w (B j).profile)
-    : x ≤ ⊥
 
 /-- Specialized slot kernel. -/
 def locSlotKer (p : Nat.Primes) (d : ℝ) (B : Box) (w : ℝ) (P : Profile G) : W.C.Cut :=
@@ -75,40 +33,13 @@ structure LocalLaw (p : Nat.Primes) (d : ℝ) : Prop where
     : ((W.place p).redArr d (F.fam.eval B w)).map ((W.place p).spec d (F.fam.T w) (F.ker w P))
       ≤ F.locSlotKer p d B w P
 
-structure RegLaw : Prop where
-  regular_zero : F.Regular 0
-  regular_box (B : Box) : F.Regular B.profile
-  regular_sup {P Q} : F.Regular P → F.Regular Q → F.Regular (P ⊔ Q)
-  regular_inf {P Q} : F.Regular P → F.Regular Q → F.Regular (P ⊓ Q)
-  regular_of_slot
-    {B : Box} {P} (hP : P ≤ B.profile) {w} (hr : W.Reg (F.fam.S B w) (F.slotKer B w P))
-    : F.Regular P
-  reg_ker {P} (h : F.Regular P) (w) : W.Reg (F.fam.T w) (F.ker w P)
-  regular_of_ker
-    (hi : F.Interpolates) {P : Profile G} {w} (hw : P.mass < w) (hr : W.Reg (F.fam.T w) (F.ker w P))
-    : F.Regular P
-
-structure CostLaw : Prop where
-  charge_zero (B w) : F.charge B w 0 = 0
-  charge_box (B w) : F.charge B w B.profile = ↑(W.d (F.fam.S B w) / F.fam.ρ : ℝ)
-  charge_submod (B w P Q)
-    : F.charge B w (P ⊔ Q) + F.charge B w (P ⊓ Q) ≤ F.charge B w P + F.charge B w Q
-  h_zero (w) : F.h w 0 = 0
-  h_nonneg (w P) : 0 ≤ F.h w P
-  h_eq {w P} (hr : W.Reg (F.fam.T w) (F.ker w P))
-    : F.h w P = ↑(- W.deg (F.fam.T w) (F.ker w P) / F.fam.ρ : ℝ)
-  h_sup (w P Q) : F.h w (P ⊔ Q) ≤ F.h w P + F.h w Q
-  h_le_charge {B : Box} {P} (hP : P ≤ B.profile) {w} (hw : B.mass ≤ w) : F.h w P ≤ F.charge B w P
-  charge_le {B : Box} {P} (hP : P ≤ B.profile) {w} (hw : B.mass ≤ w)
-    : F.charge B w P ≤ F.h w P + ↑(F.fam.defect B w / F.fam.ρ : ℝ)
-  cutCost_lsc {A} (h : W.Bundle A) : LowerSemicontinuous (F.cutCost A)
-
-structure KernelLaw : Prop extends F.SlotLaw, F.TapeLaw, F.RegLaw, F.CostLaw where
-  loc {p} (hp : p ∈ S) {d} (hd : 0 ≤ d) : F.LocalLaw p d
-
 namespace KernelLaw
 
 variable {F} (h : F.KernelLaw) {P Q : Profile G} {B : Box} {w : ℝ}
+
+lemma slotKer_clip (_h : F.KernelLaw) (B w P) :
+    F.slotKer B w (P ⊓ B.profile) = F.slotKer B w P :=
+  Valid.slotKer_clip B w P
 
 include h
 

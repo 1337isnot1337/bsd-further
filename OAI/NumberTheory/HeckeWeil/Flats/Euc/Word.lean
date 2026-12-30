@@ -59,27 +59,24 @@ lemma partition (k m : ℕ) (h : wt x ≤ k * m) :
     ∃ a : Fin k → Word n b, (∀ i, wt (a i) ≤ m) ∧ ∑ i, a i = x := by
   obtain ⟨slot⟩ : Nonempty (supp x ↪ Fin k × Fin m) :=
     Function.Embedding.nonempty_of_card_le (by simpa [wt] using h)
+  classical
   let a (i : Fin k) : Word n b := fun j =>
-    if hj : j ∈ supp x then if (slot ⟨j, hj⟩).1 = i then x j else 0 else 0
+    if ∃ h, (slot ⟨j, h⟩).1 = i then x j else 0
   refine ⟨a, fun i => ?_, ?_⟩
-  · let row := {j : supp x // (slot j).1 = i}
-    have width : Fintype.card row ≤ m := by
-      apply le_trans _ (Fintype.card_fin m).le
-      exact Fintype.card_le_of_injective (fun j : row => (slot j.val).2)
-        fun u v e => Subtype.ext (slot.injective (Prod.ext (u.property.trans v.property.symm) e))
-    have sub : supp (a i) ⊆ univ.image (fun j : row => j.val.val) := by
-      intro j hj
-      have nz := (mem_filter.mp hj).2
-      unfold a at nz
-      split_ifs at nz with u r
-      · exact mem_image.mpr ⟨⟨⟨j, u⟩, r⟩, mem_univ _, rfl⟩
-      all_goals contradiction
-    exact (card_le_card sub).trans (card_image_le.trans (by simpa using width))
+  · have row (j : supp (a i)) : ∃ h, (slot ⟨j.val, h⟩).1 = i := by
+      by_contra hn
+      exact (mem_filter.mp j.property).2 (ite_eq_right hn)
+    choose mem first using row
+    let col (j : supp (a i)) := (slot ⟨j.val, mem j⟩).2
+    have inj : Function.Injective col := fun u v e =>
+      Subtype.ext (congrArg (fun j : supp x => j.val) (slot.injective
+        (Prod.ext ((first u).trans (first v).symm) e)))
+    simpa [wt] using Fintype.card_le_of_injective col inj
   · funext j
     rw [Finset.sum_apply]
     by_cases u : j ∈ supp x
     · simp [a, u]
-    · simp [a, u, show x j = 0 by simpa [supp] using u]
+    · simp [a, show x j = 0 by simpa [supp] using u]
 
 /-- Possible steps, parameterized by translations of limited symbol weight. -/
 abbrev Ports (n b m : ℕ) := {a : Word n b // wt a ≤ m}

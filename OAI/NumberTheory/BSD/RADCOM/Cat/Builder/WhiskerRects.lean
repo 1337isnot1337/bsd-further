@@ -109,11 +109,10 @@ theorem slides (f) : l.Slides f := by
   obtain ⟨U, a, b, wa, wb, h⟩ := w.exists_cover f
   have e := l.map_box_of r (l.slides_wire wa) h.full hv
   rw [h.surj, h.src, l.box_full_left _ hv] at e
-  rw [← e]
-  rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-  rw [(h.pp (l.R Y)).eq x hx.1, ← h.tgt]
-  have hx' : x ∈ (l.L b.src).cut V := by rw [← h.mid]; exact hx.2
-  exact l.slides_wire wb hv ⟨x, hx', rfl⟩
+  rw [← e, box, (h.pp (l.R Y)).map_eq inf_le_left, ← h.tgt]
+  apply le_trans (map_mono _ inf_le_right)
+  rw [h.mid]
+  exact l.slides_wire wb hv
 
 theorem inter (f g) : l.Inter f g := l.inter_of_slides (l.slides r f) g
 

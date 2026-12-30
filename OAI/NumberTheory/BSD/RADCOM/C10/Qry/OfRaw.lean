@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Presentation
@@ -230,17 +231,6 @@ private theorem raw_opt (hx : P.Legal X) (z : QCol I)
   rw [W_unit hx ha hq]
   exact h (weight_nonneg_push q hq e) r
 
-private theorem raw_le_W_top (hx : P.Legal X) (z : QCol I)
-    {p : Pens ι (Term s P Y)} (hp : p.Nonneg) (t) :
-    t * Y.rk - ∑ i, p.w i * (Y.rk - (p.tgt i).rk X) ≤ s.W X z p t := by
-  obtain ⟨d, ha⟩ := (hx.eventually_aug z).exists
-  let e := P.mapEmb (.inl : I ↪ I ⊕ Unit)
-  rw [W_unit hx ha hp]
-  have he : (X.aug z d).select e.anc = X := (unitSig_aug ..).1
-  have ef : e.Free := P.free_mapEmb _
-  simpa only [Pens.map, Function.comp_apply, Term.rk_lift ha ef, he] using
-    le_R_top ha (unitSig I) (weight_nonneg_push p hp e) t
-
 /-- Derive StarLaw after supplying the witness bound. -/
 theorem starLaw_of_raw [s.PPLaw] [s.PlugLaw]
     (recovers : ∀ {I : Type} [Fintype I] {P : Pins I} {Y : s.N.Ob}
@@ -262,7 +252,6 @@ theorem starLaw_of_raw [s.PPLaw] [s.PlugLaw]
     obtain ⟨d, ha⟩ := (hx.eventually_aug z).exists
     rw [W_unit hx ha hp]
     exact R_nonneg ha _ (weight_nonneg_push p hp _) _
-  le_W_top := raw_le_W_top
   F_submod := raw_F_submod
   F_le_of_BReached := recovers
   F_le_star := raw_F_le_star

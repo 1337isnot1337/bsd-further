@@ -9,19 +9,17 @@ import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Realize
 
 /-! # Kirszbraun extension for finite wire metrics
 
-Here is a simple proof from CAT(0) comparison. For one more point, first
-allow its majorizing Euclidean position to vary. Feasible positions form a
-closed set. For an active constraint we can move the position *towards*
-that site by moving the added metric point along a geodesic; this follows
-from CAT(0) comparison. At a position closest to a given target, therefore,
-the squared distances to all active sites have nonnegative directional
-derivative towards target. Thus if we are not at target we can move
-a little towards target (with no change to the metric), contradiction.
+For one new site, allow a common error r ≥ 0 in the squared distance
+bounds at a variable Euclidean position x. Minimize dist x z ^ 2 + r
+for the prescribed position z. Move x and the new metric point the same
+fraction towards any old site. CAT(0) comparison gives a new common error.
+If the distance to that site exceeds its bound at z, a short move strictly
+decreases the objective. Thus the minimizing metric already works at z.
 -/
 
 namespace OAI.NumberTheory.Transcendence.Tensor.WireGeometry
 
-open Set Filter Topology AffineMap
+open Set AffineMap
 
 variable {F : Family}
 variable {I J : Type} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
@@ -37,121 +35,112 @@ theorem dist_move (x y z : E) {t : ℝ} (ht : 0 ≤ t)
   rw [norm_sub_sq_real (x := z - x)]
   ring
 
-theorem min_flip
-    (x y z : E) (h : ∀ t ∈ Icc (0 : ℝ) 1, dist x z ≤ dist (lineMap x y t) z) {t : ℝ} (ht : 0 ≤ t)
-    : dist x y ≤ dist (lineMap x z t) y := by
-  have he : dist x y ^ 2 ≤ dist y z ^ 2 - dist x z ^ 2 := by
-    have ha : Continuous (fun t : ℝ => (1 - t) * dist x y ^ 2) := by fun_prop
-    simpa using
-      le_of_tendsto (ha.continuousWithinAt (x := 0) (s := Ioi 0)) (b := dist y z ^ 2 - dist x z ^ 2)
-        (by
-          filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with s hs
-          apply le_of_mul_le_mul_left _ hs.1
-          have := pow_le_pow_left₀ dist_nonneg (h s ⟨hs.1.le, hs.2⟩) 2
-          rw [dist_move _ _ _ hs.1.le] at this
-          linarith only [this])
-  apply le_of_sq_le_sq _ dist_nonneg
-  rw [dist_move _ _ _ ht, dist_comm z y]
-  linarith only [mul_le_mul_of_nonneg_left he ht, mul_nonneg (sq_nonneg t) (sq_nonneg (dist x z))]
-
 section Insert
 
--- just a predicate on positions and metrics
-def feasible (F : Family) (d : Distance I) (p : I → E) (x : E) (e : Distance (Option I)) : Prop :=
-  F.good e ∧ e.pull some = d ∧ ∀ a, e none (some a) ≤ dist x (p a)
+def feasible (F : Family) (d : Distance I) (p : I → E) (x : E) (r : ℝ)
+    (e : Distance (Option I)) : Prop :=
+  F.good e ∧ e.pull some = d ∧ 0 ≤ r ∧ ∀ a, e none (some a) ^ 2 ≤ dist x (p a) ^ 2 + r
 
 variable {d : Distance I} {p : I → E}
 
 theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ)
-    : IsCompact {P : E × Distance (Option I) | dist P.1 z ≤ R ∧ feasible F d p P.1 P.2} := by
-  let b : Distance (Option I)
-    | none, none => 0
-    | some a, none => R + dist z (p a)
-    | none, some a => R + dist z (p a)
-    | some a, some b => d a b
+    : IsCompact {P : E × ℝ × Distance (Option I) |
+        dist P.1 z ^ 2 + P.2.1 ≤ R ∧ feasible F d p P.1 P.2.1 P.2.2} := by
+  -- Bound all distances through the added site.
+  let radius : Option I → ℝ := Option.elim' 0 fun a =>
+    Real.sqrt ((Real.sqrt R + dist z (p a)) ^ 2 + R)
+  let b : Distance (Option I) := fun i j => radius i + radius j
   let := FiniteDimensional.proper_real E
-  apply ((isCompact_closedBall z R).prod (isCompact_Icc (a := 0) (b := b))).of_isClosed_subset
-  · refine (isClosed_le (by fun_prop) continuous_const).and
-      (((F.closed _).preimage continuous_snd).and
-        ((isClosed_eq ((Distance.continuous_pull _).comp continuous_snd) continuous_const).and ?_))
+  have box := (isCompact_closedBall z (Real.sqrt R)).prod
+    ((isCompact_Icc (a := 0) (b := R)).prod (isCompact_Icc (a := 0) (b := b)))
+  apply box.of_isClosed_subset
+  · have ce : Continuous (fun P : E × ℝ × Distance (Option I) => P.2.2) := by fun_prop
+    refine (isClosed_le (by fun_prop) continuous_const).and
+      (((F.closed _).preimage ce).and
+        ((isClosed_eq ((Distance.continuous_pull _).comp ce) continuous_const).and
+          ((isClosed_le continuous_const (by fun_prop)).and ?_)))
     rw [Set.ofPred_forall]
     exact isClosed_iInter fun a => isClosed_le (by fun_prop) (by fun_prop)
-  · rintro ⟨x, e⟩ ⟨hx, he, hed, hr⟩
-    change dist x z ≤ R at hx
-    have hl : WireLaws e := F.laws he
-    refine ⟨hx, hl.nonneg, ?_⟩
-    change e ≤ b
-    have hub (a : I) : e none (some a) ≤ R + dist z (p a) :=
-      (hr a).trans ((dist_triangle _ z _).trans (by gcongr))
-    rintro (_ | a) (_ | c)
-    · exact (hl.self _).le
-    · exact hub _
-    · rw [hl.comm]
-      exact hub _
-    · exact (Distance.of_pull_eq hed _ _).le
+  · rintro ⟨x, r, e⟩ ⟨h, he, -, hr, hb⟩
+    change dist x z ^ 2 + r ≤ R at h
+    have hx := Real.le_sqrt_of_sq_le ((le_add_of_nonneg_right hr).trans h)
+    have hR := (le_add_of_nonneg_left (sq_nonneg _)).trans h
+    have hl := F.laws he
+    have bound : ∀ i, e none i ≤ radius i := by
+      rintro (_ | a)
+      · exact (hl.self _).le
+      · apply Real.le_sqrt_of_sq_le
+        have ha := (dist_triangle x z (p a)).trans (add_le_add hx le_rfl)
+        exact (hb a).trans (add_le_add (pow_le_pow_left₀ dist_nonneg ha 2) hR)
+    refine ⟨hx, ⟨hr, hR⟩, hl.nonneg, fun i j => ?_⟩
+    apply (hl.triangle i none j).trans
+    rw [hl.comm i none]
+    exact add_le_add (bound i) (bound j)
 
-/-- We can move towards any active site. -/
+/-- Move both points towards site a. The difference between the two
+quadratic terms in the comparison formulas is independent of site b.
+Adding it to the error cancels the quadratic term for the move towards a
+in the Euclidean squared distance to z. -/
 theorem feasible.move
-    (hd : ∀ a b, d a b ≤ dist (p a) (p b))
-    {x : E} {e : Distance (Option I)} (h : feasible F d p x e)
-    {a : I} (ha : e none (some a) = dist x (p a))
-    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
-    : ∃ e', feasible F d p (lineMap x (p a) t) e' := by
+    (hd : ∀ a b, d a b ^ 2 ≤ dist (p a) (p b) ^ 2)
+    {x : E} {r : ℝ} {e : Distance (Option I)} (h : feasible F d p x r e)
+    (a : I) (z : E) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    ∃ y s e', feasible F d p y s e' ∧
+      dist y z ^ 2 + s = (1 - t) * (dist x z ^ 2 + r) +
+        t * (dist (p a) z ^ 2 - (1 - t) * e none (some a) ^ 2) := by
   obtain ⟨e', he', he, hb⟩ := F.insert h.1 none (some a) _ ht
   let g : Option I → Option (Option I) := Option.map some
-  refine ⟨e'.pull g, F.pull he' g, ?_, ?_⟩
+  have ht₀ := ht.1
+  have ht₁ := sub_nonneg.mpr ht.2
+  obtain ⟨-, hsome, hr, bound⟩ := h
+  let s := (1 - t) * r + t * (1 - t) * (dist x (p a) ^ 2 - e none (some a) ^ 2)
+  refine ⟨lineMap x (p a) t, s, e'.pull g, ⟨F.pull he' g, ?_, ?_, ?_⟩, ?_⟩
   · change (e'.pull some).pull some = d
-    rw [he, h.2.1]
+    rw [he, hsome]
+  · unfold s
+    linear_combination t * (1 - t) * bound a + (1 - t) ^ 2 * hr
   · intro b
     have hc := F.cat he' ht hb (some (some b))
-    simp only [Distance.of_pull_eq he] at hc
-    rw [ha] at hc
-    apply le_of_sq_le_sq (hc.trans _) dist_nonneg
-    rw [dist_move _ _ _ ht.1]
-    have hpos := (F.laws h.1).nonneg
-    have ht' := sub_nonneg.mpr ht.2
-    have ht0 := ht.1
-    gcongr
-    · exact hpos _ _
-    · exact h.2.2 b
-    · exact hpos _ _
-    · rw [Distance.of_pull_eq h.2.1]
-      exact hd _ _
+    simp only [Distance.of_pull_eq he, Distance.of_pull_eq hsome] at hc
+    apply hc.trans
+    rw [dist_move _ _ _ ht₀]
+    unfold s
+    linear_combination (1 - t) * bound b + t * hd a b
+  · rw [dist_move _ _ _ ht₀]
+    unfold s
+    ring
 
 theorem insert
     [FiniteDimensional ℝ E] (hc : F.good d) (hd : ∀ a b, d a b ≤ dist (p a) (p b)) (z : E)
-    : ∃ e, feasible F d p z e := by
+    : ∃ e : Distance (Option I), F.good e ∧ e.pull some = d ∧
+        ∀ a, e none (some a) ≤ dist z (p a) := by
+  have hd₂ (a b : I) := pow_le_pow_left₀ ((F.laws hc).nonneg a b) (hd a b) 2
   let a₀ : I := Classical.ofNonempty
   let g : Option I → I := (·.getD a₀)
-  have hf : feasible F d p (p a₀) (d.pull g) := ⟨F.pull hc g, rfl, hd _⟩
-  obtain ⟨⟨x, e⟩, ⟨hx, h⟩, hmin⟩ :=
-    (feasible.compact z (dist (p a₀) z)).exists_isMinOn ⟨(p a₀, _), le_rfl, hf⟩
-      (continuous_fst.dist (continuous_const (y := z))).continuousOn
-  change feasible F d p x e at h
-  have hm {y e'} (hy : feasible F d p y e') : dist x z ≤ dist y z := by
-    rcases le_total (dist y z) (dist (p a₀) z) with hy' | hy'
-    · exact @hmin (y, e') ⟨hy', hy⟩
-    · exact hx.trans hy'
-  have hr : ∀ᶠ t : ℝ in 𝓝[>] 0, ∀ a, e none (some a) ≤ dist (lineMap x z t) (p a) := by
-    rw [eventually_all]
-    intro a
-    rcases (h.2.2 a).lt_or_eq with ha | ha
-    · have ct : Continuous (fun t : ℝ => dist (lineMap x z t) (p a)) := by fun_prop
-      exact ct.continuousWithinAt.eventually (le_mem_nhds (by simpa))
-    · rw [ha]
-      filter_upwards [self_mem_nhdsWithin] with t ht
-      apply min_flip x _ _ _ (le_of_lt ht)
-      intro s hs
-      obtain ⟨_, hf'⟩ := h.move hd ha hs
-      exact hm hf'
-  obtain ⟨t, hr, ht⟩ := (hr.and (eventually_mem_set.mpr (Ioc_mem_nhdsGT zero_lt_one))).exists
-  have hle := hm ⟨h.1, h.2.1, hr⟩
-  rw [dist_lineMap_right, Real.norm_of_nonneg (sub_nonneg.mpr ht.2)] at hle
-  have he : x = z := by
-    by_contra hne
-    linarith only [hle, mul_pos ht.1 (dist_pos.mpr hne)]
-  rw [← he]
-  exact ⟨_, h⟩
+  have hf : feasible F d p (p a₀) 0 (d.pull g) := by
+    refine ⟨F.pull hc g, rfl, le_rfl, fun b => ?_⟩
+    rw [add_zero]
+    exact hd₂ a₀ b
+  obtain ⟨⟨x, r, e⟩, ⟨hx, h⟩, hmin⟩ :=
+    (feasible.compact z (dist (p a₀) z ^ 2 + 0)).exists_isMinOn
+      ⟨(p a₀, 0, _), le_rfl, hf⟩
+      (f := fun P => dist P.1 z ^ 2 + P.2.1) (by fun_prop)
+  change feasible F d p x r e at h
+  refine ⟨e, h.1, h.2.1, fun a => ?_⟩
+  rw [dist_comm z]
+  apply le_of_sq_le_sq _ dist_nonneg
+  by_contra! bad
+  -- Choose t so the saving on this site exceeds the quadratic cost of moving.
+  obtain ⟨t, ht, hsmall⟩ := exists_pos_mul_lt (sub_pos.mpr bad) (e none (some a) ^ 2)
+  have ht₁ : t < 1 := by
+    apply lt_of_mul_lt_mul_left _ (sq_nonneg (e none (some a)))
+    rw [mul_one]
+    exact hsmall.trans_le (sub_le_self _ (sq_nonneg _))
+  obtain ⟨y, s, e', he', cost⟩ := h.move hd₂ a z ⟨ht.le, ht₁.le⟩
+  have improve : dist y z ^ 2 + s < dist x z ^ 2 + r := by
+    rw [cost]
+    linear_combination t * hsmall + t * sq_nonneg (dist x z) + t * h.2.2.1
+  exact improve.not_ge (@hmin (y, s, e') ⟨improve.le.trans hx, he'⟩)
 
 end Insert
 
@@ -171,15 +160,9 @@ public theorem extend
     refine ⟨d.pull g, F.pull hc g, ?_, ?_⟩
     · funext a b; simp [Distance.pull, hl a, hl b]
     · intro a b; simpa only [Distance.pull, hg a, hg b] using hd (g a) (g b)
-  simp only [Surjective, not_forall, not_exists] at hs
-  obtain ⟨y, hy⟩ := hs
+  obtain ⟨y, hy⟩ := not_forall.mp hs
   let g : Option I → J := Option.elim' y f
-  have hg : Injective g := by
-    rintro (_ | a) (_ | b) h
-    · rfl
-    · exact (hy _ h.symm).elim
-    · exact (hy _ h).elim
-    · exact congrArg some (hf h)
+  have hg : Injective g := Option.injective_iff.mpr ⟨hf, hy⟩
   obtain ⟨e, he, heq, hr⟩ := insert hc (p := p ∘ f) hd (p y)
   have hl := F.laws he
   have hd' : ∀ a b, e a b ≤ dist (p (g a)) (p (g b)) := by

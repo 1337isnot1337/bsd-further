@@ -33,18 +33,6 @@ structure Step (δ : ℝ) (a : SLaw) (b : ℕ → SLaw) : Prop where
     : ∀ᶠ i in atTop,
         (b i).call t ≤ (a.call (t-2*δ) + a.call (t+2*δ))/2 + ε
 
-private lemma midpoint (a : SLaw) (t δ : ℝ) :
-    a.call (t-δ) + a.call (t+δ) ≤
-      a.call t + (a.call (t-2*δ) + a.call (t+2*δ))/2 := by
-  have m (s : ℝ) := a.call_convex.2 (Set.mem_univ t) (Set.mem_univ s)
-      (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num)
-  simp only [smul_eq_mul] at m
-  have x := m (t-2*δ)
-  have y := m (t+2*δ)
-  rw [show 1/2*t+1/2*(t-2*δ) = t-δ by ring] at x
-  rw [show 1/2*t+1/2*(t+2*δ) = t+δ by ring] at y
-  linear_combination x + y
-
 theorem step
     {L : Type*} [ValLat L] [OrderBot L] [LenZero L] [MetricSpace L] [DistRank L] [IicComplete L]
     {u : L} {D : Deg L ℝ} {E : ℕ → Deg L ℝ} (hd : D.FullOn u) (he : ∀ i, (E i).FullOn u)
@@ -70,16 +58,16 @@ theorem step
     intro y hy
     have y' := (reg i y).mp hy
     have l := (abs_le.mp (lip i x y hx.1 y')).1
-    rw [DistRank.eq, d1_eq_sub] at l
-    have v := hd.score_supermod hx.1 y' t
-    rw [hx.2] at v
-    have m := midpoint D.slope t δ
-    rw [hd.call, hd.call, hd.call t] at m
-    have a := hd.score_le_H (t - δ) (hd.sup hx.1 y')
-    have b := hd.score_le_H (t + δ) (hd.inf hx.1 y')
-    unfold Deg.score at v a b ⊢
+    rw [DistRank.eq] at l
+    -- Half the distance bound at step 2δ pays for the perturbation.
+    -- Optimality bounds the other half of the score at y.
+    have spread := hd.toGood.sortable.d1_le hx.1 y' t (2 * δ)
+    rw [hx.2] at spread
+    have base := hd.score_le_H t y'
+    rw [hd.call, hd.call]
+    unfold Deg.score at spread base ⊢
     change g i x ≤ ε at hi
-    linear_combination v + m + a + b + l + hi + diff i y y'
+    linear_combination spread / 2 + base / 2 + l + hi + diff i y y'
 
 def paths : ℕ → Filter (List ℕ)
   | 0 => pure []

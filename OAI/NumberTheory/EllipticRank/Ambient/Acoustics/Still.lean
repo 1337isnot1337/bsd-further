@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import OAI.NumberTheory.EllipticRank.Ambient.Acoustics.Mortality
@@ -17,7 +18,7 @@ open DeskTheory
 
 variable {z : Scenery} {I : Type} [Fintype I] {s : I → Stamp} {x : ℝ}
 
-theorem Reach.still [PrismAPI] [Spectrum.WAPI] [Laws z.theater.P]
+theorem Reach.still [Laws z.theater.P]
     (r : z.Reach s x) (over : z.kit.surcharge ≤ z.N)
     {α : Type} {d : Desk z.theater.P α} {f : α → z.Rod}
     (tag : ∀ i, z.Hears d (s i) f)

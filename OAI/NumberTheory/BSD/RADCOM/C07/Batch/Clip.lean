@@ -29,7 +29,6 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
-  [FrameLaw] [Pen.Laws] [VMark.PECTheory]
   {a b : Ask} {A : Box}
 
 /-- Available event in the batch. -/
@@ -91,8 +90,6 @@ private theorem shuffle_one {β : Type*} [SemilatticeSup β] (c x y z : β)
     : c ⊔ (x ⊔ y ⊔ z) = (y ⊔ z) ⊔ (x ⊔ c) := by
   ac_rfl
 
-variable [Coh.HJetAPI] [LoomTheory]
-
 theorem rate (g : k.Active L {a.t}) (ha : a.Live L.B {a.t}) (c : A ≤ L.B) (i)
     : k.engine.rate L {a.t} A a i
       = a.t.tone (k.scale L {a.t} (clip A a.cone)) (L.fieldPt {a.t}) i := by
@@ -103,7 +100,6 @@ theorem rate (g : k.Active L {a.t}) (ha : a.Live L.B {a.t}) (c : A ≤ L.B) (i)
     Net.event_inf, Cut.sup_mul_cut, cone, k.clock, Net.event_box, div_eq_inv_mul]
   rw [shuffle_one]
 
-omit [Coh.HJetAPI] [LoomTheory] in
 private theorem shuffle {β : Type*} [SemilatticeSup β] (c x y z x' y' z' : β)
     : c ⊔ (x ⊔ y ⊔ z) ⊔ (x' ⊔ y' ⊔ z') = (y ⊔ z ⊔ (y' ⊔ z')) ⊔ (x ⊔ x' ⊔ c) := by
   ac_rfl

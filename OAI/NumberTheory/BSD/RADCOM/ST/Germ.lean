@@ -101,29 +101,16 @@ lemma joint_limit (hU : U.toFilter ≤ atTop)
     ∃ ν : Measure X, IsFiniteMeasureOnCompacts ν ∧
       VagueTendsto (fun n ↦ Measure.map (F n) B.β) U ν ∧
       MeasurePreserving proj ν (kappa G) := by
-  let μ (n) := Measure.map (F n) B.β
-  have push (n) (meas : AEMeasurable (F n) B.β) : Measure.map proj (μ n) = R.window n := by
-    dsimp only [μ]
-    rw [AEMeasurable.map_map_of_aemeasurable hp.continuous.measurable.aemeasurable meas,
+  have push (n) : (Measure.map (F n) B.β).map proj = R.window n := by
+    rw [AEMeasurable.map_map_of_aemeasurable hp.continuous.measurable.aemeasurable (hm n),
       show proj ∘ F n = R.θ n from funext (eq n)]
     rfl
-  have bd (n K) (hK : IsCompact K) : μ n K ≤ R.window n (proj '' K) := by
-    rw [← push n (hm n), Measure.map_apply hp.continuous.measurable
-        (hK.image hp.continuous).measurableSet]
-    exact measure_mono (subset_preimage_image ..)
-  have fin (n) : IsFiniteMeasureOnCompacts (μ n) :=
-    ⟨fun K hK ↦ lt_of_le_of_lt (bd n K hK) (hK.image hp.continuous).measure_lt_top⟩
   have hv := VagueTendsto.mono H hU
-  have bdd (K) (hK : IsCompact K) : ∃ C, ∀ᶠ n in U.toFilter, (μ n).real K ≤ C := by
-    have hc := hK.image hp.continuous
-    obtain ⟨c,hc',hc''⟩ := exists_between (hc.measure_lt_top (μ := kappa G))
-    exact ⟨_, (hv.compact_upper hc hc').mono fun n hn ↦
-      ENNReal.toReal_mono hc''.ne ((bd n K hK).trans hn.le)⟩
-  obtain ⟨ν,hν,hv'⟩ := VagueTendsto.exists_limit U bdd
+  obtain ⟨fin, ν, hν, limit⟩ := hv.exists_limit_of_marginal hp.continuous push
   have := VagueTendsto.finite_map (ν := ν) hp
-  refine ⟨fin, ν, hν, hv', hp.continuous.measurable, (hv'.map hp).unique ?_⟩
-  exact fun f hc hk ↦ (hv f hc hk).congr' (Eventually.of_forall fun n ↦
-    congrArg (fun m ↦ ∫ z, f z ∂m) (push n (hm n)).symm)
+  refine ⟨fin, ν, hν, limit, hp.continuous.measurable, (limit.map hp).unique ?_⟩
+  simp_rw [push]
+  exact hv
 
 lemma joint_lower (hU : U.toFilter ≤ atTop)
     (hm : ∀ n, AEMeasurable (F n) B.β)

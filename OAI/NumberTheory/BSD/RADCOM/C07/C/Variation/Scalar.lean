@@ -88,17 +88,6 @@ private theorem telescope
     exact mul_le_mul_of_nonneg_left
       (div_le_div_of_nonneg_right (sub_le_sub hzM hxy) (by positivity)) (by positivity)
 
-private theorem solved
-    {ι : Type*} (s : Finset ι) (δ : ι → ℚ) (p : ι → ℝ)
-    (M c t : ℝ) (h : M - c ≤ t * ∑ i ∈ s, (M - p i) / δ i)
-    : (1 - t * ∑ i ∈ s, (δ i : ℝ)⁻¹) * (M - c) ≤ t * ∑ i ∈ s, (c - p i) / δ i := by
-  have e
-      : ∑ i ∈ s, (M - p i) / δ i = (M - c) * ∑ i ∈ s, (δ i : ℝ)⁻¹ + ∑ i ∈ s, (c - p i) / δ i := by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun _ _ => by ring
-  rw [e] at h
-  linear_combination h
-
 /-- Forward slope in one direction, charged by backward slopes in many directions. -/
 theorem bound
     {ι : Type*} (s : Finset ι) (v : ι → V) (δ : ι → ℚ)
@@ -107,15 +96,11 @@ theorem bound
     (hd : ∀ i ∈ s, 0 < δ i ∧ x - δ i • v i ∈ D) (hs : Asc D F (b • ∑ i ∈ s, v i - u))
     {t : ℚ} (ht : 0 < t)
     : F (x + t • u) - F x ≤ (t : ℝ) * b * ∑ i ∈ s, (F x - F (x - δ i • v i)) / (δ i : ℝ) := by
-  let k (e : ℚ) : ℝ := 1 - ((e * b : ℚ) : ℝ) * ∑ i ∈ s, (δ i : ℝ)⁻¹
+  let k (e : ℚ) : ℝ := 1 - (e : ℝ) * b * ∑ i ∈ s, (δ i : ℝ)⁻¹
   have hk : Tendsto k (𝓝[>] 0) (𝓝 1) := by
-    simp only [k, Rat.cast_mul]
-    have he : Tendsto (fun e : ℚ => (e : ℝ)) (𝓝[>] 0) (𝓝 0) := by
-      simpa using
-        (Rat.continuous_coe_real.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
-    simpa using
-      tendsto_const_nhds (x := (1 : ℝ))
-        |>.sub ((he.mul_const (b : ℝ)).mul_const (∑ i ∈ s, (δ i : ℝ)⁻¹))
+    have hc : Continuous k := continuous_const.sub
+      ((Rat.continuous_coe_real.mul continuous_const).mul continuous_const)
+    simpa [k] using (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
   rw [← one_mul (F _ - _)]
   refine le_of_tendsto (hk.mul_const _) ?_
   filter_upwards [hk.eventually_const_le (show (0:ℝ) < 1 by exact zero_lt_one),
@@ -123,10 +108,11 @@ theorem bound
   have h₁ := hu.secant hx he.le het
   have h₂ := (hs (hu.asc hx he.le).1 he.le).2
   rw [smul_sub, ← mul_smul, add_assoc, add_comm (e • u), sub_add_cancel] at h₂
-  have h₃ := solved s δ _ _ _ _ (telescope s v δ hx hv hd (mul_nonneg he.le hb) le_rfl)
+  have h₃ := telescope s v δ hx hv hd (mul_nonneg he.le hb) le_rfl
+  -- Collect the common endpoint in both sums of slopes.
+  simp only [Rat.cast_mul, div_eq_mul_inv, sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum] at h₃ ⊢
   apply le_of_mul_le_mul_left _ (show 0 < (e : ℝ) by positivity)
-  change k e * _ ≤ _ at h₃
-  rw [Rat.cast_mul] at h₃
+  unfold k at hke ⊢
   linear_combination (k e) * h₁ + (k e) * (t : ℝ) * h₂ + (t : ℝ) * h₃
 
 /--
@@ -161,33 +147,21 @@ theorem proportional
     (dbl : ∀ x, 0 < x → f (x + x) = f x + f x)
     (q : ℚ) (hq : 0 < q)
     : f q = q * f 1 := by
-  let g (x : ℚ) := if 0 < x then -(f x) else 0
-  have mc : MidConvex 0 g := by
-    intro x t hx ht
-    rcases eq_or_lt_of_le hx with h | h
-    · subst x
-      simp only [g, lt_self_iff_false, ite_false, zero_add, ite_eq_left ht,
-        ite_eq_left (add_pos ht ht), dbl _ ht]
-      exact le_of_eq (by ring)
-    · simp only [g, ite_eq_left h, ite_eq_left (add_pos h ht),
-        ite_eq_left (add_pos (add_pos h ht) ht)]
-      linear_combination mid x t h ht
-  have mono {x y : ℚ} (hx : 0 < x) (hy : x ≤ y) : x * f y ≤ y * f x := by
-    have e := mc.chord le_rfl hx.le hy
-    simp only [g, lt_self_iff_false, ite_false, ite_eq_left hx, ite_eq_left (hx.trans_le hy),
-        Rat.cast_zero, sub_zero]
-      at e
-    linear_combination e
+  have concave {a : ℚ} (ha : 0 < a) : MidConvex a (fun z => -f z) := by
+    intro z t hz ht
+    linear_combination mid z t (ha.trans_le hz) ht
+  -- The points at x, 2x and 4x lie on the same line through the origin.
+  -- Extrapolate the chord on the opposite side of 2x from y.
   have all {x y : ℚ} (hx : 0 < x) (hy : 0 < y) : x * f y ≤ y * f x := by
-    obtain ⟨n, hn⟩ : ∃ n : ℕ, x ≤ 2 ^ n * y := by
-      obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (x / y) (show (1 : ℚ) < 2 by simp)
-      exact ⟨n, ((div_lt_iff₀ hy).mp hn).le⟩
-    induction n generalizing y with
-    | zero => exact mono hx (by simpa using hn)
-    | succ n ih =>
-      have e := ih (add_pos hy hy) (by simpa only [pow_succ, mul_assoc, two_mul] using hn)
-      rw [dbl _ hy, Rat.cast_add] at e
-      linear_combination e / 2
+    have h₂ := add_pos hx hx
+    rcases le_total (x + x) y with h | h
+    · have chord := (concave hx).chord le_rfl (le_add_of_nonneg_right hx.le) h
+      rw [dbl x hx, Rat.cast_add] at chord
+      linear_combination chord
+    · have chord := (concave hy).chord le_rfl h (le_add_of_nonneg_right h₂.le)
+      rw [dbl _ h₂, dbl x hx] at chord
+      push_cast at chord
+      linear_combination chord / 2
   exact le_antisymm (by simpa using all zero_lt_one hq) (by simpa using all hq zero_lt_one)
 
 end OAI.NumberTheory.BSD.RADCOM.RankVar

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Family
@@ -25,7 +26,7 @@ def rear (g : β → G) : W.G.Back.Arr :=
 def cross : W.G.Back.Arr :=
   (W.H a.box).id * (W.H S.sep).swap (W.H b.box)
 
-variable [BackAPI] [W.Strict]
+variable [W.Strict]
 
 section
 omit [AddCommGroup G]
@@ -38,7 +39,7 @@ omit [AddCommGroup G]
     (S.cross a b).tgt = W.H a.box * W.H b.box * W.H S.sep := by
   unfold cross; wt
 
-omit [BackAPI] [W.Strict] in
+omit [W.Strict] in
 @[wt] theorem iso_cross : (S.cross a b).Iso := by
   unfold cross; wt
 
@@ -51,8 +52,6 @@ end
 @[wt] theorem tgt_rear (g) :
     (S.rear b g).tgt = W.H S.sep * W.H b.box := by
   unfold rear; wt
-
-variable [Coh.Book.Enc.Laws S.book]
 
 @[wt] theorem iso_rear (g) : (S.rear b g).Iso := by
   unfold rear; wt
@@ -108,7 +107,7 @@ theorem rear_fixed (hy : y.host = W.H b.box)
   apply ((W.H S.sep).iso_swap (W.H b.box)).push.inj (by wt) (by wt)
   rwₒ [swap_act_rear, ll_eq, act_swap, ← rr_eq, h]
 
-omit [AddCommGroup G] [Coh.Book.Enc.Laws S.book] in
+omit [AddCommGroup G] in
 theorem act_cross (hx : x.host = W.H a.box) (hy : y.host = W.H S.sep)
     (hz : z.host = W.H b.box) :
     (S.cross a b).act (x*y*z) = x*z*y := by

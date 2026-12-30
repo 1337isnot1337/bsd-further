@@ -210,10 +210,11 @@ lemma cast_comp {A : X.Mat Y} {B : Y.Mat Z} (q : B.Prim F) (p : A.Prim F) :
     Stack.mat_comp_mat _ _ _ _ (S.tile_on a b A)]
   congr 1
   funext i j
-  rw [tile_comp a b, S.deck_part a, S.deck_part c, S.stroke_sum, ← Ob.sumAll_eq]
-  · exact Ob.sumAll_congr _ _ fun l =>
-      S.stroke_mul (tile_ore b c q i l) (tile_ore a b p l j)
-  exact fun l => (tile_ore b c q i l).mul (tile_ore a b p l j)
+  rw [tile_comp a b, S.deck_part a, S.deck_part c]
+  have on l := (S.stroke_on (tile b c B i l)).comp (S.stroke_on (tile a b A l j))
+  refine (S.stroke_on _).ext ⟨rfl,rfl⟩ fun x hx => ?_
+  rw [Ob.sumAll_apply on, S.stroke_dot (tile_ore b c q i) (fun l => tile_ore a b p l j) hx]
+  simp
 
 lemma cast_ten {A : X.Mat Y} {B : Z.Mat T} (p : A.Prim F) (q : B.Prim F) :
     S.cast (A.ten B) = S.cast A * S.cast B := by
@@ -261,19 +262,6 @@ lemma cast_lunit (x : X.Basic) :
   · rintro ⟨i,j⟩ D x'
     have e := Form.coord_mul Form.one a h D i j () x'
     rw [zip_left] at e
-    rw [e]
-    rfl
-  · intro; simp only [S.deck_mul, S.deck_one, Stack.tensor_inc, Stack.single_inc]
-    rw [Ob.id_one]; simp
-
-lemma cast_runit (x : X.Basic) :
-    S.cast X.runit = (S.deck X).total.id := by
-  have a := Form.of x
-  refine S.cast_perm (a.mul Form.one (Nat.add_zero _)) a _ (by simp [S.deck_mul,S.deck_one])
-    (fun i => i.1) ?_ ?_
-  · rintro ⟨i,j⟩ D x'
-    have e := Form.coord_mul a Form.one (Nat.add_zero _) D i j x' ()
-    rw [zip_right] at e
     rw [e]
     rfl
   · intro; simp only [S.deck_mul, S.deck_one, Stack.tensor_inc, Stack.single_inc]

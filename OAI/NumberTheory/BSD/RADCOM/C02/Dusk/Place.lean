@@ -103,11 +103,9 @@ lemma proj_fix_iff [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] 
 def action : Action T (Cp p) (s.D r) where
   e F := s.proj (q.window F)
   univ _ := (s.grains _).e_all
-  empty _ := (s.grains _).e_empty
   cut _ _ _ _ h := (s.grains _).e_cut h
   inter _ _ _ h g := (s.grains _).e_inter h g
   one _ _ h g := (s.grains _).fixes h (band_one _ g)
-  one_zero _ _ h g := (s.grains _).kills_away (fun _ => band_one _) h g
   mul _ _ _ _ h g i j _ _ ha hb :=
     (s.grains _).fixes i (band_mul h g j ((s.proj_fix_iff _ h).mp ha) ((s.proj_fix_iff _ g).mp hb))
   cross h _ ha :=

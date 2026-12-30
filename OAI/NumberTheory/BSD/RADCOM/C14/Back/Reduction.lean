@@ -3,8 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
-/-! Basic operations on dual local intervals. See also Local for the
-service exposing the heavier laws. -/
+/-! Basic operations on dual local intervals. See `Rules` for reduction and slice laws
+and `Local` for the prefix bounds. -/
 
 public section
 noncomputable section
@@ -22,12 +22,10 @@ variable {A B : W.C.Ob} {f g : W.C.Back.Arr}
 @[simp] theorem bredArr_back (f) : v.bredArr h f.back = (v.redArr h f).back := by
   rw [bredArr, Arr.front_back]
 
-theorem bar_le [BackAPI] (A X) : v.bar h A X ≤ (v.bred h A).full :=
+theorem bar_le (A X) : v.bar h A X ≤ (v.bred h A).full :=
   perp_le ..
 
 attribute [wt] bar_le
-
-variable [BackAPI]
 
 theorem bred_eq (A) : v.bred h A = (v.tape h).back * A.back :=
   Ob.back_mul ..

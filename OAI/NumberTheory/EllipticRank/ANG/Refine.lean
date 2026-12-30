@@ -18,54 +18,26 @@ variable {x y z : E.Ω → ZMod m}
 
 open Set
 
-lemma side_strict {f : Face ι} (ne : f ≠ 0) (low : k.carrier ⊆ side f)
-    {p : Mom ι} (m : p ∈ interior k.cone) : f p < 0 := by
-  have h : k.cone ⊆ f ⁻¹' Iic 0 := fun _ => side_cone low
-  have t := interior_mono h m
-  rw [interior_half ne] at t
-  exact t
-
 /-- Cellwise comparison. -/
 def Facing (k l : Sector ι) : Prop := k ≤ l ∨ Disjoint (interior k.cone) l.cone
 
-private def Fixed (k : Sector ι) (f : Face ι) : Prop :=
-  k.carrier ⊆ side f ∨ (f ≠ 0 ∧ k.carrier ⊆ side (-f))
-
-private lemma Fixed.down {f : Face ι} (m : Fixed k f) (e : l ≤ k) : Fixed l f := by
-  rcases m with a|⟨n,a⟩
-  · exact .inl fun _ u => a (e u)
-  · exact .inr ⟨n,fun _ u => a (e u)⟩
-
-private lemma facing (m : ∀ f ∈ l.faces, Fixed k f) : Facing k l := by
-  by_cases d : Disjoint (interior k.cone) l.cone
-  · exact .inr d
-  rw [Set.not_disjoint_iff] at d
-  obtain ⟨p,i,j⟩ := d
-  refine .inl fun _ u => Sector.mem_iff_faces.mpr fun f fm => ?_
-  rcases m f fm with a|⟨n,a⟩
-  · exact a u
-  · have t := side_strict (neg_ne_zero.mpr n) a i
-    rw [neg_apply,neg_lt_zero] at t
-    exact (t.not_ge (Sector.facets_le j f fm)).elim
-
-private lemma refine_rec (P : (E.Ω → ZMod m) → Prop)
-    (add : ∀ x y z, Colorful x → Colorful y → Colorful z →
-      Agree x (y+z) → P y → P z → P x)
-    (L : List (Face ι)) (t : Typed k x)
-    (cell : ∀ j ≤ k, (∀ f ∈ L, Fixed j f) → ∀ y, Typed j y → P y) : P x := by
-  induction L generalizing k x with
-  | nil => exact cell _ le_rfl (by simp) x t
-  | cons f L ih =>
-    have step (j) (le : j ≤ k) (m : Fixed j f) (y) (s : Typed j y) : P y :=
-      ih s fun i u c => cell i (u.trans le)
-        (List.forall_mem_cons.mpr ⟨m.down u,c⟩)
-    cases slice k f with
-    | all h => exact step _ le_rfl (.inl h) _ t
-    | none n h => exact step _ le_rfl (.inr ⟨n,h⟩) _ t
-    | split s =>
-      exact add x _ _ t.color (s.left_typed t).color (s.right_typed t).color
-        (s.agree t) (step _ s.l_le (.inl s.low) _ (s.left_typed t))
-        (step _ s.r_le (.inr ⟨s.ne,s.high⟩) _ (s.right_typed t))
+/-- If the interior of the first cone meets the second cone but the first
+sector is not contained in the second, some face of the second cuts the first. -/
+private lemma crossing_face (h : ¬ Facing k l) :
+    ∃ f ∈ l.faces, ¬ k.carrier ⊆ side f ∧ ¬ k.carrier ⊆ side (-f) := by
+  obtain ⟨outside, overlap⟩ := not_or.mp h
+  obtain ⟨p, hp, mem⟩ := Set.not_disjoint_iff.mp overlap
+  change ¬ (k : Set (Slope ι)) ⊆ (l : Set (Slope ι)) at outside
+  obtain ⟨s, hs, out⟩ := Set.not_subset.mp outside
+  replace out := mt Sector.mem_iff_faces.mpr out
+  push Not at out
+  obtain ⟨f, hf, violation⟩ := out
+  refine ⟨f, hf, fun low => violation.not_ge (low hs), ?_⟩
+  intro high
+  have ne : f ≠ 0 := fun e => l.zero_notMem_faces (e ▸ hf)
+  have pos := side_strict (neg_ne_zero.mpr ne) high hp
+  rw [neg_apply, neg_lt_zero] at pos
+  exact pos.not_ge (Sector.facets_le mem f hf)
 
 /-- Sector induction principle. Prove a predicate additive modulo
 transparency on cells refining the chosen sector family. -/
@@ -74,10 +46,37 @@ lemma Typed.refine (t : Typed k x)
     (P : (E.Ω → ZMod m) → Prop)
     (add : ∀ x y z, Colorful x → Colorful y → Colorful z →
       Agree x (y+z) → P y → P z → P x)
-    (cell : ∀ j ≤ k, (∀ i ∈ S, Facing j (l i)) → ∀ y, Typed j y → P y) : P x :=
-  refine_rec P add (S.toList.flatMap (fun i => (l i).faces.toList)) t fun j le m =>
-    cell j le fun i mi => facing fun f mf => m f (List.mem_flatMap.mpr
-      ⟨i,by simpa,by simpa⟩)
+    (cell : ∀ j ≤ k, (∀ i ∈ S, Facing j (l i)) → ∀ y, Typed j y → P y) : P x := by
+  classical
+  -- Count distinct faces that still cut the current sector.
+  let cuts (j : Sector ι) := (S.biUnion fun i => (l i).faces).filter fun f =>
+    ¬ j.carrier ⊆ side f ∧ ¬ j.carrier ⊆ side (-f)
+  induction k using (measure fun j => (cuts j).card).wf.induction generalizing x with
+  | h k ih =>
+    by_cases resolved : ∀ i ∈ S, Facing k (l i)
+    · exact cell k le_rfl resolved x t
+    push Not at resolved
+    obtain ⟨i, hi, unresolved⟩ := resolved
+    obtain ⟨f, hf, low, high⟩ := crossing_face unresolved
+    have active : f ∈ cuts k :=
+      Finset.mem_filter.mpr ⟨Finset.mem_biUnion.mpr ⟨i, hi, hf⟩, low, high⟩
+    -- Both children lose f and neither gains a new cut.
+    have step (j : Sector ι) (sub : j ≤ k) (removed : f ∉ cuts j)
+        (y) (ty : Typed j y) : P y := by
+      have fewer : cuts j ⊂ cuts k := by
+        refine ⟨?_, fun rev => removed (rev active)⟩
+        intro g hg
+        obtain ⟨mem, a, b⟩ := Finset.mem_filter.mp hg
+        have incl : j.carrier ⊆ k.carrier := sub
+        exact Finset.mem_filter.mpr ⟨mem, mt incl.trans a, mt incl.trans b⟩
+      exact ih j (Finset.card_lt_card fewer) ty fun u le => cell u (le.trans sub)
+    cases slice k f with
+    | all h => exact (low h).elim
+    | none _ h => exact (high h).elim
+    | split s =>
+      apply add x _ _ t.color (s.left_typed t).color (s.right_typed t).color (s.agree t)
+      · exact step s.l s.l_le (by simp [cuts, s.low]) _ (s.left_typed t)
+      · exact step s.r s.r_le (by simp [cuts, s.high]) _ (s.right_typed t)
 
 lemma slope_disjoint (d : Disjoint (interior k.cone) (interior l.cone)) :
     Disjoint (interior (k : Set (Slope ι))) (interior (l : Set (Slope ι))) :=

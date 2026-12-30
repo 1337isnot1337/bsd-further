@@ -46,13 +46,6 @@ lemma char₂_map {α : Type*} [MeasurableSpace α] {f : α → ℝ × ℝ}
     char₂ (μ.map f) s t = ∫ x, phase (s * (f x).1 + t * (f x).2) ∂μ :=
   integral_map hf.aemeasurable (by fun_prop)
 
-lemma mp_swap {μ : Measure (ℝ × ℝ)} [IsFiniteMeasure μ]
-    (h : ∀ s t, char₂ μ s t = char₂ μ t s) : MeasurePreserving Prod.swap μ μ := by
-  refine ⟨by fun_prop, char₂_ext fun s t => ?_⟩
-  rw [char₂_map (by fun_prop), h, char₂]
-  simp only [Prod.fst_swap, Prod.snd_swap]
-  simp_rw [add_comm (s * _)]
-
 lemma gauss_prod_char (s t : ℝ) :
     char₂ (gauss.prod gauss) s t = exp (-(s^2 + t^2)) := by
   unfold char₂
@@ -91,18 +84,19 @@ lemma pair_char (θ s t : ℝ) :
       congr 2
       linear_combination -(t^2) * sin_sq_add_cos_sq θ
 
-lemma pair_swap (θ : ℝ) : MeasurePreserving Prod.swap (pair θ) (pair θ) := by
-  apply mp_swap
-  intro s t
-  rw [pair_char, pair_char]
-  ring_nf
-
 lemma pair_fst (θ : ℝ) : MeasurePreserving Prod.fst (pair θ) gauss := by
   refine ⟨by fun_prop, ?_⟩
   rw [pair, Measure.map_map (by fun_prop) (by fun_prop)]
   exact measurePreserving_fst.map_eq
 
-lemma pair_snd (θ : ℝ) : MeasurePreserving Prod.snd (pair θ) gauss :=
-  (pair_fst θ).comp (pair_swap θ)
+lemma pair_snd (θ : ℝ) : MeasurePreserving Prod.snd (pair θ) gauss := by
+  refine ⟨measurable_snd, Measure.ext_of_charFun ?_⟩
+  funext t
+  -- The second marginal has characteristic function t ↦ char₂ (pair θ) 0 t.
+  have h := pair_char θ 0 t
+  simp only [char₂, zero_mul, zero_add, zero_pow two_ne_zero, mul_zero, add_zero] at h
+  rw [← gauss_phase] at h
+  rw [charFun_apply_real, charFun_apply_real, integral_map measurable_snd.aemeasurable (by fun_prop)]
+  simpa only [phase, Complex.ofReal_mul] using h
 
 end OAI.NumberTheory.RankCircuits.Window

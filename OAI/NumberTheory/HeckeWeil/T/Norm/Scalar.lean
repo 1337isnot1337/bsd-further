@@ -13,7 +13,7 @@ Scalar and vector triangle inequality in logs; matrix-vector API.
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
-open OAI.NumberTheory.ExtendedRiemannHypothesis (soft)
+open OAI.NumberTheory.ExtendedRiemannHypothesis (soft sum_soft)
 open scoped Classical
 
 namespace Tariff
@@ -26,16 +26,13 @@ lemma scalar_sum [Fintype X] (f : X → K) :
   · rw [C.c_arch h, add_halves, ← C.uncharge_strictMono.le_iff_le, C.uncharge_scalar,
       C.uncharge_soft]
     simpa only [C.uncharge_scalar] using C.abv.sum_le Finset.univ f
-  generalize ha : soft _ (fun x => C.scalar (f x)) = a
-  have h0 (x) : C.scalar (f x) ≤ a := ha ▸
-    OAI.NumberTheory.ExtendedRiemannHypothesis.le_soft (add_nonneg C.c_nonneg C.c_nonneg) (fun x => C.scalar (f x)) x
-  rw [scalar, C.charge_le (C.abv.nonneg _)]
-  induction (Finset.univ : Finset X) using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, map_zero]; exact C.uncharge_nonneg _
-  | insert x s hx ih =>
-    rw [Finset.sum_insert hx]
-    exact (C.ultra h _ _).trans
-      (max_le ((C.charge_le (C.abv.nonneg _)).mp (h0 x)) ih)
+  rcases isEmpty_or_nonempty X with hX | hX
+  · simp
+  -- A nonempty ultrametric sum is bounded by one of its summands.
+  obtain ⟨x, -, hx⟩ := (C.ultra h).finset_image_add_of_nonempty f Finset.univ_nonempty
+  exact (C.charge_mono (C.abv.nonneg _) hx).trans
+    (OAI.NumberTheory.ExtendedRiemannHypothesis.le_soft
+      (add_nonneg C.c_nonneg C.c_nonneg) (fun x => C.scalar (f x)) x)
 
 variable {I : Type} [Fintype I] [Finite X]
 
@@ -66,11 +63,6 @@ lemma mv_eq_mulVec [Fintype X] (A : Matrix Y X K) (T : X → K) :
 @[simp] lemma one_mv [Finite X] [DecidableEq X] (T : X → K) : mv 1 T = T := by
   let := Fintype.ofFinite X
   rw [mv_eq_mulVec, Matrix.one_mulVec]
-
-@[simp] lemma mv_single [Finite X] [DecidableEq X] (A : Matrix Y X K) (x) (a) (y) :
-    mv A (Pi.single x a) y = A y x * a := by
-  let := Fintype.ofFinite X
-  simp [mv_apply, Pi.single_apply]
 
 /-- Matrix application as a linear map. -/
 def mvLinear [Finite X] (A : Matrix Y X K) : (X → K) →ₗ[K] (Y → K) where
@@ -124,5 +116,26 @@ lemma mass_equiv [Finite Y] (e : X ≃ Y) (T : Y → K) : C.mass (T ∘ e) = C.m
   rw [mass_eq, mass_eq]; exact OAI.NumberTheory.ExtendedRiemannHypothesis.soft_equiv _ e (fun x => C.scalar (T x))
 
 end Tariff
+
+variable {K : Type} [Field K]
+
+/-- With the sum of the factor scores, the marked mass of a finite tensor product
+is the sum of the marked masses of its factors. -/
+lemma Tariff.marks_tpi {I : Type} [Fintype I] {B : I → Type} [∀ i, Finite (B i)]
+    (C : Tariff K) (t : ∀ i, B i → ℝ) (T : ∀ i, B i → K) :
+    C.marks (fun y => ∑ i, t i (y i)) (tpi T) = ∑ i, C.marks (t i) (T i) := by
+  let : ∀ i, Fintype (B i) := fun i => Fintype.ofFinite _
+  simp_rw [C.marks_eq, sum_soft]
+  refine soft_congr fun y => ?_
+  rw [tpi_apply, C.scalar_prod, WithBot.coe_sum, Finset.sum_add_distrib]
+
+/-- Unweighted tensor products have zero score on every factor. -/
+lemma Tariff.mass_pi {I : Type} [Fintype I] {A : I → Type} [∀ i, Finite (A i)]
+    (C : Tariff K) (T : ∀ i, A i → K) :
+    C.mass (tpi T) = ∑ i, C.mass (T i) := by
+  have zero : (fun y : ∀ i, A i => ∑ i, (0 : A i → ℝ) (y i)) = 0 := by
+    funext y
+    simp
+  simpa only [zero, C.marks_zero_score] using C.marks_tpi (fun _ => 0) T
 
 end OAI.NumberTheory.HeckeWeil.T

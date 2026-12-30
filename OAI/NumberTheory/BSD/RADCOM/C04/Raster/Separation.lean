@@ -60,8 +60,6 @@ private lemma separate_symm {E : Curve} {P Q : E.Point KB}
     (h : Separate E p P Q) : Separate E p Q P :=
   ⟨Ne.symm h.1, fun v => by rw [← neg_sub, E.contact_neg, h.2 v]⟩
 
-variable [GeometryAPI]
-
 namespace Hatch
 variable {s : Study} {h : Hatch s x} {j : s.Ax} {P : s.Pt}
 
@@ -92,9 +90,6 @@ private lemma ledge_eq {ι : Type} [Fintype ι] {d} {f : ι → Box}
     · filter_upwards [s.known l] with i hi
       exact (h.indep_packet hw.le hb i).mono (fun k => h.sheet_le (hm k) hi j t)
 
-variable [AngleAPI.{1, 0}]
-
-omit [GeometryAPI] in
 private lemma disjoint_sheet (hp : s.E.PGood p)
     (hab : A ≤ B) (hw : B.h * logPrime p ≤ s.p.w x)
     (hP : P ∈ s.E.labels) (hb : 0 < β) (ha : t + A.h / β ≤ h.r.a j) (z) :
@@ -136,7 +131,6 @@ end Faced
 end Hatch
 
 namespace Study
-variable [AngleAPI.{1, 0}]
 variable (s : Study) (hx : s.p.Live s.E x) (hp : s.E.PGood p)
 variable (v : Sector F (some p)) (hm : A.h * logPrime p ≤ s.p.w x)
 variable (hb : 0 < β) (hr : RatReal t) (ht : 0 < t) {P : s.Pt} {u : QRow ℕ}

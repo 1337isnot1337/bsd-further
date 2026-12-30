@@ -43,11 +43,6 @@ lemma gate_mark (x : Bool → ℝ) :
     (gate R a b u v).Score (fun p => x p.1) :=
   .site a fun _ _ h => congrArg x ((Prod.mk.inj (h.1.1.1 rfl)).1)
 
-omit [Fintype R] in
-lemma gate_sep : (gate R a b u v).Separates :=
-  fun _ _ h => Prod.ext ((Prod.mk.inj ((h a).1.1.1 rfl)).1)
-    (Prod.ext ((Prod.mk.inj ((h a).1.1.1 rfl)).2) ((h b).1.1.2 rfl))
-
 def plug {R : Type} (p : Bool × Bool × R × R) : Pin R × Pin R :=
   ((p.1, p.2.2), (p.2.1, if p.1 = p.2.1 then p.2.2.1 else p.2.2.2,
     if p.1 = p.2.1 then p.2.2.2 else p.2.2.1))
@@ -116,7 +111,7 @@ private def link (a b : Site) := View.copies {a, b} (id : R → R)
 private lemma single_price (a b : Site) (s : ℝ) :
     f.price.score (link R a b) (fun _ => s) (fun _ => 1) =
       ↑(s + dist a b * log (Nat.card R) : ℝ) := by
-  rw [link, Price.score_ghz _ (by simp)]
+  rw [link, Price.ghz_score _ (by simp)]
   simp [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const,
     width_pair, ← Nat.card_eq_fintype_card]
 
@@ -182,8 +177,7 @@ lemma gate_upper (a b u v : Site) (x : Bool → ℝ) :
     by_contra hn
     simp at hn
     exact h (by simp [gate, hn])
-  have h := f.price.score_sum_le (gate_sep R) (gate_mark R x)
-    (Finset.insert_nonempty _ _) supp (part R)
+  have h := f.price.sc_sum_le (Finset.insert_nonempty _ _) supp (gate_mark R x) (part R)
   have he : ∑ i, part R i = fun _ => 1 := by
     funext p
     cases e : p.1 <;> simp [part, e]
@@ -197,7 +191,7 @@ lemma rect_width (a u z : Site) :
     ext x
     simp [Finset.mem_add, or_and_right, and_or_left, exists_or]
     grind
-  rw [he, Width.add (by simp) (by simp), width_pair, width_pair, dist_zero_left]
+  rw [he, width_add (by simp) (by simp), width_pair, width_pair, dist_zero_left]
 
 lemma diag_dist (a b : ℝ) :
     dist (hub a) (hub b + cloud 1 f.z) = √((a - b) ^ 2 + f.h ^ 2) := by

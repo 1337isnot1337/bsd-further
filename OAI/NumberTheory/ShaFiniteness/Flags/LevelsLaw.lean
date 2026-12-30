@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Levels
 public import OAI.NumberTheory.ShaFiniteness.Flags.Spread
-import OAI.NumberTheory.ShaFiniteness.Flags.Coalesce
+import Mathlib.Topology.Order.IsLUB
 
 /-!
 # Grids: jumps and law
@@ -44,7 +44,7 @@ lemma integral_eq {f : ℝ → ℝ} {a : Fin g.n → ℝ}
       ((ae_restrict_mem measurableSet_Ioc).mono fun t ht => (h i t ht).symm)
 
 namespace Supports
-variable [CutTheory X] {g} {x : X}
+variable {g} {x : X}
 
 lemma spread_eq (h : g.Supports x) {f : Obj X → ℝ} (hf : f ⊥ = 0) :
     spread f x = g.lo * f ⊤ + ∑ i, g.jump i * f (cut x (g i.succ)) := by
@@ -59,12 +59,12 @@ lemma len_eq (h : g.Supports x) :
   rw [← spread_len, h.spread_eq len_bot, ← total_obj]
   rfl
 
-lemma pair_eq [ScoreTheory X] (h : g.Supports x) (y : X) :
+lemma pair_eq (h : g.Supports x) (y : X) :
     pair x y = g.lo * len y + ∑ i, g.jump i * pair (ind (cut x (g i.succ))) y := by
   rw [← spread_pair, h.spread_eq (by simp)]
   simp
 
-lemma pair_ind_eq [ScoreTheory X] (h : g.Supports x) (a : Obj X) :
+lemma pair_ind_eq (h : g.Supports x) (a : Obj X) :
     pair x (ind a) = g.lo * len a + ∑ i, g.jump i * len (cut x (g i.succ) ⊓ a) := by
   simp only [h.pair_eq, len_ind, pair_ind]
 end Supports
@@ -77,58 +77,26 @@ lemma le_index {i} {t} : i ≤ g.index t ↔ g i ≤ max g.lo t :=
     (show g.index t ∈ ({i | g i ≤ max g.lo t} : Finset _) from Finset.max'_mem ..)).2,
     fun h => Finset.le_max' _ i (by simpa using h)⟩
 
-/-- Score after clipping and rounding down. -/
-def snap (t : ℝ) : ℝ := g (g.index t)
-
-lemma snap_mem (t) : g.snap t ∈ range g := mem_range_self _
-
-lemma lo_le_snap (t) : g.lo ≤ g.snap t := g.lo_le _
-
-lemma snap_le_hi (t) : g.snap t ≤ g.hi := g.le_hi _
-
-lemma le_snap_iff (i : Fin g.n) {s t} (l : g i.castSucc < s) (r : s ≤ g i.succ) :
-    s ≤ g.snap t ↔ g i.succ ≤ t := by
-  calc
-    s ≤ g.snap t ↔ g i.succ ≤ g.snap t :=
-      ⟨fun h => g.succ_le (l.trans_le h), fun h => r.trans h⟩
-    _ ↔ _ := by
-      rw [snap, g.strictMono.le_iff_le, le_index, le_max_iff,
-        or_iff_right (not_le.mpr ((g.lo_le _).trans_lt (g.lt_succ i)))]
-
-variable [CutTheory X] {D : Set X} {x : X}
-
-lemma round_score {μ : Measure (X → ℝ)} {c : ℝ} (h : ScoreLaw D μ c)
-    (hx : x ∈ D) (hy : g.round x ∈ D) :
-    ∀ᵐ ω ∂μ, ω (g.round x) = g.snap (ω x) := by
-  have e (t : ℝ) : ∀ᵐ ω ∂μ, t ≤ ω (g.round x) ↔ t ≤ g.snap (ω x) := by
-    have k := h.seen_cut hy t
-    cases t using g.cases with
-    | lo l =>
-      rw [(g.supports_round x).lo l] at k
-      filter_upwards [h.seen_top.symm.trans k] with ω hw using
-        iff_of_true ((Iff.of_eq hw).mp (mem_univ ω)) (l.trans (g.lo_le_snap _))
-    | hi l =>
-      rw [(g.supports_round x).hi l] at k
-      filter_upwards [k.symm.trans h.seen_bot] with ω hw using
-        iff_of_false (fun hm => (Iff.of_eq hw).mp hm) (not_le.mpr ((g.snap_le_hi _).trans_lt l))
-    | gap i l r =>
-      rw [(g.supports_round x).gap i l r, cut_round] at k
-      filter_upwards [k.symm.trans (h.seen_cut hx _)] with ω hw using
-        (Iff.of_eq hw).trans (g.le_snap_iff i l r).symm
-  filter_upwards [ae_all_iff.mpr fun q : ℚ => e q] with ω hw
-  apply le_antisymm <;> by_contra! lt <;> obtain ⟨q,l,r⟩ := exists_rat_btwn lt
-  · exact l.not_ge ((hw q).mp r.le)
-  · exact l.not_ge ((hw q).mpr r.le)
-
-variable {g}
+variable {D : Set X} {x : X} {g}
 
 lemma Supports.score_mem (p : g.Supports x) {μ : Measure (X → ℝ)} {c : ℝ}
     (h : ScoreLaw D μ c) (hx : x ∈ D) : ∀ᵐ ω ∂μ, ω x ∈ range g := by
-  have e := g.round_score h hx (p.round.symm ▸ hx)
-  rw [p.round] at e
-  exact e.mono fun ω h => h.symm ▸ g.snap_mem _
+  filter_upwards [ae_all_iff.mpr fun q : ℚ => h.seen_cut hx q] with ω hω
+  -- Outside the grid, two rational thresholds straddle the score but give the same cut.
+  by_contra hx'
+  obtain ⟨a, b, ⟨ha, hb⟩, sub⟩ := mem_nhds_iff_exists_Ioo_subset.mp
+    ((finite_range g.val).isClosed.isOpen_compl.mem_nhds hx')
+  obtain ⟨r, ar, rx⟩ := exists_rat_btwn ha
+  obtain ⟨s, xs, sb⟩ := exists_rat_btwn hb
+  have e : cut x r = cut x s := p fun i =>
+    ⟨fun hr => le_of_not_gt fun hs =>
+      sub ⟨ar.trans_le hr, hs.trans sb⟩ (mem_range_self i),
+      fun hs => rx.le.trans (xs.le.trans hs)⟩
+  have hr := hω r
+  rw [e] at hr
+  exact xs.not_ge ((Iff.of_eq (hr.symm.trans (hω s))).mp rx.le)
 
-lemma Supports.ae_mem [ScoreTheory X] (p : g.Supports x) :
+lemma Supports.ae_mem (p : g.Supports x) :
     ∀ᵐ t ∂displ 0 x, t ∈ range g := by
   obtain ⟨D,hd,hx,_⟩ := exists_maxFlat_pair x x
   obtain ⟨μ,h⟩ := hd.scores
@@ -162,20 +130,44 @@ lemma exists_range {S : Set ℝ} (hs : S.Finite) (hn : S.Nonempty) : ∃ g : Lev
 
 end Levels
 
-variable [CutTheory X] [ScoreTheory X]
-
-lemma Simple.levels {x : X} (h : Simple x) : ∃ g : Levels, g.Supports x := by
-  obtain ⟨S, hs⟩ := h.finite_displ
-  obtain ⟨g, hg⟩ := Levels.exists_range (S.finite_toSet.insert 0) (insert_nonempty ..)
-  exact ⟨g, Levels.supports_of_ae (by rw [hg]; exact hs.mono fun _ => Or.inr)⟩
+/-- A simple flag has a finite set of thresholds that suffices for any grid
+containing it. We take the last occurrence of each nonbottom cut. -/
+private lemma Simple.support_set {x : X} (h : Simple x) :
+    ∃ S : Set ℝ, S.Finite ∧ ∀ g : Levels, S ⊆ range g → g.Supports x := by
+  let last (U : Obj X) := sSup {t | cut x t = U}
+  have fin : (range (cut x) \ {⊥}).Finite := h.finite.sdiff
+  refine ⟨_, fin.image last, ?_⟩
+  intro g sub
+  have compare {s t : ℝ} (hst : ∀ i, s ≤ g i → t ≤ g i) : cut x s ≤ cut x t := by
+    by_cases hs : cut x s = ⊥
+    · exact hs.le.trans bot_le
+    obtain ⟨_, b, _, upper⟩ := h.capped
+    have bounded : BddAbove {u | cut x u = cut x s} := by
+      refine ⟨b, ?_⟩
+      intro u (hu : cut x u = cut x s)
+      exact le_of_not_gt fun hbu => hs (hu.symm.trans (le_anchor_iff.mp upper u hbu))
+    have ne : {u | cut x u = cut x s}.Nonempty := ⟨s, rfl⟩
+    have lub := isLUB_csSup ne bounded
+    -- Left continuity keeps the same cut at the supremum of its fiber.
+    have eq : cut x (last (cut x s)) = cut x s :=
+      tendsto_nhds_unique_of_frequently_eq (cut_left x _) tendsto_const_nhds (lub.frequently_mem ne)
+    have le : s ≤ last (cut x s) := lub.1 rfl
+    obtain ⟨i, hi⟩ := sub (mem_image_of_mem last ⟨mem_range_self s, hs⟩)
+    rw [← hi] at le eq
+    exact eq.ge.trans (antitone_cut x (hst i le))
+  intro s t hst
+  exact le_antisymm (compare fun i => (hst i).mp) (compare fun i => (hst i).mpr)
 
 lemma exists_common_levels {ι : Type*} [Finite ι] {x : ι → X} (h : ∀ i, Simple (x i)) :
     ∃ g : Levels, ∀ i, g.Supports (x i) := by
-  choose f hf using fun i => (h i).levels
-  obtain ⟨g, hg⟩ := Levels.exists_range
-    ((finite_iUnion fun i => finite_range (f i)).insert 0) (insert_nonempty ..)
-  exact ⟨g, fun i => (hf i).mono (by
-    rw [hg]
-    exact (subset_iUnion (fun j => range (f j)) i).trans (subset_insert ..))⟩
+  choose S fin support using fun i => (h i).support_set
+  -- Insert zero to keep the grid nonempty even for an empty family.
+  obtain ⟨g, hg⟩ := Levels.exists_range ((finite_iUnion fin).insert 0) (insert_nonempty ..)
+  refine ⟨g, fun i => support i g ?_⟩
+  rw [hg]
+  exact (subset_iUnion S i).trans (subset_insert ..)
+
+lemma Simple.levels {x : X} (h : Simple x) : ∃ g : Levels, g.Supports x :=
+  (exists_common_levels (x := fun _ : Unit => x) (fun _ => h)).imp fun _ hg => hg ()
 
 end OAI.NumberTheory.ShaFiniteness

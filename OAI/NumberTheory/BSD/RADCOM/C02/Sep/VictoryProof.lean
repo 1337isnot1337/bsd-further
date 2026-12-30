@@ -5,8 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Victory
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
-public import OAI.NumberTheory.HeckeWeil.T.Scored
-public import OAI.NumberTheory.HeckeWeil.T.Volume
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
+public import OAI.NumberTheory.HeckeWeil.T.Volume.Sum
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Turn
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Cube
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic
@@ -38,14 +38,12 @@ public theorem victoryAPI [PanelAPI] [SegmentAPI]
     let τ := {q : Request // N q.p ≤ q.D}
     refine ⟨N, τ, fun d hd => ?_⟩
     let D : Decor τ := {
-      alpha := fun t => Fin t.val.D
+      alpha := fun t => t.val.register
       site := fun t => across d (height t.val.D)
       dir := d
       unit := hd
     }
-    have card (t : τ) : Fintype.card (D.Let (.one t)) = t.val.D :=
-      (Fintype.card_congr (Equiv.funUnique Unit (Fin t.val.D))).trans (Fintype.card_fin _)
-    choose p hp using fun t : τ => h t.val t.property _ (card t)
+    choose p hp using fun t : τ => h t.val t.property
     let c : Contact D := ⟨fun t => (p t).i, fun t => (p t).P, fun t => (p t).good⟩
     refine ⟨D, c, rfl, Subtype.val, fun q hq => ⟨⟨q, hq⟩, rfl⟩, fun t => ?_⟩
     intro cold b sharp I _ K _ _ S F _ _ _ s r P hk hm ht

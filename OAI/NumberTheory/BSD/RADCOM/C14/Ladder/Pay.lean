@@ -25,63 +25,45 @@ open Set Filter Topology MeasureTheory
 
 variable {f g : ℝ → ℝ} {c d : ℝ}
 
+-- It suffices to cut off both tails at a common radius.
 private def Pays (f : ℝ → ℝ) (c : ℝ) : Prop :=
-  ∀ᶠ a in atBot, ∀ᶠ b in atTop, IntervalIntegrable f volume a b ∧
-    c = a * f a + (∫ x in a..b, f x) - b * f b
-
-private theorem Pays.unique (h : Pays f c) (h' : Pays f d) : c = d := by
-  obtain ⟨_, h, h'⟩ := (Eventually.and h h').exists
-  obtain ⟨_, ⟨-, h⟩, -, h'⟩ := (h.and h').exists
-  exact h.trans h'.symm
-
-private theorem Pays.add (hf : Pays f c) (hg : Pays g d) : Pays (f + g) (c + d) := by
-  unfold Pays at *
-  filter_upwards [hf,hg] with a hf hg
-  filter_upwards [hf,hg] with b hf hg
-  refine ⟨hf.1.add hg.1, ?_⟩
-  simp only [Pi.add_apply]
-  rw [intervalIntegral.integral_add hf.1 hg.1, hf.2, hg.2]
-  ring
-
-private theorem Pays.smul (hf : Pays f c) (r : ℝ) : Pays (r • f) (r • c) := by
-  unfold Pays at *
-  filter_upwards [hf] with a hf
-  filter_upwards [hf] with b hf
-  refine ⟨hf.1.const_mul _, ?_⟩
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [intervalIntegral.integral_const_mul, hf.2]
-  ring
+  ∀ᶠ t in atTop, IntervalIntegrable f volume (-t) t ∧
+    c = (-t) * f (-t) + (∫ x in (-t)..t, f x) - t * f t
 
 private theorem exists_pay : ∃ p : (ℝ → ℝ) →ₗ[ℝ] ℝ, ∀ ⦃f c⦄, Pays f c → p f = c := by
-  let S : Submodule ℝ (ℝ → ℝ) := {
-    carrier := {f | ∃ c, Pays f c}
-    add_mem' := by
-      rintro f g ⟨c, hf⟩ ⟨d, hg⟩
-      exact ⟨_, hf.add hg⟩
-    smul_mem' := by
-      rintro r f ⟨c, hf⟩
-      exact ⟨_, hf.smul r⟩
+  -- The cutoff formula is linear wherever it stabilizes.
+  let G : Submodule ℝ ((ℝ → ℝ) × ℝ) := {
+    carrier := {x | Pays x.1 x.2}
     zero_mem' := by
-      refine ⟨
-        0,
-        .of_forall fun _ =>
-          .of_forall fun _ =>
-            ⟨show IntervalIntegrable (fun _ => (0 : ℝ)) _ _ _ from intervalIntegrable_const, ?_⟩
-      ⟩
+      refine .of_forall fun t => ⟨intervalIntegrable_const, ?_⟩
       simp
+    add_mem' := by
+      rintro ⟨f, c⟩ ⟨g, d⟩ (hf : Pays f c) (hg : Pays g d)
+      change Pays (f + g) (c + d)
+      filter_upwards [hf, hg] with t hf hg
+      refine ⟨hf.1.add hg.1, ?_⟩
+      simp only [Pi.add_apply, intervalIntegral.integral_add hf.1 hg.1, hf.2, hg.2]
+      ring
+    smul_mem' := by
+      rintro r ⟨f, c⟩ (hf : Pays f c)
+      change Pays (r • f) (r • c)
+      filter_upwards [hf] with t hf
+      refine ⟨hf.1.const_mul _, ?_⟩
+      simp only [Pi.smul_apply, smul_eq_mul, intervalIntegral.integral_const_mul, hf.2]
+      ring
   }
-  choose v hv using show ∀ f : S, ∃ c, Pays f c from fun f => f.property
-  let p0 : S →ₗ[ℝ] ℝ := {
-    toFun := v
-    map_add' := fun f g => (hv _).unique ((hv f).add (hv g))
-    map_smul' := fun r f => (hv _).unique ((hv f).smul r)
-  }
-  obtain ⟨p, hp⟩ := p0.exists_extend
-  refine ⟨p, fun f c h => ?_⟩
-  let x : S := ⟨f, c, h⟩
-  change (p.comp S.subtype) x = c
-  rw [hp]
-  exact (hv x).unique h
+  -- Two stabilized values for the same function agree at any common cutoff.
+  let input : G →ₗ[ℝ] (ℝ → ℝ) := (LinearMap.fst ℝ _ _).comp G.subtype
+  let value : G →ₗ[ℝ] ℝ := (LinearMap.snd ℝ _ _).comp G.subtype
+  have inj : Function.Injective input := by
+    rintro ⟨⟨f, c⟩, (hc : Pays f c)⟩ ⟨⟨g, d⟩, (hd : Pays g d)⟩ (e : f = g)
+    subst g
+    obtain ⟨t, ht, ht'⟩ := (hc.and hd).exists
+    exact Subtype.ext (Prod.ext rfl (ht.2.trans ht'.2.symm))
+  -- A linear left inverse recovers the pair (f, c) from f on this graph.
+  refine ⟨value.comp input.leftInverse, fun f c h => ?_⟩
+  exact congrArg value (LinearMap.leftInverse_apply_of_inj
+    (LinearMap.ker_eq_bot.mpr inj) (⟨(f, c), h⟩ : G))
 
 public section
 
@@ -129,10 +111,10 @@ theorem pay_eq
     : pay f = a * c + (∫ t in a..b, f t) - b * d := by
   apply exists_pay.choose_spec
   unfold Pays
-  filter_upwards [eventually_le_atBot a] with x hx
-  filter_upwards [eventually_gt_atTop b] with y hy
-  have h1 : EqOn f (fun _ => c) (Ioc x a) := fun t h => ha t h.2
-  have h2 : EqOn f (fun _ => d) (Ioc b y) := fun t h => hb t h.1
+  filter_upwards [eventually_ge_atTop (-a), eventually_gt_atTop b] with t ht hy
+  have hx := neg_le.mp ht
+  have h1 : EqOn f (fun _ => c) (Ioc (-t) a) := fun t h => ha t h.2
+  have h2 : EqOn f (fun _ => d) (Ioc b t) := fun t h => hb t h.1
   have i1 := integrable_flat hx h1
   have i2 := integrable_flat hy.le h2
   refine ⟨i1.trans (hi.trans i2), ?_⟩
@@ -153,22 +135,25 @@ theorem pay_le_ite (a c : ℝ) : pay (fun t => if t ≤ a then c else 0) = a * c
     (fun _ h => ite_eq_right h.not_ge)]
   simp
 
-theorem OnGrid.pay_map {α : Type*} {s : Finset ℝ} {f : ℝ → α} (hf : OnGrid s f) (k : α → ℝ)
-    : pay (fun t => k (f t)) = ∑ t ∈ s, t * (k (f t) - k (after f t)) := by
+/-- Under a Galois connection, each test `g x ≤ t` becomes `x ≤ r t`.
+Thus the jump at `t` contributes with weight `r t`. -/
+private theorem OnGrid.pay_comp {α : Type*} {s : Finset ℝ} {f : ℝ → α}
+    (hf : OnGrid s f) (k : α → ℝ) (g r : ℝ → ℝ) (h : GaloisConnection g r) :
+    pay (fun x => k (f (g x))) = ∑ t ∈ s, r t * (k (f t) - k (after f t)) := by
   obtain ⟨b, hb⟩ := hf.stepped.has_atTop
-  rw [pay_congr (hf.expand hb k), pay_add, pay_const, zero_add, pay_sum]
-  simp only [pay_le_ite]
+  rw [pay_congr (fun x => hf.expand hb k (g x)), pay_add, pay_const, zero_add, pay_sum]
+  simp only [h _ _, pay_le_ite]
+
+theorem OnGrid.pay_map {α : Type*} {s : Finset ℝ} {f : ℝ → α} (hf : OnGrid s f) (k : α → ℝ)
+    : pay (fun t => k (f t)) = ∑ t ∈ s, t * (k (f t) - k (after f t)) :=
+  hf.pay_comp k id id (fun _ _ => Iff.rfl)
 
 theorem Stepped.ii (hf : Stepped f) : IntervalIntegrable f volume a b := by
   obtain ⟨c, hc⟩ := hf.has_atTop
-  let g (t : ℝ) := (Iic t).indicator (fun _ => f t - after f t)
-  have h : f = (fun _ => c) + ∑ t ∈ jumps f, g t := by
+  have e : f = (fun _ => c) + ∑ t ∈ jumps f, (Iic t).indicator (fun _ => f t - after f t) := by
     funext x
-    refine (hf.grid.expand hc id x).trans ?_
-    simp only [id_eq, Pi.add_apply, Finset.sum_apply, g]
-    refine congrArg (c + ·) (Finset.sum_congr rfl fun t _ => ?_)
-    by_cases ht : x ≤ t <;> simp [ht]
-  rw [h]
+    simpa [Set.indicator] using hf.grid.expand hc id x
+  rw [e]
   refine intervalIntegrable_const.add (IntervalIntegrable.sum _ fun t _ => ?_)
   exact intervalIntegrable_iff.mpr (Integrable.indicator
     (intervalIntegrable_iff.mp intervalIntegrable_const) measurableSet_Iic)
@@ -185,11 +170,7 @@ theorem pay_compact
     · exact hx _ h
     · exact (hy t (le_of_not_ge (fun h' => ht ⟨h, h'⟩))).1
   constructor
-  · have e : (Ioc x y).indicator f = f := by
-      ext t
-      by_cases ht : t ∈ Ioc x y <;> simp [ht, h]
-    rw [← e]
-    exact (integrable_indicator_iff measurableSet_Ioc).mpr (hi x y).1
+  · exact (hi x y).1.integrable_of_forall_notMem_eq_zero h
   · rw [pay_eq (hi x y) hx (fun t ht => (hy t ht.le).1), intervalIntegral.integral_of_le hxy,
       setIntegral_eq_integral_of_forall_compl_eq_zero h]
     ring
@@ -224,14 +205,11 @@ theorem Stepped.pay_le
 theorem Stepped.pay_shift
     (hf : Stepped f) (h₁ : ∀ᶠ t in atBot, f t = c) (h₂ : ∀ᶠ t in atTop, f t = d) (r : ℝ)
     : pay (fun t => f (t - r)) = pay f + r * (c - d) := by
-  obtain ⟨x, hx⟩ := eventually_atBot.mp h₁
-  obtain ⟨y, hy⟩ := eventually_atTop.mp h₂
-  rw [pay_eq (a := x + r) (b := y + r) (c := c) (d := d) (hf.shift r).ii
-      (fun _ h => hx _ (sub_le_iff_le_add.mpr h))
-      (fun _ h => hy _ (le_sub_iff_add_le.mpr h.le)),
-    intervalIntegral.integral_comp_sub_right, add_sub_cancel_right, add_sub_cancel_right,
-    pay_eq (b := y) hf.ii hx (fun _ h => hy _ h.le)]
-  ring
+  obtain ⟨s, hs⟩ := hf
+  -- Translation adds r times the sum of the jumps, which telescopes to c - d.
+  rw [hs.pay_comp (fun x => x) (· - r) (· + r) (fun _ _ => sub_le_iff_le_add)]
+  simp only [add_mul, Finset.sum_add_distrib, ← Finset.mul_sum]
+  rw [← hs.pay_map (fun x => x), hs.telescope h₁ h₂ (fun x => x)]
 
 end
 end OAI.NumberTheory.BSD.RADCOM.C14

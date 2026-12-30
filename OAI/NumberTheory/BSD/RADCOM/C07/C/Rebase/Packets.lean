@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Constant
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Check
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Vertical
 
 /-!
 # Packet compatibility after rebasing
@@ -34,7 +35,7 @@ open HMat
 
 /-! Special case of coupon law for a flat cut. -/
 
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 
 section
 variable {D : Set (HMat ℕ)}
@@ -85,7 +86,7 @@ end
 def tail (b : HMat ℕ) (i : ℕ) (a : ℝ) :=
   dpDom {p.x} ∩ {d : HMat ℕ | d.Width {p.x} ∧ d+b ∈ VMark.packetTail p.y i a}
 
-omit [T.Laws] [Pen.Laws] in
+omit [T.Laws] in
 lemma mem_tail {i a} (hd : d.DP {p.x}) (hb : b.DP p.passive)
     (ha : a < (d+b).diagonal i) :
     d ∈ p.tail b i a :=
@@ -115,13 +116,9 @@ lemma tails (h : Series Y p.r U l) (hc : p.v.toVMark.PacketCuts p.y) :
       (fun _ hd => hc.dp hi (dp_add p.hx hd.1 hb) ..)
   · exact fun _ _ _ hd => p.masks.proj_packet (dp_add p.hx hd.1 hb) B w (p.piece_meas ..) hi g a
 
-variable [JetLaw]
-
 namespace Action
 variable {p R} (h : p.Action R)
 include h
-
-omit [Pen.Laws]
 
 lemma fan (ha : A.DP p.y) {i} (hi : i ∈ p.y) (B w) :
     IsFan ⊥ ((p.after R).q.gS A B w).full (A.diagonal i) ((p.after R).q.axes A i B w) :=
@@ -181,7 +178,7 @@ structure Sound : Prop extends p.Action R where
   valid : (p.after R).toVMark.Valid p.y 1 p.K
   masks : (p.after R).Masks p.y
 
-lemma sound [T.Levels] [T.Bridge] [W.TorComplete] [VMark.VerticalTheory]
+lemma sound [T.Levels] [T.Bridge] [W.TorComplete]
     (h : Series Y p.r U l) (good : ∀ q ∈ P, T.E.Good q) :
     ∀ᶠ R in l, p.Sound R := by
   filter_upwards [p.action h, p.after_masks h, p.tails h (p.valid.packetCuts good)]

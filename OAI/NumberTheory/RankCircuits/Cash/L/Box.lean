@@ -136,12 +136,7 @@ structure Stub extends Row where
 deriving Inhabited
 
 @[inline]
-def Stub.allows (r : Stub) (d : Nat) : Nat :=
-  (if d &&& 1 != 0 then r.p else 0) ||| (if d &&& 2 != 0 then r.n else 0)
-    ||| (if d &&& 4 != 0 then r.z else 0)
-
-@[inline]
-def Stub.all (r : Stub) : Nat := r.p ||| r.n ||| r.z
+def Stub.allows (r : Stub) (d : Nat) : Nat := r.casesFor d
 
 @[inline]
 def Stub.pull (r : Stub) (cases : Nat) : Nat :=
@@ -215,7 +210,7 @@ deriving Inhabited
 
 def Ref.turn (f : Ref) (d : Nat) : Nat := if f.r < 0 then swapD d else d
 
-def Ref.stub (f : Ref) (t : Row) : Stub := ⟨if f.r < 0 then ⟨t.n, t.p, t.z⟩ else t, f.id⟩
+def Ref.stub (f : Ref) (t : Row) : Stub := ⟨if f.r < 0 then t.flip else t, f.id⟩
 
 def monic (p : Vec) : Register Nat := do
   if let some i := (← get).ids[p]? then return i
@@ -263,6 +258,16 @@ def registerNogood (restrictions : Array (Ref × Nat))
   pushBox <| nogood ds fun es =>
     conflict (which.map fun (k, d, scale) => (es[k]!.relax d).scale scale)
 
+/-- Register a sign table on multiples of monic polynomials. Turn each row
+to the monic sign for propagation, then scale the evidence back for the proof. -/
+def registerTable (count : Nat) (rows : Array (Ref × Row)) (proof : Build Expr) :
+    Register Unit := do
+  let stubs := rows.map fun (r, row) => r.stub row
+  pushBox ⟨stubs, (1 <<< count) - 1, fun es => do
+    let es := es.zipWith (fun e col => e.scale col.1.r) rows
+    let masks := es.map (fun e => mkRawNatLit e.d)
+    return mkAppN (← proof) (masks ++ (← es.mapM (·.pf)) ++ #[rflTrue])⟩
+
 /-- Register a product pair (IDs for monic nonconstant polynomials). -/
 def product (i j : Nat) : Register Unit := do
   let x := (← get).vars[i]!
@@ -271,16 +276,6 @@ def product (i j : Nat) : Register Unit := do
   if i == j then fact (.sq x)
   let z := x * y
   let k ← intern z
-  pushBox ⟨
-    #[⟨Product.left, i⟩, ⟨Product.right, j⟩, k.stub Product.out],
-    63,
-    fun es => do
-      let a := es[0]!
-      let b := es[1]!
-      let c := es[2]!.scale k.r
-      ap ``Product.conflict #[
-        ← vl x, ← vl y, ← vl z, ← mulOk x y,
-        mkRawNatLit a.d, mkRawNatLit b.d, mkRawNatLit c.d,
-        ← a.pf, ← b.pf, ← c.pf, rflTrue
-      ]
-  ⟩
+  registerTable Product.patterns.length
+    #[(⟨i, 1⟩, Product.left), (⟨j, 1⟩, Product.right), (k, Product.out)] do
+      ap ``Product.conflict #[← vl x, ← vl y, ← vl z, ← mulOk x y]

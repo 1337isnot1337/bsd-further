@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.HeckeWeil.Flats.Deploy.Code
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Mixer
 public import Mathlib.Data.Fin.Tuple.Sort
 
@@ -15,27 +16,6 @@ so with sufficient width the verified table is unique.
 noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix
-
-/-- Pad/truncate records to a payload width. -/
-def pad (W : ℕ) {α : Type} [Bus α] [Finite (Pin α)] (x : α) : Bits W :=
-  fun j => if h : j.val < width α then send x ((Finite.equivFin _).symm ⟨_, h⟩) else false
-
-@[wire_rule] lemma pad_gates (W : ℕ) (α : Type) [Bus α] [Finite (Pin α)] :
-    Gates (fun x : α => pad W x) 0 := by
-  wire [pad]; oom
-
-lemma pad_inj {W : ℕ} {α : Type} [Bus α] [Finite (Pin α)] (h : width α ≤ W) :
-    Function.Injective (fun x : α => pad W x) := by
-  intro x y eq
-  apply Bus.inj
-  funext i
-  let j := Finite.equivFin _ i
-  have hj : j.val < width α := j.isLt
-  have := congrFun eq (⟨_, hj.trans_le h⟩ : Fin W)
-  simp only [pad, dite_eq_left hj] at this
-  change send x ((Finite.equivFin (Pin α)).symm j) =
-    send y ((Finite.equivFin (Pin α)).symm j) at this
-  simpa only [j, Equiv.symm_apply_apply] using this
 
 /-- Address-keyed record. -/
 @[oom_inline] abbrev Rec (n w : ℕ) := Fin n × Bits w
@@ -54,8 +34,10 @@ def check (t : Table B b n w) : Prop :=
   ∀ i, StrictMono (fun j => toLex ((t.1 (i, j)).1, t.2 i j))
 
 /-- Verify row rearrangement using backwards tag (new index to old). -/
-@[wire_rule] def socket (x : Rows B b n w) (t : Table B b n w) (i : Fin B) : Call b (4 * w) :=
-  ⟨t.2 i, fun j => pad _ (t.1 (i, j)), fun j => pad _ (x (i, j))⟩
+@[wire_rule] def socket (h : Nat.clog 2 n ≤ w) (x : Rows B b n w) (t : Table B b n w)
+    (i : Fin B) : Call b (4 * w) :=
+  let encode := enc (show width (Rec n w) ≤ 4 * w by oom)
+  ⟨t.2 i, fun j => encode (t.1 (i, j)), fun j => encode (x (i, j))⟩
 
 def perm (x : Rows B b n w) (i : Fin B) : Equiv.Perm (Fin b) :=
   Tuple.sort (fun j => (x (i, j)).1)
@@ -76,12 +58,12 @@ lemma same (x : Rows B b n w) : Same (sort x).1 x :=
 
 /-- Order check and Tag validity characterize the sort table. -/
 lemma verify (x : Rows B b n w) (t : Table B b n w) (h : Nat.clog 2 n ≤ w) :
-    check t ∧ (∀ i, (socket x t i).Valid) ↔ t = sort x := by
+    check t ∧ (∀ i, (socket h x t i).Valid) ↔ t = sort x := by
   constructor
   · rintro ⟨hc, hv⟩
     let e i := Equiv.ofBijective (t.2 i) (hv i).1
     have eq i j : t.1 (i, j) = x (i, e i j) :=
-      (pad_inj (α := Rec n w) (W := 4 * w) (by oom)) ((hv i).2 j).symm
+      enc_injective (show width (Rec n w) ≤ 4 * w by oom) ((hv i).2 j).symm
     have pe i : e i = perm x i := by
       rw [perm, Tuple.eq_sort_iff']
       have := hc i

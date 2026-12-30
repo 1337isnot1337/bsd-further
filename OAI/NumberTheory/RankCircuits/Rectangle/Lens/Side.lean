@@ -41,10 +41,7 @@ lemma split_off (x : X.m = 0) (y : Y.m = 0) : X.SplitJoint Y := by
 lemma split_of (h : X.j < Y.j) : X.SplitJoint Y :=
   (P.fork_X h.ne).powers _ _
 
-variable [IsGalois ℚ K]
-
-
-lemma lock_vol (h : X.j < Y.j) :
+lemma lock_vol [IsGalois ℚ K] (h : X.j < Y.j) :
     rix (X.lock Y) (X.lat ⊓ Y.lat) = rix (P.pp^X.m ◉ Y.lat) Y.lat := by
   have f : P.Fork X.code Y.code := split_of h
   refine f.rix_double.trans ?_
@@ -63,7 +60,6 @@ lemma slits_u (h : X.j < Y.j) (l : P.e Y.j * (X.m + Y.m) ≤ d) :
   rw [lat,lat,← P.cut_shift _ (P.uu_pow d),← P.cut_shift _ (P.uu_pow d)]
   exact ⟨P.cut_order s,P.cut_order (by rwa [box_comm])⟩
 
-omit [IsGalois ℚ K] in
 lemma room_left {e m n : ℕ} (p : 0 < e) (l : d + e*m ≤ e*n) :
     ∃ k, d ≤ e*k ∧ m+k ≤ n := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le

@@ -92,7 +92,7 @@ lemma map_clip_patch (s t) : (b.patch t).map (b.clip s) = b.patch (s ∩ t) := b
     exact ⟨x, b.patch_mono Set.inter_subset_right h,
       b.clip_of_mem (b.zone_mono Set.inter_subset_left h.1)⟩
 
-lemma tendsto_clip {α : Type*} {l : Filter α} {S : α → Set ι}
+lemma tendsto_clip {α : Type} {l : Filter α} {S : α → Set ι}
     {x : α → G} {g : G} (h : ∀ i, ∀ᶠ a in l, i ∈ S a ↔ i ∈ s)
     (t : Tendsto x l (𝓝 g)) : Tendsto (fun a => b.clip (S a) (x a)) l (𝓝 (b.clip s g)) := by
   rw [b.tendsto] at *

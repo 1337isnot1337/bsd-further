@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Scaled
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame
@@ -66,12 +67,20 @@ def profile (e : K.Enc α) (r : α → G) (v : σ) : Fl W :=
 def image (e : K.Enc α) (r : α → G) : Fl W :=
   p.P e.box (s.profile e r)
 
-variable [Coh.Book.Enc.Laws K] (e : K.Enc α) (e' : K.Enc α') {r : α → G}
+variable (e : K.Enc α) (e' : K.Enc α') {r : α → G}
 
 @[wt] lemma host_profile (r : α → G) (v : σ) :
     (s.profile e r v).host = W.H e.box := by unfold profile; wt
 
-variable [BackAPI]
+lemma act_profile (hr : s.Usable r) (g : α' ≃ α) (v : σ) :
+    (W.Harr (e'.arrow e g)).act (s.profile e r v) = s.profile e' (r ∘ g) v := by
+  unfold profile
+  have i : (W.Harr (e'.arrow e g)).Iso := by wt
+  rw [i.push.rnd (by wt), e'.act_scaled e q g (hr v)]
+  rfl
+
+section
+variable [Coh.Book.Enc.Laws K]
 
 lemma good_profile (hr : s.Usable r) : Good W e.box (s.profile e r) where
   reg := e.register
@@ -81,13 +90,6 @@ lemma good_profile (hr : s.Usable r) : Good W e.box (s.profile e r) where
 
 lemma host_image (hr : s.Usable r) : (s.image e r).host = W.H e.box :=
   s.valid.host (s.good_profile e hr).toFamily
-
-lemma act_profile (hr : s.Usable r) (g : α' ≃ α) (v : σ) :
-    (W.Harr (e'.arrow e g)).act (s.profile e r v) = s.profile e' (r ∘ g) v := by
-  unfold profile
-  have i : (W.Harr (e'.arrow e g)).Iso := by wt
-  rw [i.push.rnd (by wt), e'.act_scaled e q g (hr v)]
-  rfl
 
 lemma act_image (hr : s.Usable r) (g : α' ≃ α) :
     (W.Harr (e'.arrow e g)).act (s.image e r) = s.image e' (r ∘ g) := by
@@ -134,6 +136,8 @@ lemma dist_pad {r' : α → G} (hr : s.Usable r) (hr' : s.Usable r')
     exact (NFlag.push_ll_one a.box_rk_pos _).d₁ (s.host_image _ hr) (s.host_image _ hr')
   · exact fun v => (hr v).comp (uniform_snd _ _)
   · exact fun v => (hr' v).comp (uniform_snd _ _)
+
+end
 
 lemma tiny_error {γ : Type} {r : α → γ} (hr : Uniform r)
     (hv : (β q)⁻¹ ^ 2 * log (Nat.card γ) ≤ 1e-16) :

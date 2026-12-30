@@ -112,7 +112,7 @@ theorem Pack.smul (hf : S.Pack d b f) (ha : p.B 0 a) : S.Pack d b (a • f) := �
   hf.1,
   hf.2.1,
   by
-    rw [show b * a • f = a • (b * f) from funext fun x => mul_left_comm (b x) a (f x)]
+    rw [mul_smul_comm]
     exact hf.2.2.smul ha
 ⟩
 
@@ -160,11 +160,11 @@ theorem Fr.inflate (hf : S.Fr d f) (h : d ≤ e) : S.Fr e f :=
   (hf.inflate h).solo
 
 theorem Fr.add (hf : S.Fr d f) (hg : S.Fr e g) : S.Fr (d + e) (f + g) := by
-  obtain ⟨a, ha, ha', hf⟩ := hf
-  obtain ⟨b, hb, hb', hg⟩ := hg
-  refine ⟨a * b, fun x => (ha x).mul₀ (hb x), ha'.mul hb', ?_⟩
-  rw [mul_add, mul_right_comm a b f, mul_assoc a b g]
-  exact (hf.mul hb').add (ha'.mul hg)
+  obtain ⟨_, ha⟩ := hf
+  obtain ⟨_, hb⟩ := hg
+  -- Represent both summands over the product of the two denominators.
+  have sum := (ha.mul hb.one).add (ha.one.mul hb)
+  simpa only [mul_one, one_mul] using sum.solo
 
 theorem Fr.neg (hf : S.Fr d f) : S.Fr d (-f) :=
   let ⟨_, hv, hb, hf⟩ := hf
@@ -218,85 +218,31 @@ theorem harden {n} (hn : 0 < n) (h : (S.soft n).Fr d f)
   ⟩
 
 /--
-Soft-sharp lemma. Approximate f at fine depth at cost d, and at
-depth 1 at cost e. Then powers at fine depth have marginal cost e
-after a fixed cost.
--/
-theorem column (hf : (S.soft n).Fr d f) (he : (S.soft 1).Fr e f) (L : ℕ)
-    : ∃ b, ∀ i ≤ L, (S.soft n).Pack (L • e + n • (d + e)) b (f ^ i) := by
-  obtain ⟨a, b, ha, hb, ub, he⟩ := harden Nat.one_pos he
-  let u := b * f - a
-  have vu (x) : p.B 1 (u x) := he x
-  obtain ⟨c, uc, hc, hf⟩ := hf
-  let T := S.soft n
-  have hu : T.At (d + e) (c * u) := by
-    rw [show c * u = c * f * b - c * a from by dsimp [u]; rw [mul_sub, mul_comm b, mul_assoc]]
-    exact (hf.mul hb.soft).sub (hc.mul ha.soft)
-  suffices key : ∀ i j : ℕ, T.At (i • e + n • (d + e)) ((b * f) ^ i * (c ^ n * u ^ j)) by
-    refine ⟨
-      b ^ L * c ^ n,
-      fun i hi => ⟨
-        fun x => ((ub x).pow₀ L).mul₀ ((uc x).pow₀ n),
-        ((hb.soft.pow L).mul (hc.pow n)).inflate
-          (add_le_add le_rfl (nsmul_le_nsmul_right le_self_add _)),
-        ?_
-      ⟩
-    ⟩
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hi
-    rw [add_nsmul, pow_add, add_right_comm,
-      show b ^ i * b ^ k * c ^ n * f ^ i = (b * f) ^ i * (c ^ n * u ^ 0) * b ^ k by
-        rw [mul_pow, pow_zero, mul_one]
-        ac_rfl]
-    exact (key i 0).mul (hb.soft.pow _)
-  intro i
-  induction i with
-  | zero =>
-    intro j
-    rw [zero_smul, zero_add, pow_zero, one_mul]
-    rcases le_total n j with h | h
-    · exact at_tiny fun x => ((uc x).pow₀ n).down.lmul (((vu x).pow j).mono (by omega))
-    · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h
-      rw [hk, pow_add, mul_right_comm, ← mul_pow, add_nsmul]
-      exact (hu.pow _).mul ((hc.inflate le_self_add).pow _)
-  | succ i ih =>
-    intro j
-    rw [succ_nsmul, add_right_comm, pow_succ]
-    rw [show (b * f) ^ i * (b * f) * (c ^ n * u ^ j)
-        = (b * f) ^ i * (c ^ n * u ^ j) * a + (b * f) ^ i * (c ^ n * u ^ (j + 1)) by
-      rw [pow_succ, ← mul_assoc (c ^ n), ← mul_assoc _ _ u, ← mul_add,
-        show a + u = b * f by simp [u]]
-      ac_rfl]
-    exact ((ih _).mul ha.soft).add ((ih _).inflate le_self_add)
-
-/--
-Soft inverse by geometric series. f unit width d. At depth 1 inverse width e.
-At depth n get inverse width O(n(d+e)).
+Lift a depth-one inverse of degree e to depth n. Each correction multiplies
+the error by 1 - f * b and increases the degree bound by d + e.
 -/
 theorem soft_inv (hf : (S.soft n).At d f) (uf : ∀ x, p.Tight 0 (f x)) (he : (S.soft 1).At e f⁻¹)
     : (S.soft n).At (n • (d + e)) f⁻¹ := by
-  obtain ⟨b, hb, he⟩ := he
-  let u := 1 - f * b
-  have hu : (S.soft n).At (d + e) u := at_one.sub (hf.mul hb.soft)
-  have vu (x) : p.B 1 (u x) := by
-    change p.B 1 (1 - f x * b x)
-    rw [← mul_inv_cancel₀ (uf x).ne, ← mul_sub]
-    exact (uf x).down.lmul (he x)
-  have key (i : ℕ) : (S.soft n).At (i • (d + e)) ((1 - u ^ i) * f⁻¹) := by
-    induction i with
-    | zero => simp; exact at_zero
-    | succ i ih =>
-      have hu' : (1 - u) * f⁻¹ = b := by
-        rw [show 1 - u = f * b by simp [u], mul_comm f, mul_assoc,
-          show f * f⁻¹ = 1 from funext fun x => mul_inv_cancel₀ (uf x).ne, mul_one]
-      rw [succ_nsmul, pow_succ,
-        show 1 - u ^ i * u = (1 - u ^ i) * u + (1 - u) by
-          rw [sub_mul, one_mul, add_comm, sub_add_sub_cancel],
-        add_mul _ _ f⁻¹, hu', mul_right_comm]
-      exact (ih.mul hu).add (hb.soft.inflate (le_trans le_add_self le_add_self))
-  refine (key n).near fun x => ?_
-  change p.B n ((f x)⁻¹ - (1 - (u x) ^ n) * (f x)⁻¹)
-  rw [sub_mul, one_mul, sub_sub_cancel]
-  exact (((vu x).pow n).mono (by omega)).rmul (uf x).inv.down
+  obtain ⟨b, hb, near⟩ := he
+  induction n with
+  | zero => exact at_tiny fun x => (uf x).inv.down.mono (by simp)
+  | succ n ih =>
+    obtain ⟨g, hg, err⟩ := ih (hf.haze (Nat.le_succ n))
+    have step := (at_one.sub (hf.mul hb.soft)).mul hg.soft
+    rw [succ_nsmul']
+    have base : e ≤ d + e + n • (d + e) := le_add_self.trans le_self_add
+    refine ((hb.soft.inflate base).add step).near fun x => ?_
+    have small : p.B 1 (1 - f x * b x) := by
+      rw [← mul_inv_cancel₀ (uf x).ne, ← mul_sub]
+      exact (uf x).down.lmul (near x)
+    have fixed : (f x)⁻¹ = b x + (1 - f x * b x) * (f x)⁻¹ := by
+      rw [sub_mul, one_mul, mul_right_comm (f x), mul_inv_cancel₀ (uf x).ne,
+        one_mul, add_sub_cancel]
+    change p.Same (↑(n + 1 : ℕ)) (f x)⁻¹ (b x + (1 - f x * b x) * g x)
+    rw [fixed]
+    refine Fog.Same.add (.refl _) ?_
+    rw [Fog.Same, ← mul_sub]
+    exact (small.mul (err x)).mono (by omega)
 
 end Series
 end OAI.NumberTheory.RankCircuits.Crystal

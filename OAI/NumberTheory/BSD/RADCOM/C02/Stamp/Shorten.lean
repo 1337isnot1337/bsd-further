@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.TicketBid
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.ShearRight
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove.Service
-import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 @[expose] public noncomputable section
 

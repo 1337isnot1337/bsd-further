@@ -7,11 +7,11 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 /-!
 # Clean optimizers
 
-An optimizer of a valuation in a rank lattice generally behaves badly for
-subobjects. We call an optimizer clean if at its strike **all** score increments
-below it are nonnegative, and **all** above it nonpositive. Clean optimizers, for
-both signs of the valuation, yield a complementary decomposition splitting all
-regular subobjects.
+An alternating sum of scores along three nested subobjects is bounded by
+the optimal score. Taking the optimizer as the last or the first term shows
+that all score increments below it are nonnegative and all above nonpositive.
+For both signs of the valuation, these inequalities yield a complementary
+decomposition splitting every regular subobject.
 -/
 
 @[expose] public section
@@ -88,12 +88,20 @@ lemma score_neg (b : Deg L ℝ) (t : ℝ) (x : L) :
     (twist b false).score (-t) x = -(b.score t x) := by
   simp only [Deg.score, twist, neg_sub', neg_mul]
 
-/-- At `z`, all increments below are nonnegative and all above nonpositive. -/
-structure CleanAt (d : Deg L ℝ) (t : ℝ) (z : L) : Prop where
-  below {x y : L} : d.Reg x → d.Reg y → x ≤ y → y ≤ z → d.score t x ≤ d.score t y
-  above {x y : L} : d.Reg x → d.Reg y → x ≤ y → z ≤ x → d.score t y ≤ d.score t x
+/-- The optimal score bounds the gain on two disjoint intervals of a chain. -/
+def Clean (d : Deg L ℝ) : Prop :=
+  ∀ t, ∀ {x y z}, d.Reg x → d.Reg y → d.Reg z → x ≤ y → y ≤ z →
+    d.score t x - d.score t y + d.score t z ≤ d.H t
 
-def Clean (d : Deg L ℝ) : Prop := ∀ t, CleanAt d t (d.hi t)
+lemma Clean.below (hc : Clean d) (h : d.Full) (hx : d.Reg x) (hy : d.Reg y)
+    (hxy : x ≤ y) (hle : y ≤ d.hi t) : d.score t x ≤ d.score t y := by
+  simpa only [(h.hi_opt t).2, add_le_iff_nonpos_left, sub_nonpos] using
+    hc t hx hy (h.hi_reg t) hxy hle
+
+lemma Clean.above (hc : Clean d) (h : d.Full) (hx : d.Reg x) (hy : d.Reg y)
+    (hxy : x ≤ y) (hle : d.hi t ≤ x) : d.score t y ≤ d.score t x := by
+  simpa only [(h.hi_opt t).2, sub_add_eq_add_sub, sub_le_iff_le_add, add_le_add_iff_left] using
+    hc t (h.hi_reg t) hx hy hle hxy
 
 /-- Clean optimizers for both signs. -/
 structure Sparkling (b : Deg L ℝ) : Prop extends Regular b where
@@ -130,7 +138,7 @@ lemma sub_hi [Fact (⊥ ≤ x)] (hx : b.Reg x) (t : ℝ) :
   apply g.le_hi
   refine g.opt_iff.mpr ⟨hz, fun u hu => (hm u hu).trans ?_⟩
   rw [score_interval, score_interval, sub_le_sub_iff_right]
-  exact (h.clean t).below hy hz hle' inf_le_right
+  exact h.clean.below h.full hy hz hle' inf_le_right
 
 omit h in
 private lemma squeeze (hst : s < t) (hxy : x ≤ y)
@@ -146,9 +154,9 @@ private lemma disjoint_gap (hst : s < t) :
     b.hi t ⊓ (twist b false).hi (-s) = ⊥ := by
   have hz := h.full.inf (h.full.hi_reg t) ((h.full_twist false).hi_reg (-s))
   apply Eq.symm
-  refine squeeze hst bot_le ?_ ((h.clean t).below h.full.bot hz bot_le inf_le_left)
+  refine squeeze hst bot_le ?_ (h.clean.below h.full h.full.bot hz bot_le inf_le_left)
   simpa only [score_neg, neg_le_neg_iff] using
-    (h.clean_neg (-s)).below h.full.bot hz bot_le inf_le_right
+    h.clean_neg.below (t := -s) (h.full_twist false) h.full.bot hz bot_le inf_le_right
 
 lemma disjoint (t : ℝ) :
     b.hi t ⊓ (twist b false).lo (-t) = ⊥ :=
@@ -174,11 +182,11 @@ private lemma cover_gap (hst : s < t) (hx : b.Reg x) :
     (b := (twist b false).hi (-t)))
   apply squeeze (b := b) hst hwx
   · rw [← sub_nonpos, h.above_aux hw hx hwx hu le_sup_left, sub_nonpos]
-    exact (h.clean s).above (h.full.sup hw hu) (h.full.sup hx hu)
+    exact h.clean.above (t := s) h.full (h.full.sup hw hu) (h.full.sup hx hu)
       (sup_le_sup hwx le_rfl) le_sup_right
   · rw [← sub_nonneg, h.above_aux hw hx hwx hv le_sup_right, sub_nonneg]
     simpa only [score_neg, neg_le_neg_iff] using
-      (h.clean_neg (-t)).above (h.full.sup hw hv) (h.full.sup hx hv)
+      h.clean_neg.above (t := -t) (h.full_twist false) (h.full.sup hw hv) (h.full.sup hx hv)
         (sup_le_sup hwx le_rfl) le_sup_right
 
 lemma cover (t : ℝ) (hx : b.Reg x) :

@@ -76,18 +76,14 @@ lemma antitone_H : Antitone D.H := by
 
 lemma lipschitz_H' {k : ℝ≥0} (hk : ∀ x, D.Reg x → len x ≤ k) :
     LipschitzWith k D.H := by
-  have aux (s t : ℝ) : D.H s ≤ D.H t + k * |t - s| := by
-    rw [h.H_le_iff]
-    intro x hx
-    calc
-      _ = D.score t x + len x * (t - s) := by unfold score; ring
-      _ ≤ _ := add_le_add (h.score_le_H t hx)
-        (mul_le_mul_of_nonneg_left (le_abs_self _) (LenZero.nonneg x) |>.trans
-          (mul_le_mul_of_nonneg_right (hk x hx) (abs_nonneg _)))
-  apply LipschitzWith.of_dist_le_mul
-  intro s t
-  rw [Real.dist_eq, Real.dist_eq, abs_sub_le_iff]
-  exact ⟨by rw [abs_sub_comm]; linarith [aux s t], by linarith [aux t s]⟩
+  refine LipschitzWith.of_le_add_mul k fun s t => ?_
+  rw [h.H_le_iff, dist_comm, Real.dist_eq]
+  intro x hx
+  calc
+    _ = D.score t x + len x * (t - s) := by unfold score; ring
+    _ ≤ _ := add_le_add (h.score_le_H t hx)
+      ((mul_le_mul_of_nonneg_left (le_abs_self _) (LenZero.nonneg x)).trans
+        (mul_le_mul_of_nonneg_right (hk x hx) (abs_nonneg _)))
 
 lemma lipschitz_H (hu : ∀ x, D.Reg x → x ≤ u) :
     LipschitzWith (len u).toNNReal D.H :=
@@ -123,7 +119,6 @@ include h
 
 lemma score_le_H (t : ℝ) (hx : D.Reg x) : D.score t x ≤ D.H t := h.feasible.score_le_H t hx
 lemma H_le_iff : D.H t ≤ c ↔ ∀ x, D.Reg x → D.score t x ≤ c := h.feasible.H_le_iff
-lemma convexOn_H : ConvexOn ℝ univ D.H := h.feasible.convexOn_H
 lemma opt_iff : D.Opt t x ↔ D.Reg x ∧ ∀ y, D.Reg y → D.score t y ≤ D.score t x :=
   h.feasible.opt_iff
 

@@ -86,9 +86,6 @@ lemma assoc (hx : ob X) (hy : ob Y) (hz : ob Z) :
 lemma lunit (hx : ob X) : adm X.lunit :=
   move (Move.lunit X) (Shapes.mul Shapes.one hx) hx
 
-lemma runit (hx : ob X) : adm X.runit :=
-  move (Move.runit X) (Shapes.mul hx Shapes.one) hx
-
 lemma smul {x : ℕ → KB} (hx : adm (num x)) (ha : adm A) : adm (x • A) := by
   let m := Move.lunit X
   have hm : adm m.symm.mat := move m.symm (src ha) (Shapes.mul Shapes.one (src ha))

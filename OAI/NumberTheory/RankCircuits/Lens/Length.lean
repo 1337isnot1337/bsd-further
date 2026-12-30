@@ -33,11 +33,11 @@ theorem Locked.lenShare (h : P.Locked g t U) (p : P.On s.a s.b)
 namespace Sized
 variable {k : G.R}
 
-theorem length_sized (p : P.Sized s k) (hs : s.Mod G) (U : X.Sub) : U.dim.val ≼ s.mu := by
+theorem length_sized (p : P.Sized s k) (U : X.Sub) : U.dim.val ≼ s.mu := by
   have u : U ≤ (P.slice s.a s.b).range := by
     rw [p.slice_all]; intro a x _
     exact Hom.mem_range.mpr ⟨x,by simp⟩
-  simpa [s.muOn_full] using p.dim_density hs s.full u
+  simpa [s.muOn_full] using p.dim_density s.full u
 
 end Sized
 end RadialView

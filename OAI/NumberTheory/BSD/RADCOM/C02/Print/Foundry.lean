@@ -3,8 +3,9 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Factory
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
+import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Scale
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Block
 
 /-!
@@ -116,12 +117,12 @@ lemma gauge_laws (hJ : 0 < J) : (T.gauge r J g).Laws J where
     rw [← ruler_block J hJ, (T.fee_block r J hJ x x' y y' (T.fee_orth r J h)).2
       (T.fee_orth r J h')]
 
-lemma boost [Glue.API] (z : T.Y D B M) (h : ∀ J, T.bill r J (T.X B).o z ≠ ⊥) :
+lemma boost (z : T.Y D B M) (h : ∀ J, T.bill r J (T.X B).o z ≠ ⊥) :
     (T.bond r).rev.env.Boost z := by
   intro J hJ
   obtain ⟨c,hc⟩ := WithBot.ne_bot_iff_exists.mp (h J)
   let d := -(c + weight s J B)
-  refine ⟨_, Glue.API.isRank (Glue.API.rev (T.gauge_laws r J d hJ)), ?_⟩
+  refine ⟨_, (T.gauge_laws r J d hJ).rev.isRank, ?_⟩
   intro A L x
   change T.rate r J d (T.X _).o (T.ten D x z) =
     ENNReal.ofReal (mass A) * Money.ruler J (T.bill r J (T.X A).o x)
@@ -148,8 +149,6 @@ lemma bond_laws : (T.bond r).Laws where
     (congrArg (Money.ruler _) (T.bill_ten r _ ..)).trans
       (Money.ruler_add hJ (.inr k) (.inr h))
 
-variable [Glue.API]
-
 lemma bond_press : Press r (T.bond r) where
   laws := T.bond_laws r
   pad x y L J := by
@@ -160,12 +159,6 @@ lemma bond_press : Press r (T.bond r) where
   Q _ _ _ hx hy := congrArg (Money.ruler _) (T.bill_deck r _ hx hy)
   bare _ _ _ hx hy := congrArg (Money.ruler _) (T.bill_pad r _ _ hx hy)
   boost A _ hv := T.boost r _ (fun J => T.bill_roll r J A hv)
-
-end OAI.NumberTheory.BSD.RADCOM.Print.Table
-
-namespace OAI.NumberTheory.BSD.RADCOM.Print.Table
-open Moment OAI.NumberTheory.HeckeWeil.T
-variable [Glue.API]
 
 public theorem factory : Factory where
   press r T := ⟨_, T.bond_press r⟩

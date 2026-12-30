@@ -44,7 +44,7 @@ namespace Comparison
 variable {s : Slot} {d : HMat ℕ} {X Y A P U : C.Ob} {F H K : Pen T C}
   {e : Fin s.count → C.Arr} {χ ψ : C.Arr}
 
-theorem exists_of_pair [T.Laws] [Steps] {ℓ : C.LocLen} [ℓ.Strict]
+theorem exists_of_pair [T.Laws] {ℓ : C.LocLen} [ℓ.Strict]
     (hp : s.L.Pair F H ℓ) (hs : s.Good) (hd : s.old d ∈ F.dom)
     (hsep : s.sep d ∈ H.dom) (hobj : H.obj (s.sep d) = X * A) (he : SubRow (A * P) U e) :
     ∃ a, Comparison s d X H A P U e a := by
@@ -80,7 +80,7 @@ theorem ker_le [T.Laws] [C.Length] [C.Biexact] (hl : H.Lex) :
 
 /-- Naturality of comparison: if β extends α across the test, the diagram
 with α at the old value and β at the shifted value commutes. -/
-theorem natural [T.Laws] [Steps] (k : Comparison s d Y K A P U e ψ)
+theorem natural [T.Laws] (k : Comparison s d Y K A P U e ψ)
     {α : C.Arr} (ha : α :ₒ X ⟶ Y) {β : HMat ℕ → C.Arr} (hb : H.Hom K β)
     (hs : β (s.sep d) = α * A.id) :
     ψ ⊚ (β (s.hi d) * P.id) = (α * U.id) ⊚ χ := by
@@ -99,7 +99,7 @@ theorem natural [T.Laws] [Steps] (k : Comparison s d Y K A P U e ψ)
   rwₒ [Arr.id_comp, Arr.comp_id, Arr.comp_id, Arr.id_comp]
 
 /-- Tensoring with passive factor. -/
-theorem joint [T.Laws] [Steps] (hf : F.Act) (hj : K.Joint F H)
+theorem joint [T.Laws] (hf : F.Act) (hj : K.Joint F H)
     {u} (hu : u ∈ F.dom) :
     Comparison s (u+d) (F.obj u * X) K A P U e ((F.obj u).id * χ) := by
   have hm {v a} (hv : v ∈ H.dom) (ha : a ∈ T.H (v - s.lo d)) :

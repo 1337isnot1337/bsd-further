@@ -44,6 +44,9 @@ theorem d2_comm (f : G → ℝ) (x y a : G) : d2 (d2 f x) y a = d2 (d2 f y) x a 
 
 variable {f : G → ℝ} {x y a : G}
 
+theorem d2_of_periodic (h : Periodic f x) (a : G) : d2 f x a = 0 := by
+  rw [d2, h, h.sub_eq, two_mul, sub_self]
+
 /-- The second difference along the orbit is the centered difference one step ahead. -/
 private theorem along_ray (f : G → ℝ) (a x : G) (n : ℕ) :
     d2 f x (a + (n + 1) • x) =
@@ -104,11 +107,14 @@ section Free
 
 variable {ι : Type*} {f : FreeAbelianGroup ι → ℝ}
 
-private theorem constant_of_periodic (h : ∀ i, Periodic f (FreeAbelianGroup.of i)) (a b)
-    : f a = f b := by
-  have hp (x) : Periodic f x := by
+/-- A function on words is constant if every generator is a period. -/
+theorem constant_of_periodic {α : Type*} {g : FreeAbelianGroup ι → α}
+    (h : ∀ i, Periodic g (FreeAbelianGroup.of i)) (a b) : g a = g b := by
+  have hp (x) : Periodic g x := by
     induction x using FreeAbelianGroup.induction_on with
-    | zero => intro; simp
+    | zero =>
+      intro a
+      rw [add_zero]
     | of i => exact h i
     | neg _ ih => exact ih.neg
     | add _ _ hx hy => exact hx.add_period hy
@@ -130,8 +136,9 @@ theorem d2_constant
     intro i
     apply periodic_of_concave (d2_add_nonneg hf hx hy)
     intro a
-    rw [d2_comm, d2, h i (a + _) a, h i (a - _) a]
-    linarith
+    -- The generator curvature is constant, hence periodic along the diagonal.
+    have hp : Periodic (d2 f (FreeAbelianGroup.of i)) (x + y) := fun b => h i _ b
+    rw [d2_comm, d2_of_periodic hp]
 
 theorem para_second
     (hf : ∀ a, 0 ≤ f a)

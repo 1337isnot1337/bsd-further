@@ -32,72 +32,72 @@ namespace Thin
 
 variable {n M : ℕ} [NeZero M] {B c : ℝ} {f g : ℝ → ℝ}
 
-private lemma interval (bound : ∀ x, 0 ≤ x → |g x| ≤ B)
-    (step : ∀ x, 0 ≤ x → f x = c + (g (x+width) - g x)) (x : ℝ) (hx : 0 ≤ x) :
-    c - 2*B/M ≤ 𝔼 t : Fin M, f (x+t.val*width) := by
+/-- Fix the left point. The distances to the right block increase by one
+window width, so only the two endpoints contribute to the error. -/
+private lemma row (bound : ∀ x, 0 ≤ x → |g x| ≤ B)
+    (step : ∀ x, 0 ≤ x → f x = c + (g (x+width) - g x))
+    (i j : Fin (n + 1)) (hij : i < j) (s : Fin M) :
+    c - 2*B/M ≤ 𝔼 t : Fin M, f |point i s - point j t| := by
+  let x := point j (0 : Fin M) - point i s
+  have positive (t : Fin M) : 0 < point j t - point i s :=
+    lt_trans (by norm_num : (0 : ℝ) < 100) (gap hij s t)
+  have distance (t : Fin M) : |point i s - point j t| = x + t.val * width := by
+    rw [abs_sub_comm, abs_of_pos (positive t)]
+    unfold x
+    rw [sub_add_eq_add_sub]
+    simp [point]
   let h (k : ℕ) := g (x+k*width)
-  have diff (t : ℕ) : f (x+t*width) = c + (h (t+1) - h t) := by
-    rw [step _ (add_nonneg hx (mul_nonneg (Nat.cast_nonneg _) width_pos.le))]
+  have nonneg (t : ℕ) : 0 ≤ x + t * width :=
+    add_nonneg (positive 0).le (mul_nonneg (Nat.cast_nonneg _) width_pos.le)
+  have diff (t : ℕ) : f (x + t * width) = c + (h (t + 1) - h t) := by
+    rw [step _ (nonneg t)]
     simp only [h, Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_assoc]
-  rw [Fintype.expect_eq_sum_div_card, Fintype.card_fin, Fin.sum_univ_eq_sum_range
-    (fun t => f (x+t*width))]
-  simp_rw [diff]
-  rw [sum_add_distrib, sum_range_sub, sum_const, card_range, nsmul_eq_mul]
-  have lo := (abs_le.mp (bound (x+M*width)
-    (add_nonneg hx (mul_nonneg (Nat.cast_nonneg _) width_pos.le)))).1
-  have hi : h 0 ≤ B := by simpa [h] using (abs_le.mp (bound x hx)).2
-  have pos : (0:ℝ) < M := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne M)
-  rw [le_div_iff₀ pos, sub_mul, div_mul_cancel₀ _ pos.ne']
-  linarith only [show -B ≤ h M from lo, hi]
+  have endpoints : -(2 * B) ≤ h M - h 0 := by
+    have lo : -B ≤ h M := (abs_le.mp (bound _ (nonneg M))).1
+    have hi : h 0 ≤ B := (abs_le.mp (bound _ (nonneg 0))).2
+    linarith only [lo, hi]
+  simp_rw [distance, diff]
+  rw [expect_add_distrib, Fintype.expect_const, Fintype.expect_eq_sum_div_card,
+    Fintype.card_fin, Fin.sum_univ_eq_sum_range (fun t => h (t + 1) - h t),
+    sum_range_sub, sub_eq_add_neg c, ← neg_div]
+  exact add_le_add le_rfl (div_le_div_of_nonneg_right endpoints (Nat.cast_nonneg _))
 
-/-- Average over one coordinate with all other coordinates fixed. -/
-private lemma one_coord {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι)
-    (F : (ι → Fin M) → ℝ) {b : ℝ}
-    (h : ∀ y : {j // j ≠ i} → Fin M,
-      b ≤ 𝔼 t : Fin M, F ((Equiv.funSplitAt i (Fin M)).symm (t,y))) :
-    b ≤ 𝔼 t, F t := by
-  let e := (Equiv.funSplitAt i (Fin M)).symm
-  rw [← Fintype.expect_equiv e (fun p => F (e p)) F (fun _ => rfl),
-    ← univ_product_univ, expect_product, expect_comm]
-  exact le_expect univ_nonempty fun y _ => h y
-
-theorem sample_grid (x : Fin (n+1) → ℝ) (U D : ℝ)
-    (ok : ∀ t : Fin (n+1) → Fin M, (∀ i, x i + (t i).val * width ∈ Set.Icc 0 U) ∧
-      Separated (fun i => x i + (t i).val * width))
-    (gap : ∀ i j, i < j → ∀ s : Fin M, 0 ≤ x j - (x i + s.val*width))
-    (bound : ∀ y, 0 ≤ y → |g y| ≤ B)
-    (step : ∀ y, 0 ≤ y → f y = c + (g (y+width) - g y))
-    (h : SepBound U D f) : n * (c - 2*B/M) ≤ D := by
-  let p (t : Fin (n+1) → Fin M) (i) := x i + (t i).val * width
-  have row (i j) (hij : i < j) :
-      c - 2*B/M ≤ 𝔼 t, f |p t i - p t j| := by
-    apply one_coord j
-    intro y
-    let s := y ⟨i,hij.ne⟩
-    have lo := gap i j hij s
-    refine (interval (M := M) bound step _ lo).trans_eq ?_
-    refine expect_congr rfl fun t _ => ?_
-    have hn := add_nonneg lo (mul_nonneg (Nat.cast_nonneg (α := ℝ) t.val) width_pos.le)
-    simp only [p, Equiv.funSplitAt_symm_apply, hij.ne, ↓reduceDIte, s]
-    rw [abs_sub_comm, abs_of_nonneg (by dsimp [s] at hn; linarith)]
-    congr 1
-    ring
+/-- Sample one point from each block. If every fixed point in an earlier
+block scores at least `L` on average against each later block, the bound
+on separated layouts gives `n * L ≤ D`. -/
+theorem sample_grid {U D L : ℝ} (block : Fin (n + 1) → Fin M → ℝ)
+    (inside : ∀ i t, block i t ∈ Set.Icc 0 U)
+    (sep : ∀ t : Fin (n + 1) → Fin M, Separated (fun i => block i (t i)))
+    (avg : ∀ i j, i < j → ∀ s, L ≤ 𝔼 t, f |block i s - block j t|)
+    (h : SepBound U D f) : n * L ≤ D := by
+  let p (t : Fin (n + 1) → Fin M) (i) := block i (t i)
+  -- Average over the right endpoint with all other offsets fixed.
+  have pair (i j) (hij : i < j) : L ≤ 𝔼 t, f |p t i - p t j| := by
+    let e := (Equiv.funSplitAt j (Fin M)).symm
+    let score t := f |p t i - p t j|
+    change L ≤ 𝔼 t, score t
+    rw [← Fintype.expect_equiv e (fun t => score (e t)) score (fun _ => rfl),
+      ← univ_product_univ, expect_product, expect_comm]
+    apply le_expect univ_nonempty
+    intro y _
+    simp only [score, p, e, Equiv.funSplitAt_symm_apply, hij.ne, ↓reduceDIte]
+    exact avg i j hij (y ⟨i, hij.ne⟩)
   let pairs : Finset (Fin (n+1) × Fin (n+1)) := univ.offDiag
   have hc : (pairs.card : ℝ) = (n+1:ℝ)*n := by
-    rw [show pairs = univ.offDiag from rfl, offDiag_card, card_univ, Fintype.card_fin,
-      Nat.cast_sub (by nlinarith)]
-    push_cast
-    ring
+    unfold pairs
+    rw [offDiag_card, card_univ, Fintype.card_fin, ← Nat.mul_sub_one, Nat.add_sub_cancel]
+    simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   have he : (𝔼 t, ∑ a ∈ pairs, f |p t a.1 - p t a.2|) ≤ D*(n+1) :=
-    expect_le univ_nonempty fun t _ => h n _ (ok t).1 (ok t).2
+    expect_le univ_nonempty fun t _ =>
+      h n (p t) (fun i => inside i (t i)) (sep t)
   rw [expect_sum_comm] at he
   apply le_of_mul_le_mul_left _ (by positivity : 0 < (n+1:ℝ))
   rw [← mul_assoc, ← hc, ← nsmul_eq_mul, ← sum_const, mul_comm _ D]
   refine le_trans (sum_le_sum fun a ha => ?_) he
   rcases lt_or_gt_of_ne (mem_offDiag.mp ha).2.2 with lt|gt
-  · exact row _ _ lt
+  · exact pair _ _ lt
   · simp_rw [abs_sub_comm (p _ a.1)]
-    exact row _ _ gt
+    exact pair _ _ gt
 
 end Thin
 
@@ -129,18 +129,7 @@ theorem LargeBounds.rank_le (h : LargeBounds S θ r)
       (h c hr))))).exists
   have hn : (1:ℝ) ≤ X := by linarith
   have hX : 0 < X := by exact_mod_cast (zero_lt_one.trans_le hn)
-  let n := X^25
-  let M := X^12
-  have : NeZero M := ⟨(pow_pos hX _).ne'⟩
-  let w (i : Fin (n+1)) : ℝ := 1000 * M * (Thin.label i : ℝ)
-  have ok (t : Fin (n+1) → Fin M) :
-      (∀ i, w i + (t i).val * width ∈ Set.Icc 0 ((X:ℝ)^90)) ∧
-      Separated (fun i => w i + (t i).val * width) :=
-    ⟨fun i => Set.Icc_subset_Icc_right (Thin.range_fit hx)
-      (Thin.within (pow_pos hX _) i (t i)), Thin.separated t⟩
-  have gap (i j) (hij : i < j) (s : Fin M) : 0 ≤ w j - (w i + s.val*width) := by
-    have h' := Thin.gap hij s (0 : Fin M)
-    simpa [Thin.point,w] using (show (0:ℝ) ≤ 100 by norm_num).trans h'.le
+  have : NeZero (X ^ 12) := ⟨(pow_pos hX _).ne'⟩
   let g (d : ℝ) := z * u d + v d
   have bg (d : ℝ) (hd : 0 ≤ d) : |g d| ≤ (X:ℝ)^11 * (A+B) := by
     refine (abs_add_le _ _).trans ?_
@@ -152,17 +141,14 @@ theorem LargeBounds.rank_le (h : LargeBounds S θ r)
         (δ - (X:ℝ)⁻¹) + (g (d+width) - g d) := by
     unfold Thin.profile g δ
     linear_combination z * du d hd + dv d hd
-  have score := Thin.sample_grid w _ _ ok gap bg step sep
-  dsimp only [n,M] at score
+  have inside (i : Fin (X ^ 25 + 1)) (t : Fin (X ^ 12)) :=
+    Set.Icc_subset_Icc_right (Thin.range_fit hx) (Thin.within (pow_pos hX _) i t)
+  have score := Thin.sample_grid Thin.point inside Thin.separated (Thin.row bg step) sep
   push_cast at score
-  have large := (div_lt_iff₀ hp).mp hs
-  have bound : (X:ℝ)^25 * (δ - (X:ℝ)⁻¹ - 2 * ((X:ℝ)^11 * (A+B)) / (X:ℝ)^12) =
-      (X:ℝ)^24 * (X * δ - 1 - 2*(A+B)) := by
-    field_simp
-  rw [bound] at score
-  exact (lt_of_le_of_lt score (by
-    simpa only [mul_one] using mul_lt_mul_of_pos_left
-      (show 1 < (X:ℝ)*δ - 1 - 2*(A+B) by linarith only [large])
-      (by positivity : 0 < (X:ℝ)^24))).false
+  -- Divide the layout bound by X^24. The two boundary terms then cost 2 * (A+B).
+  have cost : (X : ℝ) * δ - 1 - 2 * (A + B) ≤ 1 := by
+    field_simp at score
+    linarith only [score]
+  linarith only [cost, (div_lt_iff₀ hp).mp hs]
 
 end OAI.NumberTheory.RankCircuits.Window

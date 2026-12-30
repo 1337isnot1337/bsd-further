@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.LatticeGoal
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Bare
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Banner
@@ -126,10 +126,8 @@ lemma pin {C : Tariff K} (na : ¬ C.arch) (P : Price Site C)
     · exact fun j => (add_comm (-b i j) (c i j)).trans (sub_eq_add_neg ..).symm
   · change P.score ((View.copies s id).map (cloud 1)) (fun j => c i j - b i j)
       (fun _ => 1) = _
-    rw [View.map_copies, P.score_ghz ((show s.Nonempty from ⟨0,hs⟩).image _), width_cloud]
+    rw [View.map_copies, P.ghz_score ((show s.Nonempty from ⟨0,hs⟩).image _), width_cloud]
     simp [w, C.c_nonarch na]
-    congr 1
-    exact Subsingleton.elim _ _
 
 lemma moment_soft (i : I) (d : A i → ℝ) {J : ℝ} (hJ : 0 < J) :
     𝔼 j, exp (d j/J) = expBot (scaleBot J⁻¹
@@ -307,8 +305,6 @@ lemma point_max (hb : Bdd S b) (hc : Bdd S c) (s : ℝ) :
   exact deck_mono F g.right (b := fun i j => c i j + -s)
     (fun _ _ => (sub_eq_add_neg ..).ge.trans (le_max_right ..))
 
-variable [StrikeAPI] [DisplAPI.{1}]
-
 theorem laws : g.Laws F where
   align := aligns v z
   R hb hc hj := moment v z hb hc hj
@@ -324,7 +320,7 @@ theorem laws : g.Laws F where
     suffices displ (g.pt F b) (g.pt F c) = μ by
       rw [this]
       exact k f hf
-    apply Or.resolve_right (strike_dominance (displ_sq ..) hi ?_ ?_ ?_)
+    apply Or.resolve_right (Strike.dominance (displ_sq ..) hi ?_ ?_ ?_)
     · rw [displ_second (bt_tight _) (bt_tight _)]
       exact not_lt_of_ge (second v z hb hc (k (fun t => t ^ 2) (by fun_prop)))
     · rw [displ_mass, Lat.rate_one]
@@ -345,8 +341,7 @@ end OAI.NumberTheory.BSD.RADCOM.Print.Rot
 
 namespace OAI.NumberTheory.BSD.RADCOM.Print
 open OAI.NumberTheory.HeckeWeil
-public theorem apartment [AR.StrikeAPI] [AR.DisplAPI.{1}]
-    : LatticeGoal where
+public theorem apartment : LatticeGoal where
   rot test _ v := Rot.laws v test
 
 end OAI.NumberTheory.BSD.RADCOM.Print

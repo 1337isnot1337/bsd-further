@@ -110,6 +110,23 @@ lemma tab_stash (x : Ledger D.S p α) :
     tab d (x + cash b) = tab d x + b :=
   cost_cash ..
 
+lemma cash_test {d : Day D.S p} {x y : Pouch D p α} {b r : ℝ}
+    (hx : x ≤ y + cash r) (hy : tab d y ≤ b) :
+    tab d x ≤ ↑(b + r) := by
+  apply ((tab d).monotone hx).trans
+  rw [tab_cash, EReal.coe_add]
+  exact add_le_add_left hy _
+
+/-- A real price below and a real bound above give a finite price. -/
+lemma priceBetween {d : Day D.S p} {x y : Pouch D p α} {r s : ℝ}
+    (hx : tab d x = r) (hl : x ≤ y) (hu : tab d y ≤ s) :
+    ∃ b : ℝ, tab d y = b ∧ r ≤ b ∧ b ≤ s := by
+  have h := hx.symm.trans_le ((tab d).monotone hl)
+  have e := EReal.coe_toReal ((lt_of_le_of_lt hu (by simp)).ne)
+    ((lt_of_lt_of_le (by simp) h).ne')
+  rw [← e] at h hu
+  exact ⟨_, e.symm, EReal.coe_le_coe_iff.mp h, EReal.coe_le_coe_iff.mp hu⟩
+
 lemma tab_joint [Finite ξ] {x : Pouch D p α} {X : ℝ} (hx : tab d x = X) (y : Pouch D p ξ) :
     tab d (grab Prod.fst x + grab Prod.snd y) = ↑X + tab d y := by
   rw [← hx]
@@ -143,52 +160,45 @@ end Discount
 
 end
 
-/-- With state r: x ≤ y + cash b through the horizon. -/
-structure Deal (r : Clock → Pouch D p α) (x y : Pouch D p α) (b : ℝ) : Prop where
-  deal (ε : ℝ) (he : 0 < ε) : ∀ᶠ j in horizon, r j + x ≤ r j + y + cash (b + ε)
+/-- The state pays for the comparison in the horizon order.
+Only the final price test needs an explicit error allowance. -/
+def Deal (r : Clock → Pouch D p α) (x y : Pouch D p α) (b : ℝ) : Prop :=
+  blur r + haze x ≤ blur r + haze y + cash b
 
 namespace Deal
 
-lemma of_haze {r : Clock → Ledger D.S p α} {x y : Ledger D.S p α} {b : ℝ}
-    (h : blur r + haze x ≤ blur r + haze y + cash b) :
-    Deal (fun j => stash (r j)) (stash x) (stash y) b := by
+variable {r : Clock → Pouch D p α} {x y : Pouch D p α} {b : ℝ}
+
+lemma deal (h : Deal r x y b) (ε : ℝ) (he : 0 < ε) :
+    ∀ᶠ j in horizon, r j + x ≤ r j + y + cash (b + ε) := by
+  unfold Deal at h
   rw [← haze_cash, ← blur_const, ← blur_add, ← blur_const, ← blur_const,
     ← blur_add, ← blur_add] at h
-  constructor
-  intro ε he
-  exact (blur_le.mp h ε he).mono fun j hj => by
-    rw [add_assoc, ← map_add] at hj
-    simpa only [map_add, stash_cash] using stash_le.mpr hj
-
-variable {r : Clock → Pouch D p α} {x x' y y' : Pouch D p α} {b b' : ℝ}
+  filter_upwards [blur_le.mp h ε he] with j hj
+  rw [map_add, ← add_assoc]
+  exact hj
 
 lemma simple (h : x ≤ y + cash b) : Deal r x y b := by
-  refine ⟨fun ε he => .of_forall fun j => ?_⟩
-  rw [add_assoc]
-  exact add_le_add_right
-    (h.trans (add_le_add_right (cash_le_cash (le_add_of_nonneg_right he.le)) _)) _
+  unfold Deal
+  rw [add_assoc, ← haze_cash, ← map_add]
+  exact add_le_add_right (haze_mono h) _
 
-lemma same : Deal r x x 0 := simple (by simp)
-
-lemma add (h : Deal r x y b) (k : Deal r x' y' b') : Deal r (x+x') (y+y') (b+b') := by
-  refine ⟨fun ε he => ?_⟩
-  filter_upwards [h.deal _ (half_pos he), k.deal _ (half_pos he)] with j hj kj
-  rw [← add_assoc]
-  apply (add_le_add_left hj x').trans
-  rw [add_right_comm _ _ x', add_right_comm _ _ x']
-  apply (add_le_add_left (add_le_add_left kj y) _).trans
-  rw [show b+b'+ε = (b+ε/2)+(b'+ε/2) by ring, map_add _ (b+ε/2) _]
-  exact le_of_eq (by ac_rfl)
+/-- Use the same state for both comparisons, first replacing x and then x'. -/
+private lemma add_in_context {S : Scene} {s x y x' y' : Haze S p α}
+    (h : s + x ≤ s + y) (k : s + x' ≤ s + y') :
+    s + (x + x') ≤ s + (y + y') := by
+  rw [← add_assoc, ← add_assoc]
+  apply (add_le_add_left h x').trans
+  rw [add_right_comm s y, add_right_comm s y]
+  exact add_le_add_left k y
 
 lemma sum {I : Type} [Fintype I] {f g : I → Pouch D p α} {z : I → ℝ}
     (h : ∀ i, Deal r (f i) (g i) (z i)) :
     Deal r (∑ i, f i) (∑ i, g i) (∑ i, z i) := by
-  classical
-  induction Finset.univ (α := I) using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact same
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i).add ih
+  unfold Deal at *
+  rw [map_sum, map_sum, map_sum, add_assoc, ← Finset.sum_add_distrib]
+  exact sum_rel (R := fun x y => blur r + x ≤ blur r + y) le_rfl add_in_context
+    fun i _ => (h i).trans_eq (add_assoc ..)
 
 end Deal
 

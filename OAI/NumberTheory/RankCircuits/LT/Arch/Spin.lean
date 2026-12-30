@@ -98,14 +98,20 @@ lemma sqrt_det_tri (z t u : ℝ) :
   rw [tri_det, norm_ray, dim_real, div_one, two_mul, Real.exp_add, ← sq]
   exact Real.sqrt_sq (Real.exp_pos z).le
 
-lemma spin_tri_pair (z t u : ℝ) :
-    (spin (tri z t u) + spin (tri z t (-u))) / 2 = 2 * (Real.cosh (t/2) : ℂ) := by
+/-- The central scale cancels. Only the imaginary part depends on the upper coordinate. -/
+lemma spin_tri (z t u : ℝ) :
+    spin (tri z t u) = 2 * (Real.cosh (t / 2) : ℂ) - (Real.exp (t / 2) : ℂ) * u * Complex.I := by
   simp only [spin, tri_a, tri_b, tri_c, tri_d, sqrt_det_tri, val_real_ray,
     sub_eq_add_neg, Real.exp_add, Real.cosh_eq, Complex.ofReal_add,
-    Complex.ofReal_mul, Complex.ofReal_zero, Complex.ofReal_neg, Complex.ofReal_div,
-    Complex.ofReal_ofNat]
+    Complex.ofReal_mul, Complex.ofReal_zero, Complex.ofReal_div, Complex.ofReal_ofNat]
   have : (Real.exp z : ℂ) ≠ 0 := by simp
-  field_simp; ring
+  field_simp
+  ring
+
+lemma spin_tri_pair (z t u : ℝ) :
+    (spin (tri z t u) + spin (tri z t (-u))) / 2 = 2 * (Real.cosh (t/2) : ℂ) := by
+  rw [spin_tri, spin_tri, Complex.ofReal_neg]
+  ring
 
 def minus : rots ℝ := ⟨
   scalar (-1),

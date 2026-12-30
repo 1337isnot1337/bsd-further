@@ -74,27 +74,26 @@ namespace Moment
 lemma weaken {t} (h : Moment μ t a) (h' : a ≤ b) : Moment μ t b :=
   Bill.weaken h (exp_le_exp.mpr h')
 
-lemma conv [SFinite μ] [SFinite ν] {t} (h : Moment μ t a) (k : Moment ν t b) :
-    Moment (μ.conv ν) t (a+b) := by
-  rw [Moment, Measure.conv, exp_add]
-  constructor
-  · rw [integrable_map_measure (by fun_prop) (by fun_prop)]
-    simp only [Function.comp_def, mul_add, exp_add]
-    exact h.int.mul_prod k.int
-  · rw [integral_map (by fun_prop) (by fun_prop)]
-    simp only [mul_add, exp_add]
-    rw [integral_prod_mul (fun x => exp (t*x)) (fun x => exp (t*x))]
-    exact mul_le_mul h.bound k.bound (integral_nonneg fun _ => (exp_pos _).le) (exp_pos _).le
+private lemma of_map {Ω : Type*} [MeasurableSpace Ω] {ρ : Measure Ω}
+    {X : Ω → ℝ} {t : ℝ} (hX : Measurable X)
+    (h : Integrable (fun x => exp (t * X x)) ρ ∧ ∫ x, exp (t * X x) ∂ρ ≤ exp a) :
+    Moment (ρ.map X) t a where
+  int := (integrable_map_measure (by fun_prop) hX.aemeasurable).mpr h.1
+  bound := (integral_map hX.aemeasurable (by fun_prop)).trans_le h.2
 
-lemma spread {t s} (h : Moment μ (t*s) a) : Moment (μ.map (s * ·)) t a where
-  int := by
-    rw [integrable_map_measure (by fun_prop) (by fun_prop)]
-    simp only [Function.comp_def, ← mul_assoc]
-    exact h.int
-  bound := by
-    rw [integral_map (by fun_prop) (by fun_prop)]
-    simp only [← mul_assoc]
-    exact h.bound
+lemma conv [SFinite μ] [SFinite ν] {t} (h : Moment μ t a) (k : Moment ν t b) :
+    Moment (μ.conv ν) t (a + b) := by
+  rw [Measure.conv]
+  refine of_map (by fun_prop) ?_
+  simp only [mul_add, exp_add]
+  refine ⟨h.int.mul_prod k.int, ?_⟩
+  rw [integral_prod_mul (fun x => exp (t * x)) (fun x => exp (t * x))]
+  exact mul_le_mul h.bound k.bound (integral_nonneg fun _ => (exp_pos _).le) (exp_pos _).le
+
+lemma spread {t s} (h : Moment μ (t * s) a) : Moment (μ.map (s * ·)) t a := by
+  refine of_map (by fun_prop) ?_
+  simp only [← mul_assoc]
+  exact ⟨h.int, h.bound⟩
 
 end Moment
 end OAI.NumberTheory.ShaFiniteness.Edge

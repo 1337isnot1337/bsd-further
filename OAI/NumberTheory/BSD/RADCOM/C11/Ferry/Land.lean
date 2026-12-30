@@ -104,7 +104,7 @@ theorem blank_isom (l) : (c 0).Isom (k.one.ev l) k.one.base k.W.id := by
 
 variable {m : Dial G ι}
 
-theorem blank_same [Pack.Same.Laws F L] (l) : (p.pack .blank (k.one.ev l)).Same (packs p k).P := by
+theorem blank_same (l) : (p.pack .blank (k.one.ev l)).Same (packs p k).P := by
   have i := (h.palette.pack .blank trivial).isom (h.blank_isom l)
   rw [← Ob.id_mul] at i
   have e : (p.pack .blank (k.one.ev l)).base = p.Q * k.W := i.graph.on.src.symm.trans rfl
@@ -119,7 +119,6 @@ theorem Y (hm : m.IsH) (E) (A) (i : (c (m.val U)).Integral A A (k.Y.proj E))
   exact (h.palette.pack m hm).graph i
 
 theorem R
-    [Pack.Graph.Laws F L] [Pack.Isom.Laws F L]
     (hm : m.IsH)
     (E)
     {A} (o : S.Ok A) (e : S.η A = k.W)
@@ -138,7 +137,7 @@ theorem sect (hm : m.IsH) {l n : AG.Line k.X} {s} (hs : s ∈ (n - l).sects)
   rw [(paint p k).dag _ (k.one.sect_on ..)]
   exact (h.palette.pack m hm).graph ((h.chest.one _).sect_integral hs)
 
-theorem prefix_proof [Pack.Same.Laws F L] : (cal p k).Prefix (packs p k).P.Wit := by
+theorem prefix_proof : (cal p k).Prefix (packs p k).P.Wit := by
   intro x
   apply Dense.mono _ (h.palette.dense_prefix ((h.chest.one 0).ev_ok (k.unaryLine x)))
   intro t ht
@@ -146,7 +145,7 @@ theorem prefix_proof [Pack.Same.Laws F L] : (cal p k).Prefix (packs p k).P.Wit :
   exact ⟨ht.lhs, ht.rhs, fun hx => ht.call ((h.blank_same _).symm.wit hx)⟩
 
 theorem packs_valid
-    [Pack.Same.Laws F L] [Pack.Graph.Laws F L] [Pack.Isom.Laws F L] [Rig.Ready.Laws M]
+    [Φ.Optimal] [FreeUl U] [Shifted L] [F.Here]
     : (packs p k).Valid M where
   nl := h.palette.nl (h.chest.one 0).ok
   tgt := (h.palette.pack .blank trivial).tgt (h.chest.one 0).ok
@@ -173,8 +172,7 @@ theorem packs_valid
   ⟩
 
 theorem result
-    [Pack.Same.Laws F L] [Pack.Graph.Laws F L] [Pack.Isom.Laws F L]
-    [Rig.Ready.Laws M]
+    [Φ.Optimal] [FreeUl U] [Shifted L] [F.Here]
     (hn : p.Neutral k.one.base)
     : (cal p k).Valid M where
   good := h.painted.good .blank Setting.dial _ (fun ρ => ρ.val_dial _) hn

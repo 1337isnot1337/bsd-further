@@ -64,7 +64,7 @@ theorem Ex.tendsto_len_ray
     (h.len_ray_zero hl hon hd hu him).symm)
 
 namespace HomOn
-variable [Steps] [C.Ab] {a : HMat ℕ → C.Arr}
+variable [C.Ab] {a : HMat ℕ → C.Arr}
 variable (ha : F.HomOn G a F.dom) (hf : F.Ex) (hg : G.Lex) (hl : F.IsLocal ℓ)
 include ha hf hg hl
 

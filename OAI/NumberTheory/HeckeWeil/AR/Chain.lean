@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Scores
@@ -18,7 +19,7 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 
-variable {X : Type*} [Flags X] [CutTheory X]
+variable {X : Type*} [Flags X]
 
 lemma encode_chain {C : Set (Obj X)} (hc : IsChain (· ≤ ·) C) :
     ∃ x : X, ∀ U ∈ C, cut x (-len U) = U := by
@@ -26,23 +27,11 @@ lemma encode_chain {C : Set (Obj X)} (hc : IsChain (· ≤ ·) C) :
   have hd : IsChain (· ≤ ·) D := hc.insert fun _ _ _ => .inr le_top
   let S s := {U ∈ D | s ≤ -len U}
   let g s := ⨆ U : S s, U.val
-  have ag : Antitone g :=
-    fun s _ h => iSup_le fun U => le_iSup (fun V : S s => V.val) ⟨U, U.2.1, h.trans U.2.2⟩
-  let f (t : ℝ) := ⨅ s : Iio t, g s.val
-  have bound {s t} (h : s < t) : f t ≤ g s := iInf_le (fun a : Iio t => g a.val) ⟨s, h⟩
-  have af : Antitone f := fun _ _ h => le_iInf fun s => bound (lt_of_lt_of_le s.2 h)
+  let f (t : ℝ) := ⨅ s, ⨅ (_ : s < t), g s
+  have bound {s t} (h : s < t) : f t ≤ g s := iInf₂_le s h
   have lower {t U} (hu : U ∈ D) (ht : t ≤ -len U) : U ≤ f t :=
-    le_iInf fun s => le_iSup (fun V : S s.val => V.val) ⟨U, hu, le_trans (le_of_lt s.2) ht⟩
-  have left t : ContinuousWithinAt f (Iic t) t := by
-    apply Metric.tendsto_nhds.mpr
-    intro ε he
-    have k : Tendsto (fun s : Iio t => g s.val) atTop (𝓝 (f t)) :=
-      tendsto_atTop_iInf (fun _ _ h => ag h)
-    obtain ⟨s, hs⟩ := (Metric.tendsto_nhds.mp k ε he).exists
-    filter_upwards [Ioc_mem_nhdsLE (show s.val < t from s.2)] with u hu
-    rw [dist_comm, dist_rank_of_le (af hu.2)]
-    rw [dist_comm, dist_rank_of_le (bound s.2)] at hs
-    exact (sub_le_sub (len_mono (bound hu.1)) le_rfl).trans_lt hs
+    le_iInf₂ fun s hs => le_iSup (fun V : S s => V.val) ⟨U, hu, hs.le.trans ht⟩
+  obtain ⟨af, left⟩ := leftInf_regular id g
   have k : IsFil f := isFil_bounded f af left (-len (⊤ : Obj X)) 0
     (fun _ h => top_unique (lower (mem_insert _ _) h))
     (by

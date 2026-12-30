@@ -19,7 +19,7 @@ namespace Run
 variable (z : Run)
 
 open Filter
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
 structure CardSound (s : Slot) (x y : ℝˢ) (A : z.Col) : Prop where
   stamp : z.Spot s

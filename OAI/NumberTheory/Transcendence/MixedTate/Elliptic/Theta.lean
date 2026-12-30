@@ -100,7 +100,6 @@ def R (q a : ℂ) : ℂ := a * deriv (H q) a
 def S (q a : ℂ) : ℂ := a * deriv (R q) a
 
 def r (a : ℂ) : ℂ := a / (1 - a) ^ 2
-def s (a : ℂ) : ℂ := a * (1 + a) / (1 - a) ^ 3
 
 lemma H_joint (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : Joint H q a :=
   (analyticAt_snd.neg.mul (P_joint hq _).deriv.ana).div (P_joint hq _).ana ha
@@ -125,22 +124,29 @@ lemma H_rec (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : H q a = a / (1-a) + H q (a*q
   field_simp
   ring
 
-lemma R_rec (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : R q a = r a + R q (a*q) := by
+-- Differentiate before multiplying by a. The Lambert recurrences then hold even at a = 0.
+lemma deriv_H_rec (hq : ‖q‖ < 1) (ha : P q a ≠ 0) :
+    deriv (H q) a = 1 / (1 - a) ^ 2 + q * deriv (H q) (a * q) := by
   obtain ⟨hna,hn⟩ := ne_next hq ha
   have d := (((hasDerivAt_id' a).div ((hasDerivAt_id' a).const_sub 1) hna).add
     (step (H_joint hq hn).slice))
   have e : H q =ᶠ[𝓝 a] fun t => t / (1-t) + H q (t*q) :=
     ((P_joint hq a).slice.continuousAt.eventually_ne ha).mono (fun _ => H_rec hq)
-  rw [R, R, r, (d.congr_of_eventuallyEq e).deriv]
+  rw [(d.congr_of_eventuallyEq e).deriv]
   ring
 
-lemma S_rec (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : S q a = s a + S q (a*q) := by
+lemma R_rec (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : R q a = r a + R q (a*q) := by
+  rw [R, deriv_H_rec hq ha, R, r]
+  ring
+
+lemma deriv_R_rec (hq : ‖q‖ < 1) (ha : P q a ≠ 0) :
+    deriv (R q) a = (1 + a) / (1 - a) ^ 3 + q * deriv (R q) (a * q) := by
   obtain ⟨hna,hn⟩ := ne_next hq ha
   have d := (((hasDerivAt_id' a).div (((hasDerivAt_id' a).const_sub 1).pow 2)
     (pow_ne_zero _ hna)).add (step (R_joint hq hn).slice))
   have e : R q =ᶠ[𝓝 a] fun t => r t + R q (t*q) :=
     ((P_joint hq a).slice.continuousAt.eventually_ne ha).mono (fun _ => R_rec hq)
-  rw [S, S, s, (d.congr_of_eventuallyEq e).deriv]
+  rw [(d.congr_of_eventuallyEq e).deriv]
   norm_num
   field_simp
   ring
@@ -207,14 +213,18 @@ lemma theta_tau (τ : ℍ) (z) :
     show -((z+τ)/2) = (-(τ/2) - z) + -(-z/2) by ring, ex_add]
   ring
 
-lemma P_nonzero (h : z ∉ lat τ) : P (ex τ) (ex z) ≠ 0 := by
-  refine P_ne (ex_lt τ) fun n e => h ?_
+lemma ex_mul_pow_ne_one (h : z ∉ lat τ) (n : ℕ) : ex z * ex τ ^ n ≠ 1 := by
+  intro e
+  apply h
   rw [← ex_nat, ← ex_add, ex_eq_one] at e
   obtain ⟨m,e⟩ := e
   refine mem_lat.mpr ⟨-(n:ℤ), m, ?_⟩
   push_cast
   rw [← e]
   ring
+
+lemma P_nonzero (h : z ∉ lat τ) : P (ex τ) (ex z) ≠ 0 :=
+  P_ne (ex_lt τ) (ex_mul_pow_ne_one h)
 
 lemma reflected_off (h : z ∉ lat τ) : (τ:ℂ)-z ∉ lat τ := by
   intro e

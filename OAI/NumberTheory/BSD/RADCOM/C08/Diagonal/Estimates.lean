@@ -7,6 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Core
 public import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Defs
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
+import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
+import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational
@@ -18,17 +20,6 @@ public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR
-
-class StarEst (W : Coh) : Prop where
-  loss {A B f X U V}
-    : W.Integral A B f → U ≤ V → X ≤ f.comap V
-      → ∀ t, W.cap A X t - W.cap A (X ⊓ f.comap U) t ≤ W.cap B V t - W.cap B U t
-  left {A B X Y}
-    : W.Reg A X → W.Host B Y
-      → ∀ s t, W.cap (A * B) (X * Y) (s + t) ≤ len Y * W.cap A X s + len X * W.cap B Y t
-  right {A B X Y}
-    : W.Host A X → W.Reg B Y
-      → ∀ s t, W.cap (A * B) (X * Y) (s + t) ≤ len Y * W.cap A X s + len X * W.cap B Y t
 
 /-- Total absolute slope of a regular cut. -/
 @[expose]
@@ -76,8 +67,6 @@ lemma Reg.deg_meets_loss (hx : W.Reg A X) {f : ι → W.G.Arr} {U : ι → W.G.C
     exact ⟨ih.1.inf ((hf i).reg_comap (hu i)), by
       linear_combination ih.2 + (hf i).deg_loss ih.1 (hu i)⟩
 
-variable [W.StarEst]
-
 lemma cap_meets_loss {f : ι → W.G.Arr} {U V : ι → W.G.Cut}
     (hf : ∀ i, W.Integral A (b i) (f i)) (hu : ∀ i, U i ≤ V i)
     (hv : ∀ i, X ≤ (f i).comap (V i)) (t : ℝ) :
@@ -90,12 +79,14 @@ lemma cap_meets_loss {f : ι → W.G.Arr} {U V : ι → W.G.Cut}
   | @insert i s hi ih =>
     rw [meetsFin_insert, Finset.sum_insert hi]
     have l : meetsFin X (fun i => (f i).comap (U i)) s ≤ X := meetsFin_le_self ..
-    linear_combination ih + StarEst.loss (hf i) (hu i) (l.trans (hv i)) t
+    have h := l.trans (hv i)
+    have hm := (map_le_iff_le_comap (h.trans (comap_le_full ..))).mpr h
+    linear_combination ih + (hf i).cap_loss hm (hu i) t
 
 lemma Host.cap_mul_loss (hv : W.Host A X) {U} (hu : U ≤ X) (hy : W.Reg B Y) (t) :
     W.cap (A*B) (X*Y) t - W.cap (A*B) (U*Y) t ≤
       len Y * (W.cap A X t - W.cap A U t) + W.r A * W.kFee B Y := by
-  have ub := StarEst.right hv hy t 0
+  have ub := hy.cap_mul_le_right hv t 0
   rw [add_zero] at ub
   obtain ⟨Z, hz, lz, e⟩ := hv.bundle.exists_cap U t
   have lb := (hz.mul hy).le_cap (mul_le_mul_left lz _) t
@@ -114,7 +105,7 @@ lemma Clear.loss_mul (hx : W.Clear A X) (hb : W.Bundle B) :
     W.cap (A*B) (W.η.ob (A*B)).full 0 - W.deg (A*B) (X*(W.η.ob B).full) ≤
       W.r A * W.kFee B (W.η.ob B).full := by
   rw [hx.reg.deg_mul hb.reg_full, hx.eq, W.η.ob_mulT, full_mul]
-  have ub := StarEst.left hx.bundle.reg_full hb.reg_full.toHost 0 0
+  have ub := hx.bundle.reg_full.cap_mul_le_left hb.reg_full.toHost 0 0
   rw [hx.neutral.cap_zero, add_zero, mul_zero, zero_add] at ub
   have k : 0 ≤ W.cap B (W.η.ob B).full 0 - W.deg B (W.η.ob B).full := by
     linarith only [hb.reg_full.le_cap le_rfl 0]
@@ -150,11 +141,10 @@ private lemma cap_flag_proj (hk : W.Reg A K) (hl : W.Reg A L) (h : K ≤ L)
     refine (inf_le_inf_right f.ker l).trans ?_
     rw [ker_mul_id, Ob.ker_proj hk.le, mul_inf_mul_cut hl.le hk.le hm.le le_rfl,
       inf_eq_right.mpr h, inf_eq_left.mpr hm.le]
-  have p := StarEst.loss hf bot_le m t
+  have p := hf.cap_loss ((map_le_iff_le_comap (m.trans (comap_le_full ..))).mpr m) bot_le t
   rw [hf.right.cap_bot, sub_zero, sub_le_iff_le_add'] at p
   exact p.trans (add_le_add (hf.left.cap_mono d t) le_rfl)
 
-omit [W.StarEst] in
 private lemma cap_flag_test (hk : W.Reg A K) (hl : W.Reg A L) (h : K ≤ L)
     (hm : W.Reg B M) (hy : W.Reg B Y) (ly : Y ≤ M) (t : ℝ) :
     len M * (W.deg A K + t * len K) + len K * W.deg B M +
@@ -178,7 +168,7 @@ private lemma proj_bound (hk : W.Reg A K) (hl : W.Reg A L) (h : K ≤ L)
   have m : len (((W.η.ob A).proj K).map L) = len L - len K := by
     rw [len_map, Ob.ker_proj hk.le, gap_of_ge h]
     rw [Ob.src_proj]; exact hl.le
-  have ub := StarEst.left hr hy (t-s) s
+  have ub := hr.cap_mul_le_left hy (t-s) s
   rw [sub_add_cancel, m] at ub
   refine ub.trans (add_le_add (mul_le_mul_of_nonneg_left ?_ Y.len_nonneg) le_rfl)
   have lip := (abs_le.mp (hr.bundle.abs_sub_cap (((W.η.ob A).proj K).map L) (t-s) (-s))).2
@@ -187,7 +177,6 @@ private lemma proj_bound (hk : W.Reg A K) (hl : W.Reg A L) (h : K ≤ L)
   rw [m, sub_neg_eq_add, sub_add_cancel, abs_of_nonneg ht, sub_le_iff_le_add', d] at lip
   exact lip.trans (add_le_add (SLaw.call_le_dev ..) le_rfl)
 
-omit [W.StarEst] in
 private lemma cap_flag_lower (hk : W.Reg A K) (hl : W.Reg A L) (h : K ≤ L)
     (hm : W.Reg B M) (hy : Y ≤ M)
     {t s e : ℝ} (ht : 0 ≤ t)
@@ -224,7 +213,7 @@ lemma cap_flag (hk : W.Reg A K) (hl : W.Reg A L) (h : K ≤ L)
     (show len K ≤ W.r A from len_mono hk.le) hm.kFee_nonneg))
   rw [abs_sub_le_iff, sub_le_iff_le_add', sub_le_iff_le_add']
   refine ⟨?_, hk.cap_flag_lower hl h hm hy ht hobj hdev⟩
-  have ub := StarEst.left hk hm.toHost t 0
+  have ub := hk.cap_mul_le_left hm.toHost t 0
   rw [add_zero, hc, mul_zero, zero_add] at ub
   refine (hk.cap_flag_proj hl h hm hy t).trans ?_
   rw [add_comm (2*e * _), add_left_comm]

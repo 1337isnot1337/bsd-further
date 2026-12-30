@@ -95,10 +95,8 @@ private lemma addAux (hf : SqBound l μ f) (hg : SqBound l μ g)
 
 lemma mono (hf : SqBound l μ f) (hg : Continuous g)
     (h : ∀ᶠ i in l, ∀ᵐ x ∂(μ i), |g x| ≤ |f x|) : SqBound l μ g := by
-  refine hf.addAux (zero _ _) hg ?_
-  filter_upwards [h] with i hi
-  simp only [zero_pow (by decide : 2 ≠ 0), add_zero, sq_le_sq]
-  exact hi
+  apply hf.addAux (zero _ _) hg
+  simpa only [zero_pow (by decide : 2 ≠ 0), add_zero, sq_le_sq] using h
 
 lemma add (hf : SqBound l μ f) (hg : SqBound l μ g) :
     SqBound l μ (fun x => f x + g x) := by
@@ -142,46 +140,29 @@ lemma integral_le_of_nonneg [l.NeBot] (h : WeakLimit l μ ν)
     refine le_of_tendsto (h.integral (kc n) (kb n)) ?_
     filter_upwards [h.eventually_finite,hb] with i _ hi
     exact (integral_mono (ki n _) hi.1 (fun _ => min_le_left ..)).trans hi.2
-  have hC := (integral_nonneg (kn 0)).trans (kh 0)
-  have he : ∫⁻ x, ENNReal.ofReal (f x) ∂ν ≤ ENNReal.ofReal C := by
-    calc
-      _ ≤ ∫⁻ x, ⨆ n, ENNReal.ofReal (k n x) ∂ν := by
-        refine lintegral_mono fun x => ?_
-        obtain ⟨n,hn⟩ := exists_nat_ge (f x)
-        exact le_iSup_of_le n (ENNReal.ofReal_le_ofReal (le_min le_rfl hn))
-      _ = _ := lintegral_iSup (fun n => (kc n).measurable.ennreal_ofReal) (fun _ _ h x =>
-        ENNReal.ofReal_le_ofReal (min_le_min le_rfl (Nat.cast_le.mpr h)))
-      _ ≤ _ := iSup_le fun n =>
-        (ofReal_integral_eq_lintegral_ofReal (ki n _) (Eventually.of_forall (kn n))).ge.trans
-          (ENNReal.ofReal_le_ofReal (kh n))
-  have hi : Integrable f ν :=
-    ⟨hf.aestronglyMeasurable, (hasFiniteIntegral_iff_ofReal (Eventually.of_forall hn)).mpr
-      (he.trans_lt ENNReal.ofReal_lt_top)⟩
-  rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall hn),
-    ENNReal.ofReal_le_ofReal_iff hC] at he
-  exact ⟨hi,he⟩
+  -- The truncations increase to f. Use the nonnegative integral before we know
+  -- that f is integrable for the limit measure.
+  have bound : ∫⁻ x, ENNReal.ofReal (f x) ∂ν ≤ ENNReal.ofReal C := by
+    have approx (x) : ENNReal.ofReal (f x) ≤ ⨆ n, ENNReal.ofReal (k n x) := by
+      obtain ⟨n, hn⟩ := exists_nat_ge (f x)
+      exact le_iSup_of_le n (by simp only [k, min_eq_left hn, le_refl])
+    refine (lintegral_mono approx).trans ?_
+    have mono : Monotone (fun n x => ENNReal.ofReal (k n x)) :=
+      fun _ _ hmn x => ENNReal.ofReal_le_ofReal (min_le_min_left _ (Nat.cast_le.mpr hmn))
+    rw [lintegral_iSup (fun n => (kc n).measurable.ennreal_ofReal) mono]
+    refine iSup_le fun n => ?_
+    rw [← ofReal_integral_eq_lintegral_ofReal (ki n ν) (.of_forall (kn n))]
+    exact ENNReal.ofReal_le_ofReal (kh n)
+  refine ⟨(lintegral_ofReal_ne_top_iff_integrable hf.aestronglyMeasurable
+    (.of_forall hn)).mp (bound.trans_lt ENNReal.ofReal_lt_top).ne, ?_⟩
+  rw [integral_eq_lintegral_of_nonneg_ae (.of_forall hn) hf.aestronglyMeasurable]
+  exact ENNReal.toReal_le_of_le_ofReal ((integral_nonneg (kn 0)).trans (kh 0)) bound
 
 lemma SqBound.limit_memLp [l.NeBot] (hf : SqBound l μ f)
     (h : WeakLimit l μ ν) : MemLp f 2 ν := by
   obtain ⟨_,hb⟩ := hf.bound
   exact (memLp_two_iff_integrable_sq hf.cont.aestronglyMeasurable).mpr
     (h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hb).1
-
-private lemma abs_sub_clip_le (t : ℝ) {R : ℝ} (hR : 0 < R) :
-    |t - max (-R) (min t R)| ≤ t ^ 2 / R := by
-  have tail (u : ℝ) : u - R ≤ u ^ 2 / R := by
-    rw [le_div_iff₀ hR]
-    nlinarith [sq_nonneg (u - R)]
-  have h0 := div_nonneg (sq_nonneg t) hR.le
-  rw [abs_sub_le_iff]
-  constructor
-  · rw [sub_le_comm]
-    exact le_max_of_le_right (le_min (sub_le_self _ h0) (sub_le_comm.mp (tail t)))
-  · rw [sub_le_iff_le_add]
-    refine max_le ?_ ((min_le_left _ _).trans (le_add_of_nonneg_left h0))
-    have lower := tail (-t)
-    rw [neg_sq] at lower
-    linarith only [lower]
 
 lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
     Tendsto (fun i => ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν)) := by
@@ -191,14 +172,18 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
   have hn := h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hC
   have := h.finite
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨R, hR⟩ := exists_gt (max 0 (C / (ε / 3)))
-  obtain ⟨hR, hCε⟩ := max_lt_iff.mp hR
-  -- Clipping to [-R, R] costs at most the second moment divided by R.
+  obtain ⟨R, hR, hCε⟩ := exists_pos_lt_mul (by positivity : 0 < ε / 3) C
+  -- Clip to the test interval. Only the excess over R contributes to the error.
   let k (x) := max (-R) (min (f x) R)
   have kc : Continuous k := continuous_const.max (hf.cont.min continuous_const)
-  have kb (x) : |k x| ≤ R :=
-    abs_le.mpr ⟨le_max_left _ _, max_le (neg_le_self_iff.mpr hR.le) (min_le_right _ _)⟩
-  have ke (x) : ‖f x - k x‖ ≤ f x ^ 2 / R := abs_sub_clip_le (f x) hR
+  have kb (x) : |k x| ≤ R := by rw [abs_le]; unfold k; grind
+  have ke (x) : ‖f x - k x‖ ≤ f x ^ 2 / R := by
+    have err : |f x - k x| = max (|f x| - R) 0 := by
+      unfold k
+      simp only [abs_eq_max_neg]
+      grind
+    rw [Real.norm_eq_abs, err, le_div_iff₀ hR, max_mul_of_nonneg _ _ hR.le, zero_mul]
+    exact max_le (by nlinarith [sq_nonneg (|f x| - R), sq_abs (f x)]) (sq_nonneg _)
   have e (ρ : Measure α) [IsFiniteMeasure ρ]
       (hr : Integrable (fun x => f x ^ 2) ρ ∧ ∫ x, f x ^ 2 ∂ρ ≤ C) :
       dist (∫ x, f x ∂ρ) (∫ x, k x ∂ρ) < ε / 3 := by
@@ -207,8 +192,8 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
       (by norm_num)
     rw [dist_eq_norm, ← integral_sub fi ik]
     refine (norm_integral_le_of_norm_le (hr.1.div_const R) (Eventually.of_forall ke)).trans_lt ?_
-    rw [integral_div, div_lt_iff₀ hR]
-    exact hr.2.trans_lt ((div_lt_iff₀' (by positivity : 0 < ε / 3)).mp hCε)
+    rw [integral_div, div_lt_iff₀' hR]
+    exact hr.2.trans_lt hCε
   filter_upwards [h.eventually_finite,hC,
     Metric.tendsto_nhds.mp (h.integral kc kb) (ε / 3) (by positivity)] with i _ hi eb
   calc
@@ -227,8 +212,7 @@ lemma SqBound.exists [PolishSpace α] [BorelSpace α] {u : Ultrafilter ι} {c : 
   obtain ⟨C,hC⟩ := hf.bound
   refine exists_of_tight hm (fun _ hε => ?_)
   obtain ⟨e, _, he, he'⟩ := ENNReal.lt_iff_exists_real_btwn.mp hε
-  obtain ⟨b,hb⟩ := exists_gt (max 0 (C / e))
-  obtain ⟨hb,hb'⟩ := max_lt_iff.mp hb
+  obtain ⟨b, hb, hb'⟩ := exists_pos_lt_mul (ENNReal.ofReal_pos.mp he) C
   obtain ⟨K,hK,h⟩ := hk b
   refine ⟨_,hK,?_⟩
   filter_upwards [hm,hC,h] with i hi hr hk
@@ -241,7 +225,7 @@ lemma SqBound.exists [PolishSpace α] [BorelSpace α] {u : Ultrafilter ι} {c : 
       refine ENNReal.ofReal_le_ofReal ((mul_le_mul_iff_right₀ hb).mp ?_)
       exact (mul_meas_ge_le_integral_of_nonneg
         (Eventually.of_forall fun _ => sq_nonneg _) hr.1 b).trans
-          (hr.2.trans ((div_lt_iff₀ (ENNReal.ofReal_pos.mp he)).mp hb').le)
+          (hr.2.trans hb'.le)
     _ ≤ _ := he'.le
 
 end OAI.NumberTheory.BSD.RADCOM.WeakLimit

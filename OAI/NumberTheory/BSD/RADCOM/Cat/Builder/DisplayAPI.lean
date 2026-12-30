@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Display
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPlus
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Arr
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Plus
+import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 
 /-!
 # Display calculus
@@ -63,11 +64,10 @@ theorem cut_full (u : Cut A) : F.cut u ≤ (F.obj A).full := by
 
 theorem cut_sup (u v : Cut A) : F.cut (u ⊔ v) = F.cut u ⊔ F.cut v := by
   refine le_antisymm ?_ (sup_le (F.cut_mono le_sup_left) (F.cut_mono le_sup_right))
-  rw [s.sup_eq_map, cut_map, Seed.box, cut_inf, cut_comap, cut_comap]
-  rw [Preadd.copair, P.id_comp, P.id_comp, F.arr_add]
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Arr.add_apply (F.arr_par ..)]
-  exact Sheet.Cut.add_mem_sup hx.1.2 hx.2.2
+  -- Only the images of the box under the two projections are needed.
+  rw [s.sup_eq_map, Preadd.copair, P.id_comp, P.id_comp, cut_map, arr_add]
+  refine (Arr.map_add_le ..).trans_eq ?_
+  rw [← cut_map, ← cut_map, s.map_fst_box, s.map_snd_box]
 
 theorem ker_arr (f : Hom A B) : (F.arr f).ker = F.cut (s.comap f ⊥) := by
   rw [Arr.ker, cut_comap, cut_bot]
@@ -118,16 +118,6 @@ theorem cut_back_of_le {U} (hu : U ≤ (F.obj A).full) : F.cut (h.back A U) = U 
 @[simp]
 theorem back_cut (u : Cut A) : h.back A (F.cut u) = u := by
   rw [← h.cut_inj, h.cut_back_of_le (F.cut_full _)]
-
-def cutIso (h : F.ExactCopy) (A) : Cut A ≃o Set.Iic (F.obj A).full where
-  toFun u := ⟨F.cut u, F.cut_full u⟩
-  invFun U := h.back A U.1
-  left_inv := h.back_cut
-  right_inv U := Subtype.ext (h.cut_back_of_le U.2)
-  map_rel_iff' := h.cut_le ..
-
-@[simp]
-theorem cutIso_apply (u : Cut A) : (h.cutIso A u).val = F.cut u := rfl
 
 end ExactCopy
 

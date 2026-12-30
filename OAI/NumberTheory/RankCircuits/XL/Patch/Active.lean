@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Tag
+import OAI.NumberTheory.RankCircuits.XL.Patch.Tiny
 
 /-! Active leading labels of a module. -/
 
@@ -139,26 +140,27 @@ theorem card_le [Finite X] : Nat.card X ≤ Nat.card (crown ev act) ^ (active ac
   choose rep hrep using show ∀ r : I, ∃ l, t.tag l = r.val from fun r =>
     let ⟨l, _, e⟩ := r.property
     ⟨l, e⟩
-  let above (r : I) (x : X) (l : {l // r.val < t.tag l}) := act (stain p f l.val) x
-  let code (x : X) (r : I) : crown ev act := ⟨
-    act (stain p f (rep r)) (x - Function.invFun (above r) (above r x)),
-    h.crown_of_pale (by
-      rw [hrep]
-      intro l hl
-      rw [map_sub, sub_eq_zero]
-      exact congrFun (Function.apply_invFun_apply (f := above r) (a := x)).symm ⟨l, hl⟩)
-  ⟩
+  -- Use the same coset coordinates for every label.
+  let C : AddSubgroup X := AddSubgroup.ofSub (crown ev act) ⟨0, by simp [crown]⟩
+    (fun x hx y hy => by
+      rw [← sub_eq_add_neg]
+      exact ⟨by rw [smul_sub, hx.1, hy.1, sub_zero],
+        fun a => by rw [map_sub, hx.2 a, hy.2 a, smul_sub]⟩)
+  obtain ⟨c, inj⟩ := Patch.Tiny.exists_coset_coordinate C
+  let code (x : X) (r : I) : crown ev act := c (act (stain p f (rep r)) x)
   have hinj : Function.Injective code := by
     intro x y e
     by_contra hxy
     obtain ⟨l, hp, hl⟩ := h.top (sub_ne_zero.mpr hxy)
     let r : I := ⟨t.tag l, l, ⟨_, hp, hl⟩, rfl⟩
-    have he : above r x = above r y :=
-      funext fun k => sub_eq_zero.mp (by unfold above; rw [← map_sub]; exact hp _ k.property)
-    have ec := congrArg Subtype.val (congrFun e r)
-    dsimp only [code] at ec
-    rw [he, ← sub_eq_zero, ← map_sub, sub_sub_sub_cancel_right] at ec
-    exact h.bright_of_same (hrep r).symm hp hl ec
+    -- At the leading label of x - y the two values lie in the same coset.
+    apply h.bright_of_same (hrep r).symm hp hl
+    rw [map_sub, sub_eq_zero]
+    refine inj _ _ ?_ (congrFun e r)
+    rw [← map_sub]
+    apply h.crown_of_pale
+    rw [hrep]
+    exact hp
   simpa [Nat.card_fun, I] using Nat.card_le_card_of_injective code hinj
 
 end Dry

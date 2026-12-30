@@ -104,26 +104,6 @@ lemma adm_testPD (hX : X.PD) : (d.test X).Adm x ↔ d.Adm x := by
 lemma adm_sidePD (f : ι → F L) (ha : a.1.PD) : (d.side f a).Adm x ↔ d.Adm x := by
   rw [adm_side, h.adm_testPD ha]
 
-lemma stronglyMeasurable_fd [MeasurableSpace (F L)] [OpensMeasurableSpace (F L)]
-    {J : Type*} [MeasurableSpace J] {g : J → F L}
-    (hg : Measurable g) (ha : ∀ i, d.Adm (g i)) :
-    StronglyMeasurable (fun i => d.fd (g i)) := by
-  have hm (X : Form v) (hX : X.PD) : Measurable (fun i => X.dot (d.fd (g i))) := by
-    refine measurable_of_Ici fun r => ?_
-    convert hg ((h.testPD hX).closed_superlevel r).measurableSet using 1
-    ext i
-    simp [(ha i).test, (ha i).fd_test]
-  have hm' (l : Form v →ₗ[ℝ] ℝ) : Measurable (fun i => l (d.fd (g i))) := by
-    obtain ⟨X, rfl⟩ := Form.dot_surjective l
-    obtain ⟨Y, Z, hy, hz, rfl⟩ := X.exists_sub_pd
-    simpa using! (hm Y hy).sub (hm Z hz)
-  let b := Module.finBasis ℝ (Form v)
-  have he : (fun i => d.fd (g i)) = ∑ j, (fun i => b.coord j (d.fd (g i)) • b j) := by
-    ext1 i; rw [Finset.sum_apply]; exact (b.sum_repr _).symm
-  rw [he]
-  exact Finset.stronglyMeasurable_sum _ fun j _ =>
-    (hm' (b.coord j)).stronglyMeasurable.smul_const _
-
 end ESystem
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

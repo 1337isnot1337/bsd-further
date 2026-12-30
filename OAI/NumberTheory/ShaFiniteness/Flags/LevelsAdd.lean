@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.LevelsLaw
@@ -12,9 +13,8 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness
 open OAI.NumberTheory.HeckeWeil.AR Topology Filter
 
-variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X] {g : Levels} {x : X}
+variable {X : Type*} [Flags X] {g : Levels} {x : X}
 
-omit [ScoreTheory X] in
 lemma Levels.Supports.exists_eq (p : g.Supports x) (t : ℝ) :
     cut x t = ⊥ ∨ ∃ i, t ≤ g i ∧ cut x t = cut x (g i) := by
   cases t using g.cases with

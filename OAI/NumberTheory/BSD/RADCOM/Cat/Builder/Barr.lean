@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Seed
-import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedBasic
+import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPlus
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Order.Filter.Basic
 
@@ -92,17 +92,6 @@ abbrev restrictData {X : O} {a : s.Node} (v : s.DataAt X a) {k} (e : s.Edge a.j 
     : s.DataAt X (a.child e) :=
   P.comp v e.p
 
-theorem section_rec
-    (D : s.Node → Type v)
-    (base : ∀ j, D ⟨_, .root j⟩) (step : ∀ (a : s.Node) (k) (e : s.Edge a.j k), D a → D (a.child e))
-    : ∃ x : ∀ a, D a,
-      (∀ j, x ⟨_, .root j⟩ = base j)
-        ∧ ∀ a k (e : s.Edge a.j k), x (a.child e) = step a k e (x a) := ⟨
-  fun a => Path.rec (motive := fun j p => D ⟨j, p⟩) base (fun p e => step ⟨_, p⟩ _ e) a.p,
-  fun _ => rfl,
-  fun _ _ _ => rfl
-⟩
-
 /--
 If a condition on sections can locally be achieved, and then
 persists by restriction, patch solutions into a section which is
@@ -125,7 +114,8 @@ theorem patch
       ⟨_, fun _ => h⟩
     else
       pick (a.child e)
-  obtain ⟨d, _, child⟩ := s.section_rec D (fun _ => pick _) step
+  let d (a : s.Node) : D a :=
+    Path.rec (motive := fun j p => D ⟨j, p⟩) (fun _ => pick _) (fun p e => step ⟨_, p⟩ _ e) a.p
   refine ⟨fun a => (d a).val, s.eventually_denseFilter.mpr fun a => ?_⟩
   obtain ⟨a', haa, H⟩ := s.eventually_denseFilter.mp persists a
   obtain ⟨b, hb, sol⟩ := exists_loc a'
@@ -134,8 +124,7 @@ theorem patch
     refine Node.induction ((d b).property sol) fun c hc ih k e => ?_
     exact (d (c.child e)).property ⟨_, H c (hb.trans hc) _ ih k e⟩
   refine ⟨b, haa.trans hb, fun c hc => ⟨solves c hc, fun k e => ?_⟩⟩
-  change (d (c.child e)).val = s.restrictData (d c).val e
-  rw [child]
+  change (step c k e (d c)).val = s.restrictData (d c).val e
   dsimp only [step]
   rw [dite_eq_left (H c (hb.trans hc) _ (solves c hc) k e)]
 
@@ -214,24 +203,22 @@ theorem mem_of_stable (x : s.sec A) (u : Cut A) (h : ∀ a, s.Stable x a → s.m
 /-- Every probe supplies a section in the probe cut with full support there. -/
 theorem generic (j : s.Probe)
     : ∃ x : s.sec j.X, x ∈ s.secCut j.c ∧ ∀ v, x ∈ s.secCut v → j.c ≤ v := by
-  classical
-  let D (a : s.Node) := {f : Hom a.j.X j.X // s.map f a.j.c ≤ j.c}
-  let base (k : s.Probe) : {f : Hom k.X j.X // s.map f k.c ≤ j.c} :=
-    if h : j = k then
-      h ▸ (show {f : Hom j.X j.X // s.map f j.c ≤ j.c} from ⟨P.id _, by simp⟩)
-    else
-      ⟨0, by simp⟩
-  obtain ⟨d, rt, st⟩ :=
-    s.section_rec D base (fun _ _ e f => ⟨P.comp f.1 e.p, by rw [s.map_comp, e.hit]; exact f.2⟩)
-  let x (a : s.Node) := (d a).1
-  have hx (a) : s.Compat x a := fun k e => congrArg Subtype.val (st a k e)
-  let x0 : s.sec j.X := ⟨x, show ∀ᶠ a in s.denseFilter, s.Compat x a from Eventually.of_forall hx⟩
-  refine ⟨x0, (s.secCut_mem _ _).2 (Eventually.of_forall (fun a => (d a).2)), ?_⟩
+  let Q (a : s.Node) (v : s.DataAt j.X a) := s.map v a.j.c = j.c
+  have loc (a : s.Node) : ∃ b ≥ a, ∃ v, Q b v := by
+    -- The first projection refines the current probe. The second hits the requested cut.
+    let k : s.Probe := ⟨_, s.box a.j.c j.c⟩
+    let e : s.Edge a.j k := ⟨P.fst _ _, s.map_fst_box _ _⟩
+    exact ⟨_, a.le_child e, P.snd _ _, s.map_snd_box _ _⟩
+  obtain ⟨x, hx⟩ := s.patch Q loc (Eventually.of_forall fun a v hv k e => by
+    unfold Q restrictData
+    rw [s.map_comp, e.hit]
+    exact hv)
+  let y : s.sec j.X := ⟨x, hx.mono fun _ h => h.2⟩
+  refine ⟨y, (s.secCut_mem _ _).mpr (hx.mono fun _ h => h.1.le), ?_⟩
   intro v hv
-  have h := s.stable_mem x0 ⟨j, .root j⟩ (fun _ _ => hx _) v hv
-  change s.map ((d ⟨j, .root j⟩).1) j.c ≤ v at h
-  rw [rt] at h
-  simpa [base] using h
+  obtain ⟨b, _, hb⟩ := s.eventually_denseFilter.mp (hx.and ((s.secCut_mem _ _).mp hv)) ⟨j, .root j⟩
+  obtain ⟨⟨hit, _⟩, le⟩ := hb b le_rfl
+  exact hit.symm.le.trans le
 
 theorem lifts
     (pb : s.WeakPB) (f : Hom A B) (u : Cut A) (y : s.sec B) (hy : y ∈ s.secCut (s.map f u))

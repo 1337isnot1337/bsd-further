@@ -3,25 +3,28 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.Circle
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
-import Mathlib.MeasureTheory.Function.ContinuousMapDense
+import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.ContinuousMap.Units
 
 /-!
 # Joint holomorphy of the q-Pochhammer product
 
-Take boundary values in the second variable on a circle about zero.
-For ‖q‖ < 1 the finite products converge locally uniformly in q in the sup norm.
-This gives a holomorphic boundary function. Apply Cauchy's formula to each finite
-product in the second variable and pass to the limit by continuity of the average.
+On the circle z = a + u with ‖u‖ = 1, the finite products converge locally
+uniformly in q for ‖q‖ < 1 in the sup norm. Their limit is holomorphic in q.
+For ‖w - a‖ < 1 the denominator z - w never vanishes on the circle. Inversion
+in the algebra of continuous functions makes the Cauchy kernel (z - a) / (z - w)
+holomorphic in w. Apply Cauchy's formula to each finite product in the second
+variable and pass to the limit by continuity of the average.
 -/
 
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Analytic
 
-open Set Metric Filter MeasureTheory
+open Metric Filter
 
 lemma boundary_prod {A : Type*} [NormedCommRing A] [NormOneClass A]
     [NormedAlgebra ℂ A] [CompleteSpace A] (b : A) {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ' : ρ < 1) :
@@ -35,36 +38,28 @@ lemma boundary_prod {A : Type*} [NormedCommRing A] [NormOneClass A]
   rw [norm_neg, norm_smul, norm_pow]
   gcongr
 
-attribute [local instance] Measure.Subtype.measureSpace
+/-- The angular average of continuous data on the unit circle. -/
+def mean : C(Circle, ℂ) →L[ℂ] ℂ where
+  toFun g := (2 * Real.pi)⁻¹ • ∫ θ in 0..2 * Real.pi, g (Circle.exp θ)
+  map_add' f g := by
+    simp only [ContinuousMap.add_apply, ← smul_add]
+    congr 1
+    exact intervalIntegral.integral_add
+      ((f.comp Circle.exp).continuous.intervalIntegrable _ _)
+      ((g.comp Circle.exp).continuous.intervalIntegrable _ _)
+  map_smul' c f := by
+    simp only [ContinuousMap.smul_apply, intervalIntegral.integral_smul, RingHom.id_apply]
+    rw [smul_comm]
+  cont := by fun_prop
 
-local instance : IsFiniteMeasure (volume : Measure (Icc (0 : ℝ) (2 * Real.pi))) :=
-  ⟨by
-    rw [Measure.Subtype.volume_univ measurableSet_Icc.nullMeasurableSet]
-    exact measure_Icc_lt_top⟩
-
-/-- The average over angles, a continuous functional on boundary data. -/
-def mean : C(Icc (0 : ℝ) (2 * Real.pi), ℂ) →L[ℂ] ℂ :=
-  (2 * Real.pi)⁻¹ • (L1.integralCLM' ℂ).comp (ContinuousMap.toLp 1 volume ℂ)
-
-lemma mean_eq (f : ℂ → ℂ) (r : ℝ) (g : C(Icc (0 : ℝ) (2 * Real.pi), ℂ))
-    (h : ∀ θ, g θ = f (circleMap 0 r θ)) : mean g = Real.circleAverage f 0 r := by
-  change (2 * Real.pi)⁻¹ • L1.integralCLM' ℂ (ContinuousMap.toLp 1 volume ℂ g) = _
-  rw [← L1.integral_eq', L1.integral_eq_integral,
-    integral_congr_ae (ContinuousMap.coeFn_toLp volume g), integral_congr_ae (.of_forall h),
-    integral_subtype measurableSet_Icc (fun θ ↦ f (circleMap 0 r θ)), integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le Real.two_pi_pos.le, Real.circleAverage]
+lemma mean_eq (f : ℂ → ℂ) (a : ℂ) (g : C(Circle, ℂ))
+    (h : ∀ u : Circle, g u = f (a + (u : ℂ))) : mean g = Real.circleAverage f a 1 := by
+  simp [mean, h, Real.circleAverage, circleMap]
 
 public theorem analyticAt_pochhammer {q a : ℂ} (hq : ‖q‖ < 1)
     : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ ∏' n : ℕ, (1 - p.2 * p.1 ^ n)) (q, a) := by
-  obtain ⟨r, hr⟩ := exists_gt ‖a‖
-  have hr' : |r| = r := abs_of_pos ((norm_nonneg a).trans_lt hr)
-  let b : C(Icc (0 : ℝ) (2 * Real.pi), ℂ) := ⟨fun θ ↦ circleMap 0 r θ, by fun_prop⟩
+  let b : C(Circle, ℂ) := ⟨fun u ↦ a + (u : ℂ), continuous_const.add continuous_subtype_val⟩
   let g (z : ℂ) := ∏' n : ℕ, (1 - z ^ n • b)
-  have hu {w : ℂ} (hw : ‖w‖ < r) : IsUnit (b - w • 1) := by
-    refine (ContinuousMap.isUnit_iff_forall_isUnit _).2 fun θ ↦ isUnit_iff_ne_zero.2 ?_
-    refine sub_ne_zero.2 fun h ↦ hw.ne ?_
-    simpa [b, hr'] using (congrArg norm h).symm
-  have : Nonempty (Icc (0 : ℝ) (2 * Real.pi)) := ⟨⟨0, by simp [Real.pi_nonneg]⟩⟩
   obtain ⟨ρ, hqρ, hρ⟩ := exists_between hq
   have hprod := boundary_prod b ((norm_nonneg q).trans hqρ.le) hρ
   have hqmem : q ∈ ball (0 : ℂ) ρ := by simpa using hqρ
@@ -73,30 +68,39 @@ public theorem analyticAt_pochhammer {q a : ℂ} (hq : ‖q‖ < 1)
       (isOpen_ball.mem_nhds hqmem)
     filter_upwards with s
     fun_prop
-  have hd : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ b - p.2 • 1) (q, a) :=
-    analyticAt_const.sub (analyticAt_snd.smul analyticAt_const)
-  have hi : AnalyticAt ℂ Ring.inverse (b - a • 1) := analyticAt_inverse (hu hr).unit
-  have h : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ mean (b * Ring.inverse (b - p.2 • 1) * g p.1)) (q, a) :=
-    (mean.analyticAt _).comp ((analyticAt_const.mul (hi.comp_of_eq hd rfl)).mul
+  -- The Cauchy denominator is a unit on the boundary for every interior point.
+  let d (w : ℂ) := b - ContinuousMap.const Circle w
+  have hne {w : ℂ} (hw : w ∈ ball a 1) (u : Circle) : d w u ≠ 0 := by
+    change a + (u : ℂ) - w ≠ 0
+    apply sub_ne_zero.mpr
+    rintro rfl
+    simp [mem_ball, dist_eq_norm] at hw
+  have hunit {w : ℂ} (hw : w ∈ ball a 1) : IsUnit (d w) :=
+    (d w).isUnit_iff_forall_ne_zero.mpr (hne hw)
+  let K (w : ℂ) := d a * Ring.inverse (d w)
+  have hK : AnalyticAt ℂ K a := by
+    have hd : AnalyticAt ℂ d a :=
+      analyticAt_const.sub ((ContinuousLinearMap.const ℂ Circle).analyticAt a)
+    have hinv := analyticAt_inverse (𝕜 := ℂ) (hunit (mem_ball_self zero_lt_one)).unit
+    exact analyticAt_const.mul (hinv.comp_of_eq hd rfl)
+  have h : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ mean (K p.2 * g p.1)) (q, a) :=
+    (mean.analyticAt _).comp ((hK.comp_of_eq analyticAt_snd rfl).mul
       (hg.comp_of_eq analyticAt_fst rfl))
   refine h.congr ?_
-  have ha : a ∈ {w : ℂ | ‖w‖ < r} := hr
   filter_upwards [prod_mem_nhds (isOpen_ball.mem_nhds hqmem)
-    ((isOpen_lt continuous_norm continuous_const).mem_nhds ha)] with ⟨z, w⟩ ⟨hz, hw⟩
-  change ‖w‖ < r at hw
-  have hv : ∀ θ, Ring.inverse (b - w • 1) θ = (circleMap 0 r θ - w)⁻¹ := by
-    intro θ
-    refine (inv_eq_of_mul_eq_one_right ?_).symm
-    simpa [b] using DFunLike.congr_fun (Ring.mul_inverse_cancel _ (hu hw)) θ
+    (ball_mem_nhds a zero_lt_one)] with ⟨z, w⟩ ⟨hz, hw⟩
+  have hKu (u : Circle) : K w u = d a u / d w u := by
+    apply eq_div_of_mul_eq (hne hw u)
+    exact DFunLike.congr_fun (Ring.inverse_mul_cancel_right (d w) (d a) (hunit hw)) u
   -- Apply the Cauchy integral to the convergent finite products on the circle.
   have hlim := (mean.continuous.tendsto _).comp
-    (Tendsto.const_mul (b * Ring.inverse (b - w • 1)) (hprod.hasProd hz))
+    (Tendsto.const_mul (K w) (hprod.hasProd hz))
   refine (HasProd.tprod_eq ?_).symm
   refine hlim.congr fun s ↦ ?_
   have hf : Differentiable ℂ (fun t ↦ ∏ n ∈ s, (1 - t * z ^ n)) := by
     fun_prop
-  rw [← hf.diffContOnCl.circleAverage_smul_div (c := 0) (R := r) (by simpa [hr'] using hw)]
-  refine mean_eq _ r _ fun θ ↦ ?_
-  simp [ContinuousMap.prod_apply, hv, b, div_eq_mul_inv, mul_comm (z ^ _)]
+  rw [← hf.diffContOnCl.circleAverage_smul_div (c := a) (R := 1) (by simpa using hw)]
+  refine mean_eq _ a _ fun u ↦ ?_
+  simp [ContinuousMap.prod_apply, hKu, d, b, mul_comm (z ^ _)]
 
 end OAI.NumberTheory.Transcendence.Analytic

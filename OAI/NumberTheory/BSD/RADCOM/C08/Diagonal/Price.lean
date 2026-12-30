@@ -22,31 +22,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-public section
-open OAI.NumberTheory.HeckeWeil.AR
-
-namespace Rotor
-
-variable {W : Coh} {G : QGroup}
-
-/-- Properties of the universal price, and symmetry behind them. -/
-structure PriceSpec (R : Rotor W G) : Prop where
-  /--
-  Two-tape symmetry: normalized length is symmetric by reversing.
-  Written here without denominators.
-  -/
-  len_diag {T S : Kernel W G} (hT : T.Input R) (hS : S.Input R) {P : Profile G} (hP : P.Lsc)
-    : len (T.diag S P) = T.ρ * W.cap S.obj (S.ker P) T.width
-  /-- Universality. -/
-  cost
-    {T : Kernel W G} (hT : T.Input R) {P : Profile G} (hP : P.Lsc) {w : ℝ} (hw : T.width = max w 0)
-    : T.cost P = R.price.cost w P
-  basic : R.price.Basic
-
-end Rotor
-
-end
-
 namespace C08
 open Sheet Ob Arr OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
@@ -177,27 +152,53 @@ private lemma cost_lower (hp : P.Lsc) (w : ℝ) :
       ((sub_le_sub_right (le_max_left ..) P.mass).trans (le_max_left ..)) P.comass_nonneg
   · exact le_top
 
-private structure DeficitLaw : Prop where
-  tendsto
-    {P : Profile G} {T : Kernel W G} (hT : T.Input R) (hp : P.Lsc) {w : ℝ} (hw : T.width = max w 0)
-    : Tendsto (fun v => (deficit R w P v : EReal)) atTop (𝓝 (T.cost P))
-  nonneg (w : ℝ) (P : Profile G) {v : ℝ} (hv : 0 ≤ v) : 0 ≤ deficit R w P v
-  concave {P : Profile G} (hp : P.Lsc) {v : ℝ} (hv : 0 ≤ v)
-    : ConcaveOn ℝ (Set.Ici P.mass) (fun w => deficit R w P v)
+variable {R}
 
-namespace DeficitLaw
-variable {R} (h : DeficitLaw R)
-include h
+/-- A kernel of the given width and the canonical tape have the same deficit limit. -/
+private lemma tendsto_deficit (hT : T.Input R) (hp : P.Lsc) (hw : T.width = max w 0) :
+    Tendsto (fun v => (deficit R w P v : EReal)) atTop (𝓝 (T.cost P)) := by
+  have a := hT.neutral.bundle
+  suffices Tendsto (fun v => ↑(-(W.cap T.obj (T.ker P) v - v * len (T.ker P)) / T.ρ : ℝ))
+      atTop (𝓝 (T.cost P)) by
+    refine this.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with v hv
+    simp only [deficit_eq hT hw hp hv, neg_sub]
+  unfold Kernel.cost
+  split
+  · exact EReal.tendsto_coe.mpr ((a.tendsto_cap_sub ‹_›).neg.div_const _)
+  · refine EReal.tendsto_coe_nhds_top_iff.mpr ?_
+    simp only [div_eq_mul_inv]
+    exact (tendsto_neg_atBot_atTop.comp (a.tendsto_cap_sub_atBot ‹_›)).atTop_mul_const
+      (inv_pos.mpr hT.ρ_pos)
 
-private lemma limit (hp : P.Lsc) (w : ℝ) :
+variable (R)
+
+private lemma deficit_nonneg (w : ℝ) (P : Profile G) (hv : 0 ≤ v) : 0 ≤ deficit R w P v := by
+  have t := R.tape_normal w
+  refine sub_nonneg.mpr ?_
+  simpa only [t.len_eq, R.tape_width] using t.neutral.cap_le_mul ((R.tape w).ker P) hv
+
+private lemma deficit_concave (hp : P.Lsc) (hv : 0 ≤ v) :
+    ConcaveOn ℝ (Set.Ici P.mass) (fun w => deficit R w P v) := by
+  have c := convex_Ici (𝕜 := ℝ) P.mass
+  refine (ConcaveOn.sub
+    (((concaveOn_id c).sub (convexOn_const P.mass c)).smul hv)
+    (((R.tape_normal v).neutral.bundle.convexOn_cap ((R.tape v).ker P.rev)).subset
+      (Set.subset_univ _) c)).congr (fun w hw => ?_)
+  change P.mass ≤ w at hw
+  rw [deficit_rev R _ hp hv, max_eq_left (P.mass_nonneg.trans hw),
+    max_eq_left (sub_nonneg.mpr hw)]
+  rfl
+
+private lemma price_limit (hp : P.Lsc) (w : ℝ) :
     Tendsto (fun v => (deficit R w P v : EReal)) atTop (𝓝 (R.price.cost w P)) :=
-  h.tendsto (R.tape_input w) hp rfl
+  tendsto_deficit (R.tape_input w) hp rfl
 
-private lemma shift (hp : P.Lsc) (hq : Q.Lsc) {x b r : ℝ} (hr : 0 < r)
+private lemma price_shift (hp : P.Lsc) (hq : Q.Lsc) {x b r : ℝ} (hr : 0 < r)
     (hk : ∀ {v}, 0 ≤ v → deficit R x Q (r * v) = b * deficit R w P v) :
     R.price.cost x Q = ↑b * R.price.cost w P := by
-  refine tendsto_nhds_unique ((h.limit hq x).comp (tendsto_id.const_mul_atTop hr)) ?_
-  refine (EReal.Tendsto.const_mul (h.limit hp w) (Or.inl (EReal.coe_ne_bot _))
+  refine tendsto_nhds_unique ((price_limit R hq x).comp (tendsto_id.const_mul_atTop hr)) ?_
+  refine (EReal.Tendsto.const_mul (price_limit R hp w) (Or.inl (EReal.coe_ne_bot _))
     (Or.inl (EReal.coe_ne_top _))).congr' ?_
   filter_upwards [eventually_ge_atTop 0] with v hv
   exact (EReal.coe_mul ..).symm.trans (congrArg _ (hk hv).symm)
@@ -217,35 +218,36 @@ private lemma regular (hp : P.Lsc) (hw : P.mass < w)
       rw [openSegment_symm]
       exact Ioo_subset_openSegment ⟨hw, hi⟩
   have ineq : ↑a * R.price.cost x P ≤ R.price.cost w P := by
-    refine le_of_tendsto_of_tendsto (EReal.Tendsto.const_mul (h.limit hp x)
-      (.inl (EReal.coe_ne_bot _)) (.inl (EReal.coe_ne_top _))) (h.limit hp w) ?_
+    refine le_of_tendsto_of_tendsto (EReal.Tendsto.const_mul (price_limit R hp x)
+      (.inl (EReal.coe_ne_bot _)) (.inl (EReal.coe_ne_top _))) (price_limit R hp w) ?_
     filter_upwards [eventually_ge_atTop 0] with v hv
     rw [← EReal.coe_mul, EReal.coe_le_coe_iff, ← e]
-    refine le_trans ?_ ((h.concave hp hv).2 hx hy ha.le hb.le hab)
-    exact le_add_of_nonneg_right (mul_nonneg hb.le (h.nonneg _ _ hv))
+    refine le_trans ?_ ((deficit_concave R hp hv).2 hx hy ha.le hb.le hab)
+    exact le_add_of_nonneg_right (mul_nonneg hb.le (deficit_nonneg R _ _ hv))
   intro he
   rw [he, EReal.mul_top_of_pos (EReal.coe_pos.mpr ha)] at ineq
   exact hc (top_unique ineq)
 
-omit h in
+variable {R}
+
 private lemma fin_iff : R.price.cost w P ≠ ⊤ ↔
     W.Reg (R.tape w).obj ((R.tape w).ker P) :=
   Kernel.cost_ne_top _
 
-private lemma basic : R.price.Basic where
+public instance _root_.OAI.NumberTheory.BSD.RADCOM.Rotor.price_basic : R.price.Basic where
   zero w := cost_zero_of_clear _ (by
     rw [(R.tape_normal w).ker_zero]; exact (R.tape_normal w).neutral.clear_full)
   lower := cost_lower _
-  rt hp w z := h.shift hp (hp.rt z) z.R_pos fun _ => deficit_right R w _ z _
-  scale hp w _ hr := h.shift hp (hp.scale _) hr fun hv => deficit_scale R w hp hr hv
-  regular hp := h.regular hp
+  rt hp w z := price_shift R hp (hp.rt z) z.R_pos fun _ => deficit_right R w _ z _
+  scale hp w _ hr := price_shift R hp (hp.scale _) hr fun hv => deficit_scale R w hp hr hv
+  regular hp := regular R hp
   regular_sup hp hq := by
     refine ⟨hp.lsc.sup hq.lsc, fun w => fin_iff.mpr ?_⟩
     rw [(R.tape_normal w).ker_sup]
     exact (fin_iff.mp (hp.finite w)).inf (fin_iff.mp (hq.finite w))
   regular_inf {P Q} hp hq := by
     obtain ⟨w, hw⟩ := exists_gt (P ⊔ Q).mass
-    refine h.regular (hp.lsc.inf hq.lsc)
+    refine regular R (hp.lsc.inf hq.lsc)
       ((Profile.mass_mono (inf_le_left.trans le_sup_left)).trans_lt hw) (fin_iff.mpr ?_)
     rw [(R.tape_normal w).ker_inf P Q (hw.le.trans (le_max_left ..))]
     exact (fin_iff.mp (hp.finite w)).sup (fin_iff.mp (hq.finite w))
@@ -253,45 +255,8 @@ private lemma basic : R.price.Basic where
     obtain ⟨w, hw⟩ := exists_gt ε
     obtain ⟨F, hF⟩ := (R.tape_normal w).exists_focus
       ((he.trans hw).trans_le (le_max_left ..)) 1 ε he
-    exact ⟨F, h.regular hF.lsc (hF.mass_le.trans_lt hw) (fin_iff.mpr hF.reg),
+    exact ⟨F, regular R hF.lsc (hF.mass_le.trans_lt hw) (fin_iff.mpr hF.reg),
       hF.mass_pos, hF.thin⟩
-
-private lemma priceSpec : R.PriceSpec where
-  len_diag hT hS := pair hT hS
-  cost hT _ hp _ hw := tendsto_nhds_unique (h.tendsto hT hp hw) (h.limit hp _)
-  basic := h.basic
-
-end DeficitLaw
-
-private lemma deficitLaw : DeficitLaw R where
-  tendsto {P T} hT hp _ hw := by
-    have a := hT.neutral.bundle
-    suffices Tendsto (fun v => ↑(-(W.cap T.obj (T.ker P) v - v * len (T.ker P)) / T.ρ : ℝ))
-        atTop (𝓝 (T.cost P)) by
-      refine this.congr' ?_
-      filter_upwards [eventually_ge_atTop 0] with v hv
-      simp only [deficit_eq hT hw hp hv, neg_sub]
-    unfold Kernel.cost
-    split
-    · exact EReal.tendsto_coe.mpr ((a.tendsto_cap_sub ‹_›).neg.div_const _)
-    · refine EReal.tendsto_coe_nhds_top_iff.mpr ?_
-      simp only [div_eq_mul_inv]
-      exact (tendsto_neg_atBot_atTop.comp (a.tendsto_cap_sub_atBot ‹_›)).atTop_mul_const
-        (inv_pos.mpr hT.ρ_pos)
-  nonneg w P _ hv := by
-    have t := R.tape_normal w
-    refine sub_nonneg.mpr ?_
-    simpa only [t.len_eq, R.tape_width] using t.neutral.cap_le_mul ((R.tape w).ker P) hv
-  concave {P} hp v hv := by
-    have c := convex_Ici (𝕜 := ℝ) P.mass
-    refine (ConcaveOn.sub
-      (((concaveOn_id c).sub (convexOn_const P.mass c)).smul hv)
-      (((R.tape_normal v).neutral.bundle.convexOn_cap ((R.tape v).ker P.rev)).subset
-        (Set.subset_univ _) c)).congr (fun w hw => ?_)
-    change P.mass ≤ w at hw
-    rw [deficit_rev R _ hp hv, max_eq_left (P.mass_nonneg.trans hw),
-      max_eq_left (sub_nonneg.mpr hw)]
-    rfl
 
 end
 
@@ -302,18 +267,14 @@ open OAI.NumberTheory.HeckeWeil.AR
 
 variable {W : Coh} [W.Core] [W.Scaled] {G : QGroup} {R : Rotor W G} [R.Law] [R.HasTapes]
 
-theorem Rotor.price_spec (R : Rotor W G) [R.Law] [R.HasTapes] : R.PriceSpec :=
-  (C08.deficitLaw R).priceSpec
-
-instance Rotor.price_basic : R.price.Basic := R.price_spec.basic
-
 namespace Kernel.Input
 
 variable {T : Kernel W G} {P : Profile G}
 
+/-- The price depends only on the width, by uniqueness of the deficit limit. -/
 theorem cost_eq_of_width (hT : T.Input R) (hP : P.Lsc) {w : ℝ} (hw : T.width = max w 0)
     : T.cost P = R.price.cost w P :=
-  R.price_spec.cost hT hP hw
+  tendsto_nhds_unique (C08.tendsto_deficit hT hP hw) (C08.price_limit R hP w)
 
 theorem cost_eq (hT : T.Input R) (hP : P.Lsc) : T.cost P = R.price.cost T.width P :=
   hT.cost_eq_of_width hP (max_eq_left hT.width_nonneg).symm
@@ -326,9 +287,10 @@ theorem regular (hT : T.Input R) (hP : P.Lsc) (hw : P.mass < T.width) (h : W.Reg
     : R.price.Regular P :=
   KernelPrice.Basic.regular hP hw (by rw [← hT.cost_eq hP, T.cost_ne_top]; exact h)
 
+/-- Two-tape symmetry in the normalization without denominators. -/
 theorem len_diag (hT : T.Input R) {S : Kernel W G} (hS : S.Input R) (hP : P.Lsc)
     : len (T.diag S P) = T.ρ * W.cap S.obj (S.ker P) T.width :=
-  R.price_spec.len_diag hT hS hP
+  C08.pair hT hS hP
 
 end Kernel.Input
 

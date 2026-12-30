@@ -151,11 +151,6 @@ variable {A B C D : Reg s}
 
 namespace Gate
 
-lemma rate_eq (g : Gate A B) : A.rate = B.rate := by
-  unfold Reg.rate
-  congr 1
-  exact funext fun i => by unfold Scale.cost; rw [Nat.card_congr (g i)]
-
 /-- Identity wiring. -/
 def refl (A : Reg s) : Gate A A := fun _ => Equiv.refl _
 
@@ -179,18 +174,14 @@ def assoc (A B C : Reg s) : Gate ((A ×ₑ B) ×ₑ C) (A ×ₑ B ×ₑ C) := fu
 def runit (A : Reg s) : Gate (A ×ₑ Reg.unit s) A := fun _ => Equiv.prodPUnit _
 
 /-- Swap the middle two of four factors (on individual types). -/
-@[simps]
-def shuffle {a b c d : Type} : ((a × b) × c × d) ≃ ((a × c) × b × d) where
-  toFun x := ((x.1.1, x.2.1), x.1.2, x.2.2)
-  invFun x := ((x.1.1, x.2.1), x.1.2, x.2.2)
+@[simps!]
+def shuffle {a b c d : Type} : ((a × b) × c × d) ≃ ((a × c) × b × d) :=
+  Equiv.prodProdProdComm a b c d
 
 /-- Controlled gate on individual types, preserving its control input. -/
-@[simps]
-def ctrlProd {a b c : Type} (f : a → (b ≃ c)) : a × b ≃ a × c where
-  toFun x := (x.1, f x.1 x.2)
-  invFun x := (x.1, (f x.1).symm x.2)
-  left_inv := by intro; simp
-  right_inv := by intro; simp
+@[simps!]
+def ctrlProd {a b c : Type} (f : a → (b ≃ c)) : a × b ≃ a × c :=
+  Equiv.prodCongrRight f
 
 /-- Middle-four interchange of registers. -/
 def inter (A B C D : Reg s) : Gate ((A ×ₑ B) ×ₑ C ×ₑ D) ((A ×ₑ C) ×ₑ B ×ₑ D) := fun _ => shuffle
@@ -203,20 +194,13 @@ def shear (f : Value A B) : Gate (A ×ₑ B) (A ×ₑ B) := ctrl fun i a => Equi
 /-- Read the output (forget invertibility). -/
 def val (g : Gate A B) : Value A B := fun i => g i
 
-@[simp] lemma refl_eval (A : Reg s) (i : s.idx) :
-    refl A i = Equiv.refl _ := rfl
-@[simp] lemma symm_eval (g : Gate A B) (i : s.idx) :
-    g.symm i = (g i).symm := rfl
-@[simp] lemma trans_eval (g : Gate A B) (h : Gate B C) (i : s.idx) :
-    g.trans h i = (g i).trans (h i) := rfl
-@[simp] lemma prod_eval (g : Gate A B) (h : Gate C D) (i : s.idx) :
-    g.prod h i = Equiv.prodCongr (g i) (h i) := rfl
-@[simp] lemma swap_eval (A B : Reg s) (i : s.idx) :
-    swap A B i = Equiv.prodComm _ _ := rfl
-@[simp] lemma assoc_eval (A B C : Reg s) (i : s.idx) :
-    assoc A B C i = Equiv.prodAssoc _ _ _ := rfl
-@[simp] lemma ctrl_eval (f : ∀ i, A i → (B i ≃ C i)) (i : s.idx) :
-    ctrl f i = ctrlProd (f i) := rfl
+@[simp] alias refl_eval := refl.eq_1
+@[simp] alias symm_eval := symm.eq_1
+@[simp] alias trans_eval := trans.eq_1
+@[simp] alias prod_eval := prod.eq_1
+@[simp] alias swap_eval := swap.eq_1
+@[simp] alias assoc_eval := assoc.eq_1
+@[simp] alias ctrl_eval := ctrl.eq_1
 @[simp] lemma shear_eval (f : Value A B) (i : s.idx) :
     shear f i = ctrlProd (fun a => Equiv.addRight (f i a)) := rfl
 
@@ -238,18 +222,10 @@ def RIso.gate (f : RIso A B) : Gate A B := fun i => (f i).toEquiv
 /-- Additive isomorphism as homomorphism. -/
 def RIso.hom (f : RIso A B) : RHom A B := fun i => (f i).toAddMonoidHom
 
-@[simp] lemma Value.id_apply (A : Reg s) (i : s.idx) (a : A i) : Value.id A i a = a := rfl
-
-@[simp] lemma Gate.val_apply (g : Gate A B) (i : s.idx) :
-    g.val i = (g i : A i → B i) := rfl
-
-@[simp] lemma RHom.val_apply (f : RHom A B) (i : s.idx) :
-    f.val i = (f i : A i → B i) := rfl
-
-@[simp] lemma RIso.gate_apply (f : RIso A B) (i : s.idx) :
-    f.gate i = (f i).toEquiv := rfl
-
-@[simp] lemma RIso.hom_apply (f : RIso A B) (i : s.idx) :
-    f.hom i = (f i).toAddMonoidHom := rfl
+@[simp] alias Value.id_apply := Value.id.eq_1
+@[simp] alias Gate.val_apply := Gate.val.eq_1
+@[simp] alias RHom.val_apply := RHom.val.eq_1
+@[simp] alias RIso.gate_apply := RIso.gate.eq_1
+@[simp] alias RIso.hom_apply := RIso.hom.eq_1
 
 end OAI.NumberTheory.HeckeWeil.Ent

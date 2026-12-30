@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Generation
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 import OAI.NumberTheory.HeckeWeil.AR.Ind
 import OAI.NumberTheory.HeckeWeil.AR.Height
 
@@ -93,62 +94,68 @@ lemma specialize_le (m : Monotone R) (s : IsSpec (specialize R))
 
 /-! ## Generation as a closed additive cone -/
 
-/-- Take a positive bounded flag `f`. A closed set `G` containing 0,
-closed under cone addition, and containing dilated positive-level
-indicators of `f`, contains `f`.
+/-- Split the flag capped at b into its part below a and the remaining layer,
+translated up by a. -/
+private lemma split_layer (f : X) {a b : ℝ} (hab : a ≤ b) :
+    shift (f ⊓ anchor b) a =
+      cadd (f ⊓ anchor a) ((f ⊓ anchor b) ⊔ anchor a) := by
+  rw [← cadd_anchor, ← cadd_sort, inf_assoc, inf_eq_right.mpr (anchor_mono hab)]
 
-Use a length potential—largest length attainable in `G` below both the
-flag and a scalar bound. Adding one layer shows increment lower bounds.
--/
+/-- On a step of width at most δ, the indicator at the right endpoint
+covers the layer of the flag shifted down by δ. -/
+private lemma cover_layer (f : X) {a b δ : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (step : b - a ≤ δ) :
+    (shift f (-δ) ⊓ anchor b) ⊔ anchor a ≤ shift (dil (b - a) (ind (cut f b))) a := by
+  rw [← dil_ind_sup _ ha hab]
+  refine sup_le (le_iff_cut.mpr fun t => ?_) le_sup_right
+  rcases le_or_gt t a with ht | ht
+  · exact le_top.trans (anchor_le_iff.mp ((anchor_mono ht).trans le_sup_right)).ge
+  refine le_trans ?_ (cut_mono le_sup_left t)
+  rw [cut_dil_ind, ite_eq_right (ha.trans_lt ht).not_ge]
+  split
+  · -- Above a, the shifted cut at t comes from level t + δ ≥ b.
+    refine (cut_mono inf_le_left t).trans ?_
+    rw [cut_shift]
+    exact antitone_cut f (by linarith)
+  · exact (le_anchor_iff.mp inf_le_right t (not_le.mp ‹¬ t ≤ b›)).le
+
+/-- Suppose `f` lies between the anchors at 0 and T. A closed set containing
+zero and closed under cone addition contains `f` if it contains all nonnegative
+dilations of the cut indicators for `0 < b ≤ T`. -/
 lemma cone_generation (G : Set X) (hG : IsClosed G)
     (zero : (0:X) ∈ G)
     (add : ∀ x ∈ G, ∀ y ∈ G, cadd x y ∈ G)
     (hT : 0 ≤ T) (hf : InCap 0 T f)
     (h : ∀ b, 0 < b → b ≤ T → ∀ t : ℝ, 0 ≤ t → dil t (ind (cut f b)) ∈ G) :
     f ∈ G := by
-  let S (a : ℝ) := len '' {x : X | x ∈ G ∧ x ≤ f ∧ InCap 0 a x}
-  have mem (a : ℝ) (ha : 0 ≤ a) : len (0 : X) ∈ S a :=
-    ⟨0, ⟨zero, by simpa using hf.1, by simp, anchor_nonneg ha⟩, rfl⟩
-  have bd (a) : BddAbove (S a) :=
-    ⟨len f, by rintro _ ⟨x, ⟨-, hx, -⟩, rfl⟩; exact len_mono hx⟩
-  have hh : len f ≤ sSup (S T) - sSup (S 0) := by
-    rw [len_capped hT hf]
-    refine right_bound _ (fun t => sSup (S t)) (fun _ _ le => len_mono (antitone_cut f le)) hT ?_
-    intro a b ha ab hb
-    rcases ab.eq_or_lt with rfl | hab
-    · simp
-    have hba : 0 < b - a := sub_pos.mpr hab
-    let z := dil (b - a) (ind (cut f b))
-    have zlen : len z = (b - a) * len (cut f b) := by rw [len_dil hba.le, ind_len]
-    have zcap : InCap 0 (b-a) z := by
-      simpa [z] using (inCap_ind (cut f b)).dil hba.le
-    have zle : z ≤ shift (f ⊔ anchor a) (-a) := by
-      have hz : 0 ≤ shift (f ⊔ anchor a) (-a) := by
-        rw [le_shift_iff, neg_neg, shift_origin]; exact le_sup_right
-      rw [dil_ind_le hba hz, cut_shift, show b-a - -a = b by ring]
-      exact cut_mono le_sup_left b
-    rw [← zlen, le_sub_comm]
-    apply csSup_le (Set.nonempty_of_mem (mem a ha))
-    rintro _ ⟨x, ⟨xG, xf, xc⟩, rfl⟩
-    rw [le_sub_iff_add_le, ← len_cadd]
-    apply le_csSup (bd b)
-    refine ⟨_, ⟨add x xG z (h b (ha.trans_lt hab) hb _ hba.le), ?_, ?_, ?_⟩, rfl⟩
-    · exact (cadd_mono (le_inf xf xc.2) zle).trans_eq (by
-        rw [cadd_shift_right, cadd_sort, cadd_anchor, shift_shift_neg])
-    · simpa using cadd_mono xc.1 zcap.1
-    · simpa [cadd_anchor, shift_anchor] using cadd_mono xc.2 zcap.2
-  have h0 : 0 ≤ sSup (S 0) := by simpa using le_csSup (bd 0) (mem 0 le_rfl)
-  replace hh := hh.trans (sub_le_self _ h0)
   apply hG.closure_subset
-  rw [Metric.mem_closure_iff]
-  intro ε hε
-  obtain ⟨_, ⟨x, ⟨xG, xf, xc⟩, rfl⟩, hx⟩ :=
-    exists_lt_of_lt_csSup (Set.nonempty_of_mem (mem T hT))
-      ((sub_lt_self (len f) (show 0 < ε^2 / (T+1) by positivity)).trans_le hh)
-  rw [sub_lt_comm, lt_div_iff₀' (by positivity)] at hx
-  refine ⟨x, xG, lt_of_pow_lt_pow_left₀ 2 hε.le ((dist_sq_cap hf xc).trans_lt ?_)⟩
-  rw [d1_of_ge xf]
-  linarith [len_mono xf]
+  refine Metric.mem_closure_iff.mpr fun ε hε => ?_
+  obtain ⟨δ, hδ, small⟩ := exists_pos_mul_lt hε (Real.sqrt (rate X))
+  -- At each endpoint, the sum of the layers stays between the two capped flags.
+  let P (a : ℝ) := ∃ x ∈ G, shift f (-δ) ⊓ anchor a ≤ x ∧ x ≤ f ⊓ anchor a
+  suffices P T by
+    obtain ⟨x, hx, lo, hi⟩ := this
+    rw [inf_eq_left.mpr ((shift_le f (neg_nonpos.mpr hδ.le)).trans hf.2)] at lo
+    refine ⟨x, hx, ?_⟩
+    rw [dist_comm]
+    apply (dist_mono_right lo (hi.trans inf_le_left)).trans_lt
+    rwa [dist_to_shift, abs_neg, abs_of_pos hδ]
+  have base : 0 ≤ f := by simpa using hf.1
+  refine Subdivision.advance (P := P) hδ hT ?_ ?_
+  · refine ⟨0, zero, ?_, ?_⟩
+    · rw [anchor_zero]
+      exact inf_le_right
+    · rw [anchor_zero]
+      exact le_inf base le_rfl
+  rintro a b ha hab hb step ⟨x, hx, lo, hi⟩
+  have hb0 := ha.trans_lt hab
+  refine ⟨_, add x hx _ (h b hb0 hb _ (sub_nonneg.mpr hab.le)), ?_, ?_⟩
+  · rw [← shift_le_shift_iff (s := a), split_layer _ hab.le, ← cadd_shift_right]
+    exact cadd_mono lo (cover_layer f ha hab.le step)
+  · rw [← shift_le_shift_iff (s := a), split_layer f hab.le, ← cadd_shift_right,
+      ← dil_ind_sup _ ha hab.le]
+    apply cadd_mono hi
+    refine sup_le_sup (le_inf ((dil_ind_le hb0 base).mpr le_rfl) ?_) le_rfl
+    simpa using ((inCap_ind (cut f b)).dil hb0.le).2
 
 /-- Per-length upper bound on costs of positive levels extends to flag. -/
 lemma cone_cost_le {g : X → WithTop ℝ} (hg : ConeCost g)
@@ -158,7 +165,7 @@ lemma cone_cost_le {g : X → WithTop ℝ} (hg : ConeCost g)
     g f ≤ ↑(len f * B : ℝ) := by
   apply cone_generation {x | g x ≤ ↑(len x * B : ℝ)} _ _ _ hT hf
   · intro b hb hbT t ht
-    simp only [Set.mem_ofPred_eq, hg.homog ht, len_dil ht, ind_len]
+    simp only [Set.mem_ofPred_eq, hg.homog ht, len_dil ht, len_ind]
     rw [mul_assoc, WithTop.coe_mul]
     exact WT.mul_le ht (h b hb hbT)
   · exact hg.lsc.isClosed_epigraph.preimage

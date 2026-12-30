@@ -2,6 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
+import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalSub
+import OAI.NumberTheory.BSD.RADCOM.Cat.StrictZero
 
 /-!
 # Roofs
@@ -43,11 +45,6 @@ theorem compare (hf : f :ₒ A ⟶ B) (i : f.Iso) (e : W.η.arr f = (W.η.ob A).
   obtain ⟨rfl,rfl⟩ := hf
   exact Strict.compare i e sq
 
-theorem compare_ob (hf : f :ₒ A ⟶ B) (i : f.Iso) (e : W.η.arr f = (W.η.ob A).id)
-    (sq : ¬ W.Bundle A → f ⊚ W.roof A = W.roof B) :
-    A = B := by
-  rw [← hf.tgt, W.compare hf i e sq, Ob.tgt_id]
-
 theorem roof_mul (h : ¬ W.Bundle (A * B)) :
     W.roof (A * B) = W.roof A * W.roof B := Strict.roof_mul h
 
@@ -62,32 +59,45 @@ theorem roof_sub (u : U ≤ A.full) (h : ¬ W.Bundle (A.sub U)) :
     A.incl U ⊚ W.roof (A.sub U) = W.roof A ⊚ (W.roof A).src.incl ((W.roof A).comap U) :=
   Strict.roof_sub u h
 
+/-- Two epimorphisms from the same source agree if their kernels and generic
+maps agree and each presents its target via the source roof whenever that
+target is not a bundle. -/
+theorem epi_eq_of_ker {D : W.C.Ob} (hf : f :ₒ D ⟶ A) (hg : g :ₒ D ⟶ B)
+    (ef : f.Epi) (eg : g.Epi) (k : f.ker = g.ker) (e : W.η.arr f = W.η.arr g)
+    (rf : ¬ W.Bundle A → W.roof A = f ⊚ W.roof D)
+    (rg : ¬ W.Bundle B → W.roof B = g ⊚ W.roof D) :
+    f = g := by
+  have s := hg.src.trans hf.src.symm
+  have iso := Arr.iso_outOf eg ef s k.symm
+  have sq := Arr.outOf_comp ef s k.le
+  have on : g.outOf f :ₒ A ⟶ B := by wt
+  have generic : W.η.arr (g.outOf f) = (W.η.ob A).id := by
+    apply (W.η.epi_arrT ef).cancel (by wt) (by wt)
+    rwₒ [← W.η.arr_compT, sq, Arr.id_comp, e]
+  have roofs (n : ¬ W.Bundle A) : g.outOf f ⊚ W.roof A = W.roof B := by
+    rw [rf n, ← Arr.comp_assoc, sq, rg ((W.bundle_iso on iso).not.mp n)]
+  rwa [W.compare on iso generic roofs, Arr.id_comp hf.tgt] at sq
+
+private theorem roof_comp_src (s : (W.roof A).src = B) :
+    W.roof A = W.roof A ⊚ W.roof B := by
+  subst B
+  rw [W.roof_id (W.roof_src A), Arr.comp_id rfl]
+
 theorem roof_detect (s : (W.roof A).src = (W.roof B).src)
     (k : (W.roof A).ker = (W.roof B).ker)
     (e : W.η.arr (W.roof A) = W.η.arr (W.roof B)) : A = B := by
-  have i := Arr.iso_outOf (W.roof_epi _) (W.roof_epi _) s.symm k.symm
-  have sq := Arr.outOf_comp (W.roof_epi _) s.symm k.le
-  apply W.compare_ob (by wt) i _ (fun _ => sq)
-  apply (W.η.epi_arrT (W.roof_epi A)).cancel (by wt) (by wt)
-  rwₒ [← W.η.arr_compT, sq, Arr.id_comp, e]
+  have eq := W.epi_eq_of_ker (W.roof_on A) ⟨s.symm, W.roof_tgt B⟩
+    (W.roof_epi A) (W.roof_epi B) k e
+    (fun _ => W.roof_comp_src rfl) (fun _ => W.roof_comp_src s.symm)
+  simpa using congrArg Arr.tgt eq
 
 theorem proj_eq_roof (e : W.η.arr ((W.roof A).src.proj (W.roof A).ker) =
     W.η.arr (W.roof A)) :
     (W.roof A).src.proj (W.roof A).ker = W.roof A := by
-  have eq := Ob.ker_proj (W.roof A).ker_le_full
-  have iso := Arr.iso_outOf (Ob.epi_proj _ _) (W.roof_epi A) (by wt) eq
-  have sq := Arr.outOf_comp (W.roof_epi A) (by wt) eq.ge
-  let B := (W.roof A).src.quot (W.roof A).ker
-  have on : ((W.roof A).src.proj (W.roof A).ker).outOf (W.roof A) :ₒ A ⟶ B := by
-    unfold B; wt
-  rw [W.compare on iso, Arr.id_comp (by wt)] at sq
-  · exact sq.symm
-  · apply (W.η.epi_arrT (W.roof_epi A)).cancel (by wt) (by wt)
-    rwₒ [← W.η.arr_compT, sq, Arr.id_comp, e]
-  · intro n
-    have nb := (W.bundle_iso on iso).not.mp n
-    rwₒ [sq, show B = (W.roof A).src.quot (W.roof A).ker from rfl,
-      W.roof_quot (W.roof A).ker_le_full nb, W.roof_id (W.roof_src A), Arr.comp_id]
+  have u := (W.roof A).ker_le_full
+  exact W.epi_eq_of_ker (Ob.proj_on ..) (W.roof_on A) (Ob.epi_proj ..)
+    (W.roof_epi A) (Ob.ker_proj u) e (W.roof_quot u)
+    (fun _ => W.roof_comp_src rfl)
 
 namespace Tor
 variable {W}
@@ -100,14 +110,16 @@ theorem eta_arr_zero (h : W.Tor A) (t : f.tgt = A) :
   have := (W.η.arr f).im_le_full
   rwa [W.η.tgt_arr, t, h.eta, Ob.full_zero, le_bot_iff] at this
 
+omit [W.Strict] in
+theorem eta_proj_ker (h : W.Tor A) (t : f.tgt = A) :
+    W.η.arr f = (W.η.ob f.src).proj (W.η.cut f.ker) := by
+  rw [W.η.cut_kerT, h.eta_arr_zero t, Ob.ker_zero, Ob.proj_full]
+
 theorem proj_roof (h : W.Tor A) :
     (W.roof A).src.proj (W.roof A).ker = W.roof A := by
-  have i := Arr.iso_outOf (Ob.epi_proj _ _) (W.roof_epi A)
-    (by wt) (Ob.ker_proj (W.roof A).ker_le_full)
-  have b : W.Tor ((W.roof A).src.quot (W.roof A).ker) :=
-    h.of_epi (by wt) i.epi
   apply W.proj_eq_roof
-  rw [b.eta_arr_zero (Ob.tgt_proj ..), h.eta_arr_zero (W.roof_tgt A), Ob.src_proj]
+  rw [W.η.arr_projT (W.roof A).ker_le_full]
+  exact (h.eta_proj_ker (W.roof_tgt A)).symm
 
 theorem quot_roof (h : W.Tor A) :
     (W.roof A).src.quot (W.roof A).ker = A := by

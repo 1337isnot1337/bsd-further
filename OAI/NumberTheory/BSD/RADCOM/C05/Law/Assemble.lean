@@ -134,7 +134,8 @@ public theorem assemble
     (small : Tendsto τ l (𝓝 0)) (seed : ∀ i, (O i).Seeded C K γ (n i) (τ i))
     : ∃ (β : ℝ) (M : ℕ → ℝ),
       0 < β ∧ (∀ j, 1 ≤ M j) ∧ ∀ d, 2 ≤ d →
-        ∃ (P : Album O d) (H : Labels d P.E), P.Success l β M H := by
+        ∃ (v : Ultrafilter ℕ) (f : ℕ → ℕ), (v : Filter ℕ) ≤ atTop ∧
+          ∃ (P : Album (fun i => O (f i)) d) (H : Labels d P.E), P.Success v β M H := by
   have b (i) := (good i).basic
   choose π slope launch using seed
   choose P S see band recov strong using fun i =>
@@ -163,8 +164,11 @@ public theorem assemble
     one_le_inflate (fun j => 1 + M j + M j),
     fun d hd => ?_
   ⟩
-  obtain ⟨c, w, -, h⟩ := out d hd (fun _ => Set.univ) (fun _ => dense_univ)
-  obtain ⟨a, r⟩ := (promising b band h).recover hl b calls see recov
-  exact ⟨a, r.finish calls⟩
+  obtain ⟨v, f, hv, c, w, -, h⟩ := out d hd (fun _ => Set.univ) (fun _ => dense_univ)
+  have b' i := b (f i)
+  have calls' i := calls (f i)
+  have ready := promising (p := fun i => p (f i)) b' (fun i => band (f i)) h
+  obtain ⟨a, r⟩ := ready.recover hv b' calls' (fun i => see (f i)) (fun i => recov (f i))
+  exact ⟨v, f, hv, a, r.finish calls'⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Law

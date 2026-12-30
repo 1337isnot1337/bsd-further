@@ -25,12 +25,10 @@ universe u
 section
 
 variable {T : Tower} {D : Coh} [T.Laws] [D.Here] [D.Linear KB]
-  [Pen.Laws]
 variable {x y : ℕ} {F G H I : Pen T D.C}
 
 abbrev stepMix (x y : ℕ) := (QMat.unitRow x + QMat.unitRow y).sq
 
-omit [Pen.Laws] in
 theorem stepMixWidth (col : color x = color y) :
     (stepMix x y).Width ({x} ∪ {y}) := by
   have xr : (QMat.unitRow x).Ray (color x) := QMat.Graded.unitRow x
@@ -74,10 +72,9 @@ end
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {W D : Coh} [W.Here] [D.Here] [D.Linear KB]
     {G : QGroup} {T : Tower} [T.Laws]
-    {L : Joint U W D} [Shifted L]
+    {L : Joint U W D}
     {Φ : CoreAction W G} [Φ.Optimal]
     {x : ℕ} {K : ZSeq G ι → Pen T D.C}
-    [Pen.Laws]
 
 public theorem normalized (h : VerticalInput L Φ x K) :
     ∃ K' : ZSeq G ι → Pen T D.C, ∃ A : HMat ℕ → Part L, ∃ c : ι → ℝ,
@@ -143,7 +140,7 @@ public theorem normalized (h : VerticalInput L Φ x K) :
       (f.family.prod p.unary.family hd)
       (f.family.product p.unary.family hd).toJoint).trans (p.mixed z)
 
-omit [Shifted L] in
+omit [FreeUl U] in
 public theorem Anchor.pad {A : HMat ℕ → Part L} (h : Anchor x K A)
     {Q : Part L} {B : ZSeq G ι → D.C.Ob} (b : Placed Q B)
     (n : ∀ z, D.Neutral (B z)) (r : D.r Q.tgt = 1) :

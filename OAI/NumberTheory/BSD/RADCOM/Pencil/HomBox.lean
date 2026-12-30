@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.BoxDom
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Transformations from split grids
@@ -176,7 +177,7 @@ end
 
 section
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem HomBox.extend (ha : F.HomBox G a D E)
     (hd : Widths S D) (he : Widths U E) (hdj : Disjoint S U)

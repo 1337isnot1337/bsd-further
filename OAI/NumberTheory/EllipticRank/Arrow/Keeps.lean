@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Arrow.AtHome
+public import OAI.NumberTheory.EllipticRank.Arrow.Home
 public import OAI.NumberTheory.EllipticRank.Ambient.Souvenirs
 
 @[expose] public section
@@ -12,7 +12,13 @@ open Performance Arrow Square
 open HX Obj
 attribute [local implicit_reducible] Knobs.prod Knobs.pi
 
-variable (z : Playhouse) (v : View) (r : Rack)
+variable (z : Playhouse) (v : View)
+
+/-- The solo rack carries the action obtained by unpadding the hall. -/
+abbrev soloBand : Housing.Action (z.showing v).env (z.showing v).stock (z.box v) :=
+  (z.showing v).recital (z.fuel v).toMill
+
+abbrev boxBeat := (z.soloBand v).atKey
 
 private theorem forward {G : Scale} {kx : HX.Sig G} {C : HX G kx}
     {X Y : C.Obj} [X.Whole] [Y.Whole] {a : X ⟶ₕ X} {b : Y ⟶ₕ Y}

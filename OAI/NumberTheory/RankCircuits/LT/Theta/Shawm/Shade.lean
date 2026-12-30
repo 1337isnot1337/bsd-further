@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Rim
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Seam
+public import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Done
 
 @[expose] public section
 noncomputable section
@@ -31,11 +31,9 @@ lemma swell_one : t.swell v 1 = 1 := div_self (t.strike_ne v one_ne_zero)
 lemma strike_swell (a : v.F) : t.strike v a = t.swell v a * t.strike v 1 :=
   (div_mul_cancel₀ _ (t.strike_ne v one_ne_zero)).symm
 
-variable [CFT.Post]
-
 lemma shade_index : (t.qU v).range.index = if t.Split v then 1 else 2 := by
   obtain ⟨w⟩ := t.over_nonempty v
-  rw [t.qU_range v w,CFT.Post.index,Flight.stretch,t.two]
+  rw [t.qU_range v w,CFT.Local.index,Flight.stretch,t.two]
 
 lemma shade_split (hs : t.Split v) : (t.qU v).range = ⊤ := by
   rw [← Subgroup.index_eq_one,shade_index,ite_eq_left hs]

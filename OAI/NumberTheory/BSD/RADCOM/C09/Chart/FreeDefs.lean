@@ -110,9 +110,6 @@ def free (h : P.FreeOK s t r) : (S.free s).Box (T.free t) (R.free r) where
   ok := h
   eta_box _ _ := rfl
 
-@[simp] lemma free_box (h : P.FreeOK s t r) (A B) :
-    (P.free h).box A B = P.freeBox A B := rfl
-
 end Box
 end Shell
 

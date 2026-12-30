@@ -12,26 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Find
 open Filter Topology Real OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness C04.Join
   MeasureTheory
 
-lemma gap_clip_restr {L : Type*} [RankLat L] (U : L) (f : F L) {a b : ℝ} (h : a ≤ b) :
-    (∫ t in a..b, gap U (cut f t)) = len U * b - len (clip (restr U f) a b) := by
-  have hi : gap (anchor b) (clip (restr U f) a b) = _ :=
-    gap_of_ge (clip_le_anchor _ h)
-  rw [len_anchor, rate_F] at hi
-  change _ = len U * _ - _ at hi
-  rw [← hi, ← integral_gap_cut,
-    ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Set.Ioc a b), intervalIntegral.integral_of_le h]
-  · refine setIntegral_congr_fun measurableSet_Ioc ?_
-    intro t ht
-    dsimp only
-    rw [cut_anchor, ite_eq_left ht.2, cut_clip, ite_eq_right ht.1.not_ge, ite_eq_left ht.2, cut_restr,
-      gap_of_ge le_top, gap_eq]
-    rfl
-  · intro t ht
-    rw [cut_anchor, cut_clip]
-    rcases le_or_gt t a with he | he
-    · rw [ite_eq_left he, ite_eq_left (he.trans h), gap_self]
-    · rw [ite_eq_right (fun hh => ht ⟨he, hh⟩), gap_of_le bot_le]
-
 lemma gap_strike {L : Type*} [RankLat L] (U : L) (f : F L) {u : ℝ} (hu : 0 ≤ u) :
     (∫ t in u..u+1, gap U (cut f t)) =
       len U - gap (clip (restr U f) 0 (u+1)) (anchor u) := by
@@ -79,7 +59,7 @@ lemma match_raw (z : ℝ) (x : (e.trial z).Test) (i : SeekIdx g)
 namespace Ok
 variable {e} (h : e.Ok)
 include h
-variable [AngleAPI.{1,0}] [LogChebot]
+variable [LogChebot]
 
 private lemma vanish (z : ℝ) {f : SeekIdx g → ℝ} (hn : ∀ i, 0 ≤ f i)
     (hb : ∀ᶠ i in seekFilter g, f i ≤ e.weight i / N i.2) :
@@ -92,7 +72,7 @@ private lemma vanish (z : ℝ) {f : SeekIdx g → ℝ} (hn : ∀ i, 0 ≤ f i)
     rw [rank, inv_div, div_right_comm (e.weight i)]
     exact div_le_div_of_nonneg_right hbi hi.le
 
-omit [AngleAPI.{1,0}] [LogChebot] in
+omit [LogChebot] in
 private lemma ord (z a b : ℝ) :
     ∀ᶠ i in seekFilter g, -(i.2:ℝ) ≤ a ∧ b ≤ i.2 ∧
       (e.play i).HitOrders Finset.univ (e.deck i) z := by

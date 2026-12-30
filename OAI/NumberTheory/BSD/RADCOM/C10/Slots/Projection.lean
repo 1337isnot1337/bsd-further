@@ -80,8 +80,6 @@ variable {κ : Type} {U : Ultrafilter κ}
     {ext : Φ.Link → Pack F L} {N : Rig F L ρ}
     {Ω : Samples} {g : Prog s Ω} {t : Telescope g.geo} {C : Type} [Fintype C]
 
-variable [FreeUl U]
-
 /-- Echelon pieces are external. Use a total auxiliary external
 link to pull back along the whole stack. -/
 theorem pieces (lens : Lens ext N)
@@ -129,13 +127,13 @@ theorem exterior :
 
 def cuts (T : g.Tpl C y.src) := fun i => (pnl.pix i).yield z.link T
 
-omit [FreeUl U] [Fintype ι] [D.Here] in
+omit [Fintype ι] [D.Here] in
 theorem cut_eval (p : Pens ι (g.Tpl C y.src)) :
     p.map (b.eval.atWord C y) = (p.map pnl.cuts).map pnl.stack.box := by
   rw [Pens.map_map]
   exact congrArg _ (funext pnl.eval)
 
-omit [FreeUl U] [D.Here] in
+omit [D.Here] in
 theorem avg (f : (C → Ω) → ℝ) :
     (b.quad.pi C).avg f =
       ∑ i, (pnl.pix i).mass (g.wt C) * f (pnl.pix i).sample :=
@@ -158,7 +156,6 @@ theorem price {x : QCol C} {T} {f : (C → Ω) → ℝ}
   rw [pnl.eval, pnl.avg]
   exact (pnl.packed (allH x)).price_box fun i => (pnl.lit i).yield_price z.link (g.wt_pos C) (h _)
 
-omit [FreeUl U] in
 theorem pressure (c : C → Cfg G κ) {p : Pens ι (g.Tpl C y.src)} (hp : p.Nonneg) (w) :
     (b.δ ext c y).P (p.map (b.eval.atWord C y)) w =
       (b.quad.pi C).avg ((g.allStage C y.src).runW (probe U c) p w) := by

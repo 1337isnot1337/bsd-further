@@ -166,9 +166,9 @@ theorem integral_layer_flag
     : ∫ t, (f (cut (c.flag s) t) - if t ≤ 0 then f ⊤ else 0)
       = ∑ i, s i • (f (c.hi i) - f (c.lo i)) := by
   let Δ i := f (c.hi i) - f (c.lo i)
-  let g i (t : ℝ) := (if t ≤ s i then Δ i else 0) - if t ≤ 0 then Δ i else 0
+  let g i (t : ℝ) := Layers.ker (fun _ => 1) (s i) t • Δ i
   have e (t : ℝ) : (∑ i, g i t) = f (cut (c.flag s) t) - if t ≤ 0 then f ⊤ else 0 := by
-    unfold g Δ
+    simp only [g, Layers.ker, sub_smul, ite_smul, one_smul, zero_smul, Δ]
     rw [Finset.sum_sub_distrib, ← Finset.sum_filter,
       c.telesc_prefix f (fun i => hi_le_cut_flag hs) (fun i h => cut_flag_le_lo hs (not_le.mp h)),
       hb, sub_zero]
@@ -176,25 +176,11 @@ theorem integral_layer_flag
     · simp only [h, ite_true, c.telesc', hb, sub_zero]
     · simp [h]
   have h (i) : Integrable (g i) ∧ ∫ t, g i t = s i • Δ i := by
-    rcases le_total 0 (s i) with hi | hi
-    · have eq : g i = (Set.Ioc 0 (s i)).indicator (fun _ => Δ i) := by
-        funext t
-        by_cases k : t ≤ 0
-        · simp [g, k, k.trans hi, k.not_gt]
-        · simp [g, Set.indicator_apply, k, not_le.mp k]
-      rw [eq]
-      refine ⟨(integrable_indicator_iff measurableSet_Ioc).mpr (integrable_const _), ?_⟩
-      rw [integral_indicator_const _ measurableSet_Ioc, Real.volume_real_Ioc]
-      simp [hi]
-    · have eq : g i = (Set.Ioc (s i) 0).indicator (fun _ => - Δ i) := by
-        funext t
-        by_cases k : t ≤ s i
-        · simp [g, k, k.trans hi, k.not_gt]
-        · by_cases j : t ≤ 0 <;> simp [g, k, not_le.mp k, j]
-      rw [eq]
-      refine ⟨(integrable_indicator_iff measurableSet_Ioc).mpr (integrable_const _), ?_⟩
-      rw [integral_indicator_const _ measurableSet_Ioc, Real.volume_real_Ioc]
-      simp [hi]
+    obtain ⟨hi, eq⟩ := Layers.ker_integral (f := fun _ => 1) continuous_const (s i)
+    refine ⟨hi.smul_const _, ?_⟩
+    unfold g
+    rw [integral_smul_const, eq, intervalIntegral.integral_const]
+    simp
   rw [← funext e, integral_finsetSum _ (fun i _ => (h i).1)]
   exact Finset.sum_congr rfl fun i _ => (h i).2
 

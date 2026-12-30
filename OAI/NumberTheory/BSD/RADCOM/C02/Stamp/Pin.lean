@@ -4,7 +4,7 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Score
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Card
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 
 /-!
@@ -35,7 +35,7 @@ variable (P : Price Site C)
 
 lemma ask_eq_bot (g : Gen K Unit) :
     ask P g = ⊥ ↔ g.T = 0 := by
-  rw [ask, P.score_eq_bot (g.sep.map _)]
+  rw [ask, P.sc_eq_bot (g.sep.map _)]
   constructor
   · intro h
     ext ⟨⟩
@@ -49,8 +49,7 @@ lemma ask_congr {g h : Gen K Unit} {X : Type} (x : X → g.X) (y : X → h.X)
     (score : ∀ i, g.s (x i) = h.s (y i))
     (tensor : ∀ i, g.T () (x i) = h.T () (y i)) :
     ask P g = ask P h := by
-  refine P.score_congr (g.sep.map _) (h.sep.map _) (g.hs.map _) (h.hs.map _) x y
-    ?_ left right score tensor
+  refine P.sc_match_sep (g.sep.map _) (h.sep.map _) x y ?_ left right score tensor
   intro p i j
   exact forall_congr' fun a => forall_congr' fun _ => rel a i j
 
@@ -60,18 +59,17 @@ lemma ask_iso {g h : Gen K Unit} {e} (he : g.Iso h e) :
 
 lemma ask_shift (g : Gen K Unit) (c : ℝ) :
     ask P (g.shift c) = ask P g + ↑c :=
-  P.score_shift (g.sep.map _) (g.hs.map _) _ _
+  P.sc_shift ((g.hs.map _).add (.const c)) (g.hs.map _) _ fun _ _ => rfl
 
 lemma ask_prod (g h : Gen K Unit) :
     ask P ((g.prod h).rows (fun _ => ((),()))) = ask P g + ask P h := by
-  have H := P.score_tmul (g.sep.map (cloud 1)) (g.hs.map _) (h.sep.map (cloud 1))
-    (h.hs.map _) (g.T ()) (h.T ())
+  have H := P.sc_prod (g.hs.map (cloud 1)) (h.hs.map (cloud 1)) (g.T ()) (h.T ())
   rw [← View.map_prod] at H
   exact H
 
 lemma ask_translate (na : ¬ C.arch) (g : Gen K Unit) (e : Plane) :
     ask P (g.move (· + e)) = ask P g := by
-  have h := P.score_transl na (g.sep.map (cloud 1)) (g.hs.map _) (g.T ()) (cloud 1 e)
+  have h := P.sc_transl na (g.sep.map (cloud 1)) (g.hs.map _) (g.T ()) (cloud 1 e)
   have eq : (· + cloud 1 e) ∘ cloud 1 = cloud 1 ∘ (· + e) := by
     funext x
     exact congrArg (WithLp.toLp 2) (Prod.ext (add_zero _) (smul_add (1 : ℝ) x e).symm)
@@ -80,10 +78,8 @@ lemma ask_translate (na : ¬ C.arch) (g : Gen K Unit) (e : Plane) :
 
 lemma ask_eq_hubPrice (g : Gen K Unit) (J : ℝ) :
     ask P g = P.hubPrice 1 g J := by
-  refine P.score_congr (g.sep.map _)
-    ((View.separates_atom ..).prod (g.sep.map _)) (g.hs.map _)
-    ((g.hs.map _).comap Prod.snd (fun _ _ _ h => h.2))
-    id (fun x => ((),x)) ?_ (fun i _ => ⟨i,rfl⟩) (fun i _ => ⟨i.2,rfl⟩)
+  refine P.sc_match_sep (g.sep.map _)
+    ((View.separates_atom ..).prod (g.sep.map _)) id (fun x => ((),x)) ?_ (fun i _ => ⟨i,rfl⟩) (fun i _ => ⟨i.2,rfl⟩)
     (fun _ => rfl) (fun _ => rfl)
   intro p i j
   exact ⟨fun h => ⟨fun _ => rfl, h⟩, fun h => h.2⟩

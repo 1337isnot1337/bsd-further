@@ -107,7 +107,7 @@ namespace Hom
   induction x using Obj.El.ind with | view p hp =>
   have := G.small_hFinite I
   simp [codiag]
-  rw [← act_comp, Knobs.Coherent.codiag_single]; simp
+  rw [Pin.act_codiag_single i hp]; simp
 
 end Hom
 end OAI.NumberTheory.RankCircuits.HX

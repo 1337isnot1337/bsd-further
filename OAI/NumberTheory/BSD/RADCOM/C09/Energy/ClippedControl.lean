@@ -262,28 +262,12 @@ def factor (x y : ℝ) := max (step - |x-y|) 0 * Real.exp (-y / 2)
 
 lemma clip_overlap (hG : (-1 : ℍ) ∈ G) (hp : IsClip P 0 a u) (hq : IsClip Q x b u) (s : Z G) :
     overlap P Q s = factor x s.t * ((8*‖u‖)^2 + corr a b u s.g) := by
-  have h (z : Z G) : z.R * P z * Q (z*s) =
-      (both x s.t).indicator (fun _ => Real.exp (-s.t/2)) z.t *
-        ((8 * ‖u‖ + cutAt a u z.g) * (8 * ‖u‖ + cutAt b u (z.g*s.g))) := by
-    have hm : z.t ∈ both x s.t ↔ z.t ∈ Ioo 0 step ∧ (z*s).t ∈ Ioo x (x+step) := by
-      simp only [both,mem_inter_iff,mem_Ioo,Z.t_mul]
-      constructor <;> rintro ⟨h₁,h₂,h₃⟩ <;> exact ⟨h₁,by linarith,by linarith⟩
-    rw [hp, hq, zero_add]
-    by_cases hz : z.t ∈ both x s.t
-    · obtain ⟨h₁,h₂⟩ := hm.mp hz
-      rw [indicator_of_mem hz, indicator_of_mem h₁, indicator_of_mem h₂,
-        Z.R,Z.t_mul,Z.g_mul, show -s.t / 2 = z.t + -z.t / 2 + -(z.t + s.t) / 2 by ring,
-        Real.exp_add,Real.exp_add]
-      unfold cutAt
-      ring
-    rw [indicator_of_notMem hz,zero_mul]
-    rcases not_and_or.mp (mt hm.mpr hz) with h₁|h₂
-    · rw [indicator_of_notMem h₁,mul_zero,zero_mul]
-    · rw [indicator_of_notMem h₂,mul_zero]
-  simp_rw [overlap,h]
-  rw [integral_kappa_mul _ (fun g => (8 * ‖u‖ + cutAt a u g) * (8 * ‖u‖ + cutAt b u (g*s.g))),
-    integral_indicator (show MeasurableSet (both x s.t) from measurableSet_Ioo.inter measurableSet_Ioo), setIntegral_const,
-    smul_eq_mul, both_length, haar_product hG, factor]
+  let f (t : ℝ) (g : G) := 8 * ‖u‖ + cutAt t u g
+  have band {W : Profile G} {y t : ℝ} (hw : IsClip W y t u) (z : Z G) :
+      W z = (Ioo y (y + step)).indicator (fun r => Real.exp (-r/2) * f t z.g / 1) z.t := by
+    simpa only [div_one, f, cutAt] using hw z
+  have h := overlap_strip measurableSet_Ioo (f a) (f b) (band hp) (band hq) s
+  simpa only [zero_add, one_mul, div_one, f, haar_product hG, factor, ← both_length, both] using h
 
 end Angular
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy

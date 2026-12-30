@@ -309,17 +309,9 @@ public def Boundary (m : Nat.Primes → ℝ) : Prop :=
 
 namespace Tauberian
 
-theorem val_primes (n : ℕ) : (primes n).map (Function.Embedding.subtype _) = n.primesLE := by
-  ext p
-  erw [Nat.mem_primesLE, Finset.mem_map]
-  exact ⟨
-    fun ⟨q, hq, e⟩ => e ▸ ⟨mem_primes.mp hq, q.prop⟩,
-    fun ⟨hp, hp'⟩ => ⟨⟨p, hp'⟩, mem_primes.mpr hp, rfl⟩
-  ⟩
-
 theorem cheb_eq (x : ℝ) : Chebyshev.theta x = ∑ p ∈ primes ⌊x⌋₊, log p.val := by
-  erw [Chebyshev.theta_eq_sum_primesLE, ← val_primes, Finset.sum_map]
-  rfl
+  rw [Chebyshev.theta_eq_sum_primesLE, Nat.primesLE_eq_filter_range, primes]
+  exact (Finset.sum_subtype_eq_sum_filter (fun n : ℕ => log n)).symm
 
 theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (mod_cast p.prop.one_lt.le)
 
@@ -379,49 +371,73 @@ theorem error_meas : Measurable (error m) :=
 
 theorem slow (ε : ℝ) (hε : 0 < ε)
     : ∃ δ, 0 < δ ∧ ∀ x y, 0 ≤ x → x ≤ y → y ≤ x + δ → error m x ≤ error m y + ε := by
-  have : ContinuousWithinAt (fun δ => C * log 4 * (exp δ - 1)) (Set.Ioi 0) 0 := by fun_prop
-  obtain ⟨δ, hδ, hh⟩ :=
-    ((eventually_mem_nhdsWithin).and
-      (this.tendsto.eventually (gt_mem_nhds (show C * log 4 * (exp 0 - 1) < ε by simpa)))).exists
-  change C * log 4 * (exp δ - 1) < ε at hh
+  obtain ⟨δ, hδ, hsmall⟩ := exists_pos_mul_lt hε (C * log 4)
   refine ⟨δ, hδ, fun x y hx hxy hyd => ?_⟩
-  have hb : g m x ≤ g m y * exp δ := by
-    rw [g, g, mul_assoc, ← Real.exp_add]
-    exact mul_le_mul (w.theta_mono (Real.exp_le_exp.mpr hxy)) (Real.exp_le_exp.mpr (by linarith))
-      (Real.exp_pos _).le (w.theta_nn _)
+  -- Monotonicity of theta leaves only the loss from exponential decay.
+  have lower : g m x * (1 - δ) ≤ g m y := by
+    calc
+      _ ≤ g m x * exp (-δ) :=
+        mul_le_mul_of_nonneg_left (Real.one_sub_le_exp_neg δ) (w.g_nn x)
+      _ ≤ g m y := by
+        rw [g, g, mul_assoc, ← Real.exp_add]
+        exact mul_le_mul (w.theta_mono (Real.exp_le_exp.mpr hxy))
+          (Real.exp_le_exp.mpr (by linarith)) (Real.exp_pos _).le (w.theta_nn _)
+  have loss := (mul_le_mul_of_nonneg_right (w.g_le x) hδ.le).trans_lt hsmall
   simp [error, hx, hx.trans hxy]
-  have h :=
-    mul_le_mul_of_nonneg_right (w.g_le y) (sub_nonneg.mpr (Real.one_le_exp (show 0 < δ from hδ).le))
   linarith
 
-def ray (s : ℂ) (a : ℝ) : ℝ → ℂ := (Set.Ici a).indicator (fun t => Complex.exp (-s * t))
+omit w in
+/-- Translation preserves both the integral and the integral of the norm.
+Thus summability of the coefficients suffices to integrate the series termwise. -/
+theorem integral_translates {ι : Type} [Countable ι] {a : ι → ℂ} {A : ℂ}
+    (ha : HasSum a A) {k : ℝ → ℂ} (hk : Integrable k) (u : ι → ℝ) :
+    (∫ t, ∑' i, a i * k (t - u i)) = A * ∫ t, k t := by
+  have hi := hasSum_integral_of_summable_integral_norm
+    (fun i => (hk.comp_sub_right (u i)).const_mul (a i))
+    ((ha.summable.norm.mul_right (∫ t, ‖k t‖)).congr fun i => by
+      rw [← integral_sub_right_eq_self (fun t => ‖k t‖) (u i), ← integral_const_mul]
+      simp only [norm_mul])
+  simp_rw [integral_const_mul, integral_sub_right_eq_self] at hi
+  exact hi.unique (ha.mul_right _)
+
+def ray (s : ℂ) : ℝ → ℂ := (Set.Ici 0).indicator (fun t => Complex.exp (-s * t))
 
 omit w in
-theorem ray_int {s : ℂ} (hs : 0 < s.re) (a) : Integrable (ray s a) :=
-  (integrableOn_exp_neg_mul hs a).integrable_indicator measurableSet_Ici
+theorem ray_int {s : ℂ} (hs : 0 < s.re) : Integrable (ray s) :=
+  (integrableOn_exp_neg_mul hs 0).integrable_indicator measurableSet_Ici
 
 omit w in
-theorem integral_ray {s : ℂ} (hs : 0 < s.re) (a) : ∫ t, ray s a t = Complex.exp (-s * a) / s := by
+theorem integral_ray {s : ℂ} (hs : 0 < s.re) : ∫ t, ray s t = 1 / s := by
   rw [ray, integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi,
     integral_exp_mul_complex_Ioi (by simpa), neg_div_neg_eq]
+  simp
 
 omit w in
-theorem integral_norm_ray {s : ℂ} (hs : 0 < s.re) (a : ℝ)
-    : ∫ t, ‖ray s a t‖ = ‖Complex.exp (-s * a)‖ / s.re := by
-  have h : (fun t => ‖ray s a t‖) = (Set.Ici a).indicator (fun t => exp (-s.re * t)) := by
-    funext t
-    by_cases ht : a ≤ t <;> simp [ray, ht, Complex.norm_exp]
-  rw [h, integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi,
-    integral_exp_mul_Ioi (neg_lt_zero.mpr hs), neg_div_neg_eq]
-  simp [Complex.norm_exp]
+/-- Each prime contributes a copy of the same exponential starting at log p. -/
+theorem laplace_g {s A : ℂ} (hs : 0 < (s + 1).re)
+    (ha : HasSum (fun p : Nat.Primes =>
+      (m p * log p.val : ℝ) * Complex.exp (-(s + 1) * log p.val)) A) :
+    (∫ t : ℝ, Complex.exp (-s * t) * g m t) = A / (s + 1) := by
+  rw [← mul_one_div, ← integral_ray hs, ← integral_translates ha (ray_int hs)
+    (fun p => log p.val)]
+  congr with t
+  rw [tsum_eq_sum (s := primes ⌊exp t⌋₊) (fun p hp => by
+    simp [ray, sub_nonneg, mt cutoff.mpr hp])]
+  rw [g, theta, Complex.ofReal_mul, Complex.ofReal_sum, Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  rw [ray, Set.indicator_of_mem (Set.mem_Ici.mpr (sub_nonneg.mpr (cutoff.mp hp))),
+    mul_assoc, ← Complex.exp_add, Complex.ofReal_sub, Complex.ofReal_exp]
+  have e : -(s + 1) * (↑(log p.val) : ℂ) + -(s + 1) * (t - ↑(log p.val) : ℂ) = -s * t + ↑(-t) := by
+    push_cast
+    ring
+  rw [e, Complex.exp_add]
+  ring
 
 theorem error_tendsto (h : Boundary m) : Tendsto (error m) atTop (𝓝 0) := by
   obtain ⟨F, hF, hS⟩ := h
   have hr {s : ℂ} (hs : 0 ≤ s.re) : 1 ≤ (s + 1).re := by simpa
-  have hn {s : ℂ} (hs : 0 ≤ s.re) : s + 1 ≠ 0 := by
-    have := hr hs
-    intro e
-    norm_num [e] at this
+  have hn {s : ℂ} (hs : 0 ≤ s.re) : s + 1 ≠ 0 :=
+    Complex.ne_zero_of_re_pos (zero_lt_one.trans_le (hr hs))
   let L (s : ℂ) := (F (s + 1) - 1) / (s + 1)
   refine
     tendsto_of_slowDecrease (L := L) w.error_meas w.error_bound (fun _ => negative) ?_ ?_ w.slow
@@ -429,37 +445,20 @@ theorem error_tendsto (h : Boundary m) : Tendsto (error m) atTop (𝓝 0) := by
       continuousOn_const).div (continuousOn_id.add continuousOn_const) (fun _ hs => hn hs)
   intro s hs
   have hp : 0 < (s + 1).re := zero_lt_one.trans_le (hr hs.le)
-  have hsum := hS (s + 1) (by simpa)
-  let R (p : Nat.Primes) (t : ℝ) := (m p * log p.val : ℝ) * ray (s + 1) (log p.val) t
-  have hR (p) : Integrable (R p) := (ray_int hp _).const_mul _
-  have hi :=
-    hasSum_integral_of_summable_integral_norm hR
-      ((hsum.summable.norm.div_const (s + 1).re).congr fun p => by
-        simp_rw [R, norm_mul, integral_const_mul, integral_norm_ray hp, mul_div_assoc])
-  have he (t : ℝ) : Complex.exp (-s * t) * error m t + ray s 0 t = ∑' p, R p t := by
-    rw [tsum_eq_sum (s := primes ⌊exp t⌋₊) (fun p hp => by simp [R, ray, mt cutoff.mpr hp])]
-    have h0
-        : Complex.exp (-s * t) * ↑((Set.Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ)) t)
-          = ray s 0 t := by
-      by_cases h : 0 ≤ t <;> simp [ray, h]
-    rw [error, Complex.ofReal_sub, mul_sub, h0, sub_add_cancel, g, theta, Complex.ofReal_mul,
-      Complex.ofReal_sum, Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun p h => ?_
-    unfold R
-    rw [ray, Set.indicator_of_mem (Set.mem_Ici.mpr (cutoff.mp h)),
-      show -(s + 1) * (t : ℂ) = -s * t + ↑(-t) by push_cast; ring, Complex.exp_add,
-      Complex.ofReal_exp]
-    ring
+  -- Adding back the step function restores the pole 1 / s.
+  have step (t : ℝ) : Complex.exp (-s * t) * error m t + ray s t =
+      Complex.exp (-s * t) * g m t := by
+    by_cases ht : 0 ≤ t
+    · simp [error, ray, ht, mul_sub]
+    · simp [error, ray, ht]
   have hint := laplace_integrable w.error_meas w.error_bound (fun _ => negative) hs
-  simp_rw [← he, R, integral_const_mul, integral_ray hp, ← mul_div_assoc] at hi
-  rw [integral_add hint (ray_int hs _), integral_ray hs, Complex.ofReal_zero, mul_zero,
-      Complex.exp_zero]
-    at hi
-  have nz := hn hs.le
-  have sn : s ≠ 0 := by rintro rfl; simp at hs
-  rw [← sub_eq_of_eq_add ((hsum.div_const _).unique hi)]
+  apply add_right_cancel (b := 1 / s)
+  rw [← integral_ray hs, ← integral_add hint (ray_int hs)]
+  simp_rw [step]
+  rw [laplace_g hp (hS (s + 1) (by simpa)), integral_ray hs, add_sub_cancel_right]
   unfold L
-  rw [add_sub_cancel_right]
+  have nz := hn hs.le
+  have sn := Complex.ne_zero_of_re_pos hs
   field_simp
   ring
 

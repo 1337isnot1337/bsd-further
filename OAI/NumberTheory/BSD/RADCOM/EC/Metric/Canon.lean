@@ -17,14 +17,8 @@ variable {X Y : Space KB} [X.Group] [Y.Group] {L M : Line X}
 variable {s : X.Fn} {r : RP}
 
 theorem Canonical.finsum {ι : Type*} {L : ι → Line X} (h : ∀ i, (L i).Canonical)
-    : (∑ᶠ i, L i).Canonical := by
-  classical
-  by_cases h' : (Function.support L).Finite
-  · rw [finsum_eq_sum_of_support_subset (s := h'.toFinset) _
-      (by simpa only [Set.Finite.coe_toFinset] using Set.Subset.rfl)]
-    exact sum (fun i _ => h i)
-  · rw [finsum_of_infinite_support h']
-    exact zero
+    : (∑ᶠ i, L i).Canonical :=
+  finsum_induction Canonical Canonical.zero (fun _ _ => Canonical.add) h
 
 private theorem rigidOrigin (h : L.Rigid 0 s) : s (0 : X (LR.self KB)) = 1 :=
   congrArg (Fn.eval (⟨⟩ : pt KB (LR.self KB))) h.comap_eq

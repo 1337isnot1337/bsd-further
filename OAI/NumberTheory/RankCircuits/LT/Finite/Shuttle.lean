@@ -13,31 +13,34 @@ open Filter Topology
 namespace Threader
 
 variable {R : Type*} [CommRing R] (s : R →+* R)
-private abbrev Mat (R : Type*) := Matrix (Fin 2) (Fin 2) R
+abbrev Mat (R : Type*) := Matrix (Fin 2) (Fin 2) R
 
 variable (locality : ∀ x y : R, IsUnit (x + y) → IsUnit x ∨ IsUnit y)
 
 include locality in
 private theorem polar (A B : Mat R) (t : R) (h : IsUnit (A - t • B).det)
-    : IsUnit A.det ∨ IsUnit B.det ∨ IsUnit (A + B).det := by
+    : IsUnit B.det ∨ ∃ n : ℕ, IsUnit (A + (n:R) • B).det := by
   have e : (A - t • B).det = (1 + t) * A.det + ((t ^ 2 + t) * B.det + (-t) * (A + B).det) := by
     simp [Matrix.det_fin_two]
     ring
   rcases locality _ _ (e ▸ h) with a | a
-  · exact .inl (IsUnit.mul_iff.mp a).2
+  · exact .inr ⟨0, by simpa using (IsUnit.mul_iff.mp a).2⟩
   rcases locality _ _ a with b | b
-  · exact .inr (.inl (IsUnit.mul_iff.mp b).2)
-  · exact .inr (.inr (IsUnit.mul_iff.mp b).2)
+  · exact .inl (IsUnit.mul_iff.mp b).2
+  · exact .inr ⟨1, by simpa using (IsUnit.mul_iff.mp b).2⟩
 
-private def sweep (m : ℕ) (X : ℕ → Mat R) (a : R) := ∑ i ∈ Finset.range m, (s^i) a • X i
+@[expose] def sweep (m : ℕ) (X : ℕ → Mat R) (a : R) := ∑ i ∈ Finset.range m, (s^i) a • X i
 
 variable {d : ℕ}
 variable (sep : ∀ i ∈ Set.Ioo 0 d, ∃ t, IsUnit (t - (s ^ i) t))
 
--- Successively eliminate the last coefficient. Polarization lets us
--- lift a unit-determinant witness after elimination to one before.
-include sep locality in
-private theorem hit (m : ℕ) (hm : 0 < m) (hmd : m ≤ d) (X : ℕ → Mat R) (hx : IsUnit (X 0).det)
+include sep in
+/-- Successively eliminate the last coefficient. Sampling along a line
+lifts a unit determinant from the shorter sweep to the longer one. -/
+theorem unit_sweep
+    (sample : ∀ A B : Mat R, ∀ t : R, IsUnit (A - t • B).det →
+      IsUnit B.det ∨ ∃ n : ℕ, IsUnit (A + (n:R) • B).det)
+    (m : ℕ) (hm : 0 < m) (hmd : m ≤ d) (X : ℕ → Mat R) (hx : IsUnit (X 0).det)
     : ∃ a, IsUnit (sweep s m X a).det := by
   induction m generalizing X with
   | zero => exact (Nat.lt_irrefl _ hm).elim
@@ -64,29 +67,36 @@ private theorem hit (m : ℕ) (hm : 0 < m) (hmd : m ≤ d) (X : ℕ → Mat R) (
       simp only [z, Finset.sum_range_succ]
       simp [Y, r]
     rw [← e] at ha
-    rcases polar locality _ _ _ ha with h | h | h
-    · exact ⟨_, h⟩
-    · exact ⟨_, h⟩
-    · exact ⟨a * t + a, by simpa only [sweep, map_add, add_smul, Finset.sum_add_distrib]⟩
+    rcases sample _ _ _ ha with h | ⟨n,h⟩
+    · exact ⟨a, h⟩
+    · exact ⟨a * t + n * a, by
+        simpa only [sweep, map_add, map_mul, map_natCast, add_smul, mul_smul,
+          Finset.sum_add_distrib, Finset.smul_sum] using h⟩
+
+/-- A cyclic family of matrices intertwining x with y gives a twisted
+intertwiner after averaging against the successive images of any scalar. -/
+theorem intertwine_sweep (cyc : ∀ a, (s ^ d) a = a) (x y : GL2 R) (c : ℕ → GL2 R)
+    (loop : c d = c 0) (step : ∀ j, x * GL2.map s (c j) = c (j + 1) * y) (a : R) :
+    GL2.mat x * s.mapMatrix (sweep s d (fun i => GL2.mat (c i)) a) =
+      sweep s d (fun i => GL2.mat (c i)) a * GL2.mat y := by
+  let T (i : ℕ) := (s ^ i) a • GL2.mat (c i)
+  have shift (i) : GL2.mat x * s.mapMatrix (T i) = T (i + 1) * GL2.mat y := by
+    have e : s.mapMatrix (T i) = (s ^ (i+1)) a • GL2.mat (GL2.map s (c i)) := by
+      rw [pow_succ', GL2.mat_map]
+      ext
+      simp [RingHom.mapMatrix_apply, T]
+    rw [e, mul_smul_comm, ← map_mul, step, map_mul, ← smul_mul_assoc]
+  have wrap : T d = T 0 := by dsimp only [T]; rw [cyc, loop, pow_zero]; rfl
+  have sum : ∑ i ∈ Finset.range d, T (i+1) = ∑ i ∈ Finset.range d, T i := by
+    apply add_right_cancel (b := T 0)
+    rw [← Finset.sum_range_succ', Finset.sum_range_succ, wrap]
+  change GL2.mat x * s.mapMatrix (∑ i ∈ Finset.range d, T i) =
+    (∑ i ∈ Finset.range d, T i) * GL2.mat y
+  rw [map_sum, Finset.mul_sum]
+  simp_rw [shift]
+  rw [← Finset.sum_mul, sum]
 
 private def traceMat (d : ℕ) (x : GL2 R) := sweep s d (fun i => GL2.mat (bfold (GL2.map s) i x))
-
--- Weighted trace solves the Lang equation.
-private theorem solve
-    (cyc : ∀ a, (s ^ d) a = a) (x : GL2 R) (hx : bfold (GL2.map s) d x = 1) (a : R)
-    : GL2.mat x * s.mapMatrix (traceMat s d x a) = traceMat s d x a := by
-  let T (i : ℕ) := (s ^ i) a • GL2.mat (bfold (GL2.map s) i x)
-  have shift (i) : GL2.mat x * s.mapMatrix (T i) = T (i + 1) := by
-    dsimp only [T]
-    rw [pow_succ', bfold_succ', bfold_map_self, map_mul, GL2.mat_map, RingHom.mapMatrix_apply,
-      Matrix.map_smulₛₗ _ s _ (fun _ => map_mul s _ _), mul_smul_comm]
-    rfl
-  have wrap : T d = T 0 := by dsimp only [T]; rw [cyc, hx, bfold_zero, pow_zero]; rfl
-  change GL2.mat x * s.mapMatrix (∑ i ∈ Finset.range d, T i) = ∑ i ∈ Finset.range d, T i
-  rw [map_sum, Finset.mul_sum]
-  simp only [shift]
-  apply add_right_cancel (b := T 0)
-  rw [← Finset.sum_range_succ', Finset.sum_range_succ, wrap]
 
 include locality sep in
 theorem shuttle (dpos : 0 < d) (cyc : ∀ a, (s ^ d) a = a) (bij : Function.Bijective (GL2.map s))
@@ -95,7 +105,7 @@ theorem shuttle (dpos : 0 < d) (cyc : ∀ a, (s ^ d) a = a) (bij : Function.Bije
   let T x := traceMat s d (X x)
   let a x := Classical.epsilon (fun t => IsUnit (T x t).det)
   have det (x) : IsUnit (T x (a x)).det :=
-    Classical.epsilon_spec (hit s locality sep d dpos le_rfl
+    Classical.epsilon_spec (unit_sweep s sep (polar locality) d dpos le_rfl
       (fun i => GL2.mat (bfold (GL2.map s) i (X x)))
       (by simp [bfold_zero]))
   let Y x := GL2.ofGL ((Matrix.isUnit_iff_isUnit_det _).mpr (det x)).unit
@@ -103,7 +113,10 @@ theorem shuttle (dpos : 0 < d) (cyc : ∀ a, (s ^ d) a = a) (bij : Function.Bije
   have sol (x) : X x * GL2.map s (Y x) = Y x := by
     apply GL2.mat_injective
     rw [map_mul, GL2.mat_map, out]
-    exact solve s cyc (X x) (norm x) (a x)
+    have h := intertwine_sweep s cyc (X x) 1 (fun j => bfold (GL2.map s) j (X x))
+      ((norm x).trans (bfold_zero ..).symm)
+      (by intro j; rw [bfold_succ', bfold_map_self, mul_one]) (a x)
+    rwa [map_one, mul_one] at h
 
   refine ⟨Y, ?_, sol⟩
   intro x y w hw

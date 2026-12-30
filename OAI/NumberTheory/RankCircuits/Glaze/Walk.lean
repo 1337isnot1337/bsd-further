@@ -43,8 +43,7 @@ lemma bottled_mul (A B : z.mat) :
 lemma gloss_table {A : z.mat} (h : z.OK A) :
     z.gloss (z.table A) = z.bottled A := by
   zstd z with h
-  obtain ⟨M,e,v⟩ := ruler_back kit _ h
-  rw [kit.table_eq v]; exact e
+  exact ruler_back kit _ h
 
 lemma bottled_track {A : z.mat} (h : z.OK A) :
     ∃ M, z.gloss M = z.bottled A ∧ z.strut M = z.track A :=

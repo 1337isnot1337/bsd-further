@@ -93,17 +93,10 @@ lemma size_projected_le (x : G (A ×ₑ B)) : size (projected x) ≤ size x := b
   simpa [size, projected] using dist_projected x 0
 
 @[simp] lemma len_projected (x : G (A ×ₑ B)) : len (projected x) = len x := by
-  symm
-  apply sub_eq_zero.mp (slope_zero (b :=
-    (size x ^ 2 - size (projected x) ^ 2 - dist x (projected x) ^ 2) / 2) ?_)
+  apply len_eq_of_dist_anchor_le rfl
   intro t
-  have h := split_variance x (anchor t) (anchor t)
-  rw [tensor_anchor, anchor, dist_sq_shift_right, dist_sq_shift_right] at h
-  unfold size; linarith
-
-lemma len_split (x : G (A ×ₑ B)) :
-    len (split x).1 + len (split x).2 = len x := by
-  rw [← len_tensor]; exact len_projected x
+  have h := dist_projected x (anch G A t ⊗ₑ anch G B t)
+  rwa [projected.eq_def (_ ⊗ₑ _), split_tensor, tensor_anchor] at h
 
 /-! ## Split projection with tests -/
 

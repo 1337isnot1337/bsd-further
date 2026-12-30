@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Edge.Moment
-public import OAI.NumberTheory.ShaFiniteness.Flags.Calculus
+public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 
 /-!
 # Exponential moment bounds on flag displacements via call prices
@@ -18,28 +18,27 @@ open OAI.NumberTheory.HeckeWeil.AR MeasureTheory ProbabilityTheory Real
 private lemma kernel (x d : ℝ) {r : ℝ} (hr : 0 < r) :
     Integrable (fun s => exp s * max (x - (r*s+d)) 0) ∧
     ∫ s, exp s * max (x - (r*s+d)) 0 = (r * exp (-d/r)) * exp (r⁻¹*x) := by
-  let f := (Set.Ioi (0:ℝ)).indicator (fun t => exp (-t) * t)
-  have hf : Integrable f := by
-    apply (integrable_indicator_iff measurableSet_Ioi).mpr
-    simpa using GammaIntegral_convergent (by norm_num : (0:ℝ)<1+1)
+  -- The change of variables t = u - s leaves the gamma density t * exp (-t) on t > 0.
+  let u := -d / r + r⁻¹ * x
+  let f := (Set.Ioi (0 : ℝ)).indicator (fun t => exp (-t) * t)
   have h1 : ∫ t, f t = 1 := by
     rw [integral_indicator measurableSet_Ioi]
     have h := Gamma_nat_eq_factorial 1
     rw [Gamma_eq_integral (by norm_num)] at h
     simpa using h
-  let u := -d/r+r⁻¹*x
-  have e (s) : exp s * max (x - (r*s+d)) 0 = (r * exp u) * f (u-s) := by
-    rw [show x - (r*s+d) = r*(u-s) by unfold u; field_simp; ring]
-    unfold f
-    rcases lt_or_ge 0 (u-s) with hs | hs
-    · rw [max_eq_left (mul_nonneg hr.le hs.le), Set.indicator_of_mem (Set.mem_Ioi.mpr hs),
-        ← show exp u * exp (-(u-s)) = exp s by rw [← exp_add]; ring_nf]
+  have e (t : ℝ) : exp (u - t) * max (x - (r * (u - t) + d)) 0 = (r * exp u) * f t := by
+    have payoff : x - (r * (u - t) + d) = r * t := by
+      unfold u
+      field_simp
       ring
-    · rw [max_eq_right (mul_nonpos_of_nonneg_of_nonpos hr.le hs),
-        Set.indicator_of_notMem (Set.notMem_Ioi.mpr hs), mul_zero, mul_zero]
-  simp only [e]
-  refine ⟨(hf.comp_sub_left u).const_mul _, ?_⟩
-  rw [integral_const_mul, integral_sub_left_eq_self, h1, mul_one, mul_assoc, ← exp_add]
+    have density : f t = exp (-t) * max t 0 := by
+      simp only [f, Set.indicator, Set.mem_Ioi, max_def, mul_ite, mul_zero, ← not_le, ite_not]
+    rw [payoff, density, mul_comm r (exp u), mul_mul_mul_comm, ← exp_add, ← sub_eq_add_neg,
+      mul_max_of_nonneg _ _ hr.le, mul_zero]
+  rw [← integrable_comp_sub_left _ u, ← integral_sub_left_eq_self _ volume u]
+  simp_rw [e]
+  refine ⟨(integrable_of_integral_eq_one h1).const_mul _, ?_⟩
+  rw [integral_const_mul, h1, mul_one, mul_assoc, ← exp_add]
 
 /--
 Exponential moment bound. The exponent on the displacement is `r⁻¹` and
@@ -64,8 +63,6 @@ namespace Bnd
 
 lemma weaken (h : Bnd x y r d) {a} (ha : d ≤ a) : Bnd x y r a :=
   ⟨h.pos, h.moment.weaken (div_le_div_of_nonneg_right ha h.pos.le)⟩
-
-variable [LawTheory X]
 
 lemma tent_iff (hr : 0 < r) (a) :
     Bnd x y r d ↔ Bill volume (tent x y r a) (r * exp ((d-a)/r)) := by
@@ -99,7 +96,6 @@ lemma mono_left (h : Bnd x y r d) (hle : x ≤ z) : Bnd z y r d := by
   rw [tent, tent, call_left, call_left]
   exact mul_le_mul_of_nonneg_left (gap_anti_right _ hle) (exp_pos _).le
 
-omit [LawTheory X] in
 private lemma union_call {ι : Type*} (x : X) (y : ι → X) {s : Finset ι} (hs : s.Nonempty)
     (t : ℝ) : call x (s.sup' hs y) t ≤ ∑ i ∈ s, call x (y i) t := by
   induction hs using Finset.Nonempty.cons_induction with
@@ -107,9 +103,7 @@ private lemma union_call {ι : Type*} (x : X) (y : ι → X) {s : Finset ι} (hs
   | cons a s ha hs ih =>
     rw [Finset.sup'_cons hs, Finset.sum_cons]
     refine le_trans ?_ (add_le_add le_rfl ih)
-    have h := call_sort x x (y a) (s.sup' hs y) t
-    rw [inf_idem, sup_idem] at h
-    exact (le_add_of_nonneg_left (call_nonneg ..)).trans h
+    simpa only [call, sup_idem] using gap_sup_le (y a) (s.sup' hs y) (shift x t) (shift x t)
 
 /-- Exponential union bound for joins; no classicality of the family needed. -/
 lemma union {ι : Type*} [Fintype ι] [Nonempty ι] {y : ι → X} (h : ∀ i, Bnd x (y i) r d) :
@@ -124,14 +118,11 @@ lemma union {ι : Type*} [Fintype ι] [Nonempty ι] {y : ι → X} (h : ∀ i, B
   exact mul_le_mul_of_nonneg_left (union_call ..) (exp_pos _).le
 
 lemma of_le (hn : rate X = 1) (hr : 0 < r) (h : y ≤ shift x d) : Bnd x y r d := by
-  have ae : ∀ᵐ t ∂displ x y, exp (r⁻¹*t) ≤ exp (d/r) := by
-    rw [div_eq_inv_mul]
-    exact (displ_le h).mono fun _ ht => exp_le_exp.mpr
-      (mul_le_mul_of_nonneg_left ht (by positivity))
-  refine ⟨hr, ⟨(integrable_const (exp (d/r))).mono' (by fun_prop) (by simpa using ae), ?_⟩⟩
-  refine (integral_mono_of_nonneg (.of_forall fun _ => (exp_pos _).le)
-    (integrable_const _) ae).trans_eq ?_
-  rw [integral_const, displ_mass, hn, one_smul]
+  have hd : id ≤ᵐ[displ x y] fun _ => d := displ_le h
+  have ht := (inv_pos.mpr hr).le
+  refine ⟨hr, integrable_exp_mul_of_le r⁻¹ d ht aemeasurable_id hd, ?_⟩
+  refine (mgf_mono_of_nonneg hd ht (integrable_const _)).trans_eq ?_
+  rw [mgf_const', displ_mass, hn, one_mul, div_eq_inv_mul]
 
 lemma self (hn : rate X = 1) (hr : 0 < r) (x : X) : Bnd x x r 0 :=
   of_le hn hr (by rw [shift_zero])

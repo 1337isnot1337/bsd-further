@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
+import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -57,7 +58,7 @@ end
 
 set_option linter.unusedSectionVars false
 
-variable [W.Core] [W.Scaled] [W.StarEst]
+variable [W.Core] [W.Scaled]
 variable {T : Kernel W G} {R : Rotor W G} [R.Law] [R.HasTapes] (ht : T.Normal R)
 variable {L : W.G.Cut} {P Q : ι → Profile G}
 
@@ -113,7 +114,7 @@ private lemma cap_diag_raw (P : ι → Profile G) (hl : W.Reg T.obj L)
   have b := (hl.mul h.mask).bundle
   rw [abs_sub_le_iff]
   constructor
-  · have ub := Coh.StarEst.left hl h.mask.toHost 0 0
+  · have ub := hl.cap_mul_le_left h.mask.toHost 0 0
     rw [add_zero, ht.neutral.cap_zero, mul_zero, zero_add] at ub
     have k := b.antitone_sub_cap (N.diag T L P) ht'
     simp only [zero_mul, sub_zero] at k

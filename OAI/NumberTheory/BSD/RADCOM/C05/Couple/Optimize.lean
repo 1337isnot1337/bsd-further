@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
-import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Detection
+import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Pass
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Binary
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Condition
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Shear
@@ -45,6 +45,54 @@ open Couple Grid
 
 variable {k : Kinds} {L R : Slot k} {T : Tower} [T.Laws] {C : Sheet} [Ambient C]
 variable {p : Finset ℕ} {Y : PadGrid T C}
+
+open Filter Topology
+
+/-- A balanced score bounded below forces a uniform volume gap.
+Normalize the counterexamples before taking their common ultralimit.
+The same finite tests transfer both the volume lower bounds and the score. -/
+theorem detect {s : Shape k} {S : ScoreTest} (v : S.Balanced s)
+    {ε : ℝ} (he : 0 < ε)
+    : ∃ δ > (0 : ℝ), ∀ ⦃W : Grid T C⦄ ⦃m⦄,
+      W.IsGrid s false m → 0 < m → ε ≤ S.eval W m → W.ratio s m ∅ s.I ≤ 1 - δ := by
+  by_contra! h
+  obtain ⟨u, -, pos, lim⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
+  choose W m w hm high full using fun i => h _ (pos i)
+  choose X rk using fun i => Ambient.scales (C := C) (m i)⁻¹ (inv_nonneg.mpr (hm i).le)
+  let V i := (W i).tensorRight (X i)
+  have g (i) : (V i).IsGrid s false 1 := by
+    simpa only [rk, mul_inv_cancel₀ (hm i).ne'] using (w i).tensorRight (X i)
+  let U : Ultrafilter ℕ := Ultrafilter.of atTop
+  let : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
+  have p : Passes U V s false 0 := {
+    valid := .zero
+    regular i := (g i).toRegular
+    cuts i := (g i).cuts
+    rk f a := tendsto_const_nhds.congr (fun i => by rw [(g i).rk f a, add_zero, one_mul])
+  }
+  have a := s.valid_self false
+  have eq : (passed U V 0).vol s ∅ s.I = 1 := by
+    have ub := p.isGrid.vol_le s.face_empty a
+    rw [s.cap_empty_self, one_mul] at ub
+    obtain ⟨q⟩ := Exhaust.sequence s.face_empty
+    refine le_antisymm ub (ge_of_tendsto (q.tendsto p.isGrid a) ?_)
+    filter_upwards [eventually_ge_atTop (q.threshold s.I)] with n hn
+    have l := p.len_shift (q.valid n) a
+    rw [add_zero] at l
+    have hb : Tendsto (fun i => 1 - u i) U (𝓝 1) := by
+      simpa only [sub_zero] using (lim.const_sub 1).mono_left (Ultrafilter.of_le _)
+    refine le_of_tendsto_of_tendsto' hb l (fun i => le_trans ?_ (q.lower (g i) a hn))
+    rw [show V i = _ from rfl, (w i).vol_tensorRight _ s.face_empty a, rk, ← div_eq_mul_inv]
+    simpa only [ratio, s.cap_empty_self, mul_one] using (full i).le
+  have l := p.len_shift v.valid v.width
+  rw [add_zero] at l
+  have sc := (l.const_mul S.scale).add_const S.offset
+  have z := v.zero p.isGrid (fun _ => p.isGrid.full_of_unit eq)
+  rw [ScoreTest.eval, div_one] at z
+  rw [z] at sc
+  refine he.not_ge (ge_of_tendsto' sc (fun i => ?_))
+  rw [show V i = _ from rfl, v.valid.len_tensorRight (w i).typed v.width, rk, ← div_eq_mul_inv]
+  exact high i
 
 namespace PadGrid.Runs
 
@@ -328,21 +376,6 @@ theorem suffix_shape (hp : q.Valid k pool) (i n)
   rw [Shape.I_add, Shape.I_add] at e'
   exact Shape.I_injective (add_left_cancel e')
 
-theorem Head.gap_le
-    (H : Head k)
-    {W : Grid T C} (gw : W.Runs (H.a.slot 1 + (H.b.slot 1 + R)))
-    {B : ℝ}
-    (hB : ∀ A,
-      (H.a.slot 1 + (H.b.slot 1 + R)).shape.Valid false A
-        → W.deficit (H.a.slot 1 + (H.b.slot 1 + R)).shape (W.massAt (H.a.slot 1 + (H.b.slot 1 + R)))
-            (H.b.slot 1 + R).shape.std A
-          ≤ B)
-    {t : ℚ} (ht : 0 < t)
-    : gap (H.report W R).profile t ≤ B := by
-  rw [gap, height, ← mul_one_sub, ← H.a.area gw.ind.left ht]
-  have h := H.a.same 1 t
-  exact (gw.deficit_std h).trans (hB _ (h.valid_width.mono (Shape.fits_add_left ..)))
-
 theorem initial
     (hp : q.Valid k pool) (hy : Y.Trailing k q.pad) (hz : GridOutput k q Y)
     : ∃ H : Head k,
@@ -350,14 +383,12 @@ theorem initial
         ∧ ∃ S > (0 : ℝ), ∀ r : Round, ∀ m, ∃ n ≥ m, ∃ V : PadGrid T C,
           V.Runs q.pad Y (H.slot + q.run k 2 n)
             ∧ 0 ≤ (H.report V.ground (q.run k 2 n)).obj r S := by
-  obtain ⟨test, ht, ε, he, B, get⟩ := hz
+  obtain ⟨test, ht, S, hS, get⟩ := hz
   let H : Head k := ⟨q.atom k 0, q.atom k 1, test, by rw [← run_two q k 0, hp.run_shape]; exact ht⟩
   have head : H.slot = q.run k 0 2 := (run_two ..).symm
-  let S := (|B| + 2) / ε
-  have hS : 0 < S := by unfold S; positivity
   refine ⟨H, head, S, hS, ?_⟩
   intro r m
-  obtain ⟨i, hi, V, g, hscore, hdef⟩ := get (2 + m)
+  obtain ⟨i, hi, V, g, paid⟩ := get (2 + m)
   obtain ⟨n, rfl⟩ : ∃ n, i = 2 + n := ⟨i - 2, by omega⟩
   let R := q.run k 2 n
   have sl : q.run k 0 (2 + n) = H.slot + R := by rw [run_split, head]
@@ -369,19 +400,18 @@ theorem initial
   have runs := g.runs ind apart hy one_pos
   have mass := g.good_ground.massAt ind
   refine ⟨n, by omega, V, runs, r.obj_nonneg ?_⟩
-  have score : ε ≤ (H.report V.ground R).score := by
-    change ε ≤ V.ground.scoreAt H.test H.slot R
-    rw [runs.ground.score_std H.good, mass, show R.shape = _ from suffix_shape hp 2 n]
-    exact hscore
-  apply le_trans _ (mul_le_mul_of_nonneg_left score hS.le)
-  rw [show S * ε = |B| + 2 from div_mul_cancel₀ _ he.ne']
-  apply add_le_add_left
-  apply le_trans _ (le_abs_self B)
   have split : H.a.slot 1 + (H.b.slot 1 + R) = H.slot + R := (add_assoc ..).symm
-  refine H.gap_le (R := R) (by rw [split]; exact runs.ground) ?_ r.stress_pos
+  have g' : V.ground.Runs (H.a.slot 1 + (H.b.slot 1 + R)) := split.symm ▸ runs.ground
+  have same := H.a.same 1 r.stress
+  rw [gap, height, ← mul_one_sub, ← H.a.area g'.ind.left r.stress_pos]
+  refine le_trans (add_le_add_left (g'.deficit_std same) 2) ?_
   have suffix : H.b.slot 1 + R = q.run k 1 (1 + n) := by rw [q.run_add, q.run_one]
-  rw [split, mass, ← sl, hp.run_shape, suffix, suffix_shape hp, ← add_assoc]
-  exact hdef
+  change _ ≤ S * V.ground.scoreAt H.test H.slot R
+  rw [runs.ground.score_std H.good, split, mass, ← sl, hp.run_shape, suffix, suffix_shape hp,
+    suffix_shape hp 2 n, ← add_assoc]
+  apply paid
+  rw [← hp.run_shape, sl, ← split]
+  exact same.valid_width.mono (Shape.fits_add_left ..)
 
 /-! ## Reliable tail and conclusion -/
 
@@ -429,7 +459,7 @@ public theorem finiteWitness
   have bound {W : Grid T C} {R : Slot k} (g : W.Runs (H.slot + R))
       : W.scoreAt H.test H.slot R ≤ M :=
     (le_abs_self _).trans (good.abs_eval_le g.flip.after.toIsGrid)
-  obtain ⟨δ, hδ, detect⟩ := good.detect T (Ambient.scales (C := C)) (one_div_pos.mpr hS)
+  obtain ⟨δ, hδ, gap_bound⟩ := detect (T := T) (C := C) good (one_div_pos.mpr hS)
   refine ⟨S * M, δ / 2, by positivity, ?_⟩
   intro r
   -- Optimize. Core extras A, tail R of b atoms.
@@ -456,7 +486,7 @@ public theorem finiteWitness
     have g : 2 * x.profile 1 - 1 ≤ 1 - δ := by
       apply (H.lower hv.ground).trans
       rw [response, dens_ratio]
-      exact detect hv.ground.flip.after.toIsGrid hv.ground.flip.after.pos obj.2
+      exact gap_bound hv.ground.flip.after.toIsGrid hv.ground.flip.after.pos obj.2
     linarith only [g]
   -- Core contains desired first b pairs as prefix.
   obtain ⟨d, hd⟩ : ∃ d, 2 + n = b + d := Nat.exists_eq_add_of_le (by omega)

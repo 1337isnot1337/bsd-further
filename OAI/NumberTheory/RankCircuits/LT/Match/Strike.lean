@@ -2,9 +2,9 @@
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Setup
 public import OAI.NumberTheory.RankCircuits.LT.Match.Shot
-public import OAI.NumberTheory.RankCircuits.LT.Geo.Law
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Proven
 import OAI.NumberTheory.RankCircuits.LT.Base.Product
+public import OAI.NumberTheory.RankCircuits.LT.Geo.Comparison
 
 /-! Compare traces with escape and matched middle factors. -/
 
@@ -83,7 +83,7 @@ lemma strike_match
   · rw [Key.away, Set.preimage_compl, p.above_esc]
     exact hx
 
-lemma strike_compare [Geo.Law]
+lemma strike_compare
     (hx : X.Local p.up.e.away) (hy : Y.Local p.down.e.away)
     (hm : t.Matches X Y) (N) :
     ∀ᶠ n in atTop, ∀ x y : ℂ, p.up.Traces (p.up.strike n X N) x →
@@ -98,7 +98,7 @@ lemma strike_compare [Geo.Law]
   filter_upwards [u, d, eventually_gt_atTop 0] with n hu hd hn
   rintro _ _ ⟨lx,f,hf,rfl⟩ ⟨ly,g,hg,rfl⟩
   rw [p.down_spin]
-  exact Geo.Law.comparison (s:=1) one_pos (p.strike_match hx hy hm N n hn) hf hg lx ly
+  exact Geo.law (a:=1) one_pos (p.strike_match hx hy hm N n hn) hf hg lx ly
     (shades hu hf) (shades hd hg)
 
 end Setup

@@ -55,7 +55,7 @@ theorem isoOn_push
 ⟩
 
 theorem iso_push
-    [T.Laws] [Laws]
+    [T.Laws]
     (hh : (H.push L).Lex) (hk : K.Lex) (hf : Board F.supp F.dom) (hg : Board G.supp G.dom)
     : ∃ a,
       (H.push L).Iso K a
@@ -72,7 +72,7 @@ end Pen
 open Pen
 
 variable
-  [T.Laws] [Laws] [C.Linear KB] [D.Linear KB] [C.Compatible KB] [D.Compatible KB] [C.Reg] [D.Reg]
+  [T.Laws] [C.Linear KB] [D.Linear KB] [C.Compatible KB] [D.Compatible KB] [C.Reg] [D.Reg]
   [C.Length] [D.Length] [C.Biexact] [D.Biexact]
 
 namespace Pen

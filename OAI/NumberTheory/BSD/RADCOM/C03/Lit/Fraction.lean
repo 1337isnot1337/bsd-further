@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Prim
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Clear
@@ -225,7 +226,6 @@ public def frac : W.Reading Basic (fun A => A.Raw F) :=
     map_snd := fun x y d => (P.solution_prim (prim_snd x y d)).trans (P.map_snd x y d)
     map_swap := fun x y => (P.solution_prim (prim_swap x y)).trans (P.map_swap x y)
     map_lunit := fun x => (P.solution_prim (prim_lunit x)).trans (P.map_lunit x)
-    map_runit := fun x => (P.solution_prim (prim_runit x)).trans (P.map_runit x)
     map_assoc := fun x y z => (P.solution_prim (prim_assoc x y z)).trans (P.map_assoc x y z)
     rank := P.solution_rank }
 

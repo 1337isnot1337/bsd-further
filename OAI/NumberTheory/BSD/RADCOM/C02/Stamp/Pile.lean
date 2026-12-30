@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic
+import OAI.NumberTheory.SumRel
 
 /-!
 # Piles
@@ -229,10 +230,8 @@ lemma price_pow (x : Pile S D) (n : ℕ) : F.price (x ^ n) = n • F.price x := 
   | succ n ih => rw [pow_succ, price_mul, ih, succ_nsmul]
 
 lemma price_prod {ι : Type*} (t : Finset ι) (x : ι → Pile S D) :
-    F.price (∏ i ∈ t, x i) = ∑ i ∈ t, F.price (x i) := by
-  induction t using Finset.induction_on with
-  | empty => rw [Finset.prod_empty, Finset.sum_empty, price_one]
-  | insert a t h ih => rw [Finset.prod_insert h, Finset.sum_insert h, price_mul, ih]
+    F.price (∏ i ∈ t, x i) = ∑ i ∈ t, F.price (x i) :=
+  map_prod_of_mul F.price (price_one ..) (fun _ _ => price_mul ..) t x
 
 end Hand
 end OAI.NumberTheory.BSD.RADCOM.Stamp

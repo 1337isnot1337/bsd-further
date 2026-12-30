@@ -62,8 +62,6 @@ theorem gamma_of_red_eq {γ δ : SL(2, ℤ)} (h : red N γ = red N δ) : γ * δ
 
 abbrev qsl : SL(2, ℤ) →* G := Matrix.SpecialLinearGroup.mapGL ℚ
 
-theorem qsl_apply (γ : SL(2, ℤ)) (i j : Fin 2) : (qsl γ).val i j = γ i j := rfl
-
 theorem toReal_apply (A : G) (i j : Fin 2) : (toReal A).val i j = A.val i j := by
   change algebraMap ℚ ℝ _ = _
   exact eq_ratCast _ _
@@ -210,13 +208,6 @@ def bundle (h : Global k f) (hΓ : InvAt k Γ f) : CuspForm Γ k where
       exact ⟨γ, rfl⟩
 
 theorem coe_bundle (h : Global k f) (hΓ : InvAt k Γ f) : ⇑(h.bundle hΓ) = f := rfl
-
-theorem common {ι : Type*} [Finite ι] {F : ι → ℍ → ℂ} (h : ∀ i, Global k (F i))
-    : ∃ N : ℕ, NeZero N ∧ ∀ i, InvAt k Γ(N) (F i) := by
-  choose M hM hi using fun i => (h i).inv
-  let := Fintype.ofFinite ι
-  refine ⟨∏ i, M i, ⟨Finset.prod_ne_zero_iff.mpr fun i _ => (hM i).out⟩, ?_⟩
-  exact fun i => (hi i).mono (gamma_le (Finset.dvd_prod_of_mem M (Finset.mem_univ _)))
 
 theorem common₂ (hf : Global k f) (hg : Global k g)
     : ∃ N : ℕ, NeZero N ∧ InvAt k Γ(N) f ∧ InvAt k Γ(N) g := by

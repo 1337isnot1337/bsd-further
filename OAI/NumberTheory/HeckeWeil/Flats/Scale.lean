@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Oom
 
@@ -15,85 +16,63 @@ structure Scale where
   R0 : ℕ
   R : ℕ
   dS : ℕ
-  S : ℕ
-  dp : ℕ
-  dJ : ℕ
-  dH : ℕ
-  dT : ℕ
-  r0 : ℕ
-  r : ℕ
-  s : ℕ
-  p : ℕ
-  J : ℕ
-  H : ℕ
-  T : ℕ
-  h : ℕ
-  P : ℕ
-  E : ℕ
-  q : ℕ
   k_upper : k ≤ M
   k_lower : k ≥ 1
   M_lower : M ≥ gap
   R0_lower : R0 ≥ gap * M
   R_lower : R ≥ gap * R0
   dS_lower : dS ≥ gap * R
-  S_eq : S = 2 ^ dS
-  S_lower : S ≥ gap * dS
-  dp_eq : dp = M * S
-  dp_lower : dp ≥ gap * S
-  dJ_eq : dJ = S ^ 2
-  dJ_lower : dJ ≥ gap * dp
-  dH_eq : dH = 10 * dJ
-  dT_eq : dT = S ^ 4
-  dT_lower : dT ≥ gap * dJ
-  r0_eq : r0 = 2 ^ R0
-  r_eq : r = 2 ^ R
-  s_eq : s = 2 ^ S
-  p_eq : p = 2 ^ dp
-  J_eq : J = 2 ^ dJ
-  H_eq : H = 2 ^ dH
-  T_eq : T = 2 ^ dT
-  h_eq : h = p ^ ⌜10000⌝
-  h_lower : h ≥ gap * dT
-  P_eq : P = 2 ^ h * h / s ^ 4
-  E_eq : E = T * P
-  q_eq : q = H / p ^ 20
 
 namespace Scale
 
-attribute [oom_hint] k_upper
-  k_lower
-  M_lower
-  R0_lower
-  R_lower
-  dS_lower
-  S_eq
-  S_lower
-  dp_eq
-  dp_lower
-  dJ_eq
-  dJ_lower
-  dH_eq
-  dT_eq
-  dT_lower
-  r0_eq
-  r_eq
-  s_eq
-  p_eq
-  J_eq
-  H_eq
-  T_eq
-  h_eq
-  h_lower
-  P_eq
-  E_eq
-  q_eq
+attribute [oom_hint] k_upper k_lower M_lower R0_lower R_lower dS_lower
 
 variable (c : Scale)
+
+-- The remaining parameters are determined by these five choices. Let oom
+-- unfold each one when it reaches that parameter in a bound.
+@[oom_hint] def S : ℕ := 2 ^ c.dS
+@[oom_hint] def dp : ℕ := c.M * c.S
+@[oom_hint] def dJ : ℕ := c.S ^ 2
+@[oom_hint] def dH : ℕ := 10 * c.dJ
+@[oom_hint] def dT : ℕ := c.S ^ 4
+@[oom_hint] def r0 : ℕ := 2 ^ c.R0
+@[oom_hint] def r : ℕ := 2 ^ c.R
+@[oom_hint] def s : ℕ := 2 ^ c.S
+@[oom_hint] def p : ℕ := 2 ^ c.dp
+@[oom_hint] def J : ℕ := 2 ^ c.dJ
+@[oom_hint] def H : ℕ := 2 ^ c.dH
+@[oom_hint] def T : ℕ := 2 ^ c.dT
+@[oom_hint] def h : ℕ := c.p ^ ⌜10000⌝
+@[oom_hint] def P : ℕ := 2 ^ c.h * c.h / c.s ^ 4
+@[oom_hint] def E : ℕ := c.T * c.P
+@[oom_hint] def q : ℕ := c.H / c.p ^ 20
+
+theorem dp_eq : c.dp = c.M * c.S := rfl
+theorem r0_eq : c.r0 = 2 ^ c.R0 := rfl
+theorem r_eq : c.r = 2 ^ c.R := rfl
+theorem s_eq : c.s = 2 ^ c.S := rfl
+theorem H_eq : c.H = 2 ^ c.dH := rfl
+theorem T_eq : c.T = 2 ^ c.dT := rfl
+
 @[oom_hint] theorem M_upper : c.M ≤ 2 ^ c.M := Nat.lt_two_pow_self.le
 @[oom_hint] theorem R0_upper : c.R0 ≤ 2 ^ c.R0 := Nat.lt_two_pow_self.le
 @[oom_hint] theorem R_upper : c.R ≤ 2 ^ c.R := Nat.lt_two_pow_self.le
 @[oom_hint] theorem dS_upper : c.dS ≤ 2 ^ c.dS := Nat.lt_two_pow_self.le
+
+private theorem square (n : ℕ) (h : 4 ≤ n) : n ^ 2 ≤ 2 ^ n := by
+  induction n, h using Nat.le_induction with
+  | base => decide
+  | succ => rw [pow_succ 2]; nlinarith
+
+@[oom_hint] theorem S_lower : c.S ≥ gap * c.dS := by
+  have sq : c.dS ^ 2 ≤ c.S := square _ (by oom)
+  oom
+
+@[oom_hint] theorem dp_lower : c.dp ≥ gap * c.S := by oom
+@[oom_hint] theorem dJ_lower : c.dJ ≥ gap * c.dp := by oom
+@[oom_hint] theorem dT_lower : c.dT ≥ gap * c.dJ := by oom
+@[oom_hint] theorem h_lower : c.h ≥ gap * c.dT := by oom
 
 open Filter
 
@@ -117,72 +96,14 @@ theorem and (h : Large k P) (j : Large k Q) : Large k fun c => P c ∧ Q c := by
   filter_upwards [a, b] with _ a b c e u v w x
   exact ⟨a c e u v w x, b c e u v w x⟩
 
-private theorem square (n : ℕ) (h : 4 ≤ n) : n ^ 2 ≤ 2 ^ n := by
-  induction n, h using Nat.le_induction with
-  | base => decide
-  | succ => rw [pow_succ 2]; nlinarith
-
 theorem exists_scale (h : Large k Q) (kpos : 1 ≤ k) : ∃ c : Scale, c.k = k ∧ Q c := by
   unfold Large at h
   obtain ⟨M, h, hk, hm⟩ := (h.and ((eventually_ge_atTop k).and
-    (eventually_ge_atTop (2 * gap)))).exists
-  have hm' : gap ≤ M := by oom
+    (eventually_ge_atTop gap))).exists
   obtain ⟨R0, h, ha⟩ := (h.and (eventually_ge_atTop (gap * M))).exists
   obtain ⟨R, h, hb⟩ := (h.and (eventually_ge_atTop (gap * R0))).exists
   obtain ⟨dS, hQ, hc⟩ := (h.and (eventually_ge_atTop (gap * R))).exists
-  let S := 2 ^ dS
-  let dp := M * S
-  let dJ := S ^ 2
-  let dH := 10 * dJ
-  let dT := S ^ 4
-  let r0 := 2 ^ R0
-  let r := 2 ^ R
-  let s := 2 ^ S
-  let p := 2 ^ dp
-  let J := 2 ^ dJ
-  let H := 2 ^ dH
-  let T := 2 ^ dT
-  let h := p ^ ⌜10000⌝
-  let P := 2 ^ h * h / s ^ 4
-  let E := T * P
-  let q := H / p ^ 20
-  have Mu : M ≤ 2 ^ M := Nat.lt_two_pow_self.le
-  have Sq : dS ^ 2 ≤ S := square _ (by oom)
-  have S_lower : S ≥ gap * dS := by oom
-  have dp_lower : dp ≥ gap * S := by oom
-  have dJ_lower : dJ ≥ gap * dp := by oom
-  have dT_lower : dT ≥ gap * dJ := by oom
-  have h_lower : h ≥ gap * dT := by oom
-  let c : Scale := {
-    k, M, R0, R, dS, S, dp, dJ, dH, dT, r0, r, s, p, J, H, T, h, P, E, q
-    k_upper := hk
-    k_lower := kpos
-    M_lower := hm'
-    R0_lower := ha
-    R_lower := hb
-    dS_lower := hc
-    S_eq := rfl
-    S_lower
-    dp_eq := rfl
-    dp_lower
-    dJ_eq := rfl
-    dJ_lower
-    dH_eq := rfl
-    dT_eq := rfl
-    dT_lower
-    r0_eq := rfl
-    r_eq := rfl
-    s_eq := rfl
-    p_eq := rfl
-    J_eq := rfl
-    H_eq := rfl
-    T_eq := rfl
-    h_eq := rfl
-    h_lower
-    P_eq := rfl
-    E_eq := rfl
-    q_eq := rfl
-  }
+  let c : Scale := ⟨k, M, R0, R, dS, hk, kpos, hm, ha, hb, hc⟩
   exact ⟨c, rfl, hQ c rfl rfl rfl rfl rfl⟩
 
 end Large

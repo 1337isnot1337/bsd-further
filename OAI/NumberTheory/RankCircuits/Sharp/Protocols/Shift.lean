@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Cashbox
@@ -36,7 +37,7 @@ theorem H_determine (x : Desk P α) (X : α → A) {R : α → B} (gone : x.Vani
 
 namespace Sealed
 
-variable [IsGalois ℚ K] [Spectrum.WAPI] [Harvest P]
+variable [IsGalois ℚ K] [Harvest P]
 variable {ι : K →+* F} {b : Band} {m n : ℕ} {w v : ℝ}
 
 /-- One downshift of a batched input. -/
@@ -82,7 +83,7 @@ private theorem move {k : ℕ} [NeZero k] [Fintype N] [Nonempty N]
       (mul_le_mul_of_nonneg_left ?_ (by positivity)) (by positivity))
     lcash only [hw,NeZero.pos k]
 
-omit [Laws P] [IsGalois ℚ K] [Spectrum.WAPI] [Harvest P] in
+omit [Laws P] [IsGalois ℚ K] [Harvest P] in
 private theorem radix (big : 4 * HR.rad K ≤ exp v) :
     ∃ n : ℕ, 2 ≤ n ∧ exp w / (n-1) + 2 * HR.rad K ≤ exp v ∧
       log n ≤ w-v + (4 * HR.rad K / exp v + 2 * exp (v-w)) := by

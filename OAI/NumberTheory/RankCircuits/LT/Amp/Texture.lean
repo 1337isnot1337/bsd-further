@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Finite
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Measure
+public import Mathlib.Data.Finset.NoncommProd
 
 @[expose] public section
 noncomputable section

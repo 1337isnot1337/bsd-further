@@ -88,8 +88,6 @@ lemma layer_le (i l) {j} (ht : t ≤ h.r.a j) :
     Fintype.card (s.Drops l (s.k i)) * s.layer i t ≤ (h.page i).span j := by
   rw [s.layer_total, h.span]; exact ht
 
-variable [GeometryAPI]
-
 lemma sheet_le (hw : B.mass ≤ s.p.w x) {i} (hi : s.Known i l) (j t) :
     h.sheet i B l j t ≤ (h.page i).packet (s.p.w x) B Set.univ :=
   iSup_le fun P =>

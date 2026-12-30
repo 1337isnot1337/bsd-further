@@ -51,11 +51,6 @@ theorem Local.out_inf_idem
   rw [map_map, (hg.comm hf hd).eq, ← map_map]
   exact (hu.map hg).rk_map hf hd.symm
 
-theorem inf_idem_preserved (hf : map f U ≤ U) (he : IsIdempotentElem f) : U ⊓ im f = map f U := by
-  refine le_antisymm ?_ (le_inf hf (map_le_im ..))
-  intro x hx
-  exact mem_map.mpr ⟨_, hx.1, (mem_im_idem he).mp hx.2⟩
-
 theorem im_mul (hf : IsIdempotentElem f) (hc : Commute f g) : im (f * g) = im f ⊓ im g := by
   rw [← map_im, inf_comm, inf_idem_preserved _ hf]
   rw [map_im, hc.eq]

@@ -90,33 +90,55 @@ lemma barrel (hd : d+2 < J.d^2) (he : e+2 < J.d^2) :
   rintro _ _ ⟨u,hu,rfl⟩ ⟨z,hz,rfl⟩
   exact .basic ⟨u,z,hu,hz,rfl⟩
 
+/-- At depth `k`, a product of total bead degree at least `k` contributes zero.
+Each remaining product needs just one cluster coefficient. -/
 lemma barrel_trunc (k : ℕ) {f} (h : r.Barrel d e f) :
-    Through r.p k (Set.range (cluster (d:=d) (e:=e) (k:=k) J)) f := by
-  obtain ⟨_,_,⟨i,m,rfl⟩,⟨j,n,rfl⟩,rfl⟩ := h
-  by_cases hi : k ≤ m+n
-  · refine Through.tiny fun t => ?_
+    ∃ x : Cluster d e k → ℂ, (∀ i, r.p.B 0 (x i)) ∧
+      ∀ t, r.p.Same k (mix J x t) (f t) := by
+  classical
+  obtain ⟨_, _, ⟨i, m, rfl⟩, ⟨j, n, rfl⟩, rfl⟩ := h
+  rcases le_or_gt k (m + n) with hi | hi
+  · refine ⟨0, fun _ => r.p.b0 _, fun t => ?_⟩
+    rw [show mix J (0 : Cluster d e k → ℂ) t = 0 by simp [mix]]
     have v₁ := (r.mild_leaf i).bd t.1
     have v₂ := (r.mild_leaf j).bd t.2
-    exact ((v₁.lmul ((bead_low r.pin _).pow m)).mul
-      (v₂.lmul ((bead_low r.pin _).pow n))).mono (by omega)
-  let q : Cluster d e k := ⟨i,j,⟨⟨⟨m,by omega⟩,⟨n,by omega⟩⟩,by dsimp; omega⟩⟩
-  apply Hull.through
-  have low : r.p.B 0 r.s := r.p.ble.mpr r.small.2.le
-  convert (Hull.basic (p:=r.p) (D:=Set.range (cluster J)) (f:=cluster J q) ⟨q,rfl⟩).smul
-    (low.pow₀ (m+n)) using 1
-  ext t
-  change leaf J i t.1 * (r.s*vine J t.1)^m * (leaf J j t.2 * (r.s*vine J t.2)^n) =
-    r.s^(m+n) * (leaf J i t.1 * leaf J j t.2 * (vine J t.1 ^ m * vine J t.2 ^ n))
-  rw [pow_add,mul_pow,mul_pow]
-  ring
+    have left := v₁.lmul ((bead_low r.pin t.1).pow m)
+    have right := v₂.lmul ((bead_low r.pin t.2).pow n)
+    exact Fog.Same.from (r.p.b0 _) ((left.mul right).mono (by omega))
+  let q : Cluster d e k :=
+    ⟨i, j, ⟨(⟨m, by omega⟩, ⟨n, by omega⟩), hi.le⟩⟩
+  refine ⟨Pi.single q (r.s ^ (m + n)), ?_, fun t => ?_⟩
+  · intro l
+    rw [Pi.single_apply]
+    split
+    · exact (r.p.ble.mpr r.small.2.le).pow₀ _
+    · exact r.p.b0 _
+  · have eq : mix J (Pi.single q (r.s ^ (m + n))) t = cluster J q t * r.s ^ (m + n) := by
+      simp [mix, Pi.single_apply, mul_ite]
+    rw [eq]
+    convert Fog.Same.refl (p := r.p) (i := k) (cluster J q t * r.s ^ (m + n)) using 1
+    change leaf J i t.1 * (r.s * vine J t.1) ^ m * (leaf J j t.2 * (r.s * vine J t.2) ^ n) =
+      leaf J i t.1 * leaf J j t.2 * (vine J t.1 ^ m * vine J t.2 ^ n) * r.s ^ (m + n)
+    rw [pow_add, mul_pow, mul_pow]
+    ring
 
 lemma filter (k : ℕ) {f} (h : Hull r.p (r.Barrel d e) f) :
     ∃ x : Cluster d e k → ℂ, (∀ i, r.p.B 0 (x i)) ∧
       ∀ t, r.p.Same k (mix J x t) (f t) := by
-  obtain ⟨g,hg,b⟩ := h.through.trans (fun hb => r.barrel_trunc k hb)
-  obtain ⟨x,hx,rfl⟩ := hg.decode' (cluster J) (fun h => h)
-  refine ⟨x,hx,fun t => ?_⟩
-  simpa [mix,mul_comm] using (b t).symm
+  induction h with
+  | zero =>
+    refine ⟨0, fun _ => r.p.b0 _, fun t => ?_⟩
+    simpa [mix] using (Fog.Same.refl (p := r.p) (i := k) 0)
+  | basic h => exact r.barrel_trunc k h
+  | add _ _ hf hg =>
+    obtain ⟨x, hx, fx⟩ := hf
+    obtain ⟨y, hy, gy⟩ := hg
+    refine ⟨x + y, fun i => (hx i).add (hy i), fun t => ?_⟩
+    simpa [mix, mul_add, Finset.sum_add_distrib] using (fx t).add (gy t)
+  | @smul _ c _ hc hf =>
+    obtain ⟨x, hx, fx⟩ := hf
+    refine ⟨c • x, fun i => hc.lmul (hx i), fun t => ?_⟩
+    simpa [mix, Finset.mul_sum, mul_left_comm] using hc.same (fx t)
 
 lemma harvest {j n : ℕ} {f : G × G → ℂ} (hn : 0 < n)
     (hd : d+2 < J.d^2) (he : e+2 < J.d^2)

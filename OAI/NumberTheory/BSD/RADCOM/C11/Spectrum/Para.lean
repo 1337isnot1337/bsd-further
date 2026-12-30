@@ -85,10 +85,9 @@ def polarLeft (h : Para f) (z : G) : G →+ V where
   map_zero' := by simp [polar, h.zero]
   map_add' x y := h.polar_add_left x y z
 
-def polarRight (h : Para f) (x : G) : G →+ V where
-  toFun := polar f x
-  map_zero' := by simp [polar, h.zero]
-  map_add' := h.polar_add_right x
+/-- The polarization as an additive map in its second argument. -/
+def polarRight (h : Para f) (z : G) : G →+ V :=
+  AddMonoidHom.mk' (polar f z) (h.polar_add_right z)
 
 lemma polar_zero_left (h : Para f) (z : G) :
     polar f 0 z = 0 :=
@@ -110,10 +109,6 @@ lemma polar_sub_left (h : Para f) (x y z : G) :
     polar f (x - y) z = polar f x z - polar f y z :=
   map_sub (h.polarLeft z) x y
 
-lemma polar_nsmul_left (h : Para f) (n : ℕ) (x z : G) :
-    polar f (n • x) z = n • polar f x z :=
-  map_nsmul (h.polarLeft z) n x
-
 lemma polar_nsmul_right (h : Para f) (n : ℕ) (z x : G) :
     polar f z (n • x) = n • polar f z x :=
   map_nsmul (h.polarRight z) n x
@@ -134,15 +129,14 @@ lemma polar_sum_right (h : Para f) {ι : Type*} (s : Finset ι) (a : ι → G) (
     polar f z (∑ i ∈ s, (a i)) = ∑ i ∈ s, polar f z (a i) :=
   map_sum (h.polarRight z) a s
 
-lemma nsmul (h : Para f) (n : ℕ) (x : G) :
-    f (n • x) = (n:ℝ)^2 • f x := by
-  rw [← h.polar_self (n • x), h.polar_nsmul_left, h.polar_nsmul_right, h.polar_self,
-    pow_two, mul_smul, Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul]
-
 lemma zsmul (h : Para f) (n : ℤ) (x : G) :
     f (n • x) = (n:ℝ)^2 • f x := by
   rw [← h.polar_self (n • x), h.polar_zsmul_left, h.polar_zsmul_right, h.polar_self,
     pow_two, mul_smul, Int.cast_smul_eq_zsmul, Int.cast_smul_eq_zsmul]
+
+lemma nsmul (h : Para f) (n : ℕ) (x : G) :
+    f (n • x) = (n:ℝ)^2 • f x := by
+  simpa only [natCast_zsmul, Int.cast_natCast] using h.zsmul (n : ℤ) x
 
 lemma sum (h : Para f) {ι : Type*} (s : Finset ι) (x : ι → G) :
     f (∑ i ∈ s, x i) = ∑ i ∈ s, ∑ j ∈ s, polar f (x i) (x j) := by

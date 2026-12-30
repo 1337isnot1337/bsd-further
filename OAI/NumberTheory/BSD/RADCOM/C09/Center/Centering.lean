@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
+import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
 # Centering filters
@@ -181,20 +182,11 @@ lemma exists_higher_rank (r : ι → ℕ) : ∃ s, ∀ i, r i < s := by
 lemma exists_finer_rank (r : ι → ℕ) :
     ∃ s : ι → ℕ, s.Injective ∧ ∀ i j, s i ≤ s j → r i ≤ r j := by
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ι
-  let s (i : ι) := r i * n + (e i).val
-  have lt {i j} (h : r i < r j) : s i < s j :=
-    calc
-      s i < r i * n + n := Nat.add_lt_add_left (e i).isLt _
-      _ = (r i + 1) * n := (Nat.succ_mul _ _).symm
-      _ ≤ r j * n := Nat.mul_le_mul_right _ h
-      _ ≤ s j := Nat.le_add_right ..
-  have le (i j) (h : s i ≤ s j) : r i ≤ r j :=
-    le_of_not_gt fun h' => h.not_gt (lt h')
-  refine ⟨s, fun i j h => ?_, le⟩
-  have heq := (le _ _ h.le).antisymm (le _ _ h.ge)
-  unfold s at h
-  rw [heq] at h
-  exact e.injective (Fin.ext (Nat.add_left_cancel h))
+  -- Use the inverse of the sorted enumeration to break ties.
+  let f := (Tuple.sort (r ∘ e.symm)).trans e.symm
+  have hf : Monotone (r ∘ f) := Tuple.monotone_sort (r ∘ e.symm)
+  refine ⟨Fin.val ∘ f.symm, Fin.val_injective.comp f.symm.injective, fun i j hij => ?_⟩
+  simpa using hf (show f.symm i ≤ f.symm j from hij)
 
 lemma exists_injective_rank (ι : Type) [Finite ι] : ∃ r : ι → ℕ, r.Injective :=
   let ⟨r, hr, _⟩ := exists_finer_rank (0 : ι → ℕ)

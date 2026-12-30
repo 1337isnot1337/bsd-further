@@ -28,7 +28,7 @@ structure Match (A B : Flag T W) : Prop where
 
 theorem Match.symm {A B : Flag T W} (m : Match A B) : Match B A := ⟨m.dom.symm, m.dom ▸ m.deg.symm⟩
 
-variable [T.Laws] [Pen.Laws] [W.Linear KB]
+variable [T.Laws] [W.Linear KB]
 variable {A B : Flag T W}
 
 theorem Good.compare

@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.EmClosure
-public import OAI.NumberTheory.HeckeWeil.EN.Defect
 
 /-!
 # Sorting and its universal properties
@@ -9,7 +8,8 @@ public import OAI.NumberTheory.HeckeWeil.EN.Defect
 We test proposed lattice operations by incoming or outgoing emissions.
 This yields characterizations also testing along non-identity maps, useful
 for projection formulas. Emission preorder on members is antisymmetric
-by signed swap.
+by signed swap. The same swap compares lengths by pairing with opposite
+points of the reading line.
 -/
 
 @[expose] public section
@@ -22,9 +22,28 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B C : Reg s}
 
-lemma antisymm {x y : G A} (h : Emit x (Value.id _) y) (k : Emit y (Value.id _) x) :
-    x = y := by
-  -- The two emissions fix the three shears giving the signed swap (a,b) ↦ (-b,a).
+@[simp] lemma diff_eval (f : Value A B) (i) :
+    Gate.difference f i = ((Gate.shear f).symm.trans (.swap _ _)) i := rfl
+
+lemma difference_dist (x : G A) (f : Value A B) (y : G B) :
+    dist (y ⊗ₑ x) ((Gate.difference f).act (x ⊗ₑ y)) = disp x f y := by
+  rw [Gate.difference, Gate.act_trans, ← Gate.act_swap, Gate.dist_act]
+  exact Gate.disp_symm ..
+
+lemma difference_emit {x : G A} {f : Value A B} {y : G B} (h : Emit x f y) :
+    (Gate.difference f).act (x ⊗ₑ y) = y ⊗ₑ x :=
+  (dist_eq_zero.mp ((difference_dist ..).trans h.disp)).symm
+
+/-- Negation of a label. -/
+def negGate (A : Reg s) : Gate A A := fun _ => Equiv.neg _
+
+@[simp] lemma negGate_apply (i) (x) : negGate A i x = -x := rfl
+
+/-- The signed swap sends (a,b) to (-b,a). When x emits to y,
+the first of its three shears fixes the input tensor. -/
+lemma shear_difference {x y : G A} (h : Emit x (Value.id _) y) :
+    (Gate.shear (Value.id A)).act ((Gate.difference (Value.id A)).act (y ⊗ₑ x)) =
+      (negGate A).act y ⊗ₑ x := by
   let shear := Gate.shear (Value.id A)
   have e : (Gate.swap A A).trans ((negGate A).prod (Gate.refl A)) =
       ((shear.trans (.swap A A)).trans (Gate.difference (Value.id A))).trans shear := by
@@ -33,9 +52,35 @@ lemma antisymm {x y : G A} (h : Emit x (Value.id _) y) (k : Emit y (Value.id _) 
     ext <;> simp [shear, -Equiv.addRight_add]
   have fixed := congrArg (fun g => g.act (x ⊗ₑ y)) e
   unfold Emit at h
-  simp only [Gate.act_trans, Gate.act_swap, Gate.act_prod, Gate.act_refl, shear,
-    h, difference_emit k, tensor_inj] at fixed
-  exact fixed.2
+  simpa only [Gate.act_trans, Gate.act_swap, Gate.act_prod, Gate.act_refl, shear, h]
+    using fixed.symm
+
+lemma antisymm {x y : G A} (h : Emit x (Value.id _) y) (k : Emit y (Value.id _) x) :
+    x = y := by
+  have fixed := shear_difference h
+  unfold Emit at h
+  rw [difference_emit k, h, tensor_inj] at fixed
+  exact fixed.2.symm
+
+/-- Emission controls length. The pairings of the difference tensor with
+the reading line at 1 and -1 are respectively `len y` and `-len x`. -/
+lemma len_le {x y : G A} (h : Emit x (Value.id _) y) :
+    len y ≤ len x := by
+  let z := (Gate.difference (Value.id A)).act (y ⊗ₑ x)
+  have pos : pair z (reading G A A 1) = len y := by
+    have hot : Emit (anch G A 1) (Value.id A) 0 := by
+      simpa using emit_anchor (G := G) (Value.id A) zero_le_one
+    unfold Emit at hot
+    rw [← (Gate.shear (Value.id A)).pair_act, reading, hot, shear_difference h]
+    simp
+  have neg : pair z (reading G A A (-1)) = -len x := by
+    have cold : Emit (0 : G A) (Value.id A) (anchor (-1)) := by
+      simpa using emit_anchor (G := G) (Value.id A) (neg_nonpos.mpr zero_le_one)
+    rw [reading, ← difference_emit cold, Gate.pair_act]
+    simp
+  have bound := (readingLine G A A).pair_nonpos z 1
+  change pair z (reading G A A 1) + pair z (reading G A A (-1)) ≤ 0 at bound
+  rwa [pos, neg, ← sub_eq_add_neg, sub_nonpos] at bound
 
 /-- Additivity. -/
 def Linear (f : Value A B) := ∀ i x y, f i (x + y) = f i x + f i y

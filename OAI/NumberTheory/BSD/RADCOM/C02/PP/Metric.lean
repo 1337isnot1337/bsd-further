@@ -1,8 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Completion
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Defect
 public import OAI.NumberTheory.HeckeWeil.AR.Call
+public import OAI.NumberTheory.HeckeWeil.AR.Reval
+import OAI.NumberTheory.HeckeWeil.AR.Revaluation
+import OAI.NumberTheory.HeckeWeil.AR.Escape
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-! # Finite-cost geometries of reachable valuations -/
@@ -59,15 +61,6 @@ lemma fee_anti (P Q : Obj E A L) : Antitone (fee v P Q) := by
   rw [h.fee_eq, h.fee_eq]
   exact add_le_add (antitone_call _ _ hs) (antitone_call _ _ hs)
 
-lemma fee_triangle (P Q R : Obj E A L) (s t) :
-    fee v P R (s+t) ≤ fee v P Q s + fee v Q R t := by
-  let := h.lat A L
-  rw [h.fee_eq, h.fee_eq, h.fee_eq]
-  have a := call_triangle P Q R s t
-  have b := call_triangle R Q P t s
-  rw [add_comm t s] at b
-  exact (add_le_add a b).trans_eq (by ac_rfl)
-
 lemma fee_slope (P Q : Obj E A L) (s t) :
     |fee v P Q s - fee v P Q t| ≤ 2 * |s - t| := by
   let := h.lat A L
@@ -76,26 +69,7 @@ lemma fee_slope (P Q : Obj E A L) (s t) :
   change 1 * _ + 1 * _ = _
   rw [one_mul, two_mul]
 
-omit h in
-lemma fee_symm (v : Value E) (P Q : Obj E A L) : fee v P Q = fee v Q P :=
-  funext fun _ => add_comm ..
-
 variable {p : Mat S A} {i : Mat B S}
-
-lemma fee_proj (g : Proj p) (P Q : Obj E S L) (t) :
-    mass A * fee v (proj g P) (proj g Q) t ≤ mass S * fee v P Q t := by
-  rw [fee, fee, mul_add, mul_add, ← proj_lift, ← proj_lift]
-  exact add_le_add (h.regular.δ_proj ..) (h.regular.δ_proj ..)
-
-lemma fee_ker (g : Grade p i) (P Q : Obj E S L) (t) :
-    mass B * fee v (Obj.ker g P) (Obj.ker g Q) t ≤ mass S * fee v P Q t := by
-  rw [fee, fee, mul_add, mul_add, ← ker_lift, ← ker_lift]
-  exact add_le_add (h.regular.δ_ker ..) (h.regular.δ_ker ..)
-
-lemma fee_atom_le {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) (t) :
-    fee v (atom hx) (atom hy) t ≤ fee (firstVal E) (atom hx) (atom hy) t := by
-  rw [fee, fee, lift_atom, lift_atom]
-  exact add_le_add (h.δ_atom ..) (h.δ_atom ..)
 
 omit h in
 lemma fee_atom_first {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) (t) :
@@ -119,53 +93,31 @@ lemma integrable_atom {x y : X A L} (hx : E.Gen x) (hy : E.Gen y) :
 
 lemma integrable_zero (P : Obj E A L) :
     IntegrableOn (fee v P 0) (Ioi 0) := by
-  refine generate (fun _ P => IntegrableOn (fee v P 0) (Ioi 0)) ?_ ?_ P
-  · intro _ _ hx
-    rw [← origin]
-    exact h.integrable_atom ..
-  · intro A B b Y hi
-    have k := hi.const_mul (mass (A.sum B))
-    constructor
-    · rw [← proj_zero (.std b)]
-      exact h.integrable_of_le (k.div_const (mass A))
-        fun _ => (le_div_iff₀' (mass_pos A)).mpr (h.fee_proj ..)
-    · rw [← ker_zero (.std b)]
-      exact h.integrable_of_le (k.div_const (mass B))
-        fun _ => (le_div_iff₀' (mass_pos B)).mpr (h.fee_ker ..)
+  obtain ⟨S, x, hx, bound⟩ := reach_fee_bound P
+  have hi := (reach_first E).integrable_atom hx (Env.Laws.gen_o S L)
+  exact h.integrable_of_le ((hi.const_mul (mass S)).div_const (mass A))
+    fun t => (le_div_iff₀' (mass_pos A)).mpr (bound h t)
 
 omit h in
 lemma integrable_scale {f : ℝ → ℝ} (hi : IntegrableOn f (Ioi 0)) {k : ℝ} (hk : 0 < k) :
     IntegrableOn (fun t => f (k*t)) (Ioi 0) := by
   rwa [integrableOn_Ioi_comp_mul_left_iff _ _ hk, mul_zero]
 
-lemma integrable (P Q : Obj E A L) : IntegrableOn (fee v P Q) (Ioi 0) := by
-  have hi := (h.integrable_zero P).add (h.integrable_zero Q)
-  rw [fee_symm v Q] at hi
-  refine h.integrable_of_le (integrable_scale hi (show (0:ℝ) < 2⁻¹ by norm_num)) fun t => ?_
-  have k := h.fee_triangle P 0 Q (2⁻¹*t) (2⁻¹*t)
-  rw [show 2⁻¹*t + 2⁻¹*t = t by ring] at k
-  exact k
-
-lemma call_integrable (P Q : Obj E A L) :
-    letI := h.lat A L
-    IntegrableOn (call P Q) (Ioi 0) := by
-  let := h.lat A L
-  refine (h.integrable P Q).mono' (antitone_call _ _).measurable.aestronglyMeasurable ?_
-  exact Eventually.of_forall fun t => by
-    rw [Real.norm_eq_abs, abs_of_nonneg (call_nonneg ..), h.fee_eq]
-    exact le_add_of_nonneg_right (call_nonneg ..)
-
 /-! ## Associated BT spaces -/
 
-def cloud (h : Reach v) (A : Rows ι) (L : Layout τ)
+lemma exists_cloud (A : Rows ι) (L : Layout τ)
     : letI := h.lat A L
-      Cloud (Obj E A L) :=
+      Nonempty (RevalKit (lenVal (Obj E A L))) := by
   let := h.lat A L
-  (Cloud.exists_cloud h.call_integrable).some
+  apply Revaluation.of_integrable
+  intro P
+  simpa only [← h.fee_eq] using h.integrable_zero P
+
+def cloud (h : Reach v) (A : Rows ι) (L : Layout τ) := (h.exists_cloud A L).some
 
 def Space (h : Reach v) (A : Rows ι) (L : Layout τ) : Type 1 :=
   let := h.lat A L
-  (h.cloud A L).space
+  (h.cloud A L).Y
 
 instance : BT (h.Space A L) :=
   let := h.lat A L
@@ -173,7 +125,7 @@ instance : BT (h.Space A L) :=
 
 def map (h : Reach v) (P : Obj E A L) : h.Space A L :=
   let := h.lat A L
-  (h.cloud A L).f P
+  (h.cloud A L).map P
 
 lemma denseRange : DenseRange (h.map (A := A) (L := L)) :=
   let := h.lat A L
@@ -196,11 +148,11 @@ lemma map_mono {P Q : Obj E A L} (e : P ≤ Q) : h.map P ≤ h.map Q := by
 
 lemma map_lift (P : Obj E A L) (t) : h.map (P.lift t) = shift (h.map P) t :=
   let := h.lat A L
-  (h.cloud A L).lift ..
+  (h.cloud A L).shift ..
 
 lemma len_map (P : Obj E A L) : len (h.map P) = v P :=
   let := h.lat A L
-  (h.cloud A L).length ..
+  (h.cloud A L).len ..
 
 lemma rate_one : rate (h.Space A L) = 1 := by
   let P : Obj E A L := 0
@@ -212,6 +164,14 @@ lemma call_map (P Q : Obj E A L) (t) :
     call (h.map P) (h.map Q) t = δ v P (Q.lift (-t)) := by
   rw [call_left, gap_eq_sup, sup_comm, ← h.map_lift, ← h.map_sup, h.len_map, h.len_map, δ]
 
+lemma integrable (P Q : Obj E A L) : IntegrableOn (fee v P Q) (Ioi 0) := by
+  have m := BT.areaMetric (h.Space A L)
+  have e : fee v P Q = call (h.map P) (h.map Q) + call (h.map Q) (h.map P) := by
+    funext t
+    rw [Pi.add_apply, h.call_map, h.call_map, fee]
+  rw [e]
+  exact (m.integrable ..).add (m.integrable ..)
+
 lemma map_eq {P Q : Obj E A L} (hle : P ≤ Q) (e : v P = v Q) : h.map P = h.map Q :=
   Tight.eq_of_len (BT.tight _) (BT.tight _) (h.map_mono hle) (by rw [h.len_map, h.len_map, e])
 
@@ -221,9 +181,9 @@ lemma d_nonneg (P Q : Obj E A L) : 0 ≤ h.d P Q := dist_nonneg
 
 lemma d_sq (P Q : Obj E A L) :
     h.d P Q ^ 2 = 2 * ∫ t in Ioi 0, fee v P Q t := by
-  let := h.lat A L
-  simp only [h.fee_eq]
-  exact (h.cloud A L).sq ..
+  have m := BT.areaMetric (h.Space A L)
+  rw [d, m.dist_sq, ← integral_add (m.integrable ..) (m.integrable ..)]
+  simp only [h.call_map, fee]
 
 lemma d_eq_of_fee {w : Value E} (k : Reach w)
     {P Q : Obj E A L} {S T : Obj E B M}
@@ -326,20 +286,22 @@ lemma put_ker {p : Mat S A} {i : Mat B S} (g : Grade p i) {P Q : Obj E S L} (h :
   rw [show (reach_final E).d P Q = 0 from dist_eq_zero.mpr h, zero_pow two_ne_zero, mul_zero] at k
   exact dist_eq_zero.mp (sq_nonpos_iff _ |>.mp (nonpos_of_mul_nonpos_right k (mass_pos B)))
 
-/-- Restricting both factors restricts the product, once the right factor is a spot. -/
-lemma put_bothCut {p : Mat S A} {i : Mat B S} {q : Mat T C} {j : Mat D T}
-    (g : Grade p i) (h : Grade q j) (P : Obj E S L) {Q : Obj E T M} (t : Spot Q) :
-    put (ten (Obj.ker g P) (Obj.ker h Q)) = put (bothCut g h (ten P Q)) := by
-  rw [ten_ker]
-  exact put_ker _ ((reach_final E).map_eq (ker_ten_le g P Q) (ker_ten_eq_val g P t))
+private lemma swap_len (P : Obj E A L) (Q : Obj E B M) :
+    finalVal E (gate (.swap A B) (.swap L M) (ten P Q)) = finalVal E (ten Q P) := by
+  rw [(regular_final E).gate_eq, final_ten, final_ten, add_comm]
 
 lemma swap (P : Obj E A L) (Q : Obj E B M) :
     put (gate (.swap A B) (.swap L M) (ten P Q)) = put (ten Q P) := by
-  obtain ⟨_, b, Y, s, rfl⟩ := P.restrict
-  obtain ⟨_, c, Z, t, rfl⟩ := Q.restrict
-  rw [put_bothCut _ _ Z s, ← swap_spot s t, ← swap_bothCut]
-  exact dist_eq_zero.mp (((reach_final E).d_gate ..).trans
-    (dist_eq_zero.mpr (put_bothCut _ _ Y t)))
+  obtain ⟨_, b, Y, t, rfl⟩ := Q.restrict
+  -- For the projected atom, the inclusion is an equality after passing to the space.
+  have e := (reach_final E).map_eq (swap_spot_le P t) (swap_len P Y)
+  -- Restricting reverses the inclusion. The two lengths still agree.
+  symm
+  apply Tight.eq_of_len (BT.tight _) (BT.tight _)
+  · rw [swap_ker, put_ker _ e]
+    exact (reach_final E).map_mono (ker_ten_le _ _ _)
+  · unfold put
+    rw [Reach.len_map, Reach.len_map, swap_len]
 
 lemma d_ten (P : Obj E A L) (Q Q' : Obj E B M) :
     (reach_final E).d (ten P Q) (ten P Q') = (reach_final E).d Q Q' :=

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Fan
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Raw
 import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 
 noncomputable section
@@ -152,15 +153,6 @@ lemma spread [Fintype B] [Nonempty B] (na : ¬C.arch)
 
 variable {τ : Type} {D : Decor τ} {L : Layout τ}
 
-lemma relabel_rel (e : Hom L L) (p : Plane) (r s : D.Let L) :
-    (D.view L).rel p r s ↔
-      (D.view L).rel p (e.relabel D.alpha r) (e.relabel D.alpha s) := by
-  simp [Decor.view, Hom.relabel_apply]
-  symm
-  rw [← e.e.forall_congr_right]
-  refine forall_congr' fun i => ?_
-  rw [e.tag_map, Equiv.symm_apply_apply]
-
 public theorem quote_bound (na : ¬C.arch) [Finite B] [Nonempty B]
     (σ : B → Hom L L) (g : Card K D L) {a : ℝ} (ha : 0 < a) :
     D.quote P g + ↑(a * Real.log (Nat.card B)) ≤ D.quote P (D.fan a σ g) := by
@@ -187,7 +179,7 @@ public theorem quote_bound (na : ¬C.arch) [Finite B] [Nonempty B]
     simp
     exact fun h k => ⟨h, (Prod.mk.inj k).1⟩
   · rintro z ⟨r,x⟩ ⟨s,y⟩
-    simp [W, G, Decor.fan, Decor.fanView, ← relabel_rel]
+    simp [W, G, Decor.fan, Decor.fanView, Decor.view_relabel]
   · rintro ⟨r,x⟩
     rw [Set.indicator_of_mem (by exact rfl)]
     change g.T r x = g.T (((σ i).relabel D.alpha).symm _) x

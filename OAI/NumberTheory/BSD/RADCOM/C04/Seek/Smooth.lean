@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.SmoothDef
 public import OAI.NumberTheory.BSD.RADCOM.ALE
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Discrete
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FieldSimp
 
 /-!
@@ -105,47 +106,46 @@ lemma smooth_tendsto (h : ∀ t, Tendsto (fun i => r i t) l (𝓝 (f t))) :
     simp_rw [smooth_succ, sweep]
     exact (tendsto_finsetSum _ fun _ _ => ih).div_const _
 
-private def factor (b : ℕ) : ℝ :=
-  (1-exp (-(b:ℝ))) * ((1/b)/(exp (1/b)-1))
+/-- The right endpoint sum for exp (-x) on [0,b] with mesh 1/b. -/
+private def factor (b : ℕ) : ℝ := sweep b (fun t => exp (-t)) 0
 
-private lemma sweep_exp (hb : 0 < b) (p : ℝ) :
+private lemma sweep_exp (p : ℝ) :
     sweep b (fun t => exp (-t) * p) z = exp (-z) * (factor b * p) := by
-  let F (l : ℕ) := exp (-(z + l / b)) * p
-  have h (l : ℕ) :
-      (exp (1/b)-1) * (exp (-(z + (l+1) / b)) * p) = F l - F (l+1) := by
-    dsimp only [F]
-    rw [Nat.cast_add, Nat.cast_one, ← mul_assoc, sub_mul, one_mul, ← exp_add,
-        show 1/(b:ℝ)+ -(z + (l+1)/b) = -(z+l/b) by ring, sub_mul]
-  have hp : 0 < exp (1/b)-1 := sub_pos.mpr (one_lt_exp_iff.mpr (by positivity))
-  apply mul_left_cancel₀ hp.ne'
-  rw [sweep, ← mul_div_assoc, Finset.mul_sum]
-  simp_rw [h]
-  rw [Finset.sum_range_sub', factor]
-  dsimp only [F]
-  rw [Nat.cast_zero, zero_div, add_zero, Nat.cast_pow,
-    show (b:ℝ)^2/b=b by field_simp, neg_add, exp_add]
-  field_simp
+  simp only [sweep, factor, zero_add, neg_add, exp_add, ← Finset.sum_mul,
+    ← Finset.mul_sum, div_mul_eq_mul_div, mul_div_assoc, mul_assoc]
 
 private lemma factor_tendsto :
     Tendsto factor atTop (𝓝 1) := by
-  have h : Tendsto (fun b : ℕ => (1/(b:ℝ))/(exp (1/b)-1)) atTop (𝓝 1) := by
-    simpa [Function.comp_def, div_eq_mul_inv, mul_comm] using
-      (((hasDerivAt_exp 0).hasFDerivAt.lim_real 1).inv₀ (by simp)).comp tendsto_natCast_atTop_atTop
-  unfold factor
-  simpa using ((tendsto_const_nhds (x := (1:ℝ))).sub
-    (tendsto_exp_neg_atTop_nhds_zero.comp tendsto_natCast_atTop_atTop)).mul h
+  have integral : Tendsto (fun b : ℕ => 1 - exp (-(b : ℝ))) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub
+      (tendsto_exp_neg_atTop_nhds_zero.comp tendsto_natCast_atTop_atTop)
+  have lower := integral.sub ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop
+    (tendsto_natCast_atTop_atTop (R := ℝ)))
+  rw [sub_zero] at lower
+  have bounds : ∀ᶠ b : ℕ in atTop,
+      1 - exp (-(b : ℝ)) ∈ Icc (factor b) (factor b + 1 / b) := by
+    filter_upwards [eventually_gt_atTop 0] with b hb
+    have anti : Antitone (fun x : ℝ => exp (-x)) :=
+      fun _ _ h => exp_le_exp.mpr (neg_le_neg h)
+    have h := right_sum_bounds b (b ^ 2) anti (exp_pos _).le
+    have width : ((b ^ 2 : ℕ) : ℝ) / b = b := by
+      rw [Nat.cast_pow, sq, mul_div_cancel_right₀ _ (by positivity)]
+    simpa only [factor, sweep, zero_add, width, intervalIntegral.integral_comp_neg exp,
+      integral_exp, neg_zero, exp_zero] using h
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' lower integral
+    (bounds.mono fun _ h => sub_le_iff_le_add.mpr h.2) (bounds.mono fun _ h => h.1)
 
 lemma smooth_exp_tendsto (p : ℝ) :
     Tendsto (fun b => smooth b d (fun t => exp (-t) * p) z)
       atTop (𝓝 (exp (-z) * p)) := by
-  have id (b : ℕ) (hb : 0 < b) :
+  have iter (b : ℕ) :
       smooth b d (fun t => exp (-t) * p) z = exp (-z) * (factor b ^ d * p) := by
     induction d generalizing z with
     | zero => simp [smooth_zero]
-    | succ d ih => rw [smooth_succ, funext @ih, sweep_exp hb, ← mul_assoc _ _ p, pow_succ']
-  have h : Tendsto (fun b => exp (-z) * (factor b ^ d * p)) atTop (𝓝 (exp (-z) * p)) := by
-    simpa using tendsto_const_nhds.mul ((factor_tendsto.pow d).mul tendsto_const_nhds)
-  exact h.congr' ((eventually_gt_atTop 0).mono fun b hb => (id b hb).symm)
+    | succ d ih =>
+      rw [smooth_succ, funext @ih, sweep_exp, ← mul_assoc _ _ p, pow_succ']
+  simp_rw [iter]
+  simpa using tendsto_const_nhds.mul ((factor_tendsto.pow d).mul tendsto_const_nhds)
 
 namespace Offer
 

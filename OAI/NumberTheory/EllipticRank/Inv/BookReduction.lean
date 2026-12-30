@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Filing
+import Mathlib.Data.Finset.Preimage
 
 @[expose] public section
 noncomputable section
@@ -18,31 +20,36 @@ def Licensed (C : P.Cabinet) : P.Ticket → Prop
   | .trade t => t.input.All (· ∈ C.tokens) ∧ t.output.All (· ∈ C.tokens)
   | .add j => ∀ i, (j.list.slot i).slots.All (Catalog.Slot.All (· ∈ C.tokens))
 
+/-- Selecting the entries made with an injective constructor cannot increase the count. -/
+private theorem bounded_preimage {α β : Type*} (s : Finset β) (f : α → β)
+    (hf : Function.Injective f) :
+    ∃ t : Finset α, t.card ≤ s.card ∧ ∀ a, a ∈ t ↔ f a ∈ s := by
+  refine ⟨s.preimage f hf.injOn, ?_, fun _ => Finset.mem_preimage⟩
+  rw [Finset.card_preimage]
+  exact Finset.card_filter_le ..
+
+/-- Take the preimage under `key` to discard auxiliary slots and count each token once. -/
 private theorem footprint (x : SlotList P.C.tokens.Slot)
     (h : x.All (Catalog.Slot.All P.Good)) :
     ∃ s : Finset P.C.Tok,
       s.card ≤ x.size ∧ (∀ t ∈ s, P.Good t) ∧
       ∀ s' : Finset P.C.Tok, s ⊆ s' → x.All (Catalog.Slot.All (· ∈ s')) := by
-  let k : P.C.tokens.Slot → Finset P.C.Tok
-    | .key t => {t}
-    | .aux _ => ∅
-  refine ⟨Finset.univ.biUnion (fun i => k (x.slot i)),?_,?_,?_⟩
-  · refine (bi_size _ _ (n := 1) (fun i _ => ?_)).trans ?_
-    · cases x.slot i <;> simp [k]
-    · rw [mul_one,Finset.card_univ]; exact le_rfl
+  obtain ⟨tokens, bound, mem⟩ := bounded_preimage (Finset.univ.image x.slot)
+    Catalog.Slot.key (fun _ _ => Catalog.Slot.key.inj)
+  refine ⟨tokens, ?_, ?_, ?_⟩
+  · refine bound.trans (Finset.card_image_le.trans ?_)
+    rw [Finset.card_univ]
+    exact le_rfl
   · intro t ht
-    obtain ⟨i,_,m⟩ := Finset.mem_biUnion.mp ht
+    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp ((mem t).mp ht)
     specialize h i
-    change t ∈ k (x.slot i) at m
-    revert h m
-    cases x.slot i <;> simp [k,slot_simp]
-    rintro h rfl; exact h
-
-  · intro s h i
-    have sub : k (x.slot i) ⊆ s := fun t m =>
-      h (Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,m⟩)
-    revert sub
-    cases x.slot i <;> simp [k,slot_simp]
+    rw [hi] at h
+    exact h
+  · intro s' sub i
+    cases e : x.slot i with
+    | aux => trivial
+    | key t =>
+      exact sub ((mem t).mpr (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, e⟩))
 
 /-- Collect tokens needed by one ticket. -/
 private theorem distill (q : P.Ticket) :
@@ -64,14 +71,6 @@ private theorem distill (q : P.Ticket) :
     simp only [slot_simp] at r
     exact ⟨s,l.trans j.total,g,fun _ h => r _ h⟩
 
-def txs : P.Ticket → Finset P.Trade
-  | .trade t => {t}
-  | _ => ∅
-
-def adds : P.Ticket → Finset P.Joint
-  | .add j => {j}
-  | _ => ∅
-
 end Filing
 
 open Filing
@@ -83,50 +82,36 @@ theorem of_books {E : P.Extra} (hs : ∀ B : P.Book, B.Solved E) : Contract E :=
   intro s card
   choose u bd g lic using distill (P := P)
   obtain ⟨C,h⟩ := cabinet (s.biUnion u) (by
-    refine (bi_size _ _ (fun q _ => bd q)).trans ?_
+    refine (Finset.card_biUnion_le_card_mul s u _ (fun q _ => bd q)).trans ?_
     pay [card]) (by
       intro t m
       obtain ⟨q,_,m⟩ := Finset.mem_biUnion.mp m
       exact g q _ m)
   have L {q} (hq : q ∈ s) : Licensed C q :=
     lic q C (fun _ m => h (Finset.mem_biUnion.mpr ⟨q,hq,m⟩))
-  let J := s.biUnion adds
-  let T := insert (Trade.idle P) (s.biUnion txs)
-  have jint : ∀ j ∈ J, Licensed C (.add j) := by
-    intro j m
-    obtain ⟨q,hq,hj⟩ := Finset.mem_biUnion.mp m
-    cases q <;> simp [adds] at hj
-    subst j; exact L hq
-  have tr : ∀ t ∈ T, Licensed C (.trade t) := by
-    intro t m
-    rcases Finset.mem_insert.mp m with e|m
-    · subst t; exact ⟨SlotList.all_nil,SlotList.all_nil⟩
-    obtain ⟨q,hq,ht⟩ := Finset.mem_biUnion.mp m
-    cases q <;> simp [txs] at ht
-    subst t; exact L hq
+  -- A joint or trade is requested exactly when its ticket belongs to s.
+  obtain ⟨joints, nj, memJoint⟩ := bounded_preimage s Ticket.add (fun _ _ => Ticket.add.inj)
+  obtain ⟨trades, nt, memTrade⟩ := bounded_preimage s Ticket.trade (fun _ _ => Ticket.trade.inj)
+  have tr {t} (ht : t ∈ insert (Trade.idle P) trades) : Licensed C (.trade t) := by
+    rcases Finset.mem_insert.mp ht with rfl | h
+    · exact ⟨SlotList.all_nil, SlotList.all_nil⟩
+    · exact L ((memTrade t).mp h)
   let B : P.Book := {
     toCabinet := C
-    joints := J
-    nj := (bi_size s adds (n := 1) (by intro q _; cases q <;> simp [adds])).trans (by rwa [mul_one])
-    joint := jint _
-    trades := T
-
-    nt := by
-      have st := bi_size s txs (n := 1) (by intro q _; cases q <;> simp [txs])
-      exact (Finset.card_insert_le ..).trans (by pay [st,card])
+    joints := joints
+    nj := nj.trans card
+    joint h := L ((memJoint _).mp h)
+    trades := insert (Trade.idle P) trades
+    nt := (Finset.card_insert_le ..).trans (by pay [nt, card])
     ne := Finset.insert_nonempty ..
-    input m := (tr _ m).1
-    output m := (tr _ m).2 }
+    input h := (tr h).1
+    output h := (tr h).2 }
   obtain ⟨p,r,hp,hr,honest⟩ := hs B
   refine ⟨p,r,hp.blanket,hr,fun q m => ?_⟩
   cases q with
   | menu => exact hp.menu (L m)
   | cut => exact hp.cut (L m)
-  | trade t =>
-    exact honest t (Finset.mem_insert_of_mem
-      (Finset.mem_biUnion.mpr ⟨_,m,Finset.mem_singleton_self _⟩))
-  | add j =>
-    have : j ∈ J := Finset.mem_biUnion.mpr ⟨_,m,Finset.mem_singleton_self _⟩
-    exact hp.joint this
+  | trade t => exact honest t (Finset.mem_insert_of_mem ((memTrade t).mpr m))
+  | add j => exact hp.joint ((memJoint j).mpr m)
 
 end OAI.NumberTheory.EllipticRank.Inv.Palette

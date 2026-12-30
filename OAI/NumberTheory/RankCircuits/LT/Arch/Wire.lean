@@ -68,7 +68,9 @@ lemma wire_trace
       (fun g hg => by rw [← mat', e g hg]; simp [W,Finset.mul_sum,mul_assoc]) i
 
   let val h i := s.out h (m i)
-  have proj h j g : (a h).act (m j) g = val h j * W g := by
+  have proj h j : (a h).act (m j) = val h j • W := by
+    funext g
+    change (a h).act (m j) g = val h j * W g
     have e x (hx : x ∈ pos 𝕜) : (a h).act (m j) x = val h j * W x := by
       obtain ⟨z,t,u,k,hk,rfl⟩ := exists_tri_rots hx
       rw [p ⟨k,hk⟩ z t u, shade, s.act_rotate h ⟨k,hk⟩ (cm _), act]
@@ -81,32 +83,35 @@ lemma wire_trace
     unfold W at e
     rw [eval_sum _ _ (by intros; fun_prop)] at e
     simpa only [val, eval_left _ _ (cm _)] using e
-  have eigen h g : (a h).act W g = prismValue r h * W g := by
+  have eigen h : (a h).act W = prismValue r h • W := by
+    funext g
+    change (a h).act W g = prismValue r h * W g
     rw [act, ← aval, Finset.sum_mul]
     conv_lhs => unfold W
     rw [eval_sum _ _ (by intros; fun_prop)]
-    exact Finset.sum_congr rfl fun i _ => by
-      rw [eval_left _ _ (by fun_prop), mul_assoc, ← proj]; rfl
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [eval_left _ _ (by fun_prop), mul_assoc]
+    exact congrArg (wire i * ·) (congrFun (proj h i) g)
 
-  have prod : ∃ v : ι → ℂ, (∀ i g, (l.map a).prod.act (m i) g = v i * W g) ∧
-      ∑ i, wire i * v i = (l.map (prismValue r)).prod := by
-    induction l with
-    | nil => contradiction
-    | cons h l ih =>
-      simp only [List.map_cons,List.prod_cons]
-      rcases eq_or_ne l [] with rfl | nl
-      · simp only [List.map_nil,List.prod_nil,mul_one]
-        exact ⟨_,proj h,aval h⟩
-      obtain ⟨v,e,total⟩ := ih nl
-      refine ⟨fun i => v i * prismValue r h, fun i g => ?_, ?_⟩
-      · rw [mul_act _ _ (cm i), act]
-        simp only [e]
-        rw [eval_left _ _ (by fun_prop), mul_assoc, ← eigen]; rfl
-      · rw [mul_comm (prismValue r h), ← total, Finset.sum_mul]
-        simp only [mul_assoc]
-  obtain ⟨v,e,total⟩ := prod
-  rw [eval_sum _ _ (fun _ _ => cc _ _), ← total]
-  exact Finset.sum_congr rfl fun i _ => by rw [coeff _ i _ (fun _ _ => e i _), symmetric, mul_comm]
+  -- Split off the last factor. It maps each basis vector into the line
+  -- spanned by W, so the prefix acts only through its eigenvalue on W.
+  obtain ⟨front, h, rfl⟩ := (List.eq_nil_or_concat' l).resolve_left ne
+  have on_line (ks : List Knob) :
+      (ks.map a).prod.act W = (ks.map (prismValue r)).prod • W := by
+    induction ks with
+    | nil => simp [one_act cw]
+    | cons k ks ih =>
+      rw [List.map_cons, List.prod_cons, mul_act _ _ cw, ih, act_smul _ _ cw,
+        eigen k, List.map_cons, List.prod_cons, mul_smul, smul_comm]
+  let d := (front.map (prismValue r)).prod
+  have column (j) :
+      ((front.map a).prod * a h).act (m j) = (d * val h j) • W := by
+    rw [mul_act _ _ (cm j), proj h j, act_smul _ _ cw, on_line,
+      mul_smul, smul_comm]
+  simp only [List.map_append, List.prod_append, List.map_singleton, List.prod_singleton]
+  rw [eval_sum _ _ (fun _ _ => cc _ _), ← aval, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [coeff _ i _ (fun g _ => congrFun (column i) g), symmetric, mul_assoc, mul_comm (val h i)]
 
 end Prism
 end Arch

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
+import OAI.NumberTheory.SumRel
 
 /-!
 # Second moment of a slope law
@@ -55,10 +56,6 @@ lemma ms_nonneg (a : SLaw) : 0 ≤ a.ms := integral_nonneg fun x ↦ sq_nonneg x
 
 @[simp] lemma square_dirac (t) : (dirac t).Square := by simp [square_iff]
 
-@[simp] lemma moment2_one : (1 : SLaw).moment2 = 0 := by simp [moment2]
-
-@[simp] lemma square_one : (1 : SLaw).Square := by simp [square_iff]
-
 @[simp] lemma moment2_add (a b : SLaw) : (a+b).moment2 = a.moment2 + b.moment2 :=
   lintegral_add_measure _ _ _
 
@@ -86,12 +83,6 @@ variable {ι : Type*} {s : Finset ι} {f : ι → SLaw}
 lemma Square.smul (h : a.Square) (c : ℝ≥0) : (c • a).Square :=
   h.integrable.smul_measure_nnreal
 
-lemma Square.scale (h : a.Square) (c : ℝ) : (a.scale c).Square := h.smul _
-
-lemma moment2_map (a : SLaw) (g : ℝ → ℝ) (h : Integrable g a.μ) :
-    (a.map g h).moment2 = ∫⁻ x, ENNReal.ofReal (g x ^ 2) ∂a.μ :=
-  lintegral_map' (by fun_prop) h.aemeasurable
-
 lemma ms_map (a : SLaw) (g : ℝ → ℝ) (h : Integrable g a.μ) :
     (a.map g h).ms = ∫ x, g x ^ 2 ∂a.μ :=
   integral_map h.aemeasurable (by fun_prop)
@@ -99,20 +90,6 @@ lemma ms_map (a : SLaw) (g : ℝ → ℝ) (h : Integrable g a.μ) :
 lemma square_map (a : SLaw) (g : ℝ → ℝ) (h : Integrable g a.μ) :
     (a.map g h).Square ↔ Integrable (fun x => g x ^ 2) a.μ :=
   integrable_map_measure (by fun_prop) h.aemeasurable
-
-@[simp] lemma moment2_dilate (a : SLaw) (c : ℝ) :
-    (a.dilate c).moment2 = ENNReal.ofReal (c^2) * a.moment2 := by
-  rw [dilate, moment2_map]
-  simp only [mul_pow, ENNReal.ofReal_mul (sq_nonneg c)]
-  exact lintegral_const_mul _ (by fun_prop)
-
-@[simp] lemma ms_dilate (a : SLaw) (c : ℝ) : (a.dilate c).ms = c^2 * a.ms := by
-  rw [← toReal_moment2, moment2_dilate, ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal (sq_nonneg c), toReal_moment2]
-
-lemma Square.dilate (h : a.Square) (c : ℝ) : (a.dilate c).Square := by
-  rw [square_iff, moment2_dilate]
-  exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.moment2_ne_top
 
 lemma Square.mul (ha : a.Square) (hb : b.Square) : (a*b).Square := by
   change Integrable (fun x => x ^ 2)
@@ -255,13 +232,8 @@ lemma VarGood.mul (ha : a.VarGood δ m) (hb : b.VarGood δ' m') :
       mul_le_mul_of_nonneg_left hb.bound a.mass_nonneg]
 
 lemma VarGood.prod {d u : ι → ℝ} (h : ∀ i ∈ s, (f i).VarGood (d i) (u i)) :
-    (∏ i ∈ s, f i).VarGood (∑ i ∈ s, d i) (∑ i ∈ s, u i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa using varGood_one
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (by simp)).mul (ih (fun j hj => h j (by simp [hj])))
+    (∏ i ∈ s, f i).VarGood (∑ i ∈ s, d i) (∑ i ∈ s, u i) :=
+  prod_sum_sum_rel (R := VarGood) varGood_one .mul h
 
 /-- Variance via a single call at the mean; no lower variance input. -/
 lemma varGood_of_call {l u : ℝ} (hl : a.Lower l) (hu : a.Upper u)

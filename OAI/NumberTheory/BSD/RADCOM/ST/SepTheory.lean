@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Separator
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
@@ -59,15 +60,20 @@ def Works (charge : Box → Profile G → EReal) (C : ℝ) : Prop :=
     ∃ P : Profile G, P.Lsc ∧ B.sector p.F ≤ P ∧ P ≤ B.sector p.U ∧
       charge B P ≤ ↑(C * B.nuLo * B.h^2 : ℝ)
 
-lemma sector_translate (B : Box) {F : Set G} (hF : MeasurableSet F) (n : ℝ) :
-    (B.translate n).sector F = (B.sector F).rt (Z.tau n) := by
-  classical
-  ext z
-  simp only [rt_apply, Box.sector_apply _ hF, indicator, mem_inter_iff, mem_preimage,
-    Box.band_translate, Box.h_translate]
-  have h : z ∈ (B.band.translate n).strip ↔ _ := B.mem_strip_translate (Z.tau n)
-  rw [h]
-  simp
+/-- A translated separator covers the original core after the same shift. -/
+lemma core_le (t : ℝ) {h : ℝ} (hh : 0 ≤ h) {x : Z G} (hx : x ∈ p.core) :
+    h ≤ (Box.mk (p.I.translate t) h hh).sector p.F (x * Z.tau t) := by
+  have hs : x * Z.tau t ∈ (p.I.translate t).strip :=
+    (p.I.mem_strip_translate (Z.tau t)).mpr (by simpa using hx.1)
+  have hg : (x * Z.tau t).g ∈ p.F := by
+    simpa using interior_subset (show x.g ∈ interior p.F from hx.2)
+  have hmem : x * Z.tau t ∈ (p.I.translate t).strip ∩ Z.g ⁻¹' p.F := ⟨hs, hg⟩
+  rw [Box.sector_apply _ p.compact.measurableSet, indicator_of_mem hmem]
+
+lemma mem_sector {B : Box} {P : Profile G} (h : P ≤ B.sector p.U)
+    {x : Z G} (hx : 0 < P x) : x ∈ B.strip ∩ Z.g ⁻¹' p.U := by
+  by_contra hn
+  exact (hx.trans_le (h x)).ne' (by rw [B.sector_apply p.isOpen.measurableSet, indicator_of_notMem hn])
 
 end Patch
 
@@ -147,25 +153,17 @@ theorem bump {z : Z G} {O : Set (Z G)} (hz : O ∈ 𝓝 z) {h : ℝ} (hh : 0 < h
   have hb : P ≤ Bt.profile := hU.trans (Bt.sector_le_profile p.U)
   have hm : Bt.mass ≤ w := (B.mass_translate t).le.trans ((le_div_iff₀' hh).mp hw)
 
-  unfold Bt at hF hU
-  rw [Patch.sector_translate _ p.compact.measurableSet] at hF
-  rw [Patch.sector_translate _ p.isOpen.measurableSet] at hU
-  have hF' : B.sector p.F ≤ P.rt (Z.tau t)⁻¹ := by
-    simpa using rt_mono hF (Z.tau t)⁻¹
-  have hU' : P.rt (Z.tau t)⁻¹ ≤ B.sector p.U := by
-    simpa using rt_mono hU (Z.tau t)⁻¹
   refine ⟨P.rt (Z.tau t)⁻¹, hl.rt _, ?_, fun x =>
     (hb _).trans (Bt.profile_le _), ?_, ?_⟩
   · intro x hx
-    refine le_trans ?_ (hF' x)
-    rw [B.sector_apply p.compact.measurableSet,
-      indicator_of_mem (show x ∈ B.strip ∩ Z.g ⁻¹' p.F from ⟨hx.1, show x.g ∈ p.F from interior_subset hx.2⟩)]
-  · refine (support_mono hU').trans ((show (B.sector p.U).support ⊆ p.area from ?_).trans ha)
-    intro x hx
-    by_contra hn
-    change x ∉ B.strip ∩ Z.g ⁻¹' p.U at hn
-    apply hx
-    rw [B.sector_apply p.isOpen.measurableSet, indicator_of_notMem hn]
+    rw [rt_apply, inv_inv]
+    exact (p.core_le t hh.le hx).trans (hF _)
+  · intro x hx
+    rw [mem_support, rt_apply, inv_inv] at hx
+    obtain ⟨hs, hg⟩ := p.mem_sector hU hx
+    refine ha ⟨?_, ?_⟩
+    · simpa using (p.I.mem_strip_translate (Z.tau t)).mp hs
+    · simpa using hg
   · rw [rt_inv_cancel']
     refine ⟨(T.regular Bt hm hb hC).1, (T.cost_bound Bt hm hb hC).trans ?_⟩
     rw [hi, mul_assoc, show Bt.nuLo = _ from freq_translate p.I t]
@@ -208,14 +206,9 @@ theorem cover {Q : Profile G} (hl : Q.Lsc) {K : Set (Z G × ℝ)}
 
 theorem interpolate {Q Q₀ : Profile G} (hl : Q.Lsc) (hc : Q₀ ≪ₚ Q) :
     ∃ D : ℝ, ∀ t : ℝ,
-      ∃ P : Profile G, P.Lsc ∧ Q₀ ≤ P ∧ P ≤ Q ∧
-        reg (P.rt (Z.tau t)) ∧ cost (P.rt (Z.tau t)) ≤ ↑(D * Real.exp t : ℝ) := by
-  obtain ⟨D, hD⟩ := T.cover hl Q₀.isCompact_closure_hypo hc
-  refine ⟨D, fun t => ?_⟩
-  obtain ⟨P, h1, h2, h3⟩ := hD t
-  refine ⟨P, h1, fun z => ?_, h3⟩
-  by_contra! hz
-  exact lt_irrefl _ (h2 (subset_closure (show (z, P z) ∈ Q₀.hypo from ⟨P.nonneg _, hz⟩))).2
+      ∃ P : Profile G, P.Lsc ∧ Q₀ ≪ₚ P ∧ P ≤ Q ∧
+        reg (P.rt (Z.tau t)) ∧ cost (P.rt (Z.tau t)) ≤ ↑(D * Real.exp t : ℝ) :=
+  T.cover hl Q₀.isCompact_closure_hypo hc
 
 theorem focus (z : Z G) {ε : ℝ} (hε : 0 < ε) :
     ∃ P : Profile G, P.Lsc ∧ reg P ∧ P.ThinAt z ε ∧ 0 < P.mass ∧
@@ -243,14 +236,7 @@ theorem focus (z : Z G) {ε : ℝ} (hε : 0 < ε) :
     exact (Intensity.haar G).m_mono hF
   refine ⟨P, hl, hr, ⟨fun x => (hb x).trans ((B.profile_le _).trans h1), ?_⟩,
     lt_of_lt_of_le (mul_pos (B.mass_pos.mpr hh) hf) hlower, ?_⟩
-  · intro x hx
-    apply le_of_lt
-    apply ha
-    by_contra hn
-    change x ∉ B.strip ∩ Z.g ⁻¹' p.U at hn
-    have : 0 < B.sector p.U x := hx.trans_le (hU x)
-    rw [B.sector_apply p.isOpen.measurableSet, indicator_of_notMem hn] at this
-    exact lt_irrefl _ this
+  · exact fun hx => (Metric.mem_ball.mp (ha (p.mem_sector hU hx))).le
   · refine hc.trans (EReal.coe_le_coe_iff.mpr ?_)
     rw [add_comm]
     refine add_le_add le_rfl ?_

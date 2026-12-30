@@ -15,7 +15,7 @@ open NumberField WPrism
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 variable {r : z.Pen p}
 
@@ -26,12 +26,6 @@ variable {r : z.Pen p}
 /-- Address uncertainty. -/
 @[internal] def draft (s : Slot) : z.soil p :=
   (z.stroke 1).pen.pull (z.baseboard s)
-
-lemma draft_eq (s) : z.draft (p := p) s = z.stroke 7 ◃ z.plain s := by
-  rw [draft,Wind.pull,baseboard,show (8:ℕˢ) = 1+7 by norm_num, stroke_add,Wind.mul,Wind.inv]
-
-lemma base_draft (s) : z.baseboard (p := p) s ≤ z.draft s := by
-  rw [draft_eq]; exact z.stroke_anti (by norm_num) _
 
 lemma Prepaid.base {z : Boat} {r : z.Pen p} (h : z.Prepaid s r) :
     r.Sends (z.baseboard s) (z.draft s) := by

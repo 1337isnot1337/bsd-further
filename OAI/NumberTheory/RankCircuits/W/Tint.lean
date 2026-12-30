@@ -56,10 +56,9 @@ lemma reduce_dvd (k) (x : W p A) :
       (mem_hush.mpr ⟨1,one_pos,deep_of_p_pow_dvd (dvd_mul_right ..)⟩)
   · intro hx
     obtain ⟨g,hg,h⟩ := mem_hush.mp hx
-    obtain ⟨c,hc,hcg,t,ht,he⟩ := exists_teich_between p le_rfl hg
+    obtain ⟨c, hc, t, ht, he, y, z, rfl⟩ := h.factor_lt hg
     have hz : reduce (scalar A t) = 0 :=
       (reduce_zero _).mpr (fun k => mem_hush.mpr ⟨c,hc,deep_teich ht he⟩)
-    obtain ⟨y,z,rfl⟩ := deep_factor ht he (h.mono hcg.le)
     simp [hz]
 
 @[no_expose]

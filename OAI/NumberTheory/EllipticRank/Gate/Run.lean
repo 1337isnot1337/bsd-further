@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.House
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Company
@@ -34,15 +35,11 @@ lemma nil_steady {a : Shape (t.g r)} (v : a.vol ≤ t.I.M) :
     (fun _ _ => congrArg₂ (· + ·))).trans (add_le_add h.base.le
       (e.trans (by rw [u,zero_add]; exact j))))
 
-variable [WAPI]
-
 namespace Theater.House
 variable (h : t.House)
 include h
 
 lemma rolling : t.Rolling := ⟨h.estate.traffic,Pile.cap⟩
-
-variable [PrismAPI]
 
 lemma origin {a : Shape (t.g r)} {x : Pile t r a} (m : x.Origin) :
     x.Steady (t.I.dust^64) := by
@@ -66,7 +63,7 @@ variable {t : Script} (q : Play t r) (h : t.toTheater.House)
 include h
 
 /-- Steadiness on plain keys, for Trip. -/
-lemma steady [PrismAPI] {k} (hp : t.plain r (.key k)) :
+lemma steady {k} (hp : t.plain r (.key k)) :
     (q.supplier k).Steady t.I.dust := by
   match k with
   | .nil a => exact nil_steady a.property

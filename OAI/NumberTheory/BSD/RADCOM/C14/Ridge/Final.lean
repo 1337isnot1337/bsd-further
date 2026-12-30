@@ -49,7 +49,7 @@ private theorem score_thicken
 
 variable [AddCommGroup R]
 
-variable [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy]
+variable [Reception] [FiniteSurvival]
 variable [TapeComparison]
 
 private theorem inactive

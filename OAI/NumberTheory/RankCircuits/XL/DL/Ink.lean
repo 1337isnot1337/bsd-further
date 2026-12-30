@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Spectrum
+import Mathlib.RingTheory.Polynomial.Dickson
 
 /-!
 # Integral interpolation
@@ -57,34 +58,23 @@ theorem ink_tempered {r} [NeZero r] (g : G q) (i : Fin r)
   · next e => subst i; simpa using S.ink_u K
   · exact S.ink_eq K (fun _ => rfl)
 
-omit [IsAlgClosed K] in
-private theorem cheby (i : ℕ)
-    : ∃ p : ℤ[X], ∀ x : K, x ≠ 0 → aeval (x + x⁻¹) p = x ^ i + x⁻¹ ^ i := by
-  induction i using Nat.twoStepInduction with
-  | zero => exact ⟨1 + 1, by simp⟩
-  | one => exact ⟨X, by simp⟩
-  | more i h k =>
-    obtain ⟨p, h⟩ := h
-    obtain ⟨r, k⟩ := k
-    refine ⟨X * r - p, fun x hx => ?_⟩
-    rw [map_sub, map_mul, aeval_X, k x hx, h x hx]
-    linear_combination (x ^ i + x⁻¹ ^ i) * mul_inv_cancel₀ hx
+/-- The Dickson polynomial at the spectral point gives the sum of the two powers. -/
+private theorem moment_eval (N : Noble K q) (i : ℕ) :
+    aeval (N.point S) (dickson 1 (1 : ℤ) i) = N.moment S i := by
+  have pos : 0 < #(N.labels S) := by
+    rw [N.labels_count]
+    decide
+  obtain ⟨x, hx⟩ := Finset.card_pos.mp pos
+  rw [N.point_at S hx, N.moment_at S hx, aeval_def, eval₂_eq_eval_map, map_dickson, map_one]
+  exact dickson_one_one_eval_add_inv _ _ (mul_inv_cancel₀ (N.color_ne S hx)) i
 
 theorem ink_pair (i : ℕ) : S.InkRel K (S.D ^ i) (S.B ^ i) := by
-  obtain ⟨p, h⟩ := cheby K i
-  refine
-    ⟨p + (if n q ∣ i then (n q : ℤ[X]) else 0) - (if m q ∣ i then (m q : ℤ[X]) else 0), fun N => ?_⟩
-  obtain ⟨x, hx⟩ := Finset.card_pos.mp (show 0 < #(N.labels S) by rw [N.labels_count]; decide)
-  rw [N.difference, N.point_at S hx, map_sub, map_add, h _ (N.color_ne S hx), N.moment_at S hx i,
-    apply_ite (aeval _), apply_ite (aeval _)]
+  let correction (r : ℕ) : ℤ[X] := if r ∣ i then (r : ℤ[X]) else 0
+  refine ⟨dickson 1 1 i + correction (n q) - correction (m q), fun N => ?_⟩
+  rw [N.difference, map_sub, map_add, S.moment_eval K N]
+  unfold correction
+  rw [apply_ite (aeval _), apply_ite (aeval _)]
   simp
-
-theorem ink_shift (i : ℕ) : S.InkRel K (S.D ^ (i + 2)) (S.D ^ i) := by
-  rw [show S.D ^ (i + 2) = S.D ^ (i + m q) by
-    rw [← n_add_two, add_comm (n q), ← add_assoc, pow_add _ (i + 2), S.D_pow, mul_one]]
-  refine (S.ink_pair K _).trans (InkRel.trans ?_ (S.ink_pair K _).symm)
-  rw [pow_add, S.B_pow]
-  exact S.ink_scale K ..
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem det_B : ∃ s, det S.B = S.a * s ^ 2 := by
@@ -104,13 +94,13 @@ theorem ink_diag (a s : (k q)ˣ) : S.InkRel K (diagA a) (diagA (a * s ^ 2)) := b
   obtain ⟨i, rfl⟩ := S.a_bij.2 a
   obtain ⟨j, rfl⟩ := S.a_bij.2 s
   dsimp only
-  rw [← pow_mul, ← pow_add, map_pow, map_pow]
-  change S.InkRel K (S.D ^ i.val) (S.D ^ _)
-  induction j.val with
-  | zero => rw [zero_mul, add_zero]; exact S.ink_eq K (fun _ => rfl)
-  | succ j ih =>
-    rw [Nat.succ_mul, ← add_assoc]
-    exact ih.trans (S.ink_shift K _).symm
+  -- One nonsplit period adds two to the split exponent and only scales B.
+  have shift : S.a ^ i.val * (S.a ^ j.val) ^ 2 = S.a ^ (i.val + m q * j.val) := by
+    rw [pow_add, pow_mul, ← n_add_two, pow_add, unit_pow, one_mul, pow_right_comm S.a 2]
+  rw [shift, map_pow, map_pow]
+  refine (S.ink_pair K i.val).trans (InkRel.trans ?_ (S.ink_pair K _).symm)
+  rw [pow_add, pow_mul, S.B_pow, ← map_pow]
+  exact (S.ink_scale K ..).symm
 
 theorem ink_label (x : Tag q) : S.InkRel K (companion (S.label x)) (diagA (S.label x).2) := by
   rcases x with ⟨i | i, s⟩

@@ -17,7 +17,7 @@ variable
   {S : Set Nat.Primes} {t : Flight F E}
 
 namespace Setup
-variable [Arch.Law] (p : Setup t S)
+variable (p : Setup t S)
 
 lemma pad_ticket : p.desk.Safe ∅ p.W p.V :=
   .of_rule .bad ⟨rfl,rfl⟩

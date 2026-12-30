@@ -111,8 +111,8 @@ where
         mkRawNatLit n, mkRawNatLit m, ← monMul a b
       ]
     else
-      ap ``preR
-        #[← atomVal j, ← monVal k, ← monVal b, ← monVal (k + b), mkRawNatLit m, ← monMul k b]
+      -- Put the smaller leading variable first.
+      ap ``MulOK.swap #[← monVal k, ← monVal l, ← monVal (k + l), ← monMul l k]
 
 def join (d : Nat) (x y : Vec) : Build Done := do
   if x.isZero then return ⟨y, ← ap ``azl #[← vl y]⟩
@@ -145,11 +145,10 @@ where
       let ⟨t, a⟩ ← add (if side then y else x) q
       let ⟨r, b⟩ ← if side then join d x t else join d t y
       return ⟨r, ← ap n #[← vl x, ← vl y, ← vl q, ← vl t, ← vl r, a, b]⟩
-    | .right d x y side =>
-      let n := if side then ``right1 else ``right0
-      let ⟨t, a⟩ ← add p (if side then y else x)
-      let ⟨r, b⟩ ← if side then join d x t else join d t y
-      return ⟨r, ← ap n #[← vl x, ← vl y, ← vl p, ← vl t, ← vl r, a, b]⟩
+    | .right .. =>
+      -- Exchanging the summands makes this a left split at the same bit.
+      let ⟨r, h⟩ ← add q p
+      return ⟨r, ← ap ``AddOK.swap #[← vl p, ← vl q, ← vl r, h]⟩
 
 partial def mul (p q : Vec) : Build Done := do
   if let some r := (← get).mul[(p, q)]? then return r
@@ -160,14 +159,15 @@ where
   go : Build Done := do
     if p.isZero then return ⟨0, ← ap ``mzl #[← vl q]⟩
     if q.isZero then return ⟨0, ← ap ``mzr #[← vl p]⟩
-    let l := p.splitLeft q
-    let u := if l then q else p
-    if let .fork _ _ _ _ x y := if l then p else q then
-      let ⟨s, a⟩ ← if l then mul x q else mul p x
-      let ⟨t, b⟩ ← if l then mul y q else mul p y
+    -- Distribute only over the first factor. Ties already split on the left.
+    if q.split != 0 && !p.splitLeft q then
+      let ⟨r, h⟩ ← mul q p
+      return ⟨r, ← ap ``MulOK.swap #[← vl p, ← vl q, ← vl r, h]⟩
+    if let .fork _ _ _ _ x y := p then
+      let ⟨s, a⟩ ← mul x q
+      let ⟨t, b⟩ ← mul y q
       let ⟨r, c⟩ ← add s t
-      let n := if l then ``mulL else ``mulR
-      return ⟨r, ← ap n #[← vl x, ← vl y, ← vl u, ← vl s, ← vl t, ← vl r, a, b, c]⟩
+      return ⟨r, ← ap ``mulL #[← vl x, ← vl y, ← vl q, ← vl s, ← vl t, ← vl r, a, b, c]⟩
     let k := p.key
     let j := q.key
     let c := p.first * q.first

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Slim
@@ -50,7 +51,7 @@ theorem fit_clip :
   rw [show p.v + 2*p.t.L*p.eps = p.inner + p.t.L*p.eps by unfold inner; ring]
   exact p.shift (by unfold inner; cash only)
 
-variable {p} {ι : K →+* F} [Spectrum.WAPI] [IsGalois ℚ K] [Laws P] {extra : ℝ} {w w' : ℝ}
+variable {p} {ι : K →+* F} [IsGalois ℚ K] [Laws P] {extra : ℝ} {w w' : ℝ}
 
 
 private theorem Trial.clipped [Fintype N] [Nonempty N] (s : p.Trial P ι N)

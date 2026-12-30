@@ -117,24 +117,4 @@ lemma EventCuts.quotient (h : v.EventCuts y z c m) (he : e.Valid B m.s) (w) :
 
 end
 
-class PECTheory : Prop where
-  generic
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {h : Color} {v : VMark T h W P} {y z c K} (hv : v.Valid y c K)
-    (good : ∀ p ∈ P, T.E.Good p) (room : Room h y z)
-    : v.PECLaw y z c
-  spec
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {h : Color} {v : VMark T h W P} {y z c K} (hv : v.Local y c K)
-    (good : ∀ p ∈ P, T.E.Good p) (room : Room h y z)
-    {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
-    : v.SpecPECLaw y z p d
-
-alias Valid.pec := PECTheory.generic
-alias Local.spec_pec := PECTheory.spec
-
 end OAI.NumberTheory.BSD.RADCOM.VMark

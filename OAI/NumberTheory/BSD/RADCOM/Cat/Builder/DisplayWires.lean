@@ -55,13 +55,8 @@ theorem wire_mid (m : a.tgt = b.src) (wb : F.Wire b) (wa : F.Wire a) :
 
 def wires (h : F.Simulation) : Wires C where
   Has := F.Wire
-  id X := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
-    exact ⟨_,_,_,F.arr_id A⟩
-  zero X Y := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B,rfl⟩ := h.obj_bij.2 Y
-    exact ⟨_,_,_,F.arr_zero A B⟩
+  id := h.obj_bij.2.forall.mpr fun A => ⟨_,_,_,F.arr_id A⟩
+  zero := h.obj_bij.2.forall₂.mpr fun A B => ⟨_,_,_,F.arr_zero A B⟩
   neg := by
     rintro _ ⟨A,B,f,rfl⟩
     exact ⟨_,_,_,F.arr_neg f⟩
@@ -71,22 +66,10 @@ def wires (h : F.Simulation) : Wires C where
   comp m wb wa := by
     obtain ⟨A,B,K,f,g,rfl,rfl⟩ := h.wire_mid m wb wa
     exact ⟨_,_,_,F.arr_comp g f⟩
-  inl X Y := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B,rfl⟩ := h.obj_bij.2 Y
-    exact ⟨_,_,_,h.arr_inl A B⟩
-  inr X Y := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B,rfl⟩ := h.obj_bij.2 Y
-    exact ⟨_,_,_,h.arr_inr A B⟩
-  fst X Y := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B,rfl⟩ := h.obj_bij.2 Y
-    exact ⟨_,_,_,h.arr_fst A B⟩
-  snd X Y := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
-    obtain ⟨B,rfl⟩ := h.obj_bij.2 Y
-    exact ⟨_,_,_,h.arr_snd A B⟩
+  inl := h.obj_bij.2.forall₂.mpr fun A B => ⟨_,_,_,h.arr_inl A B⟩
+  inr := h.obj_bij.2.forall₂.mpr fun A B => ⟨_,_,_,h.arr_inr A B⟩
+  fst := h.obj_bij.2.forall₂.mpr fun A B => ⟨_,_,_,h.arr_fst A B⟩
+  snd := h.obj_bij.2.forall₂.mpr fun A B => ⟨_,_,_,h.arr_snd A B⟩
 
 variable (G : Display s D)
 
@@ -114,8 +97,7 @@ theorem laws : h.wires.Laws (fun X => G.obj (h.label X)) (h.push G) (h.carry G) 
   arr_on := by
     rintro _ ⟨A,B,f,rfl⟩
     simp [push_arr]
-  arr_id X := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
+  arr_id := h.obj_bij.2.forall.mpr fun A => by
     rw [← F.arr_id, push_arr, G.arr_id, label_obj]
   arr_add p wa wb := by
     obtain ⟨A,B,f,g,rfl,rfl⟩ := h.wire_par p wa wb
@@ -123,11 +105,9 @@ theorem laws : h.wires.Laws (fun X => G.obj (h.label X)) (h.push G) (h.carry G) 
   arr_comp m wb wa := by
     obtain ⟨A,B,K,f,g,rfl,rfl⟩ := h.wire_mid m wb wa
     rw [← F.arr_comp, push_arr, push_arr, push_arr, G.arr_comp]
-  cut_bot X := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
+  cut_bot := h.obj_bij.2.forall.mpr fun A => by
     rw [← F.cut_bot A, carry_cut, G.cut_bot]
-  cut_full X := by
-    obtain ⟨A,rfl⟩ := h.obj_bij.2 X
+  cut_full := h.obj_bij.2.forall.mpr fun A => by
     rw [← F.cut_top, carry_cut, G.cut_top, label_obj]
   cut_inf {X _ _} hu hv := by
     obtain ⟨A,rfl⟩ := h.obj_bij.2 X

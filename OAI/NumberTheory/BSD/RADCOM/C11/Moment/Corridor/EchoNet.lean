@@ -193,9 +193,10 @@ theorem Decoration.reframe (hR : R.Decoration d t)
   large := by
     change t.Large (T.η Y) (e.D Y)
     rw [(h 0 le_rfl).carrier hY]
-    obtain ⟨J,hJ,hJ'⟩ := hR.large
-    exact ⟨J,hJ,fun _ hZ => (h _ hZ).scored hY
-      ((hR.exact _ hZ).tight_f false).ok_tgt (hJ' _ hZ)⟩
+    obtain ⟨J, hJ, P, hp, score⟩ := hR.large
+    refine ⟨J, hJ, P, hp, fun Z hZ => ?_⟩
+    have hz := hp.nonneg Z hZ
+    exact (h _ hz).scored hY ((hR.exact _ hz).tight_f false).ok_tgt (score _ hZ)
   pos := by
     obtain ⟨z,hz,hz'⟩ := hR.pos
     refine ⟨z,hz,fun i => ?_⟩

@@ -32,7 +32,6 @@ private theorem validCenter
 
 theorem stage
     [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [PadTheory.{1}]
-    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts]
     : Stage where
   realize
       {_}
@@ -46,14 +45,16 @@ theorem stage
       ha hb
       {_}
       hA hg := by
-    have hu := FreeUl.le_atTop u
-    obtain ⟨S, s, P, _, hv, hg', hp⟩ := CAL.exists_samples hu (r.worldGuard_valid β) (hA.mono hu) hg
-    obtain ⟨hu', D, _, _, _, _, M, N, ν, R, r', _, _, hr, _, _, hf⟩ := exists_outerLimit r u
+    have h₀ := FreeUl.le_atTop u
+    obtain ⟨outer, hu, S, s, P, _, hv, hg', hp⟩ :=
+      CAL.exists_samples h₀ (r.worldGuard_valid β) (hA.mono h₀) hg
+    have : FreeUl outer := FreeUl.of_nat hu
+    obtain ⟨hu', D, _, _, _, _, M, N, ν, R, r', _, _, hr, _, _, hf⟩ := exists_outerLimit r outer
     refine ⟨_, _, hu', D, inferInstance, inferInstance, N, inferInstance, inferInstance, r', ?_⟩
     -- Both limits live on the link of the same graded objects.
     obtain ⟨E, hE⟩ := hv.world
     have real i := (hv.valid i).realize hs (hg' i)
-    have fit : UP.Fits u (fun i => (s i).fil.gr) :=
+    have fit : UP.Fits outer (fun i => (s i).fil.gr) :=
       ⟨1, .of_forall fun i => (hE.unc.stage i).rk.le⟩
     let link := M.g.upLink fit
     obtain ⟨v, h₁⟩ := Plane.exists_vertical hu hr hE.unc (l := link) rfl

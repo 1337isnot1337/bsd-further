@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Lab
+import OAI.NumberTheory.BSD.RADCOM.C08.Approx.CutFacts
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsLength
 import Mathlib.LinearAlgebra.Vandermonde
@@ -30,21 +31,6 @@ private lemma cells_meas : CompleteOrthogonalIdempotents (cell (I := I)) :=
 
 private def block (s : Finset I) := ∑ i ∈ s, cell i
 
-private lemma block_mul (s : Finset I) (M : Mat I) (i j) :
-    (block s * M) i j = if i ∈ s then M i j else 0 := by
-  rw [block, sum_mul, Matrix.sum_apply]
-  have h (k) : (cell k * M) i j = if k = i then M i j else 0 := by
-    by_cases e : k = i <;> simp [cell,Matrix.mul_apply,Matrix.single,e]
-  simp_rw [h]
-  simp
-
-private def pick (e : Fin b ↪ I) : Matrix (Fin b) I ℚ :=
-  Matrix.of (fun k i => if e k = i then 1 else 0)
-
-private lemma pick_mul (e : Fin b ↪ I) {J : Type} (M : Matrix I J ℚ) (k j) :
-    (pick e * M) k j = M (e k) j := by
-  simp [pick, Matrix.mul_apply]
-
 private lemma decode (x : I ↪ ℚ) (s : Finset I) (card : s.card = b) :
     let V : Matrix I (Fin b) ℚ := Matrix.of fun i j => x i ^ j.val
     ∃ Q : Matrix (Fin b) I ℚ, Q * V = 1 ∧
@@ -53,31 +39,29 @@ private lemma decode (x : I ↪ ℚ) (s : Finset I) (card : s.card = b) :
   intro V
   let p := Fintype.equivFinOfCardEq (α := ↥s) (by simpa using card)
   let e := p.symm.toEmbedding.trans (Function.Embedding.subtype _)
-  let M := pick e * V
-
-  have mv : M = Matrix.vandermonde (x ∘ e) := by
-    ext k j; exact pick_mul e V k j
-  have unit : IsUnit M.det :=
-    isUnit_iff_ne_zero.mpr (mv.symm ▸ Matrix.det_vandermonde_ne_zero_iff.mpr
-      (x.injective.comp e.injective))
-  have pick_one (k j) : (1 : Mat I) (e k) j = pick e k j := by
-    rw [Matrix.one_apply]; rfl
-  have bs (i j) : block s i j = if i ∈ s then (1 : Mat I) i j else 0 := by
-    simpa using block_mul s 1 i j
-  have support : pick e * block s = pick e := by
-    ext k j
-    rw [pick_mul, bs, ite_eq_left (show e k ∈ s from (p.symm k).2), pick_one]
-  refine ⟨M⁻¹ * pick e, by rw [Matrix.mul_assoc]; exact Matrix.nonsing_inv_mul M unit,
-    by rw [Matrix.mul_assoc, Matrix.mul_assoc _ _ (block s), support], ?_⟩
-  have k : pick e * (V * (M⁻¹ * pick e)) = pick e := by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv M unit, Matrix.one_mul]
-  ext i j
-  rw [block_mul, bs]
-  split
-  · rename_i h
-    obtain ⟨t,ht⟩ := p.symm.surjective ⟨i,h⟩
-    rw [← show e t = i from congrArg Subtype.val ht, ← pick_mul e (V * (M⁻¹ * pick e)), k, pick_one]
-  · rfl
+  -- Restriction and extension by zero split the diagonal projection onto s.
+  let P := (1 : Mat I).submatrix e id
+  let R := (1 : Mat I).submatrix id e
+  have pr : P * R = 1 := by
+    rw [show P * R = R.submatrix e id from Matrix.one_submatrix_mul e (.refl I) R]
+    exact Matrix.submatrix_one_embedding e
+  have rp : R * P = block s := by
+    ext i j
+    rw [Matrix.mul_apply, block, Matrix.sum_apply, ← sum_attach s, attach_eq_univ]
+    refine Fintype.sum_equiv p.symm _ _ fun k => ?_
+    change (1 : Mat I) i (e k) * (1 : Mat I) (e k) j = cell (e k) i j
+    by_cases h : e k = i
+    · simp [h, cell, Matrix.one_apply, Matrix.single]
+    · simp [h, Ne.symm h, cell, Matrix.one_apply, Matrix.single]
+  have mv : P * V = Matrix.vandermonde (x ∘ e) := Matrix.one_submatrix_mul e (.refl I) V
+  have unit : IsUnit (P * V).det := by
+    rw [mv, isUnit_iff_ne_zero]
+    exact Matrix.det_vandermonde_ne_zero_iff.mpr (x.injective.comp e.injective)
+  refine ⟨(P * V)⁻¹ * P, ?_, ?_, ?_⟩
+  · rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ unit]
+  · rw [← rp, Matrix.mul_assoc, Matrix.mul_assoc _ P, ← Matrix.mul_assoc P, pr, Matrix.one_mul]
+  · rw [← rp, Matrix.mul_assoc R, ← Matrix.mul_assoc P, ← Matrix.mul_assoc (P * V),
+      Matrix.mul_nonsing_inv _ unit, Matrix.one_mul]
 
 variable {R : Type*} [Ring R] [Lab R] (p : Mat I →+* R)
 
@@ -130,14 +114,10 @@ private lemma code {t : ℕ} (p : Mat (Fin t) →+* R) (k : ℕ)
     have dc : D * C = C := by
       unfold D C
       rw [Matrix.mul_assoc, ← Matrix.mul_assoc P, r, Matrix.one_mul]
-    have df : p D * f = f := by
-      calc
-        _ = p D * (p C * f) := by rw [cf]
-        _ = _ := by rw [← mul_assoc, ← map_mul, dc, cf]
     have z : p (block w) * f = 0 := by
       rw [block, map_sum, sum_mul]
       exact sum_eq_zero fun j hj => hf j (sub hj)
-    rw [← df, ← dp, map_mul, mul_assoc, z, mul_zero]
+    rw [← cf, ← dc, map_mul, mul_assoc, cf, ← dp, map_mul, mul_assoc, z, mul_zero]
 
 end Codes
 

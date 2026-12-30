@@ -158,8 +158,6 @@ theorem comap_eq_push (V : C.Cut) : g.comap V = s.push (f.comap (t.pull V)) := b
 
 theorem pull_ker : s.pull g.ker = f.comap t.lo ⊓ s.hi := h.pull_comap ⊥
 
-theorem ker : g.ker = s.push (f.comap t.lo) := h.comap_eq_push ⊥
-
 theorem mono_iff : g.Mono ↔ f.comap t.lo ⊓ s.hi ≤ s.lo := by
   have hu : g.ker ≤ s.obj.full := by rw [← h.obj.src]; exact g.ker_le_full
   rw [Arr.Mono, ← le_bot_iff, ← h.src.pull_le_pull_iff hu, h.pull_ker, pull_bot]
@@ -201,9 +199,6 @@ theorem lo : s.lo ≤ t.lo := by
 theorem hi : s.hi ≤ t.hi := by
   have e := h.span.hi
   rwa [h.host_src, Ob.map_id, inf_eq_left.mpr h.src.hi_le] at e
-
-theorem map_eq_push_id (U : C.Cut) : g.map U = t.push (s.pull U) := by
-  rw [h.map_eq_push, h.host_src, Ob.map_id, inf_eq_left.mpr (h.src.pull_le _)]
 
 theorem comap_eq_push_id (U : C.Cut) : g.comap U = s.push (t.pull U) := by
   rw [h.comap_eq_push, h.host_tgt, Ob.comap_id, inf_eq_left.mpr (h.tgt.pull_le _)]
@@ -256,9 +251,6 @@ namespace Same
 
 @[symm] theorem symm (h : Same s t) : Same t s :=
   ⟨h.tgt,h.src,h.host.symm,h.obj.symm,h.rel.symm⟩
-
-theorem trans (h : Same s t) (k : Same t u) : Same s u :=
-  ⟨h.src,k.tgt,h.host.trans k.host,h.obj.trans k.obj,h.rel.trans k.rel⟩
 
 theorem pull (h : Same s t) (U : C.Cut) : s.pull U = t.pull U := by
   exact Cut.ext fun x => by rw [h.src.mem_pull, h.tgt.mem_pull, h.rel]

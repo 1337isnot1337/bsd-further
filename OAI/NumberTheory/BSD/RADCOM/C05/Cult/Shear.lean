@@ -107,28 +107,16 @@ private theorem fields (U U' : QMat ℕ ℕ) (D D' : HMat ℕ) (q u : QCol ℕ) 
       K⁻¹ • ((u - U * D.mat * q) * (-(D.mat * q)).adj) ∧
     c⁻¹ • u.cov + D'.push U' =
       D.push U + K⁻¹ • (u - U * D.mat * q).cov := by
-  have hq : q.adj * (D.mat * q) = D.quad q • 1 := by rw [← QMat.mul_assoc, D.quad_mat q]
-  have dq : c⁻¹ • (D'.mat * q) = K⁻¹ • (D.mat * q) := by
-    rw [ed]; simp only [qmat_simp, QMat.mul_assoc, hq]
-    rw [← add_smul, show c⁻¹ + c⁻¹ * (K⁻¹ * D.quad q) = K⁻¹ by field_simp [hc.ne', hk.ne']; linarith]
-  have dq' : c⁻¹ • (q.adj * D'.mat) = K⁻¹ • (q.adj * D.mat) := by
-    simpa [qmat_simp] using congrArg QMat.adj dq
-  have newC : U' * D'.mat = U * D.mat +
-      K⁻¹ • ((u - U * D.mat * q) * (-(D.mat * q)).adj) := by
-    rw [eu]
-    simp only [qmat_simp, QMat.mul_assoc]
-    rw [← QMat.mul_smul u c⁻¹, dq', ed]
-    simp only [qmat_simp, QMat.mul_assoc]
-    abel
-  refine ⟨newC, ?_⟩
-  have hcK : c⁻¹ * (K⁻¹ * D.quad q) = K⁻¹ - c⁻¹ := by field_simp [hc.ne', hk.ne']; linarith
-  have res : c⁻¹ • (u - U' * D'.mat * q) = K⁻¹ • (u - U * D.mat * q) := by
-    rw [newC]; simp only [qmat_simp, QMat.mul_assoc, hq, hcK]; module
-  apply HMat.ext
-  have h1 : (D'.push U').mat = (U' * D'.mat) * U'.adj := by simp [qmat_simp, QMat.mul_assoc]
-  rw [HMat.mat_add, HMat.mat_smul, HMat.mat_cov, h1, newC, eu]
-  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq (D.quad_mat q), hcK]
-  module
+  -- After expanding both blocks, the only scalar relation is K = c - D.quad q.
+  rw [eu, ed]
+  subst K
+  constructor
+  · simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq (D.quad_mat q)]
+    match_scalars <;> field_simp [hc.ne', hk.ne']
+    ring
+  · apply HMat.ext
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq (D.quad_mat q)]
+    match_scalars <;> field_simp [hc.ne', hk.ne'] <;> ring
 
 private theorem newChart_spec (h : H.Regular p) (hq : d.z.Rows p)
     (pos : 0 < d.K (H.decode p)) (e : ℕ) (g : QCol ℕ) :

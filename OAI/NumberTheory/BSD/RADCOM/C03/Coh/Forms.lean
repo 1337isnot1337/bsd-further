@@ -27,24 +27,31 @@ theorem Comm.eta (h : W.Comm A B) : W.η.ob A = W.η.ob B := h.on.tgt
 
 theorem Comm.r (h : W.Comm A B) : W.r A = W.r B := by rw [Coh.r,Coh.r,h.eta]
 
+/-- The meet of commensurable forms is the largest subform of A
+on which the generic identity into B is integral. -/
+@[expose] noncomputable def meet (W : Coh) (A B : W.C.Ob) : W.C.Ob :=
+  W.domain A B (W.η.ob A).id
+
+/-- The join of commensurable forms is the smallest enlargement of B
+that makes the generic identity from A integral. -/
+@[expose] noncomputable def join (W : Coh) (A B : W.C.Ob) : W.C.Ob :=
+  W.codomain A B (W.η.ob A).id
+
 variable [W.Strict]
 
 theorem Below.comm (h : W.Below A B) : W.Comm A B := ⟨h.toIntegral.rational⟩
 
 theorem Bundle.comm (a : W.Bundle A) : W.Comm A A := a.below.comm
 
-private theorem inv_id {S : Sheet} [S.Ab] (Z : S.Ob) : Z.id.inv = Z.id :=
-  Z.iso_id.inv_eq_of_left rfl (Arr.comp_id rfl)
+theorem Below.comm_right (h : W.Below C A) (k : W.Below C B) : W.Comm A B := by
+  constructor
+  rw [← h.eta]
+  exact h.rational k.toIntegral
 
 namespace Comm
 
 variable (h : W.Comm A B)
 include h
-
-theorem symm : W.Comm B A := by
-  have k := h.inv (by wt)
-  rw [inv_id, h.eta] at k
-  exact ⟨k⟩
 
 theorem trans (k : W.Comm B C) : W.Comm A C := by
   have r := k.toRational.comp h.toRational
@@ -60,64 +67,36 @@ theorem gap_triangle (k : W.Comm B C) :
   rw [Arr.id_comp h.on.tgt, add_comm] at le
   exact le
 
+/-! ## Meets and joins -/
+
+theorem meet_left : W.Below (W.meet A B) A :=
+  h.toRational.below
+
+theorem meet_right : W.Below (W.meet A B) B := by
+  constructor
+  rw [h.meet_left.eta]
+  exact h.toRational.integral
+
+theorem symm : W.Comm B A :=
+  h.meet_right.comm_right h.meet_left
+
+theorem join_left : W.Below A (W.join A B) :=
+  ⟨h.integral_codomain⟩
+
+theorem join_right : W.Below B (W.join A B) :=
+  h.below_codomain
+
 end Comm
 
 theorem Below.comm_left (h : W.Below A C) (k : W.Below B C) : W.Comm A B :=
   h.comm.trans k.comm.symm
 
-theorem Below.comm_right (h : W.Below C A) (k : W.Below C B) : W.Comm A B :=
-  h.comm.symm.trans k.comm
-
-/-! ## Meets and joins -/
-
-namespace Comm
-
-variable (h : W.Comm A B)
-include h
-
-private theorem glb :
-    let M := W.domain A B (W.η.ob A).id
-    W.Below M A ∧ W.Below M B ∧ (∀ D, W.Below D A → W.Below D B → W.Below D M) := by
-  have b := h.toRational.below
-  refine ⟨b, ⟨?_⟩, fun D d e => (h.integral_iff d).mp ?_⟩
-  · rw [b.eta]
-    exact h.toRational.integral
-  · rw [← d.eta]
-    exact e.toIntegral
-
-private theorem lub :
-    let M := W.codomain A B (W.η.ob A).id
-    W.Below A M ∧ W.Below B M ∧ (∀ D, W.Below A D → W.Below B D → W.Below M D) :=
-  ⟨⟨h.integral_codomain⟩, h.below_codomain, fun _ d e =>
-    (h.integral_codomain_iff e).mp d.toIntegral⟩
-
-private theorem meet_spec :
-    W.Below (W.meet A B) A ∧ W.Below (W.meet A B) B ∧
-      (∀ D, W.Below D A → W.Below D B → W.Below D (W.meet A B)) :=
-  Classical.epsilon_spec (p := fun M =>
-    W.Below M A ∧ W.Below M B ∧ (∀ D, W.Below D A → W.Below D B → W.Below D M)) ⟨_,h.glb⟩
-
-private theorem join_spec :
-    W.Below A (W.join A B) ∧ W.Below B (W.join A B) ∧
-      (∀ D, W.Below A D → W.Below B D → W.Below (W.join A B) D) :=
-  Classical.epsilon_spec (p := fun M =>
-    W.Below A M ∧ W.Below B M ∧ (∀ D, W.Below A D → W.Below B D → W.Below M D)) ⟨_,h.lub⟩
-
-theorem meet_left : W.Below (W.meet A B) A := h.meet_spec.1
-
-theorem meet_right : W.Below (W.meet A B) B := h.meet_spec.2.1
-
-theorem join_left : W.Below A (W.join A B) := h.join_spec.1
-
-theorem join_right : W.Below B (W.join A B) := h.join_spec.2.1
-
-end Comm
-
-theorem Below.meet (h : W.Below C A) (k : W.Below C B) : W.Below C (W.meet A B) :=
-  (h.comm_right k).meet_spec.2.2 _ h k
+theorem Below.meet (h : W.Below C A) (k : W.Below C B) : W.Below C (W.meet A B) := by
+  rw [Coh.meet, ← h.eta]
+  exact h.below_domain k.toIntegral
 
 theorem Below.join (h : W.Below A C) (k : W.Below B C) : W.Below (W.join A B) C :=
-  (h.comm_left k).join_spec.2.2 _ h k
+  ((h.comm_left k).integral_codomain_iff k).mp h.toIntegral
 
 namespace Comm
 
@@ -127,23 +106,17 @@ include h
 theorem below_meet : W.Below C (W.meet A B) ↔ W.Below C A ∧ W.Below C B :=
   ⟨fun x => ⟨x.trans h.meet_left, x.trans h.meet_right⟩, fun x => x.1.meet x.2⟩
 
-theorem domain_eq : W.domain A B (W.η.ob A).id = W.meet A B :=
-  (h.glb.1.meet h.glb.2.1).antisymm (h.glb.2.2 _ h.meet_left h.meet_right)
-
-theorem codomain_eq : W.codomain A B (W.η.ob A).id = W.join A B :=
-  (h.lub.2.2 _ h.join_left h.join_right).antisymm (h.lub.1.join h.lub.2.1)
-
-theorem gap_meet : W.formGap A B = W.d A - W.d (W.meet A B) := by
-  rw [formGap,h.pole_eq,h.domain_eq]
-
-theorem gap_join : W.formGap A B = W.d (W.join A B) - W.d B := by
-  rw [formGap, ← h.codomain_eq, h.d_codomain, add_sub_cancel_left]
+theorem gap_meet : W.formGap A B = W.d A - W.d (W.meet A B) :=
+  h.pole_eq
 
 theorem d_meet : W.d (W.meet A B) = W.d A - W.formGap A B := by
   rw [h.gap_meet, sub_sub_cancel]
 
-theorem d_join : W.d (W.join A B) = W.d B + W.formGap A B := by
-  rw [h.gap_join, add_sub_cancel]
+theorem d_join : W.d (W.join A B) = W.d B + W.formGap A B :=
+  h.d_codomain
+
+theorem gap_join : W.formGap A B = W.d (W.join A B) - W.d B := by
+  rw [h.d_join, add_sub_cancel_left]
 
 theorem valuation : W.d (W.join A B) + W.d (W.meet A B) = W.d A + W.d B := by
   rw [h.d_join, h.d_meet]; ring
@@ -151,19 +124,18 @@ theorem valuation : W.d (W.join A B) + W.d (W.meet A B) = W.d A + W.d B := by
 theorem integral_meet :
     W.Integral C (W.meet A B) f ↔ W.Integral C A f ∧ W.Integral C B f := by
   refine ⟨fun i => ⟨i.grow h.meet_left,i.grow h.meet_right⟩,fun ⟨i,j⟩ => ?_⟩
-  rw [← h.domain_eq, ← h.integral_comp_iff i, Arr.id_comp i.on.tgt]
+  rw [Coh.meet, ← h.integral_comp_iff i, Arr.id_comp i.on.tgt]
   exact j
 
 theorem integral_join :
     W.Integral (W.join A B) C f ↔ W.Integral A C f ∧ W.Integral B C f := by
   refine ⟨fun i => ⟨i.shrink h.join_left,i.shrink h.join_right⟩,fun ⟨i,j⟩ => ?_⟩
-  rw [← h.codomain_eq, ← h.integral_postcomp_iff j, Arr.comp_id i.on.src]
+  rw [Coh.join, ← h.integral_postcomp_iff j, Arr.comp_id i.on.src]
   exact i
 
 theorem epi_join :
-    ((W.incl A (W.join A B)).copair (W.incl B (W.join A B))).Epi := by
-  rw [← h.codomain_eq]
-  exact h.epi_lift_copair
+    ((W.incl A (W.join A B)).copair (W.incl B (W.join A B))).Epi :=
+  h.epi_lift_copair
 
 end Comm
 

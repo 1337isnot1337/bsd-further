@@ -102,8 +102,6 @@ variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]
 
-variable [FreeUl U]
-
 @[expose] public def Slide.boost (s : Slide F L G) (p : Seed F L G) (Q : Pack F L) :
     Slide F L G where
   slice z i := boostSlice (s.slice z i) (Q.n i) (p.cut z i)
@@ -121,7 +119,7 @@ include h k
 
 open Endpt
 
-omit [D.Here] [Φ.Optimal] [FreeUl U] in
+omit [D.Here] [Φ.Optimal] in
 theorem aligned_boost (z : ZSeq G ι) :
     Align ((s.boost p Q).link z).g
       (fun i => F.g.slice ((s.boost p Q).interval z i))
@@ -180,6 +178,14 @@ public theorem boost :
   rfl
 
 end Slide.Shows
+
+/-- Boosting any presentation of a bare family by the seed gives a presentation of the product. -/
+public theorem Bare.mul_seed
+    {P Q : Pack F L} {t : Seed F L G} {c d B C} (h : Bare Φ c P B) (k : t.Shows Φ d Q C)
+    : Bare Φ (c + d) (P * Q) (B * C) := by
+  obtain ⟨s, hs⟩ := h.exists_slide
+  exact (hs.boost k).bare
+
 end
 end Diag
 

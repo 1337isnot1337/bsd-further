@@ -6,8 +6,8 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Double
 /-!
 # Generic lifts of local-ring points
 
-Any finite tuple of test points lifts to points over a local domain. Consequently
-natural identities may be proved on fields, by embedding in the fraction field.
+Three test points lift to a common local domain. This lets us verify the group laws
+over the fraction field and specialize back to the original ring.
 Also, a single point admits a lift with regular z-coordinate over a local algebra
 with local retraction. Both use the affine cone, a double cover of the affine plane.
 -/
@@ -72,31 +72,17 @@ private theorem localize_lift (f : D →+* R)
         ∧ (IsDomain D → IsDomain S) := by
   let p := Ideal.comap f (maximalIdeal R)
   let S := Localization.AtPrime p
-  have hunit (x : D) : x ∈ p.primeCompl ↔ IsUnit (f x) := not_not
-  have hu (x : p.primeCompl) : IsUnit (f x) := (hunit x).mp x.property
+  have hu (d : p.primeCompl) : IsUnit (f d) := notMem_maximalIdeal.mp d.property
   let g : S →+* R := IsLocalization.lift hu
-  have he (x) : g (algebraMap D S x) = f x := IsLocalization.lift_eq hu x
-  refine ⟨
-    S,
-    inferInstance,
-    algebraMap D S,
-    g,
-    inferInstance,
-    ?_,
-    RingHom.ext he,
+  have hg : g.comp (algebraMap D S) = f := IsLocalization.lift_comp hu
+  -- The preimage of the maximal ideal under g contracts to p, hence is maximal.
+  have local_g : IsLocalHom g := by
+    apply ((local_hom_TFAE g).out 1 5).mpr
+    apply Localization.AtPrime.eq_maximalIdeal_iff_under_eq.mp
+    exact congrArg (fun k : D →+* R => (maximalIdeal R).comap k) hg
+  exact ⟨S, inferInstance, algebraMap D S, g, inferInstance, local_g, hg,
     fun _ hx => IsLocalization.nonZeroDivisors_le_comap p.primeCompl S hx,
-    fun _ => IsLocalization.isDomain_of_atPrime S p
-  ⟩
-  constructor
-  intro x hx
-  obtain ⟨⟨y, d⟩, hd⟩ := IsLocalization.surj p.primeCompl x
-  change x * algebraMap D S d = algebraMap D S y at hd
-  have hh : IsUnit (f y) := by
-    rw [← he, ← hd, map_mul, he]
-    exact hx.mul (hu d)
-  have hy := (IsLocalization.AtPrime.isUnit_to_map_iff S p y).mpr ((hunit y).mpr hh)
-  rw [← hd] at hy
-  exact isUnit_of_mul_isUnit_left hy
+    fun _ => IsLocalization.isDomain_of_atPrime S p⟩
 
 private theorem normalize_lift
     [IsLocalRing D]
@@ -136,41 +122,6 @@ public theorem regular_lift (P : E.Proj R)
   obtain ⟨S, _, _, i, g, Q, hg, he, hq, hz, _⟩ := lift_step (RingHom.id R) P
   exact ⟨S, _, inferInstance, i, g, Q, hg, he, hq, hz⟩
 
-/--
-Lift points to a local domain before specializing; the lift may be taken
-relative to any fixed base domain.
--/
-public theorem tuple_lift [IsDomain D] (f : D →+* R) {ι : Type} [Finite ι] (P : ι → E.Proj R)
-    : ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (i : D →+* S) (g : S →+* R)
-        (Q : ι → E.Proj S),
-      IsDomain S ∧ IsLocalHom g ∧ g.comp i = f ∧ ∀ j, (Q j).map g = P j := by
-  induction ι using Finite.induction_empty_option with
-  | of_equiv e ih =>
-    obtain ⟨S, _, _, i, g, Q, hd, hg, hf, hq⟩ := ih (fun j => P (e j))
-    refine ⟨S, _, inferInstance, i, g, fun j => Q (e.symm j), hd, hg, hf, fun j => ?_⟩
-    rw [hq, e.apply_symm_apply]
-  | h_empty =>
-    obtain ⟨S, _, i, g, _, hg, hf, _, hd⟩ := localize_lift f
-    exact ⟨S, _, inferInstance, i, g, PEmpty.elim, hd inferInstance, hg, hf, fun j => j.elim⟩
-  | h_option ih =>
-    obtain ⟨B, _, _, i, g, Q, hd, _, rfl, hq⟩ := ih (fun j => P (some j))
-    obtain ⟨S, _, _, i', g', q, hg', rfl, hq', _, hd'⟩ := lift_step g (P none)
-    refine ⟨
-      S,
-      _,
-      inferInstance,
-      i'.comp i,
-      g',
-      fun t => t.elim q (fun j => (Q j).map i'),
-      hd' hd,
-      hg',
-      rfl,
-      ?_
-    ⟩
-    rintro (_ | j)
-    · exact hq'
-    · exact (map_map ..).trans (hq j)
-
 end Proj
 
 omit [IsLocalRing R] in
@@ -182,26 +133,15 @@ public theorem smooth_of_local (f : D →+* R) [IsLocalHom f] [h : E.Smooth R] :
 public theorem Proj.triple_lift [E.Smooth R] (P Q T : E.Proj R)
     : ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (g : S →+* R) (p q t : E.Proj S),
       IsDomain S ∧ E.Smooth S ∧ IsLocalHom g ∧ p.map g = P ∧ q.map g = Q ∧ t.map g = T := by
-  let x : Option Bool → E.Proj R
-    | none => P
-    | some false => Q
-    | some true => T
-  obtain ⟨S, _, _, _, g, y, hd, hg, _, hy⟩ := tuple_lift (Int.castRingHom R) x
-  exact ⟨
-    S,
-    _,
-    inferInstance,
-    g,
-    y none,
-    y (some false),
-    y (some true),
-    hd,
-    smooth_of_local g,
-    hg,
-    hy none,
-    hy (some false),
-    hy (some true)
-  ⟩
+  -- Lift one point at a time. The factorization in each step transports
+  -- the earlier lifts to the new local domain without changing their images.
+  obtain ⟨A, _, _, _, f, p, _, _, hp, _, ha⟩ := lift_step (Int.castRingHom R) P
+  obtain ⟨B, _, _, i, g, q, _, rfl, hq, _, hb⟩ := lift_step f Q
+  obtain ⟨S, _, _, j, h, t, hh, rfl, ht, _, hs⟩ := lift_step g T
+  refine ⟨S, _, inferInstance, h, (p.map i).map j, q.map j, t,
+    hs (hb (ha inferInstance)), smooth_of_local h, hh, ?_, ?_, ht⟩
+  · exact (Proj.map_map j h _).trans ((Proj.map_map i (h.comp j) p).trans hp)
+  · exact (Proj.map_map j h q).trans hq
 
 public theorem smooth_embeds (E : Curve) (D : Type) [CommRing D] [IsDomain D] [E.Smooth D]
     : ∃ (F : Type) (_ : Field F) (i : D →+* F), E.Smooth F ∧ Function.Injective i := ⟨

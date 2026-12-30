@@ -162,7 +162,7 @@ end Three
 
 open Three
 
-lemma tri [Gust] {L : Type} [Field L] [NumberField L]
+lemma tri {L : Type} [Field L] [NumberField L]
     (t : Flight ℚ L) (d : t.d = 2)
     (hs : ∀ᶠ p in cofinite, ∀ v : Spot ℚ (some p),
       t.Split v ↔ p.val % 3 = 1)

@@ -2,6 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Descent
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Extension and propagation of pencil cuts
@@ -27,7 +29,7 @@ variable
 /-! ## Propagation -/
 
 section
-variable [Steps] [T.Laws]
+variable [T.Laws]
 
 /-- Section test into a *single* higher width. -/
 lemma LexCut.mem_of_maps (h : F.LexCut X) (hd : Domain F.supp F.dom) (ha : F.Act)
@@ -112,7 +114,7 @@ namespace HomOn
 
 variable {a : HMat ℕ → C.Arr}
 
-omit [Steps] [T.Laws] in
+omit [T.Laws] in
 private lemma map_iff (ha : F.HomOn G a F.dom) (hx : F.Stable X) (hu : u ∈ F.dom) :
     (a u).map (X u) ≤ Y u ↔ X u ≤ (a u).comap (Y u) :=
   Arr.map_le_iff_le_comap (by rw [(ha.on hu).src]; exact hx.le hu)
@@ -137,7 +139,7 @@ lemma LexCut.rawLexCut (h : F.LexCut X) (hg : Grid F.supp F.dom) : F.RawLexCut X
   { h with axes := .of_axis fun i hi u hu _ _ hp =>
       h.detect hu (by simpa using hg.step hu hi zero_le_one) (.axis i) hp }
 
-variable [Laws] [C.Reg]
+variable [C.Reg]
 
 lemma RawLexCut.sub (h : F.RawLexCut X) (hf : F.RawLex) : (F.sub X).RawLex :=
   { hf.toGrid, hf.toAct.sub h.toStable with
@@ -181,7 +183,7 @@ private lemma extend_aux (hf : F.Lex) (hD : D ⊆ F.dom) (hg : Grid F.supp D)
   have hi : G.HomOn F (F.incl X) D :=
     ⟨fun hu => by rw [e.obj hu]; exact F.incl_on ..,
      fun hu hv hs => by rw [e.map hu hv hs]; exact hx.incl.natural hu hv hs⟩
-  obtain ⟨a, ha', ea⟩ := Laws.hom hG.toAct hf hi (Set.subset_inter hD hD) hc
+  obtain ⟨a, ha', ea⟩ := Proof.hom hG.toAct hf hi (Set.subset_inter hD hD) hc
   have ha : G.HomOn F a F.dom := Set.inter_self F.dom ▸ ha'
   -- It stays mono: test the kernel from above.
   have hm : ∀ u ∈ F.dom, (a u).Mono :=

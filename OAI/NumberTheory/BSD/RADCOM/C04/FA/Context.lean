@@ -30,6 +30,17 @@ lemma probe_pair {s : Finset ℕ} {i j} (hi : i ∈ s) (hj : j ∈ s) (h : i ≠
     · rw [← neg_sub]
       exact (normed_unitRow_sub h).toPrimitive.neg
 
+/-- Nonnegative entries at distinct indices add under join, for both walls and digits. -/
+lemma sup_singles {α : Type} {a b : α} (h : a ≠ b) {t u : ℝ}
+    (ht : 0 ≤ t) (hu : 0 ≤ u) :
+    Finsupp.single a t ⊔ Finsupp.single b u = Finsupp.single a t + Finsupp.single b u := by
+  classical
+  ext c
+  simp only [Finsupp.sup_apply, Finsupp.add_apply, Finsupp.single_apply]
+  split_ifs with h₁ h₂ h₂
+  · exact (h (h₁.trans h₂.symm)).elim
+  all_goals simp [ht, hu]
+
 /-- Positive integer triple. -/
 structure Triple where
   g : ℕ

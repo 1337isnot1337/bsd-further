@@ -74,26 +74,12 @@ lemma tendsto_exponent (hp : p.Valid) (i P d D) :
 lemma slice_cases (p : Page T E ι) (q I P S k) (x y : (p.slot k).idx) :
     p.slice q I P S k x y = 0 ∨
       (x ∈ S k ∧ p.slice q I P S k x y = ∏ i ∈ I, jets T.K (P i) _ q (x.2 i) (y.2 i)) := by
-  rw [slice,mask_apply]
-  split
-  case isFalse => exact .inl rfl
-  rename_i hx
-  rw [frame,Slot.prod_apply]
-  split
-  case isFalse => exact .inl rfl
-  by_cases h : ∃ i ∉ I, x.2 i ≠ y.2 i
-  · obtain ⟨i,hi,hne⟩ := h
-    left
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    rw [ops,ite_eq_right hi,Matrix.one_apply_ne hne]
-  push Not at h
-  right
-  refine ⟨hx, ?_⟩
-  rw [← Finset.prod_subset (Finset.subset_univ I)]
-  · refine Finset.prod_congr rfl fun i hi => ?_
-    rw [ops,ite_eq_left hi]
-  · intro i _ hi
-    rw [ops,ite_eq_right hi, h i hi, Matrix.one_apply_eq]
+  by_cases h : p.slice q I P S k x y = 0
+  · exact Or.inl h
+  have inactive (i) (hi : i ∉ I) : p.ops q I P k i = 1 := ite_eq_right hi
+  obtain ⟨hx, _, entry⟩ := Slot.mask_prod_of_ne (S := S k) (x := x) (y := y) inactive h
+  refine Or.inr ⟨hx, entry.trans ?_⟩
+  exact Finset.prod_congr rfl fun i hi => by rw [ops, ite_eq_left hi]
 
 namespace Valid
 

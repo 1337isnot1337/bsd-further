@@ -34,13 +34,13 @@ private lemma clean_of_pair (h : d.Full) (p : F M) (e : L → M)
     (meet : ∀ᵐ t, ∀ x, len (cut p t ⊓ e x) = len (d.hi t ⊓ x))
     (hp : ∀ x, d.Reg x → d.deg x = pair p (indic (e x))) :
     Clean d := by
-  intro t
+  intro t x y z hx hy hz hxy hyz
   let f x r := len (d.hi r ⊓ x) - if r ≤ t then len x else 0
   have hs (x) (hx : d.Reg x) :
       Integrable (f x) ∧ d.score t x = ∫ r, f x r := by
     let q : F M := anchor t
-    have i := @integrable_layer_pair (F M) inferInstance inferInstance p (indic (e x))
-    have j := @integrable_layer_pair (F M) inferInstance inferInstance q (indic (e x))
+    have i := integrable_layer_pair p (indic (e x))
+    have j := integrable_layer_pair q (indic (e x))
     let g (y : Obj (F M)) := pair (ind y) (indic (e x))
     have hg (y : M) : g y = len (y ⊓ e x) := pair_indic ..
     have he : (fun r => layer g p r - layer g q r) =ᵐ[volume] f x := by
@@ -55,29 +55,23 @@ private lemma clean_of_pair (h : d.Full) (p : F M) (e : L → M)
     unfold q
     rw [integral_layer_pair, integral_layer_pair, pair_anchor_left, len_indic, le,
       Deg.score, hp x hx]
-  constructor
-  · intro x y hx hy hxy hle
-    rw [(hs x hx).2, (hs y hy).2]
-    apply integral_mono (hs x hx).1 (hs y hy).1
-    intro r
-    unfold f
-    split
-    next hr =>
-      have hy' := hle.trans (h.antitone_hi hr)
-      rw [inf_eq_right.mpr hy', inf_eq_right.mpr (hxy.trans hy'), sub_self, sub_self]
-    next =>
-      exact sub_le_sub (len_mono (inf_le_inf le_rfl hxy)) le_rfl
-  · intro x y hx hy hxy hle
-    rw [(hs x hx).2, (hs y hy).2]
-    apply integral_mono (hs y hy).1 (hs x hx).1
-    intro r
-    unfold f
-    split
-    · have hi := len_mono (sup_le_sup (le_refl (d.hi r)) hxy)
-      linarith only [hi, len_val (d.hi r) x, len_val (d.hi r) y]
-    next hr =>
-      have hx' := (h.antitone_hi (le_of_not_ge hr)).trans hle
-      rw [inf_eq_left.mpr hx', inf_eq_left.mpr (hx'.trans hxy)]
+  rw [← (h.hi_opt t).2, (hs x hx).2, (hs y hy).2, (hs z hz).2, (hs _ (h.hi_reg t)).2,
+    ← integral_sub' (hs x hx).1 (hs y hy).1,
+    ← integral_add' ((hs x hx).1.sub (hs y hy).1) (hs z hz).1]
+  refine integral_mono (((hs x hx).1.sub (hs y hy).1).add (hs z hz).1)
+    (hs _ (h.hi_reg t)).1 fun r => ?_
+  simp only [Pi.add_apply, Pi.sub_apply, f]
+  split
+  next hr =>
+    -- Below the strike the layer is nonpositive and antitone.
+    rw [inf_eq_right.mpr (h.antitone_hi hr), sub_self]
+    linarith only [len_mono (inf_le_right (a := d.hi r) (b := x)),
+      len_mono (sup_le_sup (le_refl (d.hi r)) hyz), len_val (d.hi r) y, len_val (d.hi r) z]
+  next hr =>
+    -- Above the strike it is monotone, bounded by the size of the cut.
+    rw [inf_eq_left.mpr (h.antitone_hi (le_of_not_ge hr))]
+    linarith only [len_mono (inf_le_inf (le_refl (d.hi r)) hxy),
+      len_mono (inf_le_left (a := d.hi r) (b := z))]
 
 end Layer
 

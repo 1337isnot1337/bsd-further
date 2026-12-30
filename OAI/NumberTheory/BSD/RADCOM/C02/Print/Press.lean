@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Tiles
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Glue
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Goal
+import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Environment
 import OAI.NumberTheory.BSD.RADCOM.C02.PP.MatBasic
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Ctrl
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Warmth
@@ -56,12 +57,7 @@ variable {G : T.Bond D} {r : Ribbon s D}
 variable {W : Web (book I τ)} [Lat W] [AllTight W] [Loose W] [TrivialCenter W]
 
 private abbrev machine (G : T.Bond D) (p : Realizer (T.right D) W) : Printer S D where
-  X := T.X
-  deck := T.deck
-  perm := T.perm
-  prod := T.prod
-  stk := T.stk
-  mix := T.mix
+  toDeckData := T.toDeckData
   desk := G.desk
   W := W
   pt := @p
@@ -118,10 +114,9 @@ private theorem monitor : (machine G p).Monitor := by
 
 public theorem Press.realize [Glue.API] (h : Press r G)
     : ∃ F : Printer S D, F.Works ∧ F.Tested r := by
-  have a := Glue.API.full h.laws
-  have b := Glue.API.full a.rev
-  have := b.env
-  obtain ⟨W, lat, tight, loose, p, w, center, moments, cube⟩ := b.realize
+  have a := h.laws
+  have := a.rev.env
+  obtain ⟨W, lat, tight, loose, p, w, center, moments, cube⟩ := Glue.API.realize a.rev
   have ink : (machine G p).Ink := ⟨
     T.repr,
     T.deck_le_iff,

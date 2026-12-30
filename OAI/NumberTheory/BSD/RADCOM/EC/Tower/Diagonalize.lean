@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Elimination
+import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 
 /-!
 # Graded congruence diagonalization
@@ -70,9 +71,9 @@ private lemma isolate_one (hg : A.Graded K c) (hs : A.On s) (hi : i ∈ s)
   classical
   -- Possible pivots when keeping already isolated rows.
   let D := {d : ℝ | ∃ P : QMat ι ι, P.IsFrame K c s ∧
-    (∀ k, k ≠ i → A.Lone k → (A.pull P).Lone k) ∧ d = (A.pull P).diagonal i}
+    (∀ k, A.Lone k → (A.pull P).Lone k) ∧ d = (A.pull P).diagonal i}
   have hD : D.Nonempty :=
-    ⟨_,.diagId s,.diagId _,fun k _ hk => by rwa [hs.pull_diagId],rfl⟩
+    ⟨_,.diagId s,.diagId _,fun k hk => by rwa [hs.pull_diagId],rfl⟩
   have hm : ∀ d ∈ D, (d : ℍ) ∈ K (c i) := by
     rintro _ ⟨P,hP,_,rfl⟩
     rw [coe_diagonal]
@@ -97,8 +98,11 @@ private lemma isolate_one (hg : A.Graded K c) (hs : A.On s) (hi : i ∈ s)
       have hf := QMat.isFrame_shear_of_zero (bs.2 nz) vg (QMat.cols_single _ hi t)
         (by simp [v,QMat.single_apply,hij.symm])
       refine ⟨_,hP.mul hf,?_,?_⟩
-      · intro k hki hk
-        have lk := hl k hki hk
+      · intro k hk
+        have lk := hl k hk
+        have hki : k ≠ i := by
+          rintro rfl
+          exact nz (lk hij)
         have hkj : k ≠ j := by
           rintro rfl
           exact nz (lk.flip hij)
@@ -113,36 +117,39 @@ private lemma isolate_one (hg : A.Graded K c) (hs : A.On s) (hi : i ∈ s)
   obtain ⟨Q,hQ,li,lkeep,_⟩ := bg.exists_isolate bs hi hd
   refine ⟨_,hP.mul hQ,?_⟩
   rw [pull_mul]
-  refine ⟨li,fun j hj => ?_⟩
-  by_cases hji : j = i
-  · rwa [hji]
-  · exact lkeep j (hl j hji hj)
+  exact ⟨li, fun j hj => lkeep j (hl j hj)⟩
+
+omit [StarMemClass S ℍ] in
+/-- Choose a frame with a maximal set of isolated rows in `s`, subject to
+`keep`. A further frame change preserving these rows and `keep` cannot
+isolate a new row. -/
+private lemma maximal_isolation (A : HMat ι) (keep : QMat ι ι → Prop)
+    (start : ∃ P : QMat ι ι, P.IsFrame K c s ∧ keep P) :
+    ∃ P : QMat ι ι, P.IsFrame K c s ∧ keep P ∧
+      ∀ Q : QMat ι ι, Q.IsFrame K c s → keep (P * Q) →
+        (∀ j, (A.pull P).Lone j → ((A.pull P).pull Q).Lone j) →
+        ∀ j ∈ s, ((A.pull P).pull Q).Lone j → (A.pull P).Lone j := by
+  let rows (P : QMat ι ι) : Set ↥s := {j | (A.pull P).Lone j}
+  obtain ⟨P, ⟨hP, hkeep⟩, hmax⟩ := exists_maximalFor_of_wellFoundedGT _ rows start
+  refine ⟨P, hP, hkeep, ?_⟩
+  intro Q hQ hkeep' hpres j hjs hj
+  rw [← pull_mul] at hpres hj
+  have hsub : rows P ⊆ rows (P * Q) := fun k => hpres k
+  have he : rows (P * Q) ⊆ rows P := hmax ⟨hP.mul hQ, hkeep'⟩ hsub
+  exact he (show (⟨j, hjs⟩ : ↥s) ∈ rows (P * Q) from hj)
 
 public lemma Graded.exists_diag_of_hasPivots (hg : A.Graded K c) (s : Finset ι)
     (hp : ∀ k, HasPivots (K k)) :
     ∃ P : QMat ι ι, P.IsFrame K c s ∧ (A.pull P).Diagonal := by
-  classical
-  have h (t : Finset ι) (ht : t ⊆ s) :
-      ∃ P : QMat ι ι, P.IsFrame K c s ∧ ∀ i ∈ t, (A.pull P).Lone i := by
-    induction t using Finset.induction_on with
-    | empty => exact ⟨_,.diagId _,by simp⟩
-    | @insert i t _ ih =>
-      obtain ⟨hi,hs'⟩ := Finset.insert_subset_iff.mp ht
-      obtain ⟨P,hP,l⟩ := ih hs'
-      obtain ⟨Q,hQ,li,lkeep⟩ :=
-        isolate_one (hg.pull hP.graded) (on_pull A hP.on.2) hi (hp _)
-      refine ⟨_,hP.mul hQ,?_⟩
-      rw [pull_mul]
-      intro j hj
-      rcases Finset.mem_insert.mp hj with rfl | hj
-      · exact li
-      · exact lkeep j (l j hj)
-  obtain ⟨P,hP,l⟩ := h s (by rfl)
-  refine ⟨P,hP,?_⟩
+  obtain ⟨P, hP, _, hmax⟩ :=
+    maximal_isolation A (fun _ => True) ⟨_, QMat.IsFrame.diagId (K := K) (c := c) s, trivial⟩
+  refine ⟨P, hP, ?_⟩
   intro i j hij
+  have hs := on_pull A hP.on.2
   by_cases hi : i ∈ s
-  · exact l i hi hij
-  · exact (on_pull A hP.on.2).lone hi hij
+  · obtain ⟨Q, hQ, li, lkeep⟩ := isolate_one (hg.pull hP.graded) hs hi (hp _)
+    exact hmax Q hQ trivial lkeep i hi li hij
+  · exact hs.lone hi hij
 
 end pivots
 
@@ -159,42 +166,29 @@ private lemma psd_divides (hg : A.Graded F c) (h : 0 ≤ A) {i j} (nz : A i j �
     ∃ z ∈ F (c i), A i i * z = A i j := by
   have hi : A i i ≠ 0 := by
     intro he
-    have hq : A.quad (.unitCol i) = 0 := by rw [quad_unitCol,diagonal,he]; rfl
-    exact nz (by rw [← star_apply, ← QMat.mul_unitCol_apply A.mat i j (),
-      (quad_eq_zero h).mp hq, QMat.zero_apply, star_zero])
+    have hd : A.diagonal i = 0 := by
+      rw [diagonal, he]
+      rfl
+    exact nz (apply_eq_zero_of_diagonal h hd j)
   exact ⟨_, mul_mem (inv_mem (hg.mem i i)) (hg.mem i j), mul_inv_cancel_left₀ hi _⟩
 
 /-- PSD diagonalization simultaneously normalizing a graded row. -/
 lemma Graded.exists_diag_row {k} {u : QRow ι} (hg : A.Graded F c) (h : 0 ≤ A)
     (hu : u.Graded F (fun _ => k) c) (hs : u.Cols s) (hi : u () i ≠ 0) :
     ∃ P : QMat ι ι, P.IsFrame F c s ∧ (A.pull P).Diagonal ∧ u * P = QMat.unitRow i := by
-  classical
-  have aux (t : Finset ι) (ht : t ⊆ s.erase i) :
-      ∃ P : QMat ι ι, P.IsFrame F c s ∧ u * P = QMat.unitRow i ∧
-        ∀ j ∈ t, (A.pull P).Lone j := by
-    induction t using Finset.induction_on with
-    | empty =>
-      obtain ⟨P,hP,e⟩ := hu.exists_normalize hs hi
-      exact ⟨P,hP,e,by simp⟩
-    | @insert j t _ ih =>
-      obtain ⟨hj,ht'⟩ := Finset.insert_subset_iff.mp ht
-      obtain ⟨P,hP,e,l⟩ := ih ht'
-      obtain ⟨hne,hjs⟩ := Finset.mem_erase.mp hj
-      have bg := hg.pull hP.graded
-      obtain ⟨Q,hQ,lj,lkeep,e'⟩ := bg.exists_isolate (on_pull A hP.on.2) hjs
-        (fun _ _ => psd_divides bg (pull_nonneg h P))
-      refine ⟨_,hP.mul hQ,?_,?_⟩
-      · rw [← QMat.mul_assoc,e,e' i (hs hi) hne.symm]
-      rw [pull_mul]
-      intro k hk
-      rcases Finset.mem_insert.mp hk with rfl | hk
-      · exact lj
-      · exact lkeep k (l k hk)
-  obtain ⟨P,hP,e,l⟩ := aux (s.erase i) (by rfl)
+  obtain ⟨P, hP, e, hmax⟩ :=
+    maximal_isolation A (fun P => u * P = QMat.unitRow i) (hu.exists_normalize hs hi)
+  have bg := hg.pull hP.graded
+  have bs := on_pull A hP.on.2
+  -- Clearing any row other than i fixes the normalized row.
   have lone (j) (hne : j ≠ i) : (A.pull P).Lone j := by
     by_cases hj : j ∈ s
-    · exact l j (Finset.mem_erase.mpr ⟨hne,hj⟩)
-    · exact (on_pull A hP.on.2).lone hj
+    · obtain ⟨Q, hQ, lj, lkeep, fixed⟩ :=
+        bg.exists_isolate bs hj (fun _ _ => psd_divides bg (pull_nonneg h P))
+      have he : u * (P * Q) = QMat.unitRow i := by
+        rw [← QMat.mul_assoc, e, fixed i (hs hi) hne.symm]
+      exact hmax Q hQ he lkeep j hj lj
+    · exact bs.lone hj
   refine ⟨P,hP,?_,e⟩
   intro j k hjk
   by_cases hji : j = i

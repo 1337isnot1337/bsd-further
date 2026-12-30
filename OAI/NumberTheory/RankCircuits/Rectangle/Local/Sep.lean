@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Colors
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Interpolate
@@ -70,8 +71,6 @@ def portray (y : Gal(K/ℚ) → K) : P.F :=
 
 lemma represents_portray (y) : P.Represents j m (P.portray j m y) y :=
   fun σ => P.stitch_at _ _ _ σ
-
-variable [PrismAPI]
 
 lemma κ_lat_beta {i y} (hy : IntegralNode v i y) :
     P.κ y ∈ P.lat (P.β i ^ m) := by

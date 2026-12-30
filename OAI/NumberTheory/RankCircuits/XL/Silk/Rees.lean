@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Problem
 
@@ -29,6 +30,12 @@ def tied (R m : Span F) (X Y Z : F) (d r : ℕ) : Prop :=
     Y ^ r - a * X ^ r - b * Z ^ (d * r) ∈ m * knot R X Y Z d ^ r
 
 namespace Rees
+
+lemma cancel_weight {s : F} (hs : s ≠ 0) :
+    s * a ∈ m * (⌜s⌝ * M) ↔ a ∈ m * M := by
+  rw [mul_left_comm m, mem_atom_mul]
+  simp [hs]
+
 variable (h : Rees R m E X Y Z t d r)
 include h
 
@@ -84,7 +91,7 @@ lemma tied : Silk.tied R m X Y Z d r := by
   rw [knot_scale,mul_pow (atom _),←atom_pow] at q
   rw [mul_pow _ Y,mul_pow _ X,mul_pow _ Z, pow_mul t,
     mul_left_comm a,mul_left_comm b,←mul_sub,←mul_sub] at q
-  exact ⟨a,b,ua,ub,by silk only [q,h.ne,((t ^ d) ^ r)⁻¹]⟩
+  exact ⟨a, b, ua, ub, (cancel_weight (pow_ne_zero r (pow_ne_zero d h.ne))).mp q⟩
 
 local notation "B" => torus R t
 

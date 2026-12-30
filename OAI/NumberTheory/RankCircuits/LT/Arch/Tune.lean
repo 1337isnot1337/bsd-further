@@ -5,6 +5,7 @@ public import OAI.NumberTheory.RankCircuits.LT.Arch.Shell
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Making knobs of various kinds
@@ -39,9 +40,7 @@ lemma half_smooth : ContDiff ℝ ∞ half :=
     (fun x ↦ (half_aux x).ne')
 
 lemma half_top : Tendsto half atTop atTop := by
-  have h : Tendsto (fun x : ℝ ↦ x+2) atTop atTop :=
-    tendsto_atTop_mono (fun x ↦ by dsimp; linarith) tendsto_id
-  apply (Real.tendsto_sqrt_atTop.comp h).congr'
+  apply (Real.tendsto_sqrt_atTop.comp (tendsto_atTop_add_const_right atTop 2 tendsto_id)).congr'
   filter_upwards [eventually_ge_atTop 1] with x hx
   simp [half, Real.smoothTransition.one_of_one_le hx]
 
@@ -70,7 +69,7 @@ lemma wave_compact : HasCompactSupport p.wave := by
   constructor <;> linarith [Real.exp_pos t, Real.exp_pos (-t),
     Real.add_one_le_exp t, Real.add_one_le_exp (-t)]
 
-lemma wave_integral_pos (hp : 0 ≤ p.wave) (ht : 0 < p.wave 0) :
+lemma wave_integral_pos (hp : 0 ≤ p.wave) {t : ℝ} (ht : 0 < p.wave t) :
     0 < ∫ t, p.wave t :=
   integral_pos_of_integrable_nonneg_nonzero p.wave_smooth.continuous
     (p.wave_smooth.continuous.integrable_of_hasCompactSupport p.wave_compact)
@@ -91,9 +90,8 @@ lemma exists_odd : ∃ r, p.RealizesOdd r := by
 
 lemma exists_complex : ∃ c, p.RealizesComplex c := by
   have h2 : Tendsto (fun x : ℝ ↦ x^2 - 2) atTop atTop := by
-    apply tendsto_atTop_mono' _ _ tendsto_id
-    filter_upwards [eventually_ge_atTop 2] with x hx
-    dsimp; nlinarith
+    simp only [sub_eq_add_neg]
+    exact tendsto_atTop_add_const_right _ _ (tendsto_pow_atTop (by decide))
   obtain ⟨c,h⟩ := (p.comp _ (by fun_prop) h2).exists_shell_complex
   refine ⟨c, fun t ↦ ?_⟩
   rw [h]
@@ -172,6 +170,7 @@ lemma exists_wave {f : ℝ → ℝ}
     (hz : ∀ t : ℝ, |t| ≤ 1 → f t = 0) (hf : ∀ᶠ t in atTop, f t = 0) :
     ∃ q : Profile, q.wave = f := by
   let u := fun x ↦ Real.arcosh (max (x/2) 1)
+  have hc (x) : Real.cosh (u x) = max (x/2) 1 := Real.cosh_arcosh (le_max_right ..)
   have hu : ContDiff ℝ ∞ (f ∘ u) := by
     rw [contDiff_iff_contDiffAt]
     intro x
@@ -185,24 +184,19 @@ lemma exists_wave {f : ℝ → ℝ}
       refine (contDiffAt_const (c := (0:ℝ))).congr_of_eventuallyEq ?_
       filter_upwards [eventually_lt_nhds (show x < 2 * Real.cosh 1 by linarith)] with y hy
       apply hz
-      dsimp [u]
-      rw [abs_of_nonneg (Real.arcosh_nonneg (le_max_right _ _))]
-      calc
-        _ ≤ Real.arcosh (Real.cosh 1) :=
-          (Real.arcosh_le_arcosh (by positivity) (Real.cosh_pos _)).2
-            (max_le (by linarith) h1.le)
-        _ = _ := Real.arcosh_cosh zero_le_one
-  have ht : Tendsto u atTop atTop := by
-    rw [tendsto_atTop]
-    intro y
-    filter_upwards [eventually_ge_atTop (2 * Real.cosh |y|)] with x hx
-    calc
-      y ≤ |y| := le_abs_self _
-      _ = Real.arcosh (Real.cosh |y|) := (Real.arcosh_cosh (abs_nonneg _)).symm
-      _ ≤ u x :=
-        (Real.arcosh_le_arcosh (Real.cosh_pos _) (by positivity)).2
-          ((show Real.cosh |y| ≤ x/2 by linarith).trans (le_max_left _ _))
-  refine ⟨⟨_, hu, ht.eventually hf⟩, funext fun x ↦ ?_⟩
+      have h : Real.cosh (u y) ≤ Real.cosh 1 := by
+        rw [hc]
+        exact max_le (by linarith) h1.le
+      simpa using Real.cosh_le_cosh.mp h
+  obtain ⟨R,hR⟩ := eventually_atTop.mp hf
+  have ht : ∀ᶠ x in atTop, f (u x) = 0 := by
+    filter_upwards [eventually_ge_atTop (2 * Real.cosh R)] with x hx
+    apply hR
+    refine (le_abs_self _).trans ?_
+    rw [← abs_of_nonneg (show 0 ≤ u x from Real.arcosh_nonneg (le_max_right ..)),
+      ← Real.cosh_le_cosh, hc]
+    exact le_max_of_le_left (by linarith)
+  refine ⟨⟨_, hu, ht⟩, funext fun x ↦ ?_⟩
   change f (u _) = _
   dsimp [u]
   rw [mul_div_cancel_left₀ _ (by norm_num), max_eq_left (Real.one_le_cosh x)]
@@ -210,20 +204,18 @@ lemma exists_wave {f : ℝ → ℝ}
   · rw [Real.arcosh_cosh hx]
   · rw [← Real.cosh_neg x, Real.arcosh_cosh (neg_nonneg.mpr hx), he]
 
+private lemma tail_of_compact {f : ℝ → ℝ} (h : HasCompactSupport f) :
+    ∀ᶠ x in atTop, f x = 0 :=
+  (hasCompactSupport_iff_eventuallyEq.mp h).filter_mono
+    (atTop_le_cocompact.trans cocompact_le_coclosedCompact)
+
 lemma exists_profile_nhds (y : ℝ) {s : Set ℝ} (hs : s ∈ 𝓝 y) :
     ∃ p : Profile, 0 ≤ p.val ∧ 0 < p y ∧ ∀ x, p x ≠ 0 → x ∈ s := by
   obtain ⟨r, hr, hrs⟩ := Metric.mem_nhds_iff.mp hs
-  let f := fun x ↦ Real.smoothTransition (r^2 - (x-y)^2)
-  have ht : ∀ᶠ x in atTop, f x = 0 := by
-    filter_upwards [eventually_ge_atTop (y+r)] with x hx
-    exact Real.smoothTransition.zero_of_nonpos (by nlinarith)
-  refine ⟨⟨f, Real.smoothTransition.contDiff.comp (by fun_prop), ht⟩,
-    fun x ↦ Real.smoothTransition.nonneg _,
-    Real.smoothTransition.pos_of_pos (by nlinarith), fun x hx ↦ hrs ?_⟩
-  rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-  have : 0 < r^2 - (x-y)^2 :=
-    lt_of_not_ge fun h ↦ hx (Real.smoothTransition.zero_of_nonpos h)
-  constructor <;> nlinarith
+  let f : ContDiffBump y := ⟨r / 2, r, _root_.half_pos hr, half_lt_self hr⟩
+  exact ⟨⟨f, f.contDiff, tail_of_compact f.hasCompactSupport⟩, f.nonneg',
+    f.pos_of_mem_ball (Metric.mem_ball_self hr), fun x hx ↦
+      hrs (f.support_eq ▸ show x ∈ Function.support f from hx)⟩
 
 lemma exists_knob_far (b : ℝ) : ∃ h : Knob, ∀ t, |t| ≤ b → h.curve t = 0 := by
   obtain ⟨p,hp,hy,hs⟩ := exists_profile_nhds (2 * Real.cosh (|b|+1))
@@ -231,10 +223,7 @@ lemma exists_knob_far (b : ℝ) : ∃ h : Knob, ∀ t, |t| ≤ b → h.curve t =
       (Real.cosh_lt_cosh.2 (show |b| < _ by rw [abs_of_pos (by positivity : 0 < |b|+1)]; linarith))
       (by norm_num)))
   have hw : 0 ≤ p.wave := fun t ↦ hp (2 * Real.cosh t)
-  have hi : 0 < ∫ t, p.wave t :=
-    integral_pos_of_integrable_nonneg_nonzero p.wave_smooth.continuous
-      (p.wave_smooth.continuous.integrable_of_hasCompactSupport p.wave_compact)
-      hw (x := |b|+1) hy.ne'
+  have hi := p.wave_integral_pos hw hy
   obtain ⟨r,hr⟩ := p.exists_odd
   obtain ⟨c,hc⟩ := p.exists_complex
   obtain ⟨k,hk,-⟩ :=
@@ -273,14 +262,9 @@ theorem exists_knob_shift (b : ℝ)
     rw [hz _ ((abs_add_le _ _).trans (add_le_add ht hs)), sub_eq_add_neg,
       hz _ ((abs_add_le _ _).trans (add_le_add ht (by simpa))), add_zero, zero_div]
   have htail : ∀ᶠ t in atTop, f t = 0 := by
-    obtain ⟨a, ha⟩ := h.curve_compact.isCompact.bddAbove
-    have hu (u : ℝ) (hu : a < u) : h.curve u = 0 := by
-      by_contra hn
-      exact hu.not_ge (ha (subset_tsupport _ hn))
-    filter_upwards [eventually_gt_atTop (a+b)] with t ht
-    rw [abs_le] at hs
-    dsimp [f]
-    rw [hu (t + s) (by linarith), hu (t - s) (by linarith), add_zero, zero_div]
+    simp only [f, div_eq_mul_inv]
+    exact Profile.tail_of_compact (((h.curve_compact.comp_homeomorph (.addRight s)).add
+      (h.curve_compact.comp_homeomorph (.subRight s))).mul_right (f' := fun _ ↦ (2:ℝ)⁻¹))
   obtain ⟨p, hw⟩ :=
     Profile.exists_wave
       (((h.curve_smooth.comp (by fun_prop)).add (h.curve_smooth.comp (by fun_prop))).div_const _) he

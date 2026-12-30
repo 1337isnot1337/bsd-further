@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Statement
+import all OAI.NumberTheory.BSD.RADCOM.C04.Search.Indices
 import OAI.NumberTheory.BSD.RADCOM.C04.Search.Density
 import OAI.NumberTheory.BSD.RADCOM.C04.Search.Return
 
@@ -69,30 +70,11 @@ namespace Layout
 
 variable {L : Type 1} [RankLat L] (p : Layout g n k L) (c : L → ℝ)
 
-def Commit (i : Axis g) (b : Fin k) (u : ℕ) : Prop :=
-  ∀ x, Offer (menu n k i) (clip k ∘ p.rate c i x b) (η k) u (p.plan i b x)
+def Planted (l : ℕ) : Prop :=
+  ∀ i : Axis g, i.val < l → ∀ b : Fin k, ∀ x,
+    Offer (menu n k i) (clip k ∘ p.rate c i x b) (η k) (p.j i) (p.plan i b x)
 
-def Planted (l : ℕ) : Prop := ∀ i : Axis g, i.val < l → ∀ b, p.Commit c i b (p.j i)
-
-variable {p c} {q : Layout g n k L} {i : Axis g}
-
-lemma Commit.transfer {b u} (a : p.Commit c i b u) (e : p.Before q i.val)
-    (plan : ∀ d ≤ b, p.plan i d = q.plan i d) : q.Commit c i b u := by
-  intro x
-  rw [← e.rate c x _ (fun d lt => plan d (show d < b from lt).le), ← plan _ le_rfl]
-  exact a x
-
-lemma Planted.transfer (a : p.Planted c l) (e : p.Before q l) : q.Planted c l := by
-  intro i lt b
-  rw [← e.scale i lt]
-  exact (a i lt b).transfer (e.mono lt.le) (fun _ _ => congrFun (e.plan i lt) _)
-
-lemma Planted.next (a : p.Planted c i.val) (commit : ∀ b, p.Commit c i b (p.j i)) :
-    p.Planted c (i.val+1) := by
-  intro j lt
-  rcases (show j ≤ i from Nat.le_of_lt_succ lt).lt_or_eq with h|rfl
-  · exact a j h
-  · exact commit
+variable {p c}
 
 lemma Planted.rich (a : p.Planted c (g+1)) (env : EnvJ n k p.j) (atlas : p.A.Ok)
     (one : total L = 1) (rent : Rent c (bandwidth k)) : p.Rich c := by
@@ -108,41 +90,6 @@ lemma Planted.rich (a : p.Planted c (g+1)) (env : EnvJ n k p.j) (atlas : p.A.Ok)
   rwa [clip_eq (v.rate_spec i x rent _ (v.suitable ..).ok).1,
     clip_eq (v.rate_spec i x rent _ ((env.ready i).pre_ok z le)).1] at h
 
-/--
-Through a number of blocks at the current axis, relative to prospective
-scale index u.
--/
-def Through (p : Layout g n k L) (c : L → ℝ) (i : Axis g) (B u : ℕ) : Prop :=
-  p.Planted c i.val ∧ ∀ b : Fin k, b.val < B → p.Commit c i b u
-
-def insert (P : Plan g n k) (i : Axis g) (b : Fin k) (z : Hist k i.val → Shape n i) : Plan g n k :=
-  Function.update P i (Function.update (P i) b z)
-
-lemma Through.insert_block {b : Fin k} {u} (a : p.Through c i b u) {z}
-    (off : ∀ x, Offer (menu n k i) (clip k ∘ p.rate c i x b) (η k) u (z x)) :
-    ({p with plan := insert p.plan i b z}).Through c i (b.val+1) u := by
-  let q := {p with plan := insert p.plan i b z}
-  have e : p.Before q i.val := ⟨rfl, fun _ _ => rfl,
-    fun j lt => (Function.update_of_ne (show j < i from lt).ne ..).symm⟩
-  have plan (d) (lt : d < b) : p.plan i d = q.plan i d := by simp [q, insert, lt.ne]
-  refine ⟨a.1.transfer e, fun d lt => ?_⟩
-  rcases (show d ≤ b from Nat.le_of_lt_succ lt).lt_or_eq with prev|eq
-  · exact (a.2 d prev).transfer e (fun _ le => plan _ (le.trans_lt prev))
-  · subst d
-    change q.Commit c i b u
-    intro x
-    rw [← e.rate c x _ plan, show q.plan i b = z by simp [q, insert]]
-    exact off x
-
-lemma Through.finish {u} (a : p.Through c i k u) :
-    ({p with j := Function.update p.j i u}).Planted c (i.val+1) := by
-  let q := {p with j := Function.update p.j i u}
-  have e : p.Before q i.val :=
-    ⟨rfl, fun j lt => (Function.update_of_ne (show j < i from lt).ne ..).symm, fun _ _ => rfl⟩
-  refine (a.1.transfer e).next (fun b => ?_)
-  rw [show q.j i = u from Function.update_self ..]
-  exact (a.2 b b.isLt).transfer e (fun _ _ => rfl)
-
 end Layout
 
 /-! ### Constructing plans -/
@@ -157,70 +104,72 @@ def Can (l : ℕ) (j : Scale g) : Prop :=
     ∀ᶠ n in hyperfilter ℕ,
       (Layout.mk (A n) j (P n)).Planted (c n) l
 
-/-- Can commit through B blocks in advance (of setting the current scale). -/
-def Early (i : Axis g) (j : Scale g) (B : ℕ) : Prop :=
-  ∃ P : ∀ n, Plan g n k,
-    ∀ᶠ u in atTop, ∀ᶠ n in hyperfilter ℕ,
-      (Layout.mk (A n) j (P n)).Through (c n) i B u
-
 lemma zero (j) : Can k A c 0 j :=
   ⟨fun _ _ _ _ => .empty, Eventually.of_forall fun _ _ lt => (Nat.not_lt_zero _ lt).elim⟩
 
-variable {k A c} (fine : Fine g k) {i : Axis g} {j : Scale g}
+variable {k A c} (fine : Fine g k)
 include fine
 
-lemma step (b : Fin k) (e : Early k A c i j b) : Early k A c i j (b.val+1) := by
-  obtain ⟨P,h⟩ := e
-  let cost (x) (n) := clip k ∘ (Layout.mk (A n) j (P n)).rate (c n) i x b
-  have : ∀ n, Nonempty (Shape n i) := fun _ => ⟨.empty⟩
-  choose z off using fun x =>
-    pick_offer (cost := cost x) (menu_zero k i) (fun _ _ => clip_bound fine _) fine.ηpos
-  refine ⟨fun n => Layout.insert (P n) i b (fun x => z x n), ?_⟩
-  filter_upwards [h, eventually_all.mpr off] with u a bnd
-  filter_upwards [a, eventually_all.mpr bnd] with n p q
-  exact p.insert_block q
-
-lemma early (can : Can k A c i.val j) {B} (le : B ≤ k) : Early k A c i j B := by
-  induction B with
-  | zero =>
-    obtain ⟨P,h⟩ := can
-    exact ⟨P, Eventually.of_forall fun _ =>
-      h.mono fun _ a => ⟨a, fun _ lt => (Nat.not_lt_zero _ lt).elim⟩⟩
-  | succ B ih => exact step fine ⟨B,le⟩ (ih (Nat.le_of_succ_le le))
-
-lemma next (can : Can k A c i.val j) :
+/-- Choose each block from the preceding blocks, before the new scale is known.
+Later blocks have no effect on the rate, so the placeholders used during
+recursion can all be replaced by the completed row in one step. -/
+lemma next {i : Axis g} {j : Scale g} (can : Can k A c i.val j) :
     ∀ᶠ u in hyperfilter ℕ, Can k A c (i.val+1) (Function.update j i u) := by
-  obtain ⟨P,h⟩ := early fine can le_rfl
-  exact (h.filter_mono Nat.hyperfilter_le_atTop).mono fun _ hu =>
-    ⟨P, hu.mono fun _ a => a.finish⟩
+  obtain ⟨P,h⟩ := can
+  let BlockChoice := ∀ n, Hist k i.val → Shape n i
+  let fill (z : Fin k → BlockChoice) (n) := Function.update (P n) i (fun b => z b n)
+  let cost (b : Fin k) (z : Fin k → BlockChoice) x n :=
+    clip k ∘ (Layout.mk (A n) j (fill z n)).rate (c n) i x b
+  have : ∀ n, Nonempty (Shape n i) := fun _ => ⟨.empty⟩
+  choose pick off using fun b z x =>
+    pick_offer (cost := cost b z x) (menu_zero k i) (fun _ _ => clip_bound fine _) fine.ηpos
+  let earlier (b : Fin k) (r : ∀ d, d < b → BlockChoice) (d : Fin k) : BlockChoice :=
+    if hd : d < b then r d hd else fun _ _ => .empty
+  let step (b : Fin k) (r : ∀ d, d < b → BlockChoice) : BlockChoice :=
+    fun n x => pick b (earlier b r) x n
+  let z := WellFounded.fix (C := fun _ : Fin k => BlockChoice) wellFounded_lt step
+  let pre (b : Fin k) := earlier b (fun d _ => z d)
+  have chosen (b : Fin k) (n x) : z b n x = pick b (pre b) x n := by
+    exact congrFun (congrFun (WellFounded.fix_eq wellFounded_lt step b) n) x
+  -- There are only finitely many blocks and histories, so one scale works for all.
+  have offers := eventually_all.mpr fun b => eventually_all.mpr (off b (pre b))
+  filter_upwards [offers.filter_mono Nat.hyperfilter_le_atTop] with u hu
+  refine ⟨fill z, ?_⟩
+  filter_upwards [h, eventually_all.mpr (fun b => eventually_all.mpr (hu b))] with n hn hn'
+  let q := Layout.mk (A n) (Function.update j i u) (fill z n)
+  have before (Q : Plan g n k) (hp : ∀ a : Axis g, a < i → Q a = P n a) :
+      (Layout.mk (A n) j Q).Before q i.val :=
+    ⟨rfl, fun a ha => (Function.update_of_ne (show a < i from ha).ne ..).symm,
+      fun a ha => (hp a ha).trans (Function.update_of_ne (show a < i from ha).ne ..).symm⟩
+  intro a ha b x
+  change Offer _ (clip k ∘ q.rate (c n) a x b) _ (q.j a) (q.plan a b x)
+  rcases (show a ≤ i from Nat.le_of_lt_succ ha).lt_or_eq with lt|eq
+  · have e := before (P n) (fun _ _ => rfl)
+    rw [← (e.mono lt.le).rate _ _ _ (fun _ _ => congrFun (e.plan a lt) _),
+      ← e.scale a lt, ← e.plan a lt]
+    exact hn a lt b x
+  · subst a
+    have same (d : Fin k) (hd : d.val < b.val) : fill (pre b) n i d = q.plan i d := by
+      simp [q, fill, pre, earlier, show d < b from hd]
+    have e := before (fill (pre b) n) (fun a ha => Function.update_of_ne ha.ne ..)
+    rw [← e.rate _ _ _ same]
+    simpa only [q, fill, Function.update_self, chosen, cost] using hn' b x
 
 variable (A c)
 
 lemma along (le : l ≤ g+1) :
-    ∀ᶠ s in (axisUF l).toFilter, ∃ j, Can k A c l j ∧ ∀ b, j (Fin.castLE le b) = s b := by
+    ∀ᶠ j in (axisUF (g+1) l le).toFilter, Can k A c l j := by
   induction l with
-  | zero => exact Eventually.of_forall fun _ => ⟨_, zero k A c (fun _ => 0), fun b => Fin.elim0 b⟩
+  | zero => exact Eventually.of_forall (zero k A c)
   | succ l ih =>
-    apply eventually_axisUF_succ.mpr
-    filter_upwards [ih (Nat.le_of_succ_le le)] with s ⟨j,h,eq⟩
-    filter_upwards [next fine (i := ⟨l,le⟩) h] with u can
-    refine ⟨_,can,?_⟩
-    intro b
-    cases b using Fin.lastCases with
-    | last =>
-      rw [Fin.snoc_last]
-      exact Function.update_self ..
-    | cast b =>
-      have lt : Fin.castLE le b.castSucc < (⟨l,le⟩ : Axis g) := b.isLt
-      rw [Fin.snoc_castSucc, Function.update_of_ne lt.ne]
-      exact eq b
+    rw [axisUF]
+    exact (ih (Nat.le_of_succ_le le)).mono fun _ h => next fine (i := ⟨l,le⟩) h
 
 lemma eventually_planted :
     ∀ᶠ y in searches g, ∃ P : Plan g y.2 k,
       (Layout.mk (A y.2) y.1 P).Planted (c y.2) (g+1) := by
   apply eventually_findUF.mpr
-  filter_upwards [along A c fine le_rfl] with s ⟨j,⟨P,h⟩,eq⟩
-  obtain rfl : j = s := funext eq
+  filter_upwards [along A c fine le_rfl] with j ⟨P,h⟩
   exact h.mono fun n a => ⟨P n,a⟩
 
 end Plant

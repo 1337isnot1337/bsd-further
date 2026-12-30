@@ -37,7 +37,7 @@ structure Ink (F : t.Frame r) (k : Sector (Housing.Axis t.d)) (w m : ℝ)
   clear : Clear k A.sku m (Real.exp w) (fun u a => (x u a).valMinAbs)
   live : F.τ.Live F.deck x
 
-variable {A} [WAPI] {F : t.Frame r}
+variable {A} {F : t.Frame r}
 
 lemma Marked.ink (est : XEstate t.kit) {p} {w m : t.Row → ℝ} (h : A.Marked w m p)
     (c : ∀ i, w i ≤ (t.N:ℝ)^10)
@@ -57,9 +57,8 @@ lemma Marked.ink (est : XEstate t.kit) {p} {w m : t.Row → ℝ} (h : A.Marked w
 abbrev Draft (A : t.Item) (F : t.Frame r) (k) (m s fee) (x : t.Ω r → t.Lane → t.R) :=
   Shaded F.τ F.deck k A.sku m s fee x
 
-variable {k : Sector (Housing.Axis t.d)} {w m : ℝ} {x : t.Ω r → t.Lane → t.R} [PrismAPI]
+variable {k : Sector (Housing.Axis t.d)} {w m : ℝ} {x : t.Ω r → t.Lane → t.R}
 
-omit [WAPI] in
 lemma Ink.draft (h : A.Ink F k w m x) :
     A.Draft F k m (Real.exp w) 0 x := by
   have g := h.clear.shade (m := 2^t.k) F.good (h.live.map (fun x a => (x a).valMinAbs))

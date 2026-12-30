@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.HeckeWeil.AR.Axial
 public import OAI.NumberTheory.HeckeWeil.G.Web
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.LinearAlgebra.Pi
@@ -124,34 +125,24 @@ private lemma shear_right : two.Single boolShear true true := by
 
 end Slots
 
-private theorem shearLattice {A B : Type*} [Lattice A] [Lattice B]
+private theorem shearMeet {A B : Type*} [Lattice A] [Lattice B]
     (p : A → A → B) (s t : B ≃o B)
     (hi : ∀ a b c d, p a b ⊓ p c d = p (a ⊓ c) (b ⊓ d))
-    (hj : ∀ a b c d, p a b ⊔ p c d = p (a ⊔ c) (b ⊔ d))
     (fixed : ∀ {a b}, a ≤ b → s (p a b) = p a b)
     (unmix : ∀ {a b}, b ≤ a → t (p a b) = p a b)
     (unmixShear : ∀ {a b}, b ≤ a → t (s (p a b)) = p b a)
-    {x y u v : A} (h₁ : u ≤ x) (h₂ : u ≤ y) (h₃ : x ≤ v) (h₄ : y ≤ v) :
-    s (p x y) ⊓ p v u = p (x ⊓ y) u ∧
-    s (p x y) ⊔ p v u = p v (x ⊔ y) := by
-  have huv := h₁.trans h₃
+    {x y u v : A} (h₂ : u ≤ y) (h₃ : x ≤ v) (h₄ : y ≤ v) :
+    s (p x y) ⊓ p v u = p (x ⊓ y) u := by
+  have huv := h₂.trans h₄
   -- Split off a pair fixed by the shear. Unmixing swaps the remaining
   -- sheared pair and fixes both the test pair and the result.
-  constructor
-  · have meet : s (p v y) ⊓ p v u = p y u := by
-      apply t.injective
-      rw [map_inf, unmixShear h₄, unmix huv, unmix h₂, hi,
-        inf_eq_left.mpr h₄, inf_eq_right.mpr huv]
-    have split : p x y = p x v ⊓ p v y := by
-      rw [hi, inf_eq_left.mpr h₃, inf_eq_right.mpr h₄]
-    rw [split, map_inf, fixed h₃, inf_assoc, meet, hi, inf_eq_right.mpr huv]
-  · have join : s (p x u) ⊔ p v u = p v x := by
-      apply t.injective
-      rw [map_sup, unmixShear h₁, unmix huv, unmix h₃, hj,
-        sup_eq_right.mpr huv, sup_eq_left.mpr h₁]
-    have split : p x y = p u y ⊔ p x u := by
-      rw [hj, sup_eq_right.mpr h₁, sup_eq_left.mpr h₂]
-    rw [split, map_sup, fixed h₂, sup_assoc, join, hj, sup_eq_right.mpr huv, sup_comm y x]
+  have meet : s (p v y) ⊓ p v u = p y u := by
+    apply t.injective
+    rw [map_inf, unmixShear h₄, unmix huv, unmix h₂, hi,
+      inf_eq_left.mpr h₄, inf_eq_right.mpr huv]
+  have split : p x y = p x v ⊓ p v y := by
+    rw [hi, inf_eq_left.mpr h₃, inf_eq_right.mpr h₄]
+  rw [split, map_inf, fixed h₃, inf_assoc, meet, hi, inf_eq_right.mpr huv]
 
 /-- The shear elimination law follows from the stack and mixing laws on arbitrary lattices. -/
 theorem deriveShear {X Y : Type*} [Lattice X] [Lattice Y]
@@ -172,51 +163,33 @@ theorem deriveShear {X Y : Type*} [Lattice X] [Lattice Y]
   have hmInv (g : Slots.two.GLQ) (a : Y) : M g.symm (M g a) = a := by
     rw [← mixTrans, LinearEquiv.self_trans_symm, mixId]
   let ord (g : Slots.two.GLQ) : Y ≃o Y :=
-    { toFun := M g
-      invFun := M g.symm
-      left_inv := hmInv g
-      right_inv := hmInv g.symm
-      map_rel_iff' := by
-        intro a b
-        change M g a ≤ M g b ↔ a ≤ b
-        rw [← inf_eq_left, ← mixInf,
-          (Function.LeftInverse.injective (hmInv g)).eq_iff, inf_eq_left] }
-  have hi (a b c d : X) : p a b ⊓ p c d = p (a ⊓ c) (b ⊓ d) := by
-    dsimp [p]
-    rw [← stackInf]
-    congr 1
-    funext j
-    cases j <;> rfl
-  have hj (a b c d : X) : p a b ⊔ p c d = p (a ⊔ c) (b ⊔ d) := by
-    dsimp [p]
-    rw [← stackSup]
-    congr 1
-    funext j
-    cases j <;> rfl
-  have hl (z w : X) : stk (Slots.two.only false z w) = p z w := by
-    dsimp [p]
-    congr 1
-    funext i
-    cases i <;> simp [Slots.only]
-  have hr (z w : X) : stk (Slots.two.only true z w) = p w z := by
-    dsimp [p]
-    congr 1
-    funext i
-    cases i <;> simp [Slots.only]
-  have hfix {a b : X} (h : a ≤ b) : ord Slots.boolShear (p a b) = p a b := by
-    change M Slots.boolShear (p a b) = _
+    (⟨M g, M g.symm, hmInv g, hmInv g.symm⟩ : Y ≃ Y).toOrderIso
+      (Monotone.of_map_inf (mixInf g)) (Monotone.of_map_inf (mixInf g.symm))
+  have hi (a b c d : X) : p a b ⊓ p c d = p (a ⊓ c) (b ⊓ d) :=
+    (stackInf _ _).symm.trans (congrArg stk (funext fun j => by cases j <;> rfl))
+  have hj (a b c d : X) : p a b ⊔ p c d = p (a ⊔ c) (b ⊔ d) :=
+    (stackSup _ _).symm.trans (congrArg stk (funext fun j => by cases j <;> rfl))
+  have hl (z w : X) : stk (Slots.two.only false z w) = p z w :=
+    congrArg stk (funext fun i => by cases i <;> simp [Slots.only])
+  have hr (z w : X) : stk (Slots.two.only true z w) = p w z :=
+    congrArg stk (funext fun i => by cases i <;> simp [Slots.only])
+  have hfix {a b : X} (h : a ≤ b) : M Slots.boolShear (p a b) = p a b := by
     simpa only [hr] using mixOnly Slots.boolShear true true Slots.shear_right b a h
-  have hunL {z w : X} (h : w ≤ z) : ord Slots.boolUnmix (p z w) = p z w := by
-    change M Slots.boolUnmix (p z w) = _
+  have hunL {z w : X} (h : w ≤ z) : M Slots.boolUnmix (p z w) = p z w := by
     simpa only [hl] using mixOnly Slots.boolUnmix false false Slots.unmix_left z w h
   have hunS {z w : X} (h : w ≤ z) :
-      ord Slots.boolUnmix (ord Slots.boolShear (p z w)) = p w z := by
-    change M Slots.boolUnmix (M Slots.boolShear (p z w)) = _
+      M Slots.boolUnmix (M Slots.boolShear (p z w)) = p w z := by
     rw [← mixTrans]
     simpa only [hl, hr] using mixOnly (Slots.boolShear.trans Slots.boolUnmix) false true
       Slots.unmix_shear_left z w h
-  exact shearLattice p (ord Slots.boolShear) (ord Slots.boolUnmix) hi hj
-    hfix hunL hunS h₁ h₂ h₃ h₄
+  let s := ord Slots.boolShear
+  let t := ord Slots.boolUnmix
+  refine ⟨shearMeet p s t hi hfix hunL hunS h₂ h₃ h₄, ?_⟩
+  -- Reverse both lattice orders and exchange the two slots for the join.
+  rw [sup_comm x y]
+  exact shearMeet (A := Xᵒᵈ) (B := Yᵒᵈ) (fun a b => p b a) s.dual t.dual
+    (fun a b c d => hj b a d c) (fun h => hfix h) (fun h => hunL h) (fun h => hunS h)
+    (x := y) (y := x) (u := v) (v := u) h₃ h₂ h₁
 
 /-- Array operations on equal blocks. -/
 class Blocks (W : Web F) [Lat W] extends BlockData W where
@@ -244,8 +217,6 @@ class Blocks (W : Web F) [Lat W] extends BlockData W where
     ((F.assoc _ _ _)⁻¹ᵍ ≫ᵍ F.fuse I J ⊠ᵍ F.id A) ▷ᵍ stack I (fun i => stack J (x i)) =
       stack (I.prod J) (fun ij => x ij.1 ij.2)
 
-  mix_id (I : Slots) {A : F} (x : W (F.copy I ▣ A)) :
-    mix I (.refl ..) x = x
   mix_trans (I : Slots) {A : F} (g h : I.GLQ) (x : W (F.copy I ▣ A)) :
     mix I (g.trans h) x = mix I h (mix I g x)
   mix_inf (I : Slots) {A : F} (g : I.GLQ) (x y : W (F.copy I ▣ A)) :
@@ -261,18 +232,30 @@ class Blocks (W : Web F) [Lat W] extends BlockData W where
     mix I g (stack I (fun _ => x)) = stack I (fun _ => x)
   mix_shift (I : Slots) {A : F} (g : I.GLQ) (x : W (F.copy I ▣ A)) (s : ℝ) :
     mix I g (shift x s) = shift (mix I g x) s :=
-    map_shift_of_isometry (mix I g) (Isometry.of_dist_eq (dist_mix I g)) rfl
+    Isometry.map_shift (.of_dist_eq (dist_mix I g))
       (by simpa only [stack_const, Web.ten_zero] using mix_const I g (0 : W A))
       (by simpa only [stack_const, zero_ten_anchor] using mix_const I g (anchor 1 : W A)) x s
   mix_only (I : Slots) {A : F} (g : I.GLQ) (i j : I) (hg : I.Single g i j)
       (x u : W A) (h : u ≤ x) :
     mix I g (stack I (I.only i x u)) = stack I (I.only j x u)
 
-  shear_elim {A : F} (x y u v : W A) (h₁ : u ≤ x) (h₂ : u ≤ y)
-      (h₃ : x ≤ v) (h₄ : y ≤ v) :
+namespace Blocks
+
+variable {W : Web F} [Lat W] [Blocks W]
+
+/-- Mixing by the identity is an idempotent isometry, hence the identity. -/
+theorem mix_id (I : Slots) {A : F} (x : W (F.copy I ▣ A)) :
+    mix I (.refl ..) x = x := by
+  apply (Isometry.of_dist_eq (dist_mix I (A := A) (W := W) (.refl ..))).injective
+  exact (mix_trans I (.refl ..) (.refl ..) x).symm
+
+theorem shear_elim {A : F} (x y u v : W A) (h₁ : u ≤ x) (h₂ : u ≤ y)
+    (h₃ : x ≤ v) (h₄ : y ≤ v) :
     shear x y ⊓ (v ⊕ᵍ u) = ((x ⊓ y) ⊕ᵍ u) ∧
     shear x y ⊔ (v ⊕ᵍ u) = (v ⊕ᵍ (x ⊔ y)) :=
-    deriveShear (stack .two) (mix .two) (stack_inf .two) (stack_sup .two) (mix_id .two)
-      (mix_trans .two) (mix_inf .two) (mix_only .two) x y u v h₁ h₂ h₃ h₄
+  deriveShear (stack .two) (mix .two) (stack_inf .two) (stack_sup .two) (mix_id .two)
+    (mix_trans .two) (mix_inf .two) (mix_only .two) x y u v h₁ h₂ h₃ h₄
+
+end Blocks
 
 end OAI.NumberTheory.HeckeWeil.G

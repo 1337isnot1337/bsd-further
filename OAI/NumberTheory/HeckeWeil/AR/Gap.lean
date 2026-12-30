@@ -37,17 +37,8 @@ lemma sub_le_gap (x y : L) : v x - v y ≤ v.gap x y := by
   rw [← v.gap_sub_rev]
   exact sub_le_self _ (v.gap_nonneg ..)
 
-@[simp] lemma gap_inf (x y : L) : v.gap x (x ⊓ y) = v.gap x y :=
-  v.gap_of_ge inf_le_left
-
-@[simp] lemma gap_inf' (x y : L) : v.gap x (y ⊓ x) = v.gap x y := by
-  rw [inf_comm, gap_inf]
-
 @[simp] lemma gap_sup (x y : L) : v.gap (x ⊔ y) y = v.gap x y := by
   rw [gap_of_ge _ le_sup_right, gap_eq_sup]
-
-@[simp] lemma gap_sup' (x y : L) : v.gap (y ⊔ x) y = v.gap x y := by
-  rw [sup_comm, gap_sup]
 
 lemma gap_mono_left {x y : L} (h : x ≤ y) (z : L) : v.gap x z ≤ v.gap y z := by
   rw [gap_eq_sup, gap_eq_sup]
@@ -99,9 +90,6 @@ lemma d1_comm (x y : L) : v.d1 x y = v.d1 y x := add_comm ..
 lemma d1_of_le {x y : L} (h : x ≤ y) : v.d1 x y = v y - v x := by
   rw [d1_eq, v.gap_of_le h, zero_add, v.gap_of_ge h]
 
-lemma d1_of_ge {x y : L} (h : y ≤ x) : v.d1 x y = v x - v y :=
-  (v.d1_comm ..).trans (v.d1_of_le h)
-
 lemma gap_le_d1 (x y : L) : v.gap x y ≤ v.d1 x y :=
   le_add_of_nonneg_right (v.gap_nonneg ..)
 
@@ -126,38 +114,6 @@ lemma d1_inf_le (x y z w : L) :
 lemma d1_sup_le (x y z w : L) :
     v.d1 (x ⊔ y) (z ⊔ w) ≤ v.d1 x z + v.d1 y w :=
   (le_add_of_nonneg_left (v.d1_nonneg ..)).trans (v.d1_sort ..)
-
-lemma gap_inf_right_le (x y z : L) :
-    v.gap (x ⊓ z) (y ⊓ z) ≤ v.gap x y := by
-  simpa using v.gap_inf_le x z y z
-
-lemma gap_inf_left_le (x y z : L) :
-    v.gap (x ⊓ y) (x ⊓ z) ≤ v.gap y z := by
-  simpa using v.gap_inf_le x y x z
-
-lemma gap_sup_right_le (x y z : L) :
-    v.gap (x ⊔ z) (y ⊔ z) ≤ v.gap x y := by
-  simpa using v.gap_sup_le x z y z
-
-lemma gap_sup_left_le (x y z : L) :
-    v.gap (x ⊔ y) (x ⊔ z) ≤ v.gap y z := by
-  simpa using v.gap_sup_le x y x z
-
-lemma d1_inf_right_le (x y z : L) :
-    v.d1 (x ⊓ z) (y ⊓ z) ≤ v.d1 x y := by
-  simpa using v.d1_inf_le x z y z
-
-lemma d1_inf_left_le (x y z : L) :
-    v.d1 (x ⊓ y) (x ⊓ z) ≤ v.d1 y z := by
-  simpa using v.d1_inf_le x y x z
-
-lemma d1_sup_right_le (x y z : L) :
-    v.d1 (x ⊔ z) (y ⊔ z) ≤ v.d1 x y := by
-  simpa using v.d1_sup_le x z y z
-
-lemma d1_sup_left_le (x y z : L) :
-    v.d1 (x ⊔ y) (x ⊔ z) ≤ v.d1 y z := by
-  simpa using v.d1_sup_le x y x z
 
 end Val
 
@@ -188,16 +144,14 @@ lemma sub_le_gap (x y : L) : len x - len y ≤ gap x y :=
   (lenVal L).sub_le_gap x y
 
 @[simp] lemma gap_inf (x y : L) : gap x (x ⊓ y) = gap x y :=
-  (lenVal L).gap_inf x y
+  gap_of_ge inf_le_left
 
-@[simp] lemma gap_inf' (x y : L) : gap x (y ⊓ x) = gap x y :=
-  (lenVal L).gap_inf' x y
+@[simp] lemma gap_inf' (x y : L) : gap x (y ⊓ x) = gap x y := by rw [inf_comm, gap_inf]
 
 @[simp] lemma gap_sup (x y : L) : gap (x ⊔ y) y = gap x y :=
   (lenVal L).gap_sup x y
 
-@[simp] lemma gap_sup' (x y : L) : gap (y ⊔ x) y = gap x y :=
-  (lenVal L).gap_sup' x y
+@[simp] lemma gap_sup' (x y : L) : gap (y ⊔ x) y = gap x y := by rw [sup_comm, gap_sup]
 
 lemma gap_mono_left {x y : L} (h : x ≤ y) (z : L) : gap x z ≤ gap y z :=
   (lenVal L).gap_mono_left h z
@@ -242,7 +196,7 @@ lemma d1_of_le {x y : L} (h : x ≤ y) : d1 x y = len y - len x :=
   (lenVal L).d1_of_le h
 
 lemma d1_of_ge {x y : L} (h : y ≤ x) : d1 x y = len x - len y :=
-  (lenVal L).d1_of_ge h
+  (d1_comm ..).trans (d1_of_le h)
 
 lemma gap_le_d1 (x y : L) : gap x y ≤ d1 x y :=
   (lenVal L).gap_le_d1 x y
@@ -266,40 +220,36 @@ lemma d1_sup_le (x y z w : L) :
   (lenVal L).d1_sup_le x y z w
 
 lemma gap_inf_right_le (x y z : L) :
-    gap (x ⊓ z) (y ⊓ z) ≤ gap x y :=
-  (lenVal L).gap_inf_right_le x y z
+    gap (x ⊓ z) (y ⊓ z) ≤ gap x y := by
+  simpa using gap_inf_le x z y z
 
 lemma gap_inf_left_le (x y z : L) :
-    gap (x ⊓ y) (x ⊓ z) ≤ gap y z :=
-  (lenVal L).gap_inf_left_le x y z
+    gap (x ⊓ y) (x ⊓ z) ≤ gap y z := by
+  simpa using gap_inf_le x y x z
 
 lemma gap_sup_right_le (x y z : L) :
-    gap (x ⊔ z) (y ⊔ z) ≤ gap x y :=
-  (lenVal L).gap_sup_right_le x y z
+    gap (x ⊔ z) (y ⊔ z) ≤ gap x y := by
+  simpa using gap_sup_le x z y z
 
 lemma gap_sup_left_le (x y z : L) :
-    gap (x ⊔ y) (x ⊔ z) ≤ gap y z :=
-  (lenVal L).gap_sup_left_le x y z
+    gap (x ⊔ y) (x ⊔ z) ≤ gap y z := by
+  simpa using gap_sup_le x y x z
 
 lemma d1_inf_right_le (x y z : L) :
-    d1 (x ⊓ z) (y ⊓ z) ≤ d1 x y :=
-  (lenVal L).d1_inf_right_le x y z
+    d1 (x ⊓ z) (y ⊓ z) ≤ d1 x y := by
+  simpa using d1_inf_le x z y z
 
 lemma d1_inf_left_le (x y z : L) :
-    d1 (x ⊓ y) (x ⊓ z) ≤ d1 y z :=
-  (lenVal L).d1_inf_left_le x y z
+    d1 (x ⊓ y) (x ⊓ z) ≤ d1 y z := by
+  simpa using d1_inf_le x y x z
 
 lemma d1_sup_right_le (x y z : L) :
-    d1 (x ⊔ z) (y ⊔ z) ≤ d1 x y :=
-  (lenVal L).d1_sup_right_le x y z
+    d1 (x ⊔ z) (y ⊔ z) ≤ d1 x y := by
+  simpa using d1_sup_le x z y z
 
 lemma d1_sup_left_le (x y z : L) :
-    d1 (x ⊔ y) (x ⊔ z) ≤ d1 y z :=
-  (lenVal L).d1_sup_left_le x y z
-
-@[simp] lemma eval_lenVal (x : L) : lenVal L x = len x := rfl
-@[simp] lemma gap_lenVal (x y : L) : (lenVal L).gap x y = gap x y := rfl
-@[simp] lemma d1_lenVal (x y : L) : (lenVal L).d1 x y = d1 x y := rfl
+    d1 (x ⊔ y) (x ⊔ z) ≤ d1 y z := by
+  simpa using d1_sup_le x y x z
 
 variable [Strict L] {x y : L}
 

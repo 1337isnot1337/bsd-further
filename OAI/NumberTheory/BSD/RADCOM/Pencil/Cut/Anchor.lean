@@ -41,7 +41,7 @@ lemma RawLex.rawEx_of_rank (h : F.RawLex) (hl : F.IsLocal ℓ)
     exact (hi' _ hu).ex_of_rank (hl hv) (hl (h.step hv hi hq.le)) (he _ hi _ hu _ hq)
 }
 
-variable [T.Laws] [Laws] [C.Reg] {D : Set (HMat ℕ)}
+variable [T.Laws] [C.Reg] {D : Set (HMat ℕ)}
 
 lemma RawLexCut.rawFlatCut_of_rank (hx : F.RawLexCut X) (hf : F.RawLex) (hl : F.IsLocal ℓ)
     (he : DiagConcave F.supp F.dom (fun u => ℓ (X u))) :

@@ -40,7 +40,7 @@ def lam (types : Array Expr) (body : Expr) : Expr :=
 namespace Builder
 
 structure Context extends FieldCtx where
-  /-- Placeholders for the packing base and variable environment bundle. -/
+  /-- Keep the numeric codes independent of the variable environment. -/
   q : Expr
   basis : Expr
 
@@ -97,7 +97,7 @@ def swap (x : Code) : Code := ⟨mkApp (mkConst ``Pack.swap) x.e, x.mass⟩
 def times (x : Code) (n : Nat) : Code :=
   ⟨mkApp2 (mkConst ``Pack.times) x.e (mkRawNatLit n), n * x.mass⟩
 
--- Caller has verified coefficient balance.
+-- Check balance at the numeric base before transporting it to the basis.
 def check (x : Code) : Builder Expr := do
   modify fun s => { s with mass := max s.mass x.mass }
   let c ← read
@@ -152,7 +152,7 @@ def locate (x : Expr) : Builder Place := do
   return {
     x
     code := ⟨mkApp (mkConst ``Pack.spot) w, 1⟩
-    proof := mkApp5 (c.withBasis ``spot_intro) i x c.q (c.toFieldCtx.rfl x) c.qProof
+    proof := mkApp5 (c.withBasis ``spot_value) i x c.q (c.toFieldCtx.rfl x) c.qProof
   }
 
 end OAI.NumberTheory.RankCircuits.Tropic

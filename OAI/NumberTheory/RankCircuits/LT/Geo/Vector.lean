@@ -6,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.LT.Geo.Pulse
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Modulus
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.Topology.MetricSpace.Ultra.Pi
 
 @[expose] public section
 noncomputable section
@@ -159,6 +160,17 @@ theorem tide_homeo
     : Tide μ ν e.toOpenPartialHomeomorph (fun _ => c) :=
   ⟨fun _ _ => hc, continuousOn_const, fun {s} _ _ => (hm s).trans (setLIntegral_const ..).symm⟩
 
+/-- A homeomorphism has density one for the pushforward measure. -/
+theorem tide_of_map
+    {X Y : Type} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
+    [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+    {μ : Measure X} {ν : Measure Y} (e : X ≃ₜ Y) (h : μ.map e = ν)
+    : Tide μ ν e.toOpenPartialHomeomorph (fun _ => 1) := by
+  apply tide_homeo μ ν e zero_lt_one
+  intro s
+  rw [← h, e.measurableEmbedding.map_apply, preimage_image_eq _ e.injective,
+    ENNReal.ofReal_one, one_mul]
+
 theorem pulse_homeo
     {X Y : Type} [TopologicalSpace X] [MeasurableSpace X] [TopologicalSpace Y] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) (e : X ≃ₜ Y)
@@ -183,28 +195,12 @@ private theorem pulse_id_fd {f : E → E} {x} (h : HasStrictFDerivAt f (.id K E)
   let ν := Measure.map e μ
   have : ν.IsAddHaarMeasure :=
     e.toLinearEquiv.toAddEquiv.isAddHaarMeasure_map μ e.continuous e.symm.continuous
-  have image (s) : ν (e '' s) = μ s := by
-    have he : MeasurableEmbedding e := e.toHomeomorph.measurableEmbedding
-    rw [show ν = _ from rfl, he.map_apply, preimage_image_eq _ e.injective]
-  have p : Pulse μ ν e x 1 :=
-    pulse_homeo μ ν e.toHomeomorph zero_lt_one (fun s => (image s).trans (by simp)) x
-  have q (y) : Pulse ν μ e.symm y 1 :=
-    pulse_homeo ν μ e.symm.toHomeomorph zero_lt_one
-      (fun s => by
-        change μ (e.symm '' s) = _
-        rw [← image]
-        simp [← image_comp])
-      y
+  have chart := tide_of_map (μ := μ) e.toHomeomorph rfl
   have hd : HasStrictFDerivAt (fun y => e (f (e.symm y))) (.id K _) (e x) := by
     rw [← e.symm_apply_apply x] at h
     simpa using (e.hasStrictFDerivAt.comp (e x) (h.comp (e x) e.symm.hasStrictFDerivAt))
-  have : IsUltrametricDist (ι → K) :=
-    ⟨fun x y z =>
-      (dist_pi_le_iff (by positivity)).mpr fun i =>
-        (IsUltrametricDist.dist_triangle_max _ (y i) _).trans
-          (max_le_max (dist_le_pi_dist ..) (dist_le_pi_dist ..))⟩
-  have middle := pulse_id_ultra ν hd
-  simpa [Function.comp_def] using ((p.trans middle).trans (q _))
+  refine chart.pullback (fun _ => trivial) rfl ?_ (pulse_id_ultra ν hd)
+  exact Eventually.of_forall fun z => congrArg (e ∘ f) (e.symm_apply_apply z)
 
 private theorem pulse_fd
     [JacGround K]

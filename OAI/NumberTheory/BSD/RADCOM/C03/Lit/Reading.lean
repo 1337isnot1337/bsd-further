@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Mold
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
@@ -34,7 +35,6 @@ structure Reading (W : Coh) (ob : Mold → Prop)
   map_swap {X Y} : ob X → ob Y →
     map (X.swap Y) = (W.η.ob (obj X)).swap (W.η.ob (obj Y))
   map_lunit {X} : ob X → map X.lunit = (W.η.ob (obj X)).id
-  map_runit {X} : ob X → map X.runit = (W.η.ob (obj X)).id
   map_assoc {X Y Z} : ob X → ob Y → ob Z →
     map (X.assoc Y Z) = (W.η.ob (obj X) * W.η.ob (obj Y) * W.η.ob (obj Z)).id
 

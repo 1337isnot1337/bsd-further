@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.MixedPenDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.RankDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Defs
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
-import OAI.NumberTheory.BSD.RADCOM.C13.MixedBasic
 
 /-!
 # Recognizing rank laws
@@ -41,8 +40,6 @@ include hf hl
 
 variable [C.Reg] (hx : F.LexCut X)
 include hx
-
-variable [Steps]
 
 end IsMixed
 end OAI.NumberTheory.BSD.RADCOM.Pen

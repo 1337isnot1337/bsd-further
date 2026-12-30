@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Family
@@ -63,15 +64,13 @@ theorem initial (bright : S.Bright q P x 1e-18) (calm : S.Calm q 1e-23 x) :
   shines hd _ hc _ a w hw := bright.shines hd hc a w hw
   guard := ⟨_, by norm_num, calm⟩
 
-variable (S) {α : Type} [BackAPI] [W.Strict]
+variable (S) {α : Type} [W.Strict]
 
 theorem shift_grow (B : W.C.Ob) (a : S.book.Enc α) (f : α → G) :
     (S.grow B).shift a f = S.shift a f * (W.H B).id := by
   unfold shift move
   rw [show (S.grow B).aux = S.aux * B from rfl, Ob.back_mul, Ob.id_mul, ← mul_assoc, W.Harr_mul,
     W.Harr_id]
-
-variable [W.TensorCompat] [Coh.Book.EncAPI]
 
 /-- Package extension identity after a fresh shift. -/
 theorem acted_grow (B : W.C.Ob) (a : S.book.Enc α) (f : α → G)
@@ -112,7 +111,7 @@ theorem Candidate.bright (h : S.Candidate q P x z) (valid : P.P.Valid) :
       rwa [d₁_comm (by wt), (push_ll_one b.box_rk_pos _).d₁ hz hx]
     linarith only [test]
 
-theorem movement_extend (valid : P.P.Valid)
+theorem movement_extend [W.TensorCompat] (valid : P.P.Valid)
     (hx : Family W S.sep x) {A} (ha : W.Register A)
     {n : ℕ} (b : S.book.Enc (ZMod n)) (t : G) :
     (S.grow A).movement P (extend x A) b t = S.movement P x b t := by

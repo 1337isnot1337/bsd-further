@@ -60,7 +60,6 @@ instance : Neg (G.MatZ I J) := ⟨fun A => ⟨fun i j => -A i j, by legal⟩⟩
 
 @[simp] theorem zero_entry (i j) : (0 : G.MatZ I J) i j = 0 := rfl
 @[simp] theorem add_entry (A B : G.MatZ I J) (i j) : (A+B) i j = A i j + B i j := rfl
-@[simp] theorem neg_entry (A : G.MatZ I J) (i j) : (-A) i j = -A i j := rfl
 
 theorem eq_of_entries {A B : G.MatZ I J} (h : ∀ i j, A i j = B i j) : A = B :=
   MatZ.ext (funext fun i => funext fun j => h i j)

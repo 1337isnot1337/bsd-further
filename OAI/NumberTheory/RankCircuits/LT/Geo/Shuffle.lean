@@ -30,55 +30,47 @@ variable {i : L →* H} (e : Eye i)
 theorem mem (t : L) (g : H) : i t * g ∈ e.dom ↔ g ∈ e.dom :=
   ⟨fun h => by simpa using e.stable t⁻¹ _ h, e.stable t g⟩
 
-open Classical in
-private def Q (g : H) : L := if g ∈ e.dom then e.q g else 1
-
-private def swap (x : L × H) : L × H :=
-  let t := x.1 * (e.Q x.2)⁻¹
-  let y := i t * x.2
-  (t⁻¹ * e.Q y, y)
-
-private theorem swap_mem (x) : (e.swap x).2 ∈ e.dom ↔ x.2 ∈ e.dom := e.mem _ _
-
-private theorem swap_swap (x) : e.swap (e.swap x) = x := by simp [swap, mul_assoc]
-
-private theorem swap_on (z : L) {g : H} (hg : g ∈ e.dom)
-    : e.swap (z, g) = (e.q g, i (z * (e.q g)⁻¹) * g) := by
-  dsimp [swap, Q]
-  rw [ite_eq_left hg, ite_eq_left (e.stable _ _ hg), e.q_mul _ _ hg, inv_mul_cancel_left]
-
 variable
-  [IsTopologicalGroup L] [T2Space L] [LocallyCompactSpace L] [SecondCountableTopology L]
-  [MeasurableSpace L] [BorelSpace L] [IsTopologicalGroup H] [T2Space H] [LocallyCompactSpace H]
-  [SecondCountableTopology H] [MeasurableSpace H] [BorelSpace H]
+  [IsTopologicalGroup L] [T2Space L]
+  [MeasurableSpace L] [BorelSpace L] [IsTopologicalGroup H] [T2Space H]
+  [MeasurableSpace H] [BorelSpace H]
 
 variable (ci : Continuous i) (ν : Measure L) [ν.IsHaarMeasure] (μ : Measure H) [μ.IsHaarMeasure]
-include ci
 
-omit [T2Space H] in
-private theorem swap_preserving : MeasurePreserving e.swap (ν.prod μ) (ν.prod μ) := by
-  classical
-  have m : Measurable e.Q :=
-    e.cont.measurable_piecewise (continuousOn_const (c := 1)) e.op.measurableSet
-  have a :=
-    (MeasurePreserving.id μ).skew_product (μc := ν) (μd := ν)
-      (g := fun g z => z * (e.Q g)⁻¹)
-      (measurable_snd.mul (m.comp measurable_fst).inv)
-      (Eventually.of_forall fun _ => (measurePreserving_mul_right _ _).map_eq)
-  have b :=
-    (ν.measurePreserving_inv).skew_product (μc := μ) (μd := μ)
-      (g := fun t g => i t * g)
-      ((ci.measurable.comp measurable_fst).mul measurable_snd)
-      (Eventually.of_forall fun _ => (measurePreserving_mul_left _ _).map_eq)
-  have c :=
-    (MeasurePreserving.id μ).skew_product (μc := ν) (μd := ν)
-      (g := fun g z => z * e.Q g)
-      (measurable_snd.mul (m.comp measurable_fst))
-      (Eventually.of_forall fun _ => (measurePreserving_mul_right _ _).map_eq)
-  have swap := Measure.measurePreserving_swap (μ := ν) (ν := μ)
-  have swap' := Measure.measurePreserving_swap (μ := μ) (ν := ν)
-  exact (swap'.comp (c.comp swap)).comp (b.comp (swap'.comp (a.comp swap)))
+open Function in
+-- Translate the first coordinate by q g. Only the support of F needs to lie
+-- over the domain of q, where the inverse translation is continuous.
+private theorem integral_shift (F : L → H → ℂ)
+    (hc : ContinuousOn (uncurry F) (Prod.snd ⁻¹' e.dom))
+    {K : Set (L × H)} (hk : IsCompact K) (hd : K ⊆ Prod.snd ⁻¹' e.dom)
+    (hs : support (uncurry F) ⊆ K) :
+    (∫ z, ∫ g, F z g ∂μ ∂ν) = ∫ t, ∫ g, F (t * e.q g) g ∂μ ∂ν := by
+  let S : Set (L × H) := Prod.snd ⁻¹' e.dom
+  have op : IsOpen S := e.op.preimage continuous_snd
+  have c := e.cont.comp (continuous_snd.continuousOn (s := S)) fun _ h => h
+  let back (x : L × H) := (x.1 * (e.q x.2)⁻¹, x.2)
+  have kb : IsCompact (back '' K) := hk.image_of_continuousOn
+    (((continuousOn_fst.mul c.inv).prodMk continuousOn_snd).mono hd)
+  let G t g := F (t * e.q g) g
+  have sb : support (uncurry G) ⊆ back '' K := by
+    rintro ⟨t, g⟩ h
+    exact ⟨(t * e.q g, g), hs h, by simp [back]⟩
+  have cg : ContinuousOn (uncurry G) S :=
+    hc.comp ((continuousOn_fst.mul c).prodMk continuousOn_snd) fun _ h => h
+  have db : back '' K ⊆ S := image_subset_iff.mpr fun _ h => hd h
+  change (∫ z, ∫ g, F z g ∂μ ∂ν) = ∫ t, ∫ g, G t g ∂μ ∂ν
+  rw [integral_integral_swap_of_hasCompactSupport (f := F)
+        (hc.continuous_of_tsupport_subset op ((closure_minimal hs hk.isClosed).trans hd))
+        (HasCompactSupport.of_support_subset_isCompact hk hs),
+      integral_integral_swap_of_hasCompactSupport (f := G)
+        (cg.continuous_of_tsupport_subset op ((closure_minimal sb kb.isClosed).trans db))
+        (HasCompactSupport.of_support_subset_isCompact kb sb)]
+  exact integral_congr_ae (Eventually.of_forall fun g =>
+    (integral_mul_right_eq_self (μ := ν) (fun z => F z g) (e.q g)).symm)
 
+variable [LocallyCompactSpace L] [SecondCountableTopology L]
+
+include ci in
 theorem distribute (w : C_c(L, ℂ)) (ψ : C_c(H, ℂ)) (hs : tsupport ψ ⊆ e.dom)
     : ∃ (D : C_c(L, ℂ)) (b : C_c(H, ℂ)),
       tsupport D ⊆ e.q '' tsupport ψ ∧ D 1 = (∫ g, b g ∂μ)
@@ -87,67 +79,75 @@ theorem distribute (w : C_c(L, ℂ)) (ψ : C_c(H, ℂ)) (hs : tsupport ψ ⊆ e.
           Continuous p → (∫ z, D z * p z ∂ν) = (∫ z, w z ∂ν) * ∫ g, ψ g * p (e.q g) ∂μ) := by
   let S : Set (L × H) := Prod.snd ⁻¹' e.dom
   let K := tsupport w ×ˢ tsupport ψ
-  have cont : ContinuousOn e.swap S := by
-    have c := e.cont.comp (continuous_snd.continuousOn (s := S)) fun _ h => h
-    refine ContinuousOn.congr
-      (f := fun x => (e.q x.2, i (x.1 * (e.q x.2)⁻¹) * x.2))
-      ?_
-      (fun x hx => e.swap_on _ hx)
-    exact c.prodMk ((ci.comp_continuousOn (continuousOn_fst.mul c.inv)).mul continuousOn_snd)
+  have ck : IsCompact K := w.hasCompactSupport.isCompact.prod ψ.hasCompactSupport.isCompact
   have sub : K ⊆ S := fun _ h => hs h.2
-  have ck : IsCompact (e.swap '' K) :=
-    (w.hasCompactSupport.isCompact.prod ψ.hasCompactSupport.isCompact).image_of_continuousOn
-      (cont.mono sub)
-  have sub' : e.swap '' K ⊆ S := image_subset_iff.mpr fun x h => (e.swap_mem x).mpr (sub h)
-  have mem (x) (h : w (e.swap x).1 * ψ (e.swap x).2 ≠ 0) : x ∈ e.swap '' K := ⟨
-    e.swap x,
-    ⟨subset_tsupport _ (left_ne_zero_of_mul h), subset_tsupport _ (right_ne_zero_of_mul h)⟩,
-    e.swap_swap x
-  ⟩
-  obtain ⟨B, be, bs⟩ :=
-    Fog.extend (e.op.preimage continuous_snd)
-      ((w.continuous.comp_continuousOn cont.fst).mul (ψ.continuous.comp_continuousOn cont.snd)) ck
-      sub' (fun x _ => mem x)
-  obtain ⟨D, de, ds⟩ := Fog.marginal μ B
+  have c := e.cont.comp (continuous_snd.continuousOn (s := S)) fun _ h => h
+  -- Exchange z and q g along the orbit. The exchange is its own inverse on S.
+  let swap (x : L × H) := (e.q x.2, i (x.1 * (e.q x.2)⁻¹) * x.2)
+  have cont : ContinuousOn swap S :=
+    c.prodMk ((ci.comp_continuousOn (continuousOn_fst.mul c.inv)).mul continuousOn_snd)
+  have ks := ck.image_of_continuousOn (cont.mono sub)
+  have ds : swap '' K ⊆ S := image_subset_iff.mpr fun _ h => e.stable _ _ (sub h)
+  let b (x : L × H) := w (swap x).1 * ψ (swap x).2
+  have sb : Function.support b ⊆ swap '' K := by
+    rintro ⟨z, g⟩ h
+    have hy : swap (z, g) ∈ K :=
+      ⟨subset_tsupport _ (left_ne_zero_of_mul h), subset_tsupport _ (right_ne_zero_of_mul h)⟩
+    have hg : g ∈ e.dom := (e.mem ..).mp (sub hy)
+    refine ⟨_, hy, ?_⟩
+    have eq : e.q (i (z * (e.q g)⁻¹) * g) = z := by
+      rw [e.q_mul _ _ hg, inv_mul_cancel_right]
+    dsimp only [swap]
+    rw [eq, ← mul_assoc (i _), ← map_mul, mul_assoc, inv_mul_cancel_left,
+      mul_inv_cancel, map_one, one_mul]
+  have bs : tsupport b ⊆ swap '' K := closure_minimal sb ks.isClosed
+  have bc : ContinuousOn b S :=
+    (w.continuous.comp_continuousOn cont.fst).mul (ψ.continuous.comp_continuousOn cont.snd)
+  let B : C_c(L × H, ℂ) :=
+    ⟨⟨b, bc.continuous_of_tsupport_subset (e.op.preimage continuous_snd) (bs.trans ds)⟩,
+      HasCompactSupport.of_support_subset_isCompact ks sb⟩
+  obtain ⟨D, de, sd⟩ := Fog.marginal μ B
   refine ⟨D, Fog.slice B 1, ?_, de 1, ?_, ?_⟩
   · intro z hz
-    obtain ⟨x, hx, rfl⟩ := ds hz
-    obtain ⟨⟨z, g⟩, h, rfl⟩ := bs hx
-    rw [e.swap_on _ (hs h.2)]
-    exact mem_image_of_mem _ h.2
+    obtain ⟨x, hx, rfl⟩ := sd hz
+    obtain ⟨y, hy, rfl⟩ := bs hx
+    exact mem_image_of_mem _ hy.2
   · intro g
-    change B (1, g) = _
-    by_cases hg : g ∈ e.dom
-    · simpa [Function.comp_def, e.swap_on _ hg] using be (show (1, g) ∈ S from hg)
-    · have z₁ : B (1, g) = 0 := not_not.mp fun h => hg (sub' (bs (subset_tsupport _ h)))
-      have z₂ : ψ (i (e.q g)⁻¹ * g) = 0 :=
-        not_not.mp fun h => hg ((e.mem ..).mp (hs (subset_tsupport _ h)))
-      rw [z₁, z₂, mul_zero]
+    change b (1, g) = _
+    simp [b, swap]
   intro p pc
-  let F x := B x * p x.1
-  have mp := e.swap_preserving ci ν μ
+  let F z g := b (z, g) * p z
+  let G z g := w z * (ψ g * p (e.q g))
+  have left := e.integral_shift ν μ F (bc.mul (pc.comp continuous_fst).continuousOn) ks ds
+    (fun _ h => sb (left_ne_zero_of_mul h))
+  have right := e.integral_shift ν μ G
+    ((w.continuous.comp continuous_fst).continuousOn.mul
+      ((ψ.continuous.comp continuous_snd).continuousOn.mul (pc.comp_continuousOn c))) ck sub
+    (fun _ h => ⟨subset_tsupport _ (left_ne_zero_of_mul h),
+      subset_tsupport _ (left_ne_zero_of_mul (right_ne_zero_of_mul h))⟩)
+  -- In the translated coordinates the exchange sends (t,g) to (t⁻¹,i t * g).
   calc
-    _ = ∫ x, F x ∂(ν.prod μ) := by
-      rw [integral_prod F (Fog.mul_integrable B (pc.comp continuous_fst))]
-      simp [F, integral_mul_const, de]
-    _ = ∫ x, F (e.swap x) ∂(ν.prod μ) := by
-      nth_rw 1 [← mp.map_eq]
-      exact integral_map mp.measurable.aemeasurable
-        (B.continuous.mul (pc.comp continuous_fst)).aestronglyMeasurable
-    _ = _ := by
-      rw [← integral_prod_mul]
+    _ = ∫ z, ∫ g, F z g ∂μ ∂ν := by
       congr 1
-      funext ⟨z, g⟩
-      change B (e.swap (z, g)) * p _ = w z * (ψ g * p (e.q g))
+      funext z
+      rw [de]
+      exact (integral_mul_const (p z) (fun g => B (z, g))).symm
+    _ = ∫ t, ∫ g, F (t * e.q g) g ∂μ ∂ν := left
+    _ = ∫ t, ∫ g, G (t * e.q g) g ∂μ ∂ν := by
+      rw [← integral_inv_eq_self (fun t => ∫ g, G (t * e.q g) g ∂μ) ν]
+      congr 1
+      funext t
+      rw [← integral_mul_left_eq_self (fun g => G (t⁻¹ * e.q g) g) (i t)]
+      congr 1
+      funext g
       by_cases hg : g ∈ e.dom
-      · rw [be ((e.swap_mem _).mpr hg)]
-        change w (e.swap _).1 * ψ (e.swap _).2 * _ = _
-        rw [e.swap_swap]
-        rw [e.swap_on _ hg, mul_assoc]
-      · have z₁ : B (e.swap (z, g)) = 0 :=
-          not_not.mp fun h => hg ((e.swap_mem _).mp (sub' (bs (subset_tsupport _ h))))
-        have z₂ : ψ g = 0 := not_not.mp fun h => hg (hs (subset_tsupport _ h))
-        simp [z₁, z₂]
+      · dsimp only [F, G, b, swap]
+        rw [mul_inv_cancel_right, e.q_mul t g hg, inv_mul_cancel_left, mul_assoc]
+      · have hz : ψ (i t * g) = 0 :=
+          not_not.mp fun h => hg ((e.mem ..).mp (hs (subset_tsupport _ h)))
+        simp [F, G, b, swap, hz]
+    _ = ∫ z, ∫ g, G z g ∂μ ∂ν := right.symm
+    _ = _ := by simp [G, integral_const_mul, integral_mul_const]
 
 end Eye
 

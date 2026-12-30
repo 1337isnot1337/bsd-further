@@ -54,7 +54,7 @@ lemma crossCut_bot_right (H F G : Pen T C) (X) :
     H.crossCut F G X ⊥ = H.cylR F G X := by
   simp only [crossCut, cylR, productCut, Pi.bot_apply, Ob.cross_bot_right, full]
 
-variable [T.Laws] [Laws] [C.Reg] [C.RightExact]
+variable [T.Laws] [C.Reg] [C.RightExact]
 
 lemma Product.boxQuotmodel
     (p : H.Product F G) (q : K.Product F' G')

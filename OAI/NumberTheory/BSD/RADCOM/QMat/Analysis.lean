@@ -45,20 +45,13 @@ theorem inner_self_nonneg' (A : QMat ι κ) : 0 ≤ ⟪A, A⟫ := by
   rw [inner_self_eq_sum hs ht]
   exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+open Filter in
 theorem entry_le' (A : QMat ι κ) (i j) : ‖A i j‖ ^ 2 ≤ ⟪A, A⟫ := by
-  by_cases hp : A i j = 0
-  · simpa [hp] using inner_self_nonneg' A
-  obtain ⟨s, hs⟩ := A.exists_rows
-  obtain ⟨t, ht⟩ := A.exists_cols
-  rw [inner_self_eq_sum hs ht]
-  calc
-    _ ≤ ∑ j ∈ t, ‖A i j‖ ^ 2 :=
-      Finset.single_le_sum (f := fun j => ‖A i j‖ ^ 2) (fun _ _ => sq_nonneg _) (ht hp)
-    _ ≤ _ := by
-      exact Finset.single_le_sum
-        (f := fun i => ∑ j ∈ t, ‖A i j‖ ^ 2)
-        (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _))
-        (hs hp)
+  obtain ⟨s, hs, hi⟩ := (A.eventually_rows.and (eventually_finset_mem_atTop i)).exists
+  obtain ⟨t, ht, hj⟩ := (A.eventually_cols.and (eventually_finset_mem_atTop j)).exists
+  rw [inner_self_eq_sum hs ht, ← Finset.sum_product']
+  exact Finset.single_le_sum (f := fun p : ι × κ => ‖A p.1 p.2‖ ^ 2)
+    (fun _ _ => sq_nonneg _) (Finset.mem_product.mpr ⟨hi, hj⟩ : (i, j) ∈ s ×ˢ t)
 
 /-- Frobenius geometry data. -/
 @[instance_reducible]
@@ -192,27 +185,26 @@ theorem norm_sq_eq_sum_row {A : QMat ι κ} {s} (h : A.Rows s)
   rw [norm_sq_eq_sum (rows_univ _) (ht.mul _)]
   simp only [unitRow_mul_apply, Fintype.sum_unique]
 
-private theorem norm_row_mul_le (v : QRow ι) (B : QMat ι κ) : ‖v * B‖ ≤ ‖v‖ * ‖B‖ := by
-  rcases (norm_nonneg (v * B)).eq_or_lt with h | h
-  · rw [← h]; exact mul_nonneg (norm_nonneg _) (norm_nonneg _)
-  apply le_of_mul_le_mul_right _ h
-  calc
-    ‖v * B‖ * ‖v * B‖
-      = ⟪v * B, v * B⟫ := by rw [real_inner_self_eq_norm_sq, sq]
-    _ = ⟪B, v.adj * (v * B)⟫ := inner_mul_left ..
-    _ ≤ _ := by
-      apply (le_abs_self _).trans
-      apply (abs_real_inner_le_norm _ _).trans_eq
-      rw [norm_col_mul_row, norm_adj]
-      ring
+theorem norm_sq_eq_sum_col {A : QMat ι κ} {t} (h : A.Cols t)
+    : ‖A‖ ^ 2 = ∑ j ∈ t, ‖A * unitCol j‖ ^ 2 := by
+  simpa only [norm_adj, ← adj_unitCol, ← adj_mul] using norm_sq_eq_sum_row h.adj
 
 theorem norm_mul_le (A : QMat ι κ) (B : QMat κ γ) : ‖A * B‖ ≤ ‖A‖ * ‖B‖ := by
-  obtain ⟨s, h⟩ := A.exists_rows
-  apply le_of_sq_le_sq _ (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-  rw [mul_pow, norm_sq_eq_sum_row (h.mul _), norm_sq_eq_sum_row h, Finset.sum_mul]
-  refine Finset.sum_le_sum fun i _ => ?_
-  rw [← mul_pow, ← mul_assoc]
-  exact pow_le_pow_left₀ (norm_nonneg _) (norm_row_mul_le _ _) _
+  obtain ⟨s, ha, hb⟩ := (A.eventually_cols.and B.eventually_rows).exists
+  -- Expand the product into outer products along the common axis.
+  have hprod : A * B = ∑ j ∈ s, (A * unitCol j) * (unitRow j * B) := by
+    calc
+      _ = A * diagId s * B := by rw [ha.mul_diagId]
+      _ = _ := by
+        rw [diagId_eq_sum, mul_sum, sum_mul]
+        simp only [mul_assoc]
+  rw [hprod]
+  refine (norm_sum_le _ _).trans ?_
+  simp only [norm_col_mul_row]
+  have h := Real.sum_mul_le_sqrt_mul_sqrt s
+    (fun j => ‖A * unitCol j‖) (fun j => ‖unitRow j * B‖)
+  rwa [← norm_sq_eq_sum_col ha, ← norm_sq_eq_sum_row hb,
+    Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at h
 
 instance : NonUnitalNormedRing (QMat ι ι) where
   dist_eq := SeminormedAddGroup.dist_eq
@@ -279,11 +271,6 @@ open scoped Topology
 section
 variable {X : Type*} {l : Filter X}
 
-theorem _root_.Filter.Tendsto.qmat_entry
-    {f : X → QMat ι κ} {f₀ : QMat ι κ} (hf : Filter.Tendsto f l (𝓝 f₀)) (i : ι) (j : κ)
-    : Filter.Tendsto (fun x => f x i j) l (𝓝 (f₀ i j)) :=
-  ((continuous_entry i j).continuousAt.tendsto.comp hf :)
-
 theorem _root_.Filter.Tendsto.qmat_adj
     {f : X → QMat ι κ} {f₀ : QMat ι κ} (hf : Filter.Tendsto f l (𝓝 f₀))
     : Filter.Tendsto (fun x => (f x).adj) l (𝓝 ((f₀).adj)) :=
@@ -347,14 +334,6 @@ end Finite
 
 section Supported
 
-theorem norm_adj_pick_mul (s : Finset ι) (A : QMat (↑s) κ) : ‖(pick s).adj * A‖ = ‖A‖ := by
-  apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-  rw [← tr_adj_mul_self, adj_mul, adj_adj, mul_assoc, ← mul_assoc (pick s), pick_mul_adj, one_mul,
-    tr_adj_mul_self]
-
-theorem norm_mul_pick (t : Finset κ) (A : QMat ι (↑t)) : ‖A * pick t‖ = ‖A‖ := by
-  rw [← norm_adj, adj_mul, norm_adj_pick_mul, norm_adj]
-
 /-- Finite-dimensional coordinate subspace. -/
 def supported (s : Finset ι) (t : Finset κ) : Submodule ℝ (QMat ι κ) where
   carrier := {A | A.Rows s ∧ A.Cols t}
@@ -365,39 +344,18 @@ def supported (s : Finset ι) (t : Finset κ) : Submodule ℝ (QMat ι κ) where
 @[simp]
 theorem mem_supported {A : QMat ι κ} {s t} : A ∈ supported s t ↔ A.Rows s ∧ A.Cols t := Iff.rfl
 
-variable (s : Finset ι) (t : Finset κ)
-
-/--
-Extending by zero identifies the finite rectangular matrix space
-with the corresponding coordinate subspace.
--/
-def supportedEquiv : QMat (↑s) (↑t) ≃ₗᵢ[ℝ] supported s t where
-  toFun A := ⟨(pick s).adj * A * pick t, ((cols_pick s).adj.mul _).mul _, (cols_pick t).mul _⟩
-  invFun A := pick s * A.val * (pick t).adj
-  left_inv A := by
-    change pick s * ((pick s).adj * A * pick t) * (pick t).adj = A
-    rw [← mul_assoc (pick s), ← mul_assoc (pick s), pick_mul_adj, one_mul, mul_assoc, pick_mul_adj,
-      mul_one]
-  right_inv A := by
-    apply Subtype.ext
-    change (pick s).adj * (pick s * A.val * (pick t).adj) * pick t = A.val
-    obtain ⟨h, k⟩ := mem_supported.mp A.prop
-    rw [← mul_assoc (pick s).adj, ← mul_assoc (pick s).adj, adj_mul_pick, h.diagId_mul, mul_assoc,
-      adj_mul_pick, k.mul_diagId]
-  map_add' A B := by
-    apply Subtype.ext
-    change (pick s).adj * (A + B) * pick t = (pick s).adj * A * pick t + (pick s).adj * B * pick t
-    rw [mul_add, add_mul]
-  map_smul' r A := by
-    apply Subtype.ext
-    change (pick s).adj * (r • A) * pick t = r • ((pick s).adj * A * pick t)
-    rw [mul_smul, smul_mul]
-  norm_map' A := by
-    change ‖(pick s).adj * A * pick t‖ = ‖A‖
-    rw [norm_mul_pick, norm_adj_pick_mul]
-
-instance : FiniteDimensional ℝ (supported s t) :=
-  (supportedEquiv s t).toLinearEquiv.finiteDimensional
+instance (s : Finset ι) (t : Finset κ) : FiniteDimensional ℝ (supported s t) := by
+  -- Restriction to the rectangle detects every nonzero entry.
+  let restrict : supported s t →ₗ[ℝ] (↑s × ↑t → ℍ) :=
+    LinearMap.pi fun p => (entry p.1.val p.2.val).comp (supported s t).subtype
+  apply FiniteDimensional.of_injective restrict
+  rw [injective_iff_map_eq_zero]
+  intro A h
+  apply Subtype.ext
+  refine QMat.ext fun i j => ?_
+  by_contra hij
+  obtain ⟨hr, hc⟩ := mem_supported.mp A.property
+  exact hij (congrFun h (⟨i, hr hij⟩, ⟨j, hc hij⟩))
 
 end Supported
 

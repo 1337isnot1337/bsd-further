@@ -88,32 +88,30 @@ lemma radial_unit (a : Tra D) (u : I) :
     exact nonpos (le_refl (0 : ℝ)) a
   apply (a.lim_rep.dil h).unique
   apply (lim_zero.chord a.lim_rep u).congr_dist
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  filter_upwards [a.lim_rep.good _ (div_pos hε h),
-    eventually_ge_atTop (0 : ℝ)] with t ht ht'
-  have h₁ : t ≤ t / u := (le_div_iff₀ h).mpr (mul_le_of_le_one_right ht' u.property.2)
-  have k := ht _ h₁
-  rw [lt_div_iff₀' h, ← dist_dil h.le,
-      dil_flow D h.le _ (sub_nonneg.mpr h₁), flow_eq_cadd] at k
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg, chord_eq_cadd, cadd_comm,
-    D.as_dil t, dil_dil (sub_nonneg.mpr u.property.2) ht',
+  have later : id ≤ᶠ[atTop] (fun t : ℝ => t / u) :=
+    (eventually_ge_atTop 0).mono fun _ ht =>
+      (le_div_iff₀ h).mpr (mul_le_of_le_one_right ht u.property.2)
+  have err := (a.lim_rep.good.flow_error tendsto_id later).const_mul (u : ℝ)
+  rw [mul_zero] at err
+  refine err.congr' ?_
+  filter_upwards [later, eventually_ge_atTop (0 : ℝ)] with t ht ht'
+  simp only [id_eq] at ht ⊢
+  rw [← dist_dil h.le, dil_flow D h.le _ (sub_nonneg.mpr ht), flow_eq_cadd,
+    chord_eq_cadd, cadd_comm, D.as_dil t, dil_dil (sub_nonneg.mpr u.property.2) ht',
     ← D.as_dil, show (1 - (u : ℝ)) * t = u * (t / u - t) by field_simp]
-  exact k
 
 lemma radial_dist (a : Tra D) (hr : 0 ≤ r) (hs : 0 ≤ s) :
     dist (dil r a) (dil s a) = |r - s| * size a := by
-  obtain ⟨M, hM, h₁, h₂⟩ : ∃ M, 0 < M ∧ r ≤ M ∧ s ≤ M :=
-    ⟨r + s + 1, by linarith, by linarith, by linarith⟩
-  apply mul_left_cancel₀ (inv_pos.mpr hM).ne'
-  have aux {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ M) :
-      dil M⁻¹ (dil x a) = chord 0 a (fraction x M) := by
-    rw [← mul_rule (inv_pos.mpr hM).le hx, ← radial_unit,
-      fraction_eq hx hx', div_eq_inv_mul]
-  rw [← similarity (inv_pos.mpr hM).le, aux hr h₁, aux hs h₂,
-    dist_chord_time, Subtype.dist_eq, Real.dist_eq,
-    fraction_eq hr h₁, fraction_eq hs h₂, ← sub_div, abs_div, abs_of_pos hM, dist_origin_left]
-  ring
+  wlog hrs : r ≤ s generalizing r s
+  · rw [dist_comm, abs_sub_comm]
+    exact this hs hr (le_of_not_ge hrs)
+  -- The smaller dilation lies on the chord to the larger one.
+  have h : dil r a = chord 0 (dil s a) (fraction r s) := by
+    rw [← radial_unit, ← mul_rule (fraction r s).2.1 hs, fraction_mul hr hrs]
+  have hz : dil s (0 : Tra D) = 0 := by
+    rw [← proj_zero D, dil_proj hs, dil_zero]
+  rw [h, dist_chord_right, ← hz, similarity hs, dist_origin_left,
+    ← mul_assoc, sub_mul, one_mul, fraction_mul hr hrs, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hrs)]
 
 instance : Cone (Tra D) where
   dil_nonpos := nonpos
@@ -147,8 +145,6 @@ instance [WBTCone X] {D : Tits X} : WBTCone (Tra D) where
         dil_inf ..
     rw [inf_eq_left.mpr h] at e
     exact inf_eq_left.mp e.symm
-
-instance [BTCone X] {D : Tits X} : BTCone (Tra D) where
 
 end Tra
 

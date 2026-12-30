@@ -101,13 +101,9 @@ theorem mean_quad_r (p) : AtMean μ (fun x => quadM (f x).r p) 0 := by
   exact ⟨(h.quad_r_memLp p 2).integrable (by norm_num), h.quad_mean_r p⟩
 
 theorem comp {k : α' → α} (hk : MeasurePreserving k ν μ) : GradeLaw u ν (fun x => f (k x)) where
-  prob :=
-    ⟨by
-      have := h.prob
-      calc
-        ν Set.univ
-          = μ Set.univ := hk.measure_preimage MeasurableSet.univ.nullMeasurableSet
-        _ = 1 := measure_univ⟩
+  prob := (Measure.isProbabilityMeasure_map_iff hk.measurable.aemeasurable).mp (by
+    rw [hk.map_eq]
+    exact h.prob)
   measurable := h.measurable.comp hk.measurable
   g_symm := hk.quasiMeasurePreserving.ae h.g_symm
   t_symm := hk.quasiMeasurePreserving.ae h.t_symm
@@ -121,11 +117,6 @@ end
 
 local instance : Countable TBin := inferInstanceAs (Countable (Fin 2 → Fin 2 → ℤ))
 
-private theorem add_mem
-    {E : Type*} [NormedAddCommGroup E] {f g : α → E} (h : MemLp f 2 μ) (k : MemLp g 2 μ)
-    : MemLp (f + g) 2 μ :=
-  h.add k
-
 theorem add (h : GradeLaw u μ f) (k : GradeLaw v μ g) (hi : IndepFun f g μ)
     : GradeLaw (u + v) μ (f + g) where
   prob := h.prob
@@ -138,9 +129,7 @@ theorem add (h : GradeLaw u μ f) (k : GradeLaw v μ g) (hi : IndepFun f g μ)
     obtain ⟨T, hT⟩ := k.t_mem
     exact
       ⟨Finset.image₂ (· + ·) S T, (hS.and hT).mono fun _ he => Finset.mem_image₂_of_mem he.1 he.2⟩
-  g_memLp := by
-    have hh := add_mem h.g_memLp k.g_memLp
-    exact hh
+  g_memLp := h.g_memLp.add k.g_memLp
   mean_g :=
     (integral_add h.integrable_g k.integrable_g).trans (by rw [h.mean_g, k.mean_g, zero_add])
   mean_r := by
@@ -196,10 +185,7 @@ theorem sum
 theorem piSum (h : GradeLaw u μ f) (ι : Type*) [Fintype ι]
     : GradeLaw (Fintype.card ι * u) (Measure.pi (fun _ : ι => μ)) (fun x => ∑ i : ι, f (x i)) := by
   have := h.prob
-  have e : (fun x : ι → α => ∑ i : ι, f (x i)) = ∑ i : ι, (fun x => f (x i)) :=
-    funext fun _ => by rw [Finset.sum_apply]
-  rw [e]
-  simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using
+  simpa only [Finset.sum_fn, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using
     sum
       (fun i => h.comp (measurePreserving_eval (fun _ : ι => μ) i))
       (iIndepFun_pi (X := fun _ => f) (fun _ => h.measurable.aemeasurable)) Finset.univ

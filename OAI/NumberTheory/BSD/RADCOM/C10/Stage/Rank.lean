@@ -30,22 +30,19 @@ theorem integrable {f : Ω → ℝ} (hf : Continuous f) : Integrable f Ω.μ := 
 
 variable {E : Type*} [NormedAddCommGroup E] {s : Set E} {f : E → ℝ} {n : Ω → E}
 
+open scoped Pointwise in
 /-- Lipschitz after continuous sample noise perturbation, uniformly. -/
 theorem uniform_noise
     {t : Set E} (ht : IsCompact t)
     (hf : LocallyLipschitzOn s f) (hn : Continuous n) (h : ∀ x ∈ t, ∀ ω, x + n ω ∈ s)
     : ∃ K, ∀ ω : Ω, LipschitzOnWith K (fun x => f (x + n ω)) t := by
-  let u := (fun p : E × Ω => p.1 + n p.2) '' (t ×ˢ Set.univ)
-  have uc : IsCompact u :=
-    (ht.prod isCompact_univ).image (continuous_fst.add (hn.comp continuous_snd))
-  have us : u ⊆ s := by
-    rintro _ ⟨⟨x, ω⟩, ⟨hx, -⟩, rfl⟩
+  have sub : t + Set.range n ⊆ s := by
+    rintro _ ⟨x, hx, _, ⟨ω, rfl⟩, rfl⟩
     exact h x hx ω
-  obtain ⟨K, hK⟩ := (hf.mono us).exists_lipschitzOnWith_of_compact uc
+  obtain ⟨K, hK⟩ := (hf.mono sub).exists_lipschitzOnWith_of_compact (ht.add (isCompact_range hn))
   refine ⟨K, fun ω x hx y hy => ?_⟩
   simpa only [edist_add_right] using
-    hK (show x + n ω ∈ u from ⟨(x, ω), ⟨hx, trivial⟩, rfl⟩)
-      (show y + n ω ∈ u from ⟨(y, ω), ⟨hy, trivial⟩, rfl⟩)
+    hK (Set.add_mem_add hx (Set.mem_range_self ω)) (Set.add_mem_add hy (Set.mem_range_self ω))
 
 /-- Averaging with continuous sample noise. -/
 theorem ll_integral_noise
@@ -59,13 +56,9 @@ theorem ll_integral_noise
   refine ⟨K, t, mem_nhdsWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp htz), ?_⟩
   have hi (x) (hx : x ∈ t) : Integrable (fun ω => f (x + n ω)) Ω.μ :=
     integrable (hf.continuousOn.comp_continuous (continuous_const.add hn) (h x (htu hx)))
-  apply LipschitzOnWith.of_dist_le_mul
   intro x hx y hy
-  rw [dist_eq_norm, ← integral_sub (hi x hx) (hi y hy)]
-  have hxy (ω) : ‖f (x + n ω) - f (y + n ω)‖ ≤ K * dist x y := by
-    rw [← dist_eq_norm]
-    exact (hK ω).dist_le_mul x hx y hy
-  simpa using norm_integral_le_of_norm_le_const (μ := Ω.μ) (Eventually.of_forall hxy)
+  refine (edist_integral_le_lintegral_edist (hi x hx) (hi y hy)).trans ?_
+  simpa using lintegral_mono (μ := Ω.μ) (fun ω => hK ω hx hy)
 
 end Samples
 
@@ -99,12 +92,8 @@ theorem ll_avg_noise
     : LocallyLipschitzOn u (fun x => S.avg (fun ω => f (x + n ω))) := by
   have H := Samples.ll_integral_noise hf hn hu h
   have hg : LocallyLipschitzOn Set.univ (fun x : ℝ => x / S.r) := by
-    have lip : LipschitzWith ‖S.r⁻¹‖₊ (fun x : ℝ => x / S.r) := by
-      apply LipschitzWith.of_dist_le_mul
-      intro x y
-      rw [dist_eq_norm, dist_eq_norm, ← sub_div, div_eq_mul_inv, norm_mul, mul_comm]
-      exact le_rfl
-    exact lip.locallyLipschitz.locallyLipschitzOn
+    simp only [div_eq_mul_inv, mul_comm _ S.r⁻¹]
+    exact (lipschitzWith_smul S.r⁻¹).locallyLipschitz.locallyLipschitzOn
   exact ll_comp hg H (fun _ _ => trivial)
 
 @[expose]

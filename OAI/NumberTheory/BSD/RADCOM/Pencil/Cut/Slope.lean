@@ -32,7 +32,7 @@ theorem Bun.stable_hi (b : F.Bun) (t) : F.gen.Stable (fun u => W.hi (F.obj u) t)
 
 namespace Separated
 
-variable [Steps] (h : F.Separated) (b : F.Bun)
+variable (h : F.Separated) (b : F.Bun)
 include h b
 
 theorem tailLE (hu : u ∈ F.dom) (hv : v ∈ F.dom) (le : u ≤ v)

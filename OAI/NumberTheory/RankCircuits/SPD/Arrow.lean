@@ -17,32 +17,28 @@ theorem vecMulVec_mulVec_real (x y z : n → ℝ) : vecMulVec x y *ᵥ z = (y �
   ext
   simp [vecMulVec_mulVec, mul_comm]
 
+open scoped InnerProductSpace in
 theorem rotate {x y : n → ℝ} (h : x ⬝ᵥ x = y ⬝ᵥ y)
     : ∃ g : GL n ℝ, g.val *ᵥ x = y ∧ (1 : SPD n).pull g = 1 := by
-  by_cases e : x = y
-  · exact ⟨1, by simpa, by simp⟩
-  let v := x - y
-  have hv : v ⬝ᵥ v ≠ 0 := mt dotProduct_self_eq_zero.mp (sub_ne_zero.mpr e)
-  let a := 2 / (v ⬝ᵥ v)
-  let M := 1 - a • vecMulVec v v
-  have haa : a * (v ⬝ᵥ v) = 2 := div_mul_cancel₀ _ hv
-  have hM : M * M = 1 := by
-    simp only [M, sub_mul, mul_sub, one_mul, mul_one, smul_mul_assoc, mul_smul_comm,
-      vecMulVec_mul_vecMulVec, vecMulVec_smul, smul_smul]
-    rw [haa, two_smul]
-    simp
-  have hvx : a * (v ⬝ᵥ x) = 1 := by
-    have : v ⬝ᵥ v = 2 * (v ⬝ᵥ x) := by
-      simp [v, dotProduct_sub, sub_dotProduct, h, dotProduct_comm y x]; ring
-    rw [this] at haa
-    linarith
-  refine ⟨⟨M, M, hM, hM⟩, ?_, ?_⟩
-  · change M *ᵥ x = y
-    unfold M
-    rw [sub_mulVec, one_mulVec, smul_mulVec, vecMulVec_mulVec_real, smul_smul, hvx, one_smul]
-    simp [v]
-  · have : Mᵀ = M := by simp [M, transpose_vecMulVec]
-    exact SPD.ext (by simp [mat_pull, this, hM])
+  let v := WithLp.toLp 2 x
+  let w := WithLp.toLp 2 y
+  have he : ‖v‖ = ‖w‖ := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.real_norm_sq_eq,
+      EuclideanSpace.real_norm_sq_eq]
+    simpa only [sq, dotProduct] using h
+  -- Reflection across the perpendicular bisector also works when v = w.
+  let r := (ℝ ∙ (v - w))ᗮ.reflection
+  have hr : r v = w := Submodule.reflection_sub he
+  let b := EuclideanSpace.basisFun n ℝ
+  let U : Matrix.unitaryGroup n ℝ := ⟨_, r.toMatrix_mem_unitaryGroup b b⟩
+  refine ⟨Unitary.toUnits U, ?_, SPD.ext ?_⟩
+  · have e : U.val.toEuclideanLin = r.toLinearEquiv.toLinearMap :=
+      Matrix.toLin_toMatrix b.toBasis b.toBasis _
+    change (U.val.toEuclideanLin v).ofLp = y
+    rw [e]
+    exact congrArg WithLp.ofLp hr
+  · rw [mat_pull, mat_one, Matrix.mul_one, ← conjTranspose_eq_transpose_of_trivial]
+    exact U.property.1
 
 /-- Rotate a frame subject to one vector constraint. -/
 theorem pull_of_eval {p q : SPD n} {x y : n → ℝ} (h : p.eval x = q.eval y)

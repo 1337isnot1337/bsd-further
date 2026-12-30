@@ -7,10 +7,11 @@ public import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
 public import Mathlib.Analysis.Normed.Field.WithAbs
 public import Mathlib.Analysis.Normed.Field.Instances
 public import Mathlib.Analysis.Normed.Module.Completion
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.RingTheory.Ideal.Int
 public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import Mathlib.RingTheory.RamificationInertia.Ramification
+import Mathlib.Analysis.Normed.Field.Ultra
 
 /-! # Places of a number field
 
@@ -69,8 +70,6 @@ lemma prime_mem_iff (n : ℕ) (hn : n.Prime) :
 lemma under_int : v.asIdeal.under ℤ = Ideal.span {(v.resPrime.val : ℤ)} :=
   (Int.ideal_span_absNorm_eq_self _).symm
 
-abbrev place : Place K := .fin v
-
 /-- Absolute ramification index. -/
 def e : ℕ := v.asIdeal.ramificationIdx ℤ
 
@@ -95,34 +94,38 @@ def mathlib : FinitePlace K := FinitePlace.equivHeightOneSpectrum.symm v
 lemma absNorm_eq : Ideal.absNorm v.asIdeal = v.resPrime.val ^ v.f :=
   (Ideal.absNorm_pow_inertiaDeg (v.asIdeal.under ℤ) v.asIdeal).symm
 
-lemma isNonarchimedean' :
-    IsNonarchimedean (fun x => v.mathlib.val x ^ (v.deg : ℝ)⁻¹) := by
-  intro x y
-  rcases le_max_iff.mp (v.mathlib.add_le x y) with h | h
-  · exact le_max_of_le_left (Real.rpow_le_rpow (v.mathlib.val.nonneg _) h (by positivity))
-  · exact le_max_of_le_right (Real.rpow_le_rpow (v.mathlib.val.nonneg _) h (by positivity))
+open scoped NNReal
 
-/--
-The absolute value extending the usual p-adic one. For Mathlib's
-normalization `v.mathlib`, take this to the power `v.deg`.
--/
-def abv : AbsoluteValue K ℝ where
-  toFun x := v.mathlib.val x ^ (v.deg : ℝ)⁻¹
-  map_mul' x y :=
-    (congrArg (fun r : ℝ => r ^ (v.deg : ℝ)⁻¹) (map_mul v.mathlib.val x y)).trans
-      (Real.mul_rpow (v.mathlib.val.nonneg x) (v.mathlib.val.nonneg y))
-  nonneg' x := Real.rpow_nonneg (v.mathlib.val.nonneg x) _
-  eq_zero' x :=
-    (Real.rpow_eq_zero_iff_of_nonneg (v.mathlib.val.nonneg x)).trans ⟨
-      fun h => v.mathlib.val.eq_zero.mp h.1,
-      fun h => ⟨v.mathlib.val.eq_zero.mpr h, inv_ne_zero (Nat.cast_ne_zero.mpr v.deg_pos.ne')⟩
-    ⟩
-  add_le' _ _ := v.isNonarchimedean'.add_le (fun x => Real.rpow_nonneg (v.mathlib.val.nonneg x) _)
+lemma mathlib_apply (x : K) :
+    v.mathlib x = (WithZeroMulInt.toNNReal (NumberField.HeightOneSpectrum.absNorm_ne_zero v)
+      (v.valuation K x) : ℝ) := by
+  rw [mathlib, FinitePlace.equivHeightOneSpectrum_symm_apply, FinitePlace.norm_embedding']
 
-lemma isNonarchimedean : IsNonarchimedean v.abv := v.isNonarchimedean'
+lemma one_lt_adicBase : 1 < (v.resPrime.val : ℝ≥0) ^ (v.e : ℝ)⁻¹ :=
+  NNReal.one_lt_rpow (by exact_mod_cast v.resPrime.property.one_lt)
+    (inv_pos.mpr (Nat.cast_pos.mpr v.e_pos))
 
-lemma abv_pow_deg (x : K) : v.abv x ^ v.deg = v.mathlib x :=
-  Real.rpow_inv_natCast_pow (v.mathlib.val.nonneg _) v.deg_pos.ne'
+/-- The absolute value extending the usual p-adic one. We use the
+`e`-th root of the residue characteristic `p` as the base. -/
+def abv : AbsoluteValue K ℝ := v.adicAbv v.one_lt_adicBase
+
+lemma abv_apply (x : K) :
+    v.abv x = (WithZeroMulInt.toNNReal (ne_zero_of_lt v.one_lt_adicBase)
+      (v.valuation K x) : ℝ) := rfl
+
+lemma isNonarchimedean : IsNonarchimedean v.abv :=
+  v.isNonarchimedean_adicAbv v.one_lt_adicBase
+
+/-- Raising the normalized absolute value to the local degree recovers Mathlib's
+normalization, with base `N(v) = p ^ f`. -/
+lemma abv_pow_deg (x : K) : v.abv x ^ v.deg = v.mathlib x := by
+  have hbase : ((v.resPrime.val : ℝ≥0) ^ (v.e : ℝ)⁻¹) ^ v.deg = v.asIdeal.absNorm := by
+    rw [deg, pow_mul, NNReal.rpow_inv_natCast_pow _ v.e_pos.ne', absNorm_eq, Nat.cast_pow]
+  rw [abv_apply, mathlib_apply, ← NNReal.coe_pow]
+  by_cases hx : v.valuation K x = 0
+  · simp [hx, v.deg_pos.ne']
+  rw [WithZeroMulInt.toNNReal_neg_apply _ hx, WithZeroMulInt.toNNReal_neg_apply _ hx,
+    ← zpow_natCast, zpow_comm, zpow_natCast, hbase]
 
 end FinPlace
 
@@ -174,8 +177,6 @@ omit [NumberField K] in
 @[simp] lemma deg_fin : (fin z).deg = z.deg := rfl
 @[simp] lemma isInf_inf : (inf w).IsInf := rfl
 @[simp] lemma not_isInf_fin : ¬(fin z).IsInf := Option.some_ne_none _
-omit [NumberField K] in
-@[simp] lemma _root_.OAI.NumberTheory.Transcendence.Arith.FinPlace.place_eq : z.place = fin z := rfl
 
 end
 
@@ -193,10 +194,8 @@ lemma isNonarchimedean (h : ¬v.IsInf) : IsNonarchimedean v.abv := by
 end Place
 
 lemma FinPlace.abv_lt_one_iff (v : FinPlace K) (x : 𝓞 K) :
-    v.abv (x:K) < 1 ↔ x ∈ v.asIdeal := by
-  rw [←pow_lt_one_iff_of_nonneg (v.abv.nonneg _) v.deg_pos.ne', v.abv_pow_deg, mathlib,
-    FinitePlace.equivHeightOneSpectrum_symm_apply]
-  exact FinitePlace.norm_lt_one_iff_mem K v x
+    v.abv (x:K) < 1 ↔ x ∈ v.asIdeal :=
+  v.adicAbv_coe_lt_one_iff v.one_lt_adicBase x
 
 namespace Place
 
@@ -209,20 +208,15 @@ abbrev Completion := AbsoluteValue.Completion v.abv
     ‖algebraMap K v.Completion x‖ = v.abv x :=
   UniformSpace.Completion.norm_coe (WithAbs.toAbs v.abv x)
 
-lemma denseRange_algebraMap : DenseRange (algebraMap K v.Completion) := by
-  intro x
-  apply closure_mono _ (UniformSpace.Completion.denseRange_coe x)
-  rintro _ ⟨y, rfl⟩
-  exact ⟨y.ofAbs, rfl⟩
+lemma denseRange_algebraMap : DenseRange (algebraMap K v.Completion) :=
+  UniformSpace.Completion.denseRange_coe.comp (WithAbs.toAbs_surjective v.abv).denseRange
+    (UniformSpace.Completion.continuous_coe _)
 
 lemma isUltrametricDist (h : ¬v.IsInf) : IsUltrametricDist v.Completion := by
-  apply IsUltrametricDist.isUltrametricDist_of_isNonarchimedean_norm
-  change ∀ x y : v.Completion, ‖x+y‖ ≤ _
-  intro x y
-  refine v.denseRange_algebraMap.induction_on₂ ?_ ?_ x y
-  · apply isClosed_le <;> fun_prop
-  · intro a b
-    simpa only [← map_add, norm_algebraMap] using v.isNonarchimedean h a b
+  apply IsUltrametricDist.isUltrametricDist_of_forall_norm_natCast_le_one
+  intro n
+  rw [← map_natCast (algebraMap K v.Completion), norm_algebraMap]
+  exact (v.isNonarchimedean h).apply_natCast_le_one (map_zero_le v.abv 1) (map_one v.abv)
 
 instance (z : FinPlace K) : IsUltrametricDist (fin z).Completion :=
   (fin z).isUltrametricDist (by simp)

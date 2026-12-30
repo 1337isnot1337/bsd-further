@@ -30,17 +30,11 @@ lemma center_smul_qb (j) (v) :
 /-- On central vectors left multiplication is realized by right multiplication. -/
 lemma center_smul (q : ℍ) (v) :
     q • center I v = ∑ i, star (qb i) • I (v * QMat.scalar (qb i) * QMat.scalar q) := by
-  have h : q ∈ Submodule.span ℝ (Set.range qb) := by
-    rw [show Submodule.span ℝ (Set.range qb) = ⊤ by simpa using qb.toBasis.span_eq]
-    simp
-  induction h using Submodule.span_induction with
-  | mem q h =>
-    obtain ⟨j,rfl⟩ := h
-    simpa only [QMat.scalar_mul, QMat.mul_assoc] using center_smul_qb I j v
-  | zero => simp
-  | add q r _ _ hq hr => simp [add_smul, QMat.mul_add, Finset.sum_add_distrib, hq, hr]
-  | smul t q _ hq =>
-    simp [smul_assoc, hq, Finset.smul_sum, QMat.mul_smul, smul_comm (_ : ℍ) (_ : ℝ)]
+  rw [← qb.sum_repr q, Finset.sum_smul]
+  simp_rw [smul_assoc, center_smul_qb, QMat.scalar_mul, QMat.mul_assoc, Finset.smul_sum]
+  rw [Finset.sum_comm]
+  simp only [← QMat.scalarₗᵢ_apply, map_sum, map_smul, QMat.mul_sum, QMat.mul_smul,
+    Finset.smul_sum, smul_comm (_ : ℍ) (_ : ℝ)]
 
 /-- Reconstruction from four central averages. -/
 lemma reconstruct (v) :
@@ -72,10 +66,9 @@ lemma H_center (h : Adjoint I) (v w) :
 
 lemma finrank_center :
     a ≤ Module.finrank ℝ (center I).range := by
-  let f : QCol (Fin a) →ₗ[ℝ] Fin 4 → (center I).range := {
-    toFun := fun v i => (center I).rangeRestrict (v * QMat.scalar (star (qb i)))
-    map_add' := fun v w => funext fun i => by simp [QMat.add_mul]
-    map_smul' := fun t v => funext fun i => by simp [QMat.smul_mul] }
+  let f : QCol (Fin a) →ₗ[ℝ] Fin 4 → (center I).range :=
+    LinearMap.pi fun i => (center I).rangeRestrict.comp
+      (QMat.mulLinear.flip (QMat.scalar (star (qb i))))
   have hf : Function.Injective f := by
     intro v w h
     apply I.injective
@@ -198,17 +191,8 @@ theorem gram_embed
     (e : J → Z) (b : Function.Bijective fun t : J → ℝ => ∑ i, t i • x (e i))
     (g : ∀ i j, ⟪y i, y j⟫ = ⟪x i, x j⟫)
     : ∃ f : E →ₗᵢ[ℝ] F, ∀ i, f (x i) = y i := by
-  let p₀ : (J → ℝ) →ₗ[ℝ] E := {
-    toFun t := ∑ i, t i • x (e i)
-    map_add' := by simp [add_smul, Finset.sum_add_distrib]
-    map_smul' := by simp [mul_smul, Finset.smul_sum]
-  }
-  let p := LinearEquiv.ofBijective p₀ b
-  let q : (J → ℝ) →ₗ[ℝ] F := {
-    toFun t := ∑ i, t i • y (e i)
-    map_add' := by simp [add_smul, Finset.sum_add_distrib]
-    map_smul' := by simp [mul_smul, Finset.smul_sum]
-  }
+  let p := LinearEquiv.ofBijective (Fintype.linearCombination ℝ (x ∘ e)) b
+  let q := Fintype.linearCombination ℝ (y ∘ e)
   let f := q.comp p.symm.toLinearMap
   have fp (t) : f (p t) = ∑ i, t i • y (e i) := congrArg q (p.symm_apply_apply t)
   have pt (t) : p t = ∑ i, t i • x (e i) := rfl

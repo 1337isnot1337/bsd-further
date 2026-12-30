@@ -4,8 +4,8 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Quartic
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Climb
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Rider
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Seam
 import OAI.NumberTheory.RankCircuits.XL.Sys.Chime
+public import OAI.NumberTheory.RankCircuits.LT.CFT.Done
 
 @[expose] public section
 noncomputable section
@@ -45,7 +45,7 @@ private structure Heard (o : Oct) (a : Emb J) (χ : (Ade J)ˣ →* ℂ) (p : Pri
 
 variable {o : Oct} {a : Emb J}
 
-private lemma artin [CFT.Global] (top : a.den = o.axle) (ac : AllComplex J) :
+private lemma artin (top : a.den = o.axle) (ac : AllComplex J) :
     ∃ χ : (Ade J)ˣ →* ℂ, Continuous χ ∧ (Set.range χ).Finite ∧
       (∀ x, χ (Ade.diagU x) = 1) ∧ ∀ᶠ p in cofinite, Heard o a χ p := by
   let ψ : a.den →* ℂ :=
@@ -58,8 +58,8 @@ private lemma artin [CFT.Global] (top : a.den = o.axle) (ac : AllComplex J) :
   have frange : (Set.range ψ).Finite :=
     (Set.finite_range (fun c : Cube => glow (o.cantor.val c))).subset (by
       rintro _ ⟨g,rfl⟩; exact ⟨o.ρ g,rfl⟩)
-  obtain ⟨χ,cont,fin,prin,ev⟩ := CFT.Global.artin ac a ψ c frange
-  refine ⟨χ,cont,fin,prin,?_⟩
+  obtain ⟨χ,cont,sub,prin,ev⟩ := CFT.law a ψ c frange ac
+  refine ⟨χ,cont,frange.subset sub,prin,?_⟩
   filter_upwards [ev, good_late J] with p e good
   refine ⟨good, ?_⟩
   rintro g _ rfl
@@ -137,7 +137,7 @@ private lemma fed_at (l : Land L o.quats) (top : a.den = o.axle) (two : t.d = 2)
     · rw [ite_eq_left ‹_›]; exact this.symm
     · rw [ite_eq_right ‹_›]; exact this.2
 
-private lemma find_witness [Chebot] (top : a.den = o.axle)
+private lemma find_witness (top : a.den = o.axle)
     (ev : ∀ᶠ p in cofinite, Heard o a χ p ∧ Reverse t χ p) :
     ∃ x, t.NAU x = 1 ∧ χ x = -1 := by
   have near : ∀ᶠ h in 𝓝 o.spike, o.ρ h = o.ax :=
@@ -161,7 +161,7 @@ private lemma find_witness [Chebot] (top : a.den = o.axle)
 end Harness
 
 open Harness in
-theorem Land.harness [Chebot] [CFT.Global] {o : Oct} (l : Land L o.quats)
+theorem Land.harness {o : Oct} (l : Land L o.quats)
     : ∃ (J : Type) (_ : Field J) (_ : NumberField J) (t : Flight L J),
       t.d = 2 ∧ AllComplex J ∧ ∃ χ, Harness o t χ := by
   obtain ⟨J, f, n, a, top⟩ := Emb.nest o.axle o.axle_open

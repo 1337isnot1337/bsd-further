@@ -77,6 +77,13 @@ private lemma via {i j} (h : (A * B) i j ≠ 0) : ∃ k, A i k ≠ 0 ∧ B k j �
   obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   exact ⟨k, left_ne_zero_of_mul hk, right_ne_zero_of_mul hk⟩
 
+-- A block diagonal change of basis only mixes columns of the same block.
+omit [DecidableEq I] in
+private lemma Blocked.column (w : Blocked p B) {i j} (h : (A * B) i j ≠ 0) :
+    ∃ k, A i k ≠ 0 ∧ p k = p j := by
+  obtain ⟨k, ha, hb⟩ := via h
+  exact ⟨k, ha, by_contra fun ne => hb (w k j ne)⟩
+
 omit [DecidableEq I] in
 private lemma gram_diag (A : Matrix I I ℂ) (j) :
     (Aᴴ * A) j j = ((∑ i, ‖A i j‖ ^ 2 : ℝ) : ℂ) := by
@@ -105,7 +112,8 @@ private lemma polar (K : Matrix I I ℂ) (skew : Kᴴ = -K)
     (off : ∀ i j, p i = p j → K i j = 0) :
     ∃ U V : Matrix I I ℂ, ∃ s : I → ℝ, Uᴴ * U = 1 ∧ Vᴴ * V = 1 ∧
       Blocked p V ∧ (∀ i, 1 ≤ s i) ∧
-      U * diagonal (fun i => (s i : ℂ)) = (1 + K) * V := by
+      U * diagonal (fun i => (s i : ℂ)) = (1 + K) * V ∧
+      ∀ i j, p i = p j → (Uᴴ * V) i j = (s i : ℂ)⁻¹ * (1 : Matrix I I ℂ) i j := by
   have b : Blocked p (Kᴴ * K) := by
     intro i j hij
     by_contra hn
@@ -127,9 +135,9 @@ private lemma polar (K : Matrix I I ℂ) (skew : Kᴴ = -K)
   have hs i : 1 ≤ s i := Real.one_le_sqrt.mpr (le_add_of_nonneg_right (by positivity))
   have sn i : (s i : ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le (hs i)).ne'
   let D := diagonal (fun i => (s i : ℂ)⁻¹)
-  refine ⟨W * D, V, s, ?_, v, w, hs, ?_⟩
-  · have hd : Dᴴ = D := by simp [D, diagonal_conjTranspose, Pi.star_def]
-    rw [conjTranspose_mul, hd, ← Matrix.mul_assoc, Matrix.mul_assoc D Wᴴ W, weq]
+  have hd : Dᴴ = D := by simp [D, diagonal_conjTranspose, Pi.star_def]
+  refine ⟨W * D, V, s, ?_, v, w, hs, ?_, ?_⟩
+  · rw [conjTranspose_mul, hd, ← Matrix.mul_assoc, Matrix.mul_assoc D Wᴴ W, weq]
     ext i j : 2
     rw [mul_diagonal, diagonal_mul, Matrix.add_apply]
     by_cases hij : i = j
@@ -144,13 +152,37 @@ private lemma polar (K : Matrix I I ℂ) (skew : Kᴴ = -K)
     rw [t i j hij, one_apply_ne hij, add_zero, mul_zero, zero_mul]
   · ext i j : 2
     rw [mul_diagonal, mul_diagonal, mul_assoc, inv_mul_cancel₀ (sn j), mul_one]
+  · -- K switches blocks, so K * V is orthogonal to V within each block.
+    intro i j hij
+    have orth : ((K * V)ᴴ * V) i j = 0 := by
+      by_contra hn
+      obtain ⟨k, hki, hk⟩ := w.column hn
+      rw [conjTranspose_apply, Ne, star_eq_zero] at hki
+      obtain ⟨a, hka, ha⟩ := w.column hki
+      exact hka (off k a (by rw [hk, ha, hij]))
+    unfold W
+    rw [conjTranspose_mul, hd, Matrix.mul_assoc, diagonal_mul, add_mul, one_mul,
+      conjTranspose_add, add_mul, v, Matrix.add_apply, orth, add_zero]
 
-private def Cut (p : I → Bool) (C : Matrix I I ℂ) : Prop :=
+/-- Nonzero entries send high coordinates to low coordinates. -/
+@[expose] public def Cut {K : Type} [Zero K] (p : I → Bool) (C : Matrix I I K) : Prop :=
   ∀ i j, C i j ≠ 0 → p i = false ∧ p j = true
 
-private lemma Cut.facts {C : Matrix I I ℂ} (m : Cut p C) :
+omit [Fintype I] in
+public lemma cut_sub_one {K : Type} [Ring K] {A : Matrix I I K}
+    (hd : ∀ i, A i i = 1)
+    (mask : ∀ i j, i ≠ j → A i j ≠ 0 → p i = false ∧ p j = true) :
+    Cut p (A - 1) := by
+  intro i j
+  by_cases h : i = j
+  · simp [h, hd]
+  rw [Matrix.sub_apply, one_apply_ne h, sub_zero]
+  exact mask i j h
+
+private lemma Cut.facts {K : Type} [CommRing K] {C : Matrix I I K} (m : Cut p C) :
     C * C = 0 ∧ (1 + C).det = 1 := by
-  let D : Matrix I I ℂ := diagonal fun i => if p i then 1 else 0
+  -- Projection onto the high coordinates fixes C on the right and kills it on the left.
+  let D : Matrix I I K := diagonal fun i => if p i then 1 else 0
   have a : C * D = C := by
     ext i j : 2
     have := m i j
@@ -164,45 +196,40 @@ private lemma Cut.facts {C : Matrix I I ℂ} (m : Cut p C) :
     rw [Matrix.mul_assoc, b, mul_zero]
   rw [← a, det_one_add_mul_comm, b, add_zero, det_one]
 
+public lemma Cut.mul_one_sub {K : Type} [CommRing K] {C : Matrix I I K} (m : Cut p C) :
+    (1 + C) * (1 - C) = 1 := by
+  rw [mul_sub, mul_one, add_mul, one_mul, m.facts.1, add_zero, add_sub_cancel_right]
+
 variable {U V C : Matrix I I ℂ} {s : I → ℝ}
 
 private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
     (m : Cut p C) (hs : ∀ i, 1 ≤ s i)
-    (eqn : U * diagonal (fun i => (s i : ℂ)) = (1 + (C - Cᴴ)) * V) :
+    (eqn : U * diagonal (fun i => (s i : ℂ)) = (1 + (C - Cᴴ)) * V)
+    (same : ∀ i j, p i = p j → (Uᴴ * V) i j = (s i : ℂ)⁻¹ * (1 : Matrix I I ℂ) i j) :
     let r := fun i => if p i then s i else (s i)⁻¹
     ∃ B, Cut (fun i => !(p i)) B ∧ (∀ i j, ‖B i j‖ ≤ 1) ∧
       Uᴴ * ((1 + C) * V) = diagonal (fun i => (r i : ℂ)) * (1 + B) := by
   intro r
   let D := diagonal (fun i => (s i : ℂ))
   let L := Uᴴ * ((1 + C) * V)
-  have low (k j) (hj : p j = false) : (C * V) k j = 0 := by
-    by_contra hn
-    obtain ⟨a, hka, haj⟩ := via hn
-    exact haj (w a j (by simp [(m _ _ hka).2, hj]))
   -- The high columns agree with D. The low columns come straight from UᴴV.
-  have high (i j) (hj : p j = true) : L i j = D i j := by
-    have e : L - Uᴴ * (Cᴴ * V) = D := by
-      unfold L
-      rw [← mul_sub, ← sub_mul, add_sub_assoc, ← eqn, ← Matrix.mul_assoc, u, one_mul]
-    rw [← e, Matrix.sub_apply, eq_sub_iff_add_eq, add_eq_left]
-    by_contra hn
-    obtain ⟨_, _, ht⟩ := via hn
-    obtain ⟨k, hk, hkj⟩ := via ht
-    rw [conjTranspose_apply, Ne, star_eq_zero] at hk
-    exact hkj (w k j (by simp [(m _ _ hk).1, hj]))
-  -- The low rows of DL are rows of the identity because C² = 0.
-  have lo : D * L = 1 + (C * V)ᴴ * ((1 + C) * V) := by
-    have hD : Dᴴ = D := by simp [D, diagonal_conjTranspose, Pi.star_def]
-    have : (1 + (C - Cᴴ))ᴴ * (1 + C) = 1 + Cᴴ * (1 + C) := by
-      rw [conjTranspose_add, conjTranspose_one, conjTranspose_sub, conjTranspose_conjTranspose,
-        add_mul, one_mul, sub_mul, mul_add C, mul_one, m.facts.1]
-      abel
-    unfold L
-    change U * D = _ at eqn
-    rw [← Matrix.mul_assoc, ← hD, ← conjTranspose_mul, eqn, conjTranspose_mul,
-      Matrix.mul_assoc, ← Matrix.mul_assoc _ (1 + C), this,
-      add_mul, one_mul, mul_add, v, conjTranspose_mul]
-    simp only [Matrix.mul_assoc]
+  have col (i j) : L i j = if p j then D i j else (Uᴴ * V) i j := by
+    by_cases hj : p j = true
+    · have e : L - Uᴴ * (Cᴴ * V) = D := by
+        unfold L
+        rw [← mul_sub, ← sub_mul, add_sub_assoc, ← eqn, ← Matrix.mul_assoc, u, one_mul]
+      rw [ite_eq_left hj, ← e, Matrix.sub_apply, eq_sub_iff_add_eq, add_eq_left]
+      by_contra hn
+      obtain ⟨_, _, ht⟩ := via hn
+      obtain ⟨k, hk, hkj⟩ := w.column ht
+      rw [conjTranspose_apply, Ne, star_eq_zero] at hk
+      simp [(m _ _ hk).1, hj] at hkj
+    · unfold L
+      rw [ite_eq_right hj, add_mul, one_mul, mul_add, Matrix.add_apply, add_eq_left]
+      by_contra hn
+      obtain ⟨_, _, ht⟩ := via hn
+      obtain ⟨k, hk, hkj⟩ := w.column ht
+      exact hj (hkj.symm.trans (m _ _ hk).2)
   refine ⟨of (fun i j => if p i ∧ p j = false then (Uᴴ * V) i j / s i else 0), ?_, ?_, ?_⟩
   · intro i j nz
     simp only [Bool.not_eq_false', Bool.not_eq_true']
@@ -219,22 +246,20 @@ private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
   · ext i j : 2
     rw [diagonal_mul, Matrix.add_apply, of_apply]
     change L i j = _
-    have sn : (s i : ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le (hs i)).ne'
-    cases hi : p i with
-    | false =>
-      have t : ((C * V)ᴴ * ((1 + C) * V)) i j = 0 := by
-        rw [mul_apply]; simp [fun k => low k i hi]
-      have t' := congr($(lo) i j)
-      rw [diagonal_mul, Matrix.add_apply, t, add_zero] at t'
-      simp [r, hi, ← t', sn]
+    rw [col]
+    cases hj : p j with
     | true =>
-      cases hj : p j
-      · have col : (Uᴴ * (C * V)) i j = 0 := by
-          rw [mul_apply]; simp [fun k => low k j hj]
-        rw [one_apply_ne (ne_of_apply_ne p (by simp [hi, hj]))]
-        simp [L, add_mul, mul_add, col, r, hi, mul_div_cancel₀ _ sn]
-      · rw [high i j hj]
-        simp [r, hi, D, diagonal_apply, one_apply]
+      by_cases h : i = j
+      · subst j
+        simp [r, hj, D]
+      simp [D, diagonal_apply_ne _ h, one_apply_ne h]
+    | false =>
+      cases hi : p i with
+      | false => simp [r, same i j (hi.trans hj.symm), hi]
+      | true =>
+        have ne := ne_of_apply_ne p (show p i ≠ p j by simp [hi, hj])
+        have sn : (s i : ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le (hs i)).ne'
+        simp [r, hi, one_apply_ne ne, mul_div_cancel₀ _ sn]
 
 private lemma norm_det_one (u : Uᴴ * U = 1) : ‖U.det‖ = 1 := by
   have h := congr(‖($(u)).det‖)
@@ -269,14 +294,14 @@ public theorem exists_nf
     have o i j (h : p i = p j) : C i j = 0 :=
       by_contra fun n => by simp [(m i j n).1, (m i j n).2] at h
     rw [Matrix.sub_apply, o i j e, conjTranspose_apply, o j i e.symm, star_zero, sub_zero]
-  obtain ⟨U, V, s, u, v, w, hs, eqn⟩ := polar _ skew off
+  obtain ⟨U, V, s, u, v, w, hs, eqn, same⟩ := polar _ skew off
   have cs := cap u v eqn hM hc
   let r i := if p i then s i else (s i)⁻¹
   have pos i : 0 < r i := by
     have := zero_lt_one.trans_le (hs i)
     unfold r
     split <;> positivity
-  obtain ⟨B, b, hb, e⟩ := tails u v w m hs eqn
+  obtain ⟨B, b, hb, e⟩ := tails u v w m hs eqn same
   change _ = diagonal (fun i => (r i : ℂ)) * (1 + B) at e
   refine ⟨⟨U, (1 + B) * Vᴴ, V * (1 - B), r, pos, ?_, ?_, ?_, u, ?_, ?_, ?_, ?_⟩⟩
   · intro i hi
@@ -290,8 +315,7 @@ public theorem exists_nf
         norm_prod]
       at h
     simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (pos _)] using h.symm
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, v, one_mul, mul_sub, mul_one, add_mul, b.facts.1,
-      add_zero, one_mul, add_sub_cancel_right]
+  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, v, one_mul, b.mul_one_sub]
   · intro i j hi hj
     rw [add_mul, one_mul, mul_sub, mul_one, Matrix.add_apply, Matrix.sub_apply]
     have ne : p i ≠ p j := by simp [hi, hj]

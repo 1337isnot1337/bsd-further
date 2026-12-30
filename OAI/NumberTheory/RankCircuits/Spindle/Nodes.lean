@@ -70,6 +70,63 @@ lemma U_not (i) : ¬ P.β i ∣ U := by
 lemma p_not (i) : ¬ P.β i ∣ (p.val:T) := by
   rw [P.beta_dvd,map_natCast]; exact (W.p_unit p).ne_zero
 
+/-- At a fixed shift the product omitting branch `σ` survives evaluation at `σ`.
+Otherwise it vanishes at every branch, so the full product divides it. -/
+private lemma eval_complement (j : Shift J) (σ : G) [DecidableEq G] :
+    P.eval (j, σ) (∏ τ ∈ Finset.univ.erase σ, P.β (j, τ)) ≠ 0 := by
+  let c := ∏ τ ∈ Finset.univ.erase σ, P.β (j, τ)
+  intro h
+  have vanish (τ : G) : Over.atColor (P.ζ j) v τ c = 0 := by
+    rw [P.at_eval (j, τ)]
+    by_cases he : τ = σ
+    · subst τ
+      exact h
+    apply (P.beta_dvd (j, τ) c).mp
+    exact Finset.dvd_prod_of_mem (fun ω => P.β (j, ω)) (by simp [he])
+  obtain ⟨z, hz⟩ : Over.ofL K (P.Xi j) ∣ c :=
+    (Over.ofL_dvd (RingOfIntegers.basis K) ..).mpr fun i =>
+      ((P.strand j).dvd _).mpr (Over.coord_zero_of_colors _ v c vanish i)
+  have prod : c * P.β (j, σ) = Over.ofL K (P.Xi j) := by
+    rw [← P.prod_beta]
+    exact Finset.prod_erase_mul _ _ (Finset.mem_univ _)
+  have reg := Over.regular_ofL K (P.strand j).regular
+  rw [← prod] at reg
+  rw [← prod, mul_assoc] at hz
+  have unit : P.β (j, σ) * z = 1 := reg.of_mul_left.left.mul_left_eq_self_iff.mp hz.symm
+  exact P.p_not (j, σ) (IsUnit.of_mul_eq_one z unit).dvd
+
+lemma eval_ne {i k} (hne : i ≠ k) : P.eval i (P.β k) ≠ 0 := by
+  classical
+  obtain ⟨j, σ⟩ := i
+  obtain ⟨j', τ⟩ := k
+  intro h
+  by_cases he : j = j'
+  · subst j'
+    have hτσ : τ ≠ σ := fun e => hne (Prod.ext rfl e.symm)
+    apply P.eval_complement j σ
+    rw [map_prod]
+    exact Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hτσ, Finset.mem_univ τ⟩) h
+  obtain ⟨z, ez⟩ := P.beta_factor (j', τ)
+  have hp := P.Xi_cross he
+  rw [← P.eval_ofL (j, σ), ez, map_mul, h, zero_mul, norm_zero] at hp
+  exact (pow_pos (P.ρ_pos _) _).ne hp
+
+open IntermediateField in
+/-- Separation at a single shift forces the marker to generate the field. -/
+lemma primitive (j : Shift J) : ℚ⟮(P.t : K)⟯ = ⊤ := by
+  suffices ℚ⟮(P.t : K)⟯.fixingSubgroup = ⊥ by
+    rw [← IsGalois.fixedField_fixingSubgroup ℚ⟮(P.t : K)⟯, this, fixedField_bot]
+  rw [Subgroup.eq_bot_iff_forall]
+  intro σ hσ
+  have ht : σ P.t = P.t :=
+    (IntermediateField.mem_fixingSubgroup_iff _ _).mp hσ _ (mem_adjoin_simple_self ℚ _)
+  by_contra h
+  apply P.eval_ne (show (j, σ) ≠ (j, (1 : G)) from fun e => h (congrArg Prod.snd e))
+  rw [eval_same_shift, inv_one, mul_one, ht, sub_self, map_zero]
+
+lemma ζ_lifts (j) (x : K) (hx : ‖v x‖ ≤ 1) : v x ∈ (P.ζ j).range :=
+  (P.strand _).lifts v _ (P.primitive j) ⟨_, P.ζ_mark j⟩ x hx
+
 lemma eval_range (i) (x) : P.eval i x ∈ (P.ζ i.1).range := by
   induction x using TensorProduct.inductionOn with
   | add x y h g => rw [map_add]; exact add_mem h g
@@ -133,22 +190,6 @@ lemma beta_card (i) :
     exact fun h => (P.strand i.1).norm_le_u h
   rw [← hk]
   exact Nat.card_congr (RingHom.quotientKerEquivOfSurjective hs).toEquiv.symm
-
-lemma eval_ne {i k} (hne : i ≠ k) : P.eval i (P.β k) ≠ 0 := by
-  by_cases he : i.1 = k.1
-  · obtain ⟨j,σ⟩ := i; obtain ⟨j',τ⟩ := k
-    change j = j' at he; subst j'
-    rw [eval_same_shift,map_ne_zero,sub_ne_zero]
-    intro h
-    have hp := (Field.primitive_element_iff_algHom_eq_of_eval ℚ K (Normal.splits inferInstance)
-      (P.t : K) 1).mp P.primitive (σ * τ⁻¹).toAlgHom h
-    have he : σ * τ⁻¹ = 1 := by ext x; exact DFunLike.congr_fun hp.symm x
-    exact hne (Prod.ext rfl (mul_inv_eq_one.mp he))
-  intro h
-  obtain ⟨z,ez⟩ := P.beta_factor k
-  have hp := P.Xi_cross he
-  rw [← eval_ofL P i,ez,map_mul,h,zero_mul,norm_zero] at hp
-  exact (pow_pos (P.ρ_pos _) _).ne hp
 
 private lemma has_overlap {i k} (hne : i ≠ k) :
     ∃ (n : ℕ) (a : R), IsUnit a ∧ P.β i ∣ P.β k - U ^ n * Over.ofL K a := by

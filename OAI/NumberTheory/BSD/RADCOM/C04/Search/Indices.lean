@@ -10,26 +10,24 @@ namespace OAI.NumberTheory.BSD.RADCOM.Find
 
 open Filter
 
-/-- Ordered ultrafilter for the `D` scale indices. Axis zero is *outermost*. -/
-noncomputable def axisUF : (D : ℕ) → Ultrafilter (Fin D → ℕ)
-  | 0 => pure (fun _ => 0)
-  | D + 1 => (axisUF D).bind fun j => (hyperfilter ℕ).map fun k => Fin.snoc j k
+/-- Choose the first `l` scales in order, leaving later entries at zero.
+Axis zero is outermost. Keeping the final index type makes each choice
+an update of the same scale vector used by the greedy plan. -/
+noncomputable def axisUF (D : ℕ) : (l : ℕ) → l ≤ D → Ultrafilter (Fin D → ℕ)
+  | 0, _ => pure (fun _ => 0)
+  | l + 1, h => (axisUF D l (Nat.le_of_succ_le h)).bind fun j =>
+      (hyperfilter ℕ).map fun u => Function.update j ⟨l, h⟩ u
 
 variable {D : ℕ}
 
-lemma eventually_axisUF_succ {p : (Fin (D + 1) → ℕ) → Prop} :
-    (∀ᶠ j in (axisUF (D + 1)).toFilter, p j) ↔ ∀ᶠ j in (axisUF D).toFilter, ∀ᶠ k in hyperfilter ℕ, p (Fin.snoc j k) := by
-  rw [axisUF]
-  rfl
-
 /-- Axis scales chosen first; size index sent to infinity inside, at *fixed* scales. -/
 noncomputable def findUF (D : ℕ) : Ultrafilter ((Fin D → ℕ) × ℕ) :=
-  (axisUF D).bind fun j => (hyperfilter ℕ).map (Prod.mk j)
+  (axisUF D D le_rfl).bind fun j => (hyperfilter ℕ).map (Prod.mk j)
 
 variable {p : (Fin D → ℕ) × ℕ → Prop}
 
 lemma eventually_findUF :
-    (∀ᶠ x in (findUF D).toFilter, p x) ↔ ∀ᶠ j in axisUF D, ∀ᶠ n in hyperfilter ℕ, p (j, n) :=
+    (∀ᶠ x in (findUF D).toFilter, p x) ↔ ∀ᶠ j in axisUF D D le_rfl, ∀ᶠ n in hyperfilter ℕ, p (j, n) :=
   Iff.rfl
 
 lemma eventually_findUF_of_forall (h : ∀ j, ∀ᶠ n in atTop, p (j, n)) :

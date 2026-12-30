@@ -40,12 +40,8 @@ variable (v : Spot K r)
 
 lemma ψ_send (x : t.J v) :
     Ade.ψ (t.send v x) = ∏ w : t.Over v, w.val.ψ (x w) := by
-  rw [send_def]
-  induction (Finset.univ : Finset (t.Over v)) using Finset.induction_on with
-  | empty => simp
-  | @insert w s h ih =>
-      rw [Finset.sum_insert h, Finset.prod_insert h,
-          AddChar.map_add_eq_mul,Place.ψ_send,ih]
+  rw [send_def, Flute.map_sum_eq_prod]
+  exact Finset.prod_congr rfl fun w _ => Place.ψ_send _ _
 
 /-- Slot pairing via additive character upstairs. -/
 lemma ψ_cross_slot (x y : t.J v) :
@@ -77,13 +73,7 @@ lemma test_cross (x : t.J v) (C : ℝ)
     (w : t.Over v) (z : w.val.F) (hz : ‖z‖ ≤ C) :
     w.val.ψ (x w * z) = 1 := by
   let y : t.J v := Pi.single w z
-  have hy : ‖y‖ ≤ C := by
-    have hc := (norm_nonneg _).trans hz
-    rw [pi_norm_le_iff_of_nonneg hc]
-    intro a
-    by_cases e : a = w
-    · subst a; simpa [y]
-    · simpa [y,e]
+  have hy : ‖y‖ ≤ C := by simpa only [y, Pi.norm_single]
   have := h (t.bar v y) (by rwa [norm_bar])
   rw [ψ_cross_slot,bar_bar, ψ_send,Finset.prod_eq_single w] at this
   · simpa [y] using this

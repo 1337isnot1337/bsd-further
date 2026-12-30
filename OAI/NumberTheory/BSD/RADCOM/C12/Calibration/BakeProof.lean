@@ -43,7 +43,7 @@ lemma pass (i ρ) {u} (hu : u ∈ all {1}) :
   exact hp
 
 variable
-  [FreeUl U] [FreeUl H] [W.Here] [V.Here] [D.Here]
+  [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {Φ : CoreAction W G} {L : Joint U V D₀} {R₀ : Rig F L Φ} {M}
   {N : Joint (fubiniOn H (fun _ => U) Prod.mk) V D}
   (ν : Limit.Flatten Prod.mk (fun _ => V) (fun _ => L) M N) (vis : ∀ k, Visible R₀ (p.unary k))

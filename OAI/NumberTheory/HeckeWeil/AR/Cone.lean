@@ -129,6 +129,13 @@ lemma pair_dil_left (ht : 0 ≤ t) (x y : X) : pair (dil t x) y = t * pair x y :
 lemma pair_dil_right (ht : 0 ≤ t) (x y : X) : pair x (dil t y) = t * pair x y := by
   rw [pair_comm, pair_dil_left ht, pair_comm]
 
+/-- Size and pairing with `y` determine the dilations of `y`. -/
+lemma eq_dil (ht : 0 ≤ t) {y z : X} (hs : size z ^ 2 = (t * size y) ^ 2)
+    (hp : pair z y = t * size y ^ 2) : z = dil t y := by
+  apply eq_of_pair
+  · rw [pair_dil_right ht, hp, hs]; exact le_of_eq (by ring)
+  · rw [pair_dil_right ht, hp, size_dil ht]; exact le_of_eq (by ring)
+
 /-- CN equality about the origin (test CN also against twice the chord point). -/
 lemma size_sq_chord (x y : X) (t : I) :
     size (chord x y t) ^ 2 =
@@ -252,5 +259,48 @@ lemma dil_add (hs : 0 ≤ s) (ht : 0 ≤ t) (x : X) :
   rw [size_dil h, size_dil hs, size_dil ht, pair_dil_left hs, pair_dil_right ht,
     pair_dil_left hs, pair_dil_left ht, pair_dil_right h, pair_self]
   exact le_of_eq (by ring)
+
+/-! ## Similarities and isometries fixing the origin -/
+
+section
+variable {Y : Type*} [Cone Y]
+  {f : X → Y} {c : ℝ} (hz : f 0 = 0) (hd : ∀ x y, dist (f x) (f y) = c * dist x y)
+
+include hd in
+lemma similarity_chord (x y : X) (t : I) :
+    f (chord x y t) = chord (f x) (f y) t := by
+  apply eq_chord
+  · rw [hd, hd, dist_chord_left, mul_left_comm]
+  · rw [hd, hd, dist_chord_right, mul_left_comm]
+
+include hz hd
+
+lemma similarity_size (x : X) : size (f x) = c * size x := by
+  simpa [hz, dist_origin] using hd x 0
+
+lemma similarity_pair (x y : X) : pair (f x) (f y) = c ^ 2 * pair x y := by
+  rw [pair, similarity_size hz hd, similarity_size hz hd, hd, pair]
+  ring
+
+lemma similarity_dil (x : X) (t : ℝ) : f (dil t x) = dil t (f x) := by
+  rcases le_total t 0 with h | h
+  · rw [dil_nonpos h, dil_nonpos h, hz]
+  apply eq_dil h
+  · rw [similarity_size hz hd, similarity_size hz hd, size_dil h, mul_left_comm]
+  · rw [similarity_pair hz hd, similarity_size hz hd, pair_dil_left h, pair_self]
+    ring
+
+lemma similarity_cadd (x y : X) : f (cadd x y) = cadd (f x) (f y) := by
+  rw [cadd_eq, similarity_dil hz hd, similarity_chord hd, cadd_eq]
+
+omit hd
+
+lemma _root_.Isometry.map_dil (hf : Isometry f) (x : X) (t : ℝ) : f (dil t x) = dil t (f x) :=
+  similarity_dil (c := 1) hz (by simpa using hf.dist_eq) x t
+
+lemma _root_.Isometry.map_cadd (hf : Isometry f) (x y : X) : f (cadd x y) = cadd (f x) (f y) :=
+  similarity_cadd (c := 1) hz (by simpa using hf.dist_eq) x y
+
+end
 
 end OAI.NumberTheory.HeckeWeil.AR

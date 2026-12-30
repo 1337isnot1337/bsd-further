@@ -39,7 +39,8 @@ structure Freezes
 lemma freezes_fin (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c)
     {b : Finset Pos} (hb : (↑b : Set Pos) ⊆ cloud c) :
     ∃ Y P, Freezes F p b Y P := by
-  obtain ⟨f,hf,d⟩ := fresh_shift hp b
+  obtain ⟨f, shift, d, fix, rank⟩ := fresh_shift hp b
+  have hf := shift.mono_left hp
   refine ⟨fun u => F.freeze (u.ren (axisMap f)),
     (F.pen (p.image f)).ren (marks p) (axisMap f), {
     zero := by simp
@@ -51,12 +52,11 @@ lemma freezes_fin (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c)
     obj := fun u => (F.freeze_default _).symm
     ent := ?_ }⟩
   · intro u hu q hq hd v hv
-    have hq' := hq.trans hb
-    obtain ⟨a,ha,h1,h2⟩ := hf.glue (.same hq') hd
-      (by simpa using d.mono_right (Finset.coe_subset.mp hq))
-    change F.r (v + u.ren (axisMap f)) = _
-    rw [add_comm, ← h.valid.r_shift (union_sub hp hq') ha (hu.add hv hd),
-      HMat.ren_add, hu.ren_congr h1, hv.ren_congr h2, axisMap_id, HMat.ren_id]
+    have fixed : Set.EqOn f id q :=
+      fun z hz => fix z (hq hz) (Finset.disjoint_right.mp hd hz)
+    have e := rank F h.valid _ ((hu.add hv hd).good (union_sub hp (hq.trans hb)))
+    rw [HMat.ren_add, hv.ren_congr fixed, axisMap_id, HMat.ren_id, add_comm] at e
+    exact e
   · intro u v s hu hv hs
     apply h.valid.freeze_ent hb hf.image_sub d.symm (hu.shift hf) (hv.shift hf)
     rw [← HMat.ren_sub]
@@ -100,7 +100,7 @@ lemma freezes_cloud (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c) 
   exact tendsto_nhds_unique_of_eventuallyEq ((fit hu).rank R (hv.good hq))
     tendsto_const_nhds ((cv.sub hq).mono fun i hq => (hf i).rank hu hq d hv)
 
-variable [Pen.Laws] {u : HMat ℕ}
+variable {u : HMat ℕ}
 
 lemma fresh_mono (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c) (hu : Ok p u) :
     ∃ (Y : Frame T C) (r : ℝ), Y.Ready (cloud c) ∧ 0 < r ∧
@@ -144,7 +144,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 /-- Basic frame theory over any suitable category. -/
 public theorem laws
-    [Pen.Laws]
     (T : Tower) [T.Laws]
     (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.Complete] [C.Sat] : Laws T C where

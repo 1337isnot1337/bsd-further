@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Power
 
@@ -94,7 +95,8 @@ private lemma path_succ {A} (h : A ⟶ᵍ g.R a) (n ω x y) :
     F.eval (g.path h (n+1)) ω (F.pack (x,y)) =
       g.join (c := g.iter a (n+1)) (a := a) (b := g.iter a n) rfl
         (F.eval h ω x) (F.eval (g.path h n) ω y) := by
-  erw [path, F.eval_seq, F.eval_par, g.eval_zip]
+  erw [path, F.eval_seq, F.eval_par]
+  rfl
 
 private lemma path_glue {A} (h : A ⟶ᵍ g.R a) (n m k) (e : n + m = k) (ω x y) :
     F.eval (g.path h k) ω (F.eval (powGlue A n m k e) ω (F.pack (x,y))) =
@@ -103,8 +105,7 @@ private lemma path_glue {A} (h : A ⟶ᵍ g.R a) (n m k) (e : n + m = k) (ω x y
   induction n generalizing k with
   | zero =>
     cases show k = m by omega
-    erw [powGlue_zero, F.eval_seq]
-    simp only [powReg, Frame.eval_swap, Frame.eval_unitor]
+    erw [powGlue_zero, F.eval_seq, F.eval_swap, F.eval_unitor]
     exact (g.one_join ..).symm
   | succ n ih =>
     cases k with

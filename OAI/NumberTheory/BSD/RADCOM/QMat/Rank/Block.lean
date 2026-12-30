@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Dimension
 public import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
-import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-! Rank of block matrices. -/
 
@@ -67,75 +66,36 @@ theorem colSpace_hcat (A : QMat κ ι) (B : QMat κ η) :
 @[simp] theorem colLE_hcat_right (A : QMat κ ι) (B : QMat κ η) :
     B.ColLE (hcat A B) := (hcat_colLE.mp (.refl _)).2
 
-theorem rank_hcat_eq_add :
-    (hcat A B).rank = A.rank + B.rank ↔ Disjoint A.colSpace B.colSpace :=
-  rank_eq_add_iff_of_colSpace_eq_sup (colSpace_hcat A B)
-
-theorem rank_hcat_le (A : QMat κ ι) (B : QMat κ η) :
-    (hcat A B).rank ≤ A.rank + B.rank := by
-  -- Taking adjoints turns horizontal concatenation into vertical concatenation.
-  simpa only [← adj_hcat, rank_adj] using rank_vcat_le A.adj B.adj
-
 end Stack
 
-section BlockDiag
+@[simp] theorem disjoint_colSpace_adj_adj {A : QMat ι κ} {B : QMat η κ} :
+    Disjoint A.adj.colSpace B.adj.colSpace ↔ Disjoint A.rowSpace B.rowSpace := by
+  rw [← disjoint_rowSpace_adj_adj, adj_adj, adj_adj]
 
-variable (A : QMat ι κ) (D : QMat η δ)
-
-@[simp] theorem pinv_block_zero :
-    (block A 0 0 D).pinv = block A.pinv 0 0 D.pinv := by
-  apply IsPinv.pinv_eq
-  constructor
-  · hblock; simp
-  · hblock; simp
-  · hblock; rw [mul_pinv_self, mul_pinv_self]; simp
-  · hblock; rw [pinv_mul_self, pinv_mul_self]; simp
-
-@[simp] theorem rowProj_block_zero :
-    (block A 0 0 D).rowProj = block A.rowProj 0 0 D.rowProj := by
-  unfold rowProj
-  rw [pinv_block_zero]
-  hblock
-
-@[simp] theorem colProj_block_zero :
-    (block A 0 0 D).colProj = block A.colProj 0 0 D.colProj := by
-  unfold colProj
-  rw [pinv_block_zero]
-  hblock
-
-@[simp] theorem rank_block_zero :
-    (block A 0 0 D).rank = A.rank + D.rank := by
-  rw [← Nat.cast_inj (R := ℝ), Nat.cast_add, ← tr_rowProj, rowProj_block_zero, tr_split]
-  simp
-
-variable {A D} {σ : Type}
-
-@[simp] theorem rowLE_block_zero {X : QMat σ (κ ⊕ δ)} :
-    X.RowLE (block A 0 0 D) ↔ X.left.RowLE A ∧ X.right.RowLE D := by
-  simp only [rowLE_iff_mul_rowProj, rowProj_block_zero]
-  hblock
-
-@[simp] theorem colLE_block_zero {X : QMat (ι ⊕ η) σ} :
-    X.ColLE (block A 0 0 D) ↔ X.top.ColLE A ∧ X.bot.ColLE D := by
-  simp only [colLE_iff_colProj_mul, colProj_block_zero]
-  hblock
-
-end BlockDiag
+/-- Two columns from disjoint column spaces can sum to zero only if both vanish. -/
+private theorem mul_eq_zero_of_disjoint_colSpace {A : QMat κ ι} {B : QMat κ η}
+    (h : Disjoint A.colSpace B.colSpace) {x : QCol ι} {y : QCol η}
+    (he : A * x + B * y = 0) : A * x = 0 ∧ B * y = 0 :=
+  Submodule.disjoint_iff_add_eq_zero.mp h
+    (mem_colSpace.mpr ⟨x, rfl⟩) (mem_colSpace.mpr ⟨y, rfl⟩) he
 
 section Disjoint
 
 variable {A : QMat ι κ} {B : QMat η κ}
 
-theorem colProj_vcat (h : Disjoint A.rowSpace B.rowSpace) :
-    (vcat A B).colProj = block A.colProj 0 0 B.colProj := by
-  rw [← colProj_block_zero, colProj_eq_iff]
-  have hle : (vcat A B).ColLE (block A 0 0 B) := by simp
-  exact ⟨hle, hle.symm_of_rank_le (by rw [rank_block_zero, rank_vcat_eq_add.mpr h])⟩
-
 theorem colLE_vcat {X : QMat (ι ⊕ η) δ} (h : Disjoint A.rowSpace B.rowSpace) :
     X.ColLE (vcat A B) ↔ X.top.ColLE A ∧ X.bot.ColLE B := by
-  rw [colLE_iff_colProj_mul, colProj_vcat h, ← colProj_block_zero,
-    ← colLE_iff_colProj_mul, colLE_block_zero]
+  constructor
+  · rintro ⟨Y, rfl⟩
+    rw [top_mul, bot_mul, top_vcat, bot_vcat]
+    exact ⟨mul_colLE .., mul_colLE ..⟩
+  · rintro ⟨ht, hb⟩
+    -- In the kernel of the adjoint stack, the two summands vanish separately.
+    rw [← rowLE_adj_adj, rowLE_iff_kernel]
+    intro v hv
+    rw [mul_split, left_adj, right_adj, top_vcat, bot_vcat] at hv
+    obtain ⟨ha, hc⟩ := mul_eq_zero_of_disjoint_colSpace (disjoint_colSpace_adj_adj.mpr h) hv
+    rw [mul_split, left_adj, right_adj, ht.adj.mul_eq_zero ha, hb.adj.mul_eq_zero hc, add_zero]
 
 theorem disjoint_rowSpace_iff :
     Disjoint A.rowSpace B.rowSpace ↔ ∀ v : QRow κ, v.RowLE A → v.RowLE B → v = 0 := by
@@ -145,11 +105,10 @@ theorem disjoint_rowSpace_iff_split :
     Disjoint A.rowSpace B.rowSpace ↔ ∃ T : QMat κ κ, A * T = A ∧ B * T = 0 := by
   constructor
   · intro h
-    have hl : (vcat A 0).ColLE (vcat A B) := by rw [colLE_vcat h]; simp
+    have hl : (vcat A 0).ColLE (vcat A B) :=
+      (colLE_vcat h).mpr ⟨.refl A, zero_colLE B⟩
     obtain ⟨T, he⟩ := hl
-    refine ⟨T, ?_⟩
-    rw [eq_iff_top_bot, top_mul, bot_mul, top_vcat, top_vcat, bot_vcat, bot_vcat] at he
-    exact ⟨he.1.symm, he.2.symm⟩
+    exact ⟨T, congrArg top he.symm, congrArg bot he.symm⟩
   · rintro ⟨T,ha,hb⟩
     rw [disjoint_rowSpace_iff]
     intro v hv hv'
@@ -159,10 +118,8 @@ theorem disjoint_rowSpace_iff_split :
 
 theorem Cols.disjoint_rowSpace {s t : Finset κ} (ha : A.Cols s) (hb : B.Cols t)
     (h : Disjoint s t) : Disjoint A.rowSpace B.rowSpace := by
-  classical
-  refine disjoint_rowSpace_iff_split.mpr ⟨diagId s, ha.mul_diagId, ?_⟩
-  rw [← hb.mul_diagId, mul_assoc, diagId_mul_diagId, Finset.disjoint_iff_inter_eq_empty.mp h.symm,
-    diagId_empty, mul_zero]
+  exact disjoint_rowSpace_iff_split.mpr
+    ⟨diagId s, ha.mul_diagId, mul_eq_zero_of_disjoint_support hb (rows_diagId s) h.symm⟩
 
 theorem disjoint_rowSpace_row {v : QRow κ} :
     Disjoint v.rowSpace A.rowSpace ↔ v.RowLE A → v = 0 := by
@@ -189,35 +146,13 @@ section Disjoint
 
 variable {A : QMat κ ι} {B : QMat κ η}
 
-theorem rowProj_hcat (h : Disjoint A.colSpace B.colSpace) :
-    (hcat A B).rowProj = block A.rowProj 0 0 B.rowProj := by
-  rw [← colProj_adj, adj_hcat, colProj_vcat (disjoint_rowSpace_adj_adj.mpr h),
-    colProj_adj, colProj_adj]
-
-theorem rowLE_hcat {X : QMat δ (ι ⊕ η)} (h : Disjoint A.colSpace B.colSpace) :
-    X.RowLE (hcat A B) ↔ X.left.RowLE A ∧ X.right.RowLE B := by
-  rw [rowLE_iff_mul_rowProj, rowProj_hcat h, ← rowProj_block_zero,
-    ← rowLE_iff_mul_rowProj, rowLE_block_zero]
-
-theorem disjoint_colSpace_iff :
-    Disjoint A.colSpace B.colSpace ↔ ∀ v : QCol κ, v.ColLE A → v.ColLE B → v = 0 := by
-  simp only [colLE_iff_mem, Submodule.disjoint_def]
-
-theorem disjoint_colSpace_iff_split :
-    Disjoint A.colSpace B.colSpace ↔ ∃ T : QMat κ κ, T * A = A ∧ T * B = 0 := by
-  rw [← disjoint_rowSpace_adj_adj, disjoint_rowSpace_iff_split]
-  -- If right multiplication by T fixes A.adj and kills B.adj, use T.adj on the left.
-  apply adjLinearEquiv.toEquiv.exists_congr
-  intro T
-  change _ ↔ T.adj * A = A ∧ T.adj * B = 0
-  rw [← adj_eq_iff (A := A.adj * T), ← adj_eq_iff (A := B.adj * T),
-    adj_mul, adj_mul, adj_adj, adj_adj, adj_zero]
-
 variable {C : QMat κ ι}
 
 theorem rowLE_add_left (h : Disjoint A.colSpace C.colSpace) : A.RowLE (A + C) := by
-  obtain ⟨T,ha,hc⟩ := disjoint_colSpace_iff_split.mp h
-  exact ⟨T, by rw [mul_add, ha, hc, add_zero]⟩
+  rw [rowLE_iff_kernel]
+  intro v hv
+  rw [add_mul] at hv
+  exact (mul_eq_zero_of_disjoint_colSpace h hv).1
 
 theorem rowSpace_add (h : Disjoint A.colSpace C.colSpace) :
     (A+C).rowSpace = A.rowSpace ⊔ C.rowSpace := by
@@ -232,10 +167,6 @@ theorem disjoint_colSpace_of_rank_add_eq (h : (A+C).rank = A.rank + C.rank) :
   simpa only [← adj_add, rank_adj] using h
 
 end Disjoint
-
-@[simp] theorem disjoint_colSpace_adj_adj {A : QMat ι κ} {B : QMat η κ} :
-    Disjoint A.adj.colSpace B.adj.colSpace ↔ Disjoint A.rowSpace B.rowSpace := by
-  rw [← disjoint_rowSpace_adj_adj, adj_adj, adj_adj]
 
 theorem rank_add_eq {A B : QMat ι κ} :
     (A+B).rank = A.rank + B.rank ↔

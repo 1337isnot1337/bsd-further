@@ -95,8 +95,6 @@ def tile (b : Box g B Y) : Tile g k D J := ⟨p.layout b.1, fun i => r.gate (coo
 
 lemma small (h : r.Small) (b) : (p.tile r b).Small := fun _ => h _
 
-@[simp] lemma coord_box (z) : coord (p.box z) z.2.2 = z := rfl
-
 variable [AddCommGroup Y]
 
 lemma box_coord {f} (h : p.Valid f) (b : Box g B Y) (i : Vec k) (hi : (p.layout b.1).active i) :
@@ -106,17 +104,6 @@ lemma box_coord {f} (h : p.Valid f) (b : Box g B Y) (i : Vec k) (hi : (p.layout 
   subst r; rfl
 
 variable [Fintype B] [Fintype Y]
-
-@[to_additive]
-lemma prod_active {f} (h : p.Valid f) {M : Type} [CommMonoid M]
-    (v : Box g B Y → Vec k → M) :
-    (∏ b, ∏ i, if (p.layout b.1).active i then v b i else 1) =
-      ∏ z, v (p.box z) z.2.2 := by
-  simp only [Fintype.prod_prod_type]
-  refine prod_congr rfl fun b _ => ?_
-  rw [prod_comm]; refine prod_congr rfl fun y _ => ?_
-  rw [prod_comm]; refine prod_congr rfl fun i _ => ?_
-  simp [box, h.partition]
 
 variable [Fintype D]
 

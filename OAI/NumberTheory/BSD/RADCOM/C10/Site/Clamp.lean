@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Leak
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Individual
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.OfSky
-import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Joint
+import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Single
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Fresh
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.StarBasic
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
@@ -56,20 +56,10 @@ theorem rk_trim {X} (hx : P.Legal X) (k : K) (r : K → ℝ)
   obtain ⟨d,w⟩ := hx.exists_ctx s
   let D := d.combine d.incl.anc A.atom
   let j : d.toDesk.Joint d.incl.anc A.atom D := d.joint _ _ (A.clean.sep _)
-  have hp : s.plate D.spr D.tint = s.plate d.P (pinTint d.paint) := by
-    have ht : j.desk.pins.pin.trans D.tint = pinTint d.paint :=
-      Function.Embedding.ext j.desk_colors.tint
-    let : IsEmpty A.atom.spr.J := ⟨Empty.elim⟩
-    rw [s.plate_split _ j.desk.pins j.atomEmb.pins j.split, ht, s.plate_empty A.atom.spr, mul_one]
-    rfl
-  have he' : s.exitInd d.shade D k 0 (r k) =
-      (d.board s).id * s.trayProject A.atom 0 r := by
-    refine (s.exitInd_trayProject _ D k 0 r (fun i h => ⟨rfl,he i h⟩)).trans ?_
-    rw [hp, Desk.board_eq, Ob.id_mul, mul_assoc,
-      s.trayProject_surj _ _ j.atomEmb j.surj j.atom_colors.ink]
-    rfl
+  let : IsEmpty A.atom.spr.J := inferInstanceAs (IsEmpty Empty)
+  have he' := Kernel.trayProject_combine s d.toDesk d.incl.anc A.atom r k he
   apply mul_left_cancel₀ (w.pos_core s).ne'
-  rw [← w.len_eval hx, Term.eval_short (A.term s P) (s.src_trayProject ..), ← he',
+  rw [← w.len_eval hx, Term.eval_short (A.term s P) (s.src_trayProject ..), he',
     term, Term.eval_cast, Term.eval_atom s A.clean j]
   refine (s.len_ker_combine_exitInd w.pos _ A.atom k le_rfl hr hle).trans ?_
   rw [Kernel.seen_eq w, sub_zero, atom_res, Kernel.diag_exit, HMat.add_block, add_zero,
@@ -122,8 +112,8 @@ theorem before_aug {X : HMat I} {z : QCol I} {d}
   rw [before_eq _ hd, before_eq _ hx, pull_map]
   have hp : (P.map (.inl : I ↪ I ⊕ Unit)).mat =
       (QMat.select Sum.inl).adj * P.mat := rfl
-  have hs : (X.aug z d).select (Function.Embedding.inl) = X := by
-    change (X.aug z d).select Sum.inl = _; hblock
+  have hs : (X.aug z d).select (Function.Embedding.inl) = X :=
+    HMat.select_inl (X.aug z d)
   rw [hp, hs, recoil, drop, HMat.aug, HMat.aug, HMat.scalar_sub, ← HMat.pull_col]
   hblock; simp only [qmat_simp, QMat.mul_assoc]
 
@@ -131,8 +121,8 @@ theorem toll_aug (s : Kit) {η : ℝ} {X : HMat I} {z : QCol I} {d}
     (hd : (X.aug z d).PosDef) :
     (P.map .inl).toll s η (X.aug z d) = P.toll s η X := by
   rw [toll, toll, res_map, before_map _ _ hd]
-  have hs : (X.aug z d).select (Function.Embedding.inl) = X := by
-    change (X.aug z d).select Sum.inl = _; hblock
+  have hs : (X.aug z d).select (Function.Embedding.inl) = X :=
+    HMat.select_inl (X.aug z d)
   rw [hs]; rfl
 
 end Pins
@@ -151,7 +141,7 @@ private theorem probe (s : Kit) {X} (hx : P.Legal X) (z : QCol I) {t : ℝ}
   have hb : 0 ≤ s.a * d + t := by positivity
   refine ⟨d,.probe I hb h,hd,Ind.col_probe .., Ind.fresh_probe ..,rfl,le_max_right ..,?_,?_,?_⟩
   · rw [Ind.col_probe, Kit.M_aug]; rfl
-  · change (X.aug z d).select Sum.inl = X; hblock
+  · exact HMat.select_inl (X.aug z d)
   · rw [PinEmb.link, Ind.col_probe]
     change QMat.select Sum.inl * ((X.aug z d).mat * _) = _
     hblock
@@ -172,11 +162,9 @@ theorem Term.F_erode_clamp {Y : s.N.Ob} (U : Term s P Y)
   let V := (s.query (.empty _) v 0).lamp Y
   let R := P.map (.inl : I ↪ I ⊕ Unit)
   have he : V.lift (PinSplit.all R).left = s.session R v 0 Y := by
-    change ((s.query _ v 0).lift _).lamp Y = (s.query R v 0).lamp Y
-    congr 1
-    rw [← Individuals.term_single, ← Individuals.term_single]
+    change (s.session _ v 0 Y).lift _ = _
     apply ext; intro c
-    simp only [eval_lift, eval_cast, Individuals.eval_term]
+    rw [eval_lift, s.eval_session, s.eval_session, s.eval_query, s.eval_query]
     rfl
   have hi := F_erode_bound (V := V) hd hf hm ht hp hl hr hu hr' hu'
     le_rfl (he ▸ (show _ ≤ s.session R v 0 Y from inf_le_left)) hw
@@ -201,12 +189,8 @@ private def newInk : ℕ := A.fresh_exists.choose
 
 private def duo : Individuals (I ⊕ Unit) (K ⊕ Unit) where
   ind := Sum.elim (fun k => (A.ind k).map .inl) (fun _ => v)
-  ink := ⟨Sum.elim A.ink (fun _ => A.newInk), by
-    rintro (i|⟨⟩) (j|⟨⟩) h
-    · exact congrArg _ (A.ink.injective h)
-    · exact (A.fresh_exists.choose_spec ⟨i,h⟩).elim
-    · exact (A.fresh_exists.choose_spec ⟨j,h.symm⟩).elim
-    · rfl⟩
+  ink := stitch A.ink (single v A.newInk).ink
+    (fun i _ h => A.fresh_exists.choose_spec ⟨i, h⟩)
   bg := .block A.bg 0 0
 
 omit [Fintype I] in

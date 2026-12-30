@@ -122,8 +122,6 @@ variable {ι : Type*} (s : Finset ι) (f : ι → SLaw)
   map_sum (⟨⟨fun u => u.moment, moment_zero⟩, moment_add⟩ : SLaw →+ _) _ _
 @[simp] lemma call_sum (t) : (∑ i ∈ s, f i).call t = ∑ i ∈ s, (f i).call t :=
   map_sum (⟨⟨fun u => u.call t, call_zero t⟩, fun _ _ ↦ call_add _ _ _⟩ : SLaw →+ _) _ _
-@[simp] lemma put_sum (t) : (∑ i ∈ s, f i).put t = ∑ i ∈ s, (f i).put t :=
-  map_sum (⟨⟨fun u => u.put t, put_zero t⟩, fun _ _ ↦ put_add _ _ _⟩ : SLaw →+ _) _ _
 end
 
 @[simp] lemma mass_eq_zero : a.mass = 0 ↔ a = 0 := by
@@ -209,13 +207,6 @@ lemma eq_dirac {a : SLaw} (hl : a.Lower t) (hu : a.Upper t) :
   have := a.parity s
   rw [(hl.mono h).put, sub_zero, le_antisymm hu.moment hl.moment] at this
   rw [max_eq_left (sub_nonneg.mpr h), this, mul_sub]
-
-lemma dev_interval {a : SLaw} (hl : a.Lower s) (hu : a.Upper t) {x : ℝ}
-    (hx : x ∈ Icc s t) : a.dev x ≤ a.mass * (t - s) := by
-  rw [mass, ← smul_eq_mul, ← integral_const]
-  apply integral_mono_ae (a.dev_int _) (integrable_const _)
-  filter_upwards [hl, hu] with y hyl hyu
-  exact abs_sub_le_iff.mpr ⟨sub_le_sub hyu hx.1, sub_le_sub hx.2 hyl⟩
 
 @[simp] lemma upper_zero (t) : (0 : SLaw).Upper t := by simp [upper_iff]
 @[simp] lemma lower_zero (t) : (0 : SLaw).Lower t := by simp [lower_iff]
@@ -308,34 +299,14 @@ lemma put_neg_tail : Tendsto (fun t ↦ a.put (-t)) atTop (𝓝 0) := by
 lemma put_tail : Tendsto a.put atBot (𝓝 0) := by
   simpa [Function.comp_def] using a.put_neg_tail.comp tendsto_neg_atBot_atTop
 
-lemma exists_law {C P : ℝ → ℝ} {m M : ℝ} (hm : 0 ≤ m)
-    (hc0 : ∀ t, 0 ≤ C t) (hp0 : ∀ t, 0 ≤ P t)
-    (hc : Antitone C) (hp : Monotone P)
+lemma exists_law {C P : ℝ → ℝ} {m M : ℝ}
     (hpar : ∀ t, C t - P t = M - m * t)
     (hconv : ConvexOn ℝ univ C)
     (hcp : Tendsto C atTop (𝓝 0))
     (hpn : Tendsto P atBot (𝓝 0)) :
     ∃ a : SLaw, a.call = C ∧ a.put = P ∧ a.mass = m ∧ a.moment = M := by
   have h : OAI.NumberTheory.HeckeWeil.AR.PricePair C (fun t ↦ P (-t)) m M := {
-    rate := hm
-    call_nonneg := hc0
-    put_nonneg := fun _ ↦ hp0 _
-    anti_call := hc
-    anti_put := fun _ _ h ↦ hp (neg_le_neg h)
     parity := by simpa
-    cont := by
-      apply LipschitzWith.continuous (K := ⟨m, hm⟩)
-      refine LipschitzWith.of_dist_le_mul ?_
-      intro s t
-      rw [Real.dist_eq, Real.dist_eq]
-      change |C s - C t| ≤ m * |s - t|
-      rcases le_total s t with h|h
-      · rw [abs_of_nonneg (sub_nonneg.mpr (hc h)),
-          abs_of_nonpos (sub_nonpos.mpr h)]
-        linarith [hp h, hpar s, hpar t]
-      · rw [abs_of_nonpos (sub_nonpos.mpr (hc h)),
-          abs_of_nonneg (sub_nonneg.mpr h)]
-        linarith [hp h, hpar s, hpar t]
     convex := hconv
     call_tail := hcp
     put_tail := hpn.comp tendsto_neg_atTop_atBot

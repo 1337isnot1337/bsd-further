@@ -62,28 +62,25 @@ def redPair : ℤ × ℤ :=
 lemma redPair_change (v : VariableChange k) :
     redPair (v • W) = redPair W := by
   classical
-  have hΔ : (v • W).Δ ≠ 0 ↔ W.Δ ≠ 0 := by simp [variableChange_Δ]
-  have hc : (v • W).c₄ ≠ 0 ↔ W.c₄ ≠ 0 := by simp [variableChange_c₄]
   unfold redPair
-  simp only [hΔ, hc, tangentPoly_splits_change]
-  split
-  · rename_i h
-    have : W.IsElliptic := ⟨isUnit_iff_ne_zero.mpr h⟩
-    rw [Nat.card_congr (Equiv.ofBijective _ (RankCircuits.HW.VC.bij_point W v))]
-  · rfl
+  refine if_ctx_congr ?_ ?_ ?_
+  · simp [variableChange_Δ]
+  · intro hΔ
+    have : W.IsElliptic := ⟨isUnit_iff_ne_zero.mpr hΔ⟩
+    rw [Nat.card_eq_of_bijective _ (RankCircuits.HW.VC.bij_point W v)]
+  · intro _
+    simp [variableChange_c₄, tangentPoly_splits_change]
 
 lemma redPair_equiv (i : k ≃+* k') :
     redPair (W.map i.toRingHom) = redPair W := by
   classical
   have hs : (tangentPoly (W.map i.toRingHom)).Splits ↔ (tangentPoly W).Splits := by
     rw [tangentPoly_map]
-    exact ⟨fun h => h.of_splits_map_of_injective i.injective (fun x _ => i.surjective x),
-      fun h => h.map _⟩
-  unfold redPair
-  simp only [hs, map_Δ, map_c₄, ne_eq, map_eq_zero]
-  split
-  · rw [← RankCircuits.HW.VC.point_card_congr i W, Nat.card_congr i.toEquiv]
-  · rfl
+    refine ⟨fun h => ?_, fun h => h.map i.toRingHom⟩
+    simpa only [Polynomial.map_map, i.symm_toRingHom_comp_toRingHom, Polynomial.map_id]
+      using h.map i.symm.toRingHom
+  simp only [redPair, hs, map_Δ, map_c₄, ne_eq, map_eq_zero,
+    ← RankCircuits.HW.VC.point_card_congr i W, Nat.card_congr i.toEquiv]
 
 end
 

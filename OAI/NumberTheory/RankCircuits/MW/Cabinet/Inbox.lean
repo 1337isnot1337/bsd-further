@@ -31,7 +31,7 @@ private theorem base : arch (log s.den) ≤ extra s := by
   exact add_le_add le_rfl ((cost_iff n).mp paid)
 
 theorem extra_nn : 0 ≤ extra s :=
-  le_trans (by simpa using arch_mono (log_nat_nonneg s.den)) (base s)
+  le_trans (by simpa using arch_mono (Real.log_natCast_nonneg s.den)) (base s)
 
 theorem deliver {D : Divisor K} {x : Ω → K} (p : ∀ i, D.Cost (x i)) (n : s.mat x ≠ 0) :
     0 ≤ (D + extra s).deg ∧ ∀ t : ℝ, ∀ a : K,

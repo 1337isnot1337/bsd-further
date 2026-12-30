@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Compound
 public import Mathlib.Data.Nat.Choose.Vandermonde
-import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Four-point determinant
@@ -25,33 +26,26 @@ variable {R : Type} [CommRing R] {N k d : ℕ}
 
 private theorem pascalSum {x : R} (hx : x ^ N = 0) (k : ℕ) :
     (1 - x) ^ (k + 1) * (∑ n ∈ range N, ((k + n).choose k : R) * x ^ n) = 1 := by
-  let f (k n : ℕ) := ((k + n).choose k : R) * x ^ n
-  have step (k) : (1 - x) * ∑ n ∈ range N, f k n =
-      1 + ∑ n ∈ range N, (f k (n + 1) - x * f k n) := by
-    have e : ∑ n ∈ range N, f k n = (∑ n ∈ range N, f k (n + 1)) + 1 := by
-      simpa [f, hx] using (sum_range_succ (f k) N).symm.trans (sum_range_succ' (f k) N)
-    rw [sub_mul, one_mul, sum_sub_distrib, ← mul_sum, ← add_sub_assoc, add_comm, ← e]
-  change _ * ∑ n ∈ range N, f k n = _
   induction k with
-  | zero =>
-    rw [pow_one, step]
-    simp [f, pow_succ, mul_comm]
+  | zero => simpa [hx] using mul_neg_geom_sum x N
   | succ k ih =>
-    have recu (n) : f (k + 1) (n + 1) - x * f (k + 1) n = f k (n + 1) := by
-      simp only [f, show k + 1 + (n + 1) = ((k + (n + 1)) + 1) by omega, Nat.choose_succ_succ,
-        Nat.cast_add, pow_succ, show k + 1 + n = k + (n + 1) by omega]
-      ring
-    rw [pow_succ, mul_assoc, step]
-    simp_rw [recu]
-    have e := (sum_range_succ (f k) N).symm.trans (sum_range_succ' (f k) N)
-    simp only [show f k N = 0 by simp [f, hx], show f k 0 = 1 by simp [f], add_zero] at e
-    rwa [add_comm (1 : R), ← e]
+    -- Multiplication by 1 - x takes one finite difference of the coefficients.
+    -- The two boundary terms vanish by Pascal's triangle and nilpotence.
+    refine Eq.trans ?_ ih
+    rw [pow_succ, mul_assoc]
+    congr 1
+    rw [← sub_eq_zero, mul_sum, ← sum_sub_distrib]
+    have h := sum_range_sub' (fun n => ((k + n).choose (k + 1) : R) * x ^ n) N
+    simp only [Nat.add_zero, Nat.choose_succ_self, Nat.cast_zero, zero_mul, hx, mul_zero, sub_zero] at h
+    refine Eq.trans (sum_congr rfl fun n _ => ?_) h
+    rw [Nat.succ_add, ← Nat.add_assoc, Nat.choose_succ_succ, Nat.cast_add, pow_succ]
+    ring
 
 def C (i j : ℕ) : ℤ := (-1) ^ i * ((i + j).choose i : ℤ)
 def P (n i : ℕ) : ℤ := n.choose i
 
-/-- The cross-apex coupling after clearing the moving pole. Pascal recursion
-turns the finite sum into the inverse of the required power of 1-u⁴. -/
+/-- Clear the moving pole in the cross-apex coupling. Shifting the sum by `j`
+leaves a finite binomial sum to which the Pascal recurrence applies. -/
 private theorem pole {u : R} (hu : u ^ N = 0) (i j l : ℕ) :
     (1 - u ^ 4) ^ (i + j + 1) * (∑ n : Fin N, (C i n : R) * (u ^ (4 * n.val + l) * (P n j : R))) =
       (C i j : R) * u ^ (4 * j + l) := by
@@ -66,10 +60,8 @@ private theorem pole {u : R} (hu : u ^ N = 0) (i j l : ℕ) :
     rw [show i + j + n - i = j + n by omega, show i + j - i = j by omega] at h'
     simp only [f, C, P, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one, Int.cast_natCast,
       ← add_assoc, pow_add, pow_mul]
-    have h'' : ((i + j + n).choose i : R) * ((j + n).choose j : R) =
-        ((i + j + n).choose (i + j) : R) * ((i + j).choose i : R) := by
-          rw [← Nat.cast_mul, ← Nat.cast_mul, h']
-    linear_combination (-1 : R) ^ i * u ^ (4 * j) * u ^ l * (u ^ 4) ^ n * h''
+    rw [mul_mul_mul_comm, ← Nat.cast_mul, ← h', Nat.cast_mul]
+    ring
   have hs := sum_range_add f N j
   rw [post, add_zero, add_comm, sum_range_add, pre, zero_add] at hs
   change _ * (∑ n : Fin N, f n.val) = _
@@ -143,13 +135,11 @@ def exp (l : ℕ) (a b : Fin k → ℕ) : Slots k d → ℕ :=
 private theorem contract {u : R} (hu : u ^ N = 0) (j l : ℕ) (f : ℕ → R) :
     (∑ n : Fin N, f n.val * (u ^ (4 * n.val + l) * (δ j n.val : R))) =
       f j * u ^ (4 * j + l) := by
-  by_cases h : j < N
-  · rw [sum_eq_single (⟨j, h⟩ : Fin N)]
-    · simp [δ]
-    · exact fun n _ hn => by simp [δ, Ne.symm ((Fin.ne_iff_vne _ _).mp hn)]
-    · simp
+  rw [Fin.sum_univ_eq_sum_range (fun n ↦ f n * (u ^ (4 * n + l) * (δ j n : R)))]
+  simp only [δ, apply_ite, Int.cast_one, Int.cast_zero, mul_one, mul_zero, sum_ite_eq, mem_range]
+  split_ifs with hj
+  · rfl
   · rw [pow_eq_zero_of_le (show N ≤ 4 * j + l by omega) hu, mul_zero]
-    exact sum_eq_zero fun n _ => by simp [δ, show j ≠ n.val by omega]
 
 private theorem joined {u : R} (hu : u ^ N = 0)
     (a b : Pair k) (x y : Pair d) :

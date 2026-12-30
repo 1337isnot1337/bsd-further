@@ -123,13 +123,6 @@ theorem dot_surjective : Function.Surjective (dot (v := v)) :=
   (LinearMap.injective_iff_surjective_of_finrank_eq_finrank Subspace.dual_finrank_eq.symm).mp
     dot_injective
 
-def dotEquiv : Form v ≃ₗ[ℝ] (Form v →ₗ[ℝ] ℝ) :=
-  LinearEquiv.ofBijective dot ⟨dot_injective, dot_surjective⟩
-
-@[simp]
-theorem dot_dotEquiv_symm (f : Form v →ₗ[ℝ] ℝ) : (dotEquiv.symm f).dot = f :=
-  dotEquiv.apply_symm_apply f
-
 theorem norm_le_iff {A : Form v} {r : ℝ} (hr : 0 ≤ r) : ‖A‖ ≤ r ↔ ∀ i, ‖A i‖ ≤ r :=
   pi_norm_le_iff_of_nonneg hr
 

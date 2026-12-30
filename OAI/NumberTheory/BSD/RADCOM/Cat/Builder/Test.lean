@@ -42,6 +42,23 @@ theorem Test.ker (h : Test f U a b) : U ⊓ a.ker ≤ b.ker := by
   rw [mem_ker, ← h.mid, ← h.eq x hx.1, (mem_ker.mp hx.2).2, map_zero]
   exact ⟨h.full hx.1, rfl⟩
 
+/-- On every subcut of U, the composite f ⊚ a and b have the same image. -/
+theorem Test.map_eq (h : Test f U a b) (hv : V ≤ U) : f.map (a.map V) = b.map V := by
+  rw [← map_comp]
+  apply Cut.sg_injective
+  apply SetLike.coe_injective
+  change (f ⊚ a) '' (V.sg : Set C.El) = b '' (V.sg : Set C.El)
+  exact Set.image_congr fun x hx => h.eq x (hv hx)
+
+/-- On every subcut of U, restricting b to values in W restricts a to the preimage of W under f. -/
+theorem Test.map_inf_comap (h : Test f U a b) (hv : V ≤ U) (W) :
+    a.map (V ⊓ b.comap W) = a.map V ⊓ f.comap W := by
+  rw [← Arr.map_inf_comap, ← comap_comp h.src]
+  congr 1
+  ext x
+  rw [Cut.mem_inf, Cut.mem_inf, mem_comap, mem_comap, src_comp, h.mid]
+  exact and_congr_right fun hx => by rw [comp_apply, h.eq x (hv hx)]
+
 namespace Cover
 variable (h : Cover f U a b)
 include h
@@ -58,24 +75,10 @@ theorem unique (t : Test g U a b) : f = g :=
   h.ext ⟨h.src.symm.trans t.src, h.tgt.symm.trans t.tgt⟩ t.eq
 
 theorem map (hv : V ≤ f.src.full) : f.map V = b.map (U ⊓ a.comap V) := by
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨x, hx, rfl⟩ := h.lift (hv hy)
-    exact ⟨x, ⟨hx, h.full hx, hy⟩, (h.eq x hx).symm⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    exact ⟨a x, hx.2.2, h.eq x hx.1⟩
+  rw [← h.map_eq inf_le_left, Arr.map_inf_comap, h.surj, inf_eq_right.mpr hv]
 
 theorem comap (V) : f.comap V = a.map (U ⊓ b.comap V) := by
-  apply le_antisymm
-  · intro y hy
-    obtain ⟨x, hx, rfl⟩ := h.lift hy.1
-    refine ⟨x, ⟨hx, ?_⟩, rfl⟩
-    change x ∈ b.comap V
-    rw [mem_comap, ← h.mid, ← h.eq x hx]
-    exact ⟨h.full hx, hy.2⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [mem_comap, ← h.src, h.eq x hx.1]
-    exact ⟨a.apply_mem x, hx.2.2⟩
+  rw [h.map_inf_comap le_rfl, h.surj, inf_eq_right.mpr (f.comap_le_full V)]
 
 omit h
 theorem graph (f : C.Arr) : Cover f f.graph (f.src.fst f.tgt) (f.src.snd f.tgt) where

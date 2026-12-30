@@ -2,7 +2,8 @@
 module
 public import Mathlib.Analysis.Normed.Ring.Ultra
 public import OAI.NumberTheory.RankCircuits.LT.Base.Ground
-import OAI.Algebra.Order.MultiplicationBounds
+import Mathlib.Algebra.BigOperators.Option
+import Mathlib.Data.Rat.BigOperators
 
 @[expose] public section
 noncomputable section
@@ -41,26 +42,10 @@ lemma ej_rat' (x : ℚ) : ej x = 1 ↔ ∀ p : Nat.Primes, ‖(x : ℚ_[p])‖ �
   symm
   apply (x.den_eq_one_iff).mp
   by_contra hne
-  obtain ⟨p',hd⟩ : ∃ p' : Nat.Primes, p'.val ∣ x.den := by
-    obtain ⟨p,hp,hd⟩ := Nat.exists_prime_and_dvd hne
-    exact ⟨⟨p,hp⟩, hd⟩
-  have := h p'
-  obtain ⟨a,b,e⟩ := x.isCoprime_num_den
-  have eq : ((a : ℚ_[p']) * x + b) * x.den = 1 := by
-    have : ((a : ℚ) * x + b) * x.den = 1 := by
-      rw [add_mul, mul_assoc, Rat.mul_den_eq_num]
-      exact_mod_cast e
-    simpa using congrArg (Rat.cast (K:=ℚ_[p'])) this
-  have le : ‖(a : ℚ_[p']) * x + b‖ ≤ 1 :=
-    plus (by
-      rw [norm_mul]
-      exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (norm_intCast_le_one _ _) (norm_nonneg _) this)
-      (norm_intCast_le_one _ _)
-  replace eq := congrArg norm eq
-  rw [norm_mul, norm_one] at eq
-  have lt : ‖(x.den : ℚ_[p'])‖ < 1 :=
-    Padic.norm_natCast_lt_one_iff.mpr hd
-  exact (eq.ge.trans (mul_le_of_le_one_left (norm_nonneg _) le)).not_gt lt
+  obtain ⟨q,hq,hd⟩ := Nat.exists_prime_and_dvd hne
+  let : Fact q.Prime := ⟨hq⟩
+  have hu : IsUnit (x.den : ℤ_[q]) := PadicInt.isUnit_den x (h ⟨q,hq⟩)
+  exact (PadicInt.isUnit_iff.mp hu).ge.not_gt (PadicInt.norm_natCast_lt_one_iff.mpr hd)
 
 def Slice (x : ℚ_[p]) (r : ℚ) : Prop := ‖x - r‖ ≤ 1 ∧ ∀ q : Nat.Primes, q ≠ p → ‖(r : ℚ_[q])‖ ≤ 1
 
@@ -125,6 +110,11 @@ lemma low_add (x y : ℚ_[p]) : low (x+y) = low x * low y := by
       exact plus (h.2 q e) (j.2 q e)
   rw [this.value,h.value,j.value,Rat.cast_add,ej.map_add_eq_mul,mul_inv]
 
+lemma map_sum_eq_prod {A ι : Type} [AddCommMonoid A] (χ : AddChar A ℂ)
+    (s : Finset ι) (f : ι → A) :
+    χ (∑ i ∈ s, f i) = ∏ i ∈ s, χ (f i) :=
+  map_prod χ.toMonoidHom (fun i => Multiplicative.ofAdd (f i)) s
+
 end Flute
 
 namespace Ground
@@ -184,34 +174,24 @@ lemma ψ_nontrivial (r : Row) : ∃ x, ψ r x ≠ 1 := by
 lemma prod_ψ (s : Finset Row) (h : none ∈ s) (x : ℚ)
     (hx : ∀ p : Nat.Primes, some p ∉ s → ‖(x : ℚ_[p])‖ ≤ 1) :
     ∏ r ∈ s, ψ r x = 1 := by
-  obtain ⟨s,h0,eq⟩ : ∃ t : Finset Row, none ∉ t ∧ s = insert none t :=
-    ⟨_, Finset.notMem_erase _ _, (Finset.insert_erase h).symm⟩
-  subst_vars
-  rw [Finset.prod_insert h0]
-  change ej x * _ = 1
-  simp only [Finset.mem_insert, Option.some_ne_none, false_or] at hx
-  clear h
-  induction s using Finset.induction_on generalizing x with
-  | empty =>
-    rw [Finset.prod_empty, mul_one, ej_rat']
-    simpa using hx
-  | @insert r s hr ih =>
-    obtain ⟨h0r,h0s⟩ := not_or.mp (mt Finset.mem_insert.mpr h0)
-    obtain ⟨p,rfl⟩ := Option.ne_none_iff_exists'.mp (Ne.symm h0r)
-    obtain ⟨y,hy⟩ := exists_slice (p:=p) x
-    rw [Finset.prod_insert hr, ← mul_assoc]
-    change ej x * low (p:=p) x * _ = 1
-    rw [hy.value, ← div_eq_mul_inv, ← ej.map_sub_eq_div, ← Rat.cast_sub]
-    refine Eq.trans ?_ (ih (x-y) h0s ?_)
-    · congr 1
-      refine Finset.prod_congr rfl ?_
-      rintro (_|q) hq
-      · exact (h0s hq).elim
-      have h1 : ψ (some q) y = 1 :=
-        ψ_some_one.mpr (hy.2 q (by rintro rfl; exact hr hq))
-      rw [Rat.cast_sub, AddChar.map_sub_eq_div, h1, div_one]
-    · intro q hq
-      rw [Rat.cast_sub]
-      by_cases e : q=p
-      · exact e ▸ hy.1
-      exact minus (hx q (by simpa [e])) (hy.2 q e)
+  let t := s.eraseNone
+  choose r hr using fun p : Nat.Primes => exists_slice (p := p) x
+  -- At q only the q-slice can have a denominator divisible by q.
+  have integral (q : Nat.Primes) : ‖((x - ∑ p ∈ t, r p : ℚ) : ℚ_[q])‖ ≤ 1 := by
+    have away (u : Finset Nat.Primes) (hu : q ∉ u) : ‖((∑ p ∈ u, r p : ℚ) : ℚ_[q])‖ ≤ 1 := by
+      rw [Rat.cast_sum]
+      exact norm_sum_le_of_forall_le_of_nonneg zero_le_one fun p hp =>
+        (hr p).2 q (ne_of_mem_of_not_mem hp hu).symm
+    rw [Rat.cast_sub]
+    by_cases hq : q ∈ t
+    · rw [← Finset.add_sum_erase t r hq, Rat.cast_add, ← sub_sub]
+      exact minus (hr q).1 (away _ (Finset.notMem_erase _ _))
+    exact minus (hx q (mt Finset.mem_eraseNone.mpr hq)) (away t hq)
+  have hs : Finset.insertNone t = s :=
+    (Finset.insertNone_eraseNone s).trans (Finset.insert_eq_of_mem h)
+  rw [← hs, Finset.prod_insertNone]
+  change ej x * ∏ p ∈ t, low (p := p) x = 1
+  simp_rw [fun p => (hr p).value]
+  rw [Finset.prod_inv_distrib, ← map_sum_eq_prod, ← Rat.cast_sum,
+    ← div_eq_mul_inv, ← ej.map_sub_eq_div, ← Rat.cast_sub, ej_rat']
+  exact integral

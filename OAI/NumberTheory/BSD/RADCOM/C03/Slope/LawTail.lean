@@ -1,13 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
-import Mathlib.MeasureTheory.Integral.Layercake
+import Mathlib.MeasureTheory.Integral.Indicator
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Open and closed upper tails, stochastic comparison
 
-The difference of two calls is the integral of the tail masses between their strikes.
-So tail order (`TailLE`) bounds calls and total mass. For laws of equal mass, it also
+The right derivative of a call is minus the open upper tail mass.
+Thus tail order (`TailLE`) bounds call spreads and calls. For laws of equal mass, it also
 bounds moments and reverses the put order.
 -/
 
@@ -19,8 +20,6 @@ open scoped ENNReal NNReal Topology
 
 variable (a b : SLaw) {s t : ℝ}
 
-lemma Ici_antitone : Antitone (fun t ↦ a.μ.real (Ici t)) :=
-  fun _ _ h ↦ measureReal_mono (Ici_subset_Ici.mpr h)
 lemma Ioi_le_Ici (t) : a.μ.real (Ioi t) ≤ a.μ.real (Ici t) :=
   measureReal_mono Ioi_subset_Ici_self
 lemma Ici_le_Ioi (h : s < t) : a.μ.real (Ici t) ≤ a.μ.real (Ioi s) :=
@@ -40,24 +39,14 @@ lemma Ioi_reflect (t) : a.reflect.μ.real (Ioi t) = a.mass - a.μ.real (Ici (-t)
 
 lemma Ici_left (t) :
     Tendsto (fun s ↦ a.μ.real (Ici s)) (𝓝[<] t) (𝓝 (a.μ.real (Ici t))) := by
-  have hI : (⋂ s : Iio t, Ici (s : ℝ)) = Ici t := by
-    ext x
-    simp only [mem_iInter, mem_Ici, Subtype.forall, mem_Iio]
-    refine ⟨fun hx ↦ le_of_not_gt fun hxt ↦ ?_, fun hx s hs ↦ hs.le.trans hx⟩
-    obtain ⟨s, hxs, hst⟩ := exists_between hxt
-    exact hxs.not_ge (hx s hst)
-  have h := (ENNReal.tendsto_toReal (measure_ne_top a.μ _)).comp
-    (tendsto_measure_iInter_atTop (μ := a.μ) (s := fun s : Iio t ↦ Ici (s : ℝ))
-      (fun _ ↦ measurableSet_Ici.nullMeasurableSet)
-      (fun _ _ h ↦ Ici_subset_Ici.mpr h)
-      ⟨⟨t - 1, sub_one_lt t⟩, measure_ne_top _ _⟩)
-  rw [hI] at h
-  refine tendsto_order.mpr ⟨fun c hc ↦ ?_, fun c hc ↦ ?_⟩
+  refine (ENNReal.tendsto_toReal (measure_ne_top a.μ _)).comp
+    (tendsto_measure_of_tendsto_indicator_of_isFiniteMeasure _ a.μ
+      (As := Ici) (fun _ ↦ measurableSet_Ici) fun x ↦ ?_)
+  rcases lt_or_ge x t with hx | hx
+  · filter_upwards [Ioo_mem_nhdsLT hx] with s hs
+    exact iff_of_false hs.1.not_ge hx.not_ge
   · filter_upwards [self_mem_nhdsWithin] with s hs
-    exact hc.trans_le (a.Ici_antitone (le_of_lt hs))
-  · obtain ⟨⟨u, hu⟩, huc⟩ := (h.eventually (gt_mem_nhds hc)).exists
-    filter_upwards [Ioo_mem_nhdsLT hu] with s hs
-    exact (a.Ici_antitone hs.1.le).trans_lt huc
+    exact iff_of_true ((mem_Iio.mp hs).le.trans hx) hx
 
 lemma Ioi_left (t) :
     Tendsto (fun s ↦ a.μ.real (Ioi s)) (𝓝[<] t) (𝓝 (a.μ.real (Ici t))) :=
@@ -67,12 +56,14 @@ lemma Ioi_left (t) :
 
 lemma Ioi_right (t) :
     Tendsto (fun s ↦ a.μ.real (Ioi s)) (𝓝[>] t) (𝓝 (a.μ.real (Ioi t))) := by
-  have hneg : Tendsto Neg.neg (𝓝[>] t) (𝓝[<] (-t)) :=
-    tendsto_nhdsWithin_iff.mpr
-      ⟨continuous_neg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds,
-        by filter_upwards [self_mem_nhdsWithin] with s hs; exact neg_lt_neg (mem_Ioi.mp hs)⟩
-  have h := (tendsto_const_nhds (x := a.mass)).sub ((a.reflect.Ici_left (-t)).comp hneg)
-  simpa only [Function.comp_def, Ici_reflect, neg_neg, sub_sub_cancel] using h
+  refine (ENNReal.tendsto_toReal (measure_ne_top a.μ _)).comp
+    (tendsto_measure_of_tendsto_indicator_of_isFiniteMeasure _ a.μ
+      (As := Ioi) (fun _ ↦ measurableSet_Ioi) fun x ↦ ?_)
+  rcases le_or_gt x t with hx | hx
+  · filter_upwards [self_mem_nhdsWithin] with s hs
+    exact iff_of_false (hx.trans (mem_Ioi.mp hs).le).not_gt hx.not_gt
+  · filter_upwards [Ioo_mem_nhdsGT hx] with s hs
+    exact iff_of_true hs.2 hx
 
 lemma Ici_right (t) :
     Tendsto (fun s ↦ a.μ.real (Ici s)) (𝓝[>] t) (𝓝 (a.μ.real (Ioi t))) :=
@@ -87,14 +78,12 @@ lemma call_secant_right (t) :
     (by filter_upwards [self_mem_nhdsWithin] with s hs; exact (a.call_secant hs).2)
 
 lemma Ici_atTop : Tendsto (fun s ↦ a.μ.real (Ici s)) atTop (𝓝 0) := by
-  have hI : (⋂ s : ℝ, Ici s) = ∅ :=
-    eq_empty_of_forall_notMem fun x hx ↦
-      (lt_add_one x).not_ge (mem_iInter.mp hx (x + 1))
-  have h := (ENNReal.tendsto_toReal (measure_ne_top a.μ _)).comp
-    (tendsto_measure_iInter_atTop (μ := a.μ) (s := Ici)
-      (fun _ ↦ measurableSet_Ici.nullMeasurableSet)
-      (fun _ _ h ↦ Ici_subset_Ici.mpr h) ⟨0, measure_ne_top _ _⟩)
-  simpa only [hI, measure_empty, ENNReal.toReal_zero, Function.comp_def, Measure.real] using h
+  rw [← ENNReal.toReal_zero, ← measure_empty (μ := a.μ)]
+  refine (ENNReal.tendsto_toReal (measure_ne_top a.μ _)).comp
+    (tendsto_measure_of_tendsto_indicator_of_isFiniteMeasure _ a.μ
+      (As := Ici) (fun _ ↦ measurableSet_Ici) fun x ↦ ?_)
+  filter_upwards [eventually_gt_atTop x] with s hs
+  exact iff_of_false hs.not_ge (notMem_empty x)
 
 lemma Ioi_atBot : Tendsto (fun s ↦ a.μ.real (Ioi s)) atBot (𝓝 a.mass) := by
   have h := (tendsto_const_nhds (x := a.mass)).sub (a.reflect.Ici_atTop.comp tendsto_neg_atBot_atTop)
@@ -119,40 +108,21 @@ lemma tailLE_of_lt
   obtain ⟨u, hu, hu'⟩ := exists_between (show s < t from hs)
   exact (a.Ici_le_Ioi hu').trans (h s u hu)
 
-/-- The price of a call spread is the integral of the tail masses between its strikes. -/
-lemma ofReal_call_sub (a : SLaw) (hst : s ≤ t) :
-    ENNReal.ofReal (a.call s - a.call t) =
-      ∫⁻ r in Ioi 0, if s + r < t then a.μ (Ioi (s + r)) else 0 := by
-  have hn (x : ℝ) : 0 ≤ max (x - s) 0 - max (x - t) 0 :=
-    sub_nonneg.mpr (max_le_max (sub_le_sub_left hst x) le_rfl)
-  have hi : Integrable (fun x ↦ max (x - s) 0 - max (x - t) 0) a.μ :=
-    (a.call_int s).sub (a.call_int t)
-  rw [call, call, ← integral_sub (a.call_int _) (a.call_int _),
-    ofReal_integral_eq_lintegral_ofReal hi (.of_forall hn),
-    lintegral_eq_lintegral_meas_lt _ (.of_forall hn) (by fun_prop)]
-  refine setLIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
-  have hr' : 0 < r := hr
-  -- For `0 < r < t - s`, the spread payoff exceeds `r` exactly when `x > s + r`.
-  -- For `r ≥ t - s`, it never exceeds `r`.
-  split_ifs with h
-  · congr 1
-    ext x
-    simp only [mem_ofPred_eq, mem_Ioi]
-    grind
-  · convert measure_empty (μ := a.μ)
-    ext x
-    simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
-    grind
-
+/-- Open tail order makes the difference of the two calls nonincreasing. -/
 lemma TailLE.call_sub (h : a.TailLE b) (hst : s ≤ t) :
     a.call s - a.call t ≤ b.call s - b.call t := by
-  rw [← ENNReal.ofReal_le_ofReal_iff (sub_nonneg.mpr (b.call_antitone hst)),
-    a.ofReal_call_sub hst, b.ofReal_call_sub hst]
-  refine lintegral_mono fun r ↦ ?_
-  dsimp only
-  split_ifs
-  · exact (ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)).mp (h.Ioi _)
-  · exact le_rfl
+  suffices b.call t - a.call t ≤ b.call s - a.call s by linarith
+  refine image_le_of_liminf_slope_right_le_deriv_boundary
+    (f := fun x ↦ b.call x - a.call x) (B := fun _ ↦ b.call s - a.call s) (B' := fun _ ↦ 0)
+    (b.call_continuous.sub a.call_continuous).continuousOn le_rfl continuousOn_const
+    (fun x _ ↦ (hasDerivAt_const x _).hasDerivWithinAt) ?_ (right_mem_Icc.mpr hst)
+  intro x _ r hr
+  have lim := (a.call_secant_right x).sub (b.call_secant_right x)
+  apply Eventually.frequently
+  filter_upwards [lim.eventually (gt_mem_nhds ((sub_nonpos.mpr (h.Ioi x)).trans_lt hr))] with z hz
+  rw [slope_def_field, show b.call z - a.call z - (b.call x - a.call x) =
+    a.call x - a.call z - (b.call x - b.call z) by ring, sub_div]
+  exact hz
 
 /-- Let the upper strike of a call spread go to infinity. -/
 lemma TailLE.callLE (h : a.TailLE b) : a.CallLE b := fun s ↦ by
@@ -162,8 +132,6 @@ lemma TailLE.callLE (h : a.TailLE b) : a.CallLE b := fun s ↦ by
   refine le_of_tendsto_of_tendsto ha hb ?_
   filter_upwards [eventually_ge_atTop s] with t hst
   exact h.call_sub hst
-
-lemma TailLE.mass (h : a.TailLE b) : a.mass ≤ b.mass := h.callLE.mass
 
 lemma TailLE.reflect (h : a.TailLE b) (hm : a.mass = b.mass) :
     b.reflect.TailLE a.reflect := by
@@ -182,25 +150,5 @@ lemma TailLE.eq (h : a.TailLE b) (hm : a.mass = b.mass)
 lemma TailLE.rfl : a.TailLE a := fun _ ↦ le_rfl
 lemma TailLE.antisymm (h : a.TailLE b) (k : b.TailLE a) : a = b :=
   h.callLE.antisymm k.callLE
-
-lemma tailLE_iff_call_sub : a.TailLE b ↔
-    ∀ s t, s ≤ t → a.call s - a.call t ≤ b.call s - b.call t := by
-  refine ⟨fun h _ _ ↦ h.call_sub, fun h t ↦ ?_⟩
-  apply le_of_tendsto_of_tendsto (a.call_secant_left t) (b.call_secant_left t)
-  filter_upwards [self_mem_nhdsWithin] with s hs
-  exact div_le_div_of_nonneg_right (h _ _ (le_of_lt hs)) (sub_nonneg.mpr (le_of_lt hs))
-
-lemma TailLE.mul_left (h : a.TailLE b) (c : SLaw) : (c * a).TailLE (c * b) := by
-  rw [tailLE_iff_call_sub]
-  intro s t hst
-  rw [call_mul, call_mul, call_mul, call_mul,
-    ← integral_sub (c.call_mul_int ..) (c.call_mul_int ..),
-    ← integral_sub (c.call_mul_int ..) (c.call_mul_int ..)]
-  exact integral_mono ((c.call_mul_int ..).sub (c.call_mul_int ..))
-    ((c.call_mul_int ..).sub (c.call_mul_int ..))
-    (fun _ ↦ h.call_sub (sub_le_sub_right hst _))
-
-lemma TailLE.mul_right (h : a.TailLE b) (c : SLaw) : (a * c).TailLE (b * c) := by
-  rw [mul_comm a, mul_comm b]; exact h.mul_left c
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw

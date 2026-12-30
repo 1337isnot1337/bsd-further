@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.DES.Merge
@@ -62,7 +63,7 @@ lemma Offered.drop {j} (h : Offered ι b m x c (insert j t) s w)
   cube _ hi := h.cube _ (by rw [Finset.insert_comm]; exact Finset.mem_insert_of_mem hi)
   tag _ hi := h.tag _ (by rw [Finset.insert_comm]; exact Finset.mem_insert_of_mem hi)
 
-variable [IsGalois ℚ K] [Laws P] [Rebates P] [Spectrum.WAPI]
+variable [IsGalois ℚ K] [Laws P] [Rebates P]
 
 def tray (s w : ℝ) (x : ℝ → Batch P K) (t : Finset ℝ) :=
   point s (x 0) + ∑ i ∈ t, (point s (x i) + s * paid K w i)

@@ -78,7 +78,7 @@ open Filter
 
 /-- Any distinct classes unseen locally to high order, with Galois-bounded and
 archimedean realizations. Conclusion polynomial *cardinality*. -/
-lemma amplified [Canvas] {N : ℕ} [NeZero N] {p : Primes}
+lemma amplified {N : ℕ} [NeZero N] {p : Primes}
     (hn : 10 ≤ N) (hp : p.val ≤ N)
     {L : Subfield ℂ} [NumberField L] (hl : HasRoots L N)
     (d : ∃ D, Lamp L N D)
@@ -118,7 +118,7 @@ lemma amplified [Canvas] {N : ℕ} [NeZero N] {p : Primes}
       (fun i => ink_rescale hue (ink_mono hle (hG i).ink_mem)) r))
     (fun r => mem_ink.mp (band_ink (integralClosure ℤ ℂ).toSubring u
       (ink_rescale hi (mem_ink.mpr hD.integral))
-      (fun i => mem_ink.mpr ((hG i).integral_scaled (by omega) hl np (hz i) hu)) r))
+      (fun i => mem_ink.mpr ((hG i).integral_scaled hl np (hz i) hu)) r))
     (fun r s σ => by
       rw [Nat.cast_mul,Nat.cast_pow]
       exact band_glow nr kc σ (hD.glow σ) (fun i => gl i σ) r s)

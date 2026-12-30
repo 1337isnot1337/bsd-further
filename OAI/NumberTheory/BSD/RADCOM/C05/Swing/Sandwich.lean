@@ -41,11 +41,7 @@ include g
 lemma score_near (Q : H.Prize) (D : Form v) (t : ℝ) (hx : H.Regular x) {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ y in 𝓝 x, ∀ m, H.Limits y m → ∀ E ∈ Set.Icc 0 D,
       Q.score E t (y,m) ≤ Q.score E t (x,H.degree x) + ε := by
-  obtain ⟨r, hr, hr'⟩ : ∃ r > (0:ℝ), r * D.dot 1 < ε/2 := by
-    have hp : ∀ᶠ r : ℝ in 𝓝[>] 0, 0 < r := self_mem_nhdsWithin
-    have ht := ((show Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) from
-      tendsto_id'.mpr nhdsWithin_le_nhds).mul_const (D.dot 1))
-    exact (hp.and (ht.eventually (gt_mem_nhds (by simpa using half_pos he)))).exists
+  obtain ⟨r, hr, hr'⟩ := exists_pos_mul_lt (half_pos he) (D.dot 1)
   have hc : Continuous (fun y => Q.pay y - t * len y) := by fun_prop
   filter_upwards [g.near hx hr, (hc.tendsto x).eventually
     (gt_mem_nhds (lt_add_of_pos_right _ (half_pos he)))] with y hm hc

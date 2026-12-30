@@ -15,7 +15,7 @@ open scoped CompactlySupported
 
 section Linear
 
-variable {V : Type} [AddCommGroup V] [Module ℝ V]
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- A ray of translations preserving the graph. -/
 def Extends (S : Set (V × ℝ)) (x : V × ℝ) : Prop := ∀ y ∈ S, ∀ r : ℝ, 0 < r → y + r • x ∈ S
@@ -76,31 +76,25 @@ lemma linearize (h0 : 0 ∈ S) (hx : x ∈ S)
     rw [e] at h'
     refine nonneg_of_mul_nonneg_right (show 0 ≤ (r • y).2 by
       rw [e]; exact sub_nonneg.mpr (hm _ ha _ hb (sub_nonneg.mp h'))) hr
-  let f := (rel S x).toLinearPMap
-  have hf : f.graph = rel S x := by
-    apply Submodule.toLinearPMap_graph_eq
-    intro y hy he
-    exact le_antisymm (neg_nonneg.mp (pos _ ((rel S x).neg_mem hy)
-      (by simp [he]))) (pos _ hy he.ge)
   have mem y (he : Extends S y) : y ∈ rel S x :=
     Submodule.subset_span (Set.mem_insert_of_mem _ he)
-  obtain ⟨g,hg,hpos⟩ := riesz_extension (PointedCone.positive ℝ V) f
-    (fun y hy => pos (y,f y) (by rw [← hf]; exact f.mem_graph y) hy)
-    (fun v => by
-      obtain ⟨y,he,hle⟩ := hd (-v)
-      have := mem _ he
-      rw [← hf,f.mem_graph_iff] at this
-      obtain ⟨a,ha,-⟩ := this
-      exact ⟨a,neg_le_iff_add_nonneg.mp (by rw [ha]; exact hle)⟩)
-  have hg' y (hy : y ∈ rel S x) : g y.1 = y.2 := by
-    rw [← hf, f.mem_graph_iff] at hy
-    obtain ⟨a,ha,he⟩ := hy
-    rw [← ha,hg,he]
-  have hx' : x ∈ rel S x := Submodule.subset_span (Set.mem_insert x _)
-  refine ⟨g, ?_, hg' x hx', fun y hy => hg' y (mem y hy)⟩
-  intro a b hab
-  rw [← sub_nonneg, ← map_sub]
-  exact hpos _ (sub_nonneg.mpr hab)
+  -- Extend the second coordinate on the span. The cone tests only the first coordinate.
+  let C := (PointedCone.positive ℝ V).comap (LinearMap.fst ℝ V ℝ)
+  let f := (LinearMap.snd ℝ V ℝ).toPMap (rel S x)
+  have dense (z : V × ℝ) : ∃ y : f.domain, (y : V × ℝ) + z ∈ C := by
+    obtain ⟨y, hy, hle⟩ := hd (-z.1)
+    exact ⟨⟨y, mem y hy⟩, neg_le_iff_add_nonneg.mp hle⟩
+  obtain ⟨g, hg, hpos⟩ := riesz_extension C f (fun y => pos _ y.property) dense
+  have mono (a b : V × ℝ) (h : a.1 ≤ b.1) : g a ≤ g b := by
+    rw [← sub_nonneg, ← map_sub]
+    exact hpos _ (sub_nonneg.mpr h)
+  -- Equal first coordinates give equal values, so we can evaluate at (v, 0).
+  have agrees (y : V × ℝ) (hy : y ∈ rel S x) : g (y.1, 0) = y.2 := by
+    calc
+      g (y.1, 0) = g y := le_antisymm (mono _ _ le_rfl) (mono _ _ le_rfl)
+      _ = y.2 := hg ⟨y, hy⟩
+  exact ⟨g.comp (LinearMap.inl ℝ V ℝ), fun a b h => mono (a, 0) (b, 0) h,
+    agrees x (Submodule.subset_span (Set.mem_insert x _)), fun y hy => agrees y (mem y hy)⟩
 
 omit [PartialOrder V] [IsOrderedAddMonoid V] [PosSMulMono ℝ V] in
 lemma Extends.sum {ι : Type*} (s : Finset ι) (e : ι → V × ℝ) (h : ∀ i, Extends S (e i)) :
@@ -110,7 +104,7 @@ lemma Extends.sum {ι : Type*} (s : Finset ι) (e : ι → V × ℝ) (h : ∀ i,
 end Linear
 
 variable
-  {X : Type}
+  {X : Type*}
   [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X] [BorelSpace X]
 
 lemma representing {S : Set ((X →C_c ℝ) × ℝ)} {x} (h0 : 0 ∈ S) (hx : x ∈ S)

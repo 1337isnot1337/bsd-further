@@ -247,10 +247,6 @@ theorem map_injective {f : R →+* S} (hf : Function.Injective f)
 theorem kum_neg (P : E.Proj R) : (-P).kum = ⟨P.kum.x, P.kum.u, -P.kum.v⟩ :=
   Kum.ext P.x_neg P.z_neg_sq P.yz_neg
 
-@[simp]
-theorem pair_neg (P : E.Proj R) (i) : (-P).kum.pair i = P.kum.pair i := by
-  rw [kum_neg]; cases i <;> rfl
-
 theorem map_neg (f : R →+* S) (P : E.Proj R) : (-P).map f = -(P.map f) := by
   refine (kum_scale_unique (((-P).factor f).isUnit.pow 2) ((P.factor f).isUnit.pow 2) ?_).1
   rw [← map_kum, kum_neg, kum_neg]
@@ -265,44 +261,38 @@ namespace Kum
 
 variable {K : Kum R}
 
-private theorem reconstruct_affine (h : K.Eqn E) (hu : K.u = 1) : ∃ P : E.Proj R, K = P.kum := by
-  have hon : E.On K.x K.v := by simpa [Eqn, cubic, hu, On] using h
-  exact ⟨Proj.affine K.x K.v hon, by ext <;> simp [hu]⟩
-
-private theorem reconstruct_near
-    (h : K.Eqn E) (hx : IsUnit K.x) (hu : ¬ IsUnit K.u) (hc : K.cubic E = K.x ^ 2)
-    : ∃ P : E.Proj R, K = P.kum := by
-  let z := K.v * ↑hx.unit⁻¹
-  have hv : K.v = K.x * z := by rw [show z = _ * _ from rfl, mul_left_comm, hx.mul_val_inv, mul_one]
-  have hz : K.u = z ^ 2 := by
-    apply (hx.pow 2).mul_right_cancel
-    rw [← hc, ← h, hc, hv, mul_pow, mul_comm]
-  have hn : ¬ IsUnit z := fun h' => hu (hz ▸ h'.pow _)
-  let P : E.Proj R :=
-    ⟨⟨K.x, K.x, z⟩, by simpa [cubic, hz, ← pow_mul] using hc.symm, .inr ⟨hn, hx, rfl⟩⟩
-  exact ⟨P, Kum.ext rfl hz hv⟩
-
-private theorem of_reconstruct {a : R} (ha : IsUnit a) (h : ∃ P : E.Proj R, K.scale a = P.kum)
-    : ∃ P : E.Proj R, K.Rep P.kum := by
-  obtain ⟨P, hp⟩ := h
-  exact ⟨P, Rep.of_scale ha (by rw [hp]; exact .refl _)⟩
-
 open IsLocalRing in
-theorem exists_rep [IsLocalRing R] (hp : K.Prim) (h : K.Eqn E) : ∃ P : E.Proj R, K.Rep P.kum := by
+/-- A unit diagonal entry lets us recover the products of y and z from one
+column of the matrix with rows (cubic, v) and (v, u), up to a unit scale. -/
+private theorem square_products [IsLocalRing R] (hp : K.Prim) (h : K.Eqn E)
+    : ∃ s y z : R, IsUnit s ∧ y ^ 2 = K.cubic E * s ∧ y * z = K.v * s
+      ∧ z ^ 2 = K.u * s := by
   by_cases hu : IsUnit K.u
-  · exact of_reconstruct hu.unit⁻¹.isUnit (reconstruct_affine (h.scale _) hu.mul_val_inv)
+  · exact ⟨K.u, K.v, K.u, hu, Eq.trans h (mul_comm ..), rfl, sq _⟩
   have hx := ((prim_iff _).mp hp).resolve_right hu
   have hc : IsUnit (K.cubic E) := by
     rw [← residue_ne_zero_iff_isUnit] at hu hx ⊢
     rw [not_ne_iff] at hu
     simpa [cubic, hu] using pow_ne_zero 3 hx
-  let a := K.x ^ 2 * ↑hc.unit⁻¹
-  have ha : IsUnit a := (hx.pow 2).mul (Units.isUnit _)
-  apply of_reconstruct ha
-  apply reconstruct_near (h.scale a) (hx.mul ha) (fun hh => hu (isUnit_of_mul_isUnit_left hh))
-  have e : K.cubic E * a = K.x ^ 2 := by
-    rw [show a = _ * _ from rfl, mul_left_comm, hc.mul_val_inv, mul_one]
-  rw [cubic_scale, pow_succ', ← mul_assoc, e, scale_x, mul_pow K.x]
+  exact ⟨K.cubic E, K.cubic E, K.v, hc, sq _, mul_comm .., h⟩
+
+theorem exists_rep [IsLocalRing R] (hp : K.Prim) (h : K.Eqn E) : ∃ P : E.Proj R, K.Rep P.kum := by
+  obtain ⟨s, y, z, hs, hy, hv, hz⟩ := square_products hp h
+  -- The raw coordinates (xs, ys, z) have Kummer triple K.scale s.
+  have good : (⟨K.x * s, y * s, z⟩ : Raw R).Good E := by
+    constructor
+    · change (y * s) ^ 2 = (K.scale s).x ^ 3 + E.a * (K.scale s).x * z ^ 4 + E.b * z ^ 6
+      rw [mul_pow, hy, mul_assoc, ← pow_succ', ← cubic_scale, cubic, scale_u, ← hz,
+        ← pow_mul, ← pow_mul]
+    · rcases (prim_iff _).mp hp with hx | hu
+      · exact coprime_left (hx.mul hs)
+      · have hz' : IsUnit (z ^ 2) := hz.symm ▸ hu.mul hs
+        exact (coprime_left ((isUnit_pow_iff (by decide : 2 ≠ 0)).mp hz')).symm
+  obtain ⟨⟨P, a⟩, ha⟩ := good.exists_scale
+  refine ⟨P, Rep.of_scale hs ⟨(a : R) ^ 2, ?_⟩⟩
+  rw [← Proj.kum_of_raw ha]
+  refine Kum.ext rfl hz.symm ?_
+  rw [scale_v, sq, ← mul_assoc, ← hv, mul_right_comm]
 
 end Kum
 

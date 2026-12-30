@@ -58,34 +58,48 @@ def Diff (a b d : K) := AddOK d b a
 omit [Law K] in
 theorem diffEq {a b d : K} (h : Diff a b d) : d = a - b := eq_sub_of_add_eq h
 
-theorem linkSame (x l m d : K) (h : Link x l) (g : Link x m) (e : Diff l m d) : Holds .eq d := by
-  change d = 0
-  unfold Link at *
-  rw [diffEq e, ← h, ← g, sub_self]
+omit [Law K] in
+/-- A comparison of the endpoints certifies the sign of their recorded difference. -/
+theorem Diff.holds {a b d : K} (e : Diff a b d) {k : Kind} (h : cmp k b a) : Holds k d :=
+  certify k b a d (diffEq e).symm h
+
+theorem linkSame (x l m d : K) (h : Link x l) (g : Link x m) (e : Diff l m d) : Holds .eq d :=
+  e.holds (Eq.trans (Eq.symm g) h)
+
+/-- A nonzero product suffices to apply the logarithm law to both factors. -/
+theorem logMul {x y t : K} (h : MulOK x y t) (ht : t ≠ 0) : log t = log x + log y := by
+  unfold MulOK at h
+  subst t
+  obtain ⟨hx, hy⟩ := mul_ne_zero_iff.mp ht
+  exact Law.prod x y hx hy
 
 theorem prodLinked
     (x y t l m n s d : K) (hx : Link x l) (hy : Link y m) (ht : Link t n) (h : MulOK x y t)
     (e : AddOK l m s) (ed : Diff n s d)
     : Holds .eq t ∨ Holds .eq d := by
-  change t = 0 ∨ d = 0
-  unfold Link at *
-  rw [diffEq ed, sub_eq_zero, ← ht, ← h, ← e, ← hx, ← hy]
   apply or_iff_not_imp_left.mpr
-  intro hxy
-  obtain ⟨p, q⟩ := mul_ne_zero_iff.mp hxy
-  exact Law.prod x y p q
+  intro ne
+  refine linkSame t n s d ht ?_ ed
+  rw [← e, ← hx, ← hy]
+  exact logMul h ne
+
+theorem log_pow (x : K) (n : Nat) : log (x ^ n) = n * log x := by
+  induction n with
+  | zero => rw [pow_zero, Law.one, Nat.cast_zero, zero_mul]
+  | succ n ih =>
+    rcases eq_or_ne x 0 with rfl | hx
+    · rw [zero_pow (Nat.succ_ne_zero n), Law.zero, mul_zero]
+    rw [pow_succ, Law.prod _ _ (pow_ne_zero n hx) hx, ih, Nat.cast_succ, add_mul, one_mul]
 
 /-- Unconditional for squaring. -/
 theorem sqLinked
     (x t l n s d : K)
     (hx : Link x l) (ht : Link t n) (h : MulOK x x t) (e : AddOK l l s) (ed : Diff n s d)
     : Holds .eq d := by
-  change d = 0
-  unfold Link at *
-  rw [diffEq ed, sub_eq_zero, ← ht, ← h, ← e, ← hx]
-  rcases eq_or_ne x 0 with rfl | hne
-  · rw [zero_mul, Law.zero, add_zero]
-  exact Law.prod x x hne hne
+  refine linkSame t n s d ht ?_ ed
+  rw [← h, ← e, ← hx, ← pow_two]
+  unfold Link
+  rw [log_pow, Nat.cast_ofNat, two_mul]
 
 theorem atZero (x l : K) (h : Link x l) (a : D x 4) (b : D l 3) : False := by
   have e : x = 0 := unpackD x .eq a
@@ -95,29 +109,33 @@ theorem atZero (x l : K) (h : Link x l) (a : D x 4) (b : D l 3) : False := by
 
 namespace OrderBox
 
-/-
-Cases:
-x,y positive (x>y, x<y, x=y),
-x,y negative (x>y, x<y, x=y),
-x positive/y nonpositive,
-y positive/x nonpositive,
-x negative/y nonnegative,
-y negative/x nonnegative,
-both zero.
-d=x-y, e=log x - log y.
--/
+/-- When x and y have the same nonzero sign s, the sign of log x - log y
+is the sign of x * (x - y). Equality gives two zero differences. -/
+def sameSign (s : Nat) : List (Nat × Nat × Nat × Nat) :=
+  (Product.nonzeroSigns s).map (fun (x, d, e) => (x, x, d, e)) ++
+    [(s, s, signRow.z, signRow.z)]
 
-def xRow : Row := ⟨583, 440, 1664⟩
-def yRow : Row := ⟨391, 632, 1344⟩
-def dRow : Row := ⟨585, 402, 1060⟩
-def eRow : Row := ⟨977, 970, 2020⟩
+/-- Signs of x, y, x - y and log x - log y. When x and y straddle zero
+and at least one is nonzero, we leave the log difference unrestricted. -/
+def patterns : List (Nat × Nat × Nat × Nat) :=
+  let ⟨pos, neg, zeroMask⟩ := signRow
+  let any := pos ||| neg ||| zeroMask
+  sameSign pos ++ sameSign neg ++
+    [(pos, neg ||| zeroMask, pos, any), (neg ||| zeroMask, pos, neg, any),
+     (neg, pos ||| zeroMask, neg, any), (pos ||| zeroMask, neg, pos, any),
+     (zeroMask, zeroMask, zeroMask, zeroMask)]
+
+def xRow : Row := Row.ofCases patterns (·.1)
+def yRow : Row := Row.ofCases patterns (·.2.1)
+def dRow : Row := Row.ofCases patterns (·.2.2.1)
+def eRow : Row := Row.ofCases patterns (·.2.2.2)
 
 theorem sat (x y : K)
     : xRow.obs x &&& yRow.obs y &&& dRow.obs (x - y) &&& eRow.obs (log x - log y) ≠ 0 := by
   -- Log reverses strict order on the negative half-line.
   have negStrict (a b : K) (hb : b < 0) (h : a < b) : log b < log a := by
     simpa only [Law.neg] using Law.strict (-b) (-a) (neg_pos.mpr hb) (neg_lt_neg h)
-  simp only [Row.obs, sub_pos, sub_neg, xRow, yRow, dRow, eRow]
+  simp +ground only [Row.obs, sub_pos, sub_neg]
   grind only [Law.strict]
 
 theorem conflict

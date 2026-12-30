@@ -116,10 +116,10 @@ theorem full (h : W.IsGrid s rw 1) (g : ∀ ⦃F⦄, s.IsFace F → W.Full s rw 
 
 public theorem K_model
     (h : W.IsGrid s rw 1) (g : ∀ ⦃F⦄, s.IsFace F → W.Full s rw 1 F)
-    {u : Duo} (mem : u.In (cond rw ⊤ ⊥)) (hs : u.Small 5)
+    {u : Duo} (mem : u.In (cond rw ⊤ ⊥)) (hs : u.Small (17 / 16))
     : c.K W u = u.model := by
   rw [← c.values_k]
-  exact (c.full h g).k_eq mem hs
+  exact (c.full h g).k_eq mem (by norm_num) hs
 
 end
 

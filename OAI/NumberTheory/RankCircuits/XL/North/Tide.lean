@@ -23,9 +23,6 @@ private lemma norm_ratio (g : GLoc p) (x : QL p) : ‖g x / x‖ ≤ 1 := by
   rw [norm_div, norm_gloc]
   exact div_self_le_one _
 
-lemma hue_ne_zero (g : GLoc p) (hx : x ≠ 0) : hue p g x ≠ 0 := by
-  rw [hue, small_ne_zero, norm_div, norm_gloc, div_self (norm_ne_zero_iff.mpr hx)]
-
 lemma hue_one_iff (hx : x ≠ 0) : hue p g x = 1 ↔ ‖g x - x‖ < ‖x‖ := by
   rw [hue, ← small_one p, small_eq_iff p (norm_ratio ..) (by simp),
     div_sub_one hx, norm_div, div_lt_one (norm_pos_iff.mpr hx)]
@@ -56,29 +53,6 @@ lemma hue_congr (hg : g ∈ inertia p) (hxy : ‖x‖ = ‖y‖) : hue p g x = h
     (hue_one_iff (norm_pos_iff.mp (by rw [he]; exact one_pos))).mpr (by
       rw [he]; exact (mem_inertia_iff p).mp hg _ he.le)
   rw [← div_mul_cancel₀ x hy, hue_mul, hc, one_mul]
-
-lemma hue_comp (g h : GLoc p) (x : QL p) :
-    hue p (g*h) x = hue p g x * air p g (hue p h x) := by
-  unfold hue
-  rw [air_small, ← small_mul p (norm_ratio ..) (by rw [norm_gloc]; exact norm_ratio ..)]
-  obtain rfl | hx := eq_or_ne x 0
-  · simp
-  have hx' : g x ≠ 0 := (map_ne_zero_iff g g.injective).mpr hx
-  rw [map_div₀, mul_comm, div_mul_div_cancel₀ hx']
-  rfl
-
-lemma hue_comp_of_inertia (hg : g ∈ inertia p) (h : GLoc p) (x : QL p) :
-    hue p (g*h) x = hue p g x * hue p h x := by
-  rw [hue_comp, (air_eq_one p).mpr hg]
-  rfl
-
-lemma hue_conj (hg : g ∈ inertia p) (f : GLoc p) (x : QL p) :
-    hue p (f*g*f⁻¹) x = air p f (hue p g x) := by
-  obtain rfl | hx := eq_or_ne x 0
-  · simp [hue]
-  apply mul_right_cancel₀ (hue_ne_zero f hx)
-  rw [← hue_comp_of_inertia (Subgroup.Normal.conj_mem inferInstance g hg f), inv_mul_cancel_right,
-    hue_comp, mul_comm]
 
 variable {n : ℕ}
 
@@ -144,11 +118,11 @@ lemma tame_mul (hg : g ∈ inertia p) (hh : h ∈ inertia p) (n : ℕ) :
   · simp [tame_inadmissible _ hd]
   have : NeZero n := ⟨level_ne_zero hd⟩
   obtain ⟨x,hx⟩ := exists_radical p (level_ne_zero hd)
-  have hz := primitive_small_zeta hd
-  apply root_injective hz
-  dsimp only
-  rw [root_add hz.pow_eq_one, ← hue_radical hg hd hx, ← hue_radical hh hd hx,
-    ← hue_comp_of_inertia hg, hue_radical (Subgroup.mul_mem _ hg hh) hd hx]
+  -- Both x and h x are roots of X^n - p, so g acts on h x by the same multiplier.
+  have hhx : (h x)^n = (p : ℕ) := by rw [← map_pow, hx, map_natCast]
+  have hz := (via_primitive p (level_ne_zero hd)).pow_eq_one
+  rw [tame_eq_iff ((inertia p).mul_mem hg hh) hd hx, AlgEquiv.mul_apply,
+    tame_action hg hd hhx, tame_action hh hd hx, root_add hz, mul_assoc]
 
 lemma tame_one (p : Nat.Primes) (n : ℕ) : tame p n 1 = 0 := by
   simpa using (tame_mul (inertia p).one_mem (inertia p).one_mem n).symm
@@ -168,12 +142,12 @@ lemma Froben.tame_conj {f : GLoc p} (hf : Froben p f) (hg : g ∈ inertia p) (n 
   · simp [tame_inadmissible _ hd]
   have : NeZero n := ⟨level_ne_zero hd⟩
   obtain ⟨x,hx⟩ := exists_radical p (level_ne_zero hd)
-  have hz := primitive_small_zeta hd
-  apply root_injective hz
-  dsimp only
-  rw [root_mul hz.pow_eq_one, root_nat hz.pow_eq_one, pow_right_comm,
-    ← hue_radical hg hd hx, ← hue_radical (Subgroup.Normal.conj_mem inferInstance g hg f) hd hx,
-    hue_conj hg, (air_eq_drift p).mpr hf, drift_apply]
+  -- Evaluate the conjugate at f x. Frobenius raises the multiplier to the p-th power.
+  have hfx : (f x)^n = (p : ℕ) := by rw [← map_pow, hx, map_natCast]
+  have hz := (via_primitive p (level_ne_zero hd)).pow_eq_one
+  have hc := Subgroup.Normal.conj_mem (H := inertia p) inferInstance g hg f
+  rw [tame_eq_iff hc hd hfx, ← AlgEquiv.mul_apply, inv_mul_cancel_right, AlgEquiv.mul_apply,
+    tame_action hg hd hx, map_mul, map_pow, hf.root_action hz hd, root_mul hz, root_nat hz]
 
 lemma tame_cast (hn : ¬(p : ℕ) ∣ n) {m : ℕ} (d : m ∣ n) (g : GLoc p) :
     ZMod.castHom d (ZMod m) (tame p n g) = tame p m g := by
@@ -199,17 +173,6 @@ lemma locally_tame (p : Nat.Primes) (n : ℕ) : IsLocallyConstant (fun g : inert
   obtain ⟨x,hx⟩ := exists_radical p (level_ne_zero hd)
   filter_upwards [continuous_subtype_val.continuousAt.eventually (eventually_eval _ g.val x)] with h hh
   exact (tame_eq_iff h.2 hd hx).mpr (hh.trans (tame_action g.2 hd hx))
-
-lemma tame_wild (hg : g ∈ wild p) (n : ℕ) : tame p n g = 0 := by
-  by_cases hd : (p : ℕ) ∣ n
-  · exact tame_inadmissible _ hd
-  have : NeZero n := ⟨level_ne_zero hd⟩
-  obtain ⟨x,hx⟩ := exists_radical p (level_ne_zero hd)
-  apply root_injective (primitive_small_zeta hd)
-  dsimp only
-  rw [← hue_radical (wild_le_inertia p hg) hd hx, (wild_iff_hue.mp hg) x
-      (nonzero_radical (level_ne_zero hd) hx)]
-  simp
 
 lemma wild_of_tame (hg : g ∈ inertia p)
     (h : ∀ n, ¬(p : ℕ) ∣ n → tame p n g = 0) : g ∈ wild p := by
@@ -244,29 +207,45 @@ lemma tame_onto (hn : ¬(p : ℕ) ∣ n) (a : ZMod n) : ∃ g ∈ inertia p, tam
     (fun g hg => ⟨_, (tame_action hg hn hx).symm⟩) a
   exact ⟨g,hg,(tame_eq_iff hg hn hx).mpr e⟩
 
+/-- Impose compatible tame values together with a decreasing sequence of closed conditions.
+It suffices to meet each single condition at each single level prime to p. -/
+lemma joint_tame_of_antitone {S : ℕ → Set (GLoc p)} (hc : ∀ k, IsClosed (S k))
+    (hm : Antitone S) (a : ∀ n : ℕ, ZMod n)
+    (ha : ∀ n, ¬(p : ℕ) ∣ n → ∀ m (d : m ∣ n), ZMod.castHom d (ZMod m) (a n) = a m)
+    (h : ∀ k n, ¬(p : ℕ) ∣ n → ∃ g ∈ inertia p, g ∈ S k ∧ tame p n g = a n) :
+    ∃ g ∈ inertia p, (∀ k, g ∈ S k) ∧ ∀ n, ¬(p : ℕ) ∣ n → tame p n g = a n := by
+  -- The prime-to-p part of k! is divisible by every level n ≤ k prime to p.
+  let level (k : ℕ) := ordCompl[(p : ℕ)] (Nat.factorial k)
+  have admissible (k) : ¬(p : ℕ) ∣ level k :=
+    Nat.not_dvd_ordCompl p.2 (Nat.factorial_pos k).ne'
+  let T (k : ℕ) : Set (inertia p) := {g | g.val ∈ S k ∧ tame p (level k) g = a (level k)}
+  have closed (k) : IsClosed (T k) :=
+    ((hc k).preimage continuous_subtype_val).inter
+      (isClosed_eq (locally_tame p (level k)).continuous continuous_const)
+  have nonempty (k) : (T k).Nonempty := by
+    obtain ⟨g, hg, hgk⟩ := h k _ (admissible k)
+    exact ⟨⟨g, hg⟩, hgk⟩
+  have decreasing (k : ℕ) : T (k + 1) ⊆ T k := by
+    have d : level k ∣ level (k + 1) :=
+      Nat.ordCompl_dvd_ordCompl_of_dvd (Nat.factorial_dvd_factorial (Nat.le_succ k)) _
+    intro g hg
+    refine ⟨hm (Nat.le_succ k) hg.1, ?_⟩
+    rw [← tame_cast (admissible _) d, hg.2, ha _ (admissible _)]
+  obtain ⟨g, hg⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
+    T decreasing nonempty (closed 0).isCompact closed
+  rw [Set.mem_iInter] at hg
+  refine ⟨g, g.2, fun k => (hg k).1, fun n hn => ?_⟩
+  have d : n ∣ level n := Nat.dvd_ordCompl_of_dvd_not_dvd
+    (Nat.dvd_factorial (Nat.pos_of_ne_zero (level_ne_zero hn)) le_rfl) hn
+  rw [← tame_cast (admissible n) d, (hg n).2, ha _ (admissible n)]
+
 lemma joint_tame {S : Set (GLoc p)} (hc : IsClosed S) (a : ∀ n : ℕ, ZMod n)
     (ha : ∀ n, ¬(p : ℕ) ∣ n → ∀ m (d : m ∣ n), ZMod.castHom d (ZMod m) (a n) = a m)
     (h : ∀ n, ¬(p : ℕ) ∣ n → ∃ g ∈ inertia p, g ∈ S ∧ tame p n g = a n) :
     ∃ g ∈ inertia p, g ∈ S ∧ ∀ n, ¬(p : ℕ) ∣ n → tame p n g = a n := by
-  let I := {n : ℕ // ¬(p : ℕ) ∣ n}
-  let o : I := ⟨1,p.2.not_dvd_one⟩
-  have : Nonempty I := ⟨o⟩
-  let T (i : I) : Set (inertia p) := {g | g.val ∈ S ∧ tame p i.1 g = a i.1}
-  have htc (i) : IsClosed (T i) := (hc.preimage continuous_subtype_val).inter
-    (isClosed_eq (locally_tame p i.1).continuous continuous_const)
-  have mono (i j : I) (d : i.1 ∣ j.1) : T j ⊆ T i := fun g hg =>
-    ⟨hg.1, by rw [← tame_cast j.2 d, hg.2, ha _ j.2]⟩
-
-  have hd : Directed (· ⊇ ·) T := fun i j =>
-    ⟨⟨i.1*j.1, by rw [p.2.dvd_mul]; exact not_or.mpr ⟨i.2,j.2⟩⟩,
-      mono _ _ (dvd_mul_right ..), mono _ _ (dvd_mul_left ..)⟩
-  have hne (i : I) : (T i).Nonempty := by
-    obtain ⟨g,hg,hg'⟩ := h i.1 i.2
-    exact ⟨⟨g,hg⟩,hg'⟩
-  obtain ⟨g,hg⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
-    T hd hne (fun i => (htc i).isCompact) htc
-  exact ⟨g,g.2,(Set.mem_iInter.mp hg o).1,
-    fun n hn => (Set.mem_iInter.mp hg ⟨n,hn⟩).2⟩
+  obtain ⟨g, hg, hs, he⟩ := joint_tame_of_antitone (S := fun _ => S)
+    (fun _ => hc) (fun _ _ _ => Set.Subset.rfl) a ha (fun _ => h)
+  exact ⟨g, hg, hs 0, he⟩
 
 lemma div_wild (hg : g ∈ inertia p) (hh : h ∈ inertia p)
     (he : ∀ n, ¬(p : ℕ) ∣ n → tame p n g = tame p n h) : g / h ∈ wild p :=

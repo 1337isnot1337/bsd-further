@@ -88,21 +88,17 @@ private theorem slice (n a b : ℕ) (m u : ℝ) (f : ℕ → ℝ)
     (mid : ∀ j, a ≤ j → j < b → f j ≤ u)
     (out : ∀ j, j < n → j < a ∨ b ≤ j → f j ≤ 0) :
     ∑ j ∈ Finset.range n, f j * m ≤ (b - (a:ℝ)) * m * u := by
-  let s := Finset.Ico a b
-  have sub : s ⊆ Finset.range n := fun _ h =>
-    Finset.mem_range.mpr ((Finset.mem_Ico.mp h).2.trans_le bn)
   calc
-    _ ≤ ∑ j ∈ s, f j * m := by
-      rw [← neg_le_neg_iff, ← Finset.sum_neg_distrib, ← Finset.sum_neg_distrib]
-      refine Finset.sum_le_sum_of_subset_of_nonneg sub (fun j hj h => ?_)
-      rw [Finset.mem_range] at hj
-      unfold s at h; rw [Finset.mem_Ico] at h
-      apply neg_nonneg.mpr
-      exact mul_nonpos_of_nonpos_of_nonneg (out _ hj (by omega)) m0
-    _ ≤ ∑ _j ∈ s, u * m := Finset.sum_le_sum fun j hj =>
-      mul_le_mul_of_nonneg_right
-        (mid _ (Finset.mem_Ico.mp hj).1 (Finset.mem_Ico.mp hj).2) m0
-    _ = _ := by rw [Finset.sum_const,nsmul_eq_mul,Nat.card_Ico,Nat.cast_sub ab]; ring
+    _ ≤ ∑ j ∈ Finset.range n, if j ∈ Finset.Ico a b then u * m else 0 := by
+      gcongr with j hj
+      split_ifs with h
+      · exact mul_le_mul_of_nonneg_right (mid j (Finset.mem_Ico.mp h).1 (Finset.mem_Ico.mp h).2) m0
+      · rw [Finset.mem_Ico] at h
+        exact mul_nonpos_of_nonpos_of_nonneg (out j (Finset.mem_range.mp hj) (by omega)) m0
+    _ = _ := by
+      rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr fun j h =>
+        Finset.mem_range.mpr ((Finset.mem_Ico.mp h).2.trans_le bn)]
+      simp [ab]; ring
 
 private theorem slice' {n a b : ℕˢ} {u : ℝˢ} {f : ℕˢ → ℝˢ}
     (leg : ∀ i, f i = opack f i) (ab : a ≤ b) (bn : b ≤ n)

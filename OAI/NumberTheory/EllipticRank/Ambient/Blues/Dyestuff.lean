@@ -73,18 +73,13 @@ lemma belt_mul (A B) (c) :
   bstd
   funext j a; exact P.play_mul ..
 
-variable [PrismAPI]
-
 section
 @[internal] def Solvent (W : Wire) : NSA.Obj := ★(AddSubgroup W)
 variable {W : Wire} (S : Solvent W)
 @[internal] def rinse (c : W) := ★(c ∈ S)
-omit [PrismAPI] in
 lemma rinse_empty : rinse S 0 := by standardize; exact AddSubgroup.zero_mem _
-omit [PrismAPI] in
 lemma rinse_add (c p) : rinse S c → rinse S p → rinse S (c+p) := by
   standardize; exact AddSubgroup.add_mem _
-omit [PrismAPI] in
 lemma rinse_neg (c) : rinse S c → rinse S (-c) := by
   standardize; exact AddSubgroup.neg_mem _
 end

@@ -48,26 +48,17 @@ private lemma prod_aux (hX : X.IsAffine) (hY : Y.IsAffine) :
   have := hY.small
   apply affine_of_rep
   intro S
-  let f := fun x : X.prod Y S => (evalReg x).comp (prodReg X Y)
-  have left (x) : (f x).comp includeLeft = evalReg x.1 := by
-    apply AlgHom.ext
-    intro a
-    simp only [f, AlgHom.comp_apply, includeLeft_apply, prodReg_tmul, map_one, mul_one]
-    rfl
-  have right (x) : (f x).comp includeRight = evalReg x.2 := by
-    apply AlgHom.ext
-    intro a
-    simp only [f, AlgHom.comp_apply, includeRight_apply, prodReg_tmul, map_one, one_mul]
-    rfl
-  change Bijective f
-  constructor
-  · intro x y e
-    exact Prod.ext ((hX.bijective S).1 (by rw [← left, ← left, e]))
-      ((hY.bijective S).1 (by rw [← right, ← right, e]))
-  · intro g
-    obtain ⟨x,hx⟩ := (hX.bijective S).2 (g.comp includeLeft)
-    obtain ⟨y,hy⟩ := (hY.bijective S).2 (g.comp includeRight)
-    exact ⟨(x,y), Algebra.TensorProduct.ext ((left _).trans hx) ((right _).trans hy)⟩
+  -- Over the commutative test ring S, every pair of algebra maps commutes.
+  let e : (X.Reg ⊗[A] Y.Reg →ₐ[A] S) ≃ (X.Reg →ₐ[A] S) × (Y.Reg →ₐ[A] S) :=
+    liftEquiv.symm.trans (Equiv.subtypeUnivEquiv fun _ _ _ => Commute.all ..)
+  refine (congrArg Bijective (funext ?_)).mp
+    (e.symm.bijective.comp ((hX.bijective S).prodMap (hY.bijective S)))
+  intro x
+  apply Algebra.TensorProduct.ext'
+  intro a b
+  change evalReg x.1 a * evalReg x.2 b = evalReg x (prodReg X Y (a ⊗ₜ b))
+  rw [prodReg_tmul, map_mul]
+  rfl
 
 lemma IsAffine.prod (hX : X.IsAffine) (hY : Y.IsAffine) : (X.prod Y).IsAffine :=
   (prod_aux hX hY).1
@@ -111,19 +102,6 @@ lemma IsAffine.base (h : X.IsAffine) (φ : A →+* B) : (X.base φ).IsAffine :=
   let := φ.toAlgebra
   (base_aux (B := B) h).1
 
-lemma Bounded.prod (hX : X.Bounded) (hY : Y.Bounded) : (X.prod Y).Bounded := by
-  obtain ⟨_,u,H,h⟩ := hX.exists_affine
-  obtain ⟨_,v,K,k⟩ := hY.exists_affine
-  refine (H.prod K).bounded.of_surjective (u.prod v) ?_
-  rintro S ⟨x,y⟩
-  obtain ⟨x,rfl⟩ := h S x
-  obtain ⟨y,rfl⟩ := k S y
-  exact ⟨(x,y),rfl⟩
-
-lemma Bounded.base (h : X.Bounded) (φ : A →+* B) : (X.base φ).Bounded := by
-  obtain ⟨_,u,H,k⟩ := h.exists_affine
-  exact (H.base φ).bounded.of_surjective (u.base φ) (fun S => k (S.restrict φ))
-
 section pi
 
 variable {I J : Type}
@@ -139,16 +117,6 @@ def piOptionIso (F : Option I → Space A) : pi F ≅ (F none).prod (pi fun i =>
 def piIndexIso (e : I ≃ J) (F : J → Space A) : pi F ≅ pi (fun i => F (e i)) :=
   (Hom.pi (fun i => proj F (e i))).isoOfBijective
     (fun S => (Equiv.piCongrLeft (fun j => F j S) e).symm.bijective)
-
-lemma IsAffine.pi [Finite I] (F : I → Space A) (h : ∀ i, (F i).IsAffine) :
-    (pi F).IsAffine := by
-  induction I using Finite.induction_empty_option with
-  | of_equiv e ih =>
-    exact (ih _ (fun i => h (e i))).of_iso (piIndexIso e F).symm
-  | h_empty =>
-    exact (IsAffine.pt A).of_iso (piEmptyIso F).symm
-  | h_option ih =>
-    exact ((h none).prod (ih _ (fun i => h (some i)))).of_iso (piOptionIso F).symm
 
 end pi
 

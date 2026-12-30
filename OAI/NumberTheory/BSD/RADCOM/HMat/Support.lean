@@ -222,8 +222,6 @@ theorem diagonal_restr (A : HMat ι) (s : Finset ι) (i) : (A.restr s).diagonal 
 
 theorem restr_mono (s : Finset ι) : Monotone (fun A => restr A s) := select_mono _
 
-theorem restr_nonneg (h : 0 ≤ A) (s : Finset ι) : 0 ≤ A.restr s := select_nonneg h _
-
 @[simp]
 theorem pull_pick_restr (A : HMat s) : (A.pull (.pick s)).restr s = A :=
   pull_push_eq _ (QMat.pick_mul_adj s)
@@ -272,6 +270,16 @@ theorem posDef_restr_iff : (A.restr s).PosDef ↔ A.PosDefOn s := by
       x = QMat.pick s * ((QMat.pick s).adj * x) := by
         rw [← QMat.mul_assoc, QMat.pick_mul_adj, QMat.one_mul]
       _ = 0 := by rw [h', QMat.mul_zero]
+
+theorem On.restr_eq_zero (ha : A.On s) (h : Disjoint s t) : A.restr t = 0 := by
+  apply ext_apply
+  intro i j
+  rw [restr_apply, ha.rows.eq_zero (Finset.disjoint_left.mp h.symm i.property)]
+  rfl
+
+theorem On.restr_add_right (hb : B.On t) (h : Disjoint s t) (A : HMat ι)
+    : (A + B).restr s = A.restr s := by
+  rw [add_restr, hb.restr_eq_zero h.symm, add_zero]
 
 end Restriction
 
@@ -345,11 +353,52 @@ theorem PosDefOn.diagonal_pos (h : A.PosDefOn s) {i} (hi : i ∈ s) : 0 < A.diag
 
 theorem PosDef.posDefOn (h : A.PosDef) (s : Finset ι) : A.PosDefOn s := fun _ _ hn => h hn
 
-@[simp]
-theorem posDefOn_univ [Fintype ι] : A.PosDefOn Finset.univ ↔ A.PosDef :=
-  ⟨fun h _ => h (QMat.rows_univ _), fun h => h.posDefOn _⟩
-
 end PosDefOn
+
+section Sums
+
+/-- A nonzero entry on the support survives projection onto that support. -/
+theorem PosDefOn.quad_pos_of_entry (ha : A.PosDefOn s) (has : A.On s)
+    {x : QCol ι} {i j} (hi : i ∈ s) (hx : x i j ≠ 0) : 0 < A.quad x := by
+  classical
+  rw [← has.pull_diagId, pull_quad]
+  apply ha ((QMat.rows_diagId s).mul x)
+  intro h
+  apply hx
+  simpa only [QMat.diagId_mul_apply, ite_eq_left hi, QMat.zero_apply] using
+    congrArg (fun y : QCol ι => y i j) h
+
+variable [DecidableEq ι]
+
+/-- A nonzero column on the union has a nonzero projection onto at least
+one support, even when the supports overlap. -/
+theorem PosDefOn.add_union (ha : A.PosDefOn s) (hb : B.PosDefOn t) (has : A.On s) (hbt : B.On t)
+    : (A + B).PosDefOn (s ∪ t) := by
+  intro x hx hn
+  obtain ⟨i, j, hij⟩ : ∃ i j, x i j ≠ 0 := by
+    by_contra! h
+    exact hn (QMat.ext h)
+  rw [add_quad]
+  rcases Finset.mem_union.mp (hx hij) with hi | hi
+  · exact add_pos_of_pos_of_nonneg (ha.quad_pos_of_entry has hi hij)
+      (quad_nonneg (hb.nonneg hbt) x)
+  · exact add_pos_of_nonneg_of_pos (quad_nonneg (ha.nonneg has) x)
+      (hb.quad_pos_of_entry hbt hi hij)
+
+/-- On disjoint supports each restriction recovers the corresponding summand. -/
+theorem posDefOn_add_union_iff (ha : A.On s) (hb : B.On t) (hst : Disjoint s t)
+    : (A + B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t := by
+  constructor
+  · intro h
+    have hs := (h.mono Finset.subset_union_left).restr
+    have ht := (h.mono Finset.subset_union_right).restr
+    rw [hb.restr_add_right hst] at hs
+    rw [add_comm, ha.restr_add_right hst.symm] at ht
+    exact ⟨posDef_restr_iff.mp hs, posDef_restr_iff.mp ht⟩
+  · rintro ⟨hs, ht⟩
+    exact hs.add_union ht ha hb
+
+end Sums
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

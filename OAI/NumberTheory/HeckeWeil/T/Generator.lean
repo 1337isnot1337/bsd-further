@@ -166,15 +166,6 @@ def append (g : Gen K R) (V : View Plane g.X) : Gen K R := {
   hs := g.hs.comap id fun _ _ _ e => e.1
 }
 
-/-- Take a subset of columns (not necessarily via projection!). -/
-def restrict (g : Gen K R) [Finite X] (f : X ↪ g.X) : Gen K R where
-  X := X
-  view := g.view.comap f
-  sep := fun _ _ k => f.injective (g.sep k)
-  s := g.s ∘ f
-  hs := g.hs.comap f le_rfl
-  T := g.T.submatrix id f
-
 /-- Unit basis, wire to temperature a. -/
 def wire (K R : Type) [Field K] [Finite R] (a : Plane) : Gen K R where
   X := R
@@ -190,13 +181,6 @@ def place (g : Gen K R) (r : ℝ) (a : Site) : View Site (R × g.X) :=
 
 /-- Matrix as tensor. -/
 def tensor (g : Gen K R) : R × g.X → K := fun i => g.T i.1 i.2
-
-/-- Expand columns into the free layout. -/
-def dense (g : Gen K R) : Matrix R g.view.Space K := Matrix.of (fun i => g.view.expand (g.T i))
-
-/-- Extend score over free column layout. -/
-def Extends (g : Gen K R) (s : g.view.Space → ℝ) : Prop :=
-  g.view.layout.view.Score s ∧ s ∘ g.view.encode = g.s
 
 end Gen
 

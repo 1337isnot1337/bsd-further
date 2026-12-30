@@ -47,7 +47,15 @@ lemma ac_Λ : Λ E ≪ volume := by
   apply ac_stdGaussian
   rw [Measure.addHaar_preimage_smul _ hr.ne', h, mul_zero]
 
-lemma ac_ν (t) : ν E t ≪ volume :=
-  (Measure.absolutelyContinuous_of_le (ν_le_Λ E t)).trans (ac_Λ E)
+open scoped RealInnerProductSpace in
+/-- A nonconstant inner product misses each fixed value almost surely. -/
+lemma ae_avoid_wall {u : E} (hu : u ≠ 0) (b : ℝ) : ∀ᵐ q ∂Λ E, ⟪u,q⟫ ≠ b := by
+  let wall := ({b} : AffineSubspace ℝ ℝ).comap (innerₗ E u).toAffineMap
+  rw [ae_iff]
+  simp only [ne_eq, not_not]
+  refine ac_Λ E (Measure.addHaar_affineSubspace _ wall ?_)
+  intro h
+  have he (q : E) : ⟪u,q⟫ = b := show q ∈ wall from by rw [h]; trivial
+  exact hu (inner_self_eq_zero.mp (by rw [he, ← he 0, inner_zero_right]))
 
 end OAI.NumberTheory.RankCircuits.Momentum

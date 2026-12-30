@@ -16,8 +16,9 @@ L² scores: PSD matrices span and any signed indicator
 can be reached.
 
 Payments become quadratic polynomials via inner products.
-If a cross-payment inequality holds after triple-charges,
-it therefore holds also after *canceling* all scores.
+Putting zero cells on the other factors lets us combine any finite
+family of charges under one coefficient system. Hence the same density
+argument cancels all scores at once in a product inequality.
 -/
 
 @[expose] public section
@@ -63,27 +64,15 @@ theorem Cell.rep (u : Cell α) : u.weight μ =ᵐ[μ] fun x => u.s.indicator (fu
 theorem Cell.indic {s : Set α} (ms : MeasurableSet s) (t : ℝ)
     : ∃ (u : Cell α) (a : ℝ),
       0 ≤ a ∧ indicatorConstLp 2 ms (measure_ne_top μ _) t = a • u.weight μ := by
-  rcases le_total 0 t with h | h
-  · let u : Cell α := ⟨s, ms, 0⟩
-    refine ⟨
-      u,
-      t,
-      h,
-      Lp.ext (indicatorConstLp_coeFn.trans (Filter.EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm))
-    ⟩
-    filter_upwards [u.rep μ] with x hx
-    rw [Pi.smul_apply, hx]
-    by_cases h : x ∈ s <;> simp [u, h]
-  · let u : Cell α := ⟨sᶜ, ms.compl, -1⟩
-    refine ⟨
-      u,
-      -t,
-      neg_nonneg.mpr h,
-      Lp.ext (indicatorConstLp_coeFn.trans (Filter.EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm))
-    ⟩
-    filter_upwards [u.rep μ] with x hx
-    rw [Pi.smul_apply, hx]
-    by_cases h : x ∈ s <;> simp [u, h]
+  -- Move the sign into the cell, using 1_{sᶜ} - 1 = -1_s.
+  let u : Cell α := if 0 ≤ t then ⟨s, ms, 0⟩ else ⟨sᶜ, ms.compl, -1⟩
+  refine ⟨u, |t|, abs_nonneg _,
+    Lp.ext (indicatorConstLp_coeFn.trans (Filter.EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm))⟩
+  filter_upwards [u.rep μ] with x hx
+  rw [Pi.smul_apply, hx]
+  by_cases ht : 0 ≤ t
+  · by_cases h : x ∈ s <;> simp [u, ht, h, abs_of_nonneg ht]
+  · by_cases h : x ∈ s <;> simp [u, ht, h, abs_of_neg (lt_of_not_ge ht)]
 
 variable {ι : Type} [Fintype ι]
 
@@ -95,18 +84,14 @@ theorem put_add (u : ι → Cell α) (a b : ι → ℝ) : put μ u (a + b) = put
 theorem put_rep (u : ι → Cell α) (a : ι → ℝ)
     : put μ u a =ᵐ[μ] fun x =>
         (∑ i, (u i).s.indicator (fun _ => a i) x) + ∑ i, a i * (u i).c := by
-  classical
-  simp_rw [put, ← Finset.sum_add_distrib]
-  generalize (Finset.univ : Finset ι) = s
-  induction s using Finset.induction_on with
-  | empty => simpa using! (Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ))
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    refine (Lp.coeFn_add _ _).trans (Filter.EventuallyEq.add ?_ ih)
-    refine (Lp.coeFn_smul _ _).trans ?_
-    filter_upwards [(u i).rep μ] with x hx
-    rw [Pi.smul_apply, hx, smul_eq_mul, mul_add]
-    by_cases h : x ∈ (u i).s <;> simp [h]
+  unfold put
+  refine (Lp.coeFn_fun_finsetSum _ _).trans ?_
+  have rep (i) := (Lp.coeFn_smul (a i) ((u i).weight μ)).and ((u i).rep μ)
+  filter_upwards [Filter.eventually_all.mpr rep] with x hx
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [(hx i).1, Pi.smul_apply, (hx i).2, smul_eq_mul, mul_add]
+  by_cases h : x ∈ (u i).s <;> simp [h]
 
 section Reach
 
@@ -169,6 +154,31 @@ private theorem close_span (f g h : Room μ) : (f, g, h) ∈ closure (span μ) :
     close_add μ (close_add μ (close_ray μ 1 0 (f - h)) (close_ray μ 0 1 (g - h)))
       (close_ray μ 1 1 h)
 
+/-- Use a zero cell outside the given factor. This padding works before
+realizing charges as flags, where we only have to check sums in L². -/
+private theorem pack {I : Type} [Fintype I] {x : I → Room μ × Room μ × Room μ}
+    (h : ∀ i, x i ∈ span μ) :
+    ∃ (ι : Type) (_ : Fintype ι) (u : I → ι → Cell α) (a b z : ι → ℝ),
+      Coeff a b z ∧ ∀ i, x i = (put μ (u i) a, put μ (u i) b, put μ (u i) z) := by
+  classical
+  choose J inst u a b z hc hx using h
+  let zero : Cell α := ⟨∅, MeasurableSet.empty, 0⟩
+  have hz : zero.weight μ = 0 := by
+    refine Lp.ext ((zero.rep μ).trans ?_)
+    simp [zero]
+    exact (Lp.coeFn_zero ℝ 2 μ).symm
+  let cells (i : I) (y : Σ i, J i) := if y.1 = i then u y.1 y.2 else zero
+  let coeff (a : ∀ i, J i → ℝ) (y : Σ i, J i) := a y.1 y.2
+  have eq (a : ∀ i, J i → ℝ) (i : I) :
+      put μ (cells i) (coeff a) = put μ (u i) (a i) := by
+    rw [put, Fintype.sum_sigma, Fintype.sum_eq_single i]
+    · simp [cells, coeff, put]
+    · intro j hj
+      simp [cells, hj, hz]
+  refine ⟨_, inferInstance, cells, coeff a, coeff b, coeff z,
+    ⟨fun y => (hc _).left _, fun y => (hc _).right _, fun y => (hc _).sq _⟩, fun i => ?_⟩
+  rw [eq, eq, eq, hx]
+
 end Reach
 
 variable {μ}
@@ -177,30 +187,35 @@ def bill (l r x y : Room μ) : ℝ := ⟪x,r⟫ + ⟪y,l⟫ + ⟪x,y⟫
 
 def sqHalf (f : Room μ) : ℝ := ⟪f,f⟫ / 2
 
-theorem recover
-    (l r b : Room μ) (k e : ℝ)
-    (h : ∀ {ι : Type} [Fintype ι] (u : ι → Cell α) (a c z : ι → ℝ),
+theorem recover {I : Type} [Fintype I]
+    (l r b : I → Room μ) (k e : ℝ)
+    (h : ∀ {ι : Type} [Fintype ι] (u : I → ι → Cell α) (a c z : ι → ℝ),
       Coeff a c z
-        → let X := put μ u a
-          let Y := put μ u c
-          let Z := put μ u z
-          e + (bill l r X Y - k * bill b b Z Z) ≤ sqHalf (l + r + (X + Y)))
-    : e ≤ ⟪l,r⟫ - k * ⟪b,b⟫ := by
-  have g
-      : closure (span μ)
-        ⊆ {p | e + (bill l r p.1 p.2.1 - k * bill b b p.2.2 p.2.2) ≤
-            sqHalf (l+r+(p.1+p.2.1))} := by
+        → e + (∑ i, (bill (l i) (r i) (put μ (u i) a) (put μ (u i) c) -
+              k * bill (b i) (b i) (put μ (u i) z) (put μ (u i) z))) ≤
+            ∑ i, sqHalf (l i + r i + (put μ (u i) a + put μ (u i) c)))
+    : e ≤ ∑ i, (⟪l i,r i⟫ - k * ⟪b i,b i⟫) := by
+  have g : closure (Set.univ.pi (fun _ : I => span μ)) ⊆
+      {x | e + (∑ i, (bill (l i) (r i) (x i).1 (x i).2.1 -
+          k * bill (b i) (b i) (x i).2.2 (x i).2.2)) ≤
+        ∑ i, sqHalf (l i + r i + ((x i).1 + (x i).2.1))} := by
     apply closure_minimal
-    · rintro _ ⟨i, _, u, a, c, z, hc, rfl⟩
+    · intro x hx
+      obtain ⟨ι, _, u, a, c, z, hc, eq⟩ := pack μ (fun i => hx i (Set.mem_univ _))
+      rw [funext eq]
       exact h u a c z hc
     · unfold bill sqHalf
       exact isClosed_le (by fun_prop) (by fun_prop)
-  have t := g (close_span μ (-l) (-r) (-b))
-  simp [bill, sqHalf, show l + r + (-l + -r) = 0 by abel, inner_neg_left, inner_neg_right,
-      real_inner_comm l r]
-    at t
-  rw [real_inner_self_eq_norm_sq]
-  linarith
+  have t := g (a := fun i => (-l i, -r i, -b i)) (by
+    rw [closure_pi_set]
+    exact fun _ _ => close_span μ _ _ _)
+  have cancel (x y : Room μ) : bill x y (-x) (-y) = -⟪x,y⟫ := by
+    simp [bill, inner_neg_left, inner_neg_right, real_inner_comm x y]
+  have zero (x y : Room μ) : x + y + (-x + -y) = 0 := by abel
+  have neg (x y : ℝ) : -x - -y = -(x - y) := by ring
+  simp only [Set.mem_ofPred_eq, cancel, mul_neg, neg, Finset.sum_neg_distrib,
+    zero, sqHalf, inner_zero_left, zero_div, Finset.sum_const_zero] at t
+  exact sub_nonpos.mp (by simpa only [sub_eq_add_neg] using t)
 
 theorem payment_eq
     {B : Blocks} {v : Dims B} (X Y : Form v)

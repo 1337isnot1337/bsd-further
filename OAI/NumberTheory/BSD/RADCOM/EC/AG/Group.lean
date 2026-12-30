@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import Mathlib.Algebra.Group.TransferInstance
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Around
 
 /-!
@@ -26,10 +27,6 @@ protected class Group (X : Space A) where
 
 attribute [instance_reducible, instance] Group.pts
 attribute [simp] Group.map_add
-
-instance : Space.Group (pt A) where
-  pts _ := inferInstanceAs (AddCommGroup Unit)
-  map_add _ _ _ := rfl
 
 instance [Space.Group X] (φ : A →+* B) : Space.Group (X.base φ) where
   pts R := inferInstanceAs (AddCommGroup (X (R.restrict φ)))
@@ -85,69 +82,28 @@ theorem Group.map_zsmul (u : Grid R S) (n : ℤ) (f : ∀ i, X (R i))
     : X.map u (n • f) = n • X.map u f :=
   _root_.map_zsmul (X.mapAddHom u) n f
 
-@[simp]
-theorem Group.map_sum (u : Grid R S) {κ : Type*} (s : Finset κ) (f : κ → (∀ i, X (R i)))
-    : X.map u (∑ i ∈ s, f i) = ∑ i ∈ s, X.map u (f i) :=
-  _root_.map_sum (X.mapAddHom u) f s
-
 end Map
 
 section Morphisms
 
 variable [Space.Group Y]
 
-instance : Zero (X ⟶ Y) := ⟨⟨fun _ => 0, fun u _ => (Group.map_zero u).symm⟩⟩
+/-- Grid naturality cuts out an additive subgroup of the pointwise maps. -/
+def naturalMaps (X Y : Space A) [Space.Group Y] : AddSubgroup (∀ R : LR A, X R → Y R) where
+  carrier := {f | ∀ {ι : Type} {R : ι → LR A} {S} (u : Grid R S) (x),
+    f S (X.map u x) = Y.map u fun i => f (R i) (x i)}
+  zero_mem' := fun u _ => (Group.map_zero u).symm
+  add_mem' {f g} hf hg {_ _ _} u x :=
+    (congrArg₂ (· + ·) (hf u x) (hg u x)).trans
+      (Group.map_add u (fun i => f _ (x i)) (fun i => g _ (x i))).symm
+  neg_mem' {f} hf {_ _ _} u x :=
+    (congrArg Neg.neg (hf u x)).trans (Group.map_neg u (fun i => f _ (x i))).symm
 
-instance : Add (X ⟶ Y) :=
-  ⟨fun f g => ⟨
-    fun x => f x + g x,
-    fun u x => by
-      rw [f.natural, g.natural]
-      exact (Group.map_add u (fun i => f (x i)) (fun i => g (x i))).symm
-  ⟩⟩
+def naturalEquiv (X Y : Space A) [Space.Group Y] : (X ⟶ Y) ≃ naturalMaps X Y :=
+  ⟨fun f => ⟨fun _ x => f x, f.natural⟩, fun f => ⟨fun x => f.1 _ x, f.2⟩,
+    fun _ => rfl, fun _ => rfl⟩
 
-instance : Neg (X ⟶ Y) :=
-  ⟨fun f => ⟨
-    fun x => - f x,
-    fun u x => by
-      rw [f.natural]
-      exact (Group.map_neg u (fun i => f (x i))).symm
-  ⟩⟩
-
-instance : _root_.Sub (X ⟶ Y) :=
-  ⟨fun f g => ⟨
-    fun x => f x - g x,
-    fun u x => by
-      rw [f.natural, g.natural]
-      exact (Group.map_sub u (fun i => f (x i)) (fun i => g (x i))).symm
-  ⟩⟩
-
-instance : SMul ℕ (X ⟶ Y) :=
-  ⟨fun n f => ⟨
-    fun x => n • f x,
-    fun u x => by
-      rw [f.natural]
-      exact (Group.map_nsmul u n (fun i => f (x i))).symm
-  ⟩⟩
-
-instance : SMul ℤ (X ⟶ Y) :=
-  ⟨fun n f => ⟨
-    fun x => n • f x,
-    fun u x => by
-      rw [f.natural]
-      exact (Group.map_zsmul u n (fun i => f (x i))).symm
-  ⟩⟩
-
-instance : AddCommGroup (X ⟶ Y) :=
-  Function.Injective.addCommGroup
-    (fun f (R : LR A) (x : X R) => f x)
-    (fun _ _ h => Hom.ext _ _ fun {R} x => congrFun (congrFun h R) x)
-    rfl
-    (fun _ _ => rfl)
-    (fun _ => rfl)
-    (fun _ _ => rfl)
-    (fun _ _ => rfl)
-    (fun _ _ => rfl)
+instance : AddCommGroup (X ⟶ Y) := (naturalEquiv X Y).addCommGroup
 
 def evalAddHom (Y : Space A) [Space.Group Y] {R : LR A} (x : X R) : (X ⟶ Y) →+ Y R :=
   .mk' (fun f => f x) (fun _ _ => rfl)
@@ -205,22 +161,10 @@ def baseAddHom (X Y : Space A) [Space.Group Y] (φ : A →+* B) : (X ⟶ Y) →+
   .mk' (fun f => f.base φ) (fun _ _ => rfl)
 
 @[simp]
-theorem Hom.base_zero (φ : A →+* B) : (0 : X ⟶ Y).base φ = 0 := rfl
-
-@[simp]
 theorem Hom.base_add (f g : X ⟶ Y) (φ : A →+* B) : (f + g).base φ = f.base φ + g.base φ := rfl
 
 @[simp]
 theorem Hom.base_neg (f : X ⟶ Y) (φ : A →+* B) : (-f).base φ = - f.base φ := rfl
-
-@[simp]
-theorem Hom.base_sub (f g : X ⟶ Y) (φ : A →+* B) : (f - g).base φ = f.base φ - g.base φ := rfl
-
-@[simp]
-theorem Hom.base_nsmul (n : ℕ) (f : X ⟶ Y) (φ : A →+* B) : (n • f).base φ = n • f.base φ := rfl
-
-@[simp]
-theorem Hom.base_zsmul (n : ℤ) (f : X ⟶ Y) (φ : A →+* B) : (n • f).base φ = n • f.base φ := rfl
 
 @[simp]
 theorem Hom.base_sum {κ : Type*} (s : Finset κ) (f : κ → (X ⟶ Y)) (φ : A →+* B)
@@ -241,22 +185,10 @@ def valueEquiv (X : Space A) [Space.Group X] : (pt A ⟶ X) ≃+ X (LR.self A) w
   map_add' _ _ := rfl
 
 @[simp]
-theorem valueEquiv_apply (f : pt A ⟶ X) : X.valueEquiv f = value f := rfl
-
-@[simp]
-theorem valueEquiv_symm_apply (x : X (LR.self A)) : X.valueEquiv.symm x = ofValue x := rfl
-
-@[simp]
 theorem value_zero : value (0 : pt A ⟶ X) = 0 := rfl
 
 @[simp]
 theorem value_add (f g : pt A ⟶ X) : value (f + g) = value f + value g := rfl
-
-@[simp]
-theorem value_neg (f : pt A ⟶ X) : value (-f) = - value f := rfl
-
-@[simp]
-theorem value_sub (f g : pt A ⟶ X) : value (f - g) = value f - value g := rfl
 
 @[simp]
 theorem value_nsmul (n : ℕ) (f : pt A ⟶ X) : value (n • f) = n • value f := rfl
@@ -299,9 +231,6 @@ def translateIso (p : pt A ⟶ X) : X ≅ X where
 instance (p : pt A ⟶ X) : IsIso (translate p) := inferInstanceAs (IsIso (translateIso p).hom)
 
 theorem comp_translate (f : Y ⟶ X) (p : pt A ⟶ X) : f ≫ translate p = f + (toPt Y ≫ p) := rfl
-
-@[simp]
-theorem point_translate (p q : pt A ⟶ X) : p ≫ translate q = p + q := rfl
 
 theorem base_translate (p : pt A ⟶ X) (φ : A →+* B) : (translate p).base φ = translate (p.base φ) :=
   rfl
@@ -382,9 +311,6 @@ def additives (X Y : Space A) [Space.Group X] [Space.Group Y] : AddSubgroup (X �
   zero_mem' := Hom.Additive.zero
   neg_mem' := Hom.Additive.neg
 
-@[simp]
-theorem mem_additives (u : X ⟶ Y) : u ∈ additives X Y ↔ u.Additive := Iff.rfl
-
 namespace Hom.Additive
 
 theorem sub {u v : X ⟶ Y} (hu : u.Additive) (hv : v.Additive) : (u - v).Additive :=
@@ -413,13 +339,6 @@ theorem fst : (Space.fst X Y).Additive := fun _ _ _ => rfl
 
 theorem snd : (Space.snd X Y).Additive := fun _ _ _ => rfl
 
-theorem pair {u : X ⟶ Y} {v : X ⟶ Z} (hu : u.Additive) (hv : v.Additive) : (u.pair v).Additive :=
-  fun _ x y => Prod.ext (hu x y) (hv x y)
-
-theorem prod [Space.Group W] {u : W ⟶ X} {v : Y ⟶ Z} (hu : u.Additive) (hv : v.Additive)
-    : (u.prod v).Additive :=
-  (fst.comp hu).pair (snd.comp hv)
-
 variable {F : ι → Space A} [∀ i, Space.Group (F i)]
 
 theorem proj {i : ι} : (Space.proj F i).Additive := fun _ _ _ => rfl
@@ -435,61 +354,10 @@ section Projections
 
 variable {R : LR A} [Space.Group X] [Space.Group Y]
 
-@[simp]
-theorem prod_fst_zero : (0 : X.prod Y R).1 = 0 := rfl
-
-@[simp]
-theorem prod_fst_add (f g : X.prod Y R) : (f + g).1 = f.1 + g.1 := rfl
-
-@[simp]
-theorem prod_fst_neg (f : X.prod Y R) : (-f).1 = -f.1 := rfl
-
-@[simp]
-theorem prod_fst_sub (f g : X.prod Y R) : (f - g).1 = f.1 - g.1 := rfl
-
-@[simp]
-theorem prod_fst_nsmul (n : ℕ) (f : X.prod Y R) : (n • f).1 = n • f.1 := rfl
-
-@[simp]
-theorem prod_fst_zsmul (n : ℤ) (f : X.prod Y R) : (n • f).1 = n • f.1 := rfl
-
-@[simp]
-theorem prod_snd_zero : (0 : X.prod Y R).2 = 0 := rfl
-
-@[simp]
-theorem prod_snd_add (f g : X.prod Y R) : (f + g).2 = f.2 + g.2 := rfl
-
-@[simp]
-theorem prod_snd_neg (f : X.prod Y R) : (-f).2 = -f.2 := rfl
-
-@[simp]
-theorem prod_snd_sub (f g : X.prod Y R) : (f - g).2 = f.2 - g.2 := rfl
-
-@[simp]
-theorem prod_snd_nsmul (n : ℕ) (f : X.prod Y R) : (n • f).2 = n • f.2 := rfl
-
-@[simp]
-theorem prod_snd_zsmul (n : ℤ) (f : X.prod Y R) : (n • f).2 = n • f.2 := rfl
-
 variable {F : ι → Space A} [∀ i, Space.Group (F i)]
 
 @[simp]
-theorem pi_zero_apply (j : ι) : (0 : pi F R) j = 0 := rfl
-
-@[simp]
-theorem pi_add_apply (f g : pi F R) (j : ι) : (f + g) j = f j + g j := rfl
-
-@[simp]
-theorem pi_neg_apply (f : pi F R) (j : ι) : (-f) j = - f j := rfl
-
-@[simp]
-theorem pi_sub_apply (f g : pi F R) (j : ι) : (f - g) j = f j - g j := rfl
-
-@[simp]
 theorem pi_nsmul_apply (n : ℕ) (f : pi F R) (j : ι) : (n • f) j = n • f j := rfl
-
-@[simp]
-theorem pi_zsmul_apply (n : ℤ) (f : pi F R) (j : ι) : (n • f) j = n • f j := rfl
 
 end Projections
 

@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Movement
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 public import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
 public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
 
@@ -97,34 +96,5 @@ lemma Extends.refl (p : Price W v) : p.Extends id p :=
 lemma Extends.pull {a : U → T} {b : S → U}
     (h : q.Extends (a ∘ b) p) : (q.pull a).Extends b p :=
   fun L t => by rw [pull_val, ← Layout.map_comp]; exact h L t
-
-lemma exists_powAV (p : Price W v) {r : ℝ} (hr : 0 < r) :
-    ∃ v' : AbsoluteValue K ℝ, IsNonarchimedean v' ∧
-      ∀ x, scaleBot r (logBot (v x)) = logBot (v' x) :=
-  QPrice.exists_target p.ultra hr.le
-
-def scalePow
-    (p : Price W v)
-    {r : ℝ} (hr : 0 < r)
-    {v' : AbsoluteValue K ℝ}
-    (hv : IsNonarchimedean v' ∧ ∀ x, scaleBot r (logBot (v x)) = logBot (v' x))
-    : Price (r • W) v' where
-  val L t := scaleBot r (p.val L t)
-  ultra := hv.1
-  val_eq_bot := scaleBot_eq_bot.trans p.val_eq_bot
-  val_tmul _ _ _ _ := by rw [p.val_tmul, scaleBot_add]
-  val_smul L c t := by rw [p.val_smul, scaleBot_one, scaleBot_add, hv.2, scaleBot_one]
-  mono_kernel hf hi h :=
-    scaleBot_mono hr.le
-      (p.mono_kernel hf
-        (by
-          intro x y
-          rw [← logBot_le_logBot (v.nonneg _) zero_le_one, ← scaleBot_le_scaleBot hr, hv.2,
-            logBot_one, scaleBot_zero, ← logBot_one]
-          exact logBot_mono (v'.nonneg _) (ColumnBound.true_iff.mp (hi x) y))
-        h)
-  width_nonneg _ hs := mul_nonneg hr.le (p.width_nonneg _ hs)
-  width_singleton a := by simp [p.width_singleton]
-  direct hs hL ht := by rw [p.direct hs hL ht, scaleBot_soft hr]; rfl
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price

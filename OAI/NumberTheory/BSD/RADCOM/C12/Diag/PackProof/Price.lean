@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Plus
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -21,12 +20,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
-variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
+variable {W V D : Coh} [W.Here] [V.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {x y : D.G.Cut} {s t : ℝ}
 
-omit [D.Here] in
 private theorem price_pair
     {xs ys : ι → W.G.Cut} {ts : ι → ℝ} (lim : Tendsto ts U (𝓝 s))
     (hl : t ≤ s) (cutP : P.g.Cut (fun i => F.g.cut (xs i)) x)
@@ -49,7 +47,6 @@ private theorem price_pair
   exact Price.of_le (ev.mono fun _ h => h.2.1) (ev.mono fun _ h => h.2.2.2.1) cutQ (lim.sub hu.lim)
     (ev.mono fun _ h => sub_le_iff_le_add'.mpr h.2.2.2.2)
 
-omit [D.Here] in
 public theorem price_inf_sup (hx : P.Price x s) (hy : P.Price y t)
     : ∃ u v, P.Price (x ⊓ y) u ∧ P.Price (x ⊔ y) v ∧ s + t ≤ u + v := by
   obtain ⟨xs, _, a, ha⟩ := hx.exists_quote
@@ -65,7 +62,6 @@ public theorem price_inf_sup (hx : P.Price x s) (hy : P.Price y t)
     rw [F.g.cut_infT ac.le bc.le, F.g.cut_sup]
     exact ⟨ac.inf bc, ac.sup bc, ar.inf br, ar.sup br, V.supermod ar br⟩
 
-omit [D.Here] in
 public theorem price_mul (hx : P.Price x s) (hy : Q.Price y t)
     : (P * Q).Price (x * y) (s * len y + len x * t) := by
   obtain ⟨xs, u, a, ha⟩ := hx.exists_quote
@@ -93,8 +89,6 @@ public theorem price_mul (hx : P.Price x s) (hy : Q.Price y t)
     filter_upwards [a.reg, b.reg] with i ar br
     rw [F.g.cut_mul]
     exact ((ar.deg_mul br).trans (add_comm _ _)).symm
-
-variable [Laws F L]
 
 public theorem price_box (hx : P.Price x s) (hy : Q.Price y t)
     : (P + Q).Price (P.base.box Q.base x y) (s + t) := by
@@ -166,7 +160,6 @@ public theorem price_project (hx : (P + Q).Price x s)
     rw [e.1, e.2]
     exact ⟨cp, cq, r.map_fst, r.comap_inr, r.deg_le_inr_fst.trans_eq (add_comm _ _)⟩
 
-omit [Laws F L] [D.Here] in
 public theorem Price.wit_pair
     (hx : P.Price x s) (hy : Q.Price y t) (le : D.deg P.tgt x + D.deg Q.tgt y ≤ s + t)
     : P.Wit x ∧ Q.Wit y := ⟨
@@ -174,30 +167,27 @@ public theorem Price.wit_pair
   hy.wit (le_of_add_le_add_left (le.trans (add_le_add hx.le le_rfl)))
 ⟩
 
-private theorem wit_box (hx : P.Wit x) (hy : Q.Wit y) : (P + Q).Wit (P.base.box Q.base x y) :=
+variable [D.Here]
+
+public theorem Wit.box (hx : P.Wit x) (hy : Q.Wit y) : (P + Q).Wit (P.base.box Q.base x y) :=
   (price_box hx.price hy.price).wit (hx.reg.deg_box hy.reg).le
 
-omit [Laws F L] in
-private theorem wit_mul (hx : P.Wit x) (hy : Q.Wit y) : (P * Q).Wit (x * y) :=
+public theorem Wit.mul (hx : P.Wit x) (hy : Q.Wit y) : (P * Q).Wit (x * y) :=
   (price_mul hx.price hy.price).wit ((hx.reg.deg_mul hy.reg).trans (add_comm _ _)).le
 
-private theorem wit_shift [Shifted L] (hx : P.Wit x) (u) : (P.shift u).Wit x := by
-  simpa only [base_line_pf, Ob.full_one, one_mul, shift] using wit_mul (line F L u).wit_full hx
+public theorem Wit.shift [Shifted L] (hx : P.Wit x) (u) : (P.shift u).Wit x := by
+  simpa only [base_line_pf, Ob.full_one, one_mul, Pack.shift] using Wit.mul (line F L u).wit_full hx
 
-public theorem lawsWit : Wit.Laws F L where
-  box := wit_box
-  mul := wit_mul
-  project hx le :=
-    let ⟨_, _, a, b, h⟩ := price_project hx.price
-    a.wit_pair b (le.trans h)
-  box_iff hx hy := by
-    refine ⟨fun h => ?_, fun ⟨a, b⟩ => wit_box a b⟩
-    obtain ⟨_, _, a, b, h'⟩ := price_project h.price
-    rw [Ob.map_fst_box, inf_eq_left.mpr hx] at a
-    rw [Ob.comap_inr_box, inf_eq_left.mpr hy] at b
-    exact a.wit_pair b ((a.reg.deg_box b.reg).ge.trans h')
-  shift := wit_shift
-  shift_iff {inst P u x} := by
-    refine ⟨fun h => ?_, fun h => wit_shift h u⟩
-    simpa only [← shift_add, neg_add_cancel, shift_zero] using wit_shift h (-u)
+public theorem Wit.box_iff (hx : x ≤ P.base.full) (hy : y ≤ Q.base.full) :
+    ((P + Q).Wit (P.base.box Q.base x y) ↔ P.Wit x ∧ Q.Wit y) := by
+  refine ⟨fun h => ?_, fun ⟨a, b⟩ => Wit.box a b⟩
+  obtain ⟨_, _, a, b, h'⟩ := price_project h.price
+  rw [Ob.map_fst_box, inf_eq_left.mpr hx] at a
+  rw [Ob.comap_inr_box, inf_eq_left.mpr hy] at b
+  exact a.wit_pair b ((a.reg.deg_box b.reg).ge.trans h')
+
+public theorem Wit.shift_iff [Shifted L] {u x} : (P.shift u).Wit x ↔ P.Wit x := by
+  refine ⟨fun h => ?_, fun h => Wit.shift h u⟩
+  simpa only [← shift_add, neg_add_cancel, shift_zero] using Wit.shift h (-u)
+
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

@@ -34,14 +34,14 @@ leaving only trim and rate slack on assigned columns. -/
 lemma total :
     (∑ᶠ a, (L.facet a).fuel) =
       ((L.H * (L.V:ℝ))^s.axes.card * L.l) *
-        ((1-s.q) * L.r ^ dim ι) * ore B := by
+        ((1-s.q) * s.trim ^ dim ι) * ore B := by
   simp_rw [fuel]
   rw [finsum_eq_sum_of_fintype,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,
     ← Nat.card_eq_fintype_card]
   have v : (0:ℝ) < L.U := by cash [g.facts none]
   have vol :
       (L.U : ℝ)^s.axes.card * (∏ k, L.wx k) =
-        L.r ^ dim ι * ∏ k, B.w k := by
+        s.trim ^ dim ι * ∏ k, B.w k := by
     have U : (L.U : ℝ)^s.axes.card =
         ∏ k, if k ∈ s.axes then (L.U:ℝ) else 1 := by
       rw [← Finset.prod_filter]; simp
@@ -70,14 +70,14 @@ lemma flood :
     (Finset.prod_nonneg fun _ _ => (g.block.w_pos _).le))
   have tiny := g.spec.cashbox
   have scalar :
-      1 - 10^4*s.q ≤ (1 - 1000*s.q) * ((1-200*s.q) * ((1-s.q)*(1-s.q))) := by cash
+      1 - 10^4*s.q ≤ (1 - 1000*s.q) * ((1-27*s.q) * ((1-s.q)*(1-s.q))) := by cash
   refine (mul_le_mul_of_nonneg_right scalar (Nat.cast_nonneg _)).trans ?_
-  rw [mul_assoc _ ((1-200*s.q) * _), mul_right_comm (1-200*s.q)]
+  rw [mul_assoc _ ((1-27*s.q) * _), mul_right_comm (1-27*s.q)]
   have p : 0 ≤ 1 - 1000*s.q := by cash
   have q : 0 ≤ 1 - s.q := by cash
   gcongr _ * (?_ * (_ * ?_))
   · exact g.yield h
-  · exact g.trim
+  · exact g.spec.trim.2.2
 
 end Good
 end ACT.Grid

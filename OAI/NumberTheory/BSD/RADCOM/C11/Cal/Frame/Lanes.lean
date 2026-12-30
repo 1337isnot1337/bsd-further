@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Tests
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Cover
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.BasicProof
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
@@ -70,7 +69,7 @@ variable
   [C.Rectangle]
   {β : Beta} {K γ ε : ℝ} {A : StageA C} {m : Mixed A} (hm : m.Valid) (h : A.Valid β K γ ε)
 
-variable [C.Ab] [C11EC.CodeFacts]
+variable [C.Ab]
 
 include h
 

@@ -19,6 +19,9 @@ It is convex along every letter. Along pure letters the cost
 makes this an equality. With a mixed letter we use a reverse move
 coming from a lift diagram with two pure letters. Thus we get
 equality everywhere and use the constant-second-difference lemma.
+The resulting form is nonnegative. Pure letters and the cube
+and twist relations have value zero, so they pair to zero with
+every word.
 -/
 
 @[expose] public noncomputable section
@@ -99,22 +102,19 @@ variable {p}
 variable {f : ThetaWord I → S}
 
 theorem Pencils.reaches (h : Pencils f) (L) : GradesTo.Reaches (f 0) f L := by
-  have step (X : ThetaWord I)
-      : ∀ L, GradesTo.Reaches (f 0) f L → GradesTo.Reaches (f 0) f (L + X) := by
-    induction X using FreeAbelianGroup.induction_on with
-    | zero => simp
-    | of c =>
-      intro L hL
-      exact (hL.pencil (h.pencil L c.1 c.2)).2
-    | neg c _ =>
-      intro L hL
-      rw [← sub_eq_add_neg]
-      exact (hL.pencil (h.pencil L c.1 c.2)).1
-    | add X Y hx hy =>
-      intro L hL
-      rw [← add_assoc]
-      exact hy _ (hx _ hL)
-  simpa using step L 0 (GradesTo.reaches_root _ _ _ rfl)
+  -- A pencil gives both directions of reachability across each letter.
+  have step (c : PairChannel I) :
+      Periodic (GradesTo.Reaches (f 0) f) (FreeAbelianGroup.of c) := by
+    intro M
+    apply propext
+    constructor
+    · intro hM
+      have back := (hM.pencil (h.pencil (M + FreeAbelianGroup.of c) c.1 c.2)).1
+      simpa [letter] using back
+    · intro hM
+      exact (hM.pencil (h.pencil M c.1 c.2)).2
+  rw [constant_of_periodic step L 0]
+  exact GradesTo.reaches_root _ _ _ rfl
 
 variable {χ : ThetaWord I → ℝ}
 
@@ -147,12 +147,10 @@ private theorem d2_pure
     {u v} (hp : p u * p v = 0)
     (n : ℕ) (L)
     : d2 χ (n • letter u v) L = 0 := by
-  have hp' := (t_pure h hχ ht hp).nsmul n
-  have hz : d2 (t p χ) (n • letter u v) L = 0 := by
-    rw [d2, hp', hp'.sub_eq]
-    ring
+  have hz := d2_of_periodic ((t_pure h hχ ht hp).nsmul n) L
   rw [d2_t, map_nsmul, map_nsmul, l_letter, r_letter] at hz
-  rcases mul_eq_zero.mp hp with hp | hp <;> simpa [hp] using hz
+  simpa only [smul_mul_assoc, mul_smul_comm, hp, smul_zero, mul_zero, zero_sub, neg_eq_zero]
+    using hz
 
 /-- Reverse inequality via lift move. -/
 private theorem d2_of_reverse
@@ -185,21 +183,45 @@ theorem l_mixed (hp : p 0 = 0) (u v) : l p (mixed u v) = 0 := by simp [mixed, hp
 theorem b_mixed (hp : Para p) (u v) : b p (mixed u v) = polar p u v := by
   simp [mixed, hp.polar_zero_left, hp.polar_zero_right]
 
-private theorem ticket_of_core
-    (h : Pencils f) (hp : p 0 = 0)
-    {β : ℝ} (hβ : 0 ≤ β)
-    {q : ThetaWord I → ℝ} (hq : Para q) (hlower : ∀ L, β * b p L ^ 2 ≤ q L)
-    (hnorm : ∀ u v, q (letter u v) = p u * p v) (hnull : ∀ X, Periodic f X → l p X = 0 → q X = 0)
-    : Ticket p β q := by
-  have hnn (L) : 0 ≤ q L := le_trans (mul_nonneg hβ (sq_nonneg _)) (hlower L)
-  have vanish (X L) (hx : Periodic f X) (hl : l p X = 0) : polar q X L = 0 := by
+theorem ticket
+    (h : Pencils f) (hp : p 0 = 0) {β : ℝ} (hβ : 0 ≤ β) (hc : GradesTo.Feasible (f 0) f (cost p β))
+    : ∃ q, Ticket p β q := by
+  obtain ⟨χ, hle, hz, hχ⟩ := GradesTo.separation h.reaches (by simp [cost]) hc
+  have ht0 : t p χ 0 = 0 := by simp [t, hz]
+  have hl (L) : β * b p L ^ 2 ≤ t p χ L := le_sub_comm.mp (hle L)
+  have ht (L) : 0 ≤ t p χ L := le_trans (mul_nonneg hβ (sq_nonneg _)) (hl L)
+  have hd := d2_letter h hχ ht hp
+  let q (X) := d2 (t p χ) X 0 / 2
+  have hq : Para q := by
+    apply para_second ht
+    rintro ⟨u, v⟩ L M
+    exact (hd u v L).trans (hd u v M).symm
+  have lower (L) : β * b p L ^ 2 ≤ q L := by
+    unfold q
+    rw [d2, ht0, zero_add, zero_sub]
+    have hn := hl (-L)
+    rw [map_neg, neg_sq] at hn
+    linarith only [hn, hl L]
+  have nonneg (L) : 0 ≤ q L := (mul_nonneg hβ (sq_nonneg _)).trans (lower L)
+  have on_letter (u v) : q (letter u v) = p u * p v := by
+    unfold q
+    rw [hd]
+    ring
+  -- A state period with zero left score is null for q.
+  have vanish (X L) (hx : Periodic f X) (hs : l p X = 0) : polar q X L = 0 := by
     rw [polar_comm]
-    exact hq.polar_zero hnn (hnull X hx hl) L
-  refine ⟨hq, hlower, ?_, ?_, ?_, ?_⟩
+    apply hq.polar_zero nonneg
+    have period : Periodic χ X := fun Y => hχ.eq_of_eq (hx Y)
+    unfold q
+    rw [d2_t, d2_of_periodic period, hs, zero_mul, mul_zero, sub_zero, zero_div]
+  refine ⟨q, hq, lower, ?_, ?_, ?_, ?_⟩
   · intro u v
-    rw [mixed, sub_eq_add_neg, hq.add_null hnn _ (hy := ?_), sub_eq_add_neg,
-      hq.add_null hnn _ (hy := ?_), hnorm]
-    all_goals simp [hq.neg, hnorm, hp]
+    -- Subtracting either pure letter leaves the quadratic form unchanged.
+    have drop (L a b) (hab : p a * p b = 0) : q (L - letter a b) = q L := by
+      rw [sub_eq_add_neg]
+      apply hq.add_null nonneg
+      rw [hq.neg, on_letter, hab]
+    rw [mixed, drop _ 0 v (by simp [hp]), drop _ u 0 (by simp [hp]), on_letter]
   · intro u w v L
     have hz := vanish _ L (h.cube_left u w v) (by simp [l_mixed hp])
     rwa [hq.polar_sub_left, sub_eq_zero, hq.polar_add_left] at hz
@@ -210,35 +232,5 @@ private theorem ticket_of_core
     have hz := vanish _ L (h.twist u v) (by simp [l_mixed hp])
     rw [hq.polar_add_left] at hz
     exact eq_neg_of_add_eq_zero_left hz
-
-theorem ticket
-    (h : Pencils f) (hp : p 0 = 0) {β : ℝ} (hβ : 0 ≤ β) (hc : GradesTo.Feasible (f 0) f (cost p β))
-    : ∃ q, Ticket p β q := by
-  obtain ⟨χ, hle, hz, hχ⟩ := GradesTo.separation h.reaches (by simp [cost]) hc
-  have ht0 : t p χ 0 = 0 := by simp [t, hz]
-  have hl (L) : β * b p L ^ 2 ≤ t p χ L := by
-    have hk := hle L
-    unfold cost at hk
-    unfold t
-    linarith
-  have ht (L) : 0 ≤ t p χ L := le_trans (mul_nonneg hβ (sq_nonneg _)) (hl L)
-  have hd := d2_letter h hχ ht hp
-  refine ⟨fun L => d2 (t p χ) L 0 / 2, ticket_of_core h hp hβ ?_ ?_ ?_ ?_⟩
-  · apply para_second ht
-    rintro ⟨u, v⟩ L M
-    exact (hd u v L).trans (hd u v M).symm
-  · intro L
-    rw [d2, ht0, zero_add, zero_sub]
-    have hn := hl (-L)
-    rw [map_neg, neg_sq] at hn
-    linarith [hl L]
-  · intro u v
-    rw [hd]
-    ring
-  · intro X hx hk
-    rw [d2, ht0]
-    unfold t
-    rw [hχ.eq_of_eq (hx 0), hχ.eq_of_eq (hx.sub_eq 0), hz]
-    simp [hk]
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Gram

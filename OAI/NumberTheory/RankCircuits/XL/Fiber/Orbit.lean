@@ -4,9 +4,9 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Defs
 public import Mathlib.Algebra.Ring.Action.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import OAI.NumberTheory.RankCircuits.XL.Fiber.Samples
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.GroupTheory.CosetCover
+public import Mathlib.Data.Set.Finite.Range
+import Mathlib.Algebra.Group.Submonoid.BigOperators
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
@@ -56,11 +56,47 @@ structure Tab (H : Subgroup G) (R : Span F) (t : Finset G) : Prop where
   sep : ∀ ⦃g⦄, g ∈ t → ∀ ⦃h⦄, h ∈ t → (∀ ⦃x⦄, x ∈ R → g • x = h • x) → g = h
 
 lemma Rolls.tab (h : Rolls H R) : ∃ t, Tab H R t := by
-  obtain ⟨t, one, mem, get, sep⟩ := samples_with h H.one_mem
-  refine ⟨t, one, mem, fun _ hg => ?_, fun _ hg _ hk eq => sep hg hk ?_⟩
-  · obtain ⟨k, hk, eq⟩ := get hg
-    exact ⟨k, hk, fun x hx => congrFun eq ⟨x,hx⟩⟩
-  · exact funext fun x => eq x.property
+  let act (g : G) (x : (R : Set F)) := g • x.val
+  -- Start with the identity and extend to one representative per action.
+  obtain ⟨s, one, sub, eq, inj⟩ :=
+    (Set.injOn_singleton act 1).exists_subset_injOn_subset_range_eq
+      (Set.singleton_subset_iff.mpr H.one_mem)
+  have fin : s.Finite := .of_finite_image (eq ▸ h) inj
+  refine ⟨fin.toFinset, fin.mem_toFinset.mpr (one rfl),
+    fun _ hg => sub (fin.mem_toFinset.mp hg), fun g hg => ?_, ?_⟩
+  · have mem : act g ∈ act '' s := by
+      rw [eq]
+      exact Set.mem_image_of_mem act hg
+    obtain ⟨k, hk, e⟩ := mem
+    exact ⟨k, fin.mem_toFinset.mpr hk, fun x hx => congrFun e.symm ⟨x, hx⟩⟩
+  · intro g hg k hk e
+    exact inj (fin.mem_toFinset.mp hg) (fin.mem_toFinset.mp hk) (funext fun x => e x.property)
+
+/-- A function constant on the fibers of a finite image also has finite image. -/
+lemma finite_via {α β γ : Type*} {s : Set α} {f : α → β} (h : (f '' s).Finite)
+    {g : α → γ} (hg : ∀ ⦃a⦄, a ∈ s → ∀ ⦃b⦄, b ∈ s → f a = f b → g a = g b) :
+    (g '' s).Finite := by
+  obtain ⟨t, sub, fin, eq⟩ := h.exists_subset_finite_image_eq (Set.Subset.refl _)
+  apply (fin.image g).subset
+  rintro _ ⟨a, ha, rfl⟩
+  obtain ⟨b, hb, e⟩ := eq.symm ▸ Set.mem_image_of_mem f ha
+  exact ⟨b, hb, hg (sub hb) ha e⟩
+
+/-- Suppose each fiber of a finite image has a factor in M that ensures P
+throughout that fiber after multiplication by any element of M. The product
+of one such factor per fiber satisfies P everywhere on s. -/
+lemma product_over_image {α β : Type*} {s : Set α} {c : α → β}
+    (fin : (c '' s).Finite) (M : Submonoid F) (P : α → F → Prop)
+    (factor : ∀ i ∈ s, ∃ d ∈ M, ∀ e ∈ M, ∀ j ∈ s, c i = c j → P j (d * e)) :
+    ∃ d ∈ M, ∀ j ∈ s, P j d := by
+  classical
+  let := fin.fintype
+  choose i hi eq using fun b : c '' s => b.property
+  choose d hd works using fun b => factor (i b) (hi b)
+  refine ⟨∏ b, d b, M.prod_mem (fun b _ => hd b), fun j hj => ?_⟩
+  let b : c '' s := ⟨c j, Set.mem_image_of_mem _ hj⟩
+  rw [← Finset.mul_prod_erase _ d (Finset.mem_univ b)]
+  exact works b _ (M.prod_mem fun k _ => hd k) j hj (eq b)
 
 lemma Rolls.of_code {β : Type*} {c : G → β} (h : (c '' H).Finite)
     (sep : ∀ ⦃g⦄, g ∈ H → ∀ ⦃k⦄, k ∈ H → c g = c k → ∀ ⦃x⦄, x ∈ R → g • x = k • x) :
@@ -137,25 +173,6 @@ lemma quiet_product (h : ((fun g : G => g • x) '' H).Finite) :
     (fun y hy => ⟨k⁻¹ • y, step (H.inv_mem hk) hy, smul_inv_smul k y⟩)
     (fun _ _ => rfl)
 
-variable [CharZero F]
-
-/-- The points of `R` fixed by one `g` form a subgroup with torsion-free quotient. If these
-subgroups covered `R`, B. H. Neumann's lemma would give one of finite index. -/
-private lemma primitive (h : ∀ g ∈ t, ∃ x ∈ R, g • x ≠ x) :
-    ∃ x ∈ R, ∀ g ∈ t, g • x ≠ x := by
-  by_contra! e
-  let f (g : G) : R →ₗ[ℤ] F :=
-    ((DistribSMul.toAddMonoidHom F g - .id F).comp (AddSubgroupClass.subtype R)).toIntLinearMap
-  obtain ⟨g, hg, hi⟩ := Submodule.exists_finiteIndex_of_cover (s := t) (p := fun g => (f g).ker)
-    (Set.eq_univ_of_forall fun x => by
-      obtain ⟨g, hg, hx⟩ := e x x.property
-      exact Set.mem_biUnion hg (sub_eq_zero.mpr hx))
-  obtain ⟨x, hx, hn⟩ := h g hg
-  obtain ⟨n, hp, -, hz⟩ := AddSubgroup.exists_nsmul_mem_of_index_ne_zero hi.index_ne_zero ⟨x, hx⟩
-  change f g (n • ⟨x, hx⟩) = 0 at hz
-  rw [map_nsmul, smul_eq_zero] at hz
-  exact hn (sub_eq_zero.mp (hz.resolve_left hp.ne'))
-
 private def boxRing (h : Box S) : Subring F where
   carrier := S
   zero_mem' := zero_mem _
@@ -163,23 +180,6 @@ private def boxRing (h : Box S) : Subring F where
   add_mem' := add_mem
   neg_mem' := neg_mem
   mul_mem' := h.mul_mem
-
-open Polynomial in
-omit [CharZero F] in
-/-- Coefficients of the monic polynomial over `S` with the given roots. -/
-private lemma expand (h : Box S) {α : Type*} (s : Finset α) (x : α → F)
-    (hx : ∀ i ∈ s, x i ∈ S) :
-    ∃ c : Fin (s.card + 1) → F, (∀ j, c j ∈ S) ∧
-      ∀ a : F, ∑ j, a ^ j.val * c j = ∏ i ∈ s, (a - x i) := by
-  let p : (boxRing h)[X] := ∏ i ∈ s.attach, (X - C ⟨x i, hx i i.property⟩)
-  have hp : p.natDegree < s.card + 1 := by simp [p, natDegree_finsetProd_X_sub_C_eq_card]
-  refine ⟨fun j => p.coeff j, fun j => (p.coeff j).property, fun a => ?_⟩
-  have e := eval₂_eq_sum_range' (boxRing h).subtype hp a
-  rw [Finset.sum_range] at e
-  simp only [mul_comm (a ^ _)]
-  refine e.symm.trans ?_
-  rw [eval₂_finsetProd, ← Finset.prod_attach s]
-  simp
 
 private lemma inlay (ht : Tab H R t) (hr : Stays H R) (hs : Box S)
     (hm : Over S R) (hg : Stays H S)
@@ -189,39 +189,49 @@ private lemma inlay (ht : Tab H R t) (hr : Stays H R) (hs : Box S)
     ∃ v : Fin t.card → F, (∀ i, v i ∈ K) ∧ ∀ x ∈ R,
       ∃ c : Fin t.card → F, (∀ i, c i ∈ hush H R) ∧ ∑ i, c i * v i = x := by
   classical
-  let u := t.erase 1
-  have sub : u ⊆ t := Finset.erase_subset ..
-  obtain ⟨b,hb,dist⟩ := primitive (R := S) (t := u) fun g h => by
-    by_contra! e
-    exact (Finset.mem_erase.mp h).1 (ht.sep (sub h) ht.one fun x hx =>
-      (sep (ht.mem (sub h)) e hx).trans (one_smul _ _).symm)
-  obtain ⟨a,ha,r⟩ := expand hs u (fun g => g • b)
-    (fun _ h => hg (ht.mem (sub h)) hb)
-  let d := ∑ i, b ^ i.val * a i
-  have dn : d ≠ 0 := (r b).trans_ne <| Finset.prod_ne_zero_iff.mpr fun _ h =>
-    sub_ne_zero.mpr (dist _ h).symm
-  have hd : d ∈ S := sum_mem fun i _ => hs.mul_mem (hs.pow_mem hb _) (ha i)
-  have card : t.card = u.card + 1 := (Finset.card_erase_add_one ht.one).symm
-  rw [card]
-  refine ⟨fun i => a i * d⁻¹, fun i => hk.box.mul_mem (le (ha i)) (hk.inv (le hd)), ?_⟩
-  intro x hx
-  refine ⟨fun i => ∑ g ∈ t, g • (x * b ^ i.val), fun i => ?_, ?_⟩
-  · have hxb : x * b ^ i.val ∈ R := by
-      rw [mul_comm]; exact hm.mul_mem (hs.pow_mem hb _) hx
+  let L : Subfield F := { boxRing hk.box with inv_mem' := hk.inv }
+  let χ (g : t) : boxRing hs →* L := {
+    toFun x := ⟨g.val • x.val, le (hg (ht.mem g.property) x.property)⟩
+    map_one' := Subtype.ext (smul_one _)
+    map_mul' _ _ := Subtype.ext (smul_mul' ..) }
+  have inj : Function.Injective χ := by
+    intro g k e
+    have fixed : ∀ ⦃y⦄, y ∈ S → (k.val⁻¹ * g.val) • y = y := by
+      intro y hy
+      rw [mul_smul, inv_smul_eq_iff]
+      exact congrArg Subtype.val (DFunLike.congr_fun e ⟨y, hy⟩)
+    have eq := sep (H.mul_mem (H.inv_mem (ht.mem k.property)) (ht.mem g.property)) fixed
+    refine Subtype.ext (ht.sep g.property k.property fun x hx => ?_)
+    exact inv_smul_eq_iff.mp ((mul_smul ..).symm.trans (eq hx))
+  -- Independent characters give a basis of evaluation columns over L.
+  let col (x : boxRing hs) (g : t) := χ g x
+  have span : Submodule.span L (Set.range col) = ⊤ :=
+    (span_flip_eq_top_iff_linearIndependent (f := fun g => ⇑(χ g))).mpr
+      ((linearIndependent_monoidHom (boxRing hs) L).comp χ inj)
+  have basis := Submodule.exists_fun_fin_finrank_span_eq L (Set.range col)
+  rw [span, finrank_top, Module.finrank_pi, Fintype.card_coe] at basis
+  obtain ⟨u, hu, top, _⟩ := basis
+  choose b hb using hu
+  -- Resolve the identity coordinate, then pair it with the translates of x.
+  obtain ⟨v, hv⟩ := (Submodule.top_le_span_range_iff_forall_exists_fun L).mp top.ge
+    (fun g : t => if g.val = 1 then 1 else 0)
+  have delta (g : G) (h : g ∈ t) :
+      ∑ i, g • (b i).val * (v i : F) = if g = 1 then 1 else 0 := by
+    have e := congrArg L.subtype (congrFun hv ⟨g,h⟩)
+    simpa [Finset.sum_apply, ← hb, col, χ, mul_comm] using e
+  refine ⟨fun i => v i, fun i => (v i).property, fun x hx => ?_⟩
+  refine ⟨fun i => ∑ g ∈ t, g • (x * (b i).val), fun i => ?_, ?_⟩
+  · have hxb : x * (b i).val ∈ R := by
+      rw [mul_comm]
+      exact hm.mul_mem (b i).property hx
     exact mem_hush.mpr ⟨sum_mem fun _ h => hr (ht.mem h) hxb, ht.trace hxb⟩
-  · simp only [Finset.sum_mul, smul_mul', smul_pow']
+  · simp only [Finset.sum_mul, smul_mul', mul_assoc]
     rw [Finset.sum_comm]
-    have eq (g : G) :
-        ∑ i, g • x * (g • b) ^ i.val * (a i * d⁻¹) =
-          g • x * (∑ i, (g • b) ^ i.val * a i) * d⁻¹ := by
-      simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
-    simp_rw [eq]
-    rw [Finset.sum_eq_single_of_mem 1 ht.one]
-    · rw [one_smul, one_smul]
-      exact mul_inv_cancel_right₀ dn x
-    · intro g h hn
-      rw [r, Finset.prod_eq_zero (show g ∈ u from Finset.mem_erase.mpr ⟨hn,h⟩) (sub_self _),
-        mul_zero, zero_mul]
+    calc
+      _ = ∑ g ∈ t, g • x * (if g = 1 then 1 else 0) := by
+        refine Finset.sum_congr rfl fun g h => ?_
+        rw [← Finset.mul_sum, delta g h]
+      _ = x := by simp [ht.one]
 
 /-- Integral spanning family indexed by a table of automorphisms.
 R needs to be stable, but not integrally closed or Noetherian. The

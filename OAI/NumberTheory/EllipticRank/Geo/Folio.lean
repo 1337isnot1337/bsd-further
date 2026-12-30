@@ -87,8 +87,6 @@ def r : Rise p :=
 /-- Context-independent step ID (block and count). -/
 def id : PortID := ⟨f.a,f.r.bit⟩
 
-@[simp] theorem hue : f.r.hue = f.i := rfl
-
 def encode (p : Stage) : Step p ↪ Board p × Hue :=
   ⟨fun f => (f.s,f.i), fun _ _ e => Step.ext (congrArg Prod.fst e) (congrArg Prod.snd e)⟩
 

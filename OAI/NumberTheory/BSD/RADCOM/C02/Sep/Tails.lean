@@ -94,43 +94,40 @@ lemma short_gate (a b : ℝ) (i : Bool) {L r m : ℝ}
     intro e
     cases i <;> cases e <;> simp [port_dist, hq, hd, two_mul]
 
+lemma short_length {L : ℝ} (hl : 32 ≤ L) :
+    6 * (f.h * √L / 2) ≤ f.h * L ^ 2 := by
+  have hr : √L ≤ L := by rw [sqrt_le_iff]; constructor <;> nlinarith
+  have h : 3 * √L ≤ L ^ 2 := by nlinarith
+  linarith [mul_le_mul_of_nonneg_left h f.pos.le]
+
 omit [Nonempty R] in
-lemma port_move {J r L : ℝ} (hJ : J = f.h * L ^ 10) (hl : 32 ≤ L)
-    (hL : log (Nat.card R) = L) (hr : r = √L) {m : ℝ} (hm : m = f.h * r / 2)
-    (i : Bool) (x : Bool → ℝ) :
-    f.toll R (hub 0) (hub 0 + cloud 1 f.z) (f.port (J - m) i) (f.port (J - m) (!i)) x ≤
-      f.toll R (hub 0) (hub 0 + cloud 1 f.z) (f.port m false) (f.port m true) x +
-      ↑(2 * (J - 2 * m) * L + (if i then f.h * (10 * L / L ^ 10) else 0) : ℝ) := by
+/-- Move both labels across a long interval. They may start together or on separate
+rails. Only a change of rail incurs a diagonal correction. -/
+lemma port_move {L a b : ℝ} (hp : 0 < L) (hL : log (Nat.card R) = L)
+    (hmid : f.h * L ^ 2 / 2 ≤ b - a) (u v : Site) (i j : Bool) (x : Bool → ℝ) :
+    f.toll R u v (f.port b i) (f.port b (!i)) x ≤
+      f.toll R u v (f.port a false) (f.port a j) x +
+      ↑(2 * (b - a) * L + (if i || !j then f.h * (10 * L / L ^ 2) else 0) : ℝ) := by
   have hh := f.pos
-  have hp : 0 < L := by linarith
-  have hr' : r ≤ L := by rw [hr, sqrt_le_iff]; constructor <;> nlinarith
-  have he : 2 * L ≤ L ^ 10 := by
-    calc
-      _ ≤ L ^ 2 := by nlinarith
-      _ ≤ _ := pow_le_pow_right₀ (by linarith) (by decide)
-  have hmid : f.h * L ^ 10 / 2 ≤ J - 2 * m := by
-    rw [hJ, hm]; nlinarith [mul_le_mul_of_nonneg_left (show 2 * r ≤ L ^ 10 by linarith) hh.le]
-  have hpos : 0 < J - 2 * m := lt_of_lt_of_le (by positivity) hmid
+  have hpos : 0 < b - a := lt_of_lt_of_le (by positivity) hmid
   refine (f.extend R _ _ _ _ _ _ _).trans (add_le_add le_rfl ?_)
-  rw [WithBot.coe_le_coe, hL, port_dist, port_dist, show m - (J - m) = -(J - 2 * m) by ring,
-    abs_neg, abs_of_pos hpos, neg_sq]
-  cases i
-  · simp [two_mul]
-  · simp only [Bool.not_true, Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte]
-    have h := (hyp_excess (h := f.h) hpos).trans
-      (div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hmid)
-    have h' : f.h ^ 2 / (f.h * L ^ 10 / 2) * L ≤ f.h * (10 * L / L ^ 10) := by
-      field_simp
-      norm_num
-    linarith [mul_le_mul_of_nonneg_right h hp.le]
+  rw [WithBot.coe_le_coe, hL, port_dist, port_dist, ← neg_sub b a, abs_neg, abs_of_pos hpos, neg_sq]
+  have h := (hyp_excess (h := f.h) hpos).trans
+    (div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hmid)
+  have cost : f.h ^ 2 / (f.h * L ^ 2 / 2) * L ≤ f.h * (10 * L / L ^ 2) := by
+    field_simp
+    norm_num
+  have err := (mul_le_mul_of_nonneg_right h hp.le).trans cost
+  have pos : 0 < f.h * (10 * L / L ^ 2) := by positivity
+  cases i <;> cases j <;> simp <;> linarith
 
 lemma board_suppressed {L : ℝ} (hl : 32 ≤ L) (he : log (Fintype.card R) = L)
     (i : Bool) (s t : ℝ) :
-    let J := f.h * L ^ 10
+    let J := f.h * L ^ 2
     let r := √L
     f.boardPrice R J (penalty (f.h * s)) (fun e => penalty (f.h * t) (xor i e)) ≤
       ↑(2 * J * L +
-        f.h * (boardTail r s + boardTail r t + if i then 10 * L / L ^ 10 else 0) : ℝ) := by
+        f.h * (boardTail r s + boardTail r t + if i then 10 * L / L ^ 2 else 0) : ℝ) := by
   intro J r
   let m := f.h * r / 2
   have hh := f.pos
@@ -143,11 +140,13 @@ lemma board_suppressed {L : ℝ} (hl : 32 ≤ L) (he : log (Fintype.card R) = L)
     (by rw [zero_sub, abs_neg, abs_of_pos hm]) s
   have right := f.short_gate R J (J - m) i hL hr hq (m := m) rfl
     (by rw [sub_sub_cancel, abs_of_pos hm]) t
-  have endL := (f.port_move R (J := J) rfl hl hL rfl (m := m) rfl i _).trans
+  have small : 6 * m ≤ J := f.short_length hl
+  have span : J / 2 ≤ J - m - m := by linarith
+  have endL := (f.port_move R hp hL span (hub 0) (hub 0 + cloud 1 f.z) i true _).trans
     (add_le_add left le_rfl)
   have hz : hub 0 = 0 := by simp [hub]
   have hc : cloud 1 0 = 0 := by simp [cloud]
-  simp only [hz, zero_add, Bool.false_xor] at endL
+  simp only [hz, zero_add, Bool.false_xor, Bool.not_true, Bool.or_false] at endL
   refine (f.glue R J (f.port (J - m) i) (f.port (J - m) (!i)) _ _).trans ?_
   rw [hc]
   refine (add_le_add endL right).trans ?_

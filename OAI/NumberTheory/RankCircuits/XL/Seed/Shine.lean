@@ -3,10 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Mirror
 
-import OAI.NumberTheory.HeckeWeil.E1.Zeros
+import OAI.NumberTheory.HeckeWeil.E1.Hadamard
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.Complex.BorelCaratheodory
-import Mathlib.Analysis.Complex.HasPrimitives
 
 @[expose] public section
 noncomputable section
@@ -15,76 +13,41 @@ namespace OAI.NumberTheory.RankCircuits.XL.Seed
 /-! Exponential bound after meromorphic cancellation. -/
 open Complex Filter Topology Metric Set
 
-private def cap (M : ℝ) (g : ℂ → ℂ) := ∀ z : ℂ, ‖z‖ = 16 → ‖g z‖ ≤ Real.exp M
 variable {M : ℝ} {f g : ℂ → ℂ}
 
-private lemma soft (h : cap M g) (d : Differentiable ℂ g) {z : ℂ}
-    (hz : ‖z‖ < 16) : ‖g z‖ ≤ Real.exp M := by
-  apply norm_le_of_forall_mem_frontier_norm_le isBounded_ball d.diffContOnCl _
-    (subset_closure (mem_ball_zero_iff.mpr hz))
-  rw [frontier_ball _ (by norm_num)]
-  exact fun _ e ↦ h _ (mem_sphere_zero_iff_norm.mp e)
-
-private lemma shine (d : Differentiable ℂ g) (cg : cap M g) (cfg : cap M (f * g))
-    (lo : Real.exp (-M) ≤ ‖g 0‖) :
-    ∃ b : ℂ → ℂ, Differentiable ℂ b ∧ cap M b ∧ cap M (f*b) ∧
-      Real.exp (-M) ≤ ‖b 0‖ ∧ ∀ z ∈ ball 0 4, b z ≠ 0 := by
-  have hn := norm_pos_iff.mp ((Real.exp_pos _).trans_le lo)
-  have hg : OAI.NumberTheory.HeckeWeil.E1.Entire g := ⟨d,0,hn⟩
-  obtain ⟨b,hb,e,ne⟩ := hg.factor_disk 0 4
-  let P (x : ℂ) := ∏ w ∈ hg.disk 0 4, (x - w.val)
-  change ∀ x, g x = P x * b x at e
-  have bound (x) (hx : ‖x‖ = 16) : ‖P 0 * b x‖ ≤ ‖g x‖ := by
-    rw [e,norm_mul,norm_mul]
-    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-    unfold P
-    rw [norm_prod,norm_prod]
-    refine Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun w hw ↦ ?_
-    have h := hg.mem_disk.mp hw
-    rw [dist_zero_right] at h
-    rw [zero_sub,norm_neg]
-    linarith [norm_sub_norm_le x w.val]
-  refine ⟨fun z ↦ P 0 * b z, hb.diff.const_mul _,
-    fun x hx ↦ (bound x hx).trans (cg x hx), fun x hx ↦ le_trans ?_ (cfg x hx),
-    by simpa only [e] using lo, fun z hz ↦ mul_ne_zero (left_ne_zero_of_mul ((e 0).symm.trans_ne hn)) (ne z hz)⟩
-  rw [Pi.mul_apply,Pi.mul_apply,norm_mul,norm_mul (f x)]
-  exact mul_le_mul_of_nonneg_left (bound x hx) (norm_nonneg _)
-
 private lemma radiance (df : Differentiable ℂ f) (dg : Differentiable ℂ g) (hm : 0 < M)
-    (cg : cap M g) (cfg : cap M (f * g)) (lo : Real.exp (-M) ≤ ‖g 0‖)
-    {z : ℂ} (hz : ‖z‖ ≤ 2) : ‖f z‖ ≤ Real.exp (6*M) := by
-  obtain ⟨b,d,c,e,l,ne⟩ := shine dg cg cfg lo
-  have dd : DifferentiableOn ℂ (logDeriv b) (ball 0 4) :=
-    d.deriv.differentiableOn.div d.differentiableOn ne
-  obtain ⟨L,h0,dL⟩ := dd.isExactOn_ball.with_val_at 0 0
-  have ddL : DifferentiableOn ℂ L (ball 0 4) :=
-    fun w hw ↦ (dL w hw).differentiableAt.differentiableWithinAt
-  have cd (w) (hw : w ∈ ball 0 4) : HasDerivAt (fun x ↦ exp (L x) / b x) 0 w := by
-    refine ((dL w hw).cexp.div (d w).hasDerivAt (ne w hw)).congr_deriv ?_
-    rw [logDeriv_apply,mul_assoc,div_mul_cancel₀ _ (ne w hw),sub_self,zero_div]
-  have zero : (0:ℂ) ∈ ball 0 4 := mem_ball_self (by norm_num)
-  have lower (w) (hw : w ∈ ball 0 4) : Real.exp ((L w).re - M) ≤ ‖b w‖ := by
-    have eq := isOpen_ball.is_const_of_deriv_eq_zero (convex_ball _ _).isPreconnected
-      (fun x hx ↦ (cd x hx).differentiableAt.differentiableWithinAt) (fun x hx ↦ (cd x hx).deriv)
-      hw zero
-    rw [h0,exp_zero,div_eq_div_iff (ne w hw) (ne _ zero),one_mul] at eq
-    rw [sub_eq_add_neg,Real.exp_add,← eq,norm_mul,norm_exp]
-    gcongr
-  have re : MapsTo L (ball 0 4) {x|x.re ≤ 2*M} := by
-    intro w hw
-    change _ ≤ 2*M
-    linarith [Real.exp_le_exp.mp ((lower w hw).trans (soft c d
-      ((mem_ball_zero_iff.mp hw).trans (by norm_num))))]
-  have hz' : z ∈ ball 0 4 := mem_ball_zero_iff.mpr (by linarith)
-  have bound : ‖L z‖ ≤ 4*M := by
-    refine (borelCaratheodory_zero (by positivity) ddL re (by norm_num) hz' h0).trans ?_
-    rw [div_le_iff₀ (by linarith)]
-    linarith [mul_le_mul_of_nonneg_left hz hm.le]
-  apply le_of_mul_le_mul_right _ (norm_pos_iff.mpr (ne z hz'))
-  rw [← norm_mul]
-  exact (soft e (df.mul d) (z := z) (by linarith)).trans (le_trans
-    (by rw [← Real.exp_add,Real.exp_le_exp]; linarith [abs_le.mp (abs_re_le_norm (L z)) |>.1])
-    (mul_le_mul_of_nonneg_left (lower z hz') (Real.exp_pos _).le))
+    {a z : ℂ} (cg : ∀ w ∈ sphere a 16, ‖g w‖ ≤ Real.exp M)
+    (cfg : ∀ w ∈ sphere a 16, ‖(f*g) w‖ ≤ Real.exp M)
+    (lo : Real.exp (-M) ≤ ‖g a‖) (hz : dist z a ≤ 2) : ‖f z‖ ≤ Real.exp (6*M) := by
+  have hn := norm_pos_iff.mp ((Real.exp_pos _).trans_le lo)
+  have hg : OAI.NumberTheory.HeckeWeil.E1.Entire g := ⟨dg,a,hn⟩
+  obtain ⟨b,db,e,ne⟩ := hg.factor_disk a 4
+  let c := ∏ w ∈ hg.disk a 4, (a - w.val)
+  have l : Real.exp (-M) ≤ ‖c * b a‖ := (e a) ▸ lo
+  have nz (w) (hw : w ∈ ball a 4) : c * b w ≠ 0 :=
+    mul_ne_zero (left_ne_zero_of_mul ((e a).symm.trans_ne hn)) (ne w hw)
+  have bound (w) (hw : w ∈ ball a 4) : ‖c * b w‖ ≤ ‖c * b a‖ * Real.exp (2*M) := by
+    refine le_trans (hg.factor_bound (r := 16) (by norm_num) (by norm_num) db.diff
+      (C := Real.exp M) (fun x hx => (e x) ▸ cg x hx) (ball_subset_ball (by norm_num) hw)) ?_
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right l (Real.exp_pos _).le)
+    rw [← Real.exp_add, Real.exp_le_exp]
+    linarith
+  obtain ⟨L, _, val, half⟩ := OAI.NumberTheory.HeckeWeil.E1.log_ratio_bound
+    (by norm_num) (by positivity) (db.diff.const_mul c).differentiableOn nz bound
+  have hz' : z ∈ ball a 4 := mem_ball.mpr (by linarith)
+  have hl := (abs_le.mp ((abs_re_le_norm _).trans (half z (by linarith)))).1
+  apply le_of_mul_le_mul_right _ (norm_pos_iff.mpr (nz z hz'))
+  rw [← norm_mul, mul_left_comm]
+  refine le_trans (hg.factor_bound (r := 16) (w := z) (g := f*b) (C := Real.exp M)
+    (by norm_num) (by norm_num) (df.mul db.diff) ?_ (mem_ball.mpr (by linarith))) ?_
+  · intro x hx
+    rw [Pi.mul_apply, mul_left_comm, ← e x]
+    exact cfg x hx
+  rw [val z hz', ← mul_assoc]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left l (Real.exp_pos _).le) (Real.exp_pos _).le)
+  rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+  linarith
 
 lemma glows (df : Differentiable ℂ f) (dg : Differentiable ℂ g)
     (hf : Rises (f * g)) (hg : Rises g) (ag : Anchor g) :
@@ -107,23 +70,23 @@ lemma glows (df : Differentiable ℂ f) (dg : Differentiable ℂ g)
   let M := K * (20 * (1+|s.im|))
   have showCap {B : ℝ} {h : ℂ → ℂ} (ble : B ≤ K)
       (bound : ∀ z : ℂ, -20 ≤ z.re → z.re ≤ 20 → ‖h z‖ ≤ ramp B z) :
-      cap M (fun z ↦ h (w+z)) := by
+      ∀ z ∈ sphere w 16, ‖h z‖ ≤ Real.exp M := by
     intro z hz
-    obtain ⟨l,r⟩ := abs_le.mp (abs_re_le_norm z)
-    refine (bound _ (by rw [add_re,wr]; linarith) (by rw [add_re,wr]; linarith)).trans
+    have hd := mem_sphere.mp hz
+    rw [dist_eq_norm] at hd
+    have hr := abs_le.mp ((abs_re_le_norm (z-w)).trans_eq hd)
+    rw [sub_re, wr] at hr
+    refine (bound _ (by linarith) (by linarith)).trans
       ((ramp_le ble _).trans (Real.exp_le_exp.mpr ?_))
-    exact mul_le_mul_of_nonneg_left (by linarith [abs_nonneg s.im,norm_add_le w z]) k.le
-  have shift : Differentiable ℂ (fun z ↦ w+z) := by fun_prop
-  rw [show 6*K*20*(1+|s.im|) = 6*M by unfold M; ring,
-    show f s = f (w+(s-w)) by congr 1; ring]
-  refine radiance (f := fun z ↦ f (w+z)) (df.comp shift) (dg.comp shift)
-    (by unfold M; positivity) (showCap DK d) (showCap BK b) ?_ ?_
-  · rw [Function.comp_apply,add_zero]
-    refine le_trans (Real.exp_le_exp.mpr (neg_le.mp ?_)) (a w wr)
+    exact mul_le_mul_of_nonneg_left (by linarith [abs_nonneg s.im, norm_sub_norm_le z w]) k.le
+  rw [show 6*K*20*(1+|s.im|) = 6*M by unfold M; ring]
+  refine radiance df dg (by unfold M; positivity) (showCap DK d) (showCap BK b) ?_ ?_
+  · refine le_trans (Real.exp_le_exp.mpr (neg_le.mp ?_)) (a w wr)
     rw [← neg_mul]
     exact (mul_le_mul_of_nonneg_right AK (by positivity)).trans
       (mul_le_mul_of_nonneg_left (by linarith [abs_nonneg s.im]) k.le)
-  · apply (norm_le_abs_re_add_abs_im _).trans
+  · rw [dist_eq_norm]
+    apply (norm_le_abs_re_add_abs_im _).trans
     rw [sub_re,wr,abs_of_nonpos (sub_nonpos.mpr sr),sub_im,show w.im = s.im from rfl,sub_self,abs_zero]
     linarith
 

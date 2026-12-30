@@ -15,8 +15,15 @@ structure Budget (e M : ℝ) (n R : ℕ) : Prop where
   small : e ≤ 1
   one : 1 ≤ M
   two : 2 ≤ R
-  many : n ≤ R
   detail : 16 * n * M ≤ e * R
+
+/-- The detailed budget already leaves a factor of sixteen per task. -/
+theorem Budget.tasks {e M : ℝ} {n R : ℕ} (b : Budget e M n R) : 16 * n ≤ R := by
+  exact_mod_cast (le_mul_of_one_le_right (by positivity) b.one).trans
+    (b.detail.trans (mul_le_of_le_one_left (by positivity) b.small))
+
+theorem Budget.many {e M : ℝ} {n R : ℕ} (b : Budget e M n R) : n ≤ R :=
+  (Nat.le_mul_of_pos_left _ (by decide)).trans b.tasks
 
 structure Game where
   I : Type
@@ -75,12 +82,6 @@ theorem Q_le y i c : g.Q y i c ≤ 1 := eval_le _ fun _ => g.hit_le _ _
 
 theorem eval_Q (y : g.Lots) i : (y i).eval (g.Q y i) = (joint y).eval (g.hit i) :=
   (resample y y i (fun _ _ => rfl) _).symm
-
-theorem eq_Q (x y : g.Lots) (i) (h : ∀ j, j ≠ i → x j = y j) : g.Q x i = g.Q y i := by
-  funext c
-  unfold Q
-  rw [resample x y i h]
-  simp
 
 theorem incur_joint (y : g.Lots) (w : g.Cost)
     : (joint y).eval (g.incur w) = ∑ i, (y i).eval (fun c => g.Q y i c * w i c) := by

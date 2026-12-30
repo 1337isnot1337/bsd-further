@@ -117,12 +117,6 @@ theorem diag_eq_mat [DecidableEq ι] (s' : C.Stack ι) {f : ι → C.Arr}
     · wt
   · wt
 
-theorem map_mat_box_le_iff (hM : ∀ i j, M i j :ₒ s.part j ⟶ t.part i)
-    (U : ι → C.Cut) (V : κ → C.Cut) :
-    (s.mat t M).map (s.box U) ≤ t.box V ↔ ∀ i j, (M i j).map (U j) ≤ V i := by
-  rw [map_box_le_box_iff _ _ rfl]
-  simp only [pr_mat_inc s t hM]
-
 end
 
 section
@@ -149,20 +143,16 @@ variable (X : C.Ob)
 
 theorem lift_add (hp : ∀ i, (f i).Par (g i)) :
     s.lift X (fun i => f i + g i) = s.lift X f + s.lift X g := by
-  unfold lift
-  rw [← sumAll_add]
-  · exact sumAll_congr _ _ fun i => by rw [comp_add _ (hp i)]
-  · exact fun i => by wt
+  simp only [lift, comp_add _ (hp _)]
+  exact sumAll_add _ _ fun _ => by wt
 
 theorem lift_neg (f : ι → C.Arr) :
     s.lift X (fun i => -f i) = -s.lift X f := by simp [lift, sumAll_neg]
 
 theorem lift_sub (hp : ∀ i, (f i).Par (g i)) :
-    s.lift X (fun i => f i - g i) = s.lift X f - s.lift X g := by
-  change s.lift X (fun i => f i + -g i) = _
-  rw [lift_add, lift_neg]
-  · rfl
-  · exact hp
+    s.lift X (fun i => f i - g i) = s.lift X f - s.lift X g :=
+  (s.lift_add X (g := fun i => -g i) hp).trans
+    (congrArg (s.lift X f + ·) (s.lift_neg X g))
 
 theorem lift_zero :
     s.lift X (fun i => (X).zero (s.part i)) =
@@ -170,27 +160,18 @@ theorem lift_zero :
   unfold lift
   exact sumAll_zero (fun i => by simp)
 
-end
-
-section
-variable (X : C.Ob)
-
 theorem desc_add (hp : ∀ i, (f i).Par (g i)) :
     s.desc X (fun i => f i + g i) = s.desc X f + s.desc X g := by
-  unfold desc
-  rw [← sumAll_add]
-  · exact sumAll_congr _ _ fun i => by rw [add_comp (hp i) _]
-  · exact fun i => by wt
+  simp only [desc, add_comp (hp _) _]
+  exact sumAll_add _ _ fun _ => by wt
 
 theorem desc_neg (f : ι → C.Arr) :
     s.desc X (fun i => -f i) = -s.desc X f := by simp [desc, sumAll_neg]
 
 theorem desc_sub (hp : ∀ i, (f i).Par (g i)) :
-    s.desc X (fun i => f i - g i) = s.desc X f - s.desc X g := by
-  change s.desc X (fun i => f i + -g i) = _
-  rw [desc_add, desc_neg]
-  · rfl
-  · exact hp
+    s.desc X (fun i => f i - g i) = s.desc X f - s.desc X g :=
+  (s.desc_add X (g := fun i => -g i) hp).trans
+    (congrArg (s.desc X f + ·) (s.desc_neg X g))
 
 theorem desc_zero :
     s.desc X (fun i => (s.part i).zero (X)) =
@@ -205,26 +186,20 @@ variable (t : C.Stack ι)
 
 theorem diag_add (hp : ∀ i, (f i).Par (g i)) :
     s.diag t (fun i => f i + g i) = s.diag t f + s.diag t g := by
-  unfold diag
-  rw [← sumAll_add]
-  · exact sumAll_congr _ _ fun i => by rw [add_comp (hp i) _, comp_add _ (by wt)]
-  · exact fun i => by wt
+  simp only [diag_eq_lift, add_comp (hp _) _]
+  exact lift_add _ _ fun _ => by wt
 
 theorem diag_neg (f : ι → C.Arr) :
-    s.diag t (fun i => -f i) = -s.diag t f := by simp [diag, sumAll_neg]
+    s.diag t (fun i => -f i) = -s.diag t f := by simp [diag_eq_lift, lift_neg]
 
 theorem diag_sub (hp : ∀ i, (f i).Par (g i)) :
-    s.diag t (fun i => f i - g i) = s.diag t f - s.diag t g := by
-  change s.diag t (fun i => f i + -g i) = _
-  rw [diag_add, diag_neg]
-  · rfl
-  · exact hp
+    s.diag t (fun i => f i - g i) = s.diag t f - s.diag t g :=
+  (s.diag_add t (g := fun i => -g i) hp).trans
+    (congrArg (s.diag t f + ·) (s.diag_neg t g))
 
 theorem diag_zero :
     s.diag t (fun i => (s.part i).zero (t.part i)) =
-      s.total.zero t.total := by
-  unfold diag
-  exact sumAll_zero (fun i => by simp)
+      s.total.zero t.total := by simp [diag_eq_lift, lift_zero]
 
 end
 

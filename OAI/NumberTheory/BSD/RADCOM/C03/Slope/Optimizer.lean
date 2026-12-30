@@ -144,11 +144,6 @@ section
 variable (h : D.SortLe E b) (hd : D.Feasible) (he : E.Feasible)
 include h hd he
 
-lemma gap_le (hx : D.Reg x) (hy : E.Reg y) (s t : ℝ) :
-    (s+b-t) * gap x y ≤ D.H s - D.score s x + (E.H t - E.score t y) := by
-  linear_combination h.sort hx hy s t + hd.score_le_H s (h.inf hx hy)
-    + he.score_le_H t (h.sup hx hy)
-
 lemma opt (hx : D.Opt s x) (hy : E.Opt t y) (le : t ≤ s+b) :
     D.Opt s (x ⊓ y) ∧ E.Opt t (x ⊔ y) := by
   have hi := h.inf hx.1 hy.1

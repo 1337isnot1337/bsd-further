@@ -138,33 +138,30 @@ lemma echo (hg : g ∈ stop H R) : Echo g R m := by
 
 private lemma peak (q : Perch H B S J) :
     ∃ f ∈ B, f-1 ∈ m ∧ ∀ ⦃g⦄, g ∈ H → ¬Sends g R S → g • f ∈ J := by
-  classical
   let bad := {g | g ∈ H ∧ ¬Sends g R S}
   have sub : bad ⊆ H := fun _ h => h.1
-  have step (t : Finset G) (ht : ∀ ⦃g⦄, g ∈ t → g ∈ bad) :
-      ∃ f ∈ B, f ∉ m ∧ ∀ g ∈ t, g • f ∈ J := by
-    induction t using Finset.induction_on with
-    | empty => exact ⟨1,p.box.one_mem,by silk [p.point],by simp⟩
-    | @insert g t _ ih =>
-      obtain ⟨f,hf,hm,h⟩ := ih fun _ h => ht (Finset.mem_insert_of_mem h)
-      obtain ⟨hg,b⟩ := ht (Finset.mem_insert_self ..)
-      obtain ⟨d,hd,hn,e⟩ : ∃ d ∈ B, d ∉ m ∧ g • d ∈ J := by
-        by_contra! c
-        exact b (p.extend q.point (fun _ ha => q.le (q.stays hg ha)) c)
-      refine ⟨d*f,p.box.mul_mem hd hf, by silk [p.point,p.le],fun k hk => ?_⟩
-      rw [smul_mul']
-      have hK := sub (ht hk)
-      rcases Finset.mem_insert.mp hk with rfl|hk
-      · silk [q.le,q.point,q.stays hg hf]
-      · silk [q.le,q.point,q.stays hK hd,h k hk]
-  obtain ⟨t,ht,get,_⟩ := samples (Set.Finite.subset p.roll (Set.image_mono sub))
-  obtain ⟨f,hf,hm,h⟩ := step t ht
-  obtain ⟨c,hc,e⟩ := p.normalize (p.le hf) hm
+  let M : Submonoid F := {
+    carrier := {d | d ∈ B ∧ d ∉ m}
+    one_mem' := ⟨p.box.one_mem, by silk [p.point]⟩
+    mul_mem' := by
+      rintro a b ⟨ha, na⟩ ⟨hb, nb⟩
+      exact ⟨p.box.mul_mem ha hb, by silk [p.point, p.le]⟩ }
+  have fin := Set.Finite.subset p.roll (Set.image_mono sub)
+  -- A failed extension gives a denominator that vanishes at the target.
+  obtain ⟨f, ⟨hf, hm⟩, vanish⟩ := product_over_image fin M (fun g d => g • d ∈ J) (by
+    rintro g ⟨hg, fail⟩
+    obtain ⟨d, hd, hn, zero⟩ : ∃ d ∈ B, d ∉ m ∧ g • d ∈ J := by
+      by_contra! h
+      exact fail (p.extend q.point (fun _ ha => q.le (q.stays hg ha)) h)
+    refine ⟨d, ⟨hd, hn⟩, ?_⟩
+    intro e he k hk eq
+    rw [smul_mul', show k • d = g • d from congrFun eq.symm ⟨d, hd⟩]
+    silk [q.point, q.le, q.stays (sub hk) he.1])
+  obtain ⟨c, hc, e⟩ := p.normalize (p.le hf) hm
   have hc := (mem_hush.mp hc).1
-  refine ⟨c*f,p.box.mul_mem hc hf,e,fun g hg bad => ?_⟩
-  obtain ⟨k,hk,eq⟩ := get ⟨hg,bad⟩
-  rw [smul_mul', show g • f = k • f from congrFun eq ⟨f,hf⟩]
-  silk [q.le,q.point,q.stays hg hc,h k hk]
+  refine ⟨c * f, p.box.mul_mem hc hf, e, fun g hg fail => ?_⟩
+  rw [smul_mul']
+  silk [q.le, q.point, q.stays hg hc, vanish g ⟨hg, fail⟩]
 
 private lemma norm {L : Subgroup G} (hl : L ≤ H) (q : Perch H B S J)
     (hx : x ∈ B)

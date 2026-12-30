@@ -154,8 +154,6 @@ lemma error_tends (h : Series R l)
   have hf := fa.add_left hb.on σ.disjoint
   simpa only [sub_self] using (h.pair σ hx hf).sub (h.whole hx)
 
-variable [Pen.Steps]
-
 lemma signal_at (hr : Series R l) (hs : Series S l)
     (anti : Signal R S l) (hm : σ.x.src = .M)
     (ha : Fit σ.rest A) (fa : Full σ.rest A) :
@@ -215,7 +213,7 @@ lemma high_of_displays (hr : Series R l) (hf : Displays R l F) : High F p where
   diag ha hd :=
     tendsto_nhds_unique (hf.tends ha) (hr.whole (fit_of_high ha hd))
 
-lemma gaps [Pen.Steps] (hr : Series R l) (hs : Series S l)
+lemma gaps (hr : Series R l) (hs : Series S l)
     (anti : Signal R S l)
     (hf : Displays R l F) (hg : Displays S l G)
     (n : ℕ) (hn : wide ≤ stretch n / 2) :
@@ -258,7 +256,7 @@ lemma gaps [Pen.Steps] (hr : Series R l) (hs : Series S l)
 
 end Display
 
-public theorem test_of_displays [Pen.Steps]
+public theorem test_of_displays
     {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
     {F G : Pen T C} {p} {R S : ℕ → Readings p} {l : Filter ℕ} [l.NeBot]
     (hr : Series R l) (hs : Series S l) (anti : Signal R S l)

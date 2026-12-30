@@ -27,34 +27,11 @@ def compares (e : ℝ) (f g : X) : Cell X where
     simp only [Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at *
     linarith [mul_le_mul_of_nonneg_left hx ha,mul_le_mul_of_nonneg_left hy hb]
 
-private theorem split {s : Finset (I × C)} (p : FProb s)
-    : ∃ q : I → FMeasure C,
-      (∀ i, (q i).supp.card ≤ s.card) ∧ (∑ i, (q i).mass = 1)
-        ∧ ∀ w : I → C → ℝ, (∑ i, (q i).eval (w i)) = p.eval (fun x => w x.val.1 x.val.2) := by
-  let q i :=
-    (p.toFMeasure.density (fun x => if x.val.1 = i then 1 else 0) (by
-      intros; split <;> norm_num)).map (fun x => x.val.2)
-  have e (w : I → C → ℝ) : (∑ i, (q i).eval (w i)) = p.eval (fun x => w x.val.1 x.val.2) := by
-    unfold q
-    simp only [FMeasure.eval_map, FMeasure.eval_density]
-    rw [← p.eval_sum univ (fun x i => _)]
-    exact p.congr (fun _ _ => by simp)
-
-  refine ⟨q, ?_, (e (fun _ _ => 1)).trans (p.eval_const 1), e⟩
-  intro i
-  have : ∀ c ∈ (q i).supp, c ∈ s.image Prod.snd :=
-    on_supp _ fun _ h => by
-      unfold q
-      rw [FMeasure.eval_map, FMeasure.eval_density, ← p.eval_zero]
-      refine p.congr (fun x _ => ?_)
-      rw [h _ (mem_image_of_mem _ x.property), mul_zero]
-  exact (card_le_card (fun c => this c)).trans card_image_le
-
 variable (key : I → C → X)
 
 private def clip (M : ℝ) (x : Point X) (i : I) (c : C) := max 1 (min M (x (key i c)))
 
-private theorem contest
+private theorem contest [Nonempty I]
     (ok : Budget e M (Fintype.card I) R) (v : D.Viable L R)
     (box : ∀ i c, D.Ded L (2 * R) (fun x => x (key i c) ∈ Set.Icc 1 M))
     (a : I → C)
@@ -62,7 +39,7 @@ private theorem contest
       : ¬ D.Viable (L ∪ Set.range (fun k : I × C => compares e (key k.1 (a k.1)) (key k.1 k.2))) R)
     : ∃ q : I → FMeasure C,
       (∀ i, (q i).supp.card ≤ R) ∧ (∑ i, (q i).mass = 1)
-        ∧ D.Ded L (R ^ 5) (fun x =>
+        ∧ D.Ded L (R ^ 3) (fun x =>
           (1 + e) * (∑ i, (q i).eval (clip key M x i))
             ≤ ∑ i, (q i).mass * clip key M x i (a i)) := by
   obtain ⟨s, w, t, sub, size, fs⟩ := fail fail_a
@@ -79,28 +56,36 @@ private theorem contest
   obtain ⟨u, nonneg, total, avg⟩ :=
     Inv.Palette.frequencies _ ((D.convex_locus t).linear_image diff)
       (by rintro _ ⟨x, hx, rfl⟩; exact no x hx)
-  let p : FProb s := ⟨(FMeasure.count univ).density u (fun i _ => nonneg i), by simpa using total⟩
-  have h : D.Ded L R (fun x => 0 ≤ p.eval (diff x)) :=
-    ⟨t, sub, size, fun x hx => by simpa [p] using avg _ ⟨x, hx, rfl⟩⟩
-  obtain ⟨q, num, one, ev⟩ := split p
-  refine ⟨q, fun i => (num i).trans w, one, ?_⟩
+  -- Give each comparison its minimax weight at its own task and rival color.
+  let q (i : I) := ((FMeasure.count (univ.filter fun k : s => k.val.1 = i)).density
+    u (fun k _ => nonneg k)).map (fun k => k.val.2)
+  have ev (f : I → C → ℝ) :
+      ∑ i, (q i).eval (f i) = ∑ k : s, u k * f k.val.1 k.val.2 := by
+    simp only [q, FMeasure.eval_map, FMeasure.eval_density, FMeasure.eval_count, sum_filter]
+    rw [sum_comm]
+    simp
+  have h : D.Ded L R (fun x => 0 ≤ ∑ k, u k * diff x k) :=
+    ⟨t, sub, size, fun x hx => avg _ ⟨x, hx, rfl⟩⟩
+  refine ⟨q, ?_, ?_, ?_⟩
+  · intro i
+    refine (card_le_card (supp_map_univ _ _)).trans (card_image_le.trans ?_)
+    simpa using w
+  · simpa only [FMeasure.eval_one, mul_one, total] using ev (fun _ _ => 1)
   have eq i c : D.Ded L (2 * R) (fun x => clip key M x i c = x (key i c)) :=
     (box i c).implies (fun _ hx => by rw [clip, min_eq_right hx.2, max_eq_right hx.1])
   have g := gather (fun k : I × C => (eq k.1 (a k.1)).pair (eq k.1 k.2)) s
   refine (((h.pair g).weaken ?_).implies ?_)
   · calc
       _ ≤ R + R * (2 * R + 2 * R) := by gcongr
-      _ ≤ 5 * R ^ 2 := by nlinarith [ok.two]
-      _ ≤ R ^ 3 * R ^ 2 := by
-        gcongr
-        exact (show 5 ≤ 2 ^ 3 by decide).trans (Nat.pow_le_pow_left ok.two _)
-      _ = _ := by ring
+      _ ≤ R ^ 3 := by
+        have h : 16 ≤ R := (Nat.le_mul_of_pos_right _ Fintype.card_pos).trans ok.tasks
+        nlinarith [Nat.mul_le_mul_right (R ^ 2) h]
 
   · intro x hx
     simp_rw [← FMeasure.eval_const]
-    rw [ev, ev (fun i _ => clip key M x i (a i)), ← p.eval_mul, ← sub_nonneg, ← p.eval_sub]
-    refine hx.1.trans_eq (p.congr (fun k _ => ?_))
-    rw [(hx.2 _ k.property).1, (hx.2 _ k.property).2]
+    rw [ev, ev (fun i _ => clip key M x i (a i)), ← sub_nonneg, mul_sum, ← sum_sub_distrib]
+    refine hx.1.trans_eq (sum_congr rfl fun k _ => ?_)
+    rw [(hx.2 _ k.property).1, (hx.2 _ k.property).2, mul_left_comm (1 + e), ← mul_sub]
     rfl
 
 /--
@@ -111,7 +96,7 @@ rival. Uses box bounds (also allowed as sparse deductions).
 theorem picks
     [Nonempty C]
     (T : ℕ) (enough : 2 * M < (1 + e) ^ T)
-    (ok : Budget e M (Fintype.card I) R) (v : D.Viable L (R ^ (7 + 20 * T)))
+    (ok : Budget e M (Fintype.card I) R) (v : D.Viable L (R ^ (5 + 9 * T)))
     (box : ∀ i c, D.Ded L (2 * R) (fun x => x (key i c) ∈ Set.Icc 1 M))
     : ∃ a : I → C,
       D.Viable (L ∪ Set.range (fun k : I × C => compares e (key k.1 (a k.1)) (key k.1 k.2))) R := by
@@ -122,9 +107,9 @@ theorem picks
     by_contra! no
     choose q s one ded using fun a => contest key ok vr box a (no a)
     let g : Game := { I, C, R, e, M, ok, challenge := q, sparse := s, one }
-    obtain ⟨d, small, bad⟩ := g.obstruct T enough
-    have w : d.card * R ^ 5 ≤ R ^ (7 + 20 * T) := by
-      refine (Nat.mul_le_mul_right _ (show d.card ≤ R ^ (2 + 20 * T) from small)).trans ?_
-      rw [← pow_add, show 2 + 20 * T + 5 = 7 + 20 * T by omega]
+    obtain ⟨d, small, bad⟩ := g.obstruct_small T enough
+    have w : d.card * R ^ 3 ≤ R ^ (5 + 9 * T) := by
+      refine (Nat.mul_le_mul_right _ (show d.card ≤ R ^ (2 + 9 * T) from small)).trans ?_
+      rw [← pow_add, show 2 + 9 * T + 3 = 5 + 9 * T by omega]
     obtain ⟨x, hx⟩ := v.witness (gather ded d) w
     exact bad (clip key M x) (fun _ _ => ⟨le_max_left .., max_le ok.one (min_le_left ..)⟩) hx

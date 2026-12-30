@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Canon.First
-import Mathlib.Topology.Order.AtTopBotIxx
+import OAI.NumberTheory.HeckeWeil.AR.ExtendedProof
 
 /-!
 # Completeness of the first-moment flag space
@@ -26,27 +26,16 @@ variable {L : Type u} [RankLat L]
 
 private theorem regularize (f : ℝ → L) {D : Set ℝ} (hd : ∀ᵐ t ∂volume, t ∈ D) (hf : AntitoneOn f D)
     : ∃ g, Antitone g ∧ (∀ t, ContinuousWithinAt g (Iic t) t) ∧ f =ᵐ[volume] g := by
-  let g (t : ℝ) := ⨅ s ∈ D, ⨅ (_ : s < t), f s
-  have hs {s t} (hd : s ∈ D) (hst : s < t) : g t ≤ f s :=
-    iInf_le_of_le s (iInf_le_of_le hd (iInf_le _ hst))
-  have hg : Antitone g := fun _ _ h =>
-    le_iInf fun _ => le_iInf fun hd => le_iInf fun hst => hs hd (hst.trans_le h)
-  refine ⟨g, hg, ?_, ?_⟩
-  · intro t
-    rw [← continuousWithinAt_Iio_iff_Iic, ContinuousWithinAt, ← map_coe_Iio_atTop, tendsto_map'_iff]
-    refine tendsto_atTop_isGLB (fun _ _ h => hg h) ⟨?_, ?_⟩
-    · rintro _ ⟨⟨s, hst⟩, rfl⟩; exact hg (le_of_lt hst)
-    · intro b hb
-      refine le_iInf fun s => le_iInf fun hd => le_iInf fun hst => ?_
-      obtain ⟨u, hu, hut⟩ := exists_between hst
-      exact (hb ⟨⟨u, hut⟩, rfl⟩).trans (hs hd hu)
-  · have hae : ∀ᵐ t ∂volume, ContinuousAt (fun s => len (g s)) t :=
-      (len_mono.comp_antitone hg).countable_not_continuousAt.measure_zero volume
-    filter_upwards [hd, hae] with t ht hc
-    have le : f t ≤ g t := le_iInf fun _ => le_iInf fun hd => le_iInf fun hst => hf hd ht hst.le
-    refine eq_of_len_eq le (le_antisymm (len_mono le) ?_)
-    exact le_of_tendsto (hc.continuousWithinAt (s := Ioi t))
-      (eventually_nhdsWithin_of_forall fun _ h => len_mono (hs ht h))
+  let g (t : ℝ) := ⨅ s : D, ⨅ (_ : (s : ℝ) < t), f s
+  obtain ⟨hg, left⟩ := leftInf_regular (fun s : D => s.val) (fun s => f s)
+  refine ⟨g, hg, left, ?_⟩
+  have hae : ∀ᵐ t ∂volume, ContinuousAt (fun s => len (g s)) t :=
+    (len_mono.comp_antitone hg).countable_not_continuousAt.measure_zero volume
+  filter_upwards [hd, hae] with t ht hc
+  have le : f t ≤ g t := le_iInf₂ fun s hs => hf s.property ht hs.le
+  refine eq_of_len_eq le (le_antisymm (len_mono le) ?_)
+  exact le_of_tendsto (hc.continuousWithinAt (s := Ioi t))
+    (eventually_nhdsWithin_of_forall fun _ h => len_mono (show g _ ≤ f t from iInf₂_le (⟨t, ht⟩ : D) h))
 
 private def delta (f g : ℝ → L) : ℝ≥0∞ := ∫⁻ t, edist (f t) (g t)
 
@@ -123,7 +112,7 @@ theorem full1 : Full1 (First L) := by
   simp_rw [delta_eq]
   exact ht
 
-instance [ExtendedAPI.{u}] : Full (First L) := full_of_full1 full1
+instance : Full (First L) := full_of_full1 full1
 
 end First
 end OAI.NumberTheory.ShaFiniteness.FrameFlags

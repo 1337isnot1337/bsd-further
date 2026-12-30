@@ -32,32 +32,23 @@ theorem delta_law
     (pure : ∀ b i j, delta μ ν f g (fun d => probe (d b) i * probe (d b) j) = 0)
     (mixed
       : ∀ i j, delta μ ν f g (fun d => probe (d false) i * probe (d true) j) = B * (cross i j) ^ 2)
-    : delta μ ν f g quad = -(B / 4096) := by
-  let D := delta μ ν f g
-  have add (u v : Duo → ℝ) : D (fun d => u d + v d) = D u + D v := by
-    simp only [D, delta, avg_add]; ring
-  have sub (u v : Duo → ℝ) : D (fun d => u d - v d) = D u - D v := by
-    simp only [D, delta, avg_sub]; ring
-  have scale (c : ℝ) (u : Duo → ℝ) : D (fun d => c * u d) = c * D u := by
-    simp only [D, delta, avg_const_mul, mul_sub]
-  have right (c : ℝ) (u : Duo → ℝ) : D (fun d => u d * c) = D u * c := by
-    simp only [D, delta, avg_mul_const, sub_mul]
-  have const (c : ℝ) : D (fun _ => c) = 0 := by simp only [D, delta, avg_const, sub_self]
+    : delta μ ν f g quad = -(B / 50) := by
+  simp only [delta, sub_eq_zero] at first pure
+  simp only [delta, sub_eq_iff_eq_add] at mixed
   have x (V : Block) :
       V.x = (-1 / 2) * probe V 0 + (-1 / 2) * probe V 1 + (1 / 2) * probe V 2 := by
     simp [probe]; ring
   have l (V : Block) :
-      lin V = (7 / 64) * probe V 0 + (-17 / 1024) * probe V 1 + (1 / 64) * probe V 2 := by
+      lin V = (1 / 10) * probe V 0 + (-2 / 5) * probe V 1 + (1 / 4) * probe V 2 := by
     simp [lin, probe]; ring
   have a (V : Block) : V.a = probe V 0 := rfl
   have b (V : Block) : V.b = probe V 1 := rfl
   have swap (V : Block) (i) (c y : ℝ) : probe V i * (c * y) = c * (probe V i * y) :=
     mul_left_comm ..
-  change D quad = _
-  unfold quad
+  unfold delta quad
   simp only [Pi.add_apply, base, Block.add_a, Block.add_b, l, Block.det, x]
-  simp only [a, b, sq, add_mul, mul_add, mul_assoc, swap, sub, add, scale, right, const]
-  unfold D
+  simp only [a, b, sq, add_mul, mul_add, mul_assoc, swap,
+    avg_add, avg_sub, avg_const_mul, avg_mul_const, avg_const]
   simp only [first, pure, mixed]
   simp [cross]
   ring
@@ -83,7 +74,7 @@ structure Sample (μ : Measure X) (f : X → Duo) (m : ℝ) (K : X → Duo → �
 
 variable {K : X → Duo → ℝ} {H : Y → Duo → ℝ}
 
-theorem Sample.lower (h : Sample μ f m K) (exactK : ∀ x (u : Duo), u.Small 5 → K x u = u.model)
+theorem Sample.lower (h : Sample μ f m K) (exactK : ∀ x (u : Duo), u.Small (17 / 16) → K x u = u.model)
     : avg μ (fun x => quad (f x)) ≤ avg μ (observed f K) + C * (6 * m) := by
   calc
     _ ≤ avg μ (fun x => observed f K x + C * fuel (f x)) :=
@@ -108,10 +99,10 @@ theorem Sample.upper
 
 theorem positive [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {ε price β B : ℝ} (he : 0 < ε) (hp : 0 < price)
-    (margin : ε + price * β + C * (12 * m) < B / 4096)
-    (shift : delta μ ν f g quad = -(B / 4096))
+    (margin : ε + price * β + C * (12 * m) < B / 50)
+    (shift : delta μ ν f g quad = -(B / 50))
     (lane : Sample μ f m K) (step : Sample ν g m H)
-    (exactK : ∀ x (u : Duo), u.Small 5 → K x u = u.model)
+    (exactK : ∀ x (u : Duo), u.Small (17 / 16) → K x u = u.model)
     (compare : avg μ (observed f K) ≤ avg ν (observed g H))
     {cost : Y → ℝ} (ic : Integrable cost ν) (cheap : avg ν cost ≤ β) (nn : ∀ᵐ y ∂ν, 0 ≤ cost y)
     {P : Y → Prop} (ae : ∀ᵐ y ∂ν, P y)
@@ -132,12 +123,12 @@ theorem choose_scale {β : ℝ} (hβ : 0 < β) (M : ℝ)
     : ∃ (n : ℕ),
       0 < (n : ℝ)
         ∧ ∃ price > (0 : ℝ), ∃ ε > (0 : ℝ),
-          ε + price * β + C * (12 * (((n : ℝ)⁻¹) ^ 3 * M)) < (((n : ℝ)⁻¹) ^ 2 * β) / 4096 := by
-  obtain ⟨n, hn⟩ := exists_nat_gt (max 0 ((8192 * C * 12 * M) / β))
+          ε + price * β + C * (12 * (((n : ℝ)⁻¹) ^ 3 * M)) < (((n : ℝ)⁻¹) ^ 2 * β) / 50 := by
+  obtain ⟨n, hn⟩ := exists_nat_gt (max 0 ((100 * C * 12 * M) / β))
   have p := (le_max_left ..).trans_lt hn
   have r := (div_lt_iff₀ hβ).mp ((le_max_right ..).trans_lt hn)
   have t := inv_pos.mpr p
-  have q : 0 < ((n : ℝ)⁻¹) ^ 2 / 16384 := div_pos (pow_pos t _) (by norm_num)
+  have q : 0 < ((n : ℝ)⁻¹) ^ 2 / 200 := div_pos (pow_pos t _) (by norm_num)
   refine ⟨n, p, _, q, _, mul_pos q hβ, ?_⟩
   have h := mul_lt_mul_of_pos_left r (pow_pos t 3)
   rw [← mul_assoc _ (n : ℝ) β, pow_succ, mul_assoc _ _ (n : ℝ), inv_mul_cancel₀ p.ne', mul_one] at h

@@ -46,55 +46,69 @@ lemma sub (h : T ⊆ S) : Makes M S T k := .free (fun _ ht => .inl (h ht))
 lemma of_op {z} (hz : Op M S z) : Makes M S {z} 1 :=
   .step hz (.sub (Set.singleton_subset_iff.mpr (Set.mem_insert ..)))
 
-lemma le (h : Makes M S T k) (hkl : k ≤ l) : Makes M S T l := by
-  induction h generalizing l with
-  | free hh => exact .free hh
-  | step hz _ ih =>
-    cases l
-    · omega
-    exact .step hz (ih (by omega))
-
-lemma input (h : Makes M S T k) (hSU : S ⊆ U.free) : Makes M U T k := by
-  induction h generalizing U with
-  | free hh => exact .free (hh.trans (Signals.free_mono hSU))
-  | @step S T k z hz more ih =>
-    apply step (z := z)
-    · have hh := Signals.free_mono hSU
+/-- Reindex a derivation when each move lifts along f and the new free inputs
+supply the old ones after reindexing. Carry any spare budget to the free case. -/
+private lemma pullFrom (h : Makes M S T k) (f : τ → σ) {N : Moves τ} {V : Signals τ}
+    (hf : ∀ m ∈ M, ∃ n ∈ N, m ∘ f = f ∘ n)
+    (inputs : S.free.pull f ⊆ V.free) (extra : ℕ) :
+    Makes N V (T.pull f) (k + extra) := by
+  induction h generalizing V with
+  | free hh => exact .free (Set.Subset.trans (Set.image_mono hh) inputs)
+  | @step S T k z hz _ ih =>
+    rw [Nat.add_right_comm]
+    apply step (z := z ∘ f)
+    · have hp {x} (hx : x ∈ S.free) : x ∘ f ∈ V.free := inputs ⟨x, hx, rfl⟩
       cases hz with
-      | compute f hx hy => exact .compute f (hh hx) (hh hy)
-      | shift hf hx => exact .shift hf (hh hx)
-    apply ih
-    refine Set.insert_subset (.inl (Set.mem_insert ..)) ?_
-    exact hSU.trans (Signals.free_mono fun _ hu => .inl (Set.mem_insert_of_mem _ hu))
+      | compute g hx hy => exact .compute g (hp hx) (hp hy)
+      | shift hm hx =>
+        obtain ⟨n, hn, hc⟩ := hf _ hm
+        rw [Function.comp_assoc, hc]
+        exact .shift hn (hp hx)
+    · apply ih
+      simp only [Signals.free, Set.insert_union, Signals.pull, Set.image_insert_eq]
+      exact Set.insert_subset_insert inputs
+
+-- With the identity reindexing we can enlarge the inputs and the budget together.
+private lemma mono (h : Makes M S T k) (hSU : S ⊆ U.free) (hkl : k ≤ l) :
+    Makes M U T l := by
+  obtain ⟨extra, rfl⟩ := Nat.exists_eq_add_of_le hkl
+  have pull_id (A : Signals σ) : A.pull id = A := Set.image_id A
+  rw [← pull_id T]
+  refine h.pullFrom id (fun m hm => ⟨m, hm, rfl⟩) ?_ extra
+  rw [pull_id]
+  exact Signals.free_mono hSU
+
+lemma le (h : Makes M S T k) (hkl : k ≤ l) : Makes M S T l :=
+  h.mono Set.subset_union_left hkl
+
+lemma input (h : Makes M S T k) (hSU : S ⊆ U.free) : Makes M U T k :=
+  h.mono hSU le_rfl
 
 lemma weaken (h : Makes M S T k) (hSU : S ⊆ U) : Makes M U T k :=
   h.input (fun _ hs => .inl (hSU hs))
-
-lemma output (h : Makes M S T k) (hUT : U ⊆ T.free) : Makes M S U k := by
-  induction h with
-  | free hh => exact .free (hUT.trans (Signals.free_mono hh))
-  | step hz _ ih => exact .step hz (ih hUT)
-
-lemma restrict (h : Makes M S T k) (hUT : U ⊆ T) : Makes M S U k :=
-  h.output (fun _ hu => .inl (hUT hu))
 
 lemma bind (h : Makes M S T k) (g : Makes M (S ∪ T) U l) :
     Makes M S U (k + l) := by
   induction h with
   | free hh =>
-    exact (g.input (Set.union_subset Set.subset_union_left hh)).le (by omega)
+    exact g.mono (Set.union_subset Set.subset_union_left hh) (Nat.le_add_left ..)
   | step hz _ ih =>
     rw [Nat.add_right_comm]
     exact .step hz (ih (g.weaken (Set.union_subset_union_left _ (Set.subset_insert ..))))
 
-lemma pass (h : Makes M S T k) (hUS : U ⊆ S) :
-    Makes M S (U ∪ T) k := by
-  induction h with
-  | free hh => exact .free (Set.union_subset (hUS.trans Set.subset_union_left) hh)
-  | step hz _ ih => exact .step hz (ih (hUS.trans (Set.subset_insert ..)))
-
 lemma trans (h : Makes M S T k) (g : Makes M T U l) : Makes M S U (k + l) :=
   h.bind (g.weaken Set.subset_union_right)
+
+-- After a circuit finishes, selecting outputs or retaining inputs costs no gates.
+lemma output (h : Makes M S T k) (hUT : U ⊆ T.free) : Makes M S U k :=
+  h.trans (.free (k := 0) hUT)
+
+lemma restrict (h : Makes M S T k) (hUT : U ⊆ T) : Makes M S U k :=
+  h.trans (.sub (k := 0) hUT)
+
+lemma pass (h : Makes M S T k) (hUS : U ⊆ S) :
+    Makes M S (U ∪ T) k :=
+  h.bind (.sub (k := 0) (Set.union_subset_union_left _ hUS))
 
 lemma union (h : Makes M S T k) (g : Makes M S U l) :
     Makes M S (T ∪ U) (k + l) :=
@@ -113,19 +127,8 @@ lemma iUnion {ι : Type} [Fintype ι] {A : ι → Signals σ} {c : ι → ℕ}
 /-- Reindex the situations. -/
 lemma pull (h : Makes M S T k) (f : τ → σ) {N : Moves τ}
     (hf : ∀ m ∈ M, ∃ n ∈ N, m ∘ f = f ∘ n) :
-    Makes N (S.pull f) (T.pull f) k := by
-  induction h with
-  | free hh => exact .free (by rw [Signals.pull_free]; exact Set.image_mono hh)
-  | @step S T k z hz more ih =>
-    apply step (z := z ∘ f)
-    · have hp {x} (hx : x ∈ S.free) : x ∘ f ∈ (S.pull f).free := by
-        rw [Signals.pull_free]; exact ⟨x, hx, rfl⟩
-      cases hz with
-      | compute g hx hy => exact .compute g (hp hx) (hp hy)
-      | shift hm hx =>
-        obtain ⟨n, hn, hc⟩ := hf _ hm
-        rw [Function.comp_assoc, hc]; exact .shift hn (hp hx)
-    simpa [Signals.pull, Set.image_insert_eq] using ih
+    Makes N (S.pull f) (T.pull f) k :=
+  h.pullFrom f hf (Signals.pull_free f).ge 0
 
 /-- Conversely, replay a derivation over more inputs, obtaining signals extending
 those from the previous derivation. -/

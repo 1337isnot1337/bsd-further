@@ -86,103 +86,120 @@ private lemma deriv_f (x : ℝ) (n) : HasDerivAt (fun t => f t n) (-(2*c n*x*f x
   convert! (((hasDerivAt_pow 2 x).const_mul (c n)).neg.exp) using 1
   push_cast; simp only [Pi.neg_apply]; ring
 
-private lemma anti_dual (n) : AntitoneOn (fun x => x * f x n) (Ici (1/2)) := by
-  apply antitoneOn_of_deriv_nonpos (convex_Ici _) (by unfold f; fun_prop) (by unfold f; fun_prop)
+-- The linear weight controls the dual expansion. The cubic weight controls
+-- secant slopes in the reciprocal radius.
+private lemma anti_weighted_f (n k : ℕ) {a : ℝ} (ha : 0 ≤ a)
+    (hk : (k : ℝ) + 1 ≤ 2 * 3 * a ^ 2) :
+    AntitoneOn (fun x => x ^ (k + 1) * f x n) (Ici a) := by
+  apply antitoneOn_of_deriv_nonpos (convex_Ici _)
+  · unfold f
+    fun_prop
+  · unfold f
+    fun_prop
   intro x hx
-  rw [((hasDerivAt_id' x).fun_mul (deriv_f x n)).deriv]
-  have hx2 : 1/2 ≤ x := interior_subset hx
+  have hax : a ≤ x := interior_subset hx
   have hc := three_le_c n
-  have h : 1 ≤ 2*c n*x^2 := by
-    calc (1:ℝ) ≤ 2*3*(1/2)^2 := by norm_num
-      _ ≤ _ := by gcongr
-  linarith only [le_mul_of_one_le_left (f_nonneg x n) h]
+  have h : (k : ℝ) + 1 ≤ 2 * c n * x ^ 2 := by
+    refine hk.trans ?_
+    gcongr
+  rw [((hasDerivAt_pow (k + 1) x).fun_mul (deriv_f x n)).deriv,
+    Nat.add_sub_cancel, pow_succ, Nat.cast_add, Nat.cast_one]
+  have hw := mul_nonneg (pow_nonneg (ha.trans hax) k) (f_nonneg x n)
+  linarith only [mul_le_mul_of_nonneg_right h hw]
+
+private lemma anti_dual (n) : AntitoneOn (fun x => x * f x n) (Ici (1 / 2)) := by
+  simpa using anti_weighted_f n 0 (a := 1 / 2) (by norm_num) (by norm_num)
+
+private lemma anti_scaled_T : AntitoneOn (fun x => x * T x) (Ici (1 / 2)) := by
+  intro x hx y hy h
+  have xp : 0 < x := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 2) hx
+  exact hasSum_le (fun n => anti_dual n hx hy h)
+    ((sum_f (xp.trans_le h)).mul_left y) ((sum_f xp).mul_left x)
 
 private lemma D_small : AntitoneOn D (Ioc 0 2) := by
   intro x hx y hy h
   rw [D_dual hx.1, D_dual hy.1, mul_assoc, mul_assoc]
   apply sub_le_sub_left
   apply mul_le_mul_of_nonneg_left _ (by norm_num)
-  refine hasSum_le (fun n => anti_dual n ?_ ?_ (inv_anti₀ hx.1 h))
-    ((sum_f (inv_pos.mpr hx.1)).mul_left _) ((sum_f (inv_pos.mpr hy.1)).mul_left _)
-  · rw [mem_Ici, one_div]; exact inv_anti₀ hy.1 hy.2
-  · rw [mem_Ici, one_div]; exact inv_anti₀ hx.1 hx.2
+  refine anti_scaled_T ?_ ?_ (inv_anti₀ hx.1 h)
+  · rw [mem_Ici, one_div]
+    exact inv_anti₀ hy.1 hy.2
+  · rw [mem_Ici, one_div]
+    exact inv_anti₀ hx.1 hx.2
 
--- Split the reciprocal term of D into geometric shares. For x ≥ 2 each
--- share offsets the derivative of the corresponding Gaussian term.
-private def w (n : ℕ) : ℝ := (1 / 2) ^ (n + 1)
+-- The secant between radii 1 and 2 bounds both the later slopes and the tail.
+private lemma T_one_sub_two : T 1 - T 2 ≤ 1 / 4 := by
+  have h : D 2 ≤ D 1 := D_small ⟨zero_lt_one, one_le_two⟩ ⟨zero_lt_two, le_rfl⟩ one_le_two
+  rw [D, D, inv_one, ← one_div] at h
+  linarith
 
-private lemma sum_w : HasSum w 1 := by
-  unfold w
-  have h := hasSum_geometric_two.mul_right (1 / 2)
-  rw [show (2 : ℝ) * (1 / 2) = 1 by norm_num] at h
-  simpa only [pow_succ] using h
+-- In the reciprocal coordinate the derivative of a Gaussian is
+-- 2 * c n * x ^ 3 * f x n. It decreases with the radius x on [1, ∞).
+private lemma anti_cubic (n) : AntitoneOn (fun x => x ^ 3 * f x n) (Ici 1) :=
+  anti_weighted_f n 2 zero_le_one (by norm_num)
 
-private lemma f_large (hx : 2 ≤ x) (n) :
-    4 * x * (c n * x^2) * f x n ≤ exp (-x) * w n := by
-  set A := c n * x^2
-  have hA : 2 * (2*x + (n:ℝ) + 2) ≤ A := by
-    unfold A c
-    calc _ ≤ 6 * x * ((n:ℝ)+1) := by nlinarith [show (0:ℝ) ≤ n by positivity]
-      _ = 3 * ((n:ℝ)+1) * (2*x) := by ring
-      _ ≤ _ := by
-        gcongr
-        · exact pi_gt_three.le
-        · nlinarith
-        · nlinarith
-  have Ap : 0 ≤ A := by linarith [show (0:ℝ) ≤ n by positivity]
-  have h2 : 2 ≤ exp 1 := by simpa [one_add_one_eq_two] using add_one_le_exp 1
-  -- Half the Gaussian exponent absorbs A. The rest pays for 4x and the tail bound.
-  have h4 : 4 * x ≤ exp (1 + x) := by
-    rw [exp_add, show 4 * x = 2 * (2 * x) by ring]
-    exact mul_le_mul h2 two_mul_le_exp (by positivity) (exp_pos _).le
-  calc 4 * x * A * exp (-A)
-      ≤ exp (1+x) * exp (A/2) * exp (-A) := by
-        gcongr
-        linarith only [two_mul_le_exp (x := A / 2)]
-    _ ≤ exp (-x) * exp (((n+1:ℕ):ℝ)*(-1)) := by
-        rw [← exp_add, ← exp_add, ← exp_add, exp_le_exp]
-        push_cast; linarith
-    _ ≤ _ := by
-        rw [exp_nat_mul, w]
-        gcongr
-        rw [exp_neg, one_div]
-        exact inv_anti₀ (by norm_num) h2
-
-private lemma anti_w (n) : AntitoneOn (fun x => x⁻¹ * w n - 2 * f x n) (Ici 2) := by
-  have d (x : ℝ) (hx : x ∈ Ici 2) :=
-    ((hasDerivAt_inv (show x ≠ 0 by linarith [mem_Ici.mp hx])).mul_const (w n)).fun_sub
-      ((deriv_f x n).const_mul 2)
-  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici _)
-    (fun x hx => (d x hx).continuousAt.continuousWithinAt)
-    (fun x hx => (d x (interior_subset hx)).hasDerivWithinAt) ?_
-  intro x hx
-  have hx2 : 2 ≤ x := interior_subset hx
-  have xp : 0 < x := by linarith
-  have h := (f_large hx2 n).trans (mul_le_of_le_one_left
-    (show 0 ≤ w n by unfold w; positivity) (exp_le_one_iff.mpr (neg_nonpos.mpr xp.le)))
+private lemma reciprocal_slope {a b : ℝ} (ha : 0 < a) (hab : a < b) (n) :
+    ∃ r ∈ Ioo a b, (f a n - f b n) / (a⁻¹ - b⁻¹) = 2 * c n * (r ^ 3 * f r n) := by
+  obtain ⟨r, hr, h⟩ := exists_ratio_hasDerivAt_eq_ratio_slope
+    (fun x => f x n) _ hab (fun x _ => (deriv_f x n).continuousAt.continuousWithinAt)
+    (fun x _ => deriv_f x n)
+    (fun x => x⁻¹) _ (continuousOn_id.inv₀ fun x hx => (ha.trans_le hx.1).ne')
+    (fun x hx => hasDerivAt_inv (ha.trans hx.1).ne')
+  refine ⟨r, hr, ?_⟩
+  rw [div_eq_iff (sub_pos.mpr (inv_strictAnti₀ ha hab)).ne']
+  have hr0 := ha.trans hr.1
+  have hb := ha.trans hab
+  field_simp at h
   field_simp
   linarith only [h]
 
+-- Compare each secant in reciprocal radius with the one between radii 1 and 2.
+-- After summation the needed bound on that secant is exactly D_small.
 private lemma D_large : AntitoneOn D (Ici 2) := by
-  have sum {x} (hx : x ∈ Ici 2) : HasSum (fun n => x⁻¹ * w n - 2 * f x n) (D x) := by
-    simpa [D] using (sum_w.mul_left x⁻¹).sub
-      ((sum_f (show 0 < x by linarith [mem_Ici.mp hx])).mul_left 2)
-  exact fun _ hx _ hy h => hasSum_le (fun n => anti_w n hx hy h) (sum hy) (sum hx)
+  intro x hx y _ h
+  obtain rfl | h := h.eq_or_lt
+  · exact le_rfl
+  have xp := zero_lt_two.trans_le (mem_Ici.mp hx)
+  have slopes : (T x - T y) / (x⁻¹ - y⁻¹) ≤ (T 1 - T 2) / (1⁻¹ - 2⁻¹) := by
+    refine hasSum_le ?_ (((sum_f xp).sub (sum_f (xp.trans h))).div_const _)
+      (((sum_f zero_lt_one).sub (sum_f zero_lt_two)).div_const _)
+    intro n
+    obtain ⟨r, hr, er⟩ := reciprocal_slope xp h n
+    obtain ⟨s, hs, es⟩ := reciprocal_slope zero_lt_one one_lt_two n
+    rw [er, es]
+    have hsr := hs.2.le.trans ((mem_Ici.mp hx).trans hr.1.le)
+    exact mul_le_mul_of_nonneg_left (anti_cubic n hs.1.le (hs.1.le.trans hsr) hsr)
+      (by bound [three_le_c n])
+  have hbound : (T 1 - T 2) / (1⁻¹ - 2⁻¹) ≤ 1 / 2 := by
+    norm_num
+    linarith [T_one_sub_two]
+  unfold D
+  linarith only [(div_le_iff₀ (sub_pos.mpr (inv_strictAnti₀ xp h))).mp (slopes.trans hbound)]
 
 lemma D_anti : AntitoneOn D (Ioi 0) := by
   have h := D_small.union_right D_large (isGreatest_Ioc zero_lt_two) isLeast_Ici
   exact h.mono Ioi_subset_Ioc_union_Ici
 
+-- Both comparisons apply at radii one and two.
+private lemma T_one_le : 2 * T 1 ≤ 1 := by
+  have hT : 2 * T 2 ≤ 1 * T 1 :=
+    anti_scaled_T (by norm_num [mem_Ici]) (by norm_num [mem_Ici]) one_le_two
+  linarith [T_one_sub_two]
+
 lemma T_large (hx : 2 ≤ x) : 2 * x * T x ≤ exp (-x) := by
   have xp : 0 < x := zero_lt_two.trans_le hx
-  rw [← mul_one (exp (-x))]
-  refine hasSum_le ?_ ((sum_f xp).mul_left _) (sum_w.mul_left _)
-  intro n
-  apply le_trans _ (f_large hx n)
-  apply mul_le_mul_of_nonneg_right _ (f_nonneg ..)
-  have h : 1 ≤ c n * x^2 := by bound [three_le_c n]
-  apply le_trans _ (le_mul_of_one_le_right (by positivity) h)
-  bound
+  calc
+    2 * x * T x ≤ exp (-x) * T 1 := by
+      refine hasSum_le ?_ ((sum_f xp).mul_left _) ((sum_f zero_lt_one).mul_left _)
+      intro n
+      apply le_trans (mul_le_mul_of_nonneg_right two_mul_le_exp (f_nonneg x n))
+      rw [f, f, ← exp_add, ← exp_add, exp_le_exp, one_pow, mul_one]
+      have h : 2 * x ≤ c n * (x ^ 2 - 1) := by
+        have hc : 2 ≤ c n := by linarith [three_le_c n]
+        have hsq : x ≤ x ^ 2 - 1 := by nlinarith
+        gcongr
+      linarith only [h]
+    _ ≤ exp (-x) := mul_le_of_le_one_right (exp_pos _).le (by linarith [T_one_le])
 
 lemma D_le_one (hx : 0 < x) : D x ≤ 1 := by
   rw [D_dual hx]

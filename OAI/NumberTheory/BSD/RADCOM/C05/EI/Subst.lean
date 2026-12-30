@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import Mathlib.Algebra.Module.TransferInstance
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe
 
 /-!
@@ -22,30 +23,17 @@ variable {B : Blocks} {v w u : Dims B}
 
 theorem mat_injective : Function.Injective (mat (v := v) (w := w)) := fun _ _ h => Subst.ext h
 
-instance : Zero (Subst v w) := ⟨⟨0⟩⟩
-instance : Add (Subst v w) := ⟨fun A C => ⟨A.mat + C.mat⟩⟩
-instance : Sub (Subst v w) := ⟨fun A C => ⟨A.mat - C.mat⟩⟩
-instance : Neg (Subst v w) := ⟨fun A => ⟨-A.mat⟩⟩
-instance : SMul ℕ (Subst v w) := ⟨fun c A => ⟨c • A.mat⟩⟩
-instance : SMul ℤ (Subst v w) := ⟨fun c A => ⟨c • A.mat⟩⟩
-instance : SMul ℝ (Subst v w) := ⟨fun c A => ⟨c • A.mat⟩⟩
+def coordinates (v w : Dims B) : Subst v w ≃ ((i : B) → Matrix (v i) (w i) ℝ) :=
+  ⟨mat, mk, fun _ => rfl, fun _ => rfl⟩
 
 instance : AddCommGroup (Subst v w) :=
-  fast_instance%
-    mat_injective.addCommGroup mat rfl (fun _ _ => rfl) (fun _ => rfl)
-      (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+  fast_instance% (coordinates v w).addCommGroup
 
 instance : Module ℝ (Subst v w) :=
-  fast_instance%
-    Function.Injective.module ℝ ⟨⟨mat, rfl⟩, fun _ _ => rfl⟩ mat_injective (fun _ _ => rfl)
+  fast_instance% (coordinates v w).addEquiv.module ℝ
 
-def matsEquiv (v w : Dims B) : Subst v w ≃ₗ[ℝ] ((i : B) → Matrix (v i) (w i) ℝ) where
-  toFun := mat
-  invFun := mk
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+def matsEquiv (v w : Dims B) : Subst v w ≃ₗ[ℝ] ((i : B) → Matrix (v i) (w i) ℝ) :=
+  (coordinates v w).addEquiv.linearEquiv ℝ
 
 instance : NormedAddCommGroup (Subst v w) :=
   fast_instance%
@@ -55,10 +43,6 @@ theorem norm_mat_le (A : Subst v w) (i : B) : ‖A.mat i‖ ≤ ‖A‖ := norm_
 
 variable (S : Subst v w) (T : Subst w u)
 
-@[simp]
-theorem mat_id (v : Dims B) (i : B) : (id v).mat i = 1 := rfl
-@[simp]
-theorem mat_comp (i : B) : (S.comp T).mat i = S.mat i * T.mat i := rfl
 @[simp]
 theorem mat_transpose (i : B) : S.transpose.mat i = (S.mat i)ᵀ := rfl
 

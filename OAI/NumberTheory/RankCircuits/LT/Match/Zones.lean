@@ -6,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.LT.Match.Ray
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Proven
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Law
 import OAI.NumberTheory.RankCircuits.LT.Finite.Natural
+import OAI.NumberTheory.RankCircuits.LT.Arch.Refraction
 
 /-! Disjoint zones and reusable local matching stamps. -/
 
@@ -86,7 +87,7 @@ def plainRule {j : Key F S} (hs : t.Split j.v) : Rule t (Chan E S) {j.loc} :=
       (fun _ _ => Kind.commute ..)
       fun i => ⟨i.1.val, i.1.property, (shine_kind hs _ i.1.property _).symm⟩)
 
-lemma sky_words [Arch.Law] (v : Spot F none) (l : List (Letter t v Knob)) :
+lemma sky_words (v : Spot F none) (l : List (Letter t v Knob)) :
     Stamp t {v.place}
       (l.map (fun i => i.2.ade i.1.val)).prod
       (l.map (fun i => i.2.ade v)).prod := by
@@ -109,9 +110,9 @@ lemma sky_words [Arch.Law] (v : Spot F none) (l : List (Letter t v Knob)) :
     rintro _ ⟨_,_,rfl⟩
     exact knob_local ..
   · simpa only [List.map_map, Function.comp_def] using
-      Arch.Law.match_nonsplit t w v e hs (l.map Prod.snd)
+      Arch.match_nonsplit t w v e hs (l.map Prod.snd)
 
-def skyRule [Arch.Law] (t : Flight F E) (S) (v : Spot F none) : Rule t (Chan E S) {v.place} :=
+def skyRule (t : Flight F E) (S) (v : Spot F none) : Rule t (Chan E S) {v.place} :=
   .word _ _ (sky_words v)
 
 def inertRule
@@ -142,7 +143,6 @@ lemma key_inert (p : Setup t S) {j : Key F S} (hs : ¬ t.Split j.v)
 end Zone
 
 namespace Setup
-variable [Arch.Law]
 
 def desk (p : Setup t S) : Desk t (Chan E S) (Zone F S) where
   zone := Zone.places

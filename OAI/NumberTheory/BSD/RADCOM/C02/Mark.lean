@@ -166,7 +166,7 @@ class Loose (W : Web 𝓡) [Lat W] extends LooseData W where
     lmix I g (lstk I (fun _ => x)) = lstk I (fun _ => x)
   lmix_shift (I : Slots) {A : 𝓡} (g : I.GLQ) (x : W (I ▤ A)) (s : ℝ) :
     lmix I g (shift x s) = shift (lmix I g x) s :=
-    map_shift_of_isometry (lmix I g) (Isometry.of_dist_eq (dist_lmix I g)) rfl
+    Isometry.map_shift (.of_dist_eq (dist_lmix I g))
       (by simpa only [lstk_const, Web.ten_zero, Web.act_zero] using lmix_const I g (0 : W A))
       (by simpa only [lstk_const, zero_ten_anchor, act_anchor] using lmix_const I g (anchor 1 : W A)) x s
   lmix_only (I : Slots) {A : 𝓡} (g : I.GLQ) (i j : I) (hg : I.Single g i j)
@@ -289,7 +289,6 @@ instance baseBlocks (W : Web 𝓡) [Lat W] [Loose W] : Blocks (base W) where
     ctrl_lstk (A := includeBase F τ A) (B := includeBase F τ B) (W := W) I g (.refl _)
   perm_stack I J {A} := perm_lstk (A := includeBase F τ A) (W := W) I J
   fuse_stack I J {A} := fuse_lstk (A := includeBase F τ A) (W := W) I J
-  mix_id I {A} := lmix_id (A := includeBase F τ A) (W := W) I
   mix_trans I {A} := lmix_trans (A := includeBase F τ A) (W := W) I
   mix_inf I {A} := lmix_inf (A := includeBase F τ A) (W := W) I
   dist_mix I {A} := dist_lmix (A := includeBase F τ A) (W := W) I
@@ -307,7 +306,6 @@ instance baseBlocks (W : Web 𝓡) [Lat W] [Loose W] : Blocks (base W) where
       f ▷ᵍ z ▷ᵍ (lmix I g x ⊗ᵍ y)
     rw [← W.act_seq, ← W.act_seq, zip_assoc_array, W.act_seq, W.act_seq,
       lmix_act, lmix_ten]
-  shear_elim {A} := lshear_elim (A := includeBase F τ A) (W := W)
 
 end OAI.NumberTheory.BSD.RADCOM.Mark
 

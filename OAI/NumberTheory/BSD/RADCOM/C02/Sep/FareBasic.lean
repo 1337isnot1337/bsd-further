@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Fare
-public import OAI.NumberTheory.HeckeWeil.T.Volume
+public import OAI.NumberTheory.HeckeWeil.T.Volume.Sum
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 /-!
@@ -20,18 +20,13 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
 variable (f : Fare) {A B E F : Type}
 
-/-- Point mass law. -/
-def law : Law Site (Tariff.cold ℚ) := .dirac f.price
-
-lemma w_def [Finite A] [Finite E] (x : QBox A E) : f.w x = f.law.vol 1 (x.plant f.z) :=
-  rfl
-
 variable [Finite A] [Finite E] [Finite B] [Finite F]
 
 lemma w_iso {x : QBox A E} {y : QBox B F} {e g} (h : x.Iso y e g) : f.w x = f.w y := by
-  rw [w_def, w_def, ← Law.vol_rows _ _ (y.plant f.z) e]
+  unfold w
+  rw [← Price.vol_rows _ _ (y.plant f.z) e]
   obtain ⟨i,hs,hc⟩ := h
-  refine Law.vol_iso _ _ (e := i.prodCongr g) ⟨?_, fun _ => hs _, fun _ _ => hc ..⟩
+  refine Price.vol_iso _ _ (e := i.prodCongr g) ⟨?_, fun _ => hs _, fun _ _ => hc ..⟩
   rintro p ⟨c,a⟩ ⟨d,b⟩
   change _ ↔ (p = 0 → i c = i d) ∧ (p = f.z → g a = g b)
   simp [QBox.plant_rel]
@@ -43,12 +38,13 @@ variable {x : QBox A E}
 
 lemma w_shift [Nonempty A] (hx : x.Full) (s : ℝ) :
     f.w (x.shift s) = f.w x + s :=
-  Law.vol_shift f.law 1 (hx.plant f.z) s
+  Price.vol_shift f.price 1 (hx.plant f.z) s
 
 lemma w_prod [Nonempty A] [Nonempty B] {y : QBox B F} (hx : x.Full) (hy : y.Full) :
     f.w (x.prod y) = f.w x + f.w y := by
-  rw [w_def, w_def, w_def, ← Law.vol_prod _ _ (hx.plant _) (hy.plant _)]
-  refine Law.vol_iso _ _ (e := Equiv.prodProdProdComm ..) ⟨?_, fun _ => rfl, fun _ _ => rfl⟩
+  unfold w
+  rw [← Price.vol_prod _ _ (hx.plant _) (hy.plant _)]
+  refine Price.vol_iso _ _ (e := Equiv.prodProdProdComm ..) ⟨?_, fun _ => rfl, fun _ _ => rfl⟩
   rintro p ⟨⟨c,d⟩,⟨i,j⟩⟩ ⟨⟨c',d'⟩,⟨i',j'⟩⟩
   rw [QBox.plant_rel]
   change _ ↔ ((p = 0 → c = c') ∧ (p = f.z → i = i')) ∧
@@ -71,7 +67,7 @@ lemma w_convex (hx : x.Full) :
     ConvexOn ℝ Set.univ (fun s => f.w (x.rescore s)) := by
   refine ⟨convex_univ, ?_⟩
   intro s _ t _ a b ha hb hab
-  exact Law.vol_convex f.law 1 (hx.plant f.z)
+  exact Price.vol_convex f.price 1 (hx.plant f.z)
     (((x.rescore s).plant f.z).hs) (((x.rescore t).plant f.z).hs)
     (((x.rescore (a • s + b • t)).plant f.z).hs) ha hb hab rfl
 

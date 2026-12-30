@@ -31,127 +31,117 @@ theorem PlusBound.cone (k : K) : ConeRel (PlusBound k) where
   add _ _ := by trop
   scale _ _ := by trop
 
-theorem TotLittle.cone (k : K) : ConeRel (TotLittle k) where
-  zero := by trop
-  add _ _ := by trop
-  scale _ _ := by trop
-
 open HMeasure
 
 variable {I : Obj} {s : HFinset I}
+variable {μ : HMeasure I} [SlimSupport μ] [h : Support μ s]
 
-/-- If the sum of `f` is nonzero, compare it with the sum of `g` at one
-support point. We only need a maximum for ratios with positive denominator.
-The cutoff keeps the denominator positive even at common zeros. -/
+/-- A maximal ratio controls half the absolute integral. Raise the denominator
+only where the mass times the absolute integrand is below that threshold.
+This makes it positive even at a common zero of `f` and `g`. -/
 private theorem comparison_point (S : (I → K) → K) [Summator S]
     [t : Attains S false (fun p => ∀ i ∈ s, p i)]
     {f g : I → K} (lf : Summator.Valid S f) (lg : Summator.Valid S g)
     (hg : ∀ i ∈ s, 0 ≤ g i) (hz : ∀ i ∈ s, g i = 0 → f i = 0)
-    (peak : (∃ i, i ∈ s) → ∀ δ : K,
-      let d i := max (g i) (δ - |f i|)
+    (peak : (∃ i, i ∈ s) → ∀ a : K,
+      let d := fun i => max (g i) (a - Summator.mass S * |f i|)
       (∀ i ∈ s, 0 < d i) → ∃ i ∈ s, ∀ j ∈ s, |f j| / d j ≤ |f i| / d i) :
     0 ≤ S g ∧ (S f = 0 ∨ ∃ i ∈ s, |S f| / 2 ≤ |f i| / g i * S g) := by
+  have support : ∀ i ∈ s, i ∈ s := fun _ hi => hi
   have nonneg : 0 ≤ S g := by
-    focus_sum +ae [S]
-    exact hg
+    rw [← (Sums.zero S).eq]
+    exact Attains.le S false (p := fun i => i ∈ s) support (Sums.zero S).valid lg hg
   refine ⟨nonneg, ?_⟩
   by_cases zero : S f = 0
   · exact .inl zero
-  rcases t.bound (p := fun i => i ∈ s) (fun _ hi => hi) lf with h | ⟨m, x, hx, _⟩
-  · exact (zero h.2).elim
-  -- The constant error δ contributes exactly half the absolute sum.
-  let δ := |S f| / 2 / Summator.mass S
-  have pos := half_pos (abs_pos.mpr zero)
-  let d i := max (g i) (δ - |f i|)
-  have hd : ∀ i ∈ s, 0 < d i := by
+  obtain ⟨m, j, hj, _⟩ :=
+    (t.bound (p := fun i => i ∈ s) support lf).resolve_left fun e => zero e.2
+  let a := |S f| / 2
+  let d i := max (g i) (a - Summator.mass S * |f i|)
+  have pos : ∀ i ∈ s, 0 < d i := by
     intro i hi
-    rcases (hg i hi).eq_or_lt with h | h
-    · apply lt_of_lt_of_le _ (le_max_right ..)
-      rw [hz i hi h.symm, abs_zero, sub_zero]
-      exact div_pos pos m
-    · exact lt_of_lt_of_le h (le_max_left ..)
-  obtain ⟨i, hi, largest⟩ := peak ⟨x, hx⟩ δ hd
-  let C := |f i| / d i
-  have hc : 0 ≤ C := div_nonneg (abs_nonneg _) (hd i hi).le
-  have bound (j) (hj : j ∈ s) : |f j| ≤ C * g j + δ := by
-    rcases le_total |f j| δ with small | large
-    · exact small.trans (le_add_of_nonneg_left (mul_nonneg hc (hg j hj)))
-    have eq : d j = g j := max_eq_left ((sub_nonpos.mpr large).trans (hg j hj))
-    have h : |f j| ≤ C * d j := (div_le_iff₀ (hd j hj)).mp (largest j hj)
-    rw [eq] at h
-    exact h.trans (le_add_of_nonneg_right (div_pos pos m).le)
-  -- Sum both signs of f against the same upper bound.
-  have total : |S f| ≤ C * S g + Summator.mass S * δ := by
-    apply abs_le'.mpr
-    constructor
-    · focus_sum +ae [S]
-      intro j hj
-      simpa only [one_mul] using (le_abs_self _).trans (bound j hj)
-    · focus_sum +ae [S]
-      intro j hj
-      simpa only [one_mul] using (neg_le_abs _).trans (bound j hj)
-  rw [show Summator.mass S * δ = |S f| / 2 from mul_div_cancel₀ _ m.ne',
-    ← sub_le_iff_le_add, sub_half] at total
-  refine .inr ⟨i, hi, total.trans (mul_le_mul_of_nonneg_right ?_ nonneg)⟩
-  rcases (hg i hi).eq_or_lt with h | h
-  · simp only [C, hz i hi h.symm, abs_zero, zero_div, le_refl]
-  · exact div_le_div_of_nonneg_left (abs_nonneg _) h (le_max_left ..)
+    rcases (hg i hi).eq_or_lt with e | p
+    · apply lt_max_of_lt_right
+      rw [hz i hi e.symm, abs_zero, mul_zero, sub_zero]
+      exact half_pos (abs_pos.mpr zero)
+    · exact lt_max_of_lt_left p
+  obtain ⟨i, hi, largest⟩ := peak ⟨j, hj⟩ a pos
+  let C := |f i| / g i
+  have hc : 0 ≤ C := div_nonneg (abs_nonneg _) (hg i hi)
+  have upper : |f i| / d i ≤ C := by
+    rcases (hg i hi).eq_or_lt with e | p
+    · simp [C, hz i hi e.symm]
+    · exact div_le_div_of_nonneg_left (abs_nonneg _) p (le_max_left ..)
+  refine .inr ⟨i, hi, ?_⟩
+  -- The excess over C * g is small at every point, hence also in the integral.
+  rcases Attains.abs_sub_bound S false (p := fun i => i ∈ s) support
+      (Sums.self S f lf)
+      (Sums.mul_left S C (Sums.self S g lg)) with eq | ⟨x, hx, bound⟩
+  · exact (half_le_self (abs_nonneg _)).trans_eq eq
+  suffices small : |S f| - C * S g ≤ |S f| / 2 by
+    rw [sub_le_comm, sub_half] at small
+    exact small
+  apply bound.trans
+  rcases le_total (Summator.mass S * |f x|) a with low | high
+  · exact (mul_le_mul_of_nonneg_left (sub_le_self _ (mul_nonneg hc (hg x hx))) m.le).trans low
+  · have dx : d x = g x := max_eq_left ((sub_nonpos.mpr high).trans (hg x hx))
+    have le : |f x| ≤ C * d x :=
+      (div_le_iff₀ (pos x hx)).mp ((largest x hx).trans upper)
+    rw [dx] at le
+    exact (mul_nonpos_of_nonneg_of_nonpos m.le (sub_nonpos.mpr le)).trans
+      (half_pos (abs_pos.mpr zero)).le
 
-variable {μ : HMeasure I} [SlimSupport μ] [h : Support μ s]
-
-include h in
-private theorem heval_support_max {u : I → ℝˢ} (lu : Legal u) (ne : ∃ i, i ∈ s) :
-    ∃ i ∈ s, ∀ j ∈ s, u j ≤ u i := by
-  rw [← h.eq] at ne ⊢
-  obtain ⟨a, ha⟩ := lu.on_supp μ
-  have peak : ∃ i ∈ supp μ, ∀ j ∈ supp μ, a j ≤ a i := by
+/-- A legal hyperreal ratio has an internal representative on the hyperfinite support. -/
+private theorem heval_comparison_point {f g : I → ℝˢ} (lf : Legal f) (lg : Legal g)
+    (hg : ∀ i ∈ s, 0 ≤ g i) (hz : ∀ i ∈ s, g i = 0 → f i = 0) :
+    0 ≤ heval μ g ∧ (heval μ f = 0 ∨ ∃ i ∈ s,
+      |heval μ f| / 2 ≤ |f i| / g i * heval μ g) := by
+  apply comparison_point (heval μ) lf lg hg hz
+  intro ne a d _
+  have legalRatio : Legal (fun i => |f i| / d i) := by
+    unfold d
+    legal
+  obtain ⟨r, hr⟩ := legalRatio.on_supp μ
+  rw [h.eq] at hr
+  obtain ⟨i, hi, largest⟩ : ∃ i ∈ s, ∀ j ∈ s, r j ≤ r i := by
     standardize with ne
-    exact Finset.exists_max_image _ a ne
-  obtain ⟨i, hi, best⟩ := peak
+    exact Finset.exists_max_image _ r ne
   refine ⟨i, hi, fun j hj => ?_⟩
-  rw [← ha j hj, ← ha i hi]
-  exact best j hj
+  rw [← hr j hj, ← hr i hi]
+  exact largest j hj
 
 instance hevalPlusBound (k) : Ascend (heval μ) (PlusBound k) where
   Along p := ∀ i ∈ s, p i
   surely b i _ := b i
   lift _ {f g} lf lg ok := by
-    change Legal f at lf
-    change Legal g at lg
     obtain ⟨nonneg, zero | ⟨i, hi, ratio⟩⟩ :=
-      comparison_point (s := s) (heval μ) (f := f) (g := g) lf lg
+      heval_comparison_point (μ := μ) (s := s) (f := f) (g := g) lf lg
         (fun i hi => (ok i hi).2) (fun i hi e => by trop only [ok i hi, e])
-        (fun ne δ _ => heval_support_max (μ := μ)
-          (u := fun i => |f i| / max (g i) (δ - |f i|)) (by legal) ne)
     · trop only [zero, nonneg]
     · trop only [ratio, nonneg, ok i hi]
 
 variable {G : Scale} [G.ModMass μ]
 
-/-- On the support the denominator is positive, so taking its reciprocal
-is legal in the residue field. -/
+/-- On the testable support the positive denominator makes the residue ratio legal. -/
 private theorem residue_comparison_point {f g : I → G.R} (lf : Legal f) (lg : Legal g)
     (hg : ∀ i ∈ s, 0 ≤ g i) (hz : ∀ i ∈ s, g i = 0 → f i = 0) :
-    0 ≤ reval μ g ∧ (reval μ f = 0 ∨
-      ∃ i ∈ s, |reval μ f| / 2 ≤ |f i| / g i * reval μ g) := by
-  apply comparison_point (s := s) (reval μ) (f := f) (g := g) lf lg hg hz
-  rintro ⟨x, hx⟩ δ
-  dsimp only
-  intro pos
-  rw [← h.eq] at hx pos ⊢
+    0 ≤ reval μ g ∧ (reval μ f = 0 ∨ ∃ i ∈ s,
+      |reval μ f| / 2 ≤ |f i| / g i * reval μ g) := by
+  apply comparison_point (reval μ) lf lg hg hz
+  intro ne a d pos
+  obtain ⟨x, hx⟩ := ne
   have : Testable (SupportObj μ) := SlimSupport.test
-  have : Nonempty (SupportObj μ) := ⟨isub x (HFinset.mem_pred.mpr hx)⟩
-  let d i := max (g i) (δ - |f i|)
-  have nz (i : SupportObj μ) : d (ival i) ≠ 0 :=
-    (pos _ (HFinset.mem_pred.mp (ival_mem i))).ne'
-  obtain ⟨i, best⟩ := Legal.exists_max
-    (f := fun i : SupportObj μ => |f (ival i)| * Scale.invNZ (d (ival i)) (nz i))
-    (by
-      unfold d
-      legal)
-  refine ⟨ival i, HFinset.mem_pred.mp (ival_mem i), fun j hj => ?_⟩
-  simpa only [Scale.invNZ, d, ival_isub, div_eq_mul_inv] using
-    best (isub j (HFinset.mem_pred.mpr hj))
+  have : Nonempty (SupportObj μ) := ⟨isub x (HFinset.mem_pred.mpr (h.eq.symm ▸ hx))⟩
+  have mem (i : SupportObj μ) : ival i ∈ s := h.eq ▸ HFinset.mem_pred.mp (ival_mem i)
+  have legalRatio : Legal (fun i : SupportObj μ => |f (ival i)| / d (ival i)) := by
+    simp only [div_eq_mul_inv]
+    change Legal (fun i : SupportObj μ =>
+      |f (ival i)| * Scale.invNZ (d (ival i)) (pos _ (mem i)).ne')
+    unfold d
+    legal
+  obtain ⟨i, largest⟩ := legalRatio.exists_max
+  refine ⟨ival i, mem i, fun j hj => ?_⟩
+  simpa only [ival_isub] using largest (isub j (HFinset.mem_pred.mpr (h.eq.symm ▸ hj)))
 
 instance revalPlusBound (k) : Ascend (reval (G := G) μ) (PlusBound k) where
   Along p := ∀ i ∈ s, p i

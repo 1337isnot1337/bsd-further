@@ -120,7 +120,7 @@ lemma qdeg_le_of_pencil [W.Strict] [T.BasicLaws] (hu : u ∈ F.dom) (hv : v ∈ 
   exact W.qdeg_le_expands (hi s) (hi t) (r hu) y ms mt
     (e.quot_smaller (F.gen.map_on ..) (F.gen.map_on ..) hy ms mt) hp0
 
-variable [Steps] [T.Laws]
+variable [T.Laws]
 
 lemma qdeg_le (hu : u ∈ F.dom) (hv : v ∈ F.dom) (le : u ≤ v)
     (hp : (W.slope (F.obj v)).put 0 = 0) :

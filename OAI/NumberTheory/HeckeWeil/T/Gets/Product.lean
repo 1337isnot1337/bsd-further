@@ -67,7 +67,7 @@ open Ctx
 
 namespace Gets
 
-lemma k_prodR (hg : g.In s) {j k : Gen K D} (q : Gets C r s c j k) :
+lemma prodR (hg : g.In s) {j k : Gen K D} (q : Gets C r s c j k) :
     Gets C r s c (g.prod j) (g.prod k) := by
   refine ⟨hg.prod q.outIn, hg.prod q.inIn, ?_⟩
   intro P X _ V u hv hu A B t ht a
@@ -75,13 +75,13 @@ lemma k_prodR (hg : g.In s) {j k : Gen K D} (q : Gets C r s c j k) :
   rw [test_prod, test_prod]
   exact q.bound P (Ctx.sep hv hg _) (hwgt hu hg ..) _ _ ht _
 
-lemma k_prodL (p : Gets C r s c g h) {j : Gen K D} (hj : j.In s) :
+lemma prodL (p : Gets C r s c g h) {j : Gen K D} (hj : j.In s) :
     Gets C r s c (g.prod j) (h.prod j) :=
-  ((k_prodR hj p).k_rows Prod.swap).k_recog _ _ (swap ..) (swap ..)
+  ((prodR hj p).rows Prod.swap).recog _ _ (swap ..) (swap ..)
 
-lemma k_prod (p : Gets C r s c g h) {j k : Gen K D} (q : Gets C r s d j k) :
+protected lemma prod (p : Gets C r s c g h) {j k : Gen K D} (q : Gets C r s d j k) :
     Gets C r s (c + d) (g.prod j) (h.prod k) :=
-  (p.k_prodL q.outIn).k_trans (k_prodR p.inIn q)
+  (p.prodL q.outIn).trans (prodR p.inIn q)
 
 end Gets
 

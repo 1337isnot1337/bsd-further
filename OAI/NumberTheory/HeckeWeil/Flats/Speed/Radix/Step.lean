@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.HeckeWeil.Flats.Sort.Batch
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Local
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Repair
 import Mathlib.Logic.Equiv.Defs
@@ -45,7 +46,7 @@ private lemma split_cost (t m : ℕ) (pm : 0 < m) (hm : Binary m) :
   wire; oom
 
 /-- Row layout: `s` consecutive slots per bucket. -/
-lemma frame {s : ℕ} (ht : 256 ≤ t) (hb : b = t ^ 128) (pb : b = t * s)
+lemma frame {s : ℕ} (ht : 256 ≤ t) (hb : b = t ^ 32) (pb : b = t * s)
     (hB : 0 < B) (hm : m = B * s) (bm : Binary m) (hn : n = t * m) :
     Nonempty (Frame t b B m n) := by
   subst n; subst m
@@ -206,63 +207,36 @@ lemma buckets_iff (c : Call n w) :
     have b := f.buck_correct c v
     exact ⟨b, (f.child_iff _ _ b).mpr (s.trans ((f.valid_iff c).mp v))⟩
 
-end Frame
-
-section Join
-variable {α : Type}
-
-def concat (x : Fin n → α) (y : Fin m → α) : Fin (n + m) → α :=
-  fun i => if h : i.val < n then x ⟨_, h⟩ else y ⟨i.val - n, by omega⟩
-
-@[wire_rule] lemma concat_gates [Bus α] :
-    Gates (fun p : (Fin n → α) × (Fin m → α) => concat p.1 p.2) 0 := by
-  wire [concat]; oom
-
-lemma concat_all {P : α → Prop} (x : Fin n → α) (y : Fin m → α) :
-    (∀ i, P (concat x y i)) ↔ (∀ i, P (x i)) ∧ ∀ i, P (y i) := by
-  unfold concat
-  constructor
-  · intro h
-    constructor
-    · intro i; simpa using h ⟨i, by omega⟩
-    · intro i; simpa using h ⟨n + i, by omega⟩
-  · rintro ⟨hx, hy⟩ i
-    split
-    · exact hx _
-    · exact hy _
-
-end Join
-
-namespace Frame
-variable (f : Frame t b B m n)
+lemma append_all {α : Type} {P : α → Prop} (x : Fin n → α) (y : Fin m → α) :
+    (∀ i, P (Fin.append x y i)) ↔ (∀ i, P (x i)) ∧ ∀ i, P (y i) := by
+  rw [Fin.forall_fin_add]
+  simp only [Fin.append_left, Fin.append_right]
 
 /-- Output ordinary check, sort calls, recursive calls. -/
-def run (c : Call n w) (u : Witness B b n w) :
+def run (hw : Nat.clog 2 n ≤ w) (c : Call n w) (u : Witness B b n w) :
     Prop × (Fin (B + B) → Call b (4 * w)) × (Fin t → Call m w) :=
   let z := f.correct u.2.1
   (Local.check u.1 ∧ Local.check u.2 ∧ f.buck z,
-    concat (Local.socket (f.input c) u.1) (Local.socket (f.woven u.1) u.2),
+    Fin.append (Local.socket hw (f.input c) u.1) (Local.socket hw (f.woven u.1) u.2),
     f.child c z)
 
 lemma run_verify (h : Nat.clog 2 n ≤ w) (c : Call n w) (u : Witness B b n w) :
-    ((f.run c u).1 ∧ (∀ i, ((f.run c u).2.1 i).Valid) ∧ (∀ i, ((f.run c u).2.2 i).Valid))
+    ((f.run h c u).1 ∧ (∀ i, ((f.run h c u).2.1 i).Valid) ∧ (∀ i, ((f.run h c u).2.2 i).Valid))
       ↔ u = f.witness c ∧ c.Valid := by
-  simp only [run, concat_all]
-  constructor
-  · obtain ⟨a, b⟩ := u
-    rintro ⟨⟨h1, h2, ok⟩, ⟨v1, v2⟩, v⟩
-    have ea : a = f.first c := (Local.verify _ _ h).mp ⟨h1, v1⟩
-    subst a
-    have eb : b = f.second c := (Local.verify _ _ h).mp ⟨h2, v2⟩
-    subst b
-    exact ⟨rfl, (f.buckets_iff c).mp ⟨ok, v⟩⟩
-  · rintro ⟨rfl, v⟩
-    obtain ⟨h1, v1⟩ := (Local.verify (f.input c) _ h).mpr rfl
-    obtain ⟨h2, v2⟩ := (Local.verify (f.woven (f.first c)) _ h).mpr rfl
-    obtain ⟨ok, g⟩ := (f.buckets_iff c).mpr v
-    exact ⟨⟨h1, h2, ok⟩, ⟨v1, v2⟩, g⟩
+  obtain ⟨a, b⟩ := u
+  simp only [run, append_all, witness, Prod.mk.injEq]
+  -- Pair each order check with its row calls, and the bucket check with its children.
+  rw [← @and_assoc (Local.check a), and_and_and_comm]
+  rw [@and_and_and_comm (Local.check a), Local.verify _ _ h, Local.verify _ _ h]
+  simp only [and_assoc]
+  -- The first table fixes the input of the second. The second fixes the buckets.
+  apply and_congr_right
+  rintro rfl
+  apply and_congr_right
+  rintro rfl
+  exact f.buckets_iff c
 
-private lemma correct_gates (ht : 256 ≤ t) (hb : b = t ^ 128)
+private lemma correct_gates (ht : 256 ≤ t) (hb : b = t ^ 32)
     (hB : 0 < B) (hn : n = B * b)
     (hw : Nat.clog 2 n ≤ w) :
     Gates (fun y : Rows B b n w => f.correct y) (2 ^ shield 1001000 * n * w) := by
@@ -271,9 +245,10 @@ private lemma correct_gates (ht : 256 ≤ t) (hb : b = t ^ 128)
   have tn : t ≤ n := by oom
   oom [prefix_size]
 
-lemma run_gates (ht : 256 ≤ t) (hb : b = t ^ 128)
+lemma run_gates (ht : 256 ≤ t) (hb : b = t ^ 32)
     (hB : 0 < B) (hn : n = B * b) (hm : n = t * m) (hw : Nat.clog 2 n ≤ w) :
-    Gates (fun p : Call n w × Witness B b n w => f.run p.1 p.2) (2 ^ shield 1002000 * n * w) := by
+    Gates (fun p : Call n w × Witness B b n w => f.run hw p.1 p.2)
+      (2 ^ shield 1002000 * n * w) := by
   have bn : b ≤ n := by oom
   have tn : t ≤ n := by oom
   wire [run, f.correct_gates ht hb hB hn hw]

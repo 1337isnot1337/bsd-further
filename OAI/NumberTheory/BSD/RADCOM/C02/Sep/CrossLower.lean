@@ -88,66 +88,46 @@ private lemma symmetry {J : ℝ} (hj : 0 < J) (t : ℝ) :
     by_cases hp : p.2 = none <;> by_cases hq : q.2 = none <;> simp [flip, hn, hn', hp, hq]
   · rintro ⟨p, (_ | i)⟩ <;> rfl
 
-private def x (L : ℝ) (i : ℕ) : Weights :=
-  penalty (f.h * (if i = 0 then 0 else s L (i - 1)))
-private def y (L : ℝ) (i : ℕ) : Weights :=
-  penalty (f.h * (4 * i * r L)) ∘ not
+private def x (L : ℝ) (i : ℕ) : Weights := penalty (f.h * (4 * i * r L))
+private def y (L : ℝ) (i : ℕ) : Weights := f.x L i ∘ not
+private def base (f : Fare) (L : ℝ) (n : ℕ) : Term := (f.x L n, f.x L n)
 
 private lemma start {J : ℝ} (hj : 0 < J) (L : ℝ) (n : ℕ) :
     (f.test R hj).Le ({(f.x L 0, f.y L n)} + {(f.x L n, f.y L 0)})
-      ({(f.x L 0, f.y L 0)} + {(f.x L n, penalty (f.h * (4 * n * r L)))}) := by
+      ({(f.x L 0, f.y L 0)} + {f.base L n}) := by
   have x0 : f.x L 0 = 0 := by ext i; cases i <;> simp [x, penalty]
-  have y0 : f.y L 0 = 0 := by ext i; cases i <;> simp [y, penalty]
+  have y0 : f.y L 0 = 0 := by simp [y, x0]
   have hx : f.x L n ≤ 0 := by
     have := f.pos
-    rintro (_ | _) <;> simp [x, penalty, s, t, r]
-    split <;> positivity
-  have hy : penalty (f.h * (4 * n * r L)) ≤ 0 := by
-    have := f.pos
-    rintro (_ | _) <;> simp [penalty, r]
+    rintro (_ | _) <;> simp [x, penalty, r]
     positivity
   rw [x0, y0, add_comm, add_comm {(0, 0)}]
-  exact ((Test.Le.refl _).add (f.symmetry R hj _)).trans ((f.test R hj).exchange hx hy)
-
-private def base (f : Fare) (L : ℝ) (n : ℕ) : Term :=
-  (f.x L n, penalty (f.h * (4 * n * r L)))
+  exact ((Test.Le.refl _).add (f.symmetry R hj _)).trans ((f.test R hj).exchange hx hx)
 
 private lemma increments {L : ℝ} (hl : 0 < L) (n : ℕ) :
     let J := f.h * j L
     let D := f.test R (show 0 < J from mul_pos f.pos (pow_pos hl _))
-    let S := 1 + ∑ i ∈ Finset.range n, (a L + b L i)
+    let S := 1 + ∑ _i ∈ Finset.range n, (a L + a L)
     D.Le {D.mark (f.x L n, f.y L n) S}
       ({f.base L n} + ∑ i ∈ Finset.range n,
         ({D.mark (f.x L i, f.y L (i + 1)) (a L)} +
-         {D.mark (f.x L (i + 1), f.y L (i + 1)) (b L i)})) := by
+         {D.mark (f.x L (i + 1), f.y L (i + 1)) (a L)})) := by
   intro J D S
   have hh := f.pos
   have hr : 0 < r L := sqrt_pos.mpr hl
   have hj : 0 < j L := pow_pos hl _
   have ej : D.J = J := f.length R _
-  refine D.stairs n (f.x L) (f.y L) (a L) (b L) ?_ ?_ ?_ ?_ ?_ ?_ _ (f.start ..)
-  · exact sub_pos.mpr (one_lt_exp_iff.mpr (by positivity))
-  · intro i
-    apply sub_pos.mpr
-    rw [one_lt_exp_iff]
-    split <;> positivity
-  · apply antitone_nat_of_succ_le
-    intro i p
-    cases p <;> cases i <;> simp [x, penalty, s, t]
-    · positivity
-    gcongr; linarith
-  · apply antitone_nat_of_succ_le
-    intro i p
-    cases p <;> simp [y, penalty]
-    gcongr; linarith
-  · intro i p
-    unfold b
-    rw [ej, add_sub_cancel, log_exp]
-    cases p <;> cases i <;> simp [x, J, penalty, s, t] <;> field_simp <;> nlinarith
-  · intro i p
+  have ha : 0 < a L := sub_pos.mpr (one_lt_exp_iff.mpr (by positivity))
+  have hx : Antitone (f.x L) := by
+    intro i k h p
+    cases p <;> simp [x, penalty]
+    gcongr
+  have dx (i p) : f.x L i p ≤ f.x L (i + 1) p + D.J * log (1 + a L) := by
     unfold a
     rw [ej, add_sub_cancel, log_exp]
-    cases p <;> simp [y, J, penalty] <;> field_simp <;> nlinarith
+    cases p <;> simp [x, J, penalty] <;> field_simp <;> nlinarith
+  exact D.stairs n (f.x L) (f.y L) (a L) (fun _ => a L) ha (fun _ => ha) hx
+    (fun _ _ h p => hx h (!p)) dx (fun i p => dx i (!p)) _ (f.start ..)
 
 private lemma normalize {L : ℝ} (hl : 0 < L) (q k : ℝ) :
     let J := f.h * j L
@@ -175,15 +155,14 @@ private lemma scaled {L : ℝ} (hl : 0 < L) {z : Term} (q k : ℝ)
   exact add_le_add h le_rfl
 
 private lemma after_step (L : ℝ) (i : ℕ) :
-    f.x L (i + 1) = penalty (f.h * s L i) ∧ f.y L (i + 1) = penalty (f.h * t L i) ∘ not :=
+    f.x L (i + 1) = penalty (f.h * t L i) ∧ f.y L (i + 1) = penalty (f.h * t L i) ∘ not :=
   by simp [x, y, t]
 
 /-- Opposite choice of the two wires in a band costs at least a
 positive multiple of the square root of the alphabet's log size. -/
-public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R],
-    log (Fintype.card R) = L → 0.22 * f.h * √L ≤ f.w (duplex R) := by
-  filter_upwards [stair_gap, f.board_onset, eventually_ge_atTop (32 : ℝ)] with
-    L gap onset hl R _ _ he
+public lemma cross_lower_effective [Nonempty R] {L : ℝ} (hL : 10 ^ 24 ≤ L)
+    (he : log (Fintype.card R) = L) : 0.21 * f.h * √L ≤ f.w (duplex R) := by
+  have hl : 32 ≤ L := by linarith
   by_contra! hsmall
   have hp : 0 < L := by linarith
   have hh := f.pos
@@ -192,10 +171,10 @@ public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [
   let D := f.test R hj
   let w := J + f.h
   let c := exp (2 * J * L / w)
-  obtain ⟨n, hn, hgap⟩ := gap
-  let S := 1 + ∑ i ∈ Finset.range n, (a L + b L i)
+  obtain ⟨n, hn, hgap⟩ := stair_gap hL
+  let S := 1 + ∑ _i ∈ Finset.range n, (a L + a L)
   let A (i) := D.mark (f.x L i, f.y L (i + 1)) (a L)
-  let B (i) := D.mark (f.x L (i + 1), f.y L (i + 1)) (b L i)
+  let B (i) := D.mark (f.x L (i + 1), f.y L (i + 1)) (a L)
   have hlo : c * exp ((Q L + j L * log S) / W L) ≤
       D.mass w {D.mark (f.x L n, f.y L n) S} := by
     unfold c w
@@ -210,16 +189,16 @@ public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [
     rw [e]
     exact f.board_lower R he J _ _
   have hbase : D.mass w {f.base L n} ≤ c * exp (P L n / W L) := by
-    have h := f.board_suppressed R hl he false (s L (n - 1)) (t L (n - 1))
+    have h := f.board_suppressed R hl he false (t L (n - 1)) (t L (n - 1))
     have ht : t L (n - 1) = 4 * n * r L := by
       simp [t, Nat.cast_sub (show 1 ≤ n from hn)]
     have hb := f.scaled R hp (z := f.base L n) (P L n) 1 (by
-      simpa [base, x, hn.ne', P, j, ht, r] using h)
+      simpa [base, x, P, j, ht, r] using h)
     simpa [D, w, c] using hb
-  have hv (i : ℕ) : D.mass w {B i} ≤ c * exp ((V L i + j L * log (b L i)) / W L) := by
+  have hv (i : ℕ) : D.mass w {B i} ≤ c * exp ((V L i + j L * log (a L)) / W L) := by
     refine f.scaled R hp _ _ (z := (f.x L (i + 1), f.y L (i + 1))) ?_
     rw [(f.after_step L i).1, (f.after_step L i).2]
-    simpa [V, j, r, Function.comp_def] using f.board_suppressed R hl he true (s L i) (t L i)
+    simpa [V, j, r, Function.comp_def] using f.board_suppressed R hl he true (t L i) (t L i)
   have hu (i : ℕ) : D.mass w {A i} ≤ c * exp ((U L i + j L * log (a L)) / W L) := by
     refine f.scaled R hp _ _ (z := (f.x L i, f.y L (i + 1))) ?_
     rw [(f.after_step L i).2]
@@ -228,17 +207,23 @@ public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [
       have ex : f.x L 0 = penalty 0 := by simp [x]
       have et : t L 0 = 4 * √L := by simp [t, r]
       rw [ex, et]
-      refine (onset R he).trans (WithBot.coe_le_coe.mpr ?_)
+      refine (f.board_onset R hl he).trans (WithBot.coe_le_coe.mpr ?_)
       simp only [U, j, ite_true, et, r]
       linarith
     | succ i =>
       rw [(f.after_step L i).1]
-      simpa [U, j, r, Function.comp_def] using f.board_suppressed R hl he true (s L i) (t L (i + 1))
+      simpa [U, j, r, Function.comp_def] using f.board_suppressed R hl he true (t L i) (t L (i + 1))
   have cv := f.cover R hj
   apply (not_le_of_gt (mul_lt_mul_of_pos_left hgap (show 0 < c from exp_pos _)))
   refine hlo.trans (((f.increments R hp n).mass cv).trans
     ((cv.sum (f.base L n) A B n).trans ?_))
   rw [mul_add, Finset.mul_sum]
   exact add_le_add hbase (Finset.sum_le_sum fun i _ => by rw [mul_add]; exact add_le_add (hu i) (hv i))
+
+public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R],
+    log (Fintype.card R) = L → 0.205 * f.h * √L ≤ f.w (duplex R) := by
+  filter_upwards [eventually_ge_atTop (10 ^ 24 : ℝ)] with L hL R _ _ he
+  refine le_trans ?_ (f.cross_lower_effective R hL he)
+  gcongr <;> first | exact f.pos.le | norm_num
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Fare

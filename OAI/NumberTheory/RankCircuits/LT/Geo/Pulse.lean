@@ -149,10 +149,6 @@ theorem Pulse.unique
     ← h'.image m (inter_subset_right.trans inter_subset_right)]
   exact congrArg ν (EqOn.image_eq (fun _ hy => (he hy.2.1).symm.trans (hd hy.2.2)))
 
-theorem Pulse.pos (h : Pulse μ ν f x r) : 0 < r := by
-  obtain ⟨_, _, h, hx, rfl, _⟩ := h
-  exact h.pos x hx
-
 theorem Pulse.small (h : Pulse μ ν f x r) {s : Set X} (hs : s ∈ 𝓝 x)
     : ∃ (e : OpenPartialHomeomorph X Y) (j : X → ℝ),
       Tide μ ν e j ∧ x ∈ e.source ∧ j x = r ∧ EqOn f e e.source ∧ e.source ⊆ s := by
@@ -178,6 +174,26 @@ theorem Pulse.trans
   rw [hf hx] at h'
   obtain ⟨d, _, h', hx', rfl, hg⟩ := h'
   exact ⟨_, _, h.trans h', ⟨hx, hx'⟩, rfl, fun y hy => (congrArg g (hf hy.1)).trans (hg hy.2)⟩
+
+/-- A chart defined on all of `X` preserves the local Jacobian of `f` at `x`
+when its own density agrees at `x` and `f x`. -/
+theorem Tide.pullback [BorelSpace X] [BorelSpace Y]
+    (h : Tide μ ν e j) (mem : ∀ z, z ∈ e.source)
+    {f : X → X} {F : Y → Y} (hj : j (f x) = j x)
+    (comm : ∀ᶠ z in 𝓝 x, F (e z) = e (f z))
+    (p : Pulse ν ν F (e x) r) : Pulse μ μ f x r := by
+  have forward : Pulse μ ν e x (j x) :=
+    ⟨_, _, h, mem x, rfl, fun _ _ => rfl⟩
+  have back : Pulse ν μ e.symm (F (e x)) (j x)⁻¹ := by
+    rw [comm.self_of_nhds]
+    refine ⟨_, _, h.symm, e.map_source (mem _), ?_, fun _ _ => rfl⟩
+    rw [e.left_inv (mem _), hj]
+  have result := (forward.trans p).trans back
+  rw [mul_comm (j x), mul_inv_cancel_right₀ (h.pos x (mem x)).ne'] at result
+  apply result.congr
+  filter_upwards [comm] with z hz
+  change f z = e.symm (F (e z))
+  rw [hz, e.left_inv (mem _)]
 
 theorem Pulse.smul (h : Pulse μ ν f x r) (c : ℝ≥0∞) : Pulse (c • μ) (c • ν) f x r := by
   obtain ⟨e, j, h, hx, rfl, hf⟩ := h

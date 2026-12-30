@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
 
 @[expose] public section
 noncomputable section
@@ -57,8 +58,6 @@ private theorem Reach.add (hd : Reach T m u d) (he : Reach T m u e) :
     (by simpa using h.mem) (by simpa using h'.mem)]
   exact (h'.mono hf hl det (hf.mem hb)).comp (h.mono hf hl det ha) (by simp)
 
-variable [Pen.Steps]
-
 private theorem Reach.step (hon : d.On (m ∪ u)) (hd : d.Step)
     (hne : d.onSet m ≠ 0) : Reach T m u d := by
   obtain ⟨s,t,p⟩ := T.exists_pencil hd
@@ -79,7 +78,7 @@ private theorem reserve (col : ∀ i ∈ m ∪ u, color i = .E) {v : QRow ℕ}
     (vr : v.Ray .E) (vc : v.Cols (m ∪ u)) (vn : v.colsOn m ≠ 0)
     (hw : d.Width (m ∪ u)) (hd : 0 ≤ d) :
     ∀ a : ℚ, 0 < a → Reach T m u (d + a • v.sq) := by
-  refine Pen.Steps.walk .zero hw hd zero_lt_one
+  refine HMat.Width.walk .zero hw hd zero_lt_one
     (P := fun d => ∀ a : ℚ, 0 < a → Reach T m u (d + a • v.sq)) ?_ ?_
   · exact fun a ha => by rw [zero_add]; exact .ray vr vc vn ha
   · intro e d _ hon hd _ _ _ ih a ha
@@ -120,7 +119,7 @@ private theorem reserve (col : ∀ i ∈ m ∪ u, color i = .E) {v : QRow ℕ}
 
 end Walk
 
-theorem Frame.plan (h : Frame m u D) (T : Tower) [T.Laws] [Pen.Steps] :
+theorem Frame.plan (h : Frame m u D) (T : Tower) [T.Laws] :
     Nonempty (Plan T m u D) := by
   obtain ⟨i, hi⟩ := h.nonempty
   let v := QMat.unitRow i
@@ -289,7 +288,7 @@ theorem snd (hq : Q ∈ mixedDom m u 0) :
 /-- Also gives asymptotic transport of matching cuts, even on a tail:
 their lengths are equal; intersection of relation with product has
 length asymptotically at least that common length. -/
-theorem cuts [T.Laws] [Pen.Steps] [C.Reg]
+theorem cuts [T.Laws] [C.Reg]
     {X : HMat ℕ → C.Cut} (hq : Q ∈ mixedDom m u t)
     (sub : mixedDom m u t ⊆ F.dom) (hx : (F.over (mixedDom m u t)).LexCut X) :
     ℓ (X Q) = ℓ (X (Q+D)) ∧

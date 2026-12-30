@@ -270,17 +270,11 @@ instance : Group V.Aut where
   mul_assoc _ _ _ := rfl
   inv_mul_cancel i := ext i.symm_apply
 
-instance : MulAction V.Aut V.Pt where
-  smul i x := i x
-  one_smul _ := rfl
-  mul_smul _ _ _ := rfl
-
 @[simp] theorem one_apply : (1 : V.Aut) X = X := rfl
 theorem mul_apply (j k : V.Aut) : (j*k) X = j (k X) := rfl
 theorem inv_eq (j : V.Aut) : j⁻¹ = j.symm := rfl
 @[simp] theorem inv_apply_apply (j : V.Aut) : j⁻¹ (j X) = X := j.symm_apply _
 @[simp] theorem apply_inv_apply (j : V.Aut) : j (j⁻¹ X) = X := j.apply_symm _
-@[simp] theorem smul_eq (j : V.Aut) : j • X = j X := rfl
 
 @[legal] theorem legal_inverse : Legal (fun (v : A.Obj) (j : v.Aut) => j⁻¹) := by
   simp only [inv_eq]; legal

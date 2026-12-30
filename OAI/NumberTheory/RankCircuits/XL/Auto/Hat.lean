@@ -4,6 +4,8 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Residue
 public import Mathlib.Data.Nat.Factorization.Induction
 import Mathlib.Topology.Algebra.Group.Units
+import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.Algebra.Divisibility.Prod
 
 /-!
 # The profinite integers
@@ -28,17 +30,14 @@ namespace ZHat
 
 lemma exists_res (N : ℕ) (h : N ≠ 0) :
     ∃ f : ZHat →+* ZMod N, Continuous f := by
-  induction N using Nat.recOnPrimeCoprime with
-  | zero => contradiction
-  | prime_pow p n hp =>
-    let q : Primes := ⟨p, hp⟩
-    exact ⟨(residue q n).comp (Pi.evalRingHom _ q),
-      (continuous_residue q n).comp (continuous_apply q)⟩
-  | coprime a b ha hb hab ia ib =>
-    obtain ⟨f,hf⟩ := ia (by omega)
-    obtain ⟨g,hg⟩ := ib (by omega)
-    let w := (ZMod.chineseRemainder hab).symm.toRingHom
-    exact ⟨w.comp (f.prod g), (continuous_of_discreteTopology (f := w)).comp (hf.prodMk hg)⟩
+  let q (p : N.primeFactors) : Primes := ⟨p, Nat.prime_of_mem_primeFactors p.2⟩
+  let part (p : N.primeFactors) : ZHat →+* ZMod ((p : ℕ) ^ N.factorization p) :=
+    (residue (q p) (N.factorization p)).comp (Pi.evalRingHom _ (q p))
+  have (p : N.primeFactors) : NeZero (p : ℕ) := ⟨(q p).property.ne_zero⟩
+  let e := (ZMod.equivPi N h).symm.toRingHom
+  have hc : Continuous (RingHom.pi part) := continuous_pi fun p =>
+    (continuous_residue (q p) _).comp (continuous_apply (q p))
+  exact ⟨e.comp (RingHom.pi part), (continuous_of_discreteTopology (f := e)).comp hc⟩
 
 variable (N : ℕ) [NeZero N]
 
@@ -52,18 +51,14 @@ lemma prime_power_unique (p : Primes) (n : ℕ)
     (f : ZHat →+* ZMod (p.val ^ n)) (x : ZHat) :
     f x = residue p n (x p) := by
   let a := (residue p n (x p)).val
-  have e : residue p n (x p) = residue p n (a : ℤ_[p]) := by simp [a]
-  have dvd (q : Primes) :
-      (p.val : ℤ_[q]) ^ n ∣ x q - (a : ℤ_[q]) := by
+  have d : ((p.val ^ n : ℕ) : ZHat) ∣ x - (a : ZHat) := by
+    refine pi_dvd_iff.mpr fun q => ?_
+    simp only [Pi.sub_apply, Pi.natCast_apply, Nat.cast_pow]
     rcases eq_or_ne q p with rfl|h
-    · exact (residue_eq_iff _ _ _ _).mp e
+    · exact (residue_eq_iff _ _ _ _).mp (by simp [a])
     exact ((padic_isUnit_prime h).pow n).dvd
-  choose y hy using dvd
-  have E : x - (a : ZHat) = ((p.val ^ n : ℕ) : ZHat) * y := by
-    funext q
-    simpa using hy q
-  rw [e, map_natCast, ← map_natCast f a, ← sub_eq_zero, ← map_sub, E,
-    map_mul, map_natCast, ZMod.natCast_self, zero_mul]
+  simpa only [map_natCast, map_sub, ZMod.natCast_self, zero_dvd_iff, a,
+    ZMod.natCast_zmod_val, sub_eq_zero] using map_dvd f d
 
 lemma res_prime_power (p : Primes) (n : ℕ) (x : ZHat) :
     res (p.val ^ n) x = residue p n (x p) :=
@@ -82,17 +77,13 @@ lemma cut_hom (f : ZHat →+* ZMod N) (p : Primes) (x : ZHat) :
     cut N p (res N x) = residue p _ (x p) := cut_hom N _ p x
 
 lemma cut_ext {x y : ZMod N} (h : ∀ p : Primes, cut N p x = cut N p y) : x = y := by
-  let a := (x - y).val
-  have e : (a : ZMod N) = x - y := ZMod.natCast_zmod_val _
-  rw [← sub_eq_zero, ← e, ZMod.natCast_eq_zero_iff]
-  by_cases ha : a = 0
-  · simp [ha]
-  rw [← Nat.factorization_prime_le_iff_dvd (NeZero.ne N) ha]
-  suffices ∀ p : Primes, p.val ^ N.factorization p.val ∣ a from
-    fun p hp => (hp.pow_dvd_iff_le_factorization ha).mp (this ⟨p,hp⟩)
-  intro p
-  rw [← ZMod.natCast_eq_zero_iff, ← map_natCast (cut N p), e, map_sub, h,
-    sub_self]
+  apply (ZMod.equivPi N (NeZero.ne N)).injective
+  funext p
+  let q : Primes := ⟨p, Nat.prime_of_mem_primeFactors p.2⟩
+  let π := (Pi.evalRingHom _ p).comp (ZMod.equivPi N (NeZero.ne N)).toRingHom
+  change π x = π y
+  rw [Subsingleton.elim π (cut N q)]
+  exact h q
 
 lemma res_unique (f : ZHat →+* ZMod N) (x : ZHat) :
     f x = res N x := by

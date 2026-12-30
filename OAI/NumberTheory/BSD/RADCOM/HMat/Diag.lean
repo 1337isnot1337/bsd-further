@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
+import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # Diagonal matrices
@@ -50,11 +51,7 @@ theorem diag_mul_diag (d e : ι → ℍ) : diag d * diag e = diag (fun i => d i 
 @[simp]
 theorem adj_diag (d : ι → ℍ) : (diag d).adj = diag (fun i => star (d i)) := by
   classical
-  apply ext
-  intro i j
-  by_cases h : i = j
-  · subst j; simp
-  · simp [diag_apply, h, Ne.symm h]
+  exact toMatrix_injective (Matrix.diagonal_conjTranspose d)
 
 theorem diag_mul_unitCol (d : ι → ℍ) (i) : diag d * unitCol i = unitCol i * scalar (d i) := by
   classical
@@ -93,8 +90,21 @@ theorem entriesIn_diag {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {R : S} {
     · exact zero_mem _
 
 end QMat
+end Finite
 
 namespace HMat
+
+theorem diag_eq_sum [Fintype ι] (d : ι → ℝ) : diag d = ∑ i, d i • (QMat.unitCol i).cov := by
+  -- Multiply the coordinate decomposition of the identity by the diagonal matrix.
+  apply ext
+  rw [mat_diag, ← (QMat.cols_univ (QMat.diag _)).mul_diagId, QMat.diagId_eq_sum,
+    QMat.mul_sum, mat_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← QMat.mul_assoc, QMat.diag_mul_unitCol, QMat.scalar_real, QMat.mul_smul, QMat.mul_one,
+    QMat.smul_mul, mat_smul, mat_cov, QMat.adj_unitCol]
+
+section Finite
+variable [Finite ι]
 
 @[simp]
 theorem diagonal_diag (d : ι → ℝ) (i) : (diag d).diagonal i = d i := by simp [diagonal]
@@ -104,17 +114,11 @@ section
 def diagL : (ι → ℝ) →L[ℝ] HMat ι where
   toFun := diag
   map_add' d e := by
-    classical
-    apply ext_apply
-    intro i j
-    by_cases h : i = j <;> simp [QMat.diag_apply, h]
+    let := Fintype.ofFinite ι
+    simp only [diag_eq_sum, Pi.add_apply, add_smul, Finset.sum_add_distrib]
   map_smul' t d := by
-    classical
-    apply ext_apply
-    intro i j
-    by_cases h : i = j <;> simp [QMat.diag_apply, h]
-    rw [Algebra.smul_def]
-    rfl
+    let := Fintype.ofFinite ι
+    simp only [diag_eq_sum, Pi.smul_apply, smul_eq_mul, Finset.smul_sum, smul_smul, RingHom.id_apply]
   cont := continuous_diag
 
 @[simp]
@@ -156,28 +160,7 @@ theorem select_diag (d : ι → ℝ) [Finite κ] {f : κ → ι} (hf : Function.
   classical
   exact ext_apply fun i j => by simp [QMat.diag_apply, hf.eq_iff]
 
-end HMat
 end Finite
-
-namespace HMat
-
-theorem diag_eq_sum [Fintype ι] (d : ι → ℝ) : diag d = ∑ i, d i • (QMat.unitCol i).cov := by
-  classical
-  apply ext_apply
-  intro i j
-  rw [mat_diag, QMat.diag_apply, mat_sum, QMat.sum_apply, Finset.sum_eq_single i]
-  · rw [mat_smul, mat_cov, QMat.smul_apply, QMat.col_mul_row_apply]
-    by_cases h : i = j
-    · subst j
-      simp [QMat.unitRow_apply, QMat.unitCol_apply]
-      rw [Algebra.smul_def, mul_one]
-      rfl
-    · simp [QMat.unitRow_apply, h, Ne.symm h]
-  · intro k _ hk
-    rw [mat_smul, mat_cov, QMat.smul_apply, QMat.col_mul_row_apply, QMat.unitCol_apply,
-      ite_eq_right (Ne.symm hk)]
-    simp
-  · simp
 
 theorem tr_diag [Fintype ι] (d : ι → ℝ) : (diag d).tr = ∑ i, d i := by simp [tr_fintype]
 

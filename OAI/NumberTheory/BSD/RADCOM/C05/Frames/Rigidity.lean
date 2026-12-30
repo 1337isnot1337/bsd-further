@@ -25,16 +25,10 @@ namespace IsQuad
 
 variable {f g : E → ℝ}
 
-theorem add (hf : IsQuad f) (hg : IsQuad g) : IsQuad (fun x => f x + g x) := by
-  intro x y t; beta_reduce; rw [hf, hg]; ring
-
 theorem sub (hf : IsQuad f) (hg : IsQuad g) : IsQuad (fun x => f x - g x) := by
   intro x y t; beta_reduce; rw [hf, hg]; ring
 
 theorem mul (hf : IsQuad f) (c : ℝ) : IsQuad (fun x => c * f x) := by
-  intro x y t; beta_reduce; rw [hf]; ring
-
-theorem mul' (hf : IsQuad f) (c : ℝ) : IsQuad (fun x => f x * c) := by
   intro x y t; beta_reduce; rw [hf]; ring
 
 theorem comp {F : Type*} [AddCommGroup F] [Module ℝ F] (hf : IsQuad f) (l : F →ₗ[ℝ] E)
@@ -110,11 +104,6 @@ theorem J_add' : J s (t + z) = J s t + J s z := by rw [J_symm, J_add, J_symm t, 
 theorem J_sub' : J s (t - z) = J s t - J s z := by rw [J_symm, J_sub, J_symm t, J_symm z]
 
 theorem J_smul' (a : ℝ) : J s (a • t) = a * J s t := by rw [J_symm, J_smul, J_symm t]
-
-theorem J_quad : IsQuad (fun x : Param m => J x x) := by
-  intro x y c
-  simp only [J_add, J_add', J_smul, J_smul']
-  ring
 
 theorem J_quad_left : IsQuad (fun x => J x t ^ 2) := by intro x y c; simp only [J_add, J_smul]; ring
 

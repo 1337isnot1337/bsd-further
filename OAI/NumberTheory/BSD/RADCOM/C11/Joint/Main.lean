@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Service
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Eval
 import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Center
 import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Forward
@@ -125,7 +124,6 @@ variable
   {g : Grid W I Λ}
   (A : Atlas I Λ)
 variable [C.Tensor] [C.Rectangle] {σ : Type} [Fintype σ] [DecidableEq σ] {w : Raw W σ} {β : Beta}
-variable [C11EC.CodeFacts]
 
 public theorem Raw.Valid.joint (hw : w.Valid β) (hg : ∀ x, g.Integral (w.words.letter x))
     : w.JointGood β g A := by

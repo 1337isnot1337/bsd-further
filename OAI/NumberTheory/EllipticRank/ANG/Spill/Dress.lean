@@ -19,7 +19,7 @@ open LEX.Env Filter
 
 variable {k : Sector ι} {f : Face ι} {m : ℕ} [NeZero m]
 
-variable [Spectrum.WAPI] {τ : E.lex.Trace} {X : Exact E.Ω}
+variable {τ : E.lex.Trace} {X : Exact E.Ω}
 
 namespace Split
 variable (s : Split k f)

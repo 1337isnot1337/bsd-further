@@ -38,25 +38,19 @@ def comb (a : K) : End K N.V := spin (N.r S.D) (n q) a * upSum N.r
 theorem comb_eigen {a} (ha : a ∈ circle K (n q)) : N.r S.D * N.comb S a = a • N.comb S a := by
   rw [comb, ← mul_assoc, mul_spin (N.D_pow S) ha, smul_mul_assoc]
 
-theorem comb_up (a x) : N.r (upper x) * N.comb S a = N.comb S a := by
-  have d : Commute (upSum N.r) (N.r S.D) := (diag_upSum ..).symm
-  have e : Commute (upSum N.r) (spin (N.r S.D) (n q) a) :=
-    (Commute.sum_right _ _ _ fun i _ => (d.pow_right i).smul_right _).smul_right _
-  rw [comb, ← e.eq, ← mul_assoc, upper_upSum]
-
 variable [CharZero K]
-
-theorem comb_fix {a} (nz : a ≠ 0) {x : N.V} (d : N.r S.D x = a • x) (up : ∀ r, N.r (upper r) x = x)
-    : N.comb S a x = (q.val : K) • x := by
-  rw [comb, End.mul_apply, upSum, LinearMap.sum_apply]
-  simp_rw [up]
-  rw [sum_const, card_univ, card_k, ← Nat.cast_smul_eq_nsmul K, map_smul, spin_fix nz d]
 
 theorem comb_sq {a} (ha : a ∈ circle K (n q))
     : N.comb S a * N.comb S a = (q.val : K) • N.comb S a := by
-  ext x
-  exact N.comb_fix S (circle_ne ha) (DFunLike.congr_fun (N.comb_eigen S ha) x)
-    (fun r => DFunLike.congr_fun (N.comb_up S _ r) x)
+  -- The two averages commute, so we can square them separately.
+  have d : Commute (upSum N.r) (N.r S.D) := (diag_upSum ..).symm
+  have c : Commute (upSum N.r) (spin (N.r S.D) (n q) a) :=
+    (Commute.sum_right _ _ _ fun i _ => (d.pow_right i).smul_right _).smul_right _
+  have sq : upSum N.r * upSum N.r = (q.val : K) • upSum N.r := by
+    nth_rw 1 [upSum]
+    simp_rw [sum_mul, upper_upSum]
+    rw [sum_const, card_univ, card_k, Nat.cast_smul_eq_nsmul]
+  rw [comb, c.mul_mul_mul_comm, spin_idem (N.D_pow S) ha, sq, mul_smul_comm]
 
 variable [IsAlgClosed K]
 
@@ -98,6 +92,14 @@ theorem point_comb {a} (ha : a ∈ circle K (n q)) (h : N.comb S a ≠ 0) : N.po
     simp [p, N.trace_comb S ha, z]
   exact h ((smul_eq_zero.mp e).resolve_left (inv_ne_zero nz))
 
+omit [CharZero K] [IsAlgClosed K] in
+/-- If D acts by a on the image of P, then D⁻¹ acts there by a⁻¹. -/
+private theorem symm_eigen {P : End K N.V} {a : K} (ha : a ≠ 0)
+    (e : N.r S.D * P = a • P) :
+    (N.r S.D + N.r S.D⁻¹) * P = (a + a⁻¹) • P := by
+  rw [add_mul, e, add_smul, add_right_inj, eq_comm, inv_smul_eq_iff₀ ha]
+  rw [← mul_smul_comm, ← e, ← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
+
 theorem point_operator : (N.r S.D + N.r S.D⁻¹) * upSum N.r = N.point S • upSum N.r := by
   have e : ∑ a ∈ circle K (n q), N.comb S a = upSum N.r := by
     simp only [comb, ← sum_mul, sum_spin, one_mul]
@@ -105,11 +107,8 @@ theorem point_operator : (N.r S.D + N.r S.D⁻¹) * upSum N.r = N.point S • up
   refine sum_congr rfl fun a ha => ?_
   by_cases z : N.comb S a = 0
   · rw [z, mul_zero, smul_zero]
-  rw [add_mul, N.comb_eigen S ha, N.point_comb S ha z, add_smul, add_right_inj]
-  apply smul_right_injective _ (circle_ne ha)
-  dsimp only
-  rw [smul_inv_smul₀ (circle_ne ha), ← mul_smul_comm, ← N.comb_eigen S ha, ← mul_assoc, ← map_mul,
-    inv_mul_cancel, map_one, one_mul]
+  rw [N.point_comb S ha z]
+  exact N.symm_eigen S (circle_ne ha) (N.comb_eigen S ha)
 
 /-- Consequence of the DL constraint. -/
 theorem test_point {θ} (h : S.Test N.r θ) (rt : θ ^ (n q * m q) = 1) : N.point S = θ + θ⁻¹ := by
@@ -128,26 +127,15 @@ theorem test_point {θ} (h : S.Test N.r θ) (rt : θ ^ (n q * m q) = 1) : N.poin
     have lab : Sum.inr θ⁻¹ ∈ N.labels S :=
       mem_filter.mpr ⟨inr_mem_disjSum.mpr a, by simp [dev, N.rank_one S, hz]⟩
     simpa [color, add_comm] using N.point_at S lab
-  · let p := ringSum (N.r S.D) (n q * m q) θ
+  · -- The scan lands in both the upper invariants and the θ⁻¹-eigenspace.
     have pow : (N.r S.D) ^ (n q * m q) = 1 := by rw [pow_mul, N.D_pow, one_pow]
-    have d : N.r S.D * p = θ⁻¹ • p := by
-      have e := mul_ringSum pow θ
-      rw [rt, sub_self, zero_smul, sub_mul, one_mul, smul_mul_assoc, sub_eq_zero] at e
-      exact ((inv_smul_eq_iff₀ nz).mpr e).symm
-    let u := upSum N.r * p
-    have d' : N.r S.D * u = θ⁻¹ • u := by
+    have d : N.r S.D * S.scan N.r θ = θ⁻¹ • S.scan N.r θ := by
       have c : Commute (N.r S.D) (upSum N.r) := diag_upSum ..
-      unfold u
-      rw [← mul_assoc, c.eq, mul_assoc, d, mul_smul_comm]
-    have i : N.r S.D⁻¹ * u = θ • u := by
-      apply smul_right_injective _ (inv_ne_zero nz)
-      dsimp only
-      rw [inv_smul_smul₀ nz, ← mul_smul_comm, ← d', ← mul_assoc, ← map_mul, inv_mul_cancel, map_one,
-        one_mul]
-    have w : (N.r S.D + N.r S.D⁻¹) * u = N.point S • u := by
-      unfold u; rw [← mul_assoc, N.point_operator, smul_mul_assoc]
-    rw [add_mul, d', i, add_comm, ← add_smul] at w
-    exact smul_left_injective K (show u ≠ 0 from z) w.symm
+      rw [Strings.scan, ← mul_assoc, c.eq, mul_assoc, ringSum_eigen pow (mem_circle.mpr rt),
+        mul_smul_comm]
+    have w := N.symm_eigen S (inv_ne_zero nz) d
+    rw [inv_inv, add_comm θ⁻¹, Strings.scan, ← mul_assoc, N.point_operator, smul_mul_assoc] at w
+    exact smul_left_injective K z w
 
 end Noble
 end OAI.NumberTheory.RankCircuits.XL.DL

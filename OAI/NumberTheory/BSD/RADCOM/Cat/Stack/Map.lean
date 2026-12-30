@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet} {ι κ : Type*}
 open scoped Classical
 
-
 namespace AdditiveDomain
 variable (P : C.Ob → Prop) [AdditiveDomain P]
 
@@ -91,9 +90,7 @@ variable (d : ∀ i, F.Dom (s.part i))
 
 @[simp, wt] theorem send_total : (s.send F d).total = F.ob s.total := rfl
 @[simp, wt] theorem send_part : (s.send F d).part = fun i => F.ob (s.part i) := rfl
-@[wt] theorem send_part_apply (i) : (s.send F d).part i = F.ob (s.part i) := rfl
 @[simp] theorem send_inc (i) : (s.send F d).inc i = F.arr (s.inc i) := rfl
-@[simp] theorem send_pr (i) : (s.send F d).pr i = F.arr (s.pr i) := rfl
 
 theorem send_reindex (e : κ ≃ ι) :
     (s.reindex e).send F (fun i => d (e i)) = (s.send F d).reindex e := rfl
@@ -105,17 +102,10 @@ def via : D.Stack ι :=
   (if d : ∀ i, F.Dom (s.part i) then s.send F d else stack fun i => F.ob (s.part i)).copy
     (fun i => F.ob (s.part i)) (by split <;> rfl)
 
-@[simp, wt] theorem via_part : (s.via F).part = fun i => F.ob (s.part i) := rfl
-@[wt] theorem via_part_apply (i) : (s.via F).part i = F.ob (s.part i) := rfl
-
 variable (d : ∀ i, F.Dom (s.part i))
 
 theorem via_eq_send : s.via F = s.send F d := by
   apply Stack.ext <;> simp [via, Stack.copy, d]
-
-include d
-
-@[wt] theorem via_total : (s.via F).total = F.ob s.total := by rw [s.via_eq_send F d]; rfl
 
 end Stack
 
@@ -176,14 +166,6 @@ theorem arr_compare (d : ∀ i, F.Dom (s.part i)) (e : ∀ i, F.Dom (t.part i))
   rw [F.arr_diag s t d e]
   · simp only [Stack.send_part, F.arr_id (d _)]
   · simp [h]
-
-theorem cut_stack_box [F.PP] (d : ∀ i, F.Dom (s.part i))
-    {U : ι → C.Cut} (h : ∀ i, U i ≤ (s.part i).full) :
-    F.cut (s.box U) = (s.send F d).box (fun i => F.cut (U i)) := by
-  let := Fintype.ofFinite ι
-  rw [Stack.box_eq, Stack.box_eq, F.cut_finset_sup]
-  refine Finset.sup_congr rfl (fun i _ => ?_)
-  rw [F.cut_map, Stack.send_inc] <;> simp [d, F.dom_total s d, h]
 
 theorem via_reindex (e : κ ≃ ι) (d : ∀ i, F.Dom (s.part i)) :
     (s.reindex e).via F = (s.via F).reindex e := by

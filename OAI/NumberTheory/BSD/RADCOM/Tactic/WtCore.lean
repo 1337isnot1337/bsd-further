@@ -42,7 +42,7 @@ def view (e : Expr) : View :=
   else .other
 
 inductive Use
-| rewrite | rev | iff | left (r : Relation) | backward | compose
+| rewrite | rev | iff | left (r : Relation) | backward
 deriving BEq, Inhabited, Hashable
 
 /-- Piece of conclusion to match for this use of a rule. -/
@@ -92,13 +92,13 @@ heads are still found even if applied to constructors. -/
 def idxCfg (cfg : Config) : Config :=
   { cfg with transparency := .reducible, proj := .no }
 
-def add (compose : Bool) (name : Name) (stx : Syntax) (kind : AttributeKind) : AttrM Unit := do
+def add (name : Name) (stx : Syntax) (kind : AttributeKind) : AttrM Unit := do
   let priority ← getAttrParamOptPrio stx[1]
   let entries ← MetaM.run' <| withExporting (isExporting := kind != .local && !isPrivateName name) do
     let type := (← getAsyncConstInfo name).sig.get.type
     unless ← isProp type do throwError "expected proposition"
     let (_,_,concl) ← forallMetaTelescope type
-    let us := if compose then [.compose] else uses concl false
+    let us := uses concl false
     withConfig idxCfg do
       us.toArray.filterMapM fun u => do
         let path ← DiscrTree.mkPath (keyOf u concl)
@@ -113,13 +113,7 @@ initialize
     name := `wt
     descr := "typing rule"
     applicationTime := .afterCompilation
-    add := add false
-  }
-  registerBuiltinAttribute {
-    name := `wt_comp
-    descr := "typing composition rule"
-    applicationTime := .afterCompilation
-    add := add true
+    add := add
   }
 
 initialize registerTraceClass `OAI.NumberTheory.BSD.RADCOM.wt
@@ -129,12 +123,10 @@ initialize registerTraceClass `OAI.NumberTheory.BSD.RADCOM.wt
 def matchesDefEq (x y : Expr) : MetaM Bool :=
   checkpointDefEq (mayPostpone := false) (isDefEq x y)
 
-/-- Match a rule against `target`. No remaining metavariables allowed in discharge requests.
-`given` for composition supplies the penultimate argument. -/
+/-- Match a rule against `target`. No remaining metavariables allowed in discharge requests. -/
 def matchRule {m : Type → Type} [Monad m] [MonadLiftT MetaM m]
     (discharge : Expr → m (Option Expr))
-    (u : Use) (r : Rule) (target : Expr)
-    (given : Option (Expr × Expr) := none) :
+    (u : Use) (r : Rule) (target : Expr) :
     m (Option (Expr × Expr)) := do
   let f ← liftM (m := MetaM) <| match r.origin with
     | .global name => mkConstWithFreshMVarLevels name
@@ -145,11 +137,6 @@ def matchRule {m : Type → Type} [Monad m] [MonadLiftT MetaM m]
   if (u == .rewrite || u == .rev) && !(view concl matches .eq ..) then return none
   if u == .iff && !(view concl matches .iff ..) then return none
   unless ← liftM (matchesDefEq (keyOf u concl) target) do return none
-  if let some (ty,proof) := given then
-    let some x := xs[xs.size-2]? | return none
-    let ok ← liftM (m := MetaM) <| do
-      matchesDefEq (← inferType x) ty <&&> matchesDefEq x proof
-    unless ok do return none
   for x in xs, info in infos do
     if ← liftM (m := MetaM) x.mvarId!.isAssigned then continue
     let ty ← liftM (m := MetaM) <| do instantiateMVars (← inferType x)
@@ -489,13 +476,51 @@ partial def guessBound (k : DiscrTree.Key) (x : Expr) : M (Option Expr) := do
   modify fun c => {c with bounds := c.bounds.insert (k,x) y?}
   return y?
 
-/-- Shortcut: normalized terms coincide (at our transparency). -/
-def quickEq (solve : Expr → M (Option Expr)) (x y : Expr) : M (Option Expr) := do
+/-- Join the two normalization proofs by transitivity. For a guessed bound the
+normal forms must coincide. For an equation we can also prove the middle equality. -/
+def eqByNormalization (solve : Expr → M (Option Expr)) (x y : Expr)
+    (solveMiddle : Bool := false) : M (Option Expr) := do
   let l ← normalize solve x
   let r ← normalize solve y
-  unless ← matchesDefEq l.expr r.expr do return none
-  let eq ← l.mkEqTrans (← r.mkEqSymm y)
+  -- Chain x = x' = y' = y without rewriting the proposition x = y.
+  let mut chain := l
+  unless ← matchesDefEq l.expr r.expr do
+    if !solveMiddle || (l.expr == x && r.expr == y) then return none
+    -- Recursive subgoals can leave temporary failures even when the middle proof succeeds.
+    -- Keep the cost of the search, but do not expose its cache to other goals.
+    let cache ← get
+    let mid ← solve (← mkEq l.expr r.expr)
+    modify fun c => { cache with nodes := c.nodes }
+    let some h := mid | return none
+    chain ← l.mkEqTrans { expr := r.expr, proof? := some h }
+  let eq ← chain.mkEqTrans (← r.mkEqSymm y)
   return some (← eq.getProof)
+
+/-- Given `h : R x u` and goal `R x y`, reduce the goal to `u ≤ y` by transitivity.
+Try the instance before recursing, as an arbitrary membership need not respect order. -/
+def mkChain? (goal : Expr) (r : Relation) (x y ty h : Expr) : MetaM (Option (Expr × Expr)) :=
+  observing? do
+    let rel := goal.appFn!.appFn!
+    -- Membership.mem takes the container first.
+    let rel ← match r with
+      | .le => pure rel
+      | .mem => whnfD (← mkAppM ``flip #[rel])
+    -- A hypothesis may display membership in the underlying carrier of a cut.
+    -- Infer the middle term in the goal's relation before looking for its order.
+    let u ← mkFreshExprMVar (← inferType y)
+    unless ← matchesDefEq (mkApp2 rel x u) ty do failure
+    let u ← instantiateMVars u
+    if ← hasAssignableMVar u then failure
+    let bound ← mkAppM ``LE.le #[u, y]
+    let step ← mkAppOptM ``Trans.trans
+      #[none, none, none, rel, bound.appFn!.appFn!, rel, none, x, u, y, h]
+    return (bound, step)
+
+/-- For a goal `x ≤ y` and `h : y = z`, prove `x ≤ z` and substitute in `x ≤ ·`. -/
+def solveAtBound (solve : Expr → M (Option Expr)) (goal z h : Expr) : M (Option Expr) := do
+  let p := goal.appFn!
+  let some hz ← solve (mkApp p z) | return none
+  return some (← mkAppOptM ``Eq.substr #[none, p, z, goal.appArg!, h, hz])
 
 def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr) := do
   if goal.isForall then return ← solveForall solve goal
@@ -511,9 +536,8 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
       if let some z ← guessBound (← localKey y) x then
         if y != z then
           trace[OAI.NumberTheory.BSD.RADCOM.wt] "bound guess {z}"
-          if let some h ← quickEq solve y z then
-            if let some pf ← solve (.app goal.appFn! z) then
-              return some (← mkEqMPR (← mkCongrArg goal.appFn! h) pf)
+          if let some h ← eqByNormalization solve y z then
+            if let some pf ← solveAtBound solve goal z h then return some pf
 
   unless (view goal) matches .eq .. do
     -- Backward rules, hypotheses then global
@@ -531,16 +555,16 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
   match view goal with
   | .eq x y =>
     if ← matchesDefEq x y then return some (← mkEqRefl x)
-    if let some h ← quickEq solve x y then return some h
-  | .rel r x _ =>
+    if let some h ← eqByNormalization solve x y (solveMiddle := true) then return some h
+  | .rel r x y =>
     for rule in ← rules (.left r) x do
-      if let some fact ← matchRule solve (.left r) rule x then
-        for comp in ← globalRules .compose goal do
-          if let some (_,pf) ← matchRule solve .compose comp goal (some fact) then
-            return some pf
+      let some (ty, h) ← matchRule solve (.left r) rule x | continue
+      let some (bound, step) ← mkChain? goal r x y ty h | continue
+      if let some hu ← solve bound then
+        return some (mkApp step hu)
   | _ => pure ()
 
-  -- Normalize when direct rules don't suffice
+  -- A rule may also rewrite the whole proposition, even an equation.
   let ch ← normalize solve goal
   if let some h := ch.proof? then
     if let some endpf ← solve ch.expr then
@@ -556,8 +580,7 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
           if let some pf ← eqByCongr solve x y then return some pf
     | .rel .le x y =>
       if let some h ← solve (← mkEq y x) then
-        if let some endpf ← solve (.app goal.appFn! x) then
-          return some (← mkEqMPR (← mkCongrArg goal.appFn! h) endpf)
+        return ← solveAtBound solve goal x h
     | _ => pure ()
   return none
 

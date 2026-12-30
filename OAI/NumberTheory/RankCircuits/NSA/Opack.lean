@@ -78,7 +78,4 @@ theorem opackOn_rep (A : Obj.{u}) (B : Obj.{v}) (f : A → B)
   obtain ⟨h,r⟩ := opack_impl A B f a b g ha hb hf
   rwa [opackOn,ite_eq_left h]
 
-theorem opack_arr {A : Obj} {B : Obj} (f : A ⟶ᵢ B) :
-    opack (fun i => f i) = f := by standardize; rfl
-
 end OAI.NumberTheory.RankCircuits.NSA

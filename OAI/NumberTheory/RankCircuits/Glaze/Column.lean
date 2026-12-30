@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Lantern
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -7,6 +8,7 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Glaze
 
 open Real Classical
+open scoped Matrix
 
 variable {I K : Type*} [Fintype I] [RCLike K]
 
@@ -28,42 +30,39 @@ lemma compress {h : ℝ} (hp : 0 ≤ h) (dim : (Nat.card I : ℝ) ≤ exp h) (M 
   let x (j : I) : W := ⟨WithLp.toLp 2 (M.col j), by
     refine ⟨WithLp.toLp 2 (Pi.single j 1), ?_⟩
     simp only [Matrix.toLpLin_apply, Matrix.mulVec_single_one]⟩
+  -- Extend the orthonormal basis and the column coordinates by zero off t.
   let U := Matrix.of fun i k => if p : k ∈ t then (b ⟨k,p⟩).val i else 0
   let V := Matrix.of fun k j => if p : k ∈ t then b.repr (x j) ⟨k,p⟩ else 0
-  have hp2 := add_nonneg hp hp
-  refine ⟨U,V,t,Guard.dense ?_ hp2 dim,Guard.dense ?_ hp2 dim,?_,ht,?_⟩
+  refine ⟨U, V, t, (Guard.dense (u := 0) ?_ le_rfl dim).mono (by linarith),
+    Guard.dense ?_ (add_nonneg hp hp) dim, fun k j hk => by simp [V, hk], ht, ?_⟩
   · intro i k
-    simp only [U, Matrix.of_apply]
+    simp only [U, Matrix.of_apply, exp_zero]
     split
     · rename_i p
-      refine (PiLp.norm_apply_le _ _).trans ?_
-      exact (b.orthonormal.norm_eq_one ⟨k,p⟩).le.trans (one_le_exp_iff.mpr hp2)
-    · simp [(exp_pos _).le]
+      exact (PiLp.norm_apply_le _ _).trans (b.orthonormal.norm_eq_one ⟨k,p⟩).le
+    · simp
   · intro k j
     simp only [V, Matrix.of_apply]
     split
     · refine (PiLp.norm_apply_le _ _).trans ?_
       rw [b.repr.norm_map]
       change ‖(x j).val‖ ≤ _
-      rw [EuclideanSpace.norm_eq]
-      apply sqrt_le_iff.mpr
-      refine ⟨(exp_pos _).le, (Finset.sum_le_sum fun i _ =>
-        pow_le_pow_left₀ (norm_nonneg _) (hm i j) 2).trans ?_⟩
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
-        exp_add, mul_pow]
-      exact mul_le_mul_of_nonneg_right
-        (dim.trans (by simpa using pow_le_pow_right₀ (one_le_exp_iff.mpr hp) (by decide : 1 ≤ 2)))
-        (sq_nonneg _)
-    · simp [(exp_pos _).le]
-  · intro i j p; simp [V,p]
+      rw [EuclideanSpace.norm_eq, exp_add]
+      refine le_trans (b := ∑ i, ‖M i j‖)
+        (Real.sqrt_le_iff.mpr ⟨Finset.sum_nonneg (fun _ _ => norm_nonneg _),
+          Finset.sum_sq_le_sq_sum_of_nonneg (fun _ _ => norm_nonneg _)⟩) ?_
+      refine (Finset.sum_le_card_nsmul _ _ _ (fun i _ => hm i j)).trans ?_
+      simpa [nsmul_eq_mul, Nat.card_eq_fintype_card] using
+        mul_le_mul_of_nonneg_right dim (exp_pos h).le
+    · simpa using (exp_pos (h+h)).le
   · ext i j
-    rw [Matrix.mul_apply, ← Fintype.sum_subtype_add_sum_subtype (· ∈ t)]
-    rw [show (∑ k : {k // k ∉ t}, U i k * V k j) = 0 from
-      Finset.sum_eq_zero fun k _ => by simp [V,k.prop], add_zero]
-    change (x j).val i = _
-    conv_lhs => rw [← b.sum_repr (x j)]
-    simp only [Submodule.coe_sum, WithLp.ofLp_sum, Finset.sum_apply]
-    exact Finset.sum_congr (by ext; simp) fun k _ => by simp [U, V, mul_comm]
+    have repr : ∑ k : t, b.repr (x j) k * (b k).val i = M i j := by
+      change _ = (x j).val i
+      conv_rhs => rw [← b.sum_repr (x j)]
+      simp [WithLp.ofLp_sum, Finset.sum_apply]
+    rw [Matrix.mul_apply, ← repr, Finset.univ_eq_attach, Finset.sum_attach_eq_sum_dite]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    by_cases hk : k ∈ t <;> simp [U, V, hk, mul_comm]
 
 /-- Convert arbitrary low-rank residual to a lantern. -/
 lemma lantern_of_rank {h δ ε : ℝ} {S : I → I → Prop} (hp : 0 ≤ h)

@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Cube
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -26,62 +27,42 @@ structure KLaw (K : Duo → ℝ) : Prop where
 
 namespace TestBox
 
-def center : Block := Block.ofEntries (1 / 1024) (7 / 8) (1 / 64)
+/-- The mixed coefficient of the score at this center equals −1/50. -/
+def center : Block := Block.ofEntries (3 / 20) (13 / 20) (1 / 4)
 
 def base : Duo := fun _ => center
 
-def rad : ℝ := 1 / 65536
-
-theorem rad_pos : 0 < rad := by unfold rad; norm_num
-
-theorem rad_mem (S : Subfield ℝ) : rad ∈ S := S.div_mem S.one_mem (ofNat_mem S _)
-
-theorem center_mem (S : Subfield ℝ) : center.In S := by
-  intro i
-  have a := S.div_mem S.one_mem (ofNat_mem S 1024)
-  have b := S.div_mem (ofNat_mem S 7) (ofNat_mem S 8)
-  have x := S.div_mem S.one_mem (ofNat_mem S 64)
-  fin_cases i
-  · exact S.sub_mem a x
-  · exact S.sub_mem b x
-  · exact x
-
+/-- The diagonal cost coordinates are a−x and b−x, so they need
+twice the tolerance of x. Use integral hundredths. -/
 def cube (S : Subfield ℝ) : Cube S where
-  lo i := center i - rad
-  hi i := center i + rad
-  lo_in i := S.sub_mem (center_mem S i) (rad_mem S)
-  hi_in i := S.add_mem (center_mem S i) (rad_mem S)
-  le i := by linarith only [rad_pos]
+  lo i := (![-14, 36, 23] i : ℤ) / 100
+  hi i := (![-6, 44, 27] i : ℤ) / 100
+  lo_in i := S.div_mem (intCast_mem S _) (ofNat_mem S 100)
+  hi_in i := S.div_mem (intCast_mem S _) (ofNat_mem S 100)
+  le i := by fin_cases i <;> norm_num
 
 /-- End tests, independent of subfield. -/
 def test : Cube.Ends → Duo := (cube ⊤).corner
 
 theorem test_has (S) (e) : (cube S).Has (test e) := (cube S).has_corner e
 
-private theorem small_of_bounds
-    (U : Block)
-    (ha : |U.a - 1/1024| ≤ 2 / 65536) (hb : |U.b - 7/8| ≤ 2 / 65536) (hx : |U.x - 1/64| ≤ 1 / 65536)
-    : U.Small 5 := by
-  rw [abs_le] at ha hb hx
-  have p : 0 ≤ U.x := by linarith
-  have m : (9 / 10000 : ℝ) * (8 / 10) ≤ U.a * U.b :=
-    mul_le_mul (by linarith) (by linarith) (by norm_num) (by linarith)
-  have z : U.x ^ 2 ≤ (2 / 100 : ℝ) ^ 2 := pow_le_pow_left₀ p (by linarith) _
-  refine ⟨⟨by linarith, by linarith, ?_⟩, ?_, ?_⟩
-  · unfold Block.det; linarith
-  · rw [abs_of_nonneg p]; linarith
-  · rw [abs_of_nonneg p]; linarith
-
-theorem small {S} {u : Duo} (h : (cube S).Has u) : u.Small 5 := by
+theorem small {S} {u : Duo} (h : (cube S).Has u) : u.Small (17 / 16) := by
   intro b
-  have band (i) : center i - rad ≤ u b i ∧ u b i ≤ center i + rad := ⟨h.lo b i, h.hi b i⟩
+  have band (i) := And.intro (h.lo b i) (h.hi b i)
   have a := band 0
   have d := band 1
   have x := band 2
-  simp [center, Block.ofEntries, rad] at a d x
-  apply small_of_bounds <;> rw [abs_le] <;> constructor
-  all_goals simp only [Block.a, Block.b, Block.x]
-  all_goals linarith
+  norm_num [cube] at a d x
+  have hx : 0 ≤ (u b).x := by unfold Block.x; linarith
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  · unfold Block.a; linarith
+  · unfold Block.b; linarith
+  · -- The determinant is increasing from the lower corner in all three cost coordinates.
+    unfold Block.det Block.a Block.b Block.x
+    linarith only [mul_nonneg (sub_nonneg.mpr a.1) (by linarith : 0 ≤ u b 1 + u b 2),
+      mul_nonneg (sub_nonneg.mpr d.1) (by linarith : 0 ≤ u b 2 - 14 / 100), x.1]
+  · rw [abs_of_nonneg hx]; unfold Block.a Block.x; linarith
+  · rw [abs_of_nonneg hx]; unfold Block.b Block.x; linarith
 
 theorem step_upper
     {K : Duo → ℝ} (h : KLaw K)
@@ -99,7 +80,7 @@ theorem step_upper
 /-! ## The degree-2 surrogate -/
 
 /-- Linear part of gap around center. -/
-def lin (U : Block) : ℝ := (1 / 8) * U.a - (1 / 1024) * U.b + (1 / 32) * U.x
+def lin (U : Block) : ℝ := (7 / 20) * U.a - (3 / 20) * U.b + (1 / 2) * U.x
 
 /-- Model at `base + d`, up to terms of degree 3 and 4. -/
 def quad (d : Duo) : ℝ :=
@@ -133,7 +114,8 @@ structure Bound (d : Duo) (n : ℝ) : Prop where
   b (b) : |(d b).b| ≤ n
   x (b) : |(d b).x| ≤ n
 
-def C : ℝ := 10000000000000000000
+-- Outside the cube we have 1 ≤ 50 n, so the crude error fits in C n³.
+def C : ℝ := 300000
 
 theorem C_pos : 0 < C := by unfold C; norm_num
 
@@ -141,19 +123,14 @@ variable {d : Duo} {n : ℝ}
 
 theorem Bound.nonneg (h : Bound d n) : 0 ≤ n := (abs_nonneg _).trans (h.a false)
 
-theorem Bound.has (h : Bound d n) (hn : n ≤ rad / 2) : (cube ⊤).Has (base + d) := by
-  have t (b i) : |d b i| ≤ rad := by
-    fin_cases i
-    · change |d b 0| ≤ _
-      rw [(d b).coord₀]
-      exact (ss (h.a b) (h.x b)).trans (by linarith)
-    · change |d b 1| ≤ _
-      rw [(d b).coord₁]
-      exact (ss (h.b b) (h.x b)).trans (by linarith)
-    · exact (h.x b).trans (by linarith [rad_pos])
-  refine ⟨fun _ _ => trivial, fun b i => ?_, fun b i => ?_⟩
-  · change center i - rad ≤ center i + d b i; linarith [(abs_le.mp (t b i)).1]
-  · exact add_le_add le_rfl (abs_le.mp (t b i)).2
+theorem Bound.has (h : Bound d n) (hn : n ≤ 1 / 50) : (cube ⊤).Has (base + d) := by
+  refine ⟨fun _ _ => trivial, ?_, ?_⟩ <;> intro b i
+  all_goals
+    have := abs_le.mp (h.a b)
+    have := abs_le.mp (h.b b)
+    have := abs_le.mp (h.x b)
+    unfold Block.a Block.b Block.x at *
+    fin_cases i <;> norm_num [cube, base, center, Block.ofEntries] <;> linarith
 
 theorem Bound.lin_le (h : Bound d n) (b) : |lin (d b)| ≤ n := by
   rw [lin, abs_le]
@@ -166,40 +143,33 @@ theorem Bound.det_le (h : Bound d n) (b) : |(d b).det| ≤ 2 * n ^ 2 := by
   rw [Block.det, sq, sq, two_mul]
   exact ss (mm (h.a b) (h.b b)) (mm (h.x b) (h.x b))
 
-theorem Bound.inside (h : Bound d n) (hn : n ≤ rad / 2)
+theorem Bound.inside (h : Bound d n) (hn : n ≤ 1 / 50)
     : |(base + d).model - quad d| ≤ C * n ^ 3 := by
   rw [quad_error]
   refine (ss (aa (mm (h.lin_le false) (h.det_le true)) (mm (h.det_le false) (h.lin_le true)))
     (mm (h.det_le false) (h.det_le true))).trans ?_
   unfold C
-  unfold rad at hn
   have nn := pow_nonneg h.nonneg 3
   linarith [mul_le_mul_of_nonneg_left hn nn]
 
-theorem Bound.outside {K : Duo → ℝ} (h : Bound d n) (hn : rad / 2 ≤ n) (k : KLaw K)
+theorem Bound.outside {K : Duo → ℝ} (h : Bound d n) (hn : 1 / 50 ≤ n) (k : KLaw K)
     : |K (base + d) - quad d| ≤ C * n ^ 3 := by
-  have a (b) : |((base + d) b).a| ≤ 1 + n := by
-    simp only [Pi.add_apply, base, center, Block.add_a, Block.of_a]
-    exact aa (by norm_num) (h.a b)
-  have t (b) : |((base + d) b).b| ≤ 1 + n := by
-    simp only [Pi.add_apply, base, center, Block.add_b, Block.of_b]
-    exact aa (by norm_num) (h.b b)
-  have q : |center.gap| ≤ 1 := by norm_num [Block.gap, center, Block.det]
+  have a (b) : |((base + d) b).a| ≤ 3 / 20 + n := by
+    rw [Pi.add_apply, Block.add_a]
+    exact aa (by norm_num [base, center]) (h.a b)
+  have t (b) : |((base + d) b).b| ≤ 13 / 20 + n := by
+    rw [Pi.add_apply, Block.add_b]
+    exact aa (by norm_num [base, center]) (h.b b)
+  have q : |center.gap| ≤ 1 / 8 := by norm_num [Block.gap, center, Block.det]
   have gap (b) := aa q (h.lin_le b)
-  have kk : |K (base + d)| ≤ 4 * (1 + n) := by
-    rw [abs_of_nonneg (k.nonneg _)]
-    have p : 0 ≤ 1 + n := by linarith [h.nonneg]
-    apply (k.bound _).trans
-    rw [show 4 * (1 + n) = (1 + n) + (1 + n) + (1 + n) + (1 + n) by ring]
-
-    have f {x : ℝ} (h : |x| ≤ 1 + n) : max x 0 ≤ 1 + n := max_le (abs_le.mp h).2 p
-    exact add_le_add (add_le_add (add_le_add (f (a _)) (f (t _))) (f (a _))) (f (t _))
+  have pos {x y : ℝ} (p : |x| ≤ y) : max x 0 ≤ y := max_le (abs_le.mp p).2 ((abs_nonneg _).trans p)
+  have kk := (abs_of_nonneg (k.nonneg (base + d))).le.trans ((k.bound _).trans
+    (add_le_add (add_le_add (add_le_add (pos (a _)) (pos (t _))) (pos (a _))) (pos (t _))))
   rw [quad]
   refine (ss kk
     (ss (aa (mm (a _) (a _)) (mm (t _) (t _)))
       (ss (mm (gap _) (gap _)) (mm q (aa (h.det_le _) (h.det_le _)))))).trans ?_
   unfold C
-  unfold rad at hn
   linarith only [hn, mul_le_mul_of_nonneg_left hn h.nonneg,
     mul_le_mul_of_nonneg_left hn (sq_nonneg n)]
 
@@ -207,47 +177,40 @@ def cost3 (U : Block) : ℝ := |U.a| ^ 3 + |U.b| ^ 3 + |U.x| ^ 3
 
 def fuel (d : Duo) : ℝ := cost3 (d false) + cost3 (d true)
 
-private theorem max_cost3 {x y p q : ℝ} (nx : 0 ≤ x) (ny : 0 ≤ y) (a : x ^ 3 ≤ p) (b : y ^ 3 ≤ q)
-    : (max x y) ^ 3 ≤ p + q := by
-  rcases le_total x y with h | h
-  · rw [max_eq_right h]; linarith [pow_nonneg nx 3]
-  · rw [max_eq_left h]; linarith [pow_nonneg ny 3]
-
-private def size (U : Block) := max (max |U.a| |U.b|) |U.x|
-
-theorem fuel_bound (d : Duo) : ∃ n, Bound d n ∧ n ^ 3 ≤ fuel d := by
-  have nn (U : Block) : 0 ≤ size U := (abs_nonneg _).trans (le_max_right _ _)
-  have cost (U : Block) : size U ^ 3 ≤ cost3 U :=
-    max_cost3 ((abs_nonneg _).trans (le_max_right _ _)) (abs_nonneg _)
-      (max_cost3 (abs_nonneg _) (abs_nonneg _) le_rfl le_rfl) le_rfl
-  have s : ∀ b, size (d b) ≤ max (size (d false)) (size (d true)) := fun
-    | false => le_max_left _ _
-    | true => le_max_right _ _
-  refine ⟨_, ?_, max_cost3 (nn _) (nn _) (cost _) (cost _)⟩
-  constructor
-  · exact fun b => (le_max_left _ _).trans ((le_max_left _ _).trans (s b))
-  · exact fun b => (le_max_right _ _).trans ((le_max_left _ _).trans (s b))
-  · exact fun b => (le_max_right _ _).trans (s b)
+/-- The cube root of the total third moment controls each coordinate. -/
+theorem fuel_bound (d : Duo) : ∃ n, Bound d n ∧ n ^ 3 = fuel d := by
+  have pos (U : Block) : 0 ≤ cost3 U := by unfold cost3; positivity
+  have root := Real.rpow_inv_natCast_pow (n := 3) (show 0 ≤ fuel d from add_nonneg (pos _) (pos _))
+    (by decide)
+  refine ⟨_, ⟨?_, ?_, ?_⟩, root⟩
+  all_goals
+    intro b
+    rw [← (show Odd 3 from ⟨1, rfl⟩).pow_le_pow, root]
+    have part : cost3 (d b) ≤ fuel d := by cases b <;> simp [fuel, pos]
+    refine le_trans ?_ part
+    unfold cost3
+    linarith only [pow_nonneg (abs_nonneg (d b).a) 3, pow_nonneg (abs_nonneg (d b).b) 3,
+      pow_nonneg (abs_nonneg (d b).x) 3]
 
 variable {K : Duo → ℝ}
 
-theorem lane_lower (k : KLaw K) (exactK : ∀ u : Duo, u.Small 5 → K u = u.model) (d : Duo)
+theorem lane_lower (k : KLaw K) (exactK : ∀ u : Duo, u.Small (17 / 16) → K u = u.model) (d : Duo)
     : quad d ≤ K (base + d) + C * fuel d := by
   obtain ⟨n, h, e⟩ := fuel_bound d
-  have f := mul_le_mul_of_nonneg_left e C_pos.le
-  rcases le_total n (rad / 2) with l | l
+  rw [← e]
+  rcases le_total n (1 / 50) with l | l
   · rw [exactK _ (small (h.has l))]
-    linarith only [f, (abs_le.mp (h.inside l)).1]
-  · linarith only [f, (abs_le.mp (h.outside l k)).1]
+    linarith only [(abs_le.mp (h.inside l)).1]
+  · linarith only [(abs_le.mp (h.outside l k)).1]
 
 theorem step_bound
     (k : KLaw K) {p : ℝ} (hp : 0 ≤ p) (ends : ∀ e, K (test e) - (test e).model ≤ p) (d : Duo)
     : K (base + d) ≤ quad d + p + C * fuel d := by
   obtain ⟨n, h, e⟩ := fuel_bound d
-  have f := mul_le_mul_of_nonneg_left e C_pos.le
-  rcases le_total n (rad / 2) with l | l
-  · linarith only [f, (abs_le.mp (h.inside l)).2, step_upper k ends (h.has l)]
-  · linarith only [f, (abs_le.mp (h.outside l k)).2, hp]
+  rw [← e]
+  rcases le_total n (1 / 50) with l | l
+  · linarith only [(abs_le.mp (h.inside l)).2, step_upper k ends (h.has l)]
+  · linarith only [(abs_le.mp (h.outside l k)).2, hp]
 
 end TestBox
 

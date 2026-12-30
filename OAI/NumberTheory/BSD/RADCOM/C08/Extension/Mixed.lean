@@ -18,9 +18,6 @@ variable {ι : Type w} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here] [D.Here]
 variable {T : Tower} {G : QGroup} {L : Joint U W D}
 
-section
-variable [FreeUl U]
-
 /-- Literal target form of BakeH. -/
 theorem present {H : Pen T D.C} (h : BakeH (Strong.id W) L H) :
     ∃ P : HMat ℕ → Part L,
@@ -59,8 +56,6 @@ theorem present {H : Pen T D.C} (h : BakeH (Strong.id W) L H) :
       · rw [D.η.src_arr, D.η.tgt_arr, mid]
     · rwa [Arr.src_inv] at mid'
     · simp
-
-end
 
 variable [T.Laws] [D.Linear KB] {x y : ℕ} {K : ZSeq G ι → Pen T D.C}
 variable {A : HMat ℕ → Part L} {p : Loom L G} {F H : Pen T D.C} {g : Z G → ℝ}
@@ -121,8 +116,6 @@ theorem deg_seat {u : HMat ℕ} (hu : u.Width {x}) :
 
 end
 
-variable [Pen.Laws]
-
 theorem trial {M : Pen T D.C} (m : Unary x M) : Plan.Trial x y M H (M.prod H) where
   ver := m
   hor := h.pair.unary
@@ -174,7 +167,7 @@ theorem prod_zero {M : Pen T D.C} (m : Unary x M) :
   rw [m.family.obj_prod_zero h.pair.unary.family (h.disjoint m),
     D.d_mul (m.bun m.family.zero_mem), rank, h.pair.deg, mul_one, mul_zero, zero_add]
 
-omit [Pen.Laws] [T.Laws] [D.Here] in
+omit [T.Laws] [D.Here] in
 theorem slot :
     D.d (F.obj 0) = D.d p.slot := by
   have z := h.anchor.unary 1

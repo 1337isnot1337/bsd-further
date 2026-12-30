@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
 import Mathlib.Topology.Algebra.Group.Units
+public import OAI.NumberTheory.RankCircuits.LT.Base.Units
 
 public section
 noncomputable section
@@ -97,11 +98,15 @@ lemma tip_adj {P : Ide K → Prop} (h : ∀ᶠ x in head S, P x) :
   simpa only [Set.mem_preimage, map_div, hy, div_one]
 
 /-- Weak approximation. -/
-class Gust : Prop where
-  dense {K : Type} [Field K] [NumberField K] (S : Parcel)
-    : DenseRange (fun x : Kˣ => trunk S (Ade.diagU x))
-
-variable [Gust]
+lemma trunk_dense (S : Parcel) : DenseRange (fun x : Kˣ => trunk S (Ade.diagU x)) := by
+  let f (x : ∀ r, (B K r)ˣ) : Trunk S K := fun r => x r
+  have s : Function.Surjective f :=
+    fun y => ⟨fun r => if h : r ∈ runs S then y ⟨r,h⟩ else 1,
+      funext fun r => dite_eq_left r.prop⟩
+  have e (x : Kˣ) : trunk S (Ade.diagU x) = f (fun r => B.diagU r x) :=
+    funext fun _ => Units.ext (Ade.diag_apply ..)
+  simp only [e]
+  exact s.denseRange.comp (Ade.weakU K) (continuous_pi fun _ => continuous_apply _)
 
 lemma adjust {P : Ide K → Prop} (h : ∀ᶠ x in head S, P x)
     (x : Ide K) : ∃ a, P (x * Ade.diagU a) := by
@@ -109,7 +114,7 @@ lemma adjust {P : Ide K → Prop} (h : ∀ᶠ x in head S, P x)
   let t := trunk S x
   have h : ∀ᶠ z in 𝓝 t⁻¹, t * z ∈ u :=
     tendsto_const_nhds.mul tendsto_id (by simpa)
-  obtain ⟨_, h, a, rfl⟩ := mem_closure_iff_nhds.mp (Gust.dense S t⁻¹) _ h
+  obtain ⟨_, h, a, rfl⟩ := mem_closure_iff_nhds.mp (trunk_dense S t⁻¹) _ h
   exact ⟨a, hu' (by simpa using h)⟩
 
 /-- Correct by principals. -/

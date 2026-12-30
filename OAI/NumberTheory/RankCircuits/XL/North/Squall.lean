@@ -52,11 +52,16 @@ lemma wild_fix (hg : g ∈ wild p) {n : ℕ} (hn : ¬(p : ℕ) ∣ n) (hx : (g^n
     nsmul_eq_mul, norm_mul, norm_nat_unit p hn, one_mul] at hi
   exact hi.not_gt ((mem_wild_iff p).mp ((wild p).pow_mem hg i) y (sub_ne_zero.mpr h))
 
+/-- Split a common period at x into its p-part and its prime-to-p part. -/
+private lemma local_period (x : QL p) :
+    ∃ k n : ℕ, ¬(p : ℕ) ∣ n ∧ ∀ g : GLoc p, ((g ^ (p : ℕ)^k) ^ n) x = x := by
+  obtain ⟨d, hd, h⟩ := gal_common_period ℚ_[p] x
+  obtain ⟨k, n, hn, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hd.ne' p p.2.ne_one
+  exact ⟨k, n, hn, fun g => by rw [← pow_mul, h]⟩
+
 lemma wild_period (hg : g ∈ wild p) (x : QL p) : ∃ k : ℕ, (g ^ (p : ℕ)^k) x = x := by
-  obtain ⟨d,hd,e⟩ := gal_period _ g x
-  obtain ⟨k,n,hn,rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hd.ne' p p.2.ne_one
-  rw [pow_mul] at e
-  exact ⟨k,wild_fix ((wild p).pow_mem hg _) hn e⟩
+  obtain ⟨k, n, hn, h⟩ := local_period x
+  exact ⟨k, wild_fix ((wild p).pow_mem hg _) hn (h g)⟩
 
 lemma wild_tendsto (hg : g ∈ wild p) : Tendsto (fun k : ℕ => g ^ (p : ℕ)^k) atTop (𝓝 1) := by
   intro S hS
@@ -97,42 +102,28 @@ lemma Gentle.image (hg : Gentle g) (ρ : GLoc p →* G) (hc : Continuous ρ) :
 
 lemma gentle_of_divisible (h : ∀ k : ℕ, ∃ t : GLoc p, t ^ (p : ℕ)^k = g) : Gentle g := by
   intro x
-  obtain ⟨H,hH⟩ := gal_small_normal (S := {a : GLoc p | a x = x}) (eventually_eval _ 1 x)
-  let Q := GLoc p ⧸ H.toSubgroup
-  obtain ⟨k,n,hn,e⟩ := Nat.exists_eq_pow_mul_and_not_dvd
-    (Nat.card_pos (α := Q)).ne' p p.2.ne_one
-  obtain ⟨t,rfl⟩ := h k
-  refine ⟨n,hn,hH ((QuotientGroup.eq_one_iff (N := H.toSubgroup) _).mp ?_)⟩
-  change QuotientGroup.mk' H.toSubgroup _ = 1
-  rw [← pow_mul, ← e, map_pow, pow_card_eq_one']
+  obtain ⟨k, n, hn, he⟩ := local_period x
+  obtain ⟨t, rfl⟩ := h k
+  exact ⟨n, hn, he t⟩
 
 lemma gentle_tide (p : Nat.Primes) :
     ∃ t ∈ inertia p, Gentle t ∧ ∀ n, ¬(p : ℕ) ∣ n → tame p n t = 1 := by
   let R (k : ℕ) := Set.range fun g : GLoc p => g ^ (p : ℕ)^k
-  let T (k) := {g : inertia p | g.val ∈ R k ∧ ∀ n, ¬(p : ℕ) ∣ n → tame p n g = 1}
-  have hr (k) : IsClosed (R k) := (isCompact_range (continuous_pow _)).isClosed
-  have hc (k) : IsClosed (T k) := by
-    unfold T; rw [Set.ofPred_and]
-    refine ((hr k).preimage continuous_subtype_val).inter ?_
-    simp only [Set.ofPred_forall]
-    exact isClosed_iInter fun n => isClosed_iInter fun _ => isClosed_eq
-      (locally_tame p n).continuous continuous_const
-
-  have hne (k) : (T k).Nonempty := by
-    have h (n : ℕ) (hn : ¬(p : ℕ) ∣ n) :
-        ∃ g ∈ inertia p, g ∈ R k ∧ tame p n g = 1 := by
-      let u : (ZMod n)ˣ := ZMod.unitOfCoprime ((p : ℕ)^k)
-        ((p.2.coprime_iff_not_dvd.mpr hn).pow_left k)
-      obtain ⟨g,hg,he⟩ := tame_onto hn (u⁻¹ : (ZMod n)ˣ)
-      refine ⟨g^((p : ℕ)^k), (inertia p).pow_mem hg _, ⟨g,rfl⟩, ?_⟩
-      rw [tame_pow hg, he]
-      exact u.mul_inv
-    obtain ⟨g,hg,hg'⟩ := joint_tame (hr k) (fun _ => 1) (fun _ _ _ _ => map_one _) h
-    exact ⟨⟨g,hg⟩,hg'⟩
-  have hm (i) : T (i+1) ⊆ T i := by
-    rintro t ⟨⟨g,hg⟩,h⟩
-    exact ⟨⟨g ^ (p : ℕ), by dsimp only; rw [← pow_mul, ← pow_succ']; exact hg⟩, h⟩
-  obtain ⟨t,ht⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
-    T hm hne (hc 0).isCompact hc
-  rw [Set.mem_iInter] at ht
-  exact ⟨t,t.2,gentle_of_divisible (fun k => (ht k).1), (ht 0).2⟩
+  have closed (k) : IsClosed (R k) := (isCompact_range (continuous_pow _)).isClosed
+  have decreasing : Antitone R := by
+    apply antitone_nat_of_succ_le
+    rintro k _ ⟨g, rfl⟩
+    refine ⟨g ^ (p : ℕ), ?_⟩
+    change (g ^ (p : ℕ)) ^ (p : ℕ)^k = g ^ (p : ℕ)^(k + 1)
+    rw [← pow_mul, pow_succ']
+  suffices ∃ t ∈ inertia p, (∀ k, t ∈ R k) ∧ ∀ n, ¬(p : ℕ) ∣ n → tame p n t = 1 by
+    obtain ⟨t, ht, h, he⟩ := this
+    exact ⟨t, ht, gentle_of_divisible h, he⟩
+  apply joint_tame_of_antitone closed decreasing (fun _ => 1) (fun _ _ _ _ => map_one _)
+  intro k n hn
+  -- Multiplication by p^k is invertible at this tame level.
+  let u := ZMod.unitOfCoprime ((p : ℕ)^k) ((p.2.coprime_iff_not_dvd.mpr hn).pow_left k)
+  obtain ⟨g, hg, he⟩ := tame_onto hn (u⁻¹ : (ZMod n)ˣ)
+  refine ⟨g ^ (p : ℕ)^k, (inertia p).pow_mem hg _, ⟨g, rfl⟩, ?_⟩
+  rw [tame_pow hg, he]
+  exact u.mul_inv

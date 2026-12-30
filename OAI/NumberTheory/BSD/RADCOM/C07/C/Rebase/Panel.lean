@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 import OAI.NumberTheory.BSD.RADCOM.C07.B.LegalAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Rank
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
 # Presenting a calibrated pair on two axes
@@ -173,7 +174,7 @@ lemma stage (hf : g.Matches v F) (X) : (g.coupon X).Stage F where
     obtain ⟨c,u,hc,hu,rfl⟩ := g.split hd
     exact mem_boxDom hc hu
 
-variable [VMark.JointTheory] (h : Ready v y K)
+variable (h : Ready v y K)
 include h
 
 private lemma slot_pd : (v.slot {g.z} g.B g.w).PD (y ∪ {g.z}) :=
@@ -207,9 +208,9 @@ lemma joint (hf : g.Matches v F) : (g.planeSlot v).Joint F (g.hor W) := by
       planeSlot, slice_map, add_right_comm u, add_right_comm u']
     exact j.map (left hu) (left hu') (right hc) (right hc') (left_mem _ hs) ht
 
-variable [PhaseV.MaskTheory] [W.TorComplete] [Laws]
+variable [W.TorComplete]
 
-omit [PhaseV.MaskTheory] [W.TorComplete] [Laws] in
+omit [W.TorComplete] in
 private lemma q_sub (m) : g.plane ⊆ (v.calQ g.B g.w x g.z g.e g.l m).supp :=
   (g.slot_pd h).supp.symm ▸ g.sub
 
@@ -250,7 +251,7 @@ lemma exhibits (hf : g.Matches v F) (hm : MeasurableSet m) (hs : g.Swapped v m X
       show c+u+g.b=u+g.b+c by abel]
     exact hs hc hu hd
 
-lemma read [Eul.GramTheory] {Y : Tests T W.N} (hy : Y.g.Good) (hf : g.Matches v F)
+lemma read {Y : Tests T W.N} (hy : Y.g.Good) (hf : g.Matches v F)
     (hm : MeasurableSet m) (hs : g.Swapped v m X) :
     (g.coupon X).gram Y.g F g.point x g.z = g.cross Y v m := by
   rw [(g.exhibits h hf hm hs).gram (g.stage hf X) hy.valid, planeQ,

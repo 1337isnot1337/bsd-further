@@ -58,7 +58,7 @@ lemma gap_buffer (y : R.action.Core A Y) (g : R.rotation.Germ)
   apply (gap_mono_left (pin_mono g hb (f.cyl vx.seq) (p.cyl vx.seq)
     (fun _ => Coh.cyl_mono _ _ (t.ker_anti hle) le_rfl)) _).trans
   rw [gap_pin g hb (p.cyl vx.seq) (p.cyl y.drift_visible),
-    Passage.leak_cyl_left g hb p vx.seq y.drift_visible, mul_assoc,
+    R.leak_cyl_left g hb p vx.seq y.drift_visible, mul_assoc,
     ulen_const, t.rank_eq, t.len_eq]
   exact mul_le_mul (sub_le_comm.mp (le_max_left ..)) hm
     (leak_nonneg g hb vx.seq y.drift_visible) H.mass_nonneg
@@ -74,14 +74,13 @@ lemma transition (y : R.action.Core A Y) (g : R.rotation.Germ)
         pin g B (T.obj * A) (R.action.drift (T.obj * A) (W.cyl T.obj A (T.ker P) Y))) ≤
       pin g b (T.obj * A) (R.action.drift (T.obj * A) (W.cyl T.obj A (T.ker Q) Y)) := by
   rw [drift_cyl t y g P, drift_cyl t y g Q]
-  have h := Fuse.fusion g _ _ _ t.toInput hb hB hf
-  rw [T.fusion_iff_relay] at h
   have vh := (t.visible H).seq
   have vq := (t.visible (Q.rt g.z)).seq
   have v1 := t.visible_sweep g (P.rt g.z)
   have v2 := t.visible_sweep g (Q.rt g.z)
   have v := y.drift_visible
-  have h' := Passage.relay_cyl_right hb hB vh v1 vq v2 v h
+  have h := (relay_iff g hb hB vh v1 vq v2).mpr (t.toInput.fusion g _ _ _ B b hb hB hf)
+  have h' := R.relay_cyl_right hb hB vh v1 vq v2 v h
   rw [relay_iff g hb hB (vh.cyl v) (v1.cyl v) (vq.cyl v) (v2.cyl v)] at h'
   exact h'.trans inf_le_right
 

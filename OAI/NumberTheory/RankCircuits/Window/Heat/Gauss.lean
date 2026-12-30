@@ -26,11 +26,8 @@ lemma gauss_sq : ∫ x, x^2 ∂gauss = 2 := by
     gauss, variance_fun_id_gaussianReal]
   norm_num
 
-lemma gauss_intable_sq : Integrable (fun x => x^2) gauss := by
-  by_contra h
-  have := gauss_sq
-  rw [integral_undef h] at this
-  norm_num at this
+lemma gauss_intable_sq : Integrable (fun x => x^2) gauss :=
+  (memLp_id_gaussianReal' 2 (by simp)).integrable_sq
 
 lemma gauss_intable : Integrable (fun x => x) gauss :=
   (memLp_id_gaussianReal' 1 (by simp)).integrable le_rfl

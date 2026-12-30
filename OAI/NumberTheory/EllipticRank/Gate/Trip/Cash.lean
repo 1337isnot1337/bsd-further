@@ -85,7 +85,7 @@ lemma pay {fee}
 omit s
 
 /-- Redeem up to I.H coupons together via ledger. -/
-lemma pay_lot [WAPI] [PrismAPI] (h : t.toTheater.House)
+lemma pay_lot (h : t.toTheater.House)
     (l : SlotList (Coupon (t.cat r) t.roll)) (good : l.All q.cast.Accept)
     (len : (l.size : ℝ) ≤ t.I.H)
     (F : t.Frame r) :

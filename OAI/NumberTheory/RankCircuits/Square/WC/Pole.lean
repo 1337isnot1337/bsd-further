@@ -78,13 +78,13 @@ theorem pole_prod (f : X ⟶ₕ Y) (g : Z ⟶ₕ R) (k : t.Speed := t.fast) :
 theorem pole_comp (f : X ⟶ₕ Y) (g : Y ⟶ₕ Z) (k : t.Speed := t.fast) :
     a.pole c (g.comp f) k ≤ₐ[t.h.v] a.pole b f k + b.pole c g k := by
   have h := (a ×ᵥ b).push_d (a ×ᵥ c) ((Hom.id X).prod g) f.graph k
+  have ker_le : ((Hom.id X).prod g).ker ≤ (Hom.fst X Y).ker := by
+    intro s x hx
+    simpa using congrArg El.fst (Hom.mem_ker.mp hx)
   have he : f.graph ⊓ ((Hom.id X).prod g).ker = ⊥ := by
-    ext x
-    by_cases hx : x.fst = 0
-    · by_cases hy : x.snd = 0
-      · simp [El.ext_iff,hx,hy]
-      · simp [El.ext_iff,hx,hy, Ne.symm hy]
-    · simp [El.ext_iff,hx]
+    apply le_bot_iff.mp
+    refine (inf_le_inf le_rfl ker_le).trans_eq ?_
+    simpa using f.graphOver_inf_ker_fst ⊤
   rw [← Hom.graph_comp_eq_image,he,d_bot _ k] at h
   have eq := a.pole_prod a b c (Hom.id X) g k
   have zero := a.pole_id k

@@ -33,47 +33,27 @@ lemma exists_bound (p : Nat.Primes) (h : ℝ) :
 
 variable {x y : W p A} {k : ℕ} {h g : ℝ}
 
-private lemma slope_step (p : Nat.Primes) (h : ℝ) (j : ℤ) :
-    exp (-((p.val : ℝ)^(j+1)*h)) = exp (-((p.val : ℝ)^j*h)) ^ p.val := by
-  rw [← exp_nat_mul, zpow_add_one₀ (q_pos p).ne']
-  congr 1
-  ring
-
 lemma IsTeich.ghost_norm (hx : IsTeich x)
     (hh : ‖W.ghost 0 x‖ = exp (-h)) (j : ℤ) :
     ‖W.ghost j x‖ = exp (-(q^j*h)) := by
-  induction j using Int.induction_on with
-  | zero => simpa
-  | succ i ih => rw [hx.ghost, WBase.norm_pow _ _ p.prop.ne_zero, ih, slope_step]
-  | pred i ih =>
-    apply pow_left_inj₀ (norm_nonneg _) (exp_pos _).le p.prop.ne_zero |>.mp
-    rw [← slope_step, ← WBase.norm_pow _ _ p.prop.ne_zero, ← hx.ghost, sub_add_cancel]
-    exact ih
+  rw [hx.ghost_norm_rpow, hh, ← Real.exp_mul, neg_mul, mul_comm h]
 
 lemma high_shift (j : ℤ) :
     High h x ↔ ‖ghost j (head x)‖ ≤ exp (-(q^j*h)) := by
-  have step (i : ℤ) :
-      (‖ghost (i+1) (head x)‖ ≤ exp (-(q^(i+1)*h))) ↔
-      ‖ghost i (head x)‖ ≤ exp (-(q^i*h)) := by
-    rw [(head_teich x).ghost, WBase.norm_pow _ _ p.prop.ne_zero, slope_step]
-    exact pow_le_pow_iff_left₀ (norm_nonneg _) (exp_pos _).le p.prop.ne_zero
-  induction j using Int.induction_on with
-  | zero => simp [High]
-  | succ i ih => rwa [step]
-  | pred i ih => rwa [← step, sub_add_cancel]
+  rw [High, (head_teich x).ghost_norm_rpow j, mul_comm _ h, ← neg_mul, Real.exp_mul,
+    Real.rpow_le_rpow_iff (norm_nonneg _) (exp_pos _).le (qpow_pos p j)]
 
 lemma high_ghost {j : ℤ} (hj : q^j*h ≤ log q) :
     High h x ↔ ‖ghost j x‖ ≤ exp (-(q^j*h)) := by
   rw [high_shift j]
   have h' : q⁻¹ ≤ exp (-(q^j*h)) := by
     simpa [exp_neg, exp_log (q_pos p)] using (exp_le_exp.mpr (neg_le_neg hj))
-  have d := (ghost_head_le x j).trans h'
-  constructor
-  · intro hh
-    simpa using (IsUltrametricDist.norm_add_le_max ..).trans (max_le d hh)
-  · intro hh
-    rw [norm_sub_rev] at d
-    simpa using (IsUltrametricDist.norm_add_le_max ..).trans (max_le d hh)
+  have balls : Metric.closedBall (ghost j (head x)) (exp (-(q^j*h))) =
+      Metric.closedBall (ghost j x) (exp (-(q^j*h))) := by
+    apply IsUltrametricDist.closedBall_eq_of_mem
+    rw [Metric.mem_closedBall, dist_eq_norm_sub]
+    exact (ghost_head_le x j).trans h'
+  simpa only [Metric.mem_closedBall, dist_zero_left] using Set.ext_iff.mp balls 0
 
 lemma High.add (hx : High h x) (hy : High h y) : High h (x+y) := by
   obtain ⟨j,hj⟩ := exists_bound p h
@@ -314,16 +294,23 @@ lemma exists_teich_between (p : Nat.Primes) {a b : ℝ} (ha : 0 ≤ a) (hb : a <
   exact congrArg (· ^ m) (ht.ghost_norm (h := log q') (by
     rw [h, cp_norm_p, exp_neg, exp_log (q_pos p)]) j)
 
+/-- Below the depth bound, a single Teichmüller scalar divides x modulo p^k.
+For a negative lower bound we can take the scalar to be one. -/
+lemma Deep.factor_lt (hx : Deep k h x) (hg : g < h) :
+    ∃ c > g, ∃ t : Ainf p, IsTeich t ∧ ‖ghost 0 t‖ = exp (-c) ∧
+      ∃ z w, x = scalar A t * z + pW ^ k * w := by
+  rcases lt_or_ge g 0 with hneg | hnonneg
+  · exact ⟨0, hneg, 1, IsTeich.one, by simp, x, 0, by simp⟩
+  obtain ⟨c, hc, hch, t, ht, he⟩ := exists_teich_between p hnonneg hg
+  exact ⟨c, hc, t, ht, he, deep_factor ht he (hx.mono hch.le)⟩
+
 lemma Deep.apply {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
     (hx : Deep k h x) (f : W p A →+ W p B)
     (hf : ∀ t z, f (scalar A t * z) = scalar B t * f z) :
     Deep k h (f x) := by
   apply deep_of_lt
   intro g hg
-  rcases le_total g 0 with hg0|hg0
-  · exact deep_nonpos hg0
-  obtain ⟨c,hc,hc',t,ht,he⟩ := exists_teich_between p hg0 hg
-  obtain ⟨z,w,rfl⟩ := deep_factor ht he (hx.mono hc'.le)
+  obtain ⟨c, hc, t, ht, he, z, w, rfl⟩ := hx.factor_lt hg
   rw [map_add, hf, ← Nat.cast_pow, ← nsmul_eq_mul, map_nsmul,
     nsmul_eq_mul, Nat.cast_pow]
   exact (((deep_teich ht he).mul_right _).add (deep_of_p_pow_dvd (dvd_mul_right ..))).mono hc.le

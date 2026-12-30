@@ -111,8 +111,7 @@ theorem TightFlat.shows
 
 end Slide
 
-variable
-  [D.Here] [∀ i, (X i).Here] [∀ i, Pack.Family F (K i)] [Pack.Family F N] [Pack.Flat.Laws F ν]
+variable [D.Here] [∀ i, (X i).Here] [Pack.Flat.Laws F ν]
 
 theorem bare_flat
     (h : Pack.Flat ν P m Q) (nl : Q.NL) (hb : ∀ᶠ i in U, Bare Φ (c i) (P i) (B i))
@@ -178,23 +177,16 @@ end
 
 public instance flatFamily
     {ι : Type u} {κ : ι → Type v} {Ω : Type w} [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
-    {U : Ultrafilter ι} {S : ∀ i, Ultrafilter (κ i)} [FreeUl U] [∀ i, FreeUl (S i)]
+    {U : Ultrafilter ι} {S : ∀ i, Ultrafilter (κ i)}
     {z : ∀ i, κ i → Ω} {W V : Coh} [W.Here] [V.Here]
     {X : ι → Coh} {D : Coh} [∀ i, (X i).Here] [D.Here]
     (F : W.Strong V) (K : ∀ i, Joint (S i) V (X i)) (L : Limit U X D)
     (N : Joint (fubiniOn U S z) V D)
-    : FlatFamily F K L N := by
-  have fam (ν : Limit.Flatten _ _ K L N) : Pack.Family F N := by
-    have : FreeUl (fubiniOn U S z) := fubiniOn.free ν.inj
-    infer_instance
-  constructor
-  · exact Pack.intro_pf fam
-  · intro ν
-    have := fam ν
-    exact Pack.Flat.laws_pf
-  · intro G Φ ν R
-    have := fam ν
+    : FlatFamily F K L N where
+  intro := Pack.intro_pf
+  laws _ := Pack.Flat.laws_pf
+  flat_flatten ν R :=
     have : Pack.Flat.Laws F ν := Pack.Flat.laws_pf
-    exact rig_flat ν R
+    rig_flat ν R
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

@@ -71,7 +71,7 @@ lemma turn_basis (b : Leaf p →+ G) (hb : Function.Injective b) :
 
 end Mesh
 
-theorem based [Geometry] [E.IsElliptic] (b : Leaf p →+ Pt (spread E QB)) (hb : Function.Injective b)
+theorem based [E.IsElliptic] (b : Leaf p →+ Pt (spread E QB)) (hb : Function.Injective b)
     : ∃ (V : GRep p) (r : Realization E V), r.residue = b := by
   obtain ⟨V, ⟨r⟩⟩ := tate E p
   obtain ⟨A, rfl⟩ := r.turn_basis b hb

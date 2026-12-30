@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Layer
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
@@ -34,7 +35,7 @@ theorem join {ι : Type*} [Fintype ι] {U : ι → Thread W} (x : ∀ i, D.Sheet
     rw [Finset.sup_comm]
     simp_rw [(x _).split h w]
 
-variable [BackAPI] [W.Here]
+variable [W.Here]
 
 theorem mul (x : D.Sheetwise U) (h : D.Good)
     {A K} (hk : K ≤ (W.H A).full) :
@@ -60,7 +61,6 @@ theorem mul (x : D.Sheetwise U) (h : D.Good)
     rw [h.src_up]
     exact x.le ..
 
-omit [BackAPI] in
 private theorem slide {C : Sheet} [C.Tensor] {X Y A B : C.Ob} {f g}
     (hf : f :ₒ X ⟶ Y) (hg : g :ₒ A ⟶ B) (U) :
     (f * B.id).map ((X.id * g).map U) = (Y.id * g).map ((f * A.id).map U) := by
@@ -87,7 +87,7 @@ theorem map_right {A C} (x : (D.extend A).Sheetwise U) (h : D.Good)
     refine Finset.sup_congr rfl fun i _ => ?_
     rw [up_extend, slide (h.up_on ..) hg, ← up_extend]
 
-theorem splits [DrumAPI] (x : D.Sheetwise U) (h : D.Good) {B w}
+theorem splits (x : D.Sheetwise U) (h : D.Good) {B w}
     (r : W.Regular (D.S B w) (U B w)) : D.Splits B U :=
   h.splits x.p x.q x.split r
 
@@ -120,7 +120,7 @@ lemma veil_spans [W.Core] (c e B u) :
   ((Spans.fin ..).map _).iff (by simp)
 
 namespace Route
-variable {L V H a} {w c e : ℝ} [BackAPI] [W.Here] (rte : Route L V H a w c e)
+variable {L V H a} {w c e : ℝ} [W.Here] (rte : Route L V H a w c e)
 include rte
 
 theorem rect {B u} {X Y} (hx : X ≤ (W.H (V.D.S B u)).full)
@@ -153,7 +153,7 @@ theorem cost :
   simp only [W.r_mul]
   ring
 
-variable [DrumAPI] [Duo.API]
+variable [Duo.API]
 
 theorem sheet :
     (V.D.extend L.U).Sheetwise (veil L V H a c e) := by

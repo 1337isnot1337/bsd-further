@@ -62,7 +62,3 @@ lemma salt_buoyant (s : Seawater p t) (h : @Buoyant p t s.action) : Buoyant p t 
   Classical.epsilon_spec (p := fun s : Seawater p t => @Buoyant p t s.action) ⟨s,h⟩
 
 abbrev Bay.H (b : Bay p) := SymH p b.seed.trFr
-
-/-- Signature supplied from the Kummer geometry and bound. -/
-class Sea : Prop where
-  buoyant {p : Primes} (b : Bay p) : Buoyant p b.seed.trFr

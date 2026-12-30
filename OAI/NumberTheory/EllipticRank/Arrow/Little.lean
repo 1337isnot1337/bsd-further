@@ -24,10 +24,8 @@ abbrev atSub (k : Key e S) (h : a.Stable U) := (a.sub U h).atKey k
 variable (k : Key e S) (hu : a.Stable U) (hv : a.Stable W)
 
 theorem inc_links :
-    U.inc.Links (a.atSub U k hu) (a.atKey k) := by
-  unfold Hom.Links; ext x
-  simp only [Hom.comp_apply]
-  exact a.apply_pullback ..
+    U.inc.Links (a.atSub U k hu) (a.atKey k) :=
+  a.pullback_links U.inc U.inc_injective (by rwa [Sub.inc_range]) k
 
 theorem ker_sub_le : (a.atSub U k hu).ker.dim ≤ (a.atKey k).ker.dim :=
   a.ker_pullback_le ..

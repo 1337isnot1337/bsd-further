@@ -41,7 +41,7 @@ private lemma ready {v : W.Place} {n : ℚ} {U}
     Ready (M.wing c x n) v (1/10^13 * R * n) U :=
   ⟨h.toRegular,h.rank, h.cost.trans (le_of_eq (by ring)),h.gap⟩
 
-variable [BackAPI] [Duo.API] [M.Energy]
+variable [Duo.API] [M.Energy]
 
 private lemma side (o : k.Output M Ps C i 1 (fun _ : Fin 1 => c))
     (g : (k.packets Ps p p' 1).Good 1)
@@ -54,7 +54,7 @@ private lemma side (o : k.Output M Ps C i 1 (fun _ : Fin 1 => c))
   exact ⟨a.bred (Drum.normal q) hh, fun _ _ =>
     a.bar (Drum.normal q) hh (M.dualPacket_le ..)⟩
 
-variable [BackLocal] [DrumAPI] [C14.PacketAPI] [OneTest] [M.Laws]
+variable [C14.PacketAPI] [OneTest] [M.Laws]
 
 /-- Outside one finite set of primes, the same duration works for every
 positive frequency in the displayed range, including both admissible cuts. -/

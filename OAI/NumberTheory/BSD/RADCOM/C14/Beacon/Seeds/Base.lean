@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Glow
 
@@ -43,7 +44,7 @@ private lemma d₂_cap {x y : Fl W} (h : x.host = y.host)
   flag_at x.host at hx hy ⊢
   exact OAI.NumberTheory.HeckeWeil.AR.dist_sq_cap hx hy
 
-variable [Coh.Book.Enc.Laws K] (e : K.Enc α)
+variable (e : K.Enc α)
 
 -- Distance to the coarser reading via a complementary reading.
 private lemma bin_error {γ : Type} [Finite γ] [Nonempty γ]
@@ -52,16 +53,14 @@ private lemma bin_error {γ : Type} [Finite γ] [Nonempty γ]
     (e.scaled q r).d₂ (e.scaled q (b ∘ r)) ≤ 1e-26 := by
   have := e.finite
   have := e.nonempty
-  let R := Slack γ (Dig (H q))
-  let t : α → R := fun a => (hb.chart (r a)).2
-  have he : (fun a => ((b ∘ r) a,t a)) = fun a => hb.chart (r a) := by
-    ext a : 1
-    exact Prod.ext (hb.chart_fst _).symm rfl
-  have hj := (uniform_equiv hb.chart).comp hr
+  let R := {x // b x = 0}
+  let C := hb.chart 0
+  let t : α → R := fun a => (C (r a)).2
+  have hj := (uniform_equiv C).comp hr
   have ht : Uniform t := (uniform_snd _ _).comp hj
-  rw [← he] at hj
-  have eq := e.scaled_joint q hj
-  rw [he,e.scaled_map q hr hb.chart] at eq
+  have : Nonempty R := ht.nonempty
+  have eq := (e.scaled_map q hr C).symm.trans
+    (e.scaled_joint q (r := b ∘ r) (s := t) hj)
   calc
     _ ≤ (e.scaled q t).size := by
       have H₂ := d₂_add (x := e.scaled q (b ∘ r)) (y := e.scaled q t)
@@ -70,7 +69,7 @@ private lemma bin_error {γ : Type} [Finite γ] [Nonempty γ]
         d₂_zero (by wt)] at H₂
     _ ≤ _ := by
       have card : B q ^ 2 = H q ^ 2 * Nat.card R := by
-        rw [← hc, Nat.card_congr hb.chart, Nat.card_prod, card_dig]
+        rw [← hc, Nat.card_congr C, Nat.card_prod, card_dig]
       rw [e.size_scaled q ht]
       have c : (B q : ℝ)^2 = (H q : ℝ)^2 * Nat.card R := by exact_mod_cast card
       have hr1 : (1 : ℝ) ≤ Nat.card R := by exact_mod_cast Nat.card_pos (α := R)
@@ -78,8 +77,6 @@ private lemma bin_error {γ : Type} [Finite γ] [Nonempty γ]
       rw [mul_pow, sq_sqrt (log_nonneg hr1), show (1e-26:ℝ)^2 = 1e-52 by norm_num]
       have re := refine_error q
       rwa [c, log_mul (pow_ne_zero _ (by exact_mod_cast NeZero.ne (H q))) (by linarith only [hr1]), add_sub_cancel_left] at re
-
-variable [BackAPI]
 
 private structure Approx (r : α → G) (x : Fl W) : Prop where
   host : x.host = W.H e.box
@@ -96,6 +93,8 @@ private lemma accurate {γ : Type} [Finite γ] [Nonempty γ]
   refine ⟨e.host_scaled q r,hu,fun v => ?_⟩
   apply (d₂_triangle (y := e.scaled q (s.label v ∘ b ∘ r)) (by wt) (by wt)).trans
   exact (add_le_add (bin_error e hc hr (hb v)) (s.profile_error e hu v)).trans (by norm_num)
+
+variable [Coh.Book.Enc.Laws K]
 
 private lemma fold_error {r : α → G} {x} (hx : Approx s e r x) (v : σ) :
     (s.image e r).d₁ (s.profile e r v) ≤ 4e-26 := by
@@ -171,7 +170,7 @@ private def rotate (j : PairD q ≃+ U) : Tri q ≃ Digit q × U where
   left_inv x := by simp [first]
   right_inv y := by simp [first]
 
-omit [BackAPI] [Coh.Book.Enc.Laws K] in
+omit [Coh.Book.Enc.Laws K] in
 private lemma rotate_second (l : Grid G n U) (j : PairD q ≃+ U) (x : Tri q) :
     l.val (rotate j x).2 + kick q (l.val (j (1,0))) (rotate j x).1 =
       l.val (j (second x)) := by
@@ -184,18 +183,14 @@ private lemma rotate_second (l : Grid G n U) (j : PairD q ≃+ U) (x : Tri q) :
   congr 2
   simp [first,second,d]
 
-variable [Finite U]
-
-omit [BackAPI] in
 lemma usable_grid (l : Grid G n U) (hn : n ∣ D) (hH : H q ∣ n) :
     s.Usable l.val := by simpa using s.usable_translate l hn hH 0
 
-omit [BackAPI] in
 lemma usable_digit (l : Grid G n U) (hn : n ∣ D) (hH : H q ∣ n) :
     s.Usable (fun x : Digit q × U => l.val x.2) := by
   simpa using s.usable_joint l hn hH (fun _ : Digit q => 0)
 
-lemma base (l : Grid G (B q) U) (e : K.Enc (Digit q × U))
+lemma base [Finite U] (l : Grid G (B q) U) (e : K.Enc (Digit q × U))
     (hn : B q ∣ D) (v : σ) :
     ∃ t, B q • t = 0 ∧ 2e-17 ≤ s.gap l e t := by
   obtain ⟨j',-⟩ := (torGrid (B q)).equiv_exists ((p.c v).comp l hn)

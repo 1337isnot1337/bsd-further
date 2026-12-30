@@ -21,23 +21,22 @@ namespace OAI.NumberTheory.BSD.RADCOM
 /-- Secant through 0 on the discrete grid, unnormalized. -/
 theorem nat_secant_le (f : ℕ → ℝ) (h : ∀ n, f (n + 1) + f (n + 1) ≤ f n + f (n + 2))
     : ∀ {m n : ℕ}, m ≤ n → n * (f m - f 0) ≤ m * (f n - f 0) := by
-  have mono : Monotone fun n => f (n + 1) - f n :=
-    monotone_nat_of_le_succ fun n => by linear_combination h n
-  have drop (m : ℕ) : f m - f 0 ≤ m * (f (m + 1) - f m) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Nat.cast_succ]
-      calc
-        _ ≤ (↑m + 1) * (f (m + 1) - f m) := by linear_combination ih
-        _ ≤ _ := mul_le_mul_of_nonneg_left (mono (Nat.le_succ m)) (by positivity)
-  intro m n mn
-  induction n, mn using Nat.le_induction with
+  intro m n hmn
+  let slope (i : ℕ) := f (i + 1) - f i
+  have mono : Monotone slope :=
+    monotone_nat_of_le_succ fun n => by
+      dsimp only [slope]
+      linear_combination h n
+  -- Each new slope bounds all m slopes in the initial secant.
+  induction n, hmn using Nat.le_induction with
   | base => exact le_rfl
   | succ n hn ih =>
-    have drop' := (drop m).trans (mul_le_mul_of_nonneg_left (mono hn) (by positivity))
-    rw [Nat.cast_succ]
-    linear_combination ih + drop'
+    have bound : f m - f 0 ≤ m * (f (n + 1) - f n) := by
+      simpa only [slope, Finset.sum_range_sub, Finset.card_range, nsmul_eq_mul] using
+        Finset.sum_le_card_nsmul (Finset.range m) slope (slope n)
+          (fun i hi => mono ((Finset.mem_range.mp hi).le.trans hn))
+    push_cast
+    linear_combination ih + bound
 
 variable {f : ℚ → ℝ} {a x y z : ℚ}
 
@@ -59,20 +58,15 @@ theorem MidConvex.chord (h : MidConvex a f) (hx : a ≤ x) (hxy : x ≤ y) (hyz 
   let m := q.num.toNat
   let n := q.den
   have np : (0 : ℚ) < n := by exact_mod_cast q.den_pos
-  have qmn : (m : ℚ) / n = q := by
-    have mq : (m : ℚ) = q.num := by exact_mod_cast Int.toNat_of_nonneg (Rat.num_nonneg.mpr qp)
-    rw [mq]
-    exact q.num_div_den
-  have mn : m ≤ n := by
-    have hm := (div_le_one np).mp (qmn ▸ qu)
-    exact_mod_cast hm
+  have mn : m ≤ n := Int.toNat_le.mpr (Rat.num_le_denom_iff.mpr qu)
   let t := (z - x) / n
   have tp : 0 < t := div_pos ez np
   have nz : n * t = z - x := mul_div_cancel₀ _ np.ne'
   have my : m * t = y - x := by
-    calc
-      _ = (m : ℚ) / n * (z - x) := by dsimp only [t]; ring
-      _ = _ := qmn ▸ div_mul_cancel₀ _ ez.ne'
+    have mq : (m : ℚ) = q.num := by exact_mod_cast Int.toNat_of_nonneg (Rat.num_nonneg.mpr qp)
+    unfold t n
+    rw [mq, mul_div, ← div_mul_eq_mul_div, Rat.num_div_den]
+    exact div_mul_cancel₀ _ ez.ne'
   let F := fun i : ℕ => f (x + i * t)
   have hf (i) : F (i + 1) + F (i + 1) ≤ F i + F (i + 2) := by
     have u : a ≤ x + i * t := hx.trans (le_add_of_nonneg_right (by positivity))
@@ -126,17 +120,18 @@ theorem MidAffine.chord (h : MidAffine a f) (hx : a ≤ x) (hxy : x ≤ y) (hyz 
 
 theorem MidAffine.eq (h : MidAffine a f) (hx : a ≤ x) (hy : a ≤ y)
     : f y = f x + (y - (x : ℝ)) * (f (x + 1) - f x) := by
-  rcases le_total y x with hyx | hxy
-  · have H := h.chord hy hyx (lt_add_one x).le
-    push_cast at H
-    linear_combination -H
-  rcases le_total y (x + 1) with hyx | hxy'
-  · have H := h.chord hx hxy hyx
-    push_cast at H
-    linear_combination H
-  · have H := h.chord hx (lt_add_one x).le hxy'
-    push_cast at H
-    linear_combination -H
+  -- Read all three values on the same chord, regardless of their order.
+  let b := max y (x + 1)
+  have hstep : x < x + 1 := lt_add_one x
+  have hxb : x + 1 ≤ b := le_max_right _ _
+  have hab : a < b := (hx.trans_lt hstep).trans_le hxb
+  have hb : (b : ℝ) - a ≠ 0 := (sub_pos.mpr (by exact_mod_cast hab)).ne'
+  have at_x := h.chord le_rfl hx (hstep.le.trans hxb)
+  have at_y := h.chord le_rfl hy (le_max_left y (x + 1))
+  have at_step := h.chord le_rfl (hx.trans hstep.le) hxb
+  push_cast at at_step
+  apply mul_left_cancel₀ hb
+  linear_combination at_y - at_x - (y - (x : ℝ)) * (at_step - at_x)
 
 theorem MidAffine.eq_zero (h : MidAffine a f) (h0 : a ≤ 0) (hy : a ≤ y)
     : f y = f 0 + y * (f 1 - f 0) := by

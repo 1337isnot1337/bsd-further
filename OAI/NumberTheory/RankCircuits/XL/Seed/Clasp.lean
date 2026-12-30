@@ -19,18 +19,8 @@ lemma Short.clasp (ses : Short r s t i p)
     {X : Type*} (a : X → A) (sep : ∀ x y, a x - a y ∈ (r.sweep Q).range → x = y)
     (hit : ∀ x, i (a x) ∈ (s.sweep Q).range) :
     Nonempty (X ↪ t.Minus Q g) := by
-  choose b hb using hit
-  let c (x) : (t.sweep Q).ker := ⟨p (b x), by
-    rw [AddMonoidHom.mem_ker, ← ses.right.map_sweep,hb,ses.vanish]⟩
-  refine ⟨⟨(t.minus Q g) ∘ c, fun x y e ↦ sep x y ?_⟩⟩
-  obtain ⟨l,hl⟩ := (t.minus_zero Q g (c x - c y)).mp
-    (by rw [map_sub]; exact sub_eq_zero.mpr e)
-  obtain ⟨z,rfl⟩ := ses.surj l
-  obtain ⟨d,hd⟩ := (ses.exact (b x - b y - s.delta g z)).mp (by
-    rw [map_sub,map_sub,delta_apply,map_sub,ses.right,← delta_apply,hl]; exact sub_self _)
-  exact ⟨d,ses.inj (by rw [ses.left.map_sweep,hd,map_sub,delta_apply,map_sub,map_sub,
-    s.sweep_act Q
-    (gen ▸ Subgroup.mem_zpowers g), sub_self,sub_zero,hb,hb,map_sub])⟩
+  obtain ⟨e, _⟩ := ses.boundary Q gen a sep hit
+  exact ⟨e⟩
 
 lemma brace {P F : Type*} [AddCommGroup P] [AddCommGroup F]
     (H : A →+ P) (σ : A →+ F) (surj : Function.Surjective σ)

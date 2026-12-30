@@ -2,10 +2,10 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Cover
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofDeck
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PicDiv
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Basis
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Relative
 
 public section
 noncomputable section
@@ -63,12 +63,12 @@ lemma code_deck [DecidableEq Γ] :
 end Deck
 
 /-- A column of measurements at a fixed dual point is a codeword. -/
-lemma pathRow_code {I : Type} [Fintype I] [PathFacts]
+lemma pathRow_code {I : Type} [Fintype I]
     {L : Line M} {d} (h : IsTwist L d) (hd : 0 < d)
     (a : I → Γ) (w : I → ℤ) (y : I → Γ) (i : Fin d.toNat) :
     (fun x => pathRow a w L d x () i (torspt y)) ∈
       code (L + (torLine y).pull (path a w)) := by
-  have hr := PathFacts.hasRel_path h hd a w
+  have hr := h.hasRel a w hd
   have he : (family (path a w) L).pull (Hom.pair (𝟙 M) (M.toPt ≫ tors y)) =
       L + (torLine y).pull (path a w) := by
     rw [comp_tors, pull_family, Line.pull_id, Category.id_comp, pull_torLine, Psum_comm]
@@ -89,7 +89,7 @@ private lemma upstairs_eq (a : Tor2) (w : BVec) (c : Fin (n^2)) :
     ← Pi.smul_apply, start_spec]
 
 /-- The path compatibility of a gauge column defined from a section. -/
-private lemma upstairs_code [PathFacts] {y : Tor2} {u : Tor2 → KB}
+private lemma upstairs_code {y : Tor2} {u : Tor2 → KB}
     (hu : u ∈ codeP (L - (torLine y).pull (n • 𝟙 surf)))
     {H d} (h : IsTwist H d) (hd : 0 < d) (a : Tor2) (w : BVec)
     (l : Fin d.toNat) (c : Fin (n^2)) :
@@ -121,7 +121,7 @@ private lemma gauge_unit (y : Fin (n^4) → Tor2) (hy : Function.Injective y)
     (fun j => by rw [natCast_zsmul, ← torspt_nsmul, branch_spec])
   exact ⟨⟨_,v,hv',hv⟩,rfl⟩
 
-lemma exists_gaugeCover [PathFacts] (h : IsMat L 0) :
+lemma exists_gaugeCover (h : IsMat L 0) :
     Nonempty (GaugeCover L n) := by
   obtain ⟨b,hb⟩ := h.exists_torLine
   let y := branch n b

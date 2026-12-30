@@ -1,12 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
+public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.HatSlice
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpCut
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.FlowOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Red
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
+import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
 
 /-! # Arrows on tape and hat slices, before taking limits -/
 
@@ -86,7 +87,7 @@ end
 
 namespace PhaseRF
 
-variable [W.Here] [W.Scaled] [W.TorComplete] [InputThm] [HatTheory]
+variable [W.Here] [W.Scaled] [W.TorComplete]
     {S : GoodSet} {G : QGroup} {F F' : PhaseRF W S G}
     {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
     (h : F.Ready R) {s : W.C.Slice} (c : Coded R.rotor.action s)

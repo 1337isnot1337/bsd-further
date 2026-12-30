@@ -37,9 +37,6 @@ theorem reg_comap_const [X.ProperConnected] {s : X.Fn} (h : s ∈ X.Reg) (f g : 
     : f.comap s = g.comap s :=
   Fn.ext _ _ fun _ => reg_const h _ _
 
-instance : (pt A).ProperConnected where
-  base_const _ _ _ _ _ _ := rfl
-
 /-- Constructor testing pairs of global points over local bases. -/
 theorem properConnected_of_local
     (h : ∀ (B : Type) [CommRing B] [IsLocalRing B] (φ : A →+* B) (s : (X.base φ).Fn),
@@ -55,15 +52,6 @@ theorem properConnected_of_local
           (ofValue (X := X.base f) y)
       rw [value_ofValue, value_ofValue] at hh
       exact hh
-
-theorem ProperConnected.of_retract [X.ProperConnected] (i : Y ⟶ X) (p : X ⟶ Y) (h : i ≫ p = 𝟙 Y)
-    : Y.ProperConnected where
-  base_const := by
-    intro B _ φ s hs R x y
-    have hh := reg_const ((p.base φ).comap_reg hs) (i.base φ x) (i.base φ y)
-    change s ((i ≫ p).base φ x) = s ((i ≫ p).base φ y) at hh
-    rw [h] at hh
-    exact hh
 
 private theorem prod_aux
     [X.ProperConnected] [Y.ProperConnected] [IsLocalRing A]
@@ -84,15 +72,10 @@ open Filter
 
 private theorem germ_local (U : Ultrafilter ι) [IsLocalRing A]
     : IsLocalRing (Germ (U : Filter ι) A) := by
-  classical
   let l : Filter ι := U
   have unit (a : ι → A) (h : ∀ᶠ i in l, IsUnit (a i)) : IsUnit (a : Germ l A) := by
-    let b := fun i => if hu : IsUnit (a i) then (↑hu.unit⁻¹ : A) else 0
-    refine IsUnit.of_mul_eq_one b ?_
-    change ((a * b : ι → A) : Germ l A) = ↑(1 : ι → A)
-    exact Germ.coe_eq.mpr (h.mono fun i hi => by
-      change a i * b i = 1
-      simpa only [b, dite_eq_left hi] using hi.mul_val_inv)
+    refine IsUnit.of_mul_eq_one (↑(fun i => Ring.inverse (a i)) : Germ l A) ?_
+    exact Germ.coe_eq.mpr (h.mono fun i hi => Ring.mul_inverse_cancel _ hi)
   constructor
   intro a b
   refine Germ.inductionOn₂ a b ?_
@@ -123,23 +106,17 @@ theorem grid_pi_limit (x : pi F R) (z : Finset ι → pi F R) (h : ∀ t i, i �
   let src := fun _ : Finset ι => R
   let : Algebra A S := S.alg
   let g : Grid src S := ⟨q, fun _ => rfl⟩
-  refine ⟨S, g, ?_, ?_⟩
-  · intro a b e
-    have he : (fun _ => a) =ᶠ[l] fun _ => b := Germ.coe_eq.mp e
-    exact he.exists.choose_spec
+  refine ⟨S, g, fun a b => (Germ.const_inj (l := l) (a := a) (b := b)).mp, ?_⟩
   · funext i
     change (F i).map g (fun t => z t i) = (F i).map g (fun _ => x i)
     let p : ∀ t, Grid src (src t) := fun t => Grid.proj src (insert i t)
     have hg : Grid.thenMap p g = g := by
-      apply AlgHom.ext
-      intro a
+      refine AlgHom.ext fun a => ?_
       change q (fun t => a (insert i t)) = q a
       apply Germ.coe_eq.mpr
-      apply (Ultrafilter.of_le _)
-      change ∀ᶠ t : Finset ι in atTop, a (insert i t) = a t
-      refine (eventually_ge_atTop ({i} : Finset ι)).mono fun t ht => ?_
-      have hi := Finset.singleton_subset_iff.mp ht
-      rw [Finset.insert_eq_of_mem hi]
+      refine Ultrafilter.of_le _ ((eventually_ge_atTop ({i} : Finset ι)).mono fun t ht => ?_)
+      exact congrArg (show Finset ι → R from a)
+        (Finset.insert_eq_of_mem (Finset.singleton_subset_iff.mp ht))
     calc
       _ = (F i).map (Grid.thenMap p g) (fun t => z t i) := by rw [hg]
       _ = _ := by

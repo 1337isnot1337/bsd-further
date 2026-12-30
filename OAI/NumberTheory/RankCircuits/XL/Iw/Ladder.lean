@@ -23,48 +23,48 @@ variable [Fintype ι] {a b : Multiset (Option ι)}
 variable (h : Loft D n M)
 include h
 
-/-- Clear the p-free positions of one row. -/
-lemma clear_row (hm : m ≤ n) (xm : x ∈ shelf D n M m) (hp : Cool D n (p.val • x))
-    (hx : Cool D (d+1) x) :
-    ∃ y ∈ shelf D n M m, p.val • y = p.val • x ∧ Cool D (d+1) y ∧
-      ∀ a : Multiset (Option ι), a.card = d → none ∉ a → ink D a y = 0 := by
-  classical
-  let f (a : Multiset (Option ι)) := if none ∉ a then ink D a x else 0
-  have hyp (a : Multiset (Option ι)) (ha : a.card = d) (nz : f a ≠ 0) :
-      ∃ z ∈ shelf D n M n, Spark D a z ∧ ink D a z = f a := by
-    dsimp only [f] at *
-    split
-    · rename_i hn
-      rw [ite_eq_left hn] at nz
-      have lo := h.grade.corner_bound (shelf_le xm).2.2 hp hn (by rwa [ha]) nz
-      exact h.root lo (h.holds.tint (shelf_le xm).1 a) ((hx.tint a).mono (by omega))
-    · rename_i hn; rw [ite_eq_right hn] at nz; contradiction
-  obtain ⟨z, zm, hz, ez⟩ := spark_interp f hyp
-  refine ⟨x-z, (shelf D n M m).sub_mem xm (shelf_anti hm zm),
-    by rw [smul_sub, shelf_top zm, sub_zero], hx.sub hz, ?_⟩
-  intro a ha hn
-  rw [map_sub, ez a ha, show f a = _ from ite_eq_left hn, sub_self]
-
+/-- Keep the same p-multiple and clear the p-free symbols in degree d. -/
 lemma clear_rows (hm : m ≤ n) (xm : x ∈ shelf D n M m) (hd : d ≤ n) (hp : Cool D d (p.val • x)) :
     ∃ y ∈ shelf D n M m, p.val • y = p.val • x ∧ Cool D (d+1) y ∧
       ∀ a : Multiset (Option ι), a.card = d → none ∉ a → ink D a y = 0 := by
-  obtain ⟨k, hk⟩ := h.finite_depth (shelf_le xm)
-  induction k generalizing x with
-  | zero => exact h.clear_row hm xm (hp.mono hd) (hk.mono (Nat.zero_le _))
-  | succ k ih =>
-    by_cases hkd : k ≤ d
-    · exact h.clear_row hm xm (hp.mono hd) (hk.mono (by omega))
-    obtain ⟨y, ym, e, hy, vanish⟩ := h.clear_row hm xm (hp.mono hd) hk
-    rw [← e]
-    apply ih ym (by rwa [e])
-    apply h.grade.dim hy
-    intro a ha
-    by_cases hn : none ∈ a
-    · obtain ⟨a', rfl⟩ := peel_mem hn
-      rw [Multiset.card_add, Multiset.card_singleton] at ha
-      rw [h.grade.peel_p hy a' (by omega), e]
-      exact hp.blank a' (by omega)
-    · exact vanish a ha hn
+  let P := {y | y ∈ shelf D n M m ∧ p.val • y = p.val • x}
+  let Q (a : Multiset (Option ι)) := d ≤ a.card ∧ none ∉ a
+  -- Above degree d, symbols involving p already vanish at leading degree.
+  have depth (y) (hy : y ∈ P) (r : ℕ) (hr : d ≤ r)
+      (vanish : ∀ b, Q b → r < b.card → ink D b y = 0) : Cool D (r + 1) y := by
+    apply h.grade.descend (h.finite_depth (shelf_le hy.1))
+    intro b hb hc
+    by_cases hn : none ∈ b
+    · obtain ⟨b', rfl⟩ := peel_mem hn
+      rw [Multiset.card_add, Multiset.card_singleton] at hb hc
+      rw [h.grade.peel_p hc b' le_rfl, hy.2]
+      exact hp.blank b' (by omega)
+    exact vanish b ⟨by omega, hn⟩ hb
+  by_contra bad
+  have nonzero (y) (hy : y ∈ P) : ∃ a, Q a ∧ ink D a y ≠ 0 := by
+    by_contra! zero
+    exact bad ⟨y, hy.1, hy.2, depth y hy d le_rfl (fun b hb _ => zero b hb),
+      fun b hb hn => zero b ⟨hb.ge, hn⟩⟩
+  obtain ⟨a, ⟨da, hn⟩, y, hy, nz, top, low⟩ :=
+    minimal_leading_symbol P Q (x := x) ⟨xm, rfl⟩
+      (fun _ hy => h.finite_depth (shelf_le hy.1)) nonzero
+  have yc := depth y hy a.card da (fun b hb gt => top b hb (beacon_lt gt))
+  have py : Cool D n (p.val • y) := by
+    rw [hy.2]
+    exact hp.mono hd
+  have lo := h.grade.corner_bound (shelf_le hy.1).2.2 py hn yc nz
+  -- Subtracting a spark cancels the leading coefficient and preserves the lift.
+  obtain ⟨z, zm, hz, ez⟩ := h.root lo (h.holds.tint (shelf_le hy.1).1 a)
+    ((yc.tint a).mono (by omega))
+  have correction : y - z ∈ P := by
+    refine ⟨(shelf D n M m).sub_mem hy.1 (shelf_anti hm zm), ?_⟩
+    rw [smul_sub, shelf_top zm, sub_zero, hy.2]
+  obtain ⟨b, hb, ge, ne⟩ := low _ correction
+  apply ne
+  rw [map_sub, sub_eq_zero]
+  rcases ge.eq_or_lt with e | gt
+  · rw [← beacon_inj e, ez]
+  · rw [top b hb gt, hz.high gt]
 
 lemma climb (xm : x ∈ M) (hx : Cool D 1 x) (ha : a.card ≤ n) :
     ∃ y ∈ shelf D n M (n - a.card), Spark D a y ∧ ink D a y = x := by

@@ -1,12 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Plus
+import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
 
 /-!
 # Graphs and binary relations
 
 `Ob.exists_arr` is the key graph recognition lemma.
 See also `Ob.IsGraph` in lattice terms.
+`Arr.On.graph_projections` tests an arrow's image using its two projections.
 -/
 
 @[expose] public section
@@ -158,6 +160,82 @@ theorem On.isGraph (hf : f :ₒ X ⟶ Y) : X.IsGraph Y f.graph := by
     exact hz.symm
 
 theorem isGraph (f : C.Arr) : f.src.IsGraph f.tgt f.graph := f.on_self.isGraph
+
+/-! ## Projecting an arrow whose image lies in a graph -/
+
+variable {i : C.Arr}
+
+/-- Only the image of `i` needs to lie in the biproduct. -/
+theorem On.im_le_graph_iff (hf : f :ₒ X ⟶ Y) (hi : i.im ≤ (X ⊞ Y).full) :
+    i.im ≤ f.graph ↔ f ⊚ (X.fst Y ⊚ i) = X.snd Y ⊚ i := by
+  constructor
+  · intro h
+    exact Arr.ext rfl hf.tgt fun x => (hf.mem_graph.mp (h (i.apply_mem_im x))).2
+  · intro comm z hz
+    refine hf.mem_graph.mpr ⟨hi hz, ?_⟩
+    obtain ⟨x, _, rfl⟩ := mem_im.mp hz
+    exact congr_apply comm x
+
+/-- The first coordinate determines a point of the graph. -/
+theorem On.fst_inj_on_graph (hf : f :ₒ X ⟶ Y) (hx : x ∈ f.graph) (hy : y ∈ f.graph)
+    (h : X.fst Y x = X.fst Y y) : x = y := by
+  obtain ⟨hx, ex⟩ := hf.mem_graph.mp hx
+  obtain ⟨hy, ey⟩ := hf.mem_graph.mp hy
+  apply plus_ext hx hy h
+  rw [← ex, ← ey, h]
+
+theorem On.ker_fst_comp_of_le_graph (hf : f :ₒ X ⟶ Y) (h : i.im ≤ f.graph) :
+    (X.fst Y ⊚ i).ker = i.ker := by
+  refine le_antisymm ?_ (ker_le_ker_comp ..)
+  intro x hx
+  obtain ⟨hx, e⟩ := mem_ker.mp hx
+  refine mem_ker.mpr ⟨hx, hf.fst_inj_on_graph (h (i.apply_mem_im x)) (Cut.zero_mem _) ?_⟩
+  rw [map_zero]
+  exact e
+
+/-- Under graph inclusion, surjectivity onto the first coordinate gives the whole graph. -/
+theorem On.im_eq_graph_iff_epi (hf : f :ₒ X ⟶ Y) (h : i.im ≤ f.graph) :
+    i.im = f.graph ↔ (X.fst Y ⊚ i).Epi := by
+  constructor
+  · intro e
+    change (X.fst Y ⊚ i).im = X.full
+    rw [im_comp, e, hf.isGraph.total]
+  · intro epi
+    refine le_antisymm h ?_
+    intro z hz
+    obtain ⟨x, hx, e⟩ := epi.surj (fst_mem X Y z)
+    exact mem_im.mpr ⟨x, hx, hf.fst_inj_on_graph (h (i.apply_mem_im x)) hz e⟩
+
+/-- Graph inclusion says that the two projections commute with `f`. Under inclusion,
+the first projection preserves the kernel and detects equality with the graph. -/
+theorem On.graph_projections (hf : f :ₒ X ⟶ Y) (hi : i.im ≤ (X ⊞ Y).full) :
+    let p := X.fst Y ⊚ i
+    let q := X.snd Y ⊚ i
+    (i.im ≤ f.graph ↔ f ⊚ p = q) ∧
+      (i.im ≤ f.graph → p.ker = i.ker ∧ (i.im = f.graph ↔ p.Epi)) :=
+  ⟨hf.im_le_graph_iff hi, fun h => ⟨hf.ker_fst_comp_of_le_graph h, hf.im_eq_graph_iff_epi h⟩⟩
+
+/-- A mono with image the graph presents the source of `f` via the first projection. -/
+theorem On.iso_fst_of_im_eq_graph (hf : f :ₒ X ⟶ Y) (m : i.Mono) (e : i.im = f.graph) :
+    (X.fst Y ⊚ i).Iso ∧ f ⊚ (X.fst Y ⊚ i) = X.snd Y ⊚ i := by
+  obtain ⟨comm, proj⟩ := hf.graph_projections (e.le.trans hf.graph_le_full)
+  obtain ⟨ker, epi⟩ := proj e.le
+  exact ⟨⟨ker.trans m, epi.mp e⟩, comm.mp e.le⟩
+
+/-- For a pair the projections recover the original arrows. -/
+theorem On.pair_graph_projections (hf : f :ₒ X ⟶ Y) (ha : a :ₒ Z ⟶ X) (hb : b :ₒ Z ⟶ Y) :
+    ((a.pair b).im ≤ f.graph ↔ f ⊚ a = b) ∧
+      ((a.pair b).im ≤ f.graph → a.ker = (a.pair b).ker ∧ ((a.pair b).im = f.graph ↔ a.Epi)) := by
+  have hi : (a.pair b).im ≤ (X ⊞ Y).full := by
+    rw [← (ha.pair hb).tgt]
+    exact im_le_full _
+  simpa only [fst_comp_pair ha.tgt hb.tgt, snd_comp_pair ha.tgt hb.tgt (ha.src.trans hb.src.symm)]
+    using hf.graph_projections hi
+
+/-- Transporting the graph across a square gives the image of its two paths from the source. -/
+theorem map_graph_eq_pair (ha : a.src = f.src) (hb : b.src = f.tgt) :
+    (a ⊞ b).map f.graph = (a.pair (b ⊚ f)).im := by
+  rw [graph, ← im_comp, plus_pair (a := f.src.id) ha.symm hb.symm, comp_id ha]
 
 end Arr
 

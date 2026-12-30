@@ -34,52 +34,37 @@ theorem L_step (r : ℝ) (p : Param) (t : ℝ) :
   congr 2
   dsimp; cash unfold [b]
 
--- Dominating coefficient as a function of reciprocal shear t.
-private def coeff (q : Param) (t : ℝ) :=
-  (exp q.h * exp q.v) / (exp q.h * t^2 + exp q.v * (q.θ*t - 1)^2)
-
-private theorem coeff_continuous (q : Param) : Continuous (coeff q) := by
-  unfold coeff
-  apply Continuous.div continuous_const (by fun_prop)
-  intro t
-  dsimp
-  cash [exp_pos q.h, exp_pos q.v]
-
-private theorem coeff_max (q : Param) :
-    ∃ t, coeff q t = q.row.mat 0 0 := by
-  use exp q.v * q.θ / (exp q.h + exp q.v * q.θ ^ 2)
-  have hd (t : ℝ) : exp q.h * t^2 + exp q.v * (q.θ*t - 1)^2 ≠ 0 := by
-    cash [exp_pos q.h, exp_pos q.v]
-  rw [coeff,row,SPD.mat_hv,div_eq_iff (hd _)]
-  change _ = (exp q.h + exp q.v * q.θ ^ 2) * _
-  field_simp
-  ring
-
+-- For reciprocal shear t, completing the square isolates the loss from misalignment.
 private theorem L_align (r : ℝ) (q : Param) {t : ℝ} (ht : t ≠ 0) :
-    L r (align q t⁻¹) = r * exp q.c * coeff q t := by
-  have h : t⁻¹ ^ 2 * exp (view q t⁻¹).logH = coeff q t := by
-    rw [view,SPD.logH,exp_sub,SPD.logdet_swap,SPD.exp_logV,SPD.mat_swap]
-    simp [row,shear,SPD.logdet_hv,SPD.mat_hv,exp_add,coeff]
-    field_simp
-    ring
-  rw [← h,L,exp_add]
-  simp only [align]
+    L r (align q t⁻¹) * (q.row.mat.det + (q.row.mat 0 0 * t - q.row.mat 0 1) ^ 2) =
+      J r q * q.row.mat.det := by
+  rw [L, align, exp_add, view, SPD.exp_logH, SPD.mat_swap, J]
+  simp [row, shear, SPD.mat_hv, Matrix.det_fin_two]
+  field_simp
   ring
 
 private theorem exists_align (q : Param) {H w : ℝ} (hh : H < J r q * w) :
     ∃ a ≠ 0, H < L r (align q a) * w := by
-  obtain ⟨s,hs⟩ := coeff_max q
-  have hf : Continuous fun t => r * exp q.c * coeff q t * w :=
-    (continuous_const.mul (coeff_continuous q)).mul continuous_const
-  have hs' : H < r * exp q.c * coeff q s * w := by
-    rw [hs]
-    exact hh
-  obtain ⟨t, ht, hb⟩ := (dense_compl_singleton (0 : ℝ)).exists_mem_open
-    (isOpen_lt continuous_const hf) ⟨s, hs'⟩
+  let M := q.row.mat
+  have hd : 0 < M.det := q.row.det_pos
+  -- The square vanishes at M₀₁ / M₀₀. Strict slack lets us avoid t = 0 even when M₀₁ = 0.
+  let f (t : ℝ) := H * (M.det + (M 0 0 * t - M 0 1) ^ 2)
+  have h : f (M 0 1 / M 0 0) < J r q * w * M.det := by
+    have h₀ : 0 < M 0 0 := q.row.posDef.diag_pos
+    unfold f
+    rw [mul_div_cancel₀ _ h₀.ne', sub_self, zero_pow (by decide), add_zero]
+    exact mul_lt_mul_of_pos_right hh hd
+  have hf : Continuous f := by
+    unfold f
+    fun_prop
+  obtain ⟨t, ht, hl⟩ := (dense_compl_singleton (0 : ℝ)).exists_mem_open
+    (isOpen_lt hf continuous_const) ⟨_, h⟩
   have hz : t ≠ 0 := ht
   refine ⟨t⁻¹, inv_ne_zero hz, ?_⟩
-  rw [L_align _ _ hz]
-  exact hb
+  have hpos : 0 < M.det + (M 0 0 * t - M 0 1) ^ 2 := by positivity
+  apply (mul_lt_mul_iff_left₀ hpos).mp
+  rw [mul_right_comm (L ..), L_align r q hz, mul_right_comm (J ..)]
+  exact hl
 
 private theorem dsq_align (hr : 0 < r) (q : Param) (a : ℝ) :
     ∃ C : ℝ, ∀ u ≥ (0:ℝ), dsq r q (step r (align q a) u) ≤ b r * u^2 + C := by
