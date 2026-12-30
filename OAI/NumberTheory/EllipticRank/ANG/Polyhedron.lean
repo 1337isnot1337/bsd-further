@@ -95,6 +95,14 @@ lemma proj {s : Set (A × B)} (h : PolyCone s) [FiniteDimensional ℝ B] :
   simpa using (h.sweep_subspace ⊤ Module.Finite.fg_top).preimage
     (ContinuousLinearMap.inl ℝ A B)
 
+/-- Add the linear image of a polyhedral cone by projecting out its parameter. -/
+lemma add_image [FiniteDimensional ℝ B] {s : Set A} {t : Set B}
+    (hs : PolyCone s) (ht : PolyCone t) (g : B →L[ℝ] A) :
+    PolyCone {x | ∃ y ∈ t, x - g y ∈ s} := by
+  let x := ContinuousLinearMap.fst ℝ A B
+  let y := ContinuousLinearMap.snd ℝ A B
+  exact ((ht.preimage y).inter (hs.preimage (x - g.comp y))).proj
+
 open Wind
 
 lemma sector {ι : Type} [Fintype ι] (k : Sector ι) : PolyCone k.cone :=
