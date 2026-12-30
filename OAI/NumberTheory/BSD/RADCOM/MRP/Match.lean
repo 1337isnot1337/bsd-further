@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.RightCost
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Correction
@@ -6,9 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.MRP.Correction
 # Cheap simultaneous matching
 
 For cuts U,V on all pairs with len(U)=codim(V), we can match U
-modulo V at full rank, after amplification. If the communication
-bound is sufficiently small, we can do this at arbitrarily small
-shear cost (`Fee.match_cuts`). The threshold is uniform.
+modulo V at full rank, after amplification. After n boosts, `Fee.match_n` bounds the shear cost
+by the cost of the boosts plus the square root of the error.
 
 First, perform the triangular boosting step of Gain simultaneously
 on all pairs, using a tensor swap implemented as product of left
@@ -218,64 +218,5 @@ theorem match_n (hp : P.Live) (hu : U ≤ P.full) (hv : V ≤ P.full)
   · unfold boostRate; positivity
 
 end Fee
-
-/-- Turning estimates c(n)*b + sqrt(v(n)) into thresholds for b. -/
-structure Scale where
-  v : ℕ → ℝ
-  c : ℕ → ℝ
-  small {ε : ℝ} : 0 < ε → ∃ n, v n ≤ ε
-  nonneg (n : ℕ) : 0 ≤ c n
-
-namespace Scale
-variable (s : Scale) {ε b : ℝ}
-
-def stage (ε : ℝ) : ℕ :=
-  if h : 0 < ε then (s.small (ε := (ε/2)^2) (by positivity)).choose else 0
-
-def cap (ε : ℝ) : ℝ :=
-  (ε/2) / (s.c (s.stage ε) + 1)
-
-theorem cap_pos (h : 0 < ε) : 0 < s.cap ε :=
-  div_pos (half_pos h) (add_pos_of_nonneg_of_pos (s.nonneg _) one_pos)
-
-theorem bound (h : 0 < ε) (hb : b ≤ s.cap ε) :
-    ∃ n, s.c n * b + Real.sqrt (s.v n) ≤ ε := by
-  let n := s.stage ε
-  refine ⟨n, ?_⟩
-  have h₁ : s.c n * b ≤ ε/2 :=
-    calc
-      _ ≤ s.c n * s.cap ε := mul_le_mul_of_nonneg_left hb (s.nonneg _)
-      _ ≤ (s.c n + 1) * s.cap ε :=
-        mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) (s.cap_pos h).le
-      _ = ε/2 := mul_div_cancel₀ _ (add_pos_of_nonneg_of_pos (s.nonneg n) one_pos).ne'
-  have h₂ : Real.sqrt (s.v n) ≤ ε/2 := by
-    apply Real.sqrt_le_iff.mpr
-    refine ⟨(half_pos h).le, ?_⟩
-    unfold n stage
-    rw [dite_eq_left h]
-    exact (s.small (by positivity)).choose_spec
-  exact (add_le_add h₁ h₂).trans (add_halves ε).le
-
-end Scale
-
-def matchScale : Scale where
-  v := boostRate
-  c n := 4*n
-  small := boostRate_small
-  nonneg _ := by positivity
-
-variable [C.Length] [C.Rectangle] [C.ProductLength] [C.Ranked] [Halves C]
-variable [C.PureRects] [C.Ab] [C.Catalytic]
-variable [Fintype I] [Nonempty I]
-
-theorem Fee.match_cuts {b : ℝ} (F : Fee C I b)
-    {ε : ℝ} (hε : 0 < ε) (hb : b ≤ matchScale.cap ε)
-    (hp : P.Live) (hu : U ≤ P.full) (hv : V ≤ P.full)
-    (bal : ∀ i j, len (U i j) = (P.obj i j).rk - len (V i j)) :
-    ∃ Q : Pack C I, Q.Live ∧
-      ∃ f : Table (P*Q), f.Hit (P.amp Q U) (P.amp Q V) ∧ F.s f ≤ ε := by
-  obtain ⟨n, hn⟩ := matchScale.bound hε hb
-  obtain ⟨Q, hq, f, hf, hs⟩ := F.match_n hp hu hv bal n
-  exact ⟨Q, hq, f, hf, hs.trans hn⟩
 
 end OAI.NumberTheory.BSD.RADCOM.MRP
