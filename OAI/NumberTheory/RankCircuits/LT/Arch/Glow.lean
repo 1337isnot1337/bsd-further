@@ -41,21 +41,16 @@ private def half (h : Knob) (t : ℝ) : ℂ := braid h t / (Real.cosh (t / 2) : 
 private lemma glow_tri (h : Knob) (k : rots ℝ) (z t : ℝ) :
     (∫ u, night.kernel h (tri z t u * (k:GL2 ℝ)) * glow (tri z t u * (k:GL2 ℝ))) =
       (h.curve z : ℂ) * half h t := by
-  have i : Integrable (fun u => night.kernel h (tri z t u)) :=
-    (by fun_prop : Continuous _).integrable_of_hasCompactSupport
-      ((night.kernel_compact h).comp_isClosedEmbedding (closed_tri z t))
-  rw [half, ← mul_div_assoc, ← night.tri_integral, pair_neg i, ← integral_div]
+  -- The phase cancels pointwise, leaving twice the radial profile.
+  have weight : (night.val t : ℂ) = 2 * (Real.cosh (t / 2) : ℂ) := by
+    simp [night]
+  rw [half, ← night.profile_integral h z t, weight, ← integral_const_mul, ← integral_div,
+    ← integral_const_mul]
   refine integral_congr_ae (.of_forall fun u => ?_)
-  have pair : night.α (tri z t u) + night.α (tri z t (-u)) =
-      2 * (Real.cosh (t/2) : ℂ) * 2 := by
-    rw [night_on (tri_pos ..), night_on (tri_pos ..), ← spin_tri_pair z t u]
-    ring
-  have e : radial (tri z t (-u)) = radial (tri z t u) := by simp [radial_tri]
   have ne := night.ne (mul_mem (tri_pos z t u) k.2.2)
-  have : (Real.cosh (t/2) : ℂ) ≠ 0 := by exact_mod_cast (Real.cosh_pos _).ne'
+  have : (Real.cosh (t / 2) : ℂ) ≠ 0 := by exact_mod_cast (Real.cosh_pos _).ne'
   simp only [Shade.kernel, recipe, depth_mul, depth_orth k.2.1, depth_tri, add_zero,
-    radial_mul_orth _ k.2.1, e, glow, smul_eq_mul]
-  rw [← mul_add, pair]
+    radial_mul_orth _ k.2.1, glow]
   field_simp
 
 private lemma integral_half (h : Knob) : (∫ t, half h t) = 1 := by
@@ -91,14 +86,7 @@ lemma trim {g : GL2 ℝ} (hg : g ∈ pos ℝ) (D : ℝ) :
   · rw [depth_mul, depth_tri, depth_orth l.2.1, add_zero]
   · rw [radial_mul_orth _ l.2.1, radial_mul_orth _ hk.1, radial_tri, radial_tri]
   · rw [night.right, night.right _ l, night_on (tri_pos ..), night_on (tri_pos ..)]
-    congr 1
-    simp only [spin, tri_a, tri_b, tri_c, tri_d, sqrt_det_tri, val_real_ray,
-      sub_eq_add_neg, Real.exp_add]
-    simp only [Complex.ofReal_mul, Complex.ofReal_zero]
-    have : (Real.exp D : ℂ) ≠ 0 := by simp
-    have : (Real.exp z : ℂ) ≠ 0 := by simp
-    field_simp
-    ring
+    rw [spin_tri, spin_tri]
   · rw [← mul_assoc, scalar_mul_tri, sub_add_cancel]
 
 lemma radial_zero {f : GL2 ℝ → ℂ} (cf : Continuous f)
@@ -109,28 +97,37 @@ lemma radial_zero {f : GL2 ℝ → ℂ} (cf : Continuous f)
   by_contra h
   let c := (night.α g * f g)⁻¹
   let v x := c * f x
-  have vr x (hx : x ∈ pos ℝ) y (hy : y ∈ pos ℝ) (e : radial x = radial y) :
-      night.α x * v x = night.α y * v y := by
-    unfold v
-    rw [mul_left_comm, rad x hx y hy e, mul_left_comm]
-  have vg : night.α g * v g = 1 := by
-    unfold v
-    rw [mul_left_comm]
-    exact inv_mul_cancel₀ (mul_ne_zero (night.ne hg) h)
-  have s := slab_tube (radial g) (fun x => 0 < (night.α x * v x).re) (by
-    intro x hx _ e
-    exact (isOpen_lt continuous_const (Complex.continuous_re.comp
-      (night.glossy.continuous.mul (continuous_const.mul cf)))).mem_nhds
-        (show 0 < (night.α x * v x).re from by rw [vr x hx g hg e, vg]; simp))
-  have z := night_rich.probe v (continuous_const.mul cf) (fun h => by
-      rw [show night.out h v = c * night.out h f from Amp.eval_left _ c cf, hf]; simp)
-    (radial g) (radial_floor hg) (by
-      filter_upwards [s] with a ha x hx e
-      obtain ⟨y,hy,d,r,_⟩ := trim hx 0
-      rw [vr x hx y hy r.symm]
-      exact (ha y hy d (r.trans e)).le)
-  obtain ⟨y,hy,d,r,_⟩ := trim hg 0
-  exact (s.self_of_nhds y hy d r).ne' (z.self_of_nhds y d r)
+  -- At depth zero the upper unipotent with entry √(r - 2) has radial value r for r ≥ 2.
+  let rep (r : ℝ) := tri 0 0 (Real.sqrt (r - 2))
+  have section_eq {r : ℝ} (hr : 2 ≤ r) : radial (rep r) = r := by
+    unfold rep
+    rw [radial_tri, zero_div,
+      Real.cosh_zero, Real.exp_zero, mul_one, one_mul, Real.norm_eq_abs, sq_abs,
+      Real.sq_sqrt (sub_nonneg.mpr hr), add_sub_cancel]
+  let F r := (night.α (rep r) * v (rep r)).re
+  have cv : Continuous v := continuous_const.mul cf
+  have cs : Continuous rep := by
+    unfold rep
+    fun_prop
+  have cF : Continuous F :=
+    Complex.continuous_re.comp ((night.glossy.continuous.mul cv).comp cs)
+  have value (x) (hx : x ∈ pos ℝ) : (night.α x * v x).re = F (radial x) := by
+    have eq := rad x hx (rep (radial x)) (tri_pos ..) (section_eq (radial_floor hx)).symm
+    unfold F v
+    rw [mul_left_comm, eq, mul_left_comm]
+  have pos : 0 < F (radial g) := by
+    rw [← value g hg]
+    unfold v c
+    rw [mul_left_comm, inv_mul_cancel₀ (mul_ne_zero (night.ne hg) h)]
+    exact zero_lt_one
+  have zero (h : Knob) : (night.out h v).re = 0 := by
+    rw [show night.out h v = c * night.out h f from Amp.eval_left _ c cf, hf, mul_zero]
+    rfl
+  have z := night_rich.probe v cv zero (radial g) (radial_floor hg) (by
+    filter_upwards [(cF.tendsto _).eventually (eventually_gt_nhds pos)] with r hr x hx e
+    rw [value x hx, e]
+    exact hr.le)
+  exact pos.ne' (z.self_of_nhds (rep (radial g)) (depth_tri ..) (section_eq (radial_floor hg)))
 
 lemma characterize {W : GL2 ℝ → ℂ} (cw : Continuous W) (N : ℂ)
     (center : ∀ z x, W (scalar (ray ℝ z) * x) = W x)
