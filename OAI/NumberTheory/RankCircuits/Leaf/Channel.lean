@@ -47,24 +47,29 @@ theorem tv_le_one : p.tv q ≤ 1 := (sub_le_self _ (q.event_nonneg _)).trans (p.
 @[simp]
 theorem tv_self : p.tv p = 0 := sub_self _
 
+/-- Total variation sums the positive parts of the mass differences. -/
+theorem tv_eq_sum {A : Type*} [Fintype A] (p q : Prob A) :
+    p.tv q = ∑ x, max (p.mass x - q.mass x) 0 := by
+  unfold tv event
+  rw [avg_eq_sum, avg_eq_sum, ← Finset.sum_sub_distrib]
+  simp only [← sub_mul]
+  simp [mul_ite, max_def', ge_iff_le]
+
 variable [Finite A]
 
 /-- Total variation controls performance of any [0,1]-valued test. -/
 theorem test {f : A → ℝ} (h : ∀ x, f x ∈ Set.Icc 0 1) : p.avg f - q.avg f ≤ p.tv q := by
   let := Fintype.ofFinite A
-  unfold tv event
-  simp only [avg_eq_sum, ← Finset.sum_sub_distrib]
+  rw [tv_eq_sum, avg_eq_sum, avg_eq_sum, ← Finset.sum_sub_distrib]
   apply Finset.sum_le_sum
   intro x _
-  rw [← sub_mul, ← sub_mul]
-  split
-  · rename_i hx
-    exact mul_le_mul_of_nonneg_left (h x).2 (sub_nonneg.mpr hx)
-  · rename_i hx
-    exact mul_le_mul_of_nonpos_left (h x).1 (sub_nonpos.mpr (not_le.mp hx).le)
+  rw [← sub_mul]
+  exact (mul_le_mul (le_max_left _ 0) (h x).2 (h x).1 (le_max_right ..)).trans_eq (mul_one _)
 
 theorem tv_nonneg : 0 ≤ p.tv q := by
-  simpa using p.test q (f := fun _ => 0) (fun _ => ⟨le_rfl, zero_le_one⟩)
+  let := Fintype.ofFinite A
+  rw [tv_eq_sum]
+  exact Finset.sum_nonneg fun _ _ => le_max_right ..
 
 theorem event_le (s : A → Prop) : p.event s - q.event s ≤ p.tv q :=
   p.test q (fun x => by split <;> constructor <;> norm_num)
@@ -114,23 +119,17 @@ theorem tv_prod [Finite B] (r t : Prob B) : (p.prod r).tv (q.prod t) ≤ p.tv q 
 theorem tv_le_bad
     (bad : A → Prop) {ε : ℝ} (hε : 0 ≤ ε) (hg : ∀ x, ¬ bad x → (1 - ε) * p.mass x ≤ q.mass x)
     : p.tv q ≤ ε + p.event bad := by
-  apply tv_le
-  intro s
   let := Fintype.ofFinite A
-  calc
-    p.event s - q.event s ≤ p.avg (fun x => ε + if bad x then 1 else 0) := by
-      unfold event
-      rw [avg_eq_sum, avg_eq_sum, avg_eq_sum, ← Finset.sum_sub_distrib]
-      apply Finset.sum_le_sum
-      intro x _
-      rw [← sub_mul, mul_add]
-      have := mul_nonneg (p.mass_nonneg x) hε
-      by_cases hb : bad x
-      · rw [ite_eq_left hb]
-        split <;> linarith [p.mass_nonneg x, q.mass_nonneg x]
-      · rw [ite_eq_right hb]
-        split <;> linarith [hg x hb]
-    _ = _ := by rw [avg_add, avg_const, event]
+  rw [tv_eq_sum, event, ← p.avg_const ε, ← avg_add, avg_eq_sum]
+  apply Finset.sum_le_sum
+  intro x _
+  have hp := p.mass_nonneg x
+  refine max_le ?_ (by positivity)
+  by_cases hb : bad x
+  · rw [ite_eq_left hb, mul_add, mul_one]
+    exact (sub_le_self _ (q.mass_nonneg x)).trans (le_add_of_nonneg_left (mul_nonneg hp hε))
+  · rw [ite_eq_right hb, add_zero, mul_comm, sub_le_comm, ← one_sub_mul]
+    exact hg x hb
 
 end Prob
 
