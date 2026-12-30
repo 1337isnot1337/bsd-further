@@ -5,6 +5,7 @@ public import OAI.NumberTheory.Transcendence.TensorRate.DiagonalLaw
 import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Normed.Affine.Convex
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.InnerProductSpace.Dual
@@ -55,49 +56,42 @@ theorem price_add_segment
     (S : Finset E) (hS : S.Nonempty)
     (v : E) :
     δ (S + {0, v}) = δ S + ‖v‖ := by
-  have hseg : S + {0, v} = S ∪ (S + {v}) := by
-    rw [show ({0, v} : Finset E) = {0} ∪ {v} by simp, Finset.add_union]
-    change S + 0 ∪ (S + {v}) = _
-    rw [add_zero]
   apply le_antisymm
   · simpa [hpair] using hsubadd S {0, v} hS (Finset.insert_nonempty _ _)
-  rw [hseg]
-  let A (w : E) := S ∪ (S + {w})
-  let gap (w : E) := δ S + ‖w‖ - δ (A w)
+  let gap (w : E) := δ S + ‖w‖ - δ (S + {0, w})
   refine sub_nonpos.mp (BSD.RADCOM.le_of_double (P := fun _ : E => True)
     (f := gap) (B := δ S) (x := v) ?_ ?_ trivial)
   · intro w _
-    -- The two endpoints alone cost ‖w‖.
+    -- The sum contains a translate of the segment, which alone costs ‖w‖.
     obtain ⟨x, hx⟩ := hS
-    have pair : ({x, x + w} : Finset E) ⊆ A w :=
-      Finset.insert_subset_iff.mpr ⟨Finset.mem_union_left _ hx,
-        Finset.singleton_subset_iff.mpr (Finset.mem_union_right _
-          (Finset.add_mem_add hx (Finset.mem_singleton_self _)))⟩
-    have lower := hmono (Finset.insert_nonempty _ _) pair
-    rw [hpair, dist_eq_norm', add_sub_cancel_left] at lower
-    unfold gap
-    linarith only [lower]
+    have sub : ({0, w} : Finset E) + {x} ⊆ S + {0, w} := by
+      rw [add_comm]
+      exact Finset.add_subset_add_right (Finset.singleton_subset_iff.mpr hx)
+    have hpairNe : ({0, w} : Finset E).Nonempty := Finset.insert_nonempty _ _
+    have lower := hmono (hpairNe.add (Finset.singleton_nonempty x)) sub
+    rw [htrans _ hpairNe, hpair, dist_zero_left] at lower
+    exact sub_le_iff_le_add.mpr (add_le_add_right lower _)
   · intro w _
     refine ⟨w + w, trivial, ?_⟩
-    -- The middle translate is counted twice. Keep only the two outer copies.
-    have mid : S + {w} ⊆ A w ∩ (A w + {w}) :=
-      Finset.subset_inter Finset.subset_union_right
-        (Finset.add_subset_add_right Finset.subset_union_left)
-    have outer : A (w + w) ⊆ A w ∪ (A w + {w}) := by
-      unfold A
-      rw [← Finset.singleton_add_singleton, ← add_assoc]
-      exact Finset.union_subset_union Finset.subset_union_left
-        (Finset.add_subset_add_right Finset.subset_union_right)
+    -- Glue the two segments at w before comparing their Minkowski sums with S.
+    have mid : S + {w} ⊆ (S + {0, w}) ∩ (S + {w, w + w}) :=
+      Finset.subset_inter (Finset.add_subset_add_left (by simp))
+        (Finset.add_subset_add_left (by simp))
+    have outer : S + {0, w + w} ⊆ (S + {0, w}) ∪ (S + {w, w + w}) := by
+      rw [← Finset.add_union]
+      exact Finset.add_subset_add_left (by simp [Finset.insert_subset_iff])
     have ne := hS.add (Finset.singleton_nonempty w)
-    have glue := hsubmod (ne.mono mid)
-    have middle := hmono ne mid
-    have ends := hmono (hS.mono Finset.subset_union_left) outer
-    rw [htrans (A w) (hS.mono Finset.subset_union_left)] at glue
-    rw [htrans S hS] at middle
+    have ends := hmono (hS.add (Finset.insert_nonempty _ _)) outer
+    have bound := (add_le_add ends (hmono ne mid)).trans (hsubmod (ne.mono mid))
+    -- The second sum is a translate of the first, and the overlap contains S + {w}.
+    have shift : ({0, w} : Finset E) + {w} = {w, w + w} := by
+      rw [Finset.insert_eq, Finset.union_add]
+      simp
+    rw [htrans S hS, ← shift, ← add_assoc, htrans _ (hS.add (Finset.insert_nonempty _ _))] at bound
     have twice : ‖w + w‖ = 2 * ‖w‖ := by
       rw [← two_smul ℝ w, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
     unfold gap
-    linarith only [glue, middle, ends, twice]
+    linarith only [bound, twice]
 
 end DiagonalPrice
 
@@ -146,24 +140,25 @@ theorem price_add_triangle
   have hU : U.Nonempty := Finset.insert_nonempty _ _
   have hsum : δ ((S + T) + U) = δ S + (dist x y + dist y z + dist z x) := by
     rw [add_assoc, triangle_add_neg_eq_segments, ← add_assoc, ← add_assoc]
-    repeat rw [hsegment _ _ _]
-    · simp only [dist_eq_norm']
-      ring
-    all_goals repeat first | apply Finset.Nonempty.add | exact Finset.insert_nonempty _ _ | exact hS
-  have h₂ := hsubadd (S + T) U (hS.add hT) hU
-  rw [hsum] at h₂
-  have hpriceT := htriangle x y z
-  have hpriceU := htriangle (-x) (-y) (-z)
-  simp only [dist_neg_neg] at hpriceU
-  exact le_antisymm ((hsubadd S T hS hT).trans (add_le_add_right hpriceT _))
-    (by change _ ≤ δ (S + T); change δ U ≤ _ at hpriceU; linarith only [h₂, hpriceU])
+    have h₁ := hS.add (Finset.insert_nonempty (0 : E) {y - x})
+    have h₂ := h₁.add (Finset.insert_nonempty (0 : E) {z - y})
+    rw [hsegment _ h₂, hsegment _ h₁, hsegment _ hS]
+    simp only [dist_eq_norm', add_assoc]
+  apply le_antisymm
+  · exact (hsubadd S T hS hT).trans (add_le_add_right (htriangle x y z) _)
+  -- The reflected triangle costs at most half the perimeter. Cancel that half.
+  have hneg : δ U ≤ (dist x y + dist y z + dist z x) / 2 := by
+    simpa only [dist_neg_neg] using htriangle (-x) (-y) (-z)
+  apply le_of_add_le_add_right (a := (dist x y + dist y z + dist z x) / 2)
+  rw [add_assoc, add_halves, ← hsum]
+  exact (hsubadd (S + T) U (hS.add hT) hU).trans (add_le_add_right hneg _)
 
 end DiagonalPrice
 
 /-! # Inclusion from support order
 
-Support order puts each point of P in the convex hull of Q. Joint convexity
-lets us apply this simultaneously to the tuple of all points of P.
+Support order puts the tuple of vertices of P in the convex hull of Q^P.
+By the maximum principle for convex functions, some tuple in Q^P costs at least as much.
 -/
 
 namespace DiagonalPrice
@@ -182,32 +177,27 @@ private theorem price_le_of_support_le
     (hm : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty)
     (h : sphereSupport P hP ≤ sphereSupport Q hQ) : δ P ≤ δ Q := by
-  -- Tuples with price at most δ Q form a convex set containing Q^P.
-  let L : Set (P → E) := {f | δ (P.attach.image f) ≤ δ Q}
-  have hL : Convex ℝ L := by
-    intro f hf g hg a b ha hb hab
-    have hc := hj _ (hP.attach.image fun i ↦ (f i, g i)) a b ha hb hab
-    simp only [Finset.image_image, Function.comp_def] at hc
-    exact hc.trans ((add_le_add (mul_le_mul_of_nonneg_left hf ha)
-      (mul_le_mul_of_nonneg_left hg hb)).trans_eq (by rw [← add_mul, hab, one_mul]))
-  have sub : (Set.univ : Set P).pi (fun _ ↦ (Q : Set E)) ⊆ L := by
-    intro f hf
-    exact hm (hP.attach.image f) (Finset.image_subset_iff.mpr fun i _ ↦ hf i (Set.mem_univ _))
-  rw [← Finset.attach_image_val (s := P)]
-  change (Subtype.val : P → E) ∈ L
-  apply convexHull_min sub hL
-  refine mem_convexHull_pi fun i _ ↦ ?_
-  -- Test membership in the closed convex hull by every linear functional.
-  rw [← iInter_halfSpaces_eq (convex_convexHull ℝ _) (Q.finite_toSet.isClosed_convexHull ℝ),
-    Set.mem_iInter]
-  intro f
-  let w := (InnerProductSpace.toDual ℝ E).symm f
-  have hw (y : E) : f y = ⟪w, y⟫ := InnerProductSpace.toDual_symm_apply.symm
-  obtain ⟨y, hy, he⟩ := Finset.exists_mem_eq_sup' hQ (fun y ↦ ⟪w, y⟫)
-  refine ⟨y, subset_convexHull ℝ _ hy, ?_⟩
-  rw [hw, hw]
-  exact (P.le_sup' (fun y ↦ ⟪w, y⟫) i.property).trans
-    ((support_le_of_sphereSupport_le h w).trans_eq he)
+  have hmem : (Subtype.val : P → E) ∈ convexHull ℝ (Set.univ.pi fun _ : P ↦ (Q : Set E)) := by
+    refine mem_convexHull_pi fun i _ ↦ ?_
+    -- Test membership in the closed convex hull by every linear functional.
+    rw [← iInter_halfSpaces_eq (convex_convexHull ℝ _) (Q.finite_toSet.isClosed_convexHull ℝ),
+      Set.mem_iInter]
+    intro f
+    obtain ⟨w, rfl⟩ := (InnerProductSpace.toDual ℝ E).surjective f
+    have hi : ⟪w, i.val⟫ ≤ support Q hQ w :=
+      (P.le_sup' (fun y ↦ ⟪w, y⟫) i.property).trans (support_le_of_sphereSupport_le h w)
+    obtain ⟨y, hy, hiy⟩ := (Finset.le_sup'_iff hQ).mp hi
+    exact ⟨y, subset_convexHull ℝ _ hy, hiy⟩
+  have hc : ConvexOn ℝ Set.univ (fun f : P → E ↦ δ (P.attach.image f)) := by
+    refine ⟨convex_univ, ?_⟩
+    intro f _ g _ a b ha hb hab
+    have hprice := hj _ (hP.attach.image fun i ↦ (f i, g i)) a b ha hb hab
+    simp only [Finset.image_image, Function.comp_def] at hprice
+    exact hprice
+  obtain ⟨f, hf, hle⟩ := hc.exists_ge_of_mem_convexHull (Set.subset_univ _) hmem
+  rw [Finset.attach_image_val] at hle
+  apply hle.trans
+  exact hm (hP.attach.image f) (Finset.image_subset_iff.mpr fun i _ ↦ hf i (Set.mem_univ _))
 
 end
 
