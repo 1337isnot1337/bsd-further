@@ -7,10 +7,11 @@ public import OAI.NumberTheory.ShaFiniteness.Thermal.Budget.Minimum
 /-!
 ## Passing the multiscale budget to the tangent
 
-Over the bounded threshold window, convergence of the excess is
-uniform and the integral of minimum regret therefore enters the
-second-order gain. This gives small total budgets both for guessing and
-for regret (at each dyadic scale and each probe).
+On the bounded threshold window, choose a threshold in each bin where
+the absolute error between excess and minimum regret is at least its
+average. These thresholds converge along the ultrafilter by compactness.
+The error there tends to zero, giving convergence of the integrals and
+small budgets for guessing and for regret at each dyadic scale and probe.
 -/
 
 @[expose] public section
@@ -19,25 +20,6 @@ namespace OAI.NumberTheory.ShaFiniteness.Thermal.Frame
 open MeasureTheory
 open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
-
-/-- Ultrafilter uniformization from the convergent-parameter criterion. -/
-private lemma ultra_uniform {B X : Type*} [TopologicalSpace X] {u : Ultrafilter B}
-    {s : Set X} (hs : IsCompact s) {P : B → X → Prop}
-    (h : ∀ x ∈ s, ∀ f : B → X, (∀ b, f b ∈ s) → Tendsto f u (𝓝 x) →
-      ∀ᶠ b in (u : Filter B), P b (f b)) :
-    ∀ᶠ b in (u : Filter B), ∀ x ∈ s, P b x := by
-  rcases s.eq_empty_or_nonempty with h' | ⟨x₀, h₀⟩
-  · simp [h']
-  have pick (b) : ∃ x ∈ s, P b x → ∀ y ∈ s, P b y := by
-    by_cases g : ∀ y ∈ s, P b y
-    · exact ⟨_, h₀, fun _ => g⟩
-    · push Not at g
-      obtain ⟨y, hy, hn⟩ := g
-      exact ⟨y, hy, fun h => False.elim (hn h)⟩
-  choose f hf e using pick
-  obtain ⟨x, hx, ht⟩ := hs.ultrafilter_le_nhds (u.map f)
-    (le_principal_iff.mpr (show ∀ᶠ b in (u : Filter B), f b ∈ s from .of_forall hf))
-  exact (h x hx f hf ht).mono e
 
 universe u
 variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
@@ -53,24 +35,30 @@ lemma lim_gain {c} (hc : 0 < c) :
     Tendsto (fun b => b.gain n (b.t*c)) r.u (𝓝 (r.baseline + K p * r.bill n c)) := by
   refine (r.lim_free hc).add (Tendsto.const_mul _ ?_)
   let s := Set.Icc (-(2*M p)) (2*M p)
-  refine Metric.tendsto_nhds.mpr fun ε he => ?_
-  let d := ε / (volume.real s + 1)
-  have dp : 0 < d := by unfold d; positivity
-  have h : ∀ᶠ b in r.u, ∀ z ∈ s, dist (b.excess n (b.t*c) z) (r.q n c z) < d := by
-    refine ultra_uniform isCompact_Icc fun _ _ z _ hz => ?_
-    have e := (r.lim_excess n hc hz).dist (((r.q_cont n hc).tendsto _).comp hz)
-    rw [dist_self] at e
-    exact e.eventually (gt_mem_nhds dp)
-  filter_upwards [h] with b hb
-  rw [bill, dist_eq_norm, ← integral_sub
+  have fin : volume s ≠ ⊤ := isCompact_Icc.measure_lt_top.ne
+  have pos : volume s ≠ 0 := by
+    unfold s
+    rw [Real.volume_Icc]
+    apply ne_of_gt
+    apply ENNReal.ofReal_pos.mpr
+    linarith [M_pos p]
+  have hi (b : Bin D) : IntegrableOn (b.excess n (b.t*c)) s :=
     (b.excess_int n (mul_pos b.pos hc)).integrableOn
-    ((r.q_cont n hc).continuousOn.integrableOn_compact isCompact_Icc)]
-  refine (norm_setIntegral_le_of_norm_le_const (C := d)
-    (s := s) isCompact_Icc.measure_lt_top (fun z hz => ?_)).trans_lt ?_
-  · rw [← dist_eq_norm]
-    exact (hb z hz).le
-  · refine (mul_lt_mul_of_pos_left (lt_add_of_pos_right _ zero_lt_one) dp).trans_eq ?_
-    exact div_mul_cancel₀ _ (by positivity)
+  have hq : IntegrableOn (r.q n c) s :=
+    (r.q_cont n hc).continuousOn.integrableOn_compact isCompact_Icc
+  -- One sample bounds the mean absolute error in each bin.
+  choose z hz bound using fun b => exists_setAverage_le pos fin (Integrable.norm ((hi b).sub hq))
+  obtain ⟨t, ht⟩ := converges_bounded (u := r.ultra) (f := z)
+    (a := -(2 * M p)) (b := 2 * M p) (.of_forall hz)
+  have err := (r.lim_excess n hc ht).sub (((r.q_cont n hc).tendsto t).comp ht)
+  have limit := err.norm.const_mul (volume.real s)
+  rw [sub_self, norm_zero, mul_zero] at limit
+  apply tendsto_sub_nhds_zero_iff.mp
+  refine squeeze_zero_norm (fun b => ?_) limit
+  rw [bill, ← integral_sub (hi b) hq]
+  refine (norm_integral_le_integral_norm _).trans ?_
+  rw [← measure_smul_setAverage _ fin, smul_eq_mul]
+  exact mul_le_mul_of_nonneg_left (bound b) measureReal_nonneg
 
 theorem bill_budget :
     ∀ᶠ b in r.u,
