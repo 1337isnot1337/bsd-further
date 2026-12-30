@@ -24,23 +24,17 @@ variable {u v : X → ℂ} {U V G : Submodule ℂ (X → ℂ)} {d n d' n' : ℕ}
 
 theorem zero_zero : Draw u U G 0 0 ↔ Below (cell u) U := by simp [Draw, below_cell]
 
+open scoped Pointwise in
 theorem mono (h : Draw u U G d n) (le : Below U V) : Draw u V G d n := by
   obtain ⟨b, nz, den, num⟩ := h
-  obtain ⟨k, knz, hk⟩ := le
-  have step m t (ht : t ∈ U * G ^ m) : k * t ∈ V * G ^ m := by
-    induction ht using Submodule.mul_induction_on' with
-    | mem_mul_mem _ h₁ _ h₂ =>
-      rw [← mul_assoc]
-      exact Submodule.mul_mem_mul (hk _ h₁) h₂
-    | add _ _ _ _ h₁ h₂ =>
-      rw [mul_add]
-      exact Submodule.add_mem _ h₁ h₂
-  exact ⟨
-    k * b,
-    fun x => mul_ne_zero (knz x) (nz x),
-    step _ _ den,
-    by rw [mul_assoc]; exact step _ _ num
-  ⟩
+  obtain ⟨k, knz, hk⟩ := Below.iff_smul.mp le
+  have step m : k • (U * G ^ m) ≤ V * G ^ m := by
+    rw [← smul_mul_assoc]
+    exact mul_le_mul' hk le_rfl
+  refine ⟨k * b, fun x => mul_ne_zero (knz x) (nz x), ?_, ?_⟩
+  · exact step d (Submodule.smul_mem_pointwise_smul _ k _ den)
+  · rw [mul_assoc]
+    exact step n (Submodule.smul_mem_pointwise_smul _ k _ num)
 
 theorem mul (h : Draw u U G d n) (h' : Draw v V G d' n')
     : Draw (u * v) (U * V) G (d + d') (n + n') := by

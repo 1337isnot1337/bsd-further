@@ -41,29 +41,25 @@ theorem val_pr (x : Z) : p.val (pr x) = p.num x / p.den x := by
   exact mul_div_mul_left _ _ (zpow_ne_zero _ (mult_ne _ _))
 
 theorem span : T.space 2 p.label = Submodule.span ℂ {p.den, p.num} := by
-  let V := T.space 2 p.label
-  let d : V := ⟨p.den, p.den_sec⟩
-  let n : V := ⟨p.num, p.num_sec⟩
-  let L : (ℂ × ℂ) →ₗ[ℂ] V :=
-    (LinearMap.toSpanSingleton ℂ V d).coprod (LinearMap.toSpanSingleton ℂ V n)
-  have dim : finrank ℂ (ℂ × ℂ) = finrank ℂ V := by
-    have : (finrank ℂ V : ℤ) = 2 := T.rr _ (by decide)
-    simpa using show 2 = finrank ℂ V by omega
-  have inj : Function.Injective L := by
-    rw [injective_iff_map_eq_zero]
-    rintro ⟨a, b⟩ h
-    have e x : a * p.den x + b * p.num x = 0 := congrArg (fun v : V => v.val x) h
-    apply Prod.ext
-    · obtain ⟨x, hx⟩ := p.num_sec.exists_zero (by decide)
-      simpa [hx, (p.cover x).resolve_right (not_not.mpr hx)] using e x
-    · obtain ⟨x, hx⟩ := p.den_sec.exists_zero (by decide)
-      simpa [hx, (p.cover x).resolve_left (not_not.mpr hx)] using e x
-  apply le_antisymm
-  · intro v hv
-    obtain ⟨⟨a, b⟩, e⟩ :=
-      (LinearMap.injective_iff_surjective_of_finrank_eq_finrank dim).mp inj ⟨v, hv⟩
-    exact Submodule.mem_span_pair.mpr ⟨a, b, congrArg Subtype.val e⟩
+  -- At a zero of either section the other is nonzero.
+  obtain ⟨x, hx⟩ := p.den_sec.exists_zero (by decide)
+  obtain ⟨y, hy⟩ := p.num_sec.exists_zero (by decide)
+  have independent : LinearIndependent ℂ ![p.den, p.num] := by
+    apply linearIndependent_fin2.mpr
+    change p.num ≠ 0 ∧ ∀ a : ℂ, a • p.num ≠ p.den
+    constructor
+    · intro h
+      exact (p.cover x).resolve_left (not_not.mpr hx) (congrFun h x)
+    · intro a h
+      apply (p.cover y).resolve_right (not_not.mpr hy)
+      rw [← h, Pi.smul_apply, hy, smul_zero]
+  symm
+  apply Submodule.eq_of_le_of_finrank_eq
   · exact Submodule.span_le.mpr (Set.pair_subset p.den_sec p.num_sec)
+  · rw [← Matrix.range_cons_cons_empty _ _ ![], finrank_span_eq_card independent,
+      Fintype.card_fin]
+    have dim : (finrank ℂ (T.space 2 p.label) : ℤ) = 2 := T.rr _ (by decide)
+    omega
 
 theorem mul_space {d : ℤ} {z : Z} (hd : 2 ≤ d) (hne : d = 2 → pr z ≠ pr p.label)
     : T.space 2 p.label * T.space d z = T.space (2 + d) (p.label + z) := by
