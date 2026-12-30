@@ -294,16 +294,23 @@ lemma exists_teich_between (p : Nat.Primes) {a b : ℝ} (ha : 0 ≤ a) (hb : a <
   exact congrArg (· ^ m) (ht.ghost_norm (h := log q') (by
     rw [h, cp_norm_p, exp_neg, exp_log (q_pos p)]) j)
 
+/-- Below the depth bound, a single Teichmüller scalar divides x modulo p^k.
+For a negative lower bound we can take the scalar to be one. -/
+lemma Deep.factor_lt (hx : Deep k h x) (hg : g < h) :
+    ∃ c > g, ∃ t : Ainf p, IsTeich t ∧ ‖ghost 0 t‖ = exp (-c) ∧
+      ∃ z w, x = scalar A t * z + pW ^ k * w := by
+  rcases lt_or_ge g 0 with hneg | hnonneg
+  · exact ⟨0, hneg, 1, IsTeich.one, by simp, x, 0, by simp⟩
+  obtain ⟨c, hc, hch, t, ht, he⟩ := exists_teich_between p hnonneg hg
+  exact ⟨c, hc, t, ht, he, deep_factor ht he (hx.mono hch.le)⟩
+
 lemma Deep.apply {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
     (hx : Deep k h x) (f : W p A →+ W p B)
     (hf : ∀ t z, f (scalar A t * z) = scalar B t * f z) :
     Deep k h (f x) := by
   apply deep_of_lt
   intro g hg
-  rcases le_total g 0 with hg0|hg0
-  · exact deep_nonpos hg0
-  obtain ⟨c,hc,hc',t,ht,he⟩ := exists_teich_between p hg0 hg
-  obtain ⟨z,w,rfl⟩ := deep_factor ht he (hx.mono hc'.le)
+  obtain ⟨c, hc, t, ht, he, z, w, rfl⟩ := hx.factor_lt hg
   rw [map_add, hf, ← Nat.cast_pow, ← nsmul_eq_mul, map_nsmul,
     nsmul_eq_mul, Nat.cast_pow]
   exact (((deep_teich ht he).mul_right _).add (deep_of_p_pow_dvd (dvd_mul_right ..))).mono hc.le

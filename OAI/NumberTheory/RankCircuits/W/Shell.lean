@@ -101,25 +101,21 @@ variable
 
 lemma Deep.norm_le {k : ℕ} (hx : Deep k h x) :
     ‖ghost 0 x‖ ≤ max (exp (-h)) (((p.val:ℝ)⁻¹)^k) := by
-  induction k generalizing x with
-  | zero => rw [pow_zero]; exact le_max_of_le_right (norm_ghost_le ..)
-  | succ k ih =>
-    obtain ⟨y,hy⟩ := head_dvd x
-    have h1 := (deep_succ.mp hx).1
-    have ht : Deep (k+1) h (head x) := by
-      rw [deep_succ,show D (head x) = 0 from head_teich x,High,(head_teich x).head]
-      exact ⟨h1,deep_zero⟩
-    have hd : Deep k h y := by
-      rw [← deep_p_mul,← hy]
-      exact hx.sub ht
-    nth_rw 1 [sub_eq_iff_eq_add'.mp hy]
-    rw [map_add,map_mul,map_natCast]
-    refine (IsUltrametricDist.norm_add_le_max ..).trans (max_le (le_max_of_le_left h1) ?_)
-    rw [norm_p_mul,pow_succ']
-    rcases le_max_iff.mp (ih hd) with g|g
-    · exact le_max_of_le_left ((mul_le_of_le_one_left (norm_nonneg _)
-        (inv_lt_one_of_one_lt₀ (q_gt p)).le).trans g)
-    · exact le_max_of_le_right (by gcongr)
+  by_contra! hbad
+  obtain ⟨ht, hp⟩ := max_lt_iff.mp hbad
+  have hpos := (exp_pos _).trans ht
+  -- At the observed ghost valuation, both summands would have strictly smaller norm.
+  have hg : -log ‖ghost 0 x‖ < h := neg_lt.mp ((lt_log_iff_exp_lt hpos).mpr ht)
+  obtain ⟨c, hc, t, _, he, z, w, hxz⟩ := hx.factor_lt hg
+  have hsmall : ‖ghost 0 (scalar A t * z)‖ < ‖ghost 0 x‖ := by
+    rw [map_mul, ghost_scalar, ← Algebra.smul_def, norm_smul, he]
+    exact (mul_le_of_le_one_right (exp_pos _).le (norm_ghost_le ..)).trans_lt
+      ((lt_log_iff_exp_lt hpos).mp (neg_lt.mp hc))
+  have htail : ‖ghost 0 ((p.val : W p A) ^ k * w)‖ < ‖ghost 0 x‖ :=
+    (norm_ghost_le_of_dvd (p := p) (n := k) (dvd_mul_right ..) 0).trans_lt hp
+  apply lt_irrefl ‖ghost 0 x‖
+  conv_lhs => rw [hxz, map_add]
+  exact (IsUltrametricDist.norm_add_le_max ..).trans_lt (max_lt hsmall htail)
 
 lemma norm_le_of_deep (hx : ∀ k, Deep k h x) :
     ‖ghost 0 x‖ ≤ exp (-h) := by
