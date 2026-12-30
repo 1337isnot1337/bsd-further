@@ -44,13 +44,8 @@ lemma add (h : Match p q r) (k : Match u v s) : Match (p + u) (q + v) (r + s) :=
   obtain ⟨_, z, w, rfl, rfl, k, k'⟩ := k
   refine ⟨_, x ⊗ᵍ z, y ⊗ᵍ w, rfl, rfl, ?_⟩
   rw [dev_ten, dev_ten]
-  have d := le_antisymm
-    ((drift_ten_le (dev x) (dev y) (dev z) (dev w)).trans (by rw [h', k', add_zero]))
-    (drift_nonneg ..)
-  refine ⟨?_, d⟩
-  have e := drift_sq_ten (dev x) (dev y) (dev z) (dev w)
-  rw [d, h', k', coupling] at e
-  linarith
+  obtain ⟨distance, drift_eq⟩ := ten_of_drift_eq_zero h' (dev z) (dev w)
+  exact ⟨distance.trans_le (add_le_add h k), drift_eq.trans k'⟩
 
 lemma nsmul (h : Match p q r) (n : ℕ) : Match (n • p) (n • q) (n * r) := by
   induction n with
