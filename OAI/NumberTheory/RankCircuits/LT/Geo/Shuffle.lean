@@ -31,9 +31,9 @@ theorem mem (t : L) (g : H) : i t * g ∈ e.dom ↔ g ∈ e.dom :=
   ⟨fun h => by simpa using e.stable t⁻¹ _ h, e.stable t g⟩
 
 variable
-  [IsTopologicalGroup L] [T2Space L] [LocallyCompactSpace L] [SecondCountableTopology L]
-  [MeasurableSpace L] [BorelSpace L] [IsTopologicalGroup H] [T2Space H] [LocallyCompactSpace H]
-  [SecondCountableTopology H] [MeasurableSpace H] [BorelSpace H]
+  [IsTopologicalGroup L] [T2Space L]
+  [MeasurableSpace L] [BorelSpace L] [IsTopologicalGroup H] [T2Space H]
+  [MeasurableSpace H] [BorelSpace H]
 
 variable (ci : Continuous i) (ν : Measure L) [ν.IsHaarMeasure] (μ : Measure H) [μ.IsHaarMeasure]
 
@@ -67,6 +67,8 @@ private theorem integral_shift (F : L → H → ℂ)
         (HasCompactSupport.of_support_subset_isCompact kb sb)]
   exact integral_congr_ae (Eventually.of_forall fun g =>
     (integral_mul_right_eq_self (μ := ν) (fun z => F z g) (e.q g)).symm)
+
+variable [LocallyCompactSpace L] [SecondCountableTopology L]
 
 include ci in
 theorem distribute (w : C_c(L, ℂ)) (ψ : C_c(H, ℂ)) (hs : tsupport ψ ⊆ e.dom)
