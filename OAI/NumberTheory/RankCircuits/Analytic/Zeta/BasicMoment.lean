@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Moments
@@ -37,27 +38,27 @@ private lemma continuous_power_log (n : ℕ) (hn : 0 < n) :
     simp only [pow_succ, mul_assoc]
     exact (continuous_id'.pow n).mul continuous_mul_log
 
-private lemma integral_power_log (n : ℕ) (hn : 0 < n) :
+private lemma integral_power_log (n : ℕ) :
     ∫ x in (0:ℝ)..1, x^n * log x = -1/(n+1 : ℝ)^2 := by
-  have hd (x) (hx : x ∈ Ioo (0:ℝ) 1) : HasDerivAt (fun x ↦ x^(n+1) * log x)
-      ((n+1 : ℝ) * (x^n * log x) + x^n) x := by
-    refine ((hasDerivAt_pow (n+1) x).mul (Real.hasDerivAt_log hx.1.ne')).congr_deriv ?_
-    simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel, pow_succ]
-    cash [hx.1]
-  have h₁ := ((continuous_power_log n hn).intervalIntegrable 0 1 (μ := volume)).const_mul
-    (n+1 : ℝ)
-  have h₂ : IntervalIntegrable (fun x ↦ x^n) volume (0:ℝ) 1 :=  (continuous_id'.pow n).intervalIntegrable (0:ℝ) 1 (μ := volume)
-  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one
-    (continuous_power_log (n+1) (by omega)).continuousOn hd (h₁.add h₂)
-  rw [intervalIntegral.integral_add h₁ h₂, intervalIntegral.integral_const_mul, integral_pow] at h
-  simp at h
-  cash
+  -- Substituting u = x^(n+1) gives one factor n+1 from log u and one from du.
+  have h := intervalIntegral.integral_comp_mul_deriv_of_deriv_nonneg
+    (a := 0) (b := 1) (g := log) (f := fun x ↦ x^(n+1))
+    (f' := fun x ↦ (n+1 : ℝ) * x^n) (by fun_prop)
+    (fun x _ ↦ by simpa using hasDerivAt_pow (n+1) x)
+    (fun x hx ↦ mul_nonneg (by positivity) (pow_nonneg (by simpa using hx.1.le) _))
+  have factor (x : ℝ) :
+      log (x^(n+1)) * ((n+1 : ℝ) * x^n) = (n+1 : ℝ)^2 * (x^n * log x) := by
+    rw [log_pow, Nat.cast_add_one]
+    ring
+  rw [eq_div_iff (by positivity), mul_comm, ← intervalIntegral.integral_const_mul]
+  simpa only [Function.comp_apply, factor, zero_pow (Nat.succ_ne_zero _), one_pow,
+    integral_log_from_zero, log_one, mul_zero, zero_sub] using h
 
 lemma entropy (n : ℕ) : Moment n (fun x ↦ x * log x) (-((n+1)/(n+2))) where
   cont := ((continuous_id'.pow n).mul continuous_mul_log).continuousOn
   val := by
     simp only [RCLike.ofReal_real_eq_id, id_eq, ← mul_assoc, ← pow_succ]
-    rw [integral_power_log _ (by omega)]
+    rw [integral_power_log]
     push_cast
     cash
 
@@ -65,34 +66,34 @@ lemma poleTerm (n : ℕ) (hn : 0 < n) :
     Moment n (fun x ↦ (1-x)*log x) (-(1/(n+1) + 1/(n+2))) := by
   have hl : Moment n log (-((n+2)/(n+1))) :=
     ⟨(continuous_power_log n hn).continuousOn, by
-      simp [integral_power_log n hn]
+      simp [integral_power_log n]
       cash⟩
   simp only [sub_mul, one_mul]
   exact (hl.sub (entropy n)).reval (by cash)
 
 lemma ramp (n : ℕ) {c : ℝ} (hc : c ∈ I) :
     Moment n (fun x ↦ max (c-x) 0) (c^(n+2)) := by
-  have h : Continuous (fun x ↦ x^n * max (c-x) 0) := by fun_prop
-  refine ⟨h.continuousOn,?_⟩
-  have h0 : (∫ x in c..1, x^n * max (c-x) 0) = 0 := by
-    rw [intervalIntegral.integral_congr (g := fun _ ↦ 0) ?_]
-    · simp
-    rw [uIcc_of_le hc.2]; exact fun x hx ↦ by simp [hx.1]
-  have hi (m : ℕ) : IntervalIntegrable (fun x ↦ x^m) volume 0 c :=
-    (continuous_id'.pow m).intervalIntegrable 0 c
-  simp only [RCLike.ofReal_real_eq_id, id_eq]
-  rw [← intervalIntegral.integral_add_adjacent_intervals
-    (h.intervalIntegrable 0 c) (h.intervalIntegrable c 1), h0, add_zero,
-    intervalIntegral.integral_congr (g := fun x ↦ c*x^n - x^(n+1)) ?_,
-    intervalIntegral.integral_sub ((hi _).const_mul _) (hi _),
-    intervalIntegral.integral_const_mul, integral_pow, integral_pow]
-  · simp
-    field_simp
+  refine ⟨by fun_prop, ?_⟩
+  -- Restrict to [0,c] and scale the unit ramp by x = c*t.
+  have cut (x : ℝ) : x^n * max (c-x) 0 =
+      {t | t ≤ c}.indicator (fun t ↦ t^n * (c-t)) x := by
+    by_cases hx : x ≤ c
+    · simp [hx]
+    · simp [hx, max_eq_right (sub_nonpos.mpr (le_of_not_ge hx))]
+  have scale := intervalIntegral.mul_integral_comp_mul_left
+    (a := 0) (b := 1) (f := fun x ↦ x^n * (c-x)) c
+  rw [mul_zero, mul_one] at scale
+  have factor (t : ℝ) : (c*t)^n * (c-c*t) = c^(n+1) * (t^n * (1-t)) := by
+    rw [mul_pow, pow_succ]
     ring
-  · rw [uIcc_of_le hc.1]
-    intro x hx
-    simp only [max_eq_left (sub_nonneg.mpr hx.2)]
-    ring
+  simp only [RCLike.ofReal_real_eq_id, id_eq, cut, intervalIntegral.integral_indicator hc]
+  rw [← scale]
+  simp_rw [factor, intervalIntegral.integral_const_mul]
+  have h := (line n).val
+  simp only [RCLike.ofReal_real_eq_id, id_eq] at h
+  calc
+    _ = c^(n+2) * (((n+2 : ℝ)*(n+1)) * ∫ t in (0:ℝ)..1, t^n * (1-t)) := by ring
+    _ = c^(n+2) := by rw [h, mul_one]
 
 open Complex in
 lemma cpow (n : ℕ) {z : ℂ} (hz : 0 < z.re) :
