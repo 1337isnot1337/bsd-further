@@ -8,58 +8,58 @@ public import OAI.NumberTheory.EllipticRank.ANG.Polyhedron
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
-open Wind Set Filter
-open scoped Topology
+open Wind Set
 
 variable {ι : Type} [Fintype ι]
 
 variable {x y z : Sector ι}
 
-private def bad (x y z : Sector ι) (a b c : Face ι) : Set (Mom ι × ℝ) :=
-  {s | ∃ p ∈ x.cone, ∃ q ∈ y.cone, p+q-s.1 ∈ z.cone ∧
-    a p + b q - c (p+q-s.1) ≤ s.2}
-
-private lemma bad_poly (a b c : Face ι) : PolyCone (bad x y z a b c) := by
-  let l := ContinuousLinearMap.fst ℝ (Mom ι × ℝ) (Mom ι × Mom ι)
-  let r := ContinuousLinearMap.snd ℝ (Mom ι × ℝ) (Mom ι × Mom ι)
-  let p := (ContinuousLinearMap.fst ℝ _ _).comp r
-  let q := (ContinuousLinearMap.snd ℝ _ _).comp r
-  let t := p + q - (ContinuousLinearMap.fst ℝ _ _).comp l
-  let h := (ContinuousLinearMap.snd ℝ _ _).comp l
-  convert ((((PolyCone.sector x).preimage p).inter
-    (((PolyCone.sector y).preimage q).inter
-      (((PolyCone.sector z).preimage t).inter (.half (a.comp p + b.comp q - c.comp t - h))))).proj) using 1
-  ext
-  simp [bad,l,r,p,q,t,h,exists_and_left]
+/-- Normalize an inequality violated at (0, -1) to obtain a linear lower bound. -/
+private lemma PolyCone.price {s : Set (Mom ι × ℝ)} (hs : PolyCone s)
+    (out : ((0 : Mom ι), -1) ∉ s) :
+    ∃ f : Face ι, ∀ (p : Mom ι) (t : ℝ), (p, t) ∈ s → f p ≤ t := by
+  obtain ⟨T, m⟩ := hs
+  rw [m] at out
+  push Not at out
+  obtain ⟨g, hg, pos⟩ := out
+  let f := (g (0, -1))⁻¹ • g.comp (ContinuousLinearMap.inl ℝ (Mom ι) ℝ)
+  refine ⟨f, fun p t w => ?_⟩
+  have j := (m _).mp w _ hg
+  have decomp : (p, t) = (p, 0) - t • ((0 : Mom ι), -1) := by
+    ext <;> simp
+  rw [decomp, map_sub, map_smul, smul_eq_mul, mul_comm] at j
+  exact (inv_mul_le_iff₀ pos).mpr (sub_nonpos.mp j)
 
 /-- A price inequality for sums gives a single linear price on all three cones. -/
 theorem balance_cone {a b c : Face ι}
     (h : ∀ p ∈ x.cone, ∀ q ∈ y.cone, p + q ∈ z.cone → c (p + q) ≤ a p + b q) :
     ∃ f : Face ι, (∀ p ∈ x.cone, f p ≤ a p) ∧ (∀ q ∈ y.cone, f q ≤ b q) ∧
       ∀ r ∈ z.cone, c r ≤ f r := by
-  have out : ((0 : Mom ι), -1) ∉ bad x y z a b c := by
-    rintro ⟨p, hp, q, hq, r, e⟩
-    simp only [sub_zero] at r e
-    have nonneg := sub_nonneg.mpr (h p hp q hq r)
-    exact neg_one_lt_zero.not_ge (nonneg.trans e)
-  obtain ⟨T, m⟩ := bad_poly (x := x) (y := y) (z := z) a b c
-  rw [m] at out
-  push Not at out
-  obtain ⟨g, hg, pos⟩ := out
-  let f := (g (0, -1))⁻¹ • g.comp (ContinuousLinearMap.inl ℝ (Mom ι) ℝ)
-  have low (t : Mom ι) (r) (w : (t, r) ∈ bad x y z a b c) : f t ≤ r := by
-    have j := (m _).mp w _ hg
-    rw [show (t, r) = (t, 0) - r • ((0 : Mom ι), -1) by ext <;> simp, map_sub, map_smul,
-        smul_eq_mul, mul_comm]
-      at j
-    exact (inv_mul_le_iff₀ pos).mpr (sub_nonpos.mp j)
+  -- An output r contributes momentum -r and costs at least -c r.
+  have output : PolyCone {w : Mom ι × ℝ | -w.1 ∈ z.cone ∧ c w.1 ≤ w.2} := by
+    let p := ContinuousLinearMap.fst ℝ (Mom ι) ℝ
+    let t := ContinuousLinearMap.snd ℝ (Mom ι) ℝ
+    convert ((PolyCone.sector z).preimage (-p)).inter (.half (c.comp p - t)) using 1
+    ext
+    simp [p, t, sub_nonpos]
+  -- Add the graphs of the two input prices. Zero net momentum rules out negative cost.
+  let graph (d : Face ι) := (ContinuousLinearMap.id ℝ (Mom ι)).prod d
+  have costs := (output.add_image (.sector y) (graph b)).add_image (.sector x) (graph a)
+  obtain ⟨f, low⟩ := costs.price (by
+    rintro ⟨p, hp, q, hq, hr, e⟩
+    change -(0 - p - q) ∈ z.cone at hr
+    change c (0 - p - q) ≤ -1 - a p - b q at e
+    rw [sub_sub, zero_sub, neg_neg] at hr
+    rw [sub_sub, zero_sub, map_neg] at e
+    linarith only [h p hp q hq hr, e])
   refine ⟨f, ?_, ?_, ?_⟩
   · intro p hp
-    exact low p (a p) ⟨p, hp, 0, y.zero_mem_cone, by simp, by simp⟩
+    exact low p (a p) ⟨p, hp, 0, y.zero_mem_cone, by simp [graph], by simp [graph]⟩
   · intro q hq
-    exact low q (b q) ⟨0, x.zero_mem_cone, q, hq, by simp, by simp⟩
+    exact low q (b q) ⟨0, x.zero_mem_cone, q, hq, by simp [graph], by simp [graph]⟩
   · intro r hr
-    simpa using low (-r) (-(c r)) ⟨0, x.zero_mem_cone, 0, y.zero_mem_cone, by simpa, by simp⟩
+    simpa using low (-r) (c (-r))
+      ⟨0, x.zero_mem_cone, 0, y.zero_mem_cone, by simpa, by simp⟩
 
 /-- Forward price certificate. -/
 theorem balance

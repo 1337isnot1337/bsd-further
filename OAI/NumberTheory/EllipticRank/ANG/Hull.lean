@@ -19,10 +19,7 @@ lemma hullSet_left (k l : Sector ι) : k.carrier ⊆ hullSet k l :=
   fun x m => ⟨dir x,(Sector.dir_mem_cone x).mpr m,by simp⟩
 
 lemma hullSet_poly (k l : Sector ι) : Poly (hullSet k l) := by
-  let r := ContinuousLinearMap.fst ℝ (Mom ι) (Mom ι)
-  let p := ContinuousLinearMap.snd ℝ (Mom ι) (Mom ι)
-  obtain ⟨F,h⟩ := (((PolyCone.sector k).preimage p).inter
-    ((PolyCone.sector l).preimage (r - p))).proj
+  obtain ⟨F, h⟩ := (PolyCone.sector l).add_image (.sector k) (ContinuousLinearMap.id ℝ _)
   exact ⟨F, fun x => h (dir x)⟩
 
 lemma hullSet_compact (k l : Sector ι) : IsCompact (hullSet k l) := by
