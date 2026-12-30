@@ -30,6 +30,17 @@ private lemma lift_gen {X Y} (dx : j.Dom X) (dy : j.Dom Y) :
   rwₒ [← whole_mul, H.slice_whole, H.slice_whole, H.slice_whole, ← whole_mul]
   exact over_whole (cmp_spec h dx dy).1
 
+private lemma lift_eq_of_id {P Q R S : Presentation j} {u v}
+    (e : (P.obj, Q.obj) = (R.obj, S.obj)) (pu : Lift h P Q u) (pv : Lift h R S v)
+    (eq : H.arr R.obj.id * H.arr S.obj.id ⊚ u = v ⊚ H.arr (R.obj.id * S.obj.id)) :
+    u = v := by
+  obtain ⟨left, right⟩ := Prod.mk.inj e
+  have on := pu.on
+  rw [left, right] at on
+  rw [H.arr_idT, H.arr_idT, ← Ob.id_mul, ← Ob.id_mul, H.arr_idT,
+    id_comp on.tgt, comp_id pv.on.src] at eq
+  exact eq
+
 variable [D.RightExact] [j.FlatImage]
 
 private lemma natural_induced_pair {P Q R S : Presentation j} {f g : D.Arr}
@@ -68,17 +79,6 @@ private lemma has_lift (P Q : Presentation j) :
       P.valid.hi_map H, Q.valid.hi_map H]
   · rw [v.hi_map H, hi_mul, cmp_cut h P.dom Q.dom phi qhi, hi_mul,
       P.valid.hi_map H, Q.valid.hi_map H]
-
-private lemma lift_eq_of_id {P Q R S : Presentation j} {u v}
-    (e : (P.obj, Q.obj) = (R.obj, S.obj)) (pu : Lift h P Q u) (pv : Lift h R S v)
-    (eq : H.arr R.obj.id * H.arr S.obj.id ⊚ u = v ⊚ H.arr (R.obj.id * S.obj.id)) :
-    u = v := by
-  obtain ⟨left, right⟩ := Prod.mk.inj e
-  have on := pu.on
-  rw [left, right] at on
-  rw [H.arr_idT, H.arr_idT, ← Ob.id_mul, ← Ob.id_mul, H.arr_idT,
-    id_comp on.tgt, comp_id pv.on.src] at eq
-  exact eq
 
 include h in
 lemma build_split [j.Spans] :

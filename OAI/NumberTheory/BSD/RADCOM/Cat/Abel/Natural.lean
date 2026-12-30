@@ -68,6 +68,7 @@ private lemma natural_induced {P Q : Presentation j} {f} (hf : P.Induced Q f) {b
   rw [e] at lhs
   exact lhs.unique (hc.comp (o.map H))
 
+omit [H.PP] [K.PP] in
 private lemma over_eq_of_id {P Q : Presentation j} {b c} (e : P.obj = Q.obj)
     (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
     (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c)
