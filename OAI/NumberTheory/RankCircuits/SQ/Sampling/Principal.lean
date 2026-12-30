@@ -34,24 +34,6 @@ private theorem nildepth {A : Type*} [CommRing A]
 
 variable {A : Type*} [CommRing A]
 
-/-- Starting with representatives modulo `r`, add `k` colors to cover all classes
-modulo `r ^ (2 ^ k)`. Each new color doubles the exponent. -/
-private theorem double_precision (r : A) (d : List A)
-    (digit : ∀ x, ∃ y ∈ bits 1 d, r ∣ x - y) (k : ℕ) :
-    ∃ l : List A, l.length = d.length + k ∧ ∀ x, ∃ y ∈ bits 1 l, r ^ (2 ^ k) ∣ x - y := by
-  induction k with
-  | zero => exact ⟨d, rfl, by simpa using digit⟩
-  | succ k ih =>
-    obtain ⟨l, len, cover⟩ := ih
-    let a := r ^ (2 ^ k)
-    refine ⟨a :: l, by simp [len, Nat.add_assoc], fun x => ?_⟩
-    -- Write x - y = a * t and t - z = a * s. Then x - (y + a * z) = a² * s.
-    obtain ⟨y, hy, t, ht⟩ := cover x
-    obtain ⟨z, hz, s, hs⟩ := cover t
-    rw [bits, pow_succ, pow_mul, pow_two]
-    refine ⟨y + a * z, ⟨y, hy, z, hz, rfl⟩, s, ?_⟩
-    linear_combination ht + a * hs
-
 open Submodule.IsPrincipal in
 theorem principal_full
     [Finite A] [IsPrincipalIdealRing A] (k : ℕ) (bound : Nat.card A ≤ 2 ^ (2 ^ k))
@@ -59,15 +41,19 @@ theorem principal_full
   let N := nilradical A
   let r := generator N
   obtain ⟨d, len, cover⟩ := residue_cover A k bound
-  have digit (x : A) : ∃ y ∈ bits 1 d, r ∣ x - y := by
+  -- Subtract a residue representative and divide the difference by r.
+  have digit (x : A) : ∃ t, x - r * t ∈ bits 1 d := by
     obtain ⟨y, hy, eq⟩ := cover (Ideal.Quotient.mk N x)
-    exact ⟨y, hy, (mem_iff_generator_dvd N).mp (Ideal.Quotient.eq.mp eq.symm)⟩
-  -- After k doublings the modulus is zero, so the representatives are exact.
-  obtain ⟨l, length, approx⟩ := double_precision r d digit k
+    obtain ⟨t, ht⟩ := (mem_iff_generator_dvd N).mp (Ideal.Quotient.eq.mp eq.symm)
+    exact ⟨t, by rwa [← ht, sub_sub_cancel]⟩
+  choose q hq using digit
+  obtain ⟨l, length, expand⟩ := digit_expansion k r d
   refine ⟨l, by omega, fun x => ?_⟩
-  obtain ⟨y, hy, h⟩ := approx x
-  rw [nildepth r (generator_mem N) _ bound, zero_dvd_iff, sub_eq_zero] at h
-  exact h.symm ▸ hy
+  -- Nilpotence kills the remaining term after 2 ^ k digits.
+  have digits (i : ℕ) : q^[i] x - r * q^[i + 1] x ∈ bits 1 d := by
+    rw [Function.iterate_succ_apply']
+    exact hq _
+  simpa [nildepth r (generator_mem N) _ bound] using expand (fun i => q^[i] x) digits
 
 private theorem to_units [Finite A] (two : IsUnit (2 : A)) (l : List A)
     : ∃ d : List Aˣ, d.length = 2 * l.length ∧ bits 1 l ⊆ bits 1 (d.map Units.val) := by
