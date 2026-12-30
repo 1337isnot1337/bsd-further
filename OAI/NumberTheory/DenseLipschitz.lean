@@ -43,7 +43,7 @@ public theorem denseLipschitzDist {ι X Y : Type*}
     {j : ι → X} (hj : DenseRange j) (f : ι → Y) (K : NNReal)
     (h : ∀ a b, dist (f a) (f b) ≤ K * dist (j a) (j b)) :
     ∃! g : C(X, Y), LipschitzWith K g ∧ ∀ a, g (j a) = f a := by
-  letI := PseudoMetricSpace.induced j inferInstance
+  let _ := PseudoMetricSpace.induced j inferInstance
   have lip : LipschitzWith K f := LipschitzWith.of_dist_le_mul h
   exact denseLipschitz hj f K lip
 
