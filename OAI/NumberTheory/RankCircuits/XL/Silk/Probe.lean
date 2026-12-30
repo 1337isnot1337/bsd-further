@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import Mathlib.Data.Nat.Order.Lemmas
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Cuts
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
 
@@ -80,25 +79,29 @@ lemma isolated_clear (h : Noeth R R) (hz : z ∈ K) (hv : v ∈ V) (big : 1 < v 
   obtain ⟨d, ⟨hd, sub⟩, max⟩ := h.vmax c.box (c.ultra _ hv) (c.le_disk hv)
     (show s.Nonempty from ⟨b, bs⟩) (fun _ g => g.1)
   refine ⟨d, hd, sub, (c.bound hv hd).eq_or_lt.resolve_right fun lt => ?_⟩
-  -- If v d < 1, the step that clears the pole gives a better denominator.
-  have clears : ∃ k : ℕ, v (z * d ^ k) ≤ 1 := by
-    obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (show 0 < (v z)⁻¹ by cash only [big]) lt
-    exact ⟨k, by cash only [big, hk]⟩
-  obtain ⟨k, before, after⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
-    (p := fun k : ℕ => v (z * d ^ k) ≤ 1) (by simpa using big) clears
-  have pole := lt_of_not_ge before
-  rw [pow_succ, ← mul_assoc] at after
-  have better : z * d ^ k * d ∈ s := by
-    refine ⟨restore _ (by silk [c.le, c.safe]) ?_ after, ?_⟩
-    · rw [mul_assoc, ← pow_succ, mul_comm]
-      exact c.poles_mul_subset (c.box.pow_mem hd _)
-    · rw [mul_assoc]
-      rintro u ⟨hu, high⟩
-      refine ⟨hu, lt_of_not_ge fun low => ?_⟩
-      have bound : u (d * x) ≤ 1 := le_of_not_gt fun g => (sub ⟨hu, g⟩).2.not_ge low
-      cash only [high, low, bound, c.bound hu (c.box.pow_mem hd k)]
   have pd : 0 < v d := by xtrop +cash only [max b bs, nb]
-  cash only [max _ better, pole, pd]
+  -- The pole persists under multiplication by d. Otherwise the product
+  -- that clears it would itself be a denominator of larger value.
+  have persists (k : ℕ) : 1 < v (d ^ k * z) := by
+    induction k with
+    | zero => simpa using big
+    | succ k ih =>
+      by_contra! small
+      have power := c.box.pow_mem hd (k + 1)
+      have integral := restore _ (c.safe.box.mul_mem (c.le power) hz)
+        (c.poles_mul_subset power) small
+      have better : d ^ (k + 1) * z ∈ s := by
+        refine ⟨integral, ?_⟩
+        rw [pow_succ, mul_right_comm (d ^ k) d z, mul_assoc]
+        rintro u ⟨hu, high⟩
+        by_cases pole : 1 < u (d ^ k * z)
+        · exact c.poles_mul_subset (c.box.pow_mem hd k) ⟨hu, pole⟩
+        exact sub ⟨hu, by cash only [high, pole]⟩
+      have bound := max _ better
+      rw [pow_succ, mul_right_comm] at bound
+      cash only [bound, ih, pd]
+  obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (show 0 < (v z)⁻¹ by cash only [big]) lt
+  cash only [persists k, hk]
 
 /-- Maximize cuts where an element has value 1, caring only about a
 specified subset. Use noetherianity of the ring. -/
@@ -125,15 +128,6 @@ private lemma takes (hv : v ∈ V)
   have e : v (x+y) = v x := by cash only [w]
   rwa [map_mul,map_pow,e, ← map_pow, ← map_mul]
 
-private lemma add_integral (hf : f ∈ K) (hx : x ∈ K) (hy : y ∈ K)
-    (a : f * x ^ n ∈ R) (b : f * y ^ n ∈ R) : f * (x + y) ^ n ∈ R := by
-  refine c.mem.mpr ⟨by silk [c.safe], fun v hv => ?_⟩
-  have : Mist.Ultra v := ⟨c.ultra _ hv⟩
-  by_cases h : v (x + y) ≤ v x
-  · cash only [pow_le_pow_left₀ (v.nonneg _) h n, c.bound hv a]
-  have w : v (x + y) ≤ v y := by cash only [h]
-  cash only [pow_le_pow_left₀ (v.nonneg _) w n, c.bound hv b]
-
 /-- Uncovered zeros of f carry no poles singly supported there. -/
 lemma sweep (h : Noeth R R) (hn : 0 < n)
     (r : CutRoot V K n f) (hf : f ∈ R) :
@@ -155,25 +149,29 @@ lemma sweep (h : Noeth R R) (hn : 0 < n)
   have ux : v (f * x ^ n) = 1 := by
     have e : v x = v b := by cash only [vd]
     rwa [map_mul,map_pow,e, ← map_pow, ← map_mul]
-  have power (u : AbsoluteValue F ℝ) (b : u x ≤ 1) : u (x ^ n) ≤ 1 := by
-    rw [map_pow]
-    exact pow_le_one₀ (u.nonneg _) b
-  have xj : f * x ^ n ∈ R := by
-    refine restore _ (by silk only [c.safe, r.mem, xk]) ?_ ux.le
-    rintro u ⟨hu,l⟩
-    refine s ⟨hu, lt_of_not_ge fun b => ?_⟩
-    cash only [l,c.bound hu hf,power u b]
-  have gain u (hu : u ∈ U) (prev : u (f * y ^ n) = 1) :
-      u (f * (y+x) ^ n) = 1 := by
-    have b : u x ≤ 1 := le_of_not_gt fun l =>
-      (miss u (sub (s ⟨hu.1,l⟩))).2.ne prev
-    exact c.takes hu.1 prev (by cash only [hu.2,power u b])
-  obtain ⟨hvf,lt⟩ := miss v (sub ⟨hv,big⟩)
-  have sum : y + x ∈ J := ⟨add_mem yk xk, c.add_integral r.mem yk xk hy xj⟩
-  refine lt.ne (max ⟨y + x, sum⟩ gain v ⟨hv, hvf⟩ ?_)
-  change v (f * (y+x) ^ n) = 1
-  rw [add_comm]
-  exact c.takes hv ux lt
+  obtain ⟨hvf, lt⟩ := miss v (sub ⟨hv, big⟩)
+  have new_unit : v (f * (y + x) ^ n) = 1 := by
+    rw [add_comm]
+    exact c.takes hv ux lt
+  -- Test the sum directly at v. Away from the poles of z, x is bounded
+  -- by one, so adding it cannot create a pole or increase an existing one.
+  have sum : y + x ∈ J := by
+    refine ⟨add_mem yk xk, restore _ (by silk only [c.safe, r.mem, yk, xk]) ?_ new_unit.le⟩
+    rintro u ⟨hu, high⟩
+    refine s ⟨hu, lt_of_not_ge fun low => ?_⟩
+    have : Mist.Ultra u := ⟨c.ultra _ hu⟩
+    by_cases eq : u (y + x) = u y
+    · rw [map_mul, map_pow, eq, ← map_pow, ← map_mul] at high
+      exact high.not_ge (c.bound hu hy)
+    have small : u (y + x) ≤ 1 := by cash only [eq, low]
+    have power : u (y + x) ^ n ≤ 1 := pow_le_one₀ (u.nonneg _) small
+    cash only [high, c.bound hu hf, power]
+  refine lt.ne (max ⟨y + x, sum⟩ ?_ v ⟨hv, hvf⟩ new_unit)
+  intro u hu prev
+  have low : u x ≤ 1 := le_of_not_gt fun l =>
+    (miss u (sub (s ⟨hu.1, l⟩))).2.ne prev
+  have power : u x ^ n ≤ 1 := pow_le_one₀ (u.nonneg _) low
+  exact c.takes hu.1 prev (by cash only [hu.2, power])
 
 end Cuts
 
