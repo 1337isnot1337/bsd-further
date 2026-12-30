@@ -15,11 +15,8 @@ local notation "M" => Matrix I I K
 def rate (I : Type) (k : Kit K) (r : ℕ) :=
   log (Nat.card I) + (log (finrank ℚ K) + k.cost + log r) + 2
 
-/--
-Short representative: near the infimum of height on the congruence
-class, can't save much by reducing modulo the radix then applying S instead
-of radix.
--/
+/-- Reduce modulo the radix and replace the radix by `S` on the quotient.
+Each step lowers the allowed excess over `rate` by one. -/
 theorem digest_for
     [Nonempty I]
     (k : Kit K)
@@ -27,20 +24,28 @@ theorem digest_for
     {S : M} (s : Integral S) (f : rowHt S ≤ 0)
     {A : M} (a : Integral A)
     : ∃ T : M, Carries (spring r S) A T ∧ Integral T ∧ rowHt T ≤ rate I k r := by
-  let H := { h | ∃ T : M, Carries (spring r S) A T ∧ Integral T ∧ rowHt T = h }
-  have ne : H.Nonempty := ⟨_, A, by rfl, a, rfl⟩
-  have bb : BddBelow H := ⟨0, fun _ ⟨T, _, _, e⟩ => (rowHt_nonneg T).trans e.le⟩
-  obtain ⟨_, ⟨T, d, t, rfl⟩, b⟩ := exists_lt_of_csInf_lt ne (show sInf H < sInf H + 1 by simp)
-  refine ⟨T, d, t, ?_⟩
-  obtain ⟨U, V, e, u, v, x, y⟩ := Lump.lump k r p T t
-  have e' : T - (U + S * V) = spring r S * V := by
-    rw [spring, e, sub_mul, smul_mul_assoc, one_mul]; abel
-  have m : sInf H ≤ rowHt (U + S * V) := csInf_le bb ⟨_, d.trans ⟨_, v, e'⟩, u.add (s.mul v), rfl⟩
-  have m₁ := rowHt_add U (S * V)
-  have m₂ := rowHt_mul S V
-  have m₃ := rowHt_nonneg U
-  unfold rate
-  grind
+  obtain ⟨n, bound⟩ := exists_nat_ge (rowHt A - rate I k r)
+  induction n generalizing A with
+  | zero =>
+    refine ⟨A, Carries.refl _ _, a, ?_⟩
+    rw [Nat.cast_zero] at bound
+    exact sub_nonpos.mp bound
+  | succ n ih =>
+    obtain ⟨U, V, e, u, v, x, y⟩ := Lump.lump k r p A a
+    have step : Carries (spring r S) A (U + S * V) := by
+      refine ⟨V, v, ?_⟩
+      rw [spring, e, sub_mul, smul_mul_assoc, one_mul]
+      abel
+    have smaller : rowHt (U + S * V) - rate I k r ≤ n := by
+      have add := rowHt_add U (S * V)
+      have mul := rowHt_mul S V
+      have pos := rowHt_nonneg U
+      have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+      unfold rate at bound ⊢
+      rw [Nat.cast_succ] at bound
+      grind
+    obtain ⟨T, c, t, h⟩ := ih (A := U + S * V) (u.add (s.mul v)) smaller
+    exact ⟨T, step.trans c, t, h⟩
 
 def digest (k : Kit K) (r : ℕ) (S A : M) : M :=
   Classical.epsilon fun T => Carries (spring r S) A T ∧ Integral T ∧ rowHt T ≤ rate I k r
@@ -76,22 +81,20 @@ theorem digest_along
     · exact x i j
     · exact isIntegral_zero
   refine ⟨crop T, ⟨crop C, ok c, ?_⟩, ok t, le_trans ?_ u, fun i j h => by simp [crop, h]⟩
-  · ext i j
-    calc
-      _ = crop (A - T) i j := by
-        by_cases g : e i j
-        · simp [crop, g]
-        · simp [crop, g, support i j g]
-      _ = _ := by
-        rw [h]
-        simp only [Matrix.mul_apply, crop, Matrix.of_apply, Finset.ite_sum_zero]
-        refine Finset.sum_congr rfl fun t _ => ?_
-        rcases eq_or_ne i t with rfl | ne
-        · split <;> simp
-        rcases eq_or_ne (S i t) 0 with h | h
-        · simp [spring, h, ne]
-        rw [stable _ _ _ h]
-        split <;> simp
+  · -- Only the shift can mix rows. Stability lets us crop before or after it.
+    have commute : S * crop C = crop (S * C) := by
+      ext i j
+      simp only [crop, Matrix.of_apply, Matrix.mul_apply, Finset.ite_sum_zero, mul_ite_zero]
+      refine Finset.sum_congr rfl fun t _ => ?_
+      by_cases zero : S i t = 0
+      · simp [zero]
+      · rw [stable i t j zero]
+    rw [spring, sub_mul, smul_mul_assoc, one_mul] at h ⊢
+    rw [commute]
+    ext i j
+    by_cases g : e i j
+    · simpa [crop, g] using congrArg (fun X : M => X i j) h
+    · simp [crop, g, support i j g]
   · refine rowHt_le.mpr
       ⟨rowHt_nonneg _, fun i j => le_trans (Finset.sum_le_sum ?_) (le_rowHt T i j)⟩
     intro t _
