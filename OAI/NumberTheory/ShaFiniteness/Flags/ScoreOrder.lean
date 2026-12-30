@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.ShaFiniteness.Flags.CutAdd
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 
 /-!
@@ -25,10 +24,14 @@ lemma ae_le (hx : x ∈ S) (hy : y ∈ S) (h : x ≤ y) : ∀ᵐ ω ∂μ, ω x 
 
 lemma le_of_ae (hs : MaxFlat S) (hx : x ∈ S) (hy : y ∈ S)
     (h : ∀ᵐ ω ∂μ, ω x ≤ ω y) (hc : c ≠ 0 := by exact one_ne_zero) : x ≤ y := by
-  refine le_iff_cut.mpr (fun t =>
-    (m.seen_le_iff hs (hs.cut_mem hx t) (hs.cut_mem hy t) hc).mp ?_)
-  refine (m.seen_cut hx t).le.trans (EventuallyLE.trans ?_ (m.seen_cut hy t).ge)
-  exact h.mono (fun _ hxy ht => le_trans ht hxy)
+  -- The meet has the same score as x almost everywhere, hence the same length.
+  apply inf_eq_left.mp
+  apply eq_of_len_eq inf_le_left
+  apply mul_left_cancel₀ hc
+  rw [← m.integral (hs.inf_mem hx hy), ← m.integral hx]
+  apply integral_congr_ae
+  filter_upwards [m.ae_inf hx hy, h] with ω he hle
+  exact he.trans (min_eq_left hle)
 
 lemma eq_of_ae (hs : MaxFlat S) (hx : x ∈ S) (hy : y ∈ S)
     (h : ∀ᵐ ω ∂μ, ω x = ω y) (hc : c ≠ 0 := by exact one_ne_zero) : x = y :=

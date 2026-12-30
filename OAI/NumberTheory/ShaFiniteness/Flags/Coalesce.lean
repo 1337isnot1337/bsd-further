@@ -33,57 +33,64 @@ theorem Simple.finite_score
 namespace Coalesce
 open Fold
 
+/-- The signed score difference after the folds, with the last fold first. -/
+private def foldGap : List ℝ → ℝ → ℝ
+  | [], d => d
+  | r :: l, d => |foldGap l d - 2 * r|
+
+private lemma zero_gaps {S : Set ℝ} (hS : S.Finite) :
+    ∃ l, ∀ d ∈ S, foldGap l d = 0 := by
+  induction S, hS using Set.Finite.induction_on with
+  | empty => exact ⟨[], fun _ h => False.elim h⟩
+  | @insert d S _ _ ih =>
+    obtain ⟨l, hl⟩ := ih
+    -- Fold halfway between zero and the remaining difference for d.
+    -- Both land at |2 * r|, which the next fold sends to zero.
+    let r := foldGap l d / 4
+    refine ⟨|2 * r| / 2 :: r :: l, fun u hu => ?_⟩
+    have merged : foldGap (r :: l) u = |2 * r| := by
+      rw [foldGap]
+      rcases hu with rfl | hu
+      · unfold r
+        congr 1
+        ring
+      · rw [hl u hu, zero_sub, abs_neg]
+    rw [foldGap, merged, mul_div_cancel₀ _ two_ne_zero, sub_self, abs_zero]
+
+private lemma run_gap {D : Set X} {μ : Measure (X → ℝ)} (m : ScoreLaw D μ)
+    (hx : x ∈ D) (hy : y ∈ D) (l : List ℝ) :
+    let p := run l (x, y)
+    p.1 ∈ D ∧ p.2 ∈ D ∧ ∀ᵐ ω ∂μ, ω p.2 - ω p.1 = foldGap l (ω y - ω x) := by
+  induction l with
+  | nil => exact ⟨hx, hy, Eventually.of_forall fun _ => rfl⟩
+  | cons r l ih =>
+    obtain ⟨ha, hb, e⟩ := ih
+    have u := m.maximal.shift_mem ha r
+    have v := m.maximal.shift_mem hb (-r)
+    refine ⟨m.maximal.inf_mem u v, m.maximal.sup_mem u v, ?_⟩
+    dsimp only [run, step]
+    filter_upwards [m.ae_sup u v, m.ae_inf u v, m.ae_shift ha r, m.ae_shift hb (-r), e]
+      with ω hsup hinf hua hvb he
+    rw [hsup, hinf, hua, hvb, max_sub_min_eq_abs, foldGap, ← he]
+    congr 1
+    ring
+
 /-- One list of folds carries each of finitely many pairs exactly to its midpoint. -/
 theorem exists_run
     {ι : Type*} [Finite ι]
     {a b : ι → X} (ha : ∀ i, Simple (a i)) (hb : ∀ i, Simple (b i))
     : ∃ l, ∀ i, run l (a i, b i) = (halfChord (a i) (b i), halfChord (a i) (b i)) := by
-  classical
-  let := Fintype.ofFinite ι
-  choose D hD hx hy using fun i => exists_maxFlat_pair (a i) (b i)
-  choose μ law using fun i => (hD i).scores
-  let p (l : List ℝ) (i : ι) := run l (a i, b i)
-  let covers (l : List ℝ) (S : Finset ℝ) := ∀ i,
-    (p l i).1 ∈ D i ∧ (p l i).2 ∈ D i ∧
-      ∀ᵐ ω ∂μ i, ω (p l i).2 - ω (p l i).1 ∈ S
-  have init : ∃ S, ∃ l, covers l S := by
-    choose A hA using fun i => (ha i).finite_score (law i) (hx i)
-    choose B hB using fun i => (hb i).finite_score (law i) (hy i)
-    refine ⟨Finset.univ.biUnion fun i => Finset.image₂ (· - ·) (B i) (A i),
-      [], fun i => ⟨hx i, hy i, ?_⟩⟩
-    filter_upwards [hA i, hB i] with ω u v
-    exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, Finset.mem_image₂_of_mem v u⟩
-  obtain ⟨S, ⟨l, hl⟩, hmin⟩ :=
-    exists_minimalFor_of_wellFoundedLT (fun S => ∃ l, covers l S) Finset.card init
-  let f (r d : ℝ) := |d - 2 * r|
-  have fold (r : ℝ) : covers (r :: l) (S.image (f r)) := by
-    intro i
-    obtain ⟨a', b', e⟩ := hl i
-    have u := (hD i).shift_mem a' r
-    have v := (hD i).shift_mem b' (-r)
-    refine ⟨(hD i).inf_mem u v, (hD i).sup_mem u v, ?_⟩
-    dsimp only [p, run, step] at a' b' u v ⊢
-    filter_upwards [(law i).ae_sup u v, (law i).ae_inf u v,
-      (law i).ae_shift a' r, (law i).ae_shift b' (-r), e] with ω h₁ h₂ h₃ h₄ hω
-    rw [h₁, h₂, h₃, h₄, max_sub_min_eq_abs]
-    exact Finset.mem_image.mpr ⟨_, hω, by unfold f; congr 1; ring⟩
-  -- Each fold is injective on a smallest spectrum, but any two values can be merged.
-  have small : S.card ≤ 1 := by
-    refine Finset.card_le_one_iff.mpr fun {u v} hu hv => ?_
-    let r := (u + v) / 4
-    have eq := Finset.card_image_le.antisymm (hmin ⟨_, fold r⟩ Finset.card_image_le)
-    apply Finset.card_image_iff.mp eq hu hv
-    exact abs_eq_abs.mpr (.inr (by unfold r; ring))
-  obtain ⟨d, hd⟩ := Finset.card_le_one_iff_subset_singleton.mp small
-  refine ⟨d / 2 :: l, fun i => ?_⟩
-  obtain ⟨a', b', e⟩ := fold (d / 2) i
-  have same := (law i).eq_of_ae (hD i) b' a' (by
-    filter_upwards [e] with ω he
-    obtain ⟨z, hz, hz'⟩ := Finset.mem_image.mp he
-    rw [← sub_eq_zero, ← hz', Finset.mem_singleton.mp (hd hz)]
-    simp [f, two_mul])
-  have mid := Fold.mid (d / 2 :: l) (a i, b i)
-  unfold p at same
+  obtain ⟨g, hg⟩ := exists_common_levels ha
+  obtain ⟨k, hk⟩ := exists_common_levels hb
+  obtain ⟨l, hl⟩ := zero_gaps ((finite_range k.val).image2 (· - ·) (finite_range g.val))
+  refine ⟨l, fun i => ?_⟩
+  obtain ⟨D, hD, hx, hy⟩ := exists_maxFlat_pair (a i) (b i)
+  obtain ⟨μ, m⟩ := hD.scores
+  obtain ⟨hu, hv, e⟩ := run_gap m hx hy l
+  have same := m.eq_of_ae hD hv hu (by
+    filter_upwards [e, (hg i).score_mem m hx, (hk i).score_mem m hy] with ω he ha hb
+    exact sub_eq_zero.mp (he.trans (hl _ (mem_image2_of_mem hb ha))))
+  have mid := Fold.mid l (a i, b i)
   rw [same, halfChord_self] at mid
   exact Prod.ext mid (same.trans mid)
 
