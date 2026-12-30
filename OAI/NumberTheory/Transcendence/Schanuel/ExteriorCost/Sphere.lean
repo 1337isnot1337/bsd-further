@@ -47,12 +47,17 @@ private theorem integrable_sphere
     : Integrable f ρ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
+private def triangleIntegral (ρ : Measure Sph) (v w : E) : ℝ :=
+  ∫ x : Sph, max (max 0 ⟪(x : E), v⟫) ⟪(x : E), w⟫ ∂ρ
+
+-- Subtract the support of the segment from 0 to a • v (the triangle with w = 0).
+-- As a increases, the difference eventually vanishes wherever ⟪x, v⟫ > 0.
 private theorem hemisphere_hinge_limit (ρ : Measure Sph) [IsFiniteMeasure ρ] (v w : E)
-    : Tendsto
-      (fun a : ℝ =>
-        ∫ x : Sph, max (max 0 (a * ⟪(x:E), v⟫)) ⟪(x:E), w⟫ -
-          max 0 (a * ⟪(x:E), v⟫) ∂ρ)
+    : Tendsto (fun a : ℝ => triangleIntegral ρ (a • v) w - triangleIntegral ρ (a • v) 0)
       atTop (𝓝 (∫ x in {x : Sph | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂ρ)) := by
+  simp only [triangleIntegral, real_inner_smul_right, inner_zero_right,
+    max_eq_left (le_max_left _ _)]
+  simp (disch := exact integrable_sphere (by fun_prop)) only [← integral_sub]
   let H := {x : Sph | ⟪(x:E), v⟫ ≤ 0}
   have hH : MeasurableSet H := measurableSet_le (by fun_prop) measurable_const
   rw [← integral_indicator hH]
@@ -72,24 +77,6 @@ private theorem hemisphere_hinge_limit (ρ : Measure Sph) [IsFiniteMeasure ρ] (
       have hle := (div_le_iff₀ (lt_of_not_ge hx)).mp ha
       simp [indicator_of_notMem (show x ∉ H from hx), max_eq_left (hle.trans (le_max_right 0 _))]
 
-private theorem hinge_eq
-    {μ ν : Measure Sph} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (h : ∀ v w : E,
-      (∫ x : Sph, max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ)
-        = ∫ x : Sph, max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂ν)
-    (v w : E)
-    : (∫ x in {x : Sph | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂μ)
-      = ∫ x in {x : Sph | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂ν := by
-  refine tendsto_nhds_unique (hemisphere_hinge_limit μ v w)
-    ((hemisphere_hinge_limit ν v w).congr fun a => ?_)
-  rw [integral_sub (integrable_sphere (by fun_prop)) (integrable_sphere (by fun_prop)),
-    integral_sub (integrable_sphere (by fun_prop)) (integrable_sphere (by fun_prop))]
-  -- The subtracted term is the same triangle support with w = 0.
-  have hw := h (a • v) w
-  have h0 := h (a • v) 0
-  simp only [real_inner_smul_right, inner_zero_right, max_eq_left (le_max_left _ _)] at hw h0
-  rw [hw, h0]
-
 /--
 Weight by the positive part of the projection onto w. On its open hemisphere
 the chart x ↦ x / ⟪x,w⟫ turns affine half-spaces into hemispheres. Their weighted
@@ -102,11 +89,19 @@ private theorem hemisphere_eq
       (∫ x in {x : Sph | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂μ)
         = ∫ x in {x : Sph | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂ν)
     : μ.restrict {x : Sph | 0 < ⟪(x:E), w⟫} = ν.restrict {x : Sph | 0 < ⟪(x:E), w⟫} := by
-  let d (x : Sph) := ENNReal.ofReal (max 0 ⟪(x:E), w⟫)
+  let weight (x : Sph) := max 0 ⟪(x : E), w⟫
+  let d (x : Sph) := ENNReal.ofReal (weight x)
+  have hw : Continuous weight := by
+    unfold weight
+    fun_prop
+  have hd : Measurable d := hw.measurable.ennreal_ofReal
+  have pos (x : Sph) : d x ≠ 0 ↔ 0 < ⟪(x : E), w⟫ := by
+    simp [d, weight, ENNReal.ofReal_eq_zero]
+  have fin (ρ : Measure Sph) [IsFiniteMeasure ρ] : IsFiniteMeasure (ρ.withDensity d) :=
+    isFiniteMeasure_withDensity_ofReal (integrable_sphere (ρ := ρ) hw).hasFiniteIntegral
   -- Outside the hemisphere the weight vanishes, so extend the chart by the identity.
   -- The radial factor is now positive everywhere and the chart is injective.
   let chart (x : Sph) := (if 0 < ⟪(x:E), w⟫ then ⟪(x:E), w⟫⁻¹ else 1) • (x : E)
-  have hd : Measurable d := by unfold d; fun_prop
   have hc : Measurable chart :=
     (Measurable.ite (measurableSet_lt measurable_const (by fun_prop))
       (by fun_prop) measurable_const).smul measurable_subtype_coe
@@ -115,29 +110,25 @@ private theorem hemisphere_eq
     rw [NormedSpace.normalize_smul_of_pos (by split <;> positivity)]
     exact NormedSpace.normalize_eq_self_of_norm_eq_one (by simp)
   have emb := hc.measurableEmbedding fun x y e => Subtype.ext (by rw [← recover x, e, recover])
-  have pos (x : Sph) : d x ≠ 0 ↔ 0 < ⟪(x:E), w⟫ := by simp [d, ENNReal.ofReal_eq_zero]
-  have fin (ρ : Measure Sph) [IsFiniteMeasure ρ] : IsFiniteMeasure (ρ.withDensity d) := by
-    have : IsLocallyFiniteMeasure (ρ.withDensity d) :=
-      IsLocallyFiniteMeasure.withDensity_ofReal (f := fun x : Sph => max 0 ⟪(x:E), w⟫) (by fun_prop)
-    infer_instance
+  -- On the open hemisphere, ⟪chart x, z⟫ ≤ a exactly when ⟪x, z - a • w⟫ ≤ 0.
   have law (ρ : Measure Sph) [IsFiniteMeasure ρ] (z : E) (a : ℝ)
       : ((ρ.withDensity d).map fun x => ⟪chart x, z⟫) (Iic a)
-        = ENNReal.ofReal (∫ x in {x : Sph | ⟪(x:E), z - a • w⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂ρ) := by
+        = ENNReal.ofReal (∫ x in {x : Sph | ⟪(x : E), z - a • w⟫ ≤ 0}, weight x ∂ρ) := by
     have hs
         : {x | ⟪chart x, z⟫ ≤ a} =ᵐ[ρ.withDensity d]
           {x : Sph | ⟪(x:E), z - a • w⟫ ≤ 0} := by
       apply (ae_withDensity_iff hd).2
       refine ae_of_all _ fun x hx => propext ?_
       change ⟪chart x, z⟫ ≤ a ↔ ⟪(x:E), z - a • w⟫ ≤ 0
+      have hxw := (pos x).mp hx
       unfold chart
-      rw [ite_eq_left ((pos x).mp hx), real_inner_smul_left, inner_sub_right,
-        real_inner_smul_right, sub_nonpos, inv_mul_le_iff₀' ((pos x).mp hx)]
+      rw [ite_eq_left hxw, real_inner_smul_left, inner_sub_right,
+        real_inner_smul_right, sub_nonpos, inv_mul_le_iff₀' hxw]
     rw [Measure.map_apply (hc.inner_const (𝕜 := ℝ) (c := z)) measurableSet_Iic]
     change ρ.withDensity d {x | ⟪chart x, z⟫ ≤ a} = _
-    rw [measure_congr hs, withDensity_apply _ (measurableSet_le (by fun_prop) measurable_const)]
-    exact (ofReal_integral_eq_lintegral_ofReal
-      (f := fun x : Sph => max 0 ⟪(x:E), w⟫)
-      (integrable_sphere (by fun_prop)) (ae_of_all _ fun _ => le_max_left _ _)).symm
+    rw [measure_congr hs, withDensity_apply' d]
+    exact (ofReal_integral_eq_lintegral_ofReal (integrable_sphere hw)
+      (ae_of_all _ fun _ => le_max_left _ _)).symm
   let := fin μ
   let := fin ν
   have eq : μ.withDensity d = ν.withDensity d := by
@@ -149,7 +140,8 @@ private theorem hemisphere_eq
     apply congrArg (fun ρ : Measure ℝ => charFun ρ (1 : ℝ))
     apply Measure.ext_of_Iic
     intro a
-    rw [law, law, h]
+    rw [law, law]
+    exact congrArg ENNReal.ofReal (h (z - a • w))
   have undo (ρ : Measure Sph)
       : ((ρ.withDensity d).restrict {x : Sph | 0 < ⟪(x:E), w⟫}).withDensity (fun x => (d x)⁻¹)
         = ρ.restrict {x : Sph | 0 < ⟪(x:E), w⟫} := by
@@ -173,8 +165,13 @@ public theorem eq_of_triangle_integrals
     (isOpen_lt continuous_const (continuous_subtype_val.inner continuous_const)).mem_nhds
       (by simp)
   obtain ⟨centers, cover⟩ := CompactSpace.elim_nhds_subcover H hH
-  exact Measure.ext_of_biUnion_eq_univ centers.countable_toSet cover fun w _ =>
-    hemisphere_eq (w : E) (fun v => hinge_eq h v w)
+  refine Measure.ext_of_biUnion_eq_univ centers.countable_toSet cover fun w _ => ?_
+  apply hemisphere_eq (w : E)
+  intro v
+  have hT : triangleIntegral μ = triangleIntegral ν := funext fun u => funext (h u)
+  have hlim := hemisphere_hinge_limit μ v w
+  rw [hT] at hlim
+  exact tendsto_nhds_unique hlim (hemisphere_hinge_limit ν v w)
 
 end
 
