@@ -130,7 +130,7 @@ the range of its scalar projections. -/
 private theorem twice_width_eq [MeasurableSpace E] [BorelSpace E] {S : Finset E} (hS : S.Nonempty)
     : 2 * width S = Real.sqrt (2 * Real.pi) *
         ∫ u, support S hS u + support S hS (-u) ∂stdGaussian E := by
-  haveI : Measure.IsNegInvariant (stdGaussian E) :=
+  have : Measure.IsNegInvariant (stdGaussian E) :=
     ⟨stdGaussian_map (LinearIsometryEquiv.neg ℝ)⟩
   have hs := integrable_support S hS
   rw [width_eq hS, integral_add hs hs.comp_neg, integral_neg_eq_self, mul_add, two_mul]
