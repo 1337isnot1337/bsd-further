@@ -105,7 +105,7 @@ private lemma fdet (s : v.F →+* v.F) (d : ℕ) (x : GL2 v.F) :
   (map_bfold ((Units.coeHom _).comp det)
     (σ := GL2.map s) (τ := s) (by simp) _ _).symm
 
-private lemma lower_stamp (s : v.F →+* v.F) (d m k : ℕ)
+lemma lower_stamp (s : v.F →+* v.F) (d m k : ℕ)
     {x : GL2 v.F} (xb : x.b = 0) :
     stamp s d (v.leadD m k * x) =
       v.brass (d*m) (d*k) (bfold s d x.a, bfold s d x.d) := by
@@ -122,6 +122,46 @@ lemma ratchet_id : v.Ratchet (RingHom.id v.F) 1 := ⟨one_pos,fun _ => rfl, fun 
 namespace Ratchet
 variable {v} {s : v.F →+* v.F} {d : ℕ} (h : v.Ratchet s d)
 include h
+
+/-- For a positive diagonal exponent, every twisted trace and determinant on
+the Iwahori double coset already occurs with a lower triangular right factor. -/
+lemma exists_lower_same_stamp (m k : ℕ) (hm : 0 < m)
+    {a b : GL2 v.F} (ha : a ∈ v.iw) (hb : b ∈ v.iw) :
+    ∃ x ∈ v.flap 0, stamp s d (a * v.leadD m k * b) = stamp s d (v.leadD m k * x) := by
+  let f (x : GL2 v.F) := stamp s d (v.leadD m k * x)
+  have rotate (y z) : stamp s d (y * v.leadD m k * z) = f (z * GL2.map s y) := by
+    unfold f stamp
+    rw [mul_assoc, bfold_traceDet_mul s h.per, mul_assoc]
+  rw [rotate]
+  have hi : GL2.map s a ∈ v.iw := by
+    rw [← v.flap_one, h.map_mem_flap, v.flap_one]
+    exact ha
+  let u := b * GL2.map s a
+  have cf : Continuous f := by
+    unfold f
+    exact (continuous_stamp s d h.cont).comp (continuous_const.mul continuous_id)
+  -- Minimize the norm of the upper-right entry in the compact fiber of f.
+  obtain ⟨x, ⟨hx, he⟩, hmin⟩ :=
+    (v.iw_compact.inter_right (isClosed_eq cf (continuous_const (y := f u)))).exists_isMinOn
+      ⟨u, v.iw.mul_mem hb hi, rfl⟩ continuous_b.norm.continuousOn
+  change f x = f u at he
+  refine ⟨x, v.flap_zero.mpr ⟨hx, ?_⟩, he.symm⟩
+  by_contra ne
+  let q := ‖(v.pi : v.F)‖ ^ m
+  have hq : q < 1 := pow_lt_one₀ (norm_nonneg _) (by simpa using v.norm_p_lt_one) hm.ne'
+  have pos := norm_pos_iff.mpr ne
+  have nonneg : 0 ≤ q * ‖x.b‖ := mul_nonneg (pow_nonneg (norm_nonneg _) _) pos.le
+  -- Moving the left factor to the right preserves f and contracts the entry.
+  obtain ⟨y, hy, z, hz, e⟩ := v.leadD_front (m := m) (k := k) pos.le
+    (mem_ballG.mp hx.1).2.1 (show x ∈ v.flap ‖x.b‖ from ⟨hx, le_max_left ..⟩)
+  have hsmall := (v.flap (q * ‖x.b‖)).mul_mem (v.flap_mono nonneg hz)
+    ((h.map_mem_flap _ _).mpr hy)
+  have eq : f (z * GL2.map s y) = f u := by
+    rw [← rotate, ← e]
+    exact he
+  have bound : ‖(z * GL2.map s y).b‖ ≤ q * ‖x.b‖ := by
+    simpa only [max_eq_left nonneg] using hsmall.2
+  exact (mul_lt_of_lt_one_left pos hq).not_ge ((hmin ⟨hsmall.1, eq⟩).trans bound)
 
 lemma sprint_stamp (m k : ℕ) (hm : 0 < m) :
     (v.sprint m k).push (stamp s d) =

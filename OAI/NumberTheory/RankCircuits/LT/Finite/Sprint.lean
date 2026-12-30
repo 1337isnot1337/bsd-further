@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Flap
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Sluice
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Stamp
-public import OAI.NumberTheory.RankCircuits.LT.Finite.Bright
 
 @[expose] public section
 noncomputable section
@@ -19,11 +18,6 @@ open GL2 Amp
 variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
 def sprint (m k : ℕ) : Amp (GL2 v.F) := Amp.sub v.iw * point (v.leadD m k) * Amp.sub v.iw
-
-lemma sprint_bright (m k : ℕ) : (v.sprint m k).Bright := by
-  have a : (Amp.sub v.iw).Bright :=
-    ⟨mass_sub_of_compact v.iw_compact, (sub_bound _).mono le_rfl (Set.subset_univ _)⟩
-  exact (a.mul (bright_point _)).mul a
 
 lemma sprint_mul (m k m' k' : ℕ) :
     v.sprint m k * v.sprint m' k' = v.sprint (m+m') (k+k') := by
@@ -87,21 +81,22 @@ include h
 
 lemma cont : Continuous s := (AddMonoidHomClass.isometry_of_norm _ h.norm).continuous
 
+lemma map_mem_flap (r) (x) : GL2.map s x ∈ v.flap r ↔ x ∈ v.flap r := by
+  simp [mem_flap, mem_iw, mem_ballG, h.norm]
+
 lemma flap_invariant (r) : (Amp.sub (v.flap r)).push (GL2.map s) = Amp.sub (v.flap r) := by
   rw [sub_push_map (v.flap_compact r) (GL2.continuous_map h.cont)]
   congr 1
-  have f (x) : GL2.map s x ∈ v.flap r ↔ x ∈ v.flap r := by
-    simp [mem_flap, mem_iw, mem_ballG, h.norm]
   ext x
   constructor
   · rintro ⟨y,hy,rfl⟩
-    exact (f _).mpr hy
+    exact (h.map_mem_flap r _).mpr hy
   · intro hx
     let y := (GL2.map s)^[d.pred] x
     have e : GL2.map s y = x := by
       rw [← Function.iterate_succ_apply' (GL2.map s) (d.pred) x,
           Nat.succ_pred_eq_of_pos h.pos, iterate_glmap_fixed s h.per]
-    exact ⟨y,(f y).mp (e.symm ▸ hx),e⟩
+    exact ⟨y,(h.map_mem_flap r y).mp (e.symm ▸ hx),e⟩
 
 private lemma flap_rotate (r) (A : Amp (GL2 v.F)) :
     (Amp.sub (v.flap r) * A).push (stamp s d) =

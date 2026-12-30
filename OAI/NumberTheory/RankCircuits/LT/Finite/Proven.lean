@@ -40,7 +40,7 @@ theorem finite_pair : t.FinitePair v w where
   eK := t.eK_inert good h hs
   CI := t.match_CI good h hs
   CS := t.match_CS good h hs
-  escapeUp := t.escape_up good h hs
+  escapeUp := t.escape_up h hs
   escapeDown := t.escape_down h hs
 
 end Flight
