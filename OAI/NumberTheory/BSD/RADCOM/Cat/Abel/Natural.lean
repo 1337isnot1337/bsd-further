@@ -68,44 +68,48 @@ private lemma natural_induced {P Q : Presentation j} {f} (hf : P.Induced Q f) {b
   rw [e] at lhs
   exact lhs.unique (hc.comp (o.map H))
 
-include on nat cuts
+omit [H.PP] [K.PP] in
+private lemma over_eq_of_id {P Q : Presentation j} {b c} (e : P.obj = Q.obj)
+    (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
+    (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c)
+    (eq : K.arr Q.obj.id ⊚ b = c ⊚ H.arr Q.obj.id) : b = c := by
+  have t : b.tgt = K.ob Q.obj := hb.obj.tgt.trans (congrArg K.ob e)
+  rw [K.arr_idT, H.arr_idT, id_comp t, comp_id (show c.src = H.ob Q.obj from hc.obj.src)] at eq
+  exact eq
 
-private lemma natural_local [D.Reg] {P Q : Presentation j} {f} (hf : f :ₒ P.obj ⟶ Q.obj)
-    {b c} (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
-    (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
-    K.arr f ⊚ b = c ⊚ H.arr f := by
-  obtain ⟨R,e,l,r⟩ := Presentation.fork hf
-  obtain ⟨g,hg⟩ := atPresentation on cuts R
-  have t : g.tgt = K.ob P.obj := hg.obj.tgt.trans (congrArg K.ob e)
-  have eq := natural_induced nat l hg hb
-  rw [H.arr_idT, K.arr_idT, id_comp t, comp_id (show b.src = H.ob P.obj from hb.obj.src)] at eq
-  exact eq ▸ natural_induced nat r hg hc
-
+include on nat cuts in
 lemma extend_of [D.Reg] [j.Spans] :
     ∃ η : H.Trans K, (∀ X, j.Dom X → η.app (j.ob X) = a X) ∧
       ∀ Y, ∃ P : Presentation j, P.obj = Y ∧
         Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) (η.app Y) := by
-  choose P ep using Presentation.exists_obj j
-  choose b hb using fun Y => atPresentation on cuts (P Y)
-  have on' (Y) : b Y :ₒ H.ob Y ⟶ K.ob Y := by
-    have e := (hb Y).obj
-    rw [H.obj_slice, K.obj_slice, ep] at e
-    exact e
+  obtain ⟨b, agree, natural, -⟩ := descendLift
+    (fun P : Presentation j => P.obj) Ob.id
+    (fun X Y f => f :ₒ X ⟶ Y) Presentation.Induced
+    (fun P g => Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) g)
+    (fun f g k => K.arr f ⊚ g = k ⊚ H.arr f)
+    (Presentation.exists_obj j) (fun X => on_self X.id)
+    (fun _ _ _ hf => Presentation.fork hf) (atPresentation on cuts)
+    (fun _ _ _ _ _ hf hb hc => natural_induced nat hf hb hc)
+    (fun _ _ _ _ => over_eq_of_id)
+  have atObject (Y : D.Ob) : ∃ P : Presentation j, P.obj = Y ∧
+      Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) (b Y) := by
+    obtain ⟨P, rfl⟩ := Presentation.exists_obj j Y
+    exact ⟨P, rfl, (agree P _).mpr rfl⟩
   let η : H.Trans K := {
     dom := fun _ => K.dom_all _
     app := b
-    on := on'
-    natural' := fun f _ _ =>
-      natural_local on nat cuts ⟨(ep _).symm,(ep _).symm⟩ (hb f.src) (hb f.tgt) }
-  refine ⟨η, fun X d => ?_, fun Y => ⟨P Y, ep Y, hb Y⟩⟩
+    on := by
+      intro Y
+      obtain ⟨P, rfl, hb⟩ := atObject Y
+      exact hb.obj
+    natural' := fun f _ _ => natural _ _ f f.on_self }
+  refine ⟨η, fun X d => ?_, atObject⟩
   have ax : Over (H.slice (Presentation.gen d).toSlice) (K.slice (Presentation.gen d).toSlice)
       (a (Presentation.gen d).X) (a X) := by
     change Over (H.slice (j.ob X).whole) (K.slice (j.ob X).whole) (a X) (a X)
     rw [H.slice_whole (H.dom_all _), K.slice_whole (K.dom_all _)]
     exact over_whole (on _ d)
-  have eq := natural_local on nat cuts (f := (j.ob X).id) ⟨(ep _).symm,rfl⟩ (hb (j.ob X)) ax
-  rw [K.arr_idT, H.arr_idT, id_comp (on' _).tgt, comp_id (on _ d).src] at eq
-  exact eq
+  exact ((agree (Presentation.gen d) _).mp ax).symm
 
 end
 
