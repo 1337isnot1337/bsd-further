@@ -8,13 +8,16 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-open Config Clock Filter
+open Clock Filter
+open Flow (Ports Test Read)
+
+section
+open Config
 open scoped Topology NumberField
 
+section
 variable {S : Scene} {K : Type} [Field K] [NumberField K]
 variable {Ω Ω' α β : Type}
-
-open Flow (Ports Test Read)
 variable {P : Ports} {v : Flavor K}
 
 structure Query (P : Ports) (α : Type) where
@@ -63,13 +66,9 @@ lemma Mix.pull {s} {w₁ w₂ w₃ : Tape P α} (h : Mix s w₁ w₂ w₃) (g : 
 
 end Tape
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open Config
-open Flow (Ports Test Read)
-
+section
 variable {P : Ports} {α β : Type}
 
 @[elab_as_elim] lemma test_cases (R : Test P α → Prop)
@@ -153,18 +152,17 @@ lemma tape_has (p : Ω → α) {d l f} (hf : Read.probe d l f ∈ t) :
 
 end Lab
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
+
+end
 
 /-! ## Source: RC DeskTheory.Lab -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+open XCfg
 
-open XCfg Clock Filter
-
+section
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
-
-open Flow (Ports Test Read)
 variable {P : Ports} {v : Flavor K}
 
 /-!
@@ -266,15 +264,11 @@ def simpleLabX (C : Costs S K) (v : Flavor K) : XLab C v plain where
   shallow _ _ _ _ _ _ _ := le_rfl
   diff _ _ _ _ _ _ _ := le_rfl
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Decode -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg
-open Flow (Ports Test Read)
-
+section
 variable {P : Ports} {α β : Type}
 
 variable (S : Scene) (K : Type) [Field K]
@@ -323,22 +317,15 @@ lemma manifest_shiftX (t : Test P α) (r : ℝ) :
     manifestX S K (t.shift r) = shift r (manifestX S K t) := by
   induction t using test_cases <;> simp [*]
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Meter -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XLab
+namespace XLab
 export OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Lab (tape_has)
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XLab
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
+end XLab
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
-
-open Flow (Ports Test Read)
 variable {P : Ports} {v : Flavor K}
 
 section
@@ -547,21 +534,9 @@ lemma meter_convex {z : XCfg S K Ω}
 
 end XLab
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Mount -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
 open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Flow (Ports Test Read)
-variable {P : Ports} {v : Flavor K}
-
 namespace XReel
 
 /-- We can establish an anchor at h redundantly. -/

@@ -165,21 +165,7 @@ lemma Open.transport (hx : x.Open h a) {k} (hy : x.Open k a)
 
 end XSession
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Pass -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
 
 section
 variable {p : Nat.Primes}
@@ -310,21 +296,7 @@ lemma Has.diff (u : x.Has R c l h d f) (t : x.Has R c l h d g)
 
 end XSession
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.ScanFee -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
 
 section
 open MeasureTheory Momentum
@@ -350,6 +322,7 @@ lemma mass_moment_scale (F : Frame S) (U : Set F.M) {t : ℝ} (ht : 0 < t) :
 
 end
 
+section
 open scoped Pointwise
 
 def Slack (l : WLabel S) (a b : ℝ) := ∀ q ∈ l.U, 0 ≤ a + q.fst * b
@@ -443,21 +416,9 @@ lemma Open.scan_free (hx : x.Open c f) (r : l.Ready v.1 j h d)
 
 end XSession
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Translator -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
 
 abbrev Hot (S : Scene) (v : FinPlace K) := ports S (some v)
 
