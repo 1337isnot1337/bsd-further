@@ -97,22 +97,20 @@ lemma wave_gau (y : ι → ℝ) :
       b, c, dotProduct, ← Finset.mul_sum, mul_assoc]
   have pi : (π:ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have hb : 0 < b.re := by simpa [b, Complex.mul_re] using Real.pi_pos
-  have hc : (∑ i, c i ^ 2) / (4*b) = ↑(-π/2 * qf y) := by
+  have hc : (∑ i, c i ^ 2) / (4*b) = ↑(-π * qf y) / 2 := by
     unfold qf b c
     push_cast
-    rw [Finset.sum_div, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [mul_pow, neg_sq, mul_pow, Complex.I_sq]
-    field_simp; ring
+    simp only [mul_pow, ← Finset.mul_sum, neg_sq, Complex.I_sq]
+    field_simp
+    ring
+  -- Squaring doubles both exponents, leaving only a natural power and a real Gaussian.
   simp_rw [e]
-  rw [GaussianFourier.integral_cexp_neg_mul_sum_add hb, hc,
-    show ↑π / b = ((1/2:ℝ):ℂ) by unfold b; push_cast; field_simp,
-    norm_mul, Complex.norm_exp, Complex.ofReal_re, mul_pow,
-    Complex.norm_cpow_eq_rpow_re_of_pos (by norm_num)]
-  rw [pow_two, ← Real.rpow_add (by positivity),
-    ← Complex.add_re, add_halves, Complex.natCast_re, Real.rpow_natCast,
-    pow_two, ← exp_add, gau]
-  congr 2; ring
+  rw [GaussianFourier.integral_cexp_neg_mul_sum_add hb, hc, ← norm_pow, mul_pow,
+    ← Complex.cpow_mul_nat, Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num),
+    Complex.cpow_natCast, pow_two (Complex.exp _), ← Complex.exp_add, add_halves,
+    norm_mul, norm_pow, Complex.norm_exp, Complex.ofReal_re, gau, mul_one]
+  unfold b
+  rw [norm_div, norm_mul, Complex.norm_ofNat, ← div_div, div_self (norm_ne_zero_iff.mpr pi)]
 
 variable {G : Type*} [AddCommGroup G] [Countable G] {e : G →+ (ι → ℝ)} {v : ℝ}
 variable (T : HR.Tiling e v)
@@ -182,14 +180,29 @@ private lemma P_corr (z : ι → ℝ) :
           exact ((bounded T zero_lt_one).choose_spec z).1.mul_left _
     _ = _ := by simp_rw [integral_corr, tsum_mul_left]
 
-lemma wave_P (y : ι → ℝ) (hy : ∀ g, wave y (e g) = 1) :
-    ‖∫ x in T.base, (P e x : ℂ) * conj (wave y x)‖^2 =
-      (1/2 : ℝ)^Fintype.card ι * gau 1 y := by
+/-- Translating the half-kernel multiplies its coefficient by the phase at z. -/
+lemma wave_P_shift (y : ι → ℝ) (hy : ∀ g, wave y (e g) = 1) (z : ι → ℝ) :
+    (∫ x in T.base, (P e (x+z) : ℂ) * conj (wave y x)) =
+      (∫ x, (gau 2 x : ℂ) * conj (wave y x)) * wave y z := by
   have hi : Integrable (fun x ↦ (gau 2 x : ℂ) * conj (wave y x)) :=
     (int_gau (by norm_num)).ofReal.mul_bdd (wave_cont y).star.aestronglyMeasurable
       (c := 1) (Filter.Eventually.of_forall fun x ↦ by simp [wave_norm])
-  rw [← wave_gau, ← T.integral_period hi]
-  simp_rw [wave_shift, hy, mul_one, tsum_mul_right, P, Complex.ofReal_tsum]
+  have phase (x) : conj (wave y (x+z)) * wave y z = conj (wave y x) := by
+    rw [wave_shift, map_mul, mul_assoc, Complex.conj_mul', wave_norm]
+    simp
+  -- Periodize the translated integrand, then cancel its constant phase.
+  conv_rhs =>
+    rw [← integral_add_right_eq_self _ z, ← T.integral_period (hi.comp_add_right z),
+      ← integral_mul_const]
+  simp_rw [add_right_comm _ (e _) z, fun x g ↦ wave_shift y (x+z) (e g), hy,
+    mul_one, tsum_mul_right, mul_assoc, phase, P, Complex.ofReal_tsum]
+
+lemma wave_P (y : ι → ℝ) (hy : ∀ g, wave y (e g) = 1) :
+    ‖∫ x in T.base, (P e x : ℂ) * conj (wave y x)‖^2 =
+      (1/2 : ℝ)^Fintype.card ι * gau 1 y := by
+  have h := wave_P_shift T y hy 0
+  simp only [add_zero] at h
+  rw [h, norm_mul, wave_norm, mul_one, wave_gau]
 
 lemma wave_zero (y : ι → ℝ) (hy : ∀ g, wave y (e g) = 1) (hne : y ≠ 0) :
     (∫ x in T.base, wave y x) = 0 := by
@@ -206,20 +219,10 @@ private lemma cross (y : ι → ℝ) (hy : ∀ g, wave y (e g) = 1) (z : ι → 
     conj (∫ x in T.base, (P e x : ℂ) * conj (wave y x)) *
       (∫ x in T.base, (P e (x+z) : ℂ) * conj (wave y x)) =
       ↑((1/2 : ℝ)^Fintype.card ι) * (wave y z * gau 1 y) := by
-  have hi : IntegrableOn (fun x ↦ (P e x : ℂ) * conj (wave y x)) T.base := by
-    obtain ⟨C,hC⟩ := P_bound T
-    exact (integrableOn_const (C := C) T.vol_lt_top.ne).mono'
-      (P_meas.complex_ofReal.mul (wave_cont y).star.measurable).aestronglyMeasurable
-      (Eventually.of_forall fun x ↦ by simpa [wave_norm] using hC x)
-  have h := HR.Tiling.integral_shift_invariant e T hi
-    (fun x g ↦ by rw [P_period, wave_shift, hy, mul_one]) z
-  simp_rw [wave_shift, map_mul, ← mul_assoc, integral_mul_const] at h
-  have hz : conj (wave y z) * wave y z = 1 := by
-    rw [mul_comm, Complex.mul_conj, ← Complex.sq_norm, wave_norm]; simp
-  rw [← mul_one (∫ x in T.base, (P e (x+z) : ℂ) * _), ← hz, ← mul_assoc _ (conj _), h,
-    ← mul_assoc, mul_comm (conj _), Complex.mul_conj, ← Complex.sq_norm, wave_P T y hy,
-    Complex.ofReal_mul]
-  ring
+  have h := wave_P_shift T y hy 0
+  simp only [add_zero, show wave y 0 = 1 by simp [wave], mul_one] at h
+  rw [wave_P_shift T y hy z, ← h, ← mul_assoc, Complex.conj_mul',
+    ← Complex.ofReal_pow, wave_P T y hy, Complex.ofReal_mul, mul_right_comm, mul_assoc]
 
 /-- The bound for a lattice and its dual, with the translated summation formula
 when the bound is sharp. -/
