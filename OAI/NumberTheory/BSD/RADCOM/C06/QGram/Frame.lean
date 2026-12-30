@@ -77,14 +77,6 @@ lemma fb (i) : color (F.f i).b = d := F.head _
 lemma eq (i) : (F.e i).q = q i := F.label _
 lemma fq (i) : (F.f i).q = q i := F.label _
 
-def mono (h : t ⊆ s) : Frame t c d q where
-  fam := F.fam
-  fresh := F.fresh.mono h
-  tail := F.tail
-  head := F.head
-  label := F.label
-  orth := F.orth
-
 end
 end Frame
 
@@ -284,7 +276,7 @@ lemma edge_eq_tri (ht : Tensorial J s P) (hj : Test J) (hw : W.On s) {f : Edge}
   linarith
 
 /-- Two edges with the same label `qb k` and the same colors give equal readings. -/
-lemma arc_ind (ht : Tensorial J s P) (hj : Test J) (hw : W.On s) {e f : Edge}
+public lemma arc_ind (ht : Tensorial J s P) (hj : Test J) (hw : W.On s) {e f : Edge}
     (he : Disjoint s e.supp) (hf : Disjoint s f.supp) (ea : color e.a = c) (eb : color e.b = d)
     (fa : color f.a = c) (fb : color f.b = d) {k : Fin 4} (eq : e.q = qb k) (fq : f.q = qb k)
     (hx : x.RealRay c s) (hy : y.RealRay d s) :

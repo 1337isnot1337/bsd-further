@@ -80,16 +80,6 @@ private lemma Path.expand (h : Path J s T a b A q)
       (by rw [footprint_union, footprint_singleton]; exact ao)
       (hw.mono subset_union_left) (HMat.on_zero _), add_zero]
 
-private lemma arc_expand (he : Disjoint s e.supp)
-    {c d : Color} (ha : color e.a = c) (hb : color e.b = d)
-    (hx : x.RealRay c s) (hy : y.RealRay d s)
-    {t} (F : Frame t c d qb) (hst : s ∪ e.supp ⊆ t) :
-    (arc x y e • P {e}) W =
-      ∑ i, (arc x y (F.e i) • P {F.e i}) W * ⟪qb i,e.q⟫ := by
-  subst c d
-  simpa only [mul_one] using!
-    (path_single hj he e.reads_self).expand ht hj hw hx hy (F.mono (by simpa))
-
 open GramAux
 variable {i j : ℕ}
 
@@ -107,24 +97,17 @@ private lemma re_sum (r : Fin 4 → ℝ) :
 private lemma Path.raw_read (h : Path J s T a b A q)
     (hi : i ∈ s) (hj' : j ∈ s) (ha : color i = color a) (hb : color j = color b) :
     ((br i a * br j b * A) • P T) W = -2 * (q * raw s P W i j).re := by
-  -- Use one frame for the path and all four probes defining the raw entry.
-  let E := edge s (color i) (color j)
-  let t := footprint (univ.image E)
-  obtain ⟨F⟩ := exists_frame ((s ∪ footprint T) ∪ t) (color a) (color b) qb.orthonormal
+  obtain ⟨F⟩ := exists_frame (s ∪ footprint T) (color a) (color b) qb.orthonormal
   have hx := QMat.RealRay.unit' hi ha
   have hy := QMat.RealRay.unit' hj' hb
   unfold br
-  rw [h.expand ht hj hw hx hy (F.mono subset_union_left), raw_apply P W hi hj', re_sum]
+  rw [h.expand ht hj hw hx hy F, raw_apply P W hi hj', re_sum]
   refine sum_congr rfl fun k _ => ?_
-  -- The probe labelled qb k picks out just the kth frame coefficient.
+  -- The raw probe and the frame edge have the same colors and basis label.
   obtain ⟨he, hea, heb, heq⟩ := edge_spec s (color i) (color j) k
-  have hs : (E k).supp ⊆ t := supp_subset (mem_image_of_mem E (mem_univ k))
-  have hk := arc_expand ht hj hw he (hea.trans ha) (heb.trans hb) hx hy F
-    (union_subset_union subset_union_left hs)
-  rw [heq] at hk
-  simp only [orthonormal_iff_ite.mp qb.orthonormal, mul_ite, mul_one, mul_zero,
-    Fintype.sum_ite_eq'] at hk
-  exact congrArg (· * ⟪qb k, q⟫) hk.symm
+  have hk := arc_ind ht hj hw ((F.de k).mono_left subset_union_left) he
+    (F.ea k) (F.eb k) (hea.trans ha) (heb.trans hb) (F.eq k) heq hx hy
+  exact congrArg (· * ⟪qb k, q⟫) hk
 
 private lemma raw_eq (hi : i ∈ s) (hj' : j ∈ s) :
     raw s P W i j = gram s P W i j := by
