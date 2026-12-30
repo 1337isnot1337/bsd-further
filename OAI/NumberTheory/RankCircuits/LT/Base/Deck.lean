@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Transfer
+import Mathlib.Data.ZMod.QuotientGroup
+import Mathlib.FieldTheory.Galois.IsGaloisGroup
 
 public section
 noncomputable section
@@ -27,12 +29,8 @@ def deck (j : ℕ) : L →+* L := (t.σ ^ j).toRingHom
 lemma deck_add (m n : ℕ) : t.deck (m+n) = (t.deck m).comp (t.deck n) := by
   unfold deck; rw [pow_add]; rfl
 
-lemma deck_iterate (j : ℕ) (x : L) : t.deck j x = t.job^[j] x := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [Function.iterate_succ_apply', Nat.add_comm, deck_add,
-      deck_one, RingHom.comp_apply, ih]
+lemma deck_iterate (j : ℕ) (x : L) : t.deck j x = t.job^[j] x :=
+  congrFun (RingAut.coe_pow t.σ j) x
 
 lemma job_d (x : L) : t.job^[t.d] x = x := by rw [← deck_iterate, deck_d]; rfl
 
@@ -49,58 +47,51 @@ lemma comp_deck_inj (b : Emb L) :
   apply pow_injOn_Iio_orderOf (x:=t.σ) (by simpa [t.order] using hi) (by simpa [t.order] using hj)
   exact RingEquiv.ext fun x => b.injective (DFunLike.congr_fun e x)
 
-lemma deck_trace (x : L) : ∃ y, t.i y = ∑ j ∈ Finset.range t.d, t.deck j x := by
-  apply (t.fixed _).mp
-  have h := Finset.sum_range_succ' (fun j => t.deck j x) t.d
-  rw [Finset.sum_range_succ] at h
-  simp only [deck_zero, deck_d, add_left_inj] at h
-  rw [map_sum, h]
-  exact Finset.sum_congr rfl fun j _ => by rw [Nat.add_comm, deck_add, deck_one]; rfl
+/-- The degree of `L` over `K` equals the order of the generator. -/
+private lemma relative_degree : letI := t.i.toAlgebra
+    Module.finrank K L = t.d := by
+  let := t.i.toAlgebra
+  let G := Subgroup.zpowers t.σ
+  have : IsGaloisGroup G K L := {
+    faithful := inferInstance
+    commutes := ⟨fun g a x => by
+      have ha : g • algebraMap K L a = algebraMap K L a :=
+        smul_eq_self_of_mem_zpowers g.property (t.σ_i a)
+      rw [Algebra.smul_def, Algebra.smul_def, smul_mul', ha]⟩
+    isInvariant := ⟨fun x hx => (t.fixed x).mp (hx ⟨t.σ, Subgroup.mem_zpowers _⟩)⟩
+  }
+  exact (IsGaloisGroup.card_eq_finrank G K L).symm.trans ((Nat.card_zpowers _).trans t.order)
 
-private lemma set_unique (s t : Finset (Emb L))
-    (h : ∀ x, ∑ a ∈ s, a x = ∑ a ∈ t, a x) : s = t := by
-  have hli : LinearIndependent QB (fun b : Emb L => (b : L → QB)) :=
-    (linearIndependent_monoidHom L QB).comp (fun b : Emb L => b.hom.toMonoidHom)
-      (fun _ _ e => Emb.ext fun x => DFunLike.congr_fun e x)
-  have he := Fintype.linearIndependent_iff.mp hli
-    (fun b => (if b ∈ s then 1 else 0) - if b ∈ t then 1 else 0) (by
-      ext x
-      simp [sub_mul, Finset.sum_sub_distrib, h])
-  ext b
-  specialize he b
-  split_ifs at he <;> simp_all
+lemma finrank : Module.finrank ℚ L = Module.finrank ℚ K * t.d := by
+  let := t.i.toAlgebra
+  rw [← Module.finrank_mul_finrank ℚ K L, t.relative_degree]
 
-lemma comp_trans {b c : Emb L} (e : b.comp t.i = c.comp t.i) :
-    ∃ j < t.d, b.comp (t.deck j) = c := by
-  let s (a : Emb L) := (Finset.range t.d).image (fun j => a.comp (t.deck j))
-  have he : s b = s c := set_unique _ _ (by
-    intro x
-    simp only [s, Finset.sum_image (t.comp_deck_inj _), Emb.comp_apply, ← map_sum]
-    obtain ⟨y,hy⟩ := t.deck_trace x
-    rw [← hy]
-    exact DFunLike.congr_fun e y)
-  have : c ∈ s b := by
-    rw [he]
-    exact Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr t.prime.pos, by rw [deck_zero]; rfl⟩
-  simpa [s] using this
+lemma card_lifts (a : Emb K) : (lifts t.i a).card = t.d := by
+  let := t.i.toAlgebra
+  let := a.hom.toAlgebra
+  have := Module.Finite.of_restrictScalars_finite ℚ K L
+  -- The lifts of a are precisely the K-algebra embeddings for this action on QB.
+  let e : (L →ₐ[K] QB) ≃ ↥(lifts t.i a) :=
+    { toFun b := ⟨b.toRingHom, (mem_lifts ..).mpr (Emb.ext b.commutes)⟩
+      invFun b := { b.val.hom with
+        commutes' := DFunLike.congr_fun ((mem_lifts ..).mp b.property) }
+      left_inv _ := rfl
+      right_inv _ := rfl }
+  rw [← Fintype.card_coe, ← Fintype.card_congr e, AlgHom.card, t.relative_degree]
 
 lemma lifts_eq (b : Emb L) :
     lifts t.i (b.comp t.i) = (Finset.range t.d).image (fun j => b.comp (t.deck j)) := by
-  ext c
-  simp only [mem_lifts, Finset.mem_image, Finset.mem_range]
-  exact ⟨fun h => t.comp_trans h.symm, by rintro ⟨_,_,rfl⟩; exact comp_deck_comp ..⟩
+  -- The powers give distinct lifts and already account for the full degree.
+  symm
+  apply Finset.eq_of_subset_of_card_le
+  · exact Finset.image_subset_iff.mpr fun j _ => (mem_lifts ..).mpr (t.comp_deck_comp b j)
+  · apply le_of_eq
+    rw [card_lifts, Finset.card_image_iff.mpr (t.comp_deck_inj b), Finset.card_range]
 
-lemma card_lifts (a : Emb K) : (lifts t.i a).card = t.d := by
-  obtain ⟨b,rfl⟩ := a.extend t.i
-  rw [lifts_eq, Finset.card_image_iff.mpr (t.comp_deck_inj b), Finset.card_range]
-
-lemma finrank : Module.finrank ℚ L = Module.finrank ℚ K * t.d := by
-  have : ∑ a : Emb K, (lifts t.i a).card = Fintype.card (Emb L) := by
-    have hs (a : Emb K) : lifts t.i a = Finset.univ.filter (fun b => b.comp t.i = a) := by
-      ext; simp
-    simp_rw [hs, Finset.card_filter]
-    rw [Finset.sum_comm]; simp
-  simpa [card_lifts, Emb.card] using this.symm
+lemma comp_trans {b c : Emb L} (e : b.comp t.i = c.comp t.i) :
+    ∃ j < t.d, b.comp (t.deck j) = c := by
+  have hc : c ∈ lifts t.i (b.comp t.i) := (mem_lifts ..).mpr e.symm
+  simpa only [lifts_eq, Finset.mem_image, Finset.mem_range] using hc
 
 lemma i_N (x : L) : t.i (t.N x) = ∏ j ∈ Finset.range t.d, t.job^[j] x := by
   let b : Emb L := Classical.arbitrary _
