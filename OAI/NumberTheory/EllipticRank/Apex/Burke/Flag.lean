@@ -132,7 +132,7 @@ theorem coeff_edge (b : F.Slot →₀ ℕ) (low : F.weight b ≤ F.weight (path 
     rintro rfl
     rw [charge, path, charge] at low
     exact ne (Prod.ext_iff.mpr (r.priority f p inj rule low))
-  rw [coeff_smul, coeff_monomial, if_neg off, smul_zero]
+  rw [coeff_smul, coeff_monomial, ite_eq_right off, smul_zero]
 
 /-- Route determinant leads with the route monomial (`priority`). -/
 theorem lead : Lead F.weight (mat k r K).det (path k r) where
