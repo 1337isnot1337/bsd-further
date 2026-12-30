@@ -37,30 +37,6 @@ theorem bits_map_lift (f : A →+* B) (n : ℕ) (l : List A) {x} (h : x ∈ bits
     rw [bits]
     exact ⟨_, ⟨y, u, z, v, rfl⟩, by simp⟩
 
-/-- Encode bounded integers by repeated doubling of digit capacity. -/
-private theorem nat_bits (k : ℕ)
-    : ∃ l : List A, l.length = k ∧ ∀ n : ℕ, n < 2 ^ (2 ^ k) → (n : A) ∈ bits 1 l := by
-  induction k with
-  | zero =>
-    refine ⟨[], rfl, fun n h => ?_⟩
-    simp at h
-    rw [bits]
-    exact ⟨n, by omega, rfl⟩
-  | succ k ih =>
-    obtain ⟨l, e, h⟩ := ih
-    let m : ℕ := 2 ^ (2 ^ k)
-    refine ⟨m :: l, by simp [e], fun n b => ?_⟩
-    have bm : n < m * m := by simpa [m, pow_succ, pow_mul, pow_two] using b
-    have mp : 0 < m := by unfold m; positivity
-    rw [bits]
-    exact ⟨
-      _,
-      h (n % m) (Nat.mod_lt n mp),
-      _,
-      h (n / m) ((Nat.div_lt_iff_lt_mul mp).mpr bm),
-      by rw [← Nat.cast_mul, ← Nat.cast_add, Nat.mod_add_div]
-    ⟩
-
 open Finset
 
 /--
@@ -81,6 +57,34 @@ theorem powers (k : ℕ) (g : A) (d : List A)
     rw [mul_sum]
     congr 1
     exact sum_congr rfl fun i _ => by rw [pow_add]; ring
+
+/-- If every digit `v i - g * v (i + 1)` lies in `bits 1 d`, then `k` extra colors
+realize the first `2 ^ k` digits in base `g`, leaving the term `v (2 ^ k) * g ^ (2 ^ k)`. -/
+theorem digit_expansion (k : ℕ) (g : A) (d : List A) :
+    ∃ l : List A, l.length = d.length + k ∧
+      ∀ v : ℕ → A, (∀ i, v i - g * v (i + 1) ∈ bits 1 d) →
+        v 0 - v (2 ^ k) * g ^ (2 ^ k) ∈ bits 1 l := by
+  obtain ⟨l, len, expand⟩ := powers k g d
+  refine ⟨l, len, fun v digits => ?_⟩
+  -- Each weighted digit is the difference of two successive weighted remainders.
+  have step (i : ℕ) :
+      (v i - g * v (i + 1)) * g ^ i = v i * g ^ i - v (i + 1) * g ^ (i + 1) := by
+    rw [pow_succ]
+    ring
+  simpa only [step, sum_range_sub' (fun i => v i * g ^ i), pow_zero, mul_one] using
+    expand _ digits
+
+/-- The binary expansion of `n < 2 ^ (2 ^ k)` uses at most `2 ^ k` digits. -/
+private theorem nat_bits (k : ℕ)
+    : ∃ l : List A, l.length = k ∧ ∀ n : ℕ, n < 2 ^ (2 ^ k) → (n : A) ∈ bits 1 l := by
+  obtain ⟨l, len, expand⟩ := digit_expansion k (2 : A) []
+  refine ⟨l, by simpa using len, fun n hn => ?_⟩
+  have digit (i : ℕ) : (↑(n / 2 ^ i) : A) - 2 * ↑(n / 2 ^ (i + 1)) ∈ bits 1 [] := by
+    rw [bits, pow_succ, ← Nat.div_div_eq_div_mul]
+    refine ⟨n / 2 ^ i % 2, by omega, eq_sub_iff_add_eq.mpr ?_⟩
+    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using
+      congrArg (Nat.cast : ℕ → A) (Nat.mod_add_div (n / 2 ^ i) 2)
+  simpa [Nat.div_eq_of_lt hn] using expand (fun i => ↑(n / 2 ^ i)) digit
 
 def Full (l : List A) := ∀ x, x ∈ bits 1 l
 
