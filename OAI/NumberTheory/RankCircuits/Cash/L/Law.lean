@@ -63,17 +63,21 @@ theorem linkSame (x l m d : K) (h : Link x l) (g : Link x m) (e : Diff l m d) : 
   unfold Link at *
   rw [diffEq e, ← h, ← g, sub_self]
 
+/-- A nonzero product suffices to apply the logarithm law to both factors. -/
+theorem logMul {x y t : K} (h : MulOK x y t) (ht : t ≠ 0) : log t = log x + log y := by
+  unfold MulOK at h
+  subst t
+  obtain ⟨hx, hy⟩ := mul_ne_zero_iff.mp ht
+  exact Law.prod x y hx hy
+
 theorem prodLinked
     (x y t l m n s d : K) (hx : Link x l) (hy : Link y m) (ht : Link t n) (h : MulOK x y t)
     (e : AddOK l m s) (ed : Diff n s d)
     : Holds .eq t ∨ Holds .eq d := by
   change t = 0 ∨ d = 0
   unfold Link at *
-  rw [diffEq ed, sub_eq_zero, ← ht, ← h, ← e, ← hx, ← hy]
-  apply or_iff_not_imp_left.mpr
-  intro hxy
-  obtain ⟨p, q⟩ := mul_ne_zero_iff.mp hxy
-  exact Law.prod x y p q
+  rw [diffEq ed, sub_eq_zero, ← ht, ← e, ← hx, ← hy]
+  exact or_iff_not_imp_left.mpr (logMul h)
 
 theorem log_pow (x : K) (n : Nat) : log (x ^ n) = n * log x := by
   induction n with

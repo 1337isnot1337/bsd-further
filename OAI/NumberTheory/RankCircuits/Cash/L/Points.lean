@@ -3,6 +3,7 @@ module
 
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Nums
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Box
+public meta import Mathlib.Data.Nat.MaxPowDiv
 
 /-!
 Log points, relations and construction of the point set. In particular,
@@ -107,7 +108,7 @@ def divide (p q : Point) : Point :=
   let l := p.l + -q.l
   ⟨x,l,do
     t.ap ``ratio #[← vl p.x, ← vl q.x, ← vl x, ← vl p.l, ← vl q.l, ← vl l,
-      ← p.pf, ← q.pf, ← pos x, ← pos q.x, ← mulOk x q.x, ← addOk l q.l]⟩
+      ← p.pf, ← q.pf, ← pos p.x, ← mulOk x q.x, ← addOk l q.l]⟩
 
 def twoBounds (p : Point) : Array Fact :=
   let u := Vec.const (69314719/100000000)
@@ -136,13 +137,6 @@ def bounds (n : Nat) (two p : Point) : Array Fact :=
 
 end Theory
 
-/-- Strip all copies of n (>1) from positive x. -/
-partial def strip (x n : Nat) : Nat × Nat :=
-  if n <= 1 || x < n || x%n != 0 then (x,0)
-  else
-    let (y,k) := strip x (n*n)
-    if y%n == 0 then (y/n,k+k+1) else (y,k+k)
-
 /-- Pairwise coprime integer generators by gcd refinement. -/
 def bases (xs : Array Nat) : Work (Array Nat) := do
   let mut xs := xs
@@ -157,11 +151,13 @@ def bases (xs : Array Nat) : Work (Array Nat) := do
       let a := as[i]!
       let d := x.gcd a
       if d == 1 then continue
+      -- Remove all powers of the common divisor before refining the cofactors.
+      let rest := x.divMaxPow d
       if d == a then
-        xs := xs.push (strip x d).1
+        xs := xs.push rest
       else
         as := as.eraseIdx! i
-        xs := ((xs.push (strip a d).1).push (strip x d).1).push d
+        xs := ((xs.push (a.divMaxPow d)).push rest).push d
       keep := false
       break
     if keep then as := as.push x
@@ -212,15 +208,15 @@ def integer (x : Nat) : Make Point := do
   for n in s.gen do
     if rest == 1 then break
     spend 1
-    let (y, k) := strip rest n
+    let (k, cofactor) := n.maxPowDvdDiv rest
     if k != 0 then
       let term := Vec.scale k s.nums[n]!.l
       let sum := l + term
       pf := do
         s.theory.ap ``linkFactor #[mkRawNatLit (x / rest), mkRawNatLit n, mkRawNatLit k,
-          ← vl l, ← vl sum, ← pf, ← addOk l term, rflTrue, rflTrue]
+          ← vl l, ← vl sum, ← pf, ← addOk l term, rflTrue]
       l := sum
-      rest := y
+      rest := cofactor
   if rest != 1 then throwError "lcash: internal error (not factored)"
   let p ← memo ⟨.const x, l, pf⟩
   modify fun s => { s with nums := s.nums.insert x p }

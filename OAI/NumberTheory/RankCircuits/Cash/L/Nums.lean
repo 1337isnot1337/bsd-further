@@ -23,16 +23,18 @@ open Law (log)
 
 theorem ratio (x y t l m n : K)
     (a : Link x l) (b : Link y m)
-    (pt : Holds .gt t) (py : Holds .gt y)
+    (px : Holds .gt x)
     (h : MulOK t y x) (g : Diff l m n) :
     Link t n := by
-  unfold MulOK at h
   unfold Link at *
-  subst x
-  rw [diffEq g, ← a, Law.prod t y (ne_of_gt pt) (ne_of_gt py), b, add_sub_cancel_right]
+  rw [diffEq g, ← a, logMul h (ne_of_gt px), b, add_sub_cancel_right]
 
 noncomputable def cn (n : Nat) : K := leaf ⟨n,0,0⟩ eps
 noncomputable def boundQ (p d : Nat) : K := leaf ⟨p,0,d⟩ eps
+
+omit [Law K] in
+theorem cnPos {n : Nat} (h : Nat.ble 1 n) : 0 < (cn n : K) :=
+  hpos (K := K) ⟨n, 0, 0⟩ h
 
 theorem log2Upper (m d : K) (h : Link (cn 2) m)
     (g : Diff (boundQ 69314719 99999999) m d) :
@@ -73,17 +75,15 @@ theorem linkPower (x a : Nat) : Link (cn (pow3 x a)) (logTerm x a : K) := by
   rw [pow3_eq, ← normNat, Nat.cast_pow, log_pow, ← normNat]
   simp [leaf, val, pre, eps]
 
-/-- Extend the logarithm of a positive partial product by a power of a positive generator. -/
+/-- Extend a log sum by a generator power, checking positivity of the new product. -/
 theorem linkFactor (x n k : Nat) (l s : K)
     (hx : Link (cn x) l) (add : AddOK l (logTerm n k) s)
-    (px : Nat.ble 1 x) (pn : Nat.ble 1 n) :
+    (pos : Nat.ble 1 (x * pow3 n k)) :
     Link (cn (x * pow3 n k)) s := by
   rw [← add, ← hx, ← linkPower n k]
-  simp only [Link, cn, ← normNat, Nat.cast_mul]
-  have xPos : 0 < (x : K) := Nat.cast_pos.mpr (Nat.le_of_ble_eq_true px)
-  have nPos : 0 < (n : K) := Nat.cast_pos.mpr (Nat.le_of_ble_eq_true pn)
-  rw [pow3_eq, Nat.cast_pow]
-  exact Law.prod _ _ xPos.ne' (pow_ne_zero k nPos.ne')
+  have mul : MulOK (cn x : K) (cn (pow3 n k)) (cn (x * pow3 n k)) := by
+    simp only [MulOK, cn, ← normNat, Nat.cast_mul]
+  exact logMul mul (cnPos (K := K) pos).ne'
 
 theorem numCmp (x y a b : Nat) (d : K)
     (e : Diff (logTerm y b) (logTerm x a) d)
@@ -92,7 +92,6 @@ theorem numCmp (x y a b : Nat) (d : K)
   rw [diffEq e, ← linkPower x a, ← linkPower y b]
   apply sub_pos.mpr
   apply Law.strict
-  · rw [cn, ← normNat]
-    exact Nat.cast_pos.mpr (Nat.le_of_ble_eq_true pos)
+  · exact cnPos pos
   · simp only [cn, ← normNat]
     exact Nat.cast_lt.mpr (Nat.le_of_ble_eq_true lt)
