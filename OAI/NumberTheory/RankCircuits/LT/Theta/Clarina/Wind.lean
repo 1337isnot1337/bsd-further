@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Matrices
+import OAI.NumberTheory.RankCircuits.LT.Arch.Triangle
 
 @[expose] public section
 noncomputable section
@@ -39,12 +40,7 @@ lemma size_pos {v : ℂ × ℂ} (hv : v ≠ 0) : 0 < size v := by
     positivity
   · positivity
 
-lemma R_pos (g : GL2 ℂ) : 0 < R g := by
-  refine size_pos (v:=(g.c,g.d)) fun h => (det g).ne_zero ?_
-  change (g.c, g.d) = (0,0) at h
-  rw [Prod.mk.injEq] at h
-  rw [val_det,h.1,h.2]
-  simp
+lemma R_pos (g : GL2 ℂ) : 0 < R g := Arch.rowSize_pos g
 
 lemma R_ne (g : GL2 ℂ) : (R g : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr (R_pos _).ne'
@@ -93,35 +89,20 @@ lemma turn (v : ℂ × ℂ) :
   by_cases hz : v = 0
   · subst v
     exact ⟨_,one_mem _,by simp [size,row]⟩
-  let r := (√(size v) : ℂ)
-  have rn : r ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 (size_pos hz)).ne'
-  have rs : r^2 = v.1 * conj v.1 + v.2 * conj v.2 := by
-    rw [cmul_conj,cmul_conj,← Complex.ofReal_add]
-    unfold r
-    rw [← Complex.ofReal_pow, Real.sq_sqrt (size_pos hz).le]
+  -- Complete v to an invertible matrix. Its determinant is the squared row norm.
+  let m : GL2 ℂ := ⟨conj v.2, -conj v.1, v.1, v.2, by
+    rw [neg_mul, sub_neg_eq_add, mul_comm _ v.2, mul_comm _ v.1, cmul_conj, cmul_conj,
+      add_comm, ← Complex.ofReal_add]
+    exact isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr (size_pos hz).ne')⟩
+  have bottom (g : GL2 ℂ) : size (row v g) = Arch.rowSize (m * g) := by
+    rw [Arch.rowSize, mul_c, mul_d]
     rfl
-  let k : GL2 ℂ := ⟨v.2/r,conj v.1/r,-v.1/r,conj v.2/r, by
-    have : v.2/r*(conj v.2/r) - conj v.1/r*(-v.1/r) = 1 := by
-      field_simp
-      rw [rs]
-      ring
-    rw [this]; exact isUnit_one⟩
-  refine ⟨k, ?_, fun g => ?_⟩
-  · rw [Arch.orth_iff]
-    have rc : conj r = r := Complex.conj_ofReal _
-    ext i j : 1
-    fin_cases i <;> fin_cases j <;>
-      simp [k,Matrix.mul_apply, Fin.sum_univ_two, rc] <;> field_simp
-    all_goals try rw [rs]
-    all_goals ring
-  · have hk : row v k = (0,r) := by
-      apply Prod.ext <;> dsimp [row,k] <;> field_simp
-      · ring
-      · rw [rs]
-    have rr : ‖r‖^2 = size v := by simp [r,Real.sq_sqrt (size_pos hz).le]
-    rw [row_mul,hk]
-    simp [size,row,R,mul_pow,rr]
-    ring
+  -- Removing the unitary factor leaves a triangular matrix with the same row norm.
+  obtain ⟨z, t, u, k, hk, hm⟩ := Arch.exists_tri_rots (Arch.mem_pos_complex m)
+  refine ⟨k⁻¹, inv_mem hk.1, fun g => ?_⟩
+  rw [bottom, show size v = Arch.rowSize m from rfl, hm, mul_assoc, mul_inv_cancel_left,
+    Arch.rowSize_mul_orth _ hk.1]
+  simp [Arch.rowSize, Arch.tri_c, R, mul_pow, mul_add]
 
 def rise (g : GL2 ℂ) : ℂˣ :=
   Units.mk0 _ (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 (R_pos g)).ne')
