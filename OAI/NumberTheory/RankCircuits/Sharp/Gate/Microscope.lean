@@ -27,13 +27,9 @@ lemma large (i : Index) : ∀ᶠ j in flt, i ≤ j :=
 lemma all {F : Index → Type} [∀ i, Nonempty (F i)] {p : ∀ i, F i → Prop}
     (h : ∀ x : ∀ i, F i, ∀ᶠ i in flt, p i (x i)) :
     ∀ᶠ i in flt, ∀ x, p i x := by
-  have aux (i : Index) : ∃ a, p i a → ∀ x, p i x := by
-    by_cases h : ∀ x, p i x
-    · exact ⟨Classical.ofNonempty,fun _ => h⟩
-    obtain ⟨a,ha⟩ := not_forall.mp h
-    exact ⟨a,fun e => (ha e).elim⟩
-  choose a ha using aux
-  exact (h a).mono ha
+  -- Choose a counterexample in every row where one exists.
+  choose! x hx using fun i (bad : ¬ ∀ y, p i y) => not_forall.mp bad
+  exact (h x).mono fun i hi => by_contra fun bad => hx i bad hi
 
 abbrev Big (A : Type 1) := Germ flt A
 
@@ -229,46 +225,52 @@ lemma Piece.Decides.cut {s : Piece p} {c : ℝ} (h : s.Decides c)
 
 variable (p)
 
-structure Partition (t : Finset {x : ℝ // x ≠ 0}) where
-  J : Type
-  [fin : Fintype J]
-  [ne : Nonempty J]
-  piece : J → Piece p
+structure Partition (t : Finset {x : ℝ // x ≠ 0}) (n : ℕ) where
+  piece : Fin (n + 1) → Piece p
   dec j : ∀ c ∈ t, (piece j).Decides c
   total x : ∑ j, (piece j).l x = x
 
-attribute [instance] Partition.fin Partition.ne
-
-lemma parts (t) : Nonempty (Partition p t) := by
+/-- For a finite set of nonzero horizontal cuts, one more piece than
+the number of cuts suffices to resolve the identity. -/
+lemma parts (t) : Nonempty (Partition p t t.card) := by
   classical
-  induction t using Finset.induction with
+  let whole : Piece p :=
+    ⟨LinearMap.id, fun _ _ _ _ => rfl, fun _ _ _ => id⟩
+  induction t using Finset.induction_on_min with
   | empty =>
-    let s : Piece p :=
-      ⟨LinearMap.id, fun _ _ _ _ => rfl, fun _ _ _ => id⟩
-    exact ⟨⟨Unit, fun _ => s, by simp, by simp [s]⟩⟩
-  | @insert c t _ ih =>
-    let z := ih.some
-    have h := c.property
-    have hn := neg_ne_zero.mpr h
-    let f (j : z.J) := (z.piece j).cut Normal.horiz_pos h
-    let g (j : z.J) := (z.piece j).cut Normal.horiz_neg hn
-    refine ⟨⟨z.J ⊕ z.J, Sum.elim f g, ?_, ?_⟩⟩
+    rw [Finset.card_empty]
+    exact ⟨⟨fun _ => whole, by simp, by simp [whole]⟩⟩
+  | insert c t least ih =>
+    obtain ⟨z⟩ := ih
+    have hn := neg_ne_zero.mpr c.property
+    have fresh : c ∉ t := fun h => lt_irrefl c (least c h)
+    rw [Finset.card_insert_of_notMem fresh]
+    -- Everything below the least cut is already below all remaining cuts.
+    -- Restrict the old partition to the upper half.
+    let lower := whole.cut Normal.horiz_pos c.property
+    let upper j := (z.piece j).cut Normal.horiz_neg hn
+    refine ⟨⟨Fin.cons lower upper, ?_, ?_⟩⟩
     · intro j d hd
-      rcases Finset.mem_insert.mp hd with rfl|hd
-      · cases j
-        · exact Or.inl (fun _ => Normal.below _ _ h _)
-        · exact Or.inr (fun _ => Normal.below _ _ hn _)
-      cases j
-      · exact (z.dec _ _ hd).cut Normal.horiz_pos h
-      · exact (z.dec _ _ hd).cut Normal.horiz_neg hn
+      cases j using Fin.cases with
+      | zero =>
+        have le : c ≤ d := (Finset.mem_insert.mp hd).elim
+          (fun e => e.ge) (fun h => (least d h).le)
+        exact Or.inl fun x => ((hdir S).below p c.property x).mono le d.property
+      | succ j =>
+        rcases Finset.mem_insert.mp hd with rfl | hd
+        · exact Or.inr fun _ => Normal.below _ _ hn _
+        · exact (z.dec j d hd).cut Normal.horiz_neg hn
     · intro x
-      rw [Fintype.sum_sum_type, ← Finset.sum_add_distrib]
-      exact Eq.trans (Finset.sum_congr rfl (fun j _ =>
-        (hdir S).split p h ((z.piece j).l x))) (z.total x)
+      rw [Fin.sum_univ_succ]
+      change (hdir S).cut p c x +
+        ∑ j, (-hdir S).cut p (-c.val) ((z.piece j).l x) = x
+      rw [← map_sum, z.total, Normal.split _ _ c.property]
 
 def row (i : Index) := (parts p i.1).some
 
-def pr (j : ∀ i, (row p i).J) (i : Index) := ((row p i).piece (j i)).l
+abbrev SliceIndex := ∀ i : Index, Fin (i.1.card + 1)
+
+def pr (j : SliceIndex) (i : Index) := ((row p i).piece (j i)).l
 
 lemma split_decides (j) {c : ℝ} (hc : c ≠ 0) :
     (∀ x, Below (hdir S) (action p) c (lift (pr p j) x)) ∨
@@ -314,7 +316,7 @@ def lens : Stage K where
   T := T
   A := Big A
   p := action p
-  I := ∀ i, (row p i).J
+  I := SliceIndex
   Tot := Total
   zero := total_zero
   add := total_add
