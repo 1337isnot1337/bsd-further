@@ -27,9 +27,8 @@ namespace Arr
 def gain (f : C.Arr) (U V : C.Cut) : ℝ := gap (f.map U) V
 
 theorem gain_cok (f : C.Arr) (U V : C.Cut) :
-    f.gain U V = len (f.map U ⊔ V) - len V := by
-  rw [gain, gap_eq]
-  linarith only [len_val (f.map U) V]
+    f.gain U V = len (f.map U ⊔ V) - len V :=
+  gap_eq_sup (f.map U) V
 
 theorem gain_ker (f : C.Arr) {U : C.Cut} (hu : U ≤ f.src.full) (V : C.Cut) :
     f.gain U V = len U - len (U ⊓ f.comap V) := by
@@ -67,52 +66,37 @@ theorem len_box {U V : C.Cut} (hu : U ≤ s.left.full) (hv : V ≤ s.right.full)
 
   rwₒ [s.len_split, s.map_p1_box, s.comap_i0_box, inf_of_le_left hv, inf_of_le_left hu, add_comm]
 
+/-- Count the first column, then count the second modulo the enlarged target. -/
+private theorem gain_columns (f : C.Arr) (U U' Z : C.Cut) :
+    f.gain (s.box U U') Z =
+      (f ⊚ s.i0).gain U Z + (f ⊚ s.i1).gain U' ((f ⊚ s.i0).map U ⊔ Z) := by
+  rw [gain_cok, gain_cok, gain_cok, s.box_eq, map_sup, ← map_comp, ← map_comp,
+    sup_comm ((f ⊚ s.i0).map U) ((f ⊚ s.i1).map U'), sup_assoc]
+  rw [add_comm, sub_add_sub_cancel]
+
 theorem gain_tri (t : C.Fork) {a b d : C.Arr}
     (ha : a :ₒ s.left ⟶ t.left) (hb : b :ₒ s.right ⟶ t.left) (hd : d :ₒ s.right ⟶ t.right)
     {U U' V V' : C.Cut} (hu : U ≤ s.left.full) (hu' : U' ≤ s.right.full) :
     (s.mat t a b (s.left.zero t.right) d).gain (s.box U U') (t.box V V') =
       a.gain U V + d.gain U' V' + b.gain (U' ⊓ d.comap V') (a.map U ⊔ V) := by
-  let K := s.box U U' ⊓ (s.mat t a b (s.left.zero t.right) d).comap (t.box V V')
-  have hk : K ≤ s.total.full := inf_le_left.trans (s.box_le_full ..)
-  have zip {x y : C.El} (hx : x ∈ s.left.full) (hy : y ∈ s.right.full) :
-      s.zip x y ∈ K ↔ (x ∈ U ∧ y ∈ U') ∧ a x + b y ∈ V ∧ d y ∈ V' := by
-    unfold K
-    rwₒ [mem_inf, s.zip_mem_box hx hy, mem_comap, src_mat, and_iff_right (s.zip_mem x y),
-      mat_zip, zero_apply, zero_add, t.zip_mem_box]
-  have fst : s.i0.comap K = U ⊓ a.comap V := by
-    apply le_antisymm
-    · intro x hx
-      obtain ⟨hx, h⟩ := mem_comap.mp hx
-      rw [s.src_i0] at hx
-      rw [← s.zip_zero_right, zip hx (by wt), map_zero, add_zero] at h
-      exact ⟨h.1.1, mem_comap.mpr ⟨by wt, h.2.1⟩⟩
-
-    · intro x hx
-      have hx' := hu hx.1
-      refine mem_comap.mpr ⟨by wt, ?_⟩
-      rw [← s.zip_zero_right, zip hx' (by wt), map_zero, add_zero, map_zero]
-      exact ⟨⟨hx.1, by wt⟩, (mem_comap.mp hx.2).2, by wt⟩
-  have snd : s.p1.map K = U' ⊓ d.comap V' ⊓ b.comap (a.map U ⊔ V) := by
-    apply le_antisymm
-    · intro y h0
-      obtain ⟨z, hz, rfl⟩ := mem_map.mp h0
-      obtain ⟨x, hx, y, hy, rfl⟩ := s.exists_zip (hk hz)
-      rw [s.p1_zip, id_apply hy]
-      obtain ⟨⟨hx',hy'⟩, hxy, hdy⟩ := (zip hx hy).mp hz
-      refine ⟨⟨hy', mem_comap.mpr ⟨by wt, hdy⟩⟩, mem_comap.mpr ⟨by wt, ?_⟩⟩
-      exact mem_sup.mpr ⟨_, neg_mem (a.mem_map_of_mem hx'), _, hxy, neg_add_cancel_left ..⟩
-    · intro y hy
-      have hy' := hu' hy.1.1
-      obtain ⟨u,hu0,v,hv,e⟩ := mem_sup.mp (mem_comap.mp hy.2).2
-      obtain ⟨x,hx,rfl⟩ := mem_map.mp hu0
-      refine mem_map.mpr ⟨s.zip (-x) y, (zip (by wt) hy').mpr
-        ⟨⟨neg_mem hx, hy.1.1⟩, ?_, (mem_comap.mp hy.1.2).2⟩, ?_⟩
-      · rwa [map_neg, ← e, neg_add_cancel_left]
-      · rw [s.p1_zip, id_apply hy']
-
-  rwₒ [gain_ker, s.len_box, gain_ker, gain_ker, gain_ker]
-  rw [s.len_split hk, fst, snd]
-  ring
+  have fits : s.Fits t a b (s.left.zero t.right) d := by wt
+  have left : (t.i0 ⊚ a).gain U (t.box V V') = a.gain U V := by
+    rwₒ [gain_ker, comap_comp, t.comap_i0_box, ← ha.tgt, comap_inf_tgt, gain_ker]
+  have enlarged : (t.i0 ⊚ a).map U ⊔ t.box V V' = t.box (a.map U ⊔ V) V' := by
+    rw [map_comp, t.box_eq, t.box_eq, map_sup, sup_assoc]
+  -- In the second column, d must land in V' and b need only land in a(U) + V.
+  have right (Z : C.Cut) :
+      (s.mat t a b (s.left.zero t.right) d ⊚ s.i1).comap (t.box Z V') =
+        d.comap V' ⊓ b.comap Z := by
+    ext y
+    rwₒ [mem_comap, src_comp, src_i1, comp_apply, ← s.zip_zero_left, mat_zip fits,
+      map_zero, zero_add, zero_apply, zero_add, t.zip_mem_box]
+    rw [mem_inf, mem_comap, mem_comap, hd.src, hb.src, and_and_and_comm, and_self,
+      and_comm (a := d y ∈ V')]
+  rw [s.gain_columns, mat_i0 fits, comp_zero, add_zero_arr, left, enlarged, add_assoc]
+  apply congrArg (a.gain U V + ·)
+  rwₒ [gain_ker, right, ← inf_assoc, gain_ker d, gain_ker b]
+  rw [sub_add_sub_cancel]
 
 end Fork
 
@@ -216,17 +200,22 @@ theorem Adequate.mul (h : f.Adequate X U V δ)
   exact mul_le_mul_of_nonneg_right h Y.rk_nonneg
 
 private theorem boost_bound {n : ℕ} {d s t r : ℝ}
-    (hd : 0 ≤ d) (hs : d ≤ s) (ht : d ≤ t) (hr : 0 ≤ r)
+    (hd : 0 ≤ d) (hs : d ≤ s) (ht : d ≤ t)
     (h : d ≤ boostRate n * r) :
     d * (r*2) - s*t ≤ boostRate (n+1) * (r*(r*2)) := by
   rw [boostRate, div_mul_eq_mul_div, le_div_iff₀ (by positivity)] at h
   rw [boostRate, Nat.cast_add, Nat.cast_one, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  have k := mul_le_mul hs ht hd (hd.trans hs)
-  have k' := mul_le_mul_of_nonneg_right k (by positivity : 0 ≤ (n:ℝ)+3)
-  rcases le_total (2*r) (d*((n:ℝ)+3)) with e|e
-  · linarith only [k', mul_le_mul_of_nonneg_right e hd, mul_le_mul_of_nonneg_right h hr]
-  · linarith only [mul_le_mul_of_nonneg_right e hr, k',
-      mul_nonneg (mul_nonneg hd hd) (by positivity : 0 ≤ (n:ℝ)+3)]
+  have hd' : d ≤ 2 * r := by
+    have hn : (1 : ℝ) ≤ n + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+    exact (le_mul_of_one_le_right hd hn).trans h
+  -- Each residual length is at least d. Replacing their product by d² gives a difference of squares.
+  have hst : d * d ≤ s * t := mul_le_mul hs ht hd (hd.trans hs)
+  calc
+    _ ≤ (2 * r - d) * (d * (n + 3)) := by
+      linarith only [mul_le_mul_of_nonneg_right hst (by positivity : 0 ≤ (n : ℝ) + 3)]
+    _ ≤ (2 * r - d) * (2 * r + d) :=
+      mul_le_mul_of_nonneg_left (by linarith only [h]) (sub_nonneg.mpr hd')
+    _ ≤ _ := by linarith only [sq_nonneg d]
 
 theorem Adequate.step [C.PureRects] {n : ℕ}
     (h : f.Adequate X U V (boostRate n))
@@ -243,7 +232,7 @@ theorem Adequate.step [C.PureRects] {n : ℕ}
   have k := boost_bound hd
     (sub_le_sub (min_le_left ..) le_rfl)
     (sub_le_sub (min_le_right ..) le_rfl)
-    X.rk_nonneg h
+    h
   unfold Adequate
   have hr := X.rk_nonneg
   rw [gain_boost hf hu hv,
