@@ -118,26 +118,25 @@ lemma soil_fits (a : Entry K) :
   rw [soil,mem_primesOC,lx,ly] at hp
   apply d.fits _ (ht p hp.1) <;> push_cast <;> linarith
 
+/-- Raising the upper endpoint to the lower one leaves an empty window empty. -/
+lemma primesOC_max (t x y : ℝ) :
+    primesOC (t + x) (t + max x y) = primesOC (t + x) (t + y) := by
+  ext p
+  rw [mem_primesOC, mem_primesOC, add_max, le_max_iff]
+  exact and_congr_right fun h => or_iff_right h.not_ge
+
 lemma sky_pay (pnt : Basic) (a : Entry K) :
     Tendsto (fun t => ∑ p ∈ d.sky a.band t, coin (d.tube t) d.k (-1) a p)
       atTop (𝓝 ((a.order:ℝ) * max 0 (exp (-d.lx a.band) - exp (-d.ly a.band)) / d.bill)) := by
-  rcases le_total (-d.ly a.band) (-d.lx a.band) with le|le
-  · rw [max_eq_right (sub_nonneg.mpr (exp_le_exp.mpr le))]
-    have g := ((pnt.tendsto_add_sum le).const_mul (a.order:ℝ)).div_const d.bill
-    convert g using 1
-    ext t
-    simp only [sky, coin, Shadow.toll,cost]
-    norm_num
-    rw [← Finset.sum_div,← Finset.mul_sum]
-    simp [logp, div_eq_mul_inv]
-    ring
-  · have empty (t : ℝ) : d.sky a.band t = ∅ := by
-      ext p
-      simp [sky]
-      intro h
-      linarith
-    rw [max_eq_left (sub_nonpos.mpr (exp_le_exp.mpr le))]
-    simp [empty]
+  have lim := pnt.tendsto_add_sum (le_max_left (-d.ly a.band) (-d.lx a.band))
+  rw [exp_monotone.map_max, ← max_sub_sub_right, sub_self] at lim
+  refine ((lim.const_mul (a.order : ℝ)).div_const d.bill).congr fun t => ?_
+  rw [primesOC_max]
+  simp only [sky, coin, Shadow.toll, cost]
+  norm_num
+  rw [← Finset.sum_div, ← Finset.mul_sum]
+  simp [logp, div_eq_mul_inv]
+  ring
 
 def limitPay (η : ℝ) (a : Entry K) : ℝ :=
   (a.order : ℝ) * max 0 (exp (-(log a.band.a + 2 * η)) - exp (-(log a.band.b - 2 * η)))
