@@ -29,28 +29,6 @@ lemma ker (h : Mist f a) (hba : IsUnit (b - a)) {x}
   rw [he.pow_apply] at hn
   exact hne ((hba.pow n).smul_eq_zero.mp hn)
 
-lemma injective (h : Mist f a) (hba : IsUnit (b - a)) :
-    Function.Injective (f - b • 1 : End R M) :=
-  (injective_iff_map_eq_zero _).mpr fun _ hx => h.ker hba (sub_eq_zero.mp hx)
-
-lemma surjective (h : Mist f a) (hba : IsUnit (b - a)) :
-    Function.Surjective (f - b • 1 : End R M) := by
-  intro x
-  let S := LinearMap.range (f - b • 1)
-  change x ∈ S
-  obtain ⟨n, hn⟩ := h x
-  induction n generalizing x with
-  | zero =>
-    rw [pow_zero, End.one_apply] at hn
-    rw [hn]
-    exact S.zero_mem
-  | succ n ih =>
-    rw [pow_succ, End.mul_apply] at hn
-    -- Modulo the range of f - b, the operator f - a acts by the unit b - a.
-    apply (S.smul_mem_iff_of_isUnit hba).mp
-    have hm := S.sub_mem (ih _ hn) (show (f - b • 1) x ∈ S from ⟨x, rfl⟩)
-    simpa [sub_smul] using hm
-
 lemma via (h : ∀ x, ∃ (g : End R M) (c : R), Commute f g ∧ f x = g x ∧ a • x = c • x ∧
     ∃ n : ℕ, ((g - c • 1)^n) x = 0) : Mist f a := by
   intro x
