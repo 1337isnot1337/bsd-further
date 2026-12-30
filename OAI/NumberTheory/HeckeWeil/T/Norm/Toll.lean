@@ -49,16 +49,6 @@ def tpiMat {I : Type} [Fintype I] {A B : I → Type} (M : ∀ i, Matrix (B i) (A
     : Matrix (∀ i, B i) (∀ i, A i) K :=
   Matrix.of fun y x => ∏ i, M i (y i) (x i)
 
-/-- With the sum of the factor scores, the marked mass of a finite tensor product
-is the sum of the marked masses of its factors. -/
-lemma Tariff.marks_tpi {I : Type} [Fintype I] {B : I → Type} [∀ i, Finite (B i)]
-    (C : Tariff K) (t : ∀ i, B i → ℝ) (T : ∀ i, B i → K) :
-    C.marks (fun y => ∑ i, t i (y i)) (tpi T) = ∑ i, C.marks (t i) (T i) := by
-  let : ∀ i, Fintype (B i) := fun i => Fintype.ofFinite _
-  simp_rw [C.marks_eq, sum_soft]
-  refine soft_congr fun y => ?_
-  rw [tpi_apply, C.scalar_prod, WithBot.coe_sum, Finset.sum_add_distrib]
-
 lemma Tariff.toll_pi {I : Type} [Fintype I] {A B : I → Type}
     [∀ i, Finite (A i)] [∀ i, Finite (B i)]
     (C : Tariff K) (s : ∀ i, A i → ℝ) (t : ∀ i, B i → ℝ) (M : ∀ i, Matrix (B i) (A i) K) :

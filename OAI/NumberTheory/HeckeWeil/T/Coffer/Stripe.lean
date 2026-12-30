@@ -2,8 +2,6 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Cash
-public import OAI.NumberTheory.HeckeWeil.T.Core.Times
-import OAI.NumberTheory.HeckeWeil.T.Norm.Scalar
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
 /-!
@@ -23,30 +21,12 @@ open scoped Classical
 
 variable {K S X Y : Type} [Field K] [Fintype X] [Fintype Y]
 
-open OAI.NumberTheory.HeckeWeil.T (Tariff placeTariff)
+open OAI.NumberTheory.HeckeWeil.T (placeTariff)
 
 def ColumnBound [NumberField K] [Ports K] {r : ℝ} (hr : 0 < r) (t : Till K)
     (v : X → K) (a : ℝ) (J : Type) : Prop :=
   let C := placeTariff (listed t).val hr
   C.mass v ≤ ↑((r * a - (C.c + C.c) * bits J) * Real.log 2)
-
-private lemma fits [NumberField K] [Ports K]
-    {t : ℝ} (ht : 0 < t) (w : Till K) (D : X → K) (b : ℝ)
-    (h : (placeTariff (listed w).val ht).mass D ≤ ↑(t * b * Real.log 2)) :
-    Fits w D b := by
-  let C := placeTariff (listed w).val ht
-  rw [Tariff.mass, C.charge_le (C.F_nonneg _)] at h
-  change C.F D ≤ Real.exp (t⁻¹ * (t * b * Real.log 2)) at h
-  rw [← mul_assoc, inv_mul_cancel_left₀ ht.ne', mul_comm b, ← Real.rpow_def_of_pos (by norm_num)] at h
-  rcases w with v | σ
-  · intro x
-    exact (C.le_F D x).trans h
-  · rw [Tariff.F, Tariff.magnitude, ite_eq_left (show C.arch from rfl),
-      finsum_eq_sum_of_fintype] at h
-    change Real.sqrt (∑ x, σ (D x) ^ 2) ≤ _ at h
-    rw [Fits]
-    simp_rw [σ.norm_embedding_eq]
-    exact (Real.sqrt_le_iff.mp h).2
 
 /-- Price bound, required only on nonzero tensors. -/
 def AtMost (p : Price K S) (x : Obj K S) (b : ℝ) : Prop := x ≠ 0 → p x ≤ b
@@ -118,7 +98,7 @@ theorem Bond.columns [NumberField K] [Ports K]
       unfold rate C
       congr 1
       ring
-    apply fits hr t
+    apply (Fits.iff_mass hr).mpr
     refine (C.mass_sum _).trans ((OAI.NumberTheory.ExtendedRiemannHypothesis.soft_le_add_log_card
       (add_nonneg C.c_nonneg C.c_nonneg) (x := ↑rate) each).trans ?_)
     rw [← WithBot.coe_add, WithBot.coe_le_coe]

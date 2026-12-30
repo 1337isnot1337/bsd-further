@@ -91,22 +91,4 @@ lemma vval_pow (V : View E X) (T) (n : ℕ) :
 
 end Rules
 
-lemma Tariff.mass_times (C : Tariff K) : Times (C.massBook ℝ) where
-  val_iso := by
-    intro X Y _ _ L M T U e _ h
-    change C.mass T = C.mass U
-    rw [show T = U ∘ e from funext h, C.mass_equiv e]
-  val_tmul _ _ := C.mass_tmul
-  one := by
-    intro Y _ _ _
-    have eq : (1 : Y → K) = Pi.single default 1 := by
-      ext y
-      rw [Subsingleton.elim y default, Pi.single_eq_same, Pi.one_apply]
-    change C.mass (1 : Y → K) = 0
-    rw [eq, C.mass_single, C.scalar_one]
-
-lemma Tariff.mass_pi (C : Tariff K) (T : ∀ i, A i → K) :
-    C.mass (tpi T) = ∑ i, C.mass (T i) :=
-  C.mass_times.val_tpi (fun _ => Layout.atom 0 _) T
-
 end OAI.NumberTheory.HeckeWeil.T
