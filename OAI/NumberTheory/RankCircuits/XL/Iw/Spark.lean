@@ -93,7 +93,7 @@ lemma minimal_leading_symbol (P : Set H) (Q : Multiset (Option ι) → Prop)
   choose peak mem top using fun y : P =>
     Set.exists_max_image (support y) beacon (finite y) (nonzero _ y.property)
   -- Graded lexicographic order is well founded, even without a uniform depth bound.
-  letI : Nonempty P := ⟨⟨x, start⟩⟩
+  let : Nonempty P := ⟨⟨x, start⟩⟩
   let y := Function.argmin (beacon ∘ peak)
   refine ⟨peak y, (mem y).1, y.val, y.property, (mem y).2, ?_, ?_⟩
   · intro b hb higher
