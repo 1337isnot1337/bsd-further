@@ -56,9 +56,6 @@ theorem dist_boxFlag_sq : dist (s.boxFlag x) (s.boxFlag y) ^ 2 = ∑ i, dist (x 
   rw [boxFlag_eq_push, boxFlag_eq_push, s.embed_ungrade.dist_pushF_sq, WProd.dist_sq_get]
   simp
 
-theorem pushF_ungrade (z : F s.Gr) : pushF s.ungrade z = s.boxFlag (WProd.get z) := by
-  rw [boxFlag_eq_push, WProd.join_get]
-
 end
 
 variable [Finite ι] (s : C.Stack ι) (x y : ∀ i, (s.part i).Flag)
