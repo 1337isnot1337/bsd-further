@@ -29,15 +29,13 @@ lemma add (h : Half f x) (j : Half f y) : Half f (x+y) := by
   exact .inr ⟨hull k l,(h.mono (hull_left ..)).add (j.mono (hull_right ..)),
     hull_side m n⟩
 
-lemma neg (h : Half f x) : Half f (-x) := by
-  rcases h with rfl|⟨k,h,m⟩
-  · exact .inl (neg_zero)
-  exact .inr ⟨_,h.neg,m⟩
-
 lemma map (h : Half f x) (g : A →+ B) : Half f (fun u => g (x u)) := by
   rcases h with rfl|⟨k,h,m⟩
   · exact .inl (funext fun _ => map_zero g)
   exact .inr ⟨_,h.map g,m⟩
+
+lemma neg (h : Half f x) : Half f (-x) :=
+  h.map (-AddMonoidHom.id A)
 
 end Half
 
@@ -63,15 +61,13 @@ lemma add {w : E.Ω → A} (h : Piece f x y) (j : Piece f z w) :
   exact ⟨hy.add hw,u+v,hu.add hv,fun e => by rw [du e,dv e,add_zero],
     (au.add av).trans (.of_eq (add_add_add_comm ..))⟩
 
-lemma neg (h : Piece f x y) : Piece f (-x) (-y) := by
-  obtain ⟨hy,u,hu,du,au⟩ := h
-  exact ⟨hy.neg,-u,hu.neg,fun e => by rw [du e,neg_zero],
-    au.neg.trans (.of_eq (neg_add ..))⟩
-
 lemma map (h : Piece f x y) (g : A →+ B) : Piece f (fun u => g (x u)) (fun u => g (y u)) := by
   obtain ⟨hy,u,hu,du,au⟩ := h
   exact ⟨hy.map g,_,hu.map g,fun e => by rw [du e]; exact funext fun _ => map_zero g,
     (au.map g).trans (.of_eq (funext fun _ => map_add g _ _))⟩
+
+lemma neg (h : Piece f x y) : Piece f (-x) (-y) :=
+  h.map (-AddMonoidHom.id A)
 
 lemma holds (h : Piece f x y) (j : b.Holds x p) : b.Holds y p := by
   obtain ⟨hy,z,hz,t,a⟩ := h
@@ -111,12 +107,15 @@ lemma add {w : E.Ω → A} (h : Path t x y) (j : Path t z w) :
     obtain ⟨_,b,j⟩ := j
     exact ⟨_,a.add b,ih h j⟩
 
-lemma neg (h : Path t x y) : Path t (-x) (-y) := by
+lemma map (h : Path t x y) (g : A →+ B) : Path t (fun u => g (x u)) (fun u => g (y u)) := by
   induction t generalizing x with
-  | nil => exact Agree.neg h
+  | nil => exact Agree.map h g
   | cons _ _ ih =>
     obtain ⟨_,a,h⟩ := h
-    exact ⟨_,a.neg,ih h⟩
+    exact ⟨_,a.map g,ih h⟩
+
+lemma neg (h : Path t x y) : Path t (-x) (-y) :=
+  h.map (-AddMonoidHom.id A)
 
 lemma agree {w : E.Ω → A} (h : Path t x y) (j : Path t z w) (e : Agree x z) :
     Agree y w := by
@@ -124,13 +123,6 @@ lemma agree {w : E.Ω → A} (h : Path t x y) (j : Path t z w) (e : Agree x z) :
   have n := e b p
   rw [sub_eq_add_neg] at n ⊢
   exact (h.add j.neg).holds n
-
-lemma map (h : Path t x y) (g : A →+ B) : Path t (fun u => g (x u)) (fun u => g (y u)) := by
-  induction t generalizing x with
-  | nil => exact Agree.map h g
-  | cons _ _ ih =>
-    obtain ⟨_,a,h⟩ := h
-    exact ⟨_,a.map g,ih h⟩
 
 lemma low (h : ∀ f ∈ t, Half f x) : Path t x x := by
   induction t with
