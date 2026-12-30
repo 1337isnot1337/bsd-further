@@ -111,21 +111,9 @@ lemma carries_cons [Finite β] (hy : XSees R y k b u) (light : Light y)
 
 end XSees
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Far -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
-
+section
 open scoped RealInnerProductSpace Pointwise
 
 /-- A wall held at arbitrarily far depth (uniform in a cell). -/
@@ -228,20 +216,9 @@ lemma XSees.forward [Finite α] {z : XReel C Ω α}
     revert n
     cases f i <;> cases f j <;> simp [g]
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Watch -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
 
 lemma Clock.eventually_now (t : ℝ) : ∀ᶠ s in horizon, t ≤ s.now :=
   (eventually_ge (cons t 0)).mono fun _ h => h 0
@@ -340,20 +317,7 @@ lemma Watches.flight {w} (wx : x.Watches R w) {f : α → β} {T}
 
 end XReel
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Estate -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
 
 open Flow (Test Read Ctx Request)
 open XKit
@@ -404,24 +368,7 @@ lemma forward (d : Desk k.setup α) (v : FinPlace K) : (d.world v).Forward :=
 
 end XEstate
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Lift -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
-
-open Flow (Test Read Ctx Request)
-open XKit
-variable {k : XKit C}
 
 namespace XEstate
 

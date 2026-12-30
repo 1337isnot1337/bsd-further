@@ -18,15 +18,19 @@ Changed for EllipticRank to accommodate seeded Job generalization.
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
+section
 open Chip
 
 variable {K α β : Type} [Field K] {v : K →+* L} {t : Test S L α}
-  {z : Sig S L α} {f : β → α}
+  {z : Sig S L α}
+
+section
+open scoped Classical RealInnerProductSpace
+variable {f : β → α}
 
 namespace XWorld
 variable [Finite α] [Nonempty α] {W : XWorld S v α}
@@ -142,7 +146,8 @@ lemma Output.buy (o : W.Output t z) (physical : vars z ⊆ rows S L)
   cash
 
 end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+
+end
 
 /-! ## Source: RC Virtual.Implement -/
 
@@ -150,16 +155,7 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Implementations; probe duplication
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-open Chip
-variable {K α β : Type} [Field K] {v : K →+* L}
-  {t : Test S L α} {z : Sig S L α} {p q : Tape S L α} {f : β → α}
+variable {p q : Tape S L α} {f : β → α}
   {ts us : Multiset (Test S L α)} {c : XCfg S K α}
 
 /-- Implementation of a test multiset on disjoint slots. -/
@@ -189,6 +185,7 @@ lemma XImpl.copy (i : XImpl v ts p) (hf : Function.Surjective f) :
     rw [Multiset.map_add,copy_add]
     exact .add h g (by rwa [Apart,used_copy hf,used_copy hf])
 
+section
 variable [Finite α] [Nonempty α] {W : XWorld S v α}
 
 lemma implement_freshX (v : K →+* L) (ts : Multiset (Test S L α))
@@ -288,7 +285,7 @@ lemma XImpl.uniq (i : XImpl v ts p) (j : XImpl v ts q) (g : XValid c ts) :
   rw [disjoint_union_left] at d
   rw [i.uniq_disj E k g d.1,j.uniq_disj E k g d.2]
 
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Quote -/
 
@@ -296,17 +293,7 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Quote of probes; boundedness
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-variable {K α β : Type} [Field K] {v : K →+* L}
-  {t : Test S L α} {z : Sig S L α} {p q : Tape S L α} {f : β → α}
-  {ts us : Multiset (Test S L α)} {c : XCfg S K α}
-
+section
 variable [Finite α] [Nonempty α]
 
 omit [Nonempty α] in
@@ -371,7 +358,7 @@ lemma quote_upperX (I : Integral v) (hc : XValid c ts) :
     rw [← Multiset.singleton_add,add_comm _ ts,EReal.coe_add,← add_assoc]
     exact (quote_testX E I g ht ok near).trans (add_le_add (u E) le_rfl)
 
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Mix -/
 
@@ -379,18 +366,7 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Coupled implementations for interpolation
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-open Chip
-variable {K α β : Type} [Field K] {v : K →+* L}
-  {t : Test S L α} {z : Sig S L α} {p q : Tape S L α} {f : β → α}
-  {ts us : Multiset (Test S L α)} {c : XCfg S K α}
-
+section
 variable [Finite α] [Nonempty α] {x : ℝ} {ws : Multiset (Test S L α)}
 
 /-- Coordinated implementations (all with the same footprint). -/
@@ -417,7 +393,9 @@ lemma mix_implX (v : K →+* L) (h : ATest.Mix x ts us ws) {D} (d : Set.Finite D
       .add (.refl _) (mix_final (t:=t) (a:=h) (b:=e)),by rwa [P.footprint],
       P.footprint.trans Q.footprint.symm,P.footprint.trans R.footprint.symm⟩
 
-end OAI.NumberTheory.RankCircuits.Virtual
+end
+
+end
 
 /-! ## Source: RC Virtual.Pool -/
 
@@ -425,20 +403,14 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Mean probe pricing
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-open Chip
 variable {K α β : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
   {C : XCfg.Costs S K}
   {ts : Multiset (Test S (Cp p) α)} {us : Multiset (Test S (Cp p) β)}
   {c : XCfg S K α} {d : XCfg S K β}
   {t : Tape S (Cp p) α} {u : Tape S (Cp p) β}
 
+section
+open Chip
 structure XPool (C : XCfg.Costs S K) (v : FinEmb K p) where
   I : Type 1
   eng : I → XEng S v
@@ -502,26 +474,14 @@ lemma eq_tape (hc : XValid c ts) (hd : XValid d us) (j : XImpl v ts t) (k : XImp
   exact h _
 
 end XPool
-end OAI.NumberTheory.RankCircuits.Virtual
+
+end
 
 /-! ## Source: RC Virtual.Prices -/
 
 /-!
 # Products, interpolation and more cost rules
 -/
-
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-variable {K α β : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
-  {C : XCfg.Costs S K}
-  {ts : Multiset (Test S (Cp p) α)} {us : Multiset (Test S (Cp p) β)}
-  {c : XCfg S K α} {d : XCfg S K β}
-  {t : Tape S (Cp p) α} {u : Tape S (Cp p) β}
 
 section
 omit [NumberField K]
@@ -599,26 +559,11 @@ lemma free (hc : XValid c ts) {x : S.Site} {B : Type} {f : α → B} (h : c.Hold
     (fun E => E.free hc.config.good h)
 
 end XPool
-end OAI.NumberTheory.RankCircuits.Virtual
-
 /-! ## Source: RC Virtual.Arena -/
 
 /-!
 # XArena: the spectral interface from engines
 -/
-
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-variable {K α β : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
-  {C : XCfg.Costs S K}
-  {ts : Multiset (Test S (Cp p) α)} {us : Multiset (Test S (Cp p) β)}
-  {c : XCfg S K α} {d : XCfg S K β}
-  {t : Tape S (Cp p) α} {u : Tape S (Cp p) β}
 
 namespace XPool
 variable (P : XPool C v) [Finite α] [Nonempty α]

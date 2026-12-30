@@ -12,10 +12,13 @@ open OAI.NumberTheory.Transcendence.TensorRate (width_pair width_singleton)
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-open Config Clock Filter
+open Clock Filter
 open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K]
+
+section
+open Config
 variable {Ω Ω' α β : Type}
 
 lemma rangeLog_comp (f : α → β) {g : Ω → α} (hg : Function.Surjective g) :
@@ -30,16 +33,13 @@ lemma rangeLog_comp (f : α → β) {g : Ω → α} (hg : Function.Surjective g)
 omit [NumberField K] in
 lemma flavor_na (v : Option (FinPlace K)) : (flavor v).NA := by cases v <;> constructor
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Fresh -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+open XCfg
 
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
+variable {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
 namespace XReel
@@ -191,17 +191,7 @@ lemma XReel.Stock.size [Finite Ω] [Nonempty Ω] {x : XReel C Ω α} (hx : x.Sto
   rw [XShot.bill, trial_cfg, pull_sendX, trial_q, XShot.bill, sub_add_eq_add_sub]
   exact sub_le_sub (by simpa using p) le_rfl
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Blend -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
 
 open Flow (Ports Test Read)
 variable {P : Ports} {v : Flavor K}
@@ -308,20 +298,7 @@ lemma mount_flat (M : ℝ → XReel C Ω α) (hr : ∀ a, (M a).Roll)
 
 end XLab
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Run -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Flow (Ports Test Read)
-variable {P : Ports} {v : Flavor K}
 
 namespace XReel
 
@@ -416,14 +393,12 @@ lemma pay_zero (hx : x.Run) : L.pay x 0 = 0 := by
 
 private lemma low (t : Test P α) :
     ∀ᶠ h : ℝ in atBot, ∀ r ∈ t, h ≤ r.depth := by
-  induction t using Test.induction with
-  | zero => simp
-  | step r t ih =>
-    filter_upwards [eventually_le_atBot r.depth,ih] with h a b
-    intro z hz
-    rcases Test.mem_add.mp hz with g|g
-    · rwa [Test.mem_singleton.mp g]
-    · exact b z g
+  classical
+  have e : ∀ᶠ h : ℝ in atBot,
+      ∀ r ∈ (↑t.reads.toFinset : Set (Read P α)), h ≤ r.depth :=
+    (eventually_all_finite t.reads.toFinset.finite_toSet).mpr
+      (fun r _ => eventually_le_atBot r.depth)
+  exact e.mono fun _ g r hr => g r (Multiset.mem_toFinset.mpr hr)
 
 lemma pay_mono (hx : x.Run) {t u : Test P α} (g : t ≤ u) :
     L.pay x t ≤ L.pay x u := by
@@ -479,19 +454,9 @@ lemma pay_move {y : XReel C Ω α} (hx : x.Run) (hy : y.Run)
 
 end XLab
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Kit -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Flow (Test Read Ctx Request)
+open Flow (Ctx Request)
 
 /-- Free copies at cold. -/
 def XReel.ray [Finite Ω] [Nonempty Ω] (x : XReel C Ω α) (p : S.Site) : Prop :=

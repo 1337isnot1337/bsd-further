@@ -24,6 +24,7 @@ variable {v : FinPlace K}
 
 open Flow (Test Read Ctx Request)
 
+section
 variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
 
 namespace XReel
@@ -107,26 +108,9 @@ lemma Ready.mask_loss (hx : x.Ready) (b : Band) (f : α → 𝓞 K) :
 
 end XReel
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Plant -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
-
-open Flow (Test Read Ctx Request)
-
-variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
-
+section
 variable {T : XCfg S K α} {b : Band} {f : α → 𝓞 K} {t : ℝ}
 
 def Shutter (b : Band) (t : ℝ) (e : Band) : Prop :=
@@ -185,25 +169,9 @@ lemma XEstate.plant [IsGalois ℚ K] {k : XKit C} (E : XEstate k) (hx : x.Stock)
   exact World.Carries.tag ((E.intermediate hx hT v).comp f) (F.slab_cell j)
     ⟨j.a,j.b,subset_rfl⟩ (plantedX ((hx.attach hT).watches _) mem he F j hj)
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Prize -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
-
-open Flow (Test Read Ctx Request)
-
-variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
 
 lemma factor_pos (b : Band) {k : ℝ} (hk : 1 < k) : 0 < factor b k :=
   add_pos b.pos' (div_pos (half_pos (sub_pos.mpr b.lt)) (sub_pos.mpr hk))
@@ -338,23 +306,10 @@ lemma Ready.arch_discount (hx : x.Ready) (σ : Arch K)
 
 end XReel
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Ink -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
-
-open Flow (Test Read Ctx Request)
 open XKit
 variable {k : XKit C}
 
@@ -373,6 +328,7 @@ lemma span_cases (b : Band) {t : ℝ} (ht : -1 < t) (ht' : t ≤ 0) :
     · exact (le_div_iff₀ ha).mpr (mul_le_of_le_one_right b.pos.le (by linarith))
     · exact (div_le_iff₀ hb).mpr (le_mul_of_one_le_right b.pos'.le (by linarith))
 
+section
 open XReel
 
 variable {I : Type} [Fintype I] {b : I → Band} {f : I → α → 𝓞 K}
@@ -430,25 +386,9 @@ lemma marker (hb : ∀ i, (b i).b ≤ (b i).a * (v.1.val:ℝ)) (hs : Spread v f)
 
 end XEstate
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Sensors -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
-
-open Flow (Test Read Ctx Request)
-open XKit
-variable {k : XKit C}
 
 lemma arch_count : wt K * Fintype.card (Arch K) = 1 := by
   simp [wt, Arch, NumberField.Embeddings.card, Module.finrank_pos.ne']
