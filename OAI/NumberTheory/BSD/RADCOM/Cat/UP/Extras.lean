@@ -8,25 +8,18 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Biexact
 # Linearity, tensor exactness and tags in a rank ultraproduct
 -/
 
-public section
-noncomputable section
+public noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
-
-variable {K : Type*} [Field K]
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X : ∀ i, (C i).Ob} {K : Type*} [Field K]
 
 theorem Fits.center (hx : Fits U X) (z : ∀ i, (C i).Center) :
     FitsArr U (fun i => (z i).app (X i)) :=
   .of_on hx hx (.of_forall fun _ => Center.on ..)
 
-theorem Fits.sca [∀ i, (C i).Linear K] (hx : Fits U X) (a : K) :
-    FitsArr U (fun i => (X i).sca a) :=
+theorem Fits.sca [∀ i, (C i).Linear K] (hx : Fits U X) (a : K) : FitsArr U (fun i => (X i).sca a) :=
   hx.center (fun i => (C i).scalar K a)
 
 section
@@ -56,8 +49,7 @@ private theorem centerApp_eq (z : ∀ i, (C i).Center) (hx : Fits U X) :
     centerApp z (ob U X) = arr U (fun i => (z i).app (X i)) :=
   arr_congr ((rep_ob hx).mono fun _ => congrArg _)
 
-variable [∀ i, (C i).Reg]
-variable (U C)
+variable [∀ i, (C i).Reg] (U C)
 
 private def centerVal (z : ∀ i, (C i).Center) : (UP U C).Center where
   app := centerApp z
@@ -83,28 +75,20 @@ def center : (∀ i, (C i).Center) →+* (UP U C).Center where
   map_one' := Center.ext fun x => by
     obtain ⟨X, hx, rfl⟩ := ob_lift x
     exact (centerApp_eq 1 hx).trans (arr_id hx)
-  map_mul' z w := Center.ext fun x => by
-    obtain ⟨X, hx, rfl⟩ := ob_lift x
-    change centerApp (z*w) _ = centerApp z _ ⊚ centerApp w _
-    rw [centerApp_eq _ hx, centerApp_eq z hx, centerApp_eq w hx]
-    exact arr_comp (hx.center z) (hx.center w)
+  map_mul' z w := Center.ext fun x =>
+    arr_comp ((fits_rep x).center z) ((fits_rep x).center w)
   map_zero' := Center.ext fun x => by
     obtain ⟨X, hx, rfl⟩ := ob_lift x
     exact (centerApp_eq 0 hx).trans (arr_zero hx hx)
-  map_add' z w := Center.ext fun x => by
-    obtain ⟨X, hx, rfl⟩ := ob_lift x
-    change centerApp (z+w) _ = centerApp z _ + centerApp w _
-    rw [centerApp_eq _ hx, centerApp_eq z hx, centerApp_eq w hx]
-    exact arr_add (hx.center z) (hx.center w)
+  map_add' z w := Center.ext fun x =>
+    arr_add ((fits_rep x).center z) ((fits_rep x).center w)
 
 variable {U C}
 
 theorem arr_center (hx : Fits U X) (z : ∀ i, (C i).Center) :
-    arr U (fun i => (z i).app (X i)) = (center U C z).app (ob U X) :=
-  (centerApp_eq z hx).symm
+    arr U (fun i => (z i).app (X i)) = (center U C z).app (ob U X) := (centerApp_eq z hx).symm
 
-theorem center_congr {z w : ∀ i, (C i).Center}
-    (h : ∀ᶠ i in (U : Filter ι), z i = w i) :
+theorem center_congr {z w : ∀ i, (C i).Center} (h : ∀ᶠ i in (U : Filter ι), z i = w i) :
     center U C z = center U C w := by
   refine Center.ext fun x => ?_
   obtain ⟨X, hx, rfl⟩ := ob_lift x
@@ -117,16 +101,14 @@ variable [∀ i, (C i).Linear K]
 instance : (UP U C).Linear K :=
   Linear.ofScalar ((center U C).comp (RingHom.pi (fun i => (C i).scalar K)))
 
-theorem arr_sca (hx : Fits U X) (a : K) :
-    arr U (fun i => (X i).sca a) = (ob U X).sca a :=
+theorem arr_sca (hx : Fits U X) (a : K) : arr U (fun i => (X i).sca a) = (ob U X).sca a :=
   arr_center hx (fun i => (C i).scalar K a)
 
 end
 
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 
-instance [∀ i, (C i).Linear K] [∀ i, (C i).Compatible K] :
-    (UP U C).Compatible K where
+instance [∀ i, (C i).Linear K] [∀ i, (C i).Compatible K] : (UP U C).Compatible K where
   tensor x y a := by
     obtain ⟨X, hx, rfl⟩ := ob_lift x
     obtain ⟨Y, hy, rfl⟩ := ob_lift y
@@ -134,8 +116,7 @@ instance [∀ i, (C i).Linear K] [∀ i, (C i).Compatible K] :
       ← arr_mul (hx.sca a) hy.id]
     exact arr_congr (.of_forall fun _ => Compatible.tensor ..)
 
-instance : (UP U C).Biexact :=
-  biexact_of_len_mul tensor_length
+instance : (UP U C).Biexact := biexact_of_len_mul tensor_length
 
 variable [∀ i, (C i).Tag]
 
@@ -145,15 +126,11 @@ variable [∀ i, (C i).Tag]
   enter_on x r := by
     simpa only [ob_rep] using arr_on (U := U)
       (.of_forall fun i => (rep x i).enter_on r)
-  enter_iso x r :=
-    arr_iso ((fits_rep x).enter r) (.of_forall fun _ => Ob.iso_enter ..)
+  enter_iso x r := arr_iso ((fits_rep x).enter r) (.of_forall fun _ => Ob.iso_enter ..)
   apart x y _ _ h := ob_apart ((fits_rep x).tag _) ((fits_rep y).tag _)
     (.of_forall fun _ => Ob.tag_apart _ _ h)
 
-theorem ob_tag (hx : Fits U X) (r : ℝ) :
-    ob U (fun i => (X i).tag r) = (ob U X).tag r := by
-  symm
-  apply ob_congr
-  exact (rep_ob hx).mono fun i hi => by rw [hi]
+theorem ob_tag (hx : Fits U X) (r : ℝ) : ob U (fun i => (X i).tag r) = (ob U X).tag r := by
+  exact (ob_congr ((rep_ob hx).mono fun i hi => by rw [hi])).symm
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

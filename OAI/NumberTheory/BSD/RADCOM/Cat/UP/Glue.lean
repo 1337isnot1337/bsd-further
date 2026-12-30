@@ -8,22 +8,17 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.LinkComp
 # Compatibility through two ultraproduct levels
 -/
 
-@[expose] public section
-noncomputable section
+@[expose] public noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Glue
 
 variable {ι : Type*} {κ : ι → Type*} {Ω : Type*}
 variable {U : Ultrafilter ι} {V : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω}
 variable {C : Ω → Sheet} [∀ w, (C w).Length]
-variable {X Y : ∀ w, (C w).Ob}
-variable {A : ∀ w, (C w).Cut}
-variable {f g : ∀ w, (C w).Arr}
-variable [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω]
-variable [∀ w, (C w).Reg]
+variable {X : ∀ w, (C w).Ob} {A : ∀ w, (C w).Cut} {f : ∀ w, (C w).Arr}
+variable [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω] [∀ w, (C w).Reg]
 local notation "W" => fubiniOn U V z
-variable {D : ι → Sheet} [∀ i, (D i).Length]
-variable {E : Sheet} (G : (UP U D).Map E)
+variable {D : ι → Sheet} [∀ i, (D i).Length] {E : Sheet} (G : (UP U D).Map E)
 variable (F : ∀ i, (UP (V i) (fun j => C (z i j))).Map (D i))
 variable [∀ i, (F i).Total] [∀ i, (F i).PP] [∀ i, (F i).LengthPreserving]
 variable {G F}
@@ -35,8 +30,7 @@ section
 omit [Small.{1} ι] [Small.{1} Ω] [∀ w, (C w).Reg] [∀ i, (F i).Total]
 
 omit [∀ i, (D i).Length] [∀ i, (F i).PP] [∀ i, (F i).LengthPreserving] in
-theorem fits_src_iff (s : Src X ⇝ l) :
-    Fits W X ↔ Fits U (fun i => (l i).toLink.src) := by
+theorem fits_src_iff (s : Src X ⇝ l) : Fits W X ↔ Fits U (fun i => (l i).toLink.src) := by
   rw [show Fits W X ↔ Fits U (fun i => ob (V i) (fun j => X (z i j))) from
     ⟨Fits.outer, fits_fubini (s.mono fun i hi => (l i).fits.congr (hi.mono fun _ => Eq.symm))⟩]
   exact ⟨fun h => h.congr (s.mono fun _ => ob_congr),
@@ -48,8 +42,7 @@ theorem fits_iff (s : Src X ⇝ l) : Fits W X ↔ Fits U (fun i => (l i).tgt) :=
 end
 
 omit [Small.{1} ι] [Small.{1} Ω] [∀ w, (C w).Reg] in
-theorem fits_iso (s : Src X ⇝ l) (hx : Fits W X) :
-    FitsArr U (fun i => (l i).iso) :=
+theorem fits_iso (s : Src X ⇝ l) (hx : Fits W X) : FitsArr U (fun i => (l i).iso) :=
   UP.fits_iso (fun i => (l i).toLink) ((fits_src_iff s).mp hx)
 
 /-- The combined inner links across flat-to-iterated map and ultraproduct of maps. -/
@@ -63,8 +56,7 @@ def innerLink (s : Src X ⇝ l) (hx : Fits W X) : (H).Link where
     exact arr_on (s.mono fun i hi => by rw [ob_congr hi]; exact (l i).iso_on)
   isIso := arr_iso (fits_iso s hx) (.of_forall fun i => (l i).isIso)
 
-theorem seq (h : Glue z C l m n) :
-    (innerLink h.src n.fits).Seq m.toLink n.toLink :=
+theorem seq (h : Glue z C l m n) : (innerLink h.src n.fits).Seq m.toLink n.toLink :=
   Map.Link.seq_of (ob_congr h.mid) rfl h.iso
 
 theorem of_seq (s : Src X ⇝ l) (hx : Fits W X)
@@ -78,8 +70,7 @@ theorem of_seq (s : Src X ⇝ l) (hx : Fits W X)
 
 open Map.UPLink (ofLink toLink_ofLink)
 
-theorem exists_flat (s : Src X ⇝ l)
-    (d : ∀ᶠ i in (U : Filter _), (l i).tgt = m.src i) :
+theorem exists_flat (s : Src X ⇝ l) (d : ∀ᶠ i in (U : Filter _), (l i).tgt = m.src i) :
     ∃ n, Glue z C l m n ∧ n.src = X := by
   have hx := (fits_iff s).mpr (m.fits.congr (d.mono fun _ => Eq.symm))
   have r : (innerLink s hx).tgt = m.toLink.src := ob_congr d
@@ -87,26 +78,21 @@ theorem exists_flat (s : Src X ⇝ l)
   refine ⟨ofLink _ hx h.src.symm, of_seq s hx ?_, rfl⟩
   rwa [toLink_ofLink]
 
-theorem exists_outer {Z : ∀ i, (D i).Ob} (s : Src n.src ⇝ l)
-    (d : ∀ᶠ i in (U : Filter _), (l i).tgt = Z i) :
+theorem exists_outer {Z : ∀ i, (D i).Ob} (s : Src n.src ⇝ l) (d : ∀ᶠ i in U, (l i).tgt = Z i) :
     ∃ m, Glue z C l m n ∧ m.src = Z := by
   have hz := ((fits_iff s).mp n.fits).congr d
   have h := Map.Link.seq_factor (show n.toLink.src = (innerLink s n.fits).src from rfl)
   refine ⟨ofLink _ hz ((ob_congr d).symm.trans h.mid), of_seq s n.fits ?_, rfl⟩
   rwa [toLink_ofLink]
 
-theorem exists_flat_any (hz : fubiniOn.Inj z)
-    (d : ∀ᶠ i in (U : Filter _), (l i).tgt = m.src i) :
+theorem exists_flat_any (hz : fubiniOn.Inj z) (d : ∀ᶠ i in (U : Filter _), (l i).tgt = m.src i) :
     ∃ n, Glue z C l m n := by
   obtain ⟨X,eq⟩ := hz.extend (X := fun w => (C w).Ob) (fun i => (l i).src)
-  obtain ⟨n,h,_⟩ := exists_flat (X := X)
-    (.of_forall fun i => .of_forall (eq i)) d
+  obtain ⟨n,h,_⟩ := exists_flat (X := X) (.of_forall fun i => .of_forall (eq i)) d
   exact ⟨n,h⟩
 
-theorem same (h : Glue z C l m n)
-    (p : ∀ᶠ i in (U : Filter _), (l i).Same (l' i))
-    (q : m.Same m') (r : n.Same n') :
-    Glue z C l' m' n' where
+theorem same (h : Glue z C l m n) (p : ∀ᶠ i in (U : Filter _), (l i).Same (l' i))
+    (q : m.Same m') (r : n.Same n') : Glue z C l' m' n' where
   mid := by
     filter_upwards [h.mid,p,q.src] with i a b c
     rw [← b.tgt,a,c]
@@ -117,8 +103,7 @@ theorem same (h : Glue z C l m n)
   tgt := r.tgt.symm.trans (h.tgt.trans q.tgt)
   iso := by rw [← r.iso,h.iso,q.iso,arr_congr (p.mono fun _ => Map.UPLink.Same.iso)]
 
-theorem congr (h : Glue z C l m n)
-    (p : ∀ᶠ i in (U : Filter _), l i = l' i) :
+theorem congr (h : Glue z C l m n) (p : ∀ᶠ i in (U : Filter _), l i = l' i) :
     Glue z C l' m n :=
   h.same (p.mono fun _ hi => hi ▸ .refl _) (.refl _) (.refl _)
 
@@ -128,8 +113,7 @@ theorem iso_innerLink (s : Src X ⇝ l) (hx : Fits W X) :
 variable {a : ∀ i, (D i).Arr} {B : ∀ i, (D i).Cut}
 
 theorem arr_iff (h : Glue z C l m n) (k : Glue z C l' m' n')
-    (r : ∀ᶠ i in (U : Filter _), (l i).Arr (l' i) (fun j => f (z i j)) (a i))
-    {b : E.Arr} :
+    (r : ∀ᶠ i in (U : Filter _), (l i).Arr (l' i) (fun j => f (z i j)) (a i)) {b : E.Arr} :
     m.Arr m' a b ↔ n.Arr n' f b := by
   have s : ∀ᶠ w in (W : Filter _), f w :ₒ n.src w ⟶ n'.src w := by
     rw [fubiniOn.eventually]
@@ -154,8 +138,7 @@ theorem arr_iff (h : Glue z C l m n) (k : Glue z C l' m' n')
 
 theorem cut_iff [G.PP] (h : Glue z C l m n)
     (r : ∀ᶠ i in (U : Filter _), (l i).Cut (fun j => A (z i j)) (B i))
-    {c : E.Cut} :
-    m.Cut B c ↔ n.Cut A c := by
+    {c : E.Cut} : m.Cut B c ↔ n.Cut A c := by
   have s : ∀ᶠ w in (W : Filter _), A w ≤ (n.src w).full := by
     rw [fubiniOn.eventually]
     filter_upwards [h.src,r] with i e p

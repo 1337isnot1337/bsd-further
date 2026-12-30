@@ -9,48 +9,28 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 # Linearity and tensors on ultraproduct links
 -/
 
-@[expose] public section
-noncomputable section
-open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
+@[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι]
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {A B : ∀ i, (C i).Cut} [Small.{1} ι]
 open Sheet.UP
-variable {D : Sheet} {F : (UP U C).Map D} {l m n p : F.UPLink}
-variable {a b : D.Arr} {u v : D.Cut}
-variable [∀ i, (C i).Reg]
+variable {D : Sheet} {F : (UP U C).Map D} {l m : F.UPLink} {u v : D.Cut} [∀ i, (C i).Reg]
 
-section
-variable {K : Type*} [Field K] [∀ i, (C i).Linear K] [D.Linear K] [F.Linear K]
-
-theorem Arr.sca (l : F.UPLink) (c : K) :
-    l.Arr l (fun i => (l.src i).sca c) (l.tgt.sca c) := by
+variable {K : Type*} [Field K] [∀ i, (C i).Linear K] [D.Linear K] [F.Linear K] in
+theorem Arr.sca (l : F.UPLink) (c : K) : l.Arr l (fun i => (l.src i).sca c) (l.tgt.sca c) := by
   refine arr_of _ _ (.of_forall fun _ => by wt) ?_
   rw [UP.arr_sca l.fits]
   exact Link.arr_sca ..
 
-end
+variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength] [D.Tensor]
 
-variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
-variable [D.Tensor]
-section
-variable [F.Sym]
-
-variable [D.Rectangle] [F.PP]
-
+variable [F.Sym] [D.Rectangle] [F.PP] in
 theorem Cut.mul [F.Rect] (h : l.Cut A u) (k : m.Cut B v) :
     (l * m).Cut (fun i => A i * B i) (u * v) := by
   refine cut_of _ ((h.host.and k.host).mono fun _ t => Sheet.Cut.mul_le_full t.1 t.2) ?_
   rw [UP.cut_mul h.fits k.fits, toLink_mul, Link.cut_mul _ _ h.up_le k.up_le,
     h.transport, k.transport]
-
-end
 
 variable [∀ i, (C i).Tag] [D.Tag]
 

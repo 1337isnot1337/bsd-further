@@ -8,27 +8,18 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.StrictBuilder
 # Fubini functor is symmetric monoidal
 -/
 
-@[expose] public section
-noncomputable section
-open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
+@[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
 section
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι]
-variable [∀ i, (C i).Reg]
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable [Small.{1} ι] [∀ i, (C i).Reg]
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 
 open Arr
 
 /-- To check strict tensor functoriality, test arrows given by families. -/
-theorem strictData {D : Sheet} [D.Tensor] (F : (UP U C).Map D) [F.Total]
-    (one : F.ob 1 = 1)
+theorem strictData {D : Sheet} [D.Tensor] (F : (UP U C).Map D) [F.Total] (one : F.ob 1 = 1)
     (mul : ∀ f g, FitsArr U f → FitsArr U g →
       F.arr (arr U f * arr U g) = F.arr (arr U f) * F.arr (arr U g))
     (swap : ∀ x y : (UP U C).Ob, F.arr (x.swap y) = (F.ob x).swap (F.ob y)) :
@@ -50,15 +41,10 @@ end
 variable {ι : Type*} {κ : ι → Type*} {Ω : Type*}
 variable {U : Ultrafilter ι} {V : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω}
 variable {C : Ω → Sheet} [∀ w, (C w).Length]
-variable {X Y : ∀ w, (C w).Ob}
-variable {A : ∀ w, (C w).Cut}
-variable {f g : ∀ w, (C w).Arr}
-variable [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω]
-variable [∀ w, (C w).Reg]
+variable [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω] [∀ w, (C w).Reg]
 local notation "W" => fubiniOn U V z
 
-instance {K : Type*} [Field K] [∀ w, (C w).Linear K] :
-    (fubini U V z C).Linear K where
+instance {K : Type*} [Field K] [∀ w, (C w).Linear K] : (fubini U V z C).Linear K where
   sca x _ a := by
     obtain ⟨X,hx,rfl⟩ := ob_lift x
     rw [← arr_sca hx, fubini_arr (hx.sca a), fubini_ob hx, ← arr_sca hx.outer]

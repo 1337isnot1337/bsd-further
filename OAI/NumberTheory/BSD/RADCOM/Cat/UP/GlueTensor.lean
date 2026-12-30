@@ -9,35 +9,26 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.PreStrict
 # Two-level compatibility and tensor
 -/
 
-@[expose] public section
-noncomputable section
+@[expose] public noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Glue
 
 variable {ι : Type*} {κ : ι → Type*} {Ω : Type*}
 variable {U : Ultrafilter ι} {V : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω}
 variable {C : Ω → Sheet} [∀ w, (C w).Length]
-variable {X Y : ∀ w, (C w).Ob}
-variable {A : ∀ w, (C w).Cut}
-variable {f g : ∀ w, (C w).Arr}
-variable [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω]
-variable [∀ w, (C w).Reg]
+variable [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω] [∀ w, (C w).Reg]
 local notation "W" => fubiniOn U V z
-variable {D : ι → Sheet} [∀ i, (D i).Length]
-variable {E : Sheet} (G : (UP U D).Map E)
+variable {D : ι → Sheet} [∀ i, (D i).Length] {E : Sheet} (G : (UP U D).Map E)
 variable (F : ∀ i, (UP (V i) (fun j => C (z i j))).Map (D i))
 variable [∀ i, (F i).Total] [∀ i, (F i).PP] [∀ i, (F i).LengthPreserving]
 variable {G F}
 variable {l l' : ∀ i, (F i).UPLink} {m m' : G.UPLink} {n n' : (join z C G F).UPLink}
 local notation "Src" X:arg " ⇝ " l:arg =>
   ∀ᶠ i in (U : Filter _), ∀ᶠ j in (V i : Filter _), X (z i j) = Map.UPLink.src (l i) j
-local notation "H" => Map.comp (map U F) (fubini U V z C)
 
 variable [∀ w, (C w).Tensor] [∀ w, (C w).Rectangle] [∀ w, (C w).ProductLength]
 variable [∀ i, (D i).Tensor] [∀ i, (D i).Rectangle] [∀ i, (D i).ProductLength] [∀ i, (D i).Reg]
-variable [E.Tensor]
-variable [∀ i, (F i).Sym] [G.Sym]
+variable [E.Tensor] [∀ i, (F i).Sym] [G.Sym]
 
 theorem one : Glue z C (fun _ => 1 : ∀ i, (F i).UPLink) (1 : G.UPLink) 1 := by
   have s : Src (fun _ => 1) ⇝ (fun _ => 1 : ∀ i, (F i).UPLink) :=
