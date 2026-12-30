@@ -57,20 +57,25 @@ namespace Shade
 
 variable (s : Shade 𝕜) (h : Knob)
 
+/-- The radial profile contributes the Abel weight after multiplication by
+the average of the two phase factors at opposite upper coordinates. -/
+lemma profile_integral (z t : ℝ) :
+    (s.val t : ℂ) * (∫ u : 𝕜, (s.profile h (radial (tri z t u)) : ℂ)) = braid h t := by
+  rw [ray_change (-(t / 2)), braid, ← s.abel h t, shell, Complex.ofReal_mul,
+    ← integral_complex_ofReal]
+  simp only [radial_tri_ray]
+  ring
+
 lemma tri_integral (z t : ℝ) :
     (∫ u, s.kernel h (tri z t u)) = (h.curve z : ℂ) * braid h t := by
   have hint : Integrable (fun u ↦ s.kernel h (tri z t u)) :=
     (by fun_prop : Continuous _).integrable_of_hasCompactSupport
       ((s.kernel_compact h).comp_isClosedEmbedding (closed_tri z t))
-  rw [pair_neg hint, ray_change (-(t/2)), braid, ← s.abel h t, shell,
-    Complex.ofReal_mul, ← integral_complex_ofReal, ← integral_const_mul]
-  simp only [← integral_mul_const, ← integral_const_mul]
+  rw [pair_neg hint, ← s.profile_integral h z t, ← integral_const_mul, ← integral_const_mul]
   refine integral_congr_ae (.of_forall fun u ↦ ?_)
-  let x := (ray 𝕜 (-(t/2)) : 𝕜) * u
-  have e : radial (tri z t (-x)) = radial (tri z t x) := by simp [radial_tri]
-  simp only [kernel, recipe, depth_tri]
-  rw [e, radial_tri_ray,
-    smul_eq_mul, ← s.pair z t x]
+  have e : radial (tri z t (-u)) = radial (tri z t u) := by simp [radial_tri]
+  simp only [kernel, recipe, depth_tri, e, smul_eq_mul]
+  rw [← s.pair z t u]
   ring
 
 variable [Components 𝕜]
