@@ -184,28 +184,37 @@ lemma HasSumAt.C (c : ℂ) : HasSumAt (C c) z c := by
   simpa [C_apply] using HasSumAt.single (z := z) 0 c
 lemma HasSumAt.one : HasSumAt 1 z 1 := by simpa using HasSumAt.C (z := z) 1
 
-lemma HasSumAt.mul (hs : s.HasSumAt z x) (ht : t.HasSumAt z y) (hz : z ≠ 0) :
-    HasSumAt (s * t) z (x * y) := by
-  unfold HasSumAt at *
-  let a (u : ℂ⸨X⸩) (i : ℤ) := u.coeff i * z ^ i
-  let term (p : ℤ × ℤ) := a s p.1 * a t p.2
+lemma hasSumAt_rescale (u : ℂˣ) :
+    HasSumAt (rescale u s) z x ↔ HasSumAt s (u * z) x := by
+  simp [HasSumAt, coeff_rescale, mul_zpow, mul_assoc, mul_left_comm]
+
+private lemma hasSum_coeff_mul (hs : HasSum s.coeff x) (ht : HasSum t.coeff y) :
+    HasSum (s * t).coeff (x * y) := by
+  let term (p : ℤ × ℤ) := s.coeff p.1 * t.coeff p.2
   have h : HasSum term (x * y) :=
-    hs.mul ht (summable_mul_of_summable_norm (f := a s) (g := a t)
-      hs.summable.norm ht.summable.norm)
+    hs.mul ht (summable_mul_of_summable_norm hs.summable.norm ht.summable.norm)
   -- Group the absolutely convergent product by total exponent.
   refine (h.tsum_fiberwise fun p => p.1 + p.2).congr_fun fun i => ?_
   -- Only the finite antidiagonal of the two supports contributes to this fiber.
-  rw [coeff_mul, Finset.sum_mul, tsum_subtype _ term,
-    tsum_eq_sum' (s := Finset.antidiagonal s.isPWO_support t.isPWO_support i) ?_]
-  · refine Finset.sum_congr rfl fun p hp => ?_
-    have he := (Finset.mem_antidiagonal.mp hp).2.2
-    unfold term a
-    rw [Set.indicator_of_mem, mul_mul_mul_comm, ← zpow_add₀ hz, he]
-    exact he
-  · rw [Set.support_indicator]
-    rintro p ⟨he, hp⟩
-    simp only [Function.mem_support, term, a, mul_ne_zero_iff] at hp
-    exact Finset.mem_antidiagonal.mpr ⟨hp.1.1, hp.2.1, he⟩
+  have hdiag : (↑(Finset.antidiagonal s.isPWO_support t.isPWO_support i) : Set (ℤ × ℤ)) =
+      (fun p => p.1 + p.2) ⁻¹' {i} ∩ Function.support term := by
+    ext p
+    simp only [Finset.mem_coe, Finset.mem_antidiagonal, HahnSeries.mem_support, mem_inter_iff,
+      mem_preimage, mem_singleton_iff, Function.mem_support, term, mul_ne_zero_iff]
+    rw [← and_assoc, and_comm]
+  rw [coeff_mul, tsum_subtype _ term, sum_eq_tsum_indicator term, hdiag,
+    Set.indicator_inter_support]
+
+lemma HasSumAt.mul (hs : s.HasSumAt z x) (ht : t.HasSumAt z y) (hz : z ≠ 0) :
+    HasSumAt (s * t) z (x * y) := by
+  -- Rescaling by z turns evaluation at z into summation of the coefficients.
+  have eval (a : ℂ⸨X⸩) (w : ℂ) :
+      HasSumAt a z w ↔ HasSum (rescale (Units.mk0 z hz) a).coeff w := by
+    simpa only [HasSumAt, one_zpow, mul_one, Units.val_mk0] using
+      (hasSumAt_rescale (s := a) (z := 1) (x := w) (Units.mk0 z hz)).symm
+  rw [eval] at hs ht ⊢
+  rw [map_mul]
+  exact hasSum_coeff_mul hs ht
 
 lemma HasSumAt.pow (hs : s.HasSumAt z x) (hz : z ≠ 0) (n : ℕ) :
     HasSumAt (s ^ n) z (x ^ n) := by
@@ -235,10 +244,6 @@ lemma hasSumAt_expand (e : ℕ+) :
   · simp only [Function.comp_def, coeff_expand_mul, zpow_mul, zpow_natCast]
   · intro i h
     rw [coeff_expand_of_not_dvd e s fun ⟨j, hj⟩ => h ⟨j, hj.symm⟩, zero_mul]
-
-lemma hasSumAt_rescale (u : ℂˣ) :
-    HasSumAt (rescale u s) z x ↔ HasSumAt s (u * z) x := by
-  simp [HasSumAt, coeff_rescale, mul_zpow, mul_assoc, mul_left_comm]
 
 /-- Sum if it exists; zero otherwise. -/
 def sumAt (s : ℂ⸨X⸩) (z : ℂ) : ℂ := ∑' n, s.coeff n * z ^ n
@@ -343,16 +348,17 @@ lemma AtZero.eventually_ne (hs : AtZero s f) (hn : s ≠ 0) :
 
 lemma AtZero.inv (hs : AtZero s f) : AtZero s⁻¹ f⁻¹ := by
   by_cases hn : s = 0
-  · subst s; rw [inv_zero]
+  · subst s
+    rw [inv_zero]
     exact AtZero.zero.congr <| (hs.eventuallyEq .zero).mono fun _ hz => by simp [hz]
-  -- Clear the pole locally and shift the Taylor expansion back.
-  obtain ⟨n, hn'⟩ := hs.meromorphicAt.inv
-  simp only [sub_zero, smul_eq_mul] at hn'
-  let t := single (-(n : ℤ)) (1 : ℂ) * (taylorSeries 0 (fun z => z ^ n * f⁻¹ z) : ℂ⸨X⸩)
+  -- Invert the analytic factor and reverse the power of z.
+  obtain ⟨g, hg, e, h₀⟩ := hs.normal
+  have hg₀ : g 0 ≠ 0 := by simpa [h₀] using hn
+  let t := single (-s.order) (1 : ℂ) * (taylorSeries 0 g⁻¹ : ℂ⸨X⸩)
   have ht : AtZero t f⁻¹ := by
-    filter_upwards [self_mem_nhdsWithin, AtZero.taylor hn'] with z hz he
-    simpa [t, inv_mul_cancel_left₀ (pow_ne_zero n (show z ≠ 0 from hz))] using
-      (HasSumAt.single (-(n : ℤ)) 1).mul he hz
+    filter_upwards [self_mem_nhdsWithin, e, AtZero.taylor (hg.inv hg₀)] with z hz he ht
+    simpa only [Pi.inv_apply, he, mul_inv, one_mul, zpow_neg] using
+      (HasSumAt.single (-s.order) 1).mul ht hz
   have hmul : t * s = 1 := by
     apply (ht.mul hs).unique
     exact AtZero.one.congr ((hs.eventually_ne hn).mono fun _ hz => by simp [hz])
