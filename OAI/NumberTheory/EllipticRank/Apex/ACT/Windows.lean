@@ -21,7 +21,7 @@ variable (L : Grid s B)
 /-- Palette color jointly over mutable axes. -/
 abbrev Key := Square s L.H (L.U*L.V)
 
-def wx : Mom ι := fun k => L.r * (if k ∈ s.axes then B.w k / L.U else B.w k)
+def wx : Mom ι := fun k => s.trim * (if k ∈ s.axes then B.w k / L.U else B.w k)
 def wy : Mom ι := fun k => B.t * L.wx k
 def wz : Mom ι := fun k => (1+B.t)*L.wx k
 
@@ -55,8 +55,8 @@ include g
 
 lemma facts (k) :
     0 < s.P ∧ s.P ≤ L.V ∧ (1+B.t)*L.V ≤ L.U ∧
-    0 < B.t ∧ 0 < L.r ∧ L.r < 1 ∧ 0 < B.w k :=
-  ⟨g.spec.P_pos,g.v,g.u,g.block.t_pos,g.r_pos,g.r_lt,g.block.w_pos k⟩
+    0 < B.t ∧ 0 < s.trim ∧ s.trim < 1 ∧ 0 < B.w k :=
+  ⟨g.spec.P_pos,g.v,g.u,g.block.t_pos,g.spec.trim.1,g.spec.trim.2.1,g.block.w_pos k⟩
 
 lemma wx_pos (k) : 0 < L.wx k := by unfold wx; split <;> cash [g.facts k]
 
@@ -69,8 +69,8 @@ lemma x_pin (hp : p ∈ L.X a j) (k : s.axes) :
   cash [g.facts k]
 
 lemma wfit (k) :
-    (1+B.t) * (L.r * (B.w k / L.U)) < B.w k / L.V ∧
-    B.t * (L.r * (B.w k / L.U)) < B.w k / L.V := by
+    (1+B.t) * (s.trim * (B.w k / L.U)) < B.w k / L.V ∧
+    B.t * (s.trim * (B.w k / L.U)) < B.w k / L.V := by
   have f := g.facts k
   have wp : 0 < B.w k := g.block.w_pos k
   have up : 0 < (L.U:ℝ) := by cash
