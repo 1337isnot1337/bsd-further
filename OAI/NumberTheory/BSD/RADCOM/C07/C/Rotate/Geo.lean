@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Link.Width
+public import Mathlib.Data.Nat.Log
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
 
@@ -156,34 +157,47 @@ private theorem compare_aux
   simp only [QMat.sq_sub, QMat.sq_rat_smul, QMat.cross_rat_smul, QMat.sq_unitRow]
   module
 
-open scoped Classical in
-def plan (c : ℚ) (n : ℕ) : Plan := Classical.epsilon (g.Plans c n)
+/-- For 0 < fee < Z and positive debit, a loss below this margin leaves
+the total price `fee * debit / (debit - loss)` below Z. -/
+def slack (c : ℚ) (n : ℕ) := debit c n - fee c n * debit c n / Z n
+
+/-- The exponent of the next power of two above n and the rounded cost threshold. -/
+def depth (c : ℚ) (n : ℕ) :=
+  Nat.log 2 (max n ⌈fee c n * (g.ray c n).k ^ 2 / slack c n⌉₊) + 1
+
+def plan (c : ℚ) (n : ℕ) : Plan :=
+  let k := (g.ray c n).k
+  let u := fee c n / 2 ^ g.depth c n
+  let τ := debit c n - u * k ^ 2
+  let w := u * k / τ
+  ⟨g.depth c n, u * (debit c n / τ), τ • (unitRow g.x + w • unitRow g.a).sq⟩
 
 theorem plans (hc : 0 < c) : ∀ᶠ n in atTop, g.Plans c n (g.plan c n) := by
   filter_upwards [fee_lt c] with n hfee
-  apply Classical.epsilon_spec
   have hf := fee_pos hc n
   have hd := debit_pos hc n
+  have hz := Z_pos n
   let k := (g.ray c n).k
-  let τ (m : ℕ) := debit c n - (fee c n / 2 ^ m) * k ^ 2
-  have hτ : Tendsto τ atTop (𝓝 (debit c n)) := by
-    simpa only [zero_mul, sub_zero, τ] using
-      (tendsto_const_nhds (x := debit c n)).sub
-        (((tendsto_const_nhds (x := fee c n)).div_atTop
-          (tendsto_pow_atTop_atTop_of_one_lt (by decide : (1 : ℚ) < 2))).mul_const (k ^ 2))
-  have hb : Tendsto (fun m => fee c n * (debit c n / τ m)) atTop (𝓝 (fee c n)) := by
-    simpa only [div_self hd.ne', mul_one, Pi.div_apply] using
-      ((tendsto_const_nhds (x := debit c n)).div hτ hd.ne').const_mul (fee c n)
-  obtain ⟨m, hm, hpos, hcost⟩ :=
-    (((tendsto_pow_atTop_atTop_of_one_lt (by decide : (1 : ℕ) < 2)).eventually
-        (eventually_ge_atTop n)).and
-      ((hτ.eventually (eventually_gt_nhds hd)).and
-        (hb.eventually (eventually_le_nhds hfee)))).exists
+  let m := g.depth c n
   let u := fee c n / 2 ^ m
-  let r := u * (debit c n / τ m)
-  let w := (u * k) / τ m
-  have hu : 0 < u := by unfold u; positivity
-  refine ⟨⟨m, r, τ m • (unitRow g.x + w • unitRow g.a).sq⟩, ?_, ?_, hm, ?_, ?_⟩
+  let τ := debit c n - u * k ^ 2
+  let r := u * (debit c n / τ)
+  let w := u * k / τ
+  have hu : 0 < u := div_pos hf (by positivity)
+  have hs : 0 < slack c n := by
+    rw [slack, sub_pos, div_lt_iff₀ hz, mul_comm (debit c n)]
+    exact mul_lt_mul_of_pos_right hfee hd
+  have count : max n ⌈fee c n * k ^ 2 / slack c n⌉₊ < 2 ^ m :=
+    Nat.lt_pow_succ_log_self (by decide) _
+  obtain ⟨large, threshold⟩ := max_lt_iff.mp count
+  -- The loss u k² is below the slack, so τ covers the required fraction of the debit.
+  have loss : u * k ^ 2 < slack c n := by
+    unfold u
+    rw [div_mul_eq_mul_div, div_lt_iff₀' (by positivity), ← div_lt_iff₀ hs]
+    exact (Nat.le_ceil _).trans_lt (by exact_mod_cast threshold)
+  have cover : fee c n * debit c n / Z n < τ := lt_sub_comm.mp loss
+  have hpos := (div_pos (mul_pos hf hd) hz).trans cover
+  refine ⟨?_, ?_, large.le, ?_, ?_⟩
   · exact mul_pos hu (div_pos hd hpos)
   · have hx : (unitRow g.x).Ray (OAI.NumberTheory.BSD.RADCOM.color g.a) := by
       rw [← g.color]; exact .unitRow _
@@ -193,13 +207,14 @@ theorem plans (hc : 0 < c) : ∀ᶠ n in atTop, g.Plans c n (g.plan c n) := by
     have : (2 : ℚ) ^ m * r ≤ Z n := by
       unfold r u
       rw [← mul_assoc, mul_div_cancel₀ _ (by positivity : (2 : ℚ) ^ m ≠ 0)]
-      exact hcost
+      rw [← mul_div_assoc, div_le_iff₀ hpos, mul_comm (Z n)]
+      exact ((div_lt_iff₀ hz).mp cover).le
     exact_mod_cast this
   · intro d
-    apply compare_aux g d c n u (τ m) r w rfl (mul_div_cancel₀ _ hpos.ne')
+    apply compare_aux g d c n u τ r w rfl (mul_div_cancel₀ _ hpos.ne')
     unfold w r
     field_simp
-    rw [show τ m = debit c n - u * k ^ 2 from rfl]
+    unfold τ
     ring
 
 end Geo
