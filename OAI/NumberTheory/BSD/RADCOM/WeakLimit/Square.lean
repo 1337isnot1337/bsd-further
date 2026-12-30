@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import OAI.NumberTheory.BSD.RADCOM.WeakLimit.Portmanteau
 
 /-!
@@ -77,6 +78,18 @@ lemma comp (hf : SqBound l μ f) {β : Type*} [TopologicalSpace β] [MeasurableS
   rw [← integral_map hki.measurable.aemeasurable hi.1.aestronglyMeasurable]
   exact hi.2
 
+-- For R > 0, f² / R bounds both the error from clipping f to [-R, R]
+-- and the indicator of the set where f² ≥ R.
+private lemma exists_integral_sq_div_le (hf : SqBound l μ f) {ε : ℝ} (hε : 0 < ε) :
+    ∃ R : ℝ, 0 < R ∧ ∀ᶠ i in l,
+      Integrable (fun x => f x ^ 2 / R) (μ i) ∧ ∫ x, f x ^ 2 / R ∂(μ i) ≤ ε := by
+  obtain ⟨C, hC⟩ := hf.bound
+  obtain ⟨R, hR, hlt⟩ := exists_pos_lt_mul hε C
+  refine ⟨R, hR, ?_⟩
+  filter_upwards [hC] with i hi
+  rw [integral_div]
+  exact ⟨hi.1.div_const R, (div_le_iff₀' hR).mpr (hi.2.trans hlt.le)⟩
+
 variable [OpensMeasurableSpace α]
 
 private lemma addAux (hf : SqBound l μ f) (hg : SqBound l μ g)
@@ -129,34 +142,30 @@ lemma integral_le_of_nonneg [l.NeBot] (h : WeakLimit l μ ν)
     (hf : Continuous f) (hn : ∀ x, 0 ≤ f x) {C : ℝ}
     (hb : ∀ᶠ i in l, Integrable f (μ i) ∧ ∫ x, f x ∂(μ i) ≤ C) :
     Integrable f ν ∧ ∫ x, f x ∂ν ≤ C := by
-  let k (n : ℕ) (x : α) := min (f x) (n : ℝ)
-  have kn (n x) : 0 ≤ k n x := le_min (hn _) (Nat.cast_nonneg _)
-  have kb (n x) : |k n x| ≤ n := by rw [abs_of_nonneg (kn n x)]; exact min_le_right _ _
-  have kc (n) : Continuous (k n) := hf.min continuous_const
-  have ki (n) (ρ : Measure α) [IsFiniteMeasure ρ] : Integrable (k n) ρ :=
-    .of_bound (kc n).aestronglyMeasurable n (Eventually.of_forall (kb n))
   have := h.finite
-  have kh (n) : ∫ x, k n x ∂ν ≤ C := by
-    refine le_of_tendsto (h.integral (kc n) (kb n)) ?_
-    filter_upwards [h.eventually_finite,hb] with i _ hi
-    exact (integral_mono (ki n _) hi.1 (fun _ => min_le_left ..)).trans hi.2
-  -- The truncations increase to f. Use the nonnegative integral before we know
-  -- that f is integrable for the limit measure.
-  have bound : ∫⁻ x, ENNReal.ofReal (f x) ∂ν ≤ ENNReal.ofReal C := by
-    have approx (x) : ENNReal.ofReal (f x) ≤ ⨆ n, ENNReal.ofReal (k n x) := by
-      obtain ⟨n, hn⟩ := exists_nat_ge (f x)
-      exact le_iSup_of_le n (by simp only [k, min_eq_left hn, le_refl])
-    refine (lintegral_mono approx).trans ?_
-    have mono : Monotone (fun n x => ENNReal.ofReal (k n x)) :=
-      fun _ _ hmn x => ENNReal.ofReal_le_ofReal (min_le_min_left _ (Nat.cast_le.mpr hmn))
-    rw [lintegral_iSup (fun n => (kc n).measurable.ennreal_ofReal) mono]
-    refine iSup_le fun n => ?_
-    rw [← ofReal_integral_eq_lintegral_ofReal (ki n ν) (.of_forall (kn n))]
-    exact ENNReal.ofReal_le_ofReal (kh n)
-  refine ⟨(lintegral_ofReal_ne_top_iff_integrable hf.aestronglyMeasurable
-    (.of_forall hn)).mp (bound.trans_lt ENNReal.ofReal_lt_top).ne, ?_⟩
-  rw [integral_eq_lintegral_of_nonneg_ae (.of_forall hn) hf.aestronglyMeasurable]
-  exact ENNReal.toReal_le_of_le_ofReal ((integral_nonneg (kn 0)).trans (kh 0)) bound
+  -- On each sublevel set the bounded continuous test min f n agrees with f.
+  let s (n : ℕ) := {x | f x ≤ n}
+  have cover : AECover ν atTop s :=
+    ⟨.of_forall fun x => tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (f x)),
+      fun _ => measurableSet_le hf.measurable measurable_const⟩
+  have localBound (n : ℕ) : IntegrableOn f (s n) ν ∧ ∫ x in s n, f x ∂ν ≤ C := by
+    let k (x : α) := min (f x) (n : ℝ)
+    have kc : Continuous k := hf.min continuous_const
+    have kn (x) : 0 ≤ k x := le_min (hn x) (Nat.cast_nonneg _)
+    have kb (x) : |k x| ≤ n := (abs_of_nonneg (kn x)).trans_le (min_le_right _ _)
+    have ki : Integrable k ν := .of_bound kc.aestronglyMeasurable n (.of_forall kb)
+    have eq : EqOn k f (s n) := fun _ hx => min_eq_left hx
+    refine ⟨ki.integrableOn.congr_fun eq (cover.measurableSet n), ?_⟩
+    rw [← setIntegral_congr_fun (cover.measurableSet n) eq]
+    refine (setIntegral_le_integral ki (.of_forall kn)).trans ?_
+    refine le_of_tendsto (h.integral kc kb) ?_
+    filter_upwards [hb] with i hi
+    exact (integral_mono_of_nonneg (.of_forall kn) hi.1
+      (.of_forall fun _ => min_le_left ..)).trans hi.2
+  have bound := Eventually.of_forall (f := atTop) fun n => (localBound n).2
+  have hi := cover.integrable_of_integral_bounded_of_nonneg_ae C
+    (fun n => (localBound n).1) (.of_forall hn) bound
+  exact ⟨hi, le_of_tendsto (cover.integral_tendsto_of_countably_generated hi) bound⟩
 
 lemma SqBound.limit_memLp [l.NeBot] (hf : SqBound l μ f)
     (h : WeakLimit l μ ν) : MemLp f 2 ν := by
@@ -168,38 +177,39 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
     Tendsto (fun i => ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν)) := by
   rcases l.eq_or_neBot with rfl | _
   · simp
-  obtain ⟨C,hC⟩ := hf.bound
-  have hn := h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hC
   have := h.finite
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨R, hR, hCε⟩ := exists_pos_lt_mul (by positivity : 0 < ε / 3) C
+  obtain ⟨R, hR, bound⟩ := hf.exists_integral_sq_div_le (by positivity : 0 < ε / 3)
+  have limitBound := h.integral_le_of_nonneg ((hf.cont.pow 2).div_const R)
+    (fun _ => div_nonneg (sq_nonneg _) hR.le) bound
   -- Clip to the test interval. Only the excess over R contributes to the error.
   let k (x) := max (-R) (min (f x) R)
   have kc : Continuous k := continuous_const.max (hf.cont.min continuous_const)
-  have kb (x) : |k x| ≤ R := by rw [abs_le]; unfold k; grind
-  have ke (x) : ‖f x - k x‖ ≤ f x ^ 2 / R := by
+  have kb (x) : |k x| ≤ R := by
+    rw [abs_le]
+    exact ⟨le_max_left .., max_le (neg_le_self hR.le) (min_le_right ..)⟩
+  have ke (x) : ‖k x - f x‖ ≤ f x ^ 2 / R := by
+    rw [norm_sub_rev]
     have err : |f x - k x| = max (|f x| - R) 0 := by
       unfold k
       simp only [abs_eq_max_neg]
       grind
     rw [Real.norm_eq_abs, err, le_div_iff₀ hR, max_mul_of_nonneg _ _ hR.le, zero_mul]
     exact max_le (by nlinarith [sq_nonneg (|f x| - R), sq_abs (f x)]) (sq_nonneg _)
-  have e (ρ : Measure α) [IsFiniteMeasure ρ]
-      (hr : Integrable (fun x => f x ^ 2) ρ ∧ ∫ x, f x ^ 2 ∂ρ ≤ C) :
-      dist (∫ x, f x ∂ρ) (∫ x, k x ∂ρ) < ε / 3 := by
-    have ik : Integrable k ρ := .of_bound kc.aestronglyMeasurable _ (Eventually.of_forall kb)
-    have fi := ((memLp_two_iff_integrable_sq hf.cont.aestronglyMeasurable).mpr hr.1).integrable
-      (by norm_num)
-    rw [dist_eq_norm, ← integral_sub fi ik]
-    refine (norm_integral_le_of_norm_le (hr.1.div_const R) (Eventually.of_forall ke)).trans_lt ?_
-    rw [integral_div, div_lt_iff₀' hR]
-    exact hr.2.trans_lt hCε
-  filter_upwards [h.eventually_finite,hC,
+  have error (ρ : Measure α) [IsFiniteMeasure ρ]
+      (hr : Integrable (fun x => f x ^ 2 / R) ρ ∧ ∫ x, f x ^ 2 / R ∂ρ ≤ ε / 3) :
+      dist (∫ x, k x ∂ρ) (∫ x, f x ∂ρ) ≤ ε / 3 := by
+    have ik : Integrable k ρ := .of_bound kc.aestronglyMeasurable R (.of_forall kb)
+    have fi := integrable_of_norm_sub_le hf.cont.aestronglyMeasurable ik hr.1 (.of_forall ke)
+    rw [dist_eq_norm, ← integral_sub ik fi]
+    exact (norm_integral_le_of_norm_le hr.1 (.of_forall ke)).trans hr.2
+  filter_upwards [h.eventually_finite, bound,
     Metric.tendsto_nhds.mp (h.integral kc kb) (ε / 3) (by positivity)] with i _ hi eb
   calc
     _ ≤ _ := dist_triangle4 _ (∫ x, k x ∂(μ i)) (∫ x, k x ∂ν) _
-    _ < ε / 3 + ε / 3 + ε / 3 := add_lt_add (add_lt_add (e _ hi) eb)
-      (by rw [dist_comm]; exact e _ hn)
+    _ < ε / 3 + ε / 3 + ε / 3 := by
+      rw [dist_comm (∫ x, f x ∂(μ i))]
+      exact add_lt_add_of_lt_of_le (add_lt_add_of_le_of_lt (error _ hi) eb) (error _ limitBound)
     _ = ε := by ring
 
 omit [OpensMeasurableSpace α] in
@@ -209,23 +219,20 @@ lemma SqBound.exists [PolishSpace α] [BorelSpace α] {u : Ultrafilter ι} {c : 
     (hk : ∀ b : ℝ, ∃ K : Set α, IsCompact K ∧
       ∀ᶠ i in u, ∀ᵐ x ∂(μ i), f x ^ 2 ≤ b → x ∈ K) :
     ∃ ν, WeakLimit u μ ν := by
-  obtain ⟨C,hC⟩ := hf.bound
   refine exists_of_tight hm (fun _ hε => ?_)
   obtain ⟨e, _, he, he'⟩ := ENNReal.lt_iff_exists_real_btwn.mp hε
-  obtain ⟨b, hb, hb'⟩ := exists_pos_lt_mul (ENNReal.ofReal_pos.mp he) C
-  obtain ⟨K,hK,h⟩ := hk b
-  refine ⟨_,hK,?_⟩
-  filter_upwards [hm,hC,h] with i hi hr hk
-  have : IsFiniteMeasure (μ i) := ⟨hi.trans_lt ENNReal.coe_lt_top⟩
+  obtain ⟨b, hb, bound⟩ := hf.exists_integral_sq_div_le (ENNReal.ofReal_pos.mp he)
+  obtain ⟨K, hK, h⟩ := hk b
+  refine ⟨K, hK, ?_⟩
+  filter_upwards [bound, h] with i hr hk
+  -- Outside K, the normalized square is at least one almost everywhere.
+  have tail : Kᶜ ≤ᵐ[μ i] {x | b ≤ f x ^ 2} :=
+    hk.mono fun _ hx hmem => le_of_not_ge fun hlt => hmem (hx hlt)
   calc
-    μ i Kᶜ ≤ μ i {x | b ≤ f x ^ 2} := measure_mono_ae (hk.mono fun _ hx hmem =>
-      le_of_not_ge fun hlt => hmem (hx hlt))
-    _ ≤ ENNReal.ofReal e := by
-      rw [← ofReal_measureReal (measure_ne_top _ _)]
-      refine ENNReal.ofReal_le_ofReal ((mul_le_mul_iff_right₀ hb).mp ?_)
-      exact (mul_meas_ge_le_integral_of_nonneg
-        (Eventually.of_forall fun _ => sq_nonneg _) hr.1 b).trans
-          (hr.2.trans hb'.le)
-    _ ≤ _ := he'.le
+    μ i Kᶜ ≤ μ i {x | b ≤ f x ^ 2} := measure_mono_ae tail
+    _ ≤ ENNReal.ofReal (∫ x, f x ^ 2 / b ∂(μ i)) :=
+      hr.1.measure_le_integral (.of_forall fun _ => div_nonneg (sq_nonneg _) hb.le)
+        (fun _ hx => (one_le_div₀ hb).mpr hx)
+    _ ≤ _ := (ENNReal.ofReal_le_ofReal hr.2).trans he'.le
 
 end OAI.NumberTheory.BSD.RADCOM.WeakLimit
