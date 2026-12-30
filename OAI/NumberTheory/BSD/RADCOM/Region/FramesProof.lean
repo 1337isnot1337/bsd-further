@@ -22,12 +22,8 @@ theorem isTFrame_zero {ι : Type} {I : HMat ι} {κ : Type} {Y : QMat ι κ} :
     exact ⟨by simpa using h.card, h.posDef, by simp⟩
 
 theorem rank_tproj (h : I.IsCost C) :
-    (I.tproj C).rank = I.mat.rank - C.mat.rank := by
-  apply Nat.eq_sub_of_add_eq
-  have htr : ((I.tproj C).rank : ℝ) + C.mat.rank = I.mat.rank := by
-    rw [← QMat.tr_rowProj, h.tproj_rowProj]
-    simp [tproj, QMat.tr_rowProj]
-  exact_mod_cast htr
+    (I.tproj C).rank = I.mat.rank - C.mat.rank :=
+  Nat.eq_sub_of_add_eq h.rowLE.rank_sub_rowProj
 
 theorem exists_tframe_in {ι : Type} {I C : HMat ι} (h : I.IsCost C)
     {K : QField} (hiK : I.EntriesIn K) (hcK : C.EntriesIn K)

@@ -116,8 +116,8 @@ theorem IsCost.disjoint_tproj (h : I.IsCost C) : Disjoint C.mat.rowSpace (I.tpro
 theorem IsCost.tproj_pinv (h : I.IsCost C) : (I.tproj C).pinv = I.tproj C :=
   QMat.IsPinv.pinv_eq (by constructor <;> simp only [h.tproj_idem, adj_tproj])
 
-theorem IsCost.tproj_rowProj (h : I.IsCost C) : (I.tproj C).rowProj = I.tproj C := by
-  rw [QMat.rowProj, h.tproj_pinv, h.tproj_idem]
+theorem IsCost.tproj_rowProj (h : I.IsCost C) : (I.tproj C).rowProj = I.tproj C :=
+  h.rowLE.rowProj_sub_rowProj
 
 /-! ## Compression -/
 
