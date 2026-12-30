@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Two
@@ -90,15 +91,22 @@ lemma trace_tame {M : Mat K} (hd : M.det = 1) {q : ℕ} (hq : 1 ≤ q)
   obtain ⟨u,ht⟩ := has_t M.trace
   rw [trace_pow hd ht, Nat.mul_comm, pow_mul, tame_period hd ht hq h, one_pow, t_one]
 
+omit [IsAlgClosed K] in
+/-- For a nonidentity 2 × 2 matrix of determinant one over a field of characteristic zero,
+the traces of its powers sum to zero over any positive period. -/
 lemma zero_sum {M : Mat K} (hd : M.det = 1) {d : ℕ} (hp : 0 < d)
     (h : M^d = 1) (hn : M ≠ 1) :
     ∑ j ∈ Finset.range d, (M^j).trace = 0 := by
-  obtain ⟨u,ht⟩ := has_t M.trace
-  have hu : u^d = 1 := t_two.mp (by rw [← trace_pow hd ht, h, tr_one])
-  have hnu : u ≠ 1 := fun e => hn (finite_pos hd
-    (isOfFinOrder_iff_pow_eq_one.mpr ⟨_, hp, h⟩) (ht.trans (t_two.mpr e)))
-  simp only [trace_pow hd ht]
-  rw [t_sum hu, ite_eq_right hnu]
+  have hf : IsOfFinOrder M := isOfFinOrder_iff_pow_eq_one.mpr ⟨d, hp, h⟩
+  -- If M - 1 were singular, M would have trace two and hence be the identity.
+  have hu : IsUnit (M - 1) := by
+    apply unit
+    rw [det_sub_one hd]
+    exact sub_ne_zero.mpr fun e => hn (finite_pos hd hf e.symm)
+  have hs : ∑ j ∈ Finset.range d, M^j = 0 := by
+    apply hu.mul_left_cancel
+    rw [mul_geom_sum, h, sub_self, mul_zero]
+  rw [← Matrix.trace_sum, hs, Matrix.trace_zero]
 
 lemma selector {M N : Mat K} (hd : M.det = 1) (he : N.det = 1)
     {d : ℕ} (hp : 0 < d) (hm : (M^d).trace = 2) (hn : (N^d).trace = 2) :
