@@ -108,9 +108,9 @@ theorem P_pos : 0 < u.P := pow_pos u.X_pos _
 
 /-! ### Size of the parameters
 
-Since `t ≥ exp 1e100`, we have `P = 2 ^ (100 * t) ≥ 2 ^ 20`. One extra
-factor of `P` absorbs the coefficients below. The exponential `exp P`
-dominates `P ^ k` for `k ≤ 10 ^ 40`. -/
+The bounds `10 ^ 100 ≤ t < X ≤ P` let one extra factor of `P` absorb
+the coefficients below. They also give `100 * k ≤ X` for `k ≤ 10 ^ 40`,
+which we use to bound `P ^ k` by `exp P`. -/
 
 theorem t_ge : 10 ^ 100 ≤ u.t := by
   have h : (10 : ℝ) ^ 100 ≤ u.t :=
@@ -119,28 +119,34 @@ theorem t_ge : 10 ^ 100 ≤ u.t := by
 
 theorem X_eq : u.X = 2 ^ u.t := by rw [X, r_eq]; push_cast; rfl
 
-theorem one_lt_X : 1 < u.X := by
-  rw [X_eq]
-  exact one_lt_pow₀ (by norm_num) (by have := u.t_ge; positivity)
+private theorem t_lt_r : u.t < u.r := by
+  rw [r_eq]
+  exact Nat.lt_two_pow_self
+
+private theorem X_large : (10 : ℝ) ^ 100 ≤ u.X := by
+  unfold X
+  exact_mod_cast u.t_ge.trans u.t_lt_r.le
+
+theorem one_lt_X : 1 < u.X := lt_of_lt_of_le (by norm_num) u.X_large
+
+private theorem X_le_P : u.X ≤ u.P := le_self_pow₀ u.one_lt_X.le (by decide : 100 ≠ 0)
 
 theorem P_eq : u.P = 2 ^ (100 * u.t) := by rw [P, X_eq, ← pow_mul, mul_comm]
 
 /-- `P` is at least `2 ^ k` for every `k ≤ 10 ^ 100`. -/
 theorem two_pow_le_P {k : ℕ} (hk : k ≤ 10 ^ 100) : (2 : ℝ) ^ k ≤ u.P := by
-  rw [P_eq]
-  exact pow_le_pow_right₀ (by norm_num) (hk.trans (u.t_ge.trans (by omega)))
+  refine le_trans ?_ u.X_le_P
+  rw [X_eq]
+  exact pow_le_pow_right₀ (by norm_num) (hk.trans u.t_ge)
 
-theorem one_lt_P : 1 < u.P := one_lt_pow₀ u.one_lt_X (by decide : 100 ≠ 0)
+theorem one_lt_P : 1 < u.P := u.one_lt_X.trans_le u.X_le_P
 
 /-- A constant up to `10 ^ 6` times `P ^ a` is at most `P ^ b` for `a < b`. -/
 theorem mul_P_pow_le {c : ℝ} (hc : c ≤ 1000000) {a b : ℕ} (hab : a < b) :
     c * u.P ^ a ≤ u.P ^ b := by
-  have hcP : c ≤ u.P := by
-    calc c ≤ 1000000 := hc
-      _ ≤ 2 ^ 20 := by norm_num
-      _ ≤ u.P := u.two_pow_le_P (by norm_num)
+  have hcX : c ≤ u.X := hc.trans (le_trans (by norm_num) u.X_large)
   calc c * u.P ^ a ≤ u.P * u.P ^ a :=
-        mul_le_mul_of_nonneg_right hcP (pow_nonneg u.P_pos.le a)
+        mul_le_mul_of_nonneg_right (hcX.trans u.X_le_P) (pow_nonneg u.P_pos.le a)
     _ = u.P ^ (a + 1) := (pow_succ' u.P a).symm
     _ ≤ u.P ^ b := pow_le_pow_right₀ u.one_lt_P.le hab
 
@@ -153,12 +159,8 @@ theorem div_P_pow_le {c : ℝ} (hc : c ≤ 1000000) {a b : ℕ} (hab : a < b) :
 /-- For `k ≤ 10 ^ 40`, both factors in `log (P ^ k) = (100 * k) * log X`
 are at most `X`, so their product is at most `X ^ 2 ≤ P`. -/
 theorem P_pow_le_exp {k : ℕ} (hk : k ≤ 10 ^ 40) : u.P ^ k ≤ Real.exp u.P := by
-  have hkt : 100 * k ≤ u.t := by
-    have ht := u.t_ge
-    omega
-  have hkX : (100 * k : ℕ) ≤ u.X := by
-    rw [u.X_eq]
-    exact_mod_cast hkt.trans Nat.lt_two_pow_self.le
+  have hk' : 100 * k ≤ 10 ^ 100 := by omega
+  have hkX : (100 * k : ℕ) ≤ u.X := le_trans (by exact_mod_cast hk') u.X_large
   apply Real.le_exp_of_log_le
   rw [P, ← pow_mul, Real.log_pow]
   calc (100 * k : ℕ) * Real.log u.X ≤ u.X * u.X :=
@@ -172,16 +174,14 @@ theorem L_pos : 0 < u.L := mul_pos u.h_pos (by norm_num)
 
 theorem tendsto_t : Tendsto t large atTop := tendsto_comap
 
-theorem tendsto_r : Tendsto r large atTop := by
-  rw [show r = (fun n : ℕ => 2 ^ n) ∘ t from funext r_eq]
-  exact (tendsto_pow_atTop_atTop_of_one_lt (by decide : 1 < (2 : ℕ))).comp tendsto_t
+theorem tendsto_r : Tendsto r large atTop :=
+  tendsto_atTop_mono (fun u => u.t_lt_r.le) tendsto_t
 
 theorem tendsto_X : Tendsto X large atTop := tendsto_natCast_atTop_atTop.comp tendsto_r
 
 theorem tendsto_h : Tendsto h large atTop := Real.tendsto_log_atTop.comp tendsto_X
 
-theorem tendsto_P : Tendsto P large atTop :=
-  (tendsto_pow_atTop (by decide : 100 ≠ 0)).comp tendsto_X
+theorem tendsto_P : Tendsto P large atTop := tendsto_atTop_mono X_le_P tendsto_X
 
 theorem tendsto_L : Tendsto L large atTop :=
   tendsto_h.atTop_mul_const' (by norm_num)
