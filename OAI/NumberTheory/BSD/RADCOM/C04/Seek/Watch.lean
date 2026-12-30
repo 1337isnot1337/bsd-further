@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
+public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Shortfall
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.BinProof
 
 /-! # Basic properties of the integrated peak gap -/
@@ -57,10 +58,6 @@ lemma tendsto_watch (p : s.Panel) (z : ℝ) :
       intervalIntegral.integral_mono_on (by simp) intervalIntegrable_const
         mono.intervalIntegrable fun _ ht' => mono ht'.1
     simpa using this
-  · intro u
-    have : (∫ t in u..u+1, f t) ≤ ∫ _ in u..u+1, len U :=
-      intervalIntegral.integral_mono (by simp) mono.intervalIntegrable
-        intervalIntegrable_const fun _ => (gap_mono le_rfl bot_le).trans hend.le
-    simpa using this
+  · exact gap_integral_le_len U (s.H p.test)
 
 end OAI.NumberTheory.BSD.RADCOM.Find.Play

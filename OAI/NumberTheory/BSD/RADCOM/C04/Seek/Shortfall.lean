@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Stage
 public import OAI.NumberTheory.HeckeWeil.AR.GapSum
@@ -64,28 +65,39 @@ lemma shortfall_sub {U V : L} (h : U ≤ V) (x : ℝ) :
   rw [shortfall_eq, shortfall_eq]
   exact integral_mono (shortfall_int ..) (shortfall_int ..) (fun _ => gap_mono h le_rfl)
 
-lemma shortfall_integral_le {l r} (lr : l ≤ r) :
+/-- The integrated gap is the change in shortfall, in either orientation. -/
+lemma gap_integral_eq (a b : ℝ) :
+    (∫ t in a..b, gap U (cut f t)) = shortfall U f b - shortfall U f a := by
+  rw [shortfall_eq, shortfall_eq]
+  exact (intervalIntegral.integral_Iic_sub_Iic (shortfall_int ..) (shortfall_int ..)).symm
+
+lemma shortfall_integral_le {l r} (_lr : l ≤ r) :
     (∫ t in l..r, gap U (cut f t)) ≤ shortfall U f r := by
-  rw [intervalIntegral.integral_of_le lr, shortfall_eq]
-  exact setIntegral_mono_set (shortfall_int ..)
-    (Filter.Eventually.of_forall fun _ => gap_nonneg ..)
-    (Filter.Eventually.of_forall fun _ ht => ht.2)
+  rw [gap_integral_eq]
+  exact sub_le_self _ (shortfall_nonneg ..)
+
+lemma gap_integral_le_len (u : ℝ) :
+    (∫ t in u..u + 1, gap U (cut f t)) ≤ len U := by
+  rw [gap_integral_eq, sub_le_iff_le_add']
+  simpa using shortfall_shift U f (show u ≤ u + 1 by simp)
+
+/-- Raising the restricted flag to the lower endpoint removes the initial shortfall. -/
+lemma gap_clip_restr {a b : ℝ} (h : a ≤ b) :
+    (∫ t in a..b, gap U (cut f t)) = len U * b - len (clip (restr U f) a b) := by
+  rw [gap_integral_eq]
+  calc
+    _ = gap (anchor b) (restr U f ⊔ anchor a) := by
+      simp only [shortfall, gap_eq_sup, sub_sub_sub_cancel_right]
+      rw [sup_comm (restr U f), ← sup_assoc, sup_eq_left.mpr (anchor_mono h)]
+    _ = _ := by
+      rw [gap_eq, inf_comm, ← clip_eq_inf _ h, len_anchor, rate_F]
+      rfl
 
 lemma gap_integral_compare (g : F L) {l r} (lr : l ≤ r) :
     (∫ t in l..r, gap U (cut g t)) ≤
       (∫ t in l..r, gap U (cut f t)) + gap (restr U f) (restr U g) := by
-  rw [intervalIntegral.integral_of_le lr, intervalIntegral.integral_of_le lr,
-    ← integral_gap_cut (restr U f) (restr U g)]
-  have i : Integrable (fun t => gap (cut (restr U f) t) (cut (restr U g) t)) :=
-    integrable_gap_cut (restr U f) (restr U g)
-  have int (a : F L) : IntegrableOn (fun t => gap U (cut a t)) (Ioc l r) :=
-    (shortfall_int U a r).mono_set Ioc_subset_Iic_self
-  apply le_trans _ (add_le_add le_rfl (setIntegral_le_integral (s := Ioc l r) i
-    (Filter.Eventually.of_forall fun _ => gap_nonneg ..)))
-  rw [← integral_add (int f) i.integrableOn]
-  refine integral_mono (int g) ((int f).add i.integrableOn) ?_
-  intro t
-  simp only [← gap_top_restr U]
-  exact gap_triangle ..
+  rw [gap_clip_restr _ _ lr, gap_clip_restr _ _ lr, ← sub_le_iff_le_add',
+    sub_sub_sub_cancel_left]
+  exact (sub_le_gap ..).trans (gap_clip_le ..)
 
 end OAI.NumberTheory.BSD.RADCOM.Find
