@@ -55,7 +55,7 @@ lemma max_wt (p : Pair t x y W) :
   have image : W.map s.mat.vecMulLinear = Pi.spanSubset K {i | s.wt i ≠ 0} := by
     ext u
     rw [Pi.mem_spanSubset_iff]
-    simp only [Set.mem_setOf_eq, not_ne_iff]
+    simp only [Set.mem_ofPred_eq, not_ne_iff]
     constructor
     · rintro ⟨v, hv, rfl⟩ i hi
       exact p.sel (f := f) v hv i hi
