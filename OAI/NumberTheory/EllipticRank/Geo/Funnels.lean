@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Laser
@@ -100,67 +101,64 @@ theorem no_take (h : 1 ≤ r.rate) (i) : r.mode i ≠ .take := by
 
 def capacity (i : ℕ) : ℝ := r.width i * (r.depth i : ℝ)
 
-private theorem half_up (m : ℕ) :
-    2*((((m+1)/2 : ℕ)) : ℝ) ≤ m+1 := by
-  exact_mod_cast (by omega : 2*((m+1)/2) ≤ m+1)
+/-- Below rate one, omit the last extra-register value when counting capacity.
+Then halving the depth rounds down after this correction. At higher rates
+only the main register can be halved, and the bucket bound covers its rounding. -/
+private def correction : ℕ := if r.rate < 1 then 1 else 0
 
-private theorem capacity_hi (h : 1 ≤ r.rate) (i) :
-    r.capacity i ≤ p.A * (r.bypass * (r.t/r.u)^i) := by
+private theorem capacity_step (i) :
+    r.width (i+1) * (r.depth (i+1) - r.correction) ≤
+      (r.buckets (r.width i) + 1) * (r.depth i - r.correction) := by
+  rw [width_succ, depth_succ]
+  cases e : r.mode i with
+  | take =>
+    have h : r.rate < 1 := lt_of_not_ge fun le => r.no_take le i e
+    simp only [Turn.main, Turn.extra, correction, if_pos h]
+    rw [mul_comm 2, mul_assoc]
+    exact Nat.mul_le_mul (Nat.le_succ _) (by omega)
+  | keep =>
+    exact Nat.mul_le_mul_right _ (Nat.le_succ _)
+  | emit =>
+    have h : ¬ r.rate < 1 := fun lt => r.no_emit lt.le i e
+    simp only [Turn.main, Turn.extra, correction, if_neg h, Nat.sub_zero]
+    rw [← mul_assoc]
+    exact Nat.mul_le_mul_right _ (by omega)
+
+private theorem corrected_capacity (i) :
+    (r.width i : ℝ) * ↑(r.depth i - r.correction) ≤ p.A * (r.bypass * (r.t/r.u)^i) := by
   induction i with
-  | zero => simp [capacity,depth,width]
+  | zero =>
+    simp only [width, depth, pow_zero, mul_one]
+    exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.sub_le _ _)) (Nat.cast_nonneg _)
   | succ i ih =>
     calc
-      _ ≤ ((r.buckets (r.width i) : ℝ) + 1) * r.depth i := by
-        rw [capacity,width_succ,depth_succ]
-        cases e : r.mode i with
-        | take => cases r.no_take h i e
-        | keep => dsimp [Turn.main,Turn.extra]; cash only
-        | emit =>
-          simp only [Turn.main,Turn.extra,Nat.cast_mul,Nat.cast_ofNat]
-          rw [←mul_assoc,mul_comm _ (2:ℝ)]
-          exact mul_le_mul_of_nonneg_right (half_up _) (Nat.cast_nonneg _)
-      _ ≤ (r.t/r.u) * r.capacity i := by
-        rw [capacity,←mul_assoc]
-        gcongr
-        exact r.buckets_amp i
-      _ ≤ _ := (mul_le_mul_of_nonneg_left ih (by grows)).trans_eq (by rw [pow_succ]; ring)
+      _ ≤ ((r.buckets (r.width i) : ℝ) + 1) * ↑(r.depth i - r.correction) := by
+        exact_mod_cast r.capacity_step i
+      _ ≤ (r.t/r.u) * (r.width i * (↑(r.depth i - r.correction) : ℝ)) := by
+        rw [← mul_assoc]
+        exact mul_le_mul_of_nonneg_right (r.buckets_amp i) (Nat.cast_nonneg _)
+      _ ≤ (r.t/r.u) * (p.A * (r.bypass * (r.t/r.u)^i)) :=
+        mul_le_mul_of_nonneg_left ih (div_pos r.t_pos r.u_pos).le
+      _ = _ := by
+        rw [pow_succ]
+        ac_rfl
 
 theorem capacity_bound (i) :
     r.capacity i ≤ p.A * (r.bypass * (r.t/r.u)^i) + 4*(i:ℝ)*(p.A : ℝ) := by
-  rcases le_total 1 r.rate with h|h
-  · exact (r.capacity_hi h i).trans (le_add_of_nonneg_right (by positivity))
-  induction i with
-  | zero => simp [capacity,depth,width]
-  | succ i ih =>
-    let g := (r.buckets (r.width i) : ℝ) / r.width i
-    have e : g * r.capacity i = (r.buckets (r.width i) : ℝ) * r.depth i := by
-      unfold g capacity
-      rw [←mul_assoc,div_mul_cancel₀ _ (by grows)]
-    have gl : g ≤ 1 := (div_le_one (by grows)).mpr (by exact_mod_cast r.buckets_le h _)
-    have gu : g ≤ r.t/r.u :=
-      (div_le_iff₀ (by grows)).mpr ((le_add_of_nonneg_right zero_le_one).trans (r.buckets_amp i))
-    have gn : 0 ≤ g := by unfold g; positivity
-    calc
-      _ ≤ (r.buckets (r.width i) : ℝ) * ((r.depth i : ℝ)+1) := by
-        rw [capacity,width_succ,depth_succ]
-        cases t : r.mode i with
-        | emit => cases r.no_emit h i t
-        | keep => dsimp [Turn.main,Turn.extra]; cash only
-        | take =>
-          simp only [Turn.main,Turn.extra,Nat.cast_mul,Nat.cast_ofNat]
-          rw [mul_comm (2:ℝ),mul_assoc]
-          exact mul_le_mul_of_nonneg_left (half_up _) (Nat.cast_nonneg _)
-      _ ≤ g * r.capacity i + 4*p.A := by
-        rw [e,mul_add,mul_one]
-        exact add_le_add le_rfl (by exact_mod_cast (r.buckets_le h _).trans (r.width_range i).2)
-      _ ≤ _ := by
-        apply (add_le_add (mul_le_mul_of_nonneg_left ih gn) le_rfl).trans
-        rw [mul_add]
-        apply (add_le_add
-          (add_le_add (mul_le_mul_of_nonneg_right gu (by grows))
-            (mul_le_of_le_one_left (by grows) gl)) le_rfl).trans_eq
-        rw [pow_succ,Nat.cast_succ]
-        ring
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · simp [capacity, width, depth]
+  -- Restore at most one row of the final width, irrespective of the number of steps.
+  have h : r.depth i ≤ r.depth i - r.correction + 1 := by
+    unfold correction
+    split <;> omega
+  calc
+    _ ≤ (r.width i : ℝ) * (↑(r.depth i - r.correction) + 1) := by
+      unfold capacity
+      exact_mod_cast Nat.mul_le_mul_left (r.width i) h
+    _ ≤ _ := by
+      rw [mul_add, mul_one]
+      refine add_le_add (r.corrected_capacity i) ((r.width_rule i).2.trans ?_)
+      exact_mod_cast Nat.mul_le_mul_right p.A (Nat.le_mul_of_pos_right 4 hi)
 
 /-- Final capacity (hence maximum load per y tile in assignment before
 phases) has plenty of slack relative to palette size. -/
