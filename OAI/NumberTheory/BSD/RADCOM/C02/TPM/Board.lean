@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Lists
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Quote
-import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 
 /-!
 # Assembling a board
