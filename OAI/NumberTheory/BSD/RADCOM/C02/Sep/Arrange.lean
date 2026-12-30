@@ -61,7 +61,4 @@ lemma Dull.units (hx : x.Dull) [Fintype A] [Fintype E] : x ≤ units A E :=
 
 lemma Range.good (h : x.Range m) : x.Good := ⟨_, h.spreads⟩
 
-lemma range_units (A E : Type) [Fintype A] [Fintype E] : (units A E).Range 0 :=
-  ⟨fun _ => le_rfl, spreads_units A E⟩
-
 end OAI.NumberTheory.BSD.RADCOM.QBox

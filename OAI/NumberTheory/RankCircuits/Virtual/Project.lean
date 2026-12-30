@@ -110,8 +110,6 @@ lemma kills (h : IsCell U) (j : IsCell V) (d : Disjoint V U)
 
 lemma e_all (a) : G.e univ a = a := G.fixes .univ (G.all a)
 
-lemma e_empty (a) : G.e ∅ a = 0 := G.hit_empty (G.supported .empty a)
-
 lemma e_inter (h : IsCell U) (j : IsCell V) (a) :
     G.e U (G.e V a) = G.e (U ∩ V) a := by
   refine G.ext ((G.e U).comp (G.e V)) (G.e _) (h.inter j) ?_ ?_ a
