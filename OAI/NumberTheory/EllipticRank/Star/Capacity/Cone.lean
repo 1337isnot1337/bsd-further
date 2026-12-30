@@ -164,16 +164,20 @@ lemma g_cheap {x : Obj ℚ S} (hx : x ≠ 0) (k : ℕ) (t) :
   rw [mul_comm _ (o.g t), mul_assoc, mul_mul_mul_comm (p.q x), ← map_mul, ← pow_add]
   exact o.g_top t (mul_ne_zero hx hz) r
 
-lemma g_old {x : Obj ℚ S} (hx : x ≠ 0) (t) :
-    p.q x * o.g t ≤ o.g (Obj.map f x * t) := by
-  rw [mul_comm, ← le_div_iff₀ (p.pos hx)]
+/-- Multiplying by a mapped tensor scales every value of `g` by its original price. -/
+lemma g_map_mul (x : Obj ℚ S) (t) :
+    o.g (Obj.map f x * t) = p.q x * o.g t := by
+  by_cases hx : x = 0
+  · simpa [hx, p.zero] using le_antisymm o.g_zero (o.top_nonneg (o.g_top 0))
+  refine le_antisymm (by simpa using o.g_cheap hx 0 t) ?_
+  -- For the reverse bound, carry x through the restriction to the output.
+  rw [← le_div_iff₀' (p.pos hx)]
   apply o.g_le
-  intro k z w c r
-  have g := o.g_top (Obj.map f x * t) (y := x*w) (k := k) c
-    (by rw [map_mul, mul_assoc]; exact (.mul (.refl _) r))
-  rw [map_mul] at g
-  rw [div_mul_eq_mul_div, le_div_iff₀ (p.pos hx), mul_comm (p.q w)]
-  exact g
+  intro k z y hz r
+  rw [div_mul_eq_mul_div, le_div_iff₀' (p.pos hx), ← map_mul]
+  apply o.g_top _ hz
+  rw [map_mul, mul_assoc]
+  exact (Obj.Res.refl _).mul r
 
 open Envelope
 
@@ -183,19 +187,12 @@ theorem extend : ∃ r : Spot T, (∀ x, r.q (Obj.map f x) = p.q x) ∧ r.q o.w 
     OrbitCone.extract gn o.g_one
       (fun x => (o.bounded x).imp (fun _ h t => o.g_le (h (o.g_top t))))
       1
-  have zero : q 0 = 0 := by
-    refine le_antisymm (hq.bound (map_one q) ?_) (hq.nonneg gn _)
-    simp only [zero_mul]
-    exact fun _ => o.g_zero
-  have cheap x (h : x ≠ 0) (k : ℕ) : q (Obj.map f x * o.w ^ k) ≤ p.q x * o.d ^ k :=
-    hq.bound (map_one q) (o.g_cheap h k)
   have old x : q (Obj.map f x) = p.q x := by
-    by_cases h : x = 0
-    · simp [h, p.zero, zero]
-    refine le_antisymm (by simpa using cheap x h 0) ?_
-    simpa using hq.coeff_le (x := 1) (y := Obj.map f x) (a := p.q x) (b := 1)
-      (by simpa using o.g_old h)
-  refine ⟨⟨q, hq.nonneg gn, zero, ?_, p.K, p.hp, ?_⟩, old, by simpa using cheap 1 one_ne_zero 1⟩
+    simpa using hq.eigen (o.g_map_mul x) 1
+  have zero : q 0 = 0 := by simpa [p.zero] using old 0
+  have cheap : q o.w ≤ o.d := by
+    simpa using hq.bound (map_one q) (o.g_cheap one_ne_zero 1)
+  refine ⟨⟨q, hq.nonneg gn, zero, ?_, p.K, p.hp, ?_⟩, old, cheap⟩
   · intro x y r
     exact hq.le fun _ => o.g_le (o.top_res (r.mul (.refl _)) (o.g_top _))
   · intro x y z s
