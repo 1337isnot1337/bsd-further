@@ -39,9 +39,9 @@ private lemma pass_eval (x : Port S (Fin m)) (d : ℕ) (v : S → R) (s : S) (i 
   refine Fintype.sum_of_injective _ (Fin.castLE_injective (Nat.sub_le m d)) _ _ ?_ ?_
   · intro j hj
     have h : ¬ j.val < m - d := fun hlt => hj ⟨⟨j.val, hlt⟩, rfl⟩
-    rw [if_neg h, Int.cast_zero, zero_mul]
+    rw [ite_eq_right h, Int.cast_zero, zero_mul]
   · intro j
-    simp only [Fin.val_castLE, if_pos j.isLt, zsmul_eq_mul]
+    simp only [Fin.val_castLE, ite_eq_left j.isLt, zsmul_eq_mul]
 
 /-- Slide past an orthogonal-axis family which may depend on all spectator
 coordinates and be polynomial along x. -/
