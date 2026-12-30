@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Gauge
 public import OAI.NumberTheory.RankCircuits.XL.North.Seal
+public import OAI.NumberTheory.RankCircuits.XL.TraceFrame
 
 @[expose] public section
 noncomputable section
@@ -68,9 +69,8 @@ variable {a : Anchor p}
 
 lemma entry00 (V : Packet a) (g : GQ) :
     V.rho g 0 0 = (V.tr g + V.tr (conjInf * g)) * 2⁻¹ := by
-  simp only [Lifting.tr, map_mul, sigma, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-  simp
-  ring
+  exact (TraceFrame.A_eq V.rho V.tr conjInf (map_mul _) (fun _ => rfl) V.sigma
+    _ (mul_inv_cancel₀ two_ne_zero) g).symm
 
 lemma entry11 (V : Packet a) (g : GQ) :
     V.rho g 1 1 = V.tr g - V.rho g 0 0 := by
@@ -78,8 +78,11 @@ lemma entry11 (V : Packet a) (g : GQ) :
 
 lemma entry_cross (V : Packet a) (g h : GQ) :
     V.rho g 0 1 * V.rho h 1 0 = V.rho (g*h) 0 0 - V.rho g 0 0 * V.rho h 0 0 := by
-  simp [map_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  simpa only [TraceFrame.δ, TraceFrame.A, ← entry00] using
+    (TraceFrame.δ_A V.rho V.tr conjInf (map_mul _) (fun _ => rfl) V.sigma
+      _ (mul_inv_cancel₀ two_ne_zero) g h).symm
 
+-- Taking the anchor first recovers the lower entry using only the first projection.
 lemma entry10 (V : Packet a) (g : GQ) :
     V.rho g 1 0 = V.rho (a.h*g) 0 0 - V.rho a.h 0 0 * V.rho g 0 0 := by
   rw [← entry_cross, upper, one_mul]
