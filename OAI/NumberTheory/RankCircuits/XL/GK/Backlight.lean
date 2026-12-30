@@ -7,6 +7,7 @@ public import OAI.NumberTheory.RankCircuits.XL.GK.Glow
 public import OAI.NumberTheory.RankCircuits.XL.GK.Num
 import OAI.NumberTheory.RankCircuits.EC.Extend
 import Mathlib.LinearAlgebra.Countable
+import Mathlib.NumberTheory.NumberField.House
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 @[expose] public section
@@ -30,20 +31,17 @@ private lemma extend_embedding (K : Type) [Field K] [NumberField K] (f g : K →
 
 lemma high_auto {x : ℂ} (hx : x ≠ 0) (hi : IsIntegral ℤ x) :
     ∃ σ : Gal(ℂ/ℚ), 1 ≤ ‖σ x‖ := by
-  by_contra! h
   let K := ℚ⟮x⟯
   have : FiniteDimensional ℚ K := adjoin.finiteDimensional (hi.tower_top (A:=ℚ))
   have : NumberField K := NumberField.of_module_finite ℚ K
   let a : K := ⟨x,mem_adjoin_simple_self _ _⟩
   have ha : a ≠ 0 := fun e => hx (congrArg Subtype.val e)
-  obtain ⟨n,hn,e⟩ := NumberField.Embeddings.pow_eq_one_of_norm_le_one K ℂ ha
-    ((isIntegral_algHom_iff (K.val.restrictScalars ℤ) K.val.injective).mp hi) (by
-      intro φ
-      obtain ⟨σ,hσ⟩ := extend_embedding K K.val.toRingHom φ
-      exact (hσ a) ▸ (h σ).le)
-  have eq : ‖x‖ = 1 :=
-    Complex.norm_eq_one_of_pow_eq_one (congrArg Subtype.val e) hn.ne'
-  exact (h 1).ne eq
+  have ha_int : IsIntegral ℤ a :=
+    (isIntegral_algHom_iff (K.val.restrictScalars ℤ) K.val.injective).mp hi
+  obtain ⟨φ, hφ⟩ := NumberField.exists_conjugate_one_le_norm
+    (K := K) (α := ⟨a, ha_int⟩) (fun h => ha (congrArg Subtype.val h))
+  obtain ⟨σ, hσ⟩ := extend_embedding K K.val.toRingHom φ
+  exact ⟨σ, (hσ a).symm ▸ (show 1 ≤ ‖φ a‖ from hφ)⟩
 
 abbrev tint (σ : Gal(ℂ/ℚ)) := PowerSeries.map σ.toRingEquiv.toRingHom
 
@@ -53,18 +51,18 @@ lemma uniform_tint {L : Subfield ℂ} [NumberField L] {g : ℂ⟦X⟧}
     (hg : ∀ i, coeff i g ∈ L) {ι : Type*} {F : Filter ι} {P : ι → ℂ⟦X⟧ → Prop}
     (h : ∀ σ, ∀ᶠ i in F, P i (tint σ g)) :
     ∀ᶠ i in F, ∀ σ, P i (tint σ g) := by
-  let r (σ : Gal(ℂ/ℚ)) := σ.toAlgHom.comp L.subtype.toRatAlgHom
-  have q (φ : L →ₐ[ℚ] ℂ) : ∀ᶠ i in F, ∀ σ, r σ = φ → P i (tint σ g) := by
-    by_cases e : ∃ σ, r σ = φ
-    · obtain ⟨τ,rfl⟩ := e
-      filter_upwards [h τ] with i hi σ he
-      have : tint σ g = tint τ g := by
-        ext n
-        rw [coeff_map,coeff_map]
-        exact DFunLike.congr_fun he ⟨_,hg n⟩
-      rwa [this]
-    · exact .of_forall fun _ σ he => (e ⟨σ,he⟩).elim
-  filter_upwards [eventually_all.mpr q] with i hi σ using hi _ σ rfl
+  -- Each conjugate series depends only on the restriction of σ to L.
+  let conjugate (φ : L →ₐ[ℚ] ℂ) := mk fun n => φ ⟨_, hg n⟩
+  have finite : (Set.range fun σ => tint σ g).Finite := by
+    apply (Set.finite_range conjugate).subset
+    rintro _ ⟨σ, rfl⟩
+    refine ⟨σ.toAlgHom.comp L.subtype.toRatAlgHom, ?_⟩
+    ext n
+    rw [coeff_mk, coeff_map]
+    rfl
+  suffices ∀ᶠ i in F, ∀ f ∈ Set.range (fun σ => tint σ g), P i f by
+    simpa only [Set.forall_mem_range] using this
+  exact finite.eventually_all.mpr (by simpa only [Set.forall_mem_range] using h)
 
 variable {N : ℕ} [NeZero N]
 
@@ -96,13 +94,9 @@ lemma same_black (hn : (10:ℝ) ≤ N)
     (hi : ∀ i, IsIntegral ℤ (coeff i (rescale u g)))
     (hz : ∀ i < A*N^5, IsIntegral ℤ (coeff i (rescale u g) / ↑((2:ℕ)^(2*A)))) :
     g = 0 := by
-  classical
   by_contra hne
-  have ex : ∃ m, coeff m g ≠ 0 := by
-    by_contra! h
-    exact hne (by ext; rw [h,map_zero])
-  let m := Nat.find ex
-  have hm : coeff m g ≠ 0 := Nat.find_spec ex
+  let m := g.order.toNat
+  have hm : coeff m g ≠ 0 := coeff_order hne
   let x := coeff m (rescale u g)
   have hx : x ≠ 0 := by
     rw [show x = _ from coeff_rescale ..]
@@ -110,7 +104,7 @@ lemma same_black (hn : (10:ℝ) ≤ N)
   have H (σ : Gal(ℂ/ℚ)) : ‖σ x‖ ≤ Real.exp (A-m/(2*(N:ℝ)^4)) := by
     have h := (hg σ).gain hn (m:=m) (by simpa [tint] using hm) (by
       intro i hi
-      rw [coeff_map,not_ne_iff.mp (Nat.find_min ex hi),map_zero])
+      rw [coeff_map,coeff_of_lt_order_toNat i hi,map_zero])
     rw [coeff_map] at h
     unfold x; rw [coeff_rescale,map_mul,map_pow,norm_mul,norm_pow]
     refine (mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (hu.2 σ) _) h

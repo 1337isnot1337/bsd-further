@@ -24,11 +24,7 @@ lemma mem_ink : A ∈ ink R ↔ ∀ i, coeff i A ∈ R := by
   · rintro ⟨B,rfl⟩ i
     rw [coeff_map]
     exact (coeff i B).property
-  · intro h
-    refine ⟨mk (fun i => ⟨_, h i⟩), ?_⟩
-    ext i
-    rw [coeff_map, coeff_mk]
-    rfl
+  · exact fun h => ⟨A.toSubring R h, A.map_toSubring R h⟩
 
 lemma ink_C (h : c ∈ R) : C c ∈ ink R :=
   ⟨C (⟨c,h⟩ : R), PowerSeries.map_C R.subtype _⟩
@@ -54,18 +50,31 @@ lemma jet_step (S : AddSubgroup ℂ) {i : ℕ} (hi : 0 < i)
     (ha : constantCoeff A = 1) (hb : constantCoeff B = 1)
     (h : ∀ a b, 0 < a → 0 < b → a+b = i → coeff a A * coeff b B ∈ S) :
     coeff i (A*B) - (coeff i A + coeff i B) ∈ S := by
-  rw [coeff_mul, ← sub_sub]
-  have e₁ : (i,0) ∈ antidiagonal i := mem_antidiagonal.mpr (add_zero _)
-  have e₂ : (0,i) ∈ ((antidiagonal i).erase (i,0)) :=
-    mem_erase.mpr ⟨by simp [hi.ne], mem_antidiagonal.mpr (zero_add _)⟩
-  rw [← sum_erase_add _ _ e₁]
-  simp only [coeff_zero_eq_constantCoeff, hb, mul_one, add_sub_cancel_right]
-  rw [← sum_erase_add _ _ e₂]
-  simp only [coeff_zero_eq_constantCoeff, ha, one_mul, add_sub_cancel_right]
+  obtain _ | n := i
+  · exact (Nat.lt_irrefl 0 hi).elim
+  -- Split off the last and first terms of the convolution.
+  rw [coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk, sum_range_succ,
+    sum_range_succ', ← sub_sub]
+  simp only [Nat.sub_self, Nat.sub_zero, coeff_zero_eq_constantCoeff, ha, hb,
+    one_mul, mul_one, add_sub_cancel_right]
   apply sum_mem
-  rintro ⟨a,b⟩ hm
-  simp only [mem_erase, mem_antidiagonal, ne_eq, Prod.mk.injEq] at hm
-  exact h a b (by omega) (by omega) hm.2.2
+  intro a ha'
+  have hlt := mem_range.mp ha'
+  exact h (a + 1) _ (Nat.succ_pos _) (by omega) (by omega)
+
+/-- For positive i and A with constant term one, suppose the mixed products
+of positive degrees summing to i in every A^j * A lie in S. Then the degree i
+coefficient of A^k is k times that of A modulo S. -/
+private lemma coeff_pow_sub_mem (S : AddSubgroup ℂ) {i : ℕ} (hi : 0 < i)
+    (ha : constantCoeff A = 1)
+    (h : ∀ (j a b : ℕ), 0 < a → 0 < b → a + b = i → coeff a (A^j) * coeff b A ∈ S)
+    (k : ℕ) : coeff i (A^k) - k * coeff i A ∈ S := by
+  induction k with
+  | zero => simp [coeff_one, hi.ne']
+  | succ k ih =>
+    rw [pow_succ, Nat.cast_succ, add_mul, one_mul,
+      ← sub_add_sub_cancel _ (coeff i (A^k) + coeff i A) _, add_sub_add_right_eq_sub]
+    exact add_mem (jet_step S hi (by rw [map_pow, ha, one_pow]) ha (h k)) ih
 
 structure Jet (n : ℕ) (A : ℂ⟦X⟧) : Prop where
   unit : constantCoeff A = 1
@@ -105,11 +114,11 @@ lemma pow (h : Jet n A) (k : ℕ) : Jet n (A ^ k) :=
 
 lemma coeff_pow (h : Jet n A) (hn : 0 < n) (k : ℕ) :
     coeff n (A^k) = k * coeff n A := by
-  induction k with
-  | zero => simp [coeff_one, hn.ne']
-  | succ k ih =>
-    rw [pow_succ, (h.pow k).step h.unit hn le_rfl, ih]
-    rw [Nat.cast_succ, add_mul, one_mul]
+  apply sub_eq_zero.mp
+  refine coeff_pow_sub_mem ⊥ hn h.unit ?_ k
+  intro j a b ha hb e
+  rw [h.van b hb (by omega), mul_zero]
+  exact zero_mem _
 
 lemma root {k : ℕ} (hk : k ≠ 0) (h : Jet n (A^k)) (ha : constantCoeff A = 1) :
     Jet n A := by
@@ -170,18 +179,12 @@ lemma ink_root {p : ℕ} (hp : p ≠ 0) (ha : constantCoeff A = 1)
   have all (i : ℕ) : 0 < i → ∀ k : ℕ, coeff i (A^k) / p ∈ R := by
     refine Nat.strongRecOn i fun i ih hi => ?_
     have rem (k : ℕ) : (coeff i (A^k) - k * coeff i A) / p^2 ∈ R := by
-      induction k with
-      | zero => simp [coeff_one, hi.ne']
-      | succ k hk =>
-        rw [pow_succ, Nat.cast_succ, add_mul, one_mul,
-          ← sub_add_sub_cancel _ (coeff i (A^k) + coeff i A) _,
-          add_sub_add_right_eq_sub, add_div]
-        refine add_mem (jet_step S hi (by rw [map_pow, ha, one_pow]) ha ?_) hk
-        rintro a b ha hb rfl
-        change _ / _ ∈ R
-        rw [sq, ← div_mul_div_comm]
-        exact mul_mem (ih a (Nat.lt_add_of_pos_right hb) ha k)
-          (by simpa only [pow_one] using ih b (Nat.lt_add_of_pos_left ha) hb 1)
+      refine coeff_pow_sub_mem S hi ha ?_ k
+      rintro j a b ha hb rfl
+      change _ / _ ∈ R
+      rw [sq, ← div_mul_div_comm]
+      exact mul_mem (ih a (Nat.lt_add_of_pos_right hb) ha j)
+        (by simpa only [pow_one] using ih b (Nat.lt_add_of_pos_left ha) hb 1)
     have e := sub_mem (h i hi) (rem p)
     rw [← sub_div, sub_sub_cancel, sq, mul_div_mul_left _ _ hp'] at e
     intro k
