@@ -36,14 +36,8 @@ lemma decCell_right {m k} {g : ℤ} (h : m ≤ g.natAbs ∧ g.natAbs + 2*m ≤ k
 private lemma vary_scalar_one {S A : Type*} (p : Port S A) [DecidableEq S] [DecidableEq A]
     (c : ℤ) :
     p.vary (fun _ => c • (1 : Matrix A A ℤ)) = c • 1 := by
-  ext s t
-  by_cases h : p.Fiber s t
-  · rw [p.vary_of_fiber _ h]
-    simp only [Matrix.smul_apply, one_apply,
-      show p.get s = p.get t ↔ s=t from ⟨h.eq, by rintro rfl; rfl⟩]
-  · rw [p.vary_of_not _ h]
-    have : s ≠ t := by rintro rfl; exact h (p.fiber_refl _)
-    simp [one_apply, this]
+  simp_rw [smul_one_eq_diagonal]
+  exact p.vary_diagonal (fun _ _ => c)
 
 namespace Rail
 
@@ -69,59 +63,47 @@ lemma encode_decode {k} (hk : R.Fits k) : R.encode * R.decode k = denom k • 1 
 lemma decode_encode {k} (hk : R.Fits k) : R.decode k * R.encode = denom k • 1 :=
   reverse_scaled_inverse (Equiv.refl _) (denom_pos _).ne' (R.encode_decode hk)
 
-end Rail
-private def triangular {m k : ℕ} (g : ℤ) (r : Route) (U B : Matrix (Twin m) (Twin m) ℤ) : Prop :=
-  (∀ i j, U i j ≠ 0 → twinEquiv m i ≤ r.pos j)
-    ∧ (∀ i j, (binCell m g * U) i j ≠ 0 → r.pos j ≤ r.pos i) ∧ (binCell m g * U) * B = denom k • 1
-
-private lemma triangular_exists (m k : ℕ) (g : ℤ) (r : Route)
-    (h : m ≤ g.natAbs ∧ g.natAbs + 2*m ≤ k) :
-    ∃ U B, triangular (m := m) (k := k) g r U B := by
-  obtain ⟨D⟩ := twin_newton (m := m) (k := k) (offsets g)
-    (by simpa using h.1) (by simpa using h.2) r.first r.rev
-  have mul : binCell m g * D.U.submatrix (twinEquiv m) r.pos =
-      D.N.submatrix id r.pos := by
-    rw [binCell, twinZ, submatrix_mul_equiv, D.factor]
-  refine ⟨D.U.submatrix (twinEquiv m) r.pos, D.B.submatrix r.pos id, ?_⟩
-  unfold triangular
-  rw [mul]
-  refine ⟨?_,?_,?_⟩
-  · intro i j
-    contrapose!
-    exact D.upper _ _
-  · intro i j
-    contrapose!
-    intro hij
-    simpa [Route.pos] using D.lower _ _ hij
-  · rw [submatrix_mul_equiv, submatrix_id_id, D.right]
-
-namespace Rail
-
-variable {S : Type*} {m : ℕ} (R : Rail S m)
-
-lemma factor [Fintype S] [DecidableEq S] {k} (hk : R.Fits k) {r} (hr : R.strip.Free r) :
+lemma factor {k} (hk : R.Fits k) {r} (hr : R.strip.Free r) :
     ∃ U N B : Matrix S S ℤ,
       R.encode * U = N ∧
       (∀ s t, U s t ≠ 0 → R.index s ≤ R.pos r t) ∧
       (∀ s t, N s t ≠ 0 → R.strip.Fiber s t ∧ R.pos r t ≤ R.pos r s) ∧
       N * B = denom k • 1 := by
-  choose! U B h using triangular_exists m k
-  refine ⟨R.strip.vary (fun s => U (R.gap s) (r s)),
-    R.strip.vary (fun s => binCell m (R.gap s) * U (R.gap s) (r s)),
-    R.strip.vary (fun s => B (R.gap s) (r s)), ?_, ?_, ?_, ?_⟩
-  · rw [encode, ← R.strip.vary_mul _ _ (R.stable.map₂ hr U)]
+  -- The gap and route are constant on each fiber. Choose the Newton basis
+  -- from these two values, then reindex its columns by the route.
+  let Gap := {g : ℤ // m ≤ g.natAbs ∧ g.natAbs + 2 * m ≤ k}
+  let gap (s : S) : Gap := ⟨R.gap s, hk s⟩
+  have stable : R.strip.Free gap := fun s a => Subtype.ext (R.gap_put s a)
+  let D (g : Gap) (q : Route) :=
+    Classical.choice (twin_newton (m := m) (k := k) (offsets g.val)
+      (by simpa using g.property.1) (by simpa using g.property.2) q.first q.rev)
+  let U g (q : Route) := (D g q).U.submatrix (twinEquiv m) q.pos
+  let N g (q : Route) := (D g q).N.submatrix id q.pos
+  let B g (q : Route) := (D g q).B.submatrix q.pos id
+  refine ⟨R.strip.vary (fun s => U (gap s) (r s)),
+    R.strip.vary (fun s => N (gap s) (r s)),
+    R.strip.vary (fun s => B (gap s) (r s)), ?_, ?_, ?_, ?_⟩
+  · rw [encode, ← R.strip.vary_mul _ _ (stable.map₂ hr U)]
+    apply congrArg R.strip.vary
+    funext s
+    unfold U N
+    rw [binCell, twinZ, submatrix_mul_equiv, (D (gap s) (r s)).factor]
   · intro s t v
     have f := R.strip.fiber_of_vary_ne _ v
     rw [R.strip.vary_of_fiber _ f] at v
     rw [pos, hr.fiber f]
-    exact (h _ _ (hk s)).1 _ _ v
+    exact le_of_not_gt fun h => v ((D (gap s) (r s)).upper _ _ h)
   · intro s t v
     have f := R.strip.fiber_of_vary_ne _ v
     rw [R.strip.vary_of_fiber _ f] at v
     rw [pos, hr.fiber f]
-    exact ⟨f, (h _ _ (hk s)).2.1 _ _ v⟩
-  · rw [← R.strip.vary_mul _ _ (R.stable.map₂ hr B)]
-    simp_rw [(h _ _ (hk _)).2.2]
+    refine ⟨f, le_of_not_gt fun h => v ?_⟩
+    simpa [N, pos, Route.pos] using (D (gap s) (r s)).lower _ _ h
+  · rw [← R.strip.vary_mul _ _ (stable.map₂ hr B)]
+    have right (s : S) : N (gap s) (r s) * B (gap s) (r s) = denom k • 1 := by
+      unfold N B
+      rw [submatrix_mul_equiv, submatrix_id_id, (D (gap s) (r s)).right]
+    simp_rw [right]
     exact vary_scalar_one ..
 
 /-- Archimedean entry bound for rails of controlled gap. -/
