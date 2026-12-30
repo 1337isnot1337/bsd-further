@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Order.SupClosed
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Map
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Bounds
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
@@ -17,38 +18,29 @@ open Set OAI.NumberTheory.HeckeWeil.AR
 
 variable {α : Type*} [Lattice α] [SupSet α] [InfSet α] {a b : α} {r : α → ℝ}
 
-@[ext]
-structure RankWindow (h : IsRankOn a b r) where
-  val : α
-  mem : val ∈ Icc a b
+/-- The interval with its rank metric determined by `h`. -/
+def RankWindow (_h : IsRankOn a b r) := ↥(Icc a b)
 
 variable {h : IsRankOn a b r}
 
 namespace RankWindow
 
+@[ext]
+theorem ext {x y : RankWindow h} (he : x.val = y.val) : x = y := Subtype.ext he
+
 section
 
 local instance valLat : ValLat (RankWindow h) where
-  toPartialOrder := PartialOrder.lift val (fun _ _ => RankWindow.ext)
-  sup x y := ⟨x.val ⊔ y.val, sup_mem_Icc x.mem y.mem⟩
-  inf x y := ⟨x.val ⊓ y.val, inf_mem_Icc x.mem y.mem⟩
-  le_sup_left x y := @le_sup_left _ _ x.val y.val
-  le_sup_right x y := @le_sup_right _ _ x.val y.val
-  sup_le x y z := @sup_le _ _ x.val y.val z.val
-  inf_le_left x y := @inf_le_left _ _ x.val y.val
-  inf_le_right x y := @inf_le_right _ _ x.val y.val
-  le_inf x y z := @le_inf _ _ x.val y.val z.val
+  toLattice := inferInstanceAs (Lattice (Icc a b))
   len x := r x.val - r a
   len_mono x y hxy := sub_le_sub (h.mono x.mem y.mem hxy) le_rfl
   len_val x y := by
     change (r (x.val ⊓ y.val) - r a) + (r (x.val ⊔ y.val) - r a) = (r x.val - r a) + (r y.val - r a)
     rw [sub_add_sub_comm, h.val x.mem y.mem, ← sub_add_sub_comm]
 
-local instance bounded : BoundedOrder (RankWindow h) where
-  bot := ⟨a, h.left⟩
-  top := ⟨b, h.right⟩
-  bot_le x := x.mem.1
-  le_top x := x.mem.2
+local instance bounded : BoundedOrder (RankWindow h) :=
+  haveI : Fact (a ≤ b) := ⟨h.le⟩
+  inferInstanceAs (BoundedOrder (Icc a b))
 
 local instance metric : MetricSpace (RankWindow h) where
   dist x y := rankDist r x.val y.val
@@ -126,20 +118,6 @@ theorem tendsto_of_lub
     simpa only [mem_upperBounds, forall_mem_range] using! (isLUB_le_iff (b := y.val) hl)
   exact tendsto_iff_dist_tendsto_zero.mp (tendsto_atTop_isLUB mono lub)
 
-theorem tendsto_fjoin {s : Set α} (hn : s.Nonempty) (hs : s ⊆ Icc a b)
-    : Tendsto (fun t : Finset s => rankDist r (fjoin a t Subtype.val) (sSup s)) atTop (𝓝 0) := by
-  refine h.tendsto_of_lub
-    (fun _ => fjoin_mem_Icc h.left (fun i _ => hs i.property))
-    (h.sSup_mem hn hs)
-    (fun _ _ hle => fjoin_subset hle)
-    ⟨?_, ?_⟩
-  · rintro _ ⟨t, rfl⟩
-    exact fjoin_le (h.sSup_mem hn hs).1 fun i _ => h.le_sSup hs i.property
-  · intro z hz
-    refine h.sSup_le hn hs fun x hx => ?_
-    let i : s := ⟨x, hx⟩
-    exact (le_fjoin a Subtype.val (Finset.mem_singleton_self i)).trans (hz (mem_range_self {i}))
-
 end IsRankOn
 
 namespace ScaleOn
@@ -166,14 +144,24 @@ theorem map_lub
   · rintro _ ⟨x, hx, rfl⟩
     exact hf.mono (hu hx) hmem (hr.le_sSup hu hx)
   intro y hy
-  have hm (t : Finset u) : fjoin a t Subtype.val ∈ Icc a b :=
-    fjoin_mem_Icc hr.left fun i _ => hu i.property
-  have ht := hf.tendsto (Eventually.of_forall hm) hmem (hr.tendsto_fjoin hn hu)
-  refine hs.le_of_tendsto_of_le (hf.mem hmem) ht (Eventually.of_forall fun t => ⟨hf.mem (hm t), ?_⟩)
-  rw [hf.fjoin hr.left (fun i _ => hu i.property)]
-  obtain ⟨x, hx⟩ := hn
-  have ha : f a ≤ y := (hf.mono hr.left (hu hx) (hu hx).1).trans (hy (mem_image_of_mem _ hx))
-  exact fjoin_le ha fun i _ => hy (mem_image_of_mem _ i.property)
+  -- The join closure is directed and has the same supremum as u.
+  have : Nonempty (supClosure u) := (hn.mono subset_supClosure).to_subtype
+  have : IsDirectedOrder (supClosure u) := supClosed_supClosure.directedOn.isDirectedOrder
+  have bound : supClosure u ⊆ {x | x ∈ Icc a b ∧ f x ≤ y} := by
+    refine supClosure_min ?_ ?_
+    · exact fun _ hx => ⟨hu hx, hy (mem_image_of_mem f hx)⟩
+    intro x hx z hz
+    refine ⟨sup_mem_Icc hx.1 hz.1, ?_⟩
+    rw [hf.sup hx.1 hz.1]
+    exact sup_le hx.2 hz.2
+  have hm (x : supClosure u) := (bound x.property).1
+  have hl : IsLUB (range (Subtype.val : supClosure u → α)) (sSup u) := by
+    rw [Subtype.range_coe, isLUB_supClosure]
+    exact hr.lub hn hu
+  have ht := hr.tendsto_of_lub hm hmem (Subtype.mono_coe _) hl
+  have ht' := hf.tendsto (Eventually.of_forall hm) hmem ht
+  exact hs.le_of_tendsto_of_le (hf.mem hmem) ht'
+    (Eventually.of_forall fun x => ⟨hf.mem (hm x), (bound x.property).2⟩)
 
 theorem map_glb
     (hr : IsRankOn a b r) (hs : IsStrictOn c d s) {u : Set α} (hn : u.Nonempty) (hu : u ⊆ Icc a b)
