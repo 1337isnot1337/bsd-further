@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Pair
 public import OAI.NumberTheory.RankCircuits.Glaze.Trim
-public import OAI.NumberTheory.RankCircuits.Rectangle.Lanes
+public import OAI.NumberTheory.EllipticRank.Dense.GridOps
 
 @[expose] public section
 noncomputable section
@@ -55,24 +55,14 @@ lemma forth_vec (x : L → 𝓞 K) :
   · intro j _ h
     exact Finset.sum_eq_zero fun y _ => mul_eq_zero_of_left (forth_off k (i,g) (j,y) h.symm) _
 
-private lemma thru_columns {I : Type} [Fintype I] (A B : Matrix I I ℝ)
-    (h : ∀ x : I → ℤ, A.mulVec (fun j => x j) = B.mulVec (fun j => x j)) : A = B := by
-  classical
-  ext i j
-  simpa [Matrix.mulVec,dotProduct] using congrFun (h (fun t => if t=j then 1 else 0)) i
-
-include k in
-private lemma thru_basis (X Y : Matrix (L × Arch K) (L × Arch K) ℝ)
-    (h : ∀ x : L → 𝓞 K, X.mulVec (fun i => hart i.2 (x i.1 : K)) = Y.mulVec (fun i => hart i.2 (x i.1 : K))) :
+/-- Integer coordinate vectors suffice to test equality, as they include each unit vector. -/
+private lemma eq_of_mulVec_coord (X Y : Matrix (L × Arch K) (L × Arch K) ℝ)
+    (h : ∀ x, X.mulVec (fun i => k.coord L x i) = Y.mulVec (fun i => k.coord L x i)) :
     X = Y := by
   classical
-  have g : X * forth k = Y * forth k := by
-    refine thru_columns _ _ fun x => ?_
-    obtain ⟨x,rfl⟩ := (k.coord L).surjective x
-    rw [←Matrix.mulVec_mulVec,←Matrix.mulVec_mulVec,forth_vec]
-    exact h x
-  have a := congrArg (· * (back (L := L) k)) g
-  rwa [Matrix.mul_assoc,Matrix.mul_assoc,forth_back,Matrix.mul_one,Matrix.mul_one] at a
+  ext i j
+  obtain ⟨x, hx⟩ := (k.coord L).surjective (fun t => if t = j then 1 else 0)
+  simpa [hx, Matrix.mulVec, dotProduct] using congrFun (h x) i
 
 lemma render_vec (A : Matrix L L K) (x : L → K) :
     (render A).mulVec (fun i => hart i.2 (x i.1 : K)) = fun i => hart i.2 (A.mulVec x i.1) :=
@@ -80,32 +70,23 @@ lemma render_vec (A : Matrix L L K) (x : L → K) :
 
 include k in
 lemma render_mul (A B : Matrix L L K) : render (A*B) = render A * render B := by
-  apply thru_basis k
-  intro x
-  let y : L → K := fun i => x i
-  rw [←Matrix.mulVec_mulVec, render_vec _ y, render_vec _ y, render_vec, Matrix.mulVec_mulVec]
-
-/-- Integral ruler action from real conjugation. -/
-lemma ruler_back (A : Matrix L L K) (h : Integral A) :
-    ∃ M, pushZ M = back k * render A * forth k ∧
-      ∀ x, M.mulVec (k.coord L x) = k.coord L (Track.act A x) := by
   classical
-  let B := back k * render A * forth k
-  have e (x) : B.mulVec (fun i => k.coord L x i) = fun i => (k.coord L (Track.act A x) i : ℝ) := by
-    unfold B
-    rw [←Matrix.mulVec_mulVec, forth_vec, ←Matrix.mulVec_mulVec,
-      render_vec A (fun i => (x i : K)), ←Track.coe_act h x, ←forth_vec k (Track.act A x),
-      Matrix.mulVec_mulVec,back_forth,Matrix.one_mulVec]
-  have whole i j : ∃ m : ℤ, (m : ℝ) = B i j := by
-    obtain ⟨x,v⟩ := (k.coord L).surjective (fun t => if t=j then 1 else 0)
-    exact ⟨_, by simpa [v,Matrix.mulVec,dotProduct] using (congrFun (e x) i).symm⟩
-  choose m hm using whole
-  have g : pushZ (Matrix.of m) = B := Matrix.ext hm
-  refine ⟨_,g,fun x => ?_⟩
-  have w := pushZ_mulVec (Matrix.of m) (k.coord L x)
-  rw [g,e] at w
-  funext i
-  exact_mod_cast congrFun w.symm i
+  apply Matrix.mul_left_injective_of_inv _ _ (forth_back (L := L) k)
+  apply eq_of_mulVec_coord k
+  intro x
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, forth_vec]
+  let y : L → K := fun i => x i
+  rw [← Matrix.mulVec_mulVec, render_vec _ y, render_vec _ y, render_vec, Matrix.mulVec_mulVec]
+
+/-- For an integral matrix, changing back from Hartley coordinates gives its integer table. -/
+lemma ruler_back (A : Matrix L L K) (h : Integral A) :
+    pushZ (k.table A) = back k * render A * forth k := by
+  classical
+  apply eq_of_mulVec_coord k
+  intro x
+  rw [pushZ_mulVec, k.table_coord, ← Matrix.mulVec_mulVec, forth_vec,
+    ← Matrix.mulVec_mulVec, render_vec A (fun i => (x i : K)), ← Track.coe_act h x,
+    ← forth_vec k (Track.act A x), Matrix.mulVec_mulVec, back_forth, Matrix.one_mulVec]
 
 omit [Fintype L] in
 lemma render_scalar [Finite L] [DecidableEq L] [IsTotallyComplex K] (a : K) :

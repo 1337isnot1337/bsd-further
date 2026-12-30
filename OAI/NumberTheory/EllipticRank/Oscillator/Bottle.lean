@@ -71,8 +71,7 @@ theorem guard_bottle (k : Kit K) {A : Matrix L L K} (h : Integral A) :
     Guard (k.cost + log (finrank ℚ K) + (1 + rowHt A) +
       (k.cost + log (finrank ℚ K))) (back k * render A * forth k) := by
   have b := ((guard_back k).budget.mul (budget_render A)).mul (guard_forth k).budget
-  obtain ⟨m,e,-⟩ := ruler_back k A h
-  rw [← e] at b ⊢
+  rw [← ruler_back k A h] at b ⊢
   exact guard_int b
 
 theorem bottle_off (k : Kit K) (A : Matrix L L K) (i j : L × Arch K)
