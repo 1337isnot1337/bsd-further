@@ -141,6 +141,7 @@ variable (R : Requests C ι)
 private abbrev P (i : ι) := (R.e i, R.left i)
 private abbrev Q (i : ι) := ((R.e i)ᶜ, R.right i)
 
+omit [MeasurableSpace Ω] in
 /-- Only the cuts need a splitting hypothesis. Intersection distributes
 over union on the event side. -/
 private lemma restrict_sup {x y : Set Ω × L} {a b : L} (s : Set Ω)
