@@ -30,18 +30,18 @@ lemma inf_mulVec_code (x : Port S (Fin m)) (M : Matrix (Fin m) (Fin m) ℤ)
   rw [k,vary_mulVec]
   rfl
 
-private lemma pass_code (x : Port S (Fin m)) (d : ℕ) (v : S → R) (s : S) :
-    ∃ f : ℤ → R, IsMahler (m-d) f ∧ ∀ i,
-      (icast R (x.infM (passM m d)) *ᵥ v) (x.put s i) = f i := by
-  refine ⟨fun z => ∑ j : Fin m, ((if j.val < m-d then Ring.choose z j else 0 : ℤ) : R) *
-    v (x.put s j), .sum _ (fun j _ => ?_), fun i => ?_⟩
-  · apply IsMahler.post _ (· * v (x.put s j)) (fun _ _ => add_mul ..)
-    apply IsMahler.cast
-    by_cases h : j.val < m-d
-    · simpa [h] using (isMahler_choose j).mono h
-    · simp only [h,ite_false]
-      exact IsMahler.zero
-  · simp only [inf_mulVec_code,get_put,put_put,passM_apply]
+/-- On each fiber, the first `m - d` entries of the vector are the Mahler coefficients. -/
+private lemma pass_eval (x : Port S (Fin m)) (d : ℕ) (v : S → R) (s : S) (i : Fin m) :
+    (icast R (x.infM (passM m d)) *ᵥ v) (x.put s i) =
+      ∑ j : Fin (m - d), Ring.choose (i : ℤ) j • v (x.put s (j.castLE (Nat.sub_le m d))) := by
+  simp only [inf_mulVec_code, get_put, put_put, passM_apply]
+  symm
+  refine Fintype.sum_of_injective _ (Fin.castLE_injective (Nat.sub_le m d)) _ _ ?_ ?_
+  · intro j hj
+    have h : ¬ j.val < m - d := fun hlt => hj ⟨⟨j.val, hlt⟩, rfl⟩
+    rw [ite_eq_right h, Int.cast_zero, zero_mul]
+  · intro j
+    simp only [Fin.val_castLE, ite_eq_left j.isLt, zsmul_eq_mul]
 
 /-- Slide past an orthogonal-axis family which may depend on all spectator
 coordinates and be polynomial along x. -/
@@ -52,23 +52,21 @@ lemma Orth.interpolate (h : x.Orth y)
         icast R (x.infM (passM m d)) =
       (y.vary (fun s => F s ((x.get s : ℤ)+t)) * icast R (x.infM (shiftM m t))) *
         icast R (x.infM (passM m d)) := by
-  classical
-  apply Matrix.ext_of_mulVec_single
-  intro i
+  apply Matrix.ext_iff_mulVec.mpr
+  intro v
   funext s
-  simp only [← mulVec_mulVec]
-  generalize hw : icast R (x.infM (passM m d)) *ᵥ Pi.single i 1 = u
-  simp only [inf_mulVec_code,vary_mulVec,hF _ _,get_put,h.free _ _,h.other _ _,h.put,
-    shiftM_apply]
+  simp only [← mulVec_mulVec, inf_mulVec_code (R := R) x (shiftM m t), vary_mulVec,
+    hF _ _, get_put, h.free _ _, h.other _ _, h.put, shiftM_apply]
   conv_lhs => simp only [Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun a _ => ?_)
-  obtain ⟨f,hf,hfu⟩ := pass_code x d (Pi.single i (1:R)) (y.put s a)
-  rw [hw] at hfu
-  simp_rw [hfu]
+  -- Both the fiber polynomial and its product with this entry of F interpolate at m nodes.
+  simp_rw [pass_eval]
+  have hf := isMahler_eval (fun j : Fin (m - d) =>
+    v (x.put (y.put s a) (j.castLE (Nat.sub_le m d))))
+  have hEntry := (isMahler_matrix _).mp (hdg s) (y.get s) a
   rw [(hf.mono (Nat.sub_le _ _)).interp_mul]
-  have hFg := (isMahler_matrix _).mp (hdg s) (y.get s) a
-  exact ((hFg.mul hf).mono (show _ ≤ m by omega)).interp_mul _
+  exact ((hEntry.mul hf).mono (show _ ≤ m by omega)).interp_mul _
 
 lemma interpolate_diag (x : Port S (Fin m)) [DecidableEq S]
     (F : S → ℤ → R) (hF : x.Free F)
@@ -80,7 +78,8 @@ lemma interpolate_diag (x : Port S (Fin m)) [DecidableEq S]
   simpa only [vary_diagonal] using (x.orth_trivial.interpolate
     (fun s z => diagonal (fun _ => F s z))
     (hF.map (fun f z => diagonal (fun _ : Unit => f z))) d hd
-    (fun s => by rw [isMahler_matrix]; intro i j; cases i; cases j; exact hdg _) t)
+    (fun s => (hdg s).post (fun r => diagonal (fun _ : Unit => r))
+      (fun a b => (diagonal_add (fun _ => a) (fun _ => b)).symm)) t)
 
 lemma Orth.interpolate_int (h : x.Orth y) (F : ℤ → Matrix A A ℤ)
     (d : ℕ) (hd : d ≤ m) (hdg : IsMahler (d+1) F) (t : ℤ) :
