@@ -27,31 +27,30 @@ variable {m : ℕ}
 /-- Node → ordinal. -/
 def pos (r : Route) : Twin m ≃ Fin (2 * m) := (twinOrder r.first r.rev).symm
 
+lemma pos_row (r : Route) (b : Bool) (i : Fin m) :
+    r.pos (b, i) = if b = r.first then fstRow (orient (r.rev b) i)
+      else sndRow (orient (r.rev b) i) := by
+  apply (twinOrder r.first r.rev).symm_apply_eq.mpr
+  have rev : orient (r.rev b) (orient (r.rev b) i) = i := by
+    cases r.rev b
+    · rfl
+    · simp [orient]
+  split
+  next h => rw [twinOrder_first, ← h, rev]
+  next h => rw [twinOrder_second, ← Bool.eq_not_of_ne h, rev]
+
 lemma pos_apply (r : Route) (b : Bool) (i : Fin m) :
     (r.pos (b,i)).val = (if b = r.first then 0 else m) + (orient (r.rev b) i).val := by
-  have e (z) : orient z (orient z i) = i := by cases z <;> simp [orient]
-  unfold pos
+  rw [pos_row]
   split
-  · subst b
-    have h := twinOrder_first r.first r.rev (orient (r.rev r.first) i)
-    rw [e] at h
-    rw [← h, Equiv.symm_apply_apply, val_fstRow, zero_add]
-  · rename_i ne
-    have he : b = !r.first := by revert ne; cases b <;> cases r.first <;> decide
-    subst b
-    have h := twinOrder_second r.first r.rev (orient (r.rev (!r.first)) i)
-    rw [e] at h
-    rw [← h, Equiv.symm_apply_apply, val_sndRow]
+  · rw [val_fstRow, zero_add]
+  · rw [val_sndRow]
 
 @[simp] lemma pos_natural : natural.pos = twinEquiv m := by
   apply Equiv.ext
-  rintro ⟨(_|_),i⟩
-  · apply Fin.ext
-    rw [pos_apply, ← fstRow, val_fstRow]
-    simp [natural, orient]
-  · apply Fin.ext
-    rw [pos_apply, ← sndRow, val_sndRow]
-    simp [natural, orient]
+  rintro ⟨(_|_), i⟩
+  · rfl
+  · rfl
 
 end Route
 
