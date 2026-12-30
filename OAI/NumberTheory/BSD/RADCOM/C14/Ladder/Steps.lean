@@ -50,14 +50,21 @@ theorem eq_of_last (hf : OnGrid s f) {b : α} (hb : ∀ᶠ x in atTop, f x = b) 
   obtain ⟨y, hxy, hy⟩ := ((eventually_ge_atTop x).and hb).exists
   exact (hf.eq_of_min hxy fun t ht hxt => (not_le.mpr (h t ht) hxt).elim).trans hy
 
+/-- Either the grid ends before `x`, or its first point at or above `x`
+passes exactly the same grid tests as `x`. -/
+private theorem first_or_last (s : Finset ℝ) (x : ℝ) :
+    (∀ t ∈ s, t < x) ∨ ∃ t ∈ s, x ≤ t ∧ ∀ u ∈ s, x ≤ u ↔ t ≤ u := by
+  by_cases h : (s.filter (x ≤ ·)).Nonempty
+  · obtain ⟨t, ht, hmin⟩ := (s.filter (x ≤ ·)).exists_min_image id h
+    obtain ⟨ht, hxt⟩ := Finset.mem_filter.mp ht
+    exact Or.inr ⟨t, ht, hxt, fun u hu =>
+      ⟨fun hxu => hmin u (Finset.mem_filter.mpr ⟨hu, hxu⟩), hxt.trans⟩⟩
+  · exact Or.inl fun t ht => lt_of_not_ge fun hxt => h ⟨t, Finset.mem_filter.mpr ⟨ht, hxt⟩⟩
+
 theorem pick (hf : OnGrid s f) {b : α} (hb : ∀ᶠ x in atTop, f x = b) (hne : f x ≠ b)
     : ∃ t ∈ s, x ≤ t ∧ f x = f t := by
-  obtain ⟨u, hu, hxu⟩ : ∃ u ∈ s, x ≤ u := by
-    by_contra! hh
-    exact hne (hf.eq_of_last hb hh)
-  obtain ⟨t, ht, ht'⟩ := (s.filter (x ≤ ·)).exists_min_image id ⟨u, Finset.mem_filter.mpr ⟨hu, hxu⟩⟩
-  obtain ⟨ht, hxt⟩ := Finset.mem_filter.mp ht
-  exact ⟨t, ht, hxt, hf.eq_of_min hxt fun _ hv hxv => ht' _ (Finset.mem_filter.mpr ⟨hv, hxv⟩)⟩
+  obtain ⟨t, ht, hxt, head⟩ := (first_or_last s x).resolve_left fun h => hne (hf.eq_of_last hb h)
+  exact ⟨t, ht, hxt, hf head⟩
 
 theorem left_all (s : Finset ℝ) : ∀ᶠ x in atBot, ∀ t ∈ s, x ≤ t :=
   s.eventually_all.mpr fun _ _ => eventually_le_atBot _
@@ -298,37 +305,20 @@ variable [AddCommGroup β] {a b : α}
 /-- Telescoping sum over the grid points. -/
 theorem expand_filter (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
     : ∑ t ∈ s with x ≤ t, (k (f t) - k (after f t)) = k (f x) - k b := by
-  -- Subtract the remaining jumps. The difference has right tail k b.
-  let jump (t : ℝ) := k (f t) - k (after f t)
-  let g (u : ℝ) := k (f u) - ∑ t ∈ s with u ≤ t, jump t
-  have hg : OnGrid s g := by
-    intro u v h
-    unfold g
-    rw [hf h, Finset.filter_congr h]
-  have tail : ∀ᶠ u in atTop, g u = k b := by
-    filter_upwards [hb, right_all s] with u hu hs
-    have empty : s.filter (u ≤ ·) = ∅ :=
-      Finset.filter_false_of_mem fun t ht => (hs t ht).not_ge
-    simp [g, hu, empty]
-  suffices g x = k b by
-    rw [← this]
-    exact (sub_sub_cancel ..).symm
-  -- Any discrepancy forces a jump of g. But crossing t removes exactly jump t.
-  by_contra h
-  obtain ⟨t, ht, -, -⟩ := hg.stepped.pick tail h
-  have ne := hg.stepped.mem_jumps.mp ht
-  have mem : t ∈ s.filter (t ≤ ·) := Finset.mem_filter.mpr ⟨hg.mem ne, le_rfl⟩
-  obtain ⟨y, hy, hf', hg'⟩ :=
-    ((right s t).and ((hf.stepped.right t).and (hg.stepped.right t))).exists
-  have erase : (s.filter (t ≤ ·)).erase t = s.filter (y ≤ ·) := by
-    rw [← Finset.filter_ne, Finset.filter_filter]
-    exact Finset.filter_congr fun u hu => lt_iff_le_and_ne.symm.trans (hy u hu).symm
-  apply ne
-  rw [← hg']
-  unfold g
-  rw [← Finset.add_sum_erase _ jump mem, erase, hf', ← sub_sub]
-  unfold jump
-  rw [sub_sub_cancel]
+  generalize hr : s.filter (x ≤ ·) = r
+  induction r using Finset.eraseInduction generalizing x with
+  | _ r ih =>
+    subst r
+    rcases first_or_last s x with last | ⟨t, ht, hxt, head⟩
+    · rw [Finset.filter_false_of_mem (fun u hu => (last u hu).not_ge),
+        Finset.sum_empty, hf.eq_of_last hb last, sub_self]
+    -- Just to the right of the first point t, only its summand has disappeared.
+    obtain ⟨y, hy, he⟩ := ((right s t).and (hf.stepped.right t)).exists
+    have tail : s.filter (y ≤ ·) = (s.filter (x ≤ ·)).erase t := by
+      rw [Finset.filter_congr head, ← Finset.filter_ne, Finset.filter_filter]
+      exact Finset.filter_congr fun u hu => (hy u hu).trans lt_iff_le_and_ne
+    have mem : t ∈ s.filter (x ≤ ·) := Finset.mem_filter.mpr ⟨ht, hxt⟩
+    rw [← Finset.add_sum_erase _ _ mem, ih t mem y tail, he, sub_add_sub_cancel, hf head]
 
 theorem expand (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
     : k (f x) = k b + ∑ t ∈ s, if x ≤ t then k (f t) - k (after f t) else 0 := by

@@ -52,22 +52,18 @@ private theorem exists_pay : ∃ p : (ℝ → ℝ) →ₗ[ℝ] ℝ, ∀ ⦃f c�
       simp only [Pi.smul_apply, smul_eq_mul, intervalIntegral.integral_const_mul, hf.2]
       ring
   }
-  -- The zero function pays only zero, so G is the graph of a partial linear map.
-  have graph : G.toLinearPMap.graph = G := by
-    apply G.toLinearPMap_graph_eq
-    rintro ⟨f, c⟩ (h : Pays f c) (hf : f = 0)
-    subst f
-    obtain ⟨t, -, e⟩ := h.exists
-    simpa using e
-  obtain ⟨p, hp⟩ := G.toLinearPMap.toFun.exists_extend
-  refine ⟨p, fun f c h => ?_⟩
-  change (f, c) ∈ G at h
-  rw [← graph, LinearPMap.mem_graph_iff] at h
-  obtain ⟨x, hx, hc⟩ := h
-  calc
-    p f = p x := congrArg p hx.symm
-    _ = G.toLinearPMap x := DFunLike.congr_fun hp x
-    _ = c := hc
+  -- Two stabilized values for the same function agree at any common cutoff.
+  let input : G →ₗ[ℝ] (ℝ → ℝ) := (LinearMap.fst ℝ _ _).comp G.subtype
+  let value : G →ₗ[ℝ] ℝ := (LinearMap.snd ℝ _ _).comp G.subtype
+  have inj : Function.Injective input := by
+    rintro ⟨⟨f, c⟩, (hc : Pays f c)⟩ ⟨⟨g, d⟩, (hd : Pays g d)⟩ (e : f = g)
+    subst g
+    obtain ⟨t, ht, ht'⟩ := (hc.and hd).exists
+    exact Subtype.ext (Prod.ext rfl (ht.2.trans ht'.2.symm))
+  -- A linear left inverse recovers the pair (f, c) from f on this graph.
+  refine ⟨value.comp input.leftInverse, fun f c h => ?_⟩
+  exact congrArg value (LinearMap.leftInverse_apply_of_inj
+    (LinearMap.ker_eq_bot.mpr inj) (⟨(f, c), h⟩ : G))
 
 public section
 
