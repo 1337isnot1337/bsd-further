@@ -57,11 +57,6 @@ private lemma norm_via_late (x : QB) : ∀ᶠ p in cofinite, ‖via p x‖ ≤ 1
   · simp [hx]
   exact (Seed.eventual_unit x hx).mono fun _ h => h.le
 
-lemma norm_rat_late (q : ℚ) : ∀ᶠ p : Nat.Primes in cofinite, ‖(q : ℚ_[p])‖ ≤ 1 := by
-  filter_upwards [norm_via_late (q : QB)] with p hp
-  rw [← norm_algebraMap' (QL p), map_ratCast]
-  simpa using hp
-
 namespace B
 
 -- The finitely many conjugates are simultaneously integral outside a finite set of primes.
