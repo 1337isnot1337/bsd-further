@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Simplex
@@ -54,15 +55,14 @@ lemma Replaces.fits (h : a.Replaces w x Z) : a.tile.t.Fits w Z :=
 
 variable (n : ℕ) (p : w.R.Point)
 
-lemma triple (a : Patch K Ω r) (Z) :
-    w.R.Triple (fun i => a.post.act _ (tri n p (diced i (w.triple Z))))
-      (a.value w n p Z) :=
-  (tri.triple ..).map a.post.lin.tot
-
 lemma Replaces.ink (h : a.Replaces w x Z) (h' : a.Replaces w y Z') {c : w.R.Hue}
     (like : ∀ s j, c.Like (w.e (x s j)) (w.e (y s j))) :
     c.ink (a.value w n p Z - a.value w n p Z') := by
-  refine ((a.triple n p Z).sub (a.triple n p Z')).port (fun i => ?_)
+  refine tri.rel_of_diced n p (w.triple Z) (w.triple Z')
+    (fun u v => c.ink (a.post.act w.R u - a.post.act w.R v)) ?_ ?_
+  · intro f g u v hf hg
+    exact ((a.post.lin.tot hf).sub (a.post.lin.tot hg)).port
+  intro i
   by_cases bad : ¬ ∃ u, a.tile.t.Compatible a.box u ∧ ∀ j, w.R.At (i j) (u j * p.r)
   · have z := not_ne_iff.mp (mt (h.fits.compatible n p) bad)
     have z' := not_ne_iff.mp (mt (h'.fits.compatible n p) bad)
@@ -99,7 +99,9 @@ lemma Patch.Replaces.track {a : Patch K Ω r} {w : Watch K Ω}
     (h : a.Replaces w x Z) (hx : Funded r.p w T x p k) :
     T.port k p.r (a.value w n p Z) := by
   obtain ⟨m,mk,small,paid⟩ := hx a.share
-  refine (a.triple n p Z).port (fun i => ?_)
+  refine tri.of_diced n p (w.triple Z) (fun u => T.port k p.r (a.post.act w.R u))
+    (fun hf => (a.post.lin.tot hf).port) ?_
+  intro i
   by_cases zero : a.post.act _ (tri n p (diced i (w.triple Z))) = 0
   · rw [zero]; exact Port.zero _
   obtain ⟨u,hu,hi⟩ := h.fits.compatible n p zero
