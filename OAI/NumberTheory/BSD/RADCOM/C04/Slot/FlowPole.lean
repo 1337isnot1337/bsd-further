@@ -25,13 +25,15 @@ theorem Coh.pole_le_loss (W : Coh) [W.Strict] {A B D : W.C.Ob} {f g : W.C.Arr} {
     (b : W.Bundle B) (d : W.Bundle D)
     (epi : (W.η.arr f).Epi) (comm : p ⊚ W.η.arr f = W.η.arr g) :
     W.Rational B D p ∧ W.pole B D p ≤ W.loss f := by
-  have eq : W.η.arr (f.pair g) = p.src.id.pair p ⊚ W.η.arr f := by
-    rwₒ [W.η.arr_pairT, pair_comp, comm, id_comp]
-  have im : (W.η.arr (f.pair g)).im = p.graph := by rwₒ [eq, epi.im_comp]; rfl
-  refine ⟨⟨b,d,hp,im ▸ (b.plus d).reg_im (hf.pair hg).tgt⟩, ?_⟩
+  obtain ⟨inside, proj⟩ := hp.pair_graph_projections (W.η.arr_on hf) (W.η.arr_on hg)
+  obtain ⟨ker, image⟩ := proj (inside.mpr comm)
+  have pair := W.η.arr_pairT (hf.src.trans hg.src.symm)
+  have im : (W.η.arr (f.pair g)).im = p.graph := by
+    rw [pair]
+    exact image.mpr epi
+  refine ⟨⟨b, d, hp, im ▸ (b.plus d).reg_im (hf.pair hg).tgt⟩, ?_⟩
   have h := W.loss_nonneg (hf.pair hg) (b.plus d)
-  rwₒ [W.loss_eq (hf.pair hg), im, eq,
-    (p.src.mono_id.pair_left p).ker_comp] at h
+  rw [W.loss_eq (hf.pair hg), im, pair, ← ker] at h
   rw [Coh.pole, W.loss_of_eta_epi hf epi]
   linarith
 
@@ -39,10 +41,9 @@ theorem Sheet.Arr.map_plus_graph {C : Sheet} {A B X Y : C.Ob} {f g u v : C.Arr}
     (hf : f :ₒ A ⟶ B) (hg : g :ₒ X ⟶ Y) (hu : u :ₒ A ⟶ X) (hv : v :ₒ B ⟶ Y)
     (epi : u.Epi) (comm : g ⊚ u = v ⊚ f) :
     (u ⊞ v).map f.graph = g.graph := by
-  have eq : (u ⊞ v) ⊚ f.src.id.pair f = g.src.id.pair g ⊚ u := by
-    rwₒ [plus_pair, comp_id, pair_comp, id_comp, comm]
-  rwₒ [graph, ← im_comp, eq, epi.im_comp]
-  rfl
+  rw [map_graph_eq_pair (hu.src.trans hf.src.symm) (hv.src.trans hf.tgt.symm)]
+  obtain ⟨inside, proj⟩ := hg.pair_graph_projections hu (hv.comp hf)
+  exact (proj (inside.mpr comm)).2.mpr epi
 
 namespace Sheet.Table.IsHom
 

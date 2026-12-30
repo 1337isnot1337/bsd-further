@@ -86,21 +86,6 @@ variable [∀ i, (C i).Reg]
 
 /-! ## Clearing denominators -/
 
-private theorem fraction_aux {D : Sheet} [D.Length] [D.Ranked]
-    {a b : D.Arr} {x y} (ha : a :ₒ x ⟶ y) (hm : b.Mono) (he : b.im = a.graph) :
-    (x.fst y ⊚ b).Iso ∧ a ⊚ x.fst y ⊚ b = x.snd y ⊚ b := by
-  constructor
-  · apply Epi.iso_of_le
-    · rw [epi_iff]
-      intro v hv
-      change v ∈ x.full at hv
-      obtain ⟨z, hz, e⟩ := mem_im.mp (he.symm ▸ ha.mem_graph_apply v)
-      exact ⟨z, hz, by rw [comp_apply, e, Ob.fst_zip, Ob.id_apply hv]⟩
-    · change b.src.rk ≤ x.rk
-      rw [← hm.len_eq, ← Arr.len_im, he, Arr.len_graph, ha.src]
-  · refine Arr.ext rfl ha.tgt fun v => ?_
-    exact (ha.mem_graph.mp (he ▸ b.apply_mem_im v)).2
-
 /-- Every arrow has a one-sided fraction presentation. -/
 theorem exists_fraction (a : (UP U C).Arr) :
     ∃ s f, Denom U s ∧ FitsArr U f ∧ (arr U s).tgt = a.src ∧ a ⊚ arr U s = arr U f := by
@@ -114,7 +99,7 @@ theorem exists_fraction (a : (UP U C).Arr) :
   let b := fun i => (Z i).incl (A i)
   have hb : FitsArr U b := hz.incl
   have hm := arr_mono hb (.of_forall fun _ => Ob.mono_incl ..)
-  obtain ⟨hi, he⟩ := fraction_aux ha hm
+  obtain ⟨hi, he⟩ := ha.iso_fst_of_im_eq_graph hm
     ((im_arr_incl hz (.of_forall hA)).trans eA)
   refine ⟨_, _, denom_of_iso ((hx.fst hy).comp hb) ?_,
     (hx.snd hy).comp hb, ?_, ?_⟩
