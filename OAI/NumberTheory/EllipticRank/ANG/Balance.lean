@@ -41,7 +41,7 @@ theorem balance_cone {a b c : Face ι}
     let t := ContinuousLinearMap.snd ℝ (Mom ι) ℝ
     convert ((PolyCone.sector z).preimage (-p)).inter (.half (c.comp p - t)) using 1
     ext
-    simp [p, t, sub_nonpos]
+    simp [p, t]
   -- Add the graphs of the two input prices. Zero net momentum rules out negative cost.
   let graph (d : Face ι) := (ContinuousLinearMap.id ℝ (Mom ι)).prod d
   have costs := (output.add_image (.sector y) (graph b)).add_image (.sector x) (graph a)
