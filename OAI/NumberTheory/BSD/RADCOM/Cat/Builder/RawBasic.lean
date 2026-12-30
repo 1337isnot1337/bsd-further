@@ -63,53 +63,26 @@ theorem both_wire {f : E C →+ E A} {g : E C →+ E B} (hf : f ∈ r.wire C A) 
   rw [h]
   exact (r.wire _ _).add_mem (r.wire_comp (r.inl_wire ..) hf) (r.wire_comp (r.inr_wire ..) hg)
 
-/-- PP-admissible predicate. -/
-def PP (p : E A → Prop) : Prop := ∃ U, r.good U ∧ ∀ x, p x ↔ x ∈ U
-
-theorem pp_iff (U : AddSubgroup (E A)) : r.PP (· ∈ U) ↔ r.good U := by
-  refine ⟨?_, fun h => ⟨U, h, fun _ => .rfl⟩⟩
-  rintro ⟨V, hv, e⟩
-  exact (show U = V from SetLike.ext e) ▸ hv
-
-theorem pp_mem {U : AddSubgroup (E B)} (h : r.good U) {f} (hf : f ∈ r.wire A B)
-    : r.PP (fun x => f x ∈ U) :=
-  ⟨_, r.good_comap hf h, fun _ => .rfl⟩
-
-variable {r}
-
-theorem PP.congr {p q : E A → Prop} (hp : r.PP p) (e : ∀ x, p x ↔ q x) : r.PP q :=
-  (show p = q from funext fun x => propext (e x)) ▸ hp
-
-theorem PP.and {p q : E A → Prop} (hp : r.PP p) (hq : r.PP q) : r.PP (fun x => p x ∧ q x) := by
-  obtain ⟨U, hu, ep⟩ := hp
-  obtain ⟨V, hv, eq⟩ := hq
-  exact ⟨_, r.good_inf hu hv, fun x => and_congr (ep x) (eq x)⟩
-
-variable (r)
-
-theorem pp_ex (p : E A → E B → Prop) (h : r.PP (fun z => p (r.fst A B z) (r.snd A B z)))
-    : r.PP (fun x => ∃ y, p x y) := by
-  obtain ⟨U, hu, e⟩ := h
-  refine ⟨_, r.good_map (r.fst_wire A B) hu, fun x => ?_⟩
-  constructor
-  · rintro ⟨y, hxy⟩
-    exact ⟨r.pair A B (x, y), (e _).mp (by simpa), by simp⟩
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨_, (e z).mpr hz⟩
+/-- To identify the image of a good subgroup under a wire, test the wire on pairs. -/
+theorem good_map_pair {p : E (r.plus A B) →+ E C} {U : AddSubgroup (E (r.plus A B))}
+    {V : AddSubgroup (E C)} (hp : p ∈ r.wire _ _) (hu : r.good U)
+    (h : ∀ z, (∃ x y, r.pair A B (x, y) ∈ U ∧ p (r.pair A B (x, y)) = z) ↔ z ∈ V) :
+    r.good V := by
+  have e : U.map p = V := by
+    ext z
+    rw [AddSubgroup.mem_map, (r.pair A B).surjective.exists, Prod.exists]
+    exact h z
+  rw [← e]
+  exact r.good_map hp hu
 
 theorem good_sup {U V : AddSubgroup (E A)} (hu : r.good U) (hv : r.good V) : r.good (U ⊔ V) := by
-  rw [← pp_iff]
-  refine (r.pp_ex
-    (fun x y => y ∈ U ∧ x - y ∈ V)
-    ((r.pp_mem hu (r.snd_wire ..)).and
-      (r.pp_mem hv ((r.wire _ _).sub_mem (r.fst_wire ..) (r.snd_wire ..))))).congr ?_
-  intro x
-  rw [AddSubgroup.mem_sup]
-  constructor
-  · rintro ⟨y, hy, hv⟩
-    exact ⟨y, hy, _, hv, add_sub_cancel y x⟩
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact ⟨y, hy, by simpa⟩
+  -- The addition wire sends the product of U and V onto their join.
+  have fst := r.fst_wire A A
+  have snd := r.snd_wire A A
+  refine r.good_map_pair ((r.wire _ _).add_mem fst snd)
+    (r.good_inf (r.good_comap fst hu) (r.good_comap snd hv)) ?_
+  intro z
+  simp [AddSubgroup.mem_sup, and_assoc, exists_and_left]
 
 def graph (f : E A →+ E B) : AddSubgroup (E (r.plus A B)) :=
   (⊥ : AddSubgroup (E B)).comap (f.comp (r.fst A B) - r.snd A B)
@@ -146,46 +119,46 @@ variable {r}
 namespace Admits
 variable {f : E A →+ E B}
 
-theorem pp (hf : r.Admits f) {p q} (hp : p ∈ r.wire C A) (hq : q ∈ r.wire C B)
-    : r.PP (fun x => f (p x) = q x) :=
-  (r.pp_mem hf (r.both_wire hp hq)).congr fun _ => r.pair_mem_graph ..
+/-- The equation `f (p x) = q x` cuts out the preimage of the graph along the wire pair. -/
+theorem relation (hf : r.Admits f) {p q} (hp : p ∈ r.wire C A) (hq : q ∈ r.wire C B) :
+    r.good ((r.graph f).comap (r.both p q)) :=
+  r.good_comap (r.both_wire hp hq) hf
 
-theorem map (hf : r.Admits f) {U} (hu : r.good U) : r.good (U.map f) :=
-  (r.pp_iff _).mp <| r.pp_ex
-    (fun y x => x ∈ U ∧ f x = y)
-    ((r.pp_mem hu (r.snd_wire ..)).and (hf.pp (r.snd_wire ..) (r.fst_wire ..)))
+theorem map (hf : r.Admits f) {U} (hu : r.good U) : r.good (U.map f) := by
+  refine r.good_map_pair (r.snd_wire A B) (r.good_inf (r.good_comap (r.fst_wire A B) hu) hf) ?_
+  intro z
+  simp [AddSubgroup.mem_map]
 
 theorem comap (hf : r.Admits f) {V} (hv : r.good V) : r.good (V.comap f) := by
-  rw [← pp_iff]
-  refine (r.pp_ex
-    (fun x y => f x = y ∧ y ∈ V)
-    ((hf.pp (r.fst_wire ..) (r.snd_wire ..)).and (r.pp_mem hv (r.snd_wire ..)))).congr ?_
-  intro x
+  refine r.good_map_pair (r.fst_wire A B) (r.good_inf hf (r.good_comap (r.snd_wire A B) hv)) ?_
+  intro z
   simp
 
 theorem neg (hf : r.Admits f) : r.Admits (-f) := by
-  rw [Admits, ← pp_iff]
-  refine (hf.pp (r.fst_wire ..) ((r.wire _ _).neg_mem (r.snd_wire ..))).congr ?_
-  intro z
-  rw [mem_graph]
-  exact neg_eq_iff_eq_neg.symm
+  have e : r.graph (-f) = (r.graph f).comap (r.both (r.fst A B) (-r.snd A B)) := by
+    ext z
+    simp [both_apply, mem_graph, neg_eq_iff_eq_neg]
+  rw [Admits, e]
+  exact hf.relation (r.fst_wire ..) ((r.wire _ _).neg_mem (r.snd_wire ..))
 
 theorem add (hf : r.Admits f) {g : E A →+ E B} (hg : r.Admits g) : r.Admits (f + g) := by
-  rw [Admits, ← pp_iff]
-  refine (r.pp_ex (fun z y => f (r.fst A B z) = y ∧ g (r.fst A B z) = r.snd A B z - y) ?_).congr ?_
-  · have hp := r.wire_comp (r.fst_wire A B) (r.fst_wire _ B)
-    have hq := r.wire_comp (r.snd_wire A B) (r.fst_wire _ B)
-    exact (hf.pp hp (r.snd_wire ..)).and (hg.pp hp ((r.wire _ _).sub_mem hq (r.snd_wire ..)))
-  · intro z
-    simp [mem_graph, eq_sub_iff_add_eq, add_comm]
+  -- Project away y from f(x) = y and g(x) = z - y.
+  have x := r.wire_comp (r.fst_wire A B) (r.fst_wire _ B)
+  have z := r.wire_comp (r.snd_wire A B) (r.fst_wire _ B)
+  have y := r.snd_wire (r.plus A B) B
+  refine r.good_map_pair (r.fst_wire _ B)
+    (r.good_inf (hf.relation x y) (hg.relation x ((r.wire _ _).sub_mem z y))) ?_
+  intro u
+  simp [both_apply, mem_graph, eq_sub_iff_add_eq, add_comm]
 
 theorem comp (hf : r.Admits f) {g : E C →+ E A} (hg : r.Admits g) : r.Admits (f.comp g) := by
-  rw [Admits, ← pp_iff]
-  refine (r.pp_ex (fun z y => g (r.fst C B z) = y ∧ f y = r.snd C B z) ?_).congr ?_
-  · exact (hg.pp (r.wire_comp (r.fst_wire ..) (r.fst_wire ..)) (r.snd_wire ..)).and
-      (hf.pp (r.snd_wire ..) (r.wire_comp (r.snd_wire ..) (r.fst_wire ..)))
-  · intro z
-    simp [mem_graph]
+  -- Project away the common coordinate of the two graphs.
+  have x := r.wire_comp (r.fst_wire C B) (r.fst_wire _ A)
+  have z := r.wire_comp (r.snd_wire C B) (r.fst_wire _ A)
+  have y := r.snd_wire (r.plus C B) A
+  refine r.good_map_pair (r.fst_wire _ A) (r.good_inf (hg.relation x y) (hf.relation y z)) ?_
+  intro u
+  simp [both_apply, mem_graph]
 
 end Admits
 end Raw
