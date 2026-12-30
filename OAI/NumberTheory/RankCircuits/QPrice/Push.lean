@@ -20,24 +20,29 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis.View (push)
 
 variable {X Y I : Type} {L : Layout S X} {M : Layout S Y}
 
+/-- On records satisfying `P`, the label `g` can be read at site `a` if it is
+constant on each fiber of the coordinate there. -/
+lemma read_at [Nonempty Y] (a : S) (P : I → Prop) (f : I → X) (g : I → Y)
+    (h : ∀ i j, P i → P j → L.rel a (f i) (f j) → g i = g j) :
+    ∃ k : X → Y, L.At a k ∧ ∀ i, P i → k (f i) = g i := by
+  have factor : Function.FactorsThrough (fun i : Subtype P => g i)
+      (fun i => L.coord a (f i)) :=
+    fun i j e => h i j i.property j.property ((L.coord_eq_iff ..).mp e)
+  obtain ⟨u, hu⟩ := (Function.factorsThrough_iff _).mp factor
+  exact ⟨_, (L.at_coord a).then_apply u, fun i hi => (congrFun hu ⟨i, hi⟩).symm⟩
+
 lemma local_extend [Nonempty Y] (P : I → Prop) (f : I → X) (g : I → Y)
     (h : ∀ s i j, P i → P j → L.rel s (f i) (f j) → M.rel s (g i) (g j)) :
     ∃ k : X → Y, L.Local M k ∧ ∀ i, P i → k (f i) = g i := by
-  classical
-  let y := Classical.arbitrary Y
-  have hh (s) (l : L.Leg s) :
-      ∃ z, ∀ i, P i → L.coord s (f i) = l → M.rel s z (g i) := by
-    by_cases hex : ∃ i, P i ∧ L.coord s (f i) = l
-    · obtain ⟨i,hi,e⟩ := hex
-      exact ⟨g i, fun j hj e' => h s i j hi hj ((L.coord_eq_iff ..).mp (e.trans e'.symm))⟩
-    · exact ⟨y, fun i hi e => (hex ⟨i,hi,e⟩).elim⟩
-  choose z hz using hh
-  choose k hk using fun x => M.glue y (fun s => z s (L.coord s x))
-  refine ⟨k, fun s a b h => ?_, fun i hi => ?_⟩
-  · refine M.trans (hk a s) ?_
-    rw [(L.coord_eq_iff ..).mpr h]
-    exact M.symm (hk b s)
-  · exact M.separate fun s => M.trans (hk _ s) (hz s _ i hi rfl)
+  -- Read the output coordinates separately, then assemble them using the layout.
+  choose k hk eq using fun a => read_at (L := L) a P f (fun i => M.coord a (g i))
+    (fun i j hi hj r => (M.coord_eq_iff ..).mpr (h a i j hi hj r))
+  have localCoords : L.Local (Layout.pi fun a => Layout.atom a (M.Leg a))
+      (fun x a => k a x) :=
+    Layout.local_pi fun a => (hk a).local_atom
+  refine ⟨_, M.local_legEquiv.symm.comp localCoords, ?_⟩
+  intro i hi
+  exact M.legEquiv.symm_apply_eq.mpr (funext fun a => eq a i hi)
 
 lemma push_shared {I J : Type} [Nonempty J] (K : Type) [Field K] :
     push (fun i (_ : J) => i) (fun _ => 1) = shared J I K := by
@@ -47,11 +52,9 @@ lemma push_shared {I J : Type} [Nonempty J] (K : Type) [Field K] :
   unfold shared
   split
   · rename_i h
-    have hef : Function.Injective (fun i : I => fun _ : J => i) :=
-      fun _ _ e => congrFun e j
     have e : x = fun _ => x j := funext fun _ => h _ _
     rw [e]
-    exact View.push_injective _ hef _ _
+    exact View.push_injective (Function.const J) Function.const_injective (fun _ => 1) (x j)
   · rename_i h
     apply View.push_of_notMem
     rintro ⟨i,rfl⟩

@@ -53,28 +53,32 @@ private lemma compr (m n : ℕ)
       ⟨fun h j i i' => congrFun (congrArg e (funext (fun k => h k i i'))) j,
        fun h k i i' => congrFun (e.injective (funext (fun j => h j i i'))) k⟩ rfl rfl
 
-private lemma lin {x y a b : ℝ} (hx : 0 ≤ x) (hy : 0 < y) (hb : 0 ≤ b)
-    (h : ∀ m n : ℕ, m*x ≤ n*y → m*a ≤ n*b)
-    (h' : ∀ n m : ℕ, n*y ≤ m*x → n*b ≤ m*a) :
+open Filter in
+-- Compare m copies with the two integer bounds on m * (x / y) copies.
+-- After division by m, both bounds tend to the same price.
+private lemma price_proportional {x y a b : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
+    (upper : ∀ m n : ℕ, m * x ≤ n * y → m * a ≤ n * b)
+    (lower : ∀ n m : ℕ, n * y ≤ m * x → n * b ≤ m * a) :
     a = b / y * x := by
-  by_contra hn
-  obtain ⟨m,hm⟩ := exists_nat_gt (b / |a - b / y * x|)
-  rw [div_lt_iff₀ (abs_pos.mpr (sub_ne_zero.mpr hn)),
-    ← abs_of_nonneg (Nat.cast_nonneg m : (0:ℝ) ≤ m), ← abs_mul] at hm
-  let n := ⌊(m : ℝ) * x / y⌋₊
-  have lo : ↑n ≤ (m : ℝ) * x / y := Nat.floor_le (by positivity)
-  have hi : (m : ℝ) * x / y ≤ ↑n.succ := by
-    rw [Nat.cast_succ]
-    exact (Nat.lt_floor_add_one _).le
-  have l := h' n m ((le_div_iff₀ hy).mp lo)
-  have u := h m n.succ ((div_le_iff₀ hy).mp hi)
-  rw [Nat.cast_succ] at u hi
-  apply not_le_of_gt hm
-  rw [abs_le]
-  rw [div_eq_mul_inv] at hi lo ⊢
-  constructor
-  · linarith only [l, mul_le_mul_of_nonneg_right hi hb]
-  · linarith only [u, mul_le_mul_of_nonneg_right lo hb]
+  have hr := div_nonneg hx hy.le
+  rw [div_mul_eq_mul_div, mul_comm b, ← div_mul_eq_mul_div]
+  apply le_antisymm
+  · apply ge_of_tendsto (((tendsto_nat_ceil_mul_div_atTop hr).comp
+      tendsto_natCast_atTop_atTop).mul_const b)
+    filter_upwards [eventually_gt_atTop 0] with m hm
+    simp only [Function.comp_apply, div_mul_eq_mul_div]
+    rw [le_div_iff₀' (Nat.cast_pos.mpr hm)]
+    apply upper
+    rw [mul_comm (m : ℝ), ← div_le_iff₀ hy]
+    exact Nat.le_ceil _
+  · apply le_of_tendsto (((tendsto_nat_floor_mul_div_atTop hr).comp
+      tendsto_natCast_atTop_atTop).mul_const b)
+    filter_upwards [eventually_gt_atTop 0] with m hm
+    simp only [Function.comp_apply, div_mul_eq_mul_div]
+    rw [div_le_iff₀' (Nat.cast_pos.mpr hm)]
+    apply lower
+    rw [mul_comm (m : ℝ), ← le_div_iff₀ hy]
+    exact Nat.floor_le (by positivity)
 
 end
 
@@ -96,11 +100,9 @@ lemma val_shared (s : Finset S) (X : Type) [Fintype X] [Nonempty X] :
       ↑(p.width s * Real.log (Fintype.card X)) := by
   let a := (Subtype.val : s → S)
   rw [shared_real, width]
-  have h := shared_nonneg p a Bool
-  rw [shared_real, ← WithBot.coe_zero, WithBot.coe_le_coe] at h
-  exact congrArg _ (lin
+  exact congrArg _ (price_proportional
     (Real.log_nonneg (by exact_mod_cast (Fintype.card_pos (α := X))))
-    (Real.log_pos one_lt_two) h
+    (Real.log_pos one_lt_two)
     (by simpa using compr p a X Bool) (by simpa using compr p a Bool X))
 
 end OAI.NumberTheory.RankCircuits.QPrice
