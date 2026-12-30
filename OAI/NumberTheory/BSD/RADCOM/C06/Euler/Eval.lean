@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Local
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Ev
-import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 
 /-!
