@@ -96,7 +96,7 @@ theorem expansion {a : E.Coord A} (h : a.Bounded n)
   apply Finset.sum_eq_zero
   intro p _
   have hne : k ≠ p.val := fun e => he (e ▸ p.le)
-  rw [map_smul, coeff_monomial hk p.ne_one, if_neg hne, smul_zero]
+  rw [map_smul, coeff_monomial hk p.ne_one, ite_eq_right hne, smul_zero]
 
 theorem monomial_eq (E : Curve) (A : Type) [CommRing A] (p : ℕ)
     : monomial E A p = E.coordX A ^ xp p * E.coordY A ^ yp p := by
