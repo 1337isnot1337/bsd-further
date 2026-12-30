@@ -19,8 +19,6 @@ section normalize
 
 def marks (l : Word α) : ℤ := ∑ i, cnt l (F.key i)
 
-def Normal (l : Word α) : Prop := ∀ i k, ¬ l.Perm ((F.tile i).left ++ k)
-
 variable {w} {A : Type} [CommRing A] [Algebra ℤ_[p] A] {f : α → A}
 
 def Stuck (p : Nat.Primes) (w : Weight α) {A : Type} [CommRing A] [Algebra ℤ_[p] A] (f : α → A)
@@ -35,67 +33,57 @@ lemma shorten (i : ρ) (l k) (e : l.Perm ((F.tile i).left ++ k)) :
   have : 0 ≤ ∑ j, cnt k (F.key j) := Finset.sum_nonneg (fun _ _ => cnt_ge _ _)
   omega
 
-lemma normal (h : F.Stuck p w f) (l : Word α) :
-    ∃ s, F.balance l = F.balance s ∧ Dye p w f l s ∧ F.Normal s := by
-  induction n : (F.marks l).toNat using Nat.strong_induction_on generalizing l with
-  | h n ih =>
-    by_cases ok : F.Normal l
-    · exact ⟨l,rfl,Dye.refl _,ok⟩
-    unfold Normal at ok
-    push Not at ok
-    obtain ⟨i,k,e⟩ := ok
-    obtain ⟨s,bs,ds,ns⟩ := ih _ ((F.shorten _ _ _ e).trans_eq n) _ rfl
-    refine ⟨s,?_,(Dye.perm e).trans (((h i).append_right k).trans ds),ns⟩
-    rw [F.balance_perm e,balance_append,balance_tile, ← balance_append,bs]
+/-- Among words tied to l with the same balance, minimize the total number of marks.
+The resulting word has the least count at each mark among all words of that balance. -/
+lemma least_marks (h : F.Stuck p w f) (l : Word α) :
+    ∃ s, F.balance l = F.balance s ∧ Dye p w f l s ∧
+      ∀ t, F.balance s = F.balance t → ∀ i, cnt s (F.key i) ≤ cnt t (F.key i) := by
+  let S := {s | F.balance l = F.balance s ∧ Dye p w f l s}
+  let order := measure fun s => (F.marks s).toNat
+  obtain ⟨s, ⟨bs, ds⟩, least⟩ := order.wf.has_min S ⟨l, rfl, Dye.refl _⟩
+  refine ⟨s, bs, ds, ?_⟩
+  intro t e i
+  by_contra! hi
+  -- An excess at i supplies the whole left side of tile i.
+  obtain ⟨k, hk⟩ := F.extra e hi
+  refine least ((F.tile i).right ++ k) ?_ (F.shorten i s k hk)
+  refine ⟨?_, ds.trans ((Dye.perm hk).trans ((h i).append_right k))⟩
+  rw [bs, F.balance_perm hk, balance_append, balance_tile, balance_append]
 
 lemma dye (h : F.Stuck p w f) {l m} (e : F.balance l = F.balance m) : Dye p w f l m := by
-  obtain ⟨s,bs,ds,ns⟩ := F.normal h l
-  obtain ⟨t,bt,dt,nt⟩ := F.normal h m
-  rw [bs,bt] at e
-  refine ds.trans ((Dye.perm (F.same e ?_)).trans dt.symm)
-  intro i
-  apply le_antisymm
-  · by_contra! hi
-    obtain ⟨k,hk⟩ := F.extra e hi
-    exact ns i k hk
-  · by_contra! hi
-    obtain ⟨k,hk⟩ := F.extra e.symm hi
-    exact nt i k hk
+  obtain ⟨s, bs, ds, hs⟩ := F.least_marks h l
+  obtain ⟨t, bt, dt, ht⟩ := F.least_marks h m
+  rw [bs, bt] at e
+  have perm := F.same e fun i => le_antisymm (hs t e i) (ht s e.symm i)
+  exact ds.trans ((Dye.perm perm).trans dt.symm)
+
+/-- For equal masses it suffices to match the balance away from the prime.
+Pad the smaller prime coordinate with copies of the prime. A tie preserves
+mass, so the padding must be empty. -/
+lemma dye_of_mass (h : F.Stuck p w f) {l m} (hm : w.mass l = w.mass m)
+    (e : ∀ a, F.balance l (some a) = F.balance m (some a)) : Dye p w f l m := by
+  wlog le : F.balance l none ≤ F.balance m none generalizing l m
+  · exact (this hm.symm (fun a => (e a).symm) (le_of_not_ge le)).symm
+  obtain ⟨n, hn⟩ := Int.le.dest le
+  have tie : Dye p w f (l ++ List.replicate n none) m := by
+    apply F.dye h
+    rw [balance_append]
+    funext x
+    rw [Pi.add_apply]
+    cases x with
+    | none =>
+      rw [← hn, add_right_inj]
+      simp [balance, cnt, key, List.count_replicate]
+    | some a =>
+      rw [← e a, add_eq_left]
+      simp [balance, cnt, key, List.count_replicate]
+  have mass := tie.1
+  rw [Weight.mass_append, hm, add_eq_left] at mass
+  have empty := w.length_le_mass (List.replicate n none)
+  rw [mass, List.length_replicate] at empty
+  simpa [Nat.eq_zero_of_le_zero empty] using tie
 
 end normalize
-
-section amount
-variable [Fintype α]
-
-def amount : (Option α → ℤ) →+ ℤ where
-  toFun c := ∑ a, c a * w.weight a
-  map_zero' := by simp
-  map_add' := by simp [add_mul, Finset.sum_add_distrib]
-
-lemma amount_cnt (l : Word α) : amount w (cnt l) = w.mass l := by
-  change ∑ a, cnt l a * (w.weight a : ℤ) = _
-  induction l with
-  | nil => simp [cnt_nil]
-  | cons a l ih =>
-    simp [cnt_cons,add_mul,Finset.sum_add_distrib,ih,add_comm]
-
-lemma amount_balance (h : ∀ i, w.mass (F.tile i).left = w.mass (F.tile i).right) (l) :
-    amount w (F.balance l) = w.mass l := by
-  simp only [balance,changeVec,map_sub,map_sum,map_zsmul,amount_cnt,h,sub_self,
-    smul_zero,Finset.sum_const_zero,sub_zero]
-
-lemma balance_eq (h : ∀ i, w.mass (F.tile i).left = w.mass (F.tile i).right)
-    {l m} (hm : w.mass l = w.mass m)
-    (e : ∀ a, F.balance l (some a) = F.balance m (some a)) :
-    F.balance l = F.balance m := by
-  funext x
-  cases x with
-  | some a => exact e _
-  | none =>
-    have eq := (F.amount_balance w h l).trans ((congrArg _ hm).trans (F.amount_balance w h m).symm)
-    simpa [amount,Fintype.sum_option,e] using eq
-
-end amount
 
 lemma balance_single_none (a : α) : F.balance [none] (some a) = 0 := by
   simp [balance,cnt,key]
@@ -137,8 +125,7 @@ theorem Floor.page
       | some a => change c a _ = _; exact e.injective.extend_apply _ _ u
   refine ⟨c, ?_⟩
   intro p A _ _ f h l m hm ht
-  apply F.dye h
-  apply F.balance_eq w (fun i => (h i).1) hm
+  apply F.dye_of_mass h hm
   intro a
   by_cases ha : a ∈ Set.range g
   · obtain ⟨i, rfl⟩ := ha
