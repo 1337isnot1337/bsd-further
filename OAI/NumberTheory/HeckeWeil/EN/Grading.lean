@@ -28,12 +28,9 @@ open Filter AR
 
 variable {s : Scale} {G : Geo s} {A B C : Reg s}
 
-/-- Reading ray (time parameter only relevant when nonnegative). -/
+/-- The line that moves the first anchor and fixes the second at zero. -/
 def reading (G : Geo s) (A B : Reg s) (t : ℝ) : G (A ×ₑ B) :=
   anchor t ⊗ₑ 0
-
-def entropy (x : G (A ×ₑ B)) : ℝ :=
-  -rayPair (reading G A B) x
 
 def heat (x : G (A ×ₑ B)) (t : ℝ) : G (A ×ₑ B) :=
   letI : Nonempty (G (A ×ₑ B)) := ⟨0⟩
@@ -49,9 +46,6 @@ def grade (x : G (A ×ₑ B)) : G A × G B :=
 /-- Label change `(a,b) ↦ (b - f(a), a)`. -/
 def Gate.difference (f : Value A B) : Gate (A ×ₑ B) (B ×ₑ A) :=
   (Gate.shear f).symm.trans (Gate.swap _ _)
-
-def defect (x : G A) (f : Value A B) (y : G B) : ℝ :=
-  entropy ((Gate.difference f).act (x ⊗ₑ y)) + len y
 
 /-- Change to difference coordinates for sorting: `(a,b) ↦ (b-a,a)`. -/
 def ENProof.delta (A : Reg s) : RIso (A ×ₑ A) (A ×ₑ A) :=
