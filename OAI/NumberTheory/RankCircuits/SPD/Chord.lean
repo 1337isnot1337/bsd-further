@@ -146,17 +146,18 @@ private theorem chord_aux (g : GL n ℝ) (a b : n → ℝ) (t : ℝ) :
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   ring_nf
 
-private theorem exists_chord (p q : SPD n) (t : ℝ) :
-    ∃ r : SPD n, p.ratio r = p.relative q (fun z => Real.exp (t * z)) := by
-  obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
-  exact ⟨_, chord_aux ..⟩
-
-/-- Full line at parameter `t`; `p` at 0, `q` at 1. -/
-def chord (p q : SPD n) (t : ℝ) : SPD n := (exists_chord p q t).choose
+/-- The line from `p` at zero to `q` at one, defined for every real parameter. -/
+def chord (p q : SPD n) (t : ℝ) : SPD n where
+  mat := p.mat * p.relative q (fun z => Real.exp (t * z))
+  posDef := by
+    obtain ⟨g, a, b, rfl, rfl⟩ := exists_flat p q
+    have h := isUnit_iff_ne_zero.mpr (flat g a).det_pos.ne'
+    rw [← chord_aux, ratio, mul_nonsing_inv_cancel_left _ _ h]
+    exact posDef _
 
 theorem ratio_chord (p q : SPD n) (t : ℝ) :
     p.ratio (p.chord q t) = p.relative q (fun z => Real.exp (t * z)) :=
-  (exists_chord p q t).choose_spec
+  nonsing_inv_mul_cancel_left p.mat _ (isUnit_iff_ne_zero.mpr p.det_pos.ne')
 
 theorem chord_flat (g : GL n ℝ) (a b : n → ℝ) (t : ℝ) :
     (flat g a).chord (flat g b) t = flat g ((1-t) • a + t • b) :=
