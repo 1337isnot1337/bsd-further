@@ -145,8 +145,8 @@ theorem map_lub
     exact hf.mono (hu hx) hmem (hr.le_sSup hu hx)
   intro y hy
   -- The join closure is directed and has the same supremum as u.
-  haveI : Nonempty (supClosure u) := (hn.mono subset_supClosure).to_subtype
-  haveI : IsDirectedOrder (supClosure u) := supClosed_supClosure.directedOn.isDirectedOrder
+  have : Nonempty (supClosure u) := (hn.mono subset_supClosure).to_subtype
+  have : IsDirectedOrder (supClosure u) := supClosed_supClosure.directedOn.isDirectedOrder
   have bound : supClosure u ⊆ {x | x ∈ Icc a b ∧ f x ≤ y} := by
     refine supClosure_min ?_ ?_
     · exact fun _ hx => ⟨hu hx, hy (mem_image_of_mem f hx)⟩
