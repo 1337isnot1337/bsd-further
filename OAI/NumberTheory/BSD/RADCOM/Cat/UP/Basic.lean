@@ -13,108 +13,78 @@ open Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X Y : ∀ i, (C i).Ob} {A B : ∀ i, (C i).Cut}
+variable {f g : ∀ i, (C i).Arr} [Small.{1} ι]
 
-variable [Small.{1} ι]
+theorem ob_congr : (∀ᶠ i in (U : Filter ι), X i = Y i) → ob U X = ob U Y := (data U C).ob_congr
 
-theorem ob_congr : (∀ᶠ i in (U : Filter ι), X i = Y i) → ob U X = ob U Y :=
-  (data U C).ob_congr
+theorem cut_congr : (∀ᶠ i in (U : Filter ι), A i = B i) → cut U A = cut U B := (data U C).cut_congr
 
-theorem cut_congr : (∀ᶠ i in (U : Filter ι), A i = B i) → cut U A = cut U B :=
-  (data U C).cut_congr
-
-theorem arr_congr : (∀ᶠ i in (U : Filter ι), f i = g i) → arr U f = arr U g :=
-  (data U C).arr_congr
+theorem arr_congr : (∀ᶠ i in (U : Filter ι), f i = g i) → arr U f = arr U g := (data U C).arr_congr
 
 theorem ob_reflect : Fits U X → Fits U Y → ob U X = ob U Y →
-    ∀ᶠ i in (U : Filter ι), X i = Y i :=
-  (data U C).ob_reflect
+    ∀ᶠ i in (U : Filter ι), X i = Y i := (data U C).ob_reflect
 
-theorem ob_lift (X : (UP U C).Ob) : ∃ Y, Fits U Y ∧ ob U Y = X :=
-  (data U C).ob_lift X
+theorem ob_lift (X : (UP U C).Ob) : ∃ Y, Fits U Y ∧ ob U Y = X := (data U C).ob_lift X
 
-theorem cut_lift (A : (UP U C).Cut) : ∃ B, FitsCut U B ∧ cut U B = A :=
-  (data U C).cut_lift A
+theorem cut_lift (A : (UP U C).Cut) : ∃ B, FitsCut U B ∧ cut U B = A := (data U C).cut_lift A
 
 theorem cut_len : FitsCut U A → Tendsto (fun i => len (A i)) U (𝓝 (len (cut U A))) :=
   (data U C).cut_len
 
 variable (U C) in
-@[simp]
-theorem cut_bot : cut (C := C) U (fun _ => ⊥) = ⊥ :=
-  (data U C).cut_bot
+@[simp] theorem cut_bot : cut (C := C) U (fun _ => ⊥) = ⊥ := (data U C).cut_bot
 
 theorem cut_inf : FitsCut U A → FitsCut U B →
-    cut U (fun i => A i ⊓ B i) = cut U A ⊓ cut U B :=
-  (data U C).cut_inf
+    cut U (fun i => A i ⊓ B i) = cut U A ⊓ cut U B := (data U C).cut_inf
 
 theorem cut_sup : FitsCut U A → FitsCut U B →
-    cut U (fun i => A i ⊔ B i) = cut U A ⊔ cut U B :=
-  (data U C).cut_sup
+    cut U (fun i => A i ⊔ B i) = cut U A ⊔ cut U B := (data U C).cut_sup
 
-theorem cut_full : Fits U X → cut U (fun i => (X i).full) = (ob U X).full :=
-  (data U C).cut_full
+theorem cut_full : Fits U X → cut U (fun i => (X i).full) = (ob U X).full := (data U C).cut_full
 
 variable (U) in
-@[simp]
-theorem src_arr (f : ∀ i, (C i).Arr) : (arr U f).src = ob U (fun i => (f i).src) :=
+@[simp] theorem src_arr (f : ∀ i, (C i).Arr) : (arr U f).src = ob U (fun i => (f i).src) :=
   (data U C).src_arr f
 
 variable (U) in
-@[simp]
-theorem tgt_arr (f : ∀ i, (C i).Arr) : (arr U f).tgt = ob U (fun i => (f i).tgt) :=
+@[simp] theorem tgt_arr (f : ∀ i, (C i).Arr) : (arr U f).tgt = ob U (fun i => (f i).tgt) :=
   (data U C).tgt_arr f
 
 variable (U C) in
-@[simp]
-theorem ob_zero : ob (C := C) U (fun _ => 0) = 0 :=
-  (data U C).ob_zero
+@[simp] theorem ob_zero : ob (C := C) U (fun _ => 0) = 0 := (data U C).ob_zero
 
-theorem arr_id : Fits U X → arr U (fun i => (X i).id) = (ob U X).id :=
-  (data U C).arr_id
+theorem arr_id : Fits U X → arr U (fun i => (X i).id) = (ob U X).id := (data U C).arr_id
 
 theorem arr_fst : Fits U X → Fits U Y →
-    arr U (fun i => (X i).fst (Y i)) = (ob U X).fst (ob U Y) :=
-  (data U C).arr_fst
+    arr U (fun i => (X i).fst (Y i)) = (ob U X).fst (ob U Y) := (data U C).arr_fst
 
 theorem arr_snd : Fits U X → Fits U Y →
-    arr U (fun i => (X i).snd (Y i)) = (ob U X).snd (ob U Y) :=
-  (data U C).arr_snd
+    arr U (fun i => (X i).snd (Y i)) = (ob U X).snd (ob U Y) := (data U C).arr_snd
 
 theorem arr_comp : FitsArr U g → FitsArr U f →
-    arr U (fun i => g i ⊚ f i) = arr U g ⊚ arr U f :=
-  (data U C).arr_comp
+    arr U (fun i => g i ⊚ f i) = arr U g ⊚ arr U f := (data U C).arr_comp
 
 theorem arr_add : FitsArr U f → FitsArr U g →
-    arr U (fun i => f i + g i) = arr U f + arr U g :=
-  (data U C).arr_add
+    arr U (fun i => f i + g i) = arr U f + arr U g := (data U C).arr_add
 
 theorem cut_map : FitsArr U f → FitsCut U A →
-    cut U (fun i => (f i).map (A i)) = (arr U f).map (cut U A) :=
-  (data U C).cut_map
+    cut U (fun i => (f i).map (A i)) = (arr U f).map (cut U A) := (data U C).cut_map
 
 theorem cut_comap : FitsArr U f → FitsCut U A →
-    cut U (fun i => (f i).comap (A i)) = (arr U f).comap (cut U A) :=
-  (data U C).cut_comap
+    cut U (fun i => (f i).comap (A i)) = (arr U f).comap (cut U A) := (data U C).cut_comap
 
 theorem ob_eq (hx : Fits U X) (hy : Fits U Y) :
-    ob U X = ob U Y ↔ ∀ᶠ i in (U : Filter ι), X i = Y i :=
-  ⟨ob_reflect hx hy, ob_congr⟩
+    ob U X = ob U Y ↔ ∀ᶠ i in (U : Filter ι), X i = Y i := ⟨ob_reflect hx hy, ob_congr⟩
 
 theorem arr_src (h : ∀ᶠ i in (U : Filter ι), (f i).src = X i) :
-    (arr U f).src = ob U X :=
-  (src_arr ..).trans (ob_congr h)
+    (arr U f).src = ob U X := (src_arr ..).trans (ob_congr h)
 
 theorem arr_tgt (h : ∀ᶠ i in (U : Filter ι), (f i).tgt = X i) :
-    (arr U f).tgt = ob U X :=
-  (tgt_arr ..).trans (ob_congr h)
+    (arr U f).tgt = ob U X := (tgt_arr ..).trans (ob_congr h)
 
-theorem arr_on (h : ∀ᶠ i in (U : Filter ι), f i :ₒ X i ⟶ Y i) :
-    arr U f :ₒ ob U X ⟶ ob U Y :=
+theorem arr_on (h : ∀ᶠ i in (U : Filter ι), f i :ₒ X i ⟶ Y i) : arr U f :ₒ ob U X ⟶ ob U Y :=
   ⟨arr_src (h.mono fun _ hi => hi.src), arr_tgt (h.mono fun _ hi => hi.tgt)⟩
 
 theorem arr_on_iff (hf : FitsArr U f) (hx : Fits U X) (hy : Fits U Y) :
@@ -128,8 +98,7 @@ theorem arr_par_iff (hf : FitsArr U f) (hg : FitsArr U g) :
   rw [src_arr, tgt_arr]
   exact arr_on_iff hf hg.src hg.tgt
 
-theorem arr_par (h : ∀ᶠ i in (U : Filter ι), (f i).Par (g i)) :
-    (arr U f).Par (arr U g) := by
+theorem arr_par (h : ∀ᶠ i in (U : Filter ι), (f i).Par (g i)) : (arr U f).Par (arr U g) := by
   rw [Arr.Par, src_arr, tgt_arr]
   exact arr_on h
 
@@ -147,16 +116,13 @@ theorem cut_lift_le (hb : FitsCut U B) {a} (ha : a ≤ cut U B) :
   exact ⟨_, fun _ => inf_le_right, (cut_inf h hb).trans (inf_eq_left.mpr ha)⟩
 
 theorem cut_lift_on (hx : Fits U X) {a} (ha : a ≤ (ob U X).full) :
-    ∃ A, (∀ i, A i ≤ (X i).full) ∧ cut U A = a :=
-  cut_lift_le hx.full ((cut_full hx).symm ▸ ha)
+    ∃ A, (∀ i, A i ≤ (X i).full) ∧ cut U A = a := cut_lift_le hx.full ((cut_full hx).symm ▸ ha)
 
-theorem cut_im (hf : FitsArr U f) :
-    cut U (fun i => (f i).im) = (arr U f).im := by
+theorem cut_im (hf : FitsArr U f) : cut U (fun i => (f i).im) = (arr U f).im := by
   unfold Arr.im
   rw [cut_map hf hf.src.full, cut_full hf.src, src_arr]
 
-theorem cut_ker (hf : FitsArr U f) :
-    cut U (fun i => (f i).ker) = (arr U f).ker := by
+theorem cut_ker (hf : FitsArr U f) : cut U (fun i => (f i).ker) = (arr U f).ker := by
   unfold Arr.ker
   rw [cut_comap hf .bot, cut_bot]
 
@@ -192,18 +158,14 @@ theorem arr_shortExact (hf : FitsArr U f) (hg : FitsArr U g)
 
 theorem ob_plus (hx : Fits U X) (hy : Fits U Y) :
     ob U (fun i => X i ⊞ Y i) = ob U X ⊞ ob U Y := by
-  have h := congrArg Arr.src (arr_fst hx hy)
-  rw [src_arr] at h
-  exact h
+  simpa only [src_arr, Ob.src_fst] using congrArg Arr.src (arr_fst hx hy)
 
-theorem ob_rk (hx : Fits U X) :
-    Tendsto (fun i => (X i).rk) U (𝓝 (ob U X).rk) := by
+theorem ob_rk (hx : Fits U X) : Tendsto (fun i => (X i).rk) U (𝓝 (ob U X).rk) := by
   unfold Ob.rk
   rw [← cut_full hx]
   exact cut_len hx.full
 
-theorem arr_len (hf : FitsArr U f) :
-    Tendsto (fun i => len (f i)) U (𝓝 (len (arr U f))) := by
+theorem arr_len (hf : FitsArr U f) : Tendsto (fun i => len (f i)) U (𝓝 (len (arr U f))) := by
   rw [← Arr.len_im, ← cut_im hf]
   exact cut_len hf.im
 

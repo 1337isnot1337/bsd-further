@@ -41,27 +41,22 @@ def aeSetoid : Setoid (∀ i, α i) where
   }
 
 /-- Canonical representatives modulo eventual equality. -/
-def normAE (x : ∀ i, α i) : ∀ i, α i :=
-  (Quotient.mk (aeSetoid U) x).out
+def normAE (x : ∀ i, α i) : ∀ i, α i := (Quotient.mk (aeSetoid U) x).out
 
-theorem normAE_eq (x : ∀ i, α i) :
-    ∀ᶠ i in (U : Filter ι), normAE U x i = x i :=
+theorem normAE_eq (x : ∀ i, α i) : ∀ᶠ i in (U : Filter ι), normAE U x i = x i :=
   Quotient.exact (Quotient.out_eq (Quotient.mk (aeSetoid U) x))
 
 theorem normAE_congr {x y : ∀ i, α i} (h : ∀ᶠ i in (U : Filter ι), x i = y i) :
-    normAE U x = normAE U y :=
-  congrArg Quotient.out (Quotient.sound h)
+    normAE U x = normAE U y := congrArg Quotient.out (Quotient.sound h)
 
 theorem normAE_twice (x : ∀ i, α i) : normAE U (normAE U x) = normAE U x :=
   normAE_congr U (normAE_eq U x)
 
 end
 
-variable {ι : Type 1} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
+variable {ι : Type 1} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X : ∀ i, (C i).Ob} {A B : ∀ i, (C i).Cut}
+variable {f : ∀ i, (C i).Arr}
 
 variable (U C) in
 structure Obj where
@@ -78,16 +73,14 @@ theorem Obj.ext (h : ∀ᶠ i in (U : Filter ι), x.rep i = y.rep i) : x = y := 
 def obj (hx : Fits U X) : Obj U C :=
   ⟨normAE U X, hx.congr ((normAE_eq U X).mono fun _ => Eq.symm), normAE_twice ..⟩
 
-theorem rep_obj (hx : Fits U X) : ∀ᶠ i in (U : Filter ι), (obj hx).rep i = X i :=
-  normAE_eq ..
+theorem rep_obj (hx : Fits U X) : ∀ᶠ i in (U : Filter ι), (obj hx).rep i = X i := normAE_eq ..
 
 instance : Zero (Obj U C) := ⟨obj fits_zero⟩
 
 def plus (x y : Obj U C) : Obj U C := obj (x.fits.plus y.fits)
 
 theorem rep_plus (x y : Obj U C) :
-    ∀ᶠ i in (U : Filter ι), (plus x y).rep i = x.rep i ⊞ y.rep i :=
-  rep_obj ..
+    ∀ᶠ i in (U : Filter ι), (plus x y).rep i = x.rep i ⊞ y.rep i := rep_obj ..
 
 /-! ## Wires -/
 
@@ -96,8 +89,7 @@ structure Wire (x y : Obj U C) where
   host : ∀ᶠ i in (U : Filter ι), rep i :ₒ x.rep i ⟶ y.rep i
   norm : normAE U rep = rep
 
-theorem Wire.ext {u v : Wire x y} (h : ∀ᶠ i in (U : Filter ι), u.rep i = v.rep i) :
-    u = v := by
+theorem Wire.ext {u v : Wire x y} (h : ∀ᶠ i in (U : Filter ι), u.rep i = v.rep i) : u = v := by
   have e := u.norm.symm.trans ((normAE_congr U h).trans v.norm)
   cases u; cases v; cases e; rfl
 
@@ -107,8 +99,7 @@ def wire (h : ∀ᶠ i in (U : Filter ι), f i :ₒ x.rep i ⟶ y.rep i) : Wire 
   norm := normAE_twice ..
 
 theorem rep_wire (h : ∀ᶠ i in (U : Filter ι), f i :ₒ x.rep i ⟶ y.rep i) :
-    ∀ᶠ i in (U : Filter ι), (wire h).rep i = f i :=
-  normAE_eq ..
+    ∀ᶠ i in (U : Filter ι), (wire h).rep i = f i := normAE_eq ..
 
 instance : Zero (Wire x y) :=
   ⟨wire (f := fun i => (x.rep i).zero (y.rep i)) (.of_forall fun _ => ⟨rfl,rfl⟩)⟩
@@ -117,20 +108,15 @@ instance : Add (Wire x y) :=
   ⟨fun u v => wire (f := fun i => u.rep i + v.rep i)
     (u.host.mono fun _ p => by wt)⟩
 
-instance : Neg (Wire x y) :=
-  ⟨fun u => wire (f := fun i => -u.rep i) (u.host.mono fun _ p => by wt)⟩
+instance : Neg (Wire x y) := ⟨fun u => wire (f := fun i => -u.rep i) (u.host.mono fun _ p => by wt)⟩
 
 theorem rep_zero (x y : Obj U C) :
-    ∀ᶠ i in (U : Filter _), (0 : Wire x y).rep i = (x.rep i).zero (y.rep i) :=
-  rep_wire _
+    ∀ᶠ i in (U : Filter _), (0 : Wire x y).rep i = (x.rep i).zero (y.rep i) := rep_wire _
 
 theorem rep_add (u v : Wire x y) :
-    ∀ᶠ i in (U : Filter _), (u + v).rep i = u.rep i + v.rep i :=
-  rep_wire _
+    ∀ᶠ i in (U : Filter _), (u + v).rep i = u.rep i + v.rep i := rep_wire _
 
-theorem rep_neg (u : Wire x y) :
-    ∀ᶠ i in (U : Filter _), (-u).rep i = -u.rep i :=
-  rep_wire _
+theorem rep_neg (u : Wire x y) : ∀ᶠ i in (U : Filter _), (-u).rep i = -u.rep i := rep_wire _
 
 open Arr Ob
 
@@ -154,57 +140,49 @@ instance : AddCommGroup (Wire x y) where
   nsmul := nsmulRec
   zsmul := zsmulRec
 
-theorem rep_sub (u v : Wire x y) :
-    ∀ᶠ i in (U : Filter _), (u - v).rep i = u.rep i - v.rep i := by
+theorem rep_sub (u v : Wire x y) : ∀ᶠ i in (U : Filter _), (u - v).rep i = u.rep i - v.rep i := by
   filter_upwards [rep_add u (-v),rep_neg v] with i p q
   rw [sub_eq_add_neg,p,q]; rfl
 
-def ident (x : Obj U C) : Wire x x :=
-  wire (f := fun i => (x.rep i).id) (.of_forall fun _ => by wt)
+def ident (x : Obj U C) : Wire x x := wire (f := fun i => (x.rep i).id) (.of_forall fun _ => by wt)
 
 def comp {z} (v : Wire y z) (u : Wire x y) : Wire x z :=
   wire (f := fun i => v.rep i ⊚ u.rep i)
     ((v.host.and u.host).mono fun _ h => h.1.comp h.2)
 
 theorem rep_ident (x : Obj U C) :
-    ∀ᶠ i in (U : Filter _), (ident x).rep i = (x.rep i).id :=
-  rep_wire _
+    ∀ᶠ i in (U : Filter _), (ident x).rep i = (x.rep i).id := rep_wire _
 
 theorem rep_comp {z} (v : Wire y z) (u : Wire x y) :
-    ∀ᶠ i in (U : Filter _), (comp v u).rep i = v.rep i ⊚ u.rep i :=
-  rep_wire _
+    ∀ᶠ i in (U : Filter _), (comp v u).rep i = v.rep i ⊚ u.rep i := rep_wire _
 
 def inl (x y : Obj U C) : Wire x (plus x y) :=
   wire (f := fun i => (x.rep i).inl (y.rep i))
     ((rep_plus x y).mono fun _ h => by rw [h]; wt)
 
 theorem rep_inl (x y : Obj U C) :
-    ∀ᶠ i in (U : Filter _), (inl x y).rep i = (x.rep i).inl (y.rep i) :=
-  rep_wire _
+    ∀ᶠ i in (U : Filter _), (inl x y).rep i = (x.rep i).inl (y.rep i) := rep_wire _
 
 def inr (x y : Obj U C) : Wire y (plus x y) :=
   wire (f := fun i => (x.rep i).inr (y.rep i))
     ((rep_plus x y).mono fun _ h => by rw [h]; wt)
 
 theorem rep_inr (x y : Obj U C) :
-    ∀ᶠ i in (U : Filter _), (inr x y).rep i = (x.rep i).inr (y.rep i) :=
-  rep_wire _
+    ∀ᶠ i in (U : Filter _), (inr x y).rep i = (x.rep i).inr (y.rep i) := rep_wire _
 
 def fst (x y : Obj U C) : Wire (plus x y) x :=
   wire (f := fun i => (x.rep i).fst (y.rep i))
     ((rep_plus x y).mono fun _ h => by rw [h]; wt)
 
 theorem rep_fst (x y : Obj U C) :
-    ∀ᶠ i in (U : Filter _), (fst x y).rep i = (x.rep i).fst (y.rep i) :=
-  rep_wire _
+    ∀ᶠ i in (U : Filter _), (fst x y).rep i = (x.rep i).fst (y.rep i) := rep_wire _
 
 def snd (x y : Obj U C) : Wire (plus x y) y :=
   wire (f := fun i => (x.rep i).snd (y.rep i))
     ((rep_plus x y).mono fun _ h => by rw [h]; wt)
 
 theorem rep_snd (x y : Obj U C) :
-    ∀ᶠ i in (U : Filter _), (snd x y).rep i = (x.rep i).snd (y.rep i) :=
-  rep_wire _
+    ∀ᶠ i in (U : Filter _), (snd x y).rep i = (x.rep i).snd (y.rep i) := rep_wire _
 
 variable (U C) in
 def preadd : Preadd (Obj U C) Wire where
@@ -288,8 +266,7 @@ def v : Val Families where
           inf_inf_inf_comm,inf_idem]))
 
 theorem tendsto_v (A : Families) :
-    Tendsto (fun i => len (A i ⊓ (x.rep i).full)) U (𝓝 (v x A)) :=
-  (exists_length x A).choose_spec
+    Tendsto (fun i => len (A i ⊓ (x.rep i).full)) U (𝓝 (v x A)) := (exists_length x A).choose_spec
 
 theorem tendsto_gap (A B : Families) :
     Tendsto (fun i => gap (A i ⊓ (x.rep i).full) (B i ⊓ (x.rep i).full))
@@ -298,8 +275,7 @@ theorem tendsto_gap (A B : Families) :
     rw [gap_eq,inf_inf_inf_comm,inf_idem,Pi.inf_apply]
 
 /-- Quotient lattice as an image (principal lower sets). -/
-def Cell : Type 1 :=
-  Set.range (fun A : Families => {B | (v x).gap B A = 0})
+def Cell : Type 1 := Set.range (fun A : Families => {B | (v x).gap B A = 0})
 
 instance : PartialOrder (Cell x) := by unfold Cell; infer_instance
 
@@ -311,18 +287,14 @@ theorem piece_le : piece x A ≤ piece x B ↔ (v x).gap A B = 0 := by
     le_antisymm (((v x).gap_triangle D A B).trans ?_) ((v x).gap_nonneg ..)⟩
   simp [k,h]
 
-theorem piece_surj : Function.Surjective (piece x) :=
-  fun ⟨_,A,e⟩ => ⟨A,Subtype.ext e⟩
+theorem piece_surj : Function.Surjective (piece x) := fun ⟨_,A,e⟩ => ⟨A,Subtype.ext e⟩
 
-theorem piece_mono : Monotone (piece x) :=
-  fun _ _ h => (piece_le x).mpr ((v x).gap_of_le h)
+theorem piece_mono : Monotone (piece x) := fun _ _ h => (piece_le x).mpr ((v x).gap_of_le h)
 
-theorem piece_lub (A B : Families) :
-    IsLUB {piece x A, piece x B} (piece x (A ⊔ B)) := by
+theorem piece_lub (A B : Families) : IsLUB {piece x A, piece x B} (piece x (A ⊔ B)) := by
   constructor
-  · rintro _ (rfl|rfl)
-    · exact piece_mono x le_sup_left
-    · exact piece_mono x le_sup_right
+  · simp only [upperBounds, Set.mem_ofPred_eq, Set.forall_mem_insert, Set.forall_mem_singleton]
+    exact ⟨piece_mono x le_sup_left, piece_mono x le_sup_right⟩
   · intro d h
     obtain ⟨D,rfl⟩ := piece_surj x d
     have t := (v x).gap_sup_le A B D D
@@ -330,12 +302,10 @@ theorem piece_lub (A B : Families) :
       (piece_le x).mp (h (.inr rfl)), add_zero] at t
     exact (piece_le x).mpr (le_antisymm t ((v x).gap_nonneg ..))
 
-theorem piece_glb (A B : Families) :
-    IsGLB {piece x A, piece x B} (piece x (A ⊓ B)) := by
+theorem piece_glb (A B : Families) : IsGLB {piece x A, piece x B} (piece x (A ⊓ B)) := by
   constructor
-  · rintro _ (rfl|rfl)
-    · exact piece_mono x inf_le_left
-    · exact piece_mono x inf_le_right
+  · simp only [lowerBounds, Set.mem_ofPred_eq, Set.forall_mem_insert, Set.forall_mem_singleton]
+    exact ⟨piece_mono x inf_le_left, piece_mono x inf_le_right⟩
   · intro d h
     obtain ⟨D,rfl⟩ := piece_surj x d
     have t := (v x).gap_inf_le D D A B
@@ -372,14 +342,12 @@ instance : BoundedOrder (Cell x) where
   bot_le a := (piece_mono x bot_le).trans_eq (piece_out x a)
   le_top a := (piece_out x a).symm.trans_le (piece_mono' x (.of_forall fun _ => inf_le_right))
 
-theorem piece_congr (h : ∀ᶠ i in (U : Filter _), A i = B i) :
-    piece x A = piece x B :=
+theorem piece_congr (h : ∀ᶠ i in (U : Filter _), A i = B i) : piece x A = piece x B :=
   le_antisymm
     (piece_mono' x (h.mono fun _ e => inf_le_left.trans_eq e))
     (piece_mono' x (h.mono fun _ e => inf_le_left.trans_eq e.symm))
 
-theorem piece_clip (A : Families) :
-    piece x (fun i => A i ⊓ (x.rep i).full) = piece x A :=
+theorem piece_clip (A : Families) : piece x (fun i => A i ⊓ (x.rep i).full) = piece x A :=
   le_antisymm (piece_mono x (fun _ => inf_le_left))
     (piece_mono' x (.of_forall fun _ => le_rfl))
 
@@ -425,11 +393,9 @@ theorem piece_gc (u : Wire x y) (A B : Families) :
   rw [← h.src,← h.tgt,inf_eq_left.mpr (comap_le_full ..),inf_eq_left.mpr (map_le_full ..),
     ← map_inf_src,gap_map _ inf_le_right,comap_inf_tgt]
 
-def push (u : Wire x y) (a : Cell x) : Cell y :=
-  piece y (fun i => (u.rep i).map (out a i))
+def push (u : Wire x y) (a : Cell x) : Cell y := piece y (fun i => (u.rep i).map (out a i))
 
-def pull (u : Wire x y) (b : Cell y) : Cell x :=
-  piece x (fun i => (u.rep i).comap (out b i))
+def pull (u : Wire x y) (b : Cell y) : Cell x := piece x (fun i => (u.rep i).comap (out b i))
 
 theorem push_piece (u : Wire x y) (A : Families) :
     push u (piece x A) = piece y (fun i => (u.rep i).map (A i)) := by
@@ -475,8 +441,7 @@ def seed : Seed (preadd U C) Cell where
     rw [e]
     exact inf_le_left.trans (map_sub_le ..)
 
-theorem modular (a b : Cell x) :
-    value (a ⊓ b) + value (a ⊔ b) = value a + value b := by
+theorem modular (a b : Cell x) : value (a ⊓ b) + value (a ⊔ b) = value a + value b := by
   obtain ⟨A,rfl⟩ := piece_surj x a
   obtain ⟨B,rfl⟩ := piece_surj x b
   rw [← piece_inf,← piece_sup,value_piece,value_piece,value_piece,value_piece]
@@ -494,8 +459,7 @@ theorem nullity (u : Wire x y) (a : Cell x) :
   filter_upwards [h,u.host] with i hi p
   exact ((u.rep i).len_map_add (p.src.symm ▸ hi)).symm
 
-theorem rep_zero_obj :
-    ∀ᶠ i in (U : Filter _), (0 : Obj U C).rep i = 0 := rep_obj _
+theorem rep_zero_obj : ∀ᶠ i in (U : Filter _), (0 : Obj U C).rep i = 0 := rep_obj _
 
 theorem top_zero : (⊤ : Cell (0 : Obj U C)) = ⊥ :=
   piece_congr _ (rep_zero_obj.mono fun _ e => by rw [e,Ob.full_zero]; rfl)

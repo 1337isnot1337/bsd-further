@@ -12,18 +12,12 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Link
 @[expose] public section
 noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι]
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X Y : ∀ i, (C i).Ob} [Small.{1} ι]
 open Sheet.UP
-variable {D : Sheet} {F : (UP U C).Map D} {m n p : F.UPLink}
-variable {a b : D.Arr} {u v : D.Cut}
+variable {D : Sheet} {F : (UP U C).Map D} {m n : F.UPLink}
 variable {J : Type*} [Finite J] {l : J → F.UPLink} {s : ∀ i, (C i).Stack J} {t : D.Stack J}
 
 /-- Links relate the stacks. -/
@@ -67,16 +61,8 @@ theorem exists_stack
   have fits : FitsStack U s := .of_part fun j => (l j).fits.congr (hs j)
   have linked :=
     (upStack fits).linkedStack_linkOf t (fun j => (l j).toLink) (fun j => ob_congr (hs j)) ht
-  refine ⟨
-    ofLink _ fits.total linked.src.symm,
-    rfl,
-    linked.tgt,
-    hs,
-    ht,
-    .of_forall fun _ => rfl,
-    linked.tgt,
-    fun j => arr_of _ _ ?_ ?_
-  ⟩
+  refine ⟨ofLink _ fits.total linked.src.symm, rfl, linked.tgt, ?_⟩
+  refine ⟨hs, ht, .of_forall fun _ => rfl, linked.tgt, fun j => arr_of _ _ ?_ ?_⟩
   · exact (hs j).mono fun i hi => by rw [hi]; exact Stack.inc_on ..
   · rw [toLink_ofLink]
     exact linked.arr_inc j
@@ -98,8 +84,7 @@ def sum (l : J → F.UPLink) : F.UPLink :=
 theorem stacked_sum (l : J → F.UPLink)
     : Stacked l
       (fun i => Sheet.stack (fun j => (l j).src i))
-      (Sheet.stack (fun j => (l j).tgt)) (sum l) :=
-  stacked_stack ..
+      (Sheet.stack (fun j => (l j).tgt)) (sum l) := stacked_stack ..
 
 variable {r : ∀ i, J → (C i).Arr} {d : J → D.Arr}
 variable {x y : D.Ob}
@@ -161,7 +146,5 @@ theorem mat
   hs'.lift_of hs.src hs.tgt fun k => hs.desc_of (hs'.part_src k) (hs'.part_tgt k) (h k)
 
 end Stacked
-
-variable [F.PP] {W : ∀ i, J → (C i).Cut} {V : J → D.Cut}
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

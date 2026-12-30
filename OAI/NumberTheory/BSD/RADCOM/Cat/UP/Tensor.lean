@@ -24,11 +24,8 @@ open Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X Y : ∀ i, (C i).Ob} {f g : ∀ i, (C i).Arr}
 
 open Arr
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
@@ -43,8 +40,7 @@ private theorem rank_prod {D : Sheet} [D.Tensor] [D.Rectangle] [D.Length] [D.Pro
   rw [Ob.full_mul]
   exact ProductLength.len_mul le_rfl le_rfl
 
-public theorem fits_one : Fits U (C := C) (fun _ => 1) :=
-  ⟨1, .of_forall fun _ => rank_one.le⟩
+public theorem fits_one : Fits U (C := C) (fun _ => 1) := ⟨1, .of_forall fun _ => rank_one.le⟩
 
 public theorem Fits.mul (hx : Fits U X) (hy : Fits U Y) : Fits U (fun i => X i * Y i) := by
   obtain ⟨x, hx⟩ := hx
@@ -68,20 +64,15 @@ public theorem Fits.swap (hx : Fits U X) (hy : Fits U Y) :
 namespace Put
 set_option linter.unusedSectionVars false
 
-variable [Small.{1} ι]
-
-variable {x y z : (UP U C).Ob}
-variable {a b : (UP U C).Arr}
+variable [Small.{1} ι] {a b : (UP U C).Arr}
 
 local instance : One (UP U C).Ob := ⟨ob U (fun _ => 1)⟩
 
-local instance : Mul (UP U C).Ob :=
-  ⟨fun x y => ob U (fun i => rep x i * rep y i)⟩
+local instance : Mul (UP U C).Ob := ⟨fun x y => ob U (fun i => rep x i * rep y i)⟩
 
 theorem unit : ob U (C := C) (fun _ => 1) = 1 := rfl
 
-theorem prod (hx : Fits U X) (hy : Fits U Y) :
-    ob U (fun i => X i * Y i) = ob U X * ob U Y :=
+theorem prod (hx : Fits U X) (hy : Fits U Y) : ob U (fun i => X i * Y i) = ob U X * ob U Y :=
   (ob_congr ((rep_ob hx).and (rep_ob hy) |>.mono fun _ h => congrArg₂ _ h.1 h.2)).symm
 
 local instance : Monoid (UP U C).Ob where
@@ -132,22 +123,18 @@ theorem arr_prod_iso (hf : FitsArr U f) (hg : FitsArr U g)
 def preR (x : (UP U C).Ob) : PreFun U C (UP U C) :=
   PreFun.ofTotalFamily (fun i => (rep x i).tensorRight) (fun {_} hx => hx.mul (fits_rep x))
 
+private theorem iso_rep_id (x : (UP U C).Ob) : (arr U (fun i => (rep x i).id)).Iso := by
+  rw [arr_id (fits_rep x)]
+  exact Ob.iso_id _
+
 local instance (x : (UP U C).Ob) : (preR x).Inverts where
-  iso h := by
-    have e : (arr U (fun i => (rep x i).id)).Iso := by
-      rw [arr_id (fits_rep x)]
-      exact Ob.iso_id _
-    exact arr_prod_iso h.fits (fits_rep x).id h.iso e
+  iso h := arr_prod_iso h.fits (fits_rep x).id h.iso (iso_rep_id x)
 
 def preL (x : (UP U C).Ob) : PreFun U C (UP U C) :=
   PreFun.ofTotalFamily (fun i => (rep x i).tensorLeft) (fun {_} hx => (fits_rep x).mul hx)
 
 local instance (x : (UP U C).Ob) : (preL x).Inverts where
-  iso h := by
-    have e : (arr U (fun i => (rep x i).id)).Iso := by
-      rw [arr_id (fits_rep x)]
-      exact Ob.iso_id _
-    exact arr_prod_iso (fits_rep x).id h.fits e h.iso
+  iso h := arr_prod_iso (fits_rep x).id h.fits (iso_rep_id x) h.iso
 
 variable [∀ i, (C i).Reg]
 
@@ -177,11 +164,9 @@ theorem L_arr (hx : Fits U X) (hf : FitsArr U f) :
 
 attribute [local wt] Map.src_arr Map.tgt_arr Map.dom_all Map.iso_arr
 
-local instance : Mul (UP U C).Arr :=
-  ⟨fun a b => (R b.tgt).arr a ⊚ (L a.src).arr b⟩
+local instance : Mul (UP U C).Arr := ⟨fun a b => (R b.tgt).arr a ⊚ (L a.src).arr b⟩
 
-theorem formula (a b : (UP U C).Arr) :
-    a * b = (R b.tgt).arr a ⊚ (L a.src).arr b := rfl
+theorem formula (a b : (UP U C).Arr) : a * b = (R b.tgt).arr a ⊚ (L a.src).arr b := rfl
 
 theorem arr_prod (hf : FitsArr U f) (hg : FitsArr U g) :
     arr U (fun i => f i * g i) = arr U f * arr U g := by
@@ -208,8 +193,7 @@ theorem interchange (a b : (UP U C).Arr) :
 @[local wt] theorem tgt_prod (a b : (UP U C).Arr) :
     (a * b).tgt = a.tgt * b.tgt := by rw [formula]; wt
 
-@[local wt] theorem iso_prod (ha : a.Iso) (hb : b.Iso) :
-    (a * b).Iso := by rw [formula]; wt
+@[local wt] theorem iso_prod (ha : a.Iso) (hb : b.Iso) : (a * b).Iso := by rw [formula]; wt
 
 theorem prod_comp {c d : (UP U C).Arr} (h : a.tgt = c.src) (k : b.tgt = d.src) :
     c * d ⊚ a * b = (c ⊚ a) * (d ⊚ b) := by
@@ -217,17 +201,14 @@ theorem prod_comp {c d : (UP U C).Arr} (h : a.tgt = c.src) (k : b.tgt = d.src) :
   rw [← h, k, comp_assoc, ← comp_assoc ((L _).arr d), ← interchange]
   rfl
 
-theorem prod_add (h : a.Par b) (c : (UP U C).Arr) :
-    (a + b)*c = a*c + b*c := by
+theorem prod_add (h : a.Par b) (c : (UP U C).Arr) : (a + b)*c = a*c + b*c := by
   rwₒ [formula, formula, formula, src_add, Map.arr_add]
   rw [Arr.add_comp ((R _).arr_par h), h.src]
 
-theorem prod_id (x y : (UP U C).Ob) :
-    (x*y).id = x.id * y.id := by
+theorem prod_id (x y : (UP U C).Ob) : (x*y).id = x.id * y.id := by
   rwₒ [formula, Ob.src_id, Ob.tgt_id, Map.arr_id, Map.arr_id, R_ob, L_ob, comp_id]
 
-theorem prod_assoc (a b c : (UP U C).Arr) :
-    a*b*c = a*(b*c) := by
+theorem prod_assoc (a b c : (UP U C).Arr) : a*b*c = a*(b*c) := by
   have base {f g h : ∀ i, (C i).Arr}
       (hf : FitsArr U f) (hg : FitsArr U g) (hh : FitsArr U h) :
       arr U f * arr U g * arr U h = arr U f * (arr U g * arr U h) := by
@@ -252,8 +233,7 @@ theorem arr_unit : arr U (C := C) (fun _ => 1) = 1 := by
   rw [one_id, ← unit, ← arr_id fits_one]
   exact arr_congr (.of_forall fun _ => Ob.id_one.symm)
 
-theorem unit_comp : (1 : (UP U C).Arr) ⊚ 1 = 1 :=
-  Arr.comp_id (f := (1 : (UP U C).Ob).id) rfl
+theorem unit_comp : (1 : (UP U C).Arr) ⊚ 1 = 1 := Arr.comp_id (f := (1 : (UP U C).Ob).id) rfl
 
 theorem prod_unit (a : (UP U C).Arr) : a * 1 = a := by
   induction a using arr_induction with
@@ -288,8 +268,7 @@ local instance : Monoid (UP U C).Arr where
   one_mul := unit_prod
   mul_one := prod_unit
 
-def braid (x y : (UP U C).Ob) : (UP U C).Arr :=
-  arr U (fun i => (rep x i).swap (rep y i))
+def braid (x y : (UP U C).Ob) : (UP U C).Arr := arr U (fun i => (rep x i).swap (rep y i))
 
 theorem arr_braid (hx : Fits U X) (hy : Fits U Y) :
     arr U (fun i => (X i).swap (Y i)) = braid (ob U X) (ob U Y) :=
@@ -301,16 +280,14 @@ theorem braid_on (x y : (UP U C).Ob) : braid x y :ₒ x*y ⟶ y*x := by
   rw [← arr_braid hx hy, ← prod hx hy, ← prod hy hx]
   exact arr_on (.of_forall fun _ => Ob.swap_on ..)
 
-theorem braid_braid (x y : (UP U C).Ob) :
-    braid x y ⊚ braid y x = (y*x).id := by
+theorem braid_braid (x y : (UP U C).Ob) : braid x y ⊚ braid y x = (y*x).id := by
   obtain ⟨X, hx, rfl⟩ := ob_lift x
   obtain ⟨Y, hy, rfl⟩ := ob_lift y
   rw [← arr_braid hx hy, ← arr_braid hy hx, ← prod hy hx,
     ← arr_comp (hx.swap hy) (hy.swap hx), ← arr_id (hy.mul hx)]
   exact arr_congr (.of_forall fun _ => Tensor.braid_braid ..)
 
-theorem braid_prod (x y z : (UP U C).Ob) :
-    braid (x*y) z = braid x z * y.id ⊚ x.id * braid y z := by
+theorem braid_prod (x y z : (UP U C).Ob) : braid (x*y) z = braid x z * y.id ⊚ x.id * braid y z := by
   obtain ⟨X, hx, rfl⟩ := ob_lift x
   obtain ⟨Y, hy, rfl⟩ := ob_lift y
   obtain ⟨Z, hz, rfl⟩ := ob_lift z
@@ -320,8 +297,7 @@ theorem braid_prod (x y z : (UP U C).Ob) :
     ← arr_comp ((hx.swap hz).mul hy.id) (hx.id.mul (hy.swap hz))]
   exact arr_congr (.of_forall fun _ => Tensor.braid_mul ..)
 
-theorem braid_nat (a b : (UP U C).Arr) :
-    braid a.tgt b.tgt ⊚ a*b = b*a ⊚ braid a.src b.src := by
+theorem braid_nat (a b : (UP U C).Arr) : braid a.tgt b.tgt ⊚ a*b = b*a ⊚ braid a.src b.src := by
   let P (a b : (UP U C).Arr) :=
     braid a.tgt b.tgt ⊚ a*b = b*a ⊚ braid a.src b.src
   have base {f g} (hf : FitsArr U f) (hg : FitsArr U g) : P (arr U f) (arr U g) := by
@@ -359,8 +335,7 @@ theorem braid_nat (a b : (UP U C).Arr) :
 end Put
 
 public section
-variable [Small.{1} ι]
-variable [∀ i, (C i).Reg]
+variable [Small.{1} ι] [∀ i, (C i).Reg]
 
 @[instance_reducible, instance] def instTensor : (UP U C).Tensor := Put.tensor
 
@@ -371,16 +346,13 @@ variable (U C) in
 @[simp] theorem arr_one : arr U (C := C) (fun _ => 1) = 1 := Put.arr_unit
 
 theorem ob_mul (hx : Fits U X) (hy : Fits U Y) :
-    ob U (fun i => X i * Y i) = ob U X * ob U Y :=
-  Put.prod hx hy
+    ob U (fun i => X i * Y i) = ob U X * ob U Y := Put.prod hx hy
 
 theorem arr_mul (hf : FitsArr U f) (hg : FitsArr U g) :
-    arr U (fun i => f i * g i) = arr U f * arr U g :=
-  Put.arr_prod hf hg
+    arr U (fun i => f i * g i) = arr U f * arr U g := Put.arr_prod hf hg
 
 theorem arr_swap (hx : Fits U X) (hy : Fits U Y) :
-    arr U (fun i => (X i).swap (Y i)) = (ob U X).swap (ob U Y) :=
-  Put.arr_braid hx hy
+    arr U (fun i => (X i).swap (Y i)) = (ob U X).swap (ob U Y) := Put.arr_braid hx hy
 
 theorem ob_apart (hx : Fits U X) (hy : Fits U Y)
     (h : ∀ᶠ i in (U : Filter ι), (X i).Apart (Y i)) :
@@ -388,8 +360,7 @@ theorem ob_apart (hx : Fits U X) (hy : Fits U Y)
   rw [Ob.Apart, ← arr_swap hx hy, ← ob_mul hx hy, ← arr_id (hx.mul hy)]
   exact arr_congr h
 
-theorem tensor_length (a b : (UP U C).Arr) :
-    len (a*b) = len a * len b := by
+theorem tensor_length (a b : (UP U C).Arr) : len (a*b) = len a * len b := by
   obtain ⟨s, f, hs, hf, ms, es⟩ := exists_fraction a
   obtain ⟨t, g, ht, hg, mt, et⟩ := exists_fraction b
   have h : (arr U s * arr U t).tgt = (a*b).src := by rw [src_mul, tgt_mul, ms, mt]
