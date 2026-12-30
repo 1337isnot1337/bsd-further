@@ -51,40 +51,40 @@ theorem pull (hf : Global f) (u : J → I) (hu : IsInternal u := by is_internal)
   obtain ⟨r,h⟩ := hf
   exact of_approx (fun j => r (u j)) (fun _ => h _)
 
-theorem add (hf : Global f) (hg : Global g) : Global (fun i => f i + g i) := by
-  obtain ⟨r,hr⟩ := hf
-  obtain ⟨s,hs⟩ := hg
-  refine of_approx (fun i => r i + s i) (fun i => ?_)
-  rw [Scale.R.val_add]
-  trop only [hr i, hs i]
+/-- Write as residue of a moderate internal family. -/
+theorem lift (hf : Global f) :
+    ∃ r : I ⟶ᵢ ℝˢ, (∀ i, G.Mod (r i)) ∧ f = fun i => G.res (r i) :=
+  let ⟨r,h⟩ := hf
+  ⟨r,(fun i => by trop only [h i]),funext fun i => (Scale.res_eq (h i)).symm⟩
 
-theorem sub (hf : Global f) (hg : Global g) : Global (fun i => f i - g i) := by
-  obtain ⟨r,hr⟩ := hf
-  obtain ⟨s,hs⟩ := hg
-  refine of_approx (fun i => r i - s i) (fun i => ?_)
-  rw [Scale.R.val_sub]
-  trop only [hr i, hs i]
+/-- Apply an operation to moderate internal representatives and pass to residues. -/
+theorem binary (hf : Global f) (hg : Global g)
+    (op : ℝˢ → ℝˢ → ℝˢ) (opR : G.R → G.R → G.R)
+    (moderate : ∀ {x y}, G.Mod x → G.Mod y → G.Mod (op x y))
+    (commutes : ∀ {x y}, G.Mod x → G.Mod y → G.res (op x y) = opR (G.res x) (G.res y))
+    (internal_op : ∀ r s : I ⟶ᵢ ℝˢ, IsInternal (fun i => op (r i) (s i)) := by
+      intro r s
+      is_internal) :
+    Global (fun i => opR (f i) (g i)) := by
+  obtain ⟨r, hr, rfl⟩ := hf.lift
+  obtain ⟨s, hs, rfl⟩ := hg.lift
+  have h := res (fun i => moderate (hr i) (hs i)) (internal_op r s)
+  exact h.congr fun i => commutes (hr i) (hs i)
 
-theorem max (hf : Global f) (hg : Global g) : Global (fun i => max (f i) (g i)) := by
-  obtain ⟨r,hr⟩ := hf
-  obtain ⟨s,hs⟩ := hg
-  refine of_approx (fun i => Max.max (r i) (s i)) (fun i => ?_)
-  rw [Scale.R.val_max]
-  trop only [hr i, hs i]
+theorem add (hf : Global f) (hg : Global g) : Global (fun i => f i + g i) :=
+  hf.binary hg (· + ·) (· + ·) Scale.Mod.add Scale.res_add
 
-theorem min (hf : Global f) (hg : Global g) : Global (fun i => min (f i) (g i)) := by
-  obtain ⟨r,hr⟩ := hf
-  obtain ⟨s,hs⟩ := hg
-  refine of_approx (fun i => Min.min (r i) (s i)) (fun i => ?_)
-  rw [Scale.R.val_min]
-  trop only [hr i, hs i]
+theorem sub (hf : Global f) (hg : Global g) : Global (fun i => f i - g i) :=
+  hf.binary hg (· - ·) (· - ·) Scale.Mod.sub Scale.res_sub
 
-theorem mul (hf : Global f) (hg : Global g) : Global (fun i => f i * g i) := by
-  obtain ⟨r,hr⟩ := hf
-  obtain ⟨s,hs⟩ := hg
-  refine of_approx (fun i => r i * s i) (fun i => ?_)
-  rw [Scale.R.val_mul]
-  exact (hr i).mul (hs i) (by trop only [hr i]) (by trop only [hs i])
+theorem max (hf : Global f) (hg : Global g) : Global (fun i => max (f i) (g i)) :=
+  hf.binary hg Max.max Max.max Scale.Mod.max Scale.res_max
+
+theorem min (hf : Global f) (hg : Global g) : Global (fun i => min (f i) (g i)) :=
+  hf.binary hg Min.min Min.min Scale.Mod.min Scale.res_min
+
+theorem mul (hf : Global f) (hg : Global g) : Global (fun i => f i * g i) :=
+  hf.binary hg (· * ·) (· * ·) Scale.Mod.mul Scale.res_mul
 
 theorem neg (hf : Global f) : Global (fun i => -f i) :=
   ((const 0).sub hf).congr fun _ => zero_sub _
@@ -92,18 +92,13 @@ theorem neg (hf : Global f) : Global (fun i => -f i) :=
 theorem abs (hf : Global f) : Global (fun i => |f i|) :=
   hf.max hf.neg
 
-theorem pow (hf : Global f) (n : ℕ) : Global (fun i => f i ^ n) :=
-  Submonoid.pow_mem ⟨⟨{f | Global f}, mul⟩, const 1⟩ hf n
+theorem pow (hf : Global f) (n : ℕ) : Global (fun i => f i ^ n) := by
+  obtain ⟨r, hr, rfl⟩ := hf.lift
+  exact (res (fun i => (hr i).pow n)).congr fun i => Scale.res_pow (hr i) n
 
 theorem div_const (hf : Global f) (x : G.R) : Global (fun i => f i / x) := by
   simp only [div_eq_mul_inv]
   exact hf.mul (const _)
-
-/-- Write as residue of a moderate internal family. -/
-theorem lift (hf : Global f) :
-    ∃ r : I ⟶ᵢ ℝˢ, (∀ i, G.Mod (r i)) ∧ f = fun i => G.res (r i) :=
-  let ⟨r,h⟩ := hf
-  ⟨r,(fun i => by trop only [h i]),funext fun i => (Scale.res_eq (h i)).symm⟩
 
 theorem sqrt (hf : Global f) : Global (fun i => (f i).sqrt) := by
   obtain ⟨r,h,rfl⟩ := hf.lift
