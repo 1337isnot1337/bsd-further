@@ -153,12 +153,13 @@ instance : CompleteSpace (W.Forms A) := by
     exact (lub i).1 ⟨j+n-i, congrArg u (by omega)⟩
   have lo (n) : len (u 0) - e 0 ≤ len (v n) := by
     apply le_trans _ (len_mono (le n))
-    have l := (abs_sub_le_d1 (u 0) (u n)).trans (hu 0 _ _ le_rfl (Nat.zero_le n)).le
-    linarith [le_abs_self (len (u 0) - len (u n))]
+    exact sub_le_comm.mpr ((le_abs_self _).trans
+      ((abs_sub_le_d1 (u 0) (u n)).trans (hu 0 _ _ le_rfl (Nat.zero_le n)).le))
   obtain ⟨x,tv⟩ := hasLim_dec v anti _ lo
   refine ⟨x,tv.congr_dist (squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) t)⟩
   rw [dist_comm, dist_of_le (le n)]
-  linarith [bd n]
+  rw [sub_le_iff_le_add, add_comm]
+  exact bd n
 
 end
 end Forms
@@ -206,9 +207,9 @@ theorem completeOn_band [W.FormComplete] (h : W.Below A B) :
     exact (h.dist_bandForm (le i) (le j)).trans_lt (hN i hi j hj))
   obtain ⟨x,t⟩ := cauchySeq_tendsto_of_complete cv
   have b : Forms.base h.left ≤ x :=
-    ge_of_tendsto t (Eventually.of_forall (fun n => h.bandForm_left (u n)))
+    ge_of_tendsto' t (fun n => h.bandForm_left (u n))
   have a : x ≤ (⟨_, h.comm⟩ : W.Forms A) :=
-    le_of_tendsto t (Eventually.of_forall (fun n => h.bandForm_right (u n)))
+    le_of_tendsto' t (fun n => h.bandForm_right (u n))
   refine ⟨W.bandCut A B x.val, by wt, (tendsto_iff_dist_tendsto_zero.mp t).congr (fun i => ?_)⟩
   rw [← Forms.formDist_val]
   exact ((h.bandForm_left (u i)).d1_bandCut (h.bandForm_right (u i)) b a).symm.trans

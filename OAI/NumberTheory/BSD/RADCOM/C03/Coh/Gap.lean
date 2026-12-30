@@ -18,8 +18,8 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut} {X Y : W.G.Cut}
-variable {f g : W.C.Arr}
+variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut}
+variable {f : W.C.Arr}
 
 variable {Z : W.C.Cut}
 
@@ -95,14 +95,11 @@ theorem gap_mul_right (u : U ≤ A.full) (v : V ≤ A.full)
     (e : W.η.cut U ≤ W.η.cut V) (z : Z ≤ B.full) :
     W.charge.gap (U * Z) (V * Z) ≤ W.charge.gap U V * W.r D := by
   let f := p ⊚ D.incl (p.comap Z)
-  have s : f.src = D.sub (p.comap Z) := by simp [f]
-  have b : W.Bundle f.src := by rw [s]; exact d.sub _
   have im : f.im = Z := by
     unfold f
     rwₒ [ Arr.im_comp_incl hp.src, ep.map_comap]
   rw [← im]
-  apply (W.gap_mul_im u v e b).trans
-  rw [s]
+  apply (W.gap_mul_im (f := f) u v e (d.sub _)).trans
   exact mul_le_mul_of_nonneg_left (W.r_mono (D.incl_on _) (by wt)) (W.gap_nonneg u v e)
 
 theorem gap_mul_left (u : U ≤ A.full) (v : V ≤ A.full)

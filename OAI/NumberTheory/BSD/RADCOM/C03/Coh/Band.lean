@@ -20,8 +20,8 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable (W : Coh) {A B C D : W.C.Ob} {U V : W.C.Cut} {X Y : W.G.Cut}
-variable {f g : W.C.Arr}
+variable (W : Coh) {A B C D : W.C.Ob} {U V : W.C.Cut}
+variable {f : W.C.Arr}
 
 /-- Full-rank subobject. -/
 structure FullCut (A : W.C.Ob) (U : W.C.Cut) : Prop where
@@ -104,12 +104,10 @@ theorem im_mono (h : W.Below A B) (k : W.Below B C) :
 /-- Criterion for integrality into a smaller target. -/
 theorem integral_iff (k : W.Below B C) {p : W.G.Arr} (i : W.Integral A C p) :
     W.Integral A B p ↔ (W.lift A C p).im ≤ (W.incl B C).im := by
-  constructor
-  · intro h
-    rw [← h.incl_lift k]
+  refine ⟨fun h => ?_, fun le => ?_⟩
+  · rw [← h.incl_lift k]
     exact Arr.im_comp_le_im ..
-  · intro le
-    obtain ⟨f,on,sq⟩ := (Arr.exists_comp_eq_iff k.mono_incl (by wt)).mpr le
+  · obtain ⟨f,on,sq⟩ := (Arr.exists_comp_eq_iff k.mono_incl (by wt)).mpr le
     apply W.integral i.left k.left (i := f) (by wt)
     rwₒ [← i.eta_lift, ← sq, W.η.arr_compT, k.eta_incl, Arr.id_comp]
 
@@ -189,9 +187,8 @@ theorem charge_bandCut (h : W.Below A C) (k : W.Below C B) :
     inf_eq_right.mpr (h.im_mono k), k.charge_im, (h.trans k).charge_im]
 
 theorem fullCut_band (h : W.Below A B) (U) :
-    W.FullCut B ((W.bandProj A B).comap U) := by
-  apply h.fullCut.of_le _ (by wt)
-  rw [← W.ker_bandProj]; exact Arr.ker_le_comap ..
+    W.FullCut B ((W.bandProj A B).comap U) :=
+  h.fullCut.of_le ((W.ker_bandProj A B).ge.trans (Arr.ker_le_comap ..)) (by wt)
 
 variable [W.Strict]
 

@@ -23,7 +23,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Arr Ob
 
 variable (W : Coh)
-variable {A B C D : W.C.Ob} {f g : W.G.Arr} {i : W.C.Arr}
+variable {A B C : W.C.Ob} {f g : W.G.Arr} {i : W.C.Arr}
 
 /-- Bundle isomorphism with prescribed generic map. -/
 structure Isom (A B : W.C.Ob) (f : W.G.Arr) : Prop extends W.Integral A B f where
@@ -272,15 +272,12 @@ theorem antisymm [W.Strict] (h : W.Below A B) (k : W.Below B A) : A = B :=
   h.eq_of_d k.d_le
 
 theorem trans (h : W.Below A B) (k : W.Below B C) : W.Below A C := by
-  have p := k.toIntegral.comp h.toIntegral
-  rw [id_comp h.on.tgt] at p
-  exact ⟨p⟩
+  refine ⟨?_⟩
+  simpa only [id_comp h.on.tgt] using k.toIntegral.comp h.toIntegral
 
 theorem incl_incl (k : W.Below B C) (h : W.Below A B) :
     W.incl B C ⊚ W.incl A B = W.incl A C := by
-  have p := k.lift_comp h.toIntegral
-  rw [id_comp h.on.tgt] at p
-  exact p.symm
+  simpa only [incl, id_comp h.on.tgt] using (k.lift_comp h.toIntegral).symm
 
 end Below
 
@@ -288,13 +285,11 @@ namespace Integral
 
 theorem shrink (h : W.Integral B C f) (k : W.Below A B) :
     W.Integral A C f := by
-  have p := h.comp k.toIntegral
-  rwa [k.eta, comp_id h.on.src] at p
+  simpa only [k.eta, comp_id h.on.src] using h.comp k.toIntegral
 
 theorem grow (h : W.Integral A B f) (k : W.Below B C) :
     W.Integral A C f := by
-  have p := k.toIntegral.comp h
-  rwa [id_comp h.on.tgt] at p
+  simpa only [id_comp h.on.tgt] using k.toIntegral.comp h
 
 theorem lift_incl (h : W.Integral B C f) (k : W.Below A B) :
     W.lift B C f ⊚ W.incl A B = W.lift A C f := by
@@ -304,9 +299,7 @@ theorem lift_incl (h : W.Integral B C f) (k : W.Below A B) :
 
 theorem incl_lift (h : W.Integral A B f) (k : W.Below B C) :
     W.incl B C ⊚ W.lift A B f = W.lift A C f := by
-  have p := k.lift_comp h
-  rw [id_comp h.on.tgt] at p
-  exact p.symm
+  simpa only [incl, id_comp h.on.tgt] using (k.lift_comp h).symm
 
 end Integral
 
@@ -314,14 +307,12 @@ end Integral
 
 theorem Isom.below (h : W.Isom A B f) (k : W.Integral A C f) :
     W.Below B C := by
-  have p := k.comp h.inv.toIntegral
-  rw [h.iso.comp_inv, h.on.tgt] at p
-  exact ⟨p⟩
+  refine ⟨?_⟩
+  simpa only [h.iso.comp_inv, h.on.tgt] using k.comp h.inv.toIntegral
 
 theorem Integral.below (h : W.Integral A C f) (k : W.Isom B C f) :
     W.Below A B := by
-  have p := k.inv.toIntegral.comp h
-  rw [k.iso.inv_comp, h.on.src] at p
-  exact ⟨p⟩
+  refine ⟨?_⟩
+  simpa only [k.iso.inv_comp, h.on.src] using k.inv.toIntegral.comp h
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

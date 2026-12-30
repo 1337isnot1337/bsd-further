@@ -79,20 +79,17 @@ end Integral
 theorem Isom.plus (h : W.Isom A B f) (k : W.Isom C D g) :
     W.Isom (A ⊞ C) (B ⊞ D) (f ⊞ g) := by
   refine ⟨h.toIntegral.plus k.toIntegral, ?_⟩
-  rw [h.lift_plus k.toIntegral]
-  exact h.iso_lift.plus k.iso_lift
+  simpa only [h.lift_plus k.toIntegral] using h.iso_lift.plus k.iso_lift
 
 namespace Below
 
 theorem plus (h : W.Below A B) (k : W.Below C D) : W.Below (A ⊞ C) (B ⊞ D) := by
   refine ⟨?_⟩
-  rw [W.η.ob_plusT, ← id_plus_id]
-  exact h.toIntegral.plus k.toIntegral
+  simpa only [W.η.ob_plusT, id_plus_id] using h.toIntegral.plus k.toIntegral
 
 theorem incl_plus (h : W.Below A B) (k : W.Below C D) :
     W.incl (A ⊞ C) (B ⊞ D) = W.incl A B ⊞ W.incl C D := by
-  rw [incl, W.η.ob_plusT, ← id_plus_id]
-  exact h.lift_plus k.toIntegral
+  simpa only [incl, W.η.ob_plusT, id_plus_id] using h.lift_plus k.toIntegral
 
 end Below
 
