@@ -65,26 +65,9 @@ lemma diagId (s : Finset ℕ) : (diagId s).PD s := ⟨.diagId _, posDefOn_diagId
 
 lemma zero : (0 : HMat ℕ).PD ∅ := by simpa using diagId ∅
 
-private lemma quad_pos (hu : u.PD s) {x : QCol ℕ} {j}
-    (hi : i ∈ s) (hx : x i j ≠ 0) : 0 < u.quad x := by
-  rw [← hu.on.onSet_eq, quad_onSet]
-  apply hu.pd (QMat.rows_rowsOn_coe ..)
-  have : (x.rowsOn s) i j ≠ 0 := (QMat.rowsOn_ne_zero_iff ..).mpr ⟨hi, hx⟩
-  intro h
-  rw [h] at this
-  exact this rfl
-
-lemma add_union (hu : u.PD s) (hv : v.PD t) : (u+v).PD (s ∪ t) := by
-  refine ⟨(hu.width.mono Finset.subset_union_left).add
-    (hv.width.mono Finset.subset_union_right), ?_⟩
-  intro x hx hn
-  rw [add_quad]
-  obtain ⟨i, j, hij⟩ : ∃ i j, x i j ≠ 0 := by
-    by_contra! h
-    exact hn (QMat.ext h)
-  rcases Finset.mem_union.mp (hx hij) with hi|hi
-  · exact add_pos_of_pos_of_nonneg (hu.quad_pos hi hij) (quad_nonneg hv.nonneg _)
-  · exact add_pos_of_nonneg_of_pos (quad_nonneg hu.nonneg _) (hv.quad_pos hi hij)
+lemma add_union (hu : u.PD s) (hv : v.PD t) : (u+v).PD (s ∪ t) :=
+  ⟨(hu.width.mono Finset.subset_union_left).add (hv.width.mono Finset.subset_union_right),
+    hu.pd.add_union hv.pd hu.on hv.on⟩
 
 lemma onSet (hu : u.PD s) (h : t ⊆ s) : (u.onSet t).PD t :=
   ⟨⟨hu.allowed.onSet _, on_onSet_coe ..⟩,

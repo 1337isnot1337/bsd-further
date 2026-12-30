@@ -31,27 +31,6 @@ theorem diagId_union_le (s t : Finset ι) : diagId (s ∪ t) ≤ diagId s + diag
   rw [← Finset.union_sdiff_self_eq_union, diagId_union Finset.disjoint_sdiff]
   exact add_le_add le_rfl (diagId_mono Finset.sdiff_subset)
 
-theorem PosDefOn.add_union (ha : A.PosDefOn s) (hb : B.PosDefOn t) (has : A.On s) (hbt : B.On t)
-    : (A + B).PosDefOn (s ∪ t) := by
-  obtain ⟨a, a0, ha⟩ := ha.exists_pos_lower has
-  obtain ⟨b, b0, hb⟩ := hb.exists_pos_lower hbt
-  have h0 := lt_min a0 b0
-  apply ((posDefOn_diagId _).smul h0).of_le
-  calc
-    _ ≤ min a b • (diagId s + diagId t) := smul_le_smul_of_nonneg_left (diagId_union_le s t) h0.le
-    _ ≤ _ := by
-      rw [smul_add]
-      exact add_le_add ((smul_le_smul_of_nonneg_right (min_le_left ..) (diagId_nonneg _)).trans ha)
-        ((smul_le_smul_of_nonneg_right (min_le_right ..) (diagId_nonneg _)).trans hb)
-
-theorem posDefOn_add_union_iff (ha : A.On s) (hb : B.On t) (hst : Disjoint s t)
-    : (A + B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t := by
-  refine ⟨fun h => ⟨?_, ?_⟩, fun h => h.1.add_union h.2 ha hb⟩
-  · exact (h.mono Finset.subset_union_left).of_onSet_eq
-      (by rw [onSet_add, hb.onSet_eq_zero hst.symm, add_zero])
-  · exact (h.mono Finset.subset_union_right).of_onSet_eq
-      (by rw [onSet_add, ha.onSet_eq_zero hst, zero_add])
-
 theorem PosDefOn.extend_nonneg (h : A.PosDefOn s) (ha : A.On (s ∪ t))
     : ∃ r : ℚ, 0 < r ∧ 0 ≤ A + r • diagId t := by
   -- After eliminating s, only the axes in t can contribute a negative term.

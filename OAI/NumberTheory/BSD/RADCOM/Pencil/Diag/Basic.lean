@@ -55,14 +55,8 @@ lemma add (ha : A.DP s) (hb : B.DP s) : (A+B).DP s :=
   ha.add_nonneg hb.width hb.diag hb.nonneg
 
 lemma add_union (ha : A.DP s) (hb : B.DP t) : (A+B).DP (s ∪ t) := by
-  apply of_pos
-    ((ha.width.mono Finset.subset_union_left).add (hb.width.mono Finset.subset_union_right))
-    (ha.diag.add hb.diag)
-  intro i hi
-  rw [diagonal_add]
-  rcases Finset.mem_union.mp hi with hi|hi
-  · exact add_pos_of_pos_of_nonneg (ha.pos hi) (diagonal_nonneg hb.nonneg i)
-  · exact add_pos_of_nonneg_of_pos (diagonal_nonneg ha.nonneg i) (hb.pos hi)
+  have hw := (ha.width.mono Finset.subset_union_left).add (hb.width.mono Finset.subset_union_right)
+  exact ⟨⟨hw, ha.pd.add_union hb.pd ha.on hb.on⟩, ha.diag.add hb.diag⟩
 
 lemma zero : (0 : HMat ℕ).DP ∅ :=
   of_pos .zero .zero (by simp)
