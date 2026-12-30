@@ -155,6 +155,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 9035eb10 | 13,285 | 1,752,137 | 67,518,505 | 336,831 (16.12%) |
 | Main, 042aec8f | 13,269 | 1,749,148 | 67,425,591 | 339,820 (16.27%) |
 | Main, 58b8ae11 | 13,268 | 1,748,795 | 67,424,081 | 340,173 (16.28%) |
+| Main, 61058e6c | 13,269 | 1,748,316 | 67,412,373 | 340,652 (16.31%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1771,6 +1772,44 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * <https://github.com/1337isnot1337/bsd-further/pull/1643> Removed an unused bound on the diagonal of a union and a squared-size formula that follows by squaring the formula for the size of a reading.
 * <https://github.com/1337isnot1337/bsd-further/pull/1645> Removed two unused results. One identified a projection with its pseudoinverse. The other bounded the norm of a rational number at all sufficiently large primes.
 
+### 27 pull requests merged through 61058e6c
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1651> Removed the imports of `Gets.Sum` in `Print.Center` and `Width.Basic` in `TPM.Board`. The proofs and the imports visible to their callers stay the same.
+* <https://github.com/1337isnot1337/bsd-further/pull/1662> Removed the two direct imports of `C04.Packet.API` from `C04.Join.ConstructionProof` and `C06.Transfer.Chorus`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1674> Removed two redundant imports of `T.Basic.Norm`. The module remains available to `Print.Cut` through `Stamp.Normalization` and `Stamp.Banner`, and to `Stamp.Shorten` through `Stamp.TicketBid`.
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1650> Removed 21 unused declarations, including the old reading bound, tensor projection and positive-definiteness lemmas for disjoint sums. OpenAI Codex and Cinna Davis reconciled the overlapping deletions, restored an upstream notice and removed a reference to the deleted `Nominal` definition.
+* <https://github.com/1337isnot1337/bsd-further/pull/1676> Shared the namespace and variable declarations across six market modules. In Kit.low, one eventual bound on the finite set of read depths now handles every occurrence in the multiset, including repeated reads.
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1652> Found the singular point over the original perfect field. When 2 is invertible, a repeated linear factor of the cubic gives its coordinates. In characteristic 2, square roots give the point and, when `c₄ = 0`, the double tangent.
+* <https://github.com/1337isnot1337/bsd-further/pull/1653> Derived `Diff.holds` from a comparison of endpoints. Products and squares now use the same link, and `log2Bounds` puts both endpoints in normal form at once.
+* <https://github.com/1337isnot1337/bsd-further/pull/1654> Summed the minimax weights for each task after mapping comparisons to rival colors. The balance proof now adds the spending equations up to the chosen time, so the intermediate stocks cancel.
+* <https://github.com/1337isnot1337/bsd-further/pull/1655> Defined the chord by multiplying the initial matrix by the relative exponential. Opposite shears give the two endpoints of the binary midpoint construction.
+* <https://github.com/1337isnot1337/bsd-further/pull/1656> Eliminated `p` between the shift equations. The exponents decrease strictly, so the remaining factor is a unit. Raising the resulting containments to powers gives the rectangle bounds.
+* <https://github.com/1337isnot1337/bsd-further/pull/1657> Compared the scores on the first marginal cells. Choosing the permutation from the selector word keeps the choices consistent across sites and avoids grouping the tensor powers by selector counts.
+* <https://github.com/1337isnot1337/bsd-further/pull/1658> Characterized when normalization keeps the proposed roof. The sum and tensor proofs use `Solution.roof_iff` to reduce the bundle case to the same compatibility condition.
+* <https://github.com/1337isnot1337/bsd-further/pull/1659> Extended a Lipschitz assignment uniquely from a dense parametrization. The bound forces equal values on each fibre. The tensor proof adds the two separate distance bounds to get constant 2. OpenAI Codex and Cinna Davis adjusted the local instance declaration.
+* <https://github.com/1337isnot1337/bsd-further/pull/1660> Wrote the integral of the gap as a difference of shortfalls. This gives the unit interval estimate and the clipping identity. The final bound uses `min u 1` to combine the two estimates.
+* <https://github.com/1337isnot1337/bsd-further/pull/1661> Mapped a split tangent polynomial through the inverse field isomorphism to recover splitting over the original field. Invariance of point counts then gives the reduction pair.
+* <https://github.com/1337isnot1337/bsd-further/pull/1663> Bounded all the mixed kernels by one finite sum of weighted clipping errors. Its convergence gives a common clipping threshold. Evaluating the joint characteristic function at `(0, t)` gives the second Gaussian marginal directly.
+* <https://github.com/1337isnot1337/bsd-further/pull/1664> Inducted on the remaining grid points, cancelling the right limit of the first jump against the sum of the others. A linear left inverse on the graph of the stabilized values recovers the payment.
+* <https://github.com/1337isnot1337/bsd-further/pull/1665> Chose the trim factor as `1 - q / d` in dimension `d`. Bernoulli’s inequality bounds the total volume loss by `q`. The same inequality bounds the loss from two factors per mutable axis and one from the row supply by `25q`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1666> Extended an injection to a permutation, giving zero weight to columns outside the route. The least moved column and its preimage give the strict case of the rearrangement inequality. Fixing the unmarked columns in the determinant expansion leaves the diagonal as the unique leading term. OpenAI Codex and Cinna Davis replaced the deprecated `if_neg` rewrite with `ite_eq_right`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1667> Used the same sign reversal for a coefficient of -1 and a sum of -t. Bounded a rational in ℚ before casting the inequality into the ambient ordered field.
+* <https://github.com/1337isnot1337/bsd-further/pull/1668> Used the lower bound one on a denominator outside the prime to remove the nonarchimedean hypothesis. Split the product formula over complementary sets of places and proved finite support for the powered factors.
+* <https://github.com/1337isnot1337/bsd-further/pull/1669> Extended the second projection using a cone on first coordinates. Translated a chosen site to zero so the support function gives the width bound directly.
+* <https://github.com/1337isnot1337/bsd-further/pull/1670> Summed the positive parts of mass differences to prove the total variation bounds pointwise. Translation preserves the Gibbs partition sum, so comparing the two centers needs only one cost estimate and one tail bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1671> Factored a deep Witt vector modulo a power of the prime using one Teichmüller scalar. The ultrametric inequality then gives the norm bound, and the same factorization proves the mapping and reduction lemmas.
+* <https://github.com/1337isnot1337/bsd-further/pull/1672> Proved the scaling law by pulling back a tensor with a scalar on a singleton and scaling back by the inverse. A constant pullback detects zero, and finite sums and products combine the fiber conditions for tensor pushforwards.
+* <https://github.com/1337isnot1337/bsd-further/pull/1673> Refined a sector by induction on the number of distinct faces cutting it. A failed facing condition provides a face lost by both children. Negation follows by applying the negative identity homomorphism.
+* <https://github.com/1337isnot1337/bsd-further/pull/1675> Proved cone generation by summing cut indicators at the right endpoints of a subdivision. Each step traps the sum between the capped flag and its downward translate. The distance to the translate tends to zero with the mesh.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1786,6 +1825,16 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 61058e6c
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/61058e6cca9c4e38ade3735fd3a194caa0a966d3>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 8,666 project modules and reused 4,603 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,269 project modules. It checked 381,949 declarations, including 250,719 theorems and 57,425 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,650 direct imports matched the sources.
+
+Comparator checked the earlier revision <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e>. Lean’s built-in kernel accepted the proof and Comparator matched it to the separately compiled challenge. The configuration disables Nanoda. The exporter ran without Landlock sandboxing. This comparison covers only that earlier revision.
 
 ### 58b8ae11
 
