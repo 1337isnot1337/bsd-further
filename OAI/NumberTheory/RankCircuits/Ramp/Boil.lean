@@ -20,24 +20,10 @@ open Leaf
 variable {P A B D : Obj.{0}}
 open HChannel
 
-@[internal] def boil [HFinite A] [Nonempty A] (c : P → A → ℝˢ) : HChannel P :=
-  hot (opack fun p => opack (c p))
-
 theorem boil_out [HFinite A] [Nonempty A] (c : P → A → ℝˢ) :
     out (boil c) = A := by
   unfold boil; generalize opack _ = x
   standardize; rfl
-
-theorem boil_prod [Testable P] [Testable A] [Testable B]
-    [fa : HFinite A] [na : Nonempty A] [fb : HFinite B] [nb : Nonempty B]
-    (c : P → A → ℝˢ) (d : P → B → ℝˢ) (lc : Legal c) (ld : Legal d) :
-    prod (boil c) (boil d) =
-      boil (fun p (z : A ×ᵢ B) => c p (ifst z) + d p (isnd z)) := by
-  obtain ⟨f,rfl⟩ := getArray lc
-  obtain ⟨g,rfl⟩ := getArray ld
-  standardize with fa na fb nb
-  unfold heat Channel.prod
-  simp [prod_gibbs]
 
 theorem boil_equiv [Testable P] [Testable A] [Testable B] {g : Scale}
     [fa : HFinite A] [na : Nonempty A] [fb : HFinite B] [nb : Nonempty B]

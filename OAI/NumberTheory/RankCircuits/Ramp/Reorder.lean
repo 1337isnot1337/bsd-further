@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: sparse legality; rename joint lemma heat_joint.
 
@@ -69,36 +70,26 @@ theorem toggle (K L M : HChannel P) :
 
 theorem pull_prod (K L : HChannel P) (f : Q ⟶ᵢ P) :
     pull (prod K L) f = prod (pull K f) (pull L f) := by standardize; rfl
-theorem getArray [Testable P] [Testable A] {C : P → A → ℝˢ} (leg : Legal C) :
-    ∃ f : P ⟶ᵢ A ⟶ᵢ ℝˢ, C = fun p y => f p y := by
-  have hp : Legal (fun x => opack (C x)) := by
-    apply legal_fun
-    intro J r hr
-    exact plot_opack
-      ((plot_internal _).mpr (isInternal_const J A))
-      ((plot_internal _).mpr (isInternal_const J (fixed ℝ))) (leg.map hr)
-  let f := opack fun x => opack (C x)
-  refine ⟨f, ?_⟩
-  funext p y
-  unfold f
-  rw [opack_apply hp,
-    opack_apply (f:=C p) (by legal)]
+
+theorem boil_prod [Testable P] [Testable A] [Testable B]
+    [fa : HFinite A] [na : Nonempty A] [fb : HFinite B] [nb : Nonempty B]
+    (c : P → A → ℝˢ) (d : P → B → ℝˢ) (lc : Legal c) (ld : Legal d) :
+    prod (boil c) (boil d) =
+      boil (fun p (z : A ×ᵢ B) => c p (ifst z) + d p (isnd z)) := by
+  obtain ⟨f,rfl⟩ := getArray lc
+  obtain ⟨g,rfl⟩ := getArray ld
+  standardize with fa na fb nb
+  unfold heat Channel.prod
+  simp [prod_gibbs]
 
 theorem heat_joint [Testable P] [Testable A] [Testable B] [fa : HFinite A] [fb : HFinite B] [na : Nonempty A] [nb : Nonempty B]
     [Nonempty (A ×ᵢ B)] [HFinite T]
     (C : P → A → ℝˢ) (D : P → B → ℝˢ) (t : P → T)
     (lc : Legal C) (ld : Legal D) :
-    Relates G (prod (tagged C t) (hot (opack fun p => opack (D p))))
+    Relates G (prod (tagged C t) (boil D))
       (tagged (fun p (z : A ×ᵢ B) => C p (ifst z) + D p (isnd z)) t) := by
   unfold tagged
-  suffices hot (opack fun p => opack fun z : A ×ᵢ B =>
-      C p (ifst z) + D p (isnd z)) =
-      prod (hot (opack fun p => opack (C p))) (hot (opack fun p => opack (D p))) from
-    this.symm ▸ toggle _ _ _
-  obtain ⟨_,rfl⟩ := getArray lc
-  obtain ⟨_,rfl⟩ := getArray ld
-  standardize with fa fb na nb
-  unfold heat Channel.prod
-  simp [prod_gibbs]
+  rw [← boil_prod C D lc ld]
+  exact toggle (boil C) (delta (opack t)) (boil D)
 
 end OAI.NumberTheory.RankCircuits.Ramp
