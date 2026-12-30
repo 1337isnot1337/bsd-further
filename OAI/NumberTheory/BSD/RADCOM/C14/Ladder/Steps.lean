@@ -238,47 +238,6 @@ theorem Stepped.of_anti
   exact ⟨le_csSup hb rfl, lt_y _ he⟩
 
 namespace OnGrid
-variable [AddCommGroup β] {a b : α}
-
-/-- Telescoping sum over the grid points. -/
-theorem expand_filter (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
-    : ∑ t ∈ s with x ≤ t, (k (f t) - k (after f t)) = k (f x) - k b := by
-  generalize he : s.filter (x ≤ ·) = r
-  induction r using Finset.induction_on_min generalizing x with
-  | empty =>
-    have hx : ∀ t ∈ s, t < x := fun t ht =>
-      lt_of_not_ge fun h => Finset.notMem_empty t (he ▸ Finset.mem_filter.mpr ⟨ht, h⟩)
-    rw [Finset.sum_empty, hf.eq_of_last hb hx, sub_self]
-  | insert t r hmin ih =>
-    have hr (u) : u ∈ s ∧ x ≤ u ↔ u = t ∨ u ∈ r := by simpa using congrArg (u ∈ ·) he
-    obtain ⟨_, hxt⟩ := (hr t).mpr (Or.inl rfl)
-    have hhead : f x = f t :=
-      hf.eq_of_min hxt fun u hu hxu => ((hr u).mp ⟨hu, hxu⟩).elim (·.ge) fun h => (hmin _ h).le
-    obtain ⟨y, hy, hy'⟩ := ((right s t).and (hf.stepped.right t)).exists
-    have htail : s.filter (y ≤ ·) = r := by
-      ext u
-      rw [Finset.mem_filter]
-      constructor
-      · rintro ⟨hu, hyu⟩
-        have htu := (hy u hu).mp hyu
-        exact ((hr u).mp ⟨hu, hxt.trans htu.le⟩).resolve_left htu.ne'
-      · intro h
-        have hu := ((hr u).mpr (Or.inr h)).1
-        exact ⟨hu, (hy u hu).mpr (hmin _ h)⟩
-    rw [Finset.sum_insert (fun h => lt_irrefl _ (hmin _ h)), ih y htail, hy', sub_add_sub_cancel,
-      hhead]
-
-theorem expand (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
-    : k (f x) = k b + ∑ t ∈ s, if x ≤ t then k (f t) - k (after f t) else 0 := by
-  rw [← Finset.sum_filter, hf.expand_filter hb, add_sub_cancel]
-
-theorem telescope
-    (hf : OnGrid s f) (ha : ∀ᶠ x in atBot, f x = a) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β)
-    : ∑ t ∈ s, (k (f t) - k (after f t)) = k a - k b := by
-  obtain ⟨x, e, hx⟩ := (ha.and (left_all s)).exists
-  have h := hf.expand_filter hb k x
-  rwa [e, Finset.filter_true_of_mem hx] at h
-
 theorem mem (hf : OnGrid s f) (hne : f x ≠ after f x) : x ∈ s := by
   obtain ⟨y, h, e⟩ := ((right s x).and (hf.stepped.right x)).exists
   by_contra hh
@@ -332,5 +291,56 @@ theorem Stepped.jump_upper
   by_contra! hh
   obtain ⟨y, hxy, e⟩ := hf.exists_after x
   exact hf.mem_jumps.mp h (by rw [← e, ha _ hh, ha _ (hh.trans hxy)])
+
+namespace OnGrid
+variable [AddCommGroup β] {a b : α}
+
+/-- Telescoping sum over the grid points. -/
+theorem expand_filter (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
+    : ∑ t ∈ s with x ≤ t, (k (f t) - k (after f t)) = k (f x) - k b := by
+  -- Subtract the remaining jumps. The difference has right tail k b.
+  let jump (t : ℝ) := k (f t) - k (after f t)
+  let g (u : ℝ) := k (f u) - ∑ t ∈ s with u ≤ t, jump t
+  have hg : OnGrid s g := by
+    intro u v h
+    unfold g
+    rw [hf h, Finset.filter_congr h]
+  have tail : ∀ᶠ u in atTop, g u = k b := by
+    filter_upwards [hb, right_all s] with u hu hs
+    have empty : s.filter (u ≤ ·) = ∅ :=
+      Finset.filter_false_of_mem fun t ht => (hs t ht).not_ge
+    simp [g, hu, empty]
+  suffices g x = k b by
+    rw [← this]
+    exact (sub_sub_cancel ..).symm
+  -- Any discrepancy forces a jump of g. But crossing t removes exactly jump t.
+  by_contra h
+  obtain ⟨t, ht, -, -⟩ := hg.stepped.pick tail h
+  have ne := hg.stepped.mem_jumps.mp ht
+  have mem : t ∈ s.filter (t ≤ ·) := Finset.mem_filter.mpr ⟨hg.mem ne, le_rfl⟩
+  obtain ⟨y, hy, hf', hg'⟩ :=
+    ((right s t).and ((hf.stepped.right t).and (hg.stepped.right t))).exists
+  have erase : (s.filter (t ≤ ·)).erase t = s.filter (y ≤ ·) := by
+    rw [← Finset.filter_ne, Finset.filter_filter]
+    exact Finset.filter_congr fun u hu => lt_iff_le_and_ne.symm.trans (hy u hu).symm
+  apply ne
+  rw [← hg']
+  unfold g
+  rw [← Finset.add_sum_erase _ jump mem, erase, hf', ← sub_sub]
+  unfold jump
+  rw [sub_sub_cancel]
+
+theorem expand (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β) (x : ℝ)
+    : k (f x) = k b + ∑ t ∈ s, if x ≤ t then k (f t) - k (after f t) else 0 := by
+  rw [← Finset.sum_filter, hf.expand_filter hb, add_sub_cancel]
+
+theorem telescope
+    (hf : OnGrid s f) (ha : ∀ᶠ x in atBot, f x = a) (hb : ∀ᶠ x in atTop, f x = b) (k : α → β)
+    : ∑ t ∈ s, (k (f t) - k (after f t)) = k a - k b := by
+  obtain ⟨x, e, hx⟩ := (ha.and (left_all s)).exists
+  have h := hf.expand_filter hb k x
+  rwa [e, Finset.filter_true_of_mem hx] at h
+
+end OnGrid
 
 end OAI.NumberTheory.BSD.RADCOM.C14
