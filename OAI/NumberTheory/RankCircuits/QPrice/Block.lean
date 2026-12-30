@@ -69,11 +69,13 @@ lemma val_block_subtype (hs : s.Nonempty) (hb : IsBlock s L T)
     p.val L (∑ i : {i // P i}, T i) ≤ p.val L (∑ i, T i) := by
   classical
   obtain ⟨a,ha⟩ := hs
-  let keep (l : L.Leg a) := ∃ i, P i ∧ ∃ x, T i x ≠ 0 ∧ L.coord a x = l
-  let f x : K := if keep (L.coord a x) then 1 else 0
-  have hf : L.At a f := (L.at_coord a).then_apply (fun l => if keep l then 1 else 0)
+  -- Any site in s determines the block index on nonzero entries.
+  obtain ⟨keep, hk, eq⟩ := read_at (L := L) a (fun q : I × X => T q.1 q.2 ≠ 0)
+    Prod.snd (fun q => P q.1) (fun i j hi hj r => congrArg P (hb a ha _ _ _ _ r hi hj))
+  have hf := hk.then_apply (fun b => if b then (1 : K) else 0)
   refine p.val_le_of_pull_mul L.local_id Function.injective_id hf.pure ?_ ?_
-  · intro x; dsimp only [f]; split <;> simp
+  · intro x
+    split <;> simp
   · intro x
     rw [id_eq, Finset.sum_apply, Finset.sum_apply, Finset.sum_mul,
       ← Finset.sum_subtype (p := P) (Finset.univ.filter P) (by simp) (fun i => T i x),
@@ -81,11 +83,7 @@ lemma val_block_subtype (hs : s.Nonempty) (hb : IsBlock s L T)
     refine Finset.sum_congr rfl fun i _ => ?_
     by_cases h : T i x = 0
     · simp [h]
-    have he : keep (L.coord a x) ↔ P i := by
-      refine ⟨?_, fun hp => ⟨i,hp,x,h,rfl⟩⟩
-      rintro ⟨j,hj,y,hy,e⟩
-      obtain rfl := hb a ha j i y x ((L.coord_eq_iff ..).mp e) hy h
-      exact hj
-    simp [f, he, mul_ite]
+    have he : keep x = P i := eq (i, x) h
+    simp [he, mul_ite]
 
 end OAI.NumberTheory.RankCircuits.QPrice
