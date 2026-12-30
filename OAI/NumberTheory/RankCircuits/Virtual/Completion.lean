@@ -114,7 +114,6 @@ def model : Model S L where
       intro a b c
       rw [dist_eq_norm, dist_eq_norm, dist_eq_norm]
       simpa using P.ultra_complete (a - b) (b - c)⟩
-  unit := by rw [← coe_one, norm_coe]; exact P.unit
   power := P.power_complete
   act := P.action
   contraction _ _ h a := P.norm_cut h a
