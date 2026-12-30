@@ -58,10 +58,13 @@ def Diff (a b d : K) := AddOK d b a
 omit [Law K] in
 theorem diffEq {a b d : K} (h : Diff a b d) : d = a - b := eq_sub_of_add_eq h
 
-theorem linkSame (x l m d : K) (h : Link x l) (g : Link x m) (e : Diff l m d) : Holds .eq d := by
-  change d = 0
-  unfold Link at *
-  rw [diffEq e, ← h, ← g, sub_self]
+omit [Law K] in
+/-- A comparison of the endpoints certifies the sign of their recorded difference. -/
+theorem Diff.holds {a b d : K} (e : Diff a b d) {k : Kind} (h : cmp k b a) : Holds k d :=
+  certify k b a d (diffEq e).symm h
+
+theorem linkSame (x l m d : K) (h : Link x l) (g : Link x m) (e : Diff l m d) : Holds .eq d :=
+  e.holds (Eq.trans (Eq.symm g) h)
 
 /-- A nonzero product suffices to apply the logarithm law to both factors. -/
 theorem logMul {x y t : K} (h : MulOK x y t) (ht : t ≠ 0) : log t = log x + log y := by
@@ -74,10 +77,11 @@ theorem prodLinked
     (x y t l m n s d : K) (hx : Link x l) (hy : Link y m) (ht : Link t n) (h : MulOK x y t)
     (e : AddOK l m s) (ed : Diff n s d)
     : Holds .eq t ∨ Holds .eq d := by
-  change t = 0 ∨ d = 0
-  unfold Link at *
-  rw [diffEq ed, sub_eq_zero, ← ht, ← e, ← hx, ← hy]
-  exact or_iff_not_imp_left.mpr (logMul h)
+  apply or_iff_not_imp_left.mpr
+  intro ne
+  refine linkSame t n s d ht ?_ ed
+  rw [← e, ← hx, ← hy]
+  exact logMul h ne
 
 theorem log_pow (x : K) (n : Nat) : log (x ^ n) = n * log x := by
   induction n with
@@ -92,10 +96,10 @@ theorem sqLinked
     (x t l n s d : K)
     (hx : Link x l) (ht : Link t n) (h : MulOK x x t) (e : AddOK l l s) (ed : Diff n s d)
     : Holds .eq d := by
-  change d = 0
-  unfold Link at *
-  rw [diffEq ed, sub_eq_zero, ← ht, ← h, ← e, ← hx]
-  rw [← pow_two, log_pow, Nat.cast_ofNat, two_mul]
+  refine linkSame t n s d ht ?_ ed
+  rw [← h, ← e, ← hx, ← pow_two]
+  unfold Link
+  rw [log_pow, Nat.cast_ofNat, two_mul]
 
 theorem atZero (x l : K) (h : Link x l) (a : D x 4) (b : D l 3) : False := by
   have e : x = 0 := unpackD x .eq a

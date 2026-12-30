@@ -36,25 +36,23 @@ omit [Law K] in
 theorem cnPos {n : Nat} (h : Nat.ble 1 n) : 0 < (cn n : K) :=
   hpos (K := K) ⟨n, 0, 0⟩ h
 
+/-- Both endpoints of the log 2 interval in the solver's reduced rational form. -/
+theorem log2Bounds {m : K} (h : Link (cn 2) m) :
+    boundQ 34657359 49999999 < m ∧ m < boundQ 69314719 99999999 := by
+  rw [← h, cn, ← normNat]
+  have bounds := Law.two (K := K)
+  norm_num [boundQ, leaf, val, eps] at bounds ⊢
+  exact bounds
+
 theorem log2Upper (m d : K) (h : Link (cn 2) m)
     (g : Diff (boundQ 69314719 99999999) m d) :
-    Holds .gt d := by
-  unfold Link at h
-  rw [diffEq g, ← h, cn, ← normNat]
-  apply sub_pos.mpr
-  have upper := (Law.two (K := K)).2
-  norm_num [boundQ, leaf, val, eps] at upper ⊢
-  exact upper
+    Holds .gt d :=
+  g.holds (log2Bounds h).2
 
 theorem log2Lower (m d : K) (h : Link (cn 2) m)
     (g : Diff m (boundQ 34657359 49999999) d) :
-    Holds .gt d := by
-  unfold Link at h
-  rw [diffEq g, ← h, cn, ← normNat]
-  apply sub_pos.mpr
-  have lower := (Law.two (K := K)).1
-  norm_num [boundQ, leaf, val, eps] at lower ⊢
-  exact lower
+    Holds .gt d :=
+  g.holds (log2Bounds h).1
 
 def pow3 (x n : Nat) : Nat :=
   ((x^(n/4096))^64 * x^(n/64%64))^64 * x^(n%64)
@@ -89,8 +87,8 @@ theorem numCmp (x y a b : Nat) (d : K)
     (e : Diff (logTerm y b) (logTerm x a) d)
     (pos : Nat.ble 1 (pow3 x a)) (lt : Nat.ble (pow3 x a + 1) (pow3 y b)) :
     Holds .gt d := by
-  rw [diffEq e, ← linkPower x a, ← linkPower y b]
-  apply sub_pos.mpr
+  apply e.holds
+  rw [← linkPower x a, ← linkPower y b]
   apply Law.strict
   · exact cnPos pos
   · simp only [cn, ← normNat]
