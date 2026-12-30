@@ -31,7 +31,7 @@ private def Pays (f : ℝ → ℝ) (c : ℝ) : Prop :=
     c = (-t) * f (-t) + (∫ x in (-t)..t, f x) - t * f t
 
 private theorem exists_pay : ∃ p : (ℝ → ℝ) →ₗ[ℝ] ℝ, ∀ ⦃f c⦄, Pays f c → p f = c := by
-  -- Extend zero on the graph, prescribing -1 on the vertical unit vector.
+  -- The cutoff formula is linear wherever it stabilizes.
   let G : Submodule ℝ ((ℝ → ℝ) × ℝ) := {
     carrier := {x | Pays x.1 x.2}
     zero_mem' := by
@@ -52,17 +52,22 @@ private theorem exists_pay : ∃ p : (ℝ → ℝ) →ₗ[ℝ] ℝ, ∀ ⦃f c�
       simp only [Pi.smul_apply, smul_eq_mul, intervalIntegral.integral_const_mul, hf.2]
       ring
   }
-  have hv : ((0, 1) : (ℝ → ℝ) × ℝ) ∉ G := by
-    intro h
-    obtain ⟨t, -, e⟩ := (show Pays 0 1 from h).exists
-    simp at e
-  obtain ⟨L, hL, hv⟩ := (0 : G →ₗ[ℝ] ℝ).exists_extend_of_notMem hv (-1)
-  refine ⟨L.comp (LinearMap.inl ℝ _ _), fun f c h => ?_⟩
-  have e : L (f, c) = 0 := DFunLike.congr_fun hL ⟨(f, c), h⟩
-  change L (f, 0) = c
-  rw [show (f, (0 : ℝ)) = (f, c) - c • ((0, 1) : (ℝ → ℝ) × ℝ) by simp, map_sub, e,
-    map_smul, hv]
-  simp
+  -- The zero function pays only zero, so G is the graph of a partial linear map.
+  have graph : G.toLinearPMap.graph = G := by
+    apply G.toLinearPMap_graph_eq
+    rintro ⟨f, c⟩ (h : Pays f c) (hf : f = 0)
+    subst f
+    obtain ⟨t, -, e⟩ := h.exists
+    simpa using e
+  obtain ⟨p, hp⟩ := G.toLinearPMap.toFun.exists_extend
+  refine ⟨p, fun f c h => ?_⟩
+  change (f, c) ∈ G at h
+  rw [← graph, LinearPMap.mem_graph_iff] at h
+  obtain ⟨x, hx, hc⟩ := h
+  calc
+    p f = p x := congrArg p hx.symm
+    _ = G.toLinearPMap x := DFunLike.congr_fun hp x
+    _ = c := hc
 
 public section
 
@@ -134,11 +139,18 @@ theorem pay_le_ite (a c : ℝ) : pay (fun t => if t ≤ a then c else 0) = a * c
     (fun _ h => ite_eq_right h.not_ge)]
   simp
 
-theorem OnGrid.pay_map {α : Type*} {s : Finset ℝ} {f : ℝ → α} (hf : OnGrid s f) (k : α → ℝ)
-    : pay (fun t => k (f t)) = ∑ t ∈ s, t * (k (f t) - k (after f t)) := by
+/-- Under a Galois connection, each test `g x ≤ t` becomes `x ≤ r t`.
+Thus the jump at `t` contributes with weight `r t`. -/
+private theorem OnGrid.pay_comp {α : Type*} {s : Finset ℝ} {f : ℝ → α}
+    (hf : OnGrid s f) (k : α → ℝ) (g r : ℝ → ℝ) (h : GaloisConnection g r) :
+    pay (fun x => k (f (g x))) = ∑ t ∈ s, r t * (k (f t) - k (after f t)) := by
   obtain ⟨b, hb⟩ := hf.stepped.has_atTop
-  rw [pay_congr (hf.expand hb k), pay_add, pay_const, zero_add, pay_sum]
-  simp only [pay_le_ite]
+  rw [pay_congr (fun x => hf.expand hb k (g x)), pay_add, pay_const, zero_add, pay_sum]
+  simp only [h _ _, pay_le_ite]
+
+theorem OnGrid.pay_map {α : Type*} {s : Finset ℝ} {f : ℝ → α} (hf : OnGrid s f) (k : α → ℝ)
+    : pay (fun t => k (f t)) = ∑ t ∈ s, t * (k (f t) - k (after f t)) :=
+  hf.pay_comp k id id (fun _ _ => Iff.rfl)
 
 theorem Stepped.ii (hf : Stepped f) : IntervalIntegrable f volume a b := by
   obtain ⟨c, hc⟩ := hf.has_atTop
@@ -197,14 +209,11 @@ theorem Stepped.pay_le
 theorem Stepped.pay_shift
     (hf : Stepped f) (h₁ : ∀ᶠ t in atBot, f t = c) (h₂ : ∀ᶠ t in atTop, f t = d) (r : ℝ)
     : pay (fun t => f (t - r)) = pay f + r * (c - d) := by
-  obtain ⟨x, hx⟩ := eventually_atBot.mp h₁
-  obtain ⟨y, hy⟩ := eventually_atTop.mp h₂
-  rw [pay_eq (a := x + r) (b := y + r) (c := c) (d := d) (hf.shift r).ii
-      (fun _ h => hx _ (sub_le_iff_le_add.mpr h))
-      (fun _ h => hy _ (le_sub_iff_add_le.mpr h.le)),
-    intervalIntegral.integral_comp_sub_right, add_sub_cancel_right, add_sub_cancel_right,
-    pay_eq (b := y) hf.ii hx (fun _ h => hy _ h.le)]
-  ring
+  obtain ⟨s, hs⟩ := hf
+  -- Translation adds r times the sum of the jumps, which telescopes to c - d.
+  rw [hs.pay_comp (fun x => x) (· - r) (· + r) (fun _ _ => sub_le_iff_le_add)]
+  simp only [add_mul, Finset.sum_add_distrib, ← Finset.mul_sum]
+  rw [← hs.pay_map (fun x => x), hs.telescope h₁ h₂ (fun x => x)]
 
 end
 end OAI.NumberTheory.BSD.RADCOM.C14
