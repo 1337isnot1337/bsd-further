@@ -50,7 +50,7 @@ lemma comp_deck_inj (b : Emb L) :
 /-- The degree of `L` over `K` equals the order of the generator. -/
 private lemma relative_degree : letI := t.i.toAlgebra
     Module.finrank K L = t.d := by
-  letI := t.i.toAlgebra
+  let := t.i.toAlgebra
   let G := Subgroup.zpowers t.σ
   have : IsGaloisGroup G K L := {
     faithful := inferInstance
@@ -63,12 +63,12 @@ private lemma relative_degree : letI := t.i.toAlgebra
   exact (IsGaloisGroup.card_eq_finrank G K L).symm.trans ((Nat.card_zpowers _).trans t.order)
 
 lemma finrank : Module.finrank ℚ L = Module.finrank ℚ K * t.d := by
-  letI := t.i.toAlgebra
+  let := t.i.toAlgebra
   rw [← Module.finrank_mul_finrank ℚ K L, t.relative_degree]
 
 lemma card_lifts (a : Emb K) : (lifts t.i a).card = t.d := by
-  letI := t.i.toAlgebra
-  letI := a.hom.toAlgebra
+  let := t.i.toAlgebra
+  let := a.hom.toAlgebra
   have := Module.Finite.of_restrictScalars_finite ℚ K L
   -- The lifts of a are precisely the K-algebra embeddings for this action on QB.
   let e : (L →ₐ[K] QB) ≃ ↥(lifts t.i a) :=
