@@ -40,8 +40,7 @@ def lam (types : Array Expr) (body : Expr) : Expr :=
 namespace Builder
 
 structure Context extends FieldCtx where
-  /-- Placeholders for the packing base and variable environment bundle. -/
-  q : Expr
+  /-- Placeholder for the base and variable environment, filled together by `run`. -/
   basis : Expr
 
 structure State where
@@ -63,11 +62,10 @@ private partial def env (f : FieldCtx) (xs : Array Expr) (lo hi : Nat) : Expr :=
     lam #[mkConst ``Nat] xs[lo]!
 
 def run (f : FieldCtx) (go : Builder Expr) : CoreM Expr := do
-  let q := mkFVar (← mkFreshFVarId)
   let b := mkFVar (← mkFreshFVarId)
-  let (p, s) ← (go { toFieldCtx := f, q := q, basis := b }).run {}
+  let (p, s) ← (go { toFieldCtx := f, basis := b }).run {}
   if s.vars.isEmpty then
-    if p.containsFVar b.fvarId! || p.containsFVar q.fvarId! then
+    if p.containsFVar b.fvarId! then
       throwError "trop: missing packing variables"
     return p
   -- Keep reduction and certificate size reasonable.
@@ -75,12 +73,9 @@ def run (f : FieldCtx) (go : Builder Expr) : CoreM Expr := do
     throwError "trop: would need very large packing codes"
   let base := mkRawNatLit (s.mass + 1)
   let basis := mkApp2 (f.fn ``Basis.mk) base (env f s.vars 0 s.vars.size)
-  return p.replaceFVars #[q, b] #[base, basis]
+  return p.replaceFVar b basis
 
 def Context.withBasis (c : Context) (name : Name) : Expr := mkApp (c.fn name) c.basis
-
-def Context.qProof (c : Context) : Expr :=
-  mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Nat) c.q
 
 end Builder
 
@@ -97,12 +92,10 @@ def swap (x : Code) : Code := ⟨mkApp (mkConst ``Pack.swap) x.e, x.mass⟩
 def times (x : Code) (n : Nat) : Code :=
   ⟨mkApp2 (mkConst ``Pack.times) x.e (mkRawNatLit n), n * x.mass⟩
 
--- Caller has verified coefficient balance.
+-- Once `run` supplies the basis, the kernel checks balance and the mass bound by reduction.
 def check (x : Code) : Builder Expr := do
   modify fun s => { s with mass := max s.mass x.mass }
-  let c ← read
-  let h := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (atomBool true)
-  return mkApp4 (c.withBasis ``checked) x.e c.q c.qProof h
+  return mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (atomBool true)
 
 end Code
 
@@ -148,11 +141,11 @@ def locate (x : Expr) : Builder Place := do
         (i, { s with coords := s.coords.insert x i, vars := s.vars.push x })
   let i := mkRawNatLit i
   let c ← read
-  let w := mkApp2 (mkConst ``Nat.pow) c.q i
+  -- The environment reduces to x at index i.
   return {
     x
-    code := ⟨mkApp (mkConst ``Pack.spot) w, 1⟩
-    proof := mkApp5 (c.withBasis ``spot_intro) i x c.q (c.toFieldCtx.rfl x) c.qProof
+    code := ⟨mkApp (c.withBasis ``Basis.spot) i, 1⟩
+    proof := mkApp (c.withBasis ``spot_intro) i
   }
 
 end OAI.NumberTheory.RankCircuits.Tropic

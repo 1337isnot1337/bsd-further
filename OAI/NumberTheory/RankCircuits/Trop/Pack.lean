@@ -38,7 +38,7 @@ def zero : Pack := ⟨0, 0, 0⟩
 
 def spot (w : Nat) : Pack := ⟨1, w, 0⟩
 
-def check (base : Nat) (x : Pack) : Bool := Nat.beq x.pos x.neg && !(Nat.ble base x.mass)
+def check (base : Nat) (x : Pack) : Bool := Nat.beq x.pos x.neg && Nat.blt x.mass base
 
 end Pack
 
@@ -100,21 +100,21 @@ theorem Decode.spot (i : Nat) : Decode b f (.spot (b ^ i)) (f i) := by
 No factor needs to be a unit. -/
 theorem Decode.exists_div_self (hx : Decode b f c x) (h : c.check b = true) :
     ∃ z : K, x = z / z := by
-  rw [Pack.check, Bool.and_eq_true, Nat.beq_eq, Bool.not_eq_true', ← Bool.not_eq_true,
-    Nat.ble_eq, not_le] at h
+  rw [Pack.check, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at h
   obtain ⟨hp, hm⟩ := h
   induction hx with
   | nil => exact ⟨1, by simp⟩
   | @cons env p n t z _ ih =>
     change p + n + t.mass < b at hm
     change p + b * t.pos = n + b * t.neg at hp
-    -- Both digits are below the base, so the two divisions give the same
-    -- remainder (the digit) and quotient (the packed tail).
-    have hb : 0 < b := by omega
-    obtain ⟨q, r⟩ := (Nat.div_mod_unique hb).mpr ⟨hp, by omega⟩
-    obtain ⟨q', r'⟩ := (Nat.div_mod_unique hb).mpr ⟨Eq.refl (n + b * t.neg), by omega⟩
-    have digit : p = n := r.symm.trans r'
-    have tail : t.pos = t.neg := q.symm.trans q'
+    -- Reduction modulo the base recovers the first digit on each side.
+    have digit : p = n := by
+      have hmod := congrArg (· % b) hp
+      simpa only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (show p < b by omega),
+        Nat.mod_eq_of_lt (show n < b by omega)] using hmod
+    -- Cancel the common digit and the positive base to compare the tails.
+    rw [digit, Nat.add_left_cancel_iff] at hp
+    have tail := Nat.eq_of_mul_eq_mul_left (show 0 < b by omega) hp
     obtain ⟨w, hw⟩ := ih tail (by omega)
     refine ⟨env 0 ^ n * w, ?_⟩
     rw [digit, hw, div_mul_div_comm]
@@ -149,15 +149,12 @@ def fork (cut : Nat) (l r : Nat → k.K) (i : Nat) : k.K := cond (Nat.ble i cut)
 
 abbrev Mag.Val (c : Pack) (x : k.K) : Prop := Decode b.base b.env c x
 
--- Reconstruction supplies proof `b.env i = x` by reflexivity.
-theorem spot_intro (i : Nat) (x : k.K) (q : Nat) (hx : b.env i = x) (hq : q = b.base)
-    : Mag.Val k b (.spot (Nat.pow q i)) x := by
-  subst q x
-  exact Decode.spot i
+/-- The variable at index `i` contributes one digit at place `i` in this basis. -/
+def Basis.spot (i : Nat) : Pack := .spot (Nat.pow b.base i)
+
+theorem spot_intro (i : Nat) : Mag.Val k b (Basis.spot k b i) (b.env i) :=
+  Decode.spot i
 
 def Checked (c : Pack) : Prop := c.check b.base = true
-
-theorem checked (c : Pack) (q : Nat) (hq : q = b.base) (hc : c.check q = true) : Checked k b c := by
-  subst q; exact hc
 
 end OAI.NumberTheory.RankCircuits.Tropic
