@@ -147,24 +147,21 @@ theorem proportional
     (dbl : ∀ x, 0 < x → f (x + x) = f x + f x)
     (q : ℚ) (hq : 0 < q)
     : f q = q * f 1 := by
-  -- Compare the chord from x to 2x with one ending at a sufficiently large
-  -- dyadic multiple of y, then undo each doubling.
+  have concave {a : ℚ} (ha : 0 < a) : MidConvex a (fun z => -f z) := by
+    intro z t hz ht
+    linear_combination mid z t (ha.trans_le hz) ht
+  -- The points at x, 2x and 4x lie on the same line through the origin.
+  -- Extrapolate the chord on the opposite side of 2x from y.
   have all {x y : ℚ} (hx : 0 < x) (hy : 0 < y) : x * f y ≤ y * f x := by
-    have mc : MidConvex x (fun z => -f z) := by
-      intro z t hz ht
-      linear_combination mid z t (hx.trans_le hz) ht
-    obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((x + x) / y) (show (1 : ℚ) < 2 by simp)
-    replace hn := ((div_lt_iff₀ hy).mp hn).le
-    induction n generalizing y with
-    | zero =>
-      rw [pow_zero, one_mul] at hn
-      have g := mc.chord le_rfl (le_add_of_nonneg_right hx.le) hn
-      rw [dbl _ hx, Rat.cast_add] at g
-      linear_combination g
-    | succ n ih =>
-      have e := ih (add_pos hy hy) (by simpa only [pow_succ, mul_assoc, two_mul] using hn)
-      rw [dbl _ hy, Rat.cast_add] at e
-      linear_combination e / 2
+    have h₂ := add_pos hx hx
+    rcases le_total (x + x) y with h | h
+    · have chord := (concave hx).chord le_rfl (le_add_of_nonneg_right hx.le) h
+      rw [dbl x hx, Rat.cast_add] at chord
+      linear_combination chord
+    · have chord := (concave hy).chord le_rfl h (le_add_of_nonneg_right h₂.le)
+      rw [dbl _ h₂, dbl x hx] at chord
+      push_cast at chord
+      linear_combination chord / 2
   exact le_antisymm (by simpa using all zero_lt_one hq) (by simpa using all hq zero_lt_one)
 
 end OAI.NumberTheory.BSD.RADCOM.RankVar
