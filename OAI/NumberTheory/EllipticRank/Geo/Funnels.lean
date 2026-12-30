@@ -113,14 +113,14 @@ private theorem capacity_step (i) :
   cases e : r.mode i with
   | take =>
     have h : r.rate < 1 := lt_of_not_ge fun le => r.no_take le i e
-    simp only [Turn.main, Turn.extra, correction, if_pos h]
+    simp only [Turn.main, Turn.extra, correction, ite_eq_left h]
     rw [mul_comm 2, mul_assoc]
     exact Nat.mul_le_mul (Nat.le_succ _) (by omega)
   | keep =>
     exact Nat.mul_le_mul_right _ (Nat.le_succ _)
   | emit =>
     have h : ¬ r.rate < 1 := fun lt => r.no_emit lt.le i e
-    simp only [Turn.main, Turn.extra, correction, if_neg h, Nat.sub_zero]
+    simp only [Turn.main, Turn.extra, correction, ite_eq_right h, Nat.sub_zero]
     rw [← mul_assoc]
     exact Nat.mul_le_mul_right _ (by omega)
 
