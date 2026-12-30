@@ -54,8 +54,6 @@ lemma diff : t.left.l.axis ≠ t.right.l.axis := by
   rw [t.left.axis_eq, t.right.axis_eq]
   decide
 
-lemma compat : t.left.l.Compatible t.right.l := .diff t.diff
-
 lemma left_axis : t.left.l.axis ≠ spindle := by rw [t.left.axis_eq]; decide
 
 lemma right_axis : t.right.l.axis ≠ spindle := by rw [t.right.axis_eq]; decide

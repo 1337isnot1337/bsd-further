@@ -61,11 +61,6 @@ lemma clip_eq (hx : x ∈ tin w) (hy : y ∈ tin w) :
   rw [clip,clip,dite_eq_left hx,dite_eq_left hy,Ideal.Quotient.eq]
   rfl
 
-lemma clip_add (hx : x ∈ tin w) (hy : y ∈ tin w) :
-    clip w e (x+y) = clip w e x + clip w e y := by
-  rw [clip,clip,clip,dite_eq_left hx,dite_eq_left hy,dite_eq_left (add_mem hx hy),← map_add]
-  rfl
-
 lemma clip_sub (hx : x ∈ tin w) (hy : y ∈ tin w) :
     clip w e (x-y) = clip w e x - clip w e y := by
   rw [clip,clip,clip,dite_eq_left hx,dite_eq_left hy,dite_eq_left (sub_mem hx hy),← map_sub]

@@ -82,10 +82,6 @@ lemma redundancy_insert [DecidableEq α] {i} (h : i ∉ s) (x : α → L) :
   rw [Finset.sum_insert h, Finset.sup_insert]
   linarith [len_val (x i) (s.sup x)]
 
-/-- Nominal masses of almost-direct cells. -/
-def Nominal (s : Finset α) (x : α → L) (w : α → ℝ) (e : ℝ) : Prop :=
-  (∑ i ∈ s, |len (x i) - w i|) + redundancy s x ≤ e
-
 variable {ι : Type*} {x : ι → L}
 
 lemma supIndep_iff_redundancy {s : Finset ι} : s.SupIndep x ↔ redundancy s x = 0 := by

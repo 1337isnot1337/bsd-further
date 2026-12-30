@@ -40,9 +40,6 @@ def H : Subgroup (G p) where
     rintro g ⟨gi, hg⟩
     exact ⟨inv_mem gi, by rw [tame_inv gi, hg, neg_zero]⟩
 
-lemma wild_le : wild p ≤ L.H :=
-  fun _ hg => ⟨wild_le_inertia p hg, tame_wild hg _⟩
-
 lemma ω_eq {g : G p} (hg : g ∈ L.H) : ω p g = 1 := by
   have d : ((p : ℕ)-1) ∣ L.e := by rw [L.size]; exact dvd_mul_left _ _
   apply (algebraMap (F p) (kL p)).injective

@@ -98,10 +98,6 @@ lemma size_projected_le (x : G (A ×ₑ B)) : size (projected x) ≤ size x := b
   have h := dist_projected x (anch G A t ⊗ₑ anch G B t)
   rwa [projected.eq_def (_ ⊗ₑ _), split_tensor, tensor_anchor] at h
 
-lemma len_split (x : G (A ×ₑ B)) :
-    len (split x).1 + len (split x).2 = len x := by
-  rw [← len_tensor]; exact len_projected x
-
 /-! ## Split projection with tests -/
 
 /-- The grouped projection property on one pair. -/

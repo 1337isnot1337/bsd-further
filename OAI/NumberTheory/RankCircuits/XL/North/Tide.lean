@@ -174,17 +174,6 @@ lemma locally_tame (p : Nat.Primes) (n : ℕ) : IsLocallyConstant (fun g : inert
   filter_upwards [continuous_subtype_val.continuousAt.eventually (eventually_eval _ g.val x)] with h hh
   exact (tame_eq_iff h.2 hd hx).mpr (hh.trans (tame_action g.2 hd hx))
 
-lemma tame_wild (hg : g ∈ wild p) (n : ℕ) : tame p n g = 0 := by
-  by_cases hd : (p : ℕ) ∣ n
-  · exact tame_inadmissible _ hd
-  have : NeZero n := ⟨level_ne_zero hd⟩
-  obtain ⟨x,hx⟩ := exists_radical p (level_ne_zero hd)
-  apply root_injective (primitive_small_zeta hd)
-  dsimp only
-  rw [← hue_radical (wild_le_inertia p hg) hd hx, (wild_iff_hue.mp hg) x
-      (nonzero_radical (level_ne_zero hd) hx)]
-  simp
-
 lemma wild_of_tame (hg : g ∈ inertia p)
     (h : ∀ n, ¬(p : ℕ) ∣ n → tame p n g = 0) : g ∈ wild p := by
   refine wild_iff_hue.mpr fun x hx => ?_

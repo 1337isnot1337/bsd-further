@@ -27,10 +27,6 @@ theorem PosDefOn.of_onSet_eq (h : A.PosDefOn s) (hab : A.onSet s = B.onSet s) : 
 
 variable [DecidableEq ι]
 
-theorem diagId_union_le (s t : Finset ι) : diagId (s ∪ t) ≤ diagId s + diagId t := by
-  rw [← Finset.union_sdiff_self_eq_union, diagId_union Finset.disjoint_sdiff]
-  exact add_le_add le_rfl (diagId_mono Finset.sdiff_subset)
-
 theorem PosDefOn.extend_nonneg (h : A.PosDefOn s) (ha : A.On (s ∪ t))
     : ∃ r : ℚ, 0 < r ∧ 0 ≤ A + r • diagId t := by
   -- After eliminating s, only the axes in t can contribute a negative term.

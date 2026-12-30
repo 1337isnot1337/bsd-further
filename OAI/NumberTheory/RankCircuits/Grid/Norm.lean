@@ -33,9 +33,6 @@ theorem abs_dot_le (x y : n → ℝ) : |x ⬝ᵥ y| ≤ vnorm x * vnorm y := by
   rw [vnorm_eq_norm, vnorm_eq_norm, mul_comm]
   simpa [EuclideanSpace.inner_toLp_toLp] using abs_real_inner_le_norm (toLp 2 y) (toLp 2 x)
 
-theorem dot_le (x y : n → ℝ) : x ⬝ᵥ y ≤ vnorm x * vnorm y :=
-  le_of_abs_le (abs_dot_le x y)
-
 theorem vnorm_le_of_abs_le {x y : n → ℝ} (h : ∀ i, |x i| ≤ y i) :
     vnorm x ≤ vnorm y := by
   unfold vnorm dotProduct

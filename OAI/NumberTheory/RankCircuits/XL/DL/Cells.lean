@@ -101,8 +101,6 @@ theorem below_key (l : Key q) (c a) : key (below l c a) = l := by
 
 theorem below_c (l : Key q) (c a) : (below l c a).c ≠ 0 := c.ne_zero
 
-theorem above_c (i s x) : (S.above i s x).c = 0 := by simp [above, D, ← map_pow]
-
 theorem cover_bij : Function.Bijective S.cover := by
   -- The two cells together have the order of GL₂, so coverage gives uniqueness.
   refine (Fintype.bijective_iff_surjective_and_card _).mpr ⟨?_, ?_⟩
