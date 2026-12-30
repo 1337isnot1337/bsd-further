@@ -78,7 +78,7 @@ lemma ramp (n : ℕ) {c : ℝ} (hc : c ∈ I) :
   have cut (x : ℝ) : x^n * max (c-x) 0 =
       {t | t ≤ c}.indicator (fun t ↦ t^n * (c-t)) x := by
     by_cases hx : x ≤ c
-    · simp [hx, max_eq_left (sub_nonneg.mpr hx)]
+    · simp [hx]
     · simp [hx, max_eq_right (sub_nonpos.mpr (le_of_not_ge hx))]
   have scale := intervalIntegral.mul_integral_comp_mul_left
     (a := 0) (b := 1) (f := fun x ↦ x^n * (c-x)) c
