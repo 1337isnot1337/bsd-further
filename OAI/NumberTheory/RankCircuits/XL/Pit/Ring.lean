@@ -78,12 +78,12 @@ lemma refine (S : Set (G p)) (ho : IsOpen S) (hw : (wild p : Set (G p)) ⊆ S) :
   obtain ⟨g,hg,ng⟩ := Set.not_subset.mp (fun h => hn ⟨L,h⟩)
   exact ⟨g,hg.1,ng, by rw [← tame_cast L.tame (dvd_mul_right _ _), hg.2, map_zero]⟩
 
-/-- Choose representatives that inertia permutes up to right multiplication by `L.H`. -/
+/-- Left translation by inertia permutes these inertia representatives modulo `L.H`. -/
 lemma tame_representatives :
-    ∃ t : ZMod L.e → G p, ∀ g ∈ inertia p, ∃ σ : Equiv.Perm (ZMod L.e),
-      ∀ i, ∃ h : L.H, g * t i = t (σ i) * h.val := by
+    ∃ t : ZMod L.e → G p, (∀ i, t i ∈ inertia p) ∧
+      ∀ g ∈ inertia p, ∃ σ : Equiv.Perm (ZMod L.e), ∀ i, ∃ h : L.H, g * t i = t (σ i) * h.val := by
   choose t ht he using tame_onto L.tame
-  refine ⟨t, fun g hg => ⟨Equiv.addLeft (North.tame p L.e g), fun i => ?_⟩⟩
+  refine ⟨t, ht, fun g hg => ⟨Equiv.addLeft (North.tame p L.e g), fun i => ?_⟩⟩
   let j := North.tame p L.e g + i
   have hm : (t j)⁻¹ * (g * t i) ∈ L.H := by
     refine ⟨mul_mem (inv_mem (ht j)) (mul_mem hg (ht i)), ?_⟩
@@ -95,7 +95,7 @@ lemma tame_representatives :
 lemma norm_e {x : QL p} (hx : x ≠ 0) (h : ∀ g : L.H, g.val x = x) :
     ∃ n : ℤ, ‖x‖ ^ L.e = ‖((p : ℕ) : QL p)‖ ^ n := by
   let : NeZero L.e := ⟨L.ne⟩
-  obtain ⟨t, ht⟩ := L.tame_representatives
+  obtain ⟨t, -, ht⟩ := L.tame_representatives
   let y := ∏ i, t i x
   have hy : ‖y‖ = ‖x‖ ^ L.e := by
     simp only [y, norm_prod, norm_gloc, Finset.prod_const, Finset.card_univ, ZMod.card]

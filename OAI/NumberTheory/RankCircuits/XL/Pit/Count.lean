@@ -22,62 +22,48 @@ variable {x y : G p → M}
 lemma Bare.sub {D : Dust p M} (hx : D.Bare x) (hy : D.Bare y) : D.Bare (x-y) :=
   ⟨hx.1.sub hy.1, fun h => by rw [Pi.sub_apply,hx.2,hy.2,sub_self]⟩
 
-def spring := 1 - D.act (tau p)
-
-/-- Sum the cocycle law over the tame quotient, whose order is invertible in `F p`. -/
-lemma range_spring (hx : D.Bare x) : x (tau p) ∈ D.spring.range := by
+/-- A bare cocycle is determined by its sum over the Frobenius translate
+of a set of representatives for inertia modulo `D.L.H`. -/
+lemma thin_bare [Finite M] : Thin p (finrank (F p) M) (Subtype D.Bare) := by
   let : NeZero D.L.e := ⟨D.L.ne⟩
-  obtain ⟨t, ht⟩ := D.L.tame_representatives
-  obtain ⟨σ, hσ⟩ := ht _ (tau_mem p)
-  let s := ∑ i, x (t i)
-  have he : (D.L.e : F p) • x (tau p) = D.spring s := by
-    change _ = s - D.act (tau p) s
-    rw [eq_sub_iff_add_eq]
-    have sum : ∑ i, (x (tau p) + D.act (tau p) (x (t i))) = s := by
-      unfold s
+  have cancel (a : M) (h : ∑ _i : ZMod D.L.e, a = 0) : a = 0 := by
+    have en : (D.L.e : F p) ≠ 0 := fun e => D.L.tame ((CharP.cast_eq_zero_iff _ _ _).mp e)
+    rw [Finset.sum_const, Finset.card_univ, ZMod.card, ← Nat.cast_smul_eq_nsmul (F p)] at h
+    exact (smul_eq_zero.mp h).resolve_left en
+  obtain ⟨t, ht, perm⟩ := D.L.tame_representatives
+  let f := frob p
+  refine (thin_module p M).inj (fun x => ∑ i, x.val (f * t i)) ?_
+  intro x y eq
+  let z := x.val - y.val
+  have hz : D.Bare z := x.property.sub y.property
+  have total : ∑ i, z (f * t i) = 0 := by
+    simp only [z, Pi.sub_apply, Finset.sum_sub_distrib]
+    exact sub_eq_zero.mpr eq
+  -- Inertia permutes the translated cosets. The cocycle law adds e copies of z g.
+  have hi (g) (hg : g ∈ inertia p) : z g = 0 := by
+    obtain ⟨σ, hσ⟩ := perm _ (Subgroup.Normal.conj_mem' inferInstance g hg f)
+    have sum : ∑ i, (z g + D.act g (z (f * t i))) = ∑ i, z (f * t i) := by
       refine Fintype.sum_equiv σ _ _ fun i => ?_
       obtain ⟨k, hk⟩ := hσ i
-      rw [← hx.1.law, hk, hx.1.law, hx.2, map_zero, add_zero]
-    simpa only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ZMod.card,
-      ← map_sum, Nat.cast_smul_eq_nsmul] using sum
-  have en : (D.L.e : F p) ≠ 0 := fun e => D.L.tame ((CharP.cast_eq_zero_iff _ _ _).mp e)
-  refine ⟨(D.L.e : F p)⁻¹ • s, ?_⟩
-  rw [map_smul, ← he, inv_smul_smul₀ en]
-
-lemma bare_zero (hx : D.Bare x) (ht : x (tau p) = 0) :
-    x (frob p) ∈ D.spring.ker ∧ (x (frob p) = 0 → x = 0) := by
-  have hw (g) (hg : g ∈ wild p) : x g = 0 := hx.2 ⟨_, D.L.wild_le hg⟩
-  have hc : IsClosed {g | x g = 0} := isOpen_compl_iff.mp (hx.1.locally ({0}ᶜ))
-  have hm (g h) (hg : x g = 0) (hh : x h = 0) : x (g * h) = 0 := by
-    rw [hx.1.law, hg, hh, map_zero, add_zero]
-  constructor
-  · let f := frob p
-    have hi := Gal.Still.inertia_ind (fun g => x g = 0) hw ht hc hm
-    have hz : x (f⁻¹ * tau p * f) = 0 :=
-      hi _ (Subgroup.Normal.conj_mem' inferInstance _ (tau_mem p) f)
-    have := hx.1.law f (f⁻¹ * tau p * f)
-    rw [hz, map_zero, add_zero, mul_assoc f⁻¹, mul_inv_cancel_left, hx.1.law, ht, zero_add] at this
-    exact show x f - D.act (tau p) (x f) = 0 from sub_eq_zero.mpr this.symm
-  · intro hf
-    exact funext (Gal.Still.gloc_ind (fun g => x g = 0) hw ht hf hc hm)
+      have step : g * (f * t i) = f * t (σ i) * k.val := by
+        rw [mul_assoc f, ← hk]
+        simp only [mul_assoc, mul_inv_cancel_left]
+      rw [← hz.1.law, step, hz.1.law, hz.2, map_zero, add_zero]
+    rw [Finset.sum_add_distrib, ← map_sum, total, map_zero, add_zero] at sum
+    exact cancel _ sum
+  have hf : z f = 0 := by
+    have ht0 (i) : z (t i) = 0 := hi _ (ht i)
+    apply cancel
+    simpa only [hz.1.law f, ht0, map_zero, add_zero] using total
+  apply Subtype.ext
+  apply sub_eq_zero.mp
+  have hc : IsClosed {g | z g = 0} := isOpen_compl_iff.mp (hz.1.locally ({0}ᶜ))
+  refine funext (Gal.Still.gloc_ind (fun g => z g = 0)
+    (fun g hg => hi g (wild_le_inertia p hg)) (hi _ (tau_mem p)) hf hc ?_)
+  intro g h hg hh
+  rw [hz.1.law, hg, hh, map_zero, add_zero]
 
 variable [Finite M]
-
-lemma thin_bare : Thin p (finrank (F p) M) (Subtype D.Bare) := by
-  let Q (x : G p → M) := D.Bare x ∧ x (tau p) = 0
-  have z {x y} (hx : D.Bare x) (hy : D.Bare y) (h : x (tau p) = y (tau p)) : Q (x-y) :=
-    ⟨hx.sub hy, sub_eq_zero.mpr h⟩
-  have hq : Thin p (finrank (F p) D.spring.ker) (Subtype Q) := by
-    refine (thin_module p D.spring.ker).inj
-      (fun x => ⟨_,(D.bare_zero x.property.1 x.property.2).1⟩) ?_
-    intro x y he
-    have h := z x.property.1 y.property.1 (x.property.2.trans y.property.2.symm)
-    have hf : x.val (frob p) = y.val (frob p) := congrArg Subtype.val he
-    exact Subtype.ext (sub_eq_zero.mp ((D.bare_zero h.1 h.2).2 (sub_eq_zero.mpr hf)))
-  rw [← D.spring.finrank_range_add_finrank_ker]
-  exact thin_step (thin_module p D.spring.range) hq
-    (fun x => ⟨_,D.range_spring x.property⟩)
-    (fun x y he => z x.property y.property (congrArg Subtype.val he))
 
 /-- Dimension upper bound, by tracing Kummer grades. -/
 theorem count {h : ℕ} (top : Thin p h (Subtype D.Top))
