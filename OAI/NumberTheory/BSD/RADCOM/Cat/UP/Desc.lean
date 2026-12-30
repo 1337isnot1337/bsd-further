@@ -187,7 +187,7 @@ private theorem exists_desc :
   have hr f (hf : FitsArr U f) : r (UP.arr U f) = p.arr f := by
     have h : Good (UP.arr U f) := ⟨f, hf, rfl⟩
     unfold r
-    rw [dif_pos h]
+    rw [dite_eq_left h]
     exact p.arr_eq_of_eq h.choose_spec.1 hf h.choose_spec.2
   let R : ExtensionData (UP U C) D := {
     Good := Good
