@@ -2,6 +2,7 @@
 module
 public import Mathlib.Data.ZMod.ValMinAbs
 public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
+import Mathlib.Algebra.Divisibility.Prod
 
 /-!
 # Integral boxes
@@ -122,10 +123,9 @@ lemma log_card_box : log (Nat.card (Box K n)) = absDeg K * log n := by
   simp [Box, Nat.card_eq_fintype_card, ZMod.card, card_I, log_pow, absDeg]
 
 lemma coord_read_le (a : Box K n) (i) : |(coord K (read a) i : ℝ)| ≤ n / 2 := by
-  have bound := Set.Ioc_subset_Icc_self (a i).valMinAbs_mem_Ioc
-  rw [Set.mem_Icc, ← abs_le, abs_mul, abs_two] at bound
-  rw [coord_read, le_div_iff₀ zero_lt_two]
-  exact_mod_cast bound
+  have bound : ((a i).valMinAbs.natAbs : ℝ) ≤ ((n / 2 : ℕ) : ℝ) :=
+    Nat.cast_le.mpr (a i).natAbs_valMinAbs_le
+  simpa using bound.trans Nat.cast_div_le
 
 lemma arch_read_le (a : Box K n) : ‖arch K (read a)‖ ≤ cd K * (n / 2) :=
   arch_le_coord _ (by positivity) (coord_read_le a)
@@ -142,11 +142,10 @@ lemma read_code (x : 𝓞 K) (h : ∀ i, |(coord K x i : ℝ)| < n / 2) :
 omit [NeZero n] in
 lemma code_ker {x : 𝓞 K} (h : code K n x = 0) :
     ∃ y, x = n • y := by
-  choose z hz using fun i => (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    (show (coord K x i : ZMod n) = 0 from congrFun h i)
-  refine ⟨(coord K).symm z, (coord K).injective ?_⟩
-  rw [map_nsmul, AddEquiv.apply_symm_apply]
-  ext i; rw [Pi.smul_apply, nsmul_eq_mul, hz i]
+  obtain ⟨z, hz⟩ : (n : I K → ℤ) ∣ coord K x :=
+    pi_dvd_iff.mpr fun i => (ZMod.intCast_zmod_eq_zero_iff_dvd _ n).mp (congrFun h i)
+  refine ⟨(coord K).symm z, ?_⟩
+  rw [← map_nsmul, nsmul_eq_mul, ← hz, AddEquiv.symm_apply_apply]
 
 end Tile
 end OAI.NumberTheory.HeckeWeil
