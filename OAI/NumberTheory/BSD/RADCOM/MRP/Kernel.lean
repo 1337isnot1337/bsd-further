@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Match
 
@@ -204,14 +205,6 @@ end Table
 
 open Table
 
-def dyadicScale : Scale where
-  v n := 1 / 2 ^ n
-  c n := 202 ^ n
-  small {ε} h := by
-    obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (1/ε) (by norm_num : (1 : ℝ) < 2)
-    exact ⟨n, (div_le_iff₀ (by positivity)).mpr ((div_le_iff₀' h).mp hn.le)⟩
-  nonneg _ := by positivity
-
 variable [C.Length] [C.Rectangle] [C.ProductLength] [C.Ranked] [Fintype I] {b ε : ℝ}
 
 namespace Fee
@@ -253,22 +246,38 @@ theorem descent (h : t*y*r = y) {δ c : ℝ} (hδ : 0 ≤ δ) (hy : y.SmallRank 
     have v : c ≤ 202 ^ n * c := le_mul_of_one_le_left hc (one_le_pow₀ (by norm_num))
     linarith only [k, hk, v]
 
-theorem dyadic (hε : 0 < ε) (h : t*y*r = y)
-    (ht : F.s t ≤ dyadicScale.cap ε) (hk : F.s (t*y) ≤ dyadicScale.cap ε) :
-    F.s y ≤ ε := by
-  obtain ⟨n, hn⟩ := dyadicScale.bound hε le_rfl
-  exact (F.descent h zero_le_one y.smallRank_one ht hk n).trans hn
-
 end Fee
 
 /-! ## Kernel projector -/
 
+/-- Choose the descent depth first. Its amplification factor determines how
+accurate the matching must be. Both choices are uniform in the pack. -/
+theorem kernel_budget (hε : 0 < ε) :
+    ∃ c : ℝ, 0 < c ∧ ∃ (n k : ℕ) (d : ℝ), c ≤ d ∧
+      4*k*c + Real.sqrt (boostRate k) ≤ d ∧
+      202^n * (12*d) + Real.sqrt (1 / 2^n) ≤ ε := by
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (1 / (ε/2)^2) (by norm_num : (1 : ℝ) < 2)
+  let d := (ε/2) / 202^n / 12
+  have hd : 0 < d := by unfold d; positivity
+  obtain ⟨k, hk⟩ := boostRate_small (show 0 < (d/2)^2 by positivity)
+  let c := (d/2) / (4*k + 1)
+  have hc : 0 < c := by unfold c; positivity
+  have eq : (4*k + 1) * c = d/2 := mul_div_cancel₀ _ (by positivity)
+  refine ⟨c, hc, n, k, d, ?_, ?_, ?_⟩
+  · linarith only [eq, hd, show 0 ≤ 4*(k:ℝ)*c by positivity]
+  · linarith only [eq, hc, Real.sqrt_le_iff.mpr ⟨(half_pos hd).le, hk⟩]
+  · have small : Real.sqrt (1 / 2^n) ≤ ε/2 :=
+      Real.sqrt_le_iff.mpr ⟨(half_pos hε).le,
+        (div_le_iff₀ (by positivity)).mpr ((div_le_iff₀' (by positivity)).mp hn.le)⟩
+    rw [show 202^n * (12*d) = ε/2 by unfold d; field_simp]
+    exact (add_le_add le_rfl small).trans (add_halves ε).le
+
 def kernelCap (ε : ℝ) : ℝ :=
-  min (matchScale.cap (dyadicScale.cap ε / 12)) (dyadicScale.cap ε / 12)
+  if h : 0 < ε then (kernel_budget h).choose else 0
 
 theorem kernelCap_pos (hε : 0 < ε) : 0 < kernelCap ε := by
-  have k : 0 < dyadicScale.cap ε / 12 := div_pos (dyadicScale.cap_pos hε) (by norm_num)
-  exact lt_min (matchScale.cap_pos k) k
+  rw [kernelCap, dite_eq_left hε]
+  exact (kernel_budget hε).choose_spec.1
 
 namespace Fee
 variable (F : Fee C I b)
@@ -283,20 +292,22 @@ variable [Nonempty I] [C.PureRects] [C.Ab] [C.Catalytic] [Halves C]
 theorem kernel (hε : 0 < ε) (hb : b ≤ kernelCap ε) (hp : P.Live)
     (x : Table P) (hx : F.s x ≤ kernelCap ε) :
     F.Can P x.ker ε := by
-  have k : 0 < dyadicScale.cap ε / 12 := div_pos (dyadicScale.cap_pos hε) (by norm_num)
-  obtain ⟨Q, hq, f, hf, hs⟩ := F.match_cuts k (le_min_iff.mp hb).1 hp
-    x.im_le_full x.ker_le_full x.balance
-
+  obtain ⟨n, k, d, hcd, hm, hn⟩ := (kernel_budget hε).choose_spec.2
+  rw [kernelCap, dite_eq_left hε] at hb hx
+  obtain ⟨Q, hq, f, hf, hs⟩ := F.match_n hp x.im_le_full x.ker_le_full x.balance k
+  have cheap : F.s f ≤ d := hs.trans ((add_le_add
+    (mul_le_mul_of_nonneg_left hb (by positivity)) le_rfl).trans hm)
   rw [← im_rise, ← ker_rise] at hf
   obtain ⟨y, r, hy, hty, htr⟩ := hf.split
   rw [ker_rise] at hy
   refine ⟨Q, hq, 1-y, hy, (F.s_sub ..).trans ?_⟩
-  have ht : F.s (f*rise Q x) ≤ dyadicScale.cap ε := by
+  have ht : F.s (f*rise Q x) ≤ 12*d := by
     apply (F.s_mul ..).trans
     rw [F.s_rise hq]
-    linarith only [hs, (le_min_iff.mp hx).2]
+    linarith only [cheap, hx.trans hcd]
   rw [F.s_one, zero_add]
-  exact F.dyadic (r := r) hε (by rw [hty, htr]) ht (by rw [hty]; exact ht)
+  exact (F.descent (r := r) (by rw [hty, htr]) zero_le_one y.smallRank_one ht
+    (by rw [hty]; exact ht) n).trans hn
 
 end Fee
 end OAI.NumberTheory.BSD.RADCOM.MRP
