@@ -72,24 +72,31 @@ theorem coeff_monomial {p q : ℕ} (hp : p ≠ 1) (hq : q ≠ 1)
   · rw [coeff_odd, mo]
     simp [-map_pow, Polynomial.coeff_X_pow]
 
+/-- Extract one coefficient from a linear combination of the chart monomials. -/
+theorem coeff_sum_monomial (c : Pole n → A) (p : Pole n)
+    : coeff p (∑ q : Pole n, c q • monomial E A q) = c p := by
+  have hm (q : Pole n) : coeff p (monomial E A q) = if p = q then 1 else 0 := by
+    simp only [coeff_monomial p.ne_one q.ne_one, Pole.ext_iff]
+  simp [hm]
+
+theorem monomial_linearIndependent (E : Curve) (A : Type) [CommRing A] (n : ℕ)
+    : LinearIndependent A (fun p : Pole n => monomial E A p) := by
+  rw [Fintype.linearIndependent_iff]
+  intro c h p
+  rw [← coeff_sum_monomial (E := E) c p, h, map_zero]
+
 theorem expansion {a : E.Coord A} (h : a.Bounded n)
     : a = ∑ p : Pole n, coeff p a • monomial E A p := by
   apply coeff_ext
   intro k hk
-  rw [map_sum]
-  have hm (p : Pole n) : coeff k (monomial E A p) = if k = p.val then 1 else 0 :=
-    coeff_monomial hk p.ne_one
-  simp_rw [map_smul, hm]
   by_cases he : k ≤ n
-  · let i : Pole n := ⟨k, hk, he⟩
-    rw [Finset.sum_eq_single i]
-    · simp [i]
-    · intro p _ hn
-      rw [ite_eq_right (fun e : k = p.val => hn (Pole.ext e.symm)), smul_zero]
-    · simp
-  · rw [Finset.sum_eq_zero, h k hk (lt_of_not_ge he)]
-    intro p _
-    rw [ite_eq_right (fun e : k = p.val => he (e ▸ p.le)), smul_zero]
+  · exact (coeff_sum_monomial (fun p : Pole n => coeff p a) ⟨k, hk, he⟩).symm
+  rw [h k hk (lt_of_not_ge he), map_sum]
+  symm
+  apply Finset.sum_eq_zero
+  intro p _
+  have hne : k ≠ p.val := fun e => he (e ▸ p.le)
+  rw [map_smul, coeff_monomial hk p.ne_one, if_neg hne, smul_zero]
 
 theorem monomial_eq (E : Curve) (A : Type) [CommRing A] (p : ℕ)
     : monomial E A p = E.coordX A ^ xp p * E.coordY A ^ yp p := by
@@ -191,16 +198,9 @@ theorem asPoly_bounded (s : (n • E.theta A).sects) : (E.asPoly A n s).Bounded 
   · subst p; exact hm hp
   · exact hb p hp (by omega)
 
-private theorem coeff_delta (p q : Pole n)
-    : Coord.coeff p (E.asPoly A n (E.monoSect A q)) = if p = q then 1 else 0 := by
-  rw [asPoly_mono, Coord.coeff_monomial p.ne_one q.ne_one]
-  simp only [Pole.ext_iff]
-
 theorem monoSect_linearIndependent (n : ℕ) : LinearIndependent A (E.monoSect A (n := n)) := by
-  rw [Fintype.linearIndependent_iff]
-  intro g h p
-  have e := congrArg (Coord.coeff p) (congrArg (E.asPoly A n) h)
-  simpa [coeff_delta] using e
+  apply LinearIndependent.of_comp (E.asPoly A n)
+  simpa only [Function.comp_def, asPoly_mono] using Coord.monomial_linearIndependent E A n
 
 theorem monoSect_span (n : ℕ) : ⊤ ≤ Submodule.span A (Set.range (E.monoSect A (n := n))) := by
   intro s _
@@ -230,12 +230,8 @@ theorem mono_expansion {s : (E.X A).Fn} (h : s ∈ (n • E.theta A).sects)
   rfl
 
 theorem mono_linearIndependent (n : ℕ) : LinearIndependent A (E.mono A (n := n)) := by
-  rw [Fintype.linearIndependent_iff]
-  intro g h
-  apply Fintype.linearIndependent_iff.mp (E.monoSect_linearIndependent A n)
-  apply Subtype.ext
-  rw [Submodule.coe_sum]
-  exact h
+  let S := (n • E.theta A).sects.restrictScalars A
+  exact (E.monoSect_linearIndependent A n).map' S.subtype S.ker_subtype
 
 theorem reg_scalar {s : (E.X A).Fn} (h : s ∈ (E.X A).Reg) : ∃ a : A, s = algebraMap A _ a := by
   have h0 : s ∈ (0 • E.theta A).sects := by simpa using h

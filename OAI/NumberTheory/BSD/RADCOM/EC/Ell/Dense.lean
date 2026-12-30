@@ -57,33 +57,18 @@ private theorem detect
     {x y : J → F} (h : ∀ i, E.On (x i) (y i)) (hx : (Set.range x).Infinite)
     (a : E.Coord F) (ha : ∀ i, lift F (x i) (y i) (h i) a = 0)
     : a = 0 := by
-  have hn : QuadraticAlgebra.norm a = 0 := by
-    refine eq_zero_of_infinite_isRoot _ (hx.mono ?_)
-    rintro _ ⟨i, rfl⟩
-    let f := lift F (x i) (y i) (h i)
-    have eq : evalRingHom (x i) = f.toRingHom.comp (Double.incl _) :=
-      Polynomial.ringHom_ext
-        (fun r => by simp [Double.incl_C])
-        ((eval_X (x := x i)).trans (lift_X _ _ (h i)).symm)
-    change evalRingHom (x i) _ = 0
-    rw [eq]
-    change lift F (x i) (y i) (h i) (algebraMap F[X] (E.Coord F) _) = 0
-    rw [QuadraticAlgebra.algebraMap_norm_eq_mul_star, map_mul, ha, zero_mul]
-  have : IsDomain (E.Coord F) := by
-    apply Double.domain_poly
-    rw [show (E.cubicPoly F).natDegree = 3 by unfold cubicPoly; compute_degree!]
+  have hdeg : (E.cubicPoly F).natDegree = 3 := by
+    unfold cubicPoly
+    compute_degree!
+  have hodd : Odd (E.cubicPoly F).natDegree := by
+    rw [hdeg]
     decide
-  have he := QuadraticAlgebra.algebraMap_norm_eq_mul_star a
-  rw [hn, map_zero, eq_comm, mul_eq_zero, star_eq_zero, or_self] at he
-  exact he
-
-private theorem lin_indep
-    {n : ℕ} (c : Pole n → F) (h : ∑ p : Pole n, c p • monomial E F p = 0) (p : Pole n)
-    : c p = 0 := by
-  have he := congrArg (coeff p) h
-  have hm (q : Pole n) : coeff p (monomial E F q) = if p = q then 1 else 0 := by
-    simp only [coeff_monomial p.ne_one q.ne_one, Pole.ext_iff]
-  simpa [hm] using he
+  apply Double.eq_zero_of_norm_eq_zero (Double.eq_zero_of_sq_eq_mul_sq hodd)
+  refine eq_zero_of_infinite_isRoot _ (hx.mono ?_)
+  rintro _ ⟨i, rfl⟩
+  change aeval (x i) (QuadraticAlgebra.norm a) = 0
+  rw [← lift_incl (x i) (y i) (h i), Double.incl, QuadraticAlgebra.algebraMap_norm_eq_mul_star,
+    map_mul, ha, zero_mul]
 
 private theorem detect_base
     [IsLocalRing A]
@@ -96,7 +81,8 @@ private theorem detect_base
   have hz : ∀ p : Pole n, coeff p a = 0 := by
     refine lift_rank row ?_ φ _ ?_
     · intro c hc
-      refine lin_indep c (detect (fun i => Proj.on_map _ _ _ (h i)) hx _ ?_)
+      apply Fintype.linearIndependent_iff.mp (monomial_linearIndependent E (ResidueField A) n) c
+      apply detect (fun i => Proj.on_map _ _ _ (h i)) hx
       intro i
       simpa [monomial_eq, row] using hc i
     · intro i

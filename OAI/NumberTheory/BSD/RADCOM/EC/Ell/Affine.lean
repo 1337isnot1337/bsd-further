@@ -36,35 +36,24 @@ namespace Coord
 variable {E A}
 variable {B : Type} [CommRing B]
 
-def ringLift (f : A →+* B) (x y : B) (h : E.On x y) : E.Coord A →+* B :=
-  Double.lift (m := E.cubicPoly A) (Polynomial.eval₂RingHom f x) y (by
-    rw [map_cubic]
-    simpa [On] using h)
-
-@[simp]
-theorem ringLift_X (f : A →+* B) (x y : B) (h : E.On x y) : ringLift f x y h (E.coordX A) = x := by
-  simp [ringLift, coordX]
-
-@[simp]
-theorem ringLift_Y (f : A →+* B) (x y : B) (h : E.On x y) : ringLift f x y h (E.coordY A) = y :=
-  Double.lift_gen ..
-
-@[simp]
-theorem ringLift_algebraMap (f : A →+* B) (x y : B) (h : E.On x y) (a : A)
-    : ringLift f x y h (algebraMap A _ a) = f a := by
-  rw [← Double.incl_C]
-  simp [ringLift]
-
 variable [Algebra A B]
 
+/-- Evaluate the polynomial coordinate at `x` and the quadratic generator at `y`. -/
 def lift (A : Type) [CommRing A] [Algebra A B] (x y : B) (h : E.On x y) : E.Coord A →ₐ[A] B :=
-  ⟨ringLift (algebraMap A B) x y h, ringLift_algebraMap _ _ _ h⟩
+  Double.liftAlg (Polynomial.aeval x) y (by simpa [cubicPoly, On] using h)
 
 @[simp]
-theorem lift_X (x y : B) (h : E.On x y) : lift A x y h (E.coordX A) = x := ringLift_X _ x y h
+theorem lift_incl (x y : B) (h : E.On x y) (p : A[X])
+    : lift A x y h (Double.incl (E.cubicPoly A) p) = Polynomial.aeval x p :=
+  Double.liftAlg_incl ..
 
 @[simp]
-theorem lift_Y (x y : B) (h : E.On x y) : lift A x y h (E.coordY A) = y := ringLift_Y _ x y h
+theorem lift_X (x y : B) (h : E.On x y) : lift A x y h (E.coordX A) = x :=
+  (lift_incl x y h _).trans (Polynomial.aeval_X _)
+
+@[simp]
+theorem lift_Y (x y : B) (h : E.On x y) : lift A x y h (E.coordY A) = y :=
+  Double.liftAlg_gen ..
 
 theorem algHom_ext
     {f g : E.Coord A →ₐ[A] B}
