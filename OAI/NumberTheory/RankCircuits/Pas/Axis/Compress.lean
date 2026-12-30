@@ -54,14 +54,6 @@ lemma portDefect_vary (x : Port S (Fin m)) (L M : ℤ → R) (t : S → ℤ) :
 
 universe u
 
-private lemma cut (m : ℕ) :
-    ∃ C : Matrix (Fin m) (Fin (2*m)) ℤ, ∀ {R : Type u} [Ring R] (D : Matrix (Fin (2*m)) (Fin (2*m)) R),
-      icast R C * D * icast R Cᵀ = D.submatrix fstRow fstRow := by
-  refine ⟨of (fun i j => if j = fstRow i then 1 else 0), ?_⟩
-  intro R _ D
-  ext i j
-  simp [Matrix.mul_apply,icast_apply]
-
 def coinShift (m : ℕ) (b : Bool) : ℤ := if b then 0 else m
 
 theorem portDefect_compression (x : Port S (Fin (2 * m))) (t : ℤ)
@@ -71,10 +63,13 @@ theorem portDefect_compression (x : Port S (Fin (2 * m))) (t : ℤ)
           = icast R A
             * portDefect (x.sub (half m)) L M (fun s => coinShift m ((x.sub (coin m)).get s))
             * icast R B := by
-  obtain ⟨C, hC⟩ := cut.{u} m
   obtain ⟨B, hB⟩ := twistDefect_compression.{u} m
   obtain ⟨A, hA⟩ := hB t
-  refine ⟨x.infM (A * C), x.infM (Cᵀ * B), ?_⟩
+  -- Select the first block with the corresponding rows and columns of the identity.
+  let I : Matrix (Fin (2 * m)) (Fin (2 * m)) ℤ := 1
+  let P := I.submatrix fstRow (Equiv.refl _)
+  let Q := I.submatrix (Equiv.refl _) fstRow
+  refine ⟨x.infM (A * P), x.infM (Q * B), ?_⟩
   intro R _ L M hL hM hinv
   simp only [portDefect_vary, sub_get]
   let D b := twistDefect m L M (coinShift m b)
@@ -83,11 +78,14 @@ theorem portDefect_compression (x : Port S (Fin (2 * m))) (t : ℤ)
     infM_icast, infM_icast, infM_zsmul, ← infM_mul, ← infM_mul]
   apply congrArg
   rw [hA hL hM hinv, icast_mul, icast_mul]
-  have he : icast R C * (half m).vary DA * icast R Cᵀ = twistDefect m L M m := by
-    rw [hC]
+  have block : icast R P * (half m).vary DA * icast R Q = twistDefect m L M m := by
+    change (icast R I).submatrix fstRow (Equiv.refl _) * (half m).vary DA *
+      (icast R I).submatrix (Equiv.refl _) fstRow = _
+    unfold I
+    rw [icast_one, one_submatrix_mul, mul_submatrix_one]
     ext i j
     exact half_fst D i j
-  rw [← he]
+  rw [← block]
   simp only [Matrix.mul_assoc]
 
 end OAI.NumberTheory.RankCircuits.Pas.Port
