@@ -19,8 +19,9 @@ It is convex along every letter. Along pure letters the cost
 makes this an equality. With a mixed letter we use a reverse move
 coming from a lift diagram with two pure letters. Thus we get
 equality everywhere and use the constant-second-difference lemma.
-The resulting form inherits the periods of the gap between the
-product of the two scores and χ.
+The resulting form is nonnegative. Pure letters and the cube
+and twist relations have value zero, so they pair to zero with
+every word.
 -/
 
 @[expose] public noncomputable section
@@ -101,22 +102,19 @@ variable {p}
 variable {f : ThetaWord I → S}
 
 theorem Pencils.reaches (h : Pencils f) (L) : GradesTo.Reaches (f 0) f L := by
-  have step (X : ThetaWord I)
-      : ∀ L, GradesTo.Reaches (f 0) f L → GradesTo.Reaches (f 0) f (L + X) := by
-    induction X using FreeAbelianGroup.induction_on with
-    | zero => simp
-    | of c =>
-      intro L hL
-      exact (hL.pencil (h.pencil L c.1 c.2)).2
-    | neg c _ =>
-      intro L hL
-      rw [← sub_eq_add_neg]
-      exact (hL.pencil (h.pencil L c.1 c.2)).1
-    | add X Y hx hy =>
-      intro L hL
-      rw [← add_assoc]
-      exact hy _ (hx _ hL)
-  simpa using step L 0 (GradesTo.reaches_root _ _ _ rfl)
+  -- A pencil gives both directions of reachability across each letter.
+  have step (c : PairChannel I) :
+      Periodic (GradesTo.Reaches (f 0) f) (FreeAbelianGroup.of c) := by
+    intro M
+    apply propext
+    constructor
+    · intro hM
+      have back := (hM.pencil (h.pencil (M + FreeAbelianGroup.of c) c.1 c.2)).1
+      simpa [letter] using back
+    · intro hM
+      exact (hM.pencil (h.pencil M c.1 c.2)).2
+  rw [constant_of_periodic step L 0]
+  exact GradesTo.reaches_root _ _ _ rfl
 
 variable {χ : ThetaWord I → ℝ}
 
@@ -149,9 +147,7 @@ private theorem d2_pure
     {u v} (hp : p u * p v = 0)
     (n : ℕ) (L)
     : d2 χ (n • letter u v) L = 0 := by
-  have hp' := (t_pure h hχ ht hp).nsmul n
-  have hz : d2 (t p χ) (n • letter u v) L = 0 := by
-    rw [d2, hp', hp'.sub_eq, two_mul, sub_self]
+  have hz := d2_of_periodic ((t_pure h hχ ht hp).nsmul n) L
   rw [d2_t, map_nsmul, map_nsmul, l_letter, r_letter] at hz
   simpa only [smul_mul_assoc, mul_smul_comm, hp, smul_zero, mul_zero, zero_sub, neg_eq_zero]
     using hz
@@ -200,42 +196,40 @@ theorem ticket
     apply para_second ht
     rintro ⟨u, v⟩ L M
     exact (hd u v L).trans (hd u v M).symm
-  -- Taking the even part preserves every period of t.
-  have period {X} (hx : Periodic (t p χ) X) : Periodic q X := by
-    intro L
-    unfold q d2
-    rw [← add_assoc, ← sub_sub, hx, hx.sub_eq]
-  -- The cube and twist relations preserve both scores and the state.
-  have r_mixed (u v) : r p (mixed u v) = 0 := by simp [mixed, hp]
-  have vanish (X L) (hx : Periodic f X) (hs : l p X = 0 ∧ r p X = 0) :
-      polar q X L = 0 := by
-    have hper : Periodic q X := by
-      apply period
-      intro Y
-      simp only [t, map_add, hs.1, hs.2, add_zero, hχ.eq_of_eq (hx Y)]
-    rw [polar_comm, polar, hper L, hper.eq, hq.zero, sub_self, sub_zero, smul_zero]
-  refine ⟨q, hq, ?_, ?_, ?_, ?_, ?_⟩
-  · intro L
+  have lower (L) : β * b p L ^ 2 ≤ q L := by
     unfold q
     rw [d2, ht0, zero_add, zero_sub]
     have hn := hl (-L)
     rw [map_neg, neg_sq] at hn
     linarith only [hn, hl L]
-  · intro u v
-    have left := period (t_pure h hχ ht (u := u) (v := 0) (by simp [hp]))
-    have right := period (t_pure h hχ ht (u := 0) (v := v) (by simp [hp]))
-    rw [mixed, right.sub_eq, left.sub_eq]
+  have nonneg (L) : 0 ≤ q L := (mul_nonneg hβ (sq_nonneg _)).trans (lower L)
+  have on_letter (u v) : q (letter u v) = p u * p v := by
     unfold q
     rw [hd]
     ring
+  -- A state period with zero left score is null for q.
+  have vanish (X L) (hx : Periodic f X) (hs : l p X = 0) : polar q X L = 0 := by
+    rw [polar_comm]
+    apply hq.polar_zero nonneg
+    have period : Periodic χ X := fun Y => hχ.eq_of_eq (hx Y)
+    unfold q
+    rw [d2_t, d2_of_periodic period, hs, zero_mul, mul_zero, sub_zero, zero_div]
+  refine ⟨q, hq, lower, ?_, ?_, ?_, ?_⟩
+  · intro u v
+    -- Subtracting either pure letter leaves the quadratic form unchanged.
+    have drop (L a b) (hab : p a * p b = 0) : q (L - letter a b) = q L := by
+      rw [sub_eq_add_neg]
+      apply hq.add_null nonneg
+      rw [hq.neg, on_letter, hab]
+    rw [mixed, drop _ 0 v (by simp [hp]), drop _ u 0 (by simp [hp]), on_letter]
   · intro u w v L
-    have hz := vanish _ L (h.cube_left u w v) (by simp [l_mixed hp, r_mixed])
+    have hz := vanish _ L (h.cube_left u w v) (by simp [l_mixed hp])
     rwa [hq.polar_sub_left, sub_eq_zero, hq.polar_add_left] at hz
   · intro u v w L
-    have hz := vanish _ L (h.cube_right u v w) (by simp [l_mixed hp, r_mixed])
+    have hz := vanish _ L (h.cube_right u v w) (by simp [l_mixed hp])
     rwa [hq.polar_sub_left, sub_eq_zero, hq.polar_add_left] at hz
   · intro u v L
-    have hz := vanish _ L (h.twist u v) (by simp [l_mixed hp, r_mixed])
+    have hz := vanish _ L (h.twist u v) (by simp [l_mixed hp])
     rw [hq.polar_add_left] at hz
     exact eq_neg_of_add_eq_zero_left hz
 
