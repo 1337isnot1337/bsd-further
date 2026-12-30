@@ -107,17 +107,14 @@ theorem Decode.exists_div_self (hx : Decode b f c x) (h : c.check b = true) :
   | @cons env p n t z _ ih =>
     change p + n + t.mass < b at hm
     change p + b * t.pos = n + b * t.neg at hp
-    -- Reduction modulo the base recovers the first digit on each side.
-    have digit : p = n := by
-      have hmod := congrArg (· % b) hp
-      simpa only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (show p < b by omega),
-        Nat.mod_eq_of_lt (show n < b by omega)] using hmod
-    -- Cancel the common digit and the positive base to compare the tails.
-    rw [digit, Nat.add_left_cancel_iff] at hp
-    have tail := Nat.eq_of_mul_eq_mul_left (show 0 < b by omega) hp
-    obtain ⟨w, hw⟩ := ih tail (by omega)
+    -- Both digits are below the base. Division of the common code by b
+    -- recovers the tail as quotient and the first digit as remainder.
+    have hb : 0 < b := by omega
+    obtain ⟨pos, digit⟩ := (Nat.div_mod_unique hb).mpr ⟨hp, by omega⟩
+    obtain ⟨neg, digit'⟩ := (Nat.div_mod_unique hb).mpr ⟨Eq.refl (n + b * t.neg), by omega⟩
+    obtain ⟨w, hw⟩ := ih (pos.symm.trans neg) (by omega)
     refine ⟨env 0 ^ n * w, ?_⟩
-    rw [digit, hw, div_mul_div_comm]
+    rw [digit.symm.trans digit', hw, div_mul_div_comm]
 
 /-- A balanced monomial with unit value evaluates to one. The environment
 may contain nonunits, including zeros at unused indices in a field. -/

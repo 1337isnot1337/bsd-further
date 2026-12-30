@@ -64,9 +64,10 @@ theorem mul (h : x ≼ₐ[g] y) (h' : z ≼ₐ[g] w) : x*z ≼ₐ[g] y*w := by
   exact mul_le_mul hm hn (abs_nonneg z) ((abs_nonneg x).trans hm)
 
 theorem pow (h : x ≼ₐ[g] y) (n : ℕ) : x^n ≼ₐ[g] y^n := by
-  induction n with
-  | zero => simpa using (refl (g := g) 1)
-  | succ n ih => simpa only [pow_succ] using ih.mul h
+  obtain ⟨m, hm⟩ := h
+  refine ⟨m * n, ?_⟩
+  rw [abs_pow, abs_pow, pow_mul, ← mul_pow]
+  exact pow_le_pow_left₀ (abs_nonneg x) hm n
 
 /-- A single power of the larger scale bounds the smaller one. -/
 theorem of_scale_le (h : scale x ≤ scale g) : scale x ≼ₐ[g] 1 := by
@@ -81,9 +82,12 @@ theorem scale_two (g : K) : scale 2 ≼ₐ[g] 1 :=
 
 theorem mono_scale (h : x ≼ₐ[g] y) (hs : scale g ≼ₐ[g'] 1) : x ≼ₐ[g'] y := by
   obtain ⟨n, hn⟩ := h
-  have : |x| ≤ |scale g ^ n * y| := by
-    rwa [abs_mul, abs_of_pos (pow_pos (scale_pos g) n)]
-  exact (of_abs_le this).trans (by simpa using (hs.pow n).mul (refl y))
+  obtain ⟨m, hm⟩ := hs
+  rw [abs_of_pos (scale_pos g), abs_one, mul_one] at hm
+  -- Each of the n factors of scale g costs at most m powers of scale g'.
+  refine ⟨m * n, hn.trans ?_⟩
+  rw [pow_mul]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (scale_pos g).le hm n) (abs_nonneg y)
 
 theorem weaken (h : x ≼ y) : x ≼ₐ[g] y :=
   h.mono_scale (scale_two g)
