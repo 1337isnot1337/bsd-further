@@ -35,22 +35,23 @@ theorem of_scalar
     (show IsUnit (germ A p d) from IsLocalization.map_units (Localization.AtPrime p) d)
       |>.mul_left_eq_zero.mp (e.trans hz)
   apply (IsLocalization.map_eq_zero_iff p.primeCompl (Localization.AtPrime p) b).mpr
-  by_contra! hn
-  have : ∀ d : p.primeCompl, ∃ R, ∃ y : Spec A B R, Z y ∧ y d * y b ≠ 0 := by
-    intro d
-    by_contra! hy
-    exact hn d (hs _ fun R x hx => by rw [map_mul]; exact hy R x hx)
-  choose R y hy hn using this
-  obtain ⟨w, hw⟩ :=
-    exists_mul_eq_zero (A := A) ((AlgHom.pi y).toMonoidHom.comp p.primeCompl.subtype)
-      (AlgHom.pi y b)
-      (by
-        intro S k hu
-        obtain ⟨l, hl⟩ := exists_germ p ((Spec A B).map k y) hu
-        change ((Spec A B).map k y) b = 0
-        rw [← hl]
-        change l (germ A p b) = 0
-        rw [← e, map_mul, hr S l (by rw [hl]; exact Z.map_mem _ hy), zero_mul])
-  exact hn w (congrFun hw w)
+  -- On Z, the numerator vanishes wherever the denominators are units.
+  -- Clear one denominator uniformly, then use scalar detection on B.
+  let u := Z.ι.comap.comp (coord A B)
+  obtain ⟨w, hw⟩ := Space.Fn.exists_mul_eq_zero (u.toMonoidHom.comp p.primeCompl.subtype)
+    (u b) (by
+      intro T t hu
+      let y := Z.space.map t.grid t.x
+      obtain ⟨l, hl⟩ := exists_germ p y.val hu
+      have hz : Z ((Spec A B).mapOne l (germ A p)) := by
+        rw [hl]
+        exact y.property
+      change y.val b = 0
+      rw [← hl]
+      change l (germ A p b) = 0
+      rw [← e, map_mul, hr T l hz, zero_mul])
+  refine ⟨w, hs _ fun R y hy => ?_⟩
+  rw [map_mul]
+  exact congrArg (Space.Fn.eval (X := Z.space) ⟨y, hy⟩) hw
 
 end OAI.NumberTheory.BSD.RADCOM.AG.Spec
