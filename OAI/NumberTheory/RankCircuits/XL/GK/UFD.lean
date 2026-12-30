@@ -21,7 +21,7 @@ variable {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
 def slanted (P : R⟦X⟧) : Prop := ∀ c : R, c ≠ 0 → ¬ P ∣ C c
 
 private lemma vertical {P : R⟦X⟧} (hP : Prime P) (h : ¬ slanted P) :
-    ∃ c : R, ¬ IsUnit (C c) ∧ C c ∣ P := by
+    ∃ c : R, Associated (C c) P := by
   unfold slanted at h
   push Not at h
   obtain ⟨c, hc, hd⟩ := h
@@ -33,46 +33,61 @@ private lemma vertical {P : R⟦X⟧} (hP : Prime P) (h : ¬ slanted P) :
     refine ⟨mt isUnit_iff_constantCoeff.mp (by simpa using pr.not_isUnit), fun a b e => ?_⟩
     simp only [isUnit_iff_constantCoeff]
     exact pr.irreducible.isUnit_or_isUnit (by simpa using congrArg constantCoeff e)
-  exact ⟨r, irr.not_isUnit, hP.irreducible.dvd_symm irr (Ideal.mem_span_singleton.mp hr)⟩
+  exact ⟨r, (hP.irreducible.associated_of_dvd irr (Ideal.mem_span_singleton.mp hr)).symm⟩
 
-private lemma splitter {p : ℕ} (hp : p ≠ 0) {F : R⟦X⟧} (hne : F ≠ 0)
-    (h : ∀ P, Prime P → slanted P → Cavity p P F) :
-    ∃ c H A, constantCoeff A = 1 ∧ F = C c * H^p * A := by
-  induction F using (wellFounded_dvdNotUnit (α := R⟦X⟧)).induction with
-  | h F ih =>
-    by_cases hu : IsUnit F
-    · obtain ⟨d,hd⟩ := isUnit_iff_exists_inv.mp (isUnit_iff_constantCoeff.mp hu)
-      refine ⟨constantCoeff F, 1, C d * F, ?_, ?_⟩
-      · rw [map_mul,constantCoeff_C,mul_comm,hd]
-      · rw [one_pow, mul_one, ← mul_assoc, ← map_mul, hd, map_one, one_mul]
-    obtain ⟨P,hi,hd⟩ := WfDvdMonoid.exists_irreducible_factor hu hne
-
-    have hP := hi.prime
-    by_cases hs : slanted P
-    · obtain ⟨G,e⟩ := (h P hP hs).dvd_pow hP hd
-      rw [mul_comm] at e
-      have hg := left_ne_zero_of_mul (e ▸ hne)
-      have hp' : ¬ IsUnit (P^p) := mt (isUnit_pow_iff hp).mp hP.not_isUnit
-      obtain ⟨c,H,A,hA,d⟩ := ih G ⟨hg,_,hp',e⟩ hg
-        (fun Q hq sq => Cavity.of_mul_pow hP.ne_zero (e ▸ h Q hq sq))
-      exact ⟨c,H*P,A,hA,by rw [e,d,mul_pow]; ac_rfl⟩
-    · obtain ⟨b,hb,hbd⟩ := vertical hP hs
-      obtain ⟨G,e⟩ := hbd.trans hd
-      rw [mul_comm] at e
-      have hg := left_ne_zero_of_mul (e ▸ hne)
-      have hb' : b ≠ 0 := by rintro rfl; rw [map_zero,mul_zero] at e; exact hne e
-      obtain ⟨c,H,A,hA,d⟩ := ih G ⟨hg,_,hb,e⟩ hg
-        (fun Q hq sq => Cavity.of_mul hq (sq b hb') (e ▸ h Q hq sq))
-      exact ⟨c*b,H,A,hA,by rw [e,d,map_mul]; ac_rfl⟩
+/-- Group equal prime factors of F. Each group is associated to a constant
+or is a p-th power. -/
+private lemma splitter {p : ℕ} {F : R⟦X⟧} (hne : F ≠ 0)
+    (h : ∀ P, Prime P → slanted P → p ∣ multiplicity P F) :
+    ∃ c H, Associated (C c * H ^ p) F := by
+  classical
+  let : StrongNormalizationMonoid R⟦X⟧ := UniqueFactorizationMonoid.strongNormalizationMonoid
+  suffices ∃ c H, Associated (C c * H ^ p) (normalizedFactors F).prod by
+    obtain ⟨c, H, hprod⟩ := this
+    exact ⟨c, H, hprod.trans (prod_normalizedFactors hne)⟩
+  rw [← (normalizedFactors F).map_id, Finset.prod_multiset_map_count]
+  simp only [id_eq]
+  refine Finset.prod_induction _ (fun G => ∃ c H, Associated (C c * H ^ p) G) ?_ ?_ ?_
+  · rintro _ _ ⟨c, H, hH⟩ ⟨d, K, hK⟩
+    refine ⟨c * d, H * K, ?_⟩
+    rw [map_mul, mul_pow, mul_mul_mul_comm]
+    exact hH.mul_mul hK
+  · exact ⟨1, 1, by simp⟩
+  intro P hmem
+  have hm := Multiset.mem_toFinset.mp hmem
+  have hP := prime_of_normalized_factor P hm
+  by_cases hs : slanted P
+  · have hd := h P hP hs
+    rw [multiplicity_eq_count_normalizedFactors hP.irreducible hne,
+      normalize_normalized_factor P hm] at hd
+    obtain ⟨k, hk⟩ := hd
+    refine ⟨1, P ^ k, ?_⟩
+    rw [map_one, one_mul, hk, pow_mul']
+  · obtain ⟨c, hc⟩ := vertical hP hs
+    refine ⟨c ^ (normalizedFactors F).count P, 1, ?_⟩
+    rw [map_pow, one_pow, mul_one]
+    exact hc.pow_pow
 end Split
 
 variable {R : Subring ℂ} [IsPrincipalIdealRing R] {p : ℕ}
 
-lemma origin_fleck (hp : p ≠ 0) {F : R⟦X⟧} (hne : F ≠ 0)
-    (h : ∀ P, Prime P → slanted P → Cavity p P F) :
+lemma origin_fleck {F : R⟦X⟧} (hne : F ≠ 0)
+    (h : ∀ P, Prime P → slanted P → p ∣ multiplicity P F) :
     ∃ b, Fleck R p 1 (PowerSeries.map R.subtype F) b := by
-  obtain ⟨c,H,A,ha,rfl⟩ := splitter hp hne h
-  refine ⟨_,c,c.property,_,⟨H,rfl⟩,_,⟨A,rfl⟩,⟨?_,by intros; omega⟩,rfl,?_⟩
+  obtain ⟨c, H, u, rfl⟩ := splitter hne h
+  -- Absorb the constant term of the unit into c.
+  let a := constantCoeff (u : R⟦X⟧)
+  obtain ⟨d, hd⟩ := isUnit_iff_exists_inv.mp (isUnit_iff_constantCoeff.mp u.isUnit)
+  let A := C d * (u : R⟦X⟧)
+  have ha : constantCoeff A = 1 := by
+    unfold A
+    rw [map_mul, constantCoeff_C, mul_comm, hd]
+  have hu : C a * A = (u : R⟦X⟧) := by
+    unfold A a
+    rw [← mul_assoc, ← map_mul, hd, map_one, one_mul]
+  rw [← hu, ← mul_assoc, mul_right_comm (C c), ← map_mul]
+  refine ⟨_, c * a, (c * a).property, _, ⟨H, rfl⟩, _, ⟨A, rfl⟩,
+    ⟨?_, fun i hi hi' => by omega⟩, rfl, ?_⟩
   · rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply,ha,
       map_one]
   · rw [map_mul,map_mul,map_C,map_pow]; rfl
