@@ -13,7 +13,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.ShaFiniteness.Edge
 
-open OAI.NumberTheory.HeckeWeil.AR MeasureTheory ProbabilityTheory Real
+open OAI.NumberTheory.HeckeWeil.AR MeasureTheory Real
 
 private lemma kernel (x d : ℝ) {r : ℝ} (hr : 0 < r) :
     Integrable (fun s => exp s * max (x - (r*s+d)) 0) ∧
@@ -72,8 +72,7 @@ lemma tent_iff (hr : 0 < r) (a) :
   rw [e, ← Bill.swap_iff (fun t s => exp s * max (t - (r*s+a)) 0)
     (by unfold Function.uncurry; fun_prop) (by intros; positivity)
     (fun t => (kernel t a hr).1)
-    (fun s => (((displ_int x y).sub (integrable_const _)).sup
-      (integrable_const _)).const_mul _)]
+    (fun s => (Strike.payoff (displ_int x y) (r * s + a)).const_mul (exp s))]
   simp only [(kernel _ _ hr).2]
   rw [show (d-a)/r = -a/r + d/r by ring, exp_add, ← mul_assoc, Bill.scale_iff (by positivity)]
   exact ⟨(·.moment), (fun h => ⟨hr,h⟩)⟩
@@ -118,11 +117,13 @@ lemma union {ι : Type*} [Fintype ι] [Nonempty ι] {y : ι → X} (h : ∀ i, B
   exact mul_le_mul_of_nonneg_left (union_call ..) (exp_pos _).le
 
 lemma of_le (hn : rate X = 1) (hr : 0 < r) (h : y ≤ shift x d) : Bnd x y r d := by
-  have hd : id ≤ᵐ[displ x y] fun _ => d := displ_le h
-  have ht := (inv_pos.mpr hr).le
-  refine ⟨hr, integrable_exp_mul_of_le r⁻¹ d ht aemeasurable_id hd, ?_⟩
-  refine (mgf_mono_of_nonneg hd ht (integrable_const _)).trans_eq ?_
-  rw [mgf_const', displ_mass, hn, one_mul, div_eq_inv_mul]
+  have cap : Bill (displ x y) (fun _ => exp (d / r)) (exp (d / r)) := by
+    refine ⟨integrable_const _, ?_⟩
+    rw [integral_const, displ_mass, hn, one_smul]
+  refine ⟨hr, cap.mono_ae (by fun_prop) (.of_forall fun _ => (exp_pos _).le) ?_⟩
+  filter_upwards [displ_le h] with t ht
+  rw [exp_le_exp, div_eq_inv_mul]
+  exact mul_le_mul_of_nonneg_left ht (inv_pos.mpr hr).le
 
 lemma self (hn : rate X = 1) (hr : 0 < r) (x : X) : Bnd x x r 0 :=
   of_le hn hr (by rw [shift_zero])

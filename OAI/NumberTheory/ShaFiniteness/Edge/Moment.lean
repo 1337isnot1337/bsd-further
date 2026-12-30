@@ -40,11 +40,15 @@ lemma scale_iff (hb : 0 < b) : Bill μ (fun x => b * f x) (b*a) ↔ Bill μ f a 
   refine ⟨fun h => ?_, (·.scale hb.le)⟩
   simpa only [inv_mul_cancel_left₀ hb.ne'] using h.scale (inv_nonneg.mpr hb.le)
 
-lemma mono (h : Bill μ f a) (hg : Measurable g) (h0 : ∀ x, 0 ≤ g x) (hle : ∀ x, g x ≤ f x) :
+lemma mono_ae (h : Bill μ f a) (hg : Measurable g)
+    (h0 : ∀ᵐ x ∂μ, 0 ≤ g x) (hle : ∀ᵐ x ∂μ, g x ≤ f x) :
     Bill μ g a where
-  int := h.int.mono' hg.aestronglyMeasurable (.of_forall fun x => by
-    rw [Real.norm_of_nonneg (h0 x)]; exact hle x)
-  bound := (integral_mono_of_nonneg (.of_forall h0) h.int (.of_forall hle)).trans h.bound
+  int := h.int.mono_nonneg hg.aestronglyMeasurable h0 hle
+  bound := (integral_mono_of_nonneg h0 h.int hle).trans h.bound
+
+lemma mono (h : Bill μ f a) (hg : Measurable g) (h0 : ∀ x, 0 ≤ g x) (hle : ∀ x, g x ≤ f x) :
+    Bill μ g a :=
+  h.mono_ae hg (.of_forall h0) (.of_forall hle)
 
 lemma sum {ι : Type*} [Fintype ι] {f : ι → ℝ → ℝ} {a : ι → ℝ} (h : ∀ i, Bill μ (f i) (a i)) :
     Bill μ (fun x => ∑ i, f i x) (∑ i, a i) where
