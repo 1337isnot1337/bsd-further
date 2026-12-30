@@ -365,7 +365,7 @@ theorem PosDefOn.quad_pos_of_entry (ha : A.PosDefOn s) (has : A.On s)
   apply ha ((QMat.rows_diagId s).mul x)
   intro h
   apply hx
-  simpa only [QMat.diagId_mul_apply, if_pos hi, QMat.zero_apply] using
+  simpa only [QMat.diagId_mul_apply, ite_eq_left hi, QMat.zero_apply] using
     congrArg (fun y : QCol ι => y i j) h
 
 variable [DecidableEq ι]
