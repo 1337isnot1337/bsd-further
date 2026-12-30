@@ -7,7 +7,7 @@ public import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.Cube
 
-open CAT Finset Filter Topology
+open CAT Finset
 open scoped unitInterval BigOperators
 
 variable {ι X Ω : Type} [Fintype ι] [MetricSpace X] {s : Finset Ω}
@@ -28,6 +28,23 @@ lemma mean_exists [Nonempty X] (s : Finset Ω) (hδ : 0 < δ) (Y : Ω → X) :
     ⟨0, by rintro _ ⟨x, rfl⟩; exact expect_nonneg fun _ _ => sq_nonneg _⟩
   exact ⟨c, fun z => hc.le.trans (add_le_add_left (ciInf_le h z) _)⟩
 
+/-- If the chord bound holds for every starting value of G, it also holds
+at the infimum. Cancelling the positive parameter and taking it to zero
+then gives the full correction D. -/
+private lemma inf_le_of_chords {Z : Type} [Nonempty Z] {G : Z → ℝ}
+    (bd : BddBelow (Set.range G)) {B D : ℝ}
+    (h : ∀ (t : I) r, r ∈ Set.range G →
+      iInf G ≤ (1 - (t : ℝ)) * r + t * B - (1 - (t : ℝ)) * t * D) :
+    iInf G ≤ B - D := by
+  have low : iInf G ∈ closure (Set.range G) := csInf_mem_closure (Set.range_nonempty G) bd
+  have bound (t : I) (ht : t ∈ Set.Ioi (0 : I)) : iInf G ≤ B - (1 - (t : ℝ)) * D := by
+    have step := le_on_closure (h t) continuousOn_const (by fun_prop) low
+    apply le_of_mul_le_mul_left _ (show 0 < (t : ℝ) from ht)
+    linear_combination step
+  have hzero : (0 : I) ∈ closure (Set.Ioi (0 : I)) :=
+    isGLB_Ioi.mem_closure ⟨1, zero_lt_one⟩
+  simpa using le_on_closure bound continuousOn_const (by fun_prop) hzero
+
 /-- Finite Jensen estimate without a completeness assumption. The perturbation
 by a squared distance decouples the cost and its marginal minimizers. -/
 lemma jensen [Space X] (hs : s.Nonempty) (hδ : 0 < δ) {Y : Ω → ι → X} {c : ι → X}
@@ -43,43 +60,38 @@ lemma jensen [Space X] (hs : s.Nonempty) (hδ : 0 < δ) {Y : Ω → ι → X} {c
     refine ⟨0, ?_⟩
     rintro _ ⟨z, rfl⟩
     exact add_nonneg (mul_nonneg hδ.le (nn z)) (sum_nonneg fun _ _ => sq_nonneg _)
-  let a := (𝔼 k ∈ s, F (Y k)) + Fintype.card ι * δ * (1 + A ^ 2)
-  have lim : Tendsto (fun t : ℝ => δ * a + t * (1 + V c)) (𝓝[>] 0) (𝓝 (δ * a)) := by
-    simpa using (tendsto_const_nhds (x := δ * a)).add
-      ((tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi 0) (tendsto_id (α := ℝ) (x := 𝓝 0))).mul_const (1 + V c))
-  refine le_of_mul_le_mul_left (ge_of_tendsto lim ?_) hδ
-  filter_upwards [(nhdsGT_basis _).mem_of_mem (show (0 : ℝ) < 1 by norm_num)] with t ht
-  let u : I := ⟨t, ht.1.le, ht.2.le⟩
-  have ht0 := ht.1
-  let : Nonempty (ι → X) := ⟨c⟩
-  -- Move an approximate minimizer of G a fraction t towards each
-  -- sample. Averaging the CAT inequality brings in V c - (1-t) V z.
-  obtain ⟨z, hz⟩ := exists_lt_of_ciInf_lt (lt_add_of_pos_right (iInf G) (sq_pos_of_pos ht0))
-  have step (k) :
-      G z ≤ (1 - t) * G z + t * (δ * F (Y k) + ∑ i, dist (c i) (Y k i) ^ 2) -
-        (1 - t) * t * (∑ i, dist (z i) (Y k i) ^ 2) + t ^ 2 := by
-    have d := sum_le_sum (s := univ) (fun i _ => cn (z i) (Y k i) u (c i))
-    rw [sum_sub_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, ← mul_sum] at d
-    refine hz.le.trans (add_le_add_left (ciInf_le bd (fun i => chord (z i) (Y k i) u)) _ |>.trans ?_)
-    unfold G
-    have h := cv z (Y k) u
-    simp only [u] at d h
-    linear_combination δ * h + d
-  have h := le_expect hs (fun k _ => step k)
-  simp only [expect_add_distrib, expect_sub_distrib, expect_const hs, ← mul_expect, expect_sum_comm] at h
-  have m : V c ≤ V z + Fintype.card ι * δ ^ 2 := by
-    simpa [V, sum_add_distrib] using sum_le_sum (s := univ) (fun i _ => hc i (z i))
-  have q : δ * F c ≤ G z + Fintype.card ι * δ ^ 2 * A ^ 2 := by
+  letI : Nonempty (ι → X) := ⟨c⟩
+  -- Average the chord inequality. The marginal means give a lower bound
+  -- for the quadratic correction V z that is independent of z.
+  have upper : iInf G ≤ δ * (𝔼 k ∈ s, F (Y k)) + V c - (V c - Fintype.card ι * δ ^ 2) := by
+    apply inf_le_of_chords bd
+    rintro t _ ⟨z, rfl⟩
+    have step (k) :
+        iInf G ≤ (1 - (t : ℝ)) * G z + t * G (Y k) -
+          (1 - (t : ℝ)) * t * (∑ i, dist (z i) (Y k i) ^ 2) := by
+      have d := sum_le_sum (s := univ) (fun i _ => cn (z i) (Y k i) t (c i))
+      rw [sum_sub_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, ← mul_sum] at d
+      refine (ciInf_le bd (fun i => chord (z i) (Y k i) t)).trans ?_
+      unfold G
+      linear_combination δ * cv z (Y k) t + d
+    have avg := le_expect hs (fun k _ => step k)
+    simp only [G, expect_add_distrib, expect_sub_distrib, expect_const hs, ← mul_expect,
+      expect_sum_comm] at avg
+    have m : V c ≤ V z + Fintype.card ι * δ ^ 2 := by
+      simpa [V, sum_add_distrib] using sum_le_sum (s := univ) (fun i _ => hc i (z i))
+    have coeff := mul_nonneg (unitInterval.one_minus_nonneg t) (unitInterval.nonneg t)
+    exact avg.trans (sub_le_sub_left (mul_le_mul_of_nonneg_left (sub_le_iff_le_add.mpr m) coeff) _)
+  -- The motion bound controls the loss from adding the squared distances.
+  have lower : δ * F c - Fintype.card ι * δ ^ 2 * A ^ 2 ≤ iInf G := by
+    refine le_ciInf fun z => sub_le_iff_le_add.mpr ?_
     have e := sum_le_sum (s := univ) fun i _ =>
       show δ * dist (c i) (z i) * A ≤ dist (c i) (z i) ^ 2 + δ ^ 2 * A ^ 2 by
         nlinarith [sq_nonneg (dist (c i) (z i) - δ * A), sq_nonneg (δ * A)]
     simp only [← sum_mul, ← mul_sum, sum_add_distrib, sum_const, card_univ, nsmul_eq_mul] at e
     unfold G
     linear_combination δ * move z + e
-  have ht1 := sub_nonneg.mpr ht.2.le
-  apply le_of_mul_le_mul_left _ ht0
-  simp only [a, V, risk] at m ⊢
-  linear_combination h + t * q + (1 - t) * t * m + t ^ 2 * (Fintype.card ι) * sq_nonneg δ
+  apply le_of_mul_le_mul_left _ hδ
+  linear_combination lower + upper
 
 open scoped Classical
 open Function
