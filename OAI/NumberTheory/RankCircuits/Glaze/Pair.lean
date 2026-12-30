@@ -40,12 +40,9 @@ lemma Guard.splitMat [Finite I] {h} {A : Matrix I I ℂ} (a : Guard h A) :
   rw [Guard.iff]; rintro ⟨i,s⟩
   rw [Fintype.sum_prod_type]
   have w (t) (z : ℂ) : weight (splitCoeff s t z) ≤ weight z := by
-    by_cases hz : z = 0
-    · simp [hz]
-    rw [weight]
-    split
-    · exact weight_nn _
-    exact max_le (weight_ne hz) ((split_le ..).trans (norm_weight _))
+    apply weight_le ((split_le s t z).trans (norm_weight z))
+    intro hn
+    exact weight_ne (fun hz => hn (by simp [hz]))
   rw [Finset.sum_comm]
   refine (Finset.sum_le_sum fun t _ =>
     (Finset.sum_le_sum fun j _ => w t (A i j)).trans (Guard.iff.mp a i)).trans ?_

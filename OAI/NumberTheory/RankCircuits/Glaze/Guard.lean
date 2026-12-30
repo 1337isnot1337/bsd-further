@@ -16,36 +16,38 @@ def weight (a : K) : ℝ := if a = 0 then 0 else max 1 ‖a‖
 
 @[simp] lemma weight_zero : weight (0:K) = 0 := by simp [weight]
 
-lemma weight_nn (a : K) : 0 ≤ weight a := by
-  unfold weight; split; exact le_rfl; exact zero_le_one.trans (le_max_left ..)
-
 lemma norm_weight (a : K) : ‖a‖ ≤ weight a := by
   by_cases h : a = 0 <;> simp [weight, h]
 
+lemma weight_nn (a : K) : 0 ≤ weight a := (norm_nonneg a).trans (norm_weight a)
+
 lemma weight_ne {a : K} (h : a ≠ 0) : 1 ≤ weight a := by simp [weight, h]
 
+/-- A norm bound controls the weight if it is at least one for nonzero entries. -/
+lemma weight_le {a : K} {r : ℝ} (hn : ‖a‖ ≤ r) (hu : a ≠ 0 → 1 ≤ r) : weight a ≤ r := by
+  by_cases h : a = 0
+  · simpa [h] using hn
+  rw [weight, if_neg h]
+  exact max_le (hu h) hn
+
 lemma weight_add (a b : K) : weight (a+b) ≤ weight a + weight b := by
+  apply weight_le ((norm_add_le ..).trans (add_le_add (norm_weight _) (norm_weight _)))
+  intro h
   by_cases ha : a = 0
-  · simp [ha]
-  by_cases h : a+b = 0
-  · rw [h, weight_zero]
-    exact add_nonneg (weight_nn _) (weight_nn _)
-  rw [weight, ite_eq_right h]
-  exact max_le (le_add_of_le_of_nonneg (weight_ne ha) (weight_nn _))
-    ((norm_add_le ..).trans (add_le_add (norm_weight _) (norm_weight _)))
+  · simp [ha] at h ⊢
+    exact weight_ne h
+  exact le_add_of_le_of_nonneg (weight_ne ha) (weight_nn _)
 
 lemma weight_sum (s : Finset I) (f : I → K) :
     weight (∑ i ∈ s, f i) ≤ ∑ i ∈ s, weight (f i) :=
   Finset.le_sum_of_subadditive weight weight_zero.le weight_add s f
 
 lemma weight_mul (a b : K) : weight (a*b) ≤ weight a * weight b := by
-  by_cases h : a*b = 0
-  · rw [h, weight_zero]
-    exact mul_nonneg (weight_nn _) (weight_nn _)
-  rw [weight, ite_eq_right h]
-  exact max_le (one_le_mul_of_one_le_of_one_le (weight_ne (left_ne_zero_of_mul h))
-      (weight_ne (right_ne_zero_of_mul h)))
-    ((norm_mul_le ..).trans (mul_le_mul (norm_weight _) (norm_weight _) (norm_nonneg _) (weight_nn _)))
+  apply weight_le ((norm_mul_le ..).trans
+    (mul_le_mul (norm_weight _) (norm_weight _) (norm_nonneg _) (weight_nn _)))
+  intro h
+  exact one_le_mul_of_one_le_of_one_le (weight_ne (left_ne_zero_of_mul h))
+    (weight_ne (right_ne_zero_of_mul h))
 
 /-- Log bound for nonzero entry count and norm. -/
 def Guard (u : ℝ) (A : Matrix I J K) : Prop := ∀ i, ∑' j, weight (A i j) ≤ exp u
@@ -99,29 +101,41 @@ lemma entry [Finite J] (h : Guard u A) (i j) : ‖A i j‖ ≤ exp u := by
 lemma dense [Finite J] (h : ∀ i j, ‖A i j‖ ≤ exp u) (hu : 0 ≤ u)
     (hj : (Nat.card J : ℝ) ≤ exp v) : Guard (u+v) A := by
   cases nonempty_fintype J
-  have b i j : weight (A i j) ≤ exp u := by
-    unfold weight; split; exact (exp_pos _).le; exact max_le (one_le_exp_iff.mpr hu) (h i j)
+  have b i j : weight (A i j) ≤ exp u :=
+    weight_le (h i j) fun _ => one_le_exp_iff.mpr hu
   rw [Nat.card_eq_fintype_card] at hj
   refine iff.mpr fun i => (Finset.sum_le_sum fun j _ => b i j).trans ?_
   simpa [exp_add, mul_comm] using mul_le_mul_of_nonneg_right hj (exp_pos u).le
 
-lemma mask [Finite J] (h : Guard u A) (p : ∀ i j, B i j = 0 ∨ B i j = A i j) : Guard u B := by
+lemma of_weight_le [Finite J] (h : Guard u A)
+    (le : ∀ i j, weight (B i j) ≤ weight (A i j)) : Guard u B := by
   cases nonempty_fintype J
-  apply iff.mpr; intro i
-  refine le_trans (Finset.sum_le_sum fun j _ => ?_) (iff.mp h i)
+  exact iff.mpr fun i => (Finset.sum_le_sum fun j _ => le i j).trans (iff.mp h i)
+
+lemma mask [Finite J] (h : Guard u A) (p : ∀ i j, B i j = 0 ∨ B i j = A i j) : Guard u B := by
+  apply h.of_weight_le
+  intro i j
   rcases p i j with e | e
-  · rw [e, weight_zero]; exact weight_nn _
+  · rw [e, weight_zero]
+    exact weight_nn _
   rw [e]
+
+/-- A matrix supported on A with entries of norm at most one inherits its row bound. -/
+lemma of_support [Finite J] (h : Guard u A) (supp : ∀ i j, A i j = 0 → B i j = 0)
+    (small : ∀ i j, ‖B i j‖ ≤ 1) : Guard u B := by
+  apply h.of_weight_le
+  intro i j
+  by_cases ha : A i j = 0
+  · simp [ha, supp i j ha]
+  exact weight_le ((small i j).trans (weight_ne ha)) fun _ => weight_ne ha
 
 lemma diagonal [DecidableEq I] [Finite I] (a : I → K) (hu : 0 ≤ u)
     (ha : ∀ i, ‖a i‖ ≤ exp u) : Guard u (Matrix.diagonal a) := by
   cases nonempty_fintype I
   apply iff.mpr; intro i
   rw [Finset.sum_eq_single i _ (by simp)]
-  · rw [Matrix.diagonal_apply_eq, weight]
-    split
-    · exact (exp_pos _).le
-    exact max_le (one_le_exp_iff.mpr hu) (ha _)
+  · rw [Matrix.diagonal_apply_eq]
+    exact weight_le (ha i) fun _ => one_le_exp_iff.mpr hu
   · intro j _ h
     rw [Matrix.diagonal_apply_ne _ h.symm, weight_zero]
 
