@@ -188,15 +188,13 @@ lemma one_step {δ i p} (hd : 0 ≤ δ) (hp : G.Chain i p δ)
     mul_le_mul_of_nonneg_right hL.2 hd]
 
 theorem releasing {ε : ℝ} (he : 0 < ε) : ∃ i p, G.Releasing i p ε := by
-  let r := ε / 8
+  -- Choose the mesh to pay for the two drops, then the tolerance per step.
+  obtain ⟨r, hr, drop⟩ := exists_pos_mul_lt (half_pos he) 4
   let steps := 1 + (G.high - G.low) / r
-  have hr : 0 < r := by dsimp [r]; positivity
-  have hs : 0 < steps := by
-    dsimp [steps]
-    linarith only [div_nonneg (sub_nonneg.mpr h.lt.le) hr.le]
-  let δ := min ε ((ε / 4) / steps)
-  have hd : 0 < δ := lt_min he (div_pos (by positivity) hs)
-  have de : δ ≤ ε := min_le_left ..
+  obtain ⟨δ, hd, err⟩ := exists_pos_mul_lt (show 0 < ε / 4 by positivity) steps
+  have large : 1 ≤ steps :=
+    le_add_of_nonneg_right (div_nonneg (sub_nonneg.mpr h.lt.le) hr.le)
+  have de : δ ≤ ε := (le_mul_of_one_le_left hd.le large).trans (by linarith only [he, err])
   obtain ⟨i, p, hp⟩ := h.chain hd
   have am (j) : AntitoneOn (fun t => G.m j (p t)) (Icc G.low G.high) := fun _ hs _ ht le =>
     h.mono j (hp.anti hs ht le)
@@ -224,26 +222,19 @@ theorem releasing {ε : ℝ} (he : 0 < ε) : ∃ i p, G.Releasing i p ε := by
       (fun _ hs _ ht le => mul_le_mul_of_nonneg_left (am j hs ht le) hL.1)
       (fun ht => h.one_step hd.le hp hj hv hL ht)
       (by positivity) hr ht le hu).trans
+    have osc (U W) : G.m j U - G.m j W ≤ 2 :=
+      (sub_le_self _ (h.range j W).1).trans (h.range j U).2
+    have mass : G.m j (V ⊓ p t) - G.m j (V ⊓ p u) +
+        (L * G.m j (p t) - L * G.m j (p u)) ≤ 4 := by
+      rw [← mul_sub]
+      linarith only [osc (V ⊓ p t) (V ⊓ p u), mul_le_mul_of_nonneg_left (osc (p t) (p u)) hL.1,
+        hL.2]
+    have count : 1 + (u - t) / r ≤ steps :=
+      add_le_add le_rfl (div_le_div_of_nonneg_right (sub_le_sub hu ht) hr.le)
     rw [add_assoc]
     apply add_le_add le_rfl
-    have osc (U W) : G.m j U - G.m j W ≤ 2 := (sub_le_self _ (h.range j W).1).trans (h.range j U).2
-    rw [← mul_sub]
-    apply (add_le_add
-      (mul_le_mul_of_nonneg_left (add_le_add (osc _ _) (mul_le_mul_of_nonneg_left (osc _ _) hL.1))
-        (by positivity))
-      le_rfl).trans
-    have step_le : 1 + (u - t) / r ≤ steps := by
-      exact add_le_add (show (1 : ℝ) ≤ 1 from le_rfl)
-        (div_le_div_of_nonneg_right (sub_le_sub hu ht) hr.le)
-    have err_bound := mul_le_mul_of_nonneg_right step_le (show 0 ≤ 2 * δ by positivity)
-    have hδ : δ * steps ≤ ε / 4 :=
-      (le_div_iff₀ hs).mp (min_le_right ε ((ε / 4) / steps))
-    have osc_cost : r * (2 + L * 2) ≤ ε / 2 := by
-      dsimp [r]
-      linarith only [mul_le_mul_of_nonneg_right hL.2 he.le]
-    have err_cost : (1 + (u - t) / r) * (2 * δ) ≤ ε / 2 := by
-      linarith only [err_bound, hδ]
-    linarith only [osc_cost, err_cost]
+    linarith only [mul_le_mul_of_nonneg_left mass hr.le, drop,
+      mul_le_mul_of_nonneg_right count hd.le, err]
 
 end Rules
 end Game

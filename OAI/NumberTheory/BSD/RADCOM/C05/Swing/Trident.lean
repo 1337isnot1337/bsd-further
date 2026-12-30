@@ -322,13 +322,9 @@ lemma trident {ε} (he : 0 < ε) :
       Nonempty (Pulse.Witness A.prize A.D k t
         (R.pulse.a k t) (R.pulse.z k t) (R.pulse.r t) ε) := by
   let c := 1 + (A.D+A.D).dot 1 + 3*A.budget
-  obtain ⟨δ,hδ,dc⟩ : ∃ δ ∈ Set.Ioc 0 (ε/6), δ*c ≤ ε/2 := by
-    have id : Tendsto (fun δ : ℝ => δ) (𝓝[>] 0) (𝓝 0) :=
-      tendsto_id'.mpr nhdsWithin_le_nhds
-    exact ((show ∀ᶠ δ in 𝓝[>] 0, δ ∈ Set.Ioc 0 (ε/6) from
-      Ioc_mem_nhdsGT (by positivity)).and
-        ((id.mul_const c).eventually (ge_mem_nhds (by rw [zero_mul]; positivity)))).exists
-  filter_upwards [A.eventually_ready hδ.1, A.reflect hδ.1, A.dominates (half_pos he)]
+  obtain ⟨δ,hδ,small⟩ := exists_pos_mul_lt (half_pos he) (max 3 c)
+  rw [max_mul_of_nonneg _ _ hδ.le, max_lt_iff] at small
+  filter_upwards [A.eventually_ready hδ, A.reflect hδ, A.dominates (half_pos he)]
     with R rd cp dom k hk t ht
   have h := rd k hk t ht
   obtain ⟨F⟩ := h.fork
@@ -336,12 +332,12 @@ lemma trident {ε} (he : 0 < ε) :
   have le (i) {x} (hx : x ∈ closure H.graph) :
       A.prize.score A.D t x + R.bonus k t i ≤
         A.prize.score (A.dir k i) t (z.point i) + ε := by
-    unfold c at dc
-    linarith only [dom t ht x hx, z.score_err h hδ.1.le i, dc]
+    unfold c at small
+    linarith only [dom t ht x hx, z.score_err h hδ.le i, small.2]
   refine ⟨⟨z.point 0, z.point 1, z.point 2, z.limits _, z.limits _, z.limits _,
-    (z.rank_err 0).trans (by linarith only [he,hδ.2]),
-    (z.dist_err 0 1).trans (by linarith only [hδ.2]),
-    (z.dist_err 0 2).trans (by linarith only [hδ.2]),
+    (z.rank_err 0).trans (by linarith only [he, small.1]),
+    (z.dist_err 0 1).trans (by linarith only [small.1]),
+    (z.dist_err 0 2).trans (by linarith only [small.1]),
     ?_, fun hx => le 1 hx, fun hx => le 2 hx⟩⟩
   intro x hx
   rw [← add_zero (A.prize.score A.D t x)]
@@ -384,13 +380,10 @@ lemma approximate (Q : H.Prize) (D : Form v) (b : B) (l : ℝ)
       (∀ X t x, |Q.score X t x - (H.lift C hc).score X t x| ≤ ε) ∧
       ∀ k : Params v b, Valid D k →
         Pulse.base Q D l k ≤ Pulse.base (H.lift C hc) D l k + ε := by
-  have sm : Tendsto (fun s : ℝ => Q.size*s) (𝓝[>] 0) (𝓝 0) := by
-    simpa using ((tendsto_id'.mpr nhdsWithin_le_nhds).const_mul Q.size :
-      Tendsto (fun s => Q.size*s) (𝓝[>] 0) (𝓝 (Q.size * 0)))
-  obtain ⟨s,hs,h1,h2⟩ : ∃ s > 0, Q.size*s ≤ ε ∧ Q.size*s*D.dot 1 ≤ ε :=
-    ((show ∀ᶠ s in 𝓝[>] (0:ℝ), 0 < s from self_mem_nhdsWithin).and
-      ((sm.eventually (ge_mem_nhds he)).and
-        ((sm.mul_const _).eventually (ge_mem_nhds (by rw [zero_mul]; exact he))))).exists
+  obtain ⟨s,hs,small⟩ := exists_pos_mul_lt he (max Q.size (Q.size*D.dot 1))
+  rw [max_mul_of_nonneg _ _ hs.le, max_lt_iff] at small
+  have h1 := small.1.le
+  have h2 : Q.size*s*D.dot 1 ≤ ε := by linarith only [small.2]
   have each (i : Q.ι) : ∃ U, P.Named U ∧ dist (Q.cut i) (H.cut U) ≤ s ∧
       ‖Q.award i - P.d U‖ ≤ s := by
     obtain ⟨_, ⟨U,hu,rfl⟩, e⟩ := Metric.mem_closure_iff.mp (Q.limits i) s hs
