@@ -52,12 +52,9 @@ private theorem shell_det (f : ℕ → ℕ → ℤ) (diag : ∀ i, f i i = 1)
       exact zero ((a.val.orderEmbOfFin (label_arity a)).strictMono h)
   · rename_i ne
     by_contra hn
-    rw [det_apply'] at hn
-    obtain ⟨σ, _, hs⟩ := exists_ne_zero_of_sum_ne_zero hn
-    have le : ∀ i ∈ univ, listOf a (σ i) ≤ listOf b i := by
-      intro i hi
-      by_contra! h
-      exact (right_ne_zero_of_mul hs) (prod_eq_zero hi (zero h))
+    obtain ⟨σ, hs⟩ := matching_of_det_ne_zero hn
+    have le : ∀ i ∈ univ, listOf a (σ i) ≤ listOf b i :=
+      fun i _ => le_of_not_gt fun h => hs i (zero h)
     have total : ∑ i, listOf a (σ i) = ∑ i, listOf b i := by
       rw [Equiv.sum_comp]
       have ha := energy a
