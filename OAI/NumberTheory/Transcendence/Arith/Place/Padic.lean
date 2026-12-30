@@ -86,11 +86,7 @@ lemma abv_pow_deg_of_span_eq_pow (v : FinPlace K) {x : 𝓞 K} {n : ℕ}
     v.abv x ^ v.deg = ((v.asIdeal.absNorm : ℝ) ^ n)⁻¹ := by
   have hx : x ≠ 0 :=
     mt Ideal.span_singleton_eq_bot.mpr (h.symm ▸ pow_ne_zero _ v.ne_bot)
-  have hv : v.valuation K x = WithZero.exp (-(n : ℤ)) := by
-    rw [RingOfIntegers.coe_eq_algebraMap,
-      HeightOneSpectrum.valuation_of_algebraMap, v.intValuation_eq_exp_neg_multiplicity hx,
-      h, multiplicity_pow_self v.ne_bot v.irreducible.not_isUnit]
-  rw [v.abv_pow_deg_of_valuation hv, zpow_neg, zpow_natCast]
+  rw [v.abv_pow_deg_of_integer hx, h, multiplicity_pow_self v.ne_bot v.irreducible.not_isUnit]
 
 lemma abv_of_span_eq_pow_ne {v w : FinPlace K} {x : 𝓞 K} {n : ℕ}
     (h : Ideal.span {x} = v.asIdeal ^ n) (hw : w ≠ v) :
@@ -126,13 +122,13 @@ lemma card_fiber (F : Type*) [NormedField F] [NormedAlgebra ℚ_[p] F]
   calc
     _ = ∏ _ : {σ : K →+* F // ofHom p σ = v}, v.val.abv x := by simp
     _ = ∏ σ : K →+* F, ‖σ x‖ := by
-      rw [← Fintype.prod_subtype_mul_prod_subtype (fun σ => ofHom p σ = v)]
-      have h1 (σ : {σ : K →+* F // ofHom p σ = v}) : ‖σ.val x‖ = v.val.abv x :=
-        (ofHom_eq_iff _ _).mp σ.property x
-      have h2 (σ : {σ : K →+* F // ¬ofHom p σ = v}) : ‖σ.val x‖ = 1 := by
+      -- Outside this fiber the generator is a unit at the induced place.
+      symm
+      refine Finset.prod_congr_set {σ : K →+* F | ofHom p σ = v} _ _ ?_ ?_
+      · exact fun σ hσ => (ofHom_eq_iff σ v).mp hσ x
+      · intro σ hσ
         rw [← abv_ofHom p]
-        exact FinPlace.abv_of_span_eq_pow_ne hx fun h => σ.property (Subtype.ext h)
-      simp_rw [h1, h2, Finset.prod_const_one, mul_one]
+        exact FinPlace.abv_of_span_eq_pow_ne hx fun h => hσ (Subtype.ext h)
     _ = ‖algebraMap ℚ F (Algebra.norm ℚ (x:K))‖ := by
       rw [Algebra.norm_eq_prod_embeddings, norm_prod,
         ← Equiv.prod_comp (RingHom.equivRatAlgHom K F)]
