@@ -72,17 +72,17 @@ lemma discrete (f : Finset I) (x : X) (v : I → X) {L : ℝ} (hv : ∀ i, ‖v 
         rw [Finset.sum_insert hi] at all
         linear_combination all + di
 
+/-- A comparison local in a compact parameter is eventually uniform,
+including at boundary points with only one-sided control. -/
 public lemma tube {N Y : Type*} [TopologicalSpace Y] {l : Filter N} {p : N → Y → Prop}
     {s : Set Y} (hs : IsCompact s)
-    (h : ∀ y ∈ s, ∀ᶠ z in l ×ˢ 𝓝 y, p z.1 z.2) :
+    (h : ∀ y ∈ s, ∀ᶠ z in l ×ˢ 𝓝[s] y, p z.1 z.2) :
     ∀ᶠ n in l, ∀ y ∈ s, p n y := by
-  refine hs.induction_on (p := fun s => ∀ᶠ n in l, ∀ y ∈ s, p n y) ?_ ?_ ?_ ?_
-  · simp
-  · exact fun _ _ hst ht => ht.mono fun _ hn y hy => hn y (hst hy)
-  · exact fun _ _ hs ht => (hs.and ht).mono fun _ hn y hy => hy.elim (hn.1 y) (hn.2 y)
-  · intro y hy
-    obtain ⟨a, ha, b, hb, hab⟩ := eventually_prod_iff.mp (h y hy)
-    exact ⟨{y | b y}, mem_nhdsWithin_of_mem_nhds hb, ha.mono (fun _ hn _ => hab hn)⟩
+  have hh : ∀ y ∈ s, ∀ᶠ z in l ×ˢ 𝓝 y, z.2 ∈ s → p z.1 z.2 := by
+    simpa only [nhdsWithin, prod_eq_inf, comap_inf, comap_principal, ← inf_assoc,
+      eventually_inf_principal, Set.mem_preimage] using h
+  simp only [← eventually_iSup, ← hs.prod_nhdsSet_eq_biSup] at hh
+  exact hh.curry.mono fun _ hy y h => hy.self_of_nhdsSet y h h
 
 variable [NormedSpace ℝ X] [ProperSpace X] [Fintype I]
 variable {N : Type*} {l : Filter N} [l.NeBot]
@@ -112,6 +112,7 @@ public lemma divergence {s : N → ℝ} (hs : Tendsto s l (𝓝 0)) (hp : ∀ᶠ
   have ee : ∀ᶠ n in l, ∀ y ∈ Metric.closedBall x r, ∀ i, |e i (n,y)| ≤ δ := by
     refine tube (isCompact_closedBall ..) ?_
     intro y hy
+    apply Eventually.filter_mono (Filter.prod_mono le_rfl nhdsWithin_le_nhds)
     exact eventually_all.mpr fun i =>
       ((hball hy).2 i).abs.eventually (ge_mem_nhds (by simpa))
   obtain ⟨n, hn, hns, hv', he', hp''⟩ :=

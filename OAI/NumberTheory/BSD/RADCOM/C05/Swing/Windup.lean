@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Emit
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Ultra
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Divergence
 
 /-!
 # Pulse at the low threshold
@@ -50,23 +50,23 @@ lemma fresh_late {U} (hu : P.Named U) :
   exact ⟨A.fits.fresh_mono R.above hr, A.basic.path_r_ext hu hr R.above⟩
 
 lemma tendsto_gain {U} (hu : P.Named U)
-    {l : Filter A.Run} (hl : l ≤ A.fine)
-    {x : A.Run → Form v} {X : Form v} (hx : 0 ≤ X) (tx : Tendsto x l (𝓝 X))
+    {ι : Type*} {l : Filter ι} {r : ι → A.Run} (hl : Tendsto r l A.fine)
+    {x : ι → Form v} {X : Form v} (hx : 0 ≤ X) (tx : Tendsto x l (𝓝 X))
     (hm : ∀ᶠ R in l, 0 ≤ x R ∧ x R ≤ A.D+A.D) :
-    Tendsto (fun R => A.gain R.s (x R) R.stage U) l (𝓝 (X.dot (P.d U))) := by
+    Tendsto (fun i => A.gain (r i).s (x i) (r i).stage U) l (𝓝 (X.dot (P.d U))) := by
   obtain ⟨n, hn⟩ := (P.fresh hu).exists
   have tx' : Tendsto x l (𝓝[Set.Ici 0] X) :=
     tendsto_nhdsWithin_iff.mpr ⟨tx, hm.mono fun _ h => h.1⟩
-  have h := (A.fits.expansion hn hx).comp ((A.step_gt.mono_left hl).prodMk tx')
+  have h := (A.fits.expansion hn hx).comp ((A.step_gt.comp hl).prodMk tx')
   rw [A.basic.path_d hu hn] at h
   apply h.congr'
-  filter_upwards [hm, (A.start_late.mono_left hl).eventually (eventually_ge_atTop n)]
+  filter_upwards [hm, (A.start_late.comp hl).eventually (eventually_ge_atTop n)]
     with R hm hR
-  exact (A.gain_stable (R.small.mem hm.1 hm.2) ((P.mono hR).trans R.above) hn).symm
+  exact (A.gain_stable ((r R).small.mem hm.1 hm.2) ((P.mono hR).trans (r R).above) hn).symm
 
 lemma tendsto_endpoint {U} (hu : P.Named U) :
     Tendsto (fun R => A.gain R.s A.D R.stage U) A.fine (𝓝 (A.D.dot (P.d U))) :=
-  A.tendsto_gain hu le_rfl A.pd.nonneg tendsto_const_nhds
+  A.tendsto_gain hu tendsto_id A.pd.nonneg tendsto_const_nhds
     (Eventually.of_forall fun R => ⟨A.pd.nonneg, R.small.le_add⟩)
 
 lemma tendsto_w (a) :
@@ -168,20 +168,20 @@ lemma base_eq (k : Params v A.b) :
     map_add, map_sum, map_smul, smul_eq_mul, Charge.net, top_inf_eq]
   rw [sub_mul, ← add_sub_assoc, ← add_sub_assoc]
 
-lemma tendsto_wind {l : Filter A.Run} (hl : l ≤ A.fine)
-    {p : A.Run → Params v A.b} (hp : ∀ᶠ R in l, Valid A.D (p R))
+lemma tendsto_wind {ι : Type*} {l : Filter ι} {r : ι → A.Run} (hl : Tendsto r l A.fine)
+    {p : ι → Params v A.b} (hp : ∀ᶠ R in l, Valid A.D (p R))
     {k} (hk : Valid A.D k) (tp : Tendsto p l (𝓝 k)) :
-    Tendsto (fun R => R.wind (p R)) l (𝓝 (Pulse.base A.prize A.D A.l k)) := by
+    Tendsto (fun i => (r i).wind (p i)) l (𝓝 (Pulse.base A.prize A.D A.l k)) := by
   have tq : Tendsto (fun R => quad (p R)) l (𝓝 (quad k)) :=
     ((continuous_quad.tendsto k).comp tp : _)
   have tb : Tendsto (fun R => bend (p R)) l (𝓝 (bend k)) :=
     ((continuousAt_bend hk.pos.ne').tendsto.comp tp : _)
   have reach {U} (hu : P.Named U) :
-      Tendsto (fun R => R.reach (p R) U) l (𝓝 ((quad k).dot (P.d U))) := by
+      Tendsto (fun i => (r i).reach (p i) U) l (𝓝 ((quad k).dot (P.d U))) := by
     have h := A.tendsto_gain hu hl (add_nonneg A.pd.nonneg hk.bend_nonneg)
       (tb.const_add A.D) (hp.mono fun _ h =>
         ⟨add_nonneg A.pd.nonneg h.bend_nonneg, add_le_add le_rfl h.bend_le⟩)
-    have h' := tp.snd_nhds.mul (h.sub ((A.tendsto_endpoint hu).mono_left hl))
+    have h' := tp.snd_nhds.mul (h.sub ((A.tendsto_endpoint hu).comp hl))
     rw [map_add, LinearMap.add_apply, add_sub_cancel_left, hk.scale_dot] at h'
     exact h'
   rw [A.base_eq]
@@ -192,8 +192,8 @@ lemma tendsto_wind {l : Filter A.Run} (hl : l ≤ A.fine)
     apply tendsto_finsetSum
     intro a _
     rw [Form.Q_self, Form.bonus_symm _ _ A.D, mul_sub, ← mul_assoc]
-    have tg := (A.tendsto_g a).mono_left hl
-    apply Tendsto.sub (((A.tendsto_w a).mono_left hl).mul (Form.tendsto_dot tq tg))
+    have tg := (A.tendsto_g a).comp hl
+    apply Tendsto.sub (((A.tendsto_w a).comp hl).mul (Form.tendsto_dot tq tg))
     have c : Continuous (fun z : Form v × Form v =>
       z.1.bonus (O.g a) z.2 A.D) := by fun_prop
     exact (((c.tendsto _).comp (tg.prodMk_nhds tq)).const_mul _ : _)
@@ -211,15 +211,17 @@ lemma continuous_base :
 lemma low {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ R in A.fine, ∀ k : Params v A.b, Valid A.D k →
       Pulse.base A.prize A.D A.l k ≤ R.pulse.q k A.l + ε := by
-  by_contra! hf
-  obtain ⟨u, hu, h⟩ := ultra hf
-  obtain ⟨p, bad⟩ := h.choice
-  have hp := bad.mono fun _ h => h.1
-  obtain ⟨k, hk, tp⟩ := extract (Valid.compact A.D A.b) hp
-  have le := le_of_tendsto_of_tendsto ((A.tendsto_wind hu hp hk tp).add_const ε)
-    ((A.continuous_base.tendsto k).comp tp)
-    (bad.mono fun R h => (add_le_add (R.wind_le h.1) le_rfl).trans h.2.le)
-  exact (lt_add_of_pos_right _ he).not_ge le
+  apply tube (Valid.compact A.D A.b)
+  intro k hk
+  have t : Tendsto Prod.snd (A.fine ×ˢ 𝓝[{x : Params v A.b | Valid A.D x}] k) (𝓝 k) :=
+    tendsto_snd.mono_right nhdsWithin_le_nhds
+  have valid : ∀ᶠ z in A.fine ×ˢ 𝓝[{x : Params v A.b | Valid A.D x}] k, Valid A.D z.2 :=
+    tendsto_snd.eventually self_mem_nhdsWithin
+  have ht := A.tendsto_wind tendsto_fst valid hk t
+  have diff := ((A.continuous_base.tendsto _).comp t).sub ht
+  rw [sub_self] at diff
+  filter_upwards [diff.eventually (ge_mem_nhds he), valid] with z hz hv
+  exact (sub_le_iff_le_add'.mp hz).trans (add_le_add (z.1.wind_le hv) le_rfl)
 
 lemma low_bounded :
     ∃ C ≥ (0 : ℝ), ∀ᶠ R in A.fine, ∀ k : Params v A.b, Valid A.D k →
