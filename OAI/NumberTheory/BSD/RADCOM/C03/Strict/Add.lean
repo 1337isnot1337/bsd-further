@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Labels
 
@@ -53,6 +54,28 @@ def solution (m n : W.η.Link) (p : W.C.Arr)
   cmp := (solve m n p t e b).choose_spec.choose_spec.1
   roof := (solve m n p t e b).choose_spec.choose_spec.2
 
+/-- Normalization preserves the proposed roof exactly when its arrow is a
+comparison whenever the target is a bundle. -/
+theorem Solution.roof_iff {m n : W.η.Link} {p g : W.C.Arr}
+    (s : Solution m n p) (t : p :ₒ n.src ⟶ m.src)
+    {z : Label W} (h : Comp z.l n g) :
+    (s.x.top = z ∧ s.f ⊚ s.x.p = p ⊚ g) ↔ (W.Bundle m.src → Comp n m p) := by
+  constructor
+  · rintro ⟨hz, hf⟩ b
+    have bx := s.cmp.bundle.mpr b
+    rw [top_eq bx] at hz
+    subst z
+    rw [p_eq bx, comp_id s.cmp.on.src] at hf
+    have cmp := h.inv.trans s.cmp
+    rw [hf, comp_assoc, h.iso.comp_inv, h.on.tgt, comp_id t.src] at cmp
+    exact cmp
+  · intro criterion
+    by_cases b : W.Bundle m.src
+    · have bx := s.cmp.bundle.mpr b
+      rw [top_eq bx, p_eq bx, comp_id s.cmp.on.src]
+      exact comp_unique s.cmp (h.trans (criterion b)) (fun nb => (nb b).elim)
+    exact s.roof (s.cmp.bundle.not.mpr b) z g h
+
 variable (x y : Label W)
 
 def addSolution :
@@ -78,13 +101,12 @@ theorem cmp_addator : Comp (x ⊞ y).l (x.l ⊞ y.l) (addator x y) :=
 theorem roof_add :
     (x ⊞ y).top = x.top ⊞ y.top ∧
     addator x y ⊚ (x ⊞ y).p = (x.p ⊞ y.p) ⊚ addator x.top y.top := by
-  by_cases b : W.Bundle (x ⊞ y).l.src
-  · have h := (cmp_addator x y).bundle.mp b
-    rw [Map.Link.src_plus, Std.plus] at h
-    rwₒ [top_eq b, top_eq h.1, top_eq h.2, p_eq b, p_eq h.1, p_eq h.2,
-      comp_id, id_plus_id, id_comp]
-    exact ⟨rfl,rfl⟩
-  exact (addSolution x y).roof b _ _ (cmp_addator ..)
+  apply ((addSolution x y).roof_iff (by wt) (cmp_addator x.top y.top)).mpr
+  intro b
+  rw [Map.Link.src_plus, Std.plus] at b
+  obtain ⟨hx, hy⟩ := b
+  rw [top_eq hx, top_eq hy, p_eq hx, p_eq hy, id_plus_id]
+  exact Comp.refl _
 
 end Label
 end OAI.NumberTheory.BSD.RADCOM.Coh.SF

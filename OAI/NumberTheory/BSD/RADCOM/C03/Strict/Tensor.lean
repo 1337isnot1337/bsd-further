@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Alias
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
@@ -99,14 +100,12 @@ theorem roof_mul (nb : ¬W.Bundle (x * y).l.src) :
 theorem roof_mul_ne (ne : (x.l.src * y.l.src).full ≠ ⊥) :
     (x * y).top = x.top * y.top ∧
     split x y ⊚ (x * y).p = x.p * y.p ⊚ split x.top y.top := by
-  by_cases b : W.Bundle (x * y).l.src
-  · have h := (cmp_split x y).bundle.mp b
-    rw [Map.Link.src_mul] at h
-    obtain ⟨hx,hy⟩ := Std.of_mul h ne
-
-    rwₒ [top_eq b,top_eq hx,top_eq hy,p_eq b,p_eq hx,p_eq hy,← id_mul,comp_id,id_comp]
-    exact ⟨rfl,rfl⟩
-  exact roof_mul x y b
+  apply ((mulSolution x y).roof_iff (by wt) (cmp_split x.top y.top)).mpr
+  intro b
+  rw [Map.Link.src_mul] at b
+  obtain ⟨hx, hy⟩ := Std.of_mul b ne
+  rw [top_eq hx, top_eq hy, p_eq hx, p_eq hy, ← id_mul]
+  exact Comp.refl _
 
 theorem sing_split :
     Singer (x * y) (x.l * y.l) (x.top.l * y.top.l) (x.p * y.p) (split x y) := by
