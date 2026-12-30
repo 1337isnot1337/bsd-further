@@ -41,7 +41,7 @@ private lemma splitter {p : ℕ} {F : R⟦X⟧} (hne : F ≠ 0)
     (h : ∀ P, Prime P → slanted P → p ∣ multiplicity P F) :
     ∃ c H, Associated (C c * H ^ p) F := by
   classical
-  letI : StrongNormalizationMonoid R⟦X⟧ := UniqueFactorizationMonoid.strongNormalizationMonoid
+  let : StrongNormalizationMonoid R⟦X⟧ := UniqueFactorizationMonoid.strongNormalizationMonoid
   suffices ∃ c H, Associated (C c * H ^ p) (normalizedFactors F).prod by
     obtain ⟨c, H, hprod⟩ := this
     exact ⟨c, H, hprod.trans (prod_normalizedFactors hne)⟩
