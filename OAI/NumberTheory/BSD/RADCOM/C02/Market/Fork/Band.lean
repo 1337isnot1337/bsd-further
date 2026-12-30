@@ -26,10 +26,10 @@ open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-variable {F : Frame S}
-
 namespace XWorld
 
+section
+variable {F : Frame S}
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
     {z w : Sig S L α} {x : ℝ} {s : Gates F} {f : Fence F}
 
@@ -56,10 +56,8 @@ lemma Keeps.insert (h : W.Keeps z x s) (hf : W.Steep z x f) : W.Keeps z x (inser
   keeps_insert.mpr ⟨hf,h⟩
 
 lemma Guard.insert (h : W.Guard z s) (hf : W.Steep z x f) : W.Guard z (insert f s) := by
-  intro g hg
-  rcases Finset.mem_insert.mp hg with rfl|hg
-  · exact ⟨x,hf⟩
-  · exact h g hg
+  simp only [Guard, Finset.forall_mem_insert]
+  exact ⟨⟨x,hf⟩,h⟩
 
 lemma Keeps.capture (h : W.Keeps z x s) :
     ∃ T : Lines F, W.Tapped F z T ∧ ∀ ⦃w⦄, W.Tapped F w T → W.Keeps w x s := by
@@ -162,33 +160,21 @@ lemma Steep.left (h : W.Steep z x (west F r)) (hx : W.Eval x z)
     ⟨by change _ = F.site ((west F r).loc x n); rw [west_loc, site_core, neg_one_mul], le_rfl⟩)) using 1
   ring
 
-end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Split -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual.XWorld
 export OAI.NumberTheory.RankCircuits.Virtual.World (spare)
-end OAI.NumberTheory.RankCircuits.Virtual.XWorld
 
 /-!
 # The binary split lemma
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
+section
 open Chip
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
-
-namespace XWorld
 
 variable {F : Frame S} {T V : Lines F} {p m : Line F.M} {x y h a : ℝ}
 
@@ -306,8 +292,7 @@ lemma split (hz : W.Tapped F z T) (hc : axis F x h ∈ T) (f : Fence F) :
   obtain ⟨l,r,b⟩ := split_pos hz hc (show 0 ≤ f.flip.b from neg_nonneg.mpr hf)
   exact ⟨_,_,b.flip⟩
 
-end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Dominated -/
 
@@ -315,21 +300,12 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Pay at most the limiting excess
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
+section
 open Chip MeasureTheory Momentum
 
 variable {F : Frame S}
 
 variable {s : Gates F} {t : Finset (Pair F.M)} {p : Pair F.M}
-
-namespace XWorld
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
     {z : Sig S L α}
@@ -452,8 +428,7 @@ lemma Guard.zero (h : W.Guard z s) (hx : W.Eval x z) (ok : Away s)
   rw [← site_core F x] at hb
   exact h.transport hx (.inr ok) hb.weak a (by simp [empty])
 
-end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Band -/
 
@@ -461,18 +436,9 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Spectral support: additive decomposition
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
+section
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
-
-namespace XWorld
 
 variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
   {x y : ℝ}
@@ -613,5 +579,6 @@ lemma grains (W : XWorld S v α) (x) (F : Frame S) : Grains (W.band x F) where
 /-- Projection in the evaluation algebra. -/
 def e (W : XWorld S v α) (x) (F : Frame S) (U) := (W.grains x F).e U
 
+end
 end XWorld
 end OAI.NumberTheory.RankCircuits.Virtual

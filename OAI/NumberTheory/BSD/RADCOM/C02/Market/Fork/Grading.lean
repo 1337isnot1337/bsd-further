@@ -123,26 +123,10 @@ lemma reindex (v) (s : d.I → ℝ) (t : Test (ports S v) d.Ω) :
   exact XLab.pay_iso _ (reindex_iso c d a b ha hb s) (rig_run d s) _
 
 end Reindex
-end XKit
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Current -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
 open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Flow (Test Read Ctx Request)
-
-namespace XKit
-
-variable {k : XKit C} (c d : Ctx k.flow)
-
 open Flow (Ports)
 
 lemma reveals_tape (s) (P : Ports) : tape (P := P) (c.reveals s) = 0 := by
@@ -240,6 +224,8 @@ lemma flow_laws (k : XKit C) : Flow.Laws k.flow where
 
 end XKit
 
+section
+open scoped Topology NumberField
 namespace XReel
 variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α} {y : ℝ → XReel C Ω α} {T : XCfg S K α}
 
@@ -301,19 +287,9 @@ lemma cold_limit (v : FinPlace K) (s) (t : Exact c.Ω) :
 
 end XKit
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Traffic -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Flow (Test Read Ctx Request)
-
 namespace XReel
 
 /--
@@ -393,19 +369,7 @@ structure Traffic (k : XKit C) : Prop where
 
 end XKit
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Grading -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Flow (Test Read Ctx Request)
-
 namespace XKit
 
 variable {k : XKit C} (c d : Ctx k.flow)

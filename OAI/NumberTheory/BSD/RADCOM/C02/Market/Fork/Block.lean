@@ -16,11 +16,12 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
+section
+open scoped Classical RealInnerProductSpace
 open Chip NumberField
 
 variable {K α : Type} [Field K] {m : Sensor K α} {x : ℝ} {v : K →+* L}
@@ -128,7 +129,7 @@ lemma sensor (I : Integral v) (mem : m ∈ W.c.sensors) (hx : Interior m x)
     cash [ht k.fst hk] unfold [Sensor.tent,leftH]
 
 end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.InstallSensor -/
 
@@ -136,13 +137,7 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Paying for a sensor
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
+section
 open Chip NumberField MeasureTheory Momentum
 
 variable {K α : Type} [Field K] {m : Sensor K α} {x d : ℝ}
@@ -261,7 +256,7 @@ lemma shift_sensor (I : Integral v) (mem : m ∈ W.c.sensors)
   pay_slide (F:=Classical.ofNonempty) I h hr (fun i _ _ => sensor I mem h hr _ i) hd h'
 
 end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Bit -/
 
@@ -269,13 +264,7 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # A finite slab test suffices to copy a bit
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
+section
 variable {K : Type} [Field K] {v : K →+* L}
 
 lemma copy_bitX (I : Integral v) (F : Frame S) (d ε : ℝ) (hd : 0 < d) (he : 0 < ε) :
@@ -306,7 +295,7 @@ lemma copy_bitX (I : Integral v) (F : Frame S) (d ε : ℝ) (hd : 0 < d) (he : 0
   simp only [Sensor.plus,b]
   cash [hr.2,(m.tiny j hj).2.2]
 
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Block -/
 
@@ -316,14 +305,7 @@ end OAI.NumberTheory.RankCircuits.Virtual
 Changed for EllipticRank: allow a seed tape.
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
 open scoped Classical RealInnerProductSpace
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
 open Chip
 variable {K α β γ : Type} [Field K] {v : K →+* L} {z w : Sig S L α}
   {t u : Tape S L α} {f : β → α} {g : γ → β}

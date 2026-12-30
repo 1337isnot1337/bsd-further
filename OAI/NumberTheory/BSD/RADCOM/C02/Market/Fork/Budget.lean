@@ -10,10 +10,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
+variable {S : Scene} {K : Type}
+
+section
 open Config Clock Filter
 open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable [Field K] [NumberField K]
 variable {Ω Ω' α β : Type}
 
 /-- Weighted sum of hot-cold discrepancies over archimedean places and
@@ -48,41 +50,37 @@ lemma flux_mono {P Q : Flavor K → ℝ}
 
 end Reel
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Chase -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+open XCfg
 
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
+section
+open Clock Filter
+variable [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
 abbrev sendX (d : ℝ) (f : α → β) : XCfg S K α := record (S.core d) f
 
-omit [NumberField K] in
+section
+omit [NumberField K]
 lemma good_sendX {d : ℝ} {f : α → β} : (sendX d f : XCfg S K α).Good := good_record
 
-omit [NumberField K] in
 lemma pull_sendX (g : Ω → α) (d : ℝ) (f : α → β) :
     pull g (sendX d f : XCfg S K α) = sendX d (f ∘ g) := pull_record _
 
-omit [NumberField K] in
 lemma pull_fullX (g : Ω → α) (d : ℝ) :
     pull g (sendX d id : XCfg S K α) = sendX d g := pull_sendX g d id
 
-omit [NumberField K] in
 lemma shift_sendX (t d : ℝ) (f : α → β) :
     shift t (sendX d f : XCfg S K α) = sendX (d+t) f := shift_record _
 
-omit [NumberField K] in
 lemma scale_sendX {t : ℝ} (ht : 0 ≤ t) (d : ℝ) (f : α → β) :
     scale t (sendX d f : XCfg S K α) = sendX (t*d) f := by
   rw [sendX,scale_record,Scene.smul_core ht]
 
 -- A tuple read is equivalent to reading components.
-omit [NumberField K] in
 lemma match_pairX (d : ℝ) (f : Ω → α) (g : Ω → β) :
     XMatch (sendX d f + sendX d g : XCfg S K Ω) (sendX d (fun i => (f i,g i))) := by
   have u : XRD (sendX d (fun i => (f i,g i)) : XCfg S K Ω) (S.core d)
@@ -93,12 +91,12 @@ lemma match_pairX (d : ℝ) (f : Ω → α) (g : Ω → β) :
   rw [add_comm (_+_) _, ← add_assoc]
   exact (h.cert_two k).symm
 
-omit [NumberField K] in
 lemma match_prodX {A B : Type} (d : ℝ) (f : α → A) (g : β → B) :
     XMatch ((sendX d f : XCfg S K α).prod (sendX d g)) (sendX d (Prod.map f g)) := by
   rw [XCfg.prod,pull_sendX,pull_sendX]
   exact match_pairX ..
 
+end
 namespace XReel
 
 /-- The second reel is up to recovery the first reel with a test
@@ -215,15 +213,12 @@ lemma XReel.Iso.e [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
   rw [XReel.e, XReel.H, ← send_injX e.injective]
   exact i.H hy id
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Tuple -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg
-
-variable {S : Scene} {K X A I : Type} [Field K]
+section
+variable {X A I : Type} [Field K]
 
 lemma XMatch.sum {x y : I → XCfg S K X} {s : Finset I}
     (h : ∀ i ∈ s, XMatch (x i) (y i)) :
@@ -270,18 +265,17 @@ lemma XRD.tuple {p : S.Site} {f : X → ∀ i, B i} (h : ∀ i, XRD x p (fun a =
     XRD x p f :=
   (XMatch.omit_sum (fun i _ => (h i).cert)).trans ((XMatch.tuple p f).add_left x)
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Ready -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
+open Clock Filter
+variable [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
 namespace XReel
+
+section
 
 variable [Finite Ω] [Nonempty Ω]
 
@@ -459,26 +453,13 @@ lemma Roll.move_snd (hx : x.Roll) (hy : y.Ready)
     (p.reaches_le r (hx.reaches.prod ((h.out a).placeAt a)) _ hT)
     (r.reaches_le p (hx.reaches.prod ((h.back a).placeAt a)) _ hT)
 
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Budget -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XReel
 export OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Reel (flux_mono)
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XReel
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
 open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
-
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {x : XReel C Ω α} {y : XReel C Ω' β}
 variable {T U : XCfg S K α}
@@ -501,9 +482,8 @@ lemma le_budget {a : ℝ} (h : ∀ T : XCfg S K α, T.Good → a ≤ x.pot T) : 
   exact le_ciInf fun T => h T.1 T.2
 
 lemma pot_congr {U : XCfg S K β}
-    (h : ∀ v, x.price v T = y.price v U) : x.pot T = y.pot U := by
-  have : x.profile T = y.profile U := funext h
-  unfold pot; rw [this]
+    (h : ∀ v, x.price v T = y.price v U) : x.pot T = y.pot U :=
+  congrArg (fun P : Flavor K → ℝ => ⨅ s, flux P s) (funext h)
 
 namespace Roll
 variable (hx : x.Roll)

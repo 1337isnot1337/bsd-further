@@ -22,6 +22,7 @@ open Spectrum
 
 variable {v : FinPlace K}
 
+section
 variable [Finite Ω] [Nonempty Ω]
 variable {x : Clock → XSession S v Ω} {R : XArena C v.2}
 variable {h : ℝ} {a : Ω → α} {w : World S v.1 α}
@@ -133,15 +134,11 @@ lemma bit_le (hx : XSees R x h a w) (hy : Spectator x y)
 
 end XSees
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Panel -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Panel
-
-open Spectrum
-variable {S : Scene}
-
+namespace Panel
 lemma shell_eq (p : Nat.Primes) (F : Frame S) (b : Band)
     (e : b.a * p.val = b.b) (n : ℕ) :
     WLabel.shell p F b.a b.pos n = bandLabel F b n := by
@@ -150,24 +147,13 @@ lemma shell_eq (p : Nat.Primes) (F : Frame S) (b : Band)
   subst b
   rfl
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Panel
+end Panel
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XPanel
+namespace XPanel
 export OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Panel (shell_eq)
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XPanel
+end XPanel
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
-
+section
 open Flow (Test Read Ctx)
 open XTranslator
 
@@ -344,22 +330,9 @@ lemma Ready.console_prices (R : XArena C v.2)
 
 end XReel
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Probing -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-open Spectrum
-
-variable {v : FinPlace K}
-
 open Flow (Test Ctx)
 
 section

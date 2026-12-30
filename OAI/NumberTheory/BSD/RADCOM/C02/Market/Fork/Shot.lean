@@ -9,11 +9,14 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-open Config Filter
 open scoped Topology NumberField
 
+section
 variable {S : Scene} {K α β : Type} [Field K]
-variable {x y z : Config S K α} {s t : ℝ}
+
+section
+open Config Filter
+variable {t : ℝ}
 
 lemma mix_site_shift {p q r : S.Site} (h : Scene.Mix t p q r) (a b : ℝ) :
     Scene.Mix t (Scene.shift a p) (Scene.shift b q) (Scene.shift ((1-t)*a+t*b) r) := by
@@ -24,16 +27,11 @@ lemma mix_site_shift {p q r : S.Site} (h : Scene.Mix t p q r) (a b : ℝ) :
       (1-t) • (p+a • Scene.up _) + t • (q+b • Scene.up _) by module]
     exact .apt ..
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Push -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 open XCfg Filter
-open scoped Topology NumberField
-
-variable {S : Scene} {K α β : Type} [Field K]
 variable {x y z : XCfg S K α} {s t : ℝ}
 
 lemma mix_shift_sameX (x : XCfg S K α) (t a b : ℝ) :
@@ -265,11 +263,9 @@ lemma cost_collapseX {v : Flavor K} (hv : v.NA) (hx : x.Valid) {f : α → β} (
     rw [scale_play, zero_mul, zero_mul, pull_play]
     exact C.play_zero hv hx b (hh.comp g)
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Shot -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
 

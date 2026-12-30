@@ -20,12 +20,12 @@ directly via its consequences for price bounds.
 
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
-open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
-
 variable {S : Scene} {L : Type} [NormedField L]
 
+section
+open Spectrum Set Filter Topology
+open scoped Classical RealInnerProductSpace
 open Chip
 
 variable {K α : Type} [Field K] {v : K →+* L}
@@ -207,7 +207,7 @@ def Tap (W : XWorld S v α) (z : Sig S L α) (p : Line S.Site) :=
   W.Can 0 (Lit z p)
 
 end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Pull -/
 
@@ -215,19 +215,14 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Pullback of signals and tapes along surjections
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
+section
 variable {K α β γ : Type} [Field K] {v : K →+* L} {z w : Sig S L α}
   {t u : Tape S L α} {f : β → α} {g : γ → β}
 
 def XWorld.after (W : XWorld S v α) (p : Physical t) : XWorld S v α :=
   ⟨⟨W.c,W.good,W.tape+t,W.physical.add p⟩,W.eng⟩
 
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Tap -/
 
@@ -235,21 +230,19 @@ end OAI.NumberTheory.RankCircuits.Virtual
 # Tap algebra
 -/
 
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
 open Spectrum Set Filter Topology
 open scoped Classical RealInnerProductSpace
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-open Chip
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
-  {z w : Sig S L α}
+  {z : Sig S L α}
 
 namespace XWorld
 
+section
+open Chip
+variable {w : Sig S L α}
+
+section
 variable {p q : Line S.Site} {P : Tape S L α → Prop}
 
 lemma Can.free (h : W.Can 0 P)
@@ -282,10 +275,8 @@ lemma tap_held {f : α → L}
 lemma tap_scalar (W : XWorld S v α) (r : L)
     (h : ∀ᶠ n in atTop, ‖r‖ ≤ exp (-(p n).score)) :
     W.Tap (algebraMap L _ r) p := by
-  have : algebraMap L (Sig S L α) r = ofFun (fun _ => r) := by
-    rw [IsScalarTower.algebraMap_apply L (α → L)]
-    rfl
-  rw [this]
+  rw [IsScalarTower.algebraMap_apply L (α → L)]
+  change W.Tap (ofFun (fun _ => r)) p
   exact tap_held (h.mono fun _ hn => ⟨fun _ _ _ => rfl,fun _ => hn⟩)
 
 lemma tap_zero (W : XWorld S v α) (p) : W.Tap 0 p := by
@@ -303,10 +294,9 @@ lemma Tap.mul {x : ℕ → S.Site} {a b : ℕ → ℝ}
     W.Tap (z*w) (fun n => ⟨x n,a n+b n⟩) :=
   (h.both g).free fun _ hu => (hu.1.and hu.2).mono fun _ hx => Free.mul hx.1 hx.2
 
-end XWorld
+end
 
-namespace XWorld
-
+section
 variable {x : S.Site} {a b : ℝ}
 
 lemma Tap.lower (h : W.Tap z (rod x a)) (g : b ≤ a) : W.Tap z (rod x b) :=
@@ -341,12 +331,9 @@ lemma Exposes.row (h : W.Exposes r z s) {p}
     W.Tap (variableAt r) p :=
   Can.map h (fun _ hm => g.mono fun _ hx => ⟨_,hm,.inl ⟨rfl,hx⟩⟩)
 
-end XWorld
+end
 
 variable {F : Frame S}
-
-namespace XWorld
-
 def Tapped (W : XWorld S v α) (F : Frame S) (z : Sig S L α) (T : Lines F) :=
   ∀ p ∈ T, W.Tap z (plot F p)
 
@@ -416,27 +403,13 @@ lemma Exposes.row_line (h : W.Exposes r z (design F s))
   rw [design,Split.map]
   simpa [Book.pairs_map] using Finset.mem_image_of_mem (Pair.map F.site) hq
 
-end XWorld
-end OAI.NumberTheory.RankCircuits.Virtual
+end
 
 /-! ## Source: RC Virtual.Evaluation -/
 
 /-!
 # Evaluation algebras in a world
 -/
-
-namespace OAI.NumberTheory.RankCircuits.Virtual
-
-open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
-open Real (exp)
-
-variable {S : Scene} {L : Type} [NormedField L]
-
-variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
-  {z : Sig S L α}
-
-namespace XWorld
 
 variable (W)
 

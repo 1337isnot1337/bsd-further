@@ -10,6 +10,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
+section
 open XCfg
 
 variable {S : Scene} {K Ω Ω' α β : Type} [Field K]
@@ -223,47 +224,42 @@ lemma separated [Finite Ω]
       ∃ (B : Type) (g : Ω → B), XRD x p g ∧ g i ≠ g j) :
     XRD x p f := by
   classical
-  have key (s : Finset (Ω × Ω)) :
+  let D := {q : Ω × Ω // f q.1 ≠ f q.2}
+  have key (s : Finset D) :
       ∃ (B : Type) (g : Ω → B), XRD x p g ∧
-        ∀ i j, (i,j) ∈ s → g i = g j → f i = f j := by
+        ∀ q ∈ s, g q.val.1 ≠ g q.val.2 := by
     induction s using Finset.induction_on with
     | empty =>
       exact ⟨Unit,fun _ => (),holds (fun _ _ _ => rfl), by simp⟩
-    | @insert k s _ ih =>
-      obtain ⟨i,j⟩ := k
+    | @insert q s _ ih =>
       obtain ⟨_,g,hg,d⟩ := ih
-      by_cases a : f i = f j
-      · refine ⟨_,g,hg,?_⟩
-        simp only [Finset.mem_insert,Prod.mk.injEq]
-        rintro r t (⟨rfl,rfl⟩|h')
-        · exact fun _ => a
-        · exact d r t h'
-      · obtain ⟨_,b,hb,c⟩ := h i j a
-        refine ⟨_,_,hg.pair hb,?_⟩
-        simp only [Finset.mem_insert,Prod.mk.injEq]
-        rintro r t (⟨rfl,rfl⟩|h') e
-        · exact (c e.2).elim
-        · exact d r t h' e.1
-  let := Fintype.ofFinite Ω
+      obtain ⟨_,b,hb,c⟩ := h _ _ q.property
+      refine ⟨_,_,hg.pair hb,?_⟩
+      simp only [Finset.forall_mem_insert]
+      constructor
+      · exact fun e => c (congrArg Prod.snd e)
+      · exact fun r hr e => d r hr (congrArg Prod.fst e)
+  let _ : Fintype D := Fintype.ofFinite D
   obtain ⟨_,_,hg,d⟩ := key Finset.univ
-  exact hg.mono fun i j => d i j (Finset.mem_univ _)
+  refine hg.mono fun i j e => ?_
+  by_contra ne
+  exact d ⟨(i,j),ne⟩ (Finset.mem_univ _) e
 
 end XRD
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Attach -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 open XCfg Clock Filter
-open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
 namespace XReel
 
+section
+open scoped Topology NumberField
 /-- Install one more (slowest) scale. -/
 def install (x : XReel C Ω α) (D : ℝ → XShot C α) : XReel C Ω α where
   shot s := x.shot s.rest + XShot.pull x.port (D s.now)
@@ -397,21 +393,11 @@ lemma attach_base (hx : x.Stock) (v : Flavor K) (hT : T.Good) :
   simpa using hx.attach_upper v hT good_zero zero_le_one
 
 end Stock
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Rebase -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
-
+section
 def rebase (x : XReel C Ω α) (f : α → β) (d : Clock → ℝ) : XReel C Ω β where
   shot s := XShot.shift (d s) (x.shot s)
   port := f ∘ x.port
@@ -516,21 +502,11 @@ lemma Roll.placeAt_base (hx : x.Roll) (a : ℝ) (v : Flavor K) :
     (x.placeAt a).price v 0 = x.price v 0 := by
   simpa using hx.placeAt_price a v good_zero
 
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Behind -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
-
+section
 /-- This bit of the port can be recovered arbitrarily far behind. The
 record may be different for each bit. -/
 def Trail (x : XReel C Ω α) (f : α → Bool) :=
@@ -635,6 +611,7 @@ lemma Behind.recover [Finite Ω] (h : x.Behind) (hp : x.Ported)
     exact (t.recover hp ha).mono fun _ r _ => ⟨_,_,r,n⟩
   exact g.mono fun _ => XRD.separated
 
+end
 end XReel
 
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
