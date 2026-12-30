@@ -36,10 +36,11 @@ private lemma recurrence (a b c d : ℂ) (m : ℕ) :
     color m (a+d) (a*d-b*c) =
       ∑ i ∈ Finset.range (m+1), (coeffPoly m i a b c d).coeff i := by
   let P (n i : ℕ) := coeffPoly n i a b c d
-  change _ = ∑ i ∈ Finset.range (m+1), (P m i).coeff i
+  let diag (m i : ℕ) := (P m i).coeff i
+  change _ = ∑ i ∈ Finset.range (m + 1), diag m i
   induction m using Nat.twoStepInduction with
-  | zero => simp [color,P,coeffPoly]
-  | one => simp [color,P,coeffPoly,Finset.sum_range_succ,add_comm]
+  | zero => simp [color, diag, P, coeffPoly]
+  | one => simp [color, diag, P, coeffPoly, Finset.sum_range_succ, add_comm]
   | more n h₀ h₁ =>
     rw [color,h₀,h₁]
     have A (n i) : P (n+1) (i+1) = (C a * X + C c) * P n i := by
@@ -47,27 +48,32 @@ private lemma recurrence (a b c d : ℂ) (m : ℕ) :
     have B (n i) (h : i ≤ n) : P (n+1) i = (C b * X + C d) * P n i := by
       simp only [P,coeffPoly,show n+1-i=n-i+1 by omega,pow_succ']
       ring
-    have A' i : (P (n+2) (i+1)).coeff (i+1) =
-        a * (P (n+1) i).coeff i + c * (P (n+1) i).coeff (i+1) := by
-      rw [A,add_mul,mul_assoc,coeff_add,coeff_C_mul,coeff_X_mul,coeff_C_mul]
-    have D i (hi : i ∈ Finset.range (n+1)) :
-        d * (P (n+1) (i+1)).coeff (i+1) - c * (P (n+1) i).coeff (i+1) =
-          (a*d-b*c) * (P n i).coeff i := by
-      rw [A,B n i (Nat.le_of_lt_succ (Finset.mem_range.mp hi))]
-      simp only [add_mul,mul_assoc,coeff_add,coeff_C_mul,coeff_X_mul]
+    -- The two linear factors satisfy
+    -- (aX + c)(bX + d) = aX(bX + d) + d(aX + c) - (ad - bc)X.
+    -- Taking the middle diagonal entries gives the trace recurrence term by term.
+    have middle (i : ℕ) (hi : i ∈ Finset.range (n + 1)) :
+        diag (n + 2) (i + 1) = a * diag (n + 1) i + d * diag (n + 1) (i + 1) -
+          (a * d - b * c) * diag n i := by
+      unfold diag
+      rw [A, A n i, B n i (Nat.le_of_lt_succ (Finset.mem_range.mp hi))]
+      simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul]
       ring
-    conv_rhs => rw [Finset.sum_range_succ']
-    simp only [A',Finset.sum_add_distrib, ← Finset.mul_sum]
-    have H := Finset.sum_congr rfl D
-    simp only [Finset.sum_sub_distrib, ← Finset.mul_sum] at H
-    have z : (P (n+1) (n+1)).coeff (n+1+1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le (coeffPoly_degree le_rfl _ _ _ _))
-    have b0 : (P (n+2) 0).coeff 0 = d * (P (n+1) 0).coeff 0 := by
-      rw [B _ _ (by omega)]
+    have first : diag (n + 2) 0 = d * diag (n + 1) 0 := by
+      unfold diag
+      rw [B _ _ (Nat.zero_le _)]
       simp
-    rw [← H, Finset.sum_range_succ' (fun i => (P (n+1) i).coeff i),
-      Finset.sum_range_succ (fun i => (P (n+1) i).coeff (i+1)) (n+1), z, b0]
-    ring
+    have last : diag (n + 2) (n + 2) = a * diag (n + 1) (n + 1) := by
+      have top : (P (n + 1) (n + 1)).coeff (n + 2) = 0 :=
+        coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le (coeffPoly_degree le_rfl _ _ _ _))
+      unfold diag
+      rw [A, add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul, coeff_C_mul, top,
+        mul_zero, add_zero]
+    -- The last entry completes the a-sum and the first completes the d-sum.
+    rw [Finset.sum_range_succ (diag (n + 2)), Finset.sum_range_succ' (diag (n + 2)),
+      first, last, Finset.sum_congr rfl middle, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    simp only [← Finset.mul_sum]
+    linear_combination a * Finset.sum_range_succ (diag (n + 1)) (n + 1) +
+      d * Finset.sum_range_succ' (diag (n + 1)) (n + 1)
 
 lemma color_trace (g : GL2 ℂ) (n : ℕ) :
     color n (g.a+g.d) (det g) = ∑ i : Index n, cell i i g := by
