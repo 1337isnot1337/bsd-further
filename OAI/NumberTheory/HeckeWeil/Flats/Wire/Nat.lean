@@ -137,13 +137,13 @@ lemma eval_rec (d : Bool) (x y : ℕ) (b : Bool) :
   have hy := recLow y
   rw [Nat.bit_val] at hx hy
   cases d
-  · simp [eval, Bool.false_xor, Nat.bit_val]
+  · simp [eval, Nat.bit_val]
     omega
   · -- A single low bit cannot cancel a deficit in the high digits.
     have parity := Bool.toNat_le (xor b (xor (low x) (low y)))
     have underflow : x / 2 < y / 2 + (maj (!(low x)) (low y) b).toNat ↔
         x < y + b.toNat := by omega
-    simp only [eval, if_true, Bool.true_xor, underflow, Nat.bit_val]
+    simp only [eval, ite_true, Bool.true_xor, underflow, Nat.bit_val]
     by_cases h : x < y + b.toNat
     · simp [h, Nat.sub_eq_zero_of_le (underflow.mpr h).le, Nat.sub_eq_zero_of_le h.le]
     · simp [h]
