@@ -56,21 +56,17 @@ def sample (q : Prob A) : P → A := q.exists_sample.choose
 theorem tv_sample : q.tv (law (q.sample (P := P))) ≤ Nat.card A / (Nat.card P : ℝ) := by
   have p : 0 < (Nat.card P : ℝ) := Nat.cast_pos.mpr Nat.card_pos
   let := Fintype.ofFinite A
-  classical
-  suffices ∀ s, q.event s - (law (q.sample (P := P))).event s ≤ Nat.card A / (Nat.card P : ℝ) from
-    this _
-  intro s
-  rw [event_eq, event_eq, avg_eq_sum, avg_eq_sum, ← Finset.sum_sub_distrib]
-  conv_rhs => rw [Nat.card_eq_fintype_card,div_eq_mul_inv,← Finset.card_univ, ← nsmul_eq_mul, ← Finset.sum_const]
-  apply Finset.sum_le_sum
-  intro a _
-  rw [← sub_mul, mass_law_card]
-  split
-  · rw [mul_one, ← one_div, sub_le_iff_le_add, ← add_div]
-    apply (le_div_iff₀ p).mpr
-    rw [add_comm]
-    exact (Nat.lt_floor_add_one _).le.trans (by gcongr; exact q.exists_sample.choose_spec a)
-  · rw [mul_zero]; positivity
+  -- Rounding down loses at most one ticket per outcome.
+  rw [tv_eq_sum]
+  calc
+    _ ≤ ∑ _a : A, 1 / (Nat.card P : ℝ) := by
+      apply Finset.sum_le_sum
+      intro a _
+      refine max_le ?_ (by positivity)
+      rw [mass_law_card, sub_le_iff_le_add, ← add_div, le_div_iff₀ p, add_comm]
+      have tickets := (q.exists_sample (P := P)).choose_spec a
+      exact (Nat.lt_floor_add_one _).le.trans (add_le_add (Nat.cast_le.mpr tickets) le_rfl)
+    _ = _ := by simp [Nat.card_eq_fintype_card, div_eq_mul_inv]
 
 omit [Nonempty P] in
 @[simp]

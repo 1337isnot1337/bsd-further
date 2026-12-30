@@ -20,6 +20,11 @@ variable {P A B : Type}
 /-- Define mass proportional to exp of minus cost. -/
 def partition (c : A → ℝ) : ℝ := ∑ᶠ x, Real.exp (-c x)
 
+/-- Reindexing the costs preserves the partition sum. -/
+theorem partition_comp_equiv (c : A → ℝ) (e : B ≃ A) :
+    partition (fun y => c (e y)) = partition c :=
+  finsum_comp_equiv e (f := fun x => Real.exp (-c x))
+
 theorem le_partition [Finite A] (c : A → ℝ) (x : A) : Real.exp (- c x) ≤ partition c := by
   let := Fintype.ofFinite A
   rw [partition, finsum_eq_sum_of_fintype]
@@ -98,15 +103,11 @@ theorem tv_gibbs
 
 theorem map_gibbs [Finite B] [Nonempty B] (c : A → ℝ) (e : A ≃ B)
     : (gibbs c).map e = gibbs (fun y => c (e.symm y)) := by
-  have hp : partition (fun y => c (e.symm y)) = partition c := by
-    let := Fintype.ofFinite A
-    let := Fintype.ofFinite B
-    rw [partition, partition, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype]
-    exact Equiv.sum_comp e.symm (fun x => Real.exp (- c x))
   apply Prob.mass_ext
   intro y
   obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Prob.mass_map_inj _ e.injective, mass_gibbs, mass_gibbs, hp, e.symm_apply_apply]
+  rw [Prob.mass_map_inj _ e.injective, mass_gibbs, mass_gibbs,
+    partition_comp_equiv c e.symm, e.symm_apply_apply]
 
 theorem prod_gibbs [Finite B] [Nonempty B] (c : A → ℝ) (d : B → ℝ)
     : (gibbs c).prod (gibbs d) = gibbs (fun z => c z.1 + d z.2) := by
