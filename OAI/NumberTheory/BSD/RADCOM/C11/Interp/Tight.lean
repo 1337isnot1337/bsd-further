@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Gauged
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
-import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Sums
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.IntegralArr
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.StackMaps
