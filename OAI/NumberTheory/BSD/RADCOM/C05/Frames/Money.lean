@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Perturb
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Compress
-public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Diagonal
 import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Noise
 
 /-!
@@ -113,20 +112,17 @@ structure Slow (u : Line) (p : Plans A r) (d : ℕ → Dial) : Prop extends Bala
 
 theorem Balanced.slow (b : Balanced u p) : ∃ d, Slow u p d := by
   obtain ⟨d, hg, hs⟩ := Perturb.dials
-  have : ∀ᶠ k in u.diag atTop, Slow u p (fun n => d (k n)) := by
-    have hl (m : ℕ) :
-        u.g (fun n => m * (p n).lossCap m (5 * Real.sqrt m)) ≺ 1 := by
-      gtrop u [b.lossCap m (5 * Real.sqrt m)]
-    have hf (m : ℕ) :
-        u.g (fun n => m * ((p n).calibration false + (p n).calibration true)) ≺ 1 := by
-      gtrop u [b.cal false, b.cal true]
-    filter_upwards [u.diag_self atTop,
-      u.diag_much (.of_forall fun i => b.lossCap (d i).m 0),
-      u.diag_much (.of_forall fun i => hl (d i).m),
-      u.diag_much (.of_forall fun i => hf (d i).m)] with k hk hz hl' hf'
-    exact ⟨b, hg.comp hk, u.much_iff.mpr (hs.comp hk), hz, hl', hf'⟩
-  obtain ⟨k,hk⟩ := this.exists
-  exact ⟨_, hk⟩
+  have hl (m : ℕ) :
+      u.g (fun n => m * (p n).lossCap m (5 * Real.sqrt m)) ≺ 1 := by
+    gtrop u [b.lossCap m (5 * Real.sqrt m)]
+  have hf (m : ℕ) :
+      u.g (fun n => m * ((p n).calibration false + (p n).calibration true)) ≺ 1 := by
+    gtrop u [b.cal false, b.cal true]
+  obtain ⟨k, hk, ht, he⟩ := u.diagonal fun i =>
+    (u.eventually_tiny i (b.lossCap (d i).m 0)).and
+      ((u.eventually_tiny i (hl (d i).m)).and (u.eventually_tiny i (hf (d i).m)))
+  refine ⟨fun n => d (k n), b, hg.comp hk, u.much_iff.mpr (hs.comp hk), ?_, ?_, ?_⟩
+  all_goals gtrop u [ht, he]
 
 theorem Line.much_of_le (u : Line) {f g : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n)
     (h : ∀ n, f n ≤ g n) {t : u.K} (hg : u.g g ≺ t) : u.g f ≺ t := by

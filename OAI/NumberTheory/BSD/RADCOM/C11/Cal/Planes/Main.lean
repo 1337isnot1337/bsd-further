@@ -199,8 +199,8 @@ public theorem exists_prepared
     [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
     {β} {u : Ultrafilter ℕ} {A : ℕ → StageA C} {G : Guard C}
     (hu : (u : Filter ℕ) ≤ atTop) (ha : StageA.ValidSeq β u A) (hg : ∀ n, G.Holds (A n).raw)
-    : ∃ α P, Prepared β G u α P := by
-  obtain ⟨α, b, v⟩ := pairs hu ha hg
-  exact ⟨_, _, v.prepared⟩
+    : ∃ v : Ultrafilter ℕ, (v : Filter ℕ) ≤ atTop ∧ ∃ α P, Prepared β G v α P := by
+  obtain ⟨v, hv, α, b, h⟩ := pairs hu ha hg
+  exact ⟨v, hv, _, _, h.prepared⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Hat
-public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Diagonal
 
 @[expose] public section
 noncomputable section
@@ -253,36 +252,28 @@ theorem central (h : Strong u p) :
   obtain ⟨w,hw⟩ := h.weights
   choose d y hy hi hf using
     fun j => g.near h.toBalanced (w.take j) (hw j) (Line.tiny_pos j)
-  let q (k : ℕ → ℕ) : Plans A (fun n => d (k n) n) := fun n => y (k n) n
-
-  have hq : ∀ᶠ k in u.diag atTop, High u (q k) w k := by
-    have h1 : u.g (fun _ => 1) = 1 := by simp only [g_pull]
+  have hi' j : u.g (fun _ => 1) ≤ᵢ u.g (fun n => (y j n).score (w.take j)) := by
+    simpa only [g_pull] using hi j
+  -- At precision j we have only four errors to control. Once j grows,
+  -- the score controls each fixed moment automatically.
+  obtain ⟨k, hk, ht, he⟩ := u.diagonal fun j =>
+    (u.eventually_tiny j (hy j).env).and <|
+      (u.eventually_tiny j (hy j).slope).and <|
+        (u.ale_iff.mp (hi' j) _ (Line.tiny_pos j)).and
+          (u.ale_iff.mp (hf j) _ (Line.tiny_pos j))
+  let q : Plans A (fun n => d (k n) n) := fun n => y (k n) n
+  have high : High u q w k := by
     unfold High
-    rw [← h1]
-    exact u.diag_ale (g' := fun j n => (y j n).score (w.take j))
-      (f := fun _ _ => 1) (.of_forall fun j => by rw [h1]; exact hi j)
-
-  have he : ∀ᶠ k in u.diag atTop, Central u (q k) := by
-    filter_upwards [hq, u.diag_self atTop,
-      u.diag_much (f := fun j n => (y j n).E) (.of_forall fun j => (hy j).env),
-      u.diag_much (f := fun j n => (y j n).slope) (.of_forall fun j => (hy j).slope),
-      u.diag_ale (f := fun j n => (y j n).S) (g' := fun j n => (y j n).D + Line.tiny j)
-        (.of_forall hf)]
-      with k hk ht he hs hd
-    refine {
-      sound := h.sound
-      env := he
-      slope := hs
-      fourth := hk.fourth
-      gap := hk.gap
-      moment := fun j => hk.moment (ht.eventually_gt_atTop j)
-      full := ?_
-    }
-    have tiny : u.g (fun n => Line.tiny (k n)) ≺ 1 :=
-      u.much_iff.mpr (tendsto_one_div_add_atTop_nhds_zero_nat.comp ht)
-    gtrop u [hd, tiny, fun n => (q k n).D_le] with [q]
-  obtain ⟨k, hk⟩ := he.exists
-  exact ⟨_, q k, hk⟩
+    gtrop u [he, ht] with [q]
+  refine ⟨_, q, {
+    sound := h.sound
+    env := by gtrop u [he, ht] with [q]
+    slope := by gtrop u [he, ht] with [q]
+    fourth := high.fourth
+    gap := high.gap
+    moment := fun j => high.moment (hk.eventually_gt_atTop j)
+    full := by gtrop u [he, ht, fun n => (q n).D_le] with [q]
+  }⟩
 
 end Gain
 
