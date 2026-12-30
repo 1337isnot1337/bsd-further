@@ -370,10 +370,5 @@ lemma swap_spot_le (P : Obj E A L) {Q : Obj E B M} (t : Spot Q) :
   rw [swap_proj, swap_atom, le_val, proj_val, ten_val, ten_val, proj_val]
   exact Form.im_le.mpr (Form.ten_map p .id (Form.im_le.mp le_rfl) (by rw [Form.pre_id]))
 
-lemma swap_spot {P : Obj E A L} {Q : Obj E C M} (s : Spot P) (t : Spot Q) :
-    gate (.swap A C) (.swap L M) (ten P Q) = ten Q P := by
-  obtain ⟨_, _, _, _, _, rfl⟩ := t
-  rw [swap_proj, swap_atom, proj_ten_spot _ _ s]
-
 end Obj
 end OAI.NumberTheory.BSD.RADCOM.PP
