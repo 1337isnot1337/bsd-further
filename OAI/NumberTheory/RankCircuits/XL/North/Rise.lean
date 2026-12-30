@@ -109,32 +109,12 @@ lemma rise_onto (f : Gal(ℂ/ℚ)) (hf : ∀ x ∈ snow p, f x = x) :
 scoped instance : IsAlgClosure (snow p) ℂ := ⟨inferInstance, inferInstance⟩
 scoped instance : IsGalois (snow p) ℂ := ⟨⟩
 
-lemma locally_rise (x : ℂ) :
-    IsLocallyConstant (fun g : inertia p => rise p g x) := by
-  let f (g : inertia p) : Gal(ℂ/snow p) :=
-    { rise p g with commutes' := fun y => rise_fix p g.2 y.2 }
-  have onto : Surjective f := by
-    intro h
-    obtain ⟨g,hg,he⟩ := rise_onto p (h.restrictScalars ℚ) fun z hz => h.commutes ⟨z,hz⟩
-    have hy := DFunLike.congr_fun he
-    exact ⟨⟨g,hg⟩, DFunLike.ext _ _ hy⟩
-  let b (h : Gal(ℂ/snow p)) := resC (h.restrictScalars ℚ)
-  have bf (g : inertia p) : b (f g) = loc p g := resC_rise p g
-  have emb : IsEmbedding b := by
-    have cb : Continuous b := continuous_gal fun h y => by
-      filter_upwards [eventually_eval _ h (arch y)] with h' he
-      exact arch.injective (by unfold b; rw [arch_resC, arch_resC]; exact he)
-    refine (cb.isClosedEmbedding ?_).isEmbedding
-    intro x y
-    obtain ⟨x,rfl⟩ := onto x
-    obtain ⟨y,rfl⟩ := onto y
-    rw [bf, bf]
-    exact fun h => congrArg f (Subtype.ext (injective_loc p h))
-  have : Continuous f := emb.continuous_iff.mpr (by
-    rw [show b ∘ f = _ from funext bf]
-    exact (continuous_loc p).comp continuous_subtype_val)
-  have h := (locally_eval (snow p) x).comp_continuous this
-  exact h
-
-lemma finite_rise (x : ℂ) : (Set.range (fun g : inertia p => rise p g x)).Finite :=
-  (locally_rise p x).range_finite
+lemma finite_rise (x : ℂ) : (Set.range (fun g : inertia p => rise p g x)).Finite := by
+  -- Inertia fixes the coefficients of the minimal polynomial over the unramified base.
+  apply (Polynomial.rootSet_finite (minpoly (snow p) x) ℂ).subset
+  rintro _ ⟨g, rfl⟩
+  let σ : Gal(ℂ/snow p) := { rise p g with commutes' := fun y => rise_fix p g.2 y.2 }
+  change σ x ∈ (minpoly (snow p) x).rootSet ℂ
+  rw [Polynomial.mem_rootSet_of_ne (minpoly.ne_zero (Algebra.IsIntegral.isIntegral x)),
+    ← minpoly.algEquiv_eq σ x]
+  exact minpoly.aeval _ _
