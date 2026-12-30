@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Sky
-public import OAI.NumberTheory.RankCircuits.DeskTheory.InverseSum
+import OAI.NumberTheory.BSD.RADCOM.ST.PNT
 
 @[expose] public section
 noncomputable section
@@ -27,16 +27,20 @@ lemma soil_pay (pnt : Basic) (a : Entry K) :
     Tendsto (fun t => exp (-t) * d.bill *
         ∑ p ∈ d.soil a.band t, coin (d.tube (-t)) d.k 1 a p)
       atTop (𝓝 ((a.order:ℝ) * max 0 (a.band.ell - 4*d.η))) := by
-  rw [show a.band.ell - 4*d.η = d.ly a.band - d.lx a.band by
-    rw [Band.ell_eq,Pitch.lx,Pitch.ly]; ring]
-  convert (Reciprocal.tendsto_window pnt _ _).const_mul (a.order:ℝ) using 1
-  ext t
-  rw [Finset.mul_sum, Reciprocal.window, Finset.mul_sum]
+  have lim := (BSD.RADCOM.logDensity_of_pnt pnt).tendsto_interval
+    (le_max_left (d.lx a.band) (d.ly a.band)) measurableSet_Ioc
+    Set.Ioo_subset_Ioc_self Set.Ioc_subset_Icc_self
+  have len : d.ly a.band - d.lx a.band = a.band.ell - 4 * d.η := by
+    rw [Band.ell_eq, Pitch.lx, Pitch.ly]
+    ring
+  rw [mul_one, ← max_sub_sub_right, sub_self, len] at lim
+  refine (lim.const_mul (a.order : ℝ)).congr fun t => ?_
+  rw [Pitch.soil, ← Pitch.primesOC_max, BSD.RADCOM.primesOC_eq_logWindow,
+    Finset.mul_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro p _
-  rw [coin,d.cost,mul_div_cancel₀ _ (mul_pos (exp_pos _) d.bill_pos).ne']
-  simp [Shadow.toll,logp, div_eq_mul_inv]
-  left; ring
+  rw [coin, d.cost, mul_div_cancel₀ _ (mul_pos (exp_pos _) d.bill_pos).ne']
+  simp [Shadow.toll, BSD.RADCOM.pWeight, BSD.RADCOM.logPrime, div_eq_mul_inv, mul_comm]
 
 variable [Fintype I] {e : I → Entry K}
 
