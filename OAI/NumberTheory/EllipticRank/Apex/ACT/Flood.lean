@@ -34,14 +34,14 @@ leaving only trim and rate slack on assigned columns. -/
 lemma total :
     (∑ᶠ a, (L.facet a).fuel) =
       ((L.H * (L.V:ℝ))^s.axes.card * L.l) *
-        ((1-s.q) * L.r ^ dim ι) * ore B := by
+        ((1-s.q) * s.trim ^ dim ι) * ore B := by
   simp_rw [fuel]
   rw [finsum_eq_sum_of_fintype,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,
     ← Nat.card_eq_fintype_card]
   have v : (0:ℝ) < L.U := by cash [g.facts none]
   have vol :
       (L.U : ℝ)^s.axes.card * (∏ k, L.wx k) =
-        L.r ^ dim ι * ∏ k, B.w k := by
+        s.trim ^ dim ι * ∏ k, B.w k := by
     have U : (L.U : ℝ)^s.axes.card =
         ∏ k, if k ∈ s.axes then (L.U:ℝ) else 1 := by
       rw [← Finset.prod_filter]; simp
@@ -77,7 +77,7 @@ lemma flood :
   have q : 0 ≤ 1 - s.q := by cash
   gcongr _ * (?_ * (_ * ?_))
   · exact g.yield h
-  · exact g.trim
+  · exact g.spec.trim.2.2
 
 end Good
 end ACT.Grid

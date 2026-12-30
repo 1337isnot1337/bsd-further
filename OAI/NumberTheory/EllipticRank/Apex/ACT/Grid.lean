@@ -26,14 +26,13 @@ omit [Fintype ι] in
 
 /-- Microscopic grid parameters and disjoint batches of columns (resp. rows)
 indexed by axis labels. `U`, `V` knot counts on X, Z; `H` extra color
-multiplicity; `l`, `m` batch sizes; `r` trim factor. -/
+multiplicity; `l`, `m` batch sizes. -/
 structure Grid (s : Spec ι) (B : Block G) where
   U : ℕ
   V : ℕ
   H : ℕ
   l : ℕ
   m : ℕ
-  r : ℝ
   col : Square s H V × Fin l ↪ B.I
   row : Square s (H+U) U × Fin m ↪ B.R
 
@@ -47,9 +46,6 @@ structure Grid.Good (L : Grid s B) : Prop where
   block : B.Valid s 1
   v : s.P ≤ L.V
   u : (1+B.t)*L.V ≤ L.U
-  r_pos : 0 < L.r
-  r_lt : L.r < 1
-  trim : 1-s.q ≤ L.r ^ dim ι
   yield : 0 < Nat.card B.J →
     (1 - 27*s.q) * Nat.card B.I ≤ (L.H * (L.V : ℝ)) ^ s.axes.card * L.l
   size : Nat.card B.J ≤ s.q^2 * L.l
@@ -66,6 +62,28 @@ lemma Spec.Valid.P_big (g : s.Valid) : 10^6 ≤ s.P := by cash [g.cashbox]
 
 omit [Fintype ι] in
 lemma Spec.Valid.P_pos (g : s.Valid) : 0 < s.P := lt_of_lt_of_le (by norm_num) g.P_big
+
+/-- Bernoulli's inequality bounds the total loss by the sum of the losses. -/
+lemma pow_loss {x q : ℝ} {n : ℕ} (hx : x ≤ 1) (h : n * x ≤ q) :
+    1 - q ≤ (1 - x) ^ n := by
+  rw [sub_eq_add_neg 1 x]
+  refine le_trans ?_ (one_add_mul_le_pow (by linarith) n)
+  linarith
+
+/-- Divide the volume loss equally among all coordinates, including `none`. -/
+def Spec.trim (s : Spec ι) := 1 - s.q / dim ι
+
+lemma Spec.Valid.trim (g : s.Valid) :
+    0 < s.trim ∧ s.trim < 1 ∧ 1 - s.q ≤ s.trim ^ dim ι := by
+  have hd : 1 ≤ (dim ι : ℝ) := by
+    exact_mod_cast (show 1 ≤ dim ι from Fintype.card_pos)
+  have hq := g.q_pos
+  have small : s.q / dim ι < 1 := by
+    rw [div_lt_one (by positivity)]
+    exact (g.q_le.trans_lt (by norm_num : (1 : ℝ) / 10 ^ 6 < 1)).trans_le hd
+  unfold Spec.trim
+  exact ⟨sub_pos.mpr small, sub_lt_self _ (by positivity),
+    pow_loss small.le (mul_div_cancel₀ _ (by positivity)).le⟩
 
 namespace Grid
 
@@ -95,35 +113,44 @@ lemma round {D F X Y q b : ℝ} {J : ℕ}
   · cash unfold [l]
   · cash unfold [l]
 
-lemma columns {P q D X J : ℝ}
-    (hq : 0 < q) (hP : 1 ≤ P) (hbig : 1/q ≤ P)
-    (hD : D ≤ P^60) (hJ : 0 ≤ J)
-    (h : P^64 * J * 1 ≤ X) :
-    J*D ≤ q^3*X := by
+/-- Each axis costs at most five powers of `P`. Three more pay for `q⁻³`. -/
+lemma columns {P q d X J : ℝ} {n : ℕ}
+    (hq : 0 < q) (hP : 1 ≤ P) (hbig : 1 / q ≤ P)
+    (hd : 0 ≤ d) (hd' : d ≤ P ^ 5) (hn : n ≤ 12) (hJ : 0 ≤ J)
+    (h : P ^ 64 * J * 1 ≤ X) :
+    J * d ^ n ≤ q ^ 3 * X := by
   rw [mul_one] at h
   calc
-    _ ≤ (P*q)^3*(P^60*J) := by
-      rw [mul_comm (P^60)]
-      refine (mul_le_mul_of_nonneg_left hD hJ).trans ?_
-      exact le_mul_of_one_le_left (by positivity) (one_le_pow₀ ((div_le_iff₀ hq).mp hbig))
-    _ = q^3 * (P^63 * J) := by ring
-    _ ≤ q^3 * X := mul_le_mul_of_nonneg_left (le_trans (by gcongr; norm_num) h)
-      (by positivity)
+    _ ≤ J * (P ^ 5) ^ n := by gcongr
+    _ ≤ (P * q) ^ 3 * (J * (P ^ 5) ^ n) :=
+      le_mul_of_one_le_left (by positivity) (one_le_pow₀ ((div_le_iff₀ hq).mp hbig))
+    _ = q ^ 3 * (P ^ (3 + 5 * n) * J) := by
+      rw [pow_add, pow_mul]
+      ring
+    _ ≤ q ^ 3 * (P ^ 64 * J) := by
+      gcongr
+      omega
+    _ ≤ q ^ 3 * X := by gcongr
 
+/-- Two factors of `1-q` per mutable axis and one from the row supply
+give at most 25 factors when `n ≤ 12`. -/
 lemma fraction {q T d f : ℝ} {n : ℕ}
     (hq : 0 < q) (hq' : q ≤ 1/10^6)
     (hf : 0 < f) (hn : n ≤ 12)
-    (h : (1 - 2*q)*f ≤ T*d) :
-    (1 - 25*q)*f^n ≤ (1-q)*T^n*d^n := by
-  have nstep : 1 - 24*q ≤ (1-2*q)^n := by
-    rw [sub_eq_add_neg 1 (2*q)]
-    exact le_trans (by cash) (one_add_mul_le_pow (by linarith) n)
-  rw [mul_assoc, ← mul_pow]
+    (h : (1 - q) ^ 2 * f ≤ T * d) :
+    (1 - 25 * q) * f ^ n ≤ (1 - q) * T ^ n * d ^ n := by
+  have hq1 : q ≤ 1 := by linarith
+  have loss : 1 - 25 * q ≤ (1 - q) ^ (2 * n + 1) := by
+    apply pow_loss hq1
+    have count : 2 * n + 1 ≤ 25 := by omega
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast count) hq.le
   calc
-    _ ≤ ((1-q)*(1-2*q)^n)*f^n := mul_le_mul_of_nonneg_right (by cash) (by positivity)
-    _ ≤ (1-q)*(T*d)^n := by
-      rw [mul_assoc, ← mul_pow]
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by cash) h _) (by cash)
+    _ ≤ (1 - q) ^ (2 * n + 1) * f ^ n := mul_le_mul_of_nonneg_right loss (by positivity)
+    _ = (1 - q) * ((1 - q) ^ 2 * f) ^ n := by
+      rw [pow_succ', pow_mul, mul_assoc, ← mul_pow]
+    _ ≤ (1 - q) * (T * d) ^ n :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h _) (sub_nonneg.mpr hq1)
+    _ = _ := by rw [mul_pow, mul_assoc]
 
 lemma rows {q D F X Y b T : ℝ} (hD : 0 < D) (hF : 0 < F)
     (hx : 0 ≤ X) (hb : 0 ≤ b)
