@@ -9,7 +9,6 @@ import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Normed.Affine.Convex
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.InnerProductSpace.Dual
-import OAI.NumberTheory.Transcendence.TensorRate.FlatDiagonal
 import OAI.NumberTheory.RankCircuits.Bose.Linearize
 import OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.Sphere
 
@@ -207,10 +206,10 @@ end DiagonalPrice
 
 /-! # From triangle additivity to the homogeneous flat diagonal law
 
-The price of a fixed set `S` extends to a positive linear functional on the continuous
-functions on the sphere that also returns the price of every triangle. This functional
-is a measure. The mean width gives a second measure with the same triangle integrals.
-Triangles determine the measure, so the price and the mean width agree on `S`.
+For a fixed nonempty set `S`, represent its price and the half-perimeters of the
+triangles `{0, v, w}` by integrating their supports against one measure on the sphere.
+Mean width gives a second measure with the same triangle integrals. These triangles
+determine the measure, so the price and the mean width agree on `S`.
 -/
 
 namespace DiagonalPrice
@@ -225,19 +224,20 @@ open OAI.NumberTheory.RankCircuits
 open scoped CompactlySupported
 
 /--
-Take a price which respects the order on supports and grows by the mean width when a triangle
-is added. Some finite measure on the sphere returns the width of every triangle and also the
-price of the given set `S`.
+Suppose the price vanishes at `{0}`, respects support order and increases by the
+half-perimeter when we add `{0, v, w}` to a nonempty set. A finite measure represents
+these increments and the price of the given nonempty set `S`.
 -/
 private theorem exists_measure_of_price [MeasurableSpace E] [BorelSpace E]
     (δ : Finset E → ℝ) (hzero : δ {0} = 0)
-    (hadd : ∀ S : Finset E, S.Nonempty → ∀ a b c : E, δ (S + {a, b, c}) = δ S + width {a, b, c})
+    (hadd : ∀ P : Finset E, P.Nonempty → ∀ v w : E,
+      δ (P + {0, v, w}) = δ P + (‖v‖ + dist v w + ‖w‖) / 2)
     (hmono : ∀ P Q : Finset E, ∀ hP : P.Nonempty, ∀ hQ : Q.Nonempty,
       sphereSupport P hP ≤ sphereSupport Q hQ → δ P ≤ δ Q)
     (S : Finset E) (hS : S.Nonempty)
     : ∃ μ : Measure (sphere (0 : E) 1), IsFiniteMeasure μ ∧
-      (∀ a b c : E,
-        ∫ u, sphereSupport {a, b, c} (Finset.insert_nonempty _ _) u ∂μ = width {a, b, c}) ∧
+      (∀ v w : E, (∫ u, max (max 0 ⟪(u : E), v⟫) ⟪(u : E), w⟫ ∂μ) =
+        (‖v‖ + dist v w + ‖w‖) / 2) ∧
       ∫ u, sphereSupport S hS u ∂μ = δ S := by
   let φ (P : Finset E) (hP : P.Nonempty) : C_c(sphere (0 : E) 1, ℝ) :=
     ⟨sphereSupport P hP, HasCompactSupport.of_compactSpace _⟩
@@ -249,35 +249,35 @@ private theorem exists_measure_of_price [MeasurableSpace E] [BorelSpace E]
     change 0 = support {(0 : E)} (Finset.singleton_nonempty _) u
     simp [support]
   have hx : (φ S hS, δ S) ∈ graph := ⟨S, hS, rfl⟩
-  -- Adding any positive multiple of a triangle translates the graph by its
-  -- support function and its width. No additivity for arbitrary sets is needed.
-  have tri (a b c : E) :
-      Bose.Extends graph (φ {a, b, c} (Finset.insert_nonempty _ _), width {a, b, c}) := by
+  -- Positive dilation scales the support and all three edge lengths.
+  -- We only need additivity for triangles with a vertex at the origin.
+  have tri (v w : E) :
+      Bose.Extends graph (φ {0, v, w} (Finset.insert_nonempty _ _),
+        (‖v‖ + dist v w + ‖w‖) / 2) := by
     rintro _ ⟨P, hP, rfl⟩ r hr
-    have hT : ({a, b, c} : Finset E).Nonempty := Finset.insert_nonempty _ _
-    refine ⟨P + ({a, b, c} : Finset E).image (r • ·), hP.add (hT.image _), Prod.ext ?_ ?_⟩
+    have hT : ({0, v, w} : Finset E).Nonempty := Finset.insert_nonempty _ _
+    refine ⟨P + ({0, v, w} : Finset E).image (r • ·), hP.add (hT.image _), Prod.ext ?_ ?_⟩
     · ext u
-      change support P hP u + r * support {a, b, c} hT u =
-        support (P + ({a, b, c} : Finset E).image (r • ·)) (hP.add (hT.image _)) u
+      change support P hP u + r * support {0, v, w} hT u =
+        support (P + ({0, v, w} : Finset E).image (r • ·)) (hP.add (hT.image _)) u
       rw [support_add _ _ hP (hT.image _), support_smul _ hT _ hr.le]
-    · change δ P + r * width {a, b, c} = δ _
-      have hw := width_smul r ({a, b, c} : Finset E)
-      rw [abs_of_pos hr] at hw
-      rw [← hw]
-      simp only [Finset.image_insert, Finset.image_singleton, hadd P hP]
+    · change δ P + r * ((‖v‖ + dist v w + ‖w‖) / 2) = δ _
+      simp only [Finset.image_insert, Finset.image_singleton, smul_zero, hadd P hP,
+        norm_smul, dist_smul₀, Real.norm_of_nonneg hr.le, ← mul_add, mul_div_assoc]
   obtain ⟨μ, _, value, values⟩ := Bose.representing h0 hx
     (by
       rintro _ ⟨P, hP, rfl⟩ _ ⟨Q, hQ, rfl⟩ h
       exact hmono P Q hP hQ h)
     (by
       intro z
-      refine ⟨_, tri 0 z 0, ?_, ?_⟩
+      -- The segment from 0 to z has nonnegative support and attains 1 at z.
+      refine ⟨_, tri z 0, ?_, ?_⟩
       · intro u
-        change 0 ≤ support ({0, (z : E), 0} : Finset E) (Finset.insert_nonempty _ _) (u : E)
-        simp [support]
-      · change 0 < support ({0, (z : E), 0} : Finset E) (Finset.insert_nonempty _ _) (z : E)
-        simp [support, norm_eq_of_mem_sphere])
-  exact ⟨μ, inferInstance, fun a b c ↦ values _ (tri a b c), value⟩
+        simp [φ, sphereSupport, support]
+      · simp [φ, sphereSupport, support, norm_eq_of_mem_sphere])
+  refine ⟨μ, inferInstance, ?_, value⟩
+  intro v w
+  simpa [φ, sphereSupport, support, max_assoc] using values _ (tri v w)
 
 /--
 For a homogeneous price, wire normalization and the half-perimeter upper
@@ -299,14 +299,16 @@ theorem homogeneousFlatLaw_of_triangle_le
   have hseg := price_add_segment δ hmono htrans hsubmod hsum hpair
   borelize E
   obtain ⟨μ, _, hμ, hμS⟩ := exists_measure_of_price δ (hsingle 0)
-    (fun S hS a b c ↦ by rw [price_add_triangle δ hsum hseg hupper S hS, width_triangle])
+    (fun P hP v w ↦ by
+      rw [price_add_triangle δ hsum hseg hupper P hP, dist_zero_left, dist_zero_right])
     (price_le_of_support_le hjoint hmono) S hS
   obtain ⟨ν, _, hν, hνS⟩ := exists_measure_of_price width (width_singleton 0)
-    (fun S hS a b c ↦ width_add hS (Finset.insert_nonempty _ _))
+    (fun P hP v w ↦ by
+      rw [width_add hP (Finset.insert_nonempty _ _), width_triangle, dist_zero_left, dist_zero_right])
     (fun P Q hP hQ h ↦ width_le_support hP hQ (support_le_of_sphereSupport_le h)) S hS
   have heq : μ = ν :=
-    Schanuel.ExteriorCost.SphereMoments.eq_of_triangle_integrals μ ν fun v w ↦ by
-      simpa [sphereSupport, support, max_assoc] using (hμ 0 v w).trans (hν 0 v w).symm
+    Schanuel.ExteriorCost.SphereMoments.eq_of_triangle_integrals μ ν fun v w ↦
+      (hμ v w).trans (hν v w).symm
   rw [← hμS, heq, hνS]
 
 end
