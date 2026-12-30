@@ -7,15 +7,12 @@ public import OAI.NumberTheory.EllipticRank.Low.Score
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 attribute [local instance] topSmall
-
-variable {r : Reel} {h : Hall r} {a b c : r.sig.Wire}
 open Obj Cable
 
-variable {t : Tune r.G r.L}
+variable {r : Reel} {h : Hall r} {a b : r.sig.Wire} {t : Tune r.G r.L}
 
 /-- Films are measured at an aggregate unit. -/
 class Sized (h : Hall r) (t : Tune r.G r.L) : Prop where
@@ -44,14 +41,11 @@ theorem span_dim (U : Film h a) : t.Span U.montage.dim (U.len t) := U.fits_dim.s
 
 @[legal] theorem legal_len : Legal (fun a (U : Film h a) => U.len t) := by
   legal_intro P a ha U hU
-  apply plot_iff_legal.mpr
-  exact Tune.legal_score (by legal) (fun i => (U i).fits_dim)
+  exact plot_iff_legal.mpr (Tune.legal_score (by legal) (fun i => (U i).fits_dim))
 
 theorem span_leak (U V : Film h a) :
     t.Span (U.montage.leak V.montage) (U.len t - (U ⊓ V).len t) := by
-  unfold Sub.leak
-  rw [← montage_inf]
-  exact U.span_dim.sub (U ⊓ V).span_dim
+  simpa only [Sub.leak, montage_inf] using U.span_dim.sub (U ⊓ V).span_dim
 
 theorem incl_iff (U V : Film h a) (s : Obs r.L) :
     U.montage ⊆[t.zoom s] V.montage ↔ s.Vanish (U.len t - (U ⊓ V).len t) :=
@@ -63,9 +57,9 @@ theorem incl_top :
 
 theorem len_mono (e : U.montage ⊆[t.zoom ⊤] V.montage) : U.len t ≤ V.len t := by
   rw [incl_top.mp e]
-  apply (U ⊓ V).span_dim.le V.span_dim
+  refine (U ⊓ V).span_dim.le V.span_dim (Sub.dim_mono ?_)
   rw [montage_inf]
-  exact Sub.dim_mono inf_le_right
+  exact inf_le_right
 
 theorem Same.len (e : U.Same t V) : U.len t = V.len t :=
   le_antisymm (len_mono e.1) (len_mono e.2)

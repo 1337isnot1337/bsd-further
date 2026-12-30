@@ -8,16 +8,12 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 attribute [local instance] topSmall
-
-variable {r : Reel} {h : Hall r} {a b c : r.sig.Wire}
 open Obj Cable
 
-variable {t : Tune r.G r.L}
-
+variable {r : Reel} {h : Hall r} {a b : r.sig.Wire} {t : Tune r.G r.L}
 variable {s : Spool h} [Sized h t] [s.Ready t]
 
 def Screens (U : Film h a) (u : (s.low t).Zone a) : Prop :=
@@ -91,15 +87,11 @@ theorem rplot {I : NSA.Obj.{3}} {A : I → r.sig.Wire}
     {u : ∀ i, (s.low t).Zone (A i)} :
     (s.low t).rplot u ↔ ∃ U, s.Stock U ∧ ∀ i, Screens (U i) (u i) := Iff.rfl
 
-section
-variable {I : NSA.Obj.{0}} [r.L.Small I] {A : I → r.sig.Wire}
-  {U : ∀ i, Film h (A i)} {u : ∀ i, (s.low t).Zone (A i)}
-
-theorem piZone (e : ∀ i, Screens (U i) (u i)) (hA : Legal A) (hU : Legal U) :
+theorem piZone {I : NSA.Obj.{0}} [r.L.Small I] {A : I → r.sig.Wire}
+    {U : ∀ i, Film h (A i)} {u : ∀ i, (s.low t).Zone (A i)}
+    (e : ∀ i, Screens (U i) (u i)) (hA : Legal A) (hU : Legal U) :
     Screens (Film.pi U) ((s.low t).piZone u) :=
   Slide.plays_pi hA hU e
-
-end
 
 end Screens
 
@@ -128,7 +120,7 @@ theorem roof_screens : Screens ⊤ (s.roof t a) := s.screens ..
 theorem mem_roof {o} (x : (s.low t).Pin o a) : x ∈ₕ s.roof t a := by
   rw [roof_screens.mem,Film.montage_top]; exact Sub.mem_top
 
-theorem roof_all (u : (s.low t).Zone a) : u ≤ s.roof t a := by
-  rw [Zone.le_iff]; exact fun x _ => mem_roof x
+theorem roof_all (u : (s.low t).Zone a) : u ≤ s.roof t a :=
+  Zone.le_iff.mpr fun x _ => mem_roof x
 
 end Spool

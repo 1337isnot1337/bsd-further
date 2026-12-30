@@ -6,17 +6,12 @@ public import OAI.NumberTheory.EllipticRank.Low.Light
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
-
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 open Obj Cable
-namespace Lamp
+namespace Lamp.Lit
 
-variable {b : Booth} {ℓ : Lamp b} {a c : b.W}
+variable {b : Booth} {ℓ : Lamp b} {a : b.W}
 variable {X : Band ℓ.H (core a)} {x : Band ℓ.L a}
-variable {Y : Band ℓ.H (core c)} {y : Band ℓ.L c}
-
-namespace Lit
 variable (i : ℓ.Lit X x) {p q : ℓ.Ray a}
 include i
 
@@ -101,5 +96,4 @@ theorem view (hp) :
     i.gate.view ((ℓ.film X).view p hp) = x.obj.view _ (i.lands hp) :=
   equiv_view i hp
 
-end Lit
-end Lamp
+end Lamp.Lit

@@ -7,12 +7,10 @@ public import OAI.NumberTheory.RankCircuits.HX.PiMap
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 variable {G L : Scale} {kx : Sig G} {ky : Sig L} {C : HX G kx} {D : HX L ky}
-variable {X Y Z : C.Obj} {x y z : D.Obj}
-variable {t : Tune G L}
+variable {X Y Z : C.Obj} {x y z : D.Obj} {t : Tune G L}
 
 namespace Tune
 variable (t)
@@ -20,6 +18,33 @@ variable (t)
 abbrev film (X : C.Obj) : C.Obj := Πₕ _ : t.idx, X
 def cell (U : X.Sub) : (t.film X).Sub := HX.Obj.Sub.pi fun _ => U
 def shot (F : X ⟶ₕ Y) : t.film X ⟶ₕ t.film Y := Hom.block fun _ => F
+
+@[simp] theorem eval_shot (F : X ⟶ₕ Y) {s p} {i : t.idx} :
+    (t.shot F (p : (t.film X).El s)).eval i = F (p.eval i) :=
+  Hom.eval_block ..
+
+theorem shot_comp (F : X ⟶ₕ Y) (H : Y ⟶ₕ Z) :
+    t.shot (H.comp F) = (t.shot H).comp (t.shot F) := by ext; simp
+
+@[simp] theorem shot_id (X : C.Obj) : t.shot (Hom.id X) = Hom.id _ := by ext; simp
+@[simp] theorem shot_zero : t.shot (0 : X ⟶ₕ Y) = 0 := by ext; simp
+
+theorem shot_add (F H : X ⟶ₕ Y) :
+    t.shot (F + H) = t.shot F + t.shot H := by ext; simp
+
+theorem shot_image (F : X ⟶ₕ Y) (U : X.Sub) :
+    (t.shot F).image (t.cell U) = t.cell (F.image U) :=
+  Hom.image_block_pi
+
+theorem shot_preimage (F : X ⟶ₕ Y) (V : Y.Sub) :
+    (t.shot F).preimage (t.cell V) = t.cell (F.preimage V) :=
+  Hom.preimage_block_pi
+
+theorem shot_ker (F : X ⟶ₕ Y) : (t.shot F).ker = t.cell F.ker :=
+  Hom.ker_block
+
+theorem shot_range (F : X ⟶ₕ Y) : (t.shot F).range = t.cell F.range :=
+  Hom.range_block
 
 end Tune
 
@@ -66,48 +91,6 @@ theorem Maps.eq {F' f'} (h : a.Maps b F f) (h' : a.Maps b F' f') (e : F = F') :
     f = f' := by
   ext p; obtain ⟨p,rfl⟩ := a.view.surjective p
   rw [← h, ← h', e]
-
-end Portal
-
-namespace Tune
-variable (t)
-
-@[simp] theorem eval_shot (F : X ⟶ₕ Y) {s p} {i : t.idx} :
-    (t.shot F (p : (t.film X).El s)).eval i = F (p.eval i) :=
-  Hom.eval_block ..
-
-theorem shot_comp (F : X ⟶ₕ Y) (H : Y ⟶ₕ Z) :
-    t.shot (H.comp F) = (t.shot H).comp (t.shot F) := by ext; simp
-
-@[simp] theorem shot_id (X : C.Obj) : t.shot (Hom.id X) = Hom.id _ := by ext; simp
-@[simp] theorem shot_zero : t.shot (0 : X ⟶ₕ Y) = 0 := by ext; simp
-
-theorem shot_add (F H : X ⟶ₕ Y) :
-    t.shot (F + H) = t.shot F + t.shot H := by ext; simp
-
-theorem shot_image (F : X ⟶ₕ Y) (U : X.Sub) :
-    (t.shot F).image (t.cell U) = t.cell (F.image U) :=
-  Hom.image_block_pi
-
-theorem shot_preimage (F : X ⟶ₕ Y) (V : Y.Sub) :
-    (t.shot F).preimage (t.cell V) = t.cell (F.preimage V) :=
-  Hom.preimage_block_pi
-
-theorem shot_ker (F : X ⟶ₕ Y) :
-    (t.shot F).ker = t.cell F.ker :=
-  Hom.ker_block
-
-theorem shot_range (F : X ⟶ₕ Y) :
-    (t.shot F).range = t.cell F.range :=
-  Hom.range_block
-
-end Tune
-
-namespace Portal
-
-variable {a : Portal t X x} {b : Portal t Y y} {c : Portal t Z z}
-variable {F : X ⟶ₕ Y} {f : x ⟶ₕ y} {U U' : X.Sub} {u u' : x.Sub}
-variable {V : Y.Sub} {v : y.Sub}
 
 theorem Maps.comp {H g} (k : b.Maps c H g) (h : a.Maps b F f) :
     a.Maps c (H.comp F) (g.comp f) := by

@@ -8,8 +8,7 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 abbrev Reel.knobs (r : Reel) : Knobs where
   Wire := Cable r
@@ -51,11 +50,8 @@ theorem up_comp (g : r.knobs.Arr b c) (f : r.knobs.Arr a b) :
     up (g.comp f) = (up g).comp (up f) := rfl
 
 theorem up_zero : up (0 : r.knobs.Arr a b) = 0 := rfl
-
 theorem up_add (f g : r.knobs.Arr a b) : up (f + g) = up f + up g := rfl
-
 theorem up_neg (f : r.knobs.Arr a b) : up (-f) = -up f := rfl
-
 theorem up_sub (f g : r.knobs.Arr a b) : up (f - g) = up f - up g := rfl
 
 theorem up_pair (f : r.knobs.Arr c a) (g : r.knobs.Arr c b) :
@@ -82,11 +78,16 @@ theorem plotUp {P : Probe} {a b : P → r.knobs.Wire} {f : ∀ p, r.knobs.Arr (a
 
 theorem byUp {f g : r.knobs.Arr a b} (e : up f = up g) : f = g := byBase e
 
-private theorem legComp : Legal (@Arr.comp r.knobs) := by
-  legal_intro P a ha b hb c hc g hg f hf
+/-- A family of arrows is legal once its upstairs arrows are. -/
+local macro "legal_up " ns:(ppSpace colGt ident)+ : tactic => `(tactic| (
+  legal_intro $ns*
   refine plotUp ?_
-  dsimp only [up_comp]
-  legal
+  dsimp only [up_comp, up_id, up_zero, up_add, up_neg, up_sub, up_pair, up_fst, up_snd,
+    core_prod]
+  legal))
+
+private theorem legComp : Legal (@Arr.comp r.knobs) := by
+  legal_up P a ha b hb c hc g hg f hf
 
 private theorem smallAr [h : r.knobs.Ar I] : r.L.Small I := h.size
 attribute [local instance] smallAr
@@ -101,37 +102,15 @@ private theorem legEval :
 
 instance arLow [r.L.Small I] : r.knobs.Ar I := ⟨inferInstance⟩
 
-/-- A family of arrows is legal once its upstairs arrows are. -/
-local macro "legal_up" : tactic => `(tactic| (
-  refine plotUp ?_
-  dsimp only [up_id, up_zero, up_add, up_neg, up_sub, up_pair, up_fst, up_snd, core_prod]
-  legal))
-
 instance : r.knobs.Coherent where
-  legal_zero := by
-    legal_intro P a ha b hb
-    legal_up
-  legal_hadd := by
-    legal_intro P a ha b hb f hf g hg
-    legal_up
-  legal_neg := by
-    legal_intro P a ha b hb f hf
-    legal_up
-  legal_hsub := by
-    legal_intro P a ha b hb f hf g hg
-    legal_up
-  legal_id := by
-    legal_intro P a ha
-    legal_up
-  legal_pair := by
-    legal_intro P a ha b hb c hc f hf g hg
-    legal_up
-  legal_fst := by
-    legal_intro P a ha b hb
-    legal_up
-  legal_snd := by
-    legal_intro P a ha b hb
-    legal_up
+  legal_zero := by legal_up P a ha b hb
+  legal_hadd := by legal_up P a ha b hb f hf g hg
+  legal_neg := by legal_up P a ha b hb f hf
+  legal_hsub := by legal_up P a ha b hb f hf g hg
+  legal_id := by legal_up P a ha
+  legal_pair := by legal_up P a ha b hb c hc f hf g hg
+  legal_fst := by legal_up P a ha b hb
+  legal_snd := by legal_up P a ha b hb
   legal_comp := legComp
   legal_prod := legal_prod
   legal_eval := legEval

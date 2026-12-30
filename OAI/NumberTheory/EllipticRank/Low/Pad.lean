@@ -9,9 +9,7 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
-
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 open Obj Cable
 namespace Booth
 

@@ -10,16 +10,12 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 attribute [local instance] topSmall
-
-variable {r : Reel} {h : Hall r} {a b c : r.sig.Wire}
 open Obj Cable
 
-variable {t : Tune r.G r.L}
-
+variable {r : Reel} {h : Hall r} {a : r.sig.Wire} {t : Tune r.G r.L}
 variable [h.B.Rolls] {q : Hot h.B}
 
 namespace Film
@@ -85,14 +81,14 @@ theorem turns (e : Screens U u) (k : t.Fix X x) : Screens (U.roll X) (turn u x) 
   refine (Screens.of_mem (U := U.roll (t.climb x)) (fun p => ?_)).change ?_
   · rw [mem_turn,Film.montage_roll,Sub.mem_roll]
     exact exists_congr fun y => and_congr (e.mem y) Iff.rfl
-  · rw [Film.Same,Film.montage_roll,Film.montage_roll]
+  · simp only [Film.Same, Film.montage_roll]
     exact ⟨roll_near _ (t.climb_fix _) k, roll_near _ k (t.climb_fix _)⟩
 
 theorem returns (e : Screens U u) (k : t.Fix X x) : Screens (U.back X) (returnTo u x) := by
   refine (Screens.of_mem (U := U.back (t.climb x)) (fun p => ?_)).change ?_
   · rw [mem_return,Film.montage_back,Sub.mem_back]
     exact e.mem _
-  · rw [Film.Same,Film.montage_back,Film.montage_back]
+  · simp only [Film.Same, Film.montage_back]
     exact ⟨back_near _ (t.climb_fix _) k, back_near _ k (t.climb_fix _)⟩
 
 @[legal] theorem legal_turn : Legal (fun a => turn (a := a) (q := q) (t := t)) := by
@@ -118,8 +114,9 @@ instance : (q.fire t).Rolls where
   run_add _ _ _ := El.add_roll ..
   act_run f _ _ := (h.shift f).apply_roll ..
   run_mem p x u := by
-    obtain ⟨_,e⟩ := Screens.exists_rep u
-    rw [e.mem,e.mem]; exact Sub.roll_mem _ _
+    have e := (Screens.exists_rep u).choose_spec
+    rw [e.mem, e.mem]
+    exact Sub.roll_mem _ _
   mem_push p x u := mem_turn p u x
   mem_pull p x u v := by rw [Zone.mem_inf, mem_return]
   dim_pull x u v := by
