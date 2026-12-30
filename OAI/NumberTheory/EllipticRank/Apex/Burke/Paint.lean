@@ -91,78 +91,66 @@ def route (hs : 0 < u) : Route l m n where
     c.hit hs (a := Fin.last m)
       (by rw [c.mid]; exact (c.mark_row h).trans (c.aNext _ (Fin.zero_le _)))
 
-def count (u : ℤ) : ℕ := ∑ i, ∑ j, if c.mark i j u then 1 else 0
-
-/-- These routes respect capacities. -/
-theorem win_count (s : Finset ℤ) (hs : ∀ u ∈ s, 0 < u) : ∑ u ∈ s, c.count u ≤ bonus x y := by
-  refine Packs.wins ⟨↥s, inferInstance, fun u => c.route (hs u u.2), ?_, ?_, ?_⟩
-  · intro i j
-    rw [sum_boole, Nat.cast_id]
-    refine (card_le_card_of_injOn Subtype.val
-      (t := Ioc (c.after j.succ i.succ) (c.after j.succ i.succ + x i j))
-      (fun _ h => by have hu := (mem_filter.mp h).2; exact mem_Ioc.mpr hu)
-      Subtype.val_injective.injOn).trans ?_
-    simp
-  · intro i k
-    rw [sum_boole, Nat.cast_id]
-    refine (card_le_card_of_injOn Subtype.val
-      (t := Ioc (c.before k.castSucc i.succ) (c.before k.succ i.succ))
-      (fun _ h => by have hu := (mem_filter.mp h).2; exact mem_Ioc.mpr hu)
-      Subtype.val_injective.injOn).trans ?_
-    rw [Int.card_Ioc, c.bStep]
-    omega
-  · rw [← sum_attach]
-    refine sum_congr (by simp) ?_
-    intro u _
-    unfold count Route.marks route
-    congr!
-
-theorem count_le (u) : c.count u ≤ n := by
-  unfold count
-  rw [sum_comm]
-  calc
-    _ ≤ ∑ _ : Fin n, 1 := by
-      refine sum_le_sum fun j _ => ?_
-      rw [sum_boole, Nat.cast_id, card_le_one]
-      intro i hi r hr
-      rcases le_total i r with h | h
-      · exact (c.xchain (mem_filter.mp hi).2 (mem_filter.mp hr).2 h le_rfl).1
-      · exact (c.xchain (mem_filter.mp hr).2 (mem_filter.mp hi).2 h le_rfl).1.symm
-    _ = _ := by simp
-
-theorem tally : ∑ u ∈ Ioc c.bot c.top, c.count u = ∑ i, ∑ j, x i j := by
-  unfold count
-  rw [sum_comm]
-  refine sum_congr rfl fun i _ => ?_
-  rw [sum_comm]
-  refine sum_congr rfl fun j _ => ?_
-  have e
-      : {u ∈ Ioc c.bot c.top | c.mark i j u}
-        = Ioc (c.after j.succ i.succ) (c.after j.succ i.succ + x i j) := by
+/-- Count the positive levels in (a, b] by clipping both endpoints at zero. -/
+private theorem levels (p : ℤ → Prop) (a b : ℤ)
+    (hp : ∀ u, p u ↔ a < u ∧ u ≤ b) (hb : b ≤ c.top) :
+    (∑ u : ↥(Ioc 0 c.top), if p u then 1 else 0) = b.toNat - a.toNat := by
+  have slice : {u ∈ Ioc 0 c.top | p u} = Ioc (max 0 a) b := by
     ext u
-    rw [mem_filter, mem_Ioc, mem_Ioc]
-    change (_ ∧ c.mark i j u) ↔ c.mark i j u
-    refine and_iff_right_of_imp (fun h => ⟨lt_of_le_of_lt ?_ h.1, (c.mark_row h).trans ?_⟩)
-    · exact (c.aNext _ (Fin.le_last _)).trans (c.aDown _ (Fin.le_last _))
-    · exact (c.aNext _ (Fin.zero_le _)).trans (c.aDown _ (Fin.zero_le _))
-  rw [sum_boole, e]
-  simp
+    simp only [mem_filter, mem_Ioc, hp]
+    omega
+  rw [sum_coe_sort _ (fun u => if p u then 1 else 0), sum_boole, Nat.cast_id, slice, Int.card_Ioc]
+  omega
 
-/--
-Count all x except at most n marks per nonpositive level
-above bottom-right height.
--/
+/-- The positive part of the interval of marks at a cell. -/
+def used (i : Fin l) (j : Fin n) : ℕ :=
+  (c.after j.succ i.succ + x i j).toNat - (c.after j.succ i.succ).toNat
+
+/-- The routes for positive levels pack exactly the positive marks. -/
+theorem pack_positive : Packs x y (∑ i, ∑ j, c.used i j) := by
+  let r (u : ↥(Ioc 0 c.top)) := c.route (mem_Ioc.mp u.property).1
+  have marks (i j) : (∑ u, if (r u).x i j then 1 else 0) = c.used i j := by
+    refine c.levels (c.mark i j) (c.after j.succ i.succ) (c.after j.succ i.succ + x i j)
+      (fun _ => Iff.rfl) ?_
+    have bound : c.after j.castSucc i.succ ≤ c.top :=
+      (c.aNext _ (Fin.zero_le _)).trans (c.aDown _ (Fin.zero_le _))
+    rw [c.aStep]
+    omega
+  refine ⟨_, inferInstance, r, ?_, ?_, ?_⟩
+  · intro i j
+    rw [marks, used]
+    omega
+  · intro i k
+    have bound : c.before k.succ i.succ ≤ c.top := by
+      unfold top
+      rw [← c.mid]
+      exact (c.bNext _ (Fin.le_last _)).trans (c.bDown _ (Fin.zero_le _))
+    refine (c.levels (c.node i k) (c.before k.castSucc i.succ) (c.before k.succ i.succ)
+      (fun _ => Iff.rfl) bound).trans_le ?_
+    rw [c.bStep]
+    omega
+  · rw [Route.sum_marks]
+    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => (marks i j).symm
+
+/-- In each lane, unused marks increase the negative part of the height.
+These increases telescope to at most the deficit at the bottom right. -/
 theorem earned : ∑ i, ∑ j, x i j ≤ bonus x y + (-c.bot).toNat * n := by
-  rw [← c.tally, ← sum_filter_add_sum_filter_not _ (0 < ·)]
-  refine add_le_add (c.win_count _ (by simp)) ?_
-  calc
-    _ ≤ ∑ _ ∈ Ioc c.bot 0, n := by
-      refine (sum_le_sum (fun _ _ => c.count_le _)).trans ?_
-      gcongr
-      intro u hu
-      simp at hu ⊢
-      omega
-    _ = _ := by simp
+  refine le_trans ?_ (Nat.add_le_add_right c.pack_positive.wins _)
+  have lanes : (-c.bot).toNat * n = ∑ _ : Fin n, (-c.bot).toNat := by
+    simp [mul_comm]
+  rw [sum_comm, sum_comm (f := c.used), lanes, ← sum_add_distrib]
+  refine sum_le_sum fun j _ => ?_
+  let loss (i) := (-c.after j.succ i).toNat
+  have step (i : Fin l) : x i j + loss i.castSucc ≤ c.used i j + loss i.succ := by
+    unfold used loss
+    rw [c.aStep]
+    omega
+  have total := sum_le_sum (s := univ) fun i _ => step i
+  rw [sum_add_distrib, sum_add_distrib] at total
+  have tel := (Fin.sum_univ_castSucc loss).symm.trans (Fin.sum_univ_succ loss)
+  have bound : loss (Fin.last l) ≤ (-c.bot).toNat :=
+    Int.toNat_le_toNat (neg_le_neg (c.aNext _ (Fin.le_last _)))
+  omega
 
 end Colors
 end Burke

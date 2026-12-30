@@ -39,13 +39,15 @@ def Packs (x : Fin l → Fin n → ℕ) (y : Fin l → Fin m → ℕ) (a : ℕ) 
 /-- Maximum total marks. -/
 def bonus (x : Fin l → Fin n → ℕ) (y : Fin l → Fin m → ℕ) : ℕ := sSup {a | Packs x y a}
 
+/-- Count marks by cell across the whole family of routes. -/
+theorem Route.sum_marks {U : Type} [Fintype U] (r : U → Route l m n) :
+    ∑ u, (r u).marks = ∑ i, ∑ j, ∑ u, if (r u).x i j then 1 else 0 :=
+  (Finset.sum_comm_cycle (f := fun i j u => if (r u).x i j then 1 else 0)).symm
+
 theorem Packs.le {a} (h : Packs x y a) : a ≤ ∑ i, ∑ j, x i j := by
   obtain ⟨U, _, r, hx, _, rfl⟩ := h
-  simp only [Route.marks]
-  rw [Finset.sum_comm]
-  refine Finset.sum_le_sum fun i _ => ?_
-  rw [Finset.sum_comm]
-  exact Finset.sum_le_sum fun j _ => hx i j
+  rw [Route.sum_marks]
+  exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hx i j
 
 theorem packs_bdd : BddAbove {a | Packs x y a} := ⟨_, fun _ h => Packs.le h⟩
 
@@ -71,24 +73,19 @@ def unit (j : Fin n) : Route 1 1 n where
 /-- Scalar case: mark all X-capacity if Y-capacity suffices. -/
 theorem bonus_unit (x : Fin 1 → Fin n → ℕ) (y : Fin 1 → Fin 1 → ℕ) (h : ∑ j, x 0 j ≤ y 0 0)
     : ∑ j, x 0 j ≤ bonus x y := by
-  refine Packs.wins ⟨(j : Fin n) × Fin (x 0 j), inferInstance, fun u => unit u.1, ?_, ?_, ?_⟩
-  · intro i j
+  let r (u : (j : Fin n) × Fin (x 0 j)) := unit u.1
+  have marks (i : Fin 1) (j : Fin n) : (∑ u, if (r u).x i j then 1 else 0) = x i j := by
     rw [Subsingleton.elim i 0, Fintype.sum_sigma]
-    rw [Finset.sum_eq_single j]
-    · simp [unit]
-    · intro _ _ e; simp [unit, e]
-    · simp
+    rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ _)]
+    · simp [r, unit]
+    · intro k _ ne
+      simp [r, unit, ne]
+  refine Packs.wins ⟨_, inferInstance, r, fun i j => (marks i j).le, ?_, ?_⟩
   · intro i k
     rw [Subsingleton.elim i 0, Subsingleton.elim k 0]
-    simpa [unit, Fintype.sum_sigma]
-  · rw [Fintype.sum_sigma]
-    have step (j : Fin n) : (unit j).marks = 1 := by
-      unfold Route.marks
-      rw [Fin.sum_univ_one, Finset.sum_eq_single j]
-      · simp [unit]
-      · intro _ _ e; simp [unit, e.symm]
-      · simp
-    simp [step]
+    simpa [r, unit, Fintype.sum_sigma] using h
+  · rw [Route.sum_marks, Fin.sum_univ_one]
+    exact Finset.sum_congr rfl fun j _ => (marks 0 j).symm
 
 end Burke
 end OAI.NumberTheory.EllipticRank.Apex
