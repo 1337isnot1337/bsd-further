@@ -7,18 +7,12 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 # Symmetric tensor functor descent
 -/
 
-public section
-noncomputable section
+public noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP.PreFun
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
-
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X Y : ∀ i, (C i).Ob}
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 variable {D : Sheet} [D.Tensor] (p : PreFun U C D) [p.Sym]
 
@@ -26,8 +20,7 @@ open Arr
 
 /-- Naturality of splitting implies congruence under eventual equality. -/
 theorem split_congr {X' Y'} (hx : Fits U X) (hy : Fits U Y)
-    (h : ∀ᶠ i in (U : Filter ι), X i = X' i)
-    (k : ∀ᶠ i in (U : Filter ι), Y i = Y' i) :
+    (h : ∀ᶠ i in (U : Filter ι), X i = X' i) (k : ∀ᶠ i in (U : Filter ι), Y i = Y' i) :
     p.split X Y = p.split X' Y' := by
   let f i := (X' i).id ⊚ (X i).id
   let g i := (Y' i).id ⊚ (Y i).id
@@ -95,8 +88,7 @@ private theorem natural (a b : (UP U C).Arr) :
   rw [es, et]
   exact base hf hg
 
-@[instance_reducible, instance]
-def descSym : p.desc.Sym where
+@[instance_reducible, instance] def descSym : p.desc.Sym where
   dom_one := Map.dom_all ..
   dom_mul _ _ := Map.dom_all ..
   unit := p.unit

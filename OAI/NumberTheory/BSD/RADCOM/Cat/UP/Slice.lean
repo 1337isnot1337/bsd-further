@@ -8,19 +8,15 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 
 /-! Slices across ultraproduct links. -/
 
-public section
-noncomputable section
+public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 open Filter
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {A : ∀ i, (C i).Cut}
-variable [Small.{1} ι]
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {A : ∀ i, (C i).Cut} [Small.{1} ι]
 
 open Sheet.UP
-variable {D : Sheet} {F : (UP U C).Map D} {l m n p : F.UPLink}
-variable {a : D.Arr} {u : D.Cut}
+variable {D : Sheet} {F : (UP U C).Map D} {l m n p : F.UPLink} {a : D.Arr} {u : D.Cut}
 variable {s s' : ∀ i, (C i).Slice} {t t' : D.Slice}
 
 namespace Slices
@@ -56,8 +52,7 @@ theorem push (q : l.Cut A u) : m.Cut (fun i => (s i).push (A i)) (t.push u) := b
   obtain ⟨_, a, b⟩ := h.mid
   exact b.map (a.comap q)
 
-theorem lo : l.Cut (fun i => (s i).lo) t.lo :=
-  h.pull (.bot _)
+theorem lo : l.Cut (fun i => (s i).lo) t.lo := h.pull (.bot _)
 
 theorem hi : l.Cut (fun i => (s i).hi) t.hi := by
   obtain ⟨_, a, _⟩ := h.mid
@@ -65,8 +60,7 @@ theorem hi : l.Cut (fun i => (s i).hi) t.hi := by
 
 end
 
-theorem whole (l : F.UPLink) :
-    l.Slices l (fun i => (l.src i).whole) l.tgt.whole :=
+theorem whole (l : F.UPLink) : l.Slices l (fun i => (l.src i).whole) l.tgt.whole :=
   ⟨.of_forall fun i => by wt, by wt, l, .id l, .id l⟩
 
 theorem plus (h : l.Slices m s t) (k : n.Slices p s' t') :
@@ -76,19 +70,14 @@ theorem plus (h : l.Slices m s t) (k : n.Slices p s' t') :
   exact ⟨(h.src.and k.src).mono fun _ hi => hi.1.plus hi.2,
     h.tgt.plus k.tgt, r.plus q, a.plus c, b.plus d⟩
 
-section
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
-variable [∀ i, (C i).Reg] [D.Tensor] [F.Sym]
-variable [∀ i, (C i).Biexact] [D.Biexact]
-
+    [∀ i, (C i).Reg] [D.Tensor] [F.Sym] [∀ i, (C i).Biexact] [D.Biexact] in
 theorem mul (h : l.Slices m s t) (k : n.Slices p s' t') :
     (l*n).Slices (m*p) (fun i => s i * s' i) (t*t') := by
   obtain ⟨r, a, b⟩ := h.mid
   obtain ⟨q, c, d⟩ := k.mid
   exact ⟨(h.src.and k.src).mono fun _ hi => hi.1.mul hi.2,
     h.tgt.mul k.tgt, r*q, a.mul c, b.mul d⟩
-
-end
 
 theorem same_tgt (h : l.Slices m s t) (e : t.Same t') : l.Slices m s t' := by
   obtain ⟨r, a, b⟩ := h.mid
@@ -117,8 +106,7 @@ variable [F.Total] [F.MidExact]
 
 /-- The host bound controls both the middle object and the quotient.
 Choose their links with those exact sources. -/
-theorem exists_slices_link (l : F.UPLink)
-    (v : ∀ᶠ i in (U : Filter ι), (s i).Valid)
+theorem exists_slices_link (l : F.UPLink) (v : ∀ᶠ i in (U : Filter ι), (s i).Valid)
     (a : ∀ᶠ i in (U : Filter ι), l.src i = (s i).host) :
     ∃ m : F.UPLink, m.src = (fun i => (s i).obj) ∧ ∃ t, l.Slices m s t := by
   have host := l.fits.congr a
@@ -136,17 +124,13 @@ theorem exists_slices_link (l : F.UPLink)
 end
 variable [F.Total] [F.PP]
 
-theorem exists_slices_of (l : F.UPLink)
-    (v : ∀ᶠ i in (U : Filter ι), (s i).Valid) (w : t.Valid)
-    (a : ∀ᶠ i in (U : Filter ι), l.src i = (s i).host)
-    (b : l.tgt = t.host)
-    (lo : l.Cut (fun i => (s i).lo) t.lo)
-    (hi : l.Cut (fun i => (s i).hi) t.hi) :
+theorem exists_slices_of (l : F.UPLink) (v : ∀ᶠ i in U, (s i).Valid) (w : t.Valid)
+    (a : ∀ᶠ i in (U : Filter ι), l.src i = (s i).host) (b : l.tgt = t.host)
+    (lo : l.Cut (fun i => (s i).lo) t.lo) (hi : l.Cut (fun i => (s i).hi) t.hi) :
     ∃ m : F.UPLink, m.src = (fun i => (s i).obj) ∧ l.Slices m s t := by
   obtain ⟨m, sm, u, h⟩ := l.exists_slices_link v a
   have hi' := h.hi.unique hi
-  obtain ⟨f, o, j⟩ := h.tgt.exists_over_iso w (h.tgt_host.symm.trans b)
-    (h.lo.unique lo) hi'
+  obtain ⟨f, o, j⟩ := h.tgt.exists_over_iso w (h.tgt_host.symm.trans b) (h.lo.unique lo) hi'
   have hf : f :ₒ m.tgt ⟶ t.obj := by rw [h.tgt_obj]; exact o.obj
   refine ⟨m.post hf j, sm, (h.post_obj hf j).same_tgt ?_⟩
   have p := h.tgt.over_postObj o.obj.src j.epi

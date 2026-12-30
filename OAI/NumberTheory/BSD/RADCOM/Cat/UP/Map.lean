@@ -9,16 +9,12 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
 # Rank ultraproduct of a family of uniformly bounded functors
 -/
 
-public section
-noncomputable section
+public noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-variable {ι : Type*} {U : Ultrafilter ι}
-variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
+variable {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+variable {X : ∀ i, (C i).Ob} {A : ∀ i, (C i).Cut} {f : ∀ i, (C i).Arr}
 variable {D : ι → Sheet} [∀ i, (D i).Length] (F : ∀ i, (C i).Map (D i))
 variable [∀ i, (F i).Total] [∀ i, (F i).PP]
 
@@ -26,22 +22,16 @@ variable (U)
 
 /-- Uniform rank bound, on lengths of all subquotients. -/
 class Uniform : Prop where
-  bound
-    : ∃ M : ℝ,
-      0 ≤ M
-        ∧ ∀ᶠ i in (U : Filter ι),
+  bound : ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ i in (U : Filter ι),
           ∀ (X : (C i).Ob) (A B : (C i).Cut), A ≤ B → B ≤ X.full →
             len ((F i).cut B) - len ((F i).cut A) ≤ M * (len B - len A)
 
 variable {U F}
 
 omit [∀ i, (F i).Total] in
-theorem Uniform.of_scaling
-    (c : ℝ)
-    (h
-      : ∀ᶠ i in (U : Filter ι), ∀ (X : (C i).Ob) (A : (C i).Cut), A ≤ X.full →
-        len ((F i).cut A) = c * len A)
-    : Uniform U F := by
+theorem Uniform.of_scaling (c : ℝ)
+    (h : ∀ᶠ i in (U : Filter ι), ∀ (X : (C i).Ob) (A : (C i).Cut), A ≤ X.full →
+        len ((F i).cut A) = c * len A) : Uniform U F := by
   refine ⟨⟨max c 0, le_max_right .., ?_⟩⟩
   filter_upwards [h] with i hi X A B hAB hB
   rw [hi X B hB, hi X A (hAB.trans hB), ← mul_sub]
@@ -76,14 +66,11 @@ theorem FitsCut.cut (ha : FitsCut U A) : FitsCut U (fun i => (F i).cut (A i)) :=
   induction ha using FitsCut.induction_sup with
   | single X A hx h => exact (hx.ob F).cut (h.mono fun i => (F i).cut_le_fullT)
   | sup _ _ _ _ h k =>
-    simp only [Map.cut_sup]
-    exact h.sup k
+    simpa only [Map.cut_sup] using h.sup k
 
-variable [Small.{1} ι]
-variable (U)
+variable [Small.{1} ι] (U)
 
-@[expose]
-def mapPre : PreFun U C (UP U D) := PreFun.ofTotalFamily F (fun {_} hx => hx.ob F)
+@[expose] def mapPre : PreFun U C (UP U D) := PreFun.ofTotalFamily F (fun {_} hx => hx.ob F)
 
 instance [∀ i, (F i).LengthPreserving] : (mapPre U F).LengthPreserving where
   tendsto_rk hx := (ob_rk (hx.ob F)).congr fun _ => Map.rk_ob _ (Map.dom_all ..)
@@ -113,8 +100,7 @@ instance : (mapPre U F).Inverts where
 variable [∀ i, (C i).Reg]
 
 /-- Rank ultraproduct of uniformly bounded PP functors. -/
-@[expose]
-def map : (UP U C).Map (UP U D) := (mapPre U F).desc
+@[expose] def map : (UP U C).Map (UP U D) := (mapPre U F).desc
 
 instance : (map U F).Total := by unfold map; infer_instance
 instance : (map U F).PP := (mapPre U F).descPP
@@ -147,14 +133,12 @@ instance [∀ i, (F i).StrictAdd] : (map U F).StrictAdd where
     obtain ⟨X, hx, rfl⟩ := ob_lift x
     obtain ⟨Y, hy, rfl⟩ := ob_lift y
     rw [← arr_fst hx hy, map_arr F (hx.fst hy), map_ob F hx, map_ob F hy]
-    simp only [Map.arr_fstT]
-    exact arr_fst (hx.ob F) (hy.ob F)
+    simpa only [Map.arr_fstT] using arr_fst (hx.ob F) (hy.ob F)
   snd x y _ _ := by
     obtain ⟨X, hx, rfl⟩ := ob_lift x
     obtain ⟨Y, hy, rfl⟩ := ob_lift y
     rw [← arr_snd hx hy, map_arr F (hx.snd hy), map_ob F hx, map_ob F hy]
-    simp only [Map.arr_sndT]
-    exact arr_snd (hx.ob F) (hy.ob F)
+    simpa only [Map.arr_sndT] using arr_snd (hx.ob F) (hy.ob F)
 
 instance [∀ i, (F i).CutSurj] : (map U F).CutSurj where
   cut_surj x _ b h := by
@@ -180,8 +164,7 @@ theorem fits_iso (h : Fits U (fun i => (l i).src)) : FitsArr U (fun i => (l i).i
   .of_on (h.ob F) ((fits_link_iff l).mpr h) (.of_forall fun i => (l i).iso_on)
 
 /-- Rank ultraproduct of links. -/
-@[expose]
-def mapLink (h : Fits U (fun i => (l i).src)) : (map U F).Link where
+@[expose] def mapLink (h : Fits U (fun i => (l i).src)) : (map U F).Link where
   src := ob U (fun i => (l i).src)
   tgt := ob U (fun i => (l i).tgt)
   iso := arr U (fun i => (l i).iso)

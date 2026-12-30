@@ -9,18 +9,14 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
 # Flat to iterated ultraproduct: Fubini
 -/
 
-@[expose] public section
-noncomputable section
+@[expose] public noncomputable section
 open Filter OAI.NumberTheory.HeckeWeil.AR
-open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
 variable {ι : Type*} {κ : ι → Type*} {Ω : Type*}
 variable {U : Ultrafilter ι} {V : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω}
 variable {C : Ω → Sheet} [∀ w, (C w).Length]
-variable {X Y : ∀ w, (C w).Ob}
-variable {A : ∀ w, (C w).Cut}
-variable {f g : ∀ w, (C w).Arr}
+variable {X : ∀ w, (C w).Ob} {A : ∀ w, (C w).Cut} {f : ∀ w, (C w).Arr}
 
 local notation "W" => fubiniOn U V z
 
@@ -28,12 +24,10 @@ theorem Fits.inner (hx : Fits W X) : ∀ᶠ i in (U : Filter _), Fits (V i) (fun
   obtain ⟨r, h⟩ := hx
   exact (fubiniOn.eventually.mp h).mono fun _ hi => ⟨r, hi⟩
 
-theorem FitsArr.inner (hf : FitsArr W f)
-    : ∀ᶠ i in (U : Filter _), FitsArr (V i) (fun j => f (z i j)) :=
+theorem FitsArr.inner (hf : FitsArr W f) : ∀ᶠ i in U, FitsArr (V i) (fun j => f (z i j)) :=
   (hf.src.inner.and hf.tgt.inner).mono fun _ h => ⟨h.1, h.2⟩
 
-theorem FitsCut.inner (ha : FitsCut W A)
-    : ∀ᶠ i in (U : Filter _), FitsCut (V i) (fun j => A (z i j)) := by
+theorem FitsCut.inner (ha : FitsCut W A) : ∀ᶠ i in U, FitsCut (V i) (fun j => A (z i j)) := by
   induction ha with
   | full hx => exact hx.inner.mono fun _ => FitsCut.full
   | sup _ _ h k => exact (h.and k).mono fun _ hk => hk.1.sup hk.2
@@ -46,17 +40,12 @@ theorem Fits.outer (hx : Fits W X) : Fits U (fun i => ob (V i) (fun j => X (z i 
   refine ⟨r, (fubiniOn.eventually.mp h).mono fun i hi => ?_⟩
   exact le_of_tendsto (ob_rk ⟨r, hi⟩) hi
 
-theorem fits_fubini
-    (h : ∀ᶠ i in (U : Filter _), Fits (V i) (fun j => X (z i j)))
-    (k : Fits U (fun i => ob (V i) (fun j => X (z i j))))
-    : Fits W X := by
+theorem fits_fubini (h : ∀ᶠ i in (U : Filter _), Fits (V i) (fun j => X (z i j)))
+    (k : Fits U (fun i => ob (V i) (fun j => X (z i j)))) : Fits W X := by
   obtain ⟨r, hk⟩ := k
   obtain ⟨s, hs⟩ := exists_gt r
-  exact ⟨
-    s,
-    fubiniOn.eventually.mpr ((h.and hk).mono fun _ hh =>
-      (ob_rk hh.1).eventually (ge_mem_nhds (hh.2.trans_lt hs)))
-  ⟩
+  exact ⟨s, fubiniOn.eventually.mpr ((h.and hk).mono fun _ hh =>
+    (ob_rk hh.1).eventually (ge_mem_nhds (hh.2.trans_lt hs)))⟩
 
 theorem FitsArr.outer (hf : FitsArr W f) : FitsArr U (fun i => arr (V i) (fun j => f (z i j))) :=
   .of_on hf.src.outer hf.tgt.outer (.of_forall fun _ => ⟨src_arr .., tgt_arr ..⟩)
@@ -93,20 +82,17 @@ private instance : (fubPre U V z C).LengthPreserving where
   tendsto_rk hx := fubiniOn.tendsto (hx.inner.mono fun _ => ob_rk) (ob_rk hx.outer)
 
 private instance : (fubPre U V z C).MidExact where
-  mid hf hg h :=
-    arr_exact hf.outer hg.outer (by
+  mid hf hg h := arr_exact hf.outer hg.outer (by
       filter_upwards [hf.inner,hg.inner,fubiniOn.eventually.mp h] with i a b c
       exact arr_exact a b c)
 
-variable [Small.{1} Ω]
-variable [∀ w, (C w).Reg]
+variable [Small.{1} Ω] [∀ w, (C w).Reg]
 
 /--
 Going from flat ultraproduct to iterated ultraproduct. If
 `fubiniOn.Inj z`, this is an isomorphism.
 -/
-@[no_expose]
-def fubini : (UP W C).Map Nest := (fubPre U V z C).desc
+@[no_expose] def fubini : (UP W C).Map Nest := (fubPre U V z C).desc
 
 instance : (fubini U V z C).Total := by unfold fubini; infer_instance
 
@@ -142,8 +128,7 @@ theorem injective_fubini_ob : Function.Injective (fubini U V z C).ob := by
   obtain ⟨X, hx, rfl⟩ := ob_lift x
   obtain ⟨Y, hy, rfl⟩ := ob_lift y
   rw [fubini_ob hx, fubini_ob hy] at e
-  apply ob_congr
-  rw [fubiniOn.eventually]
+  refine ob_congr (fubiniOn.eventually.mpr ?_)
   filter_upwards [hx.inner, hy.inner, ob_reflect hx.outer hy.outer e] with i h k eq
   exact ob_reflect h k eq
 
@@ -159,8 +144,7 @@ theorem bijective_fubini_ob : Function.Bijective (fubini U V z C).ob := by
     apply fits_fubini
     · simp only [eq]
       exact .of_forall h
-    · simp only [eq, e]
-      exact hx
+    · simpa only [eq, e] using hx
   exact ⟨ob W B, by rw [fubini_ob hB]; simp only [eq, e]⟩
 
 theorem fubini_cutSurj : (fubini U V z C).CutSurj where
@@ -179,8 +163,7 @@ theorem fubini_cutSurj : (fubini U V z C).CutSurj where
     · rw [← cut_full hx]
       exact cut_mono hx.full le
     · rw [fubini_cut (hx.cut le)]
-      simp only [eq]
-      exact cut_congr (hx.inner.mono e)
+      simpa only [eq] using cut_congr (hx.inner.mono e)
 
 theorem fubini_isEquiv : (fubini U V z C).IsEquiv where
   toCutSurj := fubini_cutSurj hz

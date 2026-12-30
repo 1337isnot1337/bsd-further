@@ -10,21 +10,15 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalSub
 Horizontal maps are assumed total.
 -/
 
-@[expose] public section
-noncomputable section
+@[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Square
 open Filter Map.UPLink
 
 variable {ι : Type*} {κ : Type*} [Small.{1} ι] [Small.{1} κ]
-variable {U : Ultrafilter ι} {V : Ultrafilter κ}
-variable {C : ι → Sheet} {C' : κ → Sheet}
-variable [∀ i, (C i).Length] [∀ i, (C' i).Length]
-variable {D D' : Sheet}
-
-variable {φ : κ → ι}
+variable {U : Ultrafilter ι} {V : Ultrafilter κ} {C : ι → Sheet} {C' : κ → Sheet}
+variable [∀ i, (C i).Length] [∀ i, (C' i).Length] {D D' : Sheet} {φ : κ → ι}
 variable {F : (UP U C).Map D} {G : (UP V C').Map D'}
-variable {S : ∀ i, (C (φ i)).Map (C' i)} {T : D.Map D'}
-variable (q : Square φ F G S T)
+variable {S : ∀ i, (C (φ i)).Map (C' i)} {T : D.Map D'} (q : Square φ F G S T)
 
 theorem reflect_arr [T.Total] [T.Faithful] {l m : F.UPLink} {f g}
     (hs : ∀ᶠ i in U, f i :ₒ l.src i ⟶ m.src i) (ht : g :ₒ l.tgt ⟶ m.tgt)
@@ -33,8 +27,7 @@ theorem reflect_arr [T.Total] [T.Faithful] {l m : F.UPLink} {f g}
   ⟨hs, Map.Faithful.inj (by wt) (by wt) (by wt)
     ((q.arr (show l.Arr m f _ from ⟨hs, rfl⟩)).unique h)⟩
 
-variable [∀ i, (S i).Total]
-variable {l m : F.UPLink}
+variable [∀ i, (S i).Total] {l m : F.UPLink}
 
 theorem cmp_send (h : ∀ᶠ i in U, l.src i = m.src i) :
     (q.send l).cmp (q.send m) = T.arr (l.cmp m) := by
@@ -49,10 +42,5 @@ theorem injective_on [T.Total] [T.Faithful] (hs : l.src = m.src)
     rw [← q.cmp_send (Eventually.of_forall (congrFun hs)), ← e, cmp_self, T.arr_idT]
     rfl
   exact Map.Faithful.inj (by wt) (by wt) (by wt) a
-
-variable [T.Total] [∀ i, (S i).PP] [T.PP]
-variable [F.Total] [F.PP] [G.PP] [∀ i, (C i).Reg] [D.Reg]
-
-variable [G.Total]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Square
