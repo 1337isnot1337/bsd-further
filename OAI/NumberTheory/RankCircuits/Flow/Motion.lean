@@ -3,7 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Raw
 public import OAI.NumberTheory.RankCircuits.Flow.TestLemmas
-import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
+import OAI.NumberTheory.Amortize
+import Mathlib.Analysis.Convex.Slope
 
 @[expose] public section
 
@@ -16,24 +17,18 @@ private theorem ray
     {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f)
     {x y d : ℝ} (c : ℝ) (h : ∀ t, 1 ≤ t → f (x + t * (y - x)) ≤ c + t * d)
     : f y ≤ f x + d := by
-  -- Subtract the linear term at integer steps. The remaining sequence is convex
-  -- and bounded above, so its first increment is nonpositive.
-  let p (n : ℕ) := x + n * (y - x)
-  let g (n : ℕ) := f (p n) - n * d
-  have bound (n : ℕ) : g n ≤ max (g 0) c := by
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · exact le_max_left ..
-    · exact le_max_of_le_right (sub_le_iff_le_add.mpr (h n (Nat.one_le_cast.mpr hn)))
-  have convex (n : ℕ) : g (n + 1) + g (n + 1) ≤ g n + g (n + 2) := by
-    have mid := hf.2 (Set.mem_univ (p n)) (Set.mem_univ (p (n + 2)))
-      (half_pos one_pos).le (half_pos one_pos).le (add_halves 1)
-    have midpoint : 1 / 2 * p n + 1 / 2 * p (n + 2) = p (n + 1) := by
-      simp only [p, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
-      ring
-    simp only [smul_eq_mul, midpoint] at mid
-    simp only [g, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
-    linarith
-  simpa [g, p, sub_le_iff_le_add] using BSD.RADCOM.nat_slope_nonpos g convex ⟨_, bound⟩
+  -- Along the line from x to y, compare the secants from 0 to 1 and from 0 to n.
+  -- The error (c - f x) / n tends to zero as n grows.
+  have cv := hf.comp_affineMap (AffineMap.lineMap x y : ℝ →ᵃ[ℝ] ℝ)
+  rw [← sub_le_iff_le_add']
+  refine le_of_amortized (c - f x) fun n hn ↦ ?_
+  have one : 1 ≤ (n : ℝ) := Nat.one_le_cast.mpr hn
+  have pos := zero_lt_one.trans_le one
+  have slope := cv.secant_mono trivial trivial trivial one_ne_zero pos.ne' one
+  simp only [Function.comp_apply, AffineMap.lineMap_apply_one, AffineMap.lineMap_apply_zero,
+    sub_zero, div_one] at slope
+  rw [AffineMap.lineMap_apply_module', smul_eq_mul, add_comm _ x, le_div_iff₀ pos] at slope
+  linarith only [slope, h n one]
 
 private theorem ray_const {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f) (c : ℝ) (h : ∀ z, f z ≤ c) (x y)
     : f x = f y := by
