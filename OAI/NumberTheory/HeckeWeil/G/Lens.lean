@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.DenseLipschitz
 public import OAI.NumberTheory.HeckeWeil.G.Prism
 public import OAI.NumberTheory.HeckeWeil.AR.Reval
 public import OAI.NumberTheory.HeckeWeil.AR.Displ
@@ -20,15 +21,8 @@ variable {F : Frame} {W : Web F} [Lat W] {A B : F}
 lemma extend {ι X Y : Type*} [MetricSpace X] [MetricSpace Y] [CompleteSpace Y]
     {j : ι → X} (hj : DenseRange j) (f : ι → Y) (K : NNReal)
     (h : ∀ a b, dist (f a) (f b) ≤ K * dist (j a) (j b)) :
-    ∃ g : C(X, Y), LipschitzWith K g ∧ ∀ a, g (j a) = f a := by
-  choose s t using fun a : Set.range j => a.property
-  have e : LipschitzWith K (f ∘ s) := LipschitzWith.of_dist_le_mul fun a b => by
-    simpa [t, Subtype.dist_eq] using h (s a) (s b)
-  have l := Dense.lipschitzWith_extend hj e
-  refine ⟨⟨_, l.continuous⟩, l, fun a => ?_⟩
-  let x : Set.range j := ⟨j a, a, rfl⟩
-  refine (Dense.extend_eq hj e.continuous x).trans ?_
-  exact dist_le_zero.mp ((h (s x) a).trans_eq (by rw [t]; simp [x]))
+    ∃ g : C(X, Y), LipschitzWith K g ∧ ∀ a, g (j a) = f a :=
+  (denseLipschitzDist hj f K h).exists
 
 /-- Test a continuous identity on a dense range. For several inputs
 use the product of the dense ranges, one for each input. -/
@@ -130,27 +124,28 @@ lemma rotate_apply (g : A ⟶ᵍ B) (x) :
     rotate p g (read p x) = read p (cappedAct g x) :=
   (existsAct p g).choose_spec ..
 
-lemma existsTen (A B : F) :
-    ∃ f : C(Y p A × Y p B, Y p (A ▣ B)), ∀ x y,
-      f (read p x, read p y) = read p (cappedTen x y) := by
-  obtain ⟨f, _, e⟩ := extend ((dense p).prodMap (dense p))
-    (fun z : Bnd (W A) × Bnd (W B) => read p (cappedTen z.1 z.2)) 2 (by
-      rintro ⟨x, y⟩ ⟨u, v⟩
-      simp only [Prod.map_apply, Prod.dist_eq, NNReal.coe_ofNat, two_mul]
-      apply (dist_triangle _ (read p (cappedTen u y)) _).trans
-      rw [tenIsom, tenIsom']
-      exact add_le_add (le_max_left ..) (le_max_right ..))
-  exact ⟨f, fun x y => e (x, y)⟩
+lemma existsIsometricTen (A B : F) :
+    ∃ f : C(Y p A × Y p B, Y p (A ▣ B)), LipschitzWith 2 f ∧
+      (∀ x y, f (read p x, read p y) = read p (cappedTen x y)) ∧
+      (∀ x x' y, dist (f (x, y)) (f (x', y)) = dist x x') ∧
+      (∀ x y y', dist (f (x, y)) (f (x, y')) = dist y y') :=
+  (denseTensor (dense p) (dense p) (fun x y => read p (cappedTen x y))
+    (tenIsom p) (tenIsom' p)).exists
 
 /-- Extended tensor on revalued spaces. -/
-def merge := (existsTen p A B).choose
+def merge := (existsIsometricTen p A B).choose
 
 @[fun_prop] theorem continuous_merge : Continuous (merge p : Y p A × Y p B → Y p (A ▣ B)) :=
   (merge p).continuous
 
 lemma merge_apply (x : Bnd (W A)) (y : Bnd (W B)) :
     merge p (read p x, read p y) = read p (cappedTen x y) :=
-  (existsTen p A B).choose_spec ..
+  (existsIsometricTen p A B).choose_spec.2.1 x y
+
+lemma existsTen (A B : F) :
+    ∃ f : C(Y p A × Y p B, Y p (A ▣ B)), ∀ x y,
+      f (read p x, read p y) = read p (cappedTen x y) :=
+  ⟨merge p, merge_apply p⟩
 
 lemma read_congr {x y : Bnd (W A)} (h : x.val = y.val) : read p x = read p y :=
   congrArg _ (Region.ext h)
@@ -197,10 +192,7 @@ def web : Web F where
   ten_zero A B := by
     rw [← read0 p, ← read0 p, merge_apply, ← read0 p]
     exact read_congr p (W.ten_zero A B)
-  dist_ten_r {A B} := by
-    rw [← Prod.forall', ← Prod.forall']
-    refine dense_eq (((dense p).prodMap (dense p)).prodMap (dense p)) fun ⟨⟨x, y⟩, z⟩ => ?_
-    simp only [Prod.map_apply, merge_apply, tenIsom]
+  dist_ten_r {A B} := (existsIsometricTen p A B).choose_spec.2.2.1
 
 instance : CompleteCat (web p) where
   comparison A := Cat.comparison (X := Y p A)

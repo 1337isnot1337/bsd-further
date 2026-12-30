@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.DenseLipschitz
 public import OAI.NumberTheory.ShaFiniteness.Flags.Sub
 public import OAI.NumberTheory.ShaFiniteness.Flags.Push
 
@@ -99,29 +100,22 @@ theorem extend
     (a : ι) (f : ∀ i, L i → N)
     (e : ∀ i, a ≤ i → Embed 1 (f i)) (up : ∀ i j, a ≤ i → i ≤ j → ∀ x, f j (D.up i j x) = f i x)
     : ∃ g : M → N, Embed 1 g ∧ ∀ i, a ≤ i → ∀ x, g (H.inc i x) = f i x := by
-  let s := H.region (Set.Ici a)
-  have ex (y : s) : ∃ z, ∃ i, a ≤ i ∧ ∃ x, H.inc i x = y.1 ∧ f i x = z := by
-    obtain ⟨i, hi, x, hx⟩ := y.2
-    exact ⟨_, i, hi, x, hx, rfl⟩
-  choose h hh using ex
-  have dist_h (z : s) (j) (hj : a ≤ j) (y) : dist (h z) (f j y) = dist z.1 (H.inc j y) := by
-    obtain ⟨i, hi, x, hx, fx⟩ := hh z
+  let inc : (Σ i : Set.Ici a, L i.val) → M := fun p => H.inc p.1.val p.2
+  have dense : DenseRange inc := by
+    apply (H.dense_tail a).mono
+    rintro _ ⟨i, hi, x, rfl⟩
+    exact ⟨⟨⟨i, hi⟩, x⟩, rfl⟩
+  -- Compare the two representatives in a common stage of the tail.
+  let value : (Σ i : Set.Ici a, L i.val) → N := fun p => f p.1.val p.2
+  have preserve (p q) : dist (value p) (value q) = dist (inc p) (inc q) := by
+    obtain ⟨⟨i, hi⟩, x⟩ := p
+    obtain ⟨⟨j, hj⟩, y⟩ := q
     obtain ⟨k, ik, jk⟩ := directed_of (· ≤ ·) i j
-    rw [← hx, ← fx, ← H.up ik, ← H.up jk, ← up _ _ hi ik, ← up _ _ hj jk, (H.embed k).dist_eq,
-      (e k (hi.trans ik)).dist_eq]
-  have iso : Isometry h := by
-    refine .of_dist_eq fun x y => ?_
-    obtain ⟨i, hi, z, hz, fz⟩ := hh y
-    rw [← fz, dist_h _ i hi, hz]
-    rfl
-  let d := H.dense_tail a
-  let g := d.extend h
-  have cont : Continuous g := (d.uniformContinuous_extend iso.uniformContinuous).continuous
-  have eq (i) (hi : a ≤ i) (x) : g (H.inc i x) = f i x := by
-    let u : s := ⟨_, i, hi, x, rfl⟩
-    refine (d.extend_eq iso.continuous u).trans (dist_eq_zero.mp ?_)
-    rw [dist_h _ i hi]
-    exact dist_self _
+    change dist (f i x) (f j y) = dist (H.inc i x) (H.inc j y)
+    rw [← H.up ik, ← H.up jk, ← up _ _ hi ik, ← up _ _ hj jk,
+      (H.embed k).dist_eq, (e k (le_trans hi ik)).dist_eq]
+  obtain ⟨g, _, agree⟩ := (denseLipschitzDist dense value 1 (by simp [preserve])).exists
+  have eq (i) (hi : a ≤ i) (x) : g (H.inc i x) = f i x := agree ⟨⟨i, hi⟩, x⟩
   have inf : ∀ x y, g (x ⊓ y) = g x ⊓ g y := by
     refine H.ind₂ a (isClosed_eq (by fun_prop) (by fun_prop)) ?_
     intro i hi x y
@@ -137,7 +131,8 @@ theorem extend
     },
     eq
   ⟩
-  refine H.ind a (isClosed_eq (continuous_len.comp cont) (continuous_const.mul continuous_len)) ?_
+  refine H.ind a (isClosed_eq (continuous_len.comp g.continuous)
+    (continuous_const.mul continuous_len)) ?_
   intro i hi x
   rw [eq i hi, (H.embed i).len_eq, (e i hi).len_eq, one_mul, one_mul]
 
