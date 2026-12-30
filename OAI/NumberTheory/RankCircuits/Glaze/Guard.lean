@@ -27,7 +27,7 @@ lemma weight_ne {a : K} (h : a ≠ 0) : 1 ≤ weight a := by simp [weight, h]
 lemma weight_le {a : K} {r : ℝ} (hn : ‖a‖ ≤ r) (hu : a ≠ 0 → 1 ≤ r) : weight a ≤ r := by
   by_cases h : a = 0
   · simpa [h] using hn
-  rw [weight, if_neg h]
+  rw [weight, ite_eq_right h]
   exact max_le (hu h) hn
 
 lemma weight_add (a b : K) : weight (a+b) ≤ weight a + weight b := by
