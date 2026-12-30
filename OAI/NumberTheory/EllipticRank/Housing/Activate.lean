@@ -51,13 +51,10 @@ def X (i : M.Ix) := (M.A i.1.1).X i.2.1 i.2.2.val
 theorem claim_eq :
     ∑ᶠ i : M.Ix, Nat.card U * (M.A i.1.1).value =
       ∑ᶠ b : M.Key, ((M.cert h).B b).claim := by
+  -- Each box in a block has the same value. Count the column-pair product at once.
   rw [FS.sigma]
-  apply finsum_congr
-  intro b
-  rw [FS.prod]
-  dsimp
-  simp only [FS.const,cert,Block.claim,block,Panel.value,Nat.card_prod,Nat.cast_mul]
-  ring
+  simp only [FS.const, cert, Block.claim, block, Panel.value, Nat.card_prod, Nat.cast_mul,
+    mul_assoc]
 
 variable (v : e.Valid) (hf : Fits e S)
 include v hf
@@ -95,22 +92,18 @@ theorem claim (hh : ∀ d, |h d| ≤ 1) {tol : ℝ}
     (ht : e.s ≤ tol)
     (hw : Up (tol/2) (S.weight Set.univ) (S.weight M.out.xs)) :
     (1 - tol) * Real.log 2 * activationMass e S h ≤ (M.cert h).claim := by
-  have hl := ((mass h v hf hh).trans ((hw.mul_left v.factor_pos.le).mul_left
-    (Nat.cast_nonneg (α:=ℝ) (Nat.card U)))).trans (M.load h v hf)
-  have hl := hl.widen (b:=3*tol/4) (by
-    have : e.s^498 + e.s^2 ≤ tol/4 := by housing v [ht]
-    cash only [this])
+  have covered := (hw.mul_left v.factor_pos.le).mul_left (Nat.cast_nonneg (α := ℝ) (Nat.card U))
+  have blocks := ((mass h v hf hh).trans covered).trans (M.load h v hf)
+  -- Count the certificate discount as one more trim before converting to a linear bound.
+  have loss : 10 ^ 4 * e.s ^ 2 ∈ Set.Icc (0 : ℝ) (1 / 2) := ⟨by positivity, by housing v⟩
+  have total := (Close.trim loss).down.mul blocks
+  rw [one_mul] at total
+  have budget : 2 * (10 ^ 4 * e.s ^ 2) + e.s ^ 498 + e.s ^ 2 ≤ tol / 2 := by
+    housing v [ht]
+  have bound := (total.widen (b := tol) (by linarith only [budget])).lower
   unfold Cert.claim
-  change _ ≤ (1 - 10^4 * e.s^2) * _
-    * (∑ᶠ b : M.Key, ((M.cert h).B b).claim)
-  have ht' : 10^4 * e.s^2 ≤ tol/4 := by housing v [ht]
-  have hs : 10^4 * e.s^2 ≤ 1 := by housing v
-  have hb : 1-tol ≤ (1-10^4*e.s^2) * (1-3*tol/4) := by cash only [ht']
-  rw [mul_right_comm, mul_right_comm (1-10^4*e.s^2)]
-  apply mul_le_mul_of_nonneg_right _ (Real.log_nonneg (by norm_num))
-  apply (mul_le_mul_of_nonneg_right hb hl.left).trans
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left hl.lower (sub_nonneg.mpr hs)
+  rw [mul_right_comm, mul_right_comm (1 - 10 ^ 4 * (M.cert h).s.q)]
+  exact mul_le_mul_of_nonneg_right bound (Real.log_nonneg (by norm_num))
 
 end Pack
 
