@@ -11,8 +11,8 @@ import OAI.NumberTheory.HeckeWeil.T.Extract.Minor
 # Extracting a multiplicative minorant
 
 Take the subadditive hull in exponential units and apply the shared extraction
-theorem. Its contextual order law transfers both the scalar rule and kernel
-monotonicity to the resulting book.
+theorem. Its contextual order law transfers pullback and kernel bounds.
+Tensoring with a scalar on a singleton then gives the scalar rule.
 -/
 
 noncomputable section
@@ -33,10 +33,6 @@ private def rate (w : ℝ) [Finite X] (L : Layout S X) : (X → K) → ℝ :=
 private lemma rate_nonneg (w) [Finite X] (L : Layout S X) (T) :
     0 ≤ rate p w L T :=
   hull_nonneg (fun _ => normOut_nonneg ..) _
-
-private lemma rate_zero (w) [Finite X] (L : Layout S X) :
-    rate p w L 0 = 0 :=
-  hull_zero (fun _ => normOut_nonneg ..)
 
 variable {w : ℝ} (hw : 0 < w)
 include hw
@@ -75,19 +71,6 @@ private lemma rate_tmul (L : Layout S X) (M : Layout S Y) (T U) :
   exact rate_map_mul p hw
     ⟨⟨tmul V, funext fun _ => mul_zero _⟩, fun _ _ => funext fun _ => mul_add ..⟩
     (fun W => (p.val_tmul L M V W).le) U
-
-private lemma rate_smul (L : Layout S X) (c : K) (T : X → K) :
-    rate p w L (c • T) = normOut w (logBot (v c)) * rate p w L T := by
-  have h (d : K) (U : X → K) :
-      rate p w L (d • U) ≤ normOut w (logBot (v d)) * rate p w L U :=
-    rate_map_mul p hw ⟨⟨(d • ·), smul_zero _⟩, smul_add _⟩
-      (fun U => (by simpa using p.val_smul L d U : p.val L (d • U) = _).le) U
-  by_cases hc : c = 0
-  · simp [hc, rate_zero, show normOut w ⊥ = 0 from rfl]
-  apply le_antisymm (h ..)
-  have hh := mul_le_mul_of_nonneg_left (h c⁻¹ (c • T)) (normOut_nonneg w (logBot (v c)))
-  rwa [inv_smul_smul₀ hc, ← mul_assoc, ← normOut_add, ← logBot_mul, ← map_mul,
-    mul_inv_cancel₀ hc, map_one, logBot_one, normOut_zero, one_mul] at hh
 
 end
 
@@ -144,28 +127,47 @@ section
 variable {p} {q : Book S K} (hq : Minor (book p w) w q)
 include hq
 
+private lemma q_le [Finite X] (L : Layout S X) (T) : q.val L T ≤ p.val L T := by
+  apply (hq.le L T).trans
+  rw [← (normOut_strictMono hw).le_iff_le, book_val p hw]
+  exact hull_le (fun _ => normOut_nonneg ..) _
+
+private lemma q_pull [Finite X] [Finite Y] {L : Layout S X} {M : Layout S Y}
+    {f : Y → X} (hf : M.Local L f) (T : X → K) :
+    q.val M (T ∘ f) ≤ q.val L T := by
+  rw [← add_zero (q.val M (T ∘ f)), ← add_zero (q.val L T)]
+  apply hq.lift
+  intro Z _ N U
+  rw [add_zero, add_zero, ← (normOut_strictMono hw).le_iff_le, book_val p hw, book_val p hw]
+  exact rate_pull p hw ((hf.comp (M.local_fst N)).prod (M.local_snd N)) (tmul T U)
+
 private lemma q_smul [Finite X] (L : Layout S X) (c : K) (T) :
     q.val L (c • T) = logBot (v c) + q.val L T := by
-  rw [add_comm, ← add_zero (q.val _ (c • T))]
-  have eq {Z : Type} [Finite Z] (N : Layout S Z) (U : Z → K) :
-      (book p w).val (L.prod N) (tmul (c • T) U) + 0 =
-        (book p w).val (L.prod N) (tmul T U) + logBot (v c) := by
-    apply (normOut_strictMono hw).injective
-    rw [add_zero, normOut_add, book_val p hw, book_val p hw, mul_comm,
-      show tmul (c • T) U = c • tmul T U from funext fun _ => mul_assoc .., rate_smul p hw]
-  exact le_antisymm (hq.lift fun N U => (eq N U).le) (hq.lift fun N U => (eq N U).ge)
+  -- Pull back the tensor product along x ↦ ((), x).
+  let I := Layout.subsingle S Unit
+  have upper (d : K) (U : X → K) : q.val L (d • U) ≤ logBot (v d) + q.val L U := by
+    have h := q_pull hw hq ((L.local_const I ()).prod L.local_id) (tmul (fun _ => d) U)
+    rw [hq.mul] at h
+    have hd := (q_le hw hq I (fun _ => d)).trans_eq (p.val_const I d)
+    exact h.trans (add_le_add hd le_rfl)
+  refine le_antisymm (upper c T) ?_
+  by_cases hc : c = 0
+  · simp [hc]
+  -- Scaling back by the inverse gives the reverse bound.
+  have h := add_le_add (le_refl (logBot (v c))) (upper c⁻¹ (c • T))
+  rwa [inv_smul_smul₀ hc, ← add_assoc, ← logBot_mul, ← map_mul, mul_inv_cancel₀ hc,
+    map_one, logBot_one, zero_add] at h
 
 private lemma q_eq_bot [Finite X] (L : Layout S X) (T) : q.val L T = ⊥ ↔ T = 0 := by
-  refine ⟨fun h => funext fun x => ?_, by rintro rfl; exact HeckeWeil.T.Soft.zero hq.soft _⟩
-  have lower : q.val (Layout.subsingle S Unit) 1 + logBot (v (T x)) ≤ q.val L T + 0 := by
-    apply hq.lift
-    intro Z _ N U
-    rw [← (normOut_strictMono hw).le_iff_le, add_zero, normOut_add, book_val p hw,
-      book_val p hw, mul_comm, ← rate_smul p hw]
-    let I := Layout.subsingle S Unit
-    have h := rate_pull p hw (((I.prod N).local_const L x).prod (I.local_snd N)) (tmul T U)
-    simpa [I, tmul, Function.comp_def, Pi.smul_def] using h
-  simpa [hq.unit, h] using lower
+  refine ⟨fun h => funext fun x => ?_, ?_⟩
+  · let I := Layout.subsingle S Unit
+    have lower : q.val I (T x • 1) ≤ q.val L T := by
+      rw [show T x • (1 : Unit → K) = T ∘ (fun _ : Unit => x) from funext fun _ => mul_one _]
+      exact q_pull hw hq (I.local_const L x) T
+    rw [q_smul hw hq, hq.unit, add_zero, h] at lower
+    simpa using lower
+  · rintro rfl
+    exact HeckeWeil.T.Soft.zero hq.soft _
 
 private lemma q_mono [Fintype X] [Finite Y] {L : Layout S X} {M : Layout S Y} {T U}
     {f : X × Y → K} (hf : (L.prod M).Pure f) (hi : ∀ i, v (f i) ≤ 1)
@@ -219,9 +221,7 @@ public theorem exists_minorant [Finite X] (L : Layout S X) (T : X → K)
               ∃ (I : Type) (_ : Fintype I) (U : I → (Fin n → X) → K),
                 ∑ i, U i = tpow T n ∧ soft w (fun i => p.val (L.pow n) (U i)) < n • b := by
   obtain ⟨q, hq, hpin⟩ := (shape p hw).exists_minor L T
-  refine ⟨minorant hw hq, fun M U => (hq.le M U).trans ?_, hq.soft, fun b hb => ?_⟩
-  · rw [← (normOut_strictMono hw).le_iff_le, book_val p hw]
-    exact hull_le (fun _ => normOut_nonneg ..) _
+  refine ⟨minorant hw hq, fun M U => q_le hw hq M U, hq.soft, fun b hb => ?_⟩
   filter_upwards [hpin b hb] with n hn
   rw [← (normOut_strictMono hw).lt_iff_lt, book_val p hw, rate, hull] at hn
   obtain ⟨_, ⟨I, _, U, hU, rfl⟩, h⟩ := exists_lt_of_csInf_lt (offers_nonempty ..) hn
