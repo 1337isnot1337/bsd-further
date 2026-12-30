@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.DenseLipschitz
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Metric
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.OnForms
 
@@ -25,12 +26,8 @@ variable [CompleteSpace γ] {i : α → β}
 
 def fill (hi : DenseRange i) (f : α → γ) (K : ℝ) (hK : 0 ≤ K)
     (h : ∀ x y, dist (f x) (f y) ≤ K * dist (i x) (i y)) : Fill i f := by
-  let := PseudoMetricSpace.induced i inferInstance
-  have hui : Isometry i := Isometry.of_dist_eq (fun _ _ => rfl)
-  have hl : LipschitzWith ⟨K,hK⟩ f := LipschitzWith.of_dist_le_mul h
-  have he := (uniformContinuous_uniformly_extend hui.isUniformInducing hi
-    hl.uniformContinuous).continuous
-  exact ⟨_, he, fun x => IsDenseInducing.extend_eq _ hl.continuous x⟩
+  let extension := (denseLipschitzDist hi f ⟨K, hK⟩ h).exists
+  exact ⟨extension.choose, extension.choose.continuous, extension.choose_spec.2⟩
 
 def fillSq (hi : DenseRange i) (f : α → γ) (a b : ℝ) (ha : 0 < a) (hb : 0 ≤ b)
     (h : ∀ x y, a * dist (f x) (f y) ^ 2 ≤ b * dist (i x) (i y) ^ 2) : Fill i f :=
@@ -108,13 +105,19 @@ lemma act_put (g : A.Gate B) (r : L.Hom M) (P : Obj E A L) :
     act g r (put P) = put (P.gate g r) :=
   motion_put ..
 
+/-- Select the extension together with both distance identities. -/
+theorem existsTensorFill :
+    ∃ F : Fill (Prod.map put put) (fun x : Obj E A L × Obj E B M => put (x.1.ten x.2)),
+      LipschitzWith 2 F.val ∧
+      (∀ x x' y, dist (F.val (x, y)) (F.val (x', y)) = dist x x') ∧
+      (∀ x y y', dist (F.val (x, y)) (F.val (x, y')) = dist y y') := by
+  obtain ⟨g, lip, map, left, right⟩ := (denseTensor densePut densePut
+    (fun (P : Obj E A L) (Q : Obj E B M) => put (P.ten Q)) ten_d d_ten).exists
+  exact ⟨⟨g, g.continuous, fun p => map p.1 p.2⟩, lip, left, right⟩
+
 def tensorFill :
     Fill (Prod.map put put) (fun x : Obj E A L × Obj E B M => put (x.1.ten x.2)) :=
-  fill (densePut.prodMap densePut) _ 2 (by norm_num) fun ⟨P,Q⟩ ⟨R,S⟩ => by
-    refine (dist_triangle _ (put (P.ten S)) _).trans ?_
-    dsimp
-    rw [dist_put, dist_put, d_ten, ten_d, Prod.dist_eq, two_mul]
-    exact add_le_add (le_max_right ..) (le_max_left ..)
+  existsTensorFill.choose
 
 def tensor (x : Space E A L) (y : Space E B M) : Space E (A.prod B) (L ++ₗ M) :=
   tensorFill.val (x, y)
@@ -195,10 +198,8 @@ lemma tensor_assoc :
 
 lemma tensor_dist :
     ∀ (x x' : Space E A L) (y : Space E B M),
-      dist (tensor x y) (tensor x' y) = dist x x' := by
-  refine extend₃ densePut densePut densePut
-    (isClosed_eq (by fun_prop) (by fun_prop)) fun P P' Q => ?_
-  rw [tensor_put, tensor_put, dist_put, dist_put, ten_d]
+      dist (tensor x y) (tensor x' y) = dist x x' :=
+  (existsTensorFill (E := E) (A := A) (B := B) (L := L) (M := M)).choose_spec.2.1
 
 lemma tensor_shift (x : Space E A L) (t) (y : Space E B M) :
     tensor (shift x t) y = shift (tensor x y) t := by

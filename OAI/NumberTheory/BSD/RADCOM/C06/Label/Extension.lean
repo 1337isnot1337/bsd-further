@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.DenseLipschitz
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Induction
 public import Mathlib.MeasureTheory.SetAlgebra
 import Mathlib.MeasureTheory.OuterMeasure.OfAddContent
@@ -147,9 +148,9 @@ lemma exists_of_law [CompleteSpace R] (μ : Measure α)
     change ENNReal.ofReal (dist (e _) (e _)) = μ (s.val.1 ∆ t.val.1)
     rw [h.dist_eq s.property t.property, hm]
     exact h.alg.union_mem (h.alg.sdiff_mem s.property t.property) (h.alg.sdiff_mem t.property s.property)
-  let f := hd.extend g
-  have cf : Continuous f := (hd.uniformContinuous_extend hg.uniformContinuous).continuous
-  have ef (s : MeasuredSets μ) (hs : s.1 ∈ A) : f s = e s.1 := hd.extend_eq hg.continuous ⟨s, hs⟩
+  obtain ⟨f, _, agree⟩ := (denseLipschitz hd.denseRange_val g 1 hg.lipschitzWith).exists
+  have cf : Continuous f := f.continuous
+  have ef (s : MeasuredSets μ) (hs : s.1 ∈ A) : f s = e s.1 := agree ⟨s, hs⟩
   have fc (s) : f (mc s) = 1 - f s :=
     congrFun (Continuous.ext_on hd (cf.comp cont_mc) (continuous_const.sub cf)
       (fun t ht ↦ (ef _ (h.alg.compl_mem ht)).trans
