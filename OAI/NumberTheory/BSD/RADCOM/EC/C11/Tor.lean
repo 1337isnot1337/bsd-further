@@ -28,28 +28,20 @@ namespace Γ
 variable {n m : ℕ}
 
 /-- Subgroup killed by n. -/
-def grid (n : ℕ) : AddSubgroup Γ := (nsmulAddMonoidHom n).ker
+def grid (n : ℕ) : AddSubgroup Γ := TorusGrid.K Γ n
 
 lemma mem_grid {x : Γ} : x ∈ grid n ↔ n • x = 0 := Iff.rfl
 
-lemma grid_mono (h : n ∣ m) : grid n ≤ grid m := by
-  obtain ⟨k,rfl⟩ := h
-  intro x hx
-  rw [mem_grid, mul_comm, mul_smul, mem_grid.mp hx, smul_zero]
+lemma grid_mono (h : n ∣ m) : grid n ≤ grid m :=
+  fun _ hx => TorusGrid.enlarge h (mem_grid.mp hx)
 
 lemma exists_grid (x : Γ) : ∃ n : ℕ, 0 < n ∧ x ∈ grid n := by
   obtain ⟨n,h,hx⟩ := aux.mem_tors_grid.mp x.property
   exact ⟨n,h,mem_grid.mpr (Subtype.ext (aux.mem_grid.mp hx))⟩
 
-def gridEquiv (n : ℕ) [NeZero n] : grid n ≃+ aux.grid n where
-  toFun x := ⟨x.val.val, aux.mem_grid.mpr (congrArg Subtype.val (mem_grid.mp x.property))⟩
-  invFun x := ⟨
-    ⟨x.val, aux.grid_le_tors (NeZero.pos n) x.property⟩,
-    mem_grid.mpr (Subtype.ext (aux.mem_grid.mp x.property))
-  ⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
+def gridEquiv (n : ℕ) [NeZero n] : grid n ≃+ aux.grid n :=
+  TorusGrid.restrict n aux.tors.subtype aux.tors.subtype_injective
+    ((aux.grid_le_tors (NeZero.pos n)).trans_eq aux.tors.range_subtype.symm)
 
 @[no_expose]
 instance (n : ℕ) [NeZero n] : Fintype (grid n) := Fintype.ofEquiv _ (gridEquiv n).symm.toEquiv

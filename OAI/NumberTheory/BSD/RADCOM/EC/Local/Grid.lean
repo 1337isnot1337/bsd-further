@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.TorusGrid
 public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
 public import OAI.NumberTheory.BSD.RADCOM.KB
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Algebraic
@@ -26,7 +27,7 @@ theorem range_map {L : Type*} [Field L] [E.Smooth F] (f : F →+* L) (P : E.Poin
   map_range_iff ..
 
 /-- n-torsion over F. -/
-def gridOf (F : Type*) [Field F] (n : ℕ) : AddSubgroup (E.Point F) := (nsmulAddMonoidHom n).ker
+def gridOf (F : Type*) [Field F] (n : ℕ) : AddSubgroup (E.Point F) := TorusGrid.K (E.Point F) n
 
 /-- n-torsion over KB. -/
 def grid (n : ℕ) : AddSubgroup (E.Point KB) := E.gridOf KB n
@@ -44,10 +45,8 @@ theorem mem_gridOf {P : E.Point F} : P ∈ E.gridOf F n ↔ n • P = 0 := .rfl
 
 theorem mem_grid {P} : P ∈ E.grid n ↔ n • P = 0 := .rfl
 
-theorem grid_mono (h : n ∣ m) : E.grid n ≤ E.grid m := by
-  obtain ⟨k, rfl⟩ := h
-  intro P hp
-  rw [mem_grid, Nat.mul_comm, mul_smul, E.mem_grid.mp hp, smul_zero]
+theorem grid_mono (h : n ∣ m) : E.grid n ≤ E.grid m :=
+  fun _ hp => TorusGrid.enlarge h (E.mem_grid.mp hp)
 
 theorem mem_tors_grid {P} : P ∈ E.tors ↔ ∃ n, 0 < n ∧ P ∈ E.grid n :=
   isOfFinAddOrder_iff_nsmul_eq_zero
@@ -133,32 +132,18 @@ theorem grid_uc_surj (P : E.Point ℂ) (hp : P ∈ E.gridOf ℂ n)
 
 /-- Pair coordinates on the n-torsion over ℂ. -/
 def gridPairC : E.gridOf ℂ n ≃+ (ZMod n × ZMod n) := by
-  let f : E.gridOf ℂ n →+ OAI.NumberTheory.RankCircuits.EC.Grid n :=
-    (E.uniform.toAddMonoidHom.domRestrict (E.gridOf ℂ n)).codRestrict _ (fun P => by
-      change n • E.uniform ↑P = 0
-      rw [← map_nsmul, E.mem_gridOf.mp P.property, map_zero])
-  have hf : Function.Bijective f := by
-    refine ⟨fun _ _ h => Subtype.ext (E.uniform.injective (congrArg Subtype.val h)), ?_⟩
-    rintro ⟨P, hp⟩
-    change n • P = 0 at hp
-    exact ⟨
-      ⟨E.uniform.symm P, E.mem_gridOf.mpr (by rw [← map_nsmul, hp, map_zero])⟩,
-      Subtype.ext (E.uniform.apply_symm_apply P)
-    ⟩
-  exact (AddEquiv.ofBijective _ hf).trans OAI.NumberTheory.RankCircuits.EC.Grid.ofPair.symm
+  have hit : TorusGrid.K _ n ≤ E.uniform.toAddMonoidHom.range :=
+    fun P _ => E.uniform.surjective P
+  exact (TorusGrid.restrict n E.uniform.toAddMonoidHom E.uniform.injective hit).trans
+    OAI.NumberTheory.RankCircuits.EC.Grid.ofPair.symm
 
 /-- Pair coordinates on the n-torsion. -/
 def gridPair : E.grid n ≃+ (ZMod n × ZMod n) := by
-  let f : E.grid n →+ E.gridOf ℂ n :=
-    (E.uc.domRestrict (E.grid n)).codRestrict _ (fun P => by
-      change n • E.uc ↑P = 0
-      rw [← map_nsmul, E.mem_grid.mp P.property, map_zero])
-  have hf : Function.Bijective f := by
-    refine ⟨fun _ _ h => Subtype.ext (E.uc_injective (congrArg Subtype.val h)), ?_⟩
-    rintro ⟨P, hp⟩
-    obtain ⟨Q, hq, rfl⟩ := E.grid_uc_surj n P hp
-    exact ⟨⟨Q, hq⟩, rfl⟩
-  exact (AddEquiv.ofBijective _ hf).trans (E.gridPairC n)
+  have hit : E.gridOf ℂ n ≤ E.uc.range := by
+    intro P hp
+    obtain ⟨Q, _, hQ⟩ := E.grid_uc_surj n P hp
+    exact ⟨Q, hQ⟩
+  exact (TorusGrid.restrict n E.uc E.uc_injective hit).trans (E.gridPairC n)
 
 @[no_expose]
 instance : Fintype (E.grid n) := Fintype.ofEquiv _ (E.gridPair n).symm.toEquiv
