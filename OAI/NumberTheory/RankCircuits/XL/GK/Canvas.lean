@@ -1,10 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.GK.Puff
+public import OAI.NumberTheory.RankCircuits.XL.GK.Tack
 public import OAI.NumberTheory.RankCircuits.XL.GK.UFD
 public import OAI.NumberTheory.RankCircuits.XL.GK.Room
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Kummer
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Proper
 
 @[expose] public section
 noncomputable section
@@ -15,30 +16,6 @@ open Nat (Primes)
 open Analytic Analytic.FieldChart
 open scoped LaurentSeries PowerSeries
 open PowerSeries hiding X
-
-def port (N : ℕ) [NeZero N] (R : Subring ℂ) : R⟦X⟧ →+* Series :=
-  (puff N).comp (PowerSeries.map R.subtype)
-
-lemma port_inj {N} [NeZero N] {R} : Function.Injective (port N R) :=
-  puff_inj.comp (map_injective R.subtype Subtype.val_injective)
-
-/-- The two valuation/expansion inputs for local reading. -/
-class Canvas : Prop where
-  frac
-    {N : ℕ} [NeZero N]
-    (hN : 3 ≤ N)
-    {L} [NumberField (↥(L : Subfield ℂ))]
-    (hL : HasRoots L N) (q : Primes)
-    {f : X} (hf : f ∈ fiber N L)
-    : fraction (port N (stock L q)) (qxp f)
-  horizontal
-    {N : ℕ} (hN : 3 ≤ N)
-    {L} [NumberField (↥(L : Subfield ℂ))]
-    (hL : HasRoots L N)
-    (v : ValuationSubring (fiber N L))
-    (h : ∀ c : ℂ, ∀ hc : c ∈ L, (⟨constX c, (constX_mem_fiber (N := N)).mpr hc⟩ : fiber N L) ∈ v)
-    {n} (f : fiber N L) (hf : Horiz (fiber N L) n f)
-    : ∃ z : fiber N L, z ≠ 0 ∧ (f / z ^ n) ∈ v ∧ (f / z ^ n)⁻¹ ∈ v
 
 /--
 Series G encodes class w: G^p expands a representative at width N.
@@ -69,27 +46,22 @@ lemma Mark.kill (h : Mark N w G) : p.val • w = 0 :=
   let ⟨_,hf,_⟩ := h
   hf.kill
 
-open NumberField in
 private lemma constant_apart [NumberField L] {q}
     {P : (stock L q)⟦X⟧} (hP : Prime P) (hs : slanted P)
     {c : ℂ} (hc : c ∈ L) : qxp (constX c) ∈ apart (port N (stock L q)) hP := by
-  obtain ⟨x,y,hy,e⟩ := IsFractionRing.div_surjective (𝓞 L) (⟨c,hc⟩ : L)
-  have sub (a : 𝓞 L) : lamp L a ∈ stock L q :=
-    mem_stock.mpr ⟨lamp_mem a, atP_of (lamp_integral a)⟩
-  have hn : lamp L y ≠ 0 := (map_ne_zero_iff _ lamp_injective).mpr
-    (nonZeroDivisors.ne_zero hy)
-  have e' : lamp L x / lamp L y = c := by
-    change L.subtype _ / L.subtype _ = c
-    rw [← map_div₀,e]
-    rfl
-  refine ⟨C ⟨_,sub x⟩, C ⟨_,sub y⟩,
-    hs _ (fun h => hn (congrArg Subtype.val h)),?_⟩
-  rw [qxp_constX, port, RingHom.comp_apply, map_C, RingHom.comp_apply,map_C,
-    puff_C,puff_C,← map_mul]
-  exact congrArg HahnSeries.C ((div_eq_iff hn).mp e').symm
+  -- A nonzero integer clears the constant and is a unit at every slanted prime.
+  obtain ⟨d, hd, h⟩ := primitive_denominator (.const c) (constX_mem_based.mpr hc)
+  have hi := h 0
+  rw [qxp_constX, HahnSeries.C_apply, HahnSeries.coeff_single_same] at hi
+  have hm : (d : ℂ) * c ∈ stock L q :=
+    mem_stock.mpr ⟨mul_mem (intCast_mem ..) hc, atP_of hi⟩
+  refine ⟨C ⟨_, hm⟩, C (d : stock L q), hs _ (by exact_mod_cast hd), ?_⟩
+  rw [qxp_constX, port, RingHom.comp_apply, map_C, RingHom.comp_apply, map_C,
+    puff_C, puff_C, ← map_mul, map_intCast]
+  exact congrArg HahnSeries.C (mul_comm c (d : ℂ))
 
-lemma Fine.fleck [Canvas] [NumberField L] (h : Fine L N w G)
-    (hN : 3 ≤ N) (hL : HasRoots L N) (q : Primes) :
+lemma Fine.fleck [NumberField L] (h : Fine L N w G)
+    (hL : HasRoots L N) (q : Primes) :
     ∃ b, Fleck (stock L q) p.val 1 (G^p.val) b := by
   have : G^p.val ∈ ink (stock L q) :=
     mem_ink.mpr fun i => mem_stock.mpr
@@ -102,9 +74,9 @@ lemma Fine.fleck [Canvas] [NumberField L] (h : Fine L N w G)
   let y : fiber N L := ⟨f,hf.mem⟩
   let j := qxp.toRingHom.comp (fiber N L).subtype
   have fr (z) : fraction (port N (stock L q)) (j z) :=
-    Canvas.frac hN hL q z.property
+    qxp_fraction q z.property
   intro P hP hs
-  obtain ⟨z,nz,hz,hz'⟩ := Canvas.horizontal hN hL
+  obtain ⟨z,nz,hz,hz'⟩ := Horiz.val_ring hL
     (apartVal port_inj hP fr) (fun _ hc => constant_apart hP hs hc) y hf
   change j (_⁻¹) ∈ apart _ hP at hz'
   rw [map_inv₀] at hz'
@@ -132,28 +104,23 @@ lemma Mark.zero (h : Mark N (0 : V p) G) : ∃ g, qxp g = puff N G := by
   rw [map_mul,map_pow]
   exact ((div_eq_iff (fun e => hg' (by rw [e, zero_pow p.prop.ne_zero]))).mp ei.symm).symm
 
-lemma Mark.clean [Canvas] [NumberField L] (h : Mark N (0 : V p) G)
+lemma Mark.clean [NumberField L] (h : Mark N (0 : V p) G)
     (hg : G ∈ ink L.toSubring) (hpow : G^p.val ∈ ink (stock L p)) :
     G ∈ ink (stock L p) := by
   obtain ⟨g,e⟩ := h.zero
   obtain ⟨m,hm,hgm⟩ := full_cover g
-  let d : ℕ+ := ⟨3*m, by omega⟩
-  obtain ⟨E,hE,hle,hr,_⟩ := adjoin_mu L (N*d)
-  have hge : g ∈ fiber (N*d) E := ⟨full_mono
-    (dvd_mul_of_dvd_right (dvd_mul_left m 3) N) hgm,
-    based_mono hle (puff_based hg e)⟩
-  have hd : 3 ≤ N*d := by
-    apply le_trans _ (Nat.le_mul_of_pos_left _ (NeZero.pos N))
-    exact Nat.le_mul_of_pos_right _ hm
-  have ht : expand d.val d.pos.ne' G ∈ ink (stock E p) := by
+  -- Use a common level while keeping the coefficient field L fixed.
+  let d : ℕ+ := ⟨m, hm⟩
+  have hgm' : g ∈ fiber (N*d) L :=
+    ⟨full_mono (dvd_mul_left m N) hgm, puff_based hg e⟩
+  have ht : expand d.val d.pos.ne' G ∈ ink (stock L p) := by
     apply ink_of_fraction_root (puff_inj (N:=N*d)) p.prop.ne_zero
     · rw [puff_expand, ← e]
-      exact Canvas.frac hd hr p hge
+      exact qxp_fraction p hgm'
     · rw [← map_pow]
-      exact ink_expand (ink_mono (stock_mono p hle) hpow) _ _
+      exact ink_expand hpow _ _
   refine mem_ink.mpr fun i => ?_
   have hi := mem_ink.mp ht (d.val*i)
-  rw [coeff_expand,ite_eq_left (dvd_mul_right ..),Nat.mul_div_cancel_left _ d.pos] at hi
-  exact mem_stock.mpr ⟨mem_ink.mp hg i,(mem_stock.mp hi).2⟩
+  rwa [coeff_expand, ite_eq_left (dvd_mul_right ..), Nat.mul_div_cancel_left _ d.pos] at hi
 
 end OAI.NumberTheory.RankCircuits.XL.GK

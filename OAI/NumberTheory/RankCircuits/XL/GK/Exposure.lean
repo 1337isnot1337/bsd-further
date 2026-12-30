@@ -71,7 +71,6 @@ lemma propagate (h : Admissible U N b t s)
     (qn : ¬ q.val ∣ N) (qd : q.val ∣ n)
     (hz : ∀ i : GQ ⧸ U, Hidden N n (s (flank (slot i)))) (a : UnitHat) :
     Hidden N (n+1) (s (flank a)) :=
-  letI := tack
   pass_free (fun g _ _ hx => by rw [← companion_rat]; exact hx.rat g)
     h.fixed h.centered qn (by rintro rfl; exact qn pd)
     (h.eigen q g qn) hn qd (h.hidden hz) a
@@ -104,7 +103,6 @@ private lemma count_here [NeZero N]
     {H : ℕ} (hh : N^10 ≤ 2^H)
     (S : Finset (Sect (V p))) (hs : ∀ s ∈ S, Admissible U N b t s) :
     S.card ≤ p.val ^ ((dim L * (H+1)^b' + (1+N*29+dim L))*Nat.card (GQ ⧸ U)) :=
-  letI := tack
   haveI := U.quotient_finite_of_isOpen hU
   film nn (Nat.le_of_dvd (NeZero.pos _) pd) hl dl
     (Admissible U N b t) (fun s i => s (flank (slot i)))
