@@ -6,8 +6,8 @@ import Mathlib.RingTheory.Valuation.Integral
 
 /-! # Place absolute values
 
-* Relate normalized absolute values to Mathlib valuations; formula for the
-  value on the residue characteristic.
+* Compute normalized absolute values of nonzero algebraic integers from ideal
+  multiplicities and specialize to the residue characteristic.
 * Characterize finite-place absolute values by ultrametricity and normalization.
 * Uniqueness, integral elements and finite support.
 -/
@@ -22,7 +22,7 @@ namespace OAI.NumberTheory.Transcendence.Arith
 
 variable {K : Type*} [Field K] [NumberField K]
 
-open IsDedekindDomain WithZero
+open IsDedekindDomain
 open scoped NNReal
 variable {p : ℕ}
 
@@ -30,15 +30,16 @@ namespace FinPlace
 
 variable (v : FinPlace K)
 
-private lemma toNNReal_exp {b : ℝ≥0} (hb : b ≠ 0) (n : ℤ) :
-    (WithZeroMulInt.toNNReal hb (exp n) : ℝ) = (b : ℝ) ^ n := by
-  rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow]
-  simp [WithZero.exp]
-
-/-- When the valuation of `x` is `exp n`, Mathlib's normalization gives `N(v) ^ n`. -/
-lemma abv_pow_deg_of_valuation {x : K} {n : ℤ} (h : v.valuation K x = exp n) :
-    v.abv x ^ v.deg = (v.asIdeal.absNorm : ℝ) ^ n := by
-  rw [abv_pow_deg, mathlib_apply, h, toNNReal_exp, NNReal.coe_natCast]
+/-- For a nonzero algebraic integer, the local degree converts the normalized
+absolute value to the reciprocal norm of the `v`-part of its principal ideal. -/
+lemma abv_pow_deg_of_integer {x : 𝓞 K} (hx : x ≠ 0) :
+    v.abv x ^ v.deg =
+      ((v.asIdeal.absNorm : ℝ) ^ multiplicity v.asIdeal (Ideal.span {x}))⁻¹ := by
+  rw [abv_pow_deg]
+  have h := v.mathlib.apply_mul_absNorm_pow_eq_one hx
+  rw [show v.mathlib.maximalIdeal = v from
+    FinitePlace.equivHeightOneSpectrum.apply_symm_apply v] at h
+  exact eq_inv_of_mul_eq_one_left h
 
 lemma abv_le_one_iff (x : K) : v.abv x ≤ 1 ↔ v.valuation K x ≤ 1 := by
   rw [abv_apply, NNReal.coe_le_one]
@@ -50,23 +51,23 @@ lemma abv_le_one (x : 𝓞 K) : v.abv (x:K) ≤ 1 :=
 lemma abv_eq_one_iff (x : 𝓞 K) : v.abv (x:K) = 1 ↔ x ∉ v.asIdeal :=
   v.adicAbv_coe_eq_one_iff v.one_lt_adicBase x
 
-lemma valuation_resPrime :
-    v.valuation K v.resPrime.val = exp (-(v.e : ℤ)) := by
-  have hp := v.resPrime.property.ne_zero
+/-- The multiplicity of the prime above `p` in `(p)` is `e`. Its norm is `p ^ f`,
+so taking the `(e * f)`-th root gives `1 / p`. -/
+lemma abv_resPrime :
+    v.abv v.resPrime.val = (v.resPrime.val : ℝ)⁻¹ := by
+  have hp : (v.resPrime.val : 𝓞 K) ≠ 0 := by
+    exact_mod_cast v.resPrime.property.ne_zero
   have he : v.e = multiplicity v.asIdeal (Ideal.span {(v.resPrime.val : 𝓞 K)}) := by
     rw [e, Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity (v.asIdeal.under ℤ),
       under_int, Ideal.map_span, Set.image_singleton, map_natCast]
     apply Ideal.map_ne_bot_of_ne_bot
     rw [under_int]
-    simpa
-  rw [← map_natCast (algebraMap (𝓞 K) K), HeightOneSpectrum.valuation_of_algebraMap,
-    v.intValuation_eq_exp_neg_multiplicity (by exact_mod_cast hp), he]
-
-/-- The valuation of `p` is `exp (-e)`, so the normalized absolute value is `1 / p`. -/
-lemma abv_resPrime :
-    v.abv v.resPrime.val = (v.resPrime.val : ℝ)⁻¹ := by
-  rw [abv_apply, valuation_resPrime, toNNReal_exp, zpow_neg, zpow_natCast,
-    ← NNReal.coe_pow, NNReal.rpow_inv_natCast_pow _ v.e_pos.ne', NNReal.coe_natCast]
+    simpa using v.resPrime.property.ne_zero
+  apply (pow_left_inj₀ (v.abv.nonneg _) (inv_nonneg.mpr (Nat.cast_nonneg _)) v.deg_pos.ne').mp
+  have h := v.abv_pow_deg_of_integer hp
+  rw [RingOfIntegers.coe_eq_algebraMap, map_natCast, ← he, absNorm_eq, Nat.cast_pow,
+    ← pow_mul] at h
+  rw [h, deg, Nat.mul_comm, inv_pow]
 
 lemma abv_resPrime_lt_one : v.abv v.resPrime.val < 1 := by
   rw [abv_resPrime]
@@ -122,24 +123,6 @@ lemma eq_of_equiv {v v' : FinPlace K} (h : v.abv.IsEquiv v'.abv) : v = v' := by
 lemma abv_injective : Function.Injective (abv (K := K)) := fun _ _ h =>
   eq_of_equiv (h ▸ AbsoluteValue.IsEquiv.rfl)
 
-/-- The prime ideal is the one below the maximal ideal of the valuation ring of `w`. -/
-lemma exists_equiv {w : AbsoluteValue K ℝ} (hw : IsNonarchimedean w) (hn : w.IsNontrivial) :
-    ∃ v : FinPlace K, v.abv.IsEquiv w := by
-  have hle (x : 𝓞 K) := abv_le_one_of_isIntegral hw x.property
-  let O := (ultraVal hw).valuationSubring
-  let I : Ideal (𝓞 K) := (IsLocalRing.maximalIdeal O).comap
-    ((algebraMap (𝓞 K) K).codRestrict O hle)
-  have mem (x : 𝓞 K) : x ∈ I ↔ w x < 1 :=
-    Ideal.mem_comap.trans (ultraVal hw).mem_maximalIdeal_iff
-  have bot : I ≠ ⊥ := by
-    obtain ⟨z, z0, hz⟩ := hn.exists_abv_lt_one
-    obtain ⟨x, y, hy, rfl⟩ := IsFractionRing.div_surjective (𝓞 K) z
-    obtain ⟨x0, y0⟩ := div_ne_zero_iff.mp z0
-    rw [map_div₀, div_lt_one (w.pos y0)] at hz
-    exact I.ne_bot_iff.mpr ⟨x, (mem x).mpr (hz.trans_le (hle y)), fun h => x0 (by simp [h])⟩
-  let v : FinPlace K := ⟨I, inferInstance, bot⟩
-  exact ⟨v, (v.isEquiv_iff hw).mpr mem⟩
-
 lemma abv_eq_of_equiv {w : AbsoluteValue K ℝ} (h : v.abv.IsEquiv w)
     (hp : w v.resPrime.val = (v.resPrime.val : ℝ)⁻¹) : v.abv = w := by
   obtain ⟨r, _, e⟩ := AbsoluteValue.isEquiv_iff_exists_rpow_eq.mp h
@@ -159,14 +142,24 @@ namespace PPlace
 lemma abv_p (v : PPlace K p) : v.val.abv p = (p : ℝ)⁻¹ := by
   simpa only [v.property] using v.val.abv_resPrime
 
+/-- The prime below the maximal ideal of the valuation ring contains `p`.
+This gives a nonzero prime and identifies its residue characteristic. -/
 lemma exists_abv_eq {w : AbsoluteValue K ℝ} (hw : IsNonarchimedean w)
     (h : p.Prime) (hp : w p = (p : ℝ)⁻¹) :
     ∃ v : PPlace K p, v.val.abv = w := by
-  have hl : w p < 1 := by rw [hp]; exact inv_lt_one_of_one_lt₀ (by exact_mod_cast h.one_lt)
-  obtain ⟨v, hv⟩ := FinPlace.exists_equiv hw ⟨p, by exact_mod_cast h.ne_zero, hl.ne⟩
-  have e : v.resPrime.val = p := by
-    rw [← v.prime_mem_iff p h, ← FinPlace.abv_lt_one_iff, hv.lt_one_iff]
-    simpa
+  have hle (x : 𝓞 K) := abv_le_one_of_isIntegral hw x.property
+  let O := (ultraVal hw).valuationSubring
+  let I : Ideal (𝓞 K) := (IsLocalRing.maximalIdeal O).comap
+    ((algebraMap (𝓞 K) K).codRestrict O hle)
+  have mem (x : 𝓞 K) : x ∈ I ↔ w x < 1 :=
+    Ideal.mem_comap.trans (ultraVal hw).mem_maximalIdeal_iff
+  have hpI : (p : 𝓞 K) ∈ I := by
+    rw [mem, RingOfIntegers.coe_eq_algebraMap, map_natCast, hp]
+    exact inv_lt_one_of_one_lt₀ (by exact_mod_cast h.one_lt)
+  have hne : I ≠ ⊥ := I.ne_bot_iff.mpr ⟨p, hpI, by exact_mod_cast h.ne_zero⟩
+  let v : FinPlace K := ⟨I, inferInstance, hne⟩
+  have e := (v.prime_mem_iff p h).mp hpI
+  have hv := (v.isEquiv_iff hw).mpr mem
   exact ⟨⟨v, e⟩, v.abv_eq_of_equiv hv (by rwa [e])⟩
 
 lemma abv_injective :
