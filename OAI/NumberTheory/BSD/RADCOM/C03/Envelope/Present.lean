@@ -79,14 +79,9 @@ public theorem full (f : S.Arr) (hf : f :ₒ F.obj A ⟶ F.obj B) :
   have inside : F.cut (T.image q) ≤ F.cut U := F.cut_mono hq
   rw [T.cut_image F, graph] at inside
   rw [P.id_comp] at eq
-  let b := P.comp (P.snd A B) q
-  apply T.lift_of_cover F hF hf he b
-  refine Arr.ext ((F.src_arr e).trans (F.src_arr b).symm)
-    (hf.tgt.trans (F.tgt_arr b).symm) ?_
-  intro x
-  have hx := inside ((F.arr q).apply_mem_im x)
-  simp only [b, eq, F.arr_comp, hF.arr_fst, hF.arr_snd, Arr.comp_apply]
-  exact (hf.mem_graph.mp hx).2
+  apply T.lift_of_cover F hF hf he (P.comp (P.snd A B) q)
+  have comm := (hf.im_le_graph_iff (inside.trans hf.graph_le_full)).mp inside
+  simpa only [eq, F.arr_comp, hF.arr_fst, hF.arr_snd] using comm
 
 theorem regular : Nonempty S.Reg := by
   have H (X : S.Ob) (U : S.Cut) (hu : U ≤ X.full) :

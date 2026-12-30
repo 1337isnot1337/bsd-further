@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.BuildTrack
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
+import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
 
 /-!
 # Building the sheet of diagrams: all arrows via graph inclusions
@@ -79,29 +80,11 @@ lemma track_proj {U} (h : U ≤ X.full) :
   rw [inf_eq_left.mpr h]
   exact track_rho X U
 
-private lemma factor {D : Sheet} (f : D.Arr) {i : D.Arr}
-    (t : i.tgt = f.src ⊞ f.tgt) (m : i.Mono) (r : i.im = f.graph) :
-    (f.src.fst f.tgt ⊚ i).Iso ∧
-      (f.src.snd f.tgt ⊚ i) ⊚ (f.src.fst f.tgt ⊚ i).inv = f := by
-  let g := f.src.id.pair f
-  have gm : g.Mono := mono_of_left_inv (fst_comp_pair (f := f.src.id) (g := f) rfl rfl)
-  have k := iso_into m gm t r
-  have e := comp_into gm t (show i.im ≤ g.im from r.le)
-  have a : f.src.fst f.tgt ⊚ i = i.into g := by
-    conv => lhs; rw [← e, ← comp_assoc]
-    unfold g
-    rwₒ [fst_comp_pair, id_comp]
-  rw [a]
-  refine ⟨k, ?_⟩
-  conv => lhs; lhs; rw [← e]
-  rwₒ [comp_assoc, comp_assoc, k.comp_inv, comp_id]
-  exact snd_comp_pair rfl rfl rfl
-
 lemma exists_track (a : (cat C N).Arr) : ∃ f, Track a a.src a.tgt f := by
   have j := track_incl a.graph_le_full
-  obtain ⟨k,e⟩ := factor a j.on.tgt (mono_incl ..) (im_incl a.graph_le_full)
-  have h := ((Track.snd ..).comp j).comp (((Track.fst ..).comp j).inv k)
-  rw [e] at h
+  obtain ⟨iso, comm⟩ := a.on_self.iso_fst_of_im_eq_graph (mono_incl ..) (im_incl a.graph_le_full)
+  have h := ((Track.snd ..).comp j).comp (((Track.fst ..).comp j).inv iso)
+  rw [← comm, comp_assoc, iso.comp_inv, tgt_comp, tgt_fst, comp_id rfl] at h
   exact ⟨_, h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.DiagramBuilder
