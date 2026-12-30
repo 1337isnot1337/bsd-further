@@ -6,6 +6,7 @@ public import Mathlib.Data.Fintype.Prod
 
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 @[expose] public section
 noncomputable section
@@ -132,59 +133,51 @@ theorem Match.exists_label (hm : Match l D E f g) (wpos : ∀ i b, 0 < (E i).w b
 
 end
 
-def clip (T x : ℝ) : ℝ := min T (max (-T) x)
-
-private theorem tail {T : ℝ} (hT : 0 < T) (x y : ℝ)
-    : (x - y) ^ 2 ≤ 2 * (y ^ 2 - x ^ 2) + 4 * (clip T x * (x - y)) + 4 * (x ^ 4 / T ^ 2) := by
-  have hT' : 0 ≤ x ^ 2 / T := div_nonneg (sq_nonneg _) hT.le
-  have h : |x - clip T x| ≤ x ^ 2 / T := by
-    by_cases hlo : x ≤ -T
-    · rw [clip, max_eq_left hlo, min_eq_right (by linarith only [hT]),
-        abs_of_nonpos (sub_nonpos.mpr hlo), le_div_iff₀ hT]
-      linarith only [sq_nonneg (x+T), sq_nonneg x, sq_nonneg T]
-    rw [clip, max_eq_right (le_of_not_ge hlo)]
-    rcases le_total x T with h | h
-    · rw [min_eq_right h, sub_self, abs_zero]; exact hT'
-    rw [min_eq_left h, abs_of_nonneg (sub_nonneg.mpr h), le_div_iff₀ hT]
-    linarith only [sq_nonneg (x-T), sq_nonneg x, sq_nonneg T]
-  have h2 := pow_le_pow_left₀ (abs_nonneg _) h 2
-  rw [sq_abs, div_pow, ← pow_mul] at h2
-  linarith only [h2, sq_nonneg (2*(x - clip T x) - (x-y))]
-
-/-- A clipped-prefix criterion. -/
-theorem match_of_clip
+/-- At each index test only the lanes contributing up to the fourth-moment cutoff.
+Choosing δ³ = ε² balances the two error rates. -/
+theorem match_of_score
     {ι : Type*} {l : Filter ι} {D E : ι → Deck} {f : ∀ i, (D i).α → ℝ} {g : ∀ i, (E i).α → ℝ}
     (mom : Moments l D f)
     (diag
       : Tendsto (fun i => (E i).avg (fun b => g i b ^ 2) - (D i).avg (fun a => f i a ^ 2)) l (𝓝 0))
-    (c : ∀ i, Coupling (D i) (E i))
     {err : ι → ℝ} (herr : Tendsto err l (𝓝 0))
-    (bound : ∀ i T,
-      0 < T → ((c i).joint.avg fun p => clip T (f i p.1) * (f i p.1 - g i p.2)) ≤ 2 * T * err i)
+    (bound : ∀ i (u : (D i).α → ℝ), ∃ (c : Coupling (D i) (E i)) (a : (D i).α),
+      (c.joint.avg fun p => u p.1 * (f i p.1 - g i p.2)) ≤ 2 * |u a| * err i)
     : Match l D E f g := by
+  let δ (i : ι) := |err i| ^ (2/3:ℝ)
+  have pos (i) : 0 ≤ δ i := Real.rpow_nonneg (abs_nonneg _) _
+  have lim : Tendsto δ l (𝓝 0) := by
+    simpa only [abs_zero, Real.zero_rpow (by norm_num : (2/3:ℝ) ≠ 0)] using
+      herr.abs.rpow_const (p := 2/3) (Or.inr (by norm_num))
+  let u i x := if δ i * x ^ 2 ≤ 1 then x else 0
+  choose c a h using fun i => bound i (fun s => u i (f i s))
   obtain ⟨C, hC⟩ := mom 4
-  refine ⟨c, ?_⟩
-  apply tendsto_order.2
-  refine ⟨fun b hb => .of_forall fun i => hb.trans_le (avg_nonneg _ fun _ => sq_nonneg _), ?_⟩
-  intro b hb
-  have ht : Tendsto (fun T : ℝ => 4 * (C / T ^ 2)) atTop (𝓝 0) := by
-    simpa only [mul_zero] using
-      (tendsto_const_nhds (x := C) |>.div_atTop (tendsto_pow_atTop (by decide : 2 ≠ 0))).const_mul 4
-  obtain ⟨T, hT, hTb⟩ :=
-    (eventually_gt_atTop (0 : ℝ) |>.and (ht.eventually (gt_mem_nhds hb))).exists
-  have lim :=
-    ((diag.const_mul 2).add ((herr.const_mul (2 * T)).const_mul 4)).add_const (4 * (C / T ^ 2))
-  rw [mul_zero, mul_zero, mul_zero, add_zero, zero_add] at lim
-  filter_upwards [hC, lim.eventually (gt_mem_nhds hTb)] with i hi hlim
-  have hbnd := (c i).joint.avg_le (fun p => tail hT (f i p.1) (g i p.2))
+  have t := (diag.const_mul 2).add (lim.mul_const (8 + 4 * C))
+  rw [mul_zero, zero_mul, add_zero] at t
+  refine ⟨c, small_of_le ?_ t⟩
+  filter_upwards [hC] with i hi
+  have test (x) : |u i x| * err i ≤ δ i := by
+    apply le_of_sq_le_sq _ (pos i)
+    have he : err i ^ 2 = δ i ^ 3 := by
+      unfold δ
+      rw [← Real.rpow_mul_natCast (abs_nonneg _)]
+      norm_num [sq_abs]
+    rw [mul_pow, sq_abs, he, pow_succ _ 2, mul_comm (_ ^ 2) (δ i), ← mul_assoc]
+    refine mul_le_of_le_one_left (sq_nonneg _) ?_
+    unfold u
+    split <;> first | rwa [mul_comm] | norm_num
+  have tail (x y : ℝ) :
+      (x-y)^2 ≤ 2 * (y^2 - x^2) + 4 * (u i x * (x-y)) + 4 * δ i * x^4 := by
+    unfold u
+    split
+    · linarith only [sq_nonneg (x-y), mul_nonneg (pos i) ((by decide : Even 4).pow_nonneg x)]
+    next h => linarith only [sq_nonneg (x+y), mul_le_mul_of_nonneg_right (le_of_not_ge h) (sq_nonneg x)]
+  have hb := (c i).joint.avg_le (fun p => tail (f i p.1) (g i p.2))
   rw [avg_add, avg_add, avg_const_mul (c i).joint 2, avg_sub, avg_const_mul (c i).joint 4,
-      avg_const_mul (c i).joint 4, avg_div, (c i).avg_left (fun a => f i a ^ 2),
-      (c i).avg_left (fun a => f i a ^ 4), (c i).avg_right (fun b => g i b ^ 2)]
-    at hbnd
+      avg_const_mul (c i).joint (4 * δ i), (c i).avg_left (fun a => f i a ^ 2),
+      (c i).avg_left (fun a => f i a ^ 4), (c i).avg_right (fun b => g i b ^ 2)] at hb
   simp only [(by decide : Even 4).pow_abs] at hi
-  exact hbnd.trans_lt <| lt_of_le_of_lt
-    (add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left (bound i T hT) (by norm_num)))
-      (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hi (sq_nonneg _)) (by norm_num)))
-    hlim
+  apply hb.trans
+  linarith only [h i, test (f i (a i)), mul_le_mul_of_nonneg_left hi (pos i)]
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Deck

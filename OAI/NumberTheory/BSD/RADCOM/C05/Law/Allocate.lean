@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Photo
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Relabel
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Basic
+import OAI.NumberTheory.ShaFiniteness.Direct.Blocks
 
 @[expose] public section
 noncomputable section
@@ -26,77 +27,128 @@ def gray (e : p.chain.ι) : Palette n := p.Z.pull (O.slope p.stage (p.chain.lo e
 def spread (e : p.chain.ι) (x : Test n) : ℝ :=
   O.spread p.stage (p.chain.lo e) (p.chain.hi e) (p.Z.probe x)
 
-private def slice (e : p.chain.ι) (S : Finset O.Lane) : O.Term :=
-  p.chain.lo e ⊔ p.chain.hi e ⊓ O.piece S
+/-- Summation by parts. The largest remaining coefficient lies above the next
+coefficient before each step and below it afterwards. Multiply this bound by
+the nonpositive difference between cumulative payoff and its cap. -/
+private theorem abel {ι : Type} [Fintype ι] [LinearOrder ι]
+    (h : Set ι → ℝ) {ε : ℝ} (hb : ∀ s, h s ≤ ε) (h0 : h ∅ = 0) (h1 : h Set.univ = 0)
+    {T : ℝ} (u : ι → ℝ) (anti : Antitone u) (small : ∀ i, |u i| ≤ T) (ht : 0 ≤ T) :
+    ∑ i, u i * (h (Set.Iic i) - h (Set.Iio i)) ≤ 2 * T * ε := by
+  let V (s : Set ι) := insert (-T) (u '' sᶜ)
+  let a s := sSup (V s)
+  have bd (s) : ∀ v ∈ V s, v ≤ T := by
+    rintro _ (rfl | ⟨i, _, rfl⟩)
+    · linarith
+    exact (abs_le.mp (small i)).2
+  have ne (s) : (V s).Nonempty := ⟨_, Or.inl rfl⟩
+  have lo (s) : -T ≤ a s := le_csSup ⟨T, bd s⟩ (Or.inl rfl)
+  let F s := a s * (h s - ε)
+  have tel := OAI.NumberTheory.ShaFiniteness.Blocks.sum_prefix_diff F
+  apply le_trans _ tel.le |>.trans
+  · have he := h0.symm.trans_le (hb ∅)
+    unfold F
+    rw [h1, h0]
+    have hi : a ∅ ≤ T := csSup_le (ne _) (bd _)
+    linear_combination ε * hi + ε * lo Set.univ
+  refine Finset.sum_le_sum fun i _ => ?_
+  have x : a (Set.Iic i) ≤ u i := by
+    apply csSup_le (ne _)
+    rintro _ (rfl | ⟨j, hj, rfl⟩)
+    · exact (abs_le.mp (small i)).1
+    exact anti (lt_of_not_ge hj).le
+  have y : u i ≤ a (Set.Iio i) :=
+    le_csSup ⟨T, bd _⟩ (Or.inr ⟨i, lt_irrefl _, rfl⟩)
+  unfold F
+  linear_combination mul_le_mul_of_nonpos_right x (sub_nonpos.mpr (hb (Set.Iic i))) +
+    mul_le_mul_of_nonpos_right y (sub_nonpos.mpr (hb (Set.Iio i)))
 
-private theorem slice_empty (e) : p.slice e ∅ = p.chain.lo e := by
-  rw [slice, Finset.coe_empty, p.basic.piece_empty, inf_bot_eq, sup_bot_eq]
+/-- The two margins of lane-grade increments telescope in opposite directions. -/
+private def coupling [LinearOrder O.Lane] : Deck.Coupling p.lane p.step where
+  w a e := O.grade (O.r p.stage) (p.chain.hi e) a - O.grade (O.r p.stage) (p.chain.lo e) a
+  nonneg a e := sub_nonneg.mpr (p.basic.grade_mono p.basic.toSetup _ (p.chain.le e) a)
+  left a := by
+    rw [p.chain.telesc (fun U => O.grade (O.r p.stage) U a), p.basic.grade_top p.basic.toSetup]
+    simp [Orchard.grade]
+  right e := by
+    rw [Finset.sum_sub_distrib, p.basic.grade_sum p.basic.toSetup, p.basic.grade_sum p.basic.toSetup]
 
-private theorem slice_univ (e) : p.slice e Finset.univ = p.chain.hi e := by
-  rw [slice, Finset.coe_univ, p.basic.piece_univ, inf_top_eq, sup_eq_right.mpr (p.ok e).le]
-
-private theorem sum_slice
-    (m : O.Term → ℝ) (bot : m ⊥ = 0)
-    (val : ∀ a b, O.Fresh p.stage a → O.Fresh p.stage b → m (a ⊓ b) + m (a ⊔ b) = m a + m b)
-    (S : Finset O.Lane)
-    : ∑ e, (m (p.slice e S) - m (p.chain.lo e)) = m (O.piece S) := by
-  calc
-    _ = ∑ e, (m (p.chain.hi e ⊓ O.piece S) - m (p.chain.lo e ⊓ O.piece S)) := by
-      refine Finset.sum_congr rfl fun e _ => ?_
-      have h :=
-        val _ _ (p.ok e).lower
-          (p.basic.fresh_inf (p.ok e).upper (p.basic.fresh_piece p.stage (S : Set O.Lane)))
-      rw [← inf_assoc, inf_eq_left.mpr (p.ok e).le] at h
-      unfold slice
-      linarith only [h]
-    _ = _ := by
-      simpa only [top_inf_eq, bot_inf_eq, bot, sub_zero] using
-        p.chain.telesc (fun a => m (a ⊓ O.piece S))
-
-private def alloc : Deck.Allocation p.lane p.step where
-  w S e := O.r p.stage (p.slice e S) - O.r p.stage (p.chain.lo e)
-  mono := by
-    intro S T h e
-    exact sub_le_sub
-      (p.basic.r_mono p.stage
-        (sup_le_sup le_rfl (inf_le_inf le_rfl (p.basic.piece_mono (Finset.coe_subset.mpr h)))))
-      le_rfl
-  empty e := by rw [slice_empty, sub_self]
-  univ e := by rw [slice_univ]
-  sum S :=
-    (p.sum_slice (O.r p.stage) (p.basic.r_bot _) (fun a b _ _ => p.basic.r_val ..) S).trans
-      (p.basic.r_piece_sum p.basic.toSetup ..)
-
-private theorem alloc_bound (c : O.Calls) (x : Test n)
-    : p.alloc.Bound
-      (fun s => eval (p.color s) x)
-      (fun e => eval (p.gray e) x)
-      (∑ e, p.spread e x) := by
-  let m (a) := (p.Z.probe x).sq.dot (O.d p.stage a)
-  have sum (S : Finset O.Lane)
-      : ∑ s ∈ S, p.lane.w s * eval (p.color s) x = ∑ e, (m (p.slice e S) - m (p.chain.lo e)) := by
-    rw [p.sum_slice m (by simp [m, p.basic.d_bot]) ?_ S]
-    · simp only [m, color, eval_pull, p.basic.d_piece_sum, map_sum, map_smul, smul_eq_mul]
-    intro a b ha hb
-    dsimp only [m]
-    rw [← map_add, p.basic.d_val ha hb, map_add]
-
-  constructor
-  · refine (sum Finset.univ).trans ?_
-    refine Finset.sum_congr rfl fun e _ => ?_
-    simp only [m, slice_univ, gray, eval_pull]
-    rw [Orchard.slope, map_smul, smul_eq_mul, mul_inv_cancel_left₀ (p.pos e).ne', map_sub]
-  intro S
-  rw [sum S, ← Finset.sum_sub_distrib]
-  refine Finset.sum_le_sum fun e _ => ?_
-  simp only [m, gray, eval_pull, spread, Orchard.spread]
-  have fresh :=
-    p.basic.fresh_sup (p.ok e).lower
-      (p.basic.fresh_inf (p.ok e).upper (p.basic.fresh_piece p.stage (S : Set O.Lane)))
-  apply le_trans _
-    (c.pay_le (U := p.slice e S) (p.ok e) le_rfl fresh le_sup_left (sup_le (p.ok e).le inf_le_left))
-  rw [Orchard.pay, map_sub, neg_mul, mul_comm (p.alloc.w S e), ← sub_eq_add_neg]
-  exact le_rfl
+/-- Order lanes by decreasing score, breaking ties by index. The coupling
+is now fixed, independently of the test. For a lane
+subset, compare its total degree with its shares of the step slopes.
+This difference telescopes into payoffs on the intersections with the chain,
+so it is at most the total spread. Its successive increments along the lane
+order give the error of the coupling. -/
+private theorem matching (c : O.Calls) (f : O.Lane → ℝ) :
+    ∃ r : Deck.Coupling p.lane p.step, ∃ a : O.Lane, ∀ x,
+      (r.joint.avg fun z => f z.1 * (eval (p.color z.1) x - eval (p.gray z.2) x))
+        ≤ 2 * |f a| * (∑ e, p.spread e x) := by
+  let b (i : O.Lane) := toLex (-f i, Fintype.equivFin O.Lane i)
+  let : LinearOrder O.Lane := LinearOrder.lift' b
+    (fun _ _ h => (Fintype.equivFin O.Lane).injective (congrArg (fun z => (ofLex z).2) h))
+  have anti : Antitone f := by
+    intro i j h
+    by_contra! k
+    exact not_lt.mpr (show b i ≤ b j from h) (Prod.Lex.left _ _ (neg_lt_neg k))
+  have ne : (Finset.univ : Finset O.Lane).Nonempty := by
+    apply Finset.nonempty_of_ne_empty
+    intro h
+    have e := p.basic.weight_sum
+    rw [h, Finset.sum_empty] at e
+    exact zero_ne_one e
+  obtain ⟨k, _, hk⟩ := Finset.univ.exists_max_image (fun i => |f i|) ne
+  refine ⟨p.coupling, k, ?_⟩
+  intro x
+  let z := p.Z.probe x
+  let g e := z.sq.dot (O.slope p.stage (p.chain.lo e) (p.chain.hi e))
+  let m S U := O.r p.stage (U ⊓ O.piece S)
+  let h S := z.sq.dot (O.d p.stage (O.piece S)) -
+    ∑ e, (m S (p.chain.hi e) - m S (p.chain.lo e)) * g e
+  have hb (S) : h S ≤ ∑ e, p.spread e x := by
+    let d U := z.sq.dot (O.d p.stage (U ⊓ O.piece S))
+    have tel := p.chain.telesc d
+    simp only [d, top_inf_eq, bot_inf_eq, p.basic.d_bot, map_zero, sub_zero] at tel
+    unfold h
+    rw [← tel, ← Finset.sum_sub_distrib]
+    refine Finset.sum_le_sum fun e _ => ?_
+    have hf := p.basic.fresh_inf (p.ok e).upper (p.basic.fresh_piece _ S)
+    have v := p.basic.d_val (p.ok e).lower hf
+    have r := p.basic.r_val p.stage (p.chain.lo e) (p.chain.hi e ⊓ O.piece S)
+    rw [← inf_assoc, inf_eq_left.mpr (p.chain.le e)] at v r
+    have w := c.pay_le (p.ok e) le_rfl (p.basic.fresh_sup (p.ok e).lower hf)
+      le_sup_left (sup_le (p.chain.le e) inf_le_left) (z := z) (t := -g e)
+    simp only [Orchard.pay, map_sub] at w
+    unfold m
+    have q := congrArg z.sq.dot v
+    rw [map_add, map_add] at q
+    change _ ≤ O.call _ _ _ z (-g e)
+    linear_combination w - q + g e * r
+  have h0 : h ∅ = 0 := by simp [h, p.basic.piece_empty, p.basic.d_bot, m]
+  have h1 : h Set.univ = 0 := by
+    simp only [h, m, p.basic.piece_univ, inf_top_eq, sub_eq_zero, g,
+      Orchard.slope, map_smul, smul_eq_mul, mul_inv_cancel_left₀ (p.pos _).ne', map_sub]
+    simpa [p.basic.d_bot] using (p.chain.telesc (fun U => z.sq.dot (O.d p.stage U))).symm
+  refine le_trans (le_of_eq ?_) (abel h hb h0 h1 f anti (fun i => hk i (Finset.mem_univ _))
+    (abs_nonneg _))
+  rw [Deck.Coupling.avg_joint]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  have step : O.d p.stage (O.piece (Set.Iic a)) - O.d p.stage (O.piece (Set.Iio a))
+      = O.w a • O.g a := by
+    have v := p.basic.d_val (p.basic.fresh_piece p.stage {a}) (p.basic.fresh_piece _ (Set.Iio a))
+    rw [← p.basic.piece_union, ← p.basic.piece_inter,
+      show {a} ∩ Set.Iio a = ∅ by simp, p.basic.piece_empty, p.basic.d_bot, zero_add,
+      p.basic.d_piece, Set.singleton_union, show insert a (Set.Iio a) = Set.Iic a from
+        Set.ext fun _ => le_iff_eq_or_lt.symm] at v
+    exact sub_eq_iff_eq_add.mpr v
+  simp_rw [mul_left_comm _ (f a)]
+  rw [← Finset.mul_sum]
+  congr 1
+  simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, p.coupling.left]
+  unfold h
+  rw [sub_sub_sub_comm, ← map_sub, step, map_smul, smul_eq_mul, ← Finset.sum_sub_distrib]
+  refine congrArg₂ (· - ·) (by rw [color, eval_pull]) ?_
+  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [← sub_mul, gray, eval_pull]
+  exact congrArg (· * g e) (sub_sub_sub_comm ..)
 
 private theorem error (c : O.Calls) (x : Test n) (t : ℝ) (z : p.chain.ι → ℝ)
     : ∑ e, |p.call e x t - p.step.w e * max (t + z e) 0|
@@ -130,9 +182,9 @@ structure Ready (l : Filter ℕ) (β : ℝ) (M : ℕ → ℝ) : Prop where
 theorem Ready.finish
     {P : Album O n} {l : Filter ℕ} {β : ℝ} {M : ℕ → ℝ} (h : P.Ready l β M) (c : ∀ i, (O i).Calls)
     : ∃ H, P.Success l β (inflate M) H := by
-  have alloc : Allocated l P.G P.gray :=
-    ⟨fun i => (P i).alloc, fun x => ⟨_, h.spread x, fun i => (P i).alloc_bound (c i) x⟩⟩
-  obtain ⟨H, m, t⟩ := relabel (fun i => (P i).pos) h.bounded h.covary alloc
+  have hm : Matched l P.G P.gray :=
+    ⟨_, h.spread, fun i => (P i).matching (c i)⟩
+  obtain ⟨H, m, t⟩ := relabel (fun i => (P i).pos) h.bounded h.covary hm
   refine ⟨H, m, fun x u => ?_⟩
   have lim := (h.spread x).add (t x).avg_abs_zero
   rw [add_zero] at lim
