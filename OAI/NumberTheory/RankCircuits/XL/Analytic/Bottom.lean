@@ -118,73 +118,47 @@ lemma Shield.bottom (s : Shield N k w x) :
 
 open HahnSeries
 
-private def mass (a : Series) := mag a.orderTop
+private lemma Rooted.expansion_ne {n} (r : Rooted N n x F) : expansion N F ≠ 0 := by
+  have h := (r.lace.read r.horiz.mem r.light r.root).ne.mpr r.horiz.ne
+  exact fun e => h (by rw [e, zero_pow r.ne])
 
-private lemma mass_pos (a) : 0 ≤ mass a := mag_nonneg _
+/-- At fixed width and exponent, compare the representatives by the orders of their roots. -/
+private lemma Rooted.far_le_iff {n} (r : Rooted N n x F) (t : Rooted N n y G) :
+    far x ≤ far y ↔ (expansion N G).orderTop ≤ (expansion N F).orderTop := by
+  rw [(r.lace.read r.horiz.mem r.light r.root).far_eq r.horiz.ne,
+    (t.lace.read t.horiz.mem t.light t.root).far_eq t.horiz.ne,
+    zpow_le_zpow_iff_right₀ (notch_gt N), neg_le_neg_iff, order_pow, order_pow,
+    (nsmul_right_strictMono r.ne).le_iff_le,
+    ← order_eq_orderTop_of_ne_zero t.expansion_ne,
+    ← order_eq_orderTop_of_ne_zero r.expansion_ne, WithTop.coe_le_coe]
 
-private lemma mass_mul (a b) : mass (a*b) = mass a * mass b := by
-  rw [mass,orderTop_mul,mag_add]; rfl
+private lemma Lace.expansion_sub (h : Lace N F) (g : Lace N G) (c : ℂ) :
+    expansion N (F - c • G) = expansion N F - c • expansion N G :=
+  (h.expands.has.sub (g.expands.has.smul c)).eq
 
-private lemma mass_pow (a) (n : ℕ) : mass (a ^ n) = mass a ^ n :=
-  map_pow (⟨⟨mass, by simp [mass, mag_zero]⟩, mass_mul⟩ : _ →* _) a n
+private lemma Rooted.far_sub_le {n z} (r : Rooted N n x F) (t : Rooted N n y G)
+    {c : ℂ} (q : Rooted N n z (F - c • G)) :
+    far z ≤ max (far x) (far y) := by
+  rw [le_max_iff, q.far_le_iff r, q.far_le_iff t, ← min_le_iff, r.lace.expansion_sub t.lace]
+  have h := orderTop_le_orderTop_smul c (expansion N G)
+  exact (min_le_min le_rfl h).trans min_orderTop_le_orderTop_sub
 
-private lemma mass_C {c : ℂ} (hc : c ≠ 0) : mass (C c) = 1 := by
-  rw [mass,C_apply,orderTop_single hc,WithTop.coe_zero,mag_zero]
-
-private lemma mass_sub (a b) : mass (a-b) ≤ max (mass a) (mass b) := by
-  unfold mass
-  rw [← mag_strictAnti.antitone.map_min]
-  exact mag_strictAnti.antitone min_orderTop_le_orderTop_sub
-
-private lemma mass_ne {a} (h : 0 < mass a) : a ≠ 0 := by
-  rintro rfl
-  simp [mass,mag_top] at h
-
-private lemma mass_order {a b} (ha : 0 < mass a) (h : mass a = mass b) :
-    a.order = b.order := by
-  have e := mag_strictAnti.injective h
-  rwa [← order_eq_orderTop_of_ne_zero (mass_ne ha),
-    ← order_eq_orderTop_of_ne_zero (mass_ne (ha.trans_eq h)), WithTop.coe_eq_coe] at e
-
-private lemma mass_cancel {a b} (ha : 0 < mass a) (h : mass a = mass b) :
-    ∃ c : ℂ, c ≠ 0 ∧ mass (a-C c*b) < mass a := by
-  have an := leadingCoeff_eq_zero.not.mpr (mass_ne ha)
-  have bn := leadingCoeff_eq_zero.not.mpr (mass_ne (ha.trans_eq h))
-  let c := a.leadingCoeff / b.leadingCoeff
-  have cn : c ≠ 0 := div_ne_zero an bn
-  have m : mass a = mass (C c*b) := by rw [mass_mul,mass_C cn,one_mul,h]
-  have e : a.leadingCoeff = (C c*b).leadingCoeff := by
-    rw [leadingCoeff_mul]
-    simp [c,bn]
-  refine ⟨c,cn,lt_of_le_of_ne ((mass_sub _ _).trans (max_le le_rfl m.symm.le)) (fun t => ?_)⟩
-  rw [leadingCoeff_eq,leadingCoeff_eq,← mass_order ha m] at e
-  exact leadingCoeff_eq_zero.not.mpr (mass_ne (ha.trans_eq t.symm))
-    (by rw [leadingCoeff_eq,← mass_order ha t.symm,coeff_sub,e,sub_self])
-
-private def toneSeries (N : ℕ) [NeZero N] (F : ℍ → ℂ) : Series := widen N (expansion N F)
-
-private def burden (N : ℕ) [NeZero N] (F : ℍ → ℂ) : ℝ := mass (toneSeries N F)
-
-private lemma Lace.series_sub (h : Lace N F) (g : Lace N G) (c : ℂ) :
-    toneSeries N (F - c • G) = toneSeries N F - C c * toneSeries N G := by
-  have e : c • G = (fun _ => c) * G := rfl
-  unfold toneSeries
-  rw [e,(h.expands.has.sub ((HasExpansion.C c).mul g.expands.has)).eq,
-    map_sub,map_mul,widen_C]
-
-private lemma Lace.burden_sub (h : Lace N F) (g : Lace N G) {c : ℂ} (hc : c ≠ 0) (n : ℕ) :
-    burden N (F - c • G) ^ n ≤ max (burden N F ^ n) (burden N G ^ n) := by
-  unfold burden
-  have m := mass_sub (toneSeries N F) (C c * toneSeries N G)
-  rw [← h.series_sub g c,mass_mul,mass_C hc,one_mul] at m
-  refine (pow_le_pow_left₀ (mass_pos _) m n).trans ?_
-  rcases max_choice (mass (toneSeries N F)) (mass (toneSeries N G)) with e|e
-  · rw [e]; exact le_max_left ..
-  · rw [e]; exact le_max_right ..
-
-private lemma Rooted.burden_pow {n} (r : Rooted N n x F) :
-    burden N F ^ n = far x := by
-  rw [far_def,r.lace.read r.horiz.mem r.light r.root,map_pow,burden,← mass_pow]; rfl
+/-- Cancel the leading term at infinity when the two representatives have equal size. -/
+private lemma Rooted.cancel_lead {n} (r : Rooted N n x F) (t : Rooted N n y G)
+    (e : far x = far y) :
+    ∃ c : ℂ, (expansion N F).orderTop < (expansion N (F - c • G)).orderTop := by
+  have ho := ((t.far_le_iff r).mp e.ge).antisymm ((r.far_le_iff t).mp e.le)
+  let c := (expansion N F).leadingCoeff / (expansion N G).leadingCoeff
+  have hg := leadingCoeff_ne_zero.mpr t.expansion_ne
+  have hc : c ≠ 0 := div_ne_zero (leadingCoeff_ne_zero.mpr r.expansion_ne) hg
+  refine ⟨c, ?_⟩
+  rw [r.lace.expansion_sub t.lace, ← single_zero_mul_eq_smul,
+    ← order_eq_orderTop_of_ne_zero r.expansion_ne]
+  apply le_orderTop_of_leadingCoeff_eq (order_eq_orderTop_of_ne_zero r.expansion_ne).symm
+  · rw [orderTop_mul, orderTop_single hc, WithTop.coe_zero, zero_add,
+      ← ho, order_eq_orderTop_of_ne_zero r.expansion_ne]
+  · rw [leadingCoeff_mul, leadingCoeff_of_single]
+    exact (div_mul_cancel₀ _ hg).symm
 
 omit [NeZero N] in
 private lemma Rooted.prop_eq {n} (r : Rooted N n x F) (t : Rooted N n y G)
@@ -207,28 +181,18 @@ lemma Bottom.rigid (hN : 3 ≤ N) (b : Bottom N k w x B)
   obtain ⟨f,pf,l,d⟩ := r.pattern
   have loop := d.loop r b.rep
   have d' := (t.tight s.rep pf loop).2
-  have xp := far.pos b.rep.ne
-  rw [← r.burden_pow] at xp e
-  rw [← t.burden_pow] at e
-  have hb : burden N F = burden N G :=
-    (pow_left_inj₀ (mass_pos _) (mass_pos _) (pp_nz p k)).mp e
-  have hp : 0 < burden N F := lt_of_not_ge fun h =>
-    xp.ne' (by rw [h.antisymm (mass_pos _),zero_pow (pp_nz p k)])
-  obtain ⟨z,zn,ez⟩ := mass_cancel hp hb
+  obtain ⟨z, cancel⟩ := r.cancel_lead t e
   apply r.prop_eq t b.clean hy z
   rw [← sub_eq_zero]
   by_contra hn
-  obtain ⟨rep,q⟩ := (d.sub (d'.smul z)).growth_at l hN
+  obtain ⟨rep, q⟩ := (d.sub (d'.smul z)).growth_at l hN
     (r.lace.sub (t.lace.smul z)) hn loop
-  have m := b.minimal (y := _) ⟨rep,q.horiz,q.light⟩ (by
-    intro γ
-    rw [← (q.rotate γ).burden_pow]
-    have a := (r.rotate γ).lace.burden_sub (t.rotate γ).lace zn (p.val^k)
-    rw [(r.rotate γ).burden_pow,(t.rotate γ).burden_pow] at a
-    exact a.trans (max_le (b.cover γ) (c γ)))
-  rw [← q.burden_pow,← r.burden_pow] at m
-  rw [← r.lace.series_sub t.lace z] at ez
-  exact (pow_lt_pow_left₀ ez (mass_pos _) (pp_nz p k)).not_ge m
+  -- Subtraction preserves the bound at every cusp, but raises the order at infinity.
+  have cover : Cover _ B := fun γ =>
+    ((r.rotate γ).far_sub_le (c := z) (t.rotate γ) (q.rotate γ)).trans
+      (max_le (b.cover γ) (c γ))
+  have m := b.minimal ⟨rep, q.horiz, q.light⟩ cover
+  exact cancel.not_ge ((r.far_le_iff q).mp m)
 
 end FieldChart
 end OAI.NumberTheory.RankCircuits.XL.Analytic

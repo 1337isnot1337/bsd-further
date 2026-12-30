@@ -116,23 +116,20 @@ lemma order_step {f g : ℂ → ℂ} {z : ℂ} {n : ℕ}
   obtain ⟨a, ha, _, he⟩ := hf.analyticOrderAt_eq_natCast.mp hc
   obtain ⟨b, hb, hn, he'⟩ := hg.analyticOrderAt_eq_natCast.mp hd
   let c := a z / b z
-  let r := fun y => a y / b y - c
-  have ar : AnalyticAt ℂ r z := (ha.div hb hn).sub analyticAt_const
-  have e : (fun y => f y - c * g y) =ᶠ[𝓝 z] g * r := by
-    filter_upwards [he, he', hb.continuousAt.eventually_ne hn] with y hy hy' hny
+  -- After removing the common power, the remaining factor vanishes at z.
+  let r := fun y => a y - c * b y
+  have hr : AnalyticAt ℂ r z := ha.sub (analyticAt_const.mul hb)
+  have hz : r z = 0 := sub_eq_zero.mpr (div_mul_cancel₀ _ hn).symm
+  have e : (fun y => f y - c * g y) =ᶠ[𝓝 z] ((· - z) ^ n) * r := by
+    filter_upwards [he, he'] with y hy hy'
+    rw [hy, hy', smul_eq_mul, smul_eq_mul, Pi.mul_apply, Pi.pow_apply]
     unfold r
-    rw [Pi.mul_apply, hy, hy', smul_eq_mul, smul_eq_mul, mul_sub, mul_assoc,
-      mul_div_cancel₀ _ hny, mul_comm c]
+    rw [mul_sub, mul_left_comm c]
   refine ⟨c, ?_⟩
-  rw [analyticOrderAt_congr e, analyticOrderAt_mul hg ar, hd]
-  have hp : analyticOrderAt r z ≠ 0 :=
-    fun h => (ar.analyticOrderAt_eq_zero.mp h) (sub_self _)
-  cases he'' : analyticOrderAt r z with
-  | top => simp
-  | coe m =>
-      rw [← ENat.natCast_add, ENat.natCast_lt_natCast]
-      have : m ≠ 0 := fun h => hp (by rw [he'', h, Nat.cast_zero])
-      omega
+  have hm : AnalyticAt ℂ ((· - z) ^ n) z := by fun_prop
+  rw [analyticOrderAt_congr e, analyticOrderAt_mul hm hr, analyticOrderAt_centeredMonomial]
+  have hp : 0 < analyticOrderAt r z := bot_lt_iff_ne_bot.mpr (hr.analyticOrderAt_ne_zero.mpr hz)
+  simpa only [add_zero] using (ENat.add_lt_add_iff_left (ENat.natCast_ne_top n)).mpr hp
 
 lemma spot_residue {τ : ℍ} (h : spot τ x ≤ 1) :
     ∃ c, spot τ (x - constX c) < 1 := by
