@@ -2,8 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Around
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Fn
-import Mathlib.Order.Filter.Germ.Basic
-import Mathlib.Order.Filter.Ultrafilter.Basic
+import OAI.NumberTheory.BSD.RADCOM.EC.AG.Affine
+import OAI.NumberTheory.BSD.RADCOM.EC.AG.Grid
 import Mathlib.Order.Filter.AtTopBot.Finite
 
 /-! Universal constancy of regular functions. -/
@@ -70,21 +70,6 @@ variable {ι : Type} {F : ι → Space A} {R : LR A}
 
 open Filter
 
-private theorem germ_local (U : Ultrafilter ι) [IsLocalRing A]
-    : IsLocalRing (Germ (U : Filter ι) A) := by
-  let l : Filter ι := U
-  have unit (a : ι → A) (h : ∀ᶠ i in l, IsUnit (a i)) : IsUnit (a : Germ l A) := by
-    refine IsUnit.of_mul_eq_one (↑(fun i => Ring.inverse (a i)) : Germ l A) ?_
-    exact Germ.coe_eq.mpr (h.mono fun i hi => Ring.mul_inverse_cancel _ hi)
-  constructor
-  intro a b
-  refine Germ.inductionOn₂ a b ?_
-  intro f g e
-  have he : f + g =ᶠ[l] 1 := Germ.coe_eq.mp e
-  have hor : ∀ᶠ i in l, IsUnit (f i) ∨ IsUnit (g i) :=
-    he.mono fun _ hi => IsLocalRing.isUnit_or_isUnit_of_add_one hi
-  exact (Ultrafilter.eventually_or.mp hor).imp (unit f) (unit g)
-
 /--
 Grid compactness for infinite products: finite-coordinate approximants
 have the same grid image as their target, with diagonal scalar map injective.
@@ -95,36 +80,51 @@ theorem grid_pi_limit (x : pi F R) (z : Finset ι → pi F R) (h : ∀ t i, i �
       Function.Injective (fun a : R => g (fun _ => a))
         ∧ (pi F).map g z = (pi F).map g (fun _ => x) := by
   classical
-  let U : Ultrafilter (Finset ι) := Ultrafilter.of atTop
-  let l : Filter (Finset ι) := U
-  let q : (Finset ι → R) →+* Germ l R := Germ.coeRingHom l
-  let S : LR A := {
-    carrier := Germ l R
-    loc := germ_local U
-    alg := (q.comp (algebraMap A (Finset ι → R))).toAlgebra
+  -- Localize at a maximal ideal containing all eventually nonunit families.
+  let m := IsLocalRing.maximalIdeal R
+  let I : Ideal (Finset ι → R) := {
+    carrier := {a | ∀ᶠ t in atTop, a t ∈ m}
+    zero_mem' := Eventually.of_forall fun _ => m.zero_mem
+    add_mem' ha hb := (Eventually.and ha hb).mono fun _ h => m.add_mem h.1 h.2
+    smul_mem' a _ hb := Eventually.mono hb fun t ht => m.mul_mem_left (a t) ht
   }
+  have proper : I ≠ ⊤ := by
+    apply I.ne_top_iff_one.mpr
+    intro h1
+    change ∀ᶠ (_ : Finset ι) in atTop, (1 : R) ∈ m at h1
+    exact IsLocalRing.notMem_maximalIdeal.mpr isUnit_one (eventually_const.mp h1)
+  obtain ⟨p, hp, le⟩ := I.exists_le_maximal proper
   let src := fun _ : Finset ι => R
-  let : Algebra A S := S.alg
-  let g : Grid src S := ⟨q, fun _ => rfl⟩
-  refine ⟨S, g, fun a b => (Germ.const_inj (l := l) (a := a) (b := b)).mp, ?_⟩
-  · funext i
+  let g : Grid src (Spec.stalk A p) := Spec.germ A p
+  refine ⟨_, g, ?_, ?_⟩
+  · -- Every denominator has a unit coordinate, where we can cancel it.
+    intro a b hab
+    obtain ⟨d, hd⟩ := (IsLocalization.eq_iff_exists p.primeCompl (Localization.AtPrime p)
+      (x := fun _ => a) (y := fun _ => b)).mp hab
+    have hu : ∃ t, IsUnit (d.val t) := by
+      by_contra! hn
+      apply d.property
+      apply le
+      exact Eventually.of_forall fun t => hn t
+    obtain ⟨t, ht⟩ := hu
+    exact ht.mul_left_cancel (congrFun hd t)
+  · -- For each i the grid factors through the finite sets containing i.
+    funext i
+    let e : Finset ι → R := fun t => if i ∈ t then 1 else 0
+    have he : 1 - e ∈ p := by
+      apply le
+      refine (eventually_ge_atTop ({i} : Finset ι)).mono fun t ht => ?_
+      change 1 - e t ∈ m
+      rw [show e t = 1 from if_pos (Finset.singleton_subset_iff.mp ht), sub_self]
+      exact m.zero_mem
+    have hu : e ∉ p := fun he' =>
+      hp.ne_top ((Ideal.eq_top_iff_one p).mpr ((p.sub_mem_iff_left he').mp he))
+    have unit : IsUnit (g e) :=
+      IsLocalization.map_units (Localization.AtPrime p) (⟨e, hu⟩ : p.primeCompl)
+    obtain ⟨k, hk⟩ := g.large_of_unit (fun t => i ∈ t) e unit (fun _ ht => if_neg ht)
     change (F i).map g (fun t => z t i) = (F i).map g (fun _ => x i)
-    let p : ∀ t, Grid src (src t) := fun t => Grid.proj src (insert i t)
-    have hg : Grid.thenMap p g = g := by
-      refine AlgHom.ext fun a => ?_
-      change q (fun t => a (insert i t)) = q a
-      apply Germ.coe_eq.mpr
-      refine Ultrafilter.of_le _ ((eventually_ge_atTop ({i} : Finset ι)).mono fun t ht => ?_)
-      exact congrArg (show Finset ι → R from a)
-        (Finset.insert_eq_of_mem (Finset.singleton_subset_iff.mp ht))
-    calc
-      _ = (F i).map (Grid.thenMap p g) (fun t => z t i) := by rw [hg]
-      _ = _ := by
-        rw [map_thenMap]
-        congr 1
-        funext t
-        rw [show p t = Grid.proj src (insert i t) from rfl, map_proj]
-        exact h _ _ (Finset.mem_insert_self _ _)
+    rw [hk, map_pre, map_pre]
+    exact congrArg ((F i).map k) (funext fun t => h t.val i t.property)
 
 /-- Insert a variable in one coordinate. -/
 def vary (x : pt A ⟶ pi F) (j : ι) : F j ⟶ pi F := by
