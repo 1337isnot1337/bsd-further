@@ -23,36 +23,47 @@ open scoped Classical
 
 variable {I J A B : Type} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
 
+/-- A nonzero determinant matches each column to a distinct row
+with a nonzero entry. -/
+theorem matching_of_det_ne_zero {M : Matrix I I ℤ} (h : M.det ≠ 0) :
+    ∃ σ : Equiv.Perm I, ∀ i, M (σ i) i ≠ 0 := by
+  rw [det_apply'] at h
+  obtain ⟨σ, _, hs⟩ := exists_ne_zero_of_sum_ne_zero h
+  refine ⟨σ, ?_⟩
+  intro i hi
+  exact right_ne_zero_of_mul hs (prod_eq_zero (mem_univ i) hi)
+
 /-- Rows and columns have two colors. Each column uses the data of its color,
 and nonzero entries can only join like colors. A nonzero term supplies the
 permutation needed to put the rows in the same order as the columns. -/
 private theorem separate (M : A → B → Matrix I I ℤ) (r c : I → Bool)
-    (pair : ∀ a b i j, M a b i j ≠ 0 → r i = c j)
-    (left : ∀ a b b' i j, c j = true → M a b i j = M a b' i j)
-    (right : ∀ a a' b i j, c j = false → M a b i j = M a' b i j) :
+    (block : ∀ a b i j,
+      (M a b i j ≠ 0 → r i = c j) ∧
+      (c j = true → ∀ b', M a b i j = M a b' i j) ∧
+      (c j = false → ∀ a', M a b i j = M a' b i j)) :
     ∃ f : A → ℤ, ∃ g : B → ℤ, ∀ a b, (M a b).det = f a * g b := by
   by_cases z : ∀ a b, (M a b).det = 0
   · exact ⟨fun _ => 0, fun _ => 0, fun a b => by simp [z]⟩
   push Not at z
   obtain ⟨a₀, b₀, z⟩ := z
-  rw [det_apply] at z
-  obtain ⟨σ, _, hs⟩ := exists_ne_zero_of_sum_ne_zero z
-  have keep (i) : r (σ i) = c i :=
-    pair a₀ b₀ _ _ (fun h => (right_ne_zero_of_mul hs) (prod_eq_zero (mem_univ i) h))
+  obtain ⟨σ, hs⟩ := matching_of_det_ne_zero z
+  have keep (i) : r (σ i) = c i := (block a₀ b₀ (σ i) i).1 (hs i)
   let N a b := (M a b).submatrix σ id
   let p i := c i = true
   let q i := ¬ p i
   refine ⟨fun a => (N a b₀).toSquareBlockProp p |>.det,
     fun b => ↑((Equiv.Perm.sign σ)⁻¹ : ℤˣ) * ((N a₀ b).toSquareBlockProp q).det, ?_⟩
   intro a b
+  -- After matching the colors, the two diagonal blocks depend on a and b separately.
+  have entry (i j : I) := block a b (σ i) j
   have tri : ∀ i, ¬p i → ∀ j, p j → N a b i j = 0 := by
     intro i hi j hj
     by_contra hn
-    exact hi ((keep i).symm.trans ((pair a b _ _ hn).trans hj))
+    exact hi ((keep i).symm.trans (((entry i j).1 hn).trans hj))
   have l : (N a b).toSquareBlockProp p = (N a b₀).toSquareBlockProp p :=
-    Matrix.ext fun i j => left _ _ _ _ _ j.property
+    Matrix.ext fun i j => (entry i j).2.1 j.property b₀
   have k : (N a b).toSquareBlockProp q = (N a₀ b).toSquareBlockProp q :=
-    Matrix.ext fun i j => right _ _ _ _ _ (Bool.eq_false_iff.mpr j.property)
+    Matrix.ext fun i j => (entry i j).2.2 (Bool.eq_false_iff.mpr j.property) a₀
   have e := (N a b).twoBlockTriangular_det p tri
   rw [l, k, show (N a b).det = _ from det_permute σ (M a b)] at e
   rw [mul_left_comm, ← e, ← mul_assoc, Int.cast_id, Units.inv_mul, one_mul]
@@ -115,16 +126,11 @@ private theorem fixed (color : J → Bool) (s : Finset J) :
   let side := Sum.elim (fun _ : I => true) (fun _ : I => false)
   let r := Sum.elim side (fun j => if j ∈ s then !color j else color j)
   let c := Sum.elim side color
-  refine separate (fun a b : Port I J => term color a b s) r c ?_ ?_ ?_
-  · rintro a b ((i|i)|i) j
-    all_goals
-      rcases j with (j|j)|j
-      all_goals
-        simp [term, masked, ite_apply, inputs, outputs, corePair, r, c, side, one_apply] <;> grind
-  · rintro a b b' ((i|i)|i) ((j|j)|j)
-    all_goals simp [term, masked, ite_apply, inputs, outputs, corePair, c, side] <;> grind
-  · rintro a a' b ((i|i)|i) ((j|j)|j)
-    all_goals simp [term, masked, ite_apply, inputs, outputs, corePair, c, side] <;> grind
+  apply separate (fun a b : Port I J => term color a b s) r c
+  rintro a b ((i|i)|i) ((j|j)|j)
+  all_goals
+    simp [term, masked, ite_apply, inputs, outputs, corePair, r, c, side, one_apply]
+  all_goals grind
 
 def join {R : Type} [CommRing R] (color : J → Bool) (a b : Port I J) (t : J → R) :
     Matrix (I ⊕ I) (I ⊕ I) R :=
