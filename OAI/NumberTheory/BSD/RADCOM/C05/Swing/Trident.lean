@@ -104,8 +104,8 @@ lemma eventually_ready {ε} (he : 0 < ε) :
     ∀ᶠ R in A.fine, ∀ k, Valid A.D k → ∀ t ∈ A.window, R.Ready ε k t := by
   have small (c : ℝ) : ∀ᶠ R in A.fine, R.s * c ≤ ε :=
     (A.step.mul_const c).eventually (ge_mem_nhds (by simpa))
-  filter_upwards [A.a_bounded, A.close zero_lt_one, small (A.drag + 2 * A.S.cap A.D),
-    small ((A.S.cap A.D)^2)] with R ha hc hr hd k hk t ht
+  filter_upwards [A.close zero_lt_one, small (A.drag + 2 * A.S.cap A.D),
+    small ((A.S.cap A.D)^2)] with R hc hr hd k hk t ht
   refine ⟨hk, ht, hr, hd, ?_⟩
   intro i
   rw [drag, neg_add]
@@ -114,7 +114,7 @@ lemma eventually_ready {ε} (he : 0 < ε) :
   · change _ ≤ 0
     linarith only [A.speed_nn]
   · apply (le_div_iff₀ hk.pos).mpr
-    linarith only [(abs_le.mp (ha k hk t ht)).1,
+    linarith only [hc k hk t ht, R.z_lower hk ht, A.speed_nn,
       mul_le_mul_of_nonneg_left hk.range.1
         (show 0 ≤ A.speed+1 by linarith only [A.speed_nn])]
   · apply neg_le_neg
