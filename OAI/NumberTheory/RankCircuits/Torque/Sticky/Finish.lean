@@ -53,28 +53,19 @@ lemma Machine.band (M : Machine q S reach) (V : Finset ℝ) :
     exact ⟨_,tick x rx, fun v hv => step v hv T r x (hx v hv)⟩
   exact False.elim ((show t < t+h by linarith).not_ge (le_csSup bd new))
 
-private lemma wrap {V : Finset ℝ} (ne : V.Nonempty) {r : ℝ} (hr : 0 ≤ r) {x : P}
+/-- Intersect the bands by taking the largest lower and smallest upper labels. -/
+private lemma intersect_bands {V : Finset ℝ} (ne : V.Nonempty) {r : ℝ} {x : P}
     (h : ∀ v ∈ V, q.Band S q.c v r x) :
-    ∃ f g l u, S.reads (q.ramp q.c) f l ∧ S.reads (q.ramp q.c) g u ∧
-      l ≤ x ∧ x ≤ u ∧
-      (∀ i w z, |z| ≤ 1 → f i w z ≤ q.path q.c i w z ∧ q.path q.c i w z ≤ g i w z) ∧
-      (∀ v ∈ V, q.lo q.c v r ≤ f ∧ g ≤ q.hi q.c v r) := by
+    ∃ l u, S.reads (q.ramp q.c) (V.sup' ne fun v => q.lo q.c v r) l ∧
+      S.reads (q.ramp q.c) (V.inf' ne fun v => q.hi q.c v r) u ∧ l ≤ x ∧ x ≤ u := by
   induction ne using Finset.Nonempty.cons_induction with
   | singleton v =>
-    obtain ⟨l,u,hl,hu,a,b⟩ := h v (Finset.mem_singleton_self _)
-    exact ⟨_,_,_,_,hl,hu,a,b,q.enclose q.c v hr,by simp⟩
-  | cons v V _ _ ih =>
-    obtain ⟨f,g,l,u,F,G,L,U,e,p⟩ := ih fun w hw => h w (Finset.mem_cons.mpr (Or.inr hw))
-    obtain ⟨_,_,hl,hu,a,b⟩ := h v (by simp)
-    refine ⟨_,_,_,_,S.sup F hl, S.inf G hu, sup_le L a, le_inf U b, ?_, ?_⟩
-    · intro i w z hz
-      obtain ⟨j,k⟩ := e i w z hz
-      obtain ⟨m,n⟩ := q.enclose q.c v hr i w z hz
-      exact ⟨sup_le j m, le_inf k n⟩
-    · intro w hw
-      rcases Finset.mem_cons.mp hw with rfl|hw
-      · exact ⟨le_sup_right, inf_le_right⟩
-      · exact ⟨(p w hw).1.trans le_sup_left, inf_le_left.trans (p w hw).2⟩
+    exact h v (Finset.mem_singleton_self _)
+  | cons v V _ nonempty ih =>
+    obtain ⟨_, _, hl, hu, a, b⟩ := h v (by simp)
+    obtain ⟨_, _, hl', hu', a', b'⟩ := ih fun w hw => h w (Finset.mem_cons.mpr (Or.inr hw))
+    rw [Finset.sup'_cons nonempty, Finset.inf'_cons nonempty]
+    exact ⟨_, _, S.sup hl hl', S.inf hu hu', sup_le a a', le_inf b b'⟩
 
 /-- Cover the clipped velocities. The distance lost by clipping is the positive
 part of the excess over the cutoff. -/
@@ -110,7 +101,14 @@ theorem Machine.drive
   have hr : 0 < δ / 4 := by positivity
   obtain ⟨V, ne, net⟩ := mesh hr q.lip_pos hR
   obtain ⟨x, rx, hx⟩ := M.band V _ hr
-  obtain ⟨f, g, l, u, F, G, L, U, b, e⟩ := wrap ne hr.le hx
+  obtain ⟨l, u, F, G, L, U⟩ := intersect_bands ne hx
+  let lower v := q.lo q.c v (δ / 4)
+  let upper v := q.hi q.c v (δ / 4)
+  have b i w z (hz : |z| ≤ 1) :
+      V.sup' ne lower i w z ≤ q.path q.c i w z ∧ q.path q.c i w z ≤ V.inf' ne upper i w z := by
+    simp only [Finset.sup'_apply, Finset.inf'_apply, Finset.sup'_le_iff, Finset.le_inf'_iff]
+    exact ⟨fun v _ => (q.enclose q.c v hr.le i w z hz).1,
+      fun v _ => (q.enclose q.c v hr.le i w z hz).2⟩
   have a := S.mono F hy fun i w z hz => (b i w z hz).1
   have d := S.mono hy G fun i w z hz => (b i w z hz).2
   refine ⟨x, rx, (interval L U a d).trans_lt (small F G ?_)⟩
@@ -118,7 +116,8 @@ theorem Machine.drive
   obtain ⟨p, r⟩ := b i w z hz
   rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (p.trans r))]
   obtain ⟨v, hv, near⟩ := net w
-  apply (sub_le_sub ((e v hv).2 i w z) ((e v hv).1 i w z)).trans
+  apply (sub_le_sub (Finset.inf'_le upper hv i w z) (Finset.le_sup' lower hv i w z)).trans
+  unfold lower upper
   rw [q.lo_eq, q.hi_eq]
   linear_combination 2 * near
 

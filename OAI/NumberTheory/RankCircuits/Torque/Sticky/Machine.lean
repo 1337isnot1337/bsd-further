@@ -63,35 +63,20 @@ structure Machine (q : Round) (S : Screen P) (reach : ℝ → P → Prop) : Prop
   run {t h}
     : 0 ≤ t → 0 < h → t + h ≤ q.c → ∃ T : Tick q S t h, ∀ x, reach t x → reach (t + h) (T.step x)
 
-variable {q : Round} {S : Screen P} {t h : ℝ}
+variable {q : Round} {S : Screen P}
 
-private lemma tr_antisymm {x y : P} (l : x ≤ y) (p : tr x = tr y) : x = y :=
-  l.eq_or_lt.resolve_right (fun u => (tr_strict u).ne p)
-
-lemma Tick.split (T : Tick q S t h) {a b f g f' g' x y}
-    (hx : S.reads a f x) (hy : S.reads a g y)
-    (tx : S.reads b f' (T.step x)) (ty : S.reads b g' (T.step y))
-    (d : g-f = g'-f') :
-    S.reads b (f' ⊓ g') (T.step (x ⊓ y)) ∧
-    S.reads b (f' ⊔ g') (T.step (x ⊔ y)) := by
+/-- Moving either endpoint strictly inward decreases the trace difference. -/
+private lemma endpoints_eq_of_trace {l u l' u' : P} (left : l ≤ l') (right : u' ≤ u)
+    (width : tr u - tr l = tr u' - tr l') : l = l' ∧ u' = u := by
   constructor
-  · have e : T.step (x ⊓ y) = T.step x ⊓ T.step y := by
-      refine tr_antisymm (le_inf (T.mono inf_le_left) (T.mono inf_le_right)) ?_
-      rw [← sub_left_inj (a := tr (T.step x)), T.trace]
-      apply S.trace (S.inf hx hy) hx (S.inf tx ty) tx
-      rw [inf_sub, inf_sub, sub_self, sub_self, d]
-    rw [e]
-    exact S.inf tx ty
-  · have e : T.step x ⊔ T.step y = T.step (x ⊔ y) := by
-      refine tr_antisymm (sup_le (T.mono le_sup_left) (T.mono le_sup_right)) ?_
-      symm
-      rw [← sub_left_inj (a := tr (T.step x)), T.trace]
-      apply S.trace (S.sup hx hy) hx (S.sup tx ty) tx
-      rw [sup_sub, sup_sub, sub_self, sub_self, d]
-    rw [← e]
-    exact S.sup tx ty
+  · apply left.eq_or_lt.resolve_right
+    intro h
+    linarith only [width, tr_mono right, tr_strict h]
+  · apply right.eq_or_lt.resolve_right
+    intro h
+    linarith only [width, tr_mono left, tr_strict h]
 
-/-- Any tick follows all strands at the given velocity. -/
+/-- For a fixed velocity, every sufficiently short positive tick follows all strands. -/
 lemma Round.strand_step (q : Round) (S : Screen P) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ (T : Tick q S t h) k r x,
       S.reads (q.ramp t) (q.line k r t v) x →
@@ -157,19 +142,25 @@ lemma band_of_reads {t x} (ht : 0 ≤ t) (hx : S.reads (q.ramp t) (q.path t) x)
 lemma band_step (S : Screen P) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ (T : Tick q S t h) r x, q.Band S t v r x →
       q.Band S (t+h) v r (T.step x) := by
-  filter_upwards [q.strand_step S ht lt v] with h e T r x ⟨l,u,hl,hu,le,ge⟩
-  have d k k' r' : q.line k r' t v - q.line k' r' t v =
-      q.line k r' (t+h) v - q.line k' r' (t+h) v := by
+  filter_upwards [q.strand_step S ht lt v] with h step T r x ⟨l, u, hl, hu, lower, upper⟩
+  obtain ⟨a, b, ha, hb⟩ := q.strand_points S ht v (-r)
+  obtain ⟨c, d, hc, hd⟩ := q.strand_points S ht v r
+  have lo' : S.reads (q.ramp (t + h)) (q.lo (t + h) v r) (T.step a ⊓ T.step b) :=
+    S.inf (step T _ _ _ ha) (step T _ _ _ hb)
+  have hi' : S.reads (q.ramp (t + h)) (q.hi (t + h) v r) (T.step c ⊔ T.step d) :=
+    S.sup (step T _ _ _ hc) (step T _ _ _ hd)
+  obtain rfl := S.unique hl (S.inf ha hb)
+  obtain rfl := S.unique hu (S.sup hc hd)
+  -- Monotonicity brackets the new endpoints. The unchanged barrier
+  -- difference makes both inequalities equalities.
+  have gap : q.hi t v r - q.lo t v r = q.hi (t + h) v r - q.lo (t + h) v r := by
     funext i w z
-    simp only [Pi.sub_apply, line_eq]
+    simp only [Pi.sub_apply, hi_eq, lo_eq]
     ring
-  refine ⟨_,_,?_,?_, T.mono le, T.mono ge⟩
-  · obtain ⟨_,_,a,b⟩ := q.strand_points S ht v (-r)
-    rw [S.unique hl (S.inf a b)]
-    exact (T.split a b (e T _ _ _ a) (e T _ _ _ b) (d ..)).1
-  · obtain ⟨_,_,a,b⟩ := q.strand_points S ht v r
-    rw [S.unique hu (S.sup a b)]
-    exact (T.split a b (e T _ _ _ a) (e T _ _ _ b) (d ..)).2
+  have width := (T.trace (c ⊔ d) (a ⊓ b)).trans (S.trace hu hl hi' lo' gap)
+  obtain ⟨left, right⟩ := endpoints_eq_of_trace (T.mono.map_inf_le a b)
+    (T.mono.le_map_sup c d) width
+  exact ⟨_, _, lo', hi', left.ge.trans (T.mono lower), (T.mono upper).trans right.ge⟩
 
 lemma band_slack {t v r t' r' x} (h : q.Band S t v r x)
     (ht' : 0 ≤ t') (hr : r + 4*|t-t'| ≤ r') : q.Band S t' v r' x := by
