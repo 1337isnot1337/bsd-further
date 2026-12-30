@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import Mathlib.Topology.Algebra.Group.SubmonoidClosure
+public import OAI.NumberTheory.ClosedGeneration
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Smooth
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
 
@@ -28,28 +28,31 @@ lemma inv {P : GLoc q → Prop} (closed : IsClosed {g | P g}) (one : P 1)
     exact subset_closure ⟨-1,zpow_neg_one g⟩
   exact closure_minimal (Set.range_subset_iff.mpr pow) closed mem
 
-private def subgroup
-    {P : GLoc q → Prop}
-    (closed : IsClosed {g | P g}) (one : P 1) (mul : ∀ g h, P g → P h → P (g * h))
-    : Subgroup (GLoc q) where
-  carrier := {g | P g}
-  one_mem' := one
-  mul_mem' := mul _ _
-  inv_mem' := inv closed one mul
-
 lemma inertia_ind (P : GLoc q → Prop) (w : ∀ g ∈ wild q, P g)
     (t : P (tau q)) (closed : IsClosed {g | P g})
     (mul : ∀ g h, P g → P h → P (g*h)) :
-    ∀ g ∈ inertia q, P g :=
-  fun _ hg => inertia_generates q (subgroup closed (w 1 (one_mem _)) mul)
-    closed (fun _ => w _) t hg
+    ∀ g ∈ inertia q, P g := by
+  refine closed_generated_ind_mul (S := insert (tau q) (wild q : Set (GLoc q)))
+    ?_ closed (w 1 (one_mem _)) ?_ mul
+  · intro H hH hS
+    obtain ⟨ht, hw⟩ := Set.insert_subset_iff.mp hS
+    exact inertia_generates q H hH hw ht
+  · exact Set.forall_mem_insert.mpr ⟨t, w⟩
 
 lemma gloc_ind (P : GLoc q → Prop) (w : ∀ g ∈ wild q, P g)
     (t : P (tau q)) (f : P (frob q)) (closed : IsClosed {g | P g})
     (mul : ∀ g h, P g → P h → P (g*h)) :
-    ∀ g, P g :=
-  fun g => (gloc_generates q (subgroup closed (w 1 (one_mem _)) mul)
-    closed (fun _ => w _) t f).ge (Subgroup.mem_top g)
+    ∀ g, P g := by
+  intro g
+  refine closed_generated_ind_mul
+    (S := insert (frob q) (insert (tau q) (wild q : Set (GLoc q))))
+    (M := ⊤) ?_ closed (w 1 (one_mem _)) ?_ mul g (Subgroup.mem_top g)
+  · intro H hH hS
+    rw [Set.insert_subset_iff, Set.insert_subset_iff] at hS
+    obtain ⟨hf, ht, hw⟩ := hS
+    exact (gloc_generates q H hH hw ht hf).ge
+  · rw [Set.forall_mem_insert, Set.forall_mem_insert]
+    exact ⟨f, t, w⟩
 
 lemma jet_ext (hd : r.Jet d) (he : r.Jet e)
     (w : ∀ g ∈ wild q, d g = e g)

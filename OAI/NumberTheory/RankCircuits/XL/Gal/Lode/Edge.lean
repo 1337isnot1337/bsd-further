@@ -18,14 +18,13 @@ lemma two_red : Reduces (2 : QL p) 2 := by simpa using Reduces.natCast (p := p) 
 lemma reduced_two {i} (h : Y.tr i = 2) : r.tr i = 2 :=
   (Y.reduces_tr i).unique (by rw [h]; exact two_red)
 
-lemma ur (ht : Y.Tame) (e : Y.rho (tau q) = 1) : Y.Ur := by
-  intro _ hi
-  exact spread hi (isClosed_eq Y.continuous continuous_const) fun n w hw => by
-    rw [map_mul,map_pow,e,ht w hw,one_pow,one_mul]
+lemma ur (ht : Y.Tame) (e : Y.rho (tau q) = 1) : Y.Ur :=
+  (closed_generated_eq_one_iff (wild_le_inertia q) (tau_mem q)
+    (inertia_generates q) Y.rho Y.continuous).mpr ⟨ht, e⟩
 
 lemma ur_r (ht : r.Tame) (e : r.rho (tau q) = 1) : r.Ur :=
-  fun _ hi => spread hi (isClosed_eq r.continuous continuous_const) fun n w hw => by
-    rw [map_mul,map_pow,e,ht w hw,one_pow,one_mul]
+  (closed_generated_eq_one_iff (wild_le_inertia q) (tau_mem q)
+    (inertia_generates q) r.rho r.continuous).mpr ⟨ht, e⟩
 
 lemma scalar_of_ur (hu : r.Ur) : r.ScalarI :=
   fun w hw => ⟨1, by rw [one_smul, hu w hw]⟩
