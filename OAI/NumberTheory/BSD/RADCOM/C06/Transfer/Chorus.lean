@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.State
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
-import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
 
