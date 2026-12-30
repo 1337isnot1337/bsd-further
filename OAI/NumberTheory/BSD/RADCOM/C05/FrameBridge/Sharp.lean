@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.TwoProbe
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIDegree
 import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Rotation
 
 /-!
@@ -86,20 +85,36 @@ theorem pleasant_P : Pleasant s.P := by
 @[local fun_prop]
 theorem pleasant_m : Pleasant s.m := by unfold m size; fun_prop
 
-theorem pleasant_fd : Pleasant (fun x ↦ s.d.fd (s.P x)) := by
-  borelize E (Form v)
-  obtain ⟨C, _, h⟩ := s.hd.norm_fd_opt_test
-  refine Pleasant.mono
-    (g := fun x ↦ C * (s.X x).dot 1)
-    (by fun_prop) (s.hd.stronglyMeasurable_fd_opt_test s.pleasant_X.measurable s.X_nn)
-    (fun x ↦ ?_)
-  rw [dist_zero_right]
-  exact h _ (s.X_nn x)
-
+/--
+Only the scalar pairing is averaged. It is continuous in the probe y and
+upper semicontinuous in x. EI gives its lower bound and the support
+inequality gives its upper bound, without a norm estimate for the full degree.
+-/
 @[local fun_prop]
 theorem pleasant_dxy : Pleasant s.dxy := by
-  unfold dxy
-  exact Pleasant.bilinear _ (by fun_prop) (s.pleasant_fd.comp (by fun_prop))
+  borelize E
+  let f (y x : E) := (s.X y).dot (s.d.fd (s.P x))
+  have hm : Measurable (Function.uncurry f) := by
+    apply measurable_uncurry_of_continuous_of_measurable
+    · intro x
+      simp only [f, Form.dot_comm _ (s.d.fd _)]
+      exact (LinearMap.continuous_of_finiteDimensional _).comp
+        ((Form.continuous_sq ..).comp s.g.continuous_of_finiteDimensional)
+    · intro y
+      have h : UpperSemicontinuous (f y) := by
+        intro x r hr
+        filter_upwards [(s.continuous_P.tendsto x).eventually
+          (s.hd.eventually_dot_lt (s.X_nn y) (s.adm_P x) hr)] with z hz using hz (s.adm_P z)
+      exact h.measurable
+  refine Pleasant.mono (g := fun z : E × E =>
+    |s.e (s.X z.1) (s.X z.2)| + size (s.P z.2) * size (s.P z.1))
+    (by unfold size; fun_prop) (hm.comp measurable_swap).stronglyMeasurable ?_
+  intro z
+  rw [Real.dist_eq, sub_zero]
+  refine abs_le.mpr ⟨?_, (s.support _ (s.adm_P _)).trans (le_add_of_nonneg_left (abs_nonneg _))⟩
+  exact (neg_le_neg (le_add_of_nonneg_right
+    (mul_nonneg (size_nonneg _) (size_nonneg _)))).trans
+    ((neg_abs_le _).trans (s.hd.fd_lower_test (s.X_nn z.1) (s.X_nn z.2)))
 
 theorem pleasant_H : Pleasant (fun z : (ℝ × ℝ) × E × E ↦ s.H z.1.1 z.1.2 z.2) := by
   unfold H size rot
