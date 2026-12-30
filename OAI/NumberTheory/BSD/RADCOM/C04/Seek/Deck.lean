@@ -132,33 +132,30 @@ lemma finish_gap {p : s.Panel} (good : s.Sound p) (done : p.todo = ∅)
     (u : ℝ) (hu : 0 ≤ u) :
     s.watch p z u ≤ exp (-z) * (1 - max (1-u) 0) + N s.n ^ (-0.2:ℝ) := by
   let U := s.peak p.deck z
-  let k := max u 1
-  have ku : u ≤ k := le_max_left _ _
-  have ko : k ≤ u + 1 := max_le (by simp) (by simpa)
-  have int := gap_mono_hcut U p.test
-  have low : (∫ t in u..k, gap U (s.hcut p.test t)) ≤ shortfall U (s.H p.test) 1 := by
-    rcases le_total u 1 with e|e
-    · rw [show k = 1 from max_eq_right e]
-      exact shortfall_integral_le _ _ e
-    · rw [show k = u from max_eq_left e, intervalIntegral.integral_same]
-      exact shortfall_nonneg ..
-  have hi := intervalIntegral.integral_mono (μ := MeasureTheory.volume)
-    ko int.intervalIntegrable intervalIntegrable_const
-    (fun _ => (gap_le_len _ _).trans (h.peak_finish good.toUsable hz done))
-  rw [intervalIntegral.integral_const, smul_eq_mul] at hi
-  rw [watch, div_le_iff₀' (h.wp p.todo),
-    ← intervalIntegral.integral_add_adjacent_intervals (b := k)
-      int.intervalIntegrable int.intervalIntegrable]
-  apply (add_le_add (low.trans (h.high_tail good.toUsable hz _ good.cap pred)) hi).trans
-  rw [show 1 - max (1 - u) 0 = u + 1 - k by
-    rw [show max (1-u) 0 = k-u by unfold k; rw [← max_sub_sub_right u 1 u, sub_self, max_comm]]
-    ring]
+  -- Bound the increase in shortfall from level u to u + 1 in two ways.
+  -- The unit interval costs at most len U. Starting at 1 costs at most u * len U
+  -- in addition to the shortfall already present at 1.
+  have bound : (∫ t in u..u + 1, gap U (s.hcut p.test t)) ≤
+      shortfall U (s.H p.test) 1 + len U * min u 1 := by
+    rw [mul_min_of_nonneg _ _ (len_nonneg U), ← min_add_add_left, mul_one]
+    refine le_min ?_ ((gap_integral_le_len U (s.H p.test) u).trans
+      (le_add_of_nonneg_left (shortfall_nonneg ..)))
+    apply (shortfall_integral_le U (s.H p.test) (by simp : u ≤ u + 1)).trans
+    simpa using shortfall_shift U (s.H p.test) (le_add_of_nonneg_left hu : 1 ≤ u + 1)
+  have width : 1 - max (1 - u) 0 = min u 1 := by
+    rw [← min_sub_sub_left, sub_sub_cancel, sub_zero]
+  rw [watch, div_le_iff₀' (h.wp p.todo), width]
+  apply bound.trans
+  apply (add_le_add (h.high_tail good.toUsable hz _ good.cap pred)
+    (mul_le_mul_of_nonneg_right (h.peak_finish good.toUsable hz done)
+      (le_min hu zero_le_one))).trans
+  have err : N s.n ^ (-0.28 : ℝ) + min u 1 * (1 / N s.n) ≤ N s.n ^ (-0.2 : ℝ) := by
+    apply le_trans (add_le_add le_rfl (mul_le_of_le_one_left
+      (one_div_nonneg.mpr h.Np.le) (min_le_right u 1)))
+    apply add_le_halves
+    · lcash only [h.N_huge]
+    · lcash only [h.N_huge]
   have w := h.wp p.todo
-  have err : N s.n ^ (-0.28:ℝ) + (u+1-k) * (1 / N s.n) ≤ N s.n ^ (-0.2:ℝ) := by
-    have le : u+1-k ≤ 1 := by linarith
-    apply le_trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right le
-      (one_div_nonneg.mpr h.Np.le)))
-    apply add_le_halves <;> lcash only [h.N_huge]
   linear_combination s.weight p.todo * err
 
 end Ready

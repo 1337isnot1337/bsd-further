@@ -57,17 +57,6 @@ lemma search (z : ℝ) (x y : (e.trial z).Test) {a t b : ℝ}
   filter_upwards [lower, h.wtAt_pos z] with i hi hp
   exact sub_le_iff_le_add.mp ((le_div_iff₀' hp).mpr hi)
 
-omit h in
-private lemma gap_le {L : Type 1} [RankLat L] (U : L) (f : F L) :
-    (∫ t in 0..1, gap U (cut f t)) ≤ len U := by
-  have m : Monotone (fun t => gap U (cut f t)) :=
-    fun _ _ ht => gap_mono le_rfl (antitone_cut _ ht)
-  have : (∫ t in 0..1, gap U (cut f t)) ≤ ∫ _ in (0:ℝ)..1, len U :=
-    intervalIntegral.integral_mono zero_le_one m.intervalIntegrable
-      intervalIntegrable_const fun _ => (gap_mono le_rfl bot_le).trans
-        (by simp [gap_eq])
-  simpa using this
-
 lemma rank_lower (z : ℝ) :
     (fun _ => exp (-z) * 1) ≤ᵃ[seekFilter g] (fun i => e.rank i z) := by
   have lower : (fun _ => 1) ≤ᵃ[seekFilter g]
@@ -84,7 +73,8 @@ lemma rank_lower (z : ℝ) :
     refine hs.trans (ALE.of_eventually ?_)
     filter_upwards [h.wtAt_pos z] with i hp
     refine div_le_div_of_nonneg_right ?_ hp.le
-    exact gap_le _ _
+    rw [← zero_add (1 : ℝ)]
+    exact gap_integral_le_len _ _ 0
   have rat := h.wtAt_ratio z
   have scaled := lower.mul_of_bdd
     (rat.eventually (le_mem_nhds (exp_pos _))) rat.isBoundedUnder_le
