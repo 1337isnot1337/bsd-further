@@ -15,7 +15,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transport
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Scale
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
