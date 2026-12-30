@@ -195,27 +195,17 @@ are arbitrary labelings of the slots of `c`. So their number determines the numb
 theorem card_fixed (α : Shape g) (c : g.C) :
     Nat.card {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} =
       g.m ^ Nat.card {s // α.cell s = c} := by
-  let restrict : {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} ≃
-      ({s // α.cell s = c} → g.R) := {
-    toFun x s := α.coord x.val s
-    invFun y := ⟨α.coord.symm fun s => if h : α.cell s = c then y ⟨s, h⟩ else 0, by
-      apply α.coord.injective
-      funext s
-      by_cases h : α.cell s = c <;> simp [coord_smul, h]⟩
-    left_inv x := by
-      apply Subtype.ext
-      apply α.coord.injective
-      funext s
-      by_cases h : α.cell s = c
-      · simp [h]
-      · -- A fixed signal vanishes off `c`.
-        rw [← x.property]
-        simp [coord_smul, h]
-    right_inv y := by
-      funext s
-      simp [s.property]
-  }
-  rw [Nat.card_congr restrict, Nat.card_fun, Nat.card_zmod]
+  let outside (s : α.slot) := α.cell s ≠ c
+  -- A signal is fixed exactly when its coordinates vanish off `c`.
+  have fixed : {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} ≃
+      {y : α.slot → g.R // y ∘ (Subtype.val : Subtype outside → α.slot) = 0} :=
+    α.coord.toEquiv.subtypeEquiv fun x => by
+      rw [← α.coord.injective.eq_iff, eq_comm, funext_iff, funext_iff]
+      simp [coord_smul, Pi.single_apply, ite_smul, Subtype.forall, outside]
+  -- The coordinates on the complementary set are free.
+  rw [Nat.card_congr fixed, Nat.card_congr (Equiv.subtypePreimage outside 0),
+    Nat.card_fun, Nat.card_zmod]
+  simp [outside]
 
 /-- Isomorphic shapes have the same number of slots of each color. -/
 theorem relabel_of_iso (e : α.Iso β) : ∃ i : α.slot ≃ β.slot, ∀ s, β.cell (i s) = α.cell s := by
