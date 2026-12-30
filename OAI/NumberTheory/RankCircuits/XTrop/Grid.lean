@@ -4,6 +4,7 @@ module
 public import Mathlib.Data.Rat.Cast.CharZero
 public import OAI.NumberTheory.RankCircuits.Trop.Operations
 public import Mathlib.Algebra.Field.Subfield.Basic
+import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 A "grid" is a way of deriving gaps.
@@ -140,32 +141,20 @@ def field (F : Subfield k.K) (g : k.K) (h : ∀ x ∈ F, x ≼ₐ[g] 1) : Grid k
   inv _ _ hx := F.inv_mem hx
   discrete := by simp
 
-theorem ints (n : ℤ) : Gap k (n:k.K) := by
-  constructor
-  · intro h
-    exact_mod_cast Int.add_one_le_of_lt (Int.cast_pos.mp h)
-  · intro h
-    have : n < 0 := by exact_mod_cast h
-    have : n ≤ -1 := by omega
-    exact_mod_cast this
+theorem ints (n : ℤ) : Gap k (n:k.K) :=
+  ⟨fun h => Int.cast_one_le_of_pos (Int.cast_pos.mp h),
+    fun h => Int.cast_le_neg_one_of_neg (Int.cast_lt_zero.mp h)⟩
 
 def integral : Grid k :=
   lattice k (Int.castRingHom k.K).range (by rintro _ ⟨n,rfl⟩; exact ints k n)
 
-private theorem tinyInt (n : ℤ) : (n:k.K) ≼ 1 := by
-  cases n with
-  | ofNat n => simpa using Grow.natCast (K := k.K) (g := 2) n
-  | negSucc n =>
-    rw [Int.cast_negSucc]
-    exact (Grow.of_abs_le (abs_neg _).le).trans (Grow.natCast (n+1))
-
 def rational : Grid k :=
   field k (Rat.castHom k.K).fieldRange 2 (by
-    rintro _ ⟨q,rfl⟩
-    change (q:k.K) ≼ 1
-    rw [Rat.cast_def]
-    have hd : 1 ≤ (q.den:k.K) := by exact_mod_cast q.den_pos
-    exact (Grow.div_of_one_le hd).trans (tinyInt k q.num))
+    rintro _ ⟨q, rfl⟩
+    -- Choose the bound in ℚ. The ambient field need not be Archimedean.
+    obtain ⟨n, hn⟩ := exists_nat_ge |q|
+    have bound : |(q : k.K)| ≤ (n : k.K) := by exact_mod_cast hn
+    exact (Grow.of_abs_le (bound.trans (le_abs_self _))).trans (Grow.natCast n))
 
 end Grid
 
