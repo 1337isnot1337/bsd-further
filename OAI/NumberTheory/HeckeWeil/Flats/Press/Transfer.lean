@@ -69,38 +69,33 @@ lemma exchange (ok : x.OK) : x.raw.eval (x.nextExt e) = x.row.contract x.sheet e
   refine x.reRide.sum (fun r _ => ?_)
   let left (z : Cell g B Y) (c) := ((x.batch z).node c).sign
     (fun i j => x.nextExt e z (c, i, j)) (fun t v => x.sock r t (z, v))
-  let right := x.onSite e (x.rideOld r) (x.rideSale r)
-  change (∏ z, ∏ c, left z c) = ∏ b, ∏ a, right b a
-  have key : (∏ u : Cell g B Y × g.C, left u.1 u.2)
-      = ∏ v : Box g B Y × g.S, right v.1 v.2 := by
-    refine Fintype.prod_equiv (Equiv.ofBijective x.plan.pullNode (x.valid.bij x.mode)) _ _ ?_
-    rintro ⟨z, c⟩
-    let b := (x.plan.pullNode (z, c)).1
-    let a := (x.plan.pullNode (z, c)).2
-    have home : x.host b a = z := x.hosted.place (z, c)
-    change left z c = right b a
-    change (x.sheet b).node a (fun i j => x.nextExt e z (c, i, j))
-      (fun i d => x.sock r d.2 (z, (x.plan.routes b.1).old i d))
-      (fun p => x.sock r p.2 (z, (x.plan.routes b.1).supply p.1))
-      = (x.sheet b).node a (exts e b) (x.row.cables (x.rideOld r) b)
-        (fun p => x.rideSale r b p.1)
-    apply (ok b).loc
-    · intro i hi hl
-      funext j
-      change (if (x.net.tile x.row b).layout.active i ∧
-        (x.net.tile x.row b).layout.body i = a then e (coord b i) j else 0) = _
-      exact ite_eq_left (And.intro hi hl)
-    · intro i d hi hl
-      have loc : x.oldAt (coord b i) d = (z, (x.plan.routes b.1).old i d) := by
-        rw [oldAt, Pattern.oldAt, x.net.box_coord x.valid b i hi]
-        change (x.host b ((x.net.tile x.row b).layout.exit i d), _) = _
-        rw [hl, home]; rfl
-      exact (congrArg (x.sock r d.2) loc.symm).trans (x.rideOld_feed ..).symm
-    · intro i t hl
-      have loc : x.saleAt b i t = (z, (x.plan.routes b.1).supply i) := by
-        rw [saleAt, Pattern.supplyAt, hl, home]; rfl
-      exact (congrArg (x.sock r t) loc.symm).trans (x.rideSale_feed ..).symm
-  conv at key => rhs; rw [Fintype.prod_prod_type]
-  rw [Fintype.prod_prod_type] at key; exact key
+  refine x.net.prod_nodes x.valid x.mode left (x.onSite e (x.rideOld r) (x.rideSale r)) ?_
+  intro z c
+  let b := (x.plan.pullNode (z, c)).1
+  let a := (x.plan.pullNode (z, c)).2
+  have home : x.host b a = z := x.hosted.place (z, c)
+  change (x.sheet b).node a (fun i j => x.nextExt e z (c, i, j))
+    (fun i d => x.sock r d.2 (z, (x.plan.routes b.1).old i d))
+    (fun p => x.sock r p.2 (z, (x.plan.routes b.1).supply p.1))
+    = (x.sheet b).node a (exts e b) (x.row.cables (x.rideOld r) b)
+      (fun p => x.rideSale r b p.1)
+  apply (ok b).loc
+  · intro i hi hl
+    funext j
+    change (if (x.net.tile x.row b).layout.active i ∧
+      (x.net.tile x.row b).layout.body i = a then e (coord b i) j else 0) = _
+    exact ite_eq_left (And.intro hi hl)
+  · intro i d hi hl
+    have loc : x.oldAt (coord b i) d = (z, (x.plan.routes b.1).old i d) := by
+      rw [oldAt, Pattern.oldAt, x.net.box_coord x.valid b i hi]
+      change (x.host b ((x.net.tile x.row b).layout.exit i d), _) = _
+      rw [hl, home]
+      rfl
+    exact (congrArg (x.sock r d.2) loc.symm).trans (x.rideOld_feed ..).symm
+  · intro i t hl
+    have loc : x.saleAt b i t = (z, (x.plan.routes b.1).supply i) := by
+      rw [saleAt, Pattern.supplyAt, hl, home]
+      rfl
+    exact (congrArg (x.sock r t) loc.symm).trans (x.rideSale_feed ..).symm
 
 end OAI.NumberTheory.HeckeWeil.Flats.Press.Exchange

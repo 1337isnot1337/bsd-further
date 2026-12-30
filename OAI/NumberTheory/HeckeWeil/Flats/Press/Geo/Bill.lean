@@ -203,12 +203,8 @@ end
 omit [Fintype D] in
 lemma sum_slots (ok : p.Valid f.graph) (c : B × Y × Vec k → ℝ) :
     (∑ z : Box g B Y, ∑ i ∈ slots p z.1, c (z.1.1, z.2, i)) = ∑ z, c z := by
-  simp only [Fintype.sum_prod_type, slots, sum_filter]
-  refine sum_congr rfl fun b _ => ?_
-  rw [sum_comm]
-  refine sum_congr rfl fun y _ => ?_
-  rw [sum_comm]
-  simp [ok.partition]
+  simp only [slots, sum_filter]
+  exact p.sum_active ok (fun z i => c (z.1.1, z.2, i))
 
 lemma sum_wt (ok : p.Valid f.graph) (good : f.Good) :
     ∑ z, wt f p z = 2 * (f.W : ℝ) := by
