@@ -174,7 +174,7 @@ private lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
       refine ⟨c * e, d * f, add_mem ht hu, ?_⟩
       have left := hR.mul_right e h
       have right := hR.mul_right d g
-      simp only [mul_assoc, mul_left_comm, mul_comm] at left right ⊢
+      simp only [mul_left_comm, mul_comm] at left right ⊢
       exact hR.trans left right
     sup_le := by
       rintro x y z ⟨c, d, ht, h⟩ ⟨e, f, hu, g⟩
@@ -328,6 +328,7 @@ def Consistent (R : A → A → Prop) (L U : A → ℝ → Prop) : Prop :=
 
 variable {L U : A → ℝ → Prop} {c : ℝ}
 
+omit [SemilatticeSup A] in
 /-- Repeating an assignment multiplies its price by the number of repetitions. -/
 private lemma price_pow_mem {P : AddSubmonoid (Additive A × ℝ)} {p : ℝ}
     (h : (ofMul x, p) ∈ P) (n : ℕ) : (ofMul (x ^ n), n * p) ∈ P := by
