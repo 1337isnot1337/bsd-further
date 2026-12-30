@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Labels
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 
 /-!
 # Cells and companion matrices
@@ -59,6 +60,15 @@ theorem adj_conj (X : G q) : IsConj (X⁻¹ * scalar (det X)) X := by
       refine ⟨det X * s⁻¹, ?_⟩
       rw [map_mul, map_inv, ← e, mul_inv_rev, inv_inv, mul_inv_cancel_left]
 
+/-- Count the two independent columns, with q² − 1 and q² − q choices. -/
+theorem card_G (q : Primes) : Nat.card (G q) = q.val * m q * (n q) ^ 2 := by
+  rw [Nat.card_congr (toGL (R := k q)).toEquiv, Matrix.card_GL_field, Fin.prod_univ_two,
+    card_k, Fin.val_zero, Fin.val_one, pow_zero, pow_one, period]
+  have second : q.val ^ 2 - q.val = q.val * n q := by
+    rw [n, Nat.mul_sub, mul_one, sq]
+  rw [second]
+  ring
+
 namespace Strings
 
 variable (S : Strings q)
@@ -94,21 +104,8 @@ theorem below_c (l : Key q) (c a) : (below l c a).c ≠ 0 := c.ne_zero
 theorem above_c (i s x) : (S.above i s x).c = 0 := by simp [above, D, ← map_pow]
 
 theorem cover_bij : Function.Bijective S.cover := by
-  constructor
-  · rintro (⟨l, c, a⟩ | ⟨i, s, x⟩) (⟨l', c', a'⟩ | ⟨i', s', x'⟩) e <;> simp only [cover] at e
-    · have e' := congrArg key e
-      rw [below_key, below_key] at e'
-      rw [e', show c = c' from Units.ext (congrArg GL2.c e), show a = a' from congrArg GL2.a e]
-    · exact False.elim (below_c l c a (by rw [e, S.above_c]))
-    · exact False.elim (below_c l' c' a' (by rw [← e, S.above_c]))
-    · simp [above, D, ← map_pow, GL2.ext_iff] at e
-      cases Units.ext e.2.2
-      have g : i = i' := by
-        apply S.a_bij.1
-        exact Units.ext (mul_right_cancel₀ s.ne_zero e.1)
-      cases g
-      have u := e.2.1
-      simpa [pow_ne_zero] using u
+  -- The two cells together have the order of GL₂, so coverage gives uniqueness.
+  refine (Fintype.bijective_iff_surjective_and_card _).mpr ⟨?_, ?_⟩
   · intro X
     by_cases z : X.c = 0
     · let a := Units.mk0 _ (upper_diag z).1
@@ -121,20 +118,23 @@ theorem cover_bij : Function.Bijective S.cover := by
       ext <;> simp [a, s, z, -map_mul, -map_inv] <;> try field_simp
     · refine ⟨.inl (key X, Units.mk0 _ z, X.a), ?_⟩
       ext <;> simp [cover, key, below, val_det, z]
+  · rw [← Nat.card_eq_fintype_card (α := G q), card_G]
+    simp only [Fintype.card_sum, Big, Little, Key, Fintype.card_prod, Fintype.card_fin,
+      card_k, card_units]
+    unfold m
+    ring
 
 theorem above_key (i : Fin (n q)) (s x) : key (S.above i.val s x) = S.label (.inl i, s) := by
   simp [key, label, above, D, ← map_pow]
 
 theorem above_mover (i : Fin (n q)) (s x) (h : i ≠ 0 ∨ x ≠ 0) : ¬ Scalar (S.above i.val s x) := by
   rintro ⟨t, e⟩
-  have e' := congrArg GL2.d e
-  have : s = t := Units.ext (by simpa [above, D, ← map_pow] using e')
-  subst t
-  rw [above, mul_eq_right] at e
-  have hi : i = 0 := S.a_bij.1 (Units.ext (by simpa [D, ← map_pow] using congrArg GL2.a e))
-  subst i
-  have hx : x = 0 := by simpa using congrArg GL2.b e
-  simp [hx] at h
+  -- A scalar has little cell coordinates (0, t, 0).
+  have eq : S.cover (.inr (i, s, x)) = S.cover (.inr (0, t, 0)) := by
+    simpa [cover, above] using e
+  have coords := Sum.inr.inj (S.cover_bij.1 eq)
+  simp only [Prod.mk.injEq] at coords
+  exact h.elim (fun hi => hi coords.1) (fun hx => hx coords.2.2)
 
 theorem D_upper {i : Fin (n q)} (hi : i ≠ 0) (x : k q)
     : IsConj (S.D ^ i.val * upper x) (S.D ^ i.val) := by
