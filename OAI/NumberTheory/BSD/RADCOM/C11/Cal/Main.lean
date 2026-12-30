@@ -111,14 +111,15 @@ public theorem exists_samples
     {β : Beta} {u : Ultrafilter ℕ} {G : Guard C} {A : ℕ → StageA C}
     (hu : (u : Filter ℕ) ≤ atTop) (hG : G.Valid β)
     (ha : StageA.ValidSeq β u A) (hold : ∀ i, G.Holds (A i).raw)
-    : ∃ (S : Finset TBin) (s : ℕ → Sample C β) (P : (i : ℕ) → PiData (s i).W),
-        Nonempty S ∧ Sample.ValidSeq u S s ∧ (∀ i, G.Holds (s i).raw)
-          ∧ PiData.ValidSeq u S s P := by
-  obtain ⟨α, P, hp⟩ := exists_prepared hu ha hold
+    : ∃ v : Ultrafilter ℕ, (v : Filter ℕ) ≤ atTop ∧
+        ∃ (S : Finset TBin) (s : ℕ → Sample C β) (P : (i : ℕ) → PiData (s i).W),
+          Nonempty S ∧ Sample.ValidSeq v S s ∧ (∀ i, G.Holds (s i).raw)
+            ∧ PiData.ValidSeq v S s P := by
+  obtain ⟨v, hv, α, P, hp⟩ := exists_prepared hu ha hold
   choose R hR claim using fun n => (hp.valid n).exists_open hG
   obtain ⟨K, l, t, hr, sale⟩ :=
-    Market.exists_sale hu hp.input hR (div_pos (inv_pos.mpr β.pos) hp.pos)
+    Market.exists_sale hv hp.input hR (div_pos (inv_pos.mpr β.pos) hp.pos)
   obtain ⟨D, p, h⟩ := synthesize hp sale (fun n => claim n _ _ (hr n))
-  exact h.exists_samples hu
+  exact ⟨v, hv, h.exists_samples hv⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

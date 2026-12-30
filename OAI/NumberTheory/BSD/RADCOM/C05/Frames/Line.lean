@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.LineCore
 public import Mathlib.Analysis.Real.Sqrt
 import OAI.NumberTheory.SumRel
+import OAI.NumberTheory.Transcendence.Schanuel.CAT.PointedLimit
 
 /-!
 # Real sequence API
@@ -255,6 +256,19 @@ theorem tiny_much : u.g tiny ≺ 1 ∧ 0 < u.g tiny := by
   · exact tendsto_one_div_add_atTop_nhds_zero_nat.mono_left u.top
   rw [← u.c_zero]
   exact u.lt tiny_pos
+
+theorem eventually_tiny (j : ℕ) (h : u.g f ≺ 1) : ∀ᶠ n in u.l, |f n| < tiny j := by
+  rw [← u.lt_iff, u.g_abs]
+  exact u.much.mp h _ (tiny_pos _)
+
+/-- Impose a finite set of tolerances at each precision j and let the precision
+grow slowly along the line. The selected tolerances still tend to zero. -/
+theorem diagonal {P : ℕ → ℕ → Prop} (h : ∀ j, ∀ᶠ n in u.l, P j n) :
+    ∃ k : ℕ → ℕ, Tendsto k u.l atTop ∧ u.g (fun n => tiny (k n)) ≺ 1 ∧
+      ∀ᶠ n in u.l, P (k n) n := by
+  obtain ⟨k, hk, hp⟩ := OAI.NumberTheory.Transcendence.Schanuel.CAT.UL.diagonal_filter
+    ⟨id, tendsto_id.mono_left u.top⟩ h
+  exact ⟨k, hk, u.much_iff.mpr (tendsto_one_div_add_atTop_nhds_zero_nat.comp hk), hp⟩
 
 theorem infinite {g : ℕ → ℕ} (h : Tendsto g u.l Filter.atTop) :
     1 ≺ u.g (fun n => ↑(g n)) := by

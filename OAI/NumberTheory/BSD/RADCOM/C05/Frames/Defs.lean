@@ -217,7 +217,11 @@ structure Output
         dist ((A n).G (h n) ((A n).test i (eval (W n) s))) ((A n).center (h n) i (eval (W n) s)))
       l (𝓝 0)
 
-/-- Simultaneous Gaussian frames (form used in this proof). -/
+/--
+Simultaneous Gaussian frames. For each column count, select a new
+sequence of stages and a free ultrafilter on which the estimates hold.
+The constants α and M are uniform over all column counts.
+-/
 def Claim : Prop :=
   ∀ (l : Ultrafilter ℕ),
     (l : Filter ℕ) ≤ atTop
@@ -231,7 +235,8 @@ def Claim : Prop :=
                     2 ≤ m
                       → ∀ S : (n : ℕ) → Set (Col (A n).r m),
                         (∀ n, Dense (S n))
-                          → ∃ (h' : ∀ n, (A n).Grade) (W : ∀ n, Col (A n).r m),
-                            (∀ n, W n ∈ S n) ∧ Output l A α M h' W
+                          → ∃ (v : Ultrafilter ℕ) (f : ℕ → ℕ), (v : Filter ℕ) ≤ atTop ∧
+                            ∃ (h' : ∀ n, (A (f n)).Grade) (W : ∀ n, Col (A (f n)).r m),
+                              (∀ n, W n ∈ S (f n)) ∧ Output v (A ∘ f) α M h' W
 
 end OAI.NumberTheory.BSD.RADCOM.Frames

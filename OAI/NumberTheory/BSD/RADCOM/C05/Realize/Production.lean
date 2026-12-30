@@ -188,7 +188,11 @@ private lemma runs [C.Tensor] (hp : p.Valid k pool) (hl : (l : Filter ℕ) ≤ a
 
 end Album
 
-/-- Realize both laws for the sequence of seeded groves along one free ultrafilter. -/
+/--
+Realize both laws for a sequence of seeded groves. The target uses the
+fixed ultrapower U, while each grid size may select its own sequence
+of groves and its own ultrafilter for the two laws.
+-/
 public theorem production
     [MRP.RecordEstimate] [MRP.RecordSelection]
     {T : Tower} [T.Laws]
@@ -219,17 +223,17 @@ public theorem production
       hK hg large small seed
   refine ⟨β, hb, M, ?_⟩
   intro d hd
-  obtain ⟨P, H, s⟩ := get d hd
-  refine ⟨U, runs hp hl hM s (fun i => ?_)⟩
-  have hs : (p.axes d : Set ℕ) ⊆ W.pool \ (G i).work := by
+  obtain ⟨v, f, hv, P, H, s⟩ := get d hd
+  refine ⟨v, runs hp hv hM s (fun i => ?_)⟩
+  have hs : (p.axes d : Set ℕ) ⊆ W.pool \ (G (f i)).work := by
     intro j hj
     obtain ⟨_, _, _, rfl⟩ := Pairs.mem_axes_iff.mp hj
     exact axis ..
-  let L : Lab W (G i) :=
-    ⟨ok i, p.axes d, (G i).coords.frame (focus hp d) (P i).Z.mat, hs,
-      ((ok i).coords.cross (focus_fits hp) _).mono le_rfl (focus_axes hp)⟩
+  let L : Lab W (G (f i)) :=
+    ⟨ok (f i), p.axes d, (G (f i)).coords.frame (focus hp d) (P i).Z.mat, hs,
+      ((ok (f i)).coords.cross (focus_fits hp) _).mono le_rfl (focus_axes hp)⟩
   refine L.film (P i) rfl (focus_fits hp) ⟨?_, hp.disjoint_axes_pad d⟩ scales U
-  rw [hw i]
+  rw [hw (f i)]
   exact fun _ hj => ⟨hp.pad_sub hj, fun h => h.2.1 hj⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Realize
