@@ -96,7 +96,9 @@ namespace FinPlace
 
 variable (v : FinPlace K)
 
-lemma isEquiv_iff {w : AbsoluteValue K ℝ} (hw : IsNonarchimedean w) :
+/-- The algebraic integers of absolute value less than one determine the
+equivalence class of the absolute value at `v`. -/
+lemma isEquiv_iff {w : AbsoluteValue K ℝ} :
     v.abv.IsEquiv w ↔ ∀ x : 𝓞 K, x ∈ v.asIdeal ↔ w x < 1 := by
   refine ⟨fun h x => (v.abv_lt_one_iff x).symm.trans h.lt_one_iff, ?_⟩
   intro h
@@ -108,12 +110,12 @@ lemma isEquiv_iff {w : AbsoluteValue K ℝ} (hw : IsNonarchimedean w) :
   have ha : a ∈ v.asIdeal := by
     rw [← abv_lt_one_iff, ← e, map_mul, (v.abv_eq_one_iff _).mpr hb, mul_one]
     exact hx
-  have bw : w (b.val:K) = 1 :=
-    (abv_le_one_of_isIntegral hw b.val.property).antisymm
-      (not_lt.mp ((h _).not.mp hb))
-  have aw := (h _).mp ha
-  rw [← e, map_mul, bw, mul_one] at aw
-  exact aw
+  -- The denominator lies outside the prime, so it cannot decrease the value.
+  have bw : 1 ≤ w (b.val : K) := not_lt.mp ((h _).not.mp hb)
+  calc
+    w x ≤ w x * w (b.val : K) := le_mul_of_one_le_right (w.nonneg x) bw
+    _ = w a := by rw [← map_mul, e]
+    _ < 1 := (h a).mp ha
 
 lemma eq_of_equiv {v v' : FinPlace K} (h : v.abv.IsEquiv v'.abv) : v = v' := by
   apply HeightOneSpectrum.ext
@@ -159,7 +161,7 @@ lemma exists_abv_eq {w : AbsoluteValue K ℝ} (hw : IsNonarchimedean w)
   have hne : I ≠ ⊥ := I.ne_bot_iff.mpr ⟨p, hpI, by exact_mod_cast h.ne_zero⟩
   let v : FinPlace K := ⟨I, inferInstance, hne⟩
   have e := (v.prime_mem_iff p h).mp hpI
-  have hv := (v.isEquiv_iff hw).mpr mem
+  have hv := v.isEquiv_iff.mpr mem
   exact ⟨⟨v, e⟩, v.abv_eq_of_equiv hv (by rwa [e])⟩
 
 lemma abv_injective :
@@ -170,12 +172,21 @@ end PPlace
 
 namespace Place
 
+lemma range_inf : Set.range (inf (K := K)) = {v : Place K | v.IsInf} := by
+  ext v
+  cases v with
+  | inf w => simp
+  | fin w => simp [Set.mem_range]
+
+lemma range_fin : Set.range (fin (K := K)) = {v : Place K | v.IsInf}ᶜ := by
+  ext v
+  cases v with
+  | inf w => simp [Set.mem_range]
+  | fin w => simp
+
 lemma finite_isInf : {v : Place K | v.IsInf}.Finite := by
-  apply (Set.finite_range (inf (K := K))).subset
-  intro v h
-  cases v
-  · exact ⟨_,rfl⟩
-  · exact False.elim (not_isInf_fin _ h)
+  rw [← range_inf]
+  exact Set.finite_range _
 
 open Filter
 
@@ -189,16 +200,19 @@ lemma eventually_iff_fin {P : Place K → Prop} :
   · exact Or.inl (isInf_inf _)
   · exact Or.inr ⟨_, hv, rfl⟩
 
+/-- Outside finitely many places, the factors in the product formula are one. -/
+lemma eventually_pow_deg_eq_one {x : K} (hx : x ≠ 0) :
+    ∀ᶠ v : Place K in cofinite, v.abv x ^ v.deg = 1 := by
+  rw [eventually_iff_fin]
+  simp_rw [abv_fin, deg_fin, FinPlace.abv_pow_deg]
+  have h : ∀ᶠ w : FinitePlace K in cofinite, w x = 1 :=
+    eventually_cofinite.mpr (FinitePlace.hasFiniteMulSupport hx)
+  exact FinitePlace.equivHeightOneSpectrum.symm.injective.tendsto_cofinite.eventually h
+
 lemma eventually_one {x : K} (hx : x ≠ 0) :
     ∀ᶠ v : Place K in cofinite, v.abv x = 1 := by
-  rw [eventually_iff_fin]
-  have h : ∀ᶠ w : FinPlace K in cofinite, w.mathlib x = 1 := by
-    rw [eventually_cofinite]
-    exact ((FinitePlace.hasFiniteMulSupport hx : {w : FinitePlace K | w x ≠ 1}.Finite).preimage
-      FinitePlace.equivHeightOneSpectrum.symm.injective.injOn)
-  filter_upwards [h] with w hw
-  apply (pow_left_inj₀ ((fin w).abv.nonneg _) zero_le_one w.deg_pos.ne').mp
-  rwa [abv_fin, w.abv_pow_deg, one_pow]
+  filter_upwards [eventually_pow_deg_eq_one hx] with v hv
+  exact (pow_eq_one_iff_of_nonneg (v.abv.nonneg x) v.deg_pos.ne').mp hv
 
 lemma hasFiniteMulSupport {x : K} (hx : x ≠ 0) :
     Function.HasFiniteMulSupport (fun v : Place K => v.abv x) :=
