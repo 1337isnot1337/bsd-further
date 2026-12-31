@@ -54,7 +54,7 @@ variable (u v : Rot E A)
 @[simp] theorem val_gauss (i : RootI A) : (gauss i).val = i.val := rfl
 
 theorem isUnit : IsUnit u.val :=
-  IsUnit.of_mul_eq_one (u.val ^ 3) (by rw [← pow_succ', u.pow_four])
+  (isUnit_pow_iff (by decide : 4 ≠ 0)).mp (by rw [u.pow_four]; exact isUnit_one)
 
 theorem pow_six : u.val ^ 6 = u.val ^ 2 := by
   rw [show 6 = 4 + 2 from rfl, pow_add, u.pow_four, one_mul]
@@ -94,13 +94,10 @@ open scoped Classical in
 def factor : A := if IsUnit P.z then u.val else 1
 
 theorem factor_pow_four : u.factor P ^ 4 = 1 := by
-  unfold factor
-  split
-  · exact u.pow_four
-  · exact one_pow _
+  simp [factor, ite_pow, u.pow_four]
 
 theorem factor_isUnit : IsUnit (u.factor P) :=
-  IsUnit.of_mul_eq_one (u.factor P ^ 3) (by rw [← pow_succ', factor_pow_four])
+  (isUnit_pow_iff (by decide : 4 ≠ 0)).mp (by rw [factor_pow_four]; exact isUnit_one)
 
 /-- On the affine chart undo the rotation of z by weighted scaling.
 Near the origin x and y already have the required normalization.
@@ -135,10 +132,8 @@ theorem proj_near (h : ¬ IsUnit P.z) : (u.proj P).toRaw = u.raw P.toRaw := by
 @[simp] theorem neg_one_proj : (-1 : Rot E A).proj P = -P := by
   apply Proj.toRaw_injective
   by_cases h : IsUnit P.z
-  · rw [P.toRaw_neg_of_isUnit h]
-    simp [proj, factor, h, Raw.scale, raw, pow_succ]
-  · rw [P.toRaw_neg_of_nonunit h, proj_near _ _ h]
-    simp [raw]
+  · simp [P.toRaw_neg_of_isUnit h, proj, factor, h, Raw.scale, raw, pow_succ]
+  · simp [P.toRaw_neg_of_nonunit h, proj_near _ _ h, raw]
 
 theorem proj_proj : v.proj (u.proj P) = (u * v).proj P := by
   refine (Proj.scale_unique (((v.factor_isUnit (u.proj P)).mul (u.factor_isUnit P)))

@@ -102,19 +102,14 @@ variable {c}
 theorem widthTerm_add (h : V.Standard g c) (i j : ι)
     : E.widthTerm I c (W + V) i j = E.widthTerm I c W i j + E.widthTerm I c V i j := by
   rcases eq_or_ne i j with rfl | hne
-  · rw [widthTerm_diag, widthTerm_diag, widthTerm_diag, HMat.mat_add, QMat.add_apply,
+  · simp only [widthTerm_diag, HMat.mat_add, QMat.add_apply,
       gaussRe_add (Color.intCoeff_le _ (h.integral.mem i i)), add_smul]
-  rw [widthTerm_off _ _ _ _ hne, widthTerm_off _ _ _ _ hne, widthTerm_off _ _ _ _ hne, HMat.mat_add,
-    QMat.add_apply, smul_add]
+  simp only [widthTerm_off _ _ _ _ hne, HMat.mat_add, QMat.add_apply, smul_add]
   exact E.cross_add I _ _ _ _ (Color.intCoeff_le _ (h.offdiag hne))
 
 /-- In fact, one standard summand suffices. -/
 theorem width_add (h : V.Standard g c) : E.width I c (W + V) = E.width I c W + E.width I c V := by
-  classical
-  obtain ⟨s, hs⟩ := W.exists_on
-  obtain ⟨t, ht⟩ := V.exists_on
-  have hW : W.On (s ∪ t) := hs.mono Finset.subset_union_left
-  have hV : V.On (s ∪ t) := ht.mono Finset.subset_union_right
+  obtain ⟨s, hW, hV⟩ := (W.eventually_on.and V.eventually_on).exists
   rw [E.width_of_on I c (hW.add hV), E.width_of_on I c hW, E.width_of_on I c hV]
   simp only [E.widthTerm_add I h, Finset.sum_add_distrib]
 

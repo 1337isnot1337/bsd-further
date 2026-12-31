@@ -72,10 +72,8 @@ theorem lin_additive (B : QMat ι κ) : (E.lin I c d B).Additive := by
 
 @[simp]
 theorem lin_zero : E.lin I c d 0 = 0 := by
-  apply axes_ext
-  intro i
-  rw [lin_axis, (E.axis_additive ..).zero_comp]
-  simp
+  refine axes_ext fun i => ?_
+  simp [lin_axis, (E.axis_additive A c i).zero_comp]
 
 theorem lin_axis_of_notMem {s : Finset ι} (h : B.Rows s) {i : ι} (hi : i ∉ s)
     : E.lin I c d B ≫ E.axis A c i = 0 := by
@@ -100,15 +98,11 @@ variable {c d}
 /-- Additivity in the matrix. Even just the second addend integral suffices. -/
 theorem lin_add (h : B'.Integral g c d)
     : E.lin I c d (B + B') = E.lin I c d B + E.lin I c d B' := by
-  classical
-  obtain ⟨s, hs⟩ := B.exists_cols
-  obtain ⟨t, ht⟩ := B'.exists_cols
-  have hs' := hs.mono (Finset.subset_union_left (s₂ := t))
-  have ht' := ht.mono (Finset.subset_union_right (s₁ := s))
+  obtain ⟨s, hs, ht⟩ := (B.eventually_cols.and B'.eventually_cols).exists
   apply axes_ext
   intro i
-  rw [(E.axis_additive ..).add_comp, lin_axis_of_cols _ _ _ _ (hs'.add ht'),
-    lin_axis_of_cols _ _ _ _ hs', lin_axis_of_cols _ _ _ _ ht', ← Finset.sum_add_distrib]
+  rw [(E.axis_additive ..).add_comp, lin_axis_of_cols _ _ _ _ (hs.add ht),
+    lin_axis_of_cols _ _ _ _ hs, lin_axis_of_cols _ _ _ _ ht, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [QMat.add_apply, scalar_add _ _ _ _ (Color.intCoeff_le _ (h.mem i j)), Hom.comp_add]
 
@@ -184,12 +178,10 @@ theorem lin_one [Finite ι] : E.lin I c c 1 = 𝟙 _ := E.lin_select I c id
 
 theorem lin_axis_diagId [DecidableEq ι] (s : Finset ι) (i : ι)
     : E.lin I c c (QMat.diagId s) ≫ E.axis A c i = if i ∈ s then E.axis A c i else 0 := by
-  split
-  · next hi =>
-      rw [E.lin_axis_proj I c c (j := i), axisAt_self]
-      · simp [QMat.diagId_apply, hi]
-      · intro j hj; simp [QMat.diagId_apply, Ne.symm hj]
-  · next hi => exact E.lin_axis_of_zero I _ _ fun j => by simp [QMat.diagId_apply, hi]
+  rw [E.lin_axis_of_unique I c c i]
+  · by_cases hi : i ∈ s <;> simp [QMat.diagId_apply, hi]
+  · intro j hj
+    simp [QMat.diagId_apply, Ne.symm hj]
 
 /-! ## Rows -/
 
@@ -235,8 +227,7 @@ theorem row_neg (h : v.Integral g (fun _ => a) c) : E.row I a c (-v) = - E.row I
 
 theorem row_sub (h : v.Integral g (fun _ => a) c)
     : E.row I a c (u - v) = E.row I a c u - E.row I a c v := by
-  unfold row
-  rw [E.lin_sub I h, (E.axis_additive ..).sub_comp]
+  rw [sub_eq_add_neg, E.row_add I h.neg, E.row_neg I h, sub_eq_add_neg]
 
 theorem row_zsmul (h : v.Integral g (fun _ => a) c) (n : ℤ)
     : E.row I a c (n • v) = n • E.row I a c v := by
