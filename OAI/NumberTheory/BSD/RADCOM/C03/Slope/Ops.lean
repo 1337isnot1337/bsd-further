@@ -277,7 +277,7 @@ lemma Usc.smul (h : d.Usc) {a : ℝ} (ha : 0 < a) : (a • d).Usc := by
   convert h.preimage cf using 1
   apply Set.ext
   intro p
-  simp only [Set.mem_setOf_eq, Set.mem_preimage, reg_smul, deg_smul, smul_eq_mul,
+  simp only [Set.mem_ofPred_eq, Set.mem_preimage, reg_smul, deg_smul, smul_eq_mul,
     div_le_iff₀' ha]
 
 lemma Usc.restrict (h : d.Usc) {p : L → Prop} (hp : IsClosed {x | p x}) :
