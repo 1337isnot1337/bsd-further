@@ -28,7 +28,7 @@ lemma fork_pair {τ : Gal(K/ℚ)} (ne : σ ≠ τ) : P.Fork (P.B j m σ) (P.B j 
   (P.fork_beta (fun h : (j, σ) = (j, τ) => ne (congrArg Prod.snd h))).powers m m
 
 lemma fork_B (h : σ ∉ s) : P.Fork (P.B j m σ) (∏ τ ∈ s, P.B j m τ) :=
-  fork_prod (P.clean_B ..) fun τ ht =>
+  fork_prod (P.clean_B ..) fun _ ht =>
     P.fork_pair j m (fun e => h (e.symm ▸ ht))
 
 lemma combine_B {a b : P.F}
