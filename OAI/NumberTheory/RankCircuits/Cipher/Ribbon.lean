@@ -63,6 +63,19 @@ theorem Reads.partialCodon (h : S.Reads x d) (a) :
     partialCodon E S.hide (d a) = partialCodon E S.hide a := by
   standardize with h; exact h.1 _
 
+/-- A decoded reading of a uniform sheet is uniform. The shift and decoder
+permute the packets before we read the first coordinate. -/
+theorem Reads.uniform [f : HFinite A] [n : Nonempty A] (h : S.Reads x d)
+    (sheet : hUniform S.sheet) : hUniform x := by
+  have pos := maskCount_pos
+  standardize with f n h sheet pos
+  let i : Fin _ := ⟨0, pos⟩
+  have shift : Rack.VeilShift S.step (S.shift i) (S.shift i) :=
+    ⟨0, fun _ _ => rfl, by rw [smul_zero, add_zero]⟩
+  rw [← funext (h.2 i _ shift)]
+  exact (Uniform.equiv ((Rack.advance (S.shift i)).trans d)).comp
+    (sheet.comp (uniform_coordinate i))
+
 open Tunnel Archive HX
 variable {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.PrinterOK]
 variable {S : Strip z.E A} {x : Packet z.E ⟶ᵢ A}

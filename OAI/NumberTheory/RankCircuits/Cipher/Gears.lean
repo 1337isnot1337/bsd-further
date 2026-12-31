@@ -52,11 +52,6 @@ theorem cog_stows {b} (w : b ≠ a) : Stows b (cog E a j) := by
 
 variable (h : j < heightN E (rowLevel a))
 
-include h in
-theorem cog_uniform : hUniform (cog E a j) := by
-  standardize with h
-  exact ((Uniform.snd.comp Uniform.snd).comp Uniform.fst).comp (Rack.Mill.cog_cover _ _ _ h).uniform
-
 @[internal] def toothBatch : Batch := ★[h:=batchCount_pos](⟨0,h⟩)
 
 variable (t : ℝˢ)
@@ -90,6 +85,11 @@ theorem gears_read : ∃ d, (G).Reads (cog E a j) d ∧ Terse d := by
   refine ⟨★[u:=job E,w:=toothBatch](Classical.choose (Rack.Mill.reads u a j h s w)),?_,?_⟩
   · standardize; exact Classical.choose_spec (Rack.Mill.reads ..)
   brief [terse_index _ _ _ h]
+
+include h in
+theorem cog_uniform : hUniform (cog E a j) := by
+  obtain ⟨d, read, _⟩ := gears_read E a j h 0
+  exact read.uniform (gears_ready E a j h 0).2.1
 
 theorem gears_span : ((G).step : ℝˢ) = side E (rowLevel a) / primeBase E ^ j := by
   apply (eq_div_iff (by standardize; exact pow_ne_zero _ (Nat.cast_ne_zero.mpr (NeZero.ne _)))).mpr
