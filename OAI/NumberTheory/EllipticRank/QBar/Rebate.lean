@@ -31,20 +31,6 @@ theorem ht_pi {I : NSA.Obj.{0}} [G.Small I] {W : I → sigX.Wire}
     q.ht (Zone.pi U) = Scale.sum (fun i => q.ht (U i)) :=
   (q.ht_isWeight).pi U
 
-private theorem joint_image {G : Scale} {kx : Sig G} {C : HX G kx} {A B : kx.Wire}
-    (U : C.Zone A) (V : C.Zone B) (f : kx.Arr A B) :
-    (U.prod V).image (f.comp (Knobs.fst A B) + Knobs.snd A B) = U.image f ⊔ V := by
-  ext x
-  simp [Zone.mem_sup,Zone.mem_image,Pin.exists_pair]
-  aesop
-
-private theorem joint_kernel {G : Scale} {kx : Sig G} {C : HX G kx} {A B : kx.Wire}
-    (U : C.Zone A) (V : C.Zone B) (f : kx.Arr A B) :
-    ((U.prod V).ker (f.comp (Knobs.fst A B) + Knobs.snd A B)).image (Knobs.fst A B) =
-    U.whereIn f V := by
-  ext x
-  simp [Zone.mem_image,Pin.exists_pair,add_eq_zero_iff_neg_eq]
-
 /-- Grading on pairs. -/
 theorem ht_whereIn
     (U : q.C.Zone A) (f : sigX.Arr A B) (V : q.C.Zone B) :
@@ -52,22 +38,18 @@ theorem ht_whereIn
       Scale.sumOn labels (fun p =>
         D * (U.image f).leak V - ((q.red p U).image f).leak (q.red p V)) ≤
     (1+q.δ) * (q.ht U + q.ht V) := by
-  have g := q.ht_grade (U.prod V) (f.comp (Knobs.fst A B) + Knobs.snd A B)
-  simp_rw [QBar.red_prod,joint_image,ht_prod] at g
+  have g := q.ht_grade (U.prod V) (f.comp (Knobs.fst A B) - Knobs.snd A B)
+  simp_rw [QBar.red_prod, Zone.joint_image, ht_prod] at g
   apply le_trans _ g
   apply add_le_add
-  · rw [← joint_kernel]
+  · rw [← Zone.joint_kernel]
     exact add_le_add_left (q.ht_image_le ..) _
   · refine Scale.sumOn_mono (G := G) labels (by legal) (by legal) fun p hp => ?_
     rw [Zone.leak_eq, Zone.leak_eq, q.dim_red_pos hp]
     exact le_of_eq (by ring)
 
 theorem ht_whereIn_plain (U : q.C.Zone A) (f : sigX.Arr A B) (V : q.C.Zone B) :
-    q.ht (U.whereIn f V) + q.ht (U.image f ⊔ V) ≤ q.ht U + q.ht V := by
-  have g := q.ht_isWeight.grade (U.prod V) (f.comp (Knobs.fst A B) + Knobs.snd A B)
-  rw [joint_image,ht_prod] at g
-  rw [← joint_kernel]
-  apply le_trans _ g
-  exact add_le_add_left (q.ht_image_le ..) _
+    q.ht (U.whereIn f V) + q.ht (U.image f ⊔ V) ≤ q.ht U + q.ht V :=
+  q.ht_isWeight.grade_whereIn U f V
 
 end OAI.NumberTheory.RankCircuits.QGauge

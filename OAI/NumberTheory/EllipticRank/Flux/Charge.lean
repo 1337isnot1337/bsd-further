@@ -60,12 +60,7 @@ private theorem grade_desc
     charge m (U ⊓ h.hom.preimage V) + charge m (h.hom.image U ⊔ V) ≤
        charge m U + charge m V := by
   unfold charge
-  rw [HX.Obj.Sub.zone_inf,HX.Obj.Sub.zone_sup,h.zone_image,h.zone_preimage]
-  have e : U.zone ⊓ X.num.whereIn u V.zone = U.zone.whereIn u V.zone := by
-    ext x
-    simp
-    exact fun hx _ => U.hi hx
-  rw [sup_assoc,sup_eq_right.mpr V.lo,e]
+  rw [h.zone_inf_preimage, h.zone_image_sup]
   exact m.ht_isWeight.grade_whereIn ..
 
 variable {f : X ⟶ₕ Y}

@@ -21,12 +21,7 @@ theorem spell_rule {f : X ⟶ₕ Y} (p : Spell f) (U : X.Sub) (V : Y.Sub) :
     z.height (U ⊓ f.preimage V).zone + z.height (f.image U ⊔ V).zone ≤
       z.height U.zone + z.height V.zone := by
   obtain ⟨u,h,rfl⟩ := p
-  rw [Sub.zone_inf,Sub.zone_sup,h.zone_image,h.zone_preimage]
-  have e : U.zone ⊓ X.num.whereIn u V.zone = U.zone.whereIn u V.zone := by
-    ext x
-    simp
-    exact fun hx _ => U.hi hx
-  rw [sup_assoc,sup_eq_right.mpr V.lo,e]
+  rw [h.zone_inf_preimage, h.zone_image_sup]
   exact z.Q.ht_whereIn_plain ..
 
 theorem segment_rule {f : X ⟶ₕ Z} {g : Y ⟶ₕ Z} {i : X ⟶ₕ Y}

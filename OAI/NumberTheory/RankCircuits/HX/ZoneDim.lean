@@ -109,25 +109,143 @@ theorem dim_eq_of_image (V : C.Zone B) (f : kx.Arr A B)
   ext
   simp [hx_mem, Pin.exists_pair]
 
+/-- The difference map on pairs has image the sum of the two zones. -/
+theorem joint_image (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
+    (U.prod V).image (f.comp (Knobs.fst A B) - Knobs.snd A B) = U.image f ⊔ V := by
+  ext x
+  simp [hx_mem, Pin.exists_pair]
+  constructor
+  · rintro ⟨a, b, ⟨ha, hb⟩, rfl⟩
+    exact ⟨a, ha, _, V.neg_mem hb, (sub_eq_add_neg ..).symm⟩
+  · rintro ⟨a, ha, b, hb, rfl⟩
+    exact ⟨_, _, ⟨ha, V.neg_mem hb⟩, by simp⟩
+
+/-- The first projection of the kernel is the restricted preimage. -/
+theorem joint_kernel (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
+    ((U.prod V).ker (f.comp (Knobs.fst A B) - Knobs.snd A B)).image (Knobs.fst A B) =
+      U.whereIn f V := rfl
+
+/-- The first projection is injective on the kernel, where the second coordinate is f(x). -/
+theorem joint_kernel_ker_fst (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
+    ((U.prod V).ker (f.comp (Knobs.fst A B) - Knobs.snd A B)).ker (Knobs.fst A B) = ⊥ := by
+  apply le_antisymm _ bot_le
+  intro s z hz
+  obtain ⟨h, hx⟩ := mem_ker.mp hz
+  rw [act_fst] at hx
+  have hy : C.act f z.fst = z.snd := by
+    simpa only [act_sub_map, act_comp, act_fst, act_snd, sub_eq_zero] using (mem_ker.mp h).2
+  rw [mem_bot]
+  apply Pin.ext
+  · rw [hx, Pin.fst_zero]
+  · rw [← hy, hx, act_zero, Pin.snd_zero]
+
+theorem prod_ker_snd_image_fst (U : C.Zone A) (V : C.Zone B) :
+    ((U.prod V).ker (Knobs.snd A B)).image (Knobs.fst A B) = U := by
+  ext x
+  simp [hx_mem, Pin.exists_pair]
+
+theorem whereIn_bot (U : C.Zone A) (f : kx.Arr A B) : U.whereIn f ⊥ = U.ker f := by
+  ext x
+  simp
+
+section
+variable {M : Type*} [AddZeroClass M] (w : ∀ {A}, C.Zone A → M)
+  (h0 : ∀ A, w (⊥ : C.Zone A) = 0)
+include h0
+
+/-- Rank-nullity for the second projection gives product additivity in the order U, V. -/
+theorem rank_prod
+    (rank : ∀ {A B} (U : C.Zone A) (f : kx.Arr A B),
+      w (U.ker f) + w (U.image f) = w U)
+    (U : C.Zone A) (V : C.Zone B) : w (U.prod V) = w U + w V := by
+  have inj : ((U.prod V).ker (Knobs.snd A B)).ker (Knobs.fst A B) = ⊥ := by
+    apply le_antisymm _ bot_le
+    rw [le_iff]
+    simp +contextual [Pin.forall_pair]
+  have first := rank ((U.prod V).ker (Knobs.snd A B)) (Knobs.fst A B)
+  rw [inj, h0, zero_add, prod_ker_snd_image_fst] at first
+  rw [← rank (U.prod V) (Knobs.snd A B), prod_image_snd, ← first]
+
+/-- Rank-nullity alone is equivalent to the restricted preimage identity. -/
+theorem rank_iff_whereIn :
+    (∀ {A B} (U : C.Zone A) (f : kx.Arr A B), w (U.ker f) + w (U.image f) = w U) ↔
+    (∀ {A B} (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B),
+      w (U.whereIn f V) + w (U.image f ⊔ V) = w U + w V) := by
+  constructor
+  · intro rank A B U f V
+    let g := f.comp (Knobs.fst A B) - Knobs.snd A B
+    have first := rank ((U.prod V).ker g) (Knobs.fst A B)
+    rw [joint_kernel_ker_fst, h0, zero_add, joint_kernel] at first
+    rw [first, ← joint_image, rank, rank_prod (@w) h0 rank]
+  · intro restrict A B U f
+    simpa only [whereIn_bot, sup_bot_eq, h0, add_zero] using restrict U f ⊥
+
+/-- Grading and product subadditivity are the single bound for a restricted preimage
+and an enlarged image. No sign condition on the weight is needed. -/
+theorem grade_iff_whereIn [Preorder M] [AddLeftMono M] [AddRightMono M] :
+    ((∀ {A B} (U : C.Zone A) (f : kx.Arr A B), w (U.ker f) + w (U.image f) ≤ w U) ∧
+     (∀ {A B} (U : C.Zone A) (V : C.Zone B), w (U.prod V) ≤ w U + w V)) ↔
+    (∀ {A B} (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B),
+      w (U.whereIn f V) + w (U.image f ⊔ V) ≤ w U + w V) := by
+  constructor
+  · rintro ⟨grade, prod_le⟩ A B U f V
+    let g := f.comp (Knobs.fst A B) - Knobs.snd A B
+    have first := grade ((U.prod V).ker g) (Knobs.fst A B)
+    rw [joint_kernel_ker_fst, h0, zero_add, joint_kernel] at first
+    rw [← joint_image]
+    exact (add_le_add_left first _).trans ((grade (U.prod V) g).trans (prod_le U V))
+  · intro restrict
+    have grade {A B} (U : C.Zone A) (f : kx.Arr A B) :
+        w (U.ker f) + w (U.image f) ≤ w U := by
+      simpa only [whereIn_bot, sup_bot_eq, h0, add_zero] using restrict U f ⊥
+    refine ⟨grade, ?_⟩
+    intro A B U V
+    -- The coordinate inclusions have disjoint images and span the product.
+    have disjoint : U.whereIn (Knobs.inl A B) (V.image (Knobs.inr A B)) = ⊥ := by
+      apply le_antisymm _ bot_le
+      intro s x hx
+      obtain ⟨y, _, he⟩ := mem_image.mp (mem_whereIn.mp hx).2
+      rw [act_inr, act_inl, Pin.pair_inj] at he
+      exact mem_bot.mpr he.1.symm
+    have span : U.image (Knobs.inl A B) ⊔ V.image (Knobs.inr A B) = U.prod V := by
+      apply le_antisymm
+      · apply sup_le
+        · apply image_le_iff.mpr
+          simp
+        · apply image_le_iff.mpr
+          simp
+      · intro s z hz
+        obtain ⟨hx, hy⟩ := mem_prod.mp hz
+        exact mem_sup.mpr ⟨_, act_mem_image _ hx, _, act_mem_image _ hy, z.eta⟩
+    have inj : V.ker (Knobs.inr A B) = ⊥ := by
+      apply le_antisymm _ bot_le
+      intro s y hy
+      simpa using (mem_ker.mp hy).2
+    have right := grade V (Knobs.inr A B)
+    rw [inj, h0, zero_add] at right
+    have bound := restrict U (Knobs.inl A B) (V.image (Knobs.inr A B))
+    rw [disjoint, h0, zero_add, span] at bound
+    exact bound.trans (add_le_add_right right _)
+
+end
+
 @[simp] theorem dim_prod (U : C.Zone A) (V : C.Zone B) :
-    (U.prod V).dim = U.dim + V.dim := by
-  rw [← dim_ker_add_image _ (Knobs.snd ..), prod_image_snd, add_left_inj]
-  apply dim_eq_of_image _ (Knobs.fst ..)
-  · ext
-    simp [hx_mem, Pin.exists_pair]
-  · simp +contextual [Pin.forall_pair]
+    (U.prod V).dim = U.dim + V.dim :=
+  rank_prod (@dim G kx C) (fun _ => dim_bot) dim_ker_add_image U V
+
+theorem dim_whereIn_add_sup (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
+    (U.whereIn f V).dim + (U.image f ⊔ V).dim = U.dim + V.dim :=
+  (rank_iff_whereIn (@dim G kx C) (fun _ => dim_bot)).mp dim_ker_add_image U f V
 
 theorem dim_inf_add_sup (U V : C.Zone A) :
     (U ⊓ V).dim + (U ⊔ V).dim = U.dim + V.dim := by
-  rw [← dim_prod U V, ← dim_ker_add_image (U.prod V) (Knobs.add _)]
-  change _ = _ + (U ⊔ V).dim
-  rw [add_left_inj]
-  symm
-  apply dim_eq_of_image _ (Knobs.fst ..)
-  · ext
-    simp [hx_mem, Pin.exists_pair, ← neg_eq_iff_add_eq_zero]
-  · simp +contextual [Pin.forall_pair]
-    rintro _ y _ _ h rfl; simpa using h
+  have cut : U.whereIn (Knobs.id A) V = U ⊓ V := by
+    ext x
+    simp
+  have im : U.image (Knobs.id A) = U := by
+    ext x
+    simp [mem_image]
+  simpa only [cut, im] using U.dim_whereIn_add_sup (Knobs.id A) V
 
 theorem leak_eq (U V : C.Zone A) : U.leak V = (U ⊔ V).dim - V.dim := by
   unfold leak
@@ -143,20 +261,8 @@ instance : IsModularLattice (C.Zone A) where
 /-- Loss when cutting down by an equation. -/
 theorem dim_whereIn (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
     (U.whereIn f V).dim = U.dim - (U.image f).leak V := by
-  have im : (U.whereIn f V).image f = U.image f ⊓ V := by
-    ext
-    simp [hx_mem]
-    constructor
-    · rintro ⟨x,⟨h,k⟩,rfl⟩
-      exact ⟨⟨x,h,rfl⟩,k⟩
-    · rintro ⟨⟨x,h,rfl⟩,k⟩
-      exact ⟨x,⟨h,k⟩,rfl⟩
-  have ker : (U.whereIn f V).ker f = U.ker f := by
-    ext
-    simp +contextual
-  rw [← dim_ker_add_image _ f, im, ker]
-  unfold leak
-  linarith [dim_ker_add_image U f]
+  rw [leak_eq]
+  linarith only [U.dim_whereIn_add_sup f V]
 
 end Zone
 end OAI.NumberTheory.RankCircuits.HX

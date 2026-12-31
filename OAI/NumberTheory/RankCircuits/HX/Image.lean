@@ -165,6 +165,14 @@ theorem zone_image (U : X.Sub) :
 theorem zone_preimage (V : Y.Sub) :
     (h.hom.preimage V).zone = X.num.whereIn f V.zone := by rw [← pull_eq_preimage]; rfl
 
+theorem zone_inf_preimage (U : X.Sub) (V : Y.Sub) :
+    (U ⊓ h.hom.preimage V).zone = U.zone.whereIn f V.zone := by
+  rw [← h.pull_eq_preimage, h.zone_inf_pull]
+
+theorem zone_image_sup (U : X.Sub) (V : Y.Sub) :
+    (h.hom.image U ⊔ V).zone = U.zone.image f ⊔ V.zone := by
+  rw [← h.push_eq_image, h.zone_push_sup]
+
 end Descends
 
 namespace Hom
