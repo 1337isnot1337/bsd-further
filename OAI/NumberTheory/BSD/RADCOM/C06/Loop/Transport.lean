@@ -15,9 +15,7 @@ open Color Moves
 
 abbrev Gauge := ℍ ≃ₗᵢ[ℝ] ℍ
 
-universe u
-
-variable {α : Type u} [Moves α] {t : List α → ℝ} {S T U : Token α}
+variable {α : Type*} [Moves α] {t : List α → ℝ} {S T U : Token α}
 
 namespace Token
 
@@ -97,56 +95,54 @@ theorem Live.val_eq
   intro w hw ha
   rw [← eval_cons, h.eval_re (show Walk (tgt x) (x :: w) (tgt x) by simp [hw]), ht w hw ha]
 
-/-- Some paths from E to M have values forming a real basis of the quaternions. -/
-private theorem Live.path_basis (h : S.Live t) :
-    ∃ (ι : Type u) (w : ι → List α) (B : Module.Basis ι ℝ ℍ),
-      ∀ i, Walk M (w i) E ∧ B i = S.eval t (w i) := by
-  let v (w : {w : List α // Walk M w E}) := S.eval t w.val
-  obtain ⟨ι, p, _, hs, hi⟩ := exists_linearIndependent' ℝ v
-  have full : ⊤ ≤ Submodule.span ℝ (Set.range (v ∘ p)) := by
-    rw [hs]
-    intro x _
-    apply h.span M E (fun y => y ∈ Submodule.span ℝ (Set.range v))
-    · exact fun w hw _ => Submodule.subset_span ⟨⟨w, hw⟩, rfl⟩
-    · exact fun {_ _} hy hz => Submodule.add_mem _ hy hz
-    · exact fun c {_} hy => Submodule.smul_mem _ c hy
-  exact ⟨ι, fun i => (p i).val, Module.Basis.mk hi full,
-    fun i => ⟨(p i).property, Module.Basis.mk_apply hi full i⟩⟩
+/-- Values of paths from E to M span the quaternions over the reals. -/
+private theorem Live.path_span (h : S.Live t) :
+    Submodule.span ℝ (Set.range fun w : {w : List α // Walk M w E} => S.eval t w.val) = ⊤ := by
+  apply top_unique
+  intro x _
+  apply h.span M E (fun y => y ∈ Submodule.span ℝ
+    (Set.range fun w : {w : List α // Walk M w E} => S.eval t w.val))
+  · exact fun w hw _ => Submodule.subset_span ⟨⟨w, hw⟩, rfl⟩
+  · exact fun {_ _} hy hz => Submodule.add_mem _ hy hz
+  · exact fun c {_} hy => Submodule.smul_mem _ c hy
 
 theorem Live.gauge_ext
     (h : S.Live t) {g g' : Gauge} (ht : ∀ w, Walk M w E → g (S.eval t w) = g' (S.eval t w))
     : g = g' := by
-  obtain ⟨ι, w, B, hw⟩ := h.path_basis
-  apply B.ext_linearIsometryEquiv
-  intro i
-  rw [(hw i).2]
-  exact ht _ (hw i).1
+  have e : g.toLinearEquiv.toLinearMap = g'.toLinearEquiv.toLinearMap :=
+    LinearMap.ext_on_range h.path_span fun w => ht w.val w.property
+  exact LinearIsometryEquiv.ext (LinearMap.congr_fun e)
 
 theorem gauge_exists (h : S.Live t) (k : T.Live t)
     : ∃ g : Gauge, ∀ w, Walk M w E → g (T.eval t w) = S.eval t w := by
-  -- Send a basis of T-values to the corresponding S-values.
-  obtain ⟨ι, w, B, hw⟩ := k.path_basis
-  let f := B.constr ℝ fun i => S.eval t (w i)
-  have fb (i) : f (B i) = S.eval t (w i) := B.constr_basis ℝ (fun j => S.eval t (w j)) i
-  -- The Gram entries agree for every path against each basis path.
-  have pairing (u) (hu : Walk M u E) :
-      (innerₗ ℍ (S.eval t u)).comp f = innerₗ ℍ (T.eval t u) := by
-    apply B.ext
-    intro i
-    rw [LinearMap.comp_apply, fb, (hw i).2]
-    exact (h.eval_inner hu (hw i).1).trans (k.eval_inner hu (hw i).1).symm
-  have iso : (innerₗ ℍ).compl₁₂ f f = innerₗ ℍ := by
-    apply B.ext
-    intro i
-    change (innerₗ ℍ (f (B i))).comp f = innerₗ ℍ (B i)
-    rw [fb, (hw i).2, pairing _ (hw i).1]
-  refine ⟨(f.isometryOfInner (LinearMap.ext_iff₂.mp iso)).toLinearIsometryEquiv rfl, ?_⟩
+  let Path := {w : List α // Walk M w E}
+  let combine (U : Token α) := Finsupp.linearCombination ℝ (fun w : Path => U.eval t w.val)
+  -- The trace determines each Gram entry, hence the norm of any path sum.
+  have pair (u v : Path) : ⟪S.eval t u.val, S.eval t v.val⟫ = ⟪T.eval t u.val, T.eval t v.val⟫ :=
+    (h.eval_inner u.property v.property).trans (k.eval_inner u.property v.property).symm
+  have norm_eq (a : Path →₀ ℝ) : ‖combine S a‖ = ‖combine T a‖ := by
+    rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner]
+    simp only [combine, Finsupp.linearCombination_apply, Finsupp.sum, sum_inner, inner_sum,
+      real_inner_smul_left, real_inner_smul_right, pair]
+  -- Choose coefficients linearly for T and use the same coefficients for S.
+  have full : LinearMap.range (combine T) = ⊤ := by
+    unfold combine
+    rw [Finsupp.range_linearCombination, k.path_span]
+  obtain ⟨coeff, right⟩ := (combine T).exists_rightInverse_of_surjective full
+  have recover (x : ℍ) : combine T (coeff x) = x := LinearMap.congr_fun right x
+  let f : ℍ →ₗᵢ[ℝ] ℍ := {
+    toLinearMap := (combine S).comp coeff
+    norm_map' := fun x => (norm_eq (coeff x)).trans (congrArg norm (recover x))
+  }
+  -- Any two choices of coefficients differ by a sum of norm zero on both sides.
+  have map_sum (a : Path →₀ ℝ) : f (combine T a) = combine S a := by
+    change combine S (coeff (combine T a)) = combine S a
+    rw [← sub_eq_zero, ← norm_eq_zero, ← map_sub, norm_eq, map_sub, recover, sub_self, norm_zero]
+  refine ⟨f.toLinearIsometryEquiv rfl, ?_⟩
   intro u hu
-  apply h.inner_ext M E
-  intro v hv _
-  rw [real_inner_comm (S.eval t v), real_inner_comm (S.eval t v) (S.eval t u)]
-  exact (LinearMap.congr_fun (pairing v hv) (T.eval t u)).trans
-    ((k.eval_inner hv hu).trans (h.eval_inner hv hu).symm)
+  change f (T.eval t u) = S.eval t u
+  simpa only [combine, Finsupp.linearCombination_single, one_smul] using
+    map_sum (Finsupp.single ⟨u, hu⟩ 1)
 
 end Token
 
