@@ -92,42 +92,6 @@ abbrev restrictData {X : O} {a : s.Node} (v : s.DataAt X a) {k} (e : s.Edge a.j 
     : s.DataAt X (a.child e) :=
   P.comp v e.p
 
-/--
-If a condition on sections can locally be achieved, and then
-persists by restriction, patch solutions into a section which is
-eventually compatible and eventually solves the problem.
--/
-theorem patch
-    {X : O} (Q : ∀ a, s.DataAt X a → Prop) (exists_loc : ∀ a, ∃ b ≥ a, ∃ v, Q b v)
-    (persists
-      : ∀ᶠ a in s.denseFilter, ∀ v, Q a v →
-        ∀ k (e : s.Edge a.j k), Q (a.child e) (s.restrictData v e))
-    : ∃ x : ∀ a, s.DataAt X a, ∀ᶠ a in s.denseFilter, Q a (x a) ∧ s.Compat x a := by
-  classical
-  -- Choose a solution wherever one exists. Keep the restriction of the parent
-  -- whenever it already solves the problem at the child.
-  let D (a : s.Node) := {v : s.DataAt X a // (∃ w, Q a w) → Q a v}
-  let pick (a : s.Node) : D a :=
-    ⟨Classical.epsilon (Q a), fun h => Classical.epsilon_spec h⟩
-  let step (a : s.Node) (k) (e : s.Edge a.j k) (v : D a) : D (a.child e) :=
-    if h : Q (a.child e) (s.restrictData v.val e) then
-      ⟨_, fun _ => h⟩
-    else
-      pick (a.child e)
-  let d (a : s.Node) : D a :=
-    Path.rec (motive := fun j p => D ⟨j, p⟩) (fun _ => pick _) (fun p e => step ⟨_, p⟩ _ e) a.p
-  refine ⟨fun a => (d a).val, s.eventually_denseFilter.mpr fun a => ?_⟩
-  obtain ⟨a', haa, H⟩ := s.eventually_denseFilter.mp persists a
-  obtain ⟨b, hb, sol⟩ := exists_loc a'
-  -- At b and all its extensions the chosen values solve Q and restrict compatibly.
-  have solves : ∀ c ≥ b, Q c (d c).val := by
-    refine Node.induction ((d b).property sol) fun c hc ih k e => ?_
-    exact (d (c.child e)).property ⟨_, H c (hb.trans hc) _ ih k e⟩
-  refine ⟨b, haa.trans hb, fun c hc => ⟨solves c hc, fun k e => ?_⟩⟩
-  change (step c k e (d c)).val = s.restrictData (d c).val e
-  dsimp only [step]
-  rw [dite_eq_left (H c (hb.trans hc) _ (solves c hc) k e)]
-
 variable {A B : O}
 
 /-- Compatible germs before quotienting. -/
@@ -136,18 +100,55 @@ def sec (A) : AddSubgroup ((a : s.Node) → s.DataAt A a) where
   zero_mem' := by
     simp only [Set.mem_ofPred_eq]
     exact Eventually.of_forall (fun _ _ _ => (P.zero_comp _ _).symm)
-  add_mem' {x y} hx hy :=
-    (show (∀ᶠ a in s.denseFilter, s.Compat (x+y) a) from
-      ((show (∀ᶠ a in s.denseFilter, s.Compat x a) from hx).and hy).mono (by
-        rintro a ⟨hx, hy⟩ k e
-        rw [Pi.add_apply, Pi.add_apply, hx, hy, P.add_comp]))
-  neg_mem' {x} hx :=
-    (show (∀ᶠ a in s.denseFilter, s.Compat (-x) a) from
-      (show (∀ᶠ a in s.denseFilter, s.Compat x a) from hx).mono (by
-        intro a hx k e
-        rw [Pi.neg_apply, Pi.neg_apply, hx, P.neg_comp]))
+  add_mem' {x y} hx hy := by
+    simp only [Set.mem_ofPred_eq] at *
+    refine (hx.and hy).mono ?_
+    rintro a ⟨ha, hb⟩ k e
+    rw [Pi.add_apply, Pi.add_apply, ha, hb, P.add_comp]
+  neg_mem' {x} hx := by
+    simp only [Set.mem_ofPred_eq] at *
+    refine hx.mono ?_
+    intro a ha k e
+    rw [Pi.neg_apply, Pi.neg_apply, ha, P.neg_comp]
 
 theorem ever (x : s.sec A) : ∀ᶠ a in s.denseFilter, s.Compat x.1 a := x.2
+
+/--
+If a condition on sections can locally be achieved and eventually
+persists by restriction, patch solutions into a section which
+eventually solves the problem.
+-/
+theorem patch {X : O} (Q : ∀ a, s.DataAt X a → Prop)
+    (exists_loc : ∀ a, ∃ b ≥ a, ∃ v, Q b v)
+    (persists : ∀ᶠ a in s.denseFilter, ∀ v, Q a v →
+      ∀ k (e : s.Edge a.j k), Q (a.child e) (s.restrictData v e)) :
+    ∃ x : s.sec X, ∀ᶠ a in s.denseFilter, Q a (x.1 a) := by
+  classical
+  -- First find a cone of solvable nodes above each node.
+  have solvable : ∀ᶠ a in s.denseFilter, ∃ v, Q a v := by
+    refine s.eventually_denseFilter.mpr fun a => ?_
+    obtain ⟨b, hab, h⟩ := s.eventually_denseFilter.mp persists a
+    obtain ⟨c, hbc, sol⟩ := exists_loc b
+    refine ⟨c, hab.trans hbc, Node.induction sol ?_⟩
+    rintro d hd ⟨v, hv⟩ k e
+    exact ⟨_, h d (hbc.trans hd) v hv k e⟩
+  -- Keep the restriction of the parent whenever it solves Q at the child.
+  let pick (a : s.Node) (v : s.DataAt X a) := if Q a v then v else Classical.epsilon (Q a)
+  let inherited (a : s.Node) : s.DataAt X a :=
+    Path.rec (motive := fun j _ => Hom j.X X) (fun _ => 0)
+      (fun p e v => P.comp (pick ⟨_, p⟩ v) e.p) a.p
+  let x (a : s.Node) := pick a (inherited a)
+  have solves : ∀ᶠ a in s.denseFilter, Q a (x a) := by
+    refine solvable.mono fun a ha => ?_
+    unfold x pick
+    split
+    · assumption
+    · exact Classical.epsilon_spec ha
+  refine ⟨⟨x, ?_⟩, solves⟩
+  refine (solves.and persists).mono ?_
+  rintro a ⟨ha, h⟩ k e
+  change pick (a.child e) (s.restrictData (x a) e) = _
+  exact ite_eq_left (h _ ha k e)
 
 def secAct (f : Hom A B) : s.sec A →+ s.sec B :=
   AddMonoidHom.mk'
@@ -213,11 +214,10 @@ theorem generic (j : s.Probe)
     unfold Q restrictData
     rw [s.map_comp, e.hit]
     exact hv)
-  let y : s.sec j.X := ⟨x, hx.mono fun _ h => h.2⟩
-  refine ⟨y, (s.secCut_mem _ _).mpr (hx.mono fun _ h => h.1.le), ?_⟩
+  refine ⟨x, (s.secCut_mem _ _).mpr (hx.mono fun _ h => h.le), ?_⟩
   intro v hv
   obtain ⟨b, _, hb⟩ := s.eventually_denseFilter.mp (hx.and ((s.secCut_mem _ _).mp hv)) ⟨j, .root j⟩
-  obtain ⟨⟨hit, _⟩, le⟩ := hb b le_rfl
+  obtain ⟨hit, le⟩ := hb b le_rfl
   exact hit.symm.le.trans le
 
 theorem lifts
@@ -242,12 +242,8 @@ theorem lifts
     rw [s.map_comp, e.hit, hy _ e, ← P.comp_assoc, ← P.sub_comp, s.map_comp, e.hit]
     exact ⟨h1, h2⟩
   obtain ⟨x, hx⟩ := s.patch Q loc persist
-  let x0 : s.sec A := ⟨x, hx.mono (fun _ h => h.2)⟩
-  exact ⟨
-    x0,
-    (s.secCut_mem _ _).2 (hx.mono (fun _ h => h.1.1)),
-    (s.secCut_mem _ _).2 (hx.mono (fun _ h => h.1.2))
-  ⟩
+  exact ⟨x, (s.secCut_mem _ _).mpr (hx.mono fun _ h => h.1),
+    (s.secCut_mem _ _).mpr (hx.mono fun _ h => h.2)⟩
 
 /-- Sections modulo those vanishing on the probe cut eventually. -/
 abbrev point (A) := s.sec A ⧸ s.secCut ⊥
@@ -266,28 +262,27 @@ theorem pointAct_proj (f : Hom A B) (x : s.sec A)
 def pointCut (u : Cut A) : AddSubgroup (s.point A) := (s.secCut u).map (s.proj A)
 
 theorem pointCut_proj (u : Cut A) (x : s.sec A) : s.proj A x ∈ s.pointCut u ↔ x ∈ s.secCut u := by
-  rw [pointCut, ← AddSubgroup.mem_comap, AddSubgroup.comap_map_eq, QuotientAddGroup.ker_mk',
-    sup_eq_left.mpr (s.secCut_mono bot_le)]
+  rw [pointCut, ← AddSubgroup.mem_comap, QuotientAddGroup.comap_map_mk',
+    sup_eq_right.mpr (s.secCut_mono bot_le)]
 
 theorem surj_proj (A) : Function.Surjective (s.proj A) := QuotientAddGroup.mk'_surjective _
 
+/-- The action on points is determined by its values on projected sections. -/
+theorem pointAct_eq {f : Hom A B} {g : s.point A →+ s.point B}
+    (h : ∀ x, s.proj B (s.secAct f x) = g (s.proj A x)) : s.pointAct f = g := by
+  refine AddMonoidHom.ext ((s.surj_proj A).forall.mpr fun x => ?_)
+  exact (s.pointAct_proj f x).trans (h x)
+
 theorem pointCut_map (pb : s.WeakPB) (f : Hom A B) (u : Cut A)
     : s.pointCut (s.map f u) = (s.pointCut u).map (s.pointAct f) := by
-  ext b
-  obtain ⟨y, rfl⟩ := s.surj_proj B b
-  constructor
-  · rw [s.pointCut_proj]
-    intro h
-    obtain ⟨x, hx, hd⟩ := s.lifts pb f u y h
-    refine ⟨s.proj A x, (s.pointCut_proj _ _).mpr hx, ?_⟩
-    rw [s.pointAct_proj]
-    exact (QuotientAddGroup.eq_iff_sub_mem.mpr hd).symm
-  · rintro ⟨a, ha, h⟩
-    rw [← h]
-    obtain ⟨x, rfl⟩ := s.surj_proj A a
-    replace ha := (s.pointCut_proj _ _).mp ha
-    rw [s.pointAct_proj, s.pointCut_proj]
-    exact s.secCut_act f u x ha
+  -- Compare the images of the section subgroups under the two maps to the quotient.
+  rw [pointCut, pointCut, AddSubgroup.map_map]
+  apply le_antisymm
+  · rintro _ ⟨y, hy, rfl⟩
+    obtain ⟨x, hx, hd⟩ := s.lifts pb f u y hy
+    exact ⟨x, hx, (QuotientAddGroup.eq_iff_sub_mem.mpr hd).symm⟩
+  · rintro _ ⟨x, hx, rfl⟩
+    exact ⟨_, s.secCut_act f u x hx, rfl⟩
 
 theorem pointCut_comap (f : Hom A B) (v : Cut B)
     : s.pointCut (s.comap f v) = (s.pointCut v).comap (s.pointAct f) := by
@@ -303,23 +298,16 @@ def realize (pb : s.WeakPB) : Model s where
   act := s.pointAct
   sub := s.pointCut
   act_id A := by
-    apply AddMonoidHom.ext
-    intro a
-    obtain ⟨x, rfl⟩ := s.surj_proj _ a
-    rw [pointAct_proj]
-    exact congrArg _ (Subtype.ext (funext (fun _ => P.id_comp _)))
+    refine s.pointAct_eq fun x => ?_
+    exact congrArg (s.proj A) (Subtype.ext (funext fun _ => P.id_comp _))
   act_comp f g := by
-    apply AddMonoidHom.ext
-    intro a
-    obtain ⟨x, rfl⟩ := s.surj_proj _ a
-    rw [AddMonoidHom.comp_apply, pointAct_proj, pointAct_proj, pointAct_proj]
-    exact congrArg _ (Subtype.ext (funext (fun _ => P.comp_assoc _ _ _)))
+    refine s.pointAct_eq fun x => ?_
+    rw [AddMonoidHom.comp_apply, pointAct_proj, pointAct_proj]
+    exact congrArg _ (Subtype.ext (funext fun _ => P.comp_assoc _ _ _))
   act_add f g := by
-    apply AddMonoidHom.ext
-    intro a
-    obtain ⟨x, rfl⟩ := s.surj_proj _ a
-    rw [AddMonoidHom.add_apply, pointAct_proj, pointAct_proj, pointAct_proj, ← _root_.map_add]
-    exact congrArg _ (Subtype.ext (funext (fun _ => P.add_comp _ _ _)))
+    refine s.pointAct_eq fun x => ?_
+    rw [AddMonoidHom.add_apply, pointAct_proj, pointAct_proj, ← _root_.map_add]
+    exact congrArg _ (Subtype.ext (funext fun _ => P.add_comp _ _ _))
   sub_le {A} u v := by
     constructor
     · intro h
@@ -333,7 +321,7 @@ def realize (pb : s.WeakPB) : Model s where
     obtain ⟨x, rfl⟩ := s.surj_proj _ a
     rw [pointCut_proj, secCut_mem]
     exact Eventually.of_forall (fun _ => le_top)
-  sub_bot A := (AddSubgroup.map_eq_bot_iff _).mpr (QuotientAddGroup.ker_mk' _).ge
+  sub_bot A := QuotientAddGroup.map_mk'_self _
   sub_inf u v := by
     ext a
     obtain ⟨x, rfl⟩ := s.surj_proj _ a
