@@ -50,21 +50,15 @@ private theorem fatou_count
   filter_upwards [b] with x bx
   refine le_liminf_of_le (h := ?_)
   filter_upwards [bx] with t ht
-  rw [Nat.card_eq_fintype_card] at ht
-  let p i := x ∈ S t i
+  -- The average of the indicators is the fraction of samples containing x.
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl (fun i => x ∈ S t i),
+    Nat.cast_sub (Fintype.card_subtype_le _), Fintype.card_subtype] at ht
   change ENNReal.ofReal (1 - e) ≤ ∑ i, g t i x
-  rw [← Fintype.sum_subtype_add_sum_subtype p]
-  apply le_add_right
-  have eqw (i : Subtype p) : g t i.1 x = w t := by unfold g; rw [Set.indicator_of_mem i.2]
-  simp_rw [eqw]
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-    ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+  simp only [g, Set.indicator_apply, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
   apply ENNReal.ofReal_le_ofReal
   rw [← div_eq_mul_inv, le_div_iff₀ (pos t)]
-  have eq := Fintype.sum_subtype_add_sum_subtype p (fun _ => (1 : ℝ))
-  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one] at eq
-  unfold p at *
-  linarith
+  linarith only [ht]
 
 def twist : Bool → GL n ℝ → GL n ℝ
   | false => id
@@ -80,13 +74,15 @@ variable [Nonempty n]
 
 theorem zone_bound (b : Bool)
     : ENNReal.ofReal (1 - error (Fintype.card n)) * μ (n := n) Set.univ ≤ μ (zone (n := n) b) := by
-  let i : n := Classical.arbitrary _
   let S t (r : Blow.Sample n t) :=
-    {g | threshold (Fintype.card n)^2 ≤ thick (Blow.A i r * twist b g)}
+    {g | threshold (Fintype.card n)^2 ≤ thick (Blow.A r * twist b g)}
   have act t (r : Blow.Sample n t) :=
-    preserving (a := twist b (Blow.A i r)) (by cases b <;> simp [twist, Blow.abdet_A])
+    preserving (a := twist b (Blow.A r)) (by
+      cases b
+      · exact Blow.abdet_A r
+      · simp [twist, Blow.abdet_A])
   have eq t (r : Blow.Sample n t)
-      : S t r = (fun g => returnTo (twist b (Blow.A i r) * g)) ⁻¹' zone b := by
+      : S t r = (fun g => returnTo (twist b (Blow.A r) * g)) ⁻¹' zone b := by
     ext g
     cases b
     · simp [S, zone, return_eq, twist, thick_zg]
@@ -105,7 +101,7 @@ theorem zone_bound (b : Bool)
       · exact hg.2
       · simpa [band, twist] using band_inv hg.2
     simp only [S, Set.mem_ofPred_eq, not_le]
-    exact Blow.rarely h i
+    exact Blow.rarely h
 
 theorem radius_eq (d) : (radius d : ℝ) = basisFactor d / threshold d := by
   rw [threshold, div_inv_eq_mul]; simp [radius, basisFactor]
