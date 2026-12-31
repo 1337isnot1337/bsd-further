@@ -52,18 +52,22 @@ private theorem exists_pay : ∃ p : (ℝ → ℝ) →ₗ[ℝ] ℝ, ∀ ⦃f c�
       simp only [Pi.smul_apply, smul_eq_mul, intervalIntegral.integral_const_mul, hf.2]
       ring
   }
-  -- Two stabilized values for the same function agree at any common cutoff.
-  let input : G →ₗ[ℝ] (ℝ → ℝ) := (LinearMap.fst ℝ _ _).comp G.subtype
-  let value : G →ₗ[ℝ] ℝ := (LinearMap.snd ℝ _ _).comp G.subtype
-  have inj : Function.Injective input := by
-    rintro ⟨⟨f, c⟩, (hc : Pays f c)⟩ ⟨⟨g, d⟩, (hd : Pays g d)⟩ (e : f = g)
-    subst g
-    obtain ⟨t, ht, ht'⟩ := (hc.and hd).exists
-    exact Subtype.ext (Prod.ext rfl (ht.2.trans ht'.2.symm))
-  -- A linear left inverse recovers the pair (f, c) from f on this graph.
-  refine ⟨value.comp input.leftInverse, fun f c h => ?_⟩
-  exact congrArg value (LinearMap.leftInverse_apply_of_inj
-    (LinearMap.ker_eq_bot.mpr inj) (⟨(f, c), h⟩ : G))
+  -- A linear relation is single-valued if only zero lies over zero.
+  have graph : G.toLinearPMap.graph = G := by
+    apply G.toLinearPMap_graph_eq
+    rintro ⟨f, c⟩ (hc : Pays f c) (hf : f = 0)
+    subst f
+    obtain ⟨_, _, e⟩ := hc.exists
+    simpa using e
+  obtain ⟨p, hp⟩ := G.toLinearPMap.toFun.exists_extend
+  refine ⟨p, fun f c h => ?_⟩
+  change (f, c) ∈ G at h
+  rw [← graph, LinearPMap.mem_graph_iff] at h
+  obtain ⟨u, hu, hc⟩ := h
+  calc
+    p f = p u := congrArg p hu.symm
+    _ = G.toLinearPMap u := DFunLike.congr_fun hp u
+    _ = c := hc
 
 public section
 
@@ -123,17 +127,20 @@ theorem pay_eq
     integral_flat hy.le h2, ha _ hx, hb _ hy]
   ring
 
+/-- A single step pays its location times the drop in value. -/
+theorem pay_step (a c d : ℝ) :
+    pay (fun t => if t ≤ a then c else d) = a * (c - d) := by
+  rw [pay_eq (a := a) (b := a) (c := c) (d := d) IntervalIntegrable.refl
+    (fun _ h => ite_eq_left h) (fun _ h => ite_eq_right h.not_ge)]
+  rw [intervalIntegral.integral_same, add_zero, mul_sub]
+
 @[simp]
 theorem pay_const (c : ℝ) : pay (fun _ => c) = 0 := by
-  rw [pay_eq (a := 0) (b := 0) intervalIntegrable_const (fun _ _ => rfl) (fun _ _ => rfl)]
-  simp
+  simpa only [ite_self, zero_mul] using pay_step 0 c c
 
 @[simp]
 theorem pay_le_ite (a c : ℝ) : pay (fun t => if t ≤ a then c else 0) = a * c := by
-  rw [pay_eq (a := a) (b := a) (c := c) (d := 0) IntervalIntegrable.refl
-    (fun _ h => ite_eq_left h)
-    (fun _ h => ite_eq_right h.not_ge)]
-  simp
+  rw [pay_step, sub_zero]
 
 /-- Under a Galois connection, each test `g x ≤ t` becomes `x ≤ r t`.
 Thus the jump at `t` contributes with weight `r t`. -/

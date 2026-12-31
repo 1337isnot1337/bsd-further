@@ -34,6 +34,11 @@ theorem inf_delta (N : S.Cut) (cd : C ≤ D) :
     len (N ⊓ D) - len (N ⊓ C) = gap (N ⊓ D) C := by
   rw [gap_eq, inf_assoc, inf_eq_right.mpr cd]
 
+/-- Intersecting both endpoints with `V` restricts the level to `N ⊓ V`. -/
+private theorem inf_delta_inf (N V : S.Cut) (cd : C ≤ D) :
+    len (N ⊓ (D ⊓ V)) - len (N ⊓ (C ⊓ V)) = gap (N ⊓ (D ⊓ V)) C := by
+  rw [inf_comm D V, inf_comm C V, ← inf_assoc, ← inf_assoc, inf_delta _ cd]
+
 namespace Ladder
 variable (f : Ladder X F)
 include f
@@ -67,23 +72,20 @@ theorem reward_le (hi : Ceil F a) (dx : D ≤ X) : reward F D ≤ a * len D := b
 omit f in
 theorem len_transfer (C D V : S.Cut) (cd : C ≤ D) :
     len ((D ⊓ V) ⊔ C) - len C = len (D ⊓ V) - len (C ⊓ V) := by
-  rw [← gap_eq_sup, gap_eq, inf_comm D V, inf_assoc, inf_eq_right.mpr cd, inf_comm V C]
+  rw [inf_comm D V, inf_comm C V, inf_delta _ cd, gap_eq_sup]
 
 theorem reward_transfer (cd : C ≤ D) (V : S.Cut) (dx : D ≤ X) :
     reward F (D ⊓ V) - reward F (C ⊓ V) ≤ reward F ((D ⊓ V) ⊔ C) - reward F C := by
   rw [reward_sub, reward_sub]
-  apply (f.step.map (fun N => len (N ⊓ (D ⊓ V)) - len (N ⊓ (C ⊓ V)))).pay_le
-    (f.step.map (fun N => len (N ⊓ ((D ⊓ V) ⊔ C)) - len (N ⊓ C)))
-  · refine f.full.mono fun t e => ?_
-    have cx := cd.trans dx
-    have lx : D ⊓ V ≤ X := inf_le_left.trans dx
-    rw [e, inf_eq_right.mpr lx, inf_eq_right.mpr (inf_le_left.trans cx),
-      inf_eq_right.mpr (sup_le lx cx), inf_eq_right.mpr cx, len_transfer _ _ _ cd]
+  -- Adjoining C enlarges the intersection at each level but preserves the full gap.
+  simp only [inf_delta_inf _ _ cd, inf_delta _ (show C ≤ (D ⊓ V) ⊔ C from le_sup_right)]
+  apply (f.step.map (fun N => gap (N ⊓ (D ⊓ V)) C)).pay_le
+    (f.step.map (fun N => gap (N ⊓ ((D ⊓ V) ⊔ C)) C))
+  · have hx : D ⊓ V ≤ X := inf_le_left.trans dx
+    filter_upwards [f.full] with t ht
+    rw [ht, inf_eq_right.mpr hx, inf_eq_right.mpr (sup_le hx (cd.trans dx)), gap_sup]
   · exact f.nil.mono fun t e => by simp [e]
-  intro t
-  rw [inf_delta (F t) (show C ≤ _ from le_sup_right)]
-  refine le_trans ?_ (gap_mono_left (inf_le_inf_left _ le_sup_left) _)
-  rw [gap_eq, inf_assoc, inf_comm _ C, ← inf_assoc C, inf_eq_left.mpr cd]
+  · exact fun _ => gap_mono_left (inf_le_inf_left _ le_sup_left) C
 
 end Ladder
 
@@ -92,6 +94,13 @@ structure Portion (F : ℝ → S.Cut) (C D P : S.Cut) (r : ℝ) : Prop where
   hi : P ≤ D
   width : len P - len C = r * (len D - len C)
   exact_gain : reward F P - reward F C = r * (reward F D - reward F C)
+
+/-- On a subinterval `[C, P]` of `[C, D]`, projecting `N` into `[C, D]`
+preserves the increment in intersection length. -/
+private theorem projected_delta (N : S.Cut) {P : S.Cut} (cp : C ≤ P) (pd : P ≤ D) :
+    len (N ⊓ P) - len (N ⊓ C) = len ((C ⊔ N ⊓ D) ⊓ P) - len C := by
+  rw [inf_delta _ cp, gap_eq_sup, sup_comm _ C, sup_inf_assoc_of_le _ cp,
+    inf_assoc, inf_eq_right.mpr pd]
 
 theorem portion (F : ℝ → S.Cut) (cd : C ≤ D) (I : S.Cut) (r : ℝ)
     (c : len (C ⊓ I) = r * len C)
@@ -104,12 +113,14 @@ theorem portion (F : ℝ → S.Cut) (cd : C ≤ D) (I : S.Cut) (r : ℝ)
   exact_gain := by
     rw [reward_sub, reward_sub, ← pay_const_mul]
     refine pay_congr fun t => ?_
-    rw [inf_delta _ le_sup_left, inf_delta _ cd, gap_eq_sup, gap_eq_sup,
-      sup_comm _ C, ← sup_inf_assoc_of_le _ le_sup_left, inf_comm,
-      sup_inf_assoc_of_le _ le_sup_left, inf_comm D I, inf_assoc,
-      inf_comm D, sup_inf_assoc_of_le _ cd, inf_comm I,
-      sup_comm, Ladder.len_transfer _ _ _ le_sup_left, n, c, sup_comm _ C,
-      mul_sub]
+    -- Project the level into [C, D] for both increments.
+    have hi : C ⊔ I ⊓ D ≤ D := sup_le cd inf_le_right
+    have ht : C ⊔ F t ⊓ D ≤ D := sup_le cd inf_le_right
+    rw [inf_comm D I, projected_delta (F t) le_sup_left hi,
+      projected_delta (F t) cd le_rfl, inf_eq_left.mpr ht]
+    -- By symmetry of the meet we can now undo the projection of I.
+    rw [inf_comm (C ⊔ F t ⊓ D), ← projected_delta I le_sup_left ht,
+      inf_comm I, inf_comm I C, n, c, mul_sub]
 
 /-- Upper estimate using two nested horizontal portions. On the smaller portion
 both rewards are exactly proportional to the reward over the whole step. On the
@@ -177,15 +188,11 @@ estimate on the score gain. Here `E` is an error step. -/
 theorem certify (cd : C ≤ D) (V E N R : S.Cut)
     (ec : E ≤ C) (en : E ≤ N) (rd : R ≤ D) (rn : R ≤ N) (rv : R ≤ V ⊔ E) :
     gap R C ≤ len (N ⊓ (D ⊓ V)) - len (N ⊓ (C ⊓ V)) := by
-  rw [← inf_assoc, ← inf_assoc, inf_comm N, inf_comm N C, inf_assoc, inf_assoc,
-    inf_comm D, inf_comm C, inf_delta _ cd,
-    gap_eq_sup, gap_eq_sup]
-  gcongr
-  apply len_mono
-  apply sup_le _ le_sup_right
-  refine (le_inf (le_inf rd rn) rv).trans ?_
-  rw [← inf_sup_assoc_of_le _ (le_inf (ec.trans cd) en), inf_assoc, inf_comm D]
-  exact sup_le_sup le_rfl ec
+  rw [inf_delta_inf N V cd]
+  -- The error lies below C, so adjoining it does not increase the gap.
+  refine (gap_mono_left (le_inf (le_inf rn rd) rv) C).trans ?_
+  rw [← inf_sup_assoc_of_le _ (le_inf en (ec.trans cd)), inf_assoc]
+  exact (gap_mono_left (sup_le_sup le_rfl ec) C).trans_eq (gap_sup ..)
 
 variable [S.Complete]
 
