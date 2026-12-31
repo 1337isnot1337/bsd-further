@@ -19,7 +19,7 @@ namespace OAI.NumberTheory.HeckeWeil.Ent.Extract
 
 open Filter OAI.NumberTheory.Transcendence.Schanuel.CAT
 
-variable {s : Scale} {G : Geo s} {A B C D : Reg s}
+variable {s : Scale} {G : Geo s} {A B C : Reg s}
 
 lemma dist_projects {X : Type*} [MetricSpace X] {K : Set X} {x z p : X}
     (hp : Projects K z p) (hx : x ∈ K) : dist x p ≤ dist x z := by
@@ -35,9 +35,10 @@ structure Tail (G : Geo s) where
   part (n : ℕ) {A B : Reg s} : G (A ×ₑ B) → G (A ×ₑ B)
   iso (n : ℕ) (A B : Reg s) : Isometry (part n (A := A) (B := B))
   ten (n : ℕ) {A B : Reg s} (x : G A) (y : G B) : part n (x ⊗ₑ y) = full n x ⊗ₑ y
-  mixed (n : ℕ) {A B C D : Reg s} (x : G (A ×ₑ B)) (y : G (C ×ₑ D)) :
-    part n ((Gate.inter _ _ _ _).act (x ⊗ₑ y)) =
-      (Gate.inter _ _ _ _).act (part n x ⊗ₑ part n y)
+  /-- Reassociating a spectator leaves the flip on the first register unchanged. -/
+  assoc (n : ℕ) {A B C : Reg s} (x : G (A ×ₑ B)) (z : G C) :
+    part n ((Gate.assoc _ _ _).act (x ⊗ₑ z)) =
+      (Gate.assoc _ _ _).act (part n x ⊗ₑ z)
   dense (A : Reg s) : Dense {x : G A | ∀ᶠ n in atTop, full n x = x}
   factor {A B : Reg s} {x : G (A ×ₑ B)} (h : ∀ᶠ n in atTop, part n x = x) :
     x ∈ splitSet G A B
@@ -77,40 +78,37 @@ lemma projected_mem {K : Set (G (A ×ₑ B))} (hc : IsClosed K) (hv : Geoconvex 
   have eq := (projects_split x).unique (m _ _) (dist_projects (p (projected x)) hx)
   exact eq ▸ (p (projected x)).mem
 
-/-- Project `a ⊗ b` (`AC|BD` split) to `AB|CD` split. Result is actually
-split in *all four* factors — we suppose `a` tail fixed so `A`- and `C`-part
-actions together fix the input and transfer to projected points. -/
-lemma dual {a : G (A ×ₑ C)} (ha : t.Fixed a) (b : G (B ×ₑ D)) :
-    let z := (Gate.inter _ _ _ _).symm.act (a ⊗ₑ b)
-    (split z).1 ∈ splitSet G A B ∧ (split z).2 ∈ splitSet G C D := by
-  let g := Gate.inter A B C D
-  let z := g.symm.act (a ⊗ₑ b)
-  have h : ∀ᶠ n in atTop, t.part n (split z).1 = (split z).1 ∧
-      t.part n (split z).2 = (split z).2 := by
-    filter_upwards [t.fixed_ten ha b] with n e
-    rw [← tensor_inj]
-    apply (projects_split z).unique (tensor_mem ..)
-    rw [← g.dist_act, ← t.mixed, show g.act z = a ⊗ₑ b from g.act_symm_act _,
-      ← e, (t.iso n _ _).dist_eq, ← g.symm.dist_act, g.symm_act_act]
+/-- Project from the split `A|BC` to `AB|C`. If the tail fixes the A factor,
+uniqueness of projection passes this symmetry to the AB factor, so it splits. -/
+lemma split_assoc_mem {a : G A} (ha : t.Fixed a) (b : G (B ×ₑ C)) :
+    (split ((Gate.assoc A B C).symm.act (a ⊗ₑ b))).1 ∈ splitSet G A B := by
+  let g := Gate.assoc A B C
+  let w := g.symm.act (a ⊗ₑ b)
+  apply t.factor
+  filter_upwards [t.fixed_ten ha b] with n e
+  have fixed : t.part n (g.act w) = g.act w := by
+    rwa [show g.act w = a ⊗ₑ b from g.act_symm_act _]
+  have eq : t.part n (split w).1 ⊗ₑ (split w).2 = projected w := by
+    apply (projects_split w).unique (tensor_mem ..)
+    rw [← g.dist_act, ← t.assoc, ← fixed, (t.iso n _ _).dist_eq, g.dist_act]
     exact le_rfl
-  exact ⟨t.factor (h.mono fun _ => And.left), t.factor (h.mono fun _ => And.right)⟩
+  rw [projected, tensor_inj] at eq
+  exact eq.1
 
 include t in
-lemma group : GroupLaw G := by
-  apply GroupLaw.mk'
-  intro A B C D x y
-  apply split_eq
-  intro a b
-  refine t.induct a (isClosed_le continuous_const (by fun_prop)) ?_
-  intro a ha
-  rw [← Gate.act_inter, Gate.dist_act, Gate.dist_act_eq]
-  -- Compare via that fully split output.
-  apply le_trans _ (dist_projects (projects_split _) (tensor_mem x y))
-  apply le_of_sq_le_sq _ dist_nonneg
-  rw [projected, dist_sq_tensor, dist_sq_tensor]
-  exact add_le_add
-    (pow_le_pow_left₀ dist_nonneg ((projects_split x).dist_le (t.dual ha b).1) _)
-    (pow_le_pow_left₀ dist_nonneg ((projects_split y).dist_le (t.dual ha b).2) _)
+lemma group : GroupLaw G where
+  spectator {A B C} x z := by
+    apply split_eq
+    intro a b
+    refine t.induct a (isClosed_le continuous_const (by fun_prop)) ?_
+    intro a ha
+    rw [← Gate.act_assoc, Gate.dist_act, dist_tensor_left, Gate.dist_act_eq]
+    -- Compare with the AB factor of the competitor's projection to AB|C.
+    let w := (Gate.assoc A B C).symm.act (a ⊗ₑ b)
+    apply ((projects_split x).dist_le (t.split_assoc_mem ha b)).trans
+    have h := dist_sq_split (x ⊗ₑ z) w
+    rw [split_tensor] at h
+    exact le_of_sq_le_sq ((le_add_of_nonneg_right (sq_nonneg _)).trans h) dist_nonneg
 
 end Tail
 

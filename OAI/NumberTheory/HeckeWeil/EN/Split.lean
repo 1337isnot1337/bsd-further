@@ -100,109 +100,50 @@ lemma size_projected_le (x : G (A ×ₑ B)) : size (projected x) ≤ size x := b
 
 /-! ## Split projection with tests -/
 
-/-- The grouped projection property on one pair. -/
-def InterSplit (x : G (A ×ₑ B)) (y : G (C ×ₑ D)) : Prop :=
-  split ((Gate.inter _ _ _ _).act (x ⊗ₑ y)) =
-    ((split x).1 ⊗ₑ (split y).1, (split x).2 ⊗ₑ (split y).2)
-
 export ProjLaw (spectator)
 
-lemma GroupLaw.mk' (h : ∀ {A B C D} (x : G (A ×ₑ B)) (y : G (C ×ₑ D)), InterSplit x y) :
-    GroupLaw G where
-  spectator {A B C} x z := by
-    let t := Reg.unit s
-    have h0 := h x ((0 : G t) ⊗ₑ z)
-    unfold InterSplit at h0
-    have e : Gate.assoc A B C =
-        (((Gate.refl _).prod ((Gate.runit C).symm.trans (.swap C t))).trans
-          (.inter _ _ _ _)).trans ((Gate.runit A).prod (.refl _)) := rfl
-    rw [e, Gate.act_trans, split_act_prod, Gate.act_trans, Gate.act_prod, Gate.act_refl,
-      Gate.act_trans, Gate.act_runit_symm, Gate.act_swap, h0, split_tensor]
-    simp
-
-lemma InterSplit.symm {x : G (A ×ₑ B)} {y : G (C ×ₑ D)} (h : InterSplit x y) :
-    InterSplit y x := by
-  have e : Gate.inter C D A B =
-      ((Gate.swap _ _).trans (.inter _ _ _ _)).trans ((Gate.swap _ _).prod (.swap _ _)) :=
-    rfl
-  unfold InterSplit at *
-  rw [e, Gate.act_trans, split_act_prod, Gate.act_trans, Gate.act_swap, h]
-  simp
-
-lemma split_last [ProjLaw G] (x : G (A ×ₑ B)) (z : G C) :
-    split ((Gate.last _ _ _).act (x ⊗ₑ z)) = ((split x).1 ⊗ₑ z, (split x).2) := by
-  have e : Gate.last A B C =
-      (((Gate.swap _ _).prod (.refl _)).trans (.assoc _ _ _)).trans (.swap _ _) := rfl
-  rw [e, Gate.act_trans, Gate.act_trans, Gate.act_prod, Gate.act_refl,
-    split_swap, spectator, split_swap]
-
-lemma interSplit_right [ProjLaw G] (x : G (A ×ₑ B)) (y : G C) (z : G D) :
-    InterSplit x (y ⊗ₑ z) := by
-  have e : Gate.inter A B C D =
-      ((Gate.assoc _ _ _).symm.trans ((Gate.last _ _ _).prod (.refl _))).trans (.assoc _ _ _) :=
-    rfl
-  rw [InterSplit, e, Gate.act_trans, Gate.act_trans, Gate.act_assoc_symm, Gate.act_prod,
-    Gate.act_refl, spectator, split_last, split_tensor]
-
-/-- Master bound on displacement: under pairwise spectator hypothesis
-`InterSplit`, a product test contracts through split projection. In
-particular under `ProjLaw` a test on either part (in either direction)
-against a spectator contracts through split projection. -/
-lemma disp_sq_split (x : G (A ×ₑ B)) (f : Value A C) (g : Value B D) (y : G (C ×ₑ D))
-    (sp : InterSplit x y) :
-    disp (split x).1 f (split y).1 ^ 2 + disp (split x).2 g (split y).2 ^ 2 ≤
-      disp x (f.prod g) y ^ 2 := by
-  let p := Gate.inter A B C D
-  let q := (Gate.shear f).prod (Gate.shear g)
-  have h := dist_sq_split (p.act (x ⊗ₑ y)) (q.act (p.act (x ⊗ₑ y)))
-  have e : q.act (p.act (x ⊗ₑ y)) = p.act ((Gate.shear (f.prod g)).act (x ⊗ₑ y)) := by
-    rw [← Gate.act_trans, ← Gate.act_trans]
-    rfl
-  rw [split_act_prod, sp, e, p.dist_act] at h
+/-- If a change of coordinates makes a gate act only on the second factor,
+its displacement there after projection is bounded by the original displacement. -/
+lemma Gate.disp_split_snd (g : Gate B B) (k : Gate C C) (x : G C)
+    (p : Gate C (A ×ₑ B)) (comm : k.trans p = p.trans ((Gate.refl A).prod g)) :
+    g.disp (split (p.act x)).2 ≤ k.disp x := by
+  rw [k.disp_congr x p _ comm _ rfl]
+  have h := dist_projected (p.act x) (((Gate.refl A).prod g).act (p.act x))
+  rw [projected, projected, split_act_prod, Gate.act_refl, dist_tensor_right] at h
   exact h
 
-lemma disp_split_prod_fst (x : G (A ×ₑ B)) (f : Value A C) (g : Value B D) (y : G (C ×ₑ D))
-    (sp : InterSplit x y) :
-    disp (split x).1 f (split y).1 ≤ disp x (f.prod g) y := by
-  apply le_of_sq_le_sq _ (disp_nonneg ..)
-  exact le_trans (le_add_of_nonneg_right (sq_nonneg _)) (disp_sq_split x f g y sp)
+variable [ProjLaw G]
 
-lemma disp_split_fst [ProjLaw G] (x : G (A ×ₑ B)) (f : Value A C) (y : G C) :
-    disp (split x).1 f y ≤ disp x (f ∘ₑ Value.fst _ _) y := by
-  let g : Value B C := 0
-  have h := disp_split_prod_fst x f g (y ⊗ₑ y) (interSplit_right ..)
-  rw [split_tensor, show f.prod g =
-    Value.inl _ _ ∘ₑ f ∘ₑ Value.fst _ _ from rfl, disp_inl] at h
-  exact h
-
-lemma disp_split_target_fst [ProjLaw G] (x : G C) (f : Value C A) (y : G (A ×ₑ B)) :
-    disp x f (split y).1 ≤ disp x (Value.inl _ _ ∘ₑ f) y := by
-  let g : Value C B := 0
-  have h := disp_split_prod_fst (x ⊗ₑ x) f g y (interSplit_right ..).symm
-  rw [split_tensor, show f.prod g =
-    (Value.inl _ _ ∘ₑ f) ∘ₑ Value.fst _ _ from rfl, disp_fst] at h
-  exact h
-
-lemma disp_split_prod_snd (x : G (A ×ₑ B)) (f : Value A C) (g : Value B D) (y : G (C ×ₑ D))
-    (sp : InterSplit x y) :
-    disp (split x).2 g (split y).2 ≤ disp x (f.prod g) y := by
-  apply le_of_sq_le_sq _ (disp_nonneg ..)
-  exact le_trans (le_add_of_nonneg_left (sq_nonneg _)) (disp_sq_split x f g y sp)
-
-lemma disp_split_snd [ProjLaw G] (x : G (A ×ₑ B)) (f : Value B C) (y : G C) :
+/-- Group the shear with its two registers, leaving the first register idle. -/
+lemma disp_split_snd (x : G (A ×ₑ B)) (f : Value B C) (y : G C) :
     disp (split x).2 f y ≤ disp x (f ∘ₑ Value.snd _ _) y := by
-  let g : Value A C := 0
-  have h := disp_split_prod_snd x g f (y ⊗ₑ y) (interSplit_right ..)
-  rw [split_tensor, show g.prod f =
-    Value.inr _ _ ∘ₑ f ∘ₑ Value.snd _ _ from rfl, disp_inr] at h
+  have h := (Gate.shear f).disp_split_snd (Gate.shear (f ∘ₑ Value.snd A B))
+    (x ⊗ₑ y) (Gate.assoc A B C) rfl
+  rw [spectator] at h
   exact h
 
-lemma disp_split_target_snd [ProjLaw G] (x : G C) (f : Value C B) (y : G (A ×ₑ B)) :
+lemma disp_split_target_snd (x : G C) (f : Value C B) (y : G (A ×ₑ B)) :
     disp x f (split y).2 ≤ disp x (Value.inr _ _ ∘ₑ f) y := by
-  let g : Value C A := 0
-  have h := disp_split_prod_snd (x ⊗ₑ x) g f y (interSplit_right ..).symm
-  rw [split_tensor, show g.prod f =
-    (Value.inr _ _ ∘ₑ f) ∘ₑ Value.snd _ _ from rfl, disp_snd] at h
+  have h := (Gate.shear f).disp_split_snd (Gate.shear (Value.inr A B ∘ₑ f))
+    (x ⊗ₑ y) (Gate.first C A B) (Gate.ext (by simp [Gate.first]))
+  have e : Gate.first C A B = ((Gate.swap _ _).trans (Gate.assoc _ _ _)).trans
+      ((Gate.refl _).prod (Gate.swap _ _)) := rfl
+  rw [e, Gate.act_trans, split_act_prod, Gate.act_trans, Gate.act_swap, spectator,
+    Gate.act_swap] at h
+  exact h
+
+lemma disp_split_fst (x : G (A ×ₑ B)) (f : Value A C) (y : G C) :
+    disp (split x).1 f y ≤ disp x (f ∘ₑ Value.fst _ _) y := by
+  have h := disp_split_snd ((Gate.swap A B).act x) f y
+  rw [split_swap, disp_act] at h
+  exact h
+
+lemma disp_split_target_fst (x : G C) (f : Value C A) (y : G (A ×ₑ B)) :
+    disp x f (split y).1 ≤ disp x (Value.inl _ _ ∘ₑ f) y := by
+  let swap : RIso (A ×ₑ B) (B ×ₑ A) := fun _ => AddEquiv.prodComm
+  have h := disp_split_target_snd x f ((Gate.swap A B).act y)
+  rw [split_swap] at h
+  rw [← disp_iso swap x (Value.inl A B ∘ₑ f) y]
   exact h
 
 end OAI.NumberTheory.HeckeWeil.Ent

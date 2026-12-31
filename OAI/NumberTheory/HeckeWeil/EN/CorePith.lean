@@ -26,15 +26,11 @@ section
 
 variable {F G J : Frame} {r : Recode F G}
 
-lemma gate_split (f : Flips r) (n : ℕ) (A B : F) :
-    f.gate n (A ▣ B) =
-      (r.zip A B)⁻¹ᵍ ≫ᵍ f.gate n A ⊠ᵍ f.gate n B ≫ᵍ r.zip A B :=
-  (Frame.seq_eq_iff_inv ..).mp (f.zip n A B).symm
-
-lemma part_mix (f : Flips r) (n : ℕ) (A B C D : F) :
-    r.zip _ _ ≫ᵍ r.map (F.shuffle A B C D) ≫ᵍ f.part n _ _ =
-      f.part n A B ⊠ᵍ f.part n C D ≫ᵍ r.zip _ _ ≫ᵍ r.map (F.shuffle _ _ _ _) := by
-  chase_gate [Flips.part, gate_split, Frame.shuffle]
+/-- A partial flip on A commutes with adjoining a spectator C. -/
+lemma part_assoc (f : Flips r) (n : ℕ) (A B C : F) :
+    r.zip _ _ ≫ᵍ r.map (F.assoc A B C) ≫ᵍ f.part n _ _ =
+      f.part n A B ⊠ᵍ G.id (r C) ≫ᵍ r.zip _ _ ≫ᵍ r.map (F.assoc A B C) := by
+  chase_gate [Flips.part]
 
 lemma part_ten (f : Flips r) {A B : F} (n : ℕ) {W : Web G}
     (x : W (r A)) (y : W (r B)) :
@@ -182,10 +178,10 @@ def coreTail : Tail (p).geo where
   iso n A B := Isometry.of_dist_eq fun x y =>
     V.dist_act ((fl).part n A B) ((p).val x) ((p).val y)
   ten n _ _ x y := (p).ext (part_ten fl n _ _)
-  mixed n _ _ _ _ x y := (p).ext (by
-    rw [(p).val_pack, (p).val_act, (p).val_ten, (p).val_act, (p).val_ten,
-      (p).val_pack, (p).val_pack,
-      ← act_seq, ← act_seq, Gate.up_inter, part_mix, act_seq, act_seq, Web.act_par])
+  assoc n A B C x z := (p).ext (by
+    have e : (Gate.assoc A B C).up = (frame s).assoc A B C := rfl
+    rw [(p).val_pack, (p).val_act, (p).val_ten, (p).val_act, (p).val_ten, (p).val_pack,
+      ← act_seq, ← act_seq, e, part_assoc, act_seq, act_seq, Web.act_par, Web.act_id])
   dense A := (tailDense D K A).mono (fun _ h => h.mono fun _ hn => (p).ext hn)
   factor h := tailFactor D K _ (h.mono fun _ hn => congrArg (p).val hn)
 
