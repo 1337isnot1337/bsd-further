@@ -31,8 +31,8 @@ namespace Hom
 
 theorem graph_injective : Function.Injective (@graph G kx C X Y) := by
   intro ⟨r,_⟩ ⟨t,_⟩ h
-  change r = t at h
-  subst t; rfl
+  obtain rfl : r = t := h
+  rfl
 
 instance : Law (X ⟶ₕ Y) C.zoneSpace := Law.pull graph
 
@@ -72,20 +72,6 @@ theorem congr {f g : X ⟶ₕ Y} (h : f = g) (x : X.El s) : f x = g x := by rw [
 @[simp] theorem apply_sub (f : X ⟶ₕ Y) (x y : X.El s) : f (x-y) = f x - f y :=
   Sub.IsGraph.run_sub _ _ _
 
-end Hom
-
-def Obj.Sub.toHom (R : (X ×ₕ Y).Sub) (h : R.IsGraph ⊤) : X ⟶ₕ Y := ⟨R,h⟩
-
-@[legal] theorem Obj.Sub.legal_toHom : Legal (@toHom G kx C) := Hom.legal_mk
-
-@[simp] theorem Obj.Sub.graph_toHom (R : (X ×ₕ Y).Sub) (h : R.IsGraph ⊤) :
-    (R.toHom h).graph = R := rfl
-
-theorem Obj.Sub.toHom_apply {R : (X ×ₕ Y).Sub} {h : R.IsGraph ⊤}
-    {x : X.El s} {y : Y.El s} : R.toHom h x = y ↔ x.pair y ∈ₕ R := Hom.pair_mem_graph.symm
-
-namespace Hom
-
 @[legal_def 3] def comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) : X ⟶ₕ Z where
   graph := g.graph.after f.graph
   isGraph := Sub.isGraph_of_iff (fun x => g (f x)) (by simp [hx_mem])
@@ -102,6 +88,16 @@ namespace Hom
     f.pair g x = (f x).pair (g x) := by rw [← pair_mem_graph]; simp [pair]
 
 end Hom
+
+def Obj.Sub.toHom (R : (X ×ₕ Y).Sub) (h : R.IsGraph ⊤) : X ⟶ₕ Y := ⟨R,h⟩
+
+@[legal] theorem Obj.Sub.legal_toHom : Legal (@toHom G kx C) := Hom.legal_mk
+
+@[simp] theorem Obj.Sub.graph_toHom (R : (X ×ₕ Y).Sub) (h : R.IsGraph ⊤) :
+    (R.toHom h).graph = R := rfl
+
+theorem Obj.Sub.toHom_apply {R : (X ×ₕ Y).Sub} {h : R.IsGraph ⊤}
+    {x : X.El s} {y : Y.El s} : R.toHom h x = y ↔ x.pair y ∈ₕ R := Hom.pair_mem_graph.symm
 
 namespace Descends
 

@@ -78,11 +78,7 @@ theorem image_inf_preimage (U : X.Sub) (V : Y.Sub) :
     f.image (U ⊓ f.preimage V) = f.image U ⊓ V := by
   ext
   simp [hx_mem]
-  constructor
-  · rintro ⟨x,⟨h,k⟩,rfl⟩
-    exact ⟨⟨x,h,rfl⟩,k⟩
-  · rintro ⟨⟨x,h,rfl⟩,k⟩
-    exact ⟨x,⟨h,k⟩,rfl⟩
+  grind
 
 theorem preimage_sup_image (V : Y.Sub) (U : X.Sub) :
     f.preimage (V ⊔ f.image U) = f.preimage V ⊔ U := by
@@ -180,9 +176,8 @@ theorem lift_image (f : ∀ i, X i ⟶ₕ Y i) (U : ∀ i, (X i).Sub)
     (hX : Legal X := by legal) (hY : Legal Y := by legal)
     (hf : Legal f := by legal) (hU : Legal U := by legal) (hy : Legal y := by legal) :
     ∃ x : ∀ i, (X i).El s, Legal x ∧ ∀ i, x i ∈ₕ U i ∧ f i (x i) = y i := by
-  have t := Sub.lift_dom (fun i => ((U i).prod ⊤ ⊓ (f i).graph).inv) y
+  simpa using Sub.lift_dom (fun i => ((U i).prod ⊤ ⊓ (f i).graph).inv) y
     (by simpa [hx_mem] using h)
-  simpa using t
 
 end Hom
 end OAI.NumberTheory.RankCircuits.HX

@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls]
-variable {X Y : C.Obj} {U V : X.Sub} {B m n k : G.R}
+variable {X Y : C.Obj} {U V : X.Sub} {B m k : G.R}
 
 namespace Obj.Sub
 
@@ -73,23 +73,19 @@ theorem Free.kernel (u : U.Free B m) (f : X ⟶ₕ Y) (w : (f.image U).Free B k)
 
 theorem free_image_iff {f : X ⟶ₕ Y} (h : f.Injective) :
     (f.image U).Free B m ↔ U.Free B m := by
-  have eq (t : G.R) : ((f.image U).roll t).dim = (U.roll t).dim := by
-    rw [← f.image_roll,h.dim_image]
   constructor <;> intro e <;> refine ⟨e.nonneg,fun t => ?_⟩
-  · rw [← eq,e.dim_roll]
-  · rw [eq,e.dim_roll]
+  · simpa only [← f.image_roll, h.dim_image] using e.dim_roll t
+  · rw [← f.image_roll, h.dim_image, e.dim_roll]
 
 theorem free_obj : U.obj.Free B m ↔ U.Free B m := by
   rw [Obj.Free, ← free_image_iff U.inc_injective, Hom.image_top,inc_range]
 
 theorem depth_quo (U : X.Sub) (t : G.R) :
     U.quo.depth t = (⊤ : X.Sub).leak (U ⊔ X.rollIm t) := by
-  have := depth_image U.proj ⊤ t
-  rwa [Hom.image_top,U.proj_surjective.range,proj_ker] at this
+  simpa only [Hom.image_top, U.proj_surjective.range, proj_ker] using! depth_image U.proj ⊤ t
 
 theorem Free.quo (u : U.Free B m) (h : X.Free B k) : U.quo.Free B (k-m) := by
-  have := h.image U.proj (k:=m) (by simpa)
-  rwa [Hom.image_top,U.proj_surjective.range] at this
+  simpa only [Hom.image_top, U.proj_surjective.range] using h.image U.proj (k:=m) (by simpa)
 
 /-- Direct summands of a free bar. -/
 theorem free_of_summand (w : (U ⊔ V).Free B k) (disj : U ⊓ V = ⊥) (dim : U.dim = B*m) :
@@ -130,7 +126,6 @@ end Obj.Sub
 
 theorem Obj.Free.quo_prefix (h : X.Free B m) {t : G.R} (t0 : 0 ≤ t) (tb : t ≤ B) :
     (X.rollIm t).quo.Free t m := by
-  have := h.proj_prefix h t0 tb
-  rwa [Hom.image_top,(X.rollIm t).proj_surjective.range] at this
+  simpa only [Hom.image_top, (X.rollIm t).proj_surjective.range] using h.proj_prefix h t0 tb
 
 end OAI.NumberTheory.RankCircuits.HX

@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls]
-variable {X Y : C.Obj} {U V : X.Sub} {B m n k : G.R}
+variable {X : C.Obj} {U : X.Sub} {B m k : G.R}
 
 namespace Obj
 
@@ -39,7 +39,6 @@ structure Sub.Free (U : X.Sub) (B m : G.R) : Prop where
 /-- A free rolling bar of length B and mass-density m. -/
 abbrev Free (X : C.Obj) (B m : G.R) := (⊤ : X.Sub).Free B m
 
-variable {s t : G.R}
 namespace Sub.Free
 
 theorem dim (h : U.Free B m) : U.dim = B * m := by
@@ -102,17 +101,14 @@ theorem im (h : X.Free B m) (t : G.R) : X.rollIm t = X.rollKer (B - t) := by
 
 end Free
 
-namespace Sub.Free
-
 /-- Free subbars inherit ambient suffix filtration. -/
-theorem inf_rollIm (u : U.Free B m) (h : X.Free B k) (t : G.R) :
+theorem Sub.Free.inf_rollIm (u : U.Free B m) (h : X.Free B k) (t : G.R) :
     U ⊓ X.rollIm t = U.roll t := by
   rw [h.im,u.inf_ker,sub_sub_cancel]
 
-theorem leak_rollIm (u : U.Free B m) (h : X.Free B k) (t : G.R) :
+theorem Sub.Free.leak_rollIm (u : U.Free B m) (h : X.Free B k) (t : G.R) :
     U.leak (X.rollIm t) = min (max t 0) B * m := by
-  rw [leak, u.inf_rollIm h, ← u.depth, Sub.depth]
+  rw [Sub.leak, u.inf_rollIm h, ← u.depth, Sub.depth]
 
-end Sub.Free
 end Obj
 end OAI.NumberTheory.RankCircuits.HX

@@ -15,7 +15,7 @@ open NSA
 
 namespace Obj.Sub
 
-variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
+variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y : C.Obj}
 
 structure IsGraph (R : (X ×ₕ Y).Sub) (s : Obs G) : Prop where
   total : ∀ x : X.El s, ∃ y, x.pair y ∈ₕ R
@@ -59,10 +59,8 @@ theorem mem_iff {x : X.El s} {y} : x.pair y ∈ₕ R ↔ h.run x = y :=
 @[simp] theorem run_zero : h.run 0 = 0 := h.mem_iff.mp (by simp)
 @[simp] theorem run_add (x y : X.El s) : h.run (x+y) = h.run x + h.run y := by
   apply h.mem_iff.mp
-  have e : (x+y).pair (h.run x + h.run y) =
-      x.pair (h.run x) + y.pair (h.run y) := by ext <;> simp
-  rw [e]
-  exact R.add_mem (h.mem x) (h.mem y)
+  convert R.add_mem (h.mem x) (h.mem y) using 1
+  ext <;> simp
 
 @[simp] theorem run_neg (x : X.El s) : h.run (-x) = -h.run x :=
   eq_neg_of_add_eq_zero_left (by rw [← run_add]; simp)
@@ -73,9 +71,7 @@ theorem mem_iff {x : X.El s} {y} : x.pair y ∈ₕ R ↔ h.run x = y :=
 @[legal] theorem legal_run : Legal (@run G kx C s) := by
   legal_intro I X hX Y hY R hR h hh x hx
   obtain ⟨y,hy,m⟩ := Sub.lift_dom R x (fun i => mem_dom.mpr ((h i).total _))
-  have e : (fun i => (h i).run (x i)) = y :=
-    funext fun i => (h i).mem_iff.mp (m i)
-  rw [e]
+  rw [funext fun i => (h i).mem_iff.mp (m i)]
   exact plot_iff_legal.mpr hy
 
 end IsGraph

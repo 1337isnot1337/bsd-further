@@ -15,7 +15,7 @@ set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
 
-variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {A B D : kx.Wire}
+variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {A : kx.Wire}
 
 variable {I : NSA.Obj.{0}}
 
@@ -64,15 +64,10 @@ theorem image_subtotal_le [G.Small I] (U : C.Zone A) (q : IPred I) :
     intro x hx
     rw [Knobs.Coherent.subtotal_plus A hi, act_add_map, Pin.act_eval]
     exact mem_sup.mpr ⟨_,eval_mem hx i,_,act_mem_image _ hx,rfl⟩
-  have bot : Z IPred.emptyP ≤ U := by
-    apply sup_le le_rfl
-    rw [image_le_iff]
-    simp
-  have eq : U = Z q := by
-    apply eq_of_le_of_dim_ge le_sup_left
-    exact (telescope_to q (fun p => (Z p).dim)
-      (fun p i hi => dim_mono (step p i hi))).trans (dim_mono bot)
-  exact le_trans (b := Z q) le_sup_right eq.ge
+  have bot : Z IPred.emptyP ≤ U := by simp [Z, image_le_iff]
+  refine le_trans (b := Z q) le_sup_right (eq_of_le_of_dim_ge le_sup_left ?_).ge
+  exact (telescope_to q (fun p => (Z p).dim)
+    (fun p i hi => dim_mono (step p i hi))).trans (dim_mono bot)
 
 /-- Product of copies of a zone folds down into the zone. -/
 theorem image_codiag_le (I : NSA.Obj.{0}) [G.Small I] (U : C.Zone A) :
