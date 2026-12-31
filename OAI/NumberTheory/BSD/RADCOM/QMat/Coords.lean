@@ -147,8 +147,8 @@ theorem Rows.diagId_mul (hA : A.Rows s) : diagId s * A = A := by
   classical
   refine ext fun i j => ?_
   by_cases hi : i ∈ s
-  · simp only [diagId_mul_apply, if_pos hi]
-  · simp only [diagId_mul_apply, if_neg hi, hA.eq_zero hi j]
+  · simp only [diagId_mul_apply, ite_eq_left hi]
+  · simp only [diagId_mul_apply, ite_eq_right hi, hA.eq_zero hi j]
 
 theorem Cols.mul_diagId (hA : A.Cols t) : A * diagId t = A := by
   apply adj_eq_iff.mp
@@ -415,7 +415,7 @@ theorem rows_single {s : Finset ι} {i} (hi : i ∈ s) (j : κ) (q : ℍ) : (sin
   intro k l h
   have e : k = i ∧ l = j := by
     by_contra he
-    exact h (by rw [single_apply, if_neg he])
+    exact h (by rw [single_apply, ite_eq_right he])
   exact e.1.symm ▸ hi
 
 theorem cols_single {t : Finset κ} (i : ι) {j} (hj : j ∈ t) (q : ℍ) : (single i j q).Cols t := by
