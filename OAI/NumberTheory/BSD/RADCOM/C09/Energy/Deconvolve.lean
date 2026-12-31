@@ -24,10 +24,10 @@ variable {G : QGroup} {B : EvalBase}
 namespace Deconvolve
 
 abbrev V := ℝ × ℍ
-abbrev Covec := V →L[ℝ] ℝ
--- Take the topology from the normed space, including for quaternionic factors.
-abbrev RealEnd (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] := E →L[ℝ] E
-abbrev Form := RealEnd V
+abbrev Lin (E F : Type) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] := E →L[ℝ] F
+abbrev Covec := Lin V ℝ
+abbrev Form := Lin V Covec
 
 def point (g : G) : V := (1, g)
 
@@ -60,126 +60,79 @@ lemma half_le_lin {q : ℍ} (hq : ‖q‖ ≤ 1/8) (g : G) : 1/2 ≤ lin q (poin
   rw [QGroup.norm_coe, one_mul] at h
   simp only [point]; linarith
 
-def vec (r : ℍ) : V := (1, (4 : ℝ) • star r)
-
-lemma norm_vec {r : ℍ} (h : ‖r‖ ≤ 1/8) : ‖vec r‖ ≤ 1 := by
-  simp [vec, Prod.norm_def, norm_smul]
-  linarith
-
-def form (q r : ℍ) : Form := (lin q).smulRight (vec r)
+/-- Encode an angular feature as the diagonal of a real bilinear form. -/
+def form (q r : ℍ) : Form := (lin q).smulRight (lin r)
 
 lemma norm_form {q r : ℍ} (hq : ‖q‖ ≤ 1/8) (hr : ‖r‖ ≤ 1/8) :
-    ‖form q r‖ ≤ 2 := by
+    ‖form q r‖ ≤ 4 := by
   rw [form, ContinuousLinearMap.norm_smulRight_apply]
-  exact (mul_le_mul (norm_lin hq) (norm_vec hr) (norm_nonneg _) (by norm_num)).trans (by norm_num)
+  exact (mul_le_mul (norm_lin hq) (norm_lin hr) (norm_nonneg _) (by norm_num)).trans (by norm_num)
 
-def pair (g : G) : Covec :=
-  ContinuousLinearMap.fst ℝ ℝ ℍ + (innerSL ℝ (star (g : ℍ))).comp (ContinuousLinearMap.snd ℝ ℝ ℍ)
+open ContinuousLinearMap in
+def eval (g : G) : Form →L[ℝ] ℝ := (apply ℝ ℝ (point g)).comp (apply ℝ Covec (point g))
 
-lemma pair_apply (g : G) (x : V) :
-    pair g x = x.1 + ⟪x.2, star (g : ℍ)⟫ := by rw [real_inner_comm]; rfl
-
-lemma pair_vec (g : G) (r : ℍ) : pair g (vec r) = lin r (point g) := by
-  rw [pair_apply, lin_apply]
-  simp only [vec, point, real_inner_smul_left]
-  rw [Quaternion.inner_def, Quaternion.inner_def, star_star,
-    Quaternion.re_mul, Quaternion.re_mul]
-  ring
-
-lemma pair_point (g h : G) (x : V) :
-    pair h (x * point g) = pair (g*h) x := by
-  rw [pair_apply, pair_apply, Quaternion.inner_def, Quaternion.inner_def, star_star, star_star]
-  change x.1 * 1 + (x.2 * (g : ℍ) * (h : ℍ)).re = _
-  rw [mul_assoc, mul_one]
-  rfl
-
-def eval (g : G) : Form →L[ℝ] ℝ := (pair g).comp (ContinuousLinearMap.apply ℝ V (point g))
-
-lemma eval_apply (g : G) (A : Form) : eval g A = pair g (A (point g)) := rfl
-
-lemma abs_eval_le (g : G) (A : Form) : |eval g A| ≤ 2 * ‖A‖ := by
-  rw [eval_apply, pair_apply]
-  have h (x : V) : |⟪x.2, star (g : ℍ)⟫| ≤ ‖x‖ := by
-    refine (abs_real_inner_le_norm ..).trans ?_
-    rw [norm_star, QGroup.norm_coe, mul_one]
-    exact le_max_right ..
-  have h' := A.le_opNorm (point g)
-  rw [norm_point, mul_one] at h'
-  rw [two_mul]
-  exact (abs_add_le ..).trans (add_le_add ((le_max_left ..).trans h') ((h _).trans h'))
+lemma abs_eval_le (g : G) (A : Form) : |eval g A| ≤ ‖A‖ := by
+  change |A (point g) (point g)| ≤ ‖A‖
+  simpa only [norm_point, mul_one, Real.norm_eq_abs] using A.le_opNorm₂ (point g) (point g)
 
 @[fun_prop] lemma continuous_eval (A : Form) : Continuous (fun g : G => eval g A) := by
-  simp only [eval_apply, pair_apply]
+  change Continuous (fun g : G => A (point g) (point g))
   fun_prop
 
 lemma eval_form (q r : ℍ) (g : G) :
-    eval g (form q r) = lin q (point g) * lin r (point g) := by
-  rw [eval_apply, form, ContinuousLinearMap.smulRight_apply, map_smul, pair_vec, smul_eq_mul]
+    eval g (form q r) = lin q (point g) * lin r (point g) := rfl
 
-/-- Insert a rotation in both arguments. -/
-def pull (g : G) (A : Form) : Form :=
-  ((ContinuousLinearMap.mul ℝ V).flip (point g)).comp
-    (A.comp (ContinuousLinearMap.mul ℝ V (point g)))
+open ContinuousLinearMap in
+/-- Precompose both arguments with the same rotation. -/
+def pull (g : G) : Lin Form Form :=
+  let L := ContinuousLinearMap.mul ℝ V (point g)
+  compL ℝ V Covec Covec ((compL ℝ V V ℝ).flip L) ∘L (compL ℝ V V Covec).flip L
 
-lemma pull_apply (g : G) (A : Form) (x : V) :
-    pull g A x = A (point g * x) * point g := rfl
+@[fun_prop] lemma continuous_pull : Continuous (pull (G := G)) := by
+  unfold pull
+  fun_prop
 
 lemma eval_pull (g h : G) (A : Form) :
     eval h (pull g A) = eval (g * h) A := by
-  rw [eval_apply, pull_apply, pair_point, eval_apply,
-    show point g * point h = point (g * h) by exact Prod.ext (one_mul _) rfl]
-
-lemma pull_bound (g : G) (A : Form) :
-    ‖pull g A - A‖ ≤ 2 * ‖point g - 1‖ * ‖A‖ := by
-  apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-  intro x
-  rw [sub_apply, pull_apply,
-    show A (point g * x) * point g - A x =
-      A ((point g - 1) * x) * point g + A x * (point g - 1) by
-      rw [sub_mul, one_mul, map_sub, sub_mul, mul_sub, mul_one]
-      abel]
-  apply (norm_add_le ..).trans
-  apply (add_le_add (norm_mul_le ..) (norm_mul_le ..)).trans
-  rw [norm_point, mul_one]
-  apply (add_le_add (A.le_opNorm _) (mul_le_mul_of_nonneg_right (A.le_opNorm _) (norm_nonneg _))).trans
-  apply (add_le_add_left (mul_le_mul_of_nonneg_left (norm_mul_le ..) (norm_nonneg _)) _).trans
-  exact le_of_eq (by ring)
+  change A (point g * point h) (point g * point h) = _
+  rw [show point g * point h = point (g * h) by exact Prod.ext (one_mul _) rfl]
+  rfl
 
 lemma integrable_form (U : Profile G) (A : Form) :
     Integrable (fun z => (z.R * U z) • pull z.g⁻¹ A) (kappa G) := by
-  have hc : Continuous (fun g : G => pull g A) := by
-    unfold pull
-    fun_prop
+  have hc : Continuous (fun g : G => pull g A) := by fun_prop
   obtain ⟨b, h⟩ := isCompact_univ.bddAbove_image hc.norm.continuousOn
   exact U.integrable_R.smul_bdd b (hc.comp Z.continuous_g.inv).aestronglyMeasurable
     (.of_forall fun z => h ⟨z.g⁻¹, trivial, rfl⟩)
-
--- Use the module action directly to avoid searching through the product and quaternion instances.
-local instance : DistribMulAction ℝ Form := (inferInstance : Module ℝ Form).toDistribMulAction
 
 /-- Average the forms themselves, so evaluation commutes with the integral. -/
 def avg (U : Profile G) : Form →ₗ[ℝ] Form where
   toFun A := ∫ z, (z.R * U z) • pull z.g⁻¹ A ∂kappa G
   map_add' A B := by
-    simp only [pull, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_add, smul_add]
+    simp only [map_add, smul_add]
     exact integral_add (integrable_form U A) (integrable_form U B)
   map_smul' c A := by
-    simp only [pull, ContinuousLinearMap.smul_comp, ContinuousLinearMap.comp_smul, smul_comm _ c,
-      integral_smul, RingHom.id_apply]
+    simp only [map_smul, smul_comm _ c, integral_smul, RingHom.id_apply]
 
 lemma eval_avg (U : Profile G) (A : Form) (g : G) :
     eval g (avg U A) = ∫ z, z.R * U z * eval (z.g⁻¹ * g) A ∂kappa G := by
   refine ((eval g).integral_comp_comm (integrable_form U A)).symm.trans ?_
   simp only [map_smul, eval_pull, smul_eq_mul]
 
-/-- Sufficient support constraint on bump. -/
-def narrow (G : QGroup) : Set (Z G) := {z | ‖point z.g⁻¹ - 1‖ ≤ 1/100}
+/-- Select the support by continuity in operator norm. -/
+def narrow (G : QGroup) : Set (Z G) :=
+  {z | ‖pull z.g⁻¹ - ContinuousLinearMap.id ℝ Form‖ ≤ 1/50}
 
 lemma narrow_mem : narrow G ∈ 𝓝 (1 : Z G) := by
-  have hc : Continuous (fun z : Z G => ‖point z.g⁻¹ - 1‖) := by fun_prop
-  refine (hc.continuousAt (x := 1)) (Iic_mem_nhds (show ‖point (1 : Z G).g⁻¹ - 1‖ < 1/100 from ?_))
-  simp only [Z.g_one, inv_one, show point (1 : G) = 1 from rfl, sub_self, norm_zero]
-  norm_num
+  have hc : Continuous (fun z : Z G => ‖pull z.g⁻¹ - ContinuousLinearMap.id ℝ Form‖) := by
+    fun_prop
+  have h : pull (1 : G) = ContinuousLinearMap.id ℝ Form := by
+    refine ContinuousLinearMap.ext fun A => ContinuousLinearMap.ext fun x =>
+      ContinuousLinearMap.ext fun y => ?_
+    change A ((1 : V) * x) ((1 : V) * y) = A x y
+    rw [one_mul, one_mul]
+  apply hc.continuousAt (x := 1) (Iic_mem_nhds _)
+  simp [Z.g_one, h]
 
 variable {U : Profile G} (hm : U.comass = 1) (hs : U.support ⊆ narrow G)
 include hm hs
@@ -191,9 +144,9 @@ lemma avg_sub_bound (A : Form) : ‖avg U A - A‖ ≤ (1/50) * ‖A‖ := by
     rw [← smul_sub, norm_smul, Real.norm_of_nonneg hu]
     by_cases hz : U z = 0
     · simp [hz]
-    have hg : ‖point z.g⁻¹ - 1‖ ≤ 1/100 := hs hz
-    exact mul_le_mul_of_nonneg_left ((pull_bound ..).trans
-      (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg A))) hu
+    have hg : ‖pull z.g⁻¹ - ContinuousLinearMap.id ℝ Form‖ ≤ 1/50 := hs hz
+    exact mul_le_mul_of_nonneg_left ((ContinuousLinearMap.le_opNorm _ A).trans
+      (mul_le_mul_of_nonneg_right hg (norm_nonneg A))) hu
   have h := norm_integral_le_of_norm_le (U.integrable_R.mul_const _) (.of_forall bound)
   rw [integral_sub (integrable_form U A) (U.integrable_R.smul_const A), integral_smul_const,
     integral_mul_const, ← Profile.comass, hm, one_smul, one_mul] at h
