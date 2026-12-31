@@ -28,10 +28,16 @@ lemma Period.next (hx : Period D n x) : Period D (n+1) x := by
   | zero => rw [pow_zero]; rfl
   | succ k ih => rw [pow_succ, End.mul_apply, hx i, ih]
 
+/-- The period test only needs torsion of the augmentation images. -/
+lemma period_iff_kill_of_torsion_diff (hx : ∀ i, p.val • D i x = 0) :
+    Period D n x ↔ ∀ i, (D i ^ (p.val ^ n)) x = 0 :=
+  forall_congr' fun i => OrbitDifference.period_iff_kill (D i) p.property (hx i) n
+
 lemma period_iff_kill (hx : p.val • x = 0) :
     Period D n x ↔ ∀ i, (D i ^ (p.val ^ n)) x = 0 := by
-  simp_rw [← char_p hx D, sub_eq_zero]
-  rfl
+  apply period_iff_kill_of_torsion_diff
+  intro i
+  rw [← map_nsmul, hx, map_zero]
 
 lemma Cool.period_of (hx : Cool D d x) (z : p.val • x = 0) (hd : d ≤ p.val ^ n) :
     Period D n x := by
