@@ -92,18 +92,6 @@ theorem feed (x : Grid E.ℓ) : ∃ y, scaled u a j (r.chop u a.1 y) = x := by
   rw [mul_smul, Grid.coe_inc] at hy
   exact ⟨y, hy⟩
 
-include h in
-theorem cog_cover : Cover (cog u a j) := by
-  apply Cover.of_translations
-  intro x
-  obtain ⟨z, t⟩ := feed u a j h x
-  let d : r.Letters u := Pi.single a (r.chop u a.1 z)
-  have e : linear u a j d = x := by
-    change scaled u a j (d a) = _
-    rw [show d a = _ from Pi.single_eq_same .., t]
-  refine ⟨d, fun v => ?_⟩
-  rw [cog, map_sub, e, tooth_sub, cog]
-
 theorem linear_killed {y : r.Letters u} (t : E.ℓ • linear u a j y = 0) {k : ℕ} (w : j < k)
     : linear u a k y = 0 := by
   have killed : (y a : Pt) ∈ grid (E.ℓ ^ (j + 1)) := by
