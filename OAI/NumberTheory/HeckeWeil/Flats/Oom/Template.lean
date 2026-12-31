@@ -2,13 +2,12 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Oom.Peak
-import Mathlib.Tactic.Ring
 
 /-!
 # Preparing clauses as input for the FM solver
 
 Read off the short clauses from lemma applications (Arithmetic).
-Given a variable order, sort each row by insertion and prepare the initial clauses.
+Given a variable order, sort each row with the merge from FM and prepare the initial clauses.
 -/
 
 public section
@@ -16,21 +15,6 @@ public section
 namespace OAI.NumberTheory.HeckeWeil.Flats.Oom
 
 namespace Order
-
-theorem ins (k : ℤ) (x r t s : ℝ) (h : r = t) (g : dot k x t = s) : dot k x r = s := h.symm ▸ g
-
-theorem zero (x r : ℝ) : dot 0 x r = r := by simp [dot_eq]
-
-theorem step (k l : ℤ) (x y r s : ℝ) (h : dot k x r = s) : dot k x (dot l y r) = dot l y s := by
-  rw [← h]; simp only [dot_eq]; ring
-
-theorem add (k l m : ℤ) (x r : ℝ) (e : k + l = m) : dot k x (dot l x r) = dot m x r := by
-  rw [← e]
-  simp only [dot_eq, Int.cast_add]
-  ring
-
-theorem del (k l : ℤ) (x r : ℝ) (e : k + l = 0) : dot k x (dot l x r) = r :=
-  (add k l 0 x r e).trans (zero ..)
 
 theorem restore (b : Bool) (c : ℤ) (x y : ℝ) (e : x = y)
     : Miss b (dot c dotU y) → Miss b (dot c dotU x) := by
@@ -42,55 +26,20 @@ open Lean FM
 
 meta section
 
-def ins (x : Nat) (k : Int) : Vec → Vec
-  | [] => [(x, k)]
-  | (y, l) :: r =>
-    if x > y then
-      (x, k) :: (y, l) :: r
-    else if x < y then
-      (y, l) :: ins x k r
-    else if k + l == 0 then
-      r
-    else
-      (x, k + l) :: r
-
-def add (x : Nat) (k : Int) (r : Vec) := if k == 0 then r else ins x k r
-
-def sort (l : Vec) : Vec := l.foldr (fun (x, k) => add x k) []
-
-def same := reflOf ``Real
-
-def addProof (v : Vars) (x : Nat) (k : Int) (r : Vec) : Expr :=
-  let X := v[x]!.expr
-  if k == 0 then
-    mkApp2 (mkConst ``Order.zero) X (vecExpr v r)
-  else if r.isEmpty || x > r.head!.1 then
-    same (vecExpr v ((x, k) :: r))
-  else
-    match r with
-    | [] => unreachable!
-    | (y, l) :: t =>
-      if x < y then
-        mkApp7 (mkConst ``Order.step) (enc k) (enc l) X v[y]!.expr (vecExpr v t)
-          (vecExpr v (ins x k t)) (addProof v x k t)
-      else
-        let m := enc (k + l)
-        let e := reflOf ``Int m
-        if k + l == 0 then
-          mkApp5 (mkConst ``Order.del) (enc k) (enc l) X (vecExpr v t) e
-        else
-          mkApp6 (mkConst ``Order.add) (enc k) (enc l) m X (vecExpr v t) e
+/-- Sort a row by merging in its terms one at a time, starting from the last. -/
+def sort (l : Vec) : Vec :=
+  l.foldr (fun (x, k) t => if k == 0 then t else combineVec [(x, k)] t 1 1) []
 
 def sortProof (v : Vars) : Vec → Expr
-  | [] => same (mkConst ``dotZ)
+  | [] => reflOf ``Real (mkConst ``dotZ)
   | (x, k) :: r =>
     let t := sort r
-    let g := addProof v x k t
-    if r == t then
-      g
+    let h := sortProof v r
+    if k == 0 then
+      mkApp4 (mkConst ``dot_drop) v[x]!.expr (vecExpr v r) (vecExpr v t) h
     else
-      mkApp7 (mkConst ``Order.ins) (enc k) v[x]!.expr (vecExpr v r) (vecExpr v t)
-        (vecExpr v (add x k t)) (sortProof v r) g
+      let f := fuseVec v [(x, k)] t 1 1 1
+      mkApp7 (mkConst ``dot_insert) (enc k) v[x]!.expr (vecExpr v r) (vecExpr v t) f.r h f.pf
 
 def prepare (v : Vars) (raw : Array Lit) (proof : Expr) : Clause :=
   let lits := raw.map fun p => { p with vec := sort p.vec }

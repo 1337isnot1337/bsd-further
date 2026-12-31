@@ -87,6 +87,12 @@ public theorem fuse_right
     : Fuse a b c p (dot l x q) (dot m x r) := by
   simpa [dot] using fuse_both a b c p q r hf x 0 l m (by simpa using he)
 
+public theorem dot_drop (x r t : ℝ) (h : r = t) : dot 0 x r = t := by simpa [dot] using h
+
+public theorem dot_insert
+    (k : Int) (x r t s : ℝ) (h : r = t) (f : Fuse 1 1 1 (dot k x dotZ) t s) : dot k x r = s := by
+  simpa [Fuse, dot, dotZ, h] using f
+
 public theorem holds_mul (s : Bool) (p : ℝ) {a : ℝ} (ha : 0 < a) : Holds s (a * p) ↔ Holds s p := by
   cases s <;> simp [Holds, mul_pos_iff_of_pos_left ha, mul_nonneg_iff_of_pos_left ha]
 
@@ -253,20 +259,25 @@ partial def mergeFold
     else
       step x k l (mergeFold ps qs init step)
 
-def fuseCert (V : Vars) (p q : Lit) (a b c : Int) : FuseCert :=
+def fuseVec (V : Vars) (p q : Vec) (a b c : Int) : FuseCert :=
   let abc := #[enc a, enc b, enc c]
   let z := mkConst ``dotZ
-  let cert :=
-    mergeFold p.vec q.vec (FuseCert.mk z z z (mkAppN (mkConst ``fuse_nil) abc))
-      (fun x k l f => fuseStep V abc c f x k l ((a * k + b * l) / c))
-  fuseStep V abc c cert 0 p.const q.const ((a * p.const + b * q.const) / c) true
+  mergeFold p q (FuseCert.mk z z z (mkAppN (mkConst ``fuse_nil) abc))
+    (fun x k l f => fuseStep V abc c f x k l ((a * k + b * l) / c))
+
+def fuseCert (V : Vars) (p q : Lit) (a b c : Int) : FuseCert :=
+  fuseStep V #[enc a, enc b, enc c] c (fuseVec V p.vec q.vec a b c) 0 p.const q.const
+    ((a * p.const + b * q.const) / c) true
+
+def combineVec (p q : Vec) (a b : Int) : Vec :=
+  mergeFold p q [] fun x k l es =>
+    let m := a * k + b * l
+    if m == 0 then es else (x, m) :: es
 
 def rawCombine (p q : Lit) (a b : Int) : Lit := ⟨
   p.strict || (q.strict == decide (b > 0)),
   a * p.const + b * q.const,
-  mergeFold p.vec q.vec [] fun x k l es =>
-    let m := a * k + b * l
-    if m == 0 then es else (x, m) :: es
+  combineVec p.vec q.vec a b
 ⟩
 
 def Lit.primitive (p : Lit) : Lit × Int :=
