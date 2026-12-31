@@ -63,6 +63,16 @@ abbrev lines (X Y : (Du V).Sub) (a b c d : V ⟶ₕ V) : (Choir V).Sub :=
 def Echo (L : Chime V) (X Y : (Du V).Sub) (a b c d : V ⟶ₕ V) : Prop :=
   ((lines X Y a b c d).zone.image L.matrix).dim ≤ 4*V.dim + Y.dim
 
+/-- If the first projection is onto, a subspace of the vertical part
+that accounts for the remaining dimension is the whole vertical part. -/
+theorem vert_eq_of_dim_le {A B : C.Obj} {R : (A ×ₕ B).Sub} {U : B.Sub}
+    (dom : R.dom = ⊤) (incl : U ≤ R.vert) (bound : R.dim ≤ A.dim + U.dim) :
+    R.vert = U := by
+  apply Eq.symm
+  apply Sub.eq_of_le_of_dim_ge incl
+  rw [← R.dim_vert_add_dom, dom, Sub.dim_top, add_comm] at bound
+  exact le_of_add_le_add_left bound
+
 variable [V.Whole] {s : Obs G}
 
 def response (L : Chime V) (x : (Du V).El s) (a b c d : V.El s) :=
@@ -100,29 +110,29 @@ theorem Echo.mem (h : L.Echo X Y a b c d) (x : (Du V).El s) (hx : x ∈ₕ X) :
       f ((x.pair y).pair (((i.pair (a i)).pair (j.pair (b j))).pair
         ((k.pair (c k)).pair (l.pair (d l))))) ∈ₕ R :=
     f.mem_image_of_mem (by simp [lines,hx,hy])
-  have dR : R.dim ≤ 4*V.dim+Y.dim := by
-    rw [Sub.dim_zone, show R.zone = _ from zone_byMap_image ..]
-    exact h
   have dom : R.dom = ⊤ := by
     rw [eq_top_iff]
     intro t z _
-
+    -- Choose the inputs of c and d after accounting for the outputs of a and b.
     have hz := strike X.zero_mem Y.zero_mem z.fst.fst z.fst.snd
       (z.snd.fst + V.byMap V L.ac (a z.fst.fst)) (z.snd.snd + b z.fst.snd)
     rw [hit] at hz
     simp only [El.fst_pair,El.snd_pair,Hom.apply_zero,sub_zero,zero_add,add_sub_cancel_right,
       El.eta] at hz
     exact Sub.mem_dom.mpr ⟨_,hz⟩
-  have vert : Y = R.vert := by
-    apply Sub.eq_of_le_of_dim_ge
+  have vert : R.vert = Y := by
+    apply vert_eq_of_dim_le dom
     · intro t y hy
       rw [Sub.mem_vert]
       have hy := strike X.zero_mem hy 0 0 0 0
       rw [hit] at hy
       simpa [response] using hy
-    · have hd : R.dom.dim = 4*V.dim := by rw [dom]; simp [Du]; ring
-      linarith only [dR,hd,R.dim_vert_add_dom]
-  rw [vert,Sub.mem_vert]
+    · have dim : (Du (Du V)).dim = 4 * V.dim := by
+        simp [Du]
+        ring
+      rw [dim, Sub.dim_zone R, zone_byMap_image]
+      exact h
+  rw [← vert, Sub.mem_vert]
   let i := (Du V).byMap V L.ua x
   let j := (Du V).byMap V L.ub x
   have he := strike hx Y.zero_mem i j ((Du V).byMap V L.uc x + V.byMap V L.ac (a i)) (b j)
