@@ -3,6 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Family
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Frame
+import OAI.NumberTheory.BSD.RADCOM.EC.AG.Biprod
+import OAI.NumberTheory.BSD.RADCOM.EC.AG.RelIso
 
 /-!
 # Full faithfulness
@@ -19,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.AG
 open CategoryTheory Space
 
 variable {A R : Type} [CommRing A] [CommRing R]
-variable {Y : Space A} {ι m n : Type}
+variable {Y : Space A} {m n : Type}
 
 namespace Mat
 
@@ -69,41 +71,6 @@ lemma ofCols_mul {f : K →+* L} (u : Matrix m Unit K →ₛₗ[f] Matrix n Unit
 end
 end Mat
 
-section
-
-variable (D : ι → Type) [∀ i, CommRing (D i)] [∀ i, IsLocalRing (D i)]
-
-abbrev LR.overProduct (i : ι) : LR (∀ i, D i) := (LR.self (D i)).restrict (Pi.evalRingHom D i)
-
-lemma ff_pt_product : (pt (∀ i, D i)).FF := by
-  have h := FF.spec_pi (LR.overProduct D)
-  exact Space.FF.iso h (Spec.ptIso (∀ i, D i)).symm
-
-end
-
-/-- Reduce a grid test on `Y` to a grid test on some frameable `pt R`. -/
-@[elab_as_elim]
-theorem Grid.induction_fiber
-    {motive : ∀ (S : ι → LR A) (T), Grid S T → (∀ i, Y (S i)) → Prop}
-    (step : ∀ (R : Type) [CommRing R],
-      (pt R).FF
-        → ∀ (q : FiberPt Y R) (S : ι → LR R) (T : LR R) (g : Grid S T),
-          motive _ _ (g.restrict q.φ) (fun i => q.test (S i)))
-    (S T) (g : Grid S T)
-    (x)
-    : motive S T g x := by
-  induction S using LR.induction_familySelf with
-  | step D φ =>
-    induction T, g using Grid.induction_ringHom with
-    | step T f =>
-      have h :=
-        step _ (ff_pt_product D) (.grid x) (LR.overProduct D) ((LR.self T).restrict f)
-          ⟨f, fun _ => rfl⟩
-      let S := fun i => (LR.self (D i)).restrict (φ i)
-      change motive S _ (Grid.ofRingHom S f) (fun i => Y.map (.proj S i) x) at h
-      simp_rw [map_proj] at h
-      exact h
-
 def FiberPt.now [IsLocalRing R] (q : FiberPt Y R) : Y.Fn →+* R :=
   (Fn.eval (q.test (LR.self R))).toRingHom
 
@@ -115,39 +82,36 @@ open Mat
 
 variable {V : Bundle Y m} {W : Bundle Y n} {a : Matrix n m Y.Fn}
 
-lemma mem_of_every_fiber
-    (h : ∀ (R : Type) [CommRing R], (pt R).FF → ∀ q : FiberPt Y R,
-      a.map q.ev ∈ (q.vb V).hom (q.vb W)) :
+/-- It suffices to preserve sections on each ring-valued fiber.
+On the chart of a grid, test the columns of the canonical frame. -/
+lemma mem_of_maps_fiber_sections
+    (h : ∀ {R : Type} [CommRing R] (q : FiberPt Y R) (s : V.fam q),
+      a.map q.ev * s.val ∈ (q.vb W).sects) :
     a ∈ V.hom W := by
-  rw [mem_hom_grid]
-  intro ι S T g x
-  induction S, T, g, x using Grid.induction_fiber with
-  | step R hff q S T g =>
-    rw [q.map_test]
-    exact mem_hom_grid.mp (h R hff q) g (fun _ => ())
-
-lemma vecOne_sect (Y : Space A) (i : m) :
-    vecOne Y.Fn i ∈ (free Y m).sects := by
-  rw [mem_sects]
-  intro _ t
-  rw [map_vecOne, map_vecOne, free_act, Matrix.one_mul]
-
-lemma fromFree_of_vecOne (h : ∀ i, a * vecOne Y.Fn i ∈ W.sects) :
-    a ∈ (free Y m).hom W := by
-  rw [mem_from_free]
-  intro _ t
-  refine ext_vecOne fun i => ?_
-  have hi := mem_sects.mp (h i) t
-  rwa [Matrix.map_mul, Matrix.map_mul, map_vecOne, map_vecOne, ← Matrix.mul_assoc] at hi
-
-lemma mem_of_maps_sections (hff : Y.FF)
-    (h : ∀ s ∈ V.sects, a * s ∈ W.sects) :
-    a ∈ V.hom W := by
-  obtain ⟨e, he⟩ := hff V
-  rw [← Matrix.mul_one a, ← he.mul_inv, ← Matrix.mul_assoc]
-  refine mul_mem (fromFree_of_vecOne fun i => ?_) he.inv_mem
-  rw [Matrix.mul_assoc]
-  exact h _ (mul_mem he.mem (vecOne_sect Y i))
+  rw [mem_hom]
+  rintro S @⟨ι, R, g, x⟩
+  let c := Spec.chart x
+  let e := piFrame R (V.pull c)
+  have he : (V.pull c).Frame e := frame_piFrame R _
+  have ha : a.map c.comap * e ∈ (free _ m).hom (W.pull c) := by
+    apply mem_from_free_iff_col.mpr
+    intro i
+    rw [col_mul]
+    -- The tautological point presents the chart over the product ring.
+    let p : FiberPt (Spec A (∀ i, R i)) (∀ i, R i) := ⟨_, Spec.taut A _⟩
+    apply (IsRelIso.taut A (∀ i, R i)).hom_iff.mp
+    rw [Matrix.map_mul]
+    exact h (.grid x) ⟨_, p.ev_mem (mem_from_free_iff_col.mp he.mem i)⟩
+  have hc : a.map c.comap ∈ (V.pull c).hom (W.pull c) := by
+    simpa only [Matrix.mul_assoc, he.mul_inv, Matrix.mul_one] using mul_mem ha he.inv_mem
+  -- The projections recover the original tuple.
+  let t : (Spec A (∀ i, R i)).Test S := ⟨g, Grid.proj R⟩
+  have ht : t.post c = ⟨g, x⟩ :=
+    congrArg (Test.mk g) (funext fun i => Y.map_proj R i x)
+  have htgt : a.map (t.post c).tgt = (a.map c.comap).map t.tgt :=
+    Matrix.ext fun i j => t.tgt_post c (a i j)
+  rw [← ht, htgt]
+  exact hc t
 
 section
 
@@ -226,9 +190,10 @@ private lemma ev_mat_mul (q : FiberPt Y R) (s : V.fam q) :
     rw [now_mat, localMat_mul, u.natural]
 
 private lemma mat_mem : mat u ∈ V.hom W := by
-  refine mem_of_every_fiber fun _ _ hff q => mem_of_maps_sections hff fun s hs => ?_
-  have h := ev_mat_mul u q ⟨s, hs⟩
-  exact h.symm ▸ (u.app q ⟨s, hs⟩).property
+  apply mem_of_maps_fiber_sections
+  intro R _ q s
+  rw [ev_mat_mul]
+  exact (u.app q s).property
 
 /-- Fullness. -/
 lemma famMap_surj : ∃ a, ∃ ha : a ∈ V.hom W, famMap ha = u := by

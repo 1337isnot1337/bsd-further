@@ -23,18 +23,6 @@ variable {X Y T : Space A}
 variable {m : Type} [Fintype m] [DecidableEq m]
 variable {ι κ : Type}
 
-/-- Like `LR.induction_self`, for a family of LR. -/
-@[elab_as_elim]
-theorem LR.induction_familySelf
-    {motive : (ι → LR A) → Prop}
-    (step : ∀ (R : ι → Type) [∀ i, CommRing (R i)] [∀ i, IsLocalRing (R i)] (φ : ∀ i, A →+* R i),
-      motive (fun i => (LR.self (R i)).restrict (φ i)))
-    (R : ι → LR A)
-    : motive R := by
-  have h := step (fun i => R i) (fun i => algebraMap A (R i))
-  simp_rw [LR.self_restrict_eq] at h
-  exact h
-
 namespace Grid
 
 /-- Canonical grid map into a test ring over the product. -/
