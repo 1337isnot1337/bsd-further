@@ -12,7 +12,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 
-variable {W : Coh} [W.Strict] {A B C D : W.C.Ob} {X : W.G.Cut} {f : W.G.Arr}
+variable {W : Coh} [W.Strict] {A B C : W.C.Ob} {X : W.G.Cut}
 
 namespace Below
 
@@ -60,30 +60,7 @@ end Comm
 
 /-! ## Transport -/
 
-namespace Isom
-variable (i : W.Isom A B f)
-include i
-
-variable (j : W.Isom C D f)
-include j
-
-variable (h : W.Comm A C)
-include h
-
-end Isom
-
 /-! ## Pre and post on forms -/
-
-namespace Comm
-
-variable (h : W.Comm A B) (x : W.Reg A X)
-include h x
-
-theorem pre : W.Comm (W.pre A X) (W.pre B X) :=
-  have m := h.meet_left.reg_iff.mpr x
-  (h.meet_left.pre m).comm_right (h.meet_right.pre m)
-
-end Comm
 
 theorem Reg.below_pre (x : W.Reg A X) :
     W.Below B (W.pre A X) ↔ W.Integral B A ((W.η.ob A).incl X) := by
@@ -95,6 +72,10 @@ namespace Comm
 
 variable (h : W.Comm A B) (x : W.Reg A X)
 include h x
+
+theorem pre : W.Comm (W.pre A X) (W.pre B X) :=
+  have m := h.meet_left.reg_iff.mpr x
+  (h.meet_left.pre m).comm_right (h.meet_right.pre m)
 
 theorem pre_meet :
     W.pre (W.meet A B) X = W.meet (W.pre A X) (W.pre B X) := by
@@ -123,7 +104,7 @@ end OAI.NumberTheory.BSD.RADCOM.Coh
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Map
 
 variable {W V : Coh} [W.Strict] [V.Strict] (F : W.Map V)
-  {A B C : W.C.Ob} {f : W.G.Arr} {U : W.C.Cut}
+  {A B C : W.C.Ob}
 
 theorem cut_im_incl (h : W.Below A B) :
     F.c.cut (W.incl A B).im = (V.incl (F.c.ob A) (F.c.ob B)).im := by

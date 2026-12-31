@@ -21,7 +21,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 
-variable {W : Coh} {A B C D : W.C.Ob} {X : W.G.Cut} {f : W.G.Arr}
+variable {W : Coh} {A B C : W.C.Ob} {X : W.G.Cut} {f : W.G.Arr}
 
 theorem Comm.eta (h : W.Comm A B) : W.η.ob A = W.η.ob B := h.on.tgt
 
@@ -63,9 +63,8 @@ theorem gap_le_iff : W.formGap A B ≤ 0 ↔ W.Below A B :=
 
 theorem gap_triangle (k : W.Comm B C) :
     W.formGap A C ≤ W.formGap A B + W.formGap B C := by
-  have le := k.pole_comp h.toRational
-  rw [Arr.id_comp h.on.tgt, add_comm] at le
-  exact le
+  rw [add_comm]
+  simpa only [Coh.formGap, Arr.id_comp h.on.tgt] using k.pole_comp h.toRational
 
 /-! ## Meets and joins -/
 
@@ -181,21 +180,7 @@ theorem formGap : W.formGap (A.sub U) (A.sub V) = W.charge.gap U V := by
 
 end FullCut
 
-namespace Below
-
-variable (h : W.Below A B)
-include h
-
-end Below
-
 /-! ## Changing forms -/
-
-namespace Rational
-
-variable (r : W.Rational A B f)
-include r
-
-end Rational
 
 namespace Comm
 
@@ -204,9 +189,6 @@ include h
 
 theorem reg_iff : W.Reg A X ↔ W.Reg B X :=
   h.meet_left.reg_iff.symm.trans h.meet_right.reg_iff
-
-variable (x : W.Reg A X)
-include x
 
 end Comm
 end OAI.NumberTheory.BSD.RADCOM.Coh

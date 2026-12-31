@@ -15,7 +15,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut} {X Y : W.G.Cut}
+variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut}
 variable {f g : W.C.Arr}
 
 /-! ## Rank -/
@@ -65,33 +65,6 @@ theorem r_quot (h : U ≤ A.full) :
 theorem tor_sub (h : U ≤ A.full) : W.Tor (A.sub U) ↔ W.η.cut U = ⊥ := by
   rw [Tor, W.r_sub h, Cut.len_eq_zero]
 
-namespace Tor
-variable {W}
-
-theorem r_eq (h : W.Tor A) : W.r A = 0 := h
-
-theorem eta (h : W.Tor A) : W.η.ob A = 0 := W.tor_iff_zero.mp h
-
-theorem of_mono (h : W.Tor B) (hf : f :ₒ A ⟶ B) (m : f.Mono) : W.Tor A :=
-  le_antisymm ((W.r_mono hf m).trans_eq h.r_eq) (W.r_nonneg _)
-
-theorem of_epi (h : W.Tor A) (hf : f :ₒ A ⟶ B) (e : f.Epi) : W.Tor B :=
-  le_antisymm ((W.r_epi hf e).trans_eq h.r_eq) (W.r_nonneg _)
-
-@[wt] theorem sub (h : W.Tor A) (U) : W.Tor (A.sub U) :=
-  h.of_mono (A.incl_on U) (A.mono_incl U)
-
-@[wt] theorem quot (h : W.Tor A) (U) : W.Tor (A.quot U) :=
-  h.of_epi (A.proj_on U) (A.epi_proj U)
-
-@[wt] theorem plus (h : W.Tor A) (k : W.Tor B) : W.Tor (A ⊞ B) :=
-  W.tor_plus.mpr ⟨h,k⟩
-
-theorem cut (h : W.Tor A) (hu : U ≤ A.full) : W.η.cut U = ⊥ :=
-  (W.tor_sub hu).mp (h.sub U)
-
-end Tor
-
 /-! ## Degree and positivity -/
 
 @[simp] theorem charge_full (A) : W.charge A.full = W.d A := rfl
@@ -119,6 +92,28 @@ theorem d_quot (h : U ≤ A.full) : W.d (A.quot U) = W.d A - W.charge U := W.cha
 namespace Tor
 variable {W}
 
+theorem r_eq (h : W.Tor A) : W.r A = 0 := h
+
+theorem eta (h : W.Tor A) : W.η.ob A = 0 := W.tor_iff_zero.mp h
+
+theorem of_mono (h : W.Tor B) (hf : f :ₒ A ⟶ B) (m : f.Mono) : W.Tor A :=
+  le_antisymm ((W.r_mono hf m).trans_eq h.r_eq) (W.r_nonneg _)
+
+theorem of_epi (h : W.Tor A) (hf : f :ₒ A ⟶ B) (e : f.Epi) : W.Tor B :=
+  le_antisymm ((W.r_epi hf e).trans_eq h.r_eq) (W.r_nonneg _)
+
+@[wt] theorem sub (h : W.Tor A) (U) : W.Tor (A.sub U) :=
+  h.of_mono (A.incl_on U) (A.mono_incl U)
+
+@[wt] theorem quot (h : W.Tor A) (U) : W.Tor (A.quot U) :=
+  h.of_epi (A.proj_on U) (A.epi_proj U)
+
+@[wt] theorem plus (h : W.Tor A) (k : W.Tor B) : W.Tor (A ⊞ B) :=
+  W.tor_plus.mpr ⟨h,k⟩
+
+theorem cut (h : W.Tor A) (hu : U ≤ A.full) : W.η.cut U = ⊥ :=
+  (W.tor_sub hu).mp (h.sub U)
+
 theorem d_nonneg (h : W.Tor A) : 0 ≤ W.d A := by
   by_cases e : A.full = ⊥
   · rw [d,e,W.charge.zero]
@@ -137,9 +132,7 @@ theorem charge_pos (h : U ≤ A.full) (e : W.η.cut U = ⊥) (hU : U ≠ ⊥) : 
   apply W.tor_pos ((W.tor_sub h).mpr e)
   intro E
   apply hU
-  have := Arr.map_full (A.src_incl U)
-  rw [E, Arr.map_bot, Ob.im_incl h] at this
-  exact this.symm
+  simpa only [E, Arr.map_bot, Ob.im_incl h] using (Arr.map_full (A.src_incl U)).symm
 
 theorem charge_lt (l : U < V) (h : V ≤ A.full) (e : W.η.cut U = W.η.cut V) :
     W.charge U < W.charge V := by

@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable {W : Coh} {A B D : W.C.Ob} {X Y : W.G.Cut}
-  {f g : W.G.Arr} {i p : W.C.Arr}
+  {f : W.G.Arr} {i p : W.C.Arr}
 
 variable (W) in
 theorem integral_cancel_mono (hd : W.Bundle D)
@@ -68,16 +68,13 @@ theorem Isom.deg_map (h : W.Isom A B f) (hx : W.Reg A X) :
 theorem Below.reg_iff (h : W.Below A B) : W.Reg A X ↔ W.Reg B X := by
   constructor
   · intro hx
-    have := h.reg_map hx
-    rwa [Ob.map_id, inf_of_le_left hx.le] at this
+    simpa only [Ob.map_id, inf_of_le_left hx.le] using h.reg_map hx
   · intro hx
-    have := h.reg_comap hx
-    rwa [h.eta, Ob.comap_id, inf_of_le_left hx.le] at this
+    simpa only [h.eta, Ob.comap_id, inf_of_le_left hx.le] using h.reg_comap hx
 
 theorem Below.deg_le (h : W.Below A B) (hx : W.Reg A X) :
     W.deg A X ≤ W.deg B X := by
-  have := h.le_deg_map (by wt) hx
-  rwa [Ob.map_id, inf_of_le_left hx.le] at this
+  simpa only [Ob.map_id, inf_of_le_left hx.le] using h.le_deg_map (by wt) hx
 
 variable [W.Strict]
 
@@ -126,10 +123,6 @@ theorem quotMap : W.Integral (W.post A X) (W.post B Y) (f.quotMap X Y) :=
   W.integral hx.bundle_post hy.bundle_post (by wt) (h.eta_postMap_lift hx hy le)
 
 end Integral
-
-namespace Isom
-
-end Isom
 
 namespace Below
 

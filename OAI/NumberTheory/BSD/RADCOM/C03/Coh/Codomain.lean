@@ -44,10 +44,8 @@ theorem d_pushForm :
 
 private theorem pushForm_spec :
     W.Integral A (W.pushForm A f) f ∧ (W.lift A (W.pushForm A f) f).Epi := by
-  let p := (W.η.ob A).proj f.ker
-  have eq : f.outOf p ⊚ p = f :=
-    Arr.outOf_comp (by unfold p; wt) (by unfold p; wt) (by unfold p; rwₒ [Ob.ker_proj])
-  unfold p at eq
+  have eq : f.outOf ((W.η.ob A).proj f.ker) ⊚ (W.η.ob A).proj f.ker = f :=
+    Arr.outOf_comp (by wt) (by wt) (by rwₒ [Ob.ker_proj])
   have i := W.isom_post_pushForm s e k
   have I := i.toIntegral
   refine ⟨?_, ?_⟩
@@ -113,16 +111,13 @@ theorem d_codomain : W.d (W.codomain A B f) = W.d B + W.pole A B f := by
   ring
 
 theorem integral_codomain : W.Integral A (W.codomain A B f) f := by
-  have hf := h.on
-  have i := h.integral_copair.comp (W.integral_inl h.left h.right)
-  rwₒ [Arr.copair_inl] at i
-  exact i
+  simpa only [Arr.copair_inl h.on.src (Ob.src_id (W.η.ob B))] using
+    h.integral_copair.comp (W.integral_inl h.left h.right)
 
 theorem below_codomain : W.Below B (W.codomain A B f) := by
-  have hf := h.on
-  have i := h.integral_copair.comp (W.integral_inr h.left h.right)
-  rwₒ [Arr.copair_inr] at i
-  exact ⟨i⟩
+  refine ⟨?_⟩
+  simpa only [Arr.copair_inr h.on.src (Ob.src_id (W.η.ob B)) h.on.tgt] using
+    h.integral_copair.comp (W.integral_inr h.left h.right)
 
 theorem epi_lift_copair :
     ((W.lift A (W.codomain A B f) f).copair (W.incl B (W.codomain A B f))).Epi := by

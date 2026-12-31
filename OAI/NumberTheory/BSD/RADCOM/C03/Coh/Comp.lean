@@ -10,21 +10,17 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Ext
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Map
 
-variable {U W V Z : Coh} [U.Strict] [W.Strict] [V.Strict] [Z.Strict]
+variable {U W V : Coh} [U.Strict] [W.Strict] [V.Strict]
 
 theorem ext' {F G : W.Map V} (hc : F.c = G.c) (hg : F.g = G.g) : F = G := by
   rcases F with @⟨c, g, ct, cp, cs, cs', gt, gp, gs, gs', _⟩
   rcases G with @⟨d, h, dt, dp, ds, ds', ht, hp, hs, hs', _⟩
   cases hc
   cases hg
-  have ec := Sheet.Map.Sym.unique_strict cs ds cs'.toStrictMul ds'.toStrictMul
-  have eg := Sheet.Map.Sym.unique_strict gs hs gs'.toStrictMul hs'.toStrictMul
-  have pc := Sheet.Map.PP.unique cp dp
-  have pg := Sheet.Map.PP.unique gp hp
-  cases ec
-  cases eg
-  cases pc
-  cases pg
+  cases Sheet.Map.Sym.unique_strict cs ds cs'.toStrictMul ds'.toStrictMul
+  cases Sheet.Map.Sym.unique_strict gs hs gs'.toStrictMul hs'.toStrictMul
+  cases Sheet.Map.PP.unique cp dp
+  cases Sheet.Map.PP.unique gp hp
   rfl
 
 theorem ext {F G : W.Map V} (hc : ∀ f, F.c.arr f = G.c.arr f) (hg : ∀ f, F.g.arr f = G.g.arr f)

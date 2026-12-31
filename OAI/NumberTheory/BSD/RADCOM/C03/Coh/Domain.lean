@@ -23,7 +23,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable {W : Coh} [W.Strict] {A B C D : W.C.Ob} {p q : W.G.Arr}
-  {X Y : W.G.Cut} {f g : W.C.Arr}
+  {f g : W.C.Arr}
 
 /-! ## Testing the graph -/
 
@@ -126,20 +126,17 @@ theorem integral_comp_iff (i : W.Integral C A q) :
     exact Arr.im_comp_le_im ..
 
 theorem integral : W.Integral (W.domain A B p) B p := by
-  have on := h.on
   have := (h.integral_comp_iff h.below.toIntegral).mpr (W.integral_id h.below.left)
-  rwa [h.below.eta, Arr.comp_id on.src] at this
+  rwa [h.below.eta, Arr.comp_id h.on.src] at this
 
 theorem integral_iff (b : W.Below C A) :
     W.Integral C B p ↔ W.Below C (W.domain A B p) := by
-  have on := h.on
   have k := h.integral_comp_iff b.toIntegral
-  rw [Arr.comp_id (on.src.trans b.eta.symm)] at k
+  rw [Arr.comp_id (h.on.src.trans b.eta.symm)] at k
   exact k.trans ⟨Below.mk, Below.toIntegral⟩
 
 theorem pole_nonneg : 0 ≤ W.pole A B p := by
-  rw [h.pole_eq]
-  exact sub_nonneg.mpr h.below.d_le
+  simpa only [h.pole_eq, sub_nonneg] using h.below.d_le
 
 theorem pole_le_iff : W.pole A B p ≤ 0 ↔ W.Integral A B p := by
   rw [h.pole_eq, sub_nonpos, h.integral_iff h.left.below]
@@ -250,13 +247,11 @@ theorem pole_comp (k : W.Rational C A q) :
     (add_le_add (h.pole_precomp_le k.integral) le_rfl)
 
 theorem shrink (b : W.Below C A) : W.Rational C B p := by
-  have := h.precomp b.toIntegral
-  rwa [Arr.comp_id (h.on.src.trans b.eta.symm)] at this
+  simpa only [Arr.comp_id (h.on.src.trans b.eta.symm)] using h.precomp b.toIntegral
 
 theorem pole_shrink (b : W.Below C A) :
     W.pole C B p ≤ W.pole A B p := by
-  have := h.pole_precomp_le b.toIntegral
-  rwa [Arr.comp_id (h.on.src.trans b.eta.symm)] at this
+  simpa only [Arr.comp_id (h.on.src.trans b.eta.symm)] using h.pole_precomp_le b.toIntegral
 
 /-! ## Addition -/
 

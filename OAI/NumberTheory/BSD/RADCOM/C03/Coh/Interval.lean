@@ -101,13 +101,12 @@ theorem eta_proj :
 
 theorem reg_incl_comap (k : W.Reg A Y) :
     W.Reg (W.pre A X) (((W.η.ob A).incl X).comap Y) := by
-  rw [← h.eta_inc]
-  exact k.comap h.bundle_pre (W.inc_on A X)
+  simpa only [h.eta_inc] using k.comap h.bundle_pre (W.inc_on A X)
 
 theorem deg_incl_map (k : W.Reg (W.pre A X) Y) :
     W.deg A (((W.η.ob A).incl X).map Y) = W.deg (W.pre A X) Y := by
-  rw [← h.eta_inc]
-  exact k.deg_map_of_mono (W.inc_on A X) (W.mono_inc ..) h.saturated_inc
+  simpa only [h.eta_inc] using
+    k.deg_map_of_mono (W.inc_on A X) (W.mono_inc ..) h.saturated_inc
 
 theorem deg_incl_comap_inf (k : W.Reg A Y) :
     W.deg (W.pre A X) (((W.η.ob A).incl X).comap Y) = W.deg A (X ⊓ Y) := by
@@ -121,13 +120,11 @@ theorem deg_incl_comap (k : W.Reg A Y) (l : Y ≤ X) :
 
 theorem reg_proj_map (k : W.Reg A Y) :
     W.Reg (W.post A X) (((W.η.ob A).proj X).map Y) := by
-  rw [← h.eta_proj]
-  exact k.map h.bundle_post (W.proj_on A X)
+  simpa only [h.eta_proj] using k.map h.bundle_post (W.proj_on A X)
 
 theorem reg_proj_comap (k : W.Reg (W.post A X) Y) :
     W.Reg A (((W.η.ob A).proj X).comap Y) := by
-  rw [← h.eta_proj]
-  exact k.comap h.bundle (W.proj_on A X)
+  simpa only [h.eta_proj] using k.comap h.bundle (W.proj_on A X)
 
 theorem sat_proj_map (k : W.Reg A Y) (l : X ≤ Y) :
     W.sat (W.post A X) (((W.η.ob A).proj X).map Y) = (W.proj A X).map (W.sat A Y) := by
@@ -159,13 +156,9 @@ variable [W.Strict]
 theorem pre_full (A) : W.pre A (W.η.ob A).full = A := by
   rw [pre, sat_full, Ob.sub_full]
 
-namespace Bundle
-variable {W}
-
-theorem proj_bot (a : W.Bundle A) : W.proj A ⊥ = A.id := by
+variable {W} in
+theorem Bundle.proj_bot (a : W.Bundle A) : W.proj A ⊥ = A.id := by
   rw [proj, a.sat_bot, Ob.proj_bot]
-
-end Bundle
 end
 
 /-! ## Induced maps -/
