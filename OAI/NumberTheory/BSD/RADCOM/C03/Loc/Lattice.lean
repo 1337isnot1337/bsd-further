@@ -46,14 +46,10 @@ theorem widen (p : l' ≤ l) (q : u ≤ u') : v.Bound l' u' A B :=
 
 end Bound
 
-namespace Lat
-
-variable {v} (b : v.Lat A B)
-include b
-
-@[wt_fwd] theorem right : W.Bundle B := by obtain ⟨_,_,h⟩ := b; exact h.right
-
-end Lat
+variable {v} in
+@[wt_fwd] theorem Lat.right (b : v.Lat A B) : W.Bundle B := by
+  obtain ⟨_,_,h⟩ := b
+  exact h.right
 
 /-! ## Modification by a cut -/
 

@@ -17,7 +17,7 @@ open Sheet Arr Ob Cut
 set_option linter.unusedSectionVars false
 
 variable {W : Coh} [W.Strict] (v : W.Place)
-variable (h : ℝ) {A B : W.C.Ob} {f g : W.C.Arr} {U : W.C.Cut}
+variable (h : ℝ) {A B : W.C.Ob} {f : W.C.Arr} {U : W.C.Cut}
 
 /-! ## The power ideal -/
 
@@ -38,10 +38,8 @@ theorem mul_power (A B : W.C.Ob) : v.power h (A * B) = A.full * v.power h B := b
 theorem power_one_mul (A : W.C.Ob) : v.power h 1 * A.full = v.power h A := by
   rw [← power_mul, one_mul]
 
-theorem power_one_mul_le (U) : v.power h 1 * U ≤ U :=
-  calc
-    _ ≤ 1 * U := mul_le_mul_left ((v.power_le h 1).trans_eq full_one) _
-    _ = _ := one_mul _
+theorem power_one_mul_le (U) : v.power h 1 * U ≤ U := by
+  simpa only [one_mul] using mul_le_mul_left ((v.power_le h 1).trans_eq full_one) U
 
 theorem map_power_one_mul (u : U ≤ f.src.full) :
     f.map (v.power h 1 * U) = v.power h 1 * f.map U := by
@@ -91,7 +89,7 @@ theorem killed_iff (p : 0 ≤ h) : v.Killed h A ↔ v.power h A = ⊥ :=
 
 @[simp] theorem killed_zero_iff : v.Killed 0 A ↔ A = 0 := by
   rw [v.killed_iff le_rfl, power_zero]
-  exact ⟨StrictZero.eq_zero A, fun e => by rw [e, full_zero]⟩
+  exact ⟨StrictZero.eq_zero _, fun h => h ▸ full_zero⟩
 
 namespace Killed
 variable {v}
@@ -189,9 +187,8 @@ theorem common (a : v.Local A) (b : v.Local B) :
   obtain ⟨k,b⟩ := b
   exact ⟨_, a.of_le (le_max_left h k), b.of_le (le_max_right ..)⟩
 
-@[wt] theorem plus (a : v.Local A) (b : v.Local B) : v.Local (A ⊞ B) := by
-  obtain ⟨_, a, b⟩ := a.common b
-  exact (a.plus b).isLocal
+@[wt] theorem plus (a : v.Local A) (b : v.Local B) : v.Local (A ⊞ B) :=
+  (a.common b).elim fun _ k => (k.1.plus k.2).isLocal
 
 end Local
 

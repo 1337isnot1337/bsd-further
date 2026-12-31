@@ -109,12 +109,9 @@ theorem J_sub_le (y : v.Dom A Y) (b : v.Bound l u A B) :
 theorem J_inc (y : v.Dom A Y) (b : v.Bound l u A B) (le : X ≤ Y) :
     l * (len Y - len X) ≤ v.J A B Y - v.J A B X ∧
     v.J A B Y - v.J A B X ≤ u * (len Y - len X) := by
-  have e : gap X Y = 0 := by rw [gap, inf_of_le_left le, sub_self]
-  have f : gap Y X = len Y - len X := by rw [gap, inf_of_le_right le]
-  have h := x.J_sub_le y b
-  have k := y.J_sub_le x b
-  rw [e, f] at h k
-  constructor <;> linarith only [h, k]
+  simpa only [gap, inf_of_le_left le, inf_of_le_right le, sub_self, mul_zero,
+    zero_sub, neg_neg, neg_sub, sub_zero] using
+    And.intro (neg_le_neg (x.J_sub_le y b)) (y.J_sub_le x b)
 
 end Dom
 end Place

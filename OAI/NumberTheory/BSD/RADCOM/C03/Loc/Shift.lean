@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
 open Sheet Arr Ob
 
 variable {W : Coh} (v : W.Place) (s t : ℝ)
-variable {A B : W.C.Ob} {f g : W.C.Arr} {U V : W.C.Cut}
+variable {A : W.C.Ob} {f g : W.C.Arr} {U V : W.C.Cut}
 
 @[simp] theorem shift_line : v.shift s (v.line t) = v.line (s+t) :=
   (v.add ..).symm
@@ -150,14 +150,13 @@ theorem shiftCut_sup (U V : W.C.Cut) :
 
 theorem shiftCut_inf (U V : W.C.Cut) :
     v.shiftCut t (U ⊓ V) = v.shiftCut t U ⊓ v.shiftCut t V := by
-  apply le_antisymm
-  · rw [le_inf_iff, shiftCut_le_shiftCut, shiftCut_le_shiftCut]
-    exact ⟨inf_le_left, inf_le_right⟩
-  rw [← v.shiftCut_le_shiftCut (-t), shiftCut_neg_shift, le_inf_iff,
-    ← v.shiftCut_le_shiftCut t, shiftCut_shift_neg]
-  refine ⟨inf_le_left, ?_⟩
-  rw [← v.shiftCut_le_shiftCut t, shiftCut_shift_neg]
-  exact inf_le_right
+  let e : W.C.Cut ≃o W.C.Cut :=
+    { toFun := v.shiftCut t
+      invFun := v.shiftCut (-t)
+      left_inv := v.shiftCut_neg_shift t
+      right_inv := v.shiftCut_shift_neg t
+      map_rel_iff' := fun {_ _} => v.shiftCut_le_shiftCut t }
+  exact e.map_inf U V
 
 theorem shiftCut_map (f : W.C.Arr) (U : W.C.Cut) :
     v.shiftCut t (f.map U) = (v.shiftArr t f).map (v.shiftCut t U) := by

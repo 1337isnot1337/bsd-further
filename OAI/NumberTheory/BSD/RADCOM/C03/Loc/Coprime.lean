@@ -20,9 +20,8 @@ variable {W : Coh} [W.Strict] {v w : W.Place}
 
 namespace Coprime
 
-@[symm] theorem symm (c : v.Coprime w) : w.Coprime v := by
-  intro _ _ p q
-  rw [sup_comm, c q p]
+@[symm] theorem symm (c : v.Coprime w) : w.Coprime v :=
+  fun _ _ p q => (sup_comm ..).trans (c q p)
 
 theorem sup_mul (c : v.Coprime w) (p : 0 ≤ h) (q : 0 ≤ k) (U : W.C.Cut) :
     v.power h 1 * U ⊔ w.power k 1 * U = U := by
@@ -71,9 +70,7 @@ end Coprime
 
 theorem coprime_of_disjoint (d : ∀ A, v.Local A → w.Local A → A = 0) : v.Coprime w := by
   intro h k p q
-  let U := v.power h 1 ⊔ w.power k 1
-  let X : W.C.Ob := 1
-  have u : U ≤ X.full := sup_le (v.power_le ..) (w.power_le ..)
+  have u := sup_le (v.power_le h 1) (w.power_le k 1)
   have vz := ((v.killed_quot_iff p u).mpr le_sup_left).isLocal
   have wz := ((w.killed_quot_iff q u).mpr le_sup_right).isLocal
   exact (quot_eq_zero u).mp (d _ vz wz)

@@ -100,27 +100,23 @@ theorem reduce_plus (a : v.Live A) (b : v.Live B) :
 
 theorem redArr_fst (a : v.Live A) (b : v.Live B) :
     v.redArr h (A.fst B) = (v.red h A).fst (v.red h B) := by
-  have e := (fst_mulPlus (v.tape h) A B).symm
-  rwₒ [v.tape_mulPlus_tgt h a b, comp_id] at e
-  exact e
+  unfold redArr red
+  rwₒ [← fst_mulPlus (v.tape h) A B, v.tape_mulPlus_tgt h a b, comp_id]
 
 theorem redArr_snd (a : v.Live A) (b : v.Live B) :
     v.redArr h (A.snd B) = (v.red h A).snd (v.red h B) := by
-  have e := (snd_mulPlus (v.tape h) A B).symm
-  rwₒ [v.tape_mulPlus_tgt h a b, comp_id] at e
-  exact e
+  unfold redArr red
+  rwₒ [← snd_mulPlus (v.tape h) A B, v.tape_mulPlus_tgt h a b, comp_id]
 
 theorem redArr_inl (a : v.Live A) (b : v.Live B) :
     v.redArr h (A.inl B) = (v.red h A).inl (v.red h B) := by
-  have e := (mulPlus_inl (v.tape h) A B)
-  rwₒ [v.tape_mulPlus h a b, id_comp] at e
-  exact e
+  unfold redArr red
+  rwₒ [← mulPlus_inl (v.tape h) A B, v.tape_mulPlus h a b, id_comp]
 
 theorem redArr_inr (a : v.Live A) (b : v.Live B) :
     v.redArr h (A.inr B) = (v.red h A).inr (v.red h B) := by
-  have e := (mulPlus_inr (v.tape h) A B)
-  rwₒ [v.tape_mulPlus h a b, id_comp] at e
-  exact e
+  unfold redArr red
+  rwₒ [← mulPlus_inr (v.tape h) A B, v.tape_mulPlus h a b, id_comp]
 
 variable {f g : W.C.Arr}
 
