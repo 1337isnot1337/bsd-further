@@ -9,7 +9,8 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # The obstruction to integral polarization
 
-The parallelogram law forces square scaling on every cyclic subgroup.
+For a function vanishing at zero, the parallelogram law forces square scaling
+on every cyclic subgroup.
 The obstruction to additivity of the polar is symmetric, is killed by two
 and depends only on the three arguments modulo doubles.
 -/
