@@ -21,18 +21,15 @@ variable {ι κ X : Type*} [Fintype ι] [Fintype κ] [Cat X]
 
 def barCost (x : ι → X) (p : X) : ℝ := 𝔼 i, dist (x i) p ^ 2
 
-private def argmin (F : X → ℝ) : X := by
-  classical
-  exact if h : ∃ p, IsMinOn F Set.univ p then h.choose else 0
-
 /-- For a nonempty family, the unique minimizer of average squared distance. -/
 @[no_expose]
-def bar (x : ι → X) : X := argmin (barCost x)
+def bar (x : ι → X) : X := Classical.epsilon (IsMinOn (barCost x) Set.univ)
 
 lemma bar_eq_of_test {x : ι → X} {y : κ → X}
     (h : ∀ f : X → ℝ, (𝔼 i, f (x i)) = 𝔼 i, f (y i)) :
-    bar x = bar y :=
-  congrArg argmin (funext fun p => h (fun z => dist z p ^ 2))
+    bar x = bar y := by
+  have he : barCost x = barCost y := funext fun p => h (fun z => dist z p ^ 2)
+  rw [bar, bar, he]
 
 lemma barCost_nonneg (x : ι → X) (p : X) : 0 ≤ barCost x p :=
   Finset.expect_nonneg fun _ _ => sq_nonneg _
@@ -53,12 +50,9 @@ lemma bar_min (x : ι → X) : IsMinOn (barCost x) Set.univ (bar x) := by
     refine ⟨0, ?_⟩
     rintro _ ⟨p, _, rfl⟩
     exact barCost_nonneg ..
-  have h : ∃ p, IsMinOn (barCost x) Set.univ p := by
-    obtain ⟨p, _, hp⟩ := (barCost_quad x).exists_min .univ isClosed_univ.isComplete
-      ⟨0, trivial⟩ hb (fun _ => isClosed_univ.inter (isClosed_le hc continuous_const))
-    exact ⟨p, hp⟩
-  rw [bar, argmin, dite_eq_left h]
-  exact h.choose_spec
+  obtain ⟨p, _, hp⟩ := (barCost_quad x).exists_min .univ isClosed_univ.isComplete
+    ⟨0, trivial⟩ hb (fun _ => isClosed_univ.inter (isClosed_le hc continuous_const))
+  exact Classical.epsilon_spec (p := IsMinOn (barCost x) Set.univ) ⟨p, hp⟩
 
 lemma bar_eq {x : ι → X} {p : X} (h : barCost x p ≤ barCost x (bar x)) :
     bar x = p :=
