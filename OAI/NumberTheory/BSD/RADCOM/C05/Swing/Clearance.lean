@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.NoTwo
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Width
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
-import OAI.NumberTheory.BSD.RADCOM.Cat.Arr
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Dispersion
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.OrbitSign
 import OAI.NumberTheory.ShaFiniteness.Direct.Simple
