@@ -202,6 +202,9 @@ lemma cell_torsion_iff {y : Cell p k a} :
 lemma cell_lift_p (ha : Attain p a) (hl : l ≤ k) {y : Cell p k a}
     (hy : (p.val : Ainf p) ^ l • y = 0) :
     ∃ x : Ainf p, cell p k a ((p.val : Ainf p) ^ (k-l) * x) = y :=
+  -- Retain the named arguments for callers of the earlier lemma.
+  let _ := ha
+  let _ := hl
   cell_torsion_iff.mp hy
 
 /-- Embed a basic layer of shorter depth into a rectangle.

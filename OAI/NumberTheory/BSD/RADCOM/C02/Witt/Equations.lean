@@ -58,6 +58,8 @@ lemma lift_row_exact (f : Amb p D →ₗ[Ainf p] Cell p k a) :
 lemma lift_row (ha : Attain p a) (hk : ∀ i, c.k i ≤ k)
     (f : Amb p D →ₗ[Ainf p] Cell p k a) :
     ∃ r : Row p D, r.k = k ∧ r.ker a = LinearMap.ker f := by
+  -- The exact lift no longer requires attainment.
+  let _ := ha
   obtain ⟨r, e, he⟩ := c.lift_row_exact f
   subst k
   exact ⟨r, rfl, congrArg LinearMap.ker he⟩
