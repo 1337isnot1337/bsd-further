@@ -218,17 +218,12 @@ theorem IsId.comp (t : θ.IsId) (h : η.IsId) : (θ.comp η).IsId := by
 
 theorem IsIso.comp (t : θ.IsIso) (h : η.IsIso) : (θ.comp η).IsIso := by
   intro X d
-  rw [comp_app]
   exact (t X (η.dom d)).comp (h X d) (by wt)
 
-section
-variable [F.PP] [G.PP] [H.PP]
-
-theorem Respects.comp (t : θ.Respects) (h : η.Respects) : (θ.comp η).Respects := by
+theorem Respects.comp [F.PP] [G.PP] [H.PP]
+    (t : θ.Respects) (h : η.Respects) : (θ.comp η).Respects := by
   intro X d U u
   rwₒ [comp_app, map_comp, h.map_cut, t.map_cut (η.dom d)]
-
-end
 
 theorem Monoidal.comp [C.Tensor] [D.Tensor] [F.Sym] [G.Sym] [H.Sym]
     (t : θ.Monoidal) (h : η.Monoidal) : (θ.comp η).Monoidal where
@@ -296,13 +291,8 @@ def pre (η : F.Trans G) (K : E.Map C) : (F.comp K).Trans (G.comp K) where
 theorem IsIso.pre (h : η.IsIso) : (η.pre K).IsIso :=
   fun _ d => h _ d.2
 
-section
-variable [F.PP] [G.PP] [K.PP]
-
-theorem Respects.pre (h : η.Respects) : (η.pre K).Respects :=
+theorem Respects.pre [F.PP] [G.PP] [K.PP] (h : η.Respects) : (η.pre K).Respects :=
   fun _ d _ _ => h _ d.2 _ (by wt)
-
-end
 
 theorem Monoidal.pre [C.Tensor] [D.Tensor] [E.Tensor] [F.Sym] [G.Sym] [K.Sym]
     (m : η.Monoidal) : (η.pre K).Monoidal where
@@ -352,15 +342,10 @@ theorem IsIso.post (h : η.IsIso) : (η.post K w).IsIso := by
   rw [post_app]
   wt
 
-section
-variable [F.PP] [G.PP] [K.PP]
-
-theorem Respects.post (h : η.Respects) : (η.post K w).Respects := by
+theorem Respects.post [F.PP] [G.PP] [K.PP] (h : η.Respects) : (η.post K w).Respects := by
   intro X d U u
   have := w _ d
   rwₒ [post_app, comp_cut, ← cut_map, h.map_cut, comp_cut]
-
-end
 
 theorem Monoidal.post [C.Tensor] [D.Tensor] [E.Tensor] [F.Sym] [G.Sym] [K.Sym]
     (m : η.Monoidal) : (η.post K w).Monoidal where

@@ -111,8 +111,8 @@ theorem push_pull (hu : U ≤ s.obj.full) : s.push (s.pull U) = U := by
 
 theorem pull_le_pull_iff (hu : U ≤ s.obj.full) : s.pull U ≤ s.pull V ↔ U ≤ V := by
   refine ⟨fun hle => ?_, s.pull_mono⟩
-  have H := s.push_mono hle
-  rwa [h.push_pull hu, h.push_pull', le_inf_iff, and_iff_left hu] at H
+  exact (h.push_pull hu).ge.trans
+    ((s.push_mono hle).trans ((h.push_pull' V).le.trans inf_le_left))
 
 theorem pull_inj (hu : U ≤ s.obj.full) (hv : V ≤ s.obj.full) : s.pull U = s.pull V ↔ U = V := by
   rw [le_antisymm_iff, h.pull_le_pull_iff hu, h.pull_le_pull_iff hv, ← le_antisymm_iff]
@@ -149,13 +149,6 @@ theorem obj_mem (r : s.Rel x y) : y ∈ s.obj.full := by
   obtain ⟨_, _, _, rfl⟩ := r
   exact h.p.apply_mem _
 
-theorem mem_hi : x ∈ s.hi ↔ ∃ y, s.Rel x y := by
-  constructor
-  · rintro ⟨z, _, rfl⟩
-    exact ⟨_, h.rel z⟩
-  · rintro ⟨_, r⟩
-    exact r.hi
-
 theorem exists_rel (hy : y ∈ s.obj.full) : ∃ x, s.Rel x y := by
   obtain ⟨z, _, rfl⟩ := h.epi.surj (by rw [h.p.tgt]; exact hy)
   exact ⟨_, h.rel z⟩
@@ -174,6 +167,10 @@ theorem mem_pull : x ∈ s.pull U ↔ ∃ y ∈ U, s.Rel x y := by
   · rintro ⟨_, hy, z, hz, rfl, rfl⟩
     exact ⟨z, ⟨by rw [h.p.src]; exact hz, hy⟩, rfl⟩
 
+theorem mem_hi : x ∈ s.hi ↔ ∃ y, s.Rel x y := by
+  rw [← h.pull_full, h.mem_pull]
+  exact exists_congr fun _ => ⟨And.right, fun r => ⟨h.obj_mem r, r⟩⟩
+
 theorem mem_push : y ∈ s.push U ↔ ∃ x ∈ U, s.Rel x y := by
   constructor
   · rintro ⟨z, ⟨_, hU⟩, rfl⟩
@@ -185,9 +182,7 @@ theorem mem_lo : x ∈ s.lo ↔ s.Rel x 0 := by simp only [lo, h.mem_pull, Cut.m
 
 theorem mem_pull_iff (r : s.Rel x y) : x ∈ s.pull U ↔ y ∈ U := by
   rw [h.mem_pull]
-  refine ⟨?_, fun hy => ⟨_, hy, r⟩⟩
-  rintro ⟨z, hz, r'⟩
-  rwa [h.unique r r']
+  exact ⟨fun ⟨_, hz, r'⟩ => (h.unique r r').symm ▸ hz, fun hy => ⟨_, hy, r⟩⟩
 
 theorem mem_push_iff (r : s.Rel x y) (hlo : s.lo ≤ U) : y ∈ s.push U ↔ x ∈ U := by
   rw [← h.mem_pull_iff r, h.pull_push', sup_eq_left.mpr (le_inf hlo s.lo_le_hi), Cut.mem_inf,

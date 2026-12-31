@@ -210,9 +210,8 @@ lemma comp_inr_apply (f : Mat (A.sum B) Z) (i z b) :
   comp_send_apply (A := B) f _ i z b
 
 @[simp] lemma snd_inl : (snd : Mat (A.sum B) B) ⋄ inl = 0 := by
-  ext
-  rw [snd_comp_apply]
-  simp [inl, send_apply]
+  simpa only [tr_comp, fst, snd, tr_tr, tr_zero] using
+    congrArg Mat.tr (fst_inr (A := A) (B := B))
 
 @[simp] lemma snd_inl_assoc (f : Mat Z A) :
     (snd : Mat (A.sum B) B) ⋄ inl ⋄ f = 0 := by
@@ -273,11 +272,6 @@ def diag (f : Mat A C) (g : Mat B D) : Mat (A.sum B) (C.sum D) :=
 @[simp] lemma fst_diag_assoc (f : Mat A C) (g : Mat B D) (h : Mat Z (A.sum B)) :
     fst ⋄ f.diag g ⋄ h = f ⋄ fst ⋄ h := by rw [← assoc, fst_diag, assoc]
 
-@[simp] lemma diag_inl (f : Mat A C) (g : Mat B D) :
-    f.diag g ⋄ inl = inl ⋄ f := by
-  unfold diag
-  apply ext_into <;> simp
-
 @[simp] lemma snd_diag (f : Mat A C) (g : Mat B D) :
     snd ⋄ f.diag g = g ⋄ snd :=
   snd_pair ..
@@ -285,10 +279,13 @@ def diag (f : Mat A C) (g : Mat B D) : Mat (A.sum B) (C.sum D) :=
 @[simp] lemma snd_diag_assoc (f : Mat A C) (g : Mat B D) (h : Mat Z (A.sum B)) :
     snd ⋄ f.diag g ⋄ h = g ⋄ snd ⋄ h := by rw [← assoc, snd_diag, assoc]
 
+@[simp] lemma diag_inl (f : Mat A C) (g : Mat B D) :
+    f.diag g ⋄ inl = inl ⋄ f :=
+  ext_into (by simp) (by simp)
+
 @[simp] lemma diag_inr (f : Mat A C) (g : Mat B D) :
-    f.diag g ⋄ inr = inr ⋄ g := by
-  unfold diag
-  apply ext_into <;> simp
+    f.diag g ⋄ inr = inr ⋄ g :=
+  ext_into (by simp) (by simp)
 
 @[simp] lemma id_diag_id : (id : Mat A A).diag (id : Mat B B) = id :=
   ext_into (by simp) (by simp)
@@ -356,9 +353,7 @@ lemma send_prod (f : ∀ i, A i → C i) (g : ∀ i, B i → D i) :
 
 lemma gate_prod (f : A.Gate C) (g : B.Gate D) :
     gate (f.prod g) = gate f ⊡ gate g := by
-  unfold gate
-  rw [send_prod]
-  rfl
+  exact (send_prod (A := A) (B := B) (C := C) (D := D) (fun i => f i) (fun i => g i)).symm
 
 lemma swap_natural (f : Mat A C) (g : Mat B D) :
     gate (.swap C D) ⋄ f ⊡ g = g ⊡ f ⋄ gate (.swap A B) := by

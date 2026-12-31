@@ -121,11 +121,8 @@ lemma mem_pre {f : Mat A B} {P : Form X B L} {m : Model X L Z} {a} :
 
 lemma im_le {f : Mat A B} {P : Form X A L} {Q : Form X B L} :
     im f P ≤ Q ↔ P ≤ pre f Q := by
-  constructor
-  · exact fun h _ m _ ha => h m (im_mem f ha)
-  · intro h _ m _ hb
-    obtain ⟨a,ha,rfl⟩ := mem_im.mp hb
-    exact h m ha
+  exact ⟨fun h _ m => Submodule.map_le_iff_le_comap.mp (h m),
+    fun h _ m => Submodule.map_le_iff_le_comap.mpr (h m)⟩
 
 lemma gc (f : Mat A B) : GaloisConnection (im (X := X) (L := L) f) (pre f) :=
   fun _ _ => im_le
@@ -295,12 +292,12 @@ lemma lift_lift (P : Form X A L) (s t) : lift (lift P s) t = lift P (s+t) :=
 
 lemma lift_mono (P : Form X A L) : Monotone P.lift := by
   intro s t h Z m a ha
-  have k : (m.lift s).Mor (m.lift t) .id := by
-    intro _ x b hb
-    rw [Mat.comp_id]
-    exact m.mono (Moment.Plate.lift_mono _ x h) hb
-  rw [← Mat.comp_id a]
-  exact P.nat k ha
+  rw [lift_eval] at ha ⊢
+  simpa only [Mat.comp_id] using
+    P.nat (m := m.lift s) (n := m.lift t) (u := .id) (by
+      intro _ x b hb
+      rw [Mat.comp_id]
+      exact m.mono (Moment.Plate.lift_mono _ x h) hb) ha
 
 lemma mono_lift (t : ℝ) {P Q : Form X A L} (h : P ≤ Q) :
     lift P t ≤ lift Q t := fun _ m => h (m.lift t)

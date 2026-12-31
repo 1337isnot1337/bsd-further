@@ -20,6 +20,8 @@ theorem pack_eq [Fintype ι] (s : C.Stack ι) (x : ι → C.El) :
   rw [Subsingleton.elim (Fintype.ofFinite ι) (inferInstance : Fintype ι)]
 
 section
+attribute [local instance] Fintype.ofFinite
+
 variable [Finite ι] [Finite κ]
 variable (s t u : C.Stack ι)
 variable {X Y : C.Ob} {f g : ι → C.Arr} {x y : C.El} {a b : C.Arr}
@@ -50,7 +52,6 @@ theorem pr_mem (i : ι) (x : C.El) : s.pr i x ∈ (s.part i).full :=
   (s.pr_on i).apply_mem x
 
 theorem pack_mem (x : ι → C.El) : s.pack x ∈ s.total.full := by
-  let := Fintype.ofFinite ι
   rw [pack_eq]
   exact s.total.full.sum_mem fun i _ => s.inc_mem i _
 
@@ -63,7 +64,6 @@ theorem pr_inc_apply_ne {i j : ι} (h : i ≠ j) (x : C.El) :
 
 @[simp] theorem pr_pack (i : ι) (x : ι → C.El) :
     s.pr i (s.pack x) = (s.part i).id (x i) := by
-  let := Fintype.ofFinite ι
   rw [pack_eq, map_sum, Finset.sum_eq_single_of_mem i (Finset.mem_univ i), pr_inc_same]
   intro j _ h
   rw [pr_inc_apply_ne _ h.symm]
@@ -73,7 +73,6 @@ theorem pr_pack_of_mem {x : ι → C.El} (hx : ∀ i, x i ∈ (s.part i).full) (
 
 @[simp] theorem pack_pr (x : C.El) :
     s.pack (fun i => s.pr i x) = s.total.id x := by
-  let := Fintype.ofFinite ι
   rw [pack_eq, sum_inc_pr_apply]
 
 theorem pack_pr_of_mem (hx : x ∈ s.total.full) :
@@ -88,12 +87,10 @@ theorem el_ext (hx : x ∈ s.total.full) (hy : y ∈ s.total.full)
 
 theorem pack_add (x y : ι → C.El) :
     s.pack (fun i => x i + y i) = s.pack x + s.pack y := by
-  let := Fintype.ofFinite ι
   simp only [pack_eq, map_add, Finset.sum_add_distrib]
 
 theorem pack_neg (x : ι → C.El) :
     s.pack (fun i => -x i) = -s.pack x := by
-  let := Fintype.ofFinite ι
   simp only [pack_eq, map_neg, Finset.sum_neg_distrib]
 
 theorem pack_sub (x y : ι → C.El) :
@@ -107,7 +104,6 @@ theorem pr_ext (ha : a :ₒ X ⟶ s.total) (hb : b :ₒ X ⟶ s.total)
 
 theorem inc_ext (ha : a :ₒ s.total ⟶ X) (hb : b :ₒ s.total ⟶ X)
     (eq : ∀ i, a ⊚ s.inc i = b ⊚ s.inc i) : a = b := by
-  let := Fintype.ofFinite ι
   refine ha.ext hb fun x hx => ?_
   rw [← s.pack_pr_of_mem hx, pack_eq, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ => congr_apply (eq i) _
@@ -122,7 +118,6 @@ theorem block_ext (v : C.Stack κ) (ha : a :ₒ s.total ⟶ v.total)
 
 theorem lift_apply' (X : C.Ob) (f : ι → C.Arr) (x : C.El) :
     s.lift X f x = s.pack fun i => f i (X.id x) := by
-  let := Fintype.ofFinite ι
   simp [pack_eq, lift, sumAll_apply']
 
 theorem lift_apply (hf : ∀ i, f i :ₒ X ⟶ s.part i) (x : C.El) :
@@ -160,12 +155,13 @@ theorem desc_pack [Fintype ι] (s : C.Stack ι) (hf : ∀ i, f i :ₒ s.part i �
   rw [desc_apply s hf]
   exact Finset.sum_congr rfl fun i _ => by rw [pr_pack, apply_id (hf i).src]
 
+attribute [local instance] Fintype.ofFinite
+
 variable [Finite ι] (s t u : C.Stack ι)
 
 theorem desc_inc' (Y : C.Ob) (f : ι → C.Arr) (i : ι) :
     s.desc Y f ⊚ s.inc i = Y.id ⊚ f i ⊚ (s.part i).id :=
   Arr.ext (s.src_inc i) rfl fun x => by
-    let := Fintype.ofFinite ι
     rw [comp_apply, desc_apply', Finset.sum_eq_single_of_mem i (Finset.mem_univ i),
       pr_inc_same]
     · rfl
@@ -216,14 +212,12 @@ theorem diag_apply (f : ι → C.Arr) (x : C.El) :
   simp [diag_eq_lift, lift_apply']
 
 theorem pr_diag (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i) (i : ι) :
-    t.pr i ⊚ s.diag t f = f i ⊚ s.pr i := by
-  rw [diag_eq_lift, pr_lift]
-  exact fun i => (hf i).comp (s.pr_on i)
+    t.pr i ⊚ s.diag t f = f i ⊚ s.pr i :=
+  t.pr_lift (fun j => (hf j).comp (s.pr_on j)) i
 
 theorem diag_inc (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i) (i : ι) :
-    s.diag t f ⊚ s.inc i = t.inc i ⊚ f i := by
-  rw [diag_eq_desc, desc_inc]
-  exact fun i => (t.inc_on i).comp (hf i)
+    s.diag t f ⊚ s.inc i = t.inc i ⊚ f i :=
+  s.desc_inc (fun j => (t.inc_on j).comp (hf j)) i
 
 theorem pr_diag_apply (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i) (i : ι) (x : C.El) :
     t.pr i (s.diag t f x) = f i (s.pr i x) :=
@@ -261,7 +255,6 @@ def compare : C.Arr := s.diag t fun i => (s.part i).id
 
 theorem compare_eq_desc : s.compare t = s.desc t.total t.inc :=
   Arr.ext rfl rfl fun x => by
-    let := Fintype.ofFinite ι
     simp [compare, diag_apply, pack_eq, desc_apply']
 
 theorem compare_eq_lift : s.compare t = t.lift s.total s.pr :=
@@ -286,16 +279,13 @@ theorem compare_apply (x : C.El) :
 
 theorem compare_pack (h : s.part = t.part) (x : ι → C.El) :
     s.compare t (s.pack x) = t.pack x := by
-  let := Fintype.ofFinite ι
   rw [compare_apply, pack_eq (s := t), pack_eq (s := t)]
   simp [h]
 
 theorem diag_comp_compare (h : s.part = t.part) (f : ι → C.Arr) :
-    t.diag u f ⊚ s.compare t = s.diag u f :=
-  Arr.ext rfl rfl fun x => by
-    rw [comp_apply, diag_apply, diag_apply]
-    apply congrArg u.pack
-    exact funext fun i => congrArg (f i).run (congr_apply (s.pr_compare t h i) x)
+    t.diag u f ⊚ s.compare t = s.diag u f := by
+  rw [diag_eq_lift, lift_comp u (s.compare_on t), diag_eq_lift]
+  simp only [comp_assoc, s.pr_compare t h]
 
 theorem compare_comp_diag (h : t.part = u.part) (f : ι → C.Arr) :
     t.compare u ⊚ s.diag t f = s.diag u f :=
@@ -322,8 +312,6 @@ variable [Finite κ] (e : κ ≃ ι)
 
 theorem reindex_pack (x : ι → C.El) :
     (s.reindex e).pack (fun i => x (e i)) = s.pack x := by
-  let := Fintype.ofFinite ι
-  let := Fintype.ofFinite κ
   rw [pack_eq, pack_eq]
   exact e.sum_comp (fun i => s.inc i (x i))
 
