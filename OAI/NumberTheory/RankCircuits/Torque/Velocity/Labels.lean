@@ -145,13 +145,20 @@ lemma Reads.inf (r : A.Reads f x) (s : A.Reads g y) :
     apply add_right_cancel (b := pair (x ⊔ y) z)
     rw [r.core.pair_sort s.core hz,e,min_add_max])
 
-lemma Reads.segment (r : A.Reads f x) (s : A.Reads g y) {t} (ht : UnitSeg t) :
-    A.Reads (fun z => (1-t)*f z + t*g z) (seg x y t) where
-  core := r.core.segment s.core ht
+/-- A core point that pairs as a linear combination reads the same combination of labels. -/
+lemma Reads.linear (r : A.Reads f x) (s : A.Reads g y) (a b : ℝ) {w : P}
+    (hw : A.frm.Core w)
+    (lin : ∀ z, A.frm.Core z → pair w z = a * pair x z + b * pair y z) :
+    A.Reads (fun z => a * f z + b * g z) w where
+  core := hw
   sample := (r.sample.and s.sample).imp (by
-    rintro z hz _ ⟨a,b⟩
-    rw [r.core.pair_seg s.core hz ht,a,b]
+    rintro z hz _ ⟨left, right⟩
+    rw [lin z hz, left, right]
     ring)
+
+lemma Reads.segment (r : A.Reads f x) (s : A.Reads g y) {t} (ht : UnitSeg t) :
+    A.Reads (fun z => (1-t)*f z + t*g z) (seg x y t) :=
+  r.linear s (1 - t) t (r.core.segment s.core ht) fun _ hz => r.core.pair_seg s.core hz ht
 
 lemma Reads.shifted (r : A.Reads f x) (c : ℝ) :
     A.Reads (fun z => f z + c) (shift x c) where
@@ -245,16 +252,11 @@ lemma render_opposite (p : PL f) :
 lemma pair_linear (h : PL f) (k : PL g) (hx : A.frm.Core x) (a b : ℝ) :
     pair (A.render (fun z => a*f z + b*g z)) x =
       a*pair (A.render f) x + b*pair (A.render g) x := by
-  have lin : LL (fun f => pair (A.render f) x) := by
-    apply LL.of_concave
-    · rw [A.render_zero, zero_pair]
-    · intro f g p q t ht
-      rw [A.render_seg p q ht, (A.reads p).core.pair_seg (A.reads q).core hx ht]
-    · intro f p
-      have mid := (A.reads p).core.pair_seg (A.reads p.neg).core hx half
-      rw [A.render_opposite p, zero_pair] at mid
-      exact le_of_eq (by linear_combination 2 * mid)
-  exact lin.linear h k a b
+  have r := A.reads h
+  have s := A.reads k
+  obtain ⟨w, hw, lin⟩ := r.core.combine s.core a b
+  rw [(r.linear s a b hw lin).eval]
+  exact lin x hx
 
 lemma tr_linear (h : PL f) (k : PL g) (a b : ℝ) :
     tr (A.render (fun z => a*f z + b*g z)) =

@@ -145,6 +145,16 @@ lemma Good.midpoint {u v : ℝ → P} (hu : R.Good u) (hv : R.Good v) (a b : ℝ
   rw [hu.pair_scale hz, hv.pair_scale hz]
   ring
 
+/-- Realize any linear combination of two core pairings inside the core. -/
+lemma Core.combine (hx : R.Core x) (hy : R.Core y) (a b : ℝ) :
+    ∃ w, R.Core w ∧ ∀ z, R.Core z → pair w z = a * pair x z + b * pair y z := by
+  obtain ⟨u, hu, rfl⟩ := hx
+  obtain ⟨v, hv, rfl⟩ := hy
+  -- Double each coefficient to cancel the factor of one half in the midpoint.
+  obtain ⟨hw, lin⟩ := hu.midpoint hv (2 * a) (2 * b)
+  refine ⟨_, hw, fun z hz => ?_⟩
+  linear_combination lin z hz / 2
+
 /-- Pairing with the unit direction recovers the trace. -/
 lemma pair_unit (x : P) : pair x (shift 0 1) = tr x := by
   rw [pair_sym, pair_shift, zero_pair, one_mul, zero_add]
