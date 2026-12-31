@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.DisplayAPI
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Simulation
 import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
 import OAI.NumberTheory.BSD.RADCOM.Cat.Graph
-import OAI.NumberTheory.BSD.RADCOM.Cat.Image
 import Mathlib.Tactic.Choose
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder.Preadd.Pretopology
