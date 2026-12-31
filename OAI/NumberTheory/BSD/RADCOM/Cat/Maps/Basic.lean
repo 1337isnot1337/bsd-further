@@ -84,10 +84,7 @@ theorem full_ob_zero : (F.ob 0).full = ⊥ := by
     simpa using (0 : C.Ob).id_mem x
   have k := congrArg F.arr h
   rw [arr_id F F.dom_zero, arr_zero F F.dom_zero F.dom_zero] at k
-  apply le_bot_iff.mp
-  intro x hx
-  rw [← id_apply hx, k]
-  simp
+  simpa only [im_id, im_zero] using congrArg Arr.im k
 
 theorem zero_iso : ((F.ob 0).zero 0).Iso := by
   constructor
@@ -109,21 +106,13 @@ def addator (X Y : C.Ob) : D.Arr :=
 
 theorem addator_inl (d : F.Dom X) (e : F.Dom Y) :
     F.addator X Y ⊚ F.arr (X.inl Y) = (F.ob X).inl (F.ob Y) := by
-  refine tgt_plus_ext ?_ rfl ?_ ?_
-  · simp
-  · rw [← comp_assoc, fst_addator, ← arr_comp, fst_inl, arr_id, fst_inl] <;>
-      simp [d, F.dom_plus d e]
-  · rw [← comp_assoc, snd_addator, ← arr_comp, snd_inl, arr_zero, snd_inl] <;>
-      simp [d, e, F.dom_plus d e]
+  rw [addator, pair_comp, ← arr_comp, ← arr_comp, fst_inl, snd_inl,
+    F.arr_id d, F.arr_zero d e, pair_zero_right] <;> simp [d, e, F.dom_plus d e]
 
 theorem addator_inr (d : F.Dom X) (e : F.Dom Y) :
     F.addator X Y ⊚ F.arr (X.inr Y) = (F.ob X).inr (F.ob Y) := by
-  refine tgt_plus_ext ?_ rfl ?_ ?_
-  · simp
-  · rw [← comp_assoc, fst_addator, ← arr_comp, fst_inr, arr_zero, fst_inr] <;>
-      simp [d, e, F.dom_plus d e]
-  · rw [← comp_assoc, snd_addator, ← arr_comp, snd_inr, arr_id, snd_inr] <;>
-      simp [e, F.dom_plus d e]
+  rw [addator, pair_comp, ← arr_comp, ← arr_comp, fst_inr, snd_inr,
+    F.arr_zero e d, F.arr_id e, pair_zero_left] <;> simp [d, e, F.dom_plus d e]
 
 theorem iso_addator (d : F.Dom X) (e : F.Dom Y) : (F.addator X Y).Iso := by
   let g := (F.arr (X.inl Y)).copair (F.arr (X.inr Y))
@@ -214,14 +203,12 @@ def comp : C.Map E where
     simpa using (G.dom_iso_iff F.zero_iso).mpr G.dom_zero
   dom_plus d e := by
     refine ⟨F.dom_plus d.1 e.1, ?_⟩
-    have h := G.dom_iso_iff (F.iso_addator d.1 e.1)
-    rw [src_addator, tgt_addator] at h
-    exact h.mpr (G.dom_plus d.2 e.2)
+    simpa only [src_addator] using (G.dom_iso_iff (F.iso_addator d.1 e.1)).mpr (by
+      simpa only [tgt_addator] using G.dom_plus d.2 e.2)
   dom_iso i d := by
     refine ⟨F.dom_iso i d.1, ?_⟩
-    have h := G.dom_iso (F.iso_arr i d.1)
-    rw [src_arr, tgt_arr] at h
-    exact h d.2
+    simpa only [tgt_arr] using (G.dom_iso_iff (F.iso_arr i d.1)).mp (by
+      simpa only [src_arr] using d.2)
   ob X := G.ob (F.ob X)
   arr f := G.arr (F.arr f)
   src_arr _ := by simp
@@ -240,15 +227,9 @@ def comp : C.Map E where
 theorem comp_addator {X Y} (d : (G.comp F).Dom X) (e : (G.comp F).Dom Y) :
     (G.comp F).addator X Y =
       G.addator (F.ob X) (F.ob Y) ⊚ G.arr (F.addator X Y) := by
-  refine tgt_plus_ext (tgt_addator ..) (by simp) ?_ ?_
-  · rw [fst_addator, comp_arr, ← comp_assoc]
-    simp only [comp_ob]
-    rw [fst_addator, ← arr_comp, fst_addator] <;>
-      simp [((G.comp F).dom_plus d e).2, G.dom_plus d.2 e.2, d.2]
-  · rw [snd_addator, comp_arr, ← comp_assoc]
-    simp only [comp_ob]
-    rw [snd_addator, ← arr_comp, snd_addator] <;>
-      simp [((G.comp F).dom_plus d e).2, G.dom_plus d.2 e.2, e.2]
+  conv_rhs => lhs; unfold addator
+  rw [pair_comp, ← G.arr_comp, ← G.arr_comp, fst_addator, snd_addator] <;>
+    first | rfl | simp [((G.comp F).dom_plus d e).2, G.dom_plus d.2 e.2, d.2, e.2]
 
 instance [F.Total] [G.Total] : (G.comp F).Total := ⟨by simp⟩
 

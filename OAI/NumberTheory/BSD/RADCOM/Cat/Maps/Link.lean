@@ -27,8 +27,8 @@ variable {F}
 @[ext] theorem ext {l m : F.Link} (h : l.src = m.src) (e : l.iso = m.iso) : l = m := by
   have k : l.tgt = m.tgt := by simpa using congrArg Arr.tgt e
   cases l; cases m
-  cases h; cases k; cases e
-  rfl
+  rw [Link.mk.injEq]
+  exact ⟨h, k, e⟩
 
 /-- Transport of arrows. -/
 def arr (l m : F.Link) (f : C.Arr) : D.Arr :=
@@ -167,12 +167,6 @@ theorem link_arr (h : f :ₒ X ⟶ Y) (d : F.Dom X) (e : F.Dom Y) :
   apply Link.arr_eq _ _ (by wt) (by wt)
   rwₒ [iso_link, iso_link, comp_id, id_comp]
 
-theorem link_zero [F.StrictAdd] : F.link 0 = 0 := by
-  apply Link.ext (by wt)
-  rwₒ [iso_link, Link.iso_zero, ob_zero]
-  refine Arr.ext rfl rfl (fun x => ?_)
-  simpa using (0 : D.Ob).id_mem x
-
 end
 
 variable {F}
@@ -297,6 +291,10 @@ theorem eq_plus {l m n : F.Link} (h : n.src = l.src ⊞ m.src)
 end Link
 
 variable (F)
+
+theorem link_zero [F.StrictAdd] : F.link 0 = 0 :=
+  Link.eq_zero (F.src_link F.dom_zero) ((F.tgt_link F.dom_zero).trans F.ob_zero)
+
 variable {X Y : C.Ob}
 
 theorem iso_plus_link (d : F.Dom X) (e : F.Dom Y) :

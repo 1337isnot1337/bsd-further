@@ -273,10 +273,9 @@ open Classical in
 def piece (X : C.Ob) (U : C.Cut) : D.Cut := if F.Dom X then p.cut X U else ⊥
 
 theorem piece_bot (X : C.Ob) : p.piece X ⊥ = ⊥ := by
-  unfold piece
-  split
-  · exact p.bot (by assumption)
-  · rfl
+  by_cases d : F.Dom X
+  · simp [piece, d, p.bot d]
+  · simp [piece, d]
 
 theorem extend_eq (d : F.Dom X) (u : U ≤ X.full) :
     Cut.extend p.piece U = p.cut X U := by
@@ -290,7 +289,7 @@ theorem extend_eq (d : F.Dom X) (u : U ≤ X.full) :
   sup := Cut.extend_sup _ p.piece_bot (by
     intro X U V u v
     by_cases d : F.Dom X
-    · simpa [piece, d] using p.sup d u v
+    · simp [piece, d, p.sup d u v]
     · simp [piece, d])
   inf _ _ _ d _ _ := by rwₒ [p.extend_eq d, p.extend_eq d, p.extend_eq d, p.inf d]
   map _ _ d e _ := by rwₒ [p.extend_eq e, p.extend_eq d, p.map]
