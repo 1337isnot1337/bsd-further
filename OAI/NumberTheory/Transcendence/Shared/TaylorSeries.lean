@@ -59,8 +59,8 @@ lemma taylorSeries_add (hf : AnalyticAt ℂ f x) (hg : AnalyticAt ℂ g x) :
 
 lemma taylorSeries_sub (hf : AnalyticAt ℂ f x) (hg : AnalyticAt ℂ g x) :
     taylorSeries x (f - g) = taylorSeries x f - taylorSeries x g := by
-  ext
-  simp only [coeff_taylorSeries, iteratedDeriv_sub hf.contDiffAt hg.contDiffAt, map_sub, sub_div]
+  apply eq_sub_iff_add_eq.mpr
+  rw [← taylorSeries_add (hf.sub hg) hg, sub_add_cancel]
 
 lemma taylorSeries_mul (hf : AnalyticAt ℂ f x) (hg : AnalyticAt ℂ g x) :
     taylorSeries x (f * g) = taylorSeries x f * taylorSeries x g := by
