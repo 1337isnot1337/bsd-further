@@ -105,22 +105,6 @@ variable {u : Double Y} {y b : Y A}
 
 namespace Squares
 
-private lemma divide_step {f g h p : ℝ → ℝ} {r s z : ℝ}
-    (hg : ∀ a, r < a → ∀ᶠ J in atTop, g J < a)
-    (hh : ∀ a, s < a → ∀ᶠ J in atTop, h J < a)
-    (hp : Tendsto p atTop (𝓝 4))
-    (he : ∀ J, 0 < J → f J * p J = g J + h J)
-    (hz : (r + s)/4 < z) :
-    ∀ᶠ J in atTop, f J < z := by
-  obtain ⟨a,ha,az⟩ := exists_between (show r < z*4-s from by linarith)
-  obtain ⟨b,hb,bz⟩ := exists_between (show s < z*4-a from by linarith)
-  filter_upwards [eventually_gt_atTop 0, hg a ha, hh b hb,
-    hp.eventually (lt_mem_nhds (by norm_num : (0 : ℝ) < 4)),
-    (hp.const_mul z).eventually (lt_mem_nhds (by linarith : a+b < z*4))]
-    with J hJ h₁ h₂ h₃ h₄
-  rw [← mul_lt_mul_iff_left₀ h₃, he J hJ]
-  exact (add_lt_add h₁ h₂).trans h₄
-
 variable (sq : Squares D t u)
 include sq
 
@@ -147,24 +131,32 @@ variable [∀ A, (D A).Laws]
 variable (h : Suitable D t pt) (k : Suitable (fun A => (D A).rev) u py)
 include h k
 
-private lemma upper (hx : (D A).Gen x) (ha : (D A).Gen a)
-    (hy : (D A).rev.Gen y) (hb : (D A).rev.Gen b) (n z)
-    (hz : cube D t n x a + cube (fun A => (D A).rev) u n y b < z) :
-    ∀ᶠ J in atTop, (D A).rect x a y b J < z := by
-  induction n generalizing A x a y b z with
+/-- Transport the upper bound through each doubling by the same identity
+as the rectangle. The divisor tends to four, the normalization in `cube`. -/
+private lemma majorant (hx : (D A).Gen x) (ha : (D A).Gen a)
+    (hy : (D A).rev.Gen y) (hb : (D A).rev.Gen b) (n : ℕ) :
+    ∃ f : ℝ → ℝ, Tendsto f atTop
+      (𝓝 (cube D t n x a + cube (fun A => (D A).rev) u n y b)) ∧
+      (D A).rect x a y b ≤ᶠ[atTop] f := by
+  induction n generalizing A x a y b with
   | zero =>
-    rw [cube, cube] at hz
-    exact hx.toGood.rect_upper ha.toGood hy.toGood hb.toGood hz
+    exact hx.toGood.rect_majorant ha.toGood hy.toGood hb.toGood
   | succ n ih =>
-    refine divide_step
-      (ih (h.double hx hx) (h.double ha ha) (k.double hy hy) (k.double hb hb))
-      (ih (h.double hx ha) (h.double ha hx) (k.double hy hb) (k.double hb hy))
-      ?_ (sq.step hx ha hy hb) ?_
-    · rw [show (4:ℝ) = 1+1+1+1 by norm_num]
+    obtain ⟨f, hf, left⟩ :=
+      ih (h.double hx hx) (h.double ha ha) (k.double hy hy) (k.double hb hb)
+    obtain ⟨g, hg, right⟩ :=
+      ih (h.double hx ha) (h.double ha hx) (k.double hy hb) (k.double hb hy)
+    let p := (D A).R x y + (D A).R a b + (D A).R a y + (D A).R x b
+    have den : Tendsto p atTop (𝓝 4) := by
+      rw [show (4 : ℝ) = 1 + 1 + 1 + 1 by norm_num]
       exact (((hx.toGood.R_lim hy.toGood).add (ha.toGood.R_lim hb.toGood)).add
         (ha.toGood.R_lim hy.toGood)).add (hx.toGood.R_lim hb.toGood)
-    · rw [add_add_add_comm, add_div]
-      rwa [cube, cube] at hz
+    rw [cube, cube, ← add_div, add_add_add_comm]
+    refine ⟨(f + g) / p, (hf.add hg).div den (by norm_num), ?_⟩
+    filter_upwards [eventually_gt_atTop 0, left, right,
+      den.eventually (lt_mem_nhds (by norm_num : (0 : ℝ) < 4))] with J hJ hl hr hp
+    apply (le_div_iff₀ (show 0 < p J from hp)).mpr
+    exact (sq.step hx ha hy hb J hJ).trans_le (add_le_add hl hr)
 
 public lemma rect_upper [AllTight W] [AllTight V]
     (hx : (D A).Gen x) (ha : (D A).Gen a)
@@ -173,7 +165,8 @@ public lemma rect_upper [AllTight W] [AllTight V]
     ∀ᶠ J in atTop, (D A).rect x a y b J < z := by
   obtain ⟨n, hn⟩ := (((h.cubeLimit hx ha).add
     (k.cubeLimit hy hb)).eventually (gt_mem_nhds hz)).exists
-  exact sq.upper h k hx ha hy hb n z hn
+  obtain ⟨_, lim, bound⟩ := sq.majorant h k hx ha hy hb n
+  exact (bound.and (lim.eventually (gt_mem_nhds hn))).mono fun _ hJ => hJ.1.trans_lt hJ.2
 
 end Squares
 end OAI.NumberTheory.BSD.RADCOM.Moment
