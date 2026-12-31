@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Flux.Wheel
+import OAI.NumberTheory.EllipticRank.HX.Tail
 
 @[expose] public section
 noncomputable section
@@ -73,89 +74,78 @@ theorem Stays.push {U : X.Sub} {f : X ⟶ₕ X} (p : Stays U f) {g : Y ⟶ₕ Y}
 
 variable (w : Wheel Ω I D) (b : fixed Bool) {W : (V.pow I).Sub}
 
-open Classical
-
-/-- Projector to slots satisfying a legal predicate. -/
-def mask (V : C.Obj) (p : I → Prop) : V.pow I ⟶ₕ V.pow I :=
-  Hom.pi (fun i => if p i then Hom.eval _ i else 0)
-
-@[legal] theorem legal_mask : Legal (mask (I := I) V) := by unfold mask; legal
-
-theorem eval_mask {p : I → Prop} (x : (V.pow I).El s) (i : I) (lp : Legal p := by legal) :
-    (mask V p x).eval i = if p i then x.eval i else 0 := by
-  rw [mask,Hom.eval_pi]
-  split <;> simp
-
-theorem stays_mask (h : OddStock V) {a} (p : Stays W (w.row V b a))
-    (e : ∀ j, w.src a j = j) :
-    Stays W (mask V (w.mute b a)) := by
-  rw [Stays,Hom.image_le,Sub.le_iff]
+/-- Clearing a different slot preserves the possible values at `i`.
+Subtract the sign change that negates `i` and fixes `j`. This preserves the
+zeros on `p` and doubles the value at `i`, which we can halve in the image. -/
+private theorem clear_slot (h : OddStock V) (q : ∀ a, Stays W (w.row V b a))
+    (p : IPred I) {i j : I} (hne : i ≠ j) :
+    (Hom.eval _ i).image (W.tail p) ≤ (Hom.eval _ i).image (W.tail (IPred.plus j p)) := by
+  obtain ⟨a, src, hi, hj⟩ : ∃ a, (∀ k, w.src a k = k) ∧ w.mute b a i ∧ ¬ w.mute b a j := by
+    standardize with hne
+    exact w.separate b i j hne
+  rw [Hom.image_le_iff]
   intro x hx
-  rw [Hom.mem_preimage]
-  apply half (odd_power h)
-  convert W.sub_mem hx (p.mem hx) using 2
-  ext i
-  rw [El.eval_add,El.eval_sub,eval_mask,eval_row,e]
-  split <;> simp
+  rw [Sub.mem_tail] at hx
+  obtain ⟨hx, zero⟩ := hx
+  apply half h
+  refine Hom.mem_image.mpr ⟨x - w.row V b a x, ?_, ?_⟩
+  · rw [Sub.mem_tail]
+    refine ⟨W.sub_mem hx ((q a).mem hx), ?_⟩
+    intro k hk
+    rw [El.eval_sub, eval_row, src]
+    rcases IPred.mem_plus.mp hk with rfl | hk
+    · simp [hj]
+    · simp [zero k hk]
+  · simp [eval_row, src, hi]
 
-/-- Slots surviving all pure-sign masks in `p` that keep `i`. -/
-@[internal] def keepsPred (i : I) : IPred Ω ⟶ᵢ IPred I :=
-  ★(fun p j => ∀ a, p a → (∀ k, w.src a k = k) → w.mute b a i → w.mute b a j)
+/-- The slots in `p` other than `i`. -/
+@[internal] private def offSlot (i : I) (p : IPred I) : IPred I := ★(fun j => j ≠ i ∧ p j)
 
-@[legal_def 6, internal] def keeps (i : I) (p : IPred Ω) (j : I) : Prop :=
-  j ∈ w.keepsPred b i p
-
-theorem full_keeps (i j) : w.keeps b i IPred.fullP j ↔ j = i := by
-  standardize
-  constructor
-  · intro h
-    by_contra z
-    obtain ⟨a,e,m,k⟩ := w.separate b _ _ (Ne.symm z)
-    exact k (h a trivial e m)
-  · rintro rfl _ _ _ l; exact l
-
-/-- Stable under individual slot projectors.
-  Successive masking down to slot: leakage relative to original cut cannot increase
-  (each mask preserves the cut); telescope. -/
-theorem stays_cell [G.Small Ω] (h : OddStock V) (q : ∀ a, Stays W (w.row V b a)) (i : I) :
+/-- Telescope the projected dimension as we clear all slots except `i`.
+The remaining vectors are supported at `i` and realize its entire image. -/
+theorem stays_cell (h : OddStock V) (q : ∀ a, Stays W (w.row V b a)) (i : I) :
     (Hom.single (fun _ => V) i).image ((Hom.eval _ i).image W) ≤ W := by
-  have step (p : IPred Ω) (a : Ω) :
-      ((mask V (w.keeps b i (IPred.plus a p))).image W).leak W ≤
-      ((mask V (w.keeps b i p)).image W).leak W := by
-    by_cases ok : (∀ k, w.src a k = k) ∧ w.mute b a i
-    · have eq (j) : w.keeps b i (IPred.plus a p) j ↔ w.keeps b i p j ∧ w.mute b a j := by
-        standardize with ok
+  have step (p : IPred I) (j : I) :
+      (Hom.eval _ i).image (W.tail (offSlot i p)) ≤
+        (Hom.eval _ i).image (W.tail (offSlot i (IPred.plus j p))) := by
+    by_cases e : i = j
+    · have same : offSlot i (IPred.plus j p) = offSlot i p := by
+        standardize with e
+        ext
         grind
-      have g := w.stays_mask b h (q a) ok.1
-      have e : mask V (w.keeps b i (IPred.plus a p)) =
-          (mask V (w.keeps b i p)).comp (mask V (w.mute b a)) := by
-        ext x j
-        rw [Hom.comp_apply,eval_mask,eval_mask,eval_mask]
-        simp [eq,ite_and]
-      rw [e,Hom.image_comp]
-      exact Sub.leak_mono_left ((mask V _).image_mono g) _
-    · have e : w.keeps b i (IPred.plus a p) = w.keeps b i p := by
-        ext j
-        standardize with ok
+      rw [same]
+    · have add : offSlot i (IPred.plus j p) = IPred.plus j (offSlot i p) := by
+        standardize with e
+        ext
         grind
-      rw [e]
-  have e : mask V (w.keeps b i IPred.fullP) =
-      (Hom.single (fun _ => V) i).comp (Hom.eval _ i) := by
-    ext x j
-    rw [eval_mask,Hom.comp_apply,Hom.eval_apply,Hom.eval_single]
-    simp only [full_keeps]
-    split <;> simp_all only
-  have f : mask V (w.keeps b i IPred.emptyP) = Hom.id _ := by
-    ext x j; rw [eval_mask,ite_eq_left,Hom.id_apply]
-    standardize; simp
-  have d := ipred_telescope (fun p => ((mask V (w.keeps b i p)).image W).leak W)
-    (fun p a _ => step p a)
-  rw [e, f, Hom.image_comp, Hom.id_image] at d
-  exact Sub.leak_eq_zero.mp (le_antisymm (by simpa using d) (Sub.leak_nonneg ..))
+      rw [add]
+      exact w.clear_slot b h q _ e
+  have d := ipred_telescope (fun p => -((Hom.eval _ i).image (W.tail (offSlot i p))).dim)
+    (fun p j _ => neg_le_neg (Sub.dim_mono (step p j)))
+  have start : offSlot i IPred.emptyP = IPred.emptyP := by
+    standardize
+    ext
+    simp
+  rw [start, W.tail_emptyP, neg_le_neg_iff] at d
+  have same := Sub.eq_of_le_of_dim_ge ((Hom.eval _ i).image_mono (W.tail_le _)) d
+  rw [← same, ← Hom.image_comp, Hom.image_le_iff]
+  intro x hx
+  rw [Sub.mem_tail] at hx
+  obtain ⟨hx, zero⟩ := hx
+  suffices Hom.single (fun _ => V) i (x.eval i) = x by
+    rwa [Hom.comp_apply, Hom.eval_apply, this]
+  ext j
+  by_cases e : j = i
+  · subst j
+    rw [Hom.eval_single_self]
+  · have hj : j ∈ offSlot i IPred.fullP := by
+      standardize with e
+      simp [e]
+    rw [Hom.eval_single_of_ne e, zero j hj]
 
 /-- Stability under slot projectors gives product form;
   transitivity makes components equal. -/
-theorem uniform [G.Small Ω] [Nonempty I] (h : OddStock V)
+theorem uniform [Nonempty I] (h : OddStock V)
     (q : ∀ a, Stays W (w.row V b a)) :
     ∃ U : V.Sub, W = U.pow I := by
   have e (i j : I) : (Hom.eval _ j).image W ≤ (Hom.eval _ i).image W := by
@@ -183,7 +173,7 @@ theorem isolate :
   · ext x i; simp [eval_row,r,l]
   · ext x i; simp [eval_row,r,hc,l]
 
-theorem peel [G.Small Ω] [Nonempty I] (h : OddStock V) (s : Ω → (Z ⟶ₕ Z))
+theorem peel [Nonempty I] (h : OddStock V) (s : Ω → (Z ⟶ₕ Z))
     {T : (V.pow I ×ₕ Z).Sub}
     (q : ∀ a, Stays T ((w.row V b a).prod (s a)))
     (e : ∃ a, w.row V b a = -Hom.id _ ∧ s a = Hom.id _) :
@@ -196,7 +186,7 @@ theorem peel [G.Small Ω] [Nonempty I] (h : OddStock V) (s : Ω → (Z ⟶ₕ Z)
   exact ⟨U,_,sp,fun g => (q g).push (by apply Hom.ext; intro x; simp)⟩
 
 /-- Every symmetric cut has diagonal form. -/
-theorem unfold_swing [G.Small Ω] [Nonempty I] (h : OddStock V)
+theorem unfold_swing [Nonempty I] (h : OddStock V)
     {T : (V.pow I ×ₕ (V.pow I ×ₕ Z)).Sub}
     (q : ∀ a, (w.swing V Z a).image T = T) :
     ∃ U S : V.Sub, ∃ R : Z.Sub, T = (U.pow I).prod ((S.pow I).prod R) := by
