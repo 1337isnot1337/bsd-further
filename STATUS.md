@@ -158,6 +158,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 61058e6c | 13,269 | 1,748,316 | 67,412,373 | 340,652 (16.31%) |
 | Main, dd1313ad | 13,270 | 1,747,136 | 67,390,616 | 341,832 (16.36%) |
 | Main, 98c0a18d | 13,270 | 1,746,842 | 67,391,433 | 342,126 (16.38%) |
+| Main, 57e257b6 | 13,268 | 1,746,642 | 67,385,894 | 342,326 (16.39%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1896,6 +1897,39 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * <https://github.com/1337isnot1337/bsd-further/pull/1718> Removed two direct imports. The isomorphism transport file gets `Wall.Descend` through `Wall.StdOps` and `Wall.Plus`, and `Var.Sigma` gets `Stage.Rank` through `Stage.Cost`.
 * <https://github.com/1337isnot1337/bsd-further/pull/1735> Removed the direct Schur imports from `Sweep.Bill` and `Sweep.Dup`. Both still reach Schur through `DetBlock` and `Update`.
 
+### 25 pull requests merged through 57e257b6
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1738> Took a midpoint at twice each coefficient to realize the desired pairing. Writing a grid point as a difference of two axis points gives the speed law by translation.
+* <https://github.com/1337isnot1337/bsd-further/pull/1739> Sampled each coordinate from 1 through `N`. Stretching along the sample and fixing its orthogonal complement gives the determinant and norm bounds without choosing a distinguished coordinate.
+* <https://github.com/1337isnot1337/bsd-further/pull/1740> Distributed a restriction kernel over the sum in the last factor. Induction replaces one copy at a time and accounts for the index cost of each copy, including the catalyst.
+* <https://github.com/1337isnot1337/bsd-further/pull/1741> Tested stable cuts only in cells whose kernels do not contain the cut. A differing coordinate puts a supported piece in every other cell kernel.
+* <https://github.com/1337isnot1337/bsd-further/pull/1743> Transported the local Galois action through the isomorphism with the relative algebraic closure in the completion. Local constancy gives finite inertia orbits. OpenAI Codex and Cinna Davis used a local field instance in the proof of algebraic closedness.
+* <https://github.com/1337isnot1337/bsd-further/pull/1744> Subtracted a multiple of the nonnegative integrand costing at most half the absolute integral. The excess bound gives a single witness for both estimates, and moderate mass keeps it nonzero in the residue field.
+* <https://github.com/1337isnot1337/bsd-further/pull/1745> Used pairwise coprimality to combine the branch congruences. Reducing a stitched value now reuses the separation result. Modularity computes the lattice index. OpenAI Codex and Cinna Davis made the inferred index in `fork_B` anonymous.
+* <https://github.com/1337isnot1337/bsd-further/pull/1746> Computed the payment for a single step from its location and drop in value. The transfer and reward estimates share the same formulas for intersecting and projecting a gap.
+* <https://github.com/1337isnot1337/bsd-further/pull/1747> Bounded the sum of local losses by telescoping the drops of an antitone function. Both the quadrature and increment bounds use this estimate.
+* <https://github.com/1337isnot1337/bsd-further/pull/1748> Defined `bars` by differences of endpoint values and proved linearity on cusp forms. Normalization at infinity recovers the values from periods, so the periods separate cusp forms.
+* <https://github.com/1337isnot1337/bsd-further/pull/1749> Used the matrix unit product law to select an entire row in the operator sum. The commutation hypothesis still moves each coefficient past the unit.
+* <https://github.com/1337isnot1337/bsd-further/pull/1750> Cancelled the left restriction from both length and scaled measure. This gives the formula on the right and lets the proof treat each split on the same family of tests.
+* <https://github.com/1337isnot1337/bsd-further/pull/1751> Rounded repeated increments up to integers. The error stays bounded as the number of repetitions grows, giving one slope inequality. Applying it to the negative argument gives equality.
+* <https://github.com/1337isnot1337/bsd-further/pull/1752> Read the first coordinate after permuting a uniform sheet. This gives the digit law directly and removes the separate argument comparing fibres. For a surjective homomorphism, a preimage of the difference still translates one fibre to another.
+* <https://github.com/1337isnot1337/bsd-further/pull/1753> Tested the columns of the canonical frame on the chart of each grid. Cancelling the frame and projecting back to the tuple proves that the map is a bundle morphism.
+* <https://github.com/1337isnot1337/bsd-further/pull/1754> Averaged the squared distance bounds along three chords with a common sample index. Minimality of the barycenters leaves a quadratic error. Taking the step size to zero puts the triple in the closed relation.
+* <https://github.com/1337isnot1337/bsd-further/pull/1755> Used the idempotence of multiplication by `s` to place one representative in every higher degree. This gives a single formula for the lower terms of the residual.
+* <https://github.com/1337isnot1337/bsd-further/pull/1756> Bounded the growth of a rational by its absolute numerator using positivity of the denominator. The grid and normal form proofs reuse closure and cancellation under natural scalar multiplication.
+* <https://github.com/1337isnot1337/bsd-further/pull/1757> Proved eventual solvability by node induction before patching sections. The construction keeps compatible restrictions and checks the point action on projected sections. OpenAI Codex and Cinna Davis updated the deprecated conditional lemma in the compatibility step.
+* <https://github.com/1337isnot1337/bsd-further/pull/1758> Lifted two points over a local ring once to obtain both the addition relation and the vanishing collinearity determinant. Associativity uses a third lift.
+* <https://github.com/1337isnot1337/bsd-further/pull/1760> Took the common intersection once and bounded each loss by the valuation inequality for finite meets. The contact argument now compares the two prefixes directly.
+* <https://github.com/1337isnot1337/bsd-further/pull/1761> Integrated the ramp as the difference of two monomials. The logarithm proof reuses continuity of the entropy integrand, and the complex powers combine only where the base is nonzero.
+* <https://github.com/1337isnot1337/bsd-further/pull/1762> Proved the spectator law by uniqueness of metric projection on three registers. Regrouping the two active registers gives the shear bounds, and swapping the factors gives the bounds on the first register.
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1742> Removed the direct Angle imports from ReceiveProof and TransferProof. Both files import DeltaAPI, which publicly imports Angle.
+* <https://github.com/1337isnot1337/bsd-further/pull/1759> Removed the private imports of AR.Cut from Adjust and Cat.Arr from Clearance. Both dependencies remain available through existing imports.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1911,6 +1945,16 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 57e257b6
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/57e257b6d77deaaf864be683a97957916953ebb5>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 6,119 project modules and reused 7,149 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,268 project modules. It checked 381,886 declarations, including 250,670 theorems and 57,443 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,643 distinct direct dependencies matched the sources.
+
+Comparator matched the solution to the separately compiled challenge using Lean’s built-in kernel. The configuration disables Nanoda. The exporter ran without Landlock sandboxing.
 
 ### 98c0a18d
 
