@@ -4,18 +4,17 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import OAI.NumberTheory.Amortize
-import Mathlib.Algebra.Module.Rat
 import Mathlib.Tactic.Linarith
-import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Affine rates
 
 Flow degrees and costs of stable strips both have translation-invariant
 increments. After subtracting the initial value, each is a monotone additive
-map `g` on the reals. Additivity gives `g q = q * g 1` for every rational
-`q`. Approximating each real number by rationals from below and above
-then gives the same formula by monotonicity.
+map `g` on the reals. Rounding `n * x` up to an integer gives
+`n * g x ≤ n * (x * g 1) + g 1` for every natural number `n`.
+The fixed error disappears by `le_of_amortized`. Applying the same bound
+to `-x` gives the reverse inequality.
 -/
 
 public section
@@ -92,16 +91,19 @@ theorem of_incr (mon : Monotone f)
         linarith only [e]
   }
   have gm : Monotone g := fun _ _ h => sub_le_sub_right (mon h) _
-  have on_rat (q : ℚ) : g q = q * g 1 := by
-    simpa only [smul_eq_mul, mul_one] using map_ratCast_smul g ℝ ℝ q 1
+  have unit_nonneg : 0 ≤ g 1 := sub_nonneg.mpr (mon zero_le_one)
+  have upper (x : ℝ) : g x ≤ x * g 1 := by
+    refine le_of_amortized (g 1) fun n _ ↦ ?_
+    calc
+      n * g x = g (n * x) := by simpa only [nsmul_eq_mul] using (map_nsmul g n x).symm
+      _ ≤ g ⌈n * x⌉ := gm (Int.le_ceil _)
+      _ = ⌈n * x⌉ * g 1 := by
+        simpa only [zsmul_eq_mul, mul_one] using map_zsmul g ⌈n * x⌉ 1
+      _ ≤ (n * x + 1) * g 1 := mul_le_mul_of_nonneg_right (Int.ceil_lt_add_one _).le unit_nonneg
+      _ = n * (x * g 1) + g 1 := by rw [add_mul, one_mul, mul_assoc]
   have linear (x : ℝ) : g x = x * g 1 := by
-    apply le_antisymm
-    · obtain ⟨q, _, hq, lim⟩ := Real.exists_seq_rat_strictAnti_tendsto x
-      refine ge_of_tendsto' (lim.mul_const (g 1)) fun n ↦ ?_
-      simpa only [on_rat] using gm (hq n).le
-    · obtain ⟨q, _, hq, lim⟩ := Real.exists_seq_rat_strictMono_tendsto x
-      refine le_of_tendsto' (lim.mul_const (g 1)) fun n ↦ ?_
-      simpa only [on_rat] using gm (hq n).le
+    refine le_antisymm (upper x) ?_
+    simpa only [map_neg, neg_mul, neg_le_neg_iff] using upper (-x)
   intro x y
   calc
     f y - f x = g y - g x := (sub_sub_sub_cancel_right _ _ (f 0)).symm
