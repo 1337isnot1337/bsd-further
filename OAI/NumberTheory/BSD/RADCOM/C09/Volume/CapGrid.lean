@@ -18,51 +18,10 @@ namespace Coupling
 open MeasureTheory Filter OAI.NumberTheory.HeckeWeil.AR Finset
 open scoped Topology
 
-/--
-Secant slopes sandwich. We parameterize capacity by width, i.e.
-negative of strike (`H t` below would be `Deg.H (-t)`).
--/
+/-- At each width the prefix length gives a supporting slope. -/
 structure Tangents (H p : ℝ → ℝ) : Prop where
   continuous : Continuous H
-  lower {s t : ℝ} : s ≤ t → (t - s) * p s ≤ H t - H s
-  upper {s t : ℝ} : s ≤ t → H t - H s ≤ (t - s) * p t
-
-def grid (a b : ℝ) (d : ℕ) (p : ℝ → ℝ) : ℝ := (b / d) * ∑ j ∈ range d, p (a + j * (b/d))
-
-lemma Tangents.tendsto {H p : ℝ → ℝ} (hp : Tangents H p)
-    {a : ℕ → ℝ} {s b : ℝ} (ha : Tendsto a atTop (𝓝 s)) (hb : 0 ≤ b) :
-    Tendsto (fun d => grid (a d) b d p) atTop (𝓝 (H (s+b) - H s)) := by
-  let h (d : ℕ) := b / d
-  -- The two endpoint sums bound the same telescoping increment.
-  have bounds (u : ℝ) {d : ℕ} (hd : 0 < d) :
-      grid u b d p ≤ H (u + b) - H u ∧ H (u + b) - H u ≤ grid (u + h d) b d p := by
-    let f (j : ℕ) := u + j * h d
-    have step j : f (j + 1) = f j + h d := by simp [f, add_mul, add_assoc]
-    have hh : 0 ≤ h d := div_nonneg hb (Nat.cast_nonneg d)
-    have tel : ∑ j ∈ range d, (H (f (j + 1)) - H (f j)) = H (u + b) - H u := by
-      refine (sum_range_sub (H ∘ f) d).trans ?_
-      have endpt : (d : ℝ) * h d = b := mul_div_cancel₀ _ (by positivity)
-      simp [f, endpt]
-    rw [← tel, grid, grid, mul_sum, mul_sum]
-    constructor
-    · refine sum_le_sum fun j _ => ?_
-      rw [step]
-      simpa only [add_sub_cancel_left] using hp.lower (le_add_of_nonneg_right hh : f j ≤ _)
-    · refine sum_le_sum fun j _ => ?_
-      rw [step, add_right_comm u (h d)]
-      simpa only [add_sub_cancel_left] using hp.upper (le_add_of_nonneg_right hh : f j ≤ _)
-  have th : Tendsto h atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  have inc {u : ℕ → ℝ} (hu : Tendsto u atTop (𝓝 s)) :
-      Tendsto (fun d => H (u d + b) - H (u d)) atTop (𝓝 (H (s+b) - H s)) :=
-    (hp.continuous.continuousAt.tendsto.comp (hu.add_const b)).sub
-      (hp.continuous.continuousAt.tendsto.comp hu)
-  -- Shift the starting point back one cell to use the grid as a right sum.
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (inc (u := fun d => a d - h d) (by simpa using ha.sub th)) (inc ha) ?_ ?_
-  · filter_upwards [eventually_gt_atTop 0] with d hd
-    simpa only [sub_add_cancel] using (bounds (a d - h d) hd).2
-  · exact (eventually_gt_atTop 0).mono fun d hd => (bounds (a d) hd).1
+  support (s t : ℝ) : (t - s) * p s ≤ H t - H s
 
 private lemma grid_upper {H p : ℝ → ℝ} (hm : Monotone H) (hz : H 0 = 0)
     (hp : Tangents H p)
@@ -91,9 +50,8 @@ private lemma grid_upper {H p : ℝ → ℝ} (hm : Monotone H) (hz : H 0 = 0)
       by_cases ha : x ∈ Set.Ici (j*h - d*h)
       · rw [Set.indicator_of_mem ha, min_eq_left (by
           rw [Set.mem_Ici] at ha; linarith : (j:ℝ)*h ≤ d*h+x)]
-        have u := hp.upper step
-        rw [show ((j:ℝ)+1)*h-j*h = h by ring] at u
-        exact (sub_le_sub_right (hm (min_le_left _ _)) _).trans u
+        apply (sub_le_sub_right (hm (min_le_left _ _)) _).trans
+        linarith only [hp.support ((j+1)*h) (j*h)]
       · rw [Set.indicator_of_notMem ha]
         have low : d*h+x ≤ (j:ℝ)*h := by rw [Set.mem_Ici] at ha; linarith
         rw [min_eq_right (low.trans step), min_eq_right low, sub_self]
@@ -146,12 +104,16 @@ lemma Coupled.capacity (hc : Coupled A B D)
     (tv : Tangents V (len ∘ W'))
     {t : ℝ} (ht : 0 ≤ t) :
     (((n:ℝ)+m-1)/(n*m)) * U t ≤ U t - V t := by
-  have hstart : Tendsto (fun d : ℕ => 2*(t/d)) atTop (𝓝 0) := by
-    have h : Tendsto (fun d : ℕ => t/d) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-    simpa using h.const_mul 2
-  have lim := (tu.tendsto hstart ht).sub (tv.tendsto hstart ht)
-  rw [zero_add, zu, zv, sub_zero, sub_zero] at lim
+  -- Stagger the two capacities by one cell. Each pair of tangents
+  -- then bounds a gap by the increment of a single difference.
+  let Z (h s : ℝ) := U (2*h+s) - V (h+s)
+  have lim : Tendsto (fun d : ℕ => Z (t/d) t - Z (t/d) 0) atTop (𝓝 (U t - V t)) := by
+    have hu := tu.continuous
+    have hv := tv.continuous
+    have hc : Continuous (fun h => Z h t - Z h 0) := by unfold Z; fun_prop
+    simpa [Function.comp_def, Z, zu, zv] using (hc.tendsto 0).comp
+      (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop :
+        Tendsto (fun d : ℕ => t/d) atTop (𝓝 0))
   have den : 0 < (n:ℝ)*m := by positivity
   have num : 0 ≤ (n:ℝ)+m-1 := by
     rw [sub_nonneg]
@@ -177,11 +139,20 @@ lemma Coupled.capacity (hc : Coupled A B D)
   refine (mul_le_mul_of_nonneg_left low (div_nonneg num den.le)).trans ?_
   rw [mul_left_comm]
   refine (mul_le_mul_of_nonneg_left loss hh).trans ?_
-  rw [grid, grid, ← mul_sub, ← sum_sub_distrib]
-  refine mul_le_mul_of_nonneg_left (sum_le_sum ?_) hh
-  intro j _
-  rw [gap_eq]
-  exact sub_le_sub le_rfl (len_mono (hw' _))
+  have endpt : (d:ℝ)*h = t := mul_div_cancel₀ _ (by positivity)
+  have tel : ∑ j ∈ range d, (Z h (↑(j+1:ℕ)*h) - Z h (j*h)) = Z h t - Z h 0 := by
+    rw [sum_range_sub (fun j => Z h (j*h)) d, endpt, Nat.cast_zero, zero_mul]
+  change h * Coupled.phi d D (W ∘ g) ≤ Z h t - Z h 0
+  rw [← tel, Coupled.phi, mul_sum]
+  refine sum_le_sum fun j _ => ?_
+  simp only [Function.comp_apply, gap_eq]
+  apply (mul_le_mul_of_nonneg_left (sub_le_sub le_rfl (len_mono (hw' (g j)))) hh).trans
+  unfold Z
+  rw [Nat.cast_add, Nat.cast_one]
+  have low := tu.support (g j) (2*h+(j+1)*h)
+  have high := tv.support (g j) (h+j*h)
+  simp only [Function.comp_apply, g, show h+(j+1)*h = 2*h+j*h by ring] at *
+  linarith only [low, high]
 
 end Coupling
 end OAI.NumberTheory.BSD.RADCOM.C09
