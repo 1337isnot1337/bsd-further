@@ -23,7 +23,7 @@ variable {P : Type} {ν : P → ℝ}
 variable (K : Type) [Field K] (v : P → K → ℝ) (active : P → Prop) (D₀ : ℕ → ℕ)
 
 theorem Productive.stable : Stable (ν := ν) (Productive K v active D₀) :=
-  let w := WindowsService.stable (ν := ν)
+  let w := Windows.stable (ν := ν)
   let s := Sep.stable (ν := ν) (D₀ := D₀)
   let g := Graph.stable (ν := ν) K v active
   {
@@ -45,7 +45,7 @@ theorem Productive.builder [LiftAPI] (s : Scale) :
   have hs := Productive.stable (ν := ν) K v active D₀
   refine LiftAPI.builder s hs ?_
   intro T h _
-  exact ⟨hs.trim (hs.reset (hs.dup h)), WindowsService.finishable h.windows⟩
+  exact ⟨hs.trim (hs.reset (hs.dup h)), T.refined_after h.windows⟩
 
 theorem Productive.cycle [LiftAPI] (s : Scale) (active : ℕ → P → Prop)
     (all : ∀ p, ∀ᶠ n in atTop, active n p) :
@@ -54,7 +54,7 @@ theorem Productive.cycle [LiftAPI] (s : Scale) (active : ℕ → P → Prop)
   apply LiftAPI.cycle
   intro ι u _ n hn T h
   exact ⟨
-    WindowsService.stable.ultra u T (fun i => (h i).windows),
+    Windows.stable.ultra u T (fun i => (h i).windows),
     Sep.stable.ultra u T (fun i => (h i).sep),
     Graph.has_ultra u (fun i => (h i).graph) (fun p _ => hn.eventually (all p))
   ⟩

@@ -96,26 +96,22 @@ lemma inc_inj : Function.Injective (p.inc V) := by
   funext i
   simpa only [inc_idx] using congrFun h (p.idx i)
 
+/-- Padding moves a vector supported at one slot to the corresponding slot. -/
+lemma inc_single (i : I) (v : V) :
+    p.inc V (Pi.single i v) = Pi.single (p.idx i) v := by
+  funext k
+  obtain ⟨⟨a, j⟩, rfl⟩ := p.place.surjective k
+  simp [inc, idx, Pi.single_apply, ite_and]
+
 lemma inc_consistent (q : Port I K) (e : p.idx = q.idx) : p.inc V = q.inc V := by
-  refine LinearMap.ext fun x => funext fun k => ?_
-  by_cases h : k ∈ Set.range p.idx
-  · obtain ⟨i,rfl⟩ := h
-    rw [inc_idx, e, inc_idx]
-  · rw [p.inc_off _ h, q.inc_off _ (e ▸ h)]
+  apply LinearMap.pi_ext
+  intro i v
+  rw [inc_single, inc_single, e]
 
 lemma inc_comp (q : Port K L) : (q.comp p).inc V = (q.inc V).comp (p.inc V) := by
-  refine LinearMap.ext fun x => funext fun l => ?_
-  rw [LinearMap.comp_apply]
-  by_cases h : l ∈ Set.range (q.comp p).idx
-  · obtain ⟨i,rfl⟩ := h
-    rw [inc_idx, idx_comp, inc_idx, inc_idx]
-  rw [(q.comp p).inc_off _ h]
-  by_cases g : l ∈ Set.range q.idx
-  · obtain ⟨k,rfl⟩ := g
-    rw [inc_idx, inc_off]
-    rintro ⟨i,rfl⟩
-    exact h ⟨i,rfl⟩
-  · rw [q.inc_off _ g]
+  apply LinearMap.pi_ext
+  intro i v
+  rw [LinearMap.comp_apply, inc_single, inc_single, inc_single, idx_comp]
 
 end Port
 
