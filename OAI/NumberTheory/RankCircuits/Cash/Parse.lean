@@ -15,8 +15,6 @@ structure Reduce where
   expand : Nat := 8
   unfold : NameSet := {}
 
-variable (cfg : Reduce)
-
 /--
 Head-reduce lets, lambda applications and selected definitions.
 Also look through metadata. This is intentionally syntactic (e.g. we don't
@@ -130,6 +128,11 @@ partial def align (i j : Nat) : M Unit := do
   if i == 0 || j == 0 || i == j then return
   if (← get).aligned.contains (i, j) then return
   modify fun s => { s with aligned := s.aligned.insert (i, j) }
+  let crossEdges (a b c d : Vec) : M Unit := do
+    edge (a + -c) b
+    edge (a + -c) d
+    edge (b + -d) a
+    edge (b + -d) c
   match (← get).shapes[i]!, (← get).shapes[j]! with
   | .add _ x y, .add _ z w =>
     align x z
@@ -137,17 +140,11 @@ partial def align (i j : Nat) : M Unit := do
   | .neg x, .neg z =>
     align x z
   | .mul x a y b, .mul z c w d =>
-    edge (a + -c) b
-    edge (a + -c) d
-    edge (b + -d) a
-    edge (b + -d) c
+    crossEdges a b c d
     align x z
     align y w
   | .inv x a u, .inv z b v =>
-    edge (u + -v) a
-    edge (u + -v) b
-    edge (a + -b) u
-    edge (a + -b) v
+    crossEdges u a v b
     align x z
   | _, _ => pure ()
 
@@ -166,11 +163,8 @@ def atom (x : Expr) : M N := do
     | f => f
   let key := (fn, x.getAppNumArgs)
   let bin := (← get).atomBins.getD key []
-  let mut id := none
-  for i in bin do
-    if ← withReducibleAndInstances <| isDefEq x (← get).atoms[i]! then
-      id := some i
-      break
+  let id ← bin.findM? fun i => do
+    withReducibleAndInstances <| isDefEq x (← get).atoms[i]!
   let i ←
     match id with
     | some i => pure i
@@ -445,16 +439,12 @@ def certifyCore (k : Kind) (a b : N) : Transform :=
   ⟨⟨r, k⟩, fun x => do ap ``certify #[kindExpr k, a.x, b.x, ← vl r, ← h, x]⟩
 
 def transform (d : Adapter) (k : Kind) (x y : Expr) : M Transform := do
-  let some l := d.mode
-    | do
-      let xx ← parse x
-      let yy ← parse y
-      alignTerms xx yy
-      return certifyCore k xx yy
-  let b := (← read).toBase
-  let xx ← parse (mkApp l.send x)
-  let yy ← parse (mkApp l.send y)
+  let embed : Expr → Expr := d.mode.elim id fun l => mkApp l.send
+  let xx ← parse (embed x)
+  let yy ← parse (embed y)
   alignTerms xx yy
+  let some l := d.mode | return certifyCore k xx yy
+  let b := (← read).toBase
   let pre := fun n => mkApp4 (mkConst n [b.u, d.u]) b.K b.setup d.X l.e
   if k == .gt && l.discrete then
     seed (yy.p + -xx.p)

@@ -130,10 +130,7 @@ def close {m} [Monad m] [MonadNameGenerator m] (ctx : Array Var) (goal pf : Expr
             mkApp7 (staged ``dischargeFixed [u]) b goal v.type.obj v.x v.shTy.seq.bindingBody!
               v.shTy.pf (v.bindSeq stageHole v.shTy.seq pf)
           )
-      let k :=
-        match v.type.univ with
-        | some u => staged ``discharge [u]
-        | none => staged ``dischargeProof
+      let k := v.type.univ.elim (staged ``dischargeProof) fun u => staged ``discharge [u]
       return (prev, b, mkApp7 k b goal v.type.obj v.x v.shTy.seq v.shTy.pf (← bindReidx prev v pf))
   return mkApp3 (mkConst ``doneClose) b goal (lam stageHole `j (mkConst ``Stage) pf)
 
@@ -362,22 +359,18 @@ def parseOpack
         (#[a, b, f, v.shTy.seq, t.seq, seqIn os q, v.shTy.pf, t.pf, arg] ++ extra))
 
 def parseData (parse : Parse) (e : Expr) : ParseM Shadow := do
+  let pack (action : ParseM Shadow) : ParseM Shadow := do
+    if occursBinders (← read) e then return ← action
+    try
+      action
+    catch _ =>
+      capture parse e true
   match e.getAppFn.constName?, e.getAppArgs with
   | some `OAI.NumberTheory.RankCircuits.NSA.opack, #[a, b, f] =>
-    if occursBinders (← read) e then return ← parseOpack parse e.getAppFn.constLevels! a b f
-    try
-      parseOpack parse e.getAppFn.constLevels! a b f
-    catch _ =>
-      capture parse e true
+    pack (parseOpack parse e.getAppFn.constLevels! a b f)
   | some `OAI.NumberTheory.RankCircuits.NSA.opackOn, #[a, b, p, f] =>
-    if occursBinders (← read) e then
-      return ← parseOpack parse e.getAppFn.constLevels! a b f
-        `OAI.NumberTheory.RankCircuits.NSA.opackOn_rep #[p]
-    try
-      parseOpack parse e.getAppFn.constLevels! a b f `OAI.NumberTheory.RankCircuits.NSA.opackOn_rep
-        #[p]
-    catch _ =>
-      capture parse e true
+    pack (parseOpack parse e.getAppFn.constLevels! a b f
+      `OAI.NumberTheory.RankCircuits.NSA.opackOn_rep #[p])
   | some ``GermKit.U.standard, #[a, x] =>
     guardClosed e
     doneS x (mkApp2 (staged ``tr_std e.getAppFn.constLevels!) a x)

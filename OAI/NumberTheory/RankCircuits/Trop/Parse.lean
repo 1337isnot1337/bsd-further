@@ -21,9 +21,9 @@ public meta section
 
 set_option autoImplicit true
 
-namespace OAI.NumberTheory.RankCircuits.Tropic.Parse
-
 open Lean Meta
+
+namespace OAI.NumberTheory.RankCircuits.Tropic.Parse
 
 structure Config where
   zetaDelta : Bool := false
@@ -33,17 +33,18 @@ structure Config where
   triggers : Bool := true
   maxRounds : Nat := 4
 
+private def unfoldLocal? (id : FVarId) (e : Expr) : MetaM (Option Expr) := do
+  let some v := (← id.getDecl).value? | return none
+  let v ← instantiateMVars v
+  if v.hasExprMVar then return none
+  return some (mkAppN v e.getAppArgs)
+
 def stepHead? (zeta : Bool) (e : Expr) : MetaM (Option Expr) := do
   match e.getAppFn with
   | .mdata _ g => return some (mkAppN g e.getAppArgs)
   | .letE _ _ val body _ => return some (mkAppN (body.instantiate1 val) e.getAppArgs)
   | .lam .. => return if e.isApp then some e.headBeta else none
-  | .fvar id =>
-    if zeta then
-      if let some v := (← id.getDecl).value? then
-        let v ← instantiateMVars v
-        if !v.hasExprMVar then return some (mkAppN v e.getAppArgs)
-    return none
+  | .fvar id => if zeta then unfoldLocal? id e else pure none
   | _ => return none
 
 def step? (cfg : Config) (e : Expr) : MetaM (Option Expr) := do
@@ -160,8 +161,6 @@ end OAI.NumberTheory.RankCircuits.Tropic.Parse
 
 namespace OAI.NumberTheory.RankCircuits.Tropic.X
 
-open Lean Meta
-
 structure Config extends parsing : Parse.Config where
   cash : Bool := false
   grids : Bool := true
@@ -188,11 +187,7 @@ private def explicit? (flags : Flags) (e : Expr) : MetaM (Option Expr) := do
     else
       return none
   | .fvar id =>
-    if flags.toUnfold.contains id.name then
-      if let some v := (← id.getDecl).value? then
-        let v ← instantiateMVars v
-        if !v.hasExprMVar then return some (mkAppN v e.getAppArgs)
-    return none
+    if flags.toUnfold.contains id.name then Parse.unfoldLocal? id e else pure none
   | _ => return none
 
 private def step? (flags : Flags) (e : Expr) : MetaM (Option Expr) := do
@@ -219,7 +214,6 @@ end OAI.NumberTheory.RankCircuits.Tropic.X
 
 namespace OAI.NumberTheory.RankCircuits.Tropic.Parse
 
-open Lean Meta
 
 structure Context where
   f : FieldCtx
@@ -377,7 +371,11 @@ private def parsePow (recK : Expr → M Var) (e α β x n : Expr) : M Var := do
 private def parseOp (recK : Expr → M Var) (e : Expr) : M Var := do
   let fb := fallback recK
   let unary name (x : Expr) (op : Expr → Var → Dag.M Var) : M Var := do
-    if ← unaryOK e name then dag (op e (← recK x)) else fb e
+    unless ← unaryOK e name do return ← fb e
+    let x ← recK x
+    let z ← dag (op e x)
+    if name == ``Op.absolute then modLabels (·.op z (.abs x))
+    return z
   let binary name (x y : Expr) (op : Expr → Var → Var → Dag.M Var) : M Var := do
     unless ← binaryOK e name do
       return ← fb e
@@ -397,13 +395,7 @@ private def parseOp (recK : Expr → M Var) (e : Expr) : M Var := do
   | HDiv.hDiv α β _ _ x y => hetero ``Op.div α β x y Dag.div
   | Neg.neg _ _ x => unary ``Op.neg x Dag.neg
   | Inv.inv _ _ x => unary ``Op.inv x Dag.inv
-  | abs _ _ _ x =>
-    unless ← unaryOK e ``Op.absolute do
-      return ← fb e
-    let x ← recK x
-    let z ← dag (Dag.absolute e x)
-    modLabels (·.op z (.abs x))
-    return z
+  | abs _ _ _ x => unary ``Op.absolute x Dag.absolute
   | Add.add _ _ x y => binary ``Op.add x y Dag.add
   | Sub.sub _ _ x y => binary ``Op.sub x y Dag.sub
   | Mul.mul _ _ x y => binary ``Op.mul x y Dag.mul
@@ -477,29 +469,24 @@ def iffLink (e : Expr) (l : Lit) (proof : Expr) : M Lit :=
 private def ask (x : Var) (pos neg : Bool) : M Unit :=
   modLabels (·.ask x ⟨pos, neg, none⟩)
 
-private def eqLit (e : Expr) (x y : Var) : M Lit := do
+private def comparisonLit (e : Expr) (x y : Var) (isEq : Bool) : M Lit := do
+  let lit (v : Var) := if isEq then v.zero else v.np
   let z ← dag Dag.zero
   if y.idx == z.idx then
-    ask x true true
-    return x.zero
+    ask x true isEq
+    return lit x
   if x.idx == z.idx then
-    ask y true true
+    ask y isEq true
+    if !isEq then return y.nn
     return ← iffLink e y.zero (mkApp (← fn ``Op.eqZero) y.e)
   let d ← dag (Dag.diff x y)
-  ask d true true
-  iffLink e d.zero (mkApp2 (← fn ``Op.eqSub) x.e y.e)
+  ask d true isEq
+  let rule := if isEq then ``Op.eqSub else ``Op.leSub
+  iffLink e (lit d) (mkApp2 (← fn rule) x.e y.e)
 
-private def leLit (e : Expr) (x y : Var) : M Lit := do
-  let z ← dag Dag.zero
-  if y.idx == z.idx then
-    ask x true false
-    return x.np
-  if x.idx == z.idx then
-    ask y false true
-    return y.nn
-  let d ← dag (Dag.diff x y)
-  ask d true false
-  iffLink e d.np (mkApp2 (← fn ``Op.leSub) x.e y.e)
+private def eqLit (e : Expr) (x y : Var) : M Lit := comparisonLit e x y true
+
+private def leLit (e : Expr) (x y : Var) : M Lit := comparisonLit e x y false
 
 private def ordLit (e : Expr) (strict : Bool) (x y : Var) : M Lit := do
   if !strict then return ← leLit e x y
