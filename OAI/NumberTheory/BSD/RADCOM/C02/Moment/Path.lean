@@ -82,24 +82,22 @@ private lemma slice_le {G : ℝ → ℝ} {H d : ℝ} (h : Tail K F) (hg : Integr
   rw [zero_add] at at0
   linear_combination bound + mul_le_mul_of_nonneg_left at0 hH
 
+/-- A step of length `u * J` costs at most `u * G t`. After integration,
+only the endpoint correction `u * J * G 0` remains to be sent to zero. -/
 private lemma slice_limit {G : ℝ → ℝ} (h : Tail K F) (hg : IntegrableOn G (Ioi 0))
     {J : ℝ} (hJ : 0 < J)
-    (move : ∀ t H, 0 ≤ t → 0 ≤ H → F t - F (t+H) ≤ (Real.exp (H/J) - 1) * G t) :
+    (move : ∀ t u, 0 ≤ t → 0 ≤ u → F t - F (t + u * J) ≤ u * G t) :
     J * F 0 ≤ ∫ t in Ioi 0, G t := by
-  set I := ∫ t in Ioi 0, G t
-  have hu := (Real.hasDerivAt_exp 0).tendsto_slope_zero_right
-  simp only [zero_add, Real.exp_zero, smul_eq_mul] at hu
-  have H : Tendsto (fun u => u * J) (𝓝[>] 0) (𝓝 (0 * J)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id.mul_const J)
-  have lim := hu.mul (tendsto_const_nhds (x := I) |>.add (H.mul_const (G 0)))
-  rw [zero_mul, zero_mul, add_zero, one_mul] at lim
-  apply ge_of_tendsto lim
+  let I := ∫ t in Ioi 0, G t
+  have bound : Tendsto (fun u => I + u * J * G 0) (𝓝[>] 0) (𝓝 I) := by
+    simpa using tendsto_nhdsWithin_of_tendsto_nhds (s := Ioi 0) (a := (0 : ℝ))
+      (((tendsto_id.mul_const J).mul_const (G 0)).const_add I)
+  apply ge_of_tendsto bound
   filter_upwards [self_mem_nhdsWithin] with u hu
   change 0 < u at hu
-  rw [mul_assoc, le_inv_mul_iff₀ hu, ← mul_assoc]
-  have hn := (mul_pos hu hJ).le
-  exact h.slice_le hg hn (fun t ht => by
-    simpa only [mul_div_cancel_right₀ _ hJ.ne'] using move t (u*J) ht hn)
+  apply le_of_mul_le_mul_left _ hu
+  rw [← mul_assoc u J]
+  exact h.slice_le hg (mul_nonneg hu.le hJ.le) (fun t ht => move t u ht hu.le)
 
 end Tail
 
@@ -179,23 +177,28 @@ private lemma wedge_tail (hx : D.Control K x) (ha : D.Control K a)
     exact (sub_le_self _ (gain_nonneg hx.fair ha.fair hy.fair jp t)).trans
       ((hx.wide ha hy hb hJ).le ht)
 
+/-- Shifting the second path by `u * J` retains at least `exp (-u)` of the
+initial gain. The tangent at zero bounds the loss by `u` times that gain. -/
 private lemma wedge_step (hx : D.Fair x) (ha : D.Fair a) (hy : D.rev.Fair y)
-    (hb : D.rev.Fair b) (hJ : 0 < J) {t s H : ℝ}
-    (ht : 0 ≤ t) (hs : t ≤ s) (hH : 0 ≤ H) :
-    D.wedge x a y b J s t - D.wedge x a y b J s (t+H) ≤
-      (Real.exp (H/J) - 1) * D.gain x a (y ⊔ b) J t := by
+    (hb : D.rev.Fair b) (hJ : 0 < J) {t s u : ℝ}
+    (ht : 0 ≤ t) (hs : t ≤ s) (hu : 0 ≤ u) :
+    D.wedge x a y b J s t - D.wedge x a y b J s (t + u * J) ≤
+      u * D.gain x a (y ⊔ b) J t := by
+  have retained := gain_mono hx ha ((hy.path hb _).lift _)
+    hJ (Y.path_shift y b t (mul_nonneg hu hJ.le)) s
+  rw [gain_lift D hJ, mul_div_cancel_right₀ _ hJ.ne',
+    ← inv_mul_le_iff₀ (Real.exp_pos u), ← Real.exp_neg] at retained
+  have tangent := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-u))
+    (gain_nonneg hx ha (hy.path hb t) hJ s)
   calc
-    _ ≤ (Real.exp (H/J) - 1) * D.gain x a (Y.path y b (t+H)) J s := by
+    _ ≤ u * D.gain x a (Y.path y b t) J s := by
       unfold wedge
-      have h := gain_mono hx ha ((hy.path hb _).lift H) hJ (Y.path_shift y b t hH) s
-      rw [gain_lift D hJ] at h
-      linear_combination h
+      linear_combination tangent.trans retained
     _ ≤ _ := by
-      apply mul_le_mul_of_nonneg_left _
-        (sub_nonneg.mpr (Real.one_le_exp (div_nonneg hH hJ.le)))
+      apply mul_le_mul_of_nonneg_left _ hu
       rw [← Y.path_zero]
       exact (gain_anti hx ha (hy.path hb _) hJ hs).trans
-        (gain_mono hx ha (hy.path hb 0) hJ (Y.path_anti _ _ (add_nonneg ht hH)) t)
+        (gain_mono hx ha (hy.path hb 0) hJ (Y.path_anti _ _ ht) t)
 
 @[expose]
 public def area (D : Desk X Y) (x a : X) (y : Y) (J : ℝ) : ℝ := ∫ t in Ioi 0, D.gain x a y J t
@@ -209,9 +212,10 @@ private lemma wedge_bound (hx : D.Control K x) (ha : D.Control K a)
   have jp := zero_lt_two.trans_le hJ
   rw [area, area, ← integral_add l r]
   refine (wedge_tail hx ha hy hb hJ).slice_limit (l.add r) jp ?_
-  intro t H ht hH
-  have m := wedge_step hx.fair ha.fair hy.fair hb.fair jp ht le_rfl hH
-  have n := wedge_step hy.fair hb.fair hx.fair ha.fair jp ht (le_add_of_nonneg_right hH) hH
+  intro t u ht hu
+  have m := wedge_step hx.fair ha.fair hy.fair hb.fair jp ht le_rfl hu
+  have n := wedge_step hy.fair hb.fair hx.fair ha.fair jp ht
+    (le_add_of_nonneg_right (mul_nonneg hu jp.le)) hu
   rw [← wedge_rev D, ← wedge_rev D] at n
   dsimp only [Pi.add_apply]
   linear_combination m + n
@@ -328,14 +332,15 @@ public lemma Good.size_lim (hx : D.Good x) (ha : D.Good a) (hy : D.rev.Good y) :
   obtain ⟨_,p,q,r⟩ := (hx.control.and (ha.control.and hy.control)).exists
   exact (p.area_lim q r).add (q.area_lim p r)
 
-/-- The initial rectangular estimate. -/
-public lemma Good.rect_upper (hx : D.Good x) (ha : D.Good a)
-    (hy : D.rev.Good y) (hb : D.rev.Good b)
-    {r : ℝ} (hr : D.rawHalf x a + D.rev.rawHalf y b < r) :
-    ∀ᶠ J in atTop, D.rect x a y b J < r := by
-  have h := (hx.size_lim ha (hy.sup hb)).add (hy.size_lim hb (hx.sup ha))
+/-- The sum of the two path sizes bounds the rectangle for all sufficiently
+large separations and tends to the sum of the two initial half squared distances. -/
+public lemma Good.rect_majorant (hx : D.Good x) (ha : D.Good a)
+    (hy : D.rev.Good y) (hb : D.rev.Good b) :
+    ∃ f : ℝ → ℝ, Tendsto f atTop (𝓝 (D.rawHalf x a + D.rev.rawHalf y b)) ∧
+      D.rect x a y b ≤ᶠ[atTop] f := by
+  refine ⟨fun J => D.size x a (y ⊔ b) J + D.rev.size y b (x ⊔ a) J,
+    (hx.size_lim ha (hy.sup hb)).add (hy.size_lim hb (hx.sup ha)), ?_⟩
   obtain ⟨_,p,q,s,t⟩ := (hx.control.and (ha.control.and (hy.control.and hb.control))).exists
-  filter_upwards [eventually_ge_atTop 2, h.eventually (gt_mem_nhds hr)] with J hJ h
-  exact (p.rect_le_size q s t hJ).trans_lt h
+  exact (eventually_ge_atTop 2).mono fun _ hJ => p.rect_le_size q s t hJ
 
 end OAI.NumberTheory.BSD.RADCOM.Moment.Desk
