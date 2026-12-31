@@ -36,31 +36,44 @@ lemma print_sweeps (x : b.action.fixed Q) (z : ℤ)
   obtain ⟨w,g⟩ := b.etch_sweeps d Q x z
   exact ⟨(J,w), by rw [cardboard,product_sweep]; exact Prod.ext e g⟩
 
+/-- The integer and unit coordinates give distinct negative defects.
+The first coordinate can be recovered from any lift of a representative. -/
+lemma defectEmbedding {g} (gen : Subgroup.zpowers g = Q) :
+    ∃ f : (ZMod (Nat.card Q) × (b.high Q).ker) ↪ (b.turn d).Minus Q g,
+      ∀ p (c : ((b.turn d).sweep Q).ker) y l,
+        f p = (b.turn d).minus Q g c → b.record d y = c.val →
+        b.print d l = cardboard.sweep Q y → p.1 = (l.2 : ZMod (Nat.card Q)) := by
+  have : NeZero (Nat.card Q) := ⟨Nat.card_pos.ne'⟩
+  choose x e using fun k : (b.high Q).ker ↦ b.action.plus_surj Q k.val
+  let a (p : ZMod (Nat.card Q) × (b.high Q).ker) : b.U × ℤ := ((x p.2).val, p.1.val)
+  have residue (p) (l : b.U × ℤ) (h : a p - l ∈ (b.motion.sweep Q).range) :
+      p.1 = (l.2 : ZMod (Nat.card Q)) := by
+    obtain ⟨y, hy⟩ := h
+    rw [motion, product_sweep] at hy
+    have hz : (((p.1.val : ℤ) - l.2 : ℤ) : ZMod (Nat.card Q)) = 0 :=
+      int_mod ⟨y.2, congrArg Prod.snd hy⟩
+    simpa [sub_eq_zero] using hz
+  have sep (p q) (h : a p - a q ∈ (b.motion.sweep Q).range) : p = q := by
+    refine Prod.ext ?_ (Subtype.ext ?_)
+    · simpa [a] using residue p (a q) h
+    · obtain ⟨y, hy⟩ := h
+      rw [motion, product_sweep] at hy
+      rw [← e, ← e, ← sub_eq_zero, ← map_sub, plus_zero]
+      exact ⟨y.1, congrArg Prod.fst hy⟩
+  obtain ⟨f, read⟩ := (b.short d).boundary Q gen a sep
+    (fun p ↦ b.print_sweeps d Q (x p.2) _ (by
+      rw [e]
+      exact p.2.prop))
+  exact ⟨f, fun p c y l eq hy hl ↦ residue p l (read p c y l eq hy hl)⟩
+
 lemma low {g} (gen : Subgroup.zpowers g = Q) :
     Finite (b.high Q).ker ∧
     Nat.card Q * Nat.card (b.high Q).ker ≤ Nat.card ((b.turn d).Plus Q) := by
-  let R := ZMod (Nat.card Q)
-  choose x e using fun k : (b.high Q).ker ↦ b.action.plus_surj Q k.val
-  have h : Nonempty ((R × (b.high Q).ker) ↪ (b.turn d).Minus Q g) := by
-    let a (p : ZMod (Nat.card Q) × (b.high Q).ker) : b.U × ℤ := ((x p.2).val,p.1.val)
-    apply (b.short d).clasp Q gen a
-    · rintro ⟨z,k⟩ ⟨t,l⟩ ⟨⟨y,n⟩,eq⟩
-      rw [motion,product_sweep] at eq
-      refine Prod.ext (?_ : z = t) (Subtype.ext ?_)
-      · have ez : (((z.val : ℤ) - t.val : ℤ) : ZMod (Nat.card Q)) = 0 :=
-          int_mod ⟨n,congrArg Prod.snd eq⟩
-        simpa [sub_eq_zero] using ez
-      · rw [← e,← e,← sub_eq_zero,← map_sub,plus_zero]
-        exact ⟨y,congrArg Prod.fst eq⟩
-    · exact fun p ↦ b.print_sweeps d Q (x p.2) _ (by rw [e]; exact p.2.prop)
-  obtain ⟨f⟩ := h
-  have : NeZero (Nat.card Q) := ⟨Nat.card_pos.ne'⟩
-  have card : Nat.card R = Nat.card Q := by
-    rw [Nat.card_eq_fintype_card (α := R)]; exact ZMod.card _
-  exact ⟨Finite.of_injective (fun x ↦ f (0,x)) (fun _ _ e ↦
-      congrArg Prod.snd (f.injective e)),
-    by rw [defect_size _ _ gen, ← card, ← Nat.card_prod]
-       exact Nat.card_le_card_of_injective _ f.injective⟩
+  obtain ⟨f, _⟩ := b.defectEmbedding d Q gen
+  have bound := Nat.card_le_card_of_injective _ f.injective
+  rw [Nat.card_prod, Nat.card_zmod, ← defect_size _ _ gen] at bound
+  exact ⟨Finite.of_injective (fun x ↦ f (0, x)) (fun _ _ h ↦
+    congrArg Prod.snd (f.injective h)), bound⟩
 
 lemma xkill (a) : ((b.file_sync d).up Q) (b.high Q a) = 0 := by
   obtain ⟨x,rfl⟩ := b.action.plus_surj Q a
