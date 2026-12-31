@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Strike
 public import Mathlib.MeasureTheory.Measure.FiniteMeasure
+import OAI.NumberTheory.BSD.RADCOM.Darboux
 import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.MeasureTheory.Measure.Stieltjes
@@ -84,24 +85,31 @@ lemma payoff (h : Tracks μ C) (ht : Tendsto C atTop (𝓝 0)) (s : ℝ) :
   refine ⟨⟨hm, (hasFiniteIntegral_iff_ofReal hp).mpr (e.trans_lt ENNReal.ofReal_lt_top)⟩, ?_⟩
   rw [strike, integral_eq_lintegral_of_nonneg_ae hp hm, e, ENNReal.toReal_ofReal hc]
 
-/-- A telescoping secant test, by iterative error-halving. -/
+/-- The secant bound forces V to decrease. Its two endpoint profiles cancel in the integral. -/
 lemma unique {G V : ℝ → ℝ}
     (h : ∀ s t, s < t → |G s - G t| ≤ (V s - V t) * (t - s))
     (hst : s < t) :
     G s = G t := by
-  have k (n : ℕ) (a b : ℝ) (hab : a < b) :
-      |G a - G b| ≤ (1 / 2 : ℝ) ^ n * ((V a - V b) * (b - a)) := by
-    induction n generalizing a b with
-    | zero => simpa using h a b hab
-    | succ n ih =>
-      calc
-        _ ≤ |G a - G ((a + b) / 2)| + |G ((a + b) / 2) - G b| := abs_sub_le ..
-        _ ≤ _ := (add_le_add (ih a _ (by linarith)) (ih _ b (by linarith))).trans_eq
-          (by rw [pow_succ]; ring)
-  have hm := ge_of_tendsto' ((tendsto_pow_atTop_nhds_zero_of_lt_one
-    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).mul_const _)
-    (fun n => k n s t hst)
-  simpa [sub_eq_zero] using hm
+  have anti : AntitoneOn V (Icc s t) := by
+    intro x _ y _ hxy
+    rcases hxy.eq_or_lt with rfl | lt
+    · exact le_rfl
+    have nonneg := (abs_nonneg _).trans (h x y lt)
+    exact sub_nonneg.mp (nonneg_of_mul_nonneg_left nonneg (sub_pos.mpr lt))
+  have compare (H : ℝ → ℝ) (le : ∀ x y, H x - H y ≤ |G x - G y|) : H s ≤ H t := by
+    have bound := (BSD.RADCOM.Darboux.endpoint_iff (F := H) anti anti).mp (by
+      intro x y _ hxy _
+      rcases hxy.eq_or_lt with rfl | lt
+      · simp
+      rw [mul_comm]
+      exact (le x y).trans (h x y lt)) s t le_rfl hst.le le_rfl
+    simpa using bound
+  apply le_antisymm (compare G fun _ _ => le_abs_self _)
+  have rev := compare (fun x => -G x) (by
+    intro x y
+    rw [neg_sub_neg, ← neg_sub (G x) (G y)]
+    exact neg_le_abs _)
+  exact neg_le_neg_iff.mp rev
 
 /-- By telescoping, matching secant bounds give identical increments. -/
 lemma of_bounds (h : ∀ s t, s < t → (C s - C t) / (t - s) ∈
