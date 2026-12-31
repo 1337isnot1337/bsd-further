@@ -32,7 +32,7 @@ private local instance : CharZero (Cap p) := (RingHom.charZero_iff (i p).injecti
 
 private local instance : IsAlgClosed (Cap p) := by
   obtain ⟨x, hx⟩ := NontriviallyNormedField.non_trivial (α := QL p)
-  letI : NontriviallyNormedField (Cap p) :=
+  let _ : NontriviallyNormedField (Cap p) :=
     ⟨⟨i p x, hx.trans_eq (norm_algebraMap' (Cap p) x).symm⟩⟩
   exact IsAlgClosed.of_denseRange (dense_i p)
 
