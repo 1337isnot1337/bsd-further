@@ -42,17 +42,17 @@ structure Rigid (F : V → P) : Prop where
 
 variable {F : V → P}
 
+lemma Rigid.D_sub (h : Rigid F) (x y : V) : D (F (x - y)) 0 = D (F x) (F y) := by
+  simpa only [sub_eq_add_neg, add_neg_cancel, h.base] using h.move x y (-y)
+
 /-- Parallelogram inequality, one side. -/
 lemma Rigid.sync (h : Rigid F) (x y : V) :
     0 ≤ pair (F x) (F y) + pair (F (-x)) (F y) := by
-  have q := D_quad (F x) (F y) (F 0) (F (x+y))
-  have e := h.move (-x) y x
-  have e1 := h.move 0 y x
-  have e2 := h.move (-x) 0 (x+y)
-  rw [neg_add_cancel, add_comm y x] at e
-  rw [zero_add, add_comm y x] at e1
-  rw [← add_assoc, neg_add_cancel, zero_add, zero_add] at e2
-  rw [e, e1, e2, h.base, D_sym 0] at q
+  have q := D_quad (F 0) (F (x + y)) (F x) (F y)
+  have diag := h.move (-x) y x
+  rw [neg_add_cancel, add_comm y x] at diag
+  rw [diag, ← h.D_sub 0 x, zero_sub, ← h.D_sub (x + y) x, add_sub_cancel_left,
+    ← h.D_sub (x + y) y, add_sub_cancel_right, h.base, D_sym 0] at q
   unfold pair
   linear_combination q/2
 
@@ -68,7 +68,7 @@ lemma Rigid.runs (h : Rigid F) {x : V} (hx : Speed F x) :
     Runs (fun t => F (t • x)) (D (F x) 0) := by
   intro s t
   dsimp
-  rw [← h.move _ _ (-(t • x)), add_neg_cancel, ← sub_eq_add_neg, ← sub_smul, h.base, hx]
+  rw [← h.D_sub, ← sub_smul, hx]
 
 lemma Rigid.pair_scale (h : Rigid F) {x : V} (hx : Speed F x) (s : ℝ) (y : V) :
     pair (F (s • x)) (F y) = s * pair (F x) (F y) := by
@@ -82,21 +82,16 @@ lemma Rigid.pair_scale (h : Rigid F) {x : V} (hx : Speed F x) (s : ℝ) (y : V) 
     linear_combination q/2
   · intro t; simpa only [neg_smul] using h.sync (t • x) y
 
-lemma Rigid.speed_add (h : Rigid F) {x y : V} (hx : Speed F x) (hy : Speed F y) :
-    Speed F (x+y) := by
-  have c (t : ℝ) :
-      D (F (t • (x+y))) 0 =
-      t^2 * (D (F x) 0 + D (F y) 0 + 2 * pair (F y) (F x)) := by
-    have p := h.pair_scale hx t ((-t) • y)
-    rw [pair_sym (F x), h.pair_scale hy] at p
-    unfold pair at p ⊢
-    have m := h.move (t • x) ((-t) • y) (t • y)
-    rw [← smul_add, neg_smul, neg_add_cancel, h.base] at m
-    rw [hx, hy, neg_smul, ← m] at p
-    linear_combination -2*p
-  have e := c 1
-  rw [one_smul, one_pow, one_mul] at e
-  intro t; rw [c, e]
+/-- The squared distance between two rays scales quadratically with their common parameter. -/
+lemma Rigid.speed_sub (h : Rigid F) {x y : V} (hx : Speed F x) (hy : Speed F y) :
+    Speed F (x - y) := by
+  intro t
+  rw [smul_sub, h.D_sub, h.D_sub]
+  have p := h.pair_scale hx t (t • y)
+  rw [pair_sym (F x), h.pair_scale hy, pair_sym (F y)] at p
+  unfold pair at p
+  rw [hx, hy] at p
+  linear_combination -2 * p
 
 namespace Flat
 
@@ -183,8 +178,9 @@ lemma Flat.grid {G : V × ℝ → P} (h : Flat F)
     exact (vert x).parallel_shift (vert y) he a b c
   refine ⟨hr, ?_⟩
   rintro ⟨x,t⟩
-  rw [show (x,t)=(x,0)+(0,t) by simp]
-  apply hr.speed_add
+  -- Measure the diagonal from the point at height -t to the horizontal axis.
+  rw [show (x, t) = (x, 0) - (0, -t) by simp]
+  apply hr.speed_sub
   · intro s
     rw [Prod.smul_mk, smul_zero, base, base, h.speed]
   · intro s
