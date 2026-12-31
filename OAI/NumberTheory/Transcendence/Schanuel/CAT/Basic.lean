@@ -83,26 +83,21 @@ theorem cn_joint (a b c d : X) (t : I)
   have h1 := unitInterval.one_minus_nonneg t
   linear_combination (1 - (t : ℝ)) * hb + (t : ℝ) * hd
 
-private theorem polar
-    {A B c : ℝ} (a : 0 < A) (b : 0 < B)
-    (h : ∀ t : I, 0 ≤ (1 - (t : ℝ)) ^ 2 * A ^ 2 + (t : ℝ) ^ 2 * B ^ 2 + 2 * (1 - (t : ℝ)) * t * -c)
-    : c ≤ A * B := by
-  let t : I := ⟨A / (A + B), unitInterval.div_mem a.le (by positivity) (by linarith)⟩
-  specialize h t
+theorem cross_le (a b c d : X) : cross a b c d ≤ dist a b * dist c d := by
+  -- Strict upper bounds give positive weights even when a chord has length zero.
+  refine le_mul_of_forall_lt₀ fun A hA B hB => ?_
+  have ha := dist_nonneg.trans_lt hA
+  have hb := dist_nonneg.trans_lt hB
+  -- Reverse the second chord and choose t so that (1 - t) A = t B.
+  let t : I := ⟨A / (A + B),
+    unitInterval.div_mem ha.le (by positivity) (le_add_of_nonneg_right hb.le)⟩
+  have h := (sq_nonneg _).trans (cn_joint a b d c t)
+  rw [cross_neg, dist_comm d c] at h
+  grw [hA.le, hB.le] at h
   dsimp [t] at h
   field_simp at h
   apply le_of_mul_le_mul_left _ (show 0 < 2 * A * B by positivity)
   linear_combination h
-
-theorem cross_le (a b c d : X) : cross a b c d ≤ dist a b * dist c d := by
-  by_cases hab : a = b
-  · subst b; simp [cross]
-  by_cases hcd : c = d
-  · subst d; simp [cross]
-  refine polar (dist_pos.mpr hab) (dist_pos.mpr hcd) ?_
-  intro t
-  rw [dist_comm c d, ← cross_neg]
-  exact (sq_nonneg _).trans (cn_joint _ _ _ _ _)
 
 theorem abs_cross_le (a b c d : X) : |cross a b c d| ≤ dist a b * dist c d := by
   refine abs_le.mpr ⟨neg_le.mp ?_, cross_le _ _ _ _⟩
