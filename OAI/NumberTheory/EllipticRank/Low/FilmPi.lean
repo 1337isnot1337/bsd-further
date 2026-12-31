@@ -8,13 +8,12 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 attribute [local instance] topSmall
-
-variable {r : Reel} {h : Hall r} {a b c : r.sig.Wire}
 open Obj Cable
+
+variable {r : Reel} {h : Hall r} {a : r.sig.Wire}
 
 namespace Film
 
@@ -28,14 +27,13 @@ variable {I : NSA.Obj.{0}} [r.L.Small I] {A : I → r.sig.Wire}
 open Classical in
 def pi (U : ∀ i, Film h (A i)) : Film h (Knobs.pi A) :=
   if k : Legal A ∧ Legal U then
-    showFrames (fun j => Zone.pi (fun i => (U i).frame j))
-      (by rcases k with ⟨_,_⟩; legal)
+    have hA := k.1
+    have hU := k.2
+    showFrames (fun j => Zone.pi (fun i => (U i).frame j)) (by legal)
       (by
-        rcases k with ⟨hA,hU⟩
         intro j; rw [h.d.pi j hA]
         exact Zone.pi_mono fun i => (U i).lo j)
       (by
-        rcases k with ⟨hA,hU⟩
         intro j; rw [h.n.pi j hA]
         exact Zone.pi_mono fun i => (U i).hi j)
   else ⊥
@@ -54,8 +52,7 @@ theorem frame_pi (hA : Legal A) (hU : Legal U) (j) :
 
 theorem pi_bot (hA : Legal A) :
     pi (fun i => (⊥ : Film h (A i))) = ⊥ := by
-  apply byFrame
-  intro j
+  refine byFrame fun j => ?_
   rw [frame_pi hA (by legal), frame_bot]
   exact (h.d.pi j hA).symm
 

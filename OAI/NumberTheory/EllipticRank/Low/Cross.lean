@@ -11,12 +11,10 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 variable {G L : Scale} {kx : Sig G} {ky : Sig L} {C : HX G kx} {D : HX L ky}
-variable {X : C.Obj} {x : D.Obj}
-variable {t : Tune G L}
+variable {X : C.Obj} {x : D.Obj} {t : Tune G L}
 variable {I : NSA.Obj.{0}} [G.Small I] [L.Small I]
 
 namespace Tune
@@ -35,9 +33,8 @@ theorem fix_sum_res (t : Tune G L) {g : I → ℝˢ}
 
 theorem fix_sum {F : I → G.R} {f : I → L.R} (hF : Legal F)
     (h : ∀ i, t.Fix (F i) (f i)) : t.Fix (Scale.sum F) (Scale.sum f) := by
-  obtain ⟨g,hg,k⟩ := Legal.liftRes hF
+  obtain ⟨g,hg,rfl⟩ := Legal.liftRes hF
   unfold Fix at h
-  subst F
   exact t.fix_sum_bridge (g := fun i => g i) (by legal)
     (fun i => by rtrop [hg i]) (fun i => by rtrop [hg i,h i,t.le])
 
@@ -59,17 +56,17 @@ theorem meet {U : I → X.Sub} {u : I → x.Sub}
   rw [eqn, HX.Obj.Sub.mem_meet, HX.Obj.Sub.mem_meet]
   exact forall_congr' fun i => h i p
 
-variable {Y : I → C.Obj} {y : I → D.Obj}
-variable {b : ∀ i, Portal t (Y i) (y i)}
+variable {Y : I → C.Obj} {y : I → D.Obj} {b : ∀ i, Portal t (Y i) (y i)}
+variable {F : ∀ i, X ⟶ₕ Y i} {f : ∀ i, x ⟶ₕ y i}
 
-theorem pi_ker {F : ∀ i, X ⟶ₕ Y i} {f : ∀ i, x ⟶ₕ y i}
+theorem pi_ker
     (h : ∀ i, a.Maps (b i) (F i) (f i)) (hY : Legal Y := by legal) (hy : Legal y := by legal)
     (hF : Legal F := by legal) (hf : Legal f := by legal) :
     a.Matches (Hom.pi F).ker (Hom.pi f).ker := by
   rw [Hom.ker_pi, Hom.ker_pi]
   exact meet (fun i => (h i).ker)
 
-theorem pi_rank {F : ∀ i, X ⟶ₕ Y i} {f : ∀ i, x ⟶ₕ y i}
+theorem pi_rank
     (h : ∀ i, a.Maps (b i) (F i) (f i)) (hY : Legal Y := by legal) (hy : Legal y := by legal)
     (hF : Legal F := by legal) (hf : Legal f := by legal) :
     t.Span (Hom.pi F).range.dim (Hom.pi f).range.dim := by

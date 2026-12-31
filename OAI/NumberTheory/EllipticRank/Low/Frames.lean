@@ -8,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.HX.Quotient
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 variable {G L : Scale} {kx : Sig G} {ky : Sig L} {C : HX G kx} {D : HX L ky}
-variable {X Y Z : C.Obj} {x y z : D.Obj}
-variable {t : Tune G L}
+variable {X Y Z : C.Obj} {x y z : D.Obj} {t : Tune G L}
 
 namespace Tune
 
@@ -31,8 +29,7 @@ end Tune
 namespace Portal
 
 variable {a : Portal t X x} {b : Portal t Y y} {c : Portal t Z z}
-variable {F : X ⟶ₕ Y} {f : x ⟶ₕ y} {U U' : X.Sub} {u u' : x.Sub}
-variable {V : Y.Sub} {v : y.Sub}
+variable {F : X ⟶ₕ Y} {f : x ⟶ₕ y} {U : X.Sub} {u : x.Sub} {V : Y.Sub} {v : y.Sub}
 
 theorem Maps.mono (h : a.Maps b F f) (k : F.Injective) : f.Injective :=
   Hom.ker_eq_bot_iff.mp (h.ker.eq a.bot k.ker)
@@ -48,15 +45,14 @@ theorem Maps.cancel_mono {H : Z ⟶ₕ X} {g : z ⟶ₕ x}
     c.Maps a H g := by
   intro p
   apply h.mono m
-  rw [← h, ← Hom.comp_apply, ← Tune.shot_comp, k]
-  simp
+  rw [← h, ← Hom.comp_apply, ← Tune.shot_comp, k, Hom.comp_apply]
 
 theorem Maps.cancel_epi {H : Y ⟶ₕ Z} {g : y ⟶ₕ z}
     (k : a.Maps c (H.comp F) (g.comp f)) (h : a.Maps b F f) (m : F.Surjective) :
     b.Maps c H g := by
   intro p
   obtain ⟨p,rfl⟩ := t.shot_epi m p
-  rw [← Hom.comp_apply, ← Tune.shot_comp, k, h]; simp
+  rw [← Hom.comp_apply, ← Tune.shot_comp, k, h, Hom.comp_apply]
 
 theorem exists_left (m : F.Injective) (n : f.Injective)
     (h : b.Matches F.range f.range) :
@@ -86,7 +82,7 @@ theorem dim_epi (m : F.Surjective) (V : Y.Sub) :
   have k : F.ker ≤ F.preimage V := by intro s p h; simp [Hom.mem_ker.mp h]
   have e := F.dim_inf_ker_add_image (F.preimage V)
   rw [inf_eq_right.mpr k, m.image_preimage] at e
-  rw [← e]; abel
+  rw [← e, add_sub_cancel_left]
 
 theorem exists_right (m : F.Surjective) (n : f.Surjective)
     (h : a.Matches F.ker f.ker) :

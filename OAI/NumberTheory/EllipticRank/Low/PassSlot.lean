@@ -7,8 +7,8 @@ public import OAI.NumberTheory.EllipticRank.Low.Preflight
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX OAI.NumberTheory.RankCircuits.Square
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
+open RankCircuits.Square
 
 theorem zone_double {plain} (z : Plates plain) {x} (p) (U : (z.V x).Sub) :
     (z.onDouble p U).zone = z.red₂ p U.zone := by
@@ -19,10 +19,8 @@ theorem zone_double {plain} (z : Plates plain) {x} (p) (U : (z.V x).Sub) :
 namespace Render
 
 variable {z : Plates false} {ρ : Scope z.toParams} {o : KitParts ρ.drop}
-variable (F : Render z ρ o)
+variable (F : Render z ρ o) [Pages z]
 include F
-
-variable [Pages z]
 
 theorem getTrayPage : TrayPage o.out where
   free_Y₂_mass := by

@@ -8,16 +8,12 @@ public import OAI.NumberTheory.RankCircuits.Rich.Optimization
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 attribute [local instance] topSmall
-
-variable {r : Reel} {h : Hall r} {a b c : r.sig.Wire}
 open Obj Cable
 
-variable {t : Tune r.G r.L}
-
+variable {r : Reel} {h : Hall r} {a : r.sig.Wire} {t : Tune r.G r.L}
 variable {s : Spool h}
 
 def Fed (s : Spool h) {I : NSA.Obj.{3}} {A : I → r.sig.Wire}
@@ -27,8 +23,7 @@ def Fed (s : Spool h) {I : NSA.Obj.{3}} {A : I → r.sig.Wire}
 theorem Fed.pull {I : NSA.Obj.{3}} {A : I → r.sig.Wire} {U : ∀ i, Film h (A i)}
     (hU : Fed s U) {K : NSA.Obj.{3}} (g : K → I) (hg : IsInternal g) :
     Fed s (fun k => U (g k)) :=
-  let ⟨_,w⟩ := hU
-  ⟨_,w.pull g hg⟩
+  hU.elim fun _ w => ⟨_, w.pull g hg⟩
 
 namespace Film
 

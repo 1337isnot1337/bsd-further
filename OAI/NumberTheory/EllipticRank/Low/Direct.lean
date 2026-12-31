@@ -7,9 +7,7 @@ public import OAI.NumberTheory.EllipticRank.Low.Frames
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
-
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 open Obj Cable
 namespace Lamp
 
@@ -17,12 +15,10 @@ variable {b : Booth} {ℓ : Lamp b} {a c : b.W}
 variable {U : ℓ.H.Zone (core a)} {u : ℓ.L.Zone a}
 variable {V : ℓ.H.Zone (core c)} {v : ℓ.L.Zone c}
 variable {X : Band ℓ.H (core a)} {x : Band ℓ.L a}
-variable {Y : Band ℓ.H (core c)} {y : Band ℓ.L c}
+variable {Y : Band ℓ.H (core c)} {y : Band ℓ.L c} {f : b.reel.sig.Arr a c}
 
 abbrev beam (ℓ : Lamp b) (f : b.reel.sig.Arr a c) (p : ℓ.Ray a) : ℓ.Ray c :=
   ℓ.H.act (Knobs.block (fun _ : b.J => up f)) p
-
-variable {f : b.reel.sig.Arr a c}
 
 theorem shot_view (d : Descends X.obj Y.obj (up f)) (p : ℓ.Ray a)
     (hp : p ∈ₕ (ℓ.film X).num) :
@@ -72,37 +68,27 @@ theorem gate_prod :
     (i.prod j).maps i (Knobs.fst a c) (Descends.fst X.obj Y.obj)
   have snd : (i.prod j).gate.Maps j.gate (Hom.snd X.obj Y.obj) (Hom.snd x.obj y.obj) :=
     (i.prod j).maps j (Knobs.snd a c) (Descends.snd X.obj Y.obj)
-  apply Portal.ext
-  apply AddEquiv.ext
-  intro z
+  refine Portal.ext (AddEquiv.ext fun z => ?_)
   apply El.ext
   · simpa using! ((i.gate.fst j.gate z).symm.trans (fst z))
   · simpa using! ((i.gate.snd j.gate z).symm.trans (snd z))
 
 variable {W : X.obj.Sub} {w : x.obj.Sub} (e : i.gate.Matches W w)
-
 include e
 
-theorem sub : ℓ.Lit (X.sub W) (x.sub w) :=
-  ⟨i.test.mp e,i.d⟩
+theorem sub : ℓ.Lit (X.sub W) (x.sub w) := ⟨i.test.mp e, i.d⟩
 
-theorem quo : ℓ.Lit (X.quo W) (x.quo w) :=
-  ⟨i.n,i.test.mp e⟩
+theorem quo : ℓ.Lit (X.quo W) (x.quo w) := ⟨i.n, i.test.mp e⟩
 
 theorem gate_sub : (i.sub e).gate = e.obj := by
   have h : (i.sub e).gate.Maps i.gate W.inc w.inc :=
     (i.sub e).maps i (Knobs.id a) W.desc_inc
-  apply Portal.ext
-  apply AddEquiv.ext
-  intro z
-  exact w.inc_injective ((h z).symm.trans (e.inc z))
+  exact Portal.ext (AddEquiv.ext fun z => w.inc_injective ((h z).symm.trans (e.inc z)))
 
 theorem gate_quo : (i.quo e).gate = e.quo := by
   have h : i.gate.Maps (i.quo e).gate W.proj w.proj :=
     i.maps (i.quo e) (Knobs.id a) W.desc_proj
-  apply Portal.ext
-  apply AddEquiv.ext
-  intro z
+  refine Portal.ext (AddEquiv.ext fun z => ?_)
   obtain ⟨_,rfl⟩ := b.tune.shot_epi W.proj_surjective z
   exact (h _).trans (e.proj _).symm
 

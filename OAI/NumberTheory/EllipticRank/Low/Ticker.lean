@@ -8,13 +8,11 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
-
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 open Obj Cable
 namespace Shoot
 
-variable {r : Reel} {q : Cold r.C} (s : Shoot q) {a b : r.sig.Wire}
+variable {r : Reel} {q : Cold r.C} (s : Shoot q)
 
 @[internal] def prev {n : ℕˢ} (i : HFin n) : HFin n :=
   ★(⟨if i.val = 0 then n - 1 else i.val - 1, by split <;> omega⟩)
@@ -37,14 +35,13 @@ theorem prev_bij : Function.Bijective (@prev n) := by
   suffices (∀ i j : HFin n, prev i = prev j → i = j) ∧ (∀ j : HFin n, ∃ i, prev i = j) from
     ⟨fun _ _ => this.1 _ _, this.2⟩
   standardize
-  constructor
-  · simp only [Fin.ext_iff]; intros; split_ifs at * <;> omega
-  · intro j
-    refine ⟨⟨if j.val + 1 = n then 0 else j.val + 1,by split <;> omega⟩,?_⟩
-    rw [Fin.ext_iff]
-    simp only; by_cases e : j.val + 1 = n
-    · simp [e]; omega
-    · simp [e]
+  have perm {α : Type} [Finite α] (f : α → α) (inj : ∀ i j, f i = f j → i = j) :
+      (∀ i j, f i = f j → i = j) ∧ (∀ j, ∃ i, f i = j) :=
+    ⟨inj, Finite.surjective_of_injective (show Function.Injective f from fun _ _ => inj _ _)⟩
+  apply perm
+  simp only [Fin.ext_iff]
+  intros
+  split_ifs at * <;> omega
 
 theorem tick_zero (h : 0 < n) : ∃ i : HFin n, ∀ j, tick j = 0 ↔ i = j := by
   standardize with h
@@ -56,9 +53,8 @@ end
 
 @[legal_def 3] def budget (j : s.J) := s.start + 16 + 64 * tick j
 
-theorem old {i j : s.J} (h : tick i ≤ tick j) : s.budget i ≤ s.budget j := by
-  unfold budget
-  linarith
+theorem old {i j : s.J} (h : tick i ≤ tick j) : s.budget i ≤ s.budget j :=
+  add_le_add le_rfl (mul_le_mul_of_nonneg_left h (by norm_num : (0 : ℝˢ) ≤ 64))
 
 theorem pos_budget (j) : 0 ≤ s.budget j := by
   unfold budget; linarith [s.nonneg,(bounds j).1]
@@ -91,9 +87,7 @@ theorem lag_sum {f g : s.hall.J → r.G.R} (hf : Legal f) (hg : Legal g)
   have l : Legal (fun j => if i = j then f (prev i) else 0) := by legal
   rw [← Scale.sum_spike i (f (prev i)), ← Scale.sum_add hg l]
   refine Scale.sum_bij prev (by legal) prev_bij hf (fun j => ?_)
-  rw [law]
-  by_cases h : tick j = 0
-  · rw [ite_eq_left h,ite_eq_left ((e j).mp h), (e j).mp h,zero_add]
-  · rw [ite_eq_right h,ite_eq_right ((e j).not.mp h),add_zero]
+  simp only [law, e j]
+  by_cases h : i = j <;> simp [h]
 
 end Shoot

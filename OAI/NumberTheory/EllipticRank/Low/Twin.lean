@@ -7,12 +7,10 @@ public import OAI.NumberTheory.EllipticRank.Low.Portal
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 
 variable {G L : Scale} {kx : Sig G} {ky : Sig L} {C : HX G kx} {D : HX L ky}
-variable {X Y Z : C.Obj} {x y z : D.Obj}
-variable {t : Tune G L}
+variable {X Y Z : C.Obj} {x y z : D.Obj} {t : Tune G L}
 
 theorem apply_hom {s} {f g : X ⟶ₕ Y} (h : f = g) (p : X.El s) :
     f p = g p := by rw [h]
@@ -92,21 +90,23 @@ theorem fst : (a.prod b).Maps a (Hom.fst X Y) (Hom.fst x y) := by
 theorem snd : (a.prod b).Maps b (Hom.snd X Y) (Hom.snd x y) := by
   intro p; simp [prod_view_apply]
 
-end Portal
-
-namespace Portal
-
-variable {a : Portal t X x} {b : Portal t Y y} {c : Portal t Z z}
+variable {a b}
+variable {c : Portal t Z z}
 variable {F : X ⟶ₕ Y} {f : x ⟶ₕ y} {U U' : X.Sub} {u u' : x.Sub}
 variable {V : Y.Sub} {v : y.Sub}
 
-theorem Maps.pair {H g} (h : a.Maps b F f) (k : a.Maps c H g) :
-    a.Maps (b.prod c) (F.pair H) (f.pair g) := by
+private theorem view_pair (F : X ⟶ₕ Y) (H : X ⟶ₕ Z) (p) :
+    (b.prod c).view (t.shot (F.pair H) p) =
+      (b.view (t.shot F p)).pair (c.view (t.shot H p)) := by
   have l : (Hom.fst Y Z).comp (F.pair H) = F := by ext; simp
   have r : (Hom.snd Y Z).comp (F.pair H) = H := by ext; simp
-  intro p
   rw [prod_view_apply, ← Hom.comp_apply, ← Tune.shot_comp, ← Hom.comp_apply,
-    ← Tune.shot_comp, l, r, h, k]
+    ← Tune.shot_comp, l, r]
+
+theorem Maps.pair {H g} (h : a.Maps b F f) (k : a.Maps c H g) :
+    a.Maps (b.prod c) (F.pair H) (f.pair g) := by
+  intro p
+  rw [view_pair, h, k]
   simp
 
 theorem Maps.copair {H g} (h : a.Maps b F f) (k : c.Maps b H g) :
@@ -147,11 +147,7 @@ theorem Matches.graph_pin {v : (x ×ₕ y).Sub} (h : (a.prod b).Matches F.graph 
   obtain ⟨r,rfl⟩ := (a.prod b).view.surjective q
   rw [← h, graph_range, ← Tune.shot_range, Hom.mem_range]
   refine exists_congr fun p => ?_
-  rw [← (a.prod b).view.injective.eq_iff]
-  have s : (Hom.fst X Y).comp ((Hom.id X).pair F) = Hom.id _ := by ext; simp
-  have t' : (Hom.snd X Y).comp ((Hom.id X).pair F) = F := by ext; simp
-  rw [prod_view_apply, ← Hom.comp_apply, ← Tune.shot_comp, s, ← Hom.comp_apply,
-    ← Tune.shot_comp, t', Tune.shot_id, Hom.id_apply]
+  rw [← (a.prod b).view.injective.eq_iff, view_pair, Tune.shot_id, Hom.id_apply]
 
 theorem Matches.is_graph {v : (x ×ₕ y).Sub} (h : (a.prod b).Matches F.graph v) :
     v.IsGraph ⊤ where
@@ -165,9 +161,7 @@ theorem Matches.is_graph {v : (x ×ₕ y).Sub} (h : (a.prod b).Matches F.graph v
 theorem Matches.maps (h : (a.prod b).Matches F.graph f.graph) :
     a.Maps b F f := by
   intro p
-  have m : (a.view p).pair (b.view (t.shot F p)) ∈ₕ f.graph :=
-    (h.graph_pin _).mpr ⟨p,rfl⟩
   symm
-  simpa using m
+  simpa using (h.graph_pin ((a.view p).pair (b.view (t.shot F p)))).mpr ⟨p,rfl⟩
 
 end Portal

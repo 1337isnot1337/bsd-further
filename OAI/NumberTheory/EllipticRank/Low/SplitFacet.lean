@@ -6,9 +6,7 @@ public import OAI.NumberTheory.EllipticRank.Low.Polish
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Low
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
-open OAI.NumberTheory.RankCircuits.HX
-
+open RankCircuits RankCircuits.NSA RankCircuits.Growth RankCircuits.HX
 open Obj
 
 section
@@ -19,8 +17,7 @@ variable {G : Scale} {K : Sig G} {C : HX G K} {X Y : C.Obj}
   bijective := by
     constructor
     · intro s x y h
-      apply U.inc_injective
-      apply F.injective
+      refine U.inc_injective (F.injective ?_)
       simpa using congrArg (fun z => (F.image U).inc z) h
     · intro s y
       obtain ⟨x,hx,e⟩ := Hom.mem_image.mp ((F.image U).inc_mem y)
@@ -34,8 +31,7 @@ variable {G : Scale} {K : Sig G} {C : HX G K} {X Y : C.Obj}
     · intro s x y h
       obtain ⟨x,rfl⟩ := F.ker.proj_surjective x
       obtain ⟨y,rfl⟩ := F.ker.proj_surjective y
-      simpa [Sub.proj_eq,sub_eq_zero]
-        using h
+      simpa [Sub.proj_eq, sub_eq_zero] using h
     · intro s y
       obtain ⟨x,rfl⟩ := k y
       exact ⟨_,Hom.desc_proj ..⟩
@@ -64,7 +60,7 @@ abbrev sub : b.Facet p a U.obj :=
 theorem gate_sub : (h.sub U).gate = (h.match_into U).obj := by
   have triangle : (h.plate.image U).inc.comp (h.sub U).plate.hom = h.plate.hom.comp U.inc := by
     ext
-    rw [Hom.comp_apply,Hom.comp_apply]
+    rw [Hom.comp_apply, Hom.comp_apply]
     exact Hom.inc_subMap _ _ _ le_rfl _
   have inc : (h.sub U).lit.gate.Maps h.lit.gate
       (h.plate.image U).inc (h.into U).inc := by
@@ -75,7 +71,7 @@ theorem gate_sub : (h.sub U).gate = (h.match_into U).obj := by
     apply Portal.Maps.cancel_mono _ h.maps_plate h.plate.injective
     rw [← triangle,Hom.id_comp, ← Hom.comp_id (h.into U).inc]
     exact inc.comp (h.sub U).maps_plate
-  apply Portal.ext; apply AddEquiv.ext; intro z
+  refine Portal.ext (AddEquiv.ext fun z => ?_)
   exact (h.into U).inc_injective ((m z).symm.trans ((h.match_into U).inc z))
 
 /-- Inherit a chart via a surjection. -/
