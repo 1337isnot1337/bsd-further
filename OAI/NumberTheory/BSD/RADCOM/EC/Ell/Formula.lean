@@ -184,4 +184,31 @@ theorem AddRel.map [IsLocalRing S] (h : P.AddRel Q T) (f : R →+* S)
   exact Kum.Rep.of_scale (((Units.isUnit _).pow 4).mul ((Units.isUnit _).pow 4)) hh
 
 end Proj
+
+/-- Collinearity determinant in the cubic coordinates (xz, y, z³). -/
+def Col.det {R : Type} [CommRing R] (P Q T : Raw R) : R :=
+  P.x * P.z * (Q.y * T.z ^ 3 - Q.z ^ 3 * T.y) + Q.x * Q.z * (T.y * P.z ^ 3 - T.z ^ 3 * P.y)
+    + T.x * T.z * (P.y * Q.z ^ 3 - P.z ^ 3 * Q.y)
+
+namespace Col
+
+theorem det_scale (P Q T : Raw R) (a b c : R)
+    : det (P.scale a) (Q.scale b) (T.scale c) = det P Q T * (a * b * c) ^ 3 := by
+  simp [det]
+  ring
+
+theorem det_map (f : R →+* S) (P Q T : Raw R)
+    : f (det P Q T) = det (P.map f) (Q.map f) (T.map f) := by
+  simp [det]
+
+def coeff (P Q T : E.Proj R) : R := det P.toRaw Q.toRaw T.toRaw
+
+theorem map_zero_iff [IsLocalRing S] (f : R →+* S) (P Q T : E.Proj R)
+    : f (coeff P Q T) = 0 ↔ coeff (P.map f) (Q.map f) (T.map f) = 0 := by
+  rw [coeff, coeff, det_map, P.map_spec, Q.map_spec, T.map_spec, det_scale]
+  exact ((((P.factor f).isUnit.mul (Q.factor f).isUnit).mul (T.factor f).isUnit).pow 3)
+    |>.mul_left_eq_zero
+
+end Col
+
 end OAI.NumberTheory.BSD.RADCOM.Curve

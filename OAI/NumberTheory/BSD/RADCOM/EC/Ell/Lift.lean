@@ -6,8 +6,9 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Double
 /-!
 # Generic lifts of local-ring points
 
-Three test points lift to a common local domain. This lets us verify the group laws
-over the fraction field and specialize back to the original ring.
+Lift two test points to a common local domain for addition, then a third for
+associativity. This lets us verify the group laws over the fraction field and
+specialize back to the original ring.
 Also, a single point admits a lift with regular z-coordinate over a local algebra
 with local retraction. Both use the affine cone, a double cover of the affine plane.
 -/
@@ -130,18 +131,23 @@ public theorem smooth_of_local (f : D →+* R) [IsLocalHom f] [h : E.Smooth R] :
   three := (isUnit_map_iff f _).mp (by rw [map_ofNat]; exact h.three)
   discr := (isUnit_map_iff f _).mp (by rw [map_intCast]; exact h.discr)
 
-public theorem Proj.triple_lift [E.Smooth R] (P Q T : E.Proj R)
-    : ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (g : S →+* R) (p q t : E.Proj S),
-      IsDomain S ∧ E.Smooth S ∧ IsLocalHom g ∧ p.map g = P ∧ q.map g = Q ∧ t.map g = T := by
+public theorem Proj.pair_lift [E.Smooth R] (P Q : E.Proj R)
+    : ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (g : S →+* R) (p q : E.Proj S),
+      IsDomain S ∧ E.Smooth S ∧ IsLocalHom g ∧ p.map g = P ∧ q.map g = Q := by
   -- Lift one point at a time. The factorization in each step transports
   -- the earlier lifts to the new local domain without changing their images.
   obtain ⟨A, _, _, _, f, p, _, _, hp, _, ha⟩ := lift_step (Int.castRingHom R) P
-  obtain ⟨B, _, _, i, g, q, _, rfl, hq, _, hb⟩ := lift_step f Q
+  obtain ⟨B, _, _, i, g, q, hg, rfl, hq, _, hb⟩ := lift_step f Q
+  exact ⟨B, _, inferInstance, g, p.map i, q, hb (ha inferInstance), smooth_of_local g,
+    hg, (Proj.map_map i g p).trans hp, hq⟩
+
+public theorem Proj.triple_lift [E.Smooth R] (P Q T : E.Proj R)
+    : ∃ (S : Type) (_ : CommRing S) (_ : IsLocalRing S) (g : S →+* R) (p q t : E.Proj S),
+      IsDomain S ∧ E.Smooth S ∧ IsLocalHom g ∧ p.map g = P ∧ q.map g = Q ∧ t.map g = T := by
+  obtain ⟨B, _, _, g, p, q, hb, _, _, hp, hq⟩ := Proj.pair_lift P Q
   obtain ⟨S, _, _, j, h, t, hh, rfl, ht, _, hs⟩ := lift_step g T
-  refine ⟨S, _, inferInstance, h, (p.map i).map j, q.map j, t,
-    hs (hb (ha inferInstance)), smooth_of_local h, hh, ?_, ?_, ht⟩
-  · exact (Proj.map_map j h _).trans ((Proj.map_map i (h.comp j) p).trans hp)
-  · exact (Proj.map_map j h q).trans hq
+  exact ⟨S, _, inferInstance, h, p.map j, q.map j, t, hs hb, smooth_of_local h, hh,
+    (Proj.map_map j h p).trans hp, (Proj.map_map j h q).trans hq, ht⟩
 
 public theorem smooth_embeds (E : Curve) (D : Type) [CommRing D] [IsDomain D] [E.Smooth D]
     : ∃ (F : Type) (_ : Field F) (i : D →+* F), E.Smooth F ∧ Function.Injective i := ⟨
