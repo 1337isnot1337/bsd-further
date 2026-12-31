@@ -126,6 +126,44 @@ theorem le_echelon (hx : c.Reg A X) :
     (fun i _ h => ⟨(hs.proj hc i).pinch hc h.1, h.2.trans
       ((hs.proj hc i).le_pinch hc (hs.total ▸ s.proj_proj i) h.1)⟩)).2
 
+theorem plus {κ : Type*} [Finite κ] {t : G.Stack κ} {b : κ → S.F}
+    (ht : c.Stable t b B) :
+    c.Stable (s.plus t) (Sum.elim a b) (S.plus A B) where
+  ok := S.ok_plus hs.ok ht.ok
+  total := by rw [Stack.plus_total, hs.total, ht.total, S.eta_plus]
+  inc := by
+    rw [Stack.plus_inc, hs.total, ht.total]
+    rintro (i|j)
+    · exact (hc.integral_inl hs.ok ht.ok).comp hc (hs.inc i)
+    · exact (hc.integral_inr hs.ok ht.ok).comp hc (ht.inc j)
+  pr := by
+    rw [Stack.plus_pr, hs.total, ht.total]
+    rintro (i|j)
+    · exact (hs.pr i).comp hc (hc.integral_fst hs.ok ht.ok)
+    · exact (ht.pr j).comp hc (hc.integral_snd hs.ok ht.ok)
+
+theorem change_total {Z : G.Ob} (e : c.Isom A B Z.id) :
+    c.Stable s a B where
+  ok := e.ok_tgt
+  total := hs.total.trans (e.on.src.symm.trans e.on.tgt)
+  inc i := (hs.inc i).change_tgt hc e
+  pr i := (hs.pr i).change_src hc e
+
+theorem isom_total (ht : c.Stable s a B) :
+    c.Isom A B s.total.id :=
+  s.compare_self ▸ hs.isom_compare hc ht
+
+theorem of_compare {t : G.Stack ι} (h : s.part = t.part)
+    (e : c.Isom A B (s.compare t)) :
+    c.Stable t a B where
+  ok := e.ok_tgt
+  total := by simpa using e.on.tgt
+  inc i := s.compare_inc t h i ▸ e.toIntegral.comp hc (hs.inc i)
+  pr i := by
+    rw [← e.integral_pre hc e.iso.epi
+      (by simpa using e.on.tgt), s.pr_compare t h]
+    exact hs.pr i
+
 end
 
 section
@@ -160,9 +198,8 @@ theorem integral_diag_iff (on : ∀ i, f i :ₒ s.part i ⟶ t.part i) :
     c.Integral A B (s.diag t f) ↔ ∀ i, c.Integral (a i) (b i) (f i) := by
   refine ⟨fun h i => ?_, hs.integral_diag hc ht⟩
   have := on i
-  have r := (ht.pr i).comp hc (h.comp hc (hs.inc i))
-  rwₒ [s.diag_inc _ on, ← comp_assoc, t.pr_inc, id_comp] at r
-  exact r
+  simpa (disch := wt) only [s.diag_inc _ on, ← comp_assoc, t.pr_inc, id_comp] using
+    (ht.pr i).comp hc (h.comp hc (hs.inc i))
 
 theorem tight_diag (h : ∀ i, c.Tight (a i) (b i) (f i)) :
     c.Tight A B (s.diag t f) := by
@@ -207,51 +244,6 @@ theorem Law.stable_pair (hc : c.Law) (oa : S.Ok A) (ob : S.Ok B) :
   pr
     | false => hc.integral_fst oa ob
     | true => hc.integral_snd oa ob
-
-namespace Stable
-variable [Finite ι] {s : G.Stack ι} {a : ι → S.F}
-  (hs : c.Stable s a A) (hc : c.Law)
-include hs hc
-
-theorem plus {κ : Type*} [Finite κ] {t : G.Stack κ} {b : κ → S.F}
-    (ht : c.Stable t b B) :
-    c.Stable (s.plus t) (Sum.elim a b) (S.plus A B) where
-  ok := S.ok_plus hs.ok ht.ok
-  total := by rw [Stack.plus_total, hs.total, ht.total, S.eta_plus]
-  inc := by
-    rw [Stack.plus_inc, hs.total, ht.total]
-    rintro (i|j)
-    · exact (hc.integral_inl hs.ok ht.ok).comp hc (hs.inc i)
-    · exact (hc.integral_inr hs.ok ht.ok).comp hc (ht.inc j)
-  pr := by
-    rw [Stack.plus_pr, hs.total, ht.total]
-    rintro (i|j)
-    · exact (hs.pr i).comp hc (hc.integral_fst hs.ok ht.ok)
-    · exact (ht.pr j).comp hc (hc.integral_snd hs.ok ht.ok)
-
-theorem change_total {Z : G.Ob} (e : c.Isom A B Z.id) :
-    c.Stable s a B where
-  ok := e.ok_tgt
-  total := hs.total.trans (e.on.src.symm.trans e.on.tgt)
-  inc i := (hs.inc i).change_tgt hc e
-  pr i := (hs.pr i).change_src hc e
-
-theorem isom_total (ht : c.Stable s a B) :
-    c.Isom A B s.total.id :=
-  s.compare_self ▸ hs.isom_compare hc ht
-
-theorem of_compare {t : G.Stack ι} (h : s.part = t.part)
-    (e : c.Isom A B (s.compare t)) :
-    c.Stable t a B where
-  ok := e.ok_tgt
-  total := by simpa using e.on.tgt
-  inc i := s.compare_inc t h i ▸ e.toIntegral.comp hc (hs.inc i)
-  pr i := by
-    rw [← e.integral_pre hc e.iso.epi
-      (by simpa using e.on.tgt), s.pr_compare t h]
-    exact hs.pr i
-
-end Stable
 
 namespace Full
 variable [G.Ab]

@@ -144,17 +144,8 @@ public theorem r_toward (a : W.Bundle A) (_ : U ≤ (v.bred h A).full) :
 public theorem regular_toward (a : W.Bundle A) (_ : U ≤ (v.bred h A).full) (X : W.G.Back.Cut) :
     W.Regular (v.toward h A U) X ↔ W.Regular A X := by
   rw [toward_eq]
-  constructor
-  · intro x
-    have r := (v.reg_qmod hh a _).mp x.reg
-    have l := x.le
-    rw [H] at l
-    rw [v.eta_qmod hh a] at l r
-    exact ⟨⟨a,l⟩,r⟩
-  · intro x
-    refine ⟨⟨v.bundle_qmod hh a _, ?_⟩, (v.reg_qmod hh a _).mpr ?_⟩
-    · rw [H, v.eta_qmod hh a]; exact x.le
-    · rw [v.eta_qmod hh a]; exact x.reg
+  simp only [regular_iff, bHost_iff, H, v.bundle_qmod hh a,
+    v.eta_qmod hh a, v.reg_qmod hh a, a, true_and]
 
 public theorem cost_toward (x : W.Regular A X) (_ : U ≤ (v.bred h A).full) :
     W.cost (v.toward h A U) X = W.cost A X + W.bmass.gap (v.bar h A X) U := by

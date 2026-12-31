@@ -156,13 +156,9 @@ theorem deg_le (hx : c.Reg A X) (hy : c.Reg B Y) :
   let p := (S.η A).fst (S.η B)
   let Gx := f.graph ⊓ p.comap X
   have hg : c.Reg (S.plus A B) Gx := by
-    unfold Gx p
-    rw [← box_full_right]
-    exact hc.inf hf.reg (hc.box hx (hc.full hf.ok_tgt))
+    simpa only [Gx, p, box_full_right] using hc.inf hf.reg (hc.box hx (hc.full hf.ok_tgt))
   have hy' : c.Reg (S.plus A B) (s.comap Y) := by
-    unfold s
-    rw [← box_full_left]
-    exact hc.box (hc.full hf.ok_src) hy
+    simpa only [s, box_full_left] using hc.box (hc.full hf.ok_src) hy
   have proj : p.map (Gx ⊓ s.comap Y) = X ⊓ f.comap Y := by
     rw [inf_right_comm, map_inf_comap, f.comap_via_graph, hf.on.src, hf.on.tgt, inf_comm]
   have join : Gx ⊔ s.comap Y = s.comap (f.map X ⊔ Y) := by
@@ -201,6 +197,22 @@ theorem deg_ker_im_ge :
     c.d A - c.pole A B f ≤ c.deg A f.ker + c.deg B f.im := by
   have h := hf.deg_map hc (hc.full hf.ok_src)
   rwa [map_full hf.on.src, inf_eq_right.mpr (hc.le (hf.ker hc))] at h
+
+theorem reg_map_iff (lo : f.ker ≤ X) (hi : X ≤ (S.η A).full) :
+    c.Reg B (f.map X) ↔ c.Reg A X :=
+  ⟨fun h => comap_map_of_le lo (hf.on.src.symm ▸ hi) ▸ hf.comap hc h, hf.map hc⟩
+
+theorem reg_map_mono (hm : f.Mono) (hi : X ≤ (S.η A).full) :
+    c.Reg B (f.map X) ↔ c.Reg A X :=
+  hf.reg_map_iff hc (hm.ker.symm ▸ bot_le) hi
+
+theorem reg_comap_iff (hi : Y ≤ f.im) :
+    c.Reg A (f.comap Y) ↔ c.Reg B Y :=
+  ⟨fun h => map_comap_of_le hi ▸ hf.map hc h, hf.comap hc⟩
+
+theorem reg_comap_epi (he : f.Epi) (hi : Y ≤ (S.η B).full) :
+    c.Reg A (f.comap Y) ↔ c.Reg B Y :=
+  hf.reg_comap_iff hc (by rw [he.im, hf.on.tgt]; exact hi)
 
 end Rational
 
@@ -293,29 +305,6 @@ theorem deg_ker_epi (he : f.Epi) : c.deg A f.ker = c.d A - c.d B := by
 
 end Tight
 
-namespace Rational
-
-variable (hf : c.Rational A B f) (hc : c.Law)
-include hf hc
-
-theorem reg_map_iff (lo : f.ker ≤ X) (hi : X ≤ (S.η A).full) :
-    c.Reg B (f.map X) ↔ c.Reg A X :=
-  ⟨fun h => comap_map_of_le lo (hf.on.src.symm ▸ hi) ▸ hf.comap hc h, hf.map hc⟩
-
-theorem reg_map_mono (hm : f.Mono) (hi : X ≤ (S.η A).full) :
-    c.Reg B (f.map X) ↔ c.Reg A X :=
-  hf.reg_map_iff hc (hm.ker.symm ▸ bot_le) hi
-
-theorem reg_comap_iff (hi : Y ≤ f.im) :
-    c.Reg A (f.comap Y) ↔ c.Reg B Y :=
-  ⟨fun h => map_comap_of_le hi ▸ hf.map hc h, hf.comap hc⟩
-
-theorem reg_comap_epi (he : f.Epi) (hi : Y ≤ (S.η B).full) :
-    c.Reg A (f.comap Y) ↔ c.Reg B Y :=
-  hf.reg_comap_iff hc (by rw [he.im, hf.on.tgt]; exact hi)
-
-end Rational
-
 namespace Isom
 
 variable (hf : c.Isom A B f) (hc : c.Law)
@@ -400,12 +389,9 @@ theorem Corr.same (h : c.Corr e A D Z.id) (hc : c.Law) (he : e.Law) :
   have sz : Z = S.η A := h.on.src
   have tz : Z = T.η D := h.on.tgt
   refine ⟨fun X => ⟨fun hx => ?_, fun hx => ?_⟩, fun {X} hx => ?_⟩
-  · have m := h.map hc hx
-    rwa [map_id, sz, inf_eq_left.mpr (hc.le hx)] at m
-  · have m := h.comap he hx
-    rwa [comap_id, tz, inf_eq_left.mpr (he.le hx)] at m
-  · have m := (h.eq hx).symm
-    rwa [map_id, sz, inf_eq_left.mpr (hc.le hx)] at m
+  · simpa only [map_id, sz, inf_eq_left.mpr (hc.le hx)] using h.map hc hx
+  · simpa only [comap_id, tz, inf_eq_left.mpr (he.le hx)] using h.comap he hx
+  · simpa only [map_id, sz, inf_eq_left.mpr (hc.le hx)] using (h.eq hx).symm
 
 theorem Isom.same (h : c.Isom A B Z.id) (hc : c.Law) :
     (c.D A).Same (c.D B) :=

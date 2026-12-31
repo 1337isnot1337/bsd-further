@@ -196,9 +196,7 @@ theorem bdel_self {p} (hp : p ∈ D.primes) (B) (w) :
 
 theorem del_self {p} (hp : p ∈ D.primes) (B) (w) :
     D.del p B w w = (W.H (D.S B w)).id := by
-  have e' := congrArg W.Harr (h.bdel_self hp B w)
-  rwₒ [W.Harr_id] at e'
-  exact e'
+  simpa only [W.Harr_id] using! congrArg W.Harr (h.bdel_self hp B w)
 
 theorem bdel_comp (p B) {u v w} (hu : u ≤ v) (hv : v ≤ w) :
     D.bdel p B v u ⊚ D.bdel p B w v = D.bdel p B w u := by
@@ -206,9 +204,8 @@ theorem bdel_comp (p B) {u v w} (hu : u ≤ v) (hv : v ≤ w) :
 
 theorem del_comp (p B) {u v w} (hu : u ≤ v) (hv : v ≤ w) :
     D.del p B v u ⊚ D.del p B w v = D.del p B w u := by
-  have e' := congrArg W.Harr (h.bdel_comp p B hu hv)
-  rwₒ [W.Harr_comp] at e'
-  exact e'
+  simpa (disch := wt) only [W.Harr_comp] using!
+    congrArg W.Harr (h.bdel_comp p B hu hv)
 
 theorem bdel_comm (p q B) {u v w v'} (e : v-u = w-v') :
     D.bdel p B v u ⊚ D.bdel q B w v = D.bdel q B v' u ⊚ D.bdel p B w v' := by
@@ -216,9 +213,8 @@ theorem bdel_comm (p q B) {u v w v'} (e : v-u = w-v') :
 
 theorem del_comm (p q B) {u v w v'} (e : v-u = w-v') :
     D.del p B v u ⊚ D.del q B w v = D.del q B v' u ⊚ D.del p B w v' := by
-  have e' := congrArg W.Harr (h.bdel_comm p q B e)
-  rwₒ [W.Harr_comp, W.Harr_comp] at e'
-  exact e'
+  simpa (disch := wt) only [W.Harr_comp] using!
+    congrArg W.Harr (h.bdel_comm p q B e)
 
 theorem btrim_self {p} (hp : p ∈ D.primes) (w) :
     D.btrim p w w = (D.T w).back.id := by
@@ -226,9 +222,7 @@ theorem btrim_self {p} (hp : p ∈ D.primes) (w) :
 
 theorem trim_self {p} (hp : p ∈ D.primes) (w) :
     D.trim p w w = (W.H (D.T w)).id := by
-  have e' := congrArg W.Harr (h.btrim_self hp w)
-  rwₒ [W.Harr_id] at e'
-  exact e'
+  simpa only [W.Harr_id] using! congrArg W.Harr (h.btrim_self hp w)
 
 theorem btrim_comp (p) {u v w} (hu : u ≤ v) (hv : v ≤ w) :
     D.btrim p v u ⊚ D.btrim p w v = D.btrim p w u := by
@@ -236,9 +230,8 @@ theorem btrim_comp (p) {u v w} (hu : u ≤ v) (hv : v ≤ w) :
 
 theorem trim_comp (p) {u v w} (hu : u ≤ v) (hv : v ≤ w) :
     D.trim p v u ⊚ D.trim p w v = D.trim p w u := by
-  have e' := congrArg W.Harr (h.btrim_comp p hu hv)
-  rwₒ [W.Harr_comp] at e'
-  exact e'
+  simpa (disch := wt) only [W.Harr_comp] using!
+    congrArg W.Harr (h.btrim_comp p hu hv)
 
 theorem btrim_comm (p q) {u v w v'} (e : v-u = w-v') :
     D.btrim p v u ⊚ D.btrim q w v = D.btrim q v' u ⊚ D.btrim p w v' := by
@@ -246,9 +239,8 @@ theorem btrim_comm (p q) {u v w v'} (e : v-u = w-v') :
 
 theorem trim_comm (p q) {u v w v'} (e : v-u = w-v') :
     D.trim p v u ⊚ D.trim q w v = D.trim q v' u ⊚ D.trim p w v' := by
-  have e' := congrArg W.Harr (h.btrim_comm p q e)
-  rwₒ [W.Harr_comp, W.Harr_comp] at e'
-  exact e'
+  simpa (disch := wt) only [W.Harr_comp] using!
+    congrArg W.Harr (h.btrim_comm p q e)
 
 theorem bup_self (A w) :
     D.bup A A w = (D.S A w).back.id := by
@@ -256,9 +248,7 @@ theorem bup_self (A w) :
 
 theorem up_self (A w) :
     D.up A A w = (W.H (D.S A w)).id := by
-  have e' := congrArg W.Harr (h.bup_self A w)
-  rwₒ [W.Harr_id] at e'
-  exact e'
+  simpa only [W.Harr_id] using! congrArg W.Harr (h.bup_self A w)
 
 theorem bup_comp {A B C} (hb : B ≤ C) (ha : A ≤ B) (w) :
     D.bup B C w ⊚ D.bup A B w = D.bup A C w := by
@@ -266,9 +256,8 @@ theorem bup_comp {A B C} (hb : B ≤ C) (ha : A ≤ B) (w) :
 
 theorem up_comp {A B C} (hb : B ≤ C) (ha : A ≤ B) (w) :
     D.up B C w ⊚ D.up A B w = D.up A C w := by
-  have e' := congrArg W.Harr (h.bup_comp hb ha w)
-  rwₒ [W.Harr_comp] at e'
-  exact e'
+  simpa (disch := wt) only [W.Harr_comp] using!
+    congrArg W.Harr (h.bup_comp hb ha w)
 
 theorem bev_bup {A B} (ha : A ≤ B) (w) :
     D.bev B w ⊚ D.bup A B w = D.bev A w := by
@@ -276,9 +265,8 @@ theorem bev_bup {A B} (ha : A ≤ B) (w) :
 
 theorem ev_up {A B} (ha : A ≤ B) (w) :
     D.ev B w ⊚ D.up A B w = D.ev A w := by
-  have e' := congrArg W.Harr (h.bev_bup ha w)
-  rwₒ [W.Harr_comp] at e'
-  exact e'
+  simpa (disch := wt) only [W.Harr_comp] using!
+    congrArg W.Harr (h.bev_bup ha w)
 
 theorem btrim_bev (p B w u) :
     D.btrim p w u ⊚ D.bev B w = D.bev B u ⊚ D.bdel p B w u := by
@@ -286,9 +274,8 @@ theorem btrim_bev (p B w u) :
 
 theorem trim_ev (p B w u) :
     D.trim p w u ⊚ D.ev B w = D.ev B u ⊚ D.del p B w u := by
-  have e' := congrArg W.Harr (h.btrim_bev p B w u)
-  rwₒ [W.Harr_comp, W.Harr_comp] at e'
-  exact e'
+  simpa (disch := wt) only [W.Harr_comp] using!
+    congrArg W.Harr (h.btrim_bev p B w u)
 
 theorem bdel_bup (p A B w u) :
     D.bdel p B w u ⊚ D.bup A B w = D.bup A B u ⊚ D.bdel p A w u := by
@@ -296,9 +283,8 @@ theorem bdel_bup (p A B w u) :
 
 theorem del_up (p A B w u) :
     D.del p B w u ⊚ D.up A B w = D.up A B u ⊚ D.del p A w u := by
-  have e' := congrArg W.Harr (h.bdel_bup p A B w u)
-  rwₒ [W.Harr_comp, W.Harr_comp] at e'
-  exact e'
+  simpa (disch := wt) only [W.Harr_comp] using!
+    congrArg W.Harr (h.bdel_bup p A B w u)
 
 @[wt] theorem iso_del {p} (hp : p ∈ D.primes) (B) {w u} (hu : u ≤ w) :
     (D.del p B w u).Iso := by
