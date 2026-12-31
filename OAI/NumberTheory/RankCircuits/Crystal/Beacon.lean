@@ -71,9 +71,13 @@ lemma lamp_prod (a : r.page.Pole) {y : Pt} (h : r.Deep y) (g : G) :
 lemma lamp_small {U n : ℕ} (s : r.Span U) (hn : n ≤ U^2)
     (a : r.page.Pole) {y : Pt} (h : r.Deep y) :
     (r.soft n).Fr (U^10) (r.lamp a y) := by
+  have room : 4 * ((n + 1) * 2) < J.d^2 := by
+    have one : 1 ≤ U^2 := s.reach 2 0
+    have cap : 100 * U^2 ≤ U^3 := (s.absorb 2).trans_eq (pow_succ' U 2).symm
+    exact lt_of_le_of_lt (le_trans (by omega) (s.reach 10000 3)) s.2.2
   refine (foam_collect (n:=n) (a:=a) (d:=2)
     (r.lamp_bubbly a h) (r.lamp_bubbly a h.neg)
-    (by decide) (by spade [s,hn]) ?_ ?_).inflate (by spade [s,hn])
+    (by decide) room ?_ ?_).inflate (by spade [s,hn])
   · intro g
     refine At.soft (At.inflate (d:=1) ?_ (by decide))
     change Mild (1 • _) _
