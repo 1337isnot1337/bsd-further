@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
-import OAI.NumberTheory.BSD.RADCOM.C10.Var.Lip
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.ConeDrop
 
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.PP
@@ -74,37 +74,17 @@ end Controlled
 
 /-! ## Local Lipschitz continuity from comparable control -/
 
-/-- Local one-sided diagonal bound. -/
-private theorem ll_diag
-    {A : Type*} [PseudoMetricSpace A]
-    {f : A → ℝ} {x : A} {s : Set A} (hs : s ∈ 𝓝 x)
-    {g : A × A → ℝ} (hg : LipAt g (x, x)) (h : ∀ a ∈ s, ∀ b ∈ s, f a - f b ≤ g (a, b) - g (a, a))
-    : LipAt f x := by
-  obtain ⟨t, ht, K, hK⟩ := hg
-  rw [nhds_prod_eq] at ht
-  obtain ⟨v, hv, hv'⟩ := mem_prod_same_iff.mp ht
-  refine ⟨_, inter_mem hs hv, K, LipschitzOnWith.of_le_add_mul K fun a ha b hb => ?_⟩
-  rw [← sub_le_iff_le_add']
-  refine (h a ha.1 b hb.1).trans ?_
-  simpa [Prod.dist_eq, dist_comm b a] using sub_le_iff_le_add'.mpr
-    (hK.le_add_mul (x := (a, b)) (y := (a, a)) (hv' ⟨ha.2, hb.2⟩) (hv' ⟨ha.2, ha.2⟩))
-
-/-- Local Lipschitz continuity via a nearby common upper bound. -/
+/-- On legal pairs, antitonicity identifies distance with the observable drop. -/
 theorem locallyLipschitz_control
     {f g : HMat I → ℝ} (ha : AntitoneOn f {X | P.Legal X}) (hg : LocallyLipschitz g)
     (h : ∀ X Y, P.Legal X → X ≤ Y → f X - f Y ≤ g X - g Y)
     : LocallyLipschitzOn {X | P.Legal X} f := by
   refine LipAt.locallyLipschitzOn fun Z (hz : P.Legal Z) => ?_
-  let M (p : HMat I × HMat I) := p.1 + ‖p.2 - p.1‖ • (1 : HMat I)
-  have hm : LipAt M (Z, Z) :=
-    LipAt.id.fst.add ((lipschitzWith_one_norm.lipAt.comp (LipAt.id.snd.sub LipAt.id.fst)).smul
-      (LipAt.const _))
-  refine ll_diag ((P.isOpen_legal).mem_nhds hz) (hg.lipAt.comp hm).neg ?_ -- gX-gM
-  intro X hx Y hy
-  rw [neg_sub_neg, show M (X, X) = X by simp [M]]
-  have hx' : X ≤ M (X, Y) := le_add_of_nonneg_right (smul_nonneg (norm_nonneg _) zero_le_one)
-  have hy' : Y ≤ M (X, Y) := sub_le_iff_le_add'.mp (Y - X).le_norm_smul_one
-  exact (sub_le_sub_left (ha hy (Pins.Legal.mono hy hy') hy') _).trans (h _ _ hx hx')
+  apply ConeDrop.lipAt_of_psd_drop (P.isOpen_legal.mem_nhds hz) hg.lipAt
+  intro X hx Y hy hXY
+  have hle : X ≤ Y := sub_nonneg.mp hXY
+  rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (ha hx hy hle))]
+  exact h X Y hx hle
 
 /-! ## Diamond criterion for uniqueness -/
 
