@@ -156,6 +156,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 042aec8f | 13,269 | 1,749,148 | 67,425,591 | 339,820 (16.27%) |
 | Main, 58b8ae11 | 13,268 | 1,748,795 | 67,424,081 | 340,173 (16.28%) |
 | Main, 61058e6c | 13,269 | 1,748,316 | 67,412,373 | 340,652 (16.31%) |
+| Main, dd1313ad | 13,270 | 1,747,136 | 67,390,616 | 341,832 (16.36%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1810,6 +1811,46 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * <https://github.com/1337isnot1337/bsd-further/pull/1673> Refined a sector by induction on the number of distinct faces cutting it. A failed facing condition provides a face lost by both children. Negation follows by applying the negative identity homomorphism.
 * <https://github.com/1337isnot1337/bsd-further/pull/1675> Proved cone generation by summing cut indicators at the right endpoints of a subdivision. Each step traps the sum between the capped flag and its downward translate. The distance to the translate tends to zero with the mesh.
 
+### 26 pull requests merged through dd1313ad
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1678> Shared the declaration contexts in ten more market modules. The separation argument now works directly with pairs whose images differ and builds a finite family that distinguishes every such pair.
+* <https://github.com/1337isnot1337/bsd-further/pull/1681> Derived the sum of objects in an ultraproduct from the source of the first projection. The descent proof constructs its epimorphism directly, and the two existence arguments now share the same bound on representatives. OpenAI Codex and Cinna Davis updated the rewrite for the chosen arrow to use `dite_eq_left`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1687> Proved the center addition and multiplication laws directly on representatives. Simplified the Fubini, map, stack and link arguments and narrowed the scope of section variables across sixteen ultraproduct modules.
+* <https://github.com/1337isnot1337/bsd-further/pull/1693> Combined the proofs that lifting arrows preserves composition and the other coherent operations. Injectivity on the finite index set now gives surjectivity of the predecessor map, and a shared formula for the view of a pair covers both maps and diagonals.
+* <https://github.com/1337isnot1337/bsd-further/pull/1703> Simplified coproduct, lift and order arguments and shared their section variables. The band estimates now use the limit inequalities directly.
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1679> Identified the points killed by a nonzero natural number n on a product of unit circles with one residue modulo n per coordinate. The two grid constructions use this equivalence, and the map between their coordinates preserves distance.
+* <https://github.com/1337isnot1337/bsd-further/pull/1680> Packed intervals by adding an offset to each partial sum. An offset of zero handles the ordinary packing, and an offset of x leaves the initial interval of length x free for the extra index.
+* <https://github.com/1337isnot1337/bsd-further/pull/1682> Localized the product ring at a maximal ideal containing the eventually nonunit families. A unit coordinate in each denominator makes constants injective, and the affine density argument now uses a common denominator. OpenAI Codex and Cinna Davis updated the two conditional rewrites in the proof of `grid_pi_limit`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1683> Proved the one-sided bound for sums from the sign of the difference. Ordinary, approximate and valuation equality now follow by applying the corresponding bound in both directions.
+* <https://github.com/1337isnot1337/bsd-further/pull/1684> Constructed midpoints by folding a finite set of score differences to zero. Comparing the score of the meet with the score of the first flag now recovers the order directly.
+* <https://github.com/1337isnot1337/bsd-further/pull/1685> Removed the lower-bound assumption from minimization of a continuous submodular cost on a rank lattice interval. Minimal cuts in closed sublevel sets provide a directed family whose supremum minimizes the cost.
+* <https://github.com/1337isnot1337/bsd-further/pull/1686> Let `Trans.trans` infer the intermediate object for the well-typedness tactic. The tactic reads the remaining bound from the second premise, including when a membership hypothesis refers to the underlying carrier of a cut.
+* <https://github.com/1337isnot1337/bsd-further/pull/1690> Used the quadratic algebra lift to evaluate the affine coordinates and the odd degree of the cubic to rule out a nontrivial zero of the norm. One coefficient formula now gives both the expansion and linear independence of the chart monomials. OpenAI Codex and Cinna Davis updated the conditional rewrite for coefficients above the pole bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1691> Counted fixed signals by observing that all coordinates outside the chosen color vanish. The coordinates on that color are free.
+* <https://github.com/1337isnot1337/bsd-further/pull/1692> Kept each fine bin that contains the clipped label and collapsed the others to zero width. At positive rate, the slope bounds force a nonzero box to meet the fence. The same argument locates the output bin relative to the barycenter. OpenAI Codex and Cinna Davis updated four conditional rewrites in the interval and box proofs.
+* <https://github.com/1337isnot1337/bsd-further/pull/1694> Used equality of the path Gram entries to prove that every finite sum has the same norm for both evaluations. A linear right inverse chooses the coefficients. Subtracting two choices gives norm zero, so the resulting isometry sends each path to its counterpart.
+* <https://github.com/1337isnot1337/bsd-further/pull/1696> Proved the four-letter identity directly on the vector. The 18 terms combine into multiples of 13 Plücker relations that annihilate it. The Gram reading now compares the two edges through a common fresh family.
+* <https://github.com/1337isnot1337/bsd-further/pull/1697> Extended positivity to nearby radial fibers at depth zero and used radial invariance to reach arbitrary depths. Continuous induction now carries the maximum on a ray back to its endpoint.
+* <https://github.com/1337isnot1337/bsd-further/pull/1698> Used continuity at zero to choose a small step and the triangle inequality to bound pulses of either sign in the proof of `aim_step`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1699> Reindexed the product to put the vanishing line first, so the left factor argument suffices for the whole product. The Künneth proof now distributes base change over both tensor factors.
+* <https://github.com/1337isnot1337/bsd-further/pull/1701> Identified the condition on negative cells with forward support. A static projection is unchanged at every positive cutoff, so truncating both factors at half the lower endpoint keeps their product below the band.
+* <https://github.com/1337isnot1337/bsd-further/pull/1702> Compared each penalized minimum with the least hard optimizer on the upper interval. The gap decreases to zero there, and the same slope estimate proves both pinning bounds.
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1688> Removed the redundant Cat.Length.Product import from the calibration argument in C07 and the web construction in C08.
+* <https://github.com/1337isnot1337/bsd-further/pull/1689> Removed the redundant HMat.Positive import from the C10 variance template and AR.ProductProof from the Hecke–Weil replication argument.
+* <https://github.com/1337isnot1337/bsd-further/pull/1700> Removed the redundant Slope.Optimizer import from C03.Slope.BundleSplit and Region.Theory from C05.Realize.Production.
+
+#### Teran Upchurch (TeranUpchurch)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1065> Reused the solver’s merge operation to sort each row and construct its proof. The same merge now combines matching variables and removes cancelling coefficients during both sorting and elimination.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1825,6 +1866,16 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### dd1313ad
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/dd1313ad404aff812dc1ea6a44a2b1a37baacc3c>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 7,371 project modules and reused 5,899 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,270 project modules. It checked 381,919 declarations, including 250,698 theorems and 57,412 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,652 distinct direct dependencies matched the sources.
+
+Comparator checked the earlier revision <https://github.com/1337isnot1337/bsd-further/commit/9366ae5b217ed65d9cd5928d31e7e0c793c0818e>. Lean’s built-in kernel accepted the proof and Comparator matched it to the separately compiled challenge. The configuration disables Nanoda. The exporter ran without Landlock sandboxing. This comparison covers only that earlier revision.
 
 ### 61058e6c
 
