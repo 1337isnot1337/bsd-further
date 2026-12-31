@@ -274,10 +274,9 @@ theorem heval_mono (hf : Legal f) (hg : Legal g) (h : ∀ i, f i ≤ g i) :
     heval μ f ≤ heval μ g := heval_mono_on μ hf hg fun i _ => h i
 
 theorem heval_congr (hf : Legal f) (hg : Legal g) (h : ∀ i ∈ supp μ, f i = g i) :
-    heval μ f = heval μ g := by
-  obtain ⟨a, ha⟩ := hf.on_supp μ
-  exact (heval_eq_eval μ a ha).trans
-    (heval_eq_eval μ a (fun i hi => (ha i hi).trans (h i hi))).symm
+    heval μ f = heval μ g :=
+  (heval_mono_on μ hf hg fun i hi => (h i hi).le).antisymm
+    (heval_mono_on μ hg hf fun i hi => (h i hi).ge)
 
 theorem heval_add (hf : Legal f) (hg : Legal g) :
     heval μ (fun i => f i + g i) = heval μ f + heval μ g := by
