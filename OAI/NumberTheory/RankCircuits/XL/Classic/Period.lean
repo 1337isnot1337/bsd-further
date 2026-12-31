@@ -53,10 +53,10 @@ theorem mark_mul (hf : f.Cusp) (g h : QG) : mark f (g * h) = mark f g + mark (g�
 theorem mark_infty (hf : f.Cusp) {g : QG} (h : g • (∞ : P) = ∞) : mark f g = 0 := by
   have hc : (arch g).val 1 0 = 0 := by
     rw [arch_apply, toReal_apply, rational_val]; simp [(g.smul_infty_eq).mp h]
-  have h0 := hf.prim_spec.2.comp (tendsto_smul_atImInfty hc)
-  have h1 := ((hf.move g⁻¹).prim_spec.2.const_add (mark f g))
-  rw [add_zero] at h1
-  exact tendsto_nhds_unique h1 (h0.congr (hf.mark_shift g))
+  -- Pullback by a stabilizer of infinity preserves the normalization there.
+  have hb : Based (g⁻¹ • f) (fun z => f.prim (arch g • z)) :=
+    ⟨hf.prim_spec.1.pull g, hf.prim_spec.2.comp (tendsto_smul_atImInfty hc)⟩
+  exact sub_eq_zero.mpr (congrFun (hb.unique (hf.move _).prim_spec) UpperHalfPlane.I)
 
 theorem edge_mark (hf : f.Cusp) (g : QG) : edge f (g • ∞) = mark f g := by
   generalize hx : g • (∞ : P) = x
@@ -113,20 +113,6 @@ theorem eq_zero (hf : f.Cusp) (he : edge f = 0) : f = 0 := by
   exact d.unique (hasDerivAt_const _ c)
 
 end Cusp
-
-theorem exists_etudes : ∃ L : Tone →ₗ[ℂ] (P → ℂ), ∀ f : Tone, f.Cusp → L f = edge f := by
-  let l : cuspSpace →ₗ[ℂ] (P → ℂ) := {
-    toFun := fun f => edge f
-    map_add' := fun x y => Cusp.edge_add x.2 y.2
-    map_smul' := fun a x => Cusp.edge_smul x.2 a
-  }
-  obtain ⟨L, h⟩ := l.exists_extend
-  exact ⟨L, fun f hf => DFunLike.congr_fun h ⟨f, hf⟩⟩
-
-/-- Primitive evaluation at cusps. Arbitrary linear extension off cusp forms. -/
-def etudes : Tone →ₗ[ℂ] (P → ℂ) := exists_etudes.choose
-
-theorem Cusp.etudes_eq (hf : f.Cusp) : etudes f = edge f := exists_etudes.choose_spec f hf
 
 end Tone
 end OAI.NumberTheory.RankCircuits.XL.Classic

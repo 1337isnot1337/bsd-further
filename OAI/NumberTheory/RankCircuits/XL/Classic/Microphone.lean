@@ -15,6 +15,7 @@ open Filter Auto
 
 namespace Music
 open CongruenceSubgroup
+open scoped OnePoint
 
 open North
 
@@ -26,23 +27,24 @@ theorem microphone {p : Primes} (N : ℕ) [NeZero N] (l : Ear p)
   have := Tone.finite (Gamma1 N)
   have : FiniteDimensional ℂ V :=
     FiniteDimensional.of_injective _ (Submodule.inclusion_injective (show V ≤ _ from inf_le_left))
-  let test (i : P × P) : V →ₗ[ℂ] ℂ := {
-    toFun t := Tone.bars t.val i.1 i.2
-    map_add' := by intros; simp
-    map_smul' := by intros; simp
+  -- The primitive values already separate cusp forms. Only the endpoint varies.
+  let test (x : P) : V →ₗ[ℂ] ℂ := {
+    toFun t := Tone.edge t.val x
+    map_add' t u := congrFun (Tone.Cusp.edge_add t.2.2 u.2.2) x
+    map_smul' c t := congrFun (Tone.Cusp.edge_smul t.2.2 c) x
   }
-  have sep (t : V) (h : ∀ i, test i t = 0) : t = 0 :=
-    Subtype.ext (Tone.Cusp.bars_detect t.2.2 (Paths.ext fun x y => h (x, y)))
+  have sep (t : V) (h : ∀ x, test x t = 0) : t = 0 :=
+    Subtype.ext (Tone.Cusp.eq_zero t.2.2 (funext h))
   obtain ⟨s, u, h⟩ := finite_coordinates test sep
   let z : V →ₗ[ℂ] ℂ := LinearMap.proj 1 ∘ₗ Tone.notes ∘ₗ V.subtype
   let ls (i : s) : Ear p := l ∘ₗ LinearMap.mulLeft ℤ_[p] (beam p (z (u i)))
-  refine ⟨s, inferInstance, ls, fun i => Symb.value ℤ_[p] 1 i.val.1 i.val.2, fun f hf hc => ?_⟩
+  refine ⟨s, inferInstance, ls, fun i => Symb.value ℤ_[p] 1 ∞ i.val, fun f hf hc => ?_⟩
   replace h := congrArg z (h ⟨f 1, hf.tone, hc 1⟩)
   change _ = note 1 f at h
   rw [← h, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Symb.value_apply, echo, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
-    Symb.push_apply, hc.periods_apply]
+    Symb.push_apply, hc.periods_apply, (hc 1).bars_infty]
   rw [z.map_smul, smul_eq_mul, mul_comm]
   change _ = l (beam p (_ * _))
   rw [map_mul]

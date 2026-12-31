@@ -14,24 +14,39 @@ open Auto
 
 namespace Tone
 
-def bars : Tone →ₗ[ℂ] Paths ℂ where
-  toFun f := Paths.of (etudes f)
-  map_add' f g := by ext; simp; abel
-  map_smul' c f := by ext; simp [mul_sub]
+/-- For a cusp form the period from x to y is the difference of the primitive values. -/
+def bars (f : Tone) : Paths ℂ := Paths.of (edge f)
 
-theorem bars_apply (f : Tone) (x y : P) : bars f x y = etudes f y - etudes f x := rfl
+theorem bars_apply (f : Tone) (x y : P) : bars f x y = edge f y - edge f x := rfl
 
-theorem Cusp.bars_move {f : Tone} (hf : f.Cusp) (g : QG) : bars (g • f) = g • bars f := by
+namespace Cusp
+open scoped OnePoint
+variable {f t : Tone}
+
+theorem bars_add (hf : f.Cusp) (ht : t.Cusp) : bars (f + t) = bars f + bars t := by
   ext x y
-  rw [Paths.shift_apply, bars_apply, bars_apply, hf.etudes_eq, (hf.move g).etudes_eq, hf.edge_move,
+  simp only [Paths.add_apply, bars_apply, hf.edge_add ht, Pi.add_apply]
+  exact add_sub_add_comm ..
+
+theorem bars_smul (hf : f.Cusp) (c : ℂ) : bars (c • f) = c • bars f := by
+  ext x y
+  simp only [Paths.smul_apply, bars_apply, hf.edge_smul, Pi.smul_apply, smul_sub]
+
+theorem bars_move (hf : f.Cusp) (g : QG) : bars (g • f) = g • bars f := by
+  ext x y
+  rw [Paths.shift_apply, bars_apply, bars_apply, hf.edge_move,
     hf.edge_move _ x, inv_inv, add_sub_add_left_eq_sub]
 
-open scoped OnePoint in
-theorem Cusp.bars_detect {f : Tone} (hf : f.Cusp) (h : bars f = 0) : f = 0 := by
+/-- The primitive vanishes at infinity, so paths from infinity recover its cusp values. -/
+theorem bars_infty (hf : f.Cusp) (x : P) : bars f ∞ x = edge f x := by
+  rw [bars_apply, hf.edge_infty, sub_zero]
+
+theorem bars_detect (hf : f.Cusp) (h : bars f = 0) : f = 0 := by
   apply hf.eq_zero
   funext x
-  simpa [bars_apply, hf.etudes_eq, hf.edge_infty] using congrFun (DFunLike.congr_fun h ∞) x
+  rw [← hf.bars_infty, h, Paths.zero_apply, Pi.zero_apply]
 
+end Cusp
 end Tone
 
 namespace Music
@@ -44,8 +59,8 @@ theorem exists_periods
       equivariance g k := by rw [Sect.equiv, Tone.Cusp.bars_move (f.2 k)]
       smooth := (f : Music).smooth.mono fun _ h k => congrArg Tone.bars (h k)
     }
-    map_add' f g := Sect.ext fun _ => map_add Tone.bars _ _
-    map_smul' c f := Sect.ext fun _ => map_smul Tone.bars _ _
+    map_add' f g := Sect.ext fun k => Tone.Cusp.bars_add (f.2 k) (g.2 k)
+    map_smul' c f := Sect.ext fun k => Tone.Cusp.bars_smul (f.2 k) c
   }
   obtain ⟨l', h⟩ := l.exists_extend
   exact ⟨l', fun f hf k => DFunLike.congr_fun (DFunLike.congr_fun h ⟨f, hf⟩) k⟩
