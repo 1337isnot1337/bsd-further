@@ -14,7 +14,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Entrance
 import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Region
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
-import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
 

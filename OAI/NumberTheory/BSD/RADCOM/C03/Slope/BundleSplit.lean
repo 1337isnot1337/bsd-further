@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Optimizer
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 
 /-! Slicing and tensor compatibility of canonical cuts. -/
