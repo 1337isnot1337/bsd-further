@@ -16,7 +16,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Sheet.Ob Sheet.Arr OAI.NumberTheory.HeckeWeil.AR
 
-variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut}
+variable (W : Coh) {A B : W.C.Ob} {U : W.C.Cut}
 
 @[simp] theorem r_one : W.r 1 = 1 := by
   simpa only [W.η.splits.unit_on.src,W.η.splits.unit_on.tgt,rk_eta,rk_one]
@@ -28,8 +28,7 @@ variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut}
     (W.η.splits.split_iso A B (by wt) (by wt)).rk_eq
 
 @[simp] theorem tor_mul : W.Tor (A * B) ↔ W.Tor A ∨ W.Tor B := by
-  rw [Tor,r_mul,mul_eq_zero]
-  rfl
+  simp only [Tor, r_mul, mul_eq_zero]
 
 @[wt] theorem Tor.mul_right {W : Coh} {A} (a : W.Tor A) (B) : W.Tor (A * B) :=
   W.tor_mul.mpr (Or.inl a)
@@ -53,16 +52,14 @@ theorem d_mul' (A) (b : W.Bundle B) :
 theorem charge_mul_full (hu : U ≤ A.full) (b : W.Bundle B) :
     W.charge (U * B.full) =
       len (W.η.cut U) * W.d B + W.charge U * W.r B := by
-  have m := b.flat.mono_mul_id (mono_incl A U)
-  have h := W.d_im (src_mul _ _) m
+  have h := W.d_im (src_mul _ _) (b.flat.mono_mul_id (mono_incl A U))
   rwa [im_mul, im_id, im_incl hu, src_incl, src_id,
     W.d_mul' _ b, W.r_sub hu, W.d_sub hu] at h
 
 theorem charge_full_mul (a : W.Bundle A) (hu : U ≤ B.full) :
     W.charge (A.full * U) =
       W.r A * W.charge U + W.d A * len (W.η.cut U) := by
-  have m := a.flat.mono_id_mul (mono_incl B U)
-  have h := W.d_im (src_mul _ _) m
+  have h := W.d_im (src_mul _ _) (a.flat.mono_id_mul (mono_incl B U))
   rwa [im_mul, im_id, im_incl hu, src_id, src_incl,
     W.d_mul a, W.r_sub hu, W.d_sub hu] at h
 

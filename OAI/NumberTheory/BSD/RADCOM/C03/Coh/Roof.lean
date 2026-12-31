@@ -18,7 +18,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut} {X Y : W.G.Cut}
+variable (W : Coh) {A B : W.C.Ob} {U : W.C.Cut}
 variable {f g : W.C.Arr}
 variable [W.Strict]
 
@@ -80,8 +80,7 @@ theorem epi_eq_of_ker {D : W.C.Ob} (hf : f :ₒ D ⟶ A) (hg : g :ₒ D ⟶ B)
 
 private theorem roof_comp_src (s : (W.roof A).src = B) :
     W.roof A = W.roof A ⊚ W.roof B := by
-  subst B
-  rw [W.roof_id (W.roof_src A), Arr.comp_id rfl]
+  rw [← s, W.roof_id (W.roof_src A), Arr.comp_id rfl]
 
 theorem roof_detect (s : (W.roof A).src = (W.roof B).src)
     (k : (W.roof A).ker = (W.roof B).ker)
@@ -107,8 +106,7 @@ theorem eta_arr_zero (h : W.Tor A) (t : f.tgt = A) :
     W.η.arr f = (W.η.ob f.src).zero 0 := by
   rw [← h.eta]
   rwₒ [Arr.eq_zero_iff_im]
-  have := (W.η.arr f).im_le_full
-  rwa [W.η.tgt_arr, t, h.eta, Ob.full_zero, le_bot_iff] at this
+  simpa only [W.η.tgt_arr, t, h.eta, Ob.full_zero, le_bot_iff] using (W.η.arr f).im_le_full
 
 omit [W.Strict] in
 theorem eta_proj_ker (h : W.Tor A) (t : f.tgt = A) :
@@ -117,9 +115,8 @@ theorem eta_proj_ker (h : W.Tor A) (t : f.tgt = A) :
 
 theorem proj_roof (h : W.Tor A) :
     (W.roof A).src.proj (W.roof A).ker = W.roof A := by
-  apply W.proj_eq_roof
-  rw [W.η.arr_projT (W.roof A).ker_le_full]
-  exact (h.eta_proj_ker (W.roof_tgt A)).symm
+  exact W.proj_eq_roof ((W.η.arr_projT (W.roof A).ker_le_full).trans
+    (h.eta_proj_ker (W.roof_tgt A)).symm)
 
 theorem quot_roof (h : W.Tor A) :
     (W.roof A).src.quot (W.roof A).ker = A := by

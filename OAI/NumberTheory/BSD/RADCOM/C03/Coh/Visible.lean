@@ -71,11 +71,11 @@ theorem binary {F : W.G.Cut → W.G.Cut → W.G.Cut}
     (h : W.Visible A X) (k : W.Visible B Y) (c : Continuous (Function.uncurry F))
     (r : ∀ ⦃U V⦄, W.Reg A U → W.Reg B V → W.Reg C (F U V)) :
     W.Visible C (F X Y) := by
-  obtain ⟨u,hu,tu⟩ := h.approx
-  obtain ⟨v,hv,tv⟩ := k.approx
-  exact visible_iff.mpr (mem_closure_iff_seq_limit.mpr
-    ⟨fun n => F (u n) (v n), fun n => r (hu n) (hv n),
-     (c.tendsto (X,Y)).comp (tu.prodMk_nhds tv)⟩)
+  have xy : (X, Y) ∈ closure ({U | W.Reg A U} ×ˢ {V | W.Reg B V}) := by
+    rw [closure_prod_eq]
+    exact ⟨h.mem_closure, k.mem_closure⟩
+  refine ((W.isClosed_visible C).preimage c).closure_subset_iff.mpr ?_ xy
+  exact fun _ p => (r p.1 p.2).visible
 
 @[wt] theorem sup (h : W.Visible A X) (k : W.Visible A Y) : W.Visible A (X ⊔ Y) :=
   h.binary k (continuous_fst.sup continuous_snd) (fun _ _ => Reg.sup)
@@ -83,16 +83,14 @@ theorem binary {F : W.G.Cut → W.G.Cut → W.G.Cut}
 @[wt] theorem inf (h : W.Visible A X) (k : W.Visible A Y) : W.Visible A (X ⊓ Y) :=
   h.binary k (continuous_fst.inf continuous_snd) (fun _ _ => Reg.inf)
 
-variable [W.Strict]
-
-@[wt] theorem mul (h : W.Visible A X) (k : W.Visible B Y) :
-    W.Visible (A * B) (X * Y) :=
-  h.binary k continuous_mul (fun _ _ => Reg.mul)
-
 end Visible
 
 section
 variable [W.Strict] {f : W.G.Arr}
+
+@[wt] theorem Visible.mul (h : W.Visible A X) (k : W.Visible B Y) :
+    W.Visible (A * B) (X * Y) :=
+  h.binary k continuous_mul (fun _ _ => Reg.mul)
 
 theorem Rational.visible_map (h : W.Rational A B f) (x : W.Visible A X) :
     W.Visible B (f.map X) :=

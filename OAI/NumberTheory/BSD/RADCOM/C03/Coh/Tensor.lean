@@ -20,7 +20,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut} {X Y : W.G.Cut}
-variable {f g : W.C.Arr}
 
 /-! ## Exchange and saturation of products -/
 
@@ -82,33 +81,22 @@ theorem charge_mul_comm (u : U ≤ A.full) (v : V ≤ B.full) :
     W.charge (U * V) = W.charge (V * U) := by
   rwₒ [← Ob.map_swap_mul u v, W.charge.map_mono_arr]
 
-namespace Saturated
 variable {W}
 
-theorem charge_mul (h : W.Saturated A U) (a : W.Bundle A) (v : V ≤ B.full) :
+theorem Saturated.charge_mul (h : W.Saturated A U) (a : W.Bundle A) (v : V ≤ B.full) :
     W.charge (U * V) = len (W.η.cut U) * W.charge V + W.charge U * len (W.η.cut V) :=
   W.charge_mul_aux h.le v (a.sub _) (h.shortExact_mul B).mono
-
-end Saturated
-
-variable {U' V' : W.C.Cut}
 
 /-! ## Rational cuts -/
 
 variable [W.Strict]
 
-namespace Host
-variable {W}
-
-@[wt] theorem mul (h : W.Host A X) (k : W.Host B Y) : W.Host (A * B) (X * Y) := by
+@[wt] theorem Host.mul (h : W.Host A X) (k : W.Host B Y) : W.Host (A * B) (X * Y) := by
   refine ⟨h.bundle.mul k.bundle, ?_⟩
   rw [W.η.ob_mulT]
   exact Cut.mul_le_full h.le k.le
 
-end Host
-
 namespace Reg
-variable {W}
 
 theorem eta_mul_sat (h : W.Reg A X) (k : W.Reg B Y) :
     W.η.cut (W.sat A X * W.sat B Y) = X * Y := by

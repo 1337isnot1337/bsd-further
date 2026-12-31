@@ -15,7 +15,7 @@ this holds after postcomposing (and the composite is monic).
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {W : Coh} {A B : W.C.Ob} {f g : W.C.Arr}
+variable {W : Coh} {A : W.C.Ob} {f g : W.C.Arr}
 
 /-- Saturated monomorphism of bundles. -/
 structure SatMono (W : Coh) (f : W.C.Arr) : Prop where
@@ -104,19 +104,15 @@ theorem modular (mid : f.tgt = g.src) (b : W.Bundle g.tgt)
     let y := (W.η.arr g).ker
     let d := W.deg f.tgt
     d (x ⊓ y) + d (x ⊔ y) = d x + d y := by
-  have u := f.im_le_full
-  have v : g.ker ≤ f.tgt.full := by rw [mid]; exact g.ker_le_full
   have on : g :ₒ f.tgt ⟶ g.tgt := ⟨mid.symm,rfl⟩
   have xi := h.saturated
   have yi := b.saturated_ker on
   have sum : W.Saturated f.tgt (f.im ⊔ g.ker) := by
-    have k := s.comap on
-    have le : f.im ≤ g.src.full := by rw [← mid]; exact u
-    rw [Arr.im_comp, Arr.comap_map, inf_eq_left.mpr le, sup_comm] at k
-    exact k
+    have le : f.im ≤ g.src.full := mid ▸ xi.le
+    simpa only [Arr.im_comp, Arr.comap_map, inf_eq_left.mpr le, sup_comm] using s.comap on
   dsimp only
   rw [← W.η.cut_imT, ← W.η.cut_kerT,
-    (xi.inf yi).deg_eq (W.η.cut_infT u v), sum.deg_eq (W.η.cut_sup ..),
+    (xi.inf yi).deg_eq (W.η.cut_infT xi.le yi.le), sum.deg_eq (W.η.cut_sup ..),
     xi.deg_eq rfl, yi.deg_eq rfl]
   exact W.charge.val _ _
 

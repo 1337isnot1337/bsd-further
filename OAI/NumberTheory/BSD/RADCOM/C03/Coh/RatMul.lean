@@ -18,20 +18,14 @@ namespace Rational
 variable (h : W.Rational A B f)
 include h
 
-section
-variable (k : W.Rational C D g)
-include k
-
-@[wt] theorem mul : W.Rational (A * C) (B * D) (f * g) :=
+@[wt] theorem mul (k : W.Rational C D g) : W.Rational (A * C) (B * D) (f * g) :=
   (h.below.mul k.below).rational (h.integral.mul k.integral)
 
-theorem pole_mul :
+theorem pole_mul (k : W.Rational C D g) :
     W.pole (A * C) (B * D) (f * g) ≤ W.r A * W.pole C D g + W.pole A B f * W.r C := by
   refine ((h.below.mul k.below).pole_le (h.integral.mul k.integral)).trans_eq ?_
   rw [W.d_mul h.left, W.d_mul h.below.left, h.below.r, k.below.r, h.pole_eq, k.pole_eq]
   ring
-
-end
 
 private theorem sat_graph' :
     W.Saturated (A ⊞ B)

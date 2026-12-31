@@ -51,7 +51,7 @@ theorem exists_integral_scalar [W.G.Linear K]
     ⟨W.lift 1 1 ((1 : W.G.Ob).sca a), W.lift_on ..⟩
   have hs (a) : W.η.mapUnit (s a) = algebraMap K W.G.UnitEnd a := by
     apply Hom.ext
-    rw [W.η.arr_mapUnit_strict]
+    rw [W.η.arr_mapUnit_strict, Hom.arr_algebraMap]
     exact (h a).eta_lift
   let s' : K →+* W.C.UnitEnd := {
     toFun := s
@@ -114,13 +114,11 @@ theorem linear_of_c (h : F.c.Linear K) : F.Linear K where
   g := F.g.linear_iff_unit_strict.mpr fun a => by
     rw [← W.η.arr_sca_one, ← F.eta_arr, F.c.arr_sca_one, V.η.arr_sca_one]
 
-instance : (id W).Linear K := by
-  apply linear_of_c
-  exact inferInstanceAs (W.C.idMap.Linear K)
+instance : (id W).Linear K :=
+  (id W).linear_of_c (inferInstanceAs (W.C.idMap.Linear K))
 
-instance [F.Linear K] (P : U.Map W) [P.Linear K] : (F.comp P).Linear K := by
-  apply linear_of_c
-  exact inferInstanceAs ((F.c.comp P.c).Linear K)
+instance [F.Linear K] (P : U.Map W) [P.Linear K] : (F.comp P).Linear K :=
+  (F.comp P).linear_of_c (inferInstanceAs ((F.c.comp P.c).Linear K))
 
 theorem linear_comp_iff_left (P : U.Map W) [P.Linear K] :
     (F.comp P).Linear K ↔ F.Linear K :=

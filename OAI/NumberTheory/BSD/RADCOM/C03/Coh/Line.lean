@@ -67,18 +67,17 @@ theorem eta_cut (h : W.Line L) (U : W.C.Cut) :
 
 theorem isom (h : W.Line L) {f} (i : W.Isom A B f) :
     W.Isom (L * A) (L * B) f := by
-  have p := (W.isom_id h.bundle).mul i
-  rwa [h.eta, id_one, one_mul] at p
+  simpa only [h.eta, id_one, one_mul] using (W.isom_id h.bundle).mul i
 
 theorem integral (h : W.Line L) {f} (i : W.Integral A B f) :
     W.Integral (L * A) (L * B) f := by
-  have p := (W.integral_id h.bundle).mul i
-  rwa [h.eta, id_one, one_mul] at p
+  simpa only [h.eta, id_one, one_mul] using (W.integral_id h.bundle).mul i
 
 theorem lift_mul (h : W.Line L) {f} (i : W.Integral A B f) :
     W.lift (L * A) (L * B) f = L.id * W.lift A B f := by
-  have p := (W.integral_id h.bundle).lift_mul i
-  rwa [W.lift_id h.bundle, h.eta, id_one, one_mul] at p
+  have eq := (W.integral_id h.bundle).lift_mul i
+  rw [W.lift_id h.bundle, h.eta, id_one, one_mul] at eq
+  exact eq
 
 theorem below (h : W.Line L) (i : W.Below A B) : W.Below (L * A) (L * B) :=
   h.bundle.below.mul i
@@ -98,9 +97,7 @@ theorem apart_of_roof_apart
   unfold Apart
   refine W.compare (swap_on ..) (iso_swap ..) ?_ fun n => ?_
   · rwₒ [W.η.arr_swap, g.swap, W.η.ob_mul]
-  · have n' : ¬ W.Bundle (B*A) := by
-      rw [← W.bundle_iso (swap_on A B) (iso_swap ..)]
-      exact n
+  · have n' := (W.bundle_iso (swap_on A B) (iso_swap ..)).not.mp n
     rw [W.roof_mul n, W.roof_mul n',
       swap_nat_of_tgt (W.roof_tgt _) (W.roof_tgt _),
       k.swap, k.eq, comp_id (src_mul ..)]

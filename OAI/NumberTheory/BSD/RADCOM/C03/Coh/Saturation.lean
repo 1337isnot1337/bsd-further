@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable (W : Coh) {A B : W.C.Ob} {U V : W.C.Cut} {X Y : W.G.Cut}
-variable {f g : W.C.Arr}
+variable {f : W.C.Arr}
 
 /-! ## The saturation criterion -/
 
@@ -36,9 +36,8 @@ theorem saturated_of_le (u : U ≤ A.full)
   rwₒ [W.η.cut_comapT, e, Arr.comap_bot, ← W.η.cut_kerT, Ob.ker_proj u]
 
 theorem saturated_bot : W.Saturated A ⊥ ↔ W.Bundle A := by
-  constructor
-  · exact fun h => h.bundle.of_mono (A.proj_on ⊥) A.iso_proj_bot.mono
-  · exact fun h => ⟨bot_le, h.of_iso (A.proj_on ⊥) A.iso_proj_bot⟩
+  have e := W.bundle_iso (A.proj_on ⊥) A.iso_proj_bot
+  exact ⟨fun h => e.mpr h.bundle, fun h => ⟨bot_le, e.mp h⟩⟩
 
 @[wt] theorem Bundle.saturated_bot {W : Coh} {A} (h : W.Bundle A) : W.Saturated A ⊥ :=
   W.saturated_bot.mpr h
@@ -105,8 +104,7 @@ theorem Bundle.saturated_ker {W : Coh} {A B} {f : W.C.Arr} (h : W.Bundle B)
 theorem saturated_ker (hf : f :ₒ A ⟶ B) (e : f.Epi) :
     W.Saturated A f.ker ↔ W.Bundle B := by
   refine ⟨fun h => ?_, fun k => k.saturated_ker hf⟩
-  have := h.map_of_epi hf e le_rfl
-  rwa [Arr.map_ker, W.saturated_bot] at this
+  simpa only [Arr.map_ker, W.saturated_bot] using h.map_of_epi hf e le_rfl
 
 /-! ## Existence of saturation -/
 
@@ -331,9 +329,9 @@ theorem map_supermod (hf : f :ₒ A ⟶ B) (h : W.Reg A X) (k : W.Reg B Y) :
 
 theorem deg_ker_im (hf : f :ₒ A ⟶ B) (b : W.Bundle B) :
     W.d A ≤ W.deg A (W.η.arr f).ker + W.deg B (W.η.arr f).im := by
-  have eq : W.charge f.im + W.charge f.ker = W.d A := by
-    rw [← hf.src]; exact W.charge.arr_add_ker f
-  rw [← eq, deg, b.sat_ker hf, add_comm]
+  have eq := W.charge.arr_add_ker f
+  rw [hf.src] at eq
+  rw [← W.charge_obj, ← eq, deg, b.sat_ker hf, add_comm]
   exact add_le_add le_rfl (W.charge_le_deg (by wt) (W.η.cut_imT f))
 
 end OAI.NumberTheory.BSD.RADCOM.Coh
