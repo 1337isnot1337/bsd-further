@@ -97,7 +97,10 @@ theorem Exchange.add (e : b.Exchange x x' y y')
   have cx := hx.2.2
   have cy := hy.2.2
   unfold Crisp at cx cy
-  xrtrop only [e.balance, cx, cy, b.nn x', b.nn y', hx.same, hy.same, hx'.same, hy'.same]
+  have level_conserved :
+      ((b.level x' + b.level y') - (b.level x + b.level y)).val =ₐ[compileScale.v] 0 := by
+    xrtrop only [e.balance, cx, cy, b.nn x', b.nn y']
+  xrtrop only [level_conserved, hx.same, hy.same, hx'.same, hy'.same]
 
 theorem Tight.modular (hx : b.Tight x) (hw : b.Tight w) :
     b.length (x ⊓ w) + b.length (x ⊔ w) = b.length x + b.length w :=

@@ -74,9 +74,11 @@ theorem pot_splice {a b : p.Seat} {f : a.X ⟶ₕ b.X} (h : Moves a b f) (x y) :
   conv => rhs; rw [add_add_add_comm]
   exact add_le_add ((d.score_left t).splice h ..) ((d.score_right t).splice h ..)
 
+omit [Regime z] in
 theorem sector_image_id {X : m.C.Obj} (x : X.Sector) : x.image (Hom.id X) = x :=
   Sector.ext (Hom.id_image x.lo) (Hom.id_image x.hi)
 
+omit [Regime z] in
 theorem sector_preimage_id {X : m.C.Obj} (x : X.Sector) : x.preimage (Hom.id X) = x :=
   Sector.ext (Hom.id_preimage x.lo) (Hom.id_preimage x.hi)
 
