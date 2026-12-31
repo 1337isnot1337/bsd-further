@@ -24,6 +24,7 @@ structure Carpet (p : Γ →* G) where
 
 namespace Carpet
 
+omit [MeasurableSpace G] in
 open scoped Pointwise in
 /-- A compact set meets each orbit for at most a fixed number of group elements. -/
 lemma compact_orbit_bound [IsTopologicalGroup G] (p : Γ →* G)
