@@ -24,8 +24,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.AG
 
 open CategoryTheory Space Function
 
-variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
-variable {X Y Z : Space A}
+variable {A B : Type} [CommRing A] [CommRing B]
+variable {X Y : Space A}
 variable
   {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
@@ -257,21 +257,16 @@ private lemma step_surj (s : Step V P Q) (z : Subsingleton (V.H 1)) :
   rw [Hmap_toH0] at hy
   exact ⟨y,Q.toH0_bijective.1 hy⟩
 
-omit [X.Admissible] in
 private lemma surj_critical (s : Step V P Q) (z : Subsingleton (V.H 1))
     (n : ℕ) (w : Works L Q n) :
     Surjective (Hmap (act L s.hj) n) := by
+  have hp := Paired.flip (works_good L s.acyclic s.good n)
+  have hq := Paired.flip w
   intro x
-  obtain ⟨y,rfl⟩ := w.equiv.surjective x
-  induction y using TensorProduct.inductionOn with
-  | add _ _ h k =>
-    obtain ⟨x,hx⟩ := h
-    obtain ⟨y,hy⟩ := k
-    exact ⟨x+y,by rw [map_add,map_add,hx,hy]⟩
-  | tmul x y =>
-    obtain ⟨x,rfl⟩ := step_surj s z x
-    rw [w.equiv_tmul]
-    exact ⟨_,cross_map L s.hj n x y⟩
+  obtain ⟨y, rfl⟩ := hq.equiv.surjective x
+  obtain ⟨t, rfl⟩ := LinearMap.lTensor_surjective (L.H n) (step_surj s z) y
+  exact ⟨hp.equiv t, hp.natural hq (Γmap s.hj) (Hmap (act L s.hj) n).toAddMonoidHom
+    (fun a b => cross_map L s.hj n b a) t⟩
 
 /-- Künneth vanishing in a degree. -/
 lemma shift_zero {n : ℕ} (h : L.Concentrated n) [Module.Flat A (L.H n)]
@@ -322,6 +317,7 @@ lemma Polar.external (h : L.Polar) (k : M.Polar) :
   exact ⟨(BoxK.concentrated_good (L := n • L) ha ka kg : _),
     (BoxK.good (L := n • L) hg ka kg : _)⟩
 
+section
 variable [X.Projective] [Y.Projective]
 
 lemma Concentrated.external {i j : ℕ} (h : L.Concentrated i) (k : M.Concentrated j)
@@ -333,17 +329,14 @@ lemma Vanishes.external_left (h : L.Vanishes) (M : Line Y) :
     (L.pull (fst X Y) + M.pull (snd X Y)).Vanishes :=
   fun n => (BoxK.low (L := L) M.bundle n (fun i _ => h i) : _)
 
-end Line
+end
 
-namespace Line
 section
 
 private lemma pull_sum_aux {X Y : Space A} (f : Y ⟶ X) {ι : Type} [Fintype ι]
     (L : ι → Line X) :
     (∑ i, L i).pull f = ∑ i, (L i).pull f :=
-  map_sum ({ toFun := fun L => L.pull f
-             map_zero' := pull_zero _
-             map_add' := fun _ _ => pull_add .. } : Line X →+ Line Y) _ _
+  map_sum (pullAdd f) L _
 
 private lemma index [Fintype ι] [Fintype κ] {X : ι → Space A}
     (L : ∀ i, Line (X i)) (e : κ ≃ ι) :

@@ -79,9 +79,8 @@ lemma mat_mul [Fintype n] (M : ∀ i, Matrix m n (R i)) (N : ∀ i, Matrix n p (
   ext j k
   simp only [mat_apply, Matrix.mul_apply]
   simp_rw [← map_mul, ← map_sum]
-  congr 1
-  ext
-  simp
+  refine congrArg g (funext fun i => ?_)
+  simp only [Finset.sum_apply, Pi.mul_apply]
 
 lemma mat_smul (r : ∀ i, R i) (M : ∀ i, Matrix m n (R i)) :
     g.mat (fun i => r i • M i) = g r • g.mat M := by
@@ -270,8 +269,7 @@ def twist (L : Line X) : Bundle X m where
 lemma twist_zero : V.twist 0 = V := ext fun _ => one_smul _ _
 
 lemma twist_twist (L M : Line X) : (V.twist L).twist M = V.twist (L+M) := by
-  apply ext
-  intro S t
+  refine Bundle.ext fun t => ?_
   rw [twist_act, twist_act, twist_act, smul_smul, mul_comm]
   rfl
 

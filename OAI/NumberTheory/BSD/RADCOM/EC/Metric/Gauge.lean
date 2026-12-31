@@ -295,20 +295,16 @@ theorem gauge_origin : L.gauge v 0 = 1 := by
 theorem gauge_zero : (0 : Line X).gauge v x = 1 := by simp [gauge]
 
 theorem gauge_add : (L + M).gauge v x = L.gauge v x * M.gauge v x := by
-  rw [gauge, map_add, Real.exp_add]
-  rfl
+  simp only [gauge, map_add, Real.exp_add]
 
 theorem gauge_neg : (-L).gauge v x = (L.gauge v x)⁻¹ := by
-  rw [gauge, map_neg, Real.exp_neg]
-  rfl
+  simp only [gauge, map_neg, Real.exp_neg]
 
 theorem gauge_sub : (L - M).gauge v x = L.gauge v x / M.gauge v x := by
-  rw [gauge, map_sub, Real.exp_sub]
-  rfl
+  simp only [gauge, map_sub, Real.exp_sub]
 
 theorem gauge_nsmul (n : ℕ) : (n • L).gauge v x = L.gauge v x ^ n := by
-  rw [gauge, map_nsmul, nsmul_eq_mul, Real.exp_nat_mul]
-  rfl
+  simp only [gauge, map_nsmul, nsmul_eq_mul, Real.exp_nat_mul]
 
 theorem gauge_sum {ι : Type*} (S : Finset ι) (L : ι → Line X)
     : (∑ i ∈ S, L i).gauge v x = ∏ i ∈ S, (L i).gauge v x := by
@@ -347,17 +343,15 @@ theorem size_smul (c : KB) : L.size v (c • s) x = v.abs c * L.size v s x := by
   rfl
 
 theorem size_mul : (L + M).size v (s * t) x = L.size v s x * M.size v t x := by
-  rw [size, Fn.mul_apply, map_mul, gauge_add, mul_mul_mul_comm]
-  rfl
+  simp only [size, Fn.mul_apply, map_mul, gauge_add]
+  exact mul_mul_mul_comm ..
 
 theorem size_pow (n : ℕ) : (n • L).size v (s ^ n) x = L.size v s x ^ n := by
-  rw [size, Fn.pow_apply, map_pow, gauge_nsmul, ← mul_pow]
-  rfl
+  simp only [size, Fn.pow_apply, map_pow, gauge_nsmul, mul_pow]
 
 theorem size_prod {ι : Type*} (S : Finset ι) (L : ι → Line X) (s : ι → X.Fn)
     : (∑ i ∈ S, L i).size v (∏ i ∈ S, s i) x = ∏ i ∈ S, (L i).size v (s i) x := by
-  rw [size, Fn.prod_apply, map_prod, gauge_sum, ← Finset.prod_mul_distrib]
-  rfl
+  simp only [size, Fn.prod_apply, map_prod, gauge_sum, Finset.prod_mul_distrib]
 
 theorem size_add_le : L.size v (s + t) x ≤ archLoss r 2 * max (L.size v s x) (L.size v t x) := by
   simp only [size, Fn.add_apply]
@@ -384,16 +378,15 @@ theorem size_rigid
     (hs : s ∈ L.sects) (u : IsUnit s) (e : s (0 : X (LR.self KB)) = 1) (v : Abs r)
     (x : X (LR.self KB))
     : L.size v s x = 1 := by
-  obtain ⟨_, hg⟩ := Canonical.of_unit hs u
+  obtain ⟨_, hg, h⟩ := Gauge.IsCanonical.exists_rigid hs u e
   rw [size, gauge_eq hg]
-  exact hg.unit hs u e v x
+  exact h v x
 
 theorem size_unit (hs : s ∈ L.sects) (u : IsUnit s) (v : Abs r) (x : X (LR.self KB))
     : L.size v s x = v.abs (s (0 : X (LR.self KB))) := by
   obtain ⟨t, ht, ut, et, eq⟩ := normalize hs u 0
-  calc
-    _ = L.size v ((s (0 : X (LR.self KB)) : KB) • t) x := by rw [eq]
-    _ = _ := by rw [size_smul, size_rigid ht ut et, mul_one]
+  nth_rw 1 [← eq]
+  rw [size_smul, size_rigid ht ut et, mul_one]
 
 /-- Every rigidified isomorphism is pointwise isometric. -/
 theorem gauge_rigid

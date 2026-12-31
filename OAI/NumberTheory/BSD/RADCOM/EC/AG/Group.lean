@@ -294,13 +294,11 @@ theorem zero : (0 : X ⟶ Y).Additive := fun _ _ _ => (add_zero _).symm
 
 theorem add {u v : X ⟶ Y} (hu : u.Additive) (hv : v.Additive) : (u + v).Additive := by
   intro R x y
-  simp only [Hom.add_apply, hu.map_add, hv.map_add]
-  exact add_add_add_comm ..
+  exact (congrArg₂ (· + ·) (hu x y) (hv x y)).trans (add_add_add_comm ..)
 
 theorem neg {u : X ⟶ Y} (hu : u.Additive) : (-u).Additive := by
   intro R x y
-  rw [Hom.neg_apply, hu, neg_add]
-  rfl
+  exact (congrArg Neg.neg (hu x y)).trans (neg_add ..)
 
 end Hom.Additive
 
@@ -310,6 +308,8 @@ def additives (X Y : Space A) [Space.Group X] [Space.Group Y] : AddSubgroup (X �
   add_mem' := Hom.Additive.add
   zero_mem' := Hom.Additive.zero
   neg_mem' := Hom.Additive.neg
+
+variable {R : LR A} {F : ι → Space A} [∀ i, Space.Group (F i)]
 
 namespace Hom.Additive
 
@@ -330,7 +330,7 @@ theorem id : Hom.Additive (𝟙 X) := fun _ _ _ => rfl
 
 theorem comp {u : X ⟶ Y} {v : Y ⟶ Z} (hu : u.Additive) (hv : v.Additive) : (u ≫ v).Additive := by
   intro R x y
-  simp only [comp_apply, hu.map_add, hv.map_add]
+  exact (congrArg (fun z : Y R => v z) (hu x y)).trans (hv _ _)
 
 theorem base {u : X ⟶ Y} (hu : u.Additive) (φ : A →+* B) : (u.base φ).Additive := fun {R} =>
   @hu (R.restrict φ)
@@ -339,8 +339,6 @@ theorem fst : (Space.fst X Y).Additive := fun _ _ _ => rfl
 
 theorem snd : (Space.snd X Y).Additive := fun _ _ _ => rfl
 
-variable {F : ι → Space A} [∀ i, Space.Group (F i)]
-
 theorem proj {i : ι} : (Space.proj F i).Additive := fun _ _ _ => rfl
 
 theorem pi {u : ∀ i, X ⟶ F i} (hu : ∀ i, (u i).Additive) : (Hom.pi u).Additive := fun _ x y =>
@@ -348,17 +346,9 @@ theorem pi {u : ∀ i, X ⟶ F i} (hu : ∀ i, (u i).Additive) : (Hom.pi u).Addi
 
 end Hom.Additive
 
-end Additive
-
-section Projections
-
-variable {R : LR A} [Space.Group X] [Space.Group Y]
-
-variable {F : ι → Space A} [∀ i, Space.Group (F i)]
-
 @[simp]
 theorem pi_nsmul_apply (n : ℕ) (f : pi F R) (j : ι) : (n • f) j = n • f j := rfl
 
-end Projections
+end Additive
 
 end OAI.NumberTheory.BSD.RADCOM.AG.Space

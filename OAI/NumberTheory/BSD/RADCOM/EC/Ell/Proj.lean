@@ -180,12 +180,12 @@ theorem Good.near (hp : p.Good E) (h : ¬ IsUnit p.z) : IsUnit p.x ∧ IsUnit p.
   exact pow_ne_zero _ hx e.symm
 
 theorem Good.exists_scale (hp : p.Good E) : ∃ t : E.Proj R × Rˣ, p = t.1.scale t.2 := by
+  have cancel (u : Rˣ) : p = (p.scale u).scale ↑u⁻¹ := by
+    rw [scale_scale, Units.mul_inv, scale_one]
   by_cases hz : IsUnit p.z
   · let u := hz.unit
     let P : E.Proj R := ⟨p.scale ↑u⁻¹, hp.eqn_scale _, .inl hz.mul_val_inv⟩
-    refine ⟨(P, u), ?_⟩
-    change p = (p.scale ↑u⁻¹).scale u
-    rw [scale_scale, Units.inv_mul, scale_one]
+    exact ⟨(P, u), by simpa only [inv_inv] using cancel u⁻¹⟩
   obtain ⟨hx, hy⟩ := hp.near hz
   let u := hy.unit⁻¹ * hx.unit
   have e : p.y * ↑u = p.x := by
@@ -198,9 +198,7 @@ theorem Good.exists_scale (hp : p.Good E) : ∃ t : E.Proj R × Rˣ, p = t.1.sca
     hp.eqn_scale _,
     .inr ⟨fun h => hz (isUnit_of_mul_isUnit_left h), hx.mul (u.isUnit.pow 2), he⟩
   ⟩
-  refine ⟨(P, u⁻¹), ?_⟩
-  change p = (p.scale u).scale ↑u⁻¹
-  rw [scale_scale, Units.mul_inv, scale_one]
+  exact ⟨(P, u⁻¹), cancel u⟩
 
 /-- Normalize a primitive raw solution. -/
 def normalize (p : Raw R) (hp : p.Good E) : E.Proj R := hp.exists_scale.choose.1
@@ -281,13 +279,9 @@ theorem toRaw_map_of_local (f : R →+* S) [IsLocalHom f] (P : E.Proj R)
     : (P.map f).toRaw = P.toRaw.map f := by
   simpa [P.factor_eq_one_of_local f] using (P.map_spec f).symm
 
-private theorem raw_map_zero [IsLocalRing R] (f : R →+* S)
-    : (0 : E.Proj R).toRaw.map f = (0 : E.Proj S).toRaw := by
-  ext <;> simp
-
 @[simp]
 theorem map_zero [IsLocalRing R] (f : R →+* S) : map f (0 : E.Proj R) = 0 :=
-  (map_eq' _ _ (raw_map_zero f)).1
+  (map_eq' f (0 : E.Proj R) (Q := 0) (by ext <;> simp)).1
 
 def affine (x y : R) (h : E.On x y) : E.Proj R := ⟨⟨x, y, 1⟩, by simpa [On] using h, .inl rfl⟩
 
@@ -314,15 +308,11 @@ theorem on_map (f : R →+* S) (x y : R) (h : E.On x y) : E.On (f x) (f y) := by
   unfold On at h ⊢
   simpa using congrArg f h
 
-omit [IsLocalRing S] in
-private theorem raw_map_affine (f : R →+* S) (x y : R) (h : E.On x y)
-    : (affine x y h).toRaw.map f = (affine (f x) (f y) (on_map f x y h)).toRaw := by
-  ext <;> simp
-
 @[simp]
 theorem map_affine (f : R →+* S) (x y : R) (h : E.On x y)
     : (affine x y h).map f = affine (f x) (f y) (on_map f x y h) :=
-  (map_eq' _ _ (raw_map_affine f x y h)).1
+  (map_eq' f (affine x y h) (Q := affine (f x) (f y) (on_map f x y h))
+    (by ext <;> simp)).1
 
 variable {F : Type} [Field F]
 
@@ -358,9 +348,9 @@ theorem Point.toProj_bijective [E.Smooth F]
   · intro P Q
     induction P using E.cases (F := F) <;> induction Q using E.cases (F := F)
     · simp
-    · simp only [toProj_zero, toProj_affine]
-      rw [eq_comm]
-      simp
+    · have h (x y : F) (e : E.On x y) : (0 : E.Proj F) ≠ Proj.affine x y e :=
+        (Proj.affine_ne_zero x y e).symm
+      simp [h]
     · simp
     · intro h
       simp only [Point.toProj_affine, Proj.ext_iff, Proj.x_affine, Proj.y_affine] at h
@@ -399,19 +389,19 @@ theorem toRaw_neg_of_nonunit (P : E.Proj R) (h : ¬ IsUnit P.z) : (-P).toRaw = �
 
 @[simp]
 theorem x_neg (P : E.Proj R) : (-P).x = P.x := by
-  change P.neg.x = _
-  unfold neg
-  split <;> rfl
+  by_cases h : IsUnit P.z
+  · simp [toRaw_neg_of_isUnit P h]
+  · simp [toRaw_neg_of_nonunit P h]
 
 theorem z_neg_sq (P : E.Proj R) : (-P).z ^ 2 = P.z ^ 2 := by
-  change P.neg.z ^ 2 = _
-  unfold neg
-  split <;> simp
+  by_cases h : IsUnit P.z
+  · simp [toRaw_neg_of_isUnit P h]
+  · simp [toRaw_neg_of_nonunit P h]
 
 theorem yz_neg (P : E.Proj R) : (-P).y * (-P).z = -(P.y * P.z) := by
-  change P.neg.y * P.neg.z = _
-  unfold neg
-  split <;> simp
+  by_cases h : IsUnit P.z
+  · simp [toRaw_neg_of_isUnit P h]
+  · simp [toRaw_neg_of_nonunit P h]
 
 end Proj
 

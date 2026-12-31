@@ -183,20 +183,17 @@ section
 variable (v : AV K none)
 
 theorem nat_none (n : ℕ) : v.abs n = n := by
-  obtain ⟨σ, hσ⟩ := v.isEmb
-  rw [hσ, map_natCast]
+  rw [v.isEmb.choose_spec, map_natCast]
   change ‖(n : ℂ)‖ = _
   simp
 
 theorem int_none (z : ℤ) : v.abs z = |(z : ℝ)| := by
-  obtain ⟨σ, hσ⟩ := v.isEmb
-  rw [hσ, map_intCast]
+  rw [v.isEmb.choose_spec, map_intCast]
   change ‖(z : ℂ)‖ = _
   simp
 
 theorem rat_none [CharZero K] (q : ℚ) : v.abs q = |(q : ℝ)| := by
-  obtain ⟨σ, hσ⟩ := v.isEmb
-  rw [hσ, map_ratCast]
+  rw [v.isEmb.choose_spec, map_ratCast]
   change ‖(q : ℂ)‖ = _
   simp
 
@@ -206,13 +203,11 @@ section
 variable (v : AV K (some p))
 
 theorem nat_some (n : ℕ) : v.abs n = ‖(n : ℚ_[p.val])‖ := by
-  obtain ⟨σ, hσ⟩ := v.isEmb
-  rw [hσ, map_natCast]
+  rw [v.isEmb.choose_spec, map_natCast]
   exact OAI.NumberTheory.RankCircuits.cp_norm_nat ..
 
 theorem int_some (z : ℤ) : v.abs z = ‖(z : ℚ_[p.val])‖ := by
-  obtain ⟨σ, hσ⟩ := v.isEmb
-  rw [hσ, map_intCast]
+  rw [v.isEmb.choose_spec, map_intCast]
   exact OAI.NumberTheory.RankCircuits.cp_norm_int ..
 
 theorem nat_unit (n : ℕ) : v.abs n = 1 ↔ ¬ p.val ∣ n := by
@@ -253,14 +248,13 @@ private theorem frequency (v : AV K r) (m : ℕ) : ∃ n : ℕ, m < n ∧ v.abs 
   cases r with
   | none => exact ⟨_, Nat.lt_succ_self _, by rw [v.nat_none, archLoss_none]⟩
   | some p =>
-    obtain ⟨n, hn, hp⟩ := Nat.exists_infinite_primes (max m p.val + 1)
-    exact ⟨
-      n,
-      by omega,
-      by
-        rw [archLoss_some, v.nat_unit, Nat.prime_dvd_prime_iff_eq p.prop hp]
-        omega
-    ⟩
+    refine ⟨p.val * (m + 1) + 1, ?_, ?_⟩
+    · have h := Nat.mul_le_mul_right (m + 1) p.prop.pos
+      change 1 * (m + 1) ≤ p.val * (m + 1) at h
+      rw [one_mul] at h
+      omega
+    · rw [archLoss_some, v.nat_unit, Nat.dvd_add_right (dvd_mul_right p.val (m + 1))]
+      exact p.prop.not_dvd_one
 
 /--
 Extract a coefficient by averaging over a sufficiently large group of roots
@@ -326,10 +320,7 @@ theorem exists_le_kCost (x : K) : ∃ n, 0 < n ∧ ∀ r (v : AV K r), v.abs x �
       at h
     filter_upwards [h] with p hp v
     obtain ⟨σ, rfl⟩ := Emb.av_surjective v
-    have hs := hp σ
-    rw [OAI.NumberTheory.RankCircuits.Place.fin_abs] at hs
-    rw [Emb.abs_av]
-    exact hs
+    simpa only [Emb.abs_av, OAI.NumberTheory.RankCircuits.Place.fin_abs] using hp σ
 
 end AV
 
