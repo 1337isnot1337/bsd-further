@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Defs
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Cells
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Local
 
 /-!
@@ -94,21 +93,38 @@ private lemma step_path (Q : Profile G) {δ : ℝ} (hδ : 0 < δ) :
     exact add_le_add le_rfl ((div_le_iff₀' hpos).mpr
       ((Q.le_height z).trans ((div_lt_iff₀ hδ).mp hN).le))
 
-private lemma area (Q F : Profile G) {c : ℝ} (hc : 0 ≤ c)
+private lemma area (Q F : Profile G) {c : ℝ}
     (h : ∀ z ∈ Q.support, c ≤ Q z + F.height) :
     (kappa G).real Q.support * c ≤ F.dripLoad Q := by
-  let S := step Q.support F.height
-  have e : step Q.support c ≤ Q + S :=
-    step_le _ fun z hz => by
-      rw [add_apply, show S z = F.height from step_apply_of_mem Q.measurableSet_support
-        Q.isBounded_support F.height_nonneg hz]
-      exact h z hz
-  have hle := mass_mono e
-  dsimp only [S] at hle
-  rw [dripLoad, mul_comm F.height]
-  rwa [mass_step_of_nonneg Q.measurableSet_support Q.isBounded_support hc,
-    mass_add, mass_step_of_nonneg Q.measurableSet_support Q.isBounded_support F.height_nonneg]
-    at hle
+  -- Only the excess over F.height needs to be covered by Q.
+  have excess : step Q.support (c - F.height) ≤ Q :=
+    Q.step_le fun z hz => sub_le_iff_le_add.mpr (h z hz)
+  have bound := mass_mono excess
+  rw [mass_step Q.measurableSet_support Q.isBounded_support] at bound
+  rw [dripLoad, mul_comm F.height, ← sub_le_iff_le_add, ← mul_sub]
+  exact (mul_le_mul_of_nonneg_left (le_max_right ..) measureReal_nonneg).trans bound
+
+/-- For thicknesses in [0, M], an additive increase of ε compensates
+for the frequency change between sufficiently close points. -/
+private lemma frequency_slack (M : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ ⦃x y : Z G⦄ ⦃a : ℝ⦄, dist x y ≤ δ → 0 ≤ a → a ≤ M →
+      x.R * a ≤ y.R * (a + ε) := by
+  have near : ∀ᶠ z : Z G in nhds 1, |z.R - 1| * M < ε :=
+    ((Z.continuous_R.sub continuous_const).abs.mul continuous_const).continuousAt.eventually
+      (gt_mem_nhds (by simpa using hε))
+  obtain ⟨δ, hδ, bound⟩ := Metric.nhds_basis_closedBall.mem_iff.mp near
+  refine ⟨δ, hδ, ?_⟩
+  intro x y a hxy ha haM
+  have close : y⁻¹ * x ∈ Metric.closedBall 1 δ := by
+    rw [Metric.mem_closedBall, ← dist_mul_left y, mul_inv_cancel_left, mul_one]
+    exact hxy
+  have small : |(y⁻¹ * x).R - 1| * M < ε := bound close
+  have ratio : y.R * (y⁻¹ * x).R = x.R := by
+    rw [← Z.R_mul, mul_inv_cancel_left]
+  rw [← ratio, mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ y.R_pos.le
+  rw [← sub_le_iff_le_add', ← sub_one_mul]
+  exact (mul_le_mul (le_abs_self _) haM ha (abs_nonneg _)).trans small.le
 
 private lemma drip_small (hf : f ≪ₚ F) (hl : F.Lsc) (P : Profile G) :
     ∃ ε > 0, ∀ ⦃Q : Profile G⦄, Q ≤ P → ∀ u, 0 < Q u →
@@ -117,7 +133,7 @@ private lemma drip_small (hf : f ≪ₚ F) (hl : F.Lsc) (P : Profile G) :
   obtain ⟨r,hr,slack⟩ := hf.slack hl
   let δ := r/3
   have hd : 0 < δ := by unfold δ; positivity
-  obtain ⟨d,hd',ratio⟩ := Z.exists_R_mul_le (G := G) (max f.height P.height) hd
+  obtain ⟨d, hd', ratio⟩ := frequency_slack (G := G) (max f.height P.height) hd
   refine ⟨min δ d, lt_min hd hd', ?_⟩
   intro Q hQ u hu small
   obtain ⟨N,q,start,grow,finish,bnd,jump⟩ := step_path Q hd
@@ -153,7 +169,7 @@ private lemma drip_small (hf : f ≪ₚ F) (hl : F.Lsc) (P : Profile G) :
     rw [rt_apply, inv_inv]
     exact (le_add_of_nonneg_right hd.le).trans (le y hy)
   · rw [mass_rt, mass_step_of_nonneg Q.measurableSet_support Q.isBounded_support ha.le]
-    have harea := area Q F hc.le fun y hy => by
+    have harea := area Q F (c := c) fun y hy => by
       dsimp only [c]
       linarith only [le y hy, (osc y hy).1, F.le_height (y*θ)]
     calc
