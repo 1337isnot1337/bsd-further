@@ -393,6 +393,8 @@ theorem exp_iff : F.ExpUpper B r m a c ↔ F.Rank B r m a c := by
     exact (f.box_rank rank hA hp).le
 
 theorem rank_of_exp (split : F.ConeSplit B) : F.Rank B r m a c :=
+  -- Keep the named argument for callers of the earlier implication.
+  let _ := split
   (f.exp_iff direct).mp exp
 
 omit [Infinite Λ] exp in
