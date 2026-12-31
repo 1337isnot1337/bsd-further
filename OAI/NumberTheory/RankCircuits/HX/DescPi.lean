@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I : NSA.Obj.{0}} [G.Small I]
-variable {X Y Z : C.Obj} {A B : I → C.Obj}
+variable {X : C.Obj} {A B : I → C.Obj}
 
 
 namespace Descends
@@ -29,13 +29,14 @@ variable {f : ∀ i, kx.Arr X.wire (A i).wire}
 theorem tuple (h : ∀ i, Descends X (A i) (f i))
     (hA : Legal A := by legal) (hf : Legal f := by legal) :
     Descends X (Πₕ i, A i) (Knobs.tuple f) := by
-  apply mk'
-  · intro x hx
-    rw [pi_num,Zone.mem_pi]
-    intro i; rw [Pin.eval_act_tuple]; exact (h i).num hx
-  · intro x hx
-    rw [pi_den,Zone.mem_pi]
-    intro i; rw [Pin.eval_act_tuple]; exact (h i).den hx
+  apply mk' <;> intro x hx
+  all_goals
+    first | rw [pi_num] | rw [pi_den]
+    rw [Zone.mem_pi]
+    intro i
+    rw [Pin.eval_act_tuple]
+  · exact (h i).num hx
+  · exact (h i).den hx
 
 theorem hom_tuple (h : ∀ i, Descends X (A i) (f i))
     (hA : Legal A := by legal) (hf : Legal f := by legal) :
@@ -68,12 +69,11 @@ end
 theorem single (A : I → C.Obj) (i : I) (hA : Legal A := by legal) :
     Descends (A i) (Πₕ i, A i) (Knobs.single (fun i => (A i).wire) i) := by
   apply mk' <;> intro x hx
-  · rw [pi_num,Zone.mem_pi]
-    intro j; by_cases h : j = i
-    · subst j; rwa [Pin.eval_act_single_self]
-    · rw [Pin.eval_act_single_of_ne h]; simp
-  · rw [pi_den,Zone.mem_pi]
-    intro j; by_cases h : j = i
+  all_goals
+    first | rw [pi_num] | rw [pi_den]
+    rw [Zone.mem_pi]
+    intro j
+    by_cases h : j = i
     · subst j; rwa [Pin.eval_act_single_self]
     · rw [Pin.eval_act_single_of_ne h]; simp
 
@@ -85,9 +85,8 @@ theorem hom_single {i : I} (hA : Legal A := by legal) :
   by_cases h : j = i
   · subst j; simp (disch := licit)
   · rw [Hom.eval_single_of_ne h]
-    simp
-    rw [Pin.eval_act_single_of_ne h]
-    simp
+    rw [hom_view, El.eval_view, view_eq_zero, Pin.eval_act_single_of_ne h]
+    exact (A j).den.zero_mem
 
 theorem codiag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) :
     Descends (Πₕ _ : I, X) X (Knobs.codiag I X.wire) where

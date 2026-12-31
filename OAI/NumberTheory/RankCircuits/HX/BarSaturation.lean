@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls]
-variable {X Y : C.Obj} {U : X.Sub} {V : Y.Sub} {B m n k : G.R}
+variable {X Y : C.Obj} {U : X.Sub} {V : Y.Sub} {B m k : G.R}
 
 namespace Hom
 
@@ -42,14 +42,12 @@ theorem preimage_suffix (x : X.Free B k) (y : Y.Free B k) (u : U.Free B m) (v : 
     (h : Y.rollIm c ≤ f.range) (e : f.image U ≤ V) :
     f.preimage V ≤ U ⊔ X.rollIm (B-c) := by
   have hq : V.quo.rollIm c ≤ (f.quoMap U V e).range := by
-    rw [← proj_rollIm]
-    intro s z hz
-    obtain ⟨w,hw,rfl⟩ := mem_image.mp hz
+    rw [← proj_rollIm, image_le]
+    intro s w hw
     obtain ⟨t,rfl⟩ := mem_range.mp (h hw)
-    exact mem_range.mpr ⟨_, quoMap_proj f U V e t⟩
-  have eq : U.proj.preimage (U.quo.rollIm (B-c)) = U ⊔ X.rollIm (B-c) := by
-    rw [← proj_rollIm,preimage_image,U.proj_ker]
-  rw [← eq]
+    exact mem_preimage.mpr (mem_range.mpr ⟨_, quoMap_proj f U V e t⟩)
+  suffices f.preimage V ≤ U.proj.preimage (U.quo.rollIm (B-c)) by
+    simpa only [← proj_rollIm, preimage_image, U.proj_ker] using this
   intro s z hz
   rw [mem_preimage] at hz ⊢
   apply ker_suffix (u.quo x) (v.quo y) hq
@@ -77,8 +75,7 @@ theorem saturation (x : X.Free B k) (y : Y.Free B k) (u : U.Free B m) (v : V.Fre
     obtain ⟨t,vt,et⟩ := Sub.mem_roll.mp g
     refine Sub.mem_roll.mpr ⟨_,Sub.mem_inf.mpr ⟨vt,?_⟩,et⟩
     obtain ⟨r,rfl⟩ := mem_rollIm.mp hw
-    have e' : t - f r ∈ₕ Y.rollKer (B-c) := by simp [et]
-    rw [← y.im] at e'
+    have e' : t - f r ∈ₕ Y.rollIm c := by rw [y.im]; simp [et]
     simpa using f.range.add_mem (h e') (f.apply_mem_range r)
   · exact le_trans (Sub.roll_le_rollIm ..) (by rw [y.kill]; exact bot_le)
 

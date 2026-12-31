@@ -12,26 +12,23 @@ namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls]
-variable {X Y : C.Obj} {U V : X.Sub} {B m n k : G.R}
+variable {X Y : C.Obj} {U : X.Sub} {B m n : G.R}
 
 namespace Obj
-namespace Sub
 
-theorem roll_prod (U : X.Sub) (V : Y.Sub) (t : G.R) :
+theorem Sub.roll_prod (U : X.Sub) (V : Y.Sub) (t : G.R) :
     (U.prod V).roll t = (U.roll t).prod (V.roll t) := by
-  apply ext; rw [El.forall_pair]
-  simp [mem_roll,El.exists_pair,El.pair_roll]
+  apply Sub.ext; rw [El.forall_pair]
+  simp [Sub.mem_roll,El.exists_pair,El.pair_roll]
   intro x y
   exact ⟨by rintro ⟨_,_,⟨a,b⟩,c,d⟩; exact ⟨⟨_,a,c⟩,⟨_,b,d⟩⟩,
     by rintro ⟨⟨_,a,c⟩,⟨_,b,d⟩⟩; exact ⟨_,_,⟨a,b⟩,c,d⟩⟩
 
-theorem Free.prod (u : U.Free B m) {V : Y.Sub} (v : V.Free B n) :
+theorem Sub.Free.prod (u : U.Free B m) {V : Y.Sub} (v : V.Free B n) :
     (U.prod V).Free B (m+n) where
   nonneg := u.nonneg
   dim_roll t := by
-    rw [roll_prod,dim_prod,u.dim_roll,v.dim_roll,mul_add]
-
-end Sub
+    rw [Sub.roll_prod,Sub.dim_prod,u.dim_roll,v.dim_roll,mul_add]
 
 theorem Free.prod (x : X.Free B m) (y : Y.Free B n) :
     (X ×ₕ Y).Free B (m+n) := Sub.Free.prod x y
@@ -45,8 +42,7 @@ theorem Sub.free_pi (b : 0 ≤ B) (h : ∀ i, (W i).Free B (r i))
   nonneg := b
   dim_roll t := by
     rw [Sub.roll_pi, Sub.dim_pi (fun i => (W i).roll t), ← Scale.sum_mul _ hr]
-    congr 1
-    exact funext fun i => (h i).dim_roll t
+    exact congrArg Scale.sum (funext fun i => (h i).dim_roll t)
 
 theorem free_pi (b : 0 ≤ B) (h : ∀ i, (A i).Free B (r i))
     (ha : Legal A := by legal) (hr : Legal r := by legal) :

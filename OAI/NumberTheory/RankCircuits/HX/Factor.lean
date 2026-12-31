@@ -35,7 +35,7 @@ theorem ker_eq_bot_iff : f.ker = ⊥ ↔ f.Injective := by
     rw [← sub_eq_zero, ← Sub.mem_bot, ← h]
     simp [e]
   · intro h
-    apply le_antisymm _ bot_le
+    apply bot_unique
     intro s x hx; rw [Sub.mem_bot]
     exact h (by simpa using hx)
 
@@ -44,18 +44,17 @@ theorem range_eq_top_iff : f.range = ⊤ ↔ f.Surjective := by
   exact ⟨fun h _ _ => mem_range.mp (h Sub.mem_top),
     fun h _ _ _ => mem_range.mpr (h _)⟩
 
-theorem injective_iff_top :
-    f.Injective ↔ ∀ ⦃x x' : X.El ⊤⦄, f x = f x' → x = x' := by
-  refine ⟨fun h _ _ => fun e => h e,fun h => ker_eq_bot_iff.mp ?_⟩
-  ext
-  simp
-  exact ⟨fun e => h (by simpa),by rintro rfl; simp⟩
-
 theorem injective_iff :
     f.Injective ↔ ∀ x : X.El ⊤, f x = 0 → x = 0 := by
   rw [← ker_eq_bot_iff]
   rw [← le_bot_iff, Sub.le_iff]
   simp
+
+theorem injective_iff_top :
+    f.Injective ↔ ∀ ⦃x x' : X.El ⊤⦄, f x = f x' → x = x' := by
+  refine ⟨fun h _ _ e => h e, fun h => injective_iff.mpr ?_⟩
+  intro x e
+  exact h (by simpa using e)
 
 theorem surjective_iff : f.Surjective ↔ ∀ y : Y.El ⊤, ∃ x, f x = y := by
   rw [← range_eq_top_iff, eq_top_iff, Sub.le_iff]
@@ -161,8 +160,8 @@ theorem bijective_of_inverse (g : Y ⟶ₕ X)
     (l : ∀ x : X.El ⊤, g (f x) = x)
     (r : ∀ y : Y.El ⊤, f (g y) = y) : f.Bijective := by
   constructor
-  · rw [injective_iff_top]
-    intro x x' h; rw [← l x,← l x',h]
+  · have left : Function.LeftInverse (fun y : Y.El ⊤ => g y) (fun x => f x) := l
+    exact injective_iff_top.mpr left.injective
   · exact surjective_iff.mpr (fun y => ⟨_, r y⟩)
 
 @[simp] theorem inv_bijective (h : f.Bijective) : (f.inv h).Bijective :=

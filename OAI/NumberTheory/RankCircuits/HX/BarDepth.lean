@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.HX
 open NSA Obj
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls]
-variable {X Y : C.Obj} {U V : X.Sub} {B m n k : G.R}
+variable {X : C.Obj} {U V : X.Sub} {B m s t : G.R}
 
 private theorem exists_min {a b : G.R} (ab : a ≤ b)
     {f : G.R → G.R} (h : Legal f) :
@@ -20,8 +20,6 @@ private theorem exists_min {a b : G.R} (ab : a ≤ b)
   simpa using Legal.max_interval (f := fun x => -f x) (by legal) ab
 
 namespace Obj.Sub
-
-variable {s t : G.R}
 
 theorem depth_mono (e : U ≤ V) (t : G.R) : U.depth t ≤ V.depth t := by
   rw [depth_ker,depth_ker]
@@ -131,20 +129,13 @@ theorem free_of_ker (dim : U.dim = B * m) (e : U.roll B = ⊥)
     (s0 : 0 < s) (sb : s < B)
     (h : U ⊓ X.rollKer s ≤ U.roll (B-s)) :
     U.Free B m := by
-  have n : B-s < B := by cash
-  have p : 0 < B-s := by cash
   apply free_of_one dim e s0 sb
   rw [dim_roll]
-  cash [dim_mono h,roll_chord e dim p.le n.le]
+  cash [dim_mono h, roll_chord e dim (sub_nonneg.mpr sb.le) (sub_le_self _ s0.le)]
 
 end Obj.Sub
 
-namespace Obj
-
-variable {s t : G.R}
-
-theorem depth_ratio (X : C.Obj) (s0 : 0 ≤ s) (st : s ≤ t) :
+theorem Obj.depth_ratio (X : C.Obj) (s0 : 0 ≤ s) (st : s ≤ t) :
     s * X.depth t ≤ t * X.depth s := Sub.depth_ratio ⊤ s0 st
 
-end Obj
 end OAI.NumberTheory.RankCircuits.HX

@@ -26,6 +26,15 @@ structure Descends (X Y : C.Obj) (f : kx.Arr X.wire Y.wire) : Prop where
   num_image : X.num.image f ≤ Y.num
   den_image : X.den.image f ≤ Y.den
 
+/-- Define by representatives. -/
+def Obj.lift {α : Sort*} (g : ∀ p : C.Pin s X.wire, p ∈ₕ X.num → α)
+    (h : ∀ p q hp hq, p-q ∈ₕ X.den → g p hp = g q hq) :
+    X.El s → α :=
+  Quotient.lift (fun p => g p.1 p.2) (by
+    intro p q e
+    exact h p.1 q.1 p.2 q.2 (view_eq.mp
+      (show X.view p.1 p.2 = X.view q.1 q.2 from Quotient.sound e)))
+
 namespace Descends
 
 variable {f : kx.Arr X.wire Y.wire} {p : C.Pin s X.wire}
@@ -61,23 +70,7 @@ theorem neg (h : Descends X Y f) : Descends X Y (-f) := by
   · exact h.num hp
   · exact h.den hp
 
-end Descends
-
-namespace Obj
-
-/-- Define by representatives. -/
-def lift {α : Sort*} (g : ∀ p : C.Pin s X.wire, p ∈ₕ X.num → α)
-    (h : ∀ p q hp hq, p-q ∈ₕ X.den → g p hp = g q hq) :
-    X.El s → α :=
-  Quotient.lift (fun p => g p.1 p.2) (by
-    intro p q e
-    have hv : X.view p.1 p.2 = X.view q.1 q.2 := Quotient.sound e
-    exact h _ _ _ _ (view_eq.mp hv))
-
-end Obj
-
-namespace Descends
-variable {f : kx.Arr X.wire Y.wire} (h : Descends X Y f)
+variable (h : Descends X Y f)
 
 def act : X.El s → Y.El s :=
   Obj.lift (fun _ hp => Y.view _ (h.num hp)) fun p q _ _ e => by
@@ -120,9 +113,7 @@ def act : X.El s → Y.El s :=
 @[simp] theorem mem_pull {V : Y.Sub} {x : X.El s} :
     x ∈ₕ h.pull V ↔ h.act x ∈ₕ V := by
   induction x using El.ind with
-  | view p k =>
-    rw [Sub.view_mem,act_view,Sub.view_mem]
-    simp [pull,k]
+  | view p k => simp [pull, k]
 
 theorem dim (U : X.Sub) :
     (U ⊓ h.pull ⊥).dim + (h.push U).dim = U.dim := by
