@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Flux.Band
 
@@ -59,10 +60,6 @@ def slack (x : (p.V.pow I).Sector) :=
 def level (x : (p.V.pow I).Sector) :=
   (d.left b.tilt (p.deck I) x.lo - d.left b.tilt (p.deck I) (b.s.pow I).lo) / b.step
 
-/-- Normalized right gain from powered south. -/
-def rival (x : (p.V.pow I).Sector) :=
-  (d.right b.tilt (p.deck I) x.hi - d.right b.tilt (p.deck I) (b.s.pow I).hi) / b.step
-
 @[legal] theorem legal_slack :
     Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => b.slack (I := I)) := by unfold slack; legal
 
@@ -77,9 +74,14 @@ def Crisp (x : (p.V.pow I).Sector) := compileScale.Tiny (b.slack x).val
 def Tight (x : (p.V.pow I).Sector) :=
   b.s.pow I ≤ x ∧ x ≤ b.n.pow I ∧ b.Crisp x
 
-theorem conservation (x : (p.V.pow I).Sector) :
-    b.slack x = b.slack (b.s.pow I) - (b.level x + b.rival x) := by
-  unfold slack pot level rival; ring
+/-- The left score cancels in level plus slack. Only the upper cut varies
+in the remaining expression. -/
+theorem level_add_slack (x : (p.V.pow I).Sector) :
+    b.level x + b.slack x =
+      (d.pot b.tilt (p.deck I) (b.n.pow I) - d.left b.tilt (p.deck I) (b.s.pow I).lo -
+        d.right b.tilt (p.deck I) x.hi) / b.step := by
+  rw [level, slack, ← add_div, pot, pot]
+  ring
 
 @[simp] theorem slack_n : b.slack (b.n.pow I) = 0 := by simp [slack]
 
@@ -126,17 +128,14 @@ theorem tight_s : b.Tight (b.s.pow I) := by
   unfold Crisp
   xrtrop only [b.nn (b.s.pow I),e,b.small_slack,compileScale.small_mod I]
 
-/-- Crisp pair competitive with any pair. -/
-theorem Crisp.compete {b : d.Band} {x : (p.V.pow I).Sector} (h : b.Crisp x)
-    (y : (p.V.pow I).Sector) :
-    (b.level y + b.rival y).val ≤ₐ[compileScale.v] (b.level x + b.rival x).val := by
-  unfold Crisp at h
-  xrtrop only [b.conservation y,b.conservation x,b.nn y,h]
-
-/-- Replace left cut alone. -/
+/-- At a crisp pair, replacing the lower cut while keeping the upper cut
+cannot increase the level through compilation scale. -/
 theorem Crisp.holds {b : d.Band} {x : (p.V.pow I).Sector} (h : b.Crisp x)
     {y : (p.V.pow I).Sector} (le : y.lo ≤ x.hi) :
     (b.level y).val ≤ₐ[compileScale.v] (b.level x).val := by
-  have g := h.compete ⟨_,_,le⟩
-  change (b.level y + b.rival x).val ≤ₐ[compileScale.v] _ at g
-  xrtrop
+  let w : (p.V.pow I).Sector := ⟨y.lo, x.hi, le⟩
+  have eq : b.level y + b.slack w = b.level x + b.slack x := by
+    change b.level w + b.slack w = _
+    rw [b.level_add_slack, b.level_add_slack]
+  unfold Crisp at h
+  xrtrop only [eq, b.nn w, h]

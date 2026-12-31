@@ -31,37 +31,30 @@ def Exchange (x x' : (p.V.pow I).Sector) (y y' : (p.V.pow J).Sector) :=
 
 variable {x w x' : (p.V.pow I).Sector} {y y' : (p.V.pow J).Sector}
 
-theorem lattice : b.Exchange x (x ⊓ w) w (x ⊔ w) :=
-  ⟨(d.score_left b.tilt).supermod ..,(d.score_right b.tilt).supermod ..⟩
-
 theorem splice {f} (h : Moves (p.deck I) (p.deck J) f) :
     b.Exchange x (x ⊓ y.preimage f) y (x.image f ⊔ y) :=
   ⟨(d.score_left b.tilt).splice h ..,(d.score_right b.tilt).splice h ..⟩
+
+theorem lattice : b.Exchange x (x ⊓ w) w (x ⊔ w) := by
+  simpa only [sector_image_id, sector_preimage_id] using
+    b.splice (x := x) (y := w) (.id (p.deck I))
 
 /-- Length on tight pairs. -/
 def length (x : (p.V.pow I).Sector) := compileScale.res (b.level x).val
 
 variable {b}
 
-theorem Exchange.normal (e : b.Exchange x x' y y') :
-    b.level x + b.level y ≤ b.level x' + b.level y' ∧
-    b.rival x + b.rival y ≤ b.rival x' + b.rival y' := by
-  unfold level rival
-  constructor
-  all_goals
-    rw [← add_div, ← add_div]
-    apply div_le_div_of_nonneg_right _ b.step_pos.le
-    rw [sub_add_sub_comm,sub_add_sub_comm]
-  · exact sub_le_sub e.1 le_rfl
-  · exact sub_le_sub e.2 le_rfl
-
-/-- Level total can only increase, by at most decrease in total slack. -/
+/-- Total level cannot fall. Its gain is at most the drop in total slack,
+as the right score controls the sum of level and slack. -/
 theorem Exchange.balance (e : b.Exchange x x' y y') :
     b.level x + b.level y ≤ b.level x' + b.level y' ∧
-    b.level x' + b.level y' ≤ b.level x + b.level y +
-      ((b.slack x + b.slack y) - (b.slack x' + b.slack y')) := by
-  rw [b.conservation x,b.conservation y,b.conservation x',b.conservation y']
-  exact ⟨e.normal.1, by linarith only [e.normal.2]⟩
+    (b.level x' + b.slack x') + (b.level y' + b.slack y') ≤
+      (b.level x + b.slack x) + (b.level y + b.slack y) := by
+  constructor
+  · simp only [level, ← add_div, sub_add_sub_comm]
+    exact div_le_div_of_nonneg_right (sub_le_sub e.1 le_rfl) b.step_pos.le
+  · simp only [level_add_slack, ← add_div, sub_add_sub_comm]
+    exact div_le_div_of_nonneg_right (sub_le_sub le_rfl e.2) b.step_pos.le
 
 variable [compileScale.Small I] [compileScale.Small J]
 
@@ -101,13 +94,10 @@ theorem Tight.mono (hx : b.Tight x) (hw : b.Tight w) (le : x ≤ w) :
 theorem Exchange.add (e : b.Exchange x x' y y')
     (hx : b.Tight x) (hy : b.Tight y) (hx' : b.Tight x') (hy' : b.Tight y') :
     b.length x' + b.length y' = b.length x + b.length y := by
-  have a := e.balance
-  have k : ((b.level x' + b.level y') - (b.level x + b.level y)).val =ₐ[compileScale.v] 0 := by
-    have cx := hx.2.2
-    have cy := hy.2.2
-    unfold Crisp at cx cy
-    xrtrop only [a,cx,cy,b.nn x',b.nn y']
-  xrtrop only [k,hx.same,hy.same,hx'.same,hy'.same]
+  have cx := hx.2.2
+  have cy := hy.2.2
+  unfold Crisp at cx cy
+  xrtrop only [e.balance, cx, cy, b.nn x', b.nn y', hx.same, hy.same, hx'.same, hy'.same]
 
 theorem Tight.modular (hx : b.Tight x) (hw : b.Tight w) :
     b.length (x ⊓ w) + b.length (x ⊔ w) = b.length x + b.length w :=
