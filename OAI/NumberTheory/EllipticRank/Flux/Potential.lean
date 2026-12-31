@@ -66,12 +66,26 @@ theorem pot_zero_le (x) : d.pot 0 a x ≤ d.D a x.hi := by
 
 theorem pot_zero_top : d.pot 0 a ⊤ = d.D a ⊤ := by simp [pot_zero]
 
-theorem pot_supermod (x y) :
-    d.pot t a x + d.pot t a y ≤ d.pot t a (x ⊓ y) + d.pot t a (x ⊔ y) := by
+theorem pot_splice {a b : p.Seat} {f : a.X ⟶ₕ b.X} (h : Moves a b f) (x y) :
+    d.pot t a x + d.pot t b y ≤
+      d.pot t a (x ⊓ y.preimage f) + d.pot t b (x.image f ⊔ y) := by
   unfold pot
   rw [add_add_add_comm]
   conv => rhs; rw [add_add_add_comm]
-  exact add_le_add ((d.score_left t).supermod ..) ((d.score_right t).supermod ..)
+  exact add_le_add ((d.score_left t).splice h ..) ((d.score_right t).splice h ..)
+
+omit [Regime z] in
+theorem sector_image_id {X : m.C.Obj} (x : X.Sector) : x.image (Hom.id X) = x :=
+  Sector.ext (Hom.id_image x.lo) (Hom.id_image x.hi)
+
+omit [Regime z] in
+theorem sector_preimage_id {X : m.C.Obj} (x : X.Sector) : x.preimage (Hom.id X) = x :=
+  Sector.ext (Hom.id_preimage x.lo) (Hom.id_preimage x.hi)
+
+/-- Splicing along the identity takes the componentwise meet and join. -/
+theorem pot_supermod (x y) :
+    d.pot t a x + d.pot t a y ≤ d.pot t a (x ⊓ y) + d.pot t a (x ⊔ y) := by
+  simpa only [sector_image_id, sector_preimage_id] using d.pot_splice t (.id a) x y
 
 theorem pot_fragment (x : (a.pow I).X.Sector) :
     d.pot t (a.pow I) x ≤ Scale.sum fun i => d.pot t a (x.fragment i) := by
@@ -85,15 +99,7 @@ theorem pot_pow (x : a.X.Sector) :
   rw [pot,Sector.lo_pow,Sector.hi_pow,(d.score_left t).pow,(d.score_right t).pow,← mul_add]
   rfl
 
-variable {a} {b : p.Seat} {f : a.X ⟶ₕ b.X}
-
-theorem pot_splice (h : Moves a b f) (x y) :
-    d.pot t a x + d.pot t b y ≤
-      d.pot t a (x ⊓ y.preimage f) + d.pot t b (x.image f ⊔ y) := by
-  unfold pot
-  rw [add_add_add_comm]
-  conv => rhs; rw [add_add_add_comm]
-  exact add_le_add ((d.score_left t).splice h ..) ((d.score_right t).splice h ..)
+variable {a}
 
 /-- Maximizer through the pricing scale. -/
 def Peak (d : Menu p) (t : z.G.R) (a : p.Seat) (x : a.X.Sector) : Prop :=

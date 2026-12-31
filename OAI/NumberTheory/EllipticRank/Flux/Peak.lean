@@ -30,8 +30,7 @@ theorem cross (t s : z.G.R) {f : a.X ⟶ₕ b.X} (h : Moves a b f)
 theorem cross_lattice (t s : z.G.R) (x y : a.X.Sector) :
     d.pot t a x + d.pot s a y + (t-s)*x.totalLeak y ≤
       d.pot t a (x ⊓ y) + d.pot s a (x ⊔ y) := by
-  rw [Sector.totalLeak_sup,d.pot_change s a y t,d.pot_change s a _ t]
-  linarith [d.pot_supermod t a x y]
+  simpa only [sector_image_id, sector_preimage_id] using d.cross t s (.id a) x y
 
 namespace Peak
 variable {d} {t s : z.G.R} {x y : a.X.Sector}
@@ -51,7 +50,7 @@ theorem crossLeak {f : a.X ⟶ₕ b.X} {y : b.X.Sector} (hx : d.Peak t a x) (hy 
 theorem drop (hx : d.Peak t a x) (hy : d.Peak s a y)
     (st : s < t) (gap : ¬ feeScale.Tiny (t-s).val) :
     feeScale.Tiny (x.totalLeak y).val := by
-  xrtrop only [d.cross_lattice t s x y, hx (x ⊓ y), hy (x ⊔ y), st, gap]
+  simpa only [sector_image_id] using hx.crossLeak hy (.id a) st gap
 
 end Peak
 
