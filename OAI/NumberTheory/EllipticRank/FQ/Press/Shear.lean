@@ -89,15 +89,16 @@ namespace Song
 theorem tern {f g h : Link x y} (sf : f.Sink ω) (sg : g.Sink ω) (sh : h.Sink ω)
     (hy : y.Mirror ω) {t : Song y v} (ht : t.Good) :
     (t.pull (f.tern g h)).price ω ≤ t.price ω := by
-  have m := hy.prod hy
-  have a := ht.pull (Link.refl y).twist m.ready
-  have b := a.pull (Link.refl (y.prod y)).twist (m.ready.prod m.ready)
-  have s := (sh.pair sg).pair ((Link.sink_zero sf.source hy.ready).pair sf)
-  have p := (dpi ω s b).trans ((augment ω m a).trans (augment ω hy ht))
-  convert p using 2
+  -- Subtract (h, 0) from (g, f), then take the difference of the two coordinates.
+  have difference := ht.pull (Link.refl y).twist (hy.ready.prod hy.ready)
+  have first : (Link.inl y y).Sink ω := hy.pair (Link.sink_zero hy.ready hy.ready)
+  have shifted := difference.pull (Link.inl y y).twist (hy.ready.prod first.target)
+  have inputs := sh.pair (sg.pair sf)
+  have bound := (dpi ω inputs shifted).trans (augment ω first difference)
+  convert bound.trans (augment ω hy ht) using 2
   standardize
-  rw [Test.pull_pull,Test.pull_pull]
+  rw [Test.pull_pull, Test.pull_pull]
   apply congrArg
   funext i
-  change f i - g i + h i = (f i - g i) - (0 - h i)
-  rw [zero_sub,sub_neg_eq_add]
+  change f i - g i + h i = (f i - 0) - (g i - h i)
+  rw [sub_zero, sub_sub_eq_add_sub, sub_add_eq_add_sub]

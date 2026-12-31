@@ -27,40 +27,25 @@ private theorem scene_mixed (x y : Slab α) (t : Test P (x.A × y.A)) (u : Test 
   simp [prod, Ctx.reveals_prod, Function.comp_def]
   ac_rfl
 
-/-- Only the second component changes when its starts and its test move together. -/
-private theorem scene_mixed_late (x y : Slab α) (t : Test P (x.A × y.A)) (u : Test P y.A)
-    (d : ℝ) :
-    ((x.prod (y.late d)).play (t + (u.shift d).pull Prod.snd)).scene =
-      ((x.c.reveals x.s).pull Prod.fst + t.pull (x.prod y).code) +
-        ((y.play u).scene.shift d).pull Prod.snd := by
-  have h := scene_mixed x (y.late d) t (u.shift d)
-  rw [scene_late] at h
-  exact h
-
-/--
-Push the leading y-test and y starts later while keeping the mixed test on x,y;
-use cold y step (and cold x step to zero).
--/
-theorem wall_plain (t : Test P (x.A × y.A)) (u : Test P y.A) (d : ℝ) (hd : 0 ≤ d)
-    : ((x.prod y).play (t + u.pull Prod.snd)).scene.Stitch
-      (((0 : Tape x.c Clock.dry).prod (.step y.c d)).scene)
-      ((x.prod (y.late d)).play (t + (u.shift d).pull Prod.snd)).scene := by
-  rw [scene_mixed, scene_mixed_late]
+/-- A nonnegative cold step on the second factor shifts its reads by `d`
+while retaining any test on the product at its original depths. -/
+theorem wall_plain {c e : Ctx α} (t : Test P (c.Ω × e.Ω)) (u : Test P e.Ω)
+    {d : ℝ} (hd : 0 ≤ d) :
+    (t + u.pull Prod.snd).Stitch ((0 : Tape c Clock.dry).prod (.step e d)).scene
+      (t + (u.shift d).pull Prod.snd) := by
   apply Test.Stitch.add
   · -- Both cold starts are nonnegative, so they retain the mixed test unchanged.
-    refine .left Test.fst_le fun r _ => (Tape.step_read (x.c.prod y.c) 0 r.fn).trans ?_
+    refine .left Test.fst_le fun r _ => (Tape.step_read (c.prod e) 0 r.fn).trans ?_
     rw [Tape.step_scene, Tape.scene]
     refine le_trans (Ctx.reveals_mono ?_) Test.fst_le
     rintro (i | j)
     · exact le_rfl
     · exact hd
   · rw [Tape.prod_scene]
-    exact ((stitch_shift (y.play u).scene d).pull Prod.snd).up Test.snd_le Test.snd_le
+    exact ((stitch_shift u d).pull Prod.snd).up Test.snd_le Test.snd_le
 
-/--
-As `wall_plain`, but recover the mixed test on `(x,0)`:
-the later y starts supply y by that horizon; use additivity.
--/
+/-- Shift the starts and test of `y` together. At depth `B` the shifted starts
+determine `y`, so additivity recovers the mixed test on `(x, 0)`. -/
 theorem wall
     {t : Test P (x.A × y.A)}
     (u : Test P y.A) (ht : t.Additive)
@@ -69,9 +54,9 @@ theorem wall
     : ((x.prod y).play (t + u.pull Prod.snd)).scene.Stitch
       (((0 : Tape x.c Clock.dry).prod (.step y.c d)).scene)
       (((x.play (t.pull (fun a => (a, 0)))).prod ((y.late d).play (u.shift d))).scene) := by
-  apply (wall_plain t u d hd).down
-  rw [Tape.prod_scene, scene_play x, Test.add_pull]
-  rw [scene_mixed_late, scene_late]
+  rw [scene_mixed]
+  apply (wall_plain _ _ hd).down
+  rw [Tape.prod_scene, scene_play x, Test.add_pull, scene_late]
   refine Test.add_le.mpr ⟨Test.add_le.mpr ⟨Test.fst_le.trans Test.fst_le, ?_⟩, Test.snd_le⟩
   -- Subtract the contribution of (0,y), known from the shifted starts alone.
   let pair : (x.prod y).c.Ω → x.A × y.A := (x.prod y).code
