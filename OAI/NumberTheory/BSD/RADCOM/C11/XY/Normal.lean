@@ -140,15 +140,21 @@ lemma generator (N : Normal B U) :
       rw [congrFun ev t, Pi.add_apply, rm_apply, B.s1 t ht, one_smul, add_left_comm, add_assoc]
 
 omit [Infinite T] in
-lemma bump (N : Normal B U) {d} (hd : 1 ≤ d) {f} (hf : f ∈ U d)
-    {e} (he : d ≤ e) :
-    ∃ g ∈ U e, ∀ t, t ≠ 0 → g t = f t := by
+/-- For a word of positive degree, multiplication by `s` sets its value at the
+origin to zero. This same tuple belongs to every strictly higher degree. -/
+lemma up_to (N : Normal B U) {d e} (hd : 1 ≤ d) (he : d < e) {f} (hf : f ∈ U d) :
+    sm B.s f ∈ U e := by
+  change d + 1 ≤ e at he
   induction e, he using Nat.le_induction with
-  | base => exact ⟨_, hf, fun _ _ => rfl⟩
-  | succ m hm ih =>
-    obtain ⟨g, hg, p⟩ := ih
-    refine ⟨_, N.up (hd.trans hm) hg, fun t ht => ?_⟩
-    rw [sm_apply, B.s1 t ht, one_smul, p t ht]
+  | base => exact N.up hd hf
+  | succ e he ih =>
+    have idem : sm B.s (sm B.s f) = sm B.s f := by
+      funext t
+      rcases eq_or_ne t 0 with rfl | ht
+      · simp [B.s0]
+      · simp [B.s1 t ht]
+    rw [← idem]
+    exact N.up (by omega) ih
 
 /-- If multiplication by `x` acts on f by a right multiplier,
 modulo the degree-two code, then f is zero. Indeed a nonzero leading
@@ -156,23 +162,25 @@ term in degree d maps to one in degree d+2. -/
 lemma x_detect (N : Normal B U) {d} (hd : 1 ≤ d) {f} (hf : f ∈ U d)
     (X : R) {w} (hw : w ∈ U 2)
     (h : ∀ t, t ≠ 0 → ι (B.x t) * f t = f t * X + w t) : f = 0 := by
-  have step (d : ℕ) (hd : 1 ≤ d) (f) (hf : f ∈ U d)
+  have step {d} (hd : 1 ≤ d) {f} (hf : f ∈ U d)
       (h : ∀ t, t ≠ 0 → ι (B.x t) * f t = f t * X + w t) : f 0 = 0 := by
-    obtain ⟨g, hg, p⟩ := N.bump (by decide) hw (e := d+1) (by omega)
-    have hd' : 1 ≤ d+1 := by omega
-    have e : sm B.x f = sm B.s (sm B.s (rm f X) + g) := by
-      refine (N.code (d := d+2) (by omega)).ext_away (N.mult hd hf B.x_mem)
-        (N.up hd' ((N.code hd').add (N.up hd ((N.code hd).mul hf X)) hg)) 0 ?_
+    -- In degree d + 2 the right side has zero leading term.
+    have c : Code (d + 2) (U (d + 2)) := N.code (by omega)
+    have e : sm B.x f = sm B.s (rm f X) + sm B.s w := by
+      refine c.ext_away (N.mult hd hf B.x_mem) (c.add
+        (N.up_to hd (by omega) ((N.code hd).mul hf X))
+        (N.up_to (by decide) (by omega) hw)) 0 ?_
       intro t ht
       simp only [sm_apply, B.s1 t ht, one_smul, Pi.add_apply, rm_apply]
-      rw [Algebra.smul_def, h t ht, p t ht]
+      rw [Algebra.smul_def, h t ht]
     simpa [B.x0, B.s0] using congrFun e 0
   induction d, hd using Nat.le_induction generalizing f with
-  | base => exact N.c1.ext_one hf N.c1.zero 0 (step _ le_rfl f hf h)
+  | base => exact N.c1.ext_one hf N.c1.zero 0 (step le_rfl hf h)
   | succ d hd ih =>
-    obtain ⟨g, hg, rfl⟩ := N.down hd hf (step _ (by omega) f hf h)
+    obtain ⟨g, hg, rfl⟩ := N.down hd hf (step (by omega) hf h)
     have hz := ih hg (fun t ht => by simpa [B.s1 t ht] using h t ht)
-    rw [hz]; ext; simp
+    funext t
+    simp [hz]
 
 omit [Algebra k R] in
 private lemma y_identity (x y X Y v : R) (hxy : x * y = y * x)
@@ -191,14 +199,16 @@ private lemma residual (N : Normal B U) {ν} (hm : ν ∈ U 2) (X Y : R) :
     ∃ f ∈ U 5, ∀ t, t ≠ 0 →
       f t = ι (B.y t) * ν t - (ν t * Y + (ι (B.x t)^2 + ι (B.x t) * X + (X^2 - 1))) := by
   have c : Code 5 (U 5) := N.code (by decide)
-  obtain ⟨g, hg, eg⟩ := N.bump (by decide) (N.c2.mul hm Y) (e := 5) (by decide)
-  obtain ⟨h, hh, eh⟩ := N.bump (by decide) (N.scalar B.x_mem X) (e := 5) (by decide)
-  obtain ⟨l, hl, el⟩ := N.bump le_rfl (N.const (X^2 - 1)) (e := 5) (by decide)
+  -- In degree five, yν and x² need no shift. Apply s to each lower term.
+  have mν := N.up_to (e := 5) (by decide) (by decide) (N.c2.mul hm Y)
+  have mx := N.up_to (e := 5) (by decide) (by decide) (N.scalar B.x_mem X)
+  have mc := N.up_to (e := 5) le_rfl (by decide) (N.const (X^2 - 1))
+  have mx₂ := N.scalar' (B.mul_mem B.x_mem B.x_mem)
   refine ⟨_, c.sub (N.mult (by decide) hm B.y_mem)
-    (c.add hg (c.add (c.add (N.scalar' (B.mul_mem B.x_mem B.x_mem)) hh) hl)), ?_⟩
+    (c.add mν (c.add (c.add mx₂ mx) mc)), ?_⟩
   intro t ht
-  simp only [Pi.sub_apply, Pi.add_apply, sm_apply, eg t ht, eh t ht, el t ht, rm_apply,
-    Algebra.smul_def, Pi.mul_apply, map_mul, sq]
+  simp only [Pi.sub_apply, Pi.add_apply, sm_apply, B.s1 t ht, one_smul, rm_apply]
+  simp only [Algebra.smul_def, Pi.mul_apply, map_mul, sq]
 
 lemma derive_y (N : Normal B U) {ν} (hm : ν ∈ U 2) (ho : ν 0 = 1)
     {X Y : R} (hx : ∀ t, t ≠ 0 → ι (B.x t) * ν t = ν t * X + ι (B.y t) + Y) :
