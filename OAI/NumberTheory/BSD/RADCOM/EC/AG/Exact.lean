@@ -197,9 +197,8 @@ lemma exists_ker (hg : g ∈ W.hom P) (e : Mat.SplitEpi g) :
 lemma exists_tgt_coker (hf : f ∈ V.hom W) (h : Mat.Split f g) :
     ∃ P : Bundle X p, g ∈ W.hom P := by
   obtain ⟨U,hu⟩ := exists_src_ker (dual_mem hf) h.transpose
-  have k := dual_mem hu
-  rw [dual_dual, Matrix.transpose_transpose] at k
-  exact ⟨_,k⟩
+  refine ⟨U.dual, ?_⟩
+  simpa only [dual_dual, Matrix.transpose_transpose] using dual_mem hu
 
 lemma exists_coker (hf : f ∈ V.hom W) (m' : Mat.SplitMono f) :
     ∃ (k : ℕ) (U : Bundle X (Fin k)), ∃ p ∈ W.hom U, Mat.Split f p := by
@@ -214,16 +213,14 @@ lemma mapOne_hom (h : f ∈ V.hom W) {R S : LR A} (φ : R →ₐ[A] S) (x : X R)
 lemma splitEpi_mapOne (h : f ∈ V.hom W) {R S : LR A} (φ : R →ₐ[A] S) (x : X R) :
     Mat.SplitEpi (f.map (Fn.eval (X.mapOne φ x))) ↔
       Mat.SplitEpi ((f.map (Fn.eval x)).map φ) := by
-  have e := mapOne_hom h φ x
   constructor
   · intro k
-    have a := k.mul (Mat.SplitEpi.of_unit (V.unit (.one φ x)))
-    rw [e] at a
-    have b := (Mat.SplitEpi.of_unit (Mat.unit_inv (W.unit (.one φ x)))).mul a
-    rwa [← Matrix.mul_assoc, Mat.inv_mul (W.unit _), Matrix.one_mul] at b
+    have a := (Mat.SplitEpi.of_unit (Mat.unit_inv (W.unit (.one φ x)))).mul k
+    have e := mem_hom_inv.mp h (.one φ x)
+    exact ((congrArg Mat.SplitEpi e).mp a).of_mul
   · intro k
     have a := (Mat.SplitEpi.of_unit (W.unit (.one φ x))).mul k
-    rw [← e] at a
+    rw [← mapOne_hom h φ x] at a
     exact a.of_mul
 
 open IsLocalRing in

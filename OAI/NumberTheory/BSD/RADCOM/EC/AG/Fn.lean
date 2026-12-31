@@ -133,7 +133,7 @@ lemma mem_Reg {s : X.Fn} : s ∈ X.Reg ↔
 lemma Hom.comap_reg (f : X ⟶ Y) {s : Y.Fn} (h : s ∈ Y.Reg) :
     f.comap s ∈ X.Reg := by
   intro S t
-  exact (t.tgt_post f s).symm.trans ((h (t.post f)).trans (t.src_post f s))
+  exact (t.tgt_post f s).symm.trans (h (t.post f))
 
 lemma extend_reg (φ : A →+* B) {s : X.Fn} (h : s ∈ X.Reg) :
     X.extend φ s ∈ (X.base φ).Reg :=
@@ -142,12 +142,8 @@ lemma extend_reg (φ : A →+* B) {s : X.Fn} (h : s ∈ X.Reg) :
 def Hom.reg (f : X ⟶ Y) : Y.Reg →ₐ[A] X.Reg :=
   (f.comap.comp Y.Reg.val).codRestrict _ fun s => f.comap_reg s.2
 
-def extendReg (X : Space A) (φ : A →+* B) : X.Reg →+* (X.base φ).Reg where
-  toFun s := ⟨X.extend φ s, extend_reg φ s.2⟩
-  map_one' := rfl
-  map_zero' := rfl
-  map_mul' _ _ := rfl
-  map_add' _ _ := rfl
+def extendReg (X : Space A) (φ : A →+* B) : X.Reg →+* (X.base φ).Reg :=
+  ((X.extend φ).comp X.Reg.val.toRingHom).codRestrict _ fun s => extend_reg φ s.2
 
 end Space
 

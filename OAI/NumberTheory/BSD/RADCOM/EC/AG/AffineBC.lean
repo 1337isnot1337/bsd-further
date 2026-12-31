@@ -105,6 +105,30 @@ end IsBC
 variable {A B : Type} [CommRing A] [CommRing B]
 variable {X Y : Space A} {m : Type} [Fintype m] [DecidableEq m]
 
+namespace Space
+
+def extendRegSL (X : Space A) (φ : A →+* B) : X.Reg →ₛₗ[φ] (X.base φ).Reg where
+  toFun := X.extendReg φ
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+lemma IsAffine.isBC_extendRegSL (a : X.IsAffine) (φ : A →+* B) :
+    IsBC (X.extendRegSL φ) := by
+  let := φ.toAlgebra
+  apply IsBC.of_equiv
+    (LinearEquiv.ofBijective (X.baseReg B).toLinearMap (a.baseReg_bijective B))
+  intro x
+  exact one_smul B (X.extendRegSL φ x)
+
+lemma finite_pt_reg : Module.Finite A (pt A).Reg :=
+  Module.Finite.of_surjective (Algebra.linearMap A (pt A).Reg) (pt_reg_bijective A).2
+
+lemma projective_pt_reg : Module.Projective A (pt A).Reg :=
+  Module.Projective.of_equiv'
+    (LinearEquiv.ofBijective (Algebra.linearMap A (pt A).Reg) (pt_reg_bijective A))
+
+end Space
+
 namespace Bundle
 
 def freeSectReg (X : Space A) (m : Type) [Fintype m] [DecidableEq m]
@@ -154,29 +178,6 @@ lemma projective_sects_affine (a : X.IsAffine) [Module.Projective A X.Reg] :
     exact Module.Projective.of_split (Γmap hg) (Γmap hf)
       (LinearMap.ext (Γmap_left_inverse hf hg e))
 
-end Bundle
-
-namespace Space
-
-def extendRegSL (X : Space A) (φ : A →+* B) : X.Reg →ₛₗ[φ] (X.base φ).Reg where
-  toFun := X.extendReg φ
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-lemma IsAffine.isBC_extendRegSL (a : X.IsAffine) (φ : A →+* B) :
-    IsBC (X.extendRegSL φ) := by
-  let := φ.toAlgebra
-  apply IsBC.of_equiv
-    (LinearEquiv.ofBijective (X.baseReg B).toLinearMap (a.baseReg_bijective B))
-  intro x
-  exact one_smul B (X.extendRegSL φ x)
-
-end Space
-
-namespace Bundle
-
-variable (V : Bundle X m)
-
 lemma isBC_Γbase (a : X.IsAffine) (φ : A →+* B) : IsBC (V.Γbase φ) := by
   obtain ⟨n,f,hf,g,hg,e⟩ := V.retract a
   have freeBC : IsBC ((free X (Fin n)).Γbase φ) :=
@@ -190,21 +191,6 @@ lemma isBC_Γbase (a : X.IsAffine) (φ : A →+* B) : IsBC (V.Γbase φ) := by
   · exact fun x => Subtype.ext (Matrix.map_mul (L := g) (M := x.val) (f := X.extend φ)).symm
   · exact fun x => Subtype.ext (Matrix.map_mul (L := f) (M := x.val) (f := X.extend φ)).symm
 
-end Bundle
-
-namespace Space
-
-lemma finite_pt_reg : Module.Finite A (pt A).Reg :=
-  Module.Finite.of_surjective (Algebra.linearMap A (pt A).Reg) (pt_reg_bijective A).2
-
-lemma projective_pt_reg : Module.Projective A (pt A).Reg :=
-  Module.Projective.of_equiv'
-    (LinearEquiv.ofBijective (Algebra.linearMap A (pt A).Reg) (pt_reg_bijective A))
-
-end Space
-
-namespace Bundle
-
 lemma finite_pt (V : Bundle (pt A) m) : Module.Finite A V.sects :=
   let _ := finite_pt_reg (A := A)
   V.finite_sects_affine (.pt _)
@@ -214,9 +200,5 @@ lemma projective_pt (V : Bundle (pt A) m) : Module.Projective A V.sects :=
   V.projective_sects_affine (.pt _)
 
 end Bundle
-
-namespace Line
-
-end Line
 
 end OAI.NumberTheory.BSD.RADCOM.AG

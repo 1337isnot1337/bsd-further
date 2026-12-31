@@ -113,8 +113,8 @@ lemma mul_mem_iff (hs : s ∈ (M-L).sects) (u : IsUnit s) :
   refine ⟨fun h => ?_, mul_mem_sub hs⟩
   have hi := inv_mem (u := u.unit) hs
   rw [neg_sub] at hi
-  simpa only [← mul_assoc, show (u.unit⁻¹ : X.Fnˣ).val * s = 1 from Units.inv_mul u.unit,
-    one_mul] using mul_mem_sub hi h
+  rw [← Units.inv_mul_cancel_left u.unit t]
+  exact mul_mem_sub hi h
 
 def Γmap (hs : s ∈ (M - L).sects) : L.sects →ₗ[A] M.sects where
   toFun t := ⟨s * t.val, mul_mem_sub hs t.property⟩
@@ -160,9 +160,8 @@ def Γiso (e : Y ≅ X) : L.sects ≃ₗ[A] (L.pull e.hom).sects where
   invFun s := ⟨
     e.inv.comap s,
     by
-      have h := (L.pull e.hom).comap_mem e.inv s.property
-      rw [← pull_comp, e.inv_hom_id, pull_id] at h
-      exact h
+      simpa only [← pull_comp, e.inv_hom_id, pull_id] using
+        (L.pull e.hom).comap_mem e.inv s.property
   ⟩
   left_inv s := Subtype.ext (Space.Fn.ext _ _ fun x => congrArg _ (Space.hom_inv_apply e x))
   right_inv s := Subtype.ext (Space.Fn.ext _ _ fun x => congrArg _ (Space.inv_hom_apply e x))

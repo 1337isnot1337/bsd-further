@@ -178,12 +178,8 @@ private def bareEquiv (A : Type) (D : Type*) [CommRing A] [CommRing D] [Algebra 
     rintro ⟨R, g⟩
     induction R using LR.induction_self with
     | step R ψ =>
-      suffices ∀ (u : D →+* R) (h : ∀ a, u (algebraMap A D a) = ψ a),
-          (⟨(LR.self R).restrict (u.comp (algebraMap A D)), u, fun _ => rfl⟩
-              : Σ R : LR A, D →ₐ[A] R)
-            = ⟨(LR.self R).restrict ψ, u, h⟩ from
-        this g.toRingHom g.commutes
-      intro u h
+      obtain ⟨u,h⟩ := g
+      change D →+* R at u
       have e : ψ = u.comp (algebraMap A D) := RingHom.ext fun a => (h a).symm
       subst ψ
       rfl
@@ -198,8 +194,7 @@ private lemma sigmaBij {I : Type*} {P Q : I → Type*} (g : ∀ i, P i → Q i) 
     constructor
     · intro x y e
       have r := h.1 (a₁ := ⟨i,x⟩) (a₂ := ⟨i,y⟩) (congrArg (Sigma.mk i) e)
-      cases r
-      rfl
+      exact eq_of_heq (Sigma.mk.inj r).2
     · intro y
       obtain ⟨⟨j,x⟩,e⟩ := h.2 ⟨i,y⟩
       cases e

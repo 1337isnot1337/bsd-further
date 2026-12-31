@@ -158,8 +158,6 @@ end Space
 
 namespace Bundle
 
-section product
-
 variable {ι : Type} (R : ι → LR A) (V : Bundle (Spec A (∀ i, R i)) m)
 
 /-- Canonical frame, identity on the given tuple of local rings. -/
@@ -171,8 +169,6 @@ lemma piFrame_proj (i : ι) :
 lemma frame_piFrame : V.Frame (piFrame R V) where
   mem := mem_from_free.mpr fun _ t => V.comp t.x t.grid (Grid.proj R)
   unit := Mat.isUnit_fn.mpr fun _ _ => V.unit _
-
-end product
 
 end Bundle
 
@@ -205,6 +201,12 @@ def Γeval (x : X D) : V.sects →ₗ[A] Matrix m Unit D where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+private lemma free_eval_mapOne [Fintype n] [DecidableEq n] {S : LR A}
+    (g : D →ₐ[A] S) (x : X D) (s : (free X n).hom V) :
+    s.val.map (Fn.eval (X.mapOne g x)) =
+      V.act (.one g x) * (s.val.map (Fn.eval x)).map g :=
+  mem_from_free.mp s.property (.one g x)
+
 lemma free_eval_bijective [Fintype n] [DecidableEq n] (h : Universal x) :
     Function.Bijective (fun s : (free X n).hom V => s.val.map (Fn.eval x)) := by
   constructor
@@ -213,12 +215,8 @@ lemma free_eval_bijective [Fintype n] [DecidableEq n] (h : Universal x) :
     apply Mat.fn_ext
     intro S y
     obtain ⟨g,rfl⟩ := (h S).2 y
-    have eq (s : (free X n).hom V) :
-        s.val.map (Fn.eval (X.mapOne g x)) =
-          V.act (.one g x) * (s.val.map (Fn.eval x)).map g :=
-      mem_from_free.mp s.property (.one g x)
     change s.val.map (Fn.eval x) = t.val.map (Fn.eval x) at e
-    rw [eq, eq, e]
+    rw [V.free_eval_mapOne g x s, V.free_eval_mapOne g x t, e]
   · intro M
     choose φ hφ using fun S => (h S).2
     let f : Matrix m n X.Fn := Mat.fn fun {S} y =>
@@ -258,19 +256,15 @@ lemma Space.Universal.ff (h : Universal x) : X.FF := by
   refine ⟨_, s.property, Mat.isUnit_fn.mpr ?_⟩
   intro S y
   obtain ⟨g,rfl⟩ := (h S).2 y
-  have eq : s.val.map (Fn.eval (X.mapOne g x)) =
-      V.act (.one g x) * (s.val.map (Fn.eval x)).map g :=
-    Bundle.mem_from_free.mp s.property (.one g x)
-  rw [eq, e, Mat.map_one, Matrix.mul_one]
+  rw [V.free_eval_mapOne g x s, e, Mat.map_one, Matrix.mul_one]
   exact V.unit _
 
 lemma Line.eval_bijective (L : Line X) (h : Universal x) :
     Function.Bijective (fun s : L.sects => s.val x) := by
   constructor
   · intro s t e
-    apply L.sectsEquiv.injective
-    apply (L.bundle.Γeval_bijective h).1
-    exact Matrix.ext (fun _ _ => e)
+    exact ((L.bundle.Γeval_bijective h).1.comp L.sectsEquiv.injective)
+      (a₁ := s) (a₂ := t) (Matrix.ext (fun _ _ => e))
   · intro a
     obtain ⟨f,e⟩ := (L.bundle.Γeval_bijective h).2 (Matrix.of fun _ _ => a)
     exact ⟨L.sectsEquiv.symm f, Matrix.ext_iff.mpr e () ()⟩

@@ -39,6 +39,18 @@ structure Denoms (X : Space A) (D : Type) [CommMonoid D] where
 
 variable {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
+variable {L : Line X} {s : X.Fn}
+
+lemma Bundle.desc_surjective (V : Bundle X m) (W : Bundle X n) (u : Y ⟶ X)
+    (h : ∀ S, Function.Surjective (u (R := S)))
+    {g : Matrix n m Y.Fn} (hg : g ∈ (V.pull u).hom (W.pull u))
+    (k : ∀ {S} (x y : Y S), u x = u y → g.map (Fn.eval x) = g.map (Fn.eval y)) :
+    ∃ f ∈ V.hom W, f.map u.comap = g := by
+  choose y hy using fun S => h S
+  let f : Matrix n m X.Fn := Mat.fn fun {S} x => g.map (Fn.eval (y S x))
+  have e : f.map u.comap = g := Mat.fn_ext fun x => k _ _ (hy _ _)
+  exact ⟨f, mem_hom_of_surjective u h (e.symm ▸ hg), e⟩
+
 namespace Denoms
 
 variable (w : Denoms X D)
@@ -139,24 +151,6 @@ private lemma clear_pi {U : (Spec A (∀ i, R i)).Sub} (h : v.Defines U)
 
 end pi
 
-end Denoms
-
-lemma Bundle.desc_surjective (V : Bundle X m) (W : Bundle X n) (u : Y ⟶ X)
-    (h : ∀ S, Function.Surjective (u (R := S)))
-    {g : Matrix n m Y.Fn} (hg : g ∈ (V.pull u).hom (W.pull u))
-    (k : ∀ {S} (x y : Y S), u x = u y → g.map (Fn.eval x) = g.map (Fn.eval y)) :
-    ∃ f ∈ V.hom W, f.map u.comap = g := by
-  choose y hy using fun S => h S
-  let f : Matrix n m X.Fn := Mat.fn fun {S} x => g.map (Fn.eval (y S x))
-  have e : f.map u.comap = g := Mat.fn_ext fun x => k _ _ (hy _ _)
-  exact ⟨f, mem_hom_of_surjective u h (e.symm ▸ hg), e⟩
-
-namespace Denoms
-
-open Bundle
-
-variable (w : Denoms X D)
-
 lemma clear_desc (V : Bundle X m) (W : Bundle X n) (u : Y ⟶ X)
     (h : ∀ S, Function.Surjective (u (R := S)))
     {g : Matrix n m Y.Fn} (hg : g ∈ (V.pull u).hom (W.pull u))
@@ -196,9 +190,8 @@ private lemma clear_of_surjective {U : X.Sub} (h : w.Defines U)
   obtain ⟨e,k,hk,eq⟩ := w.clear_desc _ _ u hu hg (fun x y p h' => by
     have hx := (h _).mpr h'
     rw [eg x hx, eg y (p ▸ hx)]
-    congr 1
-    · rw [p]
-    · rw [show (⟨u x,hx⟩ : U.space _) = ⟨u y,p ▸ hx⟩ from Subtype.ext p])
+    have q : (⟨u x,hx⟩ : U.space _) = ⟨u y,p ▸ hx⟩ := Subtype.ext p
+    exact congrArg (fun z : U.space _ => w.s d z.val • f.map (Fn.eval (X := U.space) z)) q)
   rw [twist_twist, ← w.mul] at hk
   refine ⟨d*e,k,hk,Mat.fn_ext ?_⟩
   rintro S ⟨z,hz⟩
@@ -226,8 +219,6 @@ lemma clear (b : X.Bounded) {U : X.Sub} (h : w.Defines U)
   rw [eq, Mat.map_smul]
   rfl
 
-variable {L : Line X} {s : X.Fn}
-
 def powers (hs : s ∈ L.sects) : Denoms X (Multiplicative ℕ) where
   L d := d.toAdd • L
   s := powersHom _ s
@@ -241,8 +232,6 @@ lemma powers_defines (hs : s ∈ L.sects) : (powers hs).Defines (L.D hs) := by
   exact ⟨fun h d => h.pow _, fun h => by simpa using h (.ofAdd 1)⟩
 
 end Denoms
-
-variable {L : Line X} {s : X.Fn}
 
 namespace Bundle
 
