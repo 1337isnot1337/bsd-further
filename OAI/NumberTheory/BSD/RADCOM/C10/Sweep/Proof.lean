@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Step
 import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Deletion
-import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10

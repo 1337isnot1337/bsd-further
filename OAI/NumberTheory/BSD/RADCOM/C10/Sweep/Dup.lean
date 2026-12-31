@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Bill
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
-import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
