@@ -220,8 +220,7 @@ lemma ten_im (P : Form X A L) (g : Mat B D) (Q : Form X B M) :
   refine ext_mem fun m a => ?_
   rw [mem_ten, mem_im, mem_im]
   refine (bendR.toEquiv.exists_congr fun b => ?_).symm
-  rw [mem_ten]
-  apply and_congr_right'
+  refine and_congr mem_ten ?_
   rw [← bendR.injective.eq_iff]
   simp [bendR_post]
 
@@ -230,8 +229,7 @@ lemma im_ten_atom (f : Mat A C) (P : Form X A L) (y : X B M) :
   refine ext_mem fun m a => ?_
   rw [mem_ten_atom, mem_im, mem_im]
   refine (bendL.toEquiv.exists_congr fun b => ?_).symm
-  rw [mem_ten_atom]
-  apply and_congr_right'
+  refine and_congr mem_ten_atom ?_
   rw [← bendL.injective.eq_iff]
   simp [bendL_post]
 
@@ -255,10 +253,10 @@ lemma lift_ten (P : Form X A L) (Q : Form X B M) (t) :
   refine ext_mem fun m a => ?_
   have h : m.freeze (lift P t) = (m.lift t).freeze P := by
     refine Model.ext fun y => ?_
-    have k : (m.insertRight y).lift t = (m.lift t).insertRight y := by
-      refine Model.ext fun x => ?_
-      exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.lift_ten x y t)
-    exact congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap) k
+    refine congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap)
+      (Model.ext (m := (m.insertRight y).lift t)
+        (n := (m.lift t).insertRight y) fun x => ?_)
+    exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.lift_ten x y t)
   rw [lift_eval, mem_ten, mem_ten, h]
 
 lemma ten_lift (P : Form X A L) (Q : Form X B M) (t) :
@@ -266,10 +264,10 @@ lemma ten_lift (P : Form X A L) (Q : Form X B M) (t) :
   refine ext_mem fun m a => ?_
   have h : (m.freeze P).lift t = (m.lift t).freeze P := by
     refine Model.ext fun y => ?_
-    have k : m.insertRight (X.lift y t) = (m.lift t).insertRight y := by
-      refine Model.ext fun x => ?_
-      exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.ten_lift x y t)
-    exact congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap) k
+    refine congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap)
+      (Model.ext (m := m.insertRight (X.lift y t))
+        (n := (m.lift t).insertRight y) fun x => ?_)
+    exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.ten_lift x y t)
   rw [lift_eval, mem_ten, mem_ten, lift_eval, h]
 
 lemma rel_ten {L' M' : Layout τ} (r : L.Hom L') (s : M.Hom M')
@@ -278,11 +276,10 @@ lemma rel_ten {L' M' : Layout τ} (r : L.Hom L') (s : M.Hom M')
   refine ext_mem fun m a => ?_
   have h : (m.along (r.append s)).freeze P = (m.freeze (rel r P)).along s := by
     refine Model.ext fun y => ?_
-    have k : (m.along (r.append s)).insertRight y =
-        (m.insertRight (X.rel s y)).along r := by
-      refine Model.ext fun x => ?_
-      exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.rel_ten r s x y)
-    exact congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap) k
+    refine congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap)
+      (Model.ext (m := (m.along (r.append s)).insertRight y)
+        (n := (m.insertRight (X.rel s y)).along r) fun x => ?_)
+    exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.rel_ten r s x y)
   rw [rel_eval, mem_ten, mem_ten, rel_eval, h]
 
 /-! ## Coherence -/

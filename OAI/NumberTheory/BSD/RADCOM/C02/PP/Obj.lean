@@ -28,19 +28,13 @@ variable {E : Env X}
 
 variable [E.Laws]
 
-instance : Lattice (Obj E A L) where
-  le P Q := P.val ≤ Q.val
-  le_refl _ := le_rfl
-  le_trans _ _ _ := le_trans
-  le_antisymm _ _ h k := ext (le_antisymm h k)
-  sup P Q := ⟨_, P.valid.sup Q.valid E.kit⟩
-  inf P Q := ⟨_, P.valid.inf Q.valid E.kit⟩
-  le_sup_left _ _ := le_sup_left
-  le_sup_right _ _ := le_sup_right
-  sup_le _ _ _ := sup_le
-  inf_le_left _ _ := inf_le_left
-  inf_le_right _ _ := inf_le_right
-  le_inf _ _ _ := le_inf
+instance : Lattice (Obj E A L) :=
+  letI : LE (Obj E A L) := ⟨fun P Q => P.val ≤ Q.val⟩
+  letI : LT (Obj E A L) := ⟨fun P Q => P.val < Q.val⟩
+  letI : Max (Obj E A L) := ⟨fun P Q => ⟨_, P.valid.sup Q.valid E.kit⟩⟩
+  letI : Min (Obj E A L) := ⟨fun P Q => ⟨_, P.valid.inf Q.valid E.kit⟩⟩
+  Function.Injective.lattice Obj.val (fun _ _ => Obj.ext) .rfl .rfl
+    (fun _ _ => rfl) (fun _ _ => rfl)
 
 lemma le_val {P Q : Obj E A L} : P ≤ Q ↔ P.val ≤ Q.val := Iff.rfl
 

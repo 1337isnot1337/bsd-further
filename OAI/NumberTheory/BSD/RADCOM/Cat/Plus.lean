@@ -194,9 +194,9 @@ theorem On.plus_zip {W : C.Ob} (hf : f :ₒ X ⟶ Z) (hg : g :ₒ Y ⟶ W) (x y 
   Arr.ext hf.symm rfl (copair_inl_apply hf hg)
 
 @[simp] theorem fst_plus_apply (hf : f.tgt = X) (hg : g.tgt = Y) (x : C.El) :
-    X.fst Y ((f ⊞ g) x) = f (f.src.fst g.src x) := by
-  subst X Y
-  simp [plus_apply]
+    X.fst Y ((f ⊞ g) x) = f (f.src.fst g.src x) :=
+  fst_comp_pair_apply (f := f ⊚ f.src.fst g.src) (g := g ⊚ f.src.snd g.src)
+    hf hg x
 
 @[simp] theorem fst_plus (hf : f.tgt = X) (hg : g.tgt = Y) :
     X.fst Y ⊚ (f ⊞ g) = f ⊚ f.src.fst g.src :=
@@ -204,8 +204,7 @@ theorem On.plus_zip {W : C.Ob} (hf : f :ₒ X ⟶ Z) (hg : g :ₒ Y ⟶ W) (x y 
 
 @[simp] theorem plus_inl_apply (hf : f.src = X) (hg : g.src = Y) (x : C.El) :
     (f ⊞ g) (X.inl Y x) = f.tgt.inl g.tgt (f x) := by
-  subst X Y
-  simp [plus_apply]
+  simpa only [zip_zero_right, map_zero] using plus_zip hf hg x 0
 
 @[simp] theorem plus_inl (hf : f.src = X) (hg : g.src = Y) :
     (f ⊞ g) ⊚ X.inl Y = f.tgt.inl g.tgt ⊚ f :=
@@ -234,9 +233,9 @@ theorem On.plus_zip {W : C.Ob} (hf : f :ₒ X ⟶ Z) (hg : g :ₒ Y ⟶ W) (x y 
   Arr.ext hg.symm h (copair_inr_apply hf hg h)
 
 @[simp] theorem snd_plus_apply (hf : f.tgt = X) (hg : g.tgt = Y) (x : C.El) :
-    X.snd Y ((f ⊞ g) x) = g (f.src.snd g.src x) := by
-  subst X Y
-  simp [plus_apply]
+    X.snd Y ((f ⊞ g) x) = g (f.src.snd g.src x) :=
+  snd_comp_pair_apply (f := f ⊚ f.src.fst g.src) (g := g ⊚ f.src.snd g.src)
+    hf hg rfl x
 
 @[simp] theorem snd_plus (hf : f.tgt = X) (hg : g.tgt = Y) :
     X.snd Y ⊚ (f ⊞ g) = g ⊚ f.src.snd g.src :=
@@ -244,25 +243,19 @@ theorem On.plus_zip {W : C.Ob} (hf : f :ₒ X ⟶ Z) (hg : g :ₒ Y ⟶ W) (x y 
 
 @[simp] theorem plus_inr_apply (hf : f.src = X) (hg : g.src = Y) (x : C.El) :
     (f ⊞ g) (X.inr Y x) = f.tgt.inr g.tgt (g x) := by
-  subst X Y
-  simp [plus_apply]
+  simpa only [zip_zero_left, map_zero] using plus_zip hf hg 0 x
 
 @[simp] theorem plus_inr (hf : f.src = X) (hg : g.src = Y) :
     (f ⊞ g) ⊚ X.inr Y = f.tgt.inr g.tgt ⊚ g :=
   Arr.ext hg.symm rfl (plus_inr_apply hf hg)
 
-@[simp] theorem pair_fst_snd_id (X Y : C.Ob) : (X.fst Y).pair (X.snd Y) = (X ⊞ Y).id := by
-  refine Arr.ext rfl rfl ?_
-  intro z
-  rw [pair_apply, tgt_fst, tgt_snd, zip_fst_snd]
-  rfl
+@[simp] theorem pair_fst_snd_id (X Y : C.Ob) : (X.fst Y).pair (X.snd Y) = (X ⊞ Y).id :=
+  Arr.ext rfl rfl fun z => (pair_apply (f := X.fst Y) (g := X.snd Y) rfl z).trans
+    (zip_fst_snd X Y z)
 
-@[simp] theorem copair_inl_inr (X Y : C.Ob) : (X.inl Y).copair (X.inr Y) = (X ⊞ Y).id := by
-  refine Arr.ext rfl rfl ?_
-  intro z
-  rw [copair_apply]
-  · exact zip_fst_snd ..
-  · rfl
+@[simp] theorem copair_inl_inr (X Y : C.Ob) : (X.inl Y).copair (X.inr Y) = (X ⊞ Y).id :=
+  Arr.ext rfl rfl fun z => (copair_apply (f := X.inl Y) (g := X.inr Y) rfl z).trans
+    (zip_fst_snd X Y z)
 
 theorem inl_fst_add_inr_snd (X Y : C.Ob) :
     X.inl Y ⊚ X.fst Y + X.inr Y ⊚ X.snd Y = (X ⊞ Y).id :=
@@ -300,11 +293,8 @@ theorem comp_copair (a : C.Arr) (h : f.tgt = g.tgt) :
   rfl
 
 @[simp] theorem plus_comp_plus (ha : a.tgt = f.src) (hb : b.tgt = g.src) :
-    (f ⊞ g) ⊚ (a ⊞ b) = (f ⊚ a) ⊞ (g ⊚ b) := by
-  refine Arr.ext rfl rfl ?_
-  intro x
-  rw [comp_apply, plus_apply (f ⊚ a), plus_apply a, plus_zip ha.symm hb.symm]
-  rfl
+    (f ⊞ g) ⊚ (a ⊞ b) = (f ⊚ a) ⊞ (g ⊚ b) :=
+  plus_pair (f := f) (g := g) (a := a ⊚ a.src.fst b.src) (b := b ⊚ a.src.snd b.src) ha hb
 
 theorem copair_pair (ha : a.tgt = f.src) (hb : b.tgt = g.src) :
     f.copair g ⊚ a.pair b = f ⊚ a + g ⊚ b := by

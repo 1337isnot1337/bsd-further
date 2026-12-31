@@ -101,13 +101,13 @@ def sec (A) : AddSubgroup ((a : s.Node) → s.DataAt A a) where
     simp only [Set.mem_ofPred_eq]
     exact Eventually.of_forall (fun _ _ _ => (P.zero_comp _ _).symm)
   add_mem' {x y} hx hy := by
-    simp only [Set.mem_ofPred_eq] at *
-    refine (hx.and hy).mono ?_
+    simp only [Set.mem_ofPred_eq] at hx hy ⊢
+    refine Eventually.mono (Eventually.and hx hy) ?_
     rintro a ⟨ha, hb⟩ k e
     rw [Pi.add_apply, Pi.add_apply, ha, hb, P.add_comp]
   neg_mem' {x} hx := by
-    simp only [Set.mem_ofPred_eq] at *
-    refine hx.mono ?_
+    simp only [Set.mem_ofPred_eq] at hx ⊢
+    refine Eventually.mono hx ?_
     intro a ha k e
     rw [Pi.neg_apply, Pi.neg_apply, ha, P.neg_comp]
 
@@ -233,15 +233,12 @@ theorem lifts
     refine ⟨_, hba.trans (b.le_child e), q, hq, ?_⟩
     rw [compat _ e]
     exact hh.le
-  have persist
-      : ∀ᶠ a in s.denseFilter, ∀ v, Q a v →
-        ∀ k (e : s.Edge a.j k), Q (a.child e) (s.restrictData v e) := by
+  obtain ⟨x, hx⟩ := s.patch Q loc (by
     refine (s.ever y).mono ?_
     rintro a hy v ⟨h1, h2⟩ k e
     unfold Q restrictData
     rw [s.map_comp, e.hit, hy _ e, ← P.comp_assoc, ← P.sub_comp, s.map_comp, e.hit]
-    exact ⟨h1, h2⟩
-  obtain ⟨x, hx⟩ := s.patch Q loc persist
+    exact ⟨h1, h2⟩)
   exact ⟨x, (s.secCut_mem _ _).mpr (hx.mono fun _ h => h.1),
     (s.secCut_mem _ _).mpr (hx.mono fun _ h => h.2)⟩
 
@@ -309,12 +306,9 @@ def realize (pb : s.WeakPB) : Model s where
     rw [AddMonoidHom.add_apply, pointAct_proj, pointAct_proj, ← _root_.map_add]
     exact congrArg _ (Subtype.ext (funext fun _ => P.add_comp _ _ _))
   sub_le {A} u v := by
-    constructor
-    · intro h
-      obtain ⟨x, hx, det⟩ := s.generic ⟨A, u⟩
-      exact det v ((s.pointCut_proj _ _).mp (h ((s.pointCut_proj _ _).mpr hx)))
-    · intro h
-      exact AddSubgroup.map_mono (s.secCut_mono h)
+    refine ⟨fun h => ?_, fun h => AddSubgroup.map_mono (s.secCut_mono h)⟩
+    obtain ⟨x, hx, det⟩ := s.generic ⟨A, u⟩
+    exact det v ((s.pointCut_proj _ _).mp (h ((s.pointCut_proj _ _).mpr hx)))
   sub_top A := by
     apply top_unique
     intro a _
