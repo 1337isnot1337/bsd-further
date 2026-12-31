@@ -72,11 +72,9 @@ lemma exact_diffZ (n : ℕ) : Exact (A.Z n).subtype (A.diffZ n) :=
 lemma exact_cl (n : ℕ) : Exact (A.diffZ n) (A.cl (n + 1)) := by
   intro x
   rw [cl_succ_zero_iff]
-  constructor
-  · rintro ⟨y, h⟩
-    exact ⟨y, Subtype.ext h⟩
-  · rintro ⟨y, rfl⟩
-    exact ⟨y, rfl⟩
+  refine exists_congr fun y => ?_
+  change (A.diffZ n y).val = x.val ↔ A.diffZ n y = x
+  rw [Subtype.ext_iff]
 
 lemma cl_zero_inj : Injective (A.cl 0) :=
   (injective_iff_map_eq_zero _).2 fun _ h ↦ Subtype.ext ((A.cl_zero_iff _).mp h)
@@ -227,8 +225,7 @@ lemma exStepZ (c : C.Z n) :
 lemma exact_z (n : ℕ) : Exact (i.z n) (p.z n) := by
   intro b
   constructor
-  · intro h
-    exact E.liftZ b (congrArg Subtype.val h)
+  · exact fun h => E.liftZ b (congrArg Subtype.val h)
   · rintro ⟨a, rfl⟩
     exact Subtype.ext (E.comp a.val)
 

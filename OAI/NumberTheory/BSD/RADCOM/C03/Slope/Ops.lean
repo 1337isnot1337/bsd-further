@@ -82,7 +82,7 @@ end Basic
 
 namespace Same
 
-variable {d e f g : Deg L V}
+variable {d e f : Deg L V}
 
 @[refl] lemma refl (d : Deg L V) : d.Same d := ⟨fun _ => Iff.rfl, fun _ => rfl⟩
 
@@ -275,17 +275,17 @@ lemma Usc.smul (h : d.Usc) {a : ℝ} (ha : 0 < a) : (a • d).Usc := by
   have cf : Continuous (fun p : L × ℝ => (p.1, p.2/a)) := by fun_prop
   unfold Usc
   convert h.preimage cf using 1
-  ext p
-  change ((a • d).Reg p.1 ∧ p.2 ≤ (a • d).deg p.1) ↔ d.Reg p.1 ∧ p.2 / a ≤ d.deg p.1
-  rw [reg_smul, deg_smul, smul_eq_mul, div_le_iff₀' ha]
+  apply Set.ext
+  intro p
+  simp only [Set.mem_ofPred_eq, Set.mem_preimage, reg_smul, deg_smul, smul_eq_mul,
+    div_le_iff₀' ha]
 
 lemma Usc.restrict (h : d.Usc) {p : L → Prop} (hp : IsClosed {x | p x}) :
     (d.restrict p).Usc := by
   unfold Usc
   convert h.inter (hp.preimage continuous_fst) using 1
-  ext z
-  change ((d.Reg z.1 ∧ p z.1) ∧ z.2 ≤ d.deg z.1) ↔
-      (d.Reg z.1 ∧ z.2 ≤ d.deg z.1) ∧ p z.1
+  apply Set.ext
+  intro z
   exact and_right_comm
 
 lemma Usc.interval [Preorder L] (h : d.Usc) (x y : L) : (d.interval x y).Usc := by
@@ -307,9 +307,7 @@ lemma add (h : d.Good) (k : e.Good) : (d+e).Good where
     obtain ⟨c,hc⟩ := h.bdd
     obtain ⟨b,hb⟩ := k.bdd
     exact ⟨c+b, fun _ hx => add_le_add (hc hx.1) (hb hx.2)⟩
-  host := by
-    obtain ⟨u,hu⟩ := h.host
-    exact ⟨u, fun _ hx => hu hx.1⟩
+  host := h.host.imp fun _ hu _ hx => hu hx.1
 
 lemma zero [OrderTop L] : (0 : Deg L ℝ).Good where
   toLaw := Law.zero
@@ -324,9 +322,8 @@ lemma smul (h : d.Good) {a : ℝ} (ha : 0 < a) : (a • d).Good where
   toLaw := h.toLaw.smul ha.le
   closed := h.usc.smul ha
   host := h.host
-  bdd := by
-    obtain ⟨c,hc⟩ := h.bdd
-    exact ⟨a*c, fun _ hx => mul_le_mul_of_nonneg_left (hc hx) ha.le⟩
+  bdd := h.bdd.elim fun c hc =>
+    ⟨a*c, fun _ hx => mul_le_mul_of_nonneg_left (hc hx) ha.le⟩
 
 lemma comap [Lattice M] [OrderBot M] [OrderTop M] [TopologicalSpace M]
     (h : d.Good) (f : M → L) (bot : f ⊥ = ⊥)
@@ -336,9 +333,7 @@ lemma comap [Lattice M] [OrderBot M] [OrderTop M] [TopologicalSpace M]
     (d.comap f).Good where
   toLaw := h.toLaw.comap f bot sup inf
   closed := h.usc.comap cont
-  bdd := by
-    obtain ⟨c,hc⟩ := h.bdd
-    exact ⟨c, fun _ hx => hc hx⟩
+  bdd := h.bdd.imp fun _ hc _ hx => hc hx
 
 lemma restrict (h : d.Good) (p : L → Prop)
     (bot : p ⊥)
@@ -348,12 +343,8 @@ lemma restrict (h : d.Good) (p : L → Prop)
     (d.restrict p).Good where
   toLaw := h.toLaw.restrict p bot sup inf
   closed := h.usc.restrict closed
-  bdd := by
-    obtain ⟨c,hc⟩ := h.bdd
-    exact ⟨c, fun _ hx => hc hx.1⟩
-  host := by
-    obtain ⟨u,hu⟩ := h.host
-    exact ⟨u, fun _ hx => hu hx.1⟩
+  bdd := h.bdd.imp fun _ hc _ hx => hc hx.1
+  host := h.host.imp fun _ hu _ hx => hu hx.1
 
 lemma restrict_le [OrderClosedTopology L] (h : d.Good) (u : L) :
     (d.restrict (· ≤ u)).Good :=
@@ -376,25 +367,19 @@ lemma interval (h : d.Good) {x y : L} [Fact (x ≤ y)] (hx : d.Reg x) :
     (d.interval x y).Good where
   toLaw := h.toLaw.interval hx
   closed := h.usc.interval x y
-  bdd := by
-    obtain ⟨c,hc⟩ := h.bdd
-    exact ⟨c - d.deg x, fun _ hz => sub_le_sub_right (hc hz) _⟩
+  bdd := h.bdd.elim fun c hc =>
+    ⟨c - d.deg x, fun _ hz => sub_le_sub_right (hc hz) _⟩
 
 lemma full_interval (h : d.Good) {x y : L} [Fact (x ≤ y)] (hx : d.Reg x) (hy : d.Reg y) :
     (d.interval x y).Full where
   toGood := h.interval hx
   top := hy
 
-end Good
-
-section
-variable [Lattice L] [OrderBot L] [TopologicalSpace L] {u : L}
-
-lemma Good.full [OrderTop L] (h : d.Good) (ht : d.Reg ⊤) : d.Full where
+lemma full [OrderTop L] (h : d.Good) (ht : d.Reg ⊤) : d.Full where
   toGood := h
   top := ht
 
-end
+end Good
 
 variable [ValLat L] [OrderBot L] [LenZero L]
 
