@@ -119,7 +119,7 @@ lemma Bundle.mem_hom_of_family {f : Matrix n m X.Fn}
   have mat_pre (M : ∀ i, Matrix n m (R i)) :
       (Grid.pre R a d).mat M = d.mat (fun i => M (a i)) := rfl
   rw [map_pre, act_pre, act_pre, mat_pre]
-  simp only [e, congrFun e, ← (u j).natural]
+  simp only [congrFun e, ← (u j).natural]
   exact mem_hom_grid.mp (hf j) d y
 
 lemma Line.mem_sects_of_family {L : Line X} {s : X.Fn}
