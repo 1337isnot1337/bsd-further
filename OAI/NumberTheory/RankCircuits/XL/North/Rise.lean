@@ -28,40 +28,6 @@ private lemma eq_by_approx (f g : ℂ →ₐ[ℚ] ℂ)
   rw [← map_sub, hf, hy, v_sub_rev p (g y), ← map_sub, hg, max_self]
   exact hlt
 
-private lemma lift_ext (f g : ℂ →ₐ[ℚ] ℂ)
-    (hf : ∀ x, v p (f x) = v p x) (hg : ∀ x, v p (g x) = v p x)
-    (h : ∀ y, f (pour p y) = g (pour p y)) : f = g :=
-  DFunLike.ext _ _ fun x => eq_by_approx p f g hf hg x fun _ he => by
-    obtain ⟨y,hy⟩ := approx p x he
-    exact ⟨_, h y, hy⟩
-
-private lemma rise_exists :
-    ∃ r : GLoc p →* Gal(ℂ/ℚ), ∀ g, (∀ x, r g (pour p x) = pour p (g x)) ∧
-      (∀ x, v p (r g x) = v p x) ∧ (∀ x ∈ snow p, r g x ∈ snow p) := by
-  choose f pour' norm normSnow using exists_lift p
-  let r : GLoc p →* (ℂ →ₐ[ℚ] ℂ) :=
-    { toFun := fun g => { f g with commutes' := fun x => by simp }
-      map_one' := lift_ext p _ _ (norm 1) (fun _ => rfl) (pour' 1)
-      map_mul' := fun g h => lift_ext p _ _ (norm _) (fun x => (norm g _).trans (norm h x))
-        (by
-          intro x
-          change f (g*h) _ = f g (f h _)
-          rw [pour', pour', pour']
-          rfl) }
-  exact ⟨(AlgEquiv.algHomUnitsEquiv ℚ ℂ).toMonoidHom.comp r.toHomUnits,
-    fun g => ⟨pour' g, norm g, normSnow g⟩⟩
-
-def rise : GLoc p →* Gal(ℂ/ℚ) := (rise_exists p).choose
-
-lemma rise_pour (g : GLoc p) (x : QL p) : rise p g (pour p x) = pour p (g x) :=
-  ((rise_exists p).choose_spec g).1 x
-
-lemma v_rise (g : GLoc p) (x : ℂ) : v p (rise p g x) = v p x :=
-  ((rise_exists p).choose_spec g).2.1 x
-
-lemma rise_mem_snow (g : GLoc p) {x : ℂ} (hx : x ∈ snow p) : rise p g x ∈ snow p :=
-  ((rise_exists p).choose_spec g).2.2 x hx
-
 lemma rise_arch (g : GLoc p) (x : QB) : rise p g (arch x) = arch (loc p g x) := by
   rw [← pour_via p x, rise_pour, ← via_loc, pour_via]
 
@@ -101,20 +67,18 @@ lemma rise_onto (f : Gal(ℂ/ℚ)) (hf : ∀ x ∈ snow p, f x = x) :
     intro x hx
     exact (pour p).injective ((comm x).trans
       (hf _ (pour_mem_snow p ((IntermediateField.mem_fixedField_iff ..).mp hx))))
-  · have h := lift_ext p (rise p g).toAlgHom f.toAlgHom (v_rise p g) norm
-      (fun x => (rise_pour p g x).trans (comm x))
-    have hh := DFunLike.congr_fun h
-    exact DFunLike.ext _ _ hh
+  · apply DFunLike.ext
+    intro x
+    apply eq_by_approx p (rise p g).toAlgHom f.toAlgHom (v_rise p g) norm
+    intro ε he
+    obtain ⟨y, hy⟩ := approx p x he
+    exact ⟨_, (rise_pour p g y).trans (comm y), hy⟩
 
 scoped instance : IsAlgClosure (snow p) ℂ := ⟨inferInstance, inferInstance⟩
 scoped instance : IsGalois (snow p) ℂ := ⟨⟩
 
 lemma finite_rise (x : ℂ) : (Set.range (fun g : inertia p => rise p g x)).Finite := by
-  -- Inertia fixes the coefficients of the minimal polynomial over the unramified base.
-  apply (Polynomial.rootSet_finite (minpoly (snow p) x) ℂ).subset
+  -- Inertia acts through the Galois group over the complete unramified base.
+  apply (locally_eval (snow p) x).range_finite.subset
   rintro _ ⟨g, rfl⟩
-  let σ : Gal(ℂ/snow p) := { rise p g with commutes' := fun y => rise_fix p g.2 y.2 }
-  change σ x ∈ (minpoly (snow p) x).rootSet ℂ
-  rw [Polynomial.mem_rootSet_of_ne (minpoly.ne_zero (Algebra.IsIntegral.isIntegral x)),
-    ← minpoly.algEquiv_eq σ x]
-  exact minpoly.aeval _ _
+  exact ⟨{ rise p g with commutes' := fun y => rise_fix p g.2 y.2 }, rfl⟩
