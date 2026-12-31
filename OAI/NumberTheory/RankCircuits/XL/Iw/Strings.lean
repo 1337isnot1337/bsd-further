@@ -52,77 +52,102 @@ lemma crop (i j : ι) (xe : x ∈ E) (xc : Cool D (d+1) x)
     ac_rfl
   rw [h.grade.fuse xc _ _ (by rw [card, knot_card i j hk]; omega), e]
 
-/-- The first t entries determine every entry with at least 2t places left in both strings. -/
-lemma determined (i j : ι)
-    (xe : x ∈ E) (xc : Cool D (d + 1) x) (ye : y ∈ E) (yc : Cool D (m + 1) y)
-    (start : ∀ q < t, ink D (knot i j d q) x = ink D (knot i j m q) y)
-    (r) (hd : r + 2 * t ≤ d) (hm : r + 2 * t ≤ m) :
-    ink D (knot i j d r) x = ink D (knot i j m r) y := by
-  classical
-  by_contra ne
-  have differs : ∃ q, ink D (knot i j d q) x ≠ ink D (knot i j m q) y := ⟨r, ne⟩
-  let k := Nat.find differs
-  have first : ink D (knot i j d k) x ≠ ink D (knot i j m k) y := Nat.find_spec differs
-  have agree (q) (hq : q < k) : ink D (knot i j d q) x = ink D (knot i j m q) y :=
-    not_not.mp (Nat.find_min differs hq)
-  have left : t ≤ k := le_of_not_gt fun lt => first (start k lt)
-  have right : k ≤ r := Nat.find_min' differs ne
-  -- Place the first difference at each position b < t in each degree t + a < 2t.
-  -- Higher degrees vanish by depth. Earlier positions vanish by minimality of k.
+/-- For some degree from t to 2t - 1, vanishing before a position b < t
+forces vanishing at b on every string of that degree in E. -/
+lemma forced_entry (i j : ι) :
+    ∃ a b : Fin t, ∀ x ∈ E, Cool D (t + a.val + 1) x →
+      (∀ q < b.val, ink D (knot i j (t + a.val) q) x = 0) →
+      ink D (knot i j (t + a.val) b.val) x = 0 := by
+  by_contra! free
+  -- Otherwise each of the t² positions has its own witness. Higher degrees
+  -- vanish by depth and earlier positions in the same degree vanish by choice.
   let weight (q : Fin t × Fin t) := toLex (q.1, OrderDual.toDual q.2)
   let test (q : Fin t × Fin t) := ink D (knot i j (t + q.1.val) q.2.val)
   obtain ⟨s, card, mem⟩ := dice (M := E ⊓ chill D (2 * t)) weight test (by
     rintro ⟨a, b⟩
-    obtain ⟨v, ve, vc, hv⟩ := h.crop i j xe xc (show t + a.val + (k - b.val) ≤ d by omega)
-    obtain ⟨w, we, wc, hw⟩ := h.crop i j ye yc (show t + a.val + (k - b.val) ≤ m by omega)
-    refine ⟨v - w, ⟨E.sub_mem ve we, (vc.sub wc).mono (by omega)⟩, ?_, ?_⟩
-    · change ink D (knot i j (t + a.val) b.val) (v - w) ≠ 0
-      rw [map_sub, hv b.val (by omega), hw b.val (by omega),
-        Nat.add_sub_of_le (show b.val ≤ k by omega), ne_eq, sub_eq_zero]
-      exact first
+    obtain ⟨x, xe, xc, zero, ne⟩ := free a b
+    refine ⟨x, ⟨xe, xc.mono (by omega)⟩, ne, ?_⟩
     rintro ⟨a', b'⟩ le different
-    change ink D (knot i j (t + a'.val) b'.val) (v - w) = 0
+    change ink D (knot i j (t + a'.val) b'.val) x = 0
     have order : a < a' ∨ a = a' ∧ b' ≤ b := Prod.Lex.toLex_le_toLex.mp le
     obtain higher | ⟨rfl, earlier⟩ := order
-    · apply (vc.sub wc).blank
+    · apply xc.blank
       rw [knot_card i j (by omega)]
       omega
-    have lt : b' < b := earlier.lt_of_ne fun eq => different (by rw [eq])
-    rw [map_sub, hv b'.val (by omega), hw b'.val (by omega), sub_eq_zero]
-    exact agree _ (by omega))
+    · have lt : b' < b := earlier.lt_of_ne fun eq => different (by rw [eq])
+      exact zero b'.val lt)
   simpa [card] using h.small s mem
 
-omit h in
-lemma echo [Finite κ] (f : ℕ → κ) (m : ℕ) :
-    ∃ r k, r+m < k ∧ f r = f (r+k) := by
-  obtain ⟨c, hc⟩ := Finite.exists_infinite_fiber f
-  rw [Set.infinite_coe_iff] at hc
-  obtain ⟨r, hr⟩ := hc.nonempty
-  obtain ⟨s, hs, gt⟩ := hc.exists_gt (r+r+m)
-  refine ⟨r, s-r, by omega, ?_⟩
-  rw [Nat.add_sub_of_le (show r ≤ s by omega)]
-  exact (show f r = c from hr).trans (show f s = c from hs).symm
+/-- Equal windows of length t give equal later entries as long as
+at least 2t positions remain after each entry. -/
+lemma determined (i j : ι)
+    (xe : x ∈ E) (xc : Cool D (d + 1) x) (ye : y ∈ E) (yc : Cool D (m + 1) y)
+    (u v : ℕ)
+    (start : ∀ q < t, ink D (knot i j d (q + u)) x = ink D (knot i j m (q + v)) y)
+    (r) (hd : r + u + 2 * t ≤ d) (hm : r + v + 2 * t ≤ m) :
+    ink D (knot i j d (r + u)) x = ink D (knot i j m (r + v)) y := by
+  obtain ⟨a, b, force⟩ := h.forced_entry i j
+  induction r using Nat.strong_induction_on with
+  | h r ih =>
+    by_cases small : r < t
+    · exact start r small
+    -- Align position b with offset r and apply the rule to the difference.
+    obtain ⟨z, ze, zc, hz⟩ := h.crop i j xe xc (show t + a.val + (r - b.val + u) ≤ d by omega)
+    obtain ⟨w, we, wc, hw⟩ := h.crop i j ye yc (show t + a.val + (r - b.val + v) ≤ m by omega)
+    have agree (q) (hq : q < b.val) : ink D (knot i j (t + a.val) q) (z - w) = 0 := by
+      rw [map_sub, hz q (by omega), hw q (by omega), sub_eq_zero,
+        ← Nat.add_assoc q, ← Nat.add_assoc q]
+      exact ih _ (by omega) (by omega) (by omega)
+    have eq := force _ (E.sub_mem ze we) (zc.sub wc) agree
+    rwa [map_sub, hz b.val (by omega), hw b.val (by omega), sub_eq_zero,
+      ← Nat.add_assoc b.val, ← Nat.add_assoc b.val,
+      Nat.add_sub_of_le (show b.val ≤ r by omega)] at eq
 
-lemma repeat_at [Finite ι] :
-    ∃ r k, r+2*t < k ∧ ∀ i j d, r+k+2*t ≤ d → ∀ x ∈ E, Cool D (d+1) x →
-      ink D (knot i j d r) x = ink D (knot i j d (r+k)) x := by
-  let A : Set H := {x | x ∈ E ∧ Cool D 1 x}
-  have : Finite A := Set.finite_coe_iff.mpr (h.finite 1)
-  let hue (r : ℕ) (i j : ι) (a : Fin t → A) (b : A) :=
-    ∃ d, r+2*t ≤ d ∧ ∃ x ∈ E, Cool D (d+1) x ∧
-      (∀ q : Fin t, ink D (knot i j d q.val) x = (a q).val) ∧
-      ink D (knot i j d r) x = b.val
-  obtain ⟨r, k, hk, e⟩ := echo hue (2*t)
-  refine ⟨r, k, hk, ?_⟩
-  intro i j d hd x xe xc
-  let bead (q) (hq : q ≤ d) : A :=
-    ⟨ink D (knot i j d q) x, h.holds.tint xe _,
-      (xc.tint _).mono (by rw [knot_card i j hq]; omega)⟩
-  have test : hue r i j (fun q => bead q.val (by omega)) (bead r (by omega)) :=
-    ⟨d, by omega, x, xe, xc, fun _ => rfl, rfl⟩
-  rw [e] at test
-  obtain ⟨n, hn, y, ye, yc, start, he⟩ := test
-  exact he.symm.trans (h.determined i j ye yc xe xc (fun q hq => start ⟨q,hq⟩) _ hn hd)
+omit h in
+lemma repeated_window [Fintype κ] (f : Fin (Fintype.card κ + 1) → κ) :
+    ∃ r s, r < s ∧ f r = f s := by
+  obtain ⟨r, s, ne, eq⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by simp)
+  rcases ne.lt_or_gt with lt | gt
+  · exact ⟨r, s, lt, eq⟩
+  · exact ⟨s, r, gt, eq.symm⟩
+
+/-- A common period after an initial segment, up to 2t places from the end. -/
+lemma repeat_at :
+    ∃ N k, N + 2 * t < k ∧ ∀ i j d, ∀ x ∈ E, Cool D (d + 1) x →
+      ∀ u, N ≤ u → u + k + 2 * t ≤ d →
+        ink D (knot i j d u) x = ink D (knot i j d (u + k)) x := by
+  classical
+  let A := {x : H // x ∈ E ∧ Cool D 1 x}
+  letI : Fintype A := (h.finite 1).fintype
+  let N := Fintype.card (Fin t → A)
+  -- A repeated window gives a period at most N. Every such period divides k.
+  let k := (N + 2 * t + 1).factorial
+  refine ⟨N, k, Nat.self_le_factorial (N + 2 * t + 1), ?_⟩
+  intro i j d x xe xc u hu hd
+  let entry (q : ℕ) := ink D (knot i j d q) x
+  let window (r : Fin (N + 1)) (q : Fin t) : A :=
+    ⟨entry (q.val + r.val), h.holds.tint xe _,
+      (xc.tint _).mono (by
+        rw [knot_card i j (by omega)]
+        omega)⟩
+  obtain ⟨r, s, lt, same⟩ := repeated_window window
+  have hs : s.val ≤ N := Nat.le_of_lt_succ s.isLt
+  let gap := s.val - r.val
+  have step (q : ℕ) (hq : u ≤ q) (endq : q + gap ≤ u + k) : entry q = entry (q + gap) := by
+    have eq := h.determined i j xe xc xe xc r.val s.val
+      (fun a ha => congrArg Subtype.val (congrFun same ⟨a, ha⟩)) (q - r.val)
+      (by omega) (by omega)
+    rwa [Nat.sub_add_cancel (show r.val ≤ q by omega),
+      show q - r.val + s.val = q + gap by omega] at eq
+  have iterate (l : ℕ) (hl : gap * l ≤ k) : entry u = entry (u + gap * l) := by
+    induction l with
+    | zero => simp
+    | succ l ih =>
+      rw [Nat.mul_succ] at hl ⊢
+      rw [← Nat.add_assoc]
+      exact (ih (by omega)).trans (step _ (by omega) (by omega))
+  obtain ⟨l, hl⟩ : gap ∣ k := Nat.dvd_factorial (n := N + 2 * t + 1) (by omega) (by omega)
+  simpa only [← hl] using iterate l hl.ge
 
 end Thin
 
@@ -132,17 +157,13 @@ def Locked (D : ι → End ℤ_[p] H) (E : Submodule ℤ_[p] H) (k : ℕ) : Prop
     Cool D (3 * k + 1) x
       → ∀ i j, ink D (stud i k + stud i k + stud j k) x = ink D (stud i k + stud j k + stud j k) x
 
-lemma Thin.lock [Finite ι] {t : ℕ} (h : Thin D E t) :
+lemma Thin.lock {t : ℕ} (h : Thin D E t) :
     ∃ k, 0 < k ∧ Locked D E k := by
-  obtain ⟨r, k, hk, e⟩ := h.repeat_at
+  obtain ⟨N, k, hk, e⟩ := h.repeat_at
   refine ⟨k, by omega, ?_⟩
   intro x xe xc i j
-  obtain ⟨y, ye, yc, hy⟩ := h.crop i j xe xc
-    (show r+k+2*t + (k-r) ≤ 3*k by omega)
-  have eq := e i j _ le_rfl y ye yc
-  rw [hy r (by omega), hy (r+k) (by omega), show r+(k-r) = k by omega,
-    show r+k+(k-r) = k+k by omega, knot, knot,
-    show 3*k-k = k+k by omega, show 3*k-(k+k) = k by omega,
+  have eq := e i j _ x xe xc k (by omega) (by omega)
+  rw [knot, knot, show 3 * k - k = k + k by omega, show 3 * k - (k + k) = k by omega,
     stud_add, stud_add, ← add_assoc] at eq
   exact eq.symm
 
