@@ -61,18 +61,18 @@ theorem adds (h : (add V).Echo a.graph a.graph a b c d) : c = a + b := by
   apply Eq.symm
   apply h.eq_of_answer
   intro x
-  simp [add, answer, response, El.ext_iff, sub_eq_add_neg]
+  simp [answer, response, El.ext_iff, sub_eq_add_neg]
 
 theorem slides {s t} (h : (slide V s t).Echo a.graph a.graph a b c d) :
     (V.byMap V s).comp a = b.comp (V.byMap V t) := by
   apply h.eq_of_answer
   intro x
-  simp [slide, answer, response, byMap_comp _ V _ _ _, El.ext_iff, sub_eq_add_neg]
+  simp [answer, response, byMap_comp _ V _ _ _, El.ext_iff, sub_eq_add_neg]
 
 theorem squares (h : (square V).Echo a.graph a.graph a b c d) : c.comp a = d.comp b := by
   apply h.eq_of_answer
   intro x
-  simp [square, answer, response, El.ext_iff, sub_eq_add_neg]
+  simp [answer, response, El.ext_iff, sub_eq_add_neg]
 
 abbrev twice (V : C.Obj) (s : AW V V) : AW (Du (Du V)) (Du V) :=
   (snd (V:=Du V)) + (s.prod s).comp (fst (V:=Du V))
