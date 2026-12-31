@@ -15,7 +15,6 @@ import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
-import OAI.NumberTheory.HeckeWeil.AR.Angle
 
 /-!
 # Receivers in the limit after restriction
