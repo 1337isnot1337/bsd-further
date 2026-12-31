@@ -54,12 +54,9 @@ lemma sep_pad {n : ℕ} (h : m ≤ n) :
   · refine sup_le ?_ (P.on_sep ..)
     exact iInf_mono fun _ => P.lat_mono (pow_dvd_pow _ h)
   · intro a ha
-    simp only [mem_sep,mem_lat] at ha
-    choose r hr using ha
-    exact P.mem_pad.mpr
-      ⟨_, P.stitch_sep _ n (a := fun σ => P.ι (r σ)) (fun _ => P.ι_lat _ _),
-        P.combine_B _ _ fun σ => (hr σ).trans
-          (P.atX_mono (pow_dvd_pow _ h) (P.stitch_at j n (fun σ => P.ι (r σ)) σ)).symm⟩
+    obtain ⟨r, e⟩ := (P.sep_iff j m).mp ha
+    exact P.mem_pad.mpr ⟨_, P.stitch_sep j n (a := fun σ => P.ι (r σ))
+      (fun _ => P.ι_lat _ _), e.trans (P.stitch_mod j m h _)⟩
 
 
 /-- Represents branch values modulo a slot -/
