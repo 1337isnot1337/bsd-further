@@ -142,13 +142,13 @@ theorem split_nat_on (hf : f :ₒ X ⟶ Y) (hg : g :ₒ Z ⟶ W)
 
 theorem split_nat_src (hf : f.src = X) (hg : g.src = Y)
     (d : F.Dom X) (e : F.Dom f.tgt) (k : F.Dom Y) (v : F.Dom g.tgt) :
-    F.arr f * F.arr g ⊚ F.split X Y = F.split f.tgt g.tgt ⊚ F.arr (f * g) := by
-  subst X Y; exact F.split_nat d e k v
+    F.arr f * F.arr g ⊚ F.split X Y = F.split f.tgt g.tgt ⊚ F.arr (f * g) :=
+  F.split_nat_on ⟨hf, rfl⟩ ⟨hg, rfl⟩ d e k v
 
 theorem split_nat_tgt (hf : f.tgt = X) (hg : g.tgt = Y)
     (d : F.Dom f.src) (e : F.Dom X) (k : F.Dom g.src) (v : F.Dom Y) :
-    F.arr f * F.arr g ⊚ F.split f.src g.src = F.split X Y ⊚ F.arr (f * g) := by
-  subst X Y; exact F.split_nat d e k v
+    F.arr f * F.arr g ⊚ F.split f.src g.src = F.split X Y ⊚ F.arr (f * g) :=
+  F.split_nat_on ⟨rfl, hf⟩ ⟨rfl, hg⟩ d e k v
 
 theorem split_swap (d : F.Dom X) (e : F.Dom Y) :
     (F.ob X).swap (F.ob Y) ⊚ F.split X Y = F.split Y X ⊚ F.arr (X.swap Y) :=
@@ -215,15 +215,11 @@ theorem arr_one : F.arr 1 = 1 := by rwₒ [← id_one, arr_id, ob_one, id_one]
 theorem arr_mul (d : F.Dom f.src) (e : F.Dom f.tgt)
     (k : F.Dom g.src) (v : F.Dom g.tgt) :
     F.arr (f * g) = F.arr f * F.arr g := by
-  have h := F.split_nat d e k v
-  rwₒ [split_id, split_id, comp_id, id_comp] at h
-  exact h.symm
+  simpa [F.split_id d k, F.split_id e v, F.ob_mul e v] using (F.split_nat d e k v).symm
 
 theorem arr_swap (d : F.Dom X) (e : F.Dom Y) :
     F.arr (X.swap Y) = (F.ob X).swap (F.ob Y) := by
-  have h := F.split_swap d e
-  rwₒ [split_id, split_id, comp_id, id_comp] at h
-  exact h.symm
+  simpa [F.split_id d e, F.split_id e d, F.ob_mul e d] using (F.split_swap d e).symm
 
 theorem apart_ob (d : F.Dom X) (e : F.Dom Y) (h : X.Apart Y) :
     (F.ob X).Apart (F.ob Y) := by rwₒ [Apart, ← arr_swap, h.swap, arr_id, ob_mul]
