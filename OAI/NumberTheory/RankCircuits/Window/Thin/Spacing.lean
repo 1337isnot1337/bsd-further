@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Kernel
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.GCongr
@@ -25,10 +24,12 @@ structure Separated (x : ι → ℝ) : Prop where
 /-!
 # Separated blocks
 
-For the quadratic label, subtracting its tangent at index `k` leaves
-the square of the distance to `k`. For two distinct indices and positive
-integer weights of total at most eight, the weighted remainder is positive
-and smaller than the slope. It cannot be an integer multiple of the slope.
+Fix `n > 0` and positive integer weights `a, b` with `a + b ≤ 8`.
+For indices in `0, ..., n`, the weighted sum of squares is below `9 * n^2`.
+Dividing the weighted label sum by this base gives the weighted sum of
+indices as quotient and the weighted sum of squares as remainder.
+Together they determine the scaled variance `a * b * (i - j)^2`,
+which vanishes exactly when the indices coincide.
 -/
 
 namespace Thin
@@ -45,35 +46,36 @@ lemma label_lt {i j : Fin (n+1)} (h : i < j) : label i < label j := by
 private lemma convex {i j : Fin (n+1)} (k : Fin (n+1)) (hij : i ≠ j)
     {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : a+b ≤ 8) :
     a * label i + b * label j ≠ (a+b) * label k := by
+  have hn : 0 < n := by omega
+  let base := 9 * n ^ 2
+  let variance (s : ℕ) : ℤ :=
+    ((a : ℤ) + b) * (s % base : ℕ) - ((s / base : ℕ) : ℤ) ^ 2
+  have variance_eq (u v : Fin (n + 1)) :
+      variance (a * label u + b * label v) = (a : ℤ) * b * ((u.val : ℤ) - v.val) ^ 2 := by
+    have low : a * u.val ^ 2 + b * v.val ^ 2 < base := by
+      calc
+        _ ≤ a * n ^ 2 + b * n ^ 2 := by
+          gcongr
+          · exact u.is_le
+          · exact v.is_le
+        _ = (a + b) * n ^ 2 := (add_mul ..).symm
+        _ < 9 * n ^ 2 := Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_of_le hab) (pow_pos hn _)
+    have split : a * u.val ^ 2 + b * v.val ^ 2 + base * (a * u.val + b * v.val) =
+        a * label u + b * label v := by
+      unfold label base
+      ring
+    obtain ⟨q, r⟩ := (Nat.div_mod_unique (Nat.zero_lt_of_lt low)).mpr ⟨split, low⟩
+    unfold variance
+    rw [q, r]
+    push_cast
+    ring
   intro eq
-  unfold label at eq
-  zify at eq hab
-  let slope : ℤ := 9 * (n : ℤ) ^ 2 + 2 * k.val
-  let error (u : Fin (n + 1)) := ((u.val : ℤ) - k.val) ^ 2
-  have divides : slope ∣ a * error i + b * error j := by
-    refine ⟨((a : ℤ) + b) * k.val - a * i.val - b * j.val, ?_⟩
-    unfold slope error
-    linear_combination eq
-  have pos : 0 < a * error i + b * error j := by
-    unfold error
-    by_cases h : i = k
-    · have h' : (j.val : ℤ) - k.val ≠ 0 := by omega
-      positivity
-    · have h' : (i.val : ℤ) - k.val ≠ 0 := by omega
-      positivity
-  have bound (u : Fin (n + 1)) : error u ≤ (n : ℤ) ^ 2 :=
-    sq_le_sq' (by omega) (by omega)
-  apply (Int.le_of_dvd pos divides).not_gt
-  calc
-    _ ≤ (a : ℤ) * n ^ 2 + (b : ℤ) * n ^ 2 :=
-      add_le_add (mul_le_mul_of_nonneg_left (bound i) (by positivity))
-        (mul_le_mul_of_nonneg_left (bound j) (by positivity))
-    _ = ((a : ℤ) + b) * n ^ 2 := (add_mul ..).symm
-    _ ≤ 8 * (n : ℤ) ^ 2 := mul_le_mul_of_nonneg_right hab (sq_nonneg _)
-    _ < slope := by
-      have hn : 0 < n := by omega
-      unfold slope
-      linarith [show 0 < (n : ℤ) ^ 2 by positivity]
+  have hdiff : (i.val : ℤ) - j.val ≠ 0 := by omega
+  have pos : 0 < variance (a * label i + b * label j) := by
+    rw [variance_eq]
+    positivity
+  rw [eq, add_mul, variance_eq, sub_self] at pos
+  simp at pos
 
 def point (i : Fin (n+1)) (t : Fin M) : ℝ :=
   1000 * M * (label i : ℝ) + (t.val : ℝ) * width
