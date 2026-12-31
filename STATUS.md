@@ -159,6 +159,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, dd1313ad | 13,270 | 1,747,136 | 67,390,616 | 341,832 (16.36%) |
 | Main, 98c0a18d | 13,270 | 1,746,842 | 67,391,433 | 342,126 (16.38%) |
 | Main, 57e257b6 | 13,268 | 1,746,642 | 67,385,894 | 342,326 (16.39%) |
+| Main, 1d0f6083 | 13,267 | 1,746,241 | 67,379,767 | 342,727 (16.41%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1930,6 +1931,27 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * <https://github.com/1337isnot1337/bsd-further/pull/1742> Removed the direct Angle imports from ReceiveProof and TransferProof. Both files import DeltaAPI, which publicly imports Angle.
 * <https://github.com/1337isnot1337/bsd-further/pull/1759> Removed the private imports of AR.Cut from Adjust and Cat.Arr from Clearance. Both dependencies remain available through existing imports.
 
+### 10 pull requests merged through 1d0f6083
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1764> Replaced the search for a larger prime in the private `frequency` lemma in `Kappa.lean` with `p * (m + 1) + 1`, which exceeds `m` and is not divisible by `p`. The Künneth argument lifts through tensor surjectivity and naturality. The other six files share local assumptions and shorten proofs about slopes, bundles, group maps, projections, complexes and metrics. OpenAI Codex and Cinna Davis updated the deprecated set membership lemma in `Slope.Ops`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1765> Transferred the lattice operations on valid predicates from their underlying forms. Used the pairing and projection laws to prove identities for binary biproducts and finite stacks. OpenAI Codex and Cinna Davis marked the upstream changes in `Cat.Plus`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1767> Grouped the chart regularity and stable stack lemmas under their common assumptions. The quotient regularity rule now follows by rewriting the bundle and regularity conditions. The flag order proofs compare values at a common base.
+* <https://github.com/1337isnot1337/bsd-further/pull/1768> Defined addition, maximum and minimum of divisors with a shared pointwise construction. Each operation supplies its realization at finite places. The integral bounds use an internal representative agreeing on the support. The matrix norm estimate expands the finite diagonal projection directly.
+* <https://github.com/1337isnot1337/bsd-further/pull/1769> Defined extension on regular functions by composing and restricting ring maps. Grouped the affine base change lemmas, simplified a fiberwise equality in the descent proof and reused the grid reindexing laws. A private lemma evaluates a map from a free bundle after base change. OpenAI Codex and Cinna Davis removed an unused rewrite in the grid lifting proof.
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1770> Unified the padding argument for images and preimages. Two padded outputs agree by uniqueness because they represent the same transformed subspace. The stage proof now calls the stability and refinement lemmas directly, removing the window service class and its module.
+* <https://github.com/1337isnot1337/bsd-further/pull/1771> Found an entry forced by earlier entries and used it to propagate equality of shifted windows. A finite coefficient alphabet gives a repeated window and hence a bounded period after an initial segment, up to `2t` places from the end. A factorial supplies a common multiple of the periods without assuming that the index type is finite. OpenAI Codex and Cinna Davis used a local finite instance without inlining it in the proof.
+* <https://github.com/1337isnot1337/bsd-further/pull/1772> Pulled cuts back along a presentation to detect order and pushed lifted cuts forward to prove surjectivity on cuts. Matching the host and both endpoints of a window gives essential surjectivity. This replaces three uses of spanning induction.
+* <https://github.com/1337isnot1337/bsd-further/pull/1773> Used the Frobenius equation to define the quadratic order action on grids whose levels divide `J.fullN`. Completing the square and using `tr² + 1 ≤ 4q` bounds both coefficients and rules out a nonzero element of norm zero.
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1774> Removed the direct imports of `HMat.DetBlock` from `Sweep.Dup` and `HMat.Schur` from `Sweep.Proof`. Both remain reachable through the other imports.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1945,6 +1967,16 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 1d0f6083
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/1d0f6083cb16b8c5677bc4b2b9f6dfb8fb9edf89>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 960 project modules and reused 12,307 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,267 project modules. It checked 381,853 declarations, including 250,641 theorems and 57,448 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,639 distinct direct dependencies matched the sources.
+
+Comparator checked the earlier revision <https://github.com/1337isnot1337/bsd-further/commit/57e257b6d77deaaf864be683a97957916953ebb5>. Lean’s built-in kernel accepted the proof and Comparator matched it to the separately compiled challenge. The configuration disables Nanoda. The exporter ran without Landlock sandboxing. This comparison covers only that earlier revision.
 
 ### 57e257b6
 
