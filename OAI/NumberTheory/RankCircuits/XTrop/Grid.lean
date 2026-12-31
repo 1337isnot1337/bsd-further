@@ -4,7 +4,6 @@ module
 public import Mathlib.Data.Rat.Cast.CharZero
 public import OAI.NumberTheory.RankCircuits.Trop.Operations
 public import Mathlib.Algebra.Field.Subfield.Basic
-import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 A "grid" is a way of deriving gaps.
@@ -111,15 +110,15 @@ theorem abs' (x : k.K) (hx : M x) : M |x| :=
 theorem multiple (x y : k.K) (m : ℕ) (hx : M x)
     (e : (1:ℕ) • y = m • x) : M y := by
   rw [one_nsmul] at e
-  rw [e,nsmul_eq_mul]
-  exact r.ring.mul_mem (nat k r m) hx
+  rw [e]
+  exact nsmul_mem (S := r.ring) hx m
 
 theorem scale (x y : k.K) (n m : ℕ) (hx : M x)
     (e : (n+1) • y = m • x) (h : r.scalar = true) : M y := by
-  rw [nsmul_eq_mul,nsmul_eq_mul] at e
-  have hn := (Nat.cast_ne_zero (R:=k.K)).mpr (Nat.succ_ne_zero n)
+  rw [nsmul_eq_mul] at e
+  have hn := (Nat.cast_ne_zero (R := k.K)).mpr (Nat.succ_ne_zero n)
   rw [← inv_mul_cancel_left₀ hn y, e]
-  exact r.ring.mul_mem (r.inv h _ (nat k r _)) (r.ring.mul_mem (nat k r _) hx)
+  exact r.ring.mul_mem (r.inv h _ (nat k r _)) (nsmul_mem (S := r.ring) hx m)
 
 end G
 
@@ -151,10 +150,13 @@ def integral : Grid k :=
 def rational : Grid k :=
   field k (Rat.castHom k.K).fieldRange 2 (by
     rintro _ ⟨q, rfl⟩
-    -- Choose the bound in ℚ. The ambient field need not be Archimedean.
-    obtain ⟨n, hn⟩ := exists_nat_ge |q|
-    have bound : |(q : k.K)| ≤ (n : k.K) := by exact_mod_cast hn
-    exact (Grow.of_abs_le (bound.trans (le_abs_self _))).trans (Grow.natCast n))
+    -- The positive denominator cannot increase the size of the numerator.
+    change (q : k.K) ≼ 1
+    rw [Rat.cast_def]
+    have hd : 1 ≤ (q.den : k.K) := Nat.one_le_cast.mpr q.den_pos
+    apply (Grow.div_of_one_le hd).trans
+    simpa only [Grow, Nat.cast_natAbs, Int.cast_abs, abs_abs] using
+      (Grow.natCast (K := k.K) (g := 2) q.num.natAbs))
 
 end Grid
 

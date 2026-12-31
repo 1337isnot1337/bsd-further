@@ -35,10 +35,8 @@ theorem add (x y z a b c : k.K) (eq : x + y = z) (hx : x = a) (hy : y = b) (h : 
   eq.symm.trans (normAdd x y a b c hx hy h)
 
 theorem sub (x y z a b c : k.K) (eq : z + y = x) (hx : x = a) (hy : y = b) (h : AddOK c b a)
-    : z = c := by
-  apply add_right_cancel (b := y)
-  rw [eq, hx, hy]
-  exact Eq.symm h
+    : z = c :=
+  (eq_sub_of_add_eq eq).trans (normSub x y a b c hx hy h)
 
 theorem mul (x y z a b c : k.K) (eq : x * y = z) (hx : x = a) (hy : y = b) (h : MulOK a b c)
     : z = c :=
@@ -50,18 +48,16 @@ theorem scale (x y a b : k.K) (n m : Nat) (q : Q)
     (check : okMul ⟨n + 1, 0, 0⟩ q ⟨m, 0, 0⟩ = true)
     (eq : (n + 1) • y = m • x) (hx : x = a) (h : MulOK (leaf q eps) a b) :
     y = b := by
-  have coeff : ((n + 1 : Nat) : k.K) * val q = m := by
-    simpa only [val, Nat.cast_zero, sub_zero, zero_add, div_one] using
-      (mul_ok (K := k.K) _ _ _ check)
-  have hn : ((n + 1 : Nat) : k.K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
-  apply mul_left_cancel₀ hn
-  rw [nsmul_eq_mul, nsmul_eq_mul, hx] at eq
-  unfold MulOK leaf eps at h
-  rw [eq, ← h, mul_one, ← mul_assoc, coeff]
+  have coeff : (n + 1) • (leaf q eps : k.K) = m • (1 : k.K) := by
+    simpa only [nsmul_eq_mul, leaf, eps, mul_one, val, Nat.cast_zero, sub_zero, zero_add,
+      div_one] using (mul_ok (K := k.K) _ _ _ check)
+  subst a
+  exact nsmul_right_injective (Nat.succ_ne_zero n)
+    (eq.trans (Op.scaleMul k _ x b (n + 1) m h coeff).symm)
 
 theorem scaleZero (x y : k.K) (n : Nat) (eq : (n + 1) • y = (0 : Nat) • x) : y = 0 := by
-  simp only [nsmul_eq_mul, Nat.cast_zero, zero_mul] at eq
-  exact (mul_eq_zero.mp eq).resolve_left (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n))
+  rw [zero_nsmul] at eq
+  exact (nsmul_eq_zero_iff_right (Nat.succ_ne_zero n)).mp eq
 
 end NF
 end
