@@ -46,17 +46,21 @@ instance : Zero (Divisor K) := ⟨{
   realized := fun _ => ⟨1, by simp⟩
 }⟩
 
+def pointwise (op : ℝ → ℝ → ℝ) (hz : op 0 0 = 0) (a b : Divisor K)
+    (realize : ∀ v : FinPlace K, ∃ x : K, ‖v.2 x‖ = exp (op (a (.fin v)) (b (.fin v)))) :
+    Divisor K where
+  val v := op (a v) (b v)
+  cofinite := by
+    filter_upwards [a.cofinite, b.cofinite] with v ha hb
+    rw [ha, hb, hz]
+  consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
+  realized := realize
+
 instance : Add (Divisor K) :=
-  ⟨fun a b => {
-    val := fun v => a v + b v
-    cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
-    consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
-    realized := by
-      intro v
-      obtain ⟨x, hx⟩ := a.realized v
-      obtain ⟨y, hy⟩ := b.realized v
-      exact ⟨x * y, by rw [map_mul, norm_mul, hx, hy, exp_add]⟩
-  }⟩
+  ⟨fun a b => pointwise (· + ·) (add_zero _) a b fun v => by
+    obtain ⟨x, hx⟩ := a.realized v
+    obtain ⟨y, hy⟩ := b.realized v
+    exact ⟨x * y, by rw [map_mul, norm_mul, hx, hy, exp_add]⟩⟩
 
 instance : Neg (Divisor K) :=
   ⟨fun a => {
@@ -97,24 +101,12 @@ instance : LE (Divisor K) := ⟨fun a b => a.val ≤ b.val⟩
 instance : LT (Divisor K) := ⟨fun a b => a.val < b.val⟩
 
 instance : Max (Divisor K) :=
-  ⟨fun a b => {
-    val := fun v => max (a v) (b v)
-    cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
-    consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
-    realized := by
-      intro v
-      exact max_rec' (fun r => ∃ x : K, ‖v.2 x‖ = exp r) (a.realized v) (b.realized v)
-  }⟩
+  ⟨fun a b => pointwise max (max_self _) a b fun v =>
+    max_rec' (fun r => ∃ x : K, ‖v.2 x‖ = exp r) (a.realized v) (b.realized v)⟩
 
 instance : Min (Divisor K) :=
-  ⟨fun a b => {
-    val := fun v => min (a v) (b v)
-    cofinite := by filter_upwards [a.cofinite, b.cofinite]; simp +contextual
-    consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
-    realized := by
-      intro v
-      exact min_rec' (fun r => ∃ x : K, ‖v.2 x‖ = exp r) (a.realized v) (b.realized v)
-  }⟩
+  ⟨fun a b => pointwise min (min_self _) a b fun v =>
+    min_rec' (fun r => ∃ x : K, ‖v.2 x‖ = exp r) (a.realized v) (b.realized v)⟩
 
 instance : Lattice (Divisor K) := injective.lattice _ .rfl .rfl (fun _ _ => rfl) (fun _ _ => rfl)
 
@@ -206,11 +198,10 @@ def arch' (r : ℝ) : Divisor K where
     | .fin _ => 0
   cofinite := (cofinite_place _).mpr (Eventually.of_forall fun _ => rfl)
   consistent := by
-    rintro (σ | v) (τ | w) h
-    · rfl
-    · exact (arch_fin_ne _ _ h).elim
-    · exact (arch_fin_ne _ _ h.symm).elim
-    · rfl
+    rintro (σ | v) (τ | w) h <;> first
+      | rfl
+      | exact (arch_fin_ne _ _ h).elim
+      | exact (arch_fin_ne _ _ h.symm).elim
   realized _ := ⟨1, by simp⟩
 
 /-- Archimedean twist. -/
@@ -274,9 +265,7 @@ lemma Cost.bill_le {a : Divisor K} {x : K} (h : a.Cost x) (ha : 0 ≤ a) :
 @[simp] lemma bill_neg (x : K) : bill (-x) = bill x := by simp [bill]
 
 lemma bill_inv (x : K) : bill x⁻¹ = bill x - prin x := by
-  ext v
-  simp [bill]
-  rcases le_total (prin x v) 0 with h|h <;> simp [h]
+  rw [bill, bill, prin_inv, sup_sub, sub_self, zero_sub, sup_comm]
 
 @[simp] lemma bill_pow (x : K) (n : ℕ) : bill (x^n) = n • bill x := by
   ext v
