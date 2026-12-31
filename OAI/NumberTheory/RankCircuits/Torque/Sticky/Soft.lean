@@ -25,8 +25,7 @@ lemma soft_of_nonneg {t v} (ht : 0 ≤ t) (hv : 0 ≤ v) :
   rw [sub_inf, sub_self]
 
 lemma soft_sub_left (t t' v : ℝ) : |soft t v - soft t' v| ≤ |t-t'| := by
-  unfold soft
-  rw [← abs_neg, show -(v-clip t v - (v-clip t' v)) = clip t v - clip t' v by ring]
+  rw [soft, soft, sub_sub_sub_cancel_left, abs_sub_comm]
   exact clip_sub_left_le ..
 
 lemma soft_sub (t v w : ℝ) : |soft t v - soft t w| ≤ 2*|v-w| := by
@@ -112,26 +111,25 @@ lemma aim_step {t} (ht : 0 ≤ t) (v a : ℝ) :
       exact max_le (sub_le_sub hv le_rfl) (sub_nonneg.mpr hut)
     rw [aim_eq s hv, mul_add, ← mul_assoc, ← pow_two, hs.square, one_mul]
     linarith only [(abs_le.mp bound).1]
-  -- The excess must cover h for the update and 2 * a * h for an opposing pulse.
-  obtain ⟨d, hd, direction, residual⟩ := aim_outside ht hv
-  have pos : 0 < max 1 (2 * a) := lt_of_lt_of_le zero_lt_one (le_max_left ..)
-  filter_upwards [Ioo_mem_nhdsGT (div_pos (sub_pos.mpr hv) pos)] with h ⟨hp, small⟩
-  rw [lt_div_iff₀ pos, mul_max_of_nonneg _ _ hp.le, mul_one, max_lt_iff] at small
+  -- Keep the step and twice the pulse magnitude within the excess.
+  have cont : ContinuousWithinAt (fun h => t + h + 2 * |a * h|) (Set.Ioi 0) 0 := by
+    fun_prop
+  have small : ∀ᶠ h in 𝓝[>] (0 : ℝ), t + h + 2 * |a * h| < |v| :=
+    cont.tendsto.eventually_lt_const (by simpa using hv)
+  filter_upwards [self_mem_nhdsWithin, small] with h (hp : 0 < h) bound
   constructor
-  · have below : t + h ≤ |v| := by linarith only [small.1]
+  · obtain ⟨d, _, direction, residual⟩ := aim_outside ht hv
+    have below : t + h ≤ |v| := by linarith only [bound, abs_nonneg (a * h)]
     rw [direction, direction, residual (t + h) (add_nonneg ht hp.le), residual t ht,
       max_eq_left (sub_nonneg.mpr below), max_eq_left (sub_nonneg.mpr hv.le)]
     ring
   intro s hs u hu hut
-  have sign : |aim s t v * s| = 1 := by
-    rw [direction, abs_mul, hd.abs, hs.abs, one_mul]
-  rw [mul_add, aim_mul_soft ht hv s hu, max_eq_left (sub_nonneg.mpr (hut.trans hv.le)),
-    ← mul_assoc]
-  rcases (abs_eq zero_le_one).mp sign with same | opposite
-  · rw [same, one_mul]
-    linarith only [hv, hut]
-  · rw [opposite, neg_one_mul]
-    linarith only [small.2]
+  -- Either sign costs at most t - u plus the pulse magnitude.
+  have pulse : |aim s t v * (s * (t - u + a * h))| ≤ t - u + |a * h| := by
+    rw [abs_mul, (aim_sign hs ..).abs, one_mul, abs_mul, hs.abs, one_mul]
+    exact (abs_add_le ..).trans_eq (by rw [abs_of_nonneg (sub_nonneg.mpr hut)])
+  rw [mul_add, aim_mul_soft ht hv s hu, max_eq_left (sub_nonneg.mpr (hut.trans hv.le))]
+  linarith only [bound, hp, (abs_le.mp pulse).1, le_abs_self (a * h)]
 
 /-- A pulse of size t - u compensates for using threshold u instead of t.
 For 0 ≤ u ≤ t and fixed a, the signed margin is at least a * h for all
