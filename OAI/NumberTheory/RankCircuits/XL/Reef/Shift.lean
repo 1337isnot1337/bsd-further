@@ -61,6 +61,22 @@ lemma move_b₆ : (move E x y).b₆ = E.b₆ + 2*x*E.b₄ + x^2*E.b₂ + 4*x^3 :
 
 end
 
+/-- Translating P to the origin makes the linear part of the equation
+`P.dy * (y - m * x)` when the tangent at P has slope m. -/
+lemma Pt.Chord.move_tangent {F : Type*} [Field F] {E : WeierstrassCurve F}
+    {P : Pt E} {m : F} (c : Pt.Chord P P m) :
+    move E P.x P.y = ⟨E.a₁, E.a₂ + 3 * P.x, P.dy, m * P.dy, 0⟩ := by
+  rw [c.tangent_eq]
+  apply WeierstrassCurve.ext
+  · exact move_a₁ ..
+  · exact move_a₂ ..
+  · simp only [move_a₃, Pt.dy]
+    ring
+  · simp only [move_a₄, Pt.dx]
+    ring
+  · simp only [move_a₆]
+    linear_combination -Pt.eqn c.left
+
 namespace Hinge
 variable {F : Type*} [Field F] {E : WeierstrassCurve F}
 

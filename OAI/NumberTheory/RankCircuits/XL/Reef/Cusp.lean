@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Ash
 
@@ -134,20 +135,12 @@ private lemma heavy (hp : P ∈ cove p W) (np : P ≠ 0) :
   have hd : Low 3 P.dy := by
     rw [Pt.dy_eq_sub np]
     exact b.y_close s hi hp ((cove p W).neg_mem hp) np (neg_ne_zero.mpr np)
-  constructor
-  · rw [move_a₁]; exact low_a₁ s
-  · rw [move_a₂]
-    have e := b.x_close s hp ((cove p W).add_mem hp hp) np nt
-    convert (b.x_sum s hp hp np np nt).add e using 1; ring
-  · rw [move_a₃]
-    convert hd using 1
-    rw [Pt.dy]; ring
-  · rw [move_a₄]
-    convert (b.slope_low s hp hp c).mul hd using 1
-    rw [c.tangent_eq,Pt.dx]; ring
-  · rw [move_a₆]
-    convert low_zero using 1
-    linear_combination -Pt.eqn np
+  rw [c.move_tangent]
+  refine ⟨low_a₁ s, ?_, hd, (b.slope_low s hp hp c).mul hd, low_zero⟩
+  have e := b.x_close s hp ((cove p W).add_mem hp hp) np nt
+  change Low 2 ((gulf W).a₂ + 3 * P.x)
+  convert (b.x_sum s hp hp np np nt).add e using 1
+  ring
 
 omit hi in
 lemma additive (ht : Tight W) : ¬ V.HasInv q := by

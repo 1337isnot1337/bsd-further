@@ -29,20 +29,13 @@ lemma Quiet.act (h : Quiet P) (g : GLoc q) : Quiet (ride g P) := by
     ride_mul,h _ (Subgroup.Normal.conj_mem' inferInstance _ hs g)]
 
 lemma Quiet.chord (hp : Quiet P) (hq : Quiet Q) {m} (h : Pt.Chord P Q m) : Still m := by
+  classical
   intro g hg
-  by_cases hx : P.x = Q.x
-  · obtain rfl := h.eq_of_x hx
-    have hx : g P.dx = P.dx := by
-      have e (a : ℤ_[q]) : g (algebraMap ℤ_[q] (QL q) a) = algebraMap ℤ_[q] (QL q) a := by
-        rw [IsScalarTower.algebraMap_eq ℤ_[q] ℚ_[q] (QL q),RingHom.comp_apply,g.commutes]
-      simp only [Pt.dx,map_sub,map_mul,map_add,map_ofNat,map_pow,
-        hp.x g hg,hp.y g hg,gulf,map_a₁,map_a₂,map_a₄,e]
-    apply mul_right_cancel₀ ((Pt.dy_eq_zero_iff h.left).not.mpr h.ne)
-    rw [h.tangent_eq, ← hx, ← h.tangent_eq,map_mul,hp.dy g hg]
-  · apply mul_right_cancel₀ (sub_ne_zero.mpr hx)
-    have e := congrArg g h.through
-    rw [map_mul,map_sub,map_sub,hp.x g hg,hp.y g hg,hq.x g hg,hq.y g hg] at e
-    rw [e,h.through]
+  rw [h.eq_slope, Pt.slope]
+  have fixed : (gulf W).toAffine.map (g : QL q →+* QL q) = (gulf W).toAffine :=
+    congrArg WeierstrassCurve.toAffine (gulf_action_ok g)
+  rw [← RingHom.coe_coe g, ← Affine.map_slope, fixed, RingHom.coe_coe]
+  rw [hp.x g hg, hq.x g hg, hp.y g hg, hq.y g hg]
 
 /-- p-power torsion. -/
 def sprayTor (p : Nat.Primes) (W : WeierstrassCurve ℤ_[q]) : AddSubgroup (Pt (gulf W)) where
