@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Sect
+import OAI.NumberTheory.RankCircuits.XL.Auto.Components
 /- Following Taylor–Wiles et al. -/
 @[expose] public section
 noncomputable section
@@ -18,8 +20,9 @@ Given density of positive rational matrices at q:
 * A section is detected away.
 * Center invariance follows from invariance under rational scalars
   and under center away.
-* A would-be spherical section given on away arguments extends,
-  provided covariance and away smoothness.
+
+Spherical extension needs only local constancy away and covariance.
+Rational factorization supplies the cover without a density hypothesis.
 -/
 
 variable {q : Primes}
@@ -87,18 +90,85 @@ lemma centered_away (dense : DenseRange (qrat q))
   rw [mul_smul, mul_smul, bz, inv_smul_eq_iff] at e
   exact e.trans (rat _)
 
-private lemma cover (dense : DenseRange (qrat q)) (g : GA) :
-    ∃ (γ : QG) (b : GA) (k : Kq q), evG q b = 1 ∧ g = irat γ * b * hereK q k := by
-  let m := evG q g
-  have t : Tendsto (fun x => x⁻¹ * m) (𝓝 m) (𝓝 1) := by
-    have c : Continuous (fun x => x⁻¹ * m) := continuous_id'.inv.mul continuous_const
-    simpa using c.tendsto m
-  obtain ⟨γ, k, e⟩ := dense.mem_nhds
-    (t ((isOpen_integral q).mem_nhds ((integral q).one_mem)))
-  change kin q k = (qrat q γ)⁻¹ * evG q g at e
-  exact ⟨γ, (irat γ)⁻¹ * g * (hereK q k)⁻¹, k, by simp [e], by simp [mul_assoc]⟩
+end OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
 
-variable {X : Type*} [MulAction QG X]
+namespace OAI.NumberTheory.RankCircuits.XL.Auto
+
+open Nat (Primes)
+open Filter
+open scoped Topology
+
+private lemma spherical_cover (q : Primes) (g : GA) :
+    ∃ (b : {b : GA // evG q b = 1}) (γ : QG), ∃ u ∈ (hereK q).range,
+      irat γ * b.val * u = g := by
+  obtain ⟨γ, k, rfl⟩ := factor_irat_ig g
+  let b := ig k * (hereK q (k q))⁻¹
+  have hb : evG q b = 1 := by simp [b]
+  exact ⟨⟨b, hb⟩, γ, hereK q (k q), ⟨k q, rfl⟩, by simp [b, mul_assoc]⟩
+
+/-- Away values determine a unique spherical section exactly when they are
+locally constant on the away slice and covariant under returns to that slice. -/
+lemma Sect.spherical_iff {X : Type*} [MulAction QG X] (q : Primes) (v : GA → X) :
+    (∃! s : Sect X, Sph q s ∧ ∀ b, evG q b = 1 → s b = v b) ↔
+      (∀ b, evG q b = 1 → ∀ᶠ g in 𝓝 b, evG q g = 1 → v g = v b) ∧
+      (∀ γ b k, evG q b = 1 → qrat q γ * kin q k = 1 →
+        v (irat γ * b * hereK q k) = γ • v b) := by
+  constructor
+  · rintro ⟨s, ⟨sph, values⟩, _⟩
+    constructor
+    · intro b hb
+      filter_upwards [s.locally b] with g hg
+      intro h
+      rw [← values g h, ← values b hb, hg]
+    intro γ b k hb hk
+    have away : evG q (irat γ * b * hereK q k) = 1 := by simp [hb, hk]
+    rw [← values _ away, ← Sect.shift_apply, sph.eq k, s.equiv, values b hb]
+  rintro ⟨locally, compat⟩
+  have descent := Sect.descent_iff (hereK q).range
+    (fun b : {b : GA // evG q b = 1} => b.val) (spherical_cover q) (fun b => v b.val)
+  refine (existsUnique_congr ?_).mpr (descent.mpr ?_)
+  · intro s
+    constructor
+    · rintro ⟨sph, values⟩
+      refine ⟨?_, fun b => values b.val b.property⟩
+      rintro _ ⟨k, rfl⟩ g
+      exact DFunLike.congr_fun (sph.eq k) g
+    rintro ⟨fixed, values⟩
+    exact ⟨fun k _ => Sect.ext (fixed _ ⟨k, rfl⟩), fun b hb => values ⟨b, hb⟩⟩
+  -- Near an away point the q-component is integral. Removing it preserves
+  -- the right coset and puts the point back on the away slice.
+  rintro ⟨b, hb⟩
+  let away (g : GA) := g * hereG q (evG q g)⁻¹
+  have cont : Continuous away :=
+    continuous_id'.mul ((continuous_hereG q).comp (continuous_evG q).inv)
+  have t : Tendsto away (𝓝 b) (𝓝 b) := by simpa [away, hb] using cont.tendsto b
+  have integral_near : ∀ᶠ g in 𝓝 b, evG q g ∈ integral q :=
+    ((isOpen_integral q).preimage (continuous_evG q)).eventually_mem
+      (show evG q b ∈ integral q by simp [hb])
+  filter_upwards [t.eventually (locally b hb), integral_near] with g hg hi
+  obtain ⟨l, hl⟩ := hi
+  rintro ⟨a, ha⟩ γ _ ⟨k, rfl⟩ e
+  change irat γ * a * hereK q k = g at e
+  have remove : irat γ * a * hereK q (k * l⁻¹) = away g := by
+    rw [map_mul, map_inv, ← mul_assoc, e]
+    simp [away, ← hl]
+  have haway : evG q (away g) = 1 := by simp [away]
+  have returns : qrat q γ * kin q (k * l⁻¹) = 1 := by
+    simpa only [map_mul, evG_irat, ha, mul_one, evG_hereK] using
+      (congrArg (evG q) remove).trans haway
+  rw [← compat γ a (k * l⁻¹) ha returns, remove]
+  exact hg haway
+
+end OAI.NumberTheory.RankCircuits.XL.Auto
+
+namespace OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
+
+open Auto
+open Nat (Primes)
+open Filter
+open scoped Topology
+
+variable {q : Primes} {X : Type*} [MulAction QG X]
 
 lemma extend_sph (dense : DenseRange (qrat q))
     (v : GA → X)
@@ -106,51 +176,16 @@ lemma extend_sph (dense : DenseRange (qrat q))
     (compat : ∀ γ b k, evG q b = 1 → qrat q γ * kin q k = 1 →
       v (irat γ * b * hereK q k) = γ • v b) :
     ∃ s : Sect X, Sph q s ∧ ∀ b, evG q b = 1 → s b = v b := by
-  choose G B K h e using cover dense
-  let f g := G g • v (B g)
-  have val (g) (γ) (b) (k) (hb : evG q b = 1)
-      (eq : g = irat γ * b * hereK q k) : f g = γ • v b := by
-    let δ := (G g)⁻¹ * γ
-    let l := k * (K g)⁻¹
-    have eb : B g = irat δ * b * hereK q l := by
-      simp only [δ, l, map_mul, map_inv]
-      simpa [mul_assoc] using congrArg
-        (fun x => (irat (G g))⁻¹ * x * (hereK q (K g))⁻¹)
-        ((e g).symm.trans eq)
-    have ep := h g
-    rw [eb] at ep
-    have he : qrat q δ * kin q l = 1 := by simpa [hb] using ep
-    rw [show f g = G g • v (B g) from rfl, eb, compat _ _ _ hb he, ← mul_smul]
-    simp [δ]
-  have equiv (γ) (g) : f (irat γ * g) = γ • f g := by
-    have z : irat γ * g = irat (γ * G g) * B g * hereK q (K g) := by
-      simpa [mul_assoc] using congrArg (irat γ * ·) (e g)
-    rw [val _ _ _ _ (h g) z, mul_smul]
-  have sph (g) (k) : f (g * hereK q k) = f g := by
-    apply val _ _ _ (K g * k) (h g)
-    simpa [mul_assoc] using congrArg (· * hereK q k) (e g)
-  have sm : ∀ᶠ a in 𝓝 (1 : GA), ∀ g, f (g*a) = f g := by
-    let u a := a * hereG q (evG q a)⁻¹
-    have cu : Continuous u :=
-      continuous_id'.mul ((continuous_hereG q).comp (continuous_evG q).inv)
-    have tu : Tendsto u (𝓝 1) (𝓝 1) := by simpa [u] using cu.tendsto 1
-    have ki : ∀ᶠ a in 𝓝 (1 : GA), evG q a ∈ integral q :=
-      ((isOpen_integral q).preimage (continuous_evG q)).eventually_mem
-        (show evG q 1 ∈ integral q by simp)
-    filter_upwards [tu.eventually smooth, ki] with a ha hi
-    obtain ⟨k,hk⟩ := hi
-    have ea : u a * hereK q k = a := by simp [u, ←hk]
-    have eu : evG q (u a) = 1 := by simp [u]
-    intro g
-    rw [← ea, ← mul_assoc, sph]
-    have c : Commute (u a) (hereK q (K g)) :=
-      commute_hereG _ (by rw [eu]; exact Commute.one_left _)
-    have eg : g * u a = irat (G g) * (B g * u a) * hereK q (K g) := by
-      simpa only [mul_assoc, c.eq] using congrArg (· * u a) (e g)
-    rw [val _ _ _ _ (by simp [h, eu]) eg, ha eu _ (h g)]
-  refine ⟨⟨f, equiv, sm⟩, ?_, ?_⟩
-  · intro k _
-    exact Sect.ext fun g => sph g k
-  · intro g hg
-    change f g = _
-    simpa using val g 1 g 1 hg (by simp)
+  -- Keep the density argument for callers of the original extension lemma.
+  clear dense
+  apply ExistsUnique.exists
+  apply (Sect.spherical_iff q v).mpr
+  refine ⟨?_, compat⟩
+  intro b hb
+  have t : Tendsto (fun g => b⁻¹ * g) (𝓝 b) (𝓝 1) := by
+    simpa using (continuous_id'.tendsto b).const_mul b⁻¹
+  filter_upwards [t.eventually smooth] with g hg
+  intro h
+  simpa using hg (by simp [hb, h]) b hb
+
+end OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier
