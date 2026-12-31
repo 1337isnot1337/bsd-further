@@ -113,14 +113,11 @@ def Irred (f : ZSer) : Prop := p.eval f = 0 ∧ ∀ q : Pack, q.s ⊂ p.s → q.
 variable {p} {f : ZSer}
 
 lemma extract (h : p.eval f = 0) : ∃ q : Pack, q.s ⊆ p.s ∧ q.Irred f := by
-  induction p using (measure (fun x : Pack => x.s.card)).wf.induction with
-  | h p ih =>
-    by_cases g : ∀ q : Pack, q.s ⊂ p.s → q.eval f ≠ 0
-    · exact ⟨p,le_rfl,h,g⟩
-    push Not at g
-    obtain ⟨q,t,g⟩ := g
-    obtain ⟨r,s,k⟩ := ih q (Finset.card_lt_card t) g
-    exact ⟨r,s.trans t.1,k⟩
+  let S := {q : Pack | q.s ⊆ p.s ∧ q.eval f = 0}
+  obtain ⟨q, ⟨sub, zero⟩, least⟩ :=
+    (measure fun r : Pack => r.s.card).wf.has_min S ⟨p, le_rfl, h⟩
+  refine ⟨q, sub, zero, fun r hr eq => ?_⟩
+  exact least r ⟨hr.1.trans sub, eq⟩ (Finset.card_lt_card hr)
 
 lemma Irred.fixed (h : p.Irred f) {wgt : Quad → ℕ} (hm : p.marked wgt f = 0) :
     ∃ d, ∀ x ∈ p.s, wgt x = d := by
@@ -154,37 +151,31 @@ lemma vertical_identity (h : p.eval f = 0)
     (ι : ZSer →+* R) (ht : δ (ι tower) = 0) (hd : δ (ι disc) = 0) :
     ι (anomaly * p.marked Quad.l f) * δ (ι f) =
       ι (-(f * p.marked Quad.i f)) * δ (ι anomaly) := by
-  let c := ι anomaly * ι f
-  let L (u r : R) := c * δ u = u * r
-  have mul {u r v s} (hu : L u r) (hv : L v s) : L (u*v) (r+s) := by
-    unfold L at *
-    rw [δ.leibniz,smul_eq_mul,smul_eq_mul]
-    linear_combination u * hv + v * hu
-  have pow {u r} (n : ℕ) (hu : L u r) : L (u^n) (n * r) := by
-    induction n with
-    | zero => simp [L]
-    | succ n ih =>
-      rw [pow_succ,Nat.cast_succ,add_mul,one_mul]
-      exact mul ih hu
-  have const {u} (hu : δ u = 0) : L u 0 := by
-    unfold L
-    rw [hu, mul_zero, mul_zero]
-  let r := ι f * δ (ι anomaly)
-  let s := ι anomaly * δ (ι f)
-  have a : L (ι anomaly) r := mul_assoc _ _ _
-  have b : L (ι f) s := by
-    unfold L s c
-    ring
-  have termL (x : Quad) : L (ι (p.term f x)) (x.i * r + x.l * s) := by
-    simpa [term, Quad.term] using mul (const (δ.map_intCast (p.c x)))
-      (mul (mul (mul (pow x.i a) (pow x.j (const ht))) (pow x.k (const hd))) (pow x.l b))
-  have e : c * δ (ι (p.eval f)) = ι (p.marked Quad.i f) * r + ι (p.marked Quad.l f) * s := by
+  have power (x : R) (n : ℕ) : x * δ (x ^ n) = n * x ^ n * δ x := by
+    cases n with
+    | zero => simp
+    | succ n =>
+      rw [δ.leibniz_pow, Nat.add_sub_cancel, smul_eq_mul, nsmul_eq_mul, pow_succ]
+      ring
+  -- Only the anomaly and f vary. Collect the other factors into a constant.
+  have monomial (a b c : R) (i l : ℕ) (hc : δ c = 0) :
+      a * b * δ (c * a ^ i * b ^ l) =
+        c * a ^ i * b ^ l * (i * b * δ a + l * a * δ b) := by
+    simp only [δ.leibniz, smul_eq_mul, hc]
+    linear_combination c * b ^ l * b * power a i + c * a ^ i * a * power b l
+  have e : ι anomaly * ι f * δ (ι (p.eval f)) =
+      ι (p.marked Quad.i f) * ι f * δ (ι anomaly) +
+      ι (p.marked Quad.l f) * ι anomaly * δ (ι f) := by
     simp only [eval, marked, map_sum, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun x _ => ?_
-    rw [show _ = _ from termL x, map_mul, map_mul, map_natCast, map_natCast]
+    let c := (p.c x : R) * ι tower ^ x.j * ι disc ^ x.k
+    have hc : δ c = 0 := by simp [c, ht, hd]
+    have term_eq : ι (p.term f x) = c * ι anomaly ^ x.i * ι f ^ x.l := by
+      simp only [term, Quad.term, map_mul, map_pow, map_intCast, c]
+      ring
+    rw [map_mul, map_mul, map_natCast, map_natCast, term_eq, monomial _ _ _ _ _ hc]
     ring
   rw [h, map_zero, map_zero, mul_zero] at e
-  unfold r s at e
   rw [map_neg, map_mul, map_mul]
   linear_combination -e
 
