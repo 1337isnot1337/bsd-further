@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Right
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Right
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.RightProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Witness
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Boost
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Tensor
