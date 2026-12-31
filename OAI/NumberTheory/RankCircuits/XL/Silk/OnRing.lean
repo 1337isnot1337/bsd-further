@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
+import Mathlib.RingTheory.Localization.Defs
 
 /-! # Maps on rings -/
 
@@ -28,16 +29,14 @@ lemma Box.onRing (r : Box R) {Φ : Type*} [FunLike Φ F A] [RingHomClass Φ F A]
 /-- View a subring of `r.ring` as a span in the ambient field. -/
 lemma Box.subring_span (r : Box R) (T : Subring r.ring) :
     ∃ S : Span F, Box S ∧ ∀ x, x ∈ S ↔ ∃ hx : x ∈ R, (⟨x, hx⟩ : r.ring) ∈ T := by
-  let P (x : F) := ∃ hx : x ∈ R, (⟨x, hx⟩ : r.ring) ∈ T
-  let S := Span.ofPred P ⟨zero_mem R, T.zero_mem⟩ (by
-    rintro _ _ ⟨hx, h⟩ ⟨hy, k⟩
-    exact ⟨sub_mem hx hy, T.sub_mem h k⟩)
-  have mem x : x ∈ S ↔ P x := Span.mem_ofPred
-  refine ⟨S, ⟨Span.one_le.mpr ((mem 1).mpr ⟨r.one_mem, T.one_mem⟩),
-    Span.mul_le.mpr ?_⟩, mem⟩
-  simp only [mem, P]
-  rintro _ _ ⟨hx, h⟩ ⟨hy, k⟩
-  exact ⟨r.mul_mem hx hy, T.mul_mem h k⟩
+  let ι := r.ring.subtype.comp T.subtype
+  refine ⟨imageSpan ι, box_imageSpan ι, fun x => ?_⟩
+  rw [mem_imageSpan]
+  constructor
+  · rintro ⟨a, rfl⟩
+    exact ⟨a.val.property, a.property⟩
+  · rintro ⟨hx, h⟩
+    exact ⟨⟨⟨x, hx⟩, h⟩, rfl⟩
 
 namespace OnRing
 variable {u : F → A} (a : OnRing R u)
@@ -282,35 +281,31 @@ lemma compose {v : H → A} (b : OnRing D v) (le : send u R ≤ D) :
 
 lemma extend_den {s : Set F} (d : Denom R s) (nz : ∀ x ∈ s, u x ≠ 0) :
     ∃ v, OnRing (den R s) v ∧ ∀ x ∈ R, v x = u x := by
-  have lift x (hx : x ∈ den R s) :
-      ∃ b, ∀ t ∈ s, t*x ∈ R → u t*b = u (t*x) := by
-    obtain ⟨z,hz,zx⟩ := d.mem.mp hx
-    refine ⟨(u z)⁻¹ * u (z*x),fun t ht tx => ?_⟩
-    rw [mul_left_comm,← a.mul (d.le ht) zx,mul_left_comm t,a.mul (d.le hz) tx,
-      inv_mul_cancel_left₀ (nz z hz)]
-  choose! v e using lift
-  have agree x (hx : x ∈ R) : v x = u x := by
-    simpa only [a.one,one_mul] using e x (d.le_den hx) 1 d.one (by simpa)
-  refine ⟨v, ⟨d.box_den,(agree _ d.box.one_mem).trans a.one,?_,?_⟩,agree⟩
-  · intro x y hx hy
-    obtain ⟨t,ht,_⟩ := d.mem.mp hx
-    obtain ⟨z,hz,_⟩ := d.mem.mp hy
-    have m := d.mul ht hz
-    have tx : t*z*x ∈ R := by silk (F := F) [d.le hz,d.box]
-    have ty : t*z*y ∈ R := by silk (F := F) [d.le ht,d.box]
-    apply mul_left_cancel₀ (nz _ m)
-    rw [mul_add, e x hx _ m tx,e y hy _ m ty,e _ (add_mem hx hy) _ m, mul_add,a.add tx ty]
-    rw [mul_add]
-    exact add_mem tx ty
-  · intro x y hx hy
-    obtain ⟨t,ht,tx⟩ := d.mem.mp hx
-    obtain ⟨z,hz,zy⟩ := d.mem.mp hy
-    have m := d.mul ht hz
-    apply mul_left_cancel₀ (nz _ m)
-    rw [e _ (d.box_den.mul_mem hx hy) _ m, a.mul (d.le ht) (d.le hz), mul_mul_mul_comm t,
-      a.mul tx zy, mul_mul_mul_comm (u t), e x hx _ ht tx, e y hy _ hz zy]
-    rw [mul_mul_mul_comm]
-    exact d.box.mul_mem tx zy
+  let D : Submonoid a.box.ring := {
+    carrier := {x | (x : F) ∈ s}
+    one_mem' := d.one
+    mul_mem' := fun hx hy => d.mul hx hy
+  }
+  have le : a.box.ring ≤ d.box_den.ring := d.le_den
+  let _ := (Subring.inclusion le).toAlgebra
+  -- The inclusion is injective. Each element of den R s has a denominator in D.
+  have : IsLocalization D d.box_den.ring := by
+    refine (isLocalization_iff D d.box_den.ring).mpr ⟨?_, ?_, ?_⟩
+    · intro y
+      have hy : y.val.val ∈ s := y.property
+      refine isUnit_iff_exists_inv.mpr ⟨⟨_, (d.unit hy).inv_mem⟩, ?_⟩
+      exact Subtype.ext (mul_inv_cancel₀ (d.ne hy))
+    · intro z
+      obtain ⟨t, ht, htz⟩ := (d.mem (x := z.val)).mp z.property
+      refine ⟨(⟨t * z.val, htz⟩, ⟨⟨t, d.le ht⟩, ht⟩), ?_⟩
+      exact Subtype.ext (mul_comm z.val t)
+    · intro x y e
+      exact ⟨1, congrArg (1 * ·) (Subring.inclusion_injective le e)⟩
+  have units (y : D) : IsUnit (a.hom y) := isUnit_iff_ne_zero.mpr (nz y.val.val y.property)
+  obtain ⟨v, hv, agree⟩ := d.box_den.flatten (IsLocalization.lift (S := d.box_den.ring) units)
+  refine ⟨v, hv, fun x hx => ?_⟩
+  rw [agree x (d.le_den hx)]
+  exact IsLocalization.lift_eq (S := d.box_den.ring) units ⟨x, hx⟩
 
 end OnRing
 end OAI.NumberTheory.RankCircuits.XL.Silk

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Bond
 public import Mathlib.Algebra.Squarefree.Basic
@@ -39,27 +40,7 @@ lemma Factored.sealed (h : Factored R) : Sealed R := by
   rw [pow_one] at ih
   exact ih (by simpa using smaller 0) smaller
 
-variable {A : Type*} [CommRing A] (φ : A →+* F) {a b : A}
-
-/-- Realize a subring in Silk by its image. -/
-def imageSpan : Span F :=
-  Span.ofPred (fun x => ∃ a, φ a = x)
-    ⟨0,map_zero _⟩ (by rintro _ _ ⟨a,rfl⟩ ⟨b,rfl⟩; exact ⟨a-b, map_sub ..⟩)
-
-lemma mem_imageSpan : x ∈ imageSpan φ ↔ ∃ a, φ a = x :=
-  Span.mem_ofPred
-
-lemma image_mem (a : A) : φ a ∈ imageSpan φ :=
-  (mem_imageSpan φ).mpr ⟨a,rfl⟩
-
-lemma box_imageSpan : Box (imageSpan φ) where
-  one := Span.one_le.mpr (by simpa using image_mem φ 1)
-  over := Span.mul_le.mpr (by
-    simp only [mem_imageSpan]
-    rintro _ _ ⟨a,rfl⟩ ⟨b,rfl⟩
-    exact ⟨a*b,map_mul ..⟩)
-
-variable {φ} (inj : Function.Injective φ)
+variable {A : Type*} [CommRing A] {φ : A →+* F} {a b : A} (inj : Function.Injective φ)
 include inj
 
 lemma image_dvd :
