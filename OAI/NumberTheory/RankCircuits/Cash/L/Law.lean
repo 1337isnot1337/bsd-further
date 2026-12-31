@@ -168,18 +168,28 @@ theorem tangentCases {x l d e : K} (h : Link x l) (hd : Diff x oneK d)
     simp [Law.one]
   exact Or.inl (sub_pos.mpr (Law.tangent x xp ne))
 
-theorem tangent
-    (x l d e : K)
-    (h : Link x l) (hd : Diff x oneK d) (he : Diff d l e) (p : D x 1) (q : D d 3) (r : D e 6)
-    : False := by
-  rcases tangentCases h hd he (unpackD x .gt p) with pos | ⟨zero, _⟩
-  · exact unpackNot e .gt r pos
-  · exact unpackNot d .eq q zero
+namespace TangentBox
 
-theorem tangentWeak
-    (x l d e : K) (h : Link x l) (hd : Diff x oneK d) (he : Diff d l e) (p : D x 1) (r : D e 2)
-    : False := by
-  apply unpackNot e .ge r
-  rcases tangentCases h hd he (unpackD x .gt p) with pos | ⟨_, zero⟩
-  · exact pos.le
-  · exact zero.ge
+/-- Signs of x, d = x - 1 and e = d - log x. For x ≤ 0 the tangent
+bound imposes no restriction. For x > 0 either e > 0 or d = e = 0. -/
+def patterns : List (Nat × Nat × Nat) :=
+  let ⟨pos, neg, zeroMask⟩ := signRow
+  let any := pos ||| neg ||| zeroMask
+  [(neg ||| zeroMask, any, any), (pos, any, pos), (pos, zeroMask, zeroMask)]
+
+def xRow : Row := Row.ofCases patterns (·.1)
+def dRow : Row := Row.ofCases patterns (·.2.1)
+def eRow : Row := Row.ofCases patterns (·.2.2)
+
+theorem conflict
+    (x l d e : K) (h : Link x l) (hd : Diff x oneK d) (he : Diff d l e)
+    (i j k : Nat) (p : D x i) (q : D d j) (r : D e k)
+    (g : (xRow.casesFor i &&& dRow.casesFor j &&& eRow.casesFor k) == 0) : False := by
+  have sat : xRow.obs x &&& dRow.obs d &&& eRow.obs e ≠ 0 := by
+    have bound := tangentCases h hd he
+    simp +ground only [Row.obs]
+    grind only
+  exact Row.done sat
+    (Row.step (Row.step (xRow.obsBelow _ _ p) (dRow.obsBelow _ _ q)) (eRow.obsBelow _ _ r)) g
+
+end TangentBox

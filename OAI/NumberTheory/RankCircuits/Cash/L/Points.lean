@@ -70,22 +70,17 @@ def registerZero (p : Point) : Register Unit := do
     registerNogood #[(i, maskOf .eq), (j, complD (maskOf .eq))] fun es => do
       t.ap ``atZero #[← vl p.x, ← vl p.l, ← p.pf, ← es[0]!.pf, ← es[1]!.pf]
 
-def tg (p : Point) : Vec := (p.x + -(1:Vec)) + -p.l
-
 def registerTangent (p : Point) : Register Unit := do
-  let d := p.x + -(1:Vec)
-  let e := tg p
+  let d := p.x + -(1 : Vec)
+  let e := d + -p.l
   if d.isZero || p.x.isZero then return
   let i ← intern p.x
   let j ← intern d
   let k ← intern e
-  let args : Build (Array Expr) := do
-    return #[← vl p.x, ← vl p.l, ← vl d, ← vl e, ← p.pf, ← addOk d 1, ← addOk e p.l]
-  let positive := (i, maskOf .gt)
-  registerNogood #[positive, (k, complD (maskOf .ge))] fun es => do
-    t.ap ``tangentWeak ((← args) ++ (← es.mapM (·.pf)))
-  registerNogood #[positive, (j, complD (maskOf .eq)), (k, complD (maskOf .gt))] fun es => do
-    t.ap ``tangent ((← args) ++ (← es.mapM (·.pf)))
+  registerTable TangentBox.patterns.length
+    #[(i, TangentBox.xRow), (j, TangentBox.dRow), (k, TangentBox.eRow)] do
+      t.ap ``TangentBox.conflict
+        #[← vl p.x, ← vl p.l, ← vl d, ← vl e, ← p.pf, ← addOk d 1, ← addOk e p.l]
 
 def registerPair (p q : Point) : Register Unit := do
   let d := p.x + -q.x
