@@ -418,82 +418,62 @@ lemma Raw.pure_sum (r : Raw K S) [Fintype r.X] :
   exact (r.lay.pure_const (r.val i)).mul
     (Layout.pure_eq (r.lay.local_const _ i) r.lay.local_id)
 
-namespace Supplied
-
-variable {p q : ℝ} {y : Obj K S}
-
-lemma of_mem (h : x ∈ U) : Supplied x U 0 := by
-  obtain ⟨r,rfl⟩ := x.exists_rep
-  exact ⟨r,rfl,Unit,inferInstance,inferInstance,(bits_subsingleton _).le,
-    fun _ => r.val,by simp,fun _ => ⟨_,h,.refl _⟩⟩
-
-lemma mul (h : Supplied x U p) (g : Supplied y V q) : Supplied (x*y) (U*V) (p+q) := by
-  obtain ⟨r,rfl,I,_,_,a,t,e,f⟩ := h
-  obtain ⟨s,rfl,J,_,_,b,w,d,g⟩ := g
-  refine ⟨r.prod s,rfl,I×J,inferInstance,inferInstance,?_,
-    fun ij => tmul (t ij.1) (w ij.2),?_,?_⟩
-  · rw [bits_prod]; exact add_le_add a b
-  · rintro ⟨i,j⟩
-    change r.val i * s.val j = _
-    rw [e,d,Fintype.sum_prod_type,Finset.sum_mul]
-    exact Finset.sum_congr rfl fun _ _ => Finset.mul_sum ..
-  · rintro ⟨i,j⟩
-    obtain ⟨_,h,r⟩ := f i
-    obtain ⟨_,k,s⟩ := g j
-    exact ⟨_,Set.mul_mem_mul h k,r.mul s⟩
-
-lemma pow (h : Supplied x U p) (m : ℕ) : Supplied (x^m) (U^m) (p*m) := by
-  induction m with
-  | zero =>
-    rw [pow_zero,pow_zero,Nat.cast_zero,mul_zero]
-    exact of_mem rfl
-  | succ m ih =>
-    rw [pow_succ,pow_succ,Nat.cast_succ,mul_add,mul_one]
-    exact ih.mul h
-
-lemma map (h : Supplied x U p) (f : S → S') : Supplied (Obj.map f x) (Obj.map f '' U) p :=
+lemma Supplied.map {p : ℝ} (h : Supplied x U p) (f : S → S') :
+    Supplied (Obj.map f x) (Obj.map f '' U) p :=
   let ⟨r,e,I,i,n,b,t,d,g⟩ := h
   ⟨r.map f,congrArg (Obj.map f) e,I,i,n,b,t,d,fun j =>
     let ⟨_,m,z⟩ := g j; ⟨_,⟨_,m,rfl⟩,z.map f⟩⟩
 
-lemma res (h : Supplied x U p) (z : x.Res y) : Supplied y U p := by
-  obtain ⟨r,rfl,I,_,_,b,t,d,g⟩ := h
-  obtain ⟨s,rfl⟩ := y.exists_rep
+/-- Distribute a restriction of the product over the sum in its last factor.
+The spectator stays fixed and the same kernel acts on every summand. -/
+private lemma Raw.single_of_sum (r : Raw K S) [Fintype I] (t : I → r.X → K)
+    (e : ∀ i, r.val i = ∑ j, t j i) {s z : Obj K S} {q : ℝ}
+    (h : (s * r.obj).Res z)
+    (ht : ∀ j y, (s * (Raw.of r.lay (t j)).obj).Res y → Single A m y q) :
+    Single A m z (bits I + q) := by
+  obtain ⟨a, rfl⟩ := s.exists_rep
+  obtain ⟨b, rfl⟩ := z.exists_rep
+  let := Fintype.ofFinite a.X
   let := Fintype.ofFinite r.X
-  rw [Obj.res_obj, Layout.res_iff] at z
-  obtain ⟨a,ha,e⟩ := z
-  refine ⟨s,rfl,I,inferInstance,inferInstance,b,
-    fun j i => ∑ k, t j k * a (k,i),?_,?_⟩
+  rw [← Raw.prod_obj, Obj.res_obj, Layout.res_iff] at h
+  obtain ⟨k, hk, eq⟩ := h
+  let u j i := ∑ x, tmul a.val (t j) x * k (x, i)
+  refine Single.of_sum b.lay b.val u (fun _ => 1) ?_ ?_
   · intro i
-    simp only [e,d,Finset.sum_mul]
+    rw [eq]
+    change ∑ x, tmul a.val r.val x * k (x, i) = _
+    simp only [u, tmul_apply, e, Finset.mul_sum, Finset.sum_mul, one_mul]
     rw [Finset.sum_comm]
   · intro j
-    obtain ⟨_,h,z⟩ := g j
-    exact ⟨_,h,z.trans (Obj.res_obj.mpr (Layout.res_kernel _ ha))⟩
+    exact ht j _ (Obj.res_obj.mpr (Layout.res_kernel (tmul a.val (t j)) hk))
 
-lemma single (h : Supplied x (V^m) p) (hm : 0 < m) :
-    Single (Packets V) m x p := by
-  obtain ⟨r,rfl,I,_,_,b,t,d,g⟩ := h
-  refine Single.mono
-    (Single.of_sum r.lay r.val t (fun _ => 1) (by simpa using d)
-      (fun j => Single.atom (A := Packets V) (g j) hm))
-    Set.Subset.rfl ?_
-  simpa using b
-
-lemma overhead (x : Obj K S) : ∃ R : ℝ, 0 ≤ R ∧ Supplied x 1 R := by
-  by_cases z : x = 0
-  · subst x
-    exact ⟨0,le_rfl,(of_mem (show (1 : Obj K S) ∈ (1 : Set _) from rfl)).res (.zero _)⟩
-  obtain ⟨r,rfl⟩ := x.exists_rep
-  let := Fintype.ofFinite r.X
-  have : Nonempty r.X := let ⟨i,_⟩ := Raw.exists_ne z; ⟨i⟩
-  obtain ⟨u, e, hu⟩ := r.pure_sum
-  refine ⟨bits r.X, bits_nonneg _, r, rfl, r.X, inferInstance, inferInstance, le_rfl,
-    u, ?_, fun i => ⟨1, rfl, hu i⟩⟩
-  intro i
-  exact (congrFun e i).trans (Finset.sum_apply ..)
-
-end Supplied
+/-- If each summand comes from U, replace one copy of r at a time.
+After n replacements the spectator times any word in U^n must lie in V^m. -/
+private lemma Raw.single_pow (r : Raw K S) [Fintype I] (t : I → r.X → K)
+    (e : ∀ i, r.val i = ∑ j, t j i)
+    (ht : ∀ j, ∃ y ∈ U, y.Res (Raw.of r.lay (t j)).obj)
+    (hm : 0 < m) (n : ℕ) {s z : Obj K S}
+    (hs : ∀ y ∈ U ^ n, s * y ∈ V ^ m) (h : (s * r.obj ^ n).Res z) :
+    Single (Packets V) m z (bits I * n) := by
+  induction n generalizing s z with
+  | zero =>
+    rw [Nat.cast_zero, mul_zero]
+    rw [pow_zero] at hs h
+    exact Single.atom ⟨_, hs 1 rfl, h⟩ hm
+  | succ n ih =>
+    rw [pow_succ, ← mul_assoc] at h
+    rw [Nat.cast_succ, mul_add, mul_one, add_comm]
+    refine r.single_of_sum t e h ?_
+    intro j y hy
+    obtain ⟨u, hu, res⟩ := ht j
+    have step := ((Obj.Res.refl _).mul res).trans hy
+    rw [mul_right_comm] at step
+    refine ih (s := s * u) (z := y) ?_ step
+    intro w hw
+    rw [mul_assoc]
+    apply hs
+    rw [pow_succ']
+    exact Set.mul_mem_mul hu hw
 
 lemma tx_of_exact {x : Obj K S} (l : Live V)
     (h : ∀ ε : ℝ, 0 < ε → ∃ n : ℕ, 0 < n ∧ Supplied (x^n) (V^n) (ε*n)) :
@@ -508,19 +488,24 @@ lemma tx_of_exact {x : Obj K S} (l : Live V)
     ((l.map f).pow m)).complete one_pos
   intro ε he
   obtain ⟨n,hn,a⟩ := h (ε/(m+1)) (by positivity)
-  have b := (a.map f).pow m
-  rw [Set.image_pow,map_pow,pow_right_comm _ n m,pow_right_comm _ n m] at b
-  have c := (Supplied.of_mem (Set.pow_mem_pow (n := n)
-    (show s ∈ ({s} : Set _) from rfl))).mul b
-  rw [← mul_pow, ← mul_pow,zero_add] at c
-  refine ⟨n,hn,?_⟩
+  obtain ⟨u, hu, I, _, _, cost, t, e, ht⟩ := a.map f
+  rw [map_pow] at hu
+  rw [Set.image_pow] at ht
+  have res := r.pow n
+  rw [mul_pow, pow_right_comm _ m n, ← hu] at res
+  refine ⟨n, hn, ?_⟩
   rw [one_mul]
-  refine ((c.res (r.pow n)).single hn).mono Set.Subset.rfl ?_
-  rw [mul_right_comm]
-  have : ε / (m+1) * m ≤ ε := by
-    field_simp
-    linarith
-  gcongr
+  refine (u.single_pow t e ht hn m ?_ res).mono Set.Subset.rfl ?_
+  · intro y hy
+    rw [mul_pow, Set.singleton_pow, pow_right_comm _ m n]
+    exact Set.mul_mem_mul rfl hy
+  · have bound : ε / (m + 1) * m ≤ ε := by
+      field_simp
+      linarith
+    calc
+      _ ≤ ε / (m + 1) * n * m := by gcongr
+      _ = ε / (m + 1) * m * n := mul_right_comm ..
+      _ ≤ ε * n := by gcongr
 
 /-! ### Clearing a catalyst -/
 
@@ -537,7 +522,12 @@ lemma AsymptoticOrder.of_iterates {g : Obj K S} (l : Live V)
   let g' := Obj.map f g
   have lw : Live W := (Live.singleton (left_ne_zero_of_mul (r.ne hz))).mul
     ((l.map f).pow m)
-  obtain ⟨R,_,hr⟩ := Supplied.overhead g'
+  obtain ⟨catalyst, rep⟩ := g'.exists_rep
+  let := Fintype.ofFinite catalyst.X
+  obtain ⟨parts, eq, pure⟩ := catalyst.pure_sum
+  have sum (i) : catalyst.val i = ∑ j, parts j i :=
+    (congrFun eq i).trans (Finset.sum_apply ..)
+  let R := bits catalyst.X
   change AsymptoticSpan z W
   rw [buy_iff]
   apply rate_splice lw.complete one_pos
@@ -566,9 +556,10 @@ lemma AsymptoticOrder.of_iterates {g : Obj K S} (l : Live V)
     change u ∈ (_ * _) ^ i at hu
     rw [mul_pow, ← pow_mul, ← pow_mul, Set.singleton_pow] at hu
     obtain ⟨x, hx, _, rfl, rfl⟩ := hu
-    have b := ((Supplied.of_mem hx).mul (hr.pow (j*m*i))).res ru
-    rw [one_pow, mul_one, zero_add] at b
-    refine Single.rate ((b.single hn).mono Set.Subset.rfl ?_)
+    rw [← rep] at ru
+    refine Single.rate ((catalyst.single_pow parts sum (U := 1) (V := W)
+      (fun j => ⟨1, rfl, pure j⟩) hn (j * m * i) ?_ ru).mono Set.Subset.rfl ?_)
+    · simpa using hx
     unfold k
     push_cast
     calc
