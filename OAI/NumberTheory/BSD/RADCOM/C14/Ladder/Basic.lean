@@ -195,11 +195,9 @@ end Sup
 section Pay
 variable [PartialOrder α] [OrderBot α] {X : α} {f g : ℝ → α} {a b : ℝ}
 
-theorem pay_rung (k : α → ℝ) (X : α) (a : ℝ) : pay (fun t => k (rung X a t)) = a * (k X - k ⊥) := by
-  rw [← pay_le_ite]
-  have h (t) : k (rung X a t) = k ⊥ + if t ≤ a then k X - k ⊥ else 0 := by
-    by_cases ht : t ≤ a <;> simp [rung, ht]
-  rw [pay_congr h, pay_add, pay_const, zero_add]
+theorem pay_rung (k : α → ℝ) (X : α) (a : ℝ) :
+    pay (fun t => k (rung X a t)) = a * (k X - k ⊥) := by
+  simp only [rung, apply_ite k, pay_step]
 
 theorem Ladder.pay_bump (hf : Ladder X f) (k : α → ℝ) (a : ℝ)
     : pay (fun t => k (bump f a t)) = pay (fun t => k (f t)) + a * (k X - k ⊥) :=
