@@ -179,8 +179,8 @@ public theorem WidthConvex.flat
     (hom : ∀ s : Finset E, s.Nonempty → ∀ t : ℝ, 0 < t →
       p.width (fun i : s => t • i.val) = t * p.width (Subtype.val : s → E))
     {s : Finset E} (hs : s.Nonempty) :
-    p.width (Subtype.val : s → E) = width s := by
-  clear hom
-  exact WidthConvex.flat_of_dist p jc hd hs
+    p.width (Subtype.val : s → E) = width s :=
+  let _ := hom
+  WidthConvex.flat_of_dist p jc hd hs
 
 end OAI.NumberTheory.Transcendence.TensorRate

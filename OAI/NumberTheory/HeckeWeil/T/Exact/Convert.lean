@@ -142,9 +142,9 @@ lemma flat_of_dist (hd : p.d = dist) {s : Finset E} (hs : s.Nonempty) :
   exact WidthConvex.flat_of_dist (LabelPrice.ofPrice p) jc (fun x y => congrFun (congrFun hd x) y) hs
 
 lemma flat (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) {s : Finset E} (hs : s.Nonempty) :
-    p.width (Subtype.val : s → E) = width s := by
-  clear hp
-  exact flat_of_dist p hd hs
+    p.width (Subtype.val : s → E) = width s :=
+  let _ := hp
+  flat_of_dist p hd hs
 
 /-- Convert a flat price to `Price`. -/
 def priceOfDist (hd : p.d = dist) : Price E (Tariff.cold K) where
@@ -166,9 +166,9 @@ def priceOfDist (hd : p.d = dist) : Price E (Tariff.cold K) where
     exact (quote p).direct hs hL hT
 
 /-- Compatibility with the conversion from a homogeneous flat price. -/
-def price (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : Price E (Tariff.cold K) := by
-  clear hp
-  exact priceOfDist p hd
+def price (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : Price E (Tariff.cold K) :=
+  let _ := hp
+  priceOfDist p hd
 
 /-- Convert a homogeneous flat price to `ExactPrice`. -/
 def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : ExactPrice E K where
