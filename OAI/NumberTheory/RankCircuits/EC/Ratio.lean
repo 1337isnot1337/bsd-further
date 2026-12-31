@@ -2,6 +2,8 @@
 module
 public import OAI.NumberTheory.RankCircuits.EC.Model
 public import OAI.NumberTheory.RankCircuits.EC.Addition
+import OAI.NumberTheory.QuadraticDefect
+import Mathlib.Algebra.Ring.Int.Parity
 
 /-!
 # Transporting theta across automorphisms of ℂ
@@ -145,34 +147,9 @@ lemma cross_symm (x y : E.Match g) : E.cross x y = E.cross y x := by
 
 @[simp] lemma cross_zero (x : E.Match g) : E.cross x 0 = 1 := by simp [cross]
 
-private lemma cross_mid (x y z : E.Match g) :
-    E.cross x (y+z) * E.cross x (y-z) = E.cross x y ^ 2 := by
-  unfold cross
-  rw [div_mul_div_comm,←add_assoc,←add_sub_assoc,E.ratio_parallelogram,
-    mul_mul_mul_comm (E.ratio x) _ (E.ratio x) _,E.ratio_parallelogram y z]
-  field_simp
-
-private lemma cross_twice (x y : E.Match g) : E.cross x (y+y) = E.cross x y ^ 2 := by
-  rw [←E.cross_mid x y y,sub_self,cross_zero,mul_one]
-
-private lemma cross_add_twice (x y z : E.Match g) :
-    E.cross x (y+(z+z)) = E.cross x y * E.cross x (z+z) := by
-  apply mul_right_cancel₀ (E.cross_ne x y)
-  rw [←add_assoc]
-  conv => lhs; rhs; rw [←add_sub_cancel_right y z]
-  rw [cross_mid,←E.cross_mid _ _ (y-z),
-    show y+z+(y-z) = y+y by abel, show y+z-(y-z) = z+z by abel,cross_twice]
-  ring
-
 lemma cross_period (x : E.Match g) {l} (hl : E.point l = 0) :
     E.cross x l = g (phase (E.first l) (E.first x)) / phase (E.second l) (E.second x) := by
   rw [cross,E.ratio_period hl]
-  field_simp
-
-private lemma cross_add_period (x y : E.Match g) {l} (hl : E.point l = 0) :
-    E.cross x (y+l) = E.cross x y * E.cross x l := by
-  rw [E.cross_period x hl,cross,cross,←add_assoc,E.ratio_period hl,E.ratio_period hl y,
-    map_add,map_add,phase.add_right,phase.add_right,map_mul]
   field_simp
 
 def transport (g : ℂ ≃+* ℂ) (x : Z) : E.Match g :=
@@ -180,14 +157,85 @@ def transport (g : ℂ ≃+* ℂ) (x : Z) : E.Match g :=
 
 @[simp] lemma first_transport (x) : E.first (E.transport g x) = x := rfl
 
+/-- A period in the second lift leaves the first lift fixed. -/
+private def secondPeriod (g : ℂ ≃+* ℂ) : ℤ × ℤ →+ E.Match g where
+  toFun ij := ⟨(0, Z.mk ij.1 ij.2), by
+    change E.auto g (pr 0) = pr (Z.mk ij.1 ij.2)
+    rw [map_zero, map_zero, period]⟩
+  map_zero' := by
+    apply Subtype.ext
+    change ((0 : Z), Z.mk ((0 : ℤ) : ℝ) ((0 : ℤ) : ℝ)) = (0, (0 : Z))
+    simp
+  map_add' u v := by
+    apply Subtype.ext
+    apply Prod.ext
+    · exact (add_zero (0 : Z)).symm
+    · change Z.mk (↑(u.1 + v.1)) (↑(u.2 + v.2)) =
+        Z.mk u.1 u.2 + Z.mk v.1 v.2
+      apply Z.ext
+      · simp
+      · simp
+
+/-- After halving the first lift, the remainder is a period in the second
+lift. Its two coordinates modulo two give the four representatives. -/
+private lemma match_cover (g : ℂ ≃+* ℂ) (x : E.Match g) :
+    ∃ s ∈ ({0, E.secondPeriod g (1, 0), E.secondPeriod g (0, 1),
+      E.secondPeriod g (1, 0) + E.secondPeriod g (0, 1)} : Set (E.Match g)),
+      ∃ t, x = s + (t + t) := by
+  let u := E.transport g (Z.frac 2 (E.first x))
+  let r := x - (u + u)
+  have first_zero : E.first r = 0 := by
+    simp [r, u, ← two_nsmul]
+  have second_zero : pr (E.second r) = 0 := by
+    rw [← E.match_eq, first_zero, map_zero, map_zero]
+  obtain ⟨i, j, hij⟩ := (pr_eq_zero_iff _).mp second_zero
+  have residual : r = E.secondPeriod g (i, j) :=
+    Subtype.ext (Prod.ext first_zero hij)
+  have parity (n : ℤ) : ∃ a k : ℤ, (a = 0 ∨ a = 1) ∧ n = a + (k + k) := by
+    obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
+    · exact ⟨0, k, Or.inl rfl, by rw [hk, two_mul, zero_add]⟩
+    · exact ⟨1, k, Or.inr rfl, by rw [hk, two_mul, add_comm]⟩
+  obtain ⟨a, k, ha, hi⟩ := parity i
+  obtain ⟨b, l, hb, hj⟩ := parity j
+  refine ⟨E.secondPeriod g (a, b), ?_, u + E.secondPeriod g (k, l), ?_⟩
+  · rw [← map_add]
+    rcases ha with rfl | rfl
+    all_goals
+      rcases hb with rfl | rfl
+    all_goals
+      simp [Prod.mk_add_mk]
+    exact Or.inl (map_zero (E.secondPeriod g))
+  · have split : (i, j) = (a, b) + ((k, l) + (k, l)) := Prod.ext hi hj
+    rw [split, map_add, map_add] at residual
+    change x - (u + u) = _ at residual
+    rw [sub_eq_iff_eq_add.mp residual]
+    abel
+
+private def ratioUnit (x : E.Match g) : Additive ℂˣ :=
+  Additive.ofMul (Units.mk0 (E.ratio x) (E.ratio_ne x))
+
+private lemma ratioUnit_zero : E.ratioUnit (0 : E.Match g) = 0 := by
+  apply Additive.ext
+  apply Units.ext
+  exact E.ratio_zero
+
+private lemma ratioUnit_para (x y : E.Match g) :
+    E.ratioUnit (x + y) + E.ratioUnit (x - y) =
+      (2 : ℕ) • (E.ratioUnit x + E.ratioUnit y) := by
+  apply Additive.ext
+  apply Units.ext
+  change E.ratio (x + y) * E.ratio (x - y) = (E.ratio x * E.ratio y) ^ 2
+  rw [E.ratio_parallelogram, mul_pow]
+
 lemma cross_add (x y z : E.Match g) : E.cross x (y+z) = E.cross x y * E.cross x z := by
-  let u := E.transport g (Z.frac 2 (E.first z))
-  have hu : E.point (z-(u+u)) = 0 := by
-    rw [←pr_first,map_sub,map_add]
-    simp [u, ←two_nsmul]
-  have e : z = (u+u)+(z-(u+u)) := by abel
-  rw [e,←add_assoc,E.cross_add_period _ _ hu,E.cross_add_period _ _ hu,cross_add_twice,
-    mul_assoc]
+  obtain ⟨Q, hQ⟩ := QuadraticDefect.quadratic_two_generators E.ratioUnit_para
+    E.ratioUnit_zero _ _ (E.match_cover g)
+  have h := Q.polar_add_right x y z
+  rw [hQ] at h
+  simp only [QuadraticMap.polar, sub_sub] at h
+  simpa only [cross, ratioUnit, toMul_add, toMul_sub, toMul_ofMul,
+    Units.val_div_eq_div_val, Units.val_mul, Units.val_mk0] using
+    congrArg (fun a : Additive ℂˣ => (a.toMul : ℂ)) h
 
 /-- Polarization of the transport ratio. -/
 def polar (g : ℂ ≃+* ℂ) : Bichar (E.Match g) ℂ where
@@ -207,11 +255,8 @@ lemma polar_self (x : E.Match g) : E.polar g x x = E.ratio x ^ 2 := by
   field_simp
 
 lemma ratio_nsmul (n : ℕ) (x : E.Match g) : E.ratio (n • x) = E.ratio x ^ (n^2) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [succ_nsmul,ratio_add,ih,Bichar.nsmul_left,polar_self]
-    ring
+  have h := QuadraticDefect.para_nsmul E.ratioUnit_para E.ratioUnit_zero n x
+  exact congrArg (fun a : Additive ℂˣ => (a.toMul : ℂ)) h
 
 lemma phase_natural {n : ℕ} (x y : E.Match g)
     (hx : E.point (n • x) = 0) (hy : E.point (n • y) = 0) :
