@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.World
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
-import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
