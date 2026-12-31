@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Sail
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Drift
+import OAI.NumberTheory.OrbitComparison
 
 @[expose] public section
 noncomputable section
@@ -57,15 +58,12 @@ private theorem trace_zero (x y : Pane R) (hx : bend σ δ x = x) (hy : bend σ 
     : x.trace = 0 := by
   have fx : σ x.trace = x.trace := by rw [← trace_bend σ δ, hx]
   have recu : σ y.trace = y.trace + x.trace := by rw [← hy, Matrix.trace_sub, trace_bend]; abel
-  have iter (m : ℕ) : σ^[m] y.trace = y.trace + m • x.trace := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Function.iterate_succ_apply', ih, map_add, map_nsmul, fx, recu, succ_nsmul']
-      abel
+  have iter : σ^[n] y.trace = y.trace + n • x.trace :=
+    orbit_compare_add Eq Eq.refl Eq.trans (fun h c => congrArg (· + c) h)
+      σ (fun h => congrArg σ h) fx recu n
   apply (s.prism.unitNat s.pos).mul_right_inj.mp
   simpa [nsmul_eq_mul] using
-    add_left_cancel ((iter n).symm.trans ((s.period _).trans (add_zero _).symm))
+    add_left_cancel (iter.symm.trans ((s.period _).trans (add_zero _).symm))
 
 variable {p : Reed S} (hδ : bfold (GL2.map σ) n δ = GL2.map i p.mat)
 include hδ
