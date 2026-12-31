@@ -62,12 +62,11 @@ lemma LES.transport (h : LES i p δ)
     LinearMap.ext (hd n)
   refine ⟨?_, fun n => ?_, fun n => ?_, fun n => ?_⟩
   · -- `i' 0 = b 0 ∘ i 0 ∘ (a 0)⁻¹` is a composite of injective maps.
-    have e (y : A' 0) : i' 0 y = b 0 (i 0 ((a' 0).symm y)) := by
-      rw [← hi 0]
-      exact congrArg (i' 0) ((a' 0).apply_symm_apply y).symm
     intro y y' hy
-    rw [e, e] at hy
-    exact (a' 0).symm.injective (h.inj_zero ((hb 0).1 hy))
+    obtain ⟨x,rfl⟩ := (ha 0).2 y
+    obtain ⟨x',rfl⟩ := (ha 0).2 y'
+    rw [hi, hi] at hy
+    exact congrArg (a 0) (h.inj_zero ((hb 0).1 hy))
   · exact Exact.of_ladder_linearEquiv_of_exact (si n) (sp n) (h.exact_b n)
   · exact Exact.of_ladder_linearEquiv_of_exact (sp n) (sd n) (h.exact_c n)
   · exact Exact.of_ladder_linearEquiv_of_exact (sd n) (si (n+1)) (h.exact_a n)
@@ -171,9 +170,8 @@ lemma SES.pi_les (e : SES f (piMap g))
   let δ n := (a (n+1)).comp ((e.delta n).comp (LinearEquiv.ofBijective _ (hk n)).symm.toLinearMap)
   have hd (n x) : δ n (k n x) = a (n+1) (e.delta n x) :=
     congrArg (a _ ∘ e.delta n) ((LinearEquiv.ofBijective _ (hk n)).symm_apply_apply x)
-  have hcl (n z i) : k n ((pi C).cl n z) i = cc i n ((proj C i).z n z) := by
-    change c i n ((proj C i).h n _) = _
-    rw [Map.h_cl,hcc]
+  have hcl (n z i) : k n ((pi C).cl n z) i = cc i n ((proj C i).z n z) :=
+    (congrArg (c i n) ((proj C i).h_cl z)).trans (hcc i n _)
   refine ⟨δ,e.les.transport a b k ha hb hk hf ?_ hd,?_⟩
   · intro n x
     funext i
@@ -186,10 +184,9 @@ lemma SES.pi_les (e : SES f (piMap g))
         funext fun i => (hcl ..).trans (h3 i)
       rw [←hx,hd,e.delta_cl (piCycle z) d r (funext h1) h2,hca]
     · rintro rfl
-      obtain ⟨x',rfl⟩ := (hk n).2 x
-      obtain ⟨z,rfl⟩ := (pi C).cl_surj n x'
+      obtain ⟨z,rfl⟩ := (hk n).2.comp ((pi C).cl_surj n) x
       obtain ⟨d,r,h1,h2⟩ := e.exStepZ z
-      rw [hd,e.delta_cl _ d r h1 h2,hca]
+      rw [Function.comp_apply,hd,e.delta_cl _ d r h1 h2,hca]
       exact ⟨r,d,fun i => (proj C i).z n z,fun i => congrFun h1 i,
         h2,fun _ => (hcl ..).symm,rfl⟩
 

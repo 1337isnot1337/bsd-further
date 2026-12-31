@@ -82,17 +82,13 @@ lemma admissible (e : ChartSESFamily ha u hb) [X.Admissible] (i) :
 
 lemma ses (e : ChartSESFamily ha u hb) (h : Atlas T) :
     Cx.SES (cxMap T ha) (Cx.piMap (fun i => cxPre (u i) (hb i) T)) where
-  inj n := by
-    intro x y hxy
-    funext w
-    apply e.injective (chart_meet h w)
-    exact congrFun hxy w
+  inj n := fun _ _ hxy => funext fun w =>
+    e.injective (chart_meet h w) (congrFun hxy w)
   ex n z := by
     constructor
     · intro hz
-      have k (w : Word κ (n+1)) : ΓpreFamilyOn u hb (meet T w) (z w) = 0 :=
-        funext fun i => congrFun (congrFun hz i) w
-      choose y hy using fun w => (e.exact (chart_meet h w) _).mp (k w)
+      choose y hy using fun w : Word κ (n+1) =>
+        (e.exact (chart_meet h w) (z w)).mp (funext fun i => congrFun (congrFun hz i) w)
       exact ⟨y,funext hy⟩
     · rintro ⟨y,rfl⟩
       funext i w
@@ -173,13 +169,11 @@ private lemma spec (e : ChartSESFamily ha u hb) (h : Atlas T) :
       (∀ n, RepresentsBoundary ha u hb n (boundaryFamily ha u hb n)) ∧
       (∀ n x y, BoundaryOn ha u hb T x y ↔ boundaryFamily ha u hb n x = y) := by
   obtain ⟨δ,les,hδ⟩ := e.exists_les h
-  have hrep (n) : RepresentsBoundary ha u hb n (δ n) := by
-    intro x y
-    exact ⟨fun k => e.unique h ((hδ n x _).mpr rfl) k,
+  have hrep (n) : RepresentsBoundary ha u hb n (δ n) :=
+    fun x y => ⟨fun k => e.unique h ((hδ n x _).mpr rfl) k,
       fun eq => ⟨_,T,h.toBasicCover,(hδ n x y).mpr eq⟩⟩
-  have eq : boundaryFamily ha u hb = δ := by
-    funext n
-    exact LinearMap.ext fun x =>
+  have eq : boundaryFamily ha u hb = δ :=
+    funext fun n => LinearMap.ext fun x =>
       ((boundaryModel ha u hb n).rep ⟨_,hrep n⟩ x _).mp ((hrep n x _).mpr rfl)
   exact eq.symm ▸ And.intro les ⟨hrep,hδ⟩
 

@@ -97,6 +97,9 @@ lemma exists_rep (x : HC V T n) : ∃ d, Rep x d := by
   obtain ⟨z,rfl⟩ := cl_surj x
   exact ⟨_,z,rfl,rfl⟩
 
+private lemma chosenRep (x : HC V T n) : Rep x (exists_rep x).choose :=
+  (exists_rep x).choose_spec
+
 namespace Rep
 
 variable {x y : HC V T n} {d e : Raw T m n}
@@ -173,80 +176,66 @@ lemma map_section (s : V.sects) :
   ((Rep.cSection T s).map ha).ext (Rep.cSection _ _) fun _ _ z _ =>
     (Matrix.map_mul (f := Fn.eval z) (L := a) (M := s.val)).symm
 
-lemma ref_id (x : HC V T n) : cRef V (.refl T) n x = x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact (hx.ref _).unique hx
+lemma ref_id (x : HC V T n) : cRef V (.refl T) n x = x :=
+  ((chosenRep x).ref _).unique (chosenRep x)
 
 lemma ref_ref {ρ : Type} {R : ρ → X.Sub} {f : ρ → κ} (k : Refines R S f) (x : HC V T n) :
-    cRef V k n (cRef V h n x) = cRef V (h.comp k) n x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact ((hx.ref h).ref k).unique (hx.ref _)
+    cRef V k n (cRef V h n x) = cRef V (h.comp k) n x :=
+  (((chosenRep x).ref h).ref k).unique ((chosenRep x).ref _)
 
 lemma pull_ref (u : Y ⟶ X) (x : HC V T n) :
-    cPull V S u n (cRef V h n x) = cRef _ (h.pull u) n (cPull V T u n x) := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact ((hx.ref h).pull u).unique ((hx.pull u).ref _)
+    cPull V S u n (cRef V h n x) = cRef _ (h.pull u) n (cPull V T u n x) :=
+  (((chosenRep x).ref h).pull u).unique (((chosenRep x).pull u).ref _)
 
 lemma base_ref (φ : A →+* B) (x : HC V T n) :
-    cBase V S φ n (cRef V h n x) = cRef _ (h.base φ) n (cBase V T φ n x) := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact ((hx.ref h).base φ).unique ((hx.base φ).ref _)
+    cBase V S φ n (cRef V h n x) = cRef _ (h.base φ) n (cBase V T φ n x) :=
+  (((chosenRep x).ref h).base φ).unique (((chosenRep x).base φ).ref _)
 
 lemma map_ref (x : HC V T n) :
-    cMap S ha n (cRef V h n x) = cRef W h n (cMap T ha n x) := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact ((hx.ref h).map ha).unique ((hx.map ha).ref _)
+    cMap S ha n (cRef V h n x) = cRef W h n (cMap T ha n x) :=
+  (((chosenRep x).ref h).map ha).unique (((chosenRep x).map ha).ref _)
 
-lemma pull_id (x : HC V T n) : cPull V T (𝟙 X) n x = x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact (hx.pull _).unique hx
+lemma pull_id (x : HC V T n) : cPull V T (𝟙 X) n x = x :=
+  ((chosenRep x).pull _).unique (chosenRep x)
 
 lemma pull_pull (u : Y ⟶ X) (v : Z ⟶ Y) (x : HC V T n) :
-    cPull _ _ v n (cPull V T u n x) = cPull V T (v ≫ u) n x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact ((hx.pull u).pull v).unique (hx.pull (v ≫ u))
+    cPull _ _ v n (cPull V T u n x) = cPull V T (v ≫ u) n x :=
+  (((chosenRep x).pull u).pull v).unique ((chosenRep x).pull (v ≫ u))
 
-lemma base_id (x : HC V T n) : cBase V T (.id A) n x = x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact (hx.base (.id A)).unique hx
+lemma base_id (x : HC V T n) : cBase V T (.id A) n x = x :=
+  ((chosenRep x).base (.id A)).unique (chosenRep x)
 
 lemma base_base (φ : A →+* B) (ψ : B →+* C) (x : HC V T n) :
-    cBase _ _ ψ n (cBase V T φ n x) = cBase V T (ψ.comp φ) n x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact ((hx.base φ).base ψ).unique (hx.base (ψ.comp φ))
+    cBase _ _ ψ n (cBase V T φ n x) = cBase V T (ψ.comp φ) n x :=
+  (((chosenRep x).base φ).base ψ).unique ((chosenRep x).base (ψ.comp φ))
 
 lemma base_pull (φ : A →+* B) (u : Y ⟶ X) (x : HC V T n) :
-    cBase _ _ φ n (cPull V T u n x) = cPull _ _ (u.base φ) n (cBase V T φ n x) := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact ((hx.pull u).base φ).unique ((hx.base φ).pull (u.base φ))
+    cBase _ _ φ n (cPull V T u n x) = cPull _ _ (u.base φ) n (cBase V T φ n x) :=
+  (((chosenRep x).pull u).base φ).unique (((chosenRep x).base φ).pull (u.base φ))
 
 lemma base_map (φ : A →+* B) (x : HC V T n) :
     cBase W T φ n (cMap T ha n x) =
-      cMap _ (Bundle.extend_mem φ ha) n (cBase V T φ n x) := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact ((hx.map ha).base φ).unique ((hx.base φ).map (Bundle.extend_mem φ ha))
+      cMap _ (Bundle.extend_mem φ ha) n (cBase V T φ n x) :=
+  (((chosenRep x).map ha).base φ).unique (((chosenRep x).base φ).map (Bundle.extend_mem φ ha))
 
-lemma cMap_one (x : HC V T n) : cMap T V.one_mem n x = x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact (hx.map _).ext hx (fun _ _ _ _ => by rw [Mat.map_one,Matrix.one_mul])
+lemma cMap_one (x : HC V T n) : cMap T V.one_mem n x = x :=
+  ((chosenRep x).map _).ext (chosenRep x)
+    (fun _ _ _ _ => by rw [Mat.map_one,Matrix.one_mul])
 
 lemma cMap_mul {U : Bundle X q} {b : Matrix q p X.Fn} (hb : b ∈ W.hom U)
     (x : HC V T n) :
-    cMap T (Bundle.mul_mem hb ha) n x = cMap T hb n (cMap T ha n x) := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact (hx.map _).ext ((hx.map ha).map hb)
+    cMap T (Bundle.mul_mem hb ha) n x = cMap T hb n (cMap T ha n x) :=
+  ((chosenRep x).map _).ext (((chosenRep x).map ha).map hb)
     (fun _ _ _ _ => by rw [Matrix.map_mul, Matrix.mul_assoc])
 
 lemma cMap_add {b : Matrix p m X.Fn} (hb : b ∈ V.hom W) (x : HC V T n) :
-    cMap T ((V.hom W).add_mem ha hb) n x = cMap T ha n x + cMap T hb n x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact (hx.map _).ext ((hx.map ha).add (hx.map hb))
+    cMap T ((V.hom W).add_mem ha hb) n x = cMap T ha n x + cMap T hb n x :=
+  ((chosenRep x).map _).ext (((chosenRep x).map ha).add ((chosenRep x).map hb))
     (fun _ _ _ _ => by rw [Mat.map_add, Matrix.add_mul])
 
 lemma cMap_smul (r : A) (x : HC V T n) :
-    cMap T ((V.hom W).smul_of_tower_mem r ha) n x = r • cMap T ha n x := by
-  obtain ⟨_,hx⟩ := exists_rep x
-  exact (hx.map _).ext ((hx.map ha).smul r) (fun _ _ z _ => by
+    cMap T ((V.hom W).smul_of_tower_mem r ha) n x = r • cMap T ha n x :=
+  ((chosenRep x).map _).ext (((chosenRep x).map ha).smul r) (fun _ _ z _ => by
     rw [show (r • a).map (Fn.eval z) = r • a.map (Fn.eval z) from rfl, Matrix.smul_mul])
 
 end Functor
