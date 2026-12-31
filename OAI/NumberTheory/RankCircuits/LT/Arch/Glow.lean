@@ -97,37 +97,31 @@ lemma radial_zero {f : GL2 ℝ → ℂ} (cf : Continuous f)
   by_contra h
   let c := (night.α g * f g)⁻¹
   let v x := c * f x
-  -- At depth zero the upper unipotent with entry √(r - 2) has radial value r for r ≥ 2.
-  let rep (r : ℝ) := tri 0 0 (Real.sqrt (r - 2))
-  have section_eq {r : ℝ} (hr : 2 ≤ r) : radial (rep r) = r := by
-    unfold rep
-    rw [radial_tri, zero_div,
-      Real.cosh_zero, Real.exp_zero, mul_one, one_mul, Real.norm_eq_abs, sq_abs,
-      Real.sq_sqrt (sub_nonneg.mpr hr), add_sub_cancel]
-  let F r := (night.α (rep r) * v (rep r)).re
   have cv : Continuous v := continuous_const.mul cf
-  have cs : Continuous rep := by
-    unfold rep
-    fun_prop
-  have cF : Continuous F :=
-    Complex.continuous_re.comp ((night.glossy.continuous.mul cv).comp cs)
-  have value (x) (hx : x ∈ pos ℝ) : (night.α x * v x).re = F (radial x) := by
-    have eq := rad x hx (rep (radial x)) (tri_pos ..) (section_eq (radial_floor hx)).symm
+  let F x := (night.α x * v x).re
+  have cF : Continuous F := Complex.continuous_re.comp (night.glossy.continuous.mul cv)
+  have value {x y} (hx : x ∈ pos ℝ) (hy : y ∈ pos ℝ) (e : radial x = radial y) :
+      F x = F y := by
     unfold F v
-    rw [mul_left_comm, eq, mul_left_comm]
-  have pos : 0 < F (radial g) := by
-    rw [← value g hg]
-    unfold v c
+    rw [mul_left_comm, rad x hx y hy e, mul_left_comm]
+  have positive : 0 < F g := by
+    unfold F v c
     rw [mul_left_comm, inv_mul_cancel₀ (mul_ne_zero (night.ne hg) h)]
     exact zero_lt_one
+  -- Positivity on one radial fiber extends to nearby fibers at depth zero.
+  have tube := slab_tube (radial g) (fun x ↦ 0 < F x) fun x hx _ e ↦
+    (cF.tendsto x).eventually (eventually_gt_nhds (positive.trans_eq (value hx hg e).symm))
   have zero (h : Knob) : (night.out h v).re = 0 := by
     rw [show night.out h v = c * night.out h f from Amp.eval_left _ c cf, hf, mul_zero]
     rfl
   have z := night_rich.probe v cv zero (radial g) (radial_floor hg) (by
-    filter_upwards [(cF.tendsto _).eventually (eventually_gt_nhds pos)] with r hr x hx e
-    rw [value x hx, e]
-    exact hr.le)
-  exact pos.ne' (z.self_of_nhds (rep (radial g)) (depth_tri ..) (section_eq (radial_floor hg)))
+    filter_upwards [tube] with r hr x hx e
+    obtain ⟨m, hm, hd, he, _⟩ := trim hx 0
+    change 0 ≤ F x
+    rw [← value hm hx he]
+    exact (hr m hm hd (he.trans e)).le)
+  obtain ⟨m, hm, hd, he, _⟩ := trim hg 0
+  exact (tube.self_of_nhds m hm hd he).ne' (z.self_of_nhds m hd he)
 
 lemma characterize {W : GL2 ℝ → ℂ} (cw : Continuous W) (N : ℂ)
     (center : ∀ z x, W (scalar (ray ℝ z) * x) = W x)

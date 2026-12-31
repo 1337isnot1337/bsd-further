@@ -26,31 +26,25 @@ lemma no_return {f : ℝ → ℝ} (fc : Continuous f) (ft : Tendsto f atTop (�
     (peak : ∀ x, 0 ≤ f x → (∀ᶠ y in 𝓝 x, f y ≤ f x) → ∀ᶠ y in 𝓝 x, f y = f x)
     {a b : ℝ} (hab : a ≤ b) (hb : 0 ≤ f b) : f b ≤ f a := by
   obtain ⟨x,hx,m⟩ : ∃ x ∈ Ici a, IsMaxOn f (Ici a) x := by
-    by_cases h : ∃ t, a ≤ t ∧ 0 < f t
-    · obtain ⟨t,ht,tp⟩ := h
-      obtain ⟨u,hu⟩ := eventually_atTop.mp (ft.eventually (eventually_lt_nhds tp))
-      have tu : t < u := lt_of_not_ge fun h ↦ (hu t h).false
-      obtain ⟨x,hx,m⟩ := isCompact_Icc.exists_isMaxOn (s := Icc a u)
-        ⟨t,ht,tu.le⟩ fc.continuousOn
-      refine ⟨x,hx.1, fun y hy ↦ ?_⟩
-      rcases le_total y u with h | h
-      · exact m ⟨hy,h⟩
-      · exact (hu y h).le.trans (m ⟨ht,tu.le⟩)
+    by_cases h : ∃ t ∈ Ici a, 0 < f t
+    · obtain ⟨t, ht, tp⟩ := h
+      refine fc.continuousOn.exists_isMaxOn' isClosed_Ici ht ?_
+      rw [cocompact_eq_atBot_atTop, inf_sup_right, (disjoint_atBot_principal_Ici a).eq_bot,
+        bot_sup_eq]
+      exact (ft.eventually (ge_mem_nhds tp)).filter_mono inf_le_left
     · push Not at h
-      exact ⟨b,hab, fun y hy ↦ (h y hy).trans hb⟩
-  obtain ⟨y,⟨⟨hy,yx⟩,e⟩,l⟩ :=
-    (isCompact_Icc.inter_right (isClosed_eq fc continuous_const)).exists_isMinOn
-      (s := Icc a x ∩ {y | f y = f x}) ⟨x,⟨hx,le_rfl⟩,rfl⟩ continuousOn_id
-  change f y = f x at e
-  have bnd : f b ≤ f y := e.symm ▸ m hab
-  rcases hy.eq_or_lt with h|h
-  · rwa [h]
-  · have p := peak y (hb.trans bnd) ((eventually_gt_nhds h).mono fun z hz ↦
-      (m hz.le).trans (le_of_eq e.symm))
-    obtain ⟨z,⟨fz,hz⟩,zy⟩ := (show ∀ᶠ z in 𝓝[<] y, (f z = f y ∧ a < z) ∧ z < y from
-      (eventually_nhdsWithin_of_eventually_nhds (p.and (eventually_gt_nhds h))).and
-        self_mem_nhdsWithin).exists
-    exact False.elim <| zy.not_ge (l ⟨⟨hz.le,zy.le.trans yx⟩,fz.trans e⟩)
+      exact ⟨b, hab, fun y hy ↦ (h y hy).trans hb⟩
+  -- Propagate the maximum back to a by continuous induction.
+  have closed : IsClosed {y | f y = f x} := isClosed_eq fc continuous_const
+  suffices f a = f x from (m hab).trans_eq this.symm
+  refine (closed.inter isClosed_Icc).mem_of_ge_of_forall_exists_lt rfl hx ?_
+  rintro y ⟨hy, lt, _⟩
+  change f y = f x at hy
+  have localMax : ∀ᶠ z in 𝓝 y, f z ≤ f y :=
+    (eventually_gt_nhds lt).mono fun z hz ↦ (m hz.le).trans_eq hy.symm
+  have flat := peak y ((hb.trans (m hab)).trans_eq hy.symm) localMax
+  have level : ∀ᶠ z in 𝓝 y, f z = f x := flat.mono fun _ hz ↦ hz.trans hy
+  exact nonempty_of_mem (inter_mem (mem_nhdsWithin_of_mem_nhds level) (Ico_mem_nhdsLT lt))
 
 def d (x : ℝ) : GL2 ℂ := tri 0 x 0
 
