@@ -163,32 +163,4 @@ def fromPi [Fintype ι] {F : ι → Web A} (f : ∀ i, Hom (F i) U) : Hom (pi F)
 
 end Web
 
-open TensorProduct
-namespace IsBC
-
-variable {A B : Type*} [CommRing A] [CommRing B]
-variable
-  {M N P Q : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N] [AddCommGroup P]
-  [Module B P] [AddCommGroup Q] [Module B Q]
-variable {φ : A →+* B}
-
-/-- Tensor two semilinear maps. -/
-def tensorSL (f : M →ₛₗ[φ] P) (g : N →ₛₗ[φ] Q) : M ⊗[A] N →ₛₗ[φ] P ⊗[B] Q :=
-  let := φ.toAlgebra
-  (map (linearize f) (linearize g)).comp
-    ((AlgebraTensorModule.distribBaseChange A B M N).toLinearMap.comp (tensor A B _))
-
-lemma tensorSL_tmul (f : M →ₛₗ[φ] P) (g : N →ₛₗ[φ] Q) (x : M) (y : N) :
-    tensorSL f g (x ⊗ₜ y) = f x ⊗ₜ g y := by
-  simp only [tensorSL, LinearMap.comp_apply, tensor_apply, LinearEquiv.coe_coe,
-    AlgebraTensorModule.distribBaseChange_tmul, map_tmul, linearize_tmul, one_smul]
-
-lemma tensorSL_bc {f : M →ₛₗ[φ] P} {g : N →ₛₗ[φ] Q} (hf : IsBC f) (hg : IsBC g) :
-    IsBC (tensorSL f g) := by
-  let := φ.toAlgebra
-  exact of_equiv ((AlgebraTensorModule.distribBaseChange A B M N).trans
-    (TensorProduct.congr hf.equiv hg.equiv)) (fun _ => rfl)
-
-end IsBC
-
 end OAI.NumberTheory.BSD.RADCOM.AG

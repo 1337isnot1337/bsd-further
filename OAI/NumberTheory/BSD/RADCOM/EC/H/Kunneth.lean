@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.BoxAffine
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Comparison
+import Mathlib.Logic.Equiv.Option
 
 /-!
 # Künneth with a good acyclic factor
@@ -164,11 +165,16 @@ private lemma bc_tensor {M U P M' U' P' : Type*}
     (e : (M ⊗[A] U) ≃ₗ[A] P) (e' : (M' ⊗[B] U') ≃ₗ[B] P')
     (h : ∀ x y, k (e (x ⊗ₜ y)) = e' (f x ⊗ₜ g y)) :
     IsBC k := by
-  refine (hf.tensorSL_bc hg).square e.toLinearMap e'.toLinearMap ?_ e.bijective e'.bijective
+  let := φ.toAlgebra
+  -- Distribute base change over the two factors between the Künneth isomorphisms.
+  apply IsBC.of_equiv (LinearEquiv.baseChange A B _ _ e.symm ≪≫ₗ
+    AlgebraTensorModule.distribBaseChange A B M U ≪≫ₗ
+    TensorProduct.congr hf.equiv hg.equiv ≪≫ₗ e')
   intro z
-  induction z using TensorProduct.inductionOn with
-  | add _ _ h₁ h₂ => simp only [map_add,h₁,h₂]
-  | tmul => rw [IsBC.tensorSL_tmul]; exact (h ..).symm
+  obtain ⟨t, rfl⟩ := e.surjective z
+  induction t using TensorProduct.inductionOn with
+  | tmul x y => simp [h]
+  | add _ _ ih ih' => rw [map_add, tmul_add, map_add, ih, ih', map_add]
 
 lemma good (h : L.GoodBaseChange) (ha : V.Acyclic) (hg : V.GoodBaseChange) :
     (obj L V).GoodBaseChange where
@@ -327,16 +333,6 @@ lemma Vanishes.external_left (h : L.Vanishes) (M : Line Y) :
     (L.pull (fst X Y) + M.pull (snd X Y)).Vanishes :=
   fun n => (BoxK.low (L := L) M.bundle n (fun i _ => h i) : _)
 
-lemma Vanishes.external_right (h : M.Vanishes) (L : Line X) :
-    (L.pull (fst X Y) + M.pull (snd X Y)).Vanishes := by
-  let e : X.prod Y ≅ Y.prod X :=
-    { hom := (snd _ _).pair (fst _ _)
-      inv := (snd _ _).pair (fst _ _)
-      hom_inv_id := rfl
-      inv_hom_id := rfl }
-  rw [add_comm]
-  exact ((h.external_left L).pull e : _)
-
 end Line
 
 namespace Line
@@ -409,24 +405,15 @@ lemma concentrated_pi {F : Type} [Field F] [Fintype ι] {X : ι → Space F}
 lemma vanishes_pi [Fintype ι] {X : ι → Space A} [∀ i, (X i).Projective]
     (L : ∀ i, Line (X i)) (j : ι) (h : (L j).Vanishes) :
     (∑ i, (L i).pull (Space.proj X i)).Vanishes := by
-  revert ι
-  refine @Fintype.induction_empty_option _ ?_ ?_ ?_
-  · intro α β _ e ih X hp L j h
-    let := Fintype.ofEquiv _ e.symm
-    have : ∀ i, (X (e i)).Projective := fun _ => hp _
-    obtain ⟨i,rfl⟩ := e.surjective j
-    rw [index L e]
-    exact (ih (fun i => L (e i)) i h).pull _
-  · intro X hp L i
-    exact isEmptyElim i
-  · intro α _ ih X hp L j h
-    have htail : ∀ i, (X (some i)).Projective := fun _ => hp _
-    have := pi_projective htail
-    rw [option]
-    apply Vanishes.pull
-    cases j with
-    | none => exact h.external_left _
-    | some i => exact (ih (fun i => L (some i)) i h).external_right _
+  classical
+  -- Put the vanishing factor first and group all other factors into one product.
+  let e := Equiv.optionSubtypeNe j
+  have htail : ∀ i, (X (e (some i))).Projective := fun _ => inferInstance
+  have := pi_projective htail
+  rw [index L e, option]
+  apply Vanishes.pull
+  apply Vanishes.pull
+  exact h.external_left _
 
 end
 end Line
