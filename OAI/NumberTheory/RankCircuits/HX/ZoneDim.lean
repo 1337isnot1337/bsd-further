@@ -27,11 +27,8 @@ variable {U V : C.Zone A}
 theorem leAt_iff_vanish : U ⊆[s] V ↔ s.Vanish (U.leak V) := by
   have h : U ⊓ V ≤ U := inf_le_left
   refine Iff.trans ?_ (C.detect s _ _ (by intro x hx; exact h hx))
-  constructor
-  · intro g x hx
-    exact mem_inf.mpr ⟨hx,g hx⟩
-  · intro g x hx
-    exact (mem_inf.mp (g hx)).2
+  change U ⊆[s] V ↔ U ⊆[s] (U ⊓ V)
+  simp +contextual [leAt_iff, mem_inf]
 
 @[simp] theorem leak_eq_zero : U.leak V = 0 ↔ U ≤ V := by
   rw [← vanish_top, ← leAt_iff_vanish, leAt_top]
@@ -86,10 +83,8 @@ theorem image_mono (f : kx.Arr A B) (h : U ≤ V) : U.image f ≤ V.image f :=
 theorem dim_image_of_inj {f : kx.Arr A B}
     (h : ∀ ⦃x : C.Pin ⊤ A⦄, x ∈ₕ U → C.act f x = 0 → x = 0) :
     (U.image f).dim = U.dim := by
-  have g : U.ker f = ⊥ := by
-    apply le_antisymm _ bot_le
-    rw [le_iff]
-    simpa using h
+  have g : U.ker f = ⊥ := eq_bot_iff.mpr (le_iff.mpr fun _ hx =>
+    mem_bot.mpr (h (mem_ker.mp hx).1 (mem_ker.mp hx).2))
   simpa [g] using dim_ker_add_image U f
 
 theorem dim_eq_of_image (V : C.Zone B) (f : kx.Arr A B)
