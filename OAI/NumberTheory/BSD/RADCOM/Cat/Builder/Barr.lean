@@ -148,7 +148,7 @@ theorem patch {X : O} (Q : ∀ a, s.DataAt X a → Prop)
   refine (solves.and persists).mono ?_
   rintro a ⟨ha, h⟩ k e
   change pick (a.child e) (s.restrictData (x a) e) = _
-  exact if_pos (h _ ha k e)
+  exact ite_eq_left (h _ ha k e)
 
 def secAct (f : Hom A B) : s.sec A →+ s.sec B :=
   AddMonoidHom.mk'
