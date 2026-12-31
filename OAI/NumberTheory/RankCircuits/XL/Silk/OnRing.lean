@@ -287,9 +287,9 @@ lemma extend_den {s : Set F} (d : Denom R s) (nz : ∀ x ∈ s, u x ≠ 0) :
     mul_mem' := fun hx hy => d.mul hx hy
   }
   have le : a.box.ring ≤ d.box_den.ring := d.le_den
-  letI := (Subring.inclusion le).toAlgebra
+  let _ := (Subring.inclusion le).toAlgebra
   -- The inclusion is injective. Each element of den R s has a denominator in D.
-  haveI : IsLocalization D d.box_den.ring := by
+  have : IsLocalization D d.box_den.ring := by
     refine (isLocalization_iff D d.box_den.ring).mpr ⟨?_, ?_, ?_⟩
     · intro y
       have hy : y.val.val ∈ s := y.property
