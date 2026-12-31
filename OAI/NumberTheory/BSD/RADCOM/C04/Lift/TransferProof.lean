@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Lift.GoodCost
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.DeltaAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LimitJ
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Arithmetic
-import OAI.NumberTheory.HeckeWeil.AR.Angle
 
 /-!
 # Height and local transfer: proof
