@@ -131,21 +131,23 @@ lemma quote_dist : (quote p).dist = p.d := by
 
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NumberField K] [Laws]
 
-lemma flat (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) {s : Finset E} (hs : s.Nonempty) :
+/-- The diagonal width is fixed before imposing homogeneity on arbitrary tensors. -/
+lemma flat_of_dist (hd : p.d = dist) {s : Finset E} (hs : s.Nonempty) :
     p.width (Subtype.val : s → E) = width s := by
   let := Cube.Geodesic.geometry (Classical.arbitrary (K →+* ℂ))
   have jc : WidthConvex (LabelPrice.ofPrice p) := by
     intro I _ _ f g h t ht he
     have j := Cube.Geodesic.joint p f g h ht he (Raw.label K id (Fin 2)).obj
     simpa only [Price.pull_apply, ← Raw.map_obj, Raw.map_label, Function.comp_id] using! j
-  refine WidthConvex.flat (LabelPrice.ofPrice p) jc (fun x y => congrFun (congrFun hd x) y) ?_ hs
-  intro u _ t ht
-  have h := hp t ht.le (Raw.label K (Subtype.val : u → E) (Fin 2)).obj
-  rw [Price.pull_apply, ← Raw.map_obj, Raw.map_label] at h
-  exact h
+  exact WidthConvex.flat_of_dist (LabelPrice.ofPrice p) jc (fun x y => congrFun (congrFun hd x) y) hs
+
+lemma flat (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) {s : Finset E} (hs : s.Nonempty) :
+    p.width (Subtype.val : s → E) = width s :=
+  let _ := hp
+  flat_of_dist p hd hs
 
 /-- Convert a flat price to `Price`. -/
-def price (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : Price E (Tariff.cold K) where
+def priceOfDist (hd : p.d = dist) : Price E (Tariff.cold K) where
   val := v p
   val_eq_bot := bot p
   val_tmul := prod p
@@ -160,8 +162,13 @@ def price (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : Price E (Tariff.cold 
       rwa [(quote p).val_wire, quote_dist, hd] at h
   direct := by
     intro X I _ _ s L T hs hL hT
-    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hp hs, ← quote_width p hs]
+    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat_of_dist p hd hs, ← quote_width p hs]
     exact (quote p).direct hs hL hT
+
+/-- Compatibility with the conversion from a homogeneous flat price. -/
+def price (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : Price E (Tariff.cold K) :=
+  let _ := hp
+  priceOfDist p hd
 
 /-- Convert a homogeneous flat price to `ExactPrice`. -/
 def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : ExactPrice E K where

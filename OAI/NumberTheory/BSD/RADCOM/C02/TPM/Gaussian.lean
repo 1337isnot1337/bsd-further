@@ -9,7 +9,7 @@ import OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
 import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 
 /-!
-# Tangent widths on Euclidean patches
+# Gaussian widths on Euclidean flats and tangent widths on patches
 
 We apply the flat law to the rates induced by the price on the patch.
 -/
@@ -36,11 +36,11 @@ private lemma rates_d (p : Ice S K) (a b : S) :
   have e : (Set.finite_range f).toFinset = {a,b} := by ext; simp [f, eq_comm]
   rw [p.price.toLabelPrice_width, e, QPrice.dist_eq]
 
-public lemma gaussian_full [Infinite K] (F : Frost E K) {s : Finset E} (hs : s.Nonempty) :
-    F.ice.width s = OAI.NumberTheory.HeckeWeil.T.width s := by
+private lemma gaussian_of_dist [Infinite K] (p : Ice E K)
+    (hd : ∀ x y, p.dist x y = dist x y) {s : Finset E} (hs : s.Nonempty) :
+    p.width s = OAI.NumberTheory.HeckeWeil.T.width s := by
   classical
   have := hs.to_subtype
-  let p := F.ice
   let q := p.price.toLabelPrice
   have D (a b : E) : q.d a b = p.dist a b := rates_d p a b
   have W {I : Type} [Finite I] [Nonempty I] (g : I → E) :
@@ -52,17 +52,27 @@ public lemma gaussian_full [Infinite K] (F : Frost E K) {s : Finset E} (hs : s.N
       rw [W, QPrice.pull_width, show (Set.finite_range f).toFinset = Finset.univ.image f by ext; simp]
     rw [e, e, e]
     exact p.joint_width _ _ _ _ ht (fun i => by simpa only [Between, D] using h i)
-  have w {u : Finset E} (hu : u.Nonempty) :
-      q.width (Subtype.val : u → E) = F.ice.width u := by
-    have := hu.to_subtype
-    rw [W, show (Set.finite_range (Subtype.val : u → E)).toFinset = u by ext; simp]
-  rw [← w hs]
-  refine WidthConvex.flat q jc (fun x y => (D x y).trans (F.exact_dist ..)) ?_ hs
-  intro u hu t ht
-  have := hu.to_subtype
-  rw [W, w hu, show (Set.finite_range (fun i : u => t • i.val)).toFinset =
-    u.image (t • ·) by ext; simp, ← QPrice.pull_width, QPrice.width, QPrice.width,
-    QPrice.pull_real, F.hom _ _ ht, mul_div_assoc]
+  have sites : (Set.finite_range (Subtype.val : s → E)).toFinset = s := by
+    ext
+    simp
+  have w := W (Subtype.val : s → E)
+  rw [sites] at w
+  rw [← w]
+  exact WidthConvex.flat_of_dist q jc (fun x y => (D x y).trans (hd x y)) hs
+
+/-- Pulling back along a global isometry gives the Gaussian width on the entire flat. -/
+public lemma gaussian_eq [Infinite K] [DecidableEq S] (p : Ice S K)
+    (f : E → S) (hd : ∀ x y, p.dist (f x) (f y) = dist x y)
+    {s : Finset E} (hs : s.Nonempty) :
+    p.width (s.image f) = OAI.NumberTheory.HeckeWeil.T.width s := by
+  rw [← QPrice.pull_width]
+  refine gaussian_of_dist (p.pull f) ?_ hs
+  intro x y
+  rw [QPrice.pull_dist, hd]
+
+public lemma gaussian_full [Infinite K] (F : Frost E K) {s : Finset E} (hs : s.Nonempty) :
+    F.ice.width s = OAI.NumberTheory.HeckeWeil.T.width s :=
+  gaussian_of_dist F.ice F.exact_dist hs
 
 public lemma gaussian_tangent [Infinite K] [DecidableEq S] (p : Ice S K) {C : Set E}
     (f : E → S) (hd : ∀ x ∈ C, ∀ y ∈ C, p.dist (f x) (f y) = dist x y)
@@ -120,16 +130,7 @@ public lemma gaussian_tangent [Infinite K] [DecidableEq S] (p : Ice S K) {C : Se
 public lemma gaussian_le [Infinite K] [DecidableEq S] (p : Ice S K)
     (f : E → S) (hd : ∀ x y, p.dist (f x) (f y) = dist x y)
     {s : Finset E} (hs : s.Nonempty) :
-    OAI.NumberTheory.HeckeWeil.T.width s ≤ p.width (s.image f) := by
-  apply le_of_tendsto (p.gaussian_tangent (C := Set.univ) f
-    (fun _ _ _ _ => hd ..) hs (z := 0) (by simp))
-  filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with t ht
-  have h := p.joint_width s (fun _ => f 0) f (fun x => f (lineMap 0 x t))
-    ⟨ht.1.le, ht.2⟩ (fun x => by
-      simp [Between, hd, dist_left_lineMap, dist_lineMap_right, Real.norm_of_nonneg ht.1.le,
-        Real.norm_of_nonneg (sub_nonneg.mpr ht.2)])
-  rw [div_le_iff₀ ht.1, mul_comm]
-  simpa only [QPrice.pull_width, Finset.image_const hs, p.width_singleton_na, mul_zero, zero_add]
-    using h
+    OAI.NumberTheory.HeckeWeil.T.width s ≤ p.width (s.image f) :=
+  (p.gaussian_eq f hd hs).ge
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Ice
