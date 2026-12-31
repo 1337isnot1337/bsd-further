@@ -115,9 +115,10 @@ end XClasses
 
 namespace XReel
 
+section
+
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {x : XReel C Ω α} {y : XReel C Ω' β}
-variable {T U : XCfg S K α}
 
 namespace Ready
 
@@ -140,10 +141,8 @@ lemma cap_nonneg (hx : x.Ready) : 0 ≤ hx.cap := XClasses.credit.nonneg _
 lemma cap_le (hx : x.Ready) : hx.cap ≤ x.budget :=
   (XClasses.credit.le _).trans hx.cls_budget.le
 
-lemma cap_prod (hx : x.Ready) (hy : y.Ready) : hx.cap + hy.cap ≤ (hx.prod hy).cap := by
-  unfold cap
-  rw [prod_cls]
-  exact XClasses.credit.add _ _
+lemma cap_prod (hx : x.Ready) (hy : y.Ready) : hx.cap + hy.cap ≤ (hx.prod hy).cap :=
+  XClasses.credit.add hx.cls hy.cls
 
 lemma cap_iso (hx : x.Ready) (hy : y.Ready) {e E} (i : x.Iso y e E) : hx.cap = hy.cap :=
   congrArg XClasses.cap (iso_cls hx hy i)
@@ -155,8 +154,6 @@ lemma cap_mono (hx : x.Ready) (hy : y.Ready)
   apply XClasses.credit.mono
   intro t
   obtain ⟨z,rfl⟩ := XClasses.exists_rep t
-  change (hx.cls + z.st.ready.cls).budget ≤ (hy.cls + z.st.ready.cls).budget
-  rw [← prod_cls, ← prod_cls, cls_budget, cls_budget]
   exact h _ z.st.ready
 
 /-- Height. -/
@@ -181,20 +178,11 @@ lemma tight (hx : x.Ready) (ε : ℝ) (hε : 0 < ε) :
   exact ⟨n,z,p,h⟩
 
 end Ready
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Edge -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
+section
 
 variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α} {M : ℝ → XReel C Ω α} {r : ℝ}
 
@@ -405,25 +393,14 @@ lemma Stock.flight_base (hx : x.Stock) (hf : Function.Surjective f) (hT : T.Good
   apply ((hx.residual f).attach hT).roll.rebase_base
   exact (hx.flight_result hf hT).1.roll
 
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.Extension -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
 open scoped Topology NumberField
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
 
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {x : XReel C Ω α} {y : XReel C Ω' β}
-variable {T U : XCfg S K α}
 
 /--
 One desk extends another: joint entropy decreases, budget increases.
@@ -595,10 +572,10 @@ lemma Scripted.cold (h : Scripted x y f)
 
 lemma Scripted.extension (h : Scripted x y f)
     (hx : x.Stock) (hy : y.Stock) : x.Extension y f where
-  onto b := by
-    obtain ⟨i,hi⟩ := hy.onto b
-    rw [h.port] at hi
-    exact ⟨_,hi⟩
+  onto := by
+    have ho := hy.onto
+    rw [h.port] at ho
+    exact ho.of_comp
   dom hz _ g := by
     unfold H
     rw [← pull_sendX]

@@ -234,11 +234,8 @@ theorem On.restr_pull_pick (ha : A.On s) : (A.restr s).pull (.pick s) = A :=
   (HMat.restr_pull_pick ..).trans ha.pull_diagId
 
 theorem On.restr_le_restr_iff (ha : A.On s) (hb : B.On s) : A.restr s ≤ B.restr s ↔ A ≤ B := by
-  constructor
-  · intro h
-    rw [← ha.restr_pull_pick, ← hb.restr_pull_pick]
-    exact pull_mono _ h
-  exact fun h => restr_mono s h
+  refine ⟨fun h => ?_, fun h => restr_mono s h⟩
+  simpa only [ha.restr_pull_pick, hb.restr_pull_pick] using pull_mono (QMat.pick s) h
 
 theorem On.restr_nonneg_iff (ha : A.On s) : 0 ≤ A.restr s ↔ 0 ≤ A := by
   rw [← zero_restr, (on_zero s).restr_le_restr_iff ha]
@@ -255,25 +252,17 @@ theorem posDef_restr_iff : (A.restr s).PosDef ↔ A.PosDefOn s := by
   · intro h x hx hn
     have e : (QMat.pick s).adj * (QMat.pick s * x) = x := by
       rw [← QMat.mul_assoc, QMat.adj_mul_pick, hx.diagId_mul]
-    have ne : QMat.pick s * x ≠ 0 := by
-      intro h'
-      apply hn
-      rw [← e, h', QMat.mul_zero]
     rw [← e, ← push_quad]
-    exact h ne
+    exact h fun hz => hn (e.symm.trans (by rw [hz, QMat.mul_zero]))
   · intro h x hn
     rw [push_quad]
     apply h ((QMat.cols_pick s).adj.mul x)
-    intro h'
-    apply hn
-    calc
-      x = QMat.pick s * ((QMat.pick s).adj * x) := by
-        rw [← QMat.mul_assoc, QMat.pick_mul_adj, QMat.one_mul]
-      _ = 0 := by rw [h', QMat.mul_zero]
+    have e : QMat.pick s * ((QMat.pick s).adj * x) = x := by
+      rw [← QMat.mul_assoc, QMat.pick_mul_adj, QMat.one_mul]
+    exact fun hz => hn (e.symm.trans (by rw [hz, QMat.mul_zero]))
 
 theorem On.restr_eq_zero (ha : A.On s) (h : Disjoint s t) : A.restr t = 0 := by
-  apply ext_apply
-  intro i j
+  refine ext_apply fun i j => ?_
   rw [restr_apply, ha.rows.eq_zero (Finset.disjoint_left.mp h.symm i.property)]
   rfl
 
@@ -390,11 +379,10 @@ theorem posDefOn_add_union_iff (ha : A.On s) (hb : B.On t) (hst : Disjoint s t)
     : (A + B).PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B.PosDefOn t := by
   constructor
   · intro h
-    have hs := (h.mono Finset.subset_union_left).restr
-    have ht := (h.mono Finset.subset_union_right).restr
-    rw [hb.restr_add_right hst] at hs
-    rw [add_comm, ha.restr_add_right hst.symm] at ht
-    exact ⟨posDef_restr_iff.mp hs, posDef_restr_iff.mp ht⟩
+    refine ⟨posDef_restr_iff.mp ?_, posDef_restr_iff.mp ?_⟩
+    · simpa only [hb.restr_add_right hst] using (h.mono Finset.subset_union_left).restr
+    · rw [add_comm] at h
+      simpa only [ha.restr_add_right hst.symm] using (h.mono Finset.subset_union_right).restr
   · rintro ⟨hs, ht⟩
     exact hs.add_union ht ha hb
 

@@ -9,29 +9,24 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-open Config Clock Filter
+open Clock Filter
 open scoped Topology NumberField
 
-variable {S : Scene} {K : Type} [Field K] [NumberField K]
-variable {Ω Ω' α β : Type}
-
+open Config in
 lemma cons_nonneg {r : ℝ} {s : Clock} (hr : 0 ≤ r) (hs : 0 ≤ s) : 0 ≤ cons r s :=
   (parts_nonneg _).mpr ⟨hr,hs⟩
 
 abbrev proj {I : Type} {α : I → Type} (i : I) (x : ∀ i, α i) := x i
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Flight -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
+open XCfg
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
 
 namespace XReel
+
+variable {Ω Ω' α β : Type}
 
 variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
 variable {T U : XCfg S K α} {f : α → β}
@@ -120,15 +115,12 @@ lemma Stock.send_zero (hx : x.Stock) (v : Flavor K) (hT : T.Good) (f : α → β
 lemma Stock.residual_bound (hx : x.Stock) (v : Flavor K) (f : α → β) (hT : T.Good)
     {d : ℝ} (hd : 0 ≤ d) :
     (x.residual f).price v T ≤ x.price v (sendX d f + T) - d * x.H f := by
-  have h := hx.attach_upper v (good_sendX (d := 1) (f := f)) hT hd
-  rw [scale_sendX hd, mul_one] at h
-  exact h
+  simpa only [scale_sendX hd, mul_one] using!
+    hx.attach_upper v (good_sendX (d := 1) (f := f)) hT hd
 
 lemma Stock.residual_price (hx : x.Stock) (v : Flavor K) (f : α → β) (hT : T.Good) :
     (x.residual f).price v T ≤ x.price v T := by
-  have h := hx.residual_bound v f hT le_rfl
-  rw [hx.send_zero v hT, zero_mul, sub_zero] at h
-  exact h
+  simpa only [hx.send_zero v hT f, zero_mul, sub_zero] using hx.residual_bound v f hT le_rfl
 
 lemma Stock.residual_pot (hx : x.Stock) (f : α → β) :
     (x.residual f).pot 0 ≤ x.pot 0 := by
@@ -170,31 +162,21 @@ lemma Stock.promote_ext (hx : x.Stock) : x.Extension x.promote id :=
 lemma Stock.promote_bound (hx : x.Stock) (v : Flavor K) (hT : T.Good)
     {d : ℝ} (hd : 0 ≤ d) :
     x.promote.price v T ≤ x.price v (sendX d id + shift d T) - d * x.e := by
-  have h := (itinerary_open x id good_zero hd le_rfl).price (f := id) rfl hx.roll
-    (hx.flight Function.surjective_id good_zero).roll v hT
-  simp only [itinerary, scale_sendX hd, mul_one, map_zero, add_zero, pull_id, zero_mul] at h
-  exact h
+  simpa only [itinerary, scale_sendX hd, mul_one, map_zero, add_zero, pull_id, zero_mul] using!
+    (itinerary_open x id good_zero hd le_rfl).price (f := id) rfl hx.roll
+      (hx.flight Function.surjective_id good_zero).roll v hT
 
 lemma Stock.promote_price (hx : x.Stock) (v : Flavor K) (hT : T.Good) :
     x.promote.price v T ≤ x.price v T := by
-  have h := hx.promote_bound v hT le_rfl
-  rw [shift_zero, hx.send_zero v hT, zero_mul, sub_zero] at h
-  exact h
+  simpa only [shift_zero, hx.send_zero v hT id, zero_mul, sub_zero] using
+    hx.promote_bound v hT le_rfl
 
 lemma Stock.promote_pot (hx : x.Stock) : x.promote.pot 0 ≤ x.pot 0 :=
   hx.short_pot Function.surjective_id
 
 end XReel
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Pi -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 
 variable {I : Type} [Fintype I] {Ω α : I → Type}
 variable {x y z : ∀ i, XReel C (Ω i) (α i)}
@@ -363,20 +345,9 @@ lemma base_pi (hx : ∀ i, (x i).Roll) (v : Flavor K) :
 
 end XReel
 
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 /-! ## Source: RC DeskTheory.Family -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-
 namespace XReel
-
-variable {I : Type} [Fintype I] {Ω α : I → Type}
-variable {x y z : ∀ i, XReel C (Ω i) (α i)}
 
 lemma Chase.pi {T : ∀ i, XCfg S K (α i)} {d : I → ℝ}
     (h : ∀ i, Chase (x i) (y i) (T i) (d i)) :
@@ -413,7 +384,7 @@ lemma H_tuple (h : ∀ i, (x i).Roll) {B : I → Type} (f : ∀ i, α i → B i)
 
 lemma cls_pi (h : ∀ i, (x i).Ready) :
     (Ready.pi h).cls = ∑ i, (h i).cls := by
-  obtain ⟨_,q⟩ := pi_fold (fun x a => ∃ hx : x.Ready, hx.cls = a)
+  exact (pi_fold (fun x a => ∃ hx : x.Ready, hx.cls = a)
     ⟨ready_unit, Ready.unit_cls⟩
     (by
       rintro _ _ _ _ _ _ _ _ _ _ _ _ ⟨u,rfl⟩ ⟨v,rfl⟩
@@ -421,8 +392,7 @@ lemma cls_pi (h : ∀ i, (x i).Ready) :
     (by
       rintro _ _ _ _ _ _ _ _ _ _ _ _ _ i ⟨u,rfl⟩
       exact ⟨i.ready u, Ready.iso_cls _ _ i⟩)
-    (fun i => (h i).cls) (fun i => ⟨h i,rfl⟩)
-  exact q
+    (fun i => (h i).cls) (fun i => ⟨h i,rfl⟩)).elim fun _ q => q
 
 lemma pot_unit : (unit C).pot 0 = 0 := by
   unfold pot
@@ -435,7 +405,7 @@ lemma ht_unit : (ready_unit (C := C)).ht = 0 := by
 
 lemma ht_pi (h : ∀ i, (x i).Ready) :
     (Ready.pi h).ht ≤ ∑ i, (h i).ht := by
-  obtain ⟨_,q⟩ := pi_fold (fun x a => ∃ hx : x.Ready, hx.ht ≤ a)
+  exact (pi_fold (fun x a => ∃ hx : x.Ready, hx.ht ≤ a)
     ⟨ready_unit, ht_unit.le⟩
     (by
       rintro _ _ _ _ _ _ _ _ _ _ _ _ ⟨u,a⟩ ⟨v,b⟩
@@ -443,8 +413,7 @@ lemma ht_pi (h : ∀ i, (x i).Ready) :
     (by
       rintro _ _ _ _ _ _ _ _ _ _ _ _ _ i ⟨u,a⟩
       exact ⟨i.ready u,(Ready.ht_iso _ _ i).le.trans a⟩)
-    (fun i => (h i).ht) (fun i => ⟨h i,le_rfl⟩)
-  exact q
+    (fun i => (h i).ht) (fun i => ⟨h i,le_rfl⟩)).elim fun _ q => q
 
 lemma residual_q {X A B : Type} [Finite X] [Nonempty X]
     (x : XReel C X A) (f : A → B) (s : Clock) :
