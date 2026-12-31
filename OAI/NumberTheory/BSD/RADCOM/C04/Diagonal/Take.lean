@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Slice
+import OAI.NumberTheory.BSD.RADCOM.Rank.On.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PartCharge
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
@@ -121,34 +123,31 @@ lemma part_le_power_sup_take (hd : 0 ≤ Z.d)
   rw [W.part_sup]
   exact sup_le_sup (W.part_le _ p _) le_rfl
 
+/-- The gap to the common cut is bounded by the sum of the scaled generic gaps. -/
 private lemma many_intersection (hd : 0 ≤ Z.d) (x : W.Reg A X)
     {ι : Type} {M : ι → W.G.Cut} (m : ∀ i, W.Reg A (M i)) (s : Finset ι) :
-    ∃ U ≤ Z.take A X, (∀ i ∈ s, U ≤ Z.spec A (M i)) ∧
-      W.charge.gap (Z.take A X) U ≤ Z.wt * Z.d * ∑ i ∈ s, gap X (M i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => refine ⟨_,le_rfl, by simp, by simp [Charge.gap_self]⟩
-  | @insert i s hi ih =>
-    obtain ⟨U,l,hu,h⟩ := ih
-    refine ⟨Z.take A (M i) ⊓ U, inf_le_right.trans l, ?_, ?_⟩
-    · intro j hj
-      rcases Finset.mem_insert.mp hj with rfl | hj
-      · exact inf_le_left.trans (Z.take_le_spec hd _ _)
-      exact inf_le_right.trans (hu _ hj)
-    · have b := Z.take_le A X
-      rw [Finset.sum_insert hi, mul_add]
-      have h' := (Z.strict hd A).gap_inf_le b b (Z.take A (M i)) U
-      rw [inf_idem] at h'
-      exact h'.trans (add_le_add (Z.gap_take_le hd x (m i)) h)
+    W.charge.gap (Z.take A X) (fmeet (Z.take A X) s (fun i => Z.take A (M i))) ≤
+      Z.wt * Z.d * ∑ i ∈ s, gap X (M i) := by
+  have hv : IsValOn ⊥ (Z.red A).full W.charge :=
+    ⟨bot_le, fun _ _ _ hy => (Z.strict hd A).mono_le hy.2, fun _ _ => W.charge.val _ _⟩
+  have mem (Y) : Z.take A Y ∈ Set.Icc ⊥ (Z.red A).full := ⟨bot_le, Z.take_le A Y⟩
+  have bound := hv.gap_fmeet_right (mem X) (mem X) (s := s) (f := fun i => Z.take A (M i))
+    (fun i _ => mem (M i))
+  rw [rankGap_self, zero_add] at bound
+  rw [Finset.mul_sum]
+  exact bound.trans (Finset.sum_le_sum fun i _ => Z.gap_take_le hd x (m i))
 
 lemma force (x : W.Reg A X) (y : W.Reg A Y)
     {ι : Type} [Fintype ι] {M : ι → W.G.Cut} (m : ∀ i, W.Reg A (M i))
     (ht : 0 < t) (td : t ≤ Z.d) (force : Z.Force A t M Y) :
     Claim A X Y Z.s (t * gap X Y - Z.d * ∑ i, gap X (M i)) := by
   have hd := ht.le.trans td
-  obtain ⟨U,l,hu,h⟩ := Z.many_intersection hd x m Finset.univ
+  let U := fmeet (Z.take A X) Finset.univ (fun i => Z.take A (M i))
+  have l : U ≤ Z.take A X := fmeet_le_self ..
   have u := l.trans (Z.take_le A _)
-  have i := Z.part_le_power_sup_take hd (force U u fun j => hu j (Finset.mem_univ _))
+  have hu (j) : U ≤ Z.spec A (M j) :=
+    fmeet_le_of_le (Finset.mem_univ j) (Z.take_le_spec hd _ _)
+  have i := Z.part_le_power_sup_take hd (force U u hu)
   rw [Z.part_eq_of_le_take hd l, ← Z.down_le_down_iff u (Z.take_le _ _),
     Z.down_take ht.le td y] at i
   refine ⟨_,ht,?_⟩
@@ -157,6 +156,7 @@ lemma force (x : W.Reg A X) (y : W.Reg A Y)
   refine sub_le_sub le_rfl ?_
   refine (((Z.resize t).strict ht.le A).gap_anti_right ((Z.resize t).take_le A X) i).trans ?_
   rw [← Z.down_take ht.le td x]
-  exact ((Z.strict hd A).gap_map_le _ (Z.take_le A X) U).trans h
+  exact ((Z.strict hd A).gap_map_le _ (Z.take_le A X) U).trans
+    (Z.many_intersection hd x m Finset.univ)
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Slice

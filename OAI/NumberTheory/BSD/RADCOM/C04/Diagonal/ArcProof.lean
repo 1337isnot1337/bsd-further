@@ -1,12 +1,16 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Arc
-import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Take
+public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Grade
+public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Take
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PartCharge
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
 /-!
-# Age-grade arc proof: flags and contact
+# Duration flags and contact on an age grade
+
+We normalize duration by the length of the slice. The power kernel
+at relative duration `t` is the kernel of projection to the interval
+of duration `t * Z.d`.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal
@@ -31,7 +35,7 @@ lemma power_inf_take (x : W.Reg A X) (ht : 0 ≤ t) (td : t ≤ Z.d) :
     W.part_shift _ p _ _ (a.spec_le ht)]
   rfl
 
-lemma subduration (x : W.Reg A X) (y : W.Reg A Y)
+public lemma subduration (x : W.Reg A X) (y : W.Reg A Y)
     (hs : 0 ≤ s) (st : s ≤ t) (td : t ≤ Z.d)
     (h : (Z.resize (t-s)).take A X ≤ (Z.resize (t-s)).take A Y) :
     Z.power A s ⊓ Z.take A X ≤ Z.power A t ⊔ Z.take A Y := by
@@ -61,33 +65,33 @@ lemma charge_power_sup_take (x : W.Reg A X) (ht : 0 ≤ t) (td : t ≤ Z.d) :
     Z.down_take ht td x]
   exact (Z.resize t).charge_take ht x
 
+@[expose] public noncomputable def flag (A) (t) := Z.power A (t * Z.d)
+
+@[expose] public noncomputable def scale := Z.wt * Z.d
+
 lemma flag_zero (A) : Z.flag A 0 = (Z.red A).full := by
   rw [flag, zero_mul]
   exact Z.v.power_zero _
 
-public lemma laws (A) (hd : 0 < Z.d) : Z.Laws A where
-  pos := mul_pos Z.s.weight_pos hd
-  mono := Z.take_mono hd.le
-  reward := Z.reward_eq hd.le
-  last := by
-    rw [flag, one_mul]
-    exact (Z.v.killed_iff hd.le).mp (Z.v.killed_red hd.le _)
-  line {X} _ := {
-    val := W.charge.val
-    mono l h := (Z.strict hd.le A).mono_le (h.trans_eq (Z.flag_zero _)) l
-    anti := fun _ hs _ _ h => Z.v.power_anti (mul_nonneg hs.1 hd.le)
-      (mul_le_mul_of_nonneg_right h hd.le) _
-    base_le := (Z.take_le A X).trans_eq (Z.flag_zero _).symm }
-  rate {X Y t} x y h := by
-    have p := mul_nonneg h.1 hd.le
-    have l := mul_le_of_le_one_left hd.le h.2
-    rw [growth, flag, Z.charge_power_sup_take x p l, Z.charge_power_sup_take y p l, scale]
-    ring
-  sub {X Y s t} x y hs st ht h := by
-    apply Z.subduration x y (mul_nonneg hs hd.le)
-      (mul_le_mul_of_nonneg_right st.le hd.le) (mul_le_of_le_one_left hd.le ht)
-    rw [← sub_mul]
-    exact h
+public lemma flag_one (hd : 0 ≤ Z.d) (A) : Z.flag A 1 = ⊥ := by
+  rw [flag, one_mul]
+  exact (Z.v.killed_iff hd).mp (Z.v.killed_red hd _)
+
+public lemma flag_line (hd : 0 ≤ Z.d) (A X) :
+    Line W.charge (Z.flag A) (Z.take A X) 1 where
+  val := W.charge.val
+  mono l h := (Z.strict hd A).mono_le (h.trans_eq (Z.flag_zero _)) l
+  anti := fun _ hs _ _ h => Z.v.power_anti (mul_nonneg hs.1 hd)
+    (mul_le_mul_of_nonneg_right h hd) _
+  base_le := (Z.take_le A X).trans_eq (Z.flag_zero _).symm
+
+/-- Subtracting the two charges cancels the contribution of the power kernel. -/
+public lemma growth_take (hd : 0 ≤ Z.d) (x : W.Reg A X) (y : W.Reg A Y) (h : t ∈ Icc 0 1) :
+    growth W.charge (Z.flag A) (Z.take A X) (Z.take A Y) t = t * (Z.scale * (len X - len Y)) := by
+  have p := mul_nonneg h.1 hd
+  have l := mul_le_of_le_one_left hd h.2
+  rw [growth, flag, Z.charge_power_sup_take x p l, Z.charge_power_sup_take y p l, scale]
+  ring
 
 end Slice
 

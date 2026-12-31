@@ -3,8 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Grade
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Move
-public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Arc
-import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.ArcProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.ArcProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Contacts
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import Mathlib.Tactic.LinearCombination
@@ -42,14 +41,14 @@ variable
 include h
 variable {P Q R : E.Point KB} {g : Grade B} {t : Step} (hw : g.v - g.u ≤ a * t.s ^ 2)
 
-private theorem arcLaw (Z : Slice W) (hz : Z.Laws K.amb) (hp : P ∈ E.labels)
+private theorem arcLaw (Z : Slice W) (hz : 0 ≤ Z.d) (hp : P ∈ E.labels)
     : LocalLaw W.charge (Z.flag K.amb)
       (fun x => Z.take K.amb (K.gp g a P x))
       (Z.take K.amb (K.base g)) (Z.scale * K.mass g) where
-  anti := fun _ _ le => hz.mono (h.reg_gp _ hp _) (h.reg_gp _ hp _) (h.gp_anti g hp le)
-  le _ := hz.mono (h.reg_gp _ hp _) (h.reg_base _) (K.gp_le ..)
+  anti := fun _ _ le => Z.take_mono hz (h.reg_gp _ hp _) (h.reg_gp _ hp _) (h.gp_anti g hp le)
+  le _ := Z.take_mono hz (h.reg_gp _ hp _) (h.reg_base _) (K.gp_le ..)
   rate y _ hx := by
-    rw [hz.rate (h.reg_base _) (h.reg_gp _ hp _) hx, ← vol, h.vol_gp _ hp]
+    rw [Z.growth_take hz (h.reg_base _) (h.reg_gp _ hp _) hx, ← vol, h.vol_gp _ hp]
     ring
 
 include hw
@@ -66,24 +65,30 @@ private theorem first_loc
   let Z : Slice W := ⟨some p, F, s, B.nuLo * a * l⟩
   have hd' : 0 < Z.d := mul_pos (mul_pos B.nuLo_pos h.apos) hpos
   refine ⟨_, hd', ?_⟩
-  have hz := Z.laws K.amb hd'
-  have line := hz.line (h.reg_base g)
+  have hz := hd'.le
+  have line := Z.flag_line hz K.amb (K.base g)
   change _ ≤ Z.reward ..
-  rw [hz.reward hd (h.reg_gp _ hq _), hs]
+  rw [Z.reward_eq hz hd (h.reg_gp _ hq _), hs]
   have hc (u) (hu : u ∈ Icc 0 1) : Barrier (Z.flag K.amb)
       (fun x => Z.take K.amb (K.gp g a P x))
       1 (1 + t.s ^ 2) (Z.flag K.amb u ⊔ Z.take K.amb (K.gp g a Q (1 - u))) := by
     intro v hv
     rcases le_or_gt u v with le | lt
     · exact inf_le_left.trans ((line.anti hu hv le).trans le_sup_left)
-    exact hz.sub (h.reg_gp _ hp _) (h.reg_gp _ hq _) hv.1 lt hu.2
-      (h.grade_contact g hp hq (sub_nonneg.mpr hu.2) (by linear_combination hw) (sub_pos.mpr lt)
-        hpos rfl hp0 s hp' hq' he)
-  have hn := mul_nonneg hz.pos.le (h.mass_nonneg g)
+    -- Only the duration between the two prefixes needs a contact.
+    apply Z.subduration (h.reg_gp _ hp _) (h.reg_gp _ hq _) (mul_nonneg hv.1 hz)
+      (mul_le_mul_of_nonneg_right lt.le hz) (mul_le_of_le_one_left hz hu.2)
+    rw [← sub_mul]
+    exact h.grade_contact g hp hq (sub_nonneg.mpr hu.2) (by linear_combination hw)
+      (sub_pos.mpr lt) hpos rfl hp0 s hp' hq' he
+  have hscale : 0 ≤ Z.scale := mul_nonneg Z.s.weight_pos.le hz
+  have hn := mul_nonneg hscale (h.mass_nonneg g)
   refine le_trans ?_
-    (contact_overlap line hz.last hn (arcLaw h Z hz hp) (arcLaw h Z hz hq) (sq_nonneg _) hc
-      (x := Z.scale * K.vol g D) t.zpos.le t.spos.le t.sy t.yz (hz.mono hd (h.reg_gp _ hp _) hu)
-      (hz.mono (h.reg_gp _ hp _) hd hl) (hz.rate (h.reg_base _) hd ⟨t.zpos.le, t.z_lt.le⟩))
+    (contact_overlap line (Z.flag_one hz _) hn (arcLaw h Z hz hp) (arcLaw h Z hz hq) (sq_nonneg _) hc
+      (x := Z.scale * K.vol g D) t.zpos.le t.spos.le t.sy t.yz
+      (Z.take_mono hz hd (h.reg_gp _ hp _) hu)
+      (Z.take_mono hz (h.reg_gp _ hp _) hd hl)
+      (Z.growth_take hz (h.reg_base _) hd ⟨t.zpos.le, t.z_lt.le⟩))
   rw [show s.weight * (_ * (B.nuLo * a) * l)
       = Z.scale * (t.z * K.vol g D - 2 * t.s ^ 2 * K.mass g) by
     simp [Slice.scale, Slice.wt, Z]; ring]
@@ -106,7 +111,7 @@ private theorem second_loc
   let Z : Slice W := ⟨some p, F, s, (v - 3 * t.s) * (B.nuLo * a * l)⟩
   have hz : 0 < Z.d := mul_pos hd (mul_pos hn hl)
   rw [mul_assoc, mul_assoc (v - 3 * t.s), mul_comm]
-  refine Slice.claim Z hz (((Z.laws K.amb hz).mono hx (h.reg_gp _ hp _) hu).trans ?_)
+  refine Slice.claim Z hz ((Z.take_mono hz.le hx (h.reg_gp _ hp _) hu).trans ?_)
   exact h.grade_contact g hp hr t.spos.le (by linear_combination hw + a*t.sq_le + a*hv) hd hl
     rfl (hS hp0) s hp' hr' he
 
