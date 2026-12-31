@@ -41,11 +41,10 @@ lemma op_apply (A : Matrix I I R) : m.op A = ∑ i, ∑ j, A i j * m.e i j := rf
 selects row `j` of `A` and places it in row `i`. -/
 lemma e_mul_op (A : Matrix I I R) (i j : I) (hc : ∀ k l, Commute (m.e i j) (A k l)) :
     m.e i j * m.op A = ∑ k, A j k * m.e i k := by
+  classical
   simp only [op_apply, Finset.mul_sum, fun k l => (hc k l).left_comm]
-  rw [Fintype.sum_eq_single j]
-  · simp only [m.mul_same]
-  · intro k h
-    simp [fun l => m.mul_ne i j k l h.symm]
+  -- The test j = k in the matrix unit product is constant across row k.
+  simp [m.mul, mul_ite]
 
 lemma op_mul (A B : Matrix I I R) (hc : ∀ i j k l, Commute (m.e i j) (B k l)) :
     m.op (A * B) = m.op A * m.op B := by
