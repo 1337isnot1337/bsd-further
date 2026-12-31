@@ -85,19 +85,11 @@ lemma goodBaseChange_of_acyclic
     (fin : Module.Finite A V.sects) (proj : Module.Projective A V.sects)
     (bc : ∀ {B : Type} [CommRing B] (φ : A →+* B), IsBC (V.Γbase φ)) :
     V.GoodBaseChange := by
-  have h : V.Acyclic := acyc (.id A)
-  constructor
-  · rintro (_ | n)
-    · exact Module.Finite.equiv V.equivH0
-    · have := h (n+1) (Nat.succ_ne_zero _)
-      infer_instance
-  · rintro (_ | n)
-    · exact Module.Projective.of_equiv V.equivH0
-    · have := h (n+1) (Nat.succ_ne_zero _)
-      infer_instance
-  · rintro _ _ φ (_ | n)
-    · exact (V.isBC_Hbase_zero_iff φ).mpr (bc φ)
-    · exact IsBC.trivial_bc (h _ (Nat.succ_ne_zero _)) (acyc φ _ (Nat.succ_ne_zero _))
+  apply goodBaseChange_iff.mpr
+  rintro (_ | n)
+  · exact ⟨Module.Finite.equiv V.equivH0, Module.Projective.of_equiv V.equivH0,
+      fun φ => (V.isBC_Hbase_zero_iff φ).mpr (bc φ)⟩
+  · exact Web.ZeroAll.good fun φ => acyc φ _ (Nat.succ_ne_zero _)
 
 omit [X.Admissible] in
 lemma goodBaseChange_of_affine (V : Bundle X m) (h : X.IsAffine)

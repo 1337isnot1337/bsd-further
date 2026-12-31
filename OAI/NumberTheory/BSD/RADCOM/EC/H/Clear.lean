@@ -67,13 +67,6 @@ private lemma kill_cochain (r : Denoms X D) (hr : r.Defines U) (c : (complex V T
       exact ⟨d,fun e => by rw [mul_comm,map_mul,map_mul,mul_smul,dd,smul_zero]⟩)
   exact ⟨d,funext fun w => Subtype.ext ((cxMap_twist_val (r.mem d) c w).trans (hd w))⟩
 
-private lemma clear_sect (r : Denoms X D) (hr : r.Defines U) (b : X.Bounded)
-    (V : Bundle X m) {f : Matrix m Unit U.space.Fn} (hf : f ∈ (V.pull U.ι).sects) :
-    ∃ d, ∃ g ∈ (V.twist (r.L d)).sects, g.map U.ι.comap = U.ι.comap (r.s d) • f := by
-  refine r.clear b hr (Bundle.free _ Unit) V ?_
-  rw [Bundle.pull_free]
-  exact hf
-
 private lemma extend_one (r : Denoms X D) (hr : r.Defines U) (V : Bundle X m)
     (R : X.Sub) (b : R.space.Bounded)
     (z : ((V.pull U.ι).pull (R.pull U.ι).ι).sects) :
@@ -84,8 +77,8 @@ private lemma extend_one (r : Denoms X D) (hr : r.Defines U) (V : Bundle X m)
   let i := (U.swapIso R).hom
   have hz : z.val.map j.comap ∈ ((V.pull R.ι).pull (U.pull R.ι).ι).sects :=
     ((V.pull U.ι).pull (R.pull U.ι).ι).Γpull j z |>.property
-  obtain ⟨d,g,hg,k⟩ := clear_sect (r.pull R.ι) (hr.pull R.ι) b
-    (V.pull R.ι) hz
+  obtain ⟨d,g,hg,k⟩ := (r.pull R.ι).clear b (hr.pull R.ι) (Bundle.free _ Unit)
+    (V.pull R.ι) (f := z.val.map j.comap) (by rw [Bundle.pull_free]; exact hz)
   have k' : g.map (R.pullHom U.ι).comap = (R.pull U.ι).ι.comap (U.ι.comap (r.s d)) • z.val :=
     (congrArg (fun m => Matrix.map m i.comap) k).trans (Mat.map_smul ..)
   refine ⟨d,fun e => ⟨R.ι.comap (r.s e) • g,?_,?_⟩⟩
@@ -94,14 +87,6 @@ private lemma extend_one (r : Denoms X D) (hr : r.Defines U) (V : Bundle X m)
     exact (Bundle.smul_mem ((r.pull R.ι).mem e) hg : _)
   · rw [Mat.map_smul,k',smul_smul,mul_comm d,map_mul,map_mul,map_mul]
     rfl
-
-omit [Finite ι] in
-private lemma cxMap_twist_comap_val (hs : s ∈ L.sects) (u : Y ⟶ X) {T : ι → Y.Sub}
-    (c : (complex (V.pull u) T).obj n) (w : Word ι (n+1)) :
-    (((cxMap T (Bundle.comap_mem u (V.mulTwist hs))).f n c) w).val =
-      (meet T w).ι.comap (u.comap s) • (c w).val := by
-  change ((s • (1 : Matrix m m X.Fn)).map u.comap).map (meet T w).ι.comap * (c w).val = _
-  rw [Mat.map_smul,Mat.map_one,Mat.map_smul,Mat.map_one,Matrix.smul_mul,Matrix.one_mul]
 
 private lemma extend_cochain (r : Denoms X D) (hr : r.Defines U)
     (b : ∀ w : Word ι (n+1), (meet T w).space.Bounded)
@@ -115,8 +100,11 @@ private lemma extend_cochain (r : Denoms X D) (hr : r.Defines U)
           (meet (pull T U.ι) w).ι.comap (U.ι.comap (r.s d)) • (z w).val)
     (fun w => extend_one r hr V (meet T w) (b w) (z w))
   choose g hg k using hd
-  exact ⟨d,fun w => ⟨g w,hg w⟩,funext fun w =>
-    Subtype.ext ((k w).trans (cxMap_twist_comap_val (r.mem d) U.ι z w).symm)⟩
+  refine ⟨d,fun w => ⟨g w,hg w⟩,funext fun w => Subtype.ext ((k w).trans ?_)⟩
+  symm
+  change ((r.s d • (1 : Matrix m m X.Fn)).map U.ι.comap).map
+    (meet (pull T U.ι) w).ι.comap * (z w).val = _
+  rw [Mat.map_smul, Mat.map_one, Mat.map_smul, Mat.map_one, Matrix.smul_mul, Matrix.one_mul]
 
 end
 
