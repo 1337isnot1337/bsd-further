@@ -183,18 +183,6 @@ theorem On.front_eq {f : C.Back.Arr} {X Y : C.Ob} (hf : f :ₒ X.back ⟶ Y.back
     f.front :ₒ Y ⟶ X := by
   simpa only [Ob.front_back] using hf.front
 
-end Arr
-
-namespace Ob
-
-theorem back_quot [C.Ab] (X : C.Ob) (U) :
-    (X.quot U).back = X.back.sub (X.perp U) := by
-  rw [quot, ← Arr.src_back, back_proj]; rfl
-
-end Ob
-
-namespace Arr
-
 theorem back_copair (f g : C.Arr) : (f.copair g).back = f.back.pair g.back := by
   rw [copair, back_add, back_comp, back_comp, Ob.back_fst, Ob.back_snd,
     pair, tgt_back, tgt_back]
@@ -267,6 +255,10 @@ end Arr
 
 namespace Ob
 
+theorem back_quot [C.Ab] (X : C.Ob) (U) :
+    (X.quot U).back = X.back.sub (X.perp U) := by
+  rw [quot, ← Arr.src_back, back_proj]; rfl
+
 @[simp] theorem front_zero : (0 : C.Back.Ob).front = 0 :=
   front_eq_iff.mpr back_zero.symm
 
@@ -335,12 +327,12 @@ theorem gap_orth (V') {V} (h : V ≤ X.back.full) :
 
 end Charge
 
+namespace Ob
+
 section
 
 open OAI.NumberTheory.HeckeWeil.AR
 variable [C.Length]
-
-namespace Ob
 
 @[simp] theorem rk_back (X : C.Ob) : X.back.rk = X.rk := by
   rw [← len_full, ← perp_bot, len_perp bot_le, Cut.len_bot, sub_zero]
@@ -388,10 +380,7 @@ theorem lipschitz_orth (X : C.Ob) : LipschitzWith 1 X.orth := by
 theorem continuous_orth (X : C.Ob) : Continuous X.orth :=
   X.lipschitz_orth.continuous
 
-end Ob
 end
-
-namespace Ob
 
 variable [C.Tensor]
 
@@ -422,8 +411,8 @@ instance [C.Ab] [C.StrictZero] : C.Back.StrictZero where
     simpa only [Ob.back_front, h, Ob.orth_bot] using X.front.orth_full)
   incl_full X := Arr.front_injective (by
     rw [Ob.front_incl, Ob.front_id]
-    have e := X.front.orth_full
-    rw [Ob.back_front] at e
+    have e : X.front.orth X.full = ⊥ := by
+      simpa only [Ob.back_front] using X.front.orth_full
     rw [e, StrictZero.proj_bot])
   proj_bot X := Arr.front_injective (by
     rw [Ob.front_proj, Ob.front_id, Ob.orth_bot, StrictZero.incl_full])

@@ -135,15 +135,14 @@ private theorem ElimClosed.elimRows (hp : ElimClosed P) {A : QMat ι κ} {a b} (
     have hB : P B a b := hp.sub hA (hp.mul hA (hp.mul hu (hp.mul he hA)))
     have hsB : B.Rows s := by
       have hB' : B.Rows (insert i s) := hs.sub (hs.mul _)
+      have hi : unitRow i * B = 0 := by
+        unfold B
+        rw [mul_sub, ← mul_assoc]
+        exact sub_eq_zero.mpr hv.symm
       intro k j hk
-      rcases Finset.mem_insert.mp (hB' hk) with rfl | h
-      · exfalso
-        have hi : unitRow k * B = 0 := by
-          unfold B
-          rw [mul_sub, ← mul_assoc]
-          exact sub_eq_zero.mpr hv.symm
-        exact hk (by rw [← unitRow_mul_apply _ _ (), hi, zero_apply])
-      · exact h
+      refine (Finset.mem_insert.mp (hB' hk)).resolve_left ?_
+      rintro rfl
+      exact hk (by rw [← unitRow_mul_apply _ _ (), hi, zero_apply])
     obtain ⟨Y, hY, hsymm', hfix⟩ := ih hB hsB
     let Z := u * unitRow i
     have hZ : P Z b a := hp.mul hu he
@@ -151,9 +150,8 @@ private theorem ElimClosed.elimRows (hp : ElimClosed P) {A : QMat ι κ} {a b} (
     let X := Y - (Y * A) * Z + Z
     have hX : P X b a := hp.add (hp.sub hY (hp.mul (hp.mul hY hA) hZ)) hZ
     have hXA : X * A = Y * B + p := residual_factor hZA Y
-    have hres : B.IsRowProj (Y * B) := ⟨⟨Y, rfl⟩, hsymm', hfix⟩
     have hproj : A.IsRowProj (Y * B + p) :=
-      (isRowProj_add_iff hsymm hidem ⟨Z, hZA.symm⟩).mpr hres
+      (isRowProj_add_iff hsymm hidem ⟨Z, hZA.symm⟩).mpr ⟨⟨Y, rfl⟩, hsymm', hfix⟩
     rw [← hXA] at hproj
     exact ⟨X, hX, hproj.2⟩
 
@@ -163,12 +161,9 @@ private theorem ElimClosed.exists_isPinv (hp : ElimClosed P) {A : QMat ι κ} {a
   obtain ⟨Z, hZ, hsZ, h'⟩ := hp.elimRows (hp.adj hA)
   let Y := Z.adj
   have hsY : (A * Y).adj = A * Y := by
-    rw [adj_mul, show Y.adj = Z from adj_adj _]
-    rw [adj_mul, adj_adj] at hsZ
-    exact hsZ.symm
+    simpa only [Y, adj_mul, adj_adj] using hsZ.symm
   have hy : A * Y * A = A := by
-    rw [← adj_eq_iff, adj_mul, adj_mul, show Y.adj = Z from adj_adj _]
-    exact h'
+    simpa only [Y, adj_mul, adj_adj] using congrArg QMat.adj h'
   let W := X * A * Y
   have ha : A * W = A * Y := by unfold W; rw [← mul_assoc, h]
   have hb : W * A = X * A := by unfold W; rw [mul_assoc X, mul_assoc X, hy]
@@ -440,11 +435,12 @@ theorem IsFullRow.ne_zero [Nonempty ι] (h : A.IsFullRow) : A ≠ 0 := fun he =>
 theorem scalar_mul_eq_zero {q : ℍ} {v : QRow κ} : scalar q * v = 0 ↔ q = 0 ∨ v = 0 := by
   constructor
   · intro h
-    by_cases hq : q = 0
-    · exact Or.inl hq
-    right
-    have h' : scalar q⁻¹ * (scalar q * v) = 0 := by rw [h, mul_zero]
-    rwa [← mul_assoc, ← scalar_mul, inv_mul_cancel₀ hq, scalar_one, one_mul] at h'
+    refine or_iff_not_imp_left.mpr fun hq => ?_
+    refine ext fun i j => ?_
+    have he : (scalar q * v) () j = (0 : QRow κ) () j :=
+      congrArg (fun A : QRow κ => A () j) h
+    rw [scalar_mul_apply, zero_apply] at he
+    exact (mul_eq_zero.mp he).resolve_left hq
   · rintro (rfl | rfl) <;> simp
 
 theorem isFullRow_row {v : QRow κ} : v.IsFullRow ↔ v ≠ 0 := by

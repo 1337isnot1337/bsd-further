@@ -228,9 +228,7 @@ theorem pull_mono (M : QMat ι κ) : Monotone (fun A => pull A M) := by
   exact h _
 
 theorem push_mono (M : QMat κ ι) : Monotone (fun A => push A M) := by
-  intro A B h x
-  rw [push_quad, push_quad]
-  exact h _
+  simpa only [pull_adj] using pull_mono M.adj
 
 theorem select_mono [Finite κ] (f : κ → ι) : Monotone (fun A => select A f) := push_mono _
 
@@ -283,9 +281,7 @@ theorem diagonal_one [Finite ι] (i : ι) : (1 : HMat ι).diagonal i = 1 := by
 theorem one_quad [Finite ι] (x : QCol ι) : (1 : HMat ι).quad x = ‖x‖ ^ 2 := by simp [quad]
 
 theorem posDef_one [Finite ι] : (1 : HMat ι).PosDef := by
-  intro x hx
-  rw [one_quad]
-  exact pow_pos (norm_pos_iff.mpr hx) _
+  exact fun x hx => by simpa only [one_quad] using pow_pos (norm_pos_iff.mpr hx) 2
 
 instance [Finite ι] : ZeroLEOneClass (HMat ι) := ⟨posDef_one.nonneg⟩
 
@@ -293,9 +289,7 @@ theorem PosDef.of_le (h : A.PosDef) (h' : A ≤ B) : B.PosDef := fun _ hx =>
   lt_of_lt_of_le (h hx) (h' _)
 
 theorem PosDef.smul (h : A.PosDef) {t : ℝ} (ht : 0 < t) : (t • A).PosDef := by
-  intro x hx
-  rw [smul_quad]
-  exact mul_pos ht (h hx)
+  exact fun _ hx => by simpa only [smul_quad] using mul_pos ht (h hx)
 
 end HMat
 
@@ -335,14 +329,11 @@ theorem sq_quad (M : QMat ι κ) (x) : M.sq.quad x = ‖M * x‖ ^ 2 := by
 theorem cov_quad (M : QMat ι κ) (x) : M.cov.quad x = ‖M.adj * x‖ ^ 2 := by rw [← sq_adj, sq_quad]
 
 theorem sq_nonneg (M : QMat ι κ) : 0 ≤ M.sq := by
-  rw [HMat.nonneg_iff]
-  intro x
-  rw [sq_quad]
-  positivity
+  refine HMat.nonneg_iff.mpr fun x => ?_
+  simpa only [sq_quad] using _root_.sq_nonneg ‖M * x‖
 
 theorem cov_nonneg (M : QMat ι κ) : 0 ≤ M.cov := by
-  rw [← sq_adj]
-  exact sq_nonneg _
+  simpa only [sq_adj] using sq_nonneg M.adj
 
 theorem sq_mul (M : QMat ι κ) (N : QMat κ γ) : (M * N).sq = M.sq.pull N :=
   HMat.ext (by simp [mul_assoc])
@@ -436,12 +427,9 @@ theorem pull_col (A : HMat ι) (x : QCol ι) : A.pull x = scalar (A.quad x) := (
 
 @[simp]
 theorem scalar_le {x y : ℝ} : scalar x ≤ scalar y ↔ x ≤ y := by
-  constructor
-  · intro h
-    simpa using diagonal_mono h ()
-  · intro h
-    rw [scalar_eq_smul, scalar_eq_smul]
-    exact smul_le_smul_of_nonneg_right h zero_le_one
+  refine ⟨fun h => by simpa using diagonal_mono h (), fun h => ?_⟩
+  rw [scalar_eq_smul, scalar_eq_smul]
+  exact smul_le_smul_of_nonneg_right h zero_le_one
 
 @[simp]
 theorem scalar_nonneg {x : ℝ} : 0 ≤ scalar x ↔ 0 ≤ x := by rw [← scalar_zero, scalar_le]
@@ -452,12 +440,9 @@ theorem PosDef.diagonal_pos {A : HMat ι} (h : A.PosDef) (i) : 0 < A.diagonal i 
 
 @[simp]
 theorem posDef_scalar {x : ℝ} : (scalar x).PosDef ↔ 0 < x := by
-  constructor
-  · intro h
-    simpa using h.diagonal_pos ()
-  · intro h
-    rw [scalar_eq_smul]
-    exact posDef_one.smul h
+  refine ⟨fun h => by simpa using h.diagonal_pos (), fun h => ?_⟩
+  rw [scalar_eq_smul]
+  exact posDef_one.smul h
 
 theorem scalar_pull (x : ℝ) (M : QRow ι) : (scalar x).pull M = x • M.sq := by
   rw [scalar_eq_smul, smul_pull, one_pull]

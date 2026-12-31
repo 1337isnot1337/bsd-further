@@ -146,18 +146,13 @@ variable {A : QMat ι κ} {s : Finset ι} {t : Finset κ}
 theorem Rows.diagId_mul (hA : A.Rows s) : diagId s * A = A := by
   classical
   refine ext fun i j => ?_
-  rw [diagId_mul_apply]
-  split
-  · rfl
-  · next hi => exact (hA.eq_zero hi j).symm
+  by_cases hi : i ∈ s
+  · simp only [diagId_mul_apply, if_pos hi]
+  · simp only [diagId_mul_apply, if_neg hi, hA.eq_zero hi j]
 
 theorem Cols.mul_diagId (hA : A.Cols t) : A * diagId t = A := by
-  classical
-  refine ext fun i j => ?_
-  rw [mul_diagId_apply]
-  split
-  · rfl
-  · next hj => exact (hA.eq_zero hj i).symm
+  apply adj_eq_iff.mp
+  rw [adj_mul, adj_diagId, hA.adj.diagId_mul]
 
 @[simp]
 theorem diagId_mul_eq_self : diagId s * A = A ↔ A.Rows s :=
@@ -301,10 +296,8 @@ theorem select_mul_adj [Finite ι] {f : ι → κ} (hf : Function.Injective f)
 theorem cols_select [Finite ι] {f : ι → κ} {t} (h : ∀ i, f i ∈ t) : (select f).Cols t := by
   classical
   intro i j p
-  have H : f i = j := by
-    by_contra hij
-    exact p (by simp [select_apply, hij])
-  exact H ▸ h i
+  have hij : f i = j := by simpa [select_apply] using p
+  exact hij ▸ h i
 
 theorem adj_mul_select
     [Finite ι] {f : ι → κ} {t : Finset κ} (hf : Function.Injective f) (ht : Set.range f = t)
@@ -420,10 +413,10 @@ theorem single_eq_zero {i : ι} {j : κ} {q : ℍ} : single i j q = 0 ↔ q = 0 
 theorem rows_single {s : Finset ι} {i} (hi : i ∈ s) (j : κ) (q : ℍ) : (single i j q).Rows s := by
   classical
   intro k l h
-  rw [single_apply] at h
-  split at h
-  · next e => exact e.1.symm ▸ hi
-  · contradiction
+  have e : k = i ∧ l = j := by
+    by_contra he
+    exact h (by rw [single_apply, if_neg he])
+  exact e.1.symm ▸ hi
 
 theorem cols_single {t : Finset κ} (i : ι) {j} (hj : j ∈ t) (q : ℍ) : (single i j q).Cols t := by
   rw [← rows_adj, adj_single]
@@ -454,10 +447,8 @@ theorem unitRow_mul_apply (i : ι) (A : QMat ι κ) (k j) : (unitRow i * A) k j 
 
 @[simp]
 theorem mul_unitCol_apply (A : QMat ι κ) (j : κ) (i k) : (A * unitCol j) i k = A i j := by
-  classical
-  rw [mul_apply, finsum_eq_single _ j]
-  · simp [unitCol_apply]
-  · intro l hl; simp [unitCol_apply, hl]
+  rw [← adj_adj (A * _), adj_mul, adj_unitCol, adj_apply, unitRow_mul_apply, adj_apply,
+    star_star]
 
 theorem unitRow_mul_unitCol [DecidableEq ι] (i j : ι)
     : unitRow i * unitCol j = if i = j then 1 else 0 := by
@@ -506,12 +497,9 @@ theorem sum_single {A : QMat ι κ} {s : Finset ι} {t : Finset κ} (hA : A.Rows
     : ∑ i ∈ s, ∑ j ∈ t, single i j (A i j) = A := by
   calc
     _ = diagId s * A * diagId t := by
-      rw [diagId_eq_sum s, diagId_eq_sum t, sum_mul, sum_mul]
-      refine Finset.sum_congr rfl (fun i _ => ?_)
-      rw [mul_sum]
-      refine Finset.sum_congr rfl (fun j _ => ?_)
-      rw [single_eq, scalar_entry]
-      simp only [mul_assoc]
+      rw [diagId_eq_sum s, diagId_eq_sum t]
+      simp only [sum_mul, mul_sum, single_eq, scalar_entry, mul_assoc]
+      exact Finset.sum_comm
     _ = A := by rw [hA.diagId_mul, hB.mul_diagId]
 
 end Units

@@ -27,6 +27,8 @@ structure XReel (C : Costs S K) (Ω α : Type) where
 
 namespace XReel
 
+section
+
 variable {x y : XReel C Ω α} {T : XCfg S K α} {s : Clock}
 
 /-- Extend by a test with the same charge. -/
@@ -346,20 +348,11 @@ lemma Stock.expansion (hx : x.Stock) (v : Flavor K)
   simpa only [add_sub_cancel, hx.scale hT hh]
     using hx.price_push v (hT.scale hr) (hT.scale hh) (XPush.along T hr hh)
 
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.ReelIso -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
+section
 
 /-- Reindex both labels and visible alphabet. -/
 def rename (y : XReel C Ω' β) (e : α ≃ β) (E : Ω ≃ Ω') : XReel C Ω α where
@@ -461,20 +454,9 @@ lemma Iso.price (h : x.Iso y e E) (hy : y.Roll) (v : Flavor K)
   filter_upwards [eventually_ge 0] with s hs
   rw [h.trial, XShot.pull_bill _ (hy.trial_valid hT hs)]
 
-end XReel
-
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+end
 
 /-! ## Source: RC DeskTheory.ReelProduct -/
-
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
-open XCfg Clock Filter
-
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
-variable {Ω Ω' α β : Type}
-
-namespace XReel
 
 def unit (C : Costs S K) : XReel C Unit Unit := ⟨fun _ => 0, id⟩
 
