@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Generation
-import OAI.NumberTheory.BSD.RADCOM.Subdivision
+import OAI.NumberTheory.BSD.RADCOM.Darboux
 import OAI.NumberTheory.HeckeWeil.AR.Ind
 import OAI.NumberTheory.HeckeWeil.AR.Height
 
@@ -18,16 +18,8 @@ open OAI.NumberTheory.HeckeWeil.AR MeasureTheory
 /-- Counterpart of `OAI.NumberTheory.HeckeWeil.AR.right_bound` with the increment bounded above. -/
 lemma left_bound (f g : ℝ → ℝ) (hf : Antitone f) {T : ℝ} (hT : 0 ≤ T)
     (inc : ∀ a b, 0 ≤ a → a ≤ b → b ≤ T → g b - g a ≤ (b - a) * f a) :
-    g T - g 0 ≤ ∫ t in (0 : ℝ)..T, f t := by
-  have hc := right_bound (fun t => - f (T - t)) (fun t => g (T - t))
-    (fun _ _ h => neg_le_neg (hf (sub_le_sub_left h T))) hT (by
-      intro a b ha hab hb
-      have e := inc (T - b) (T - a) (sub_nonneg.mpr hb) (sub_le_sub_left hab _)
-        (sub_le_self _ ha)
-      rw [show T - a - (T - b) = b - a by ring] at e
-      simpa [mul_neg] using neg_le_neg e)
-  rw [intervalIntegral.integral_neg, intervalIntegral.integral_comp_sub_left, sub_zero, sub_self] at hc
-  simpa using neg_le_neg hc
+    g T - g 0 ≤ ∫ t in (0 : ℝ)..T, f t :=
+  Darboux.increment_le_integral hf g hT inc
 
 variable {X Y : Type*} [Flags X] [WBT Y] {T : ℝ} {f g : X}
 

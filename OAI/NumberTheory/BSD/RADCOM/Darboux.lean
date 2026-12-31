@@ -139,22 +139,54 @@ theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
   simp only [D, intervalIntegral.integral_same] at bound
   linarith only [bound]
 
-/-- If each increment of ℓ dominates the right endpoint rectangle, the total
-increment dominates the integral. For every mesh bound r > 0, the integral
-minus the total increment is at most r times the drop of f. -/
+/-- On every subinterval, bounding the loss of F by the two outer endpoint
+rectangles is equivalent to bounding it by the integral of the difference.
+Only the two profiles need to be antitone. -/
+theorem endpoint_iff {a b : ℝ} {F f g : ℝ → ℝ}
+    (hf : AntitoneOn f (Icc a b)) (hg : AntitoneOn g (Icc a b)) :
+    (∀ x y, a ≤ x → x ≤ y → y ≤ b → F x - F y ≤ (y - x) * (f x - g y)) ↔
+    (∀ x y, a ≤ x → x ≤ y → y ≤ b → F x - F y ≤ ∫ t in x..y, f t - g t) := by
+  constructor
+  · intro h x y hx hxy hy
+    refine le_of_forall_pos_le_add fun ε hε => ?_
+    obtain ⟨r, hr, small⟩ := exists_pos_mul_lt hε ((f x - f y) + (g x - g y))
+    have bound := quadrature (F := F) hf hg
+      (fun ht htu hu => (h _ _ ht htu hu).trans_eq (add_zero _).symm)
+      (le_refl 0) hr hx hxy hy
+    rw [mul_zero, add_zero] at bound
+    linarith only [bound, small]
+  · intro h x y hx hxy hy
+    have xm : x ∈ Icc a b := ⟨hx, hxy.trans hy⟩
+    have ym : y ∈ Icc a b := ⟨hx.trans hxy, hy⟩
+    have sub := uIcc_subset_Icc xm ym
+    have upper := (primitive_bounds hf xm xm ym hxy).2
+    have lower := (primitive_bounds hg xm xm ym hxy).1
+    rw [intervalIntegral.integral_same, sub_zero] at upper lower
+    refine (h x y hx hxy hy).trans ?_
+    rw [intervalIntegral.integral_sub (hf.mono sub).intervalIntegrable
+      (hg.mono sub).intervalIntegrable, mul_sub]
+    exact sub_le_sub upper lower
+
+/-- Left endpoint rectangles bounding increments from above give an integral upper bound. -/
+theorem increment_le_integral (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
+    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → ℓ y - ℓ x ≤ (y - x) * f x) :
+    ℓ b - ℓ a ≤ ∫ u in a..b, f u := by
+  have cmp := endpoint_iff (a := a) (b := b) (F := fun x => -ℓ x)
+    (hf.antitoneOn _) (g := fun _ => 0) (fun _ _ _ _ _ => le_rfl)
+  simp only [neg_sub_neg, sub_zero] at cmp
+  exact cmp.mp h a b le_rfl hab le_rfl
+
+/-- Right endpoint rectangles bounding increments from below give an integral lower bound. -/
 theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
     (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → (y - x) * f y ≤ ℓ y - ℓ x) :
     (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  obtain ⟨r, hr, small⟩ := exists_pos_mul_lt hε (f a - f b)
-  -- The left rectangle bounds the integral above and the right bounds the increment below.
-  let D (x : ℝ) := ℓ x - ∫ u in a..x, f u
-  have bound := quadrature_bound D (hf.antitoneOn _) (le_refl 0) hr hab (by
-    intro x y hx hy hxy
-    unfold D
-    linarith only [upper hf hxy, telescope hf a x y, h x y hx.1 hxy hy.2])
-  simp only [D, intervalIntegral.integral_same, mul_zero] at bound
-  linarith only [bound, small]
-
+  have cmp := endpoint_iff (a := a) (b := b) (F := ℓ)
+    (f := fun _ => 0) (fun _ _ _ _ _ => le_rfl) (hf.antitoneOn _)
+  simp only [zero_sub, mul_neg, intervalIntegral.integral_neg] at cmp
+  have bound := cmp.mp (by
+    intro x y hx hxy hy
+    rw [← neg_sub (ℓ y) (ℓ x), neg_le_neg_iff]
+    exact h x y hx hxy hy) a b le_rfl hab le_rfl
+  rwa [← neg_sub (ℓ b) (ℓ a), neg_le_neg_iff] at bound
 
 end OAI.NumberTheory.BSD.RADCOM.Darboux

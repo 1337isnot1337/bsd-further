@@ -1,13 +1,17 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Basic
+import OAI.NumberTheory.BSD.RADCOM.Darboux
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Basic
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Rank of single cones from basic (exp-slope) upper bound
 
 Lower via directness; includes shortened assertion needed for touch rank.
-Transfer to faster slope via vertical additivity.
+Integrate across the fixed band first. The resulting density decreases with height,
+so the slow price at each floor bounds the vertical increment by a left rectangle.
+Exact rank then recovers horizontal splitting.
 -/
 
 @[expose] public section
@@ -203,16 +207,42 @@ namespace Regular
 variable {P : Price} {D : Cell} {A : Box}
 include f
 
-theorem split_cost
-    (split : F.ConeSplit B) {L R : Box} (hA : A ≤ B) (hp : P.Valid A.band) (s : A.Bin L R)
-    : r (F.cone P A) + r F.hi = r (F.cone P L) + r (F.cone P R) := by
+private theorem split_valuation {L R : Box} (hA : A ≤ B) (s : A.Bin L R) :
+    r (F.cone P L ⊓ F.cone P R) + r F.hi = r (F.cone P L) + r (F.cone P R) := by
   have lh := f.nested_cone (P := P) |>.bound (s.left.trans hA)
   have rh := f.nested_cone (P := P) |>.bound (s.right.trans hA)
   have sup : F.cone P L ⊔ F.cone P R = F.hi :=
     (sup_le lh.2 rh.2).antisymm <| (f.grid.split_sup hA s).ge.trans (sup_le_sup lh.1 rh.1)
-  rw [← split hA hp s, ← sup]
+  rw [← sup]
   exact f.val.val (f.nested_cone.mem f.grid (s.left.trans hA))
     (f.nested_cone.mem f.grid (s.right.trans hA))
+
+theorem split_cost
+    (split : F.ConeSplit B) {L R : Box} (hA : A ≤ B) (hp : P.Valid A.band) (s : A.Bin L R)
+    : r (F.cone P A) + r F.hi = r (F.cone P L) + r (F.cone P R) := by
+  rw [← split hA hp s]
+  exact f.split_valuation hA s
+
+private theorem box_rank (rank : F.Rank B r m a c) (hA : A ≤ B) (hp : P.Valid A.band) :
+    r F.hi - r (F.cone P A) = m * A.cell.integral (P.frac a c) := by
+  rw [← rank (D := A.cell) hA hp]
+  exact (f.nested_cone.amount_cell f.grid hA).symm
+
+/-- Horizontal additivity forces the meet to have the rank of the whole cone. -/
+theorem split_of_rank (rank : F.Rank B r m a c) : F.ConeSplit B := by
+  intro P A L R hA hp s
+  have split : A.cell.HSplit L.cell R.cell := ⟨s, rfl, rfl⟩
+  have cost := f.box_rank rank hA hp
+  rw [split.split.integral_add (hp.frac f.a_pos f.c_pos).continuousOn, mul_add,
+    ← f.box_rank rank (s.left.trans hA) (hp.mono s.band.left),
+    ← f.box_rank rank (s.right.trans hA) (hp.mono s.band.right)] at cost
+  have left := f.nested_cone (P := P) |>.mem f.grid (s.left.trans hA)
+  have right := f.nested_cone (P := P) |>.mem f.grid (s.right.trans hA)
+  have le : F.cone P A ≤ F.cone P L ⊓ F.cone P R :=
+    le_inf (f.nested_cone.anti s.left hA) (f.nested_cone.anti s.right hA)
+  symm
+  apply f.isRank.eq_of_le (f.nested_cone.mem f.grid hA) (inf_mem_Icc left right) le
+  linarith only [cost, f.split_valuation (P := P) hA s]
 
 theorem amount_le_inc (hD : D.box ≤ B)
     : F.amount r (F.cone P) D ≤ r (F.cone P D.floor) - r (F.cone P D.box) := by
@@ -269,17 +299,30 @@ private theorem compare_inc (hD : D.box ≤ B) (hp : P.Valid D.band)
       f.val.gap_mono p q (f.nested_cone.mem f.grid hA) q le₁ le_rfl
     _ = _ := rankGap_of_ge r (f.nested_cone.anti D.floor_le hD)
 
-private theorem neg_inc_super (split : F.ConeSplit B) (hD : D.box ≤ B) (hp : P.Valid D.band)
-    : D.Super (fun E => -(r (F.cone P E.floor) - r (F.cone P E.box))) := by
-  rintro E L R hE (s | s)
-  · have hb := hE.1.trans hD
-    have valid := hp.mono hE.1.1
-    have lo := f.split_cost split (E.floor_le.trans hb) valid s.floor
-    have hi := f.split_cost split hb valid s.box
-    linarith only [lo,hi]
-  · dsimp only
-    rw [s.bottom, s.middle, s.top]
-    linarith only
+open MeasureTheory
+
+omit f in
+/-- Integrate each horizontal slice of the half-open cell before integrating in height. -/
+private theorem integral_by_height {q : ℝ × ℝ → ℝ} (D : Cell) (hq : Continuous q) :
+    D.integral q = ∫ y in D.u..D.h, ∫ t in D.oc, q (t, y) := by
+  have int : IntegrableOn q D.half := Cell.integrableOn_half hq.continuousOn
+  rw [Cell.integral, intervalIntegral.integral_of_le D.u_le]
+  unfold IntegrableOn at int
+  rw [Cell.half, Measure.volume_eq_prod, ← Measure.prod_restrict] at int ⊢
+  exact integral_prod_symm q int
+
+private theorem band_anti (hp : P.Valid D.band) :
+    AntitoneOn (fun y => m * ∫ t in D.oc, P.frac a c (t, y)) (Icc D.u D.h) := by
+  have int (y : ℝ) : IntegrableOn (fun t => P.frac a c (t, y)) D.oc :=
+    ((hp.frac f.a_pos f.c_pos).comp
+      (continuous_id.prodMk (continuous_const (y := y)))).integrableOn_Ioc
+  intro x _ y _ hxy
+  apply mul_le_mul_of_nonneg_left _ f.mass.nonneg
+  refine setIntegral_mono_on (int y) (int x) measurableSet_Ioc ?_
+  intro t ht
+  have le := hp.anti (Band.oc_subset_cc ht) hxy
+  exact min_le_min le_rfl
+    (div_le_div_of_nonneg_right (max_le_max le le_rfl) (cap_pos f.a_pos f.c_pos t).le)
 
 variable [Infinite Λ]
 variable (direct : F.Direct B r m a c) (exp : F.ExpUpper B r m a c)
@@ -296,36 +339,61 @@ private theorem slow_inc (hD : D.box ≤ B) (hp : P.Valid D.band)
   rw [s.split.integral_add (hq.frac f.a_pos f.c_pos).continuousOn] at b
   linarith only [l,b]
 
-private theorem inc (split : F.ConeSplit B) (hD : D.box ≤ B) (hp : P.Valid D.band)
-    : r (F.cone P D.floor) - r (F.cone P D.box) ≤ m * D.integral (P.frac a c) := by
-  apply neg_le_neg_iff.mp
-  rw [← Cell.integral_const_mul, ← Cell.integral_neg]
-  have con := ((hp.frac f.a_pos f.c_pos).const_mul m).neg
-  refine Cell.integral_le_of_local (f.neg_inc_super split hD hp) con.continuousOn ?_
-  intro x _ k hk
-  refine ⟨_, con.continuousAt (x := x) (lt_mem_nhds hk), ?_⟩
-  intro E hE _ sub
-  have valid := hp.mono hE.1.1
-  have hq := slow_valid valid E.u
-  apply le_trans _ (neg_le_neg (f.slow_inc direct exp (hE.1.trans hD) valid))
-  rw [← Cell.integral_const_mul, ← Cell.integral_neg, ← Cell.integral_const]
-  refine Cell.integral_mono continuousOn_const
-    (((hq.frac f.a_pos f.c_pos).const_mul m).neg.continuousOn) ?_
-  intro y hy
-  -- The prices agree on the floor. Above it the slower surplus can only decrease.
-  have floor : (y.1, E.u) ∈ E.closed := ⟨hy.1, le_rfl, E.u_le⟩
-  have bound : (slow P E.u).surplus y ≤ P.surplus (y.1, E.u) := by
-    refine (hq.anti hy.1 hy.2.1).trans_eq ?_
-    simp only [Price.surplus, slow]
-    ring
-  apply (le_of_lt (sub floor)).trans
-  apply neg_le_neg
-  apply mul_le_mul_of_nonneg_left _ f.mass.nonneg
-  exact min_le_min le_rfl
-    (div_le_div_of_nonneg_right (max_le_max bound le_rfl) (cap_pos f.a_pos f.c_pos _).le)
+/-- The slow price agrees with P on the floor and decreases above it. -/
+private theorem floor_bound (hD : D.box ≤ B) (hp : P.Valid D.band) :
+    r (F.cone P D.floor) - r (F.cone P D.box) ≤
+      (D.h - D.u) * (m * ∫ t in D.oc, P.frac a c (t, D.u)) := by
+  let q (x : ℝ × ℝ) := P.frac a c (x.1, D.u)
+  have con : Continuous q :=
+    (hp.frac f.a_pos f.c_pos).comp (continuous_fst.prodMk continuous_const)
+  have hq := slow_valid hp D.u
+  have bound : D.integral ((slow P D.u).frac a c) ≤ D.integral q := by
+    refine Cell.integral_mono (hq.frac f.a_pos f.c_pos).continuousOn con.continuousOn ?_
+    intro x hx
+    have le : (slow P D.u).surplus x ≤ P.surplus (x.1, D.u) := by
+      refine (hq.anti hx.1 hx.2.1).trans_eq ?_
+      simp only [Price.surplus, slow]
+      ring
+    exact min_le_min le_rfl
+      (div_le_div_of_nonneg_right (max_le_max le le_rfl) (cap_pos f.a_pos f.c_pos _).le)
+  refine (f.slow_inc direct exp hD hp).trans ?_
+  refine (mul_le_mul_of_nonneg_left bound f.mass.nonneg).trans_eq ?_
+  rw [integral_by_height D con]
+  simp only [q, intervalIntegral.integral_const, smul_eq_mul]
+  exact mul_left_comm _ _ _
 
-theorem rank_of_exp (split : F.ConeSplit B) : F.Rank B r m a c := fun _ hD _ hp =>
-  ((f.amount_le_inc hD).trans (f.inc direct exp split hD hp)).antisymm (f.lower direct hD hp)
+private theorem inc (hD : D.box ≤ B) (hp : P.Valid D.band) :
+    r (F.cone P D.floor) - r (F.cone P D.box) ≤ m * D.integral (P.frac a c) := by
+  let cost (y : ℝ) := r (F.cone P (D.band.box y))
+  have cmp := Darboux.endpoint_iff (F := cost) (f.band_anti (D := D) hp)
+    (g := fun _ => 0) (fun _ _ _ _ _ => le_rfl)
+  simp only [sub_zero] at cmp
+  rw [integral_by_height D (hp.frac f.a_pos f.c_pos), ← intervalIntegral.integral_const_mul]
+  have at_height (E : Cell) (band : E.band = D.band) :
+      cost E.u - cost E.h = r (F.cone P E.floor) - r (F.cone P E.box) := by
+    unfold cost
+    rw [← band, show E.band.box E.u = E.floor from E.floor.box_h, E.box.box_h]
+  rw [← at_height D rfl]
+  refine cmp.mp ?_ D.u D.h le_rfl D.u_le le_rfl
+  intro x y hx hxy hy
+  have hx0 := D.u_nonneg.trans hx
+  let E : Cell := ⟨⟨D.band, y, hx0.trans hxy⟩, x, hx0, hxy⟩
+  have sub : E.box ≤ D.box := ⟨le_rfl, hy⟩
+  change cost E.u - cost E.h ≤ _
+  rw [at_height E rfl]
+  exact f.floor_bound direct exp (sub.trans hD) hp
+
+omit exp in
+/-- The exponential upper bound suffices at every valid slope by vertical subdivision. -/
+theorem exp_iff : F.ExpUpper B r m a c ↔ F.Rank B r m a c := by
+  constructor
+  · intro upper D hD P hp
+    exact ((f.amount_le_inc hD).trans (f.inc direct upper hD hp)).antisymm (f.lower direct hD hp)
+  · intro rank P A hA hp _
+    exact (f.box_rank rank hA hp).le
+
+theorem rank_of_exp (split : F.ConeSplit B) : F.Rank B r m a c :=
+  (f.exp_iff direct).mp exp
 
 omit [Infinite Λ] exp in
 theorem generation
