@@ -4,6 +4,7 @@ import Mathlib.Order.Filter.AtTopBot.Archimedean
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Bound
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Stair
+import OAI.NumberTheory.BSD.RADCOM.Rank.On.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -103,24 +104,20 @@ private theorem triangle_area
   unfold area
   exact le_of_eq (by ring)
 
+/-- Each new constraint costs at most its loss on the whole suffix. -/
 private theorem impose
     {ι : Type*} (s : Finset ι) (P : ι → L)
     (X : L) (hX : X ≤ f u)
     (M : ι → ℝ) (h : ∀ i ∈ s, v (f u) - v (f u ⊓ P i) ≤ M i)
-    : ∃ Y ≤ X, (∀ i ∈ s, Y ≤ P i) ∧ v X - v Y ≤ ∑ i ∈ s, M i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨X, le_rfl, by simp⟩
-  | @insert i s hi ih =>
-    obtain ⟨Y, hy, hys, hv⟩ := ih (fun i hi => h i (Finset.mem_insert_of_mem hi))
-    refine ⟨Y ⊓ P i, inf_le_left.trans hy, fun j hj => ?_, ?_⟩
-    · rcases Finset.mem_insert.mp hj with rfl | hj
-      · exact inf_le_right
-      · exact inf_le_left.trans (hys j hj)
-    rw [Finset.sum_insert hi]
-    have hm := g.mono (sup_le_sup (hy.trans hX) (le_refl (P i)))
-    linear_combination hv + h i (Finset.mem_insert_self ..) + hm -
-      g.val Y (P i) + g.val (f u) (P i)
+    : v (f u) - v (fmeet X s P) ≤ v (f u) - v X + ∑ i ∈ s, M i := by
+  -- The finite join provides a common upper bound even without a lattice top.
+  have hv : IsValOn ⊥ (fjoin (f u) s P) v :=
+    ⟨bot_le, g.mono.monotoneOn _, fun _ _ => g.val _ _⟩
+  have hu : f u ∈ Icc ⊥ (fjoin (f u) s P) := ⟨bot_le, self_le_fjoin ..⟩
+  have bound := hv.gap_fmeet_right hu ⟨bot_le, hX.trans hu.2⟩
+    (f := P) (s := s) (fun _ hi => ⟨bot_le, le_fjoin _ _ hi⟩)
+  rw [rankGap_of_ge _ ((fmeet_le_self ..).trans hX), rankGap_of_ge _ hX] at bound
+  exact bound.trans (add_le_add le_rfl (Finset.sum_le_sum h))
 
 variable [IsModularLattice L] [Infinite α]
 variable (force : Forcing B a c f r)
@@ -165,13 +162,18 @@ private theorem approx
   have hp := B.nuLo_pos
   let y i := (t + d' i) / B.nuLo
   let P i := r i (y i) (d' i)
-  obtain ⟨Y, hy, hys, hY⟩ :=
+  let Y := fmeet (f u) s P
+  have hy : Y ≤ f u := fmeet_le_self ..
+  have hys (i) (hi : i ∈ s) : Y ≤ P i := fmeet_le _ _ hi
+  have hY :=
     g.impose s P (f u) le_rfl
       (fun i => D * (d' i) * ((B.h - u) * (y i)))
       (fun i hi =>
         g.rect_area hu i (y i) (div_nonneg (add_nonneg h.t_nonneg (hpos i hi).le) hp.le) _
           (hpos i hi).le)
-  obtain ⟨X, hx, hxw, hX⟩ :=
+  let X := fmeet Y w K
+  have hx : X ≤ Y := fmeet_le_self ..
+  have hX :=
     g.impose w K Y hy (fun _ => D * δ * (area B u (t + δ) / B.nuLo)) (by
       intro i hi
       have hb := (hbar i (Finset.mem_union_right _ hi)).2
@@ -184,7 +186,7 @@ private theorem approx
           show (B.nuLo * u + t + d' i) / B.nuLo - u = y i by dsimp only [y]; field_simp; ring]
         at hb
       exact hx.trans ((le_inf hy (hys i hi')).trans hb)
-    exact hxw i hi'
+    exact fmeet_le _ _ hi'
   refine ⟨X, hx.trans hy, ?_, ?_⟩
   · intro j hj
     rcases hj.small with he | ⟨hi, hjy, hjz⟩
@@ -195,21 +197,12 @@ private theorem approx
     have hz' := hjz.trans (le_add_of_nonneg_right he.le)
     exact (hx.trans (hys _ hi)).trans ((g.rect_anti _ hy' hz').trans le_sup_right)
   · rw [Finset.sum_const, hwc, nsmul_eq_mul] at hX
+    rw [sub_self, zero_add] at hY
     change v (f u) - v Y ≤ sumMain B D u t s d ε at hY
     rw [extra, ← hn]
-    linear_combination hX + hY
+    exact hX.trans (add_le_add hY (le_of_eq (by ring)))
 
 end Geometry
-
-omit [OrderBot L] in
-private theorem meet_exists {ι : Type*} (s : Finset ι) (b : L) (x : ι → L)
-    : ∃ M : L, ∀ X, X ≤ M ↔ X ≤ b ∧ ∀ i ∈ s, X ≤ x i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨b, by simp⟩
-  | @insert i s _ ih =>
-    obtain ⟨M, hM⟩ := ih
-    exact ⟨x i ⊓ M, by intro X; simp [hM, and_left_comm]⟩
 
 open Geometry Filter Topology
 
@@ -218,11 +211,12 @@ public theorem estimate
     (g : Geometry B a c D v f r) (force : Forcing B a c f r) (depth : ℝ → Prop)
     : DiagBound B a c depth v (f 0) f (fun h i y z => f h ⊔ r i y z) := by
   intro u t s d h tests ht
-  obtain ⟨X, hX⟩ := meet_exists tests (f u) (fun j => f j.h ⊔ r j.g j.y j.z)
-  obtain ⟨hX1, hX2⟩ := (hX X).mp le_rfl
+  -- This meet works for every approximation, including an empty family of tests.
+  let X := fmeet (f u) tests (fun j => f j.h ⊔ r j.g j.y j.z)
+  have hX : X ≤ f u := fmeet_le_self ..
   have h0 : 0 ∈ Icc 0 B.h := ⟨le_rfl, B.h_nonneg⟩
   have hu : u ∈ Icc 0 B.h := ⟨h.u_nonneg, h.u_le⟩
-  refine ⟨X, hX1.trans (g.anti h0 hu h.u_nonneg), hX1, hX2, ?_⟩
+  refine ⟨X, hX.trans (g.anti h0 hu h.u_nonneg), hX, fun _ hj => fmeet_le _ _ hj, ?_⟩
   let k := B.nuHi * a + c - ∑ i ∈ s, d i
   let ε (n : ℕ) := ((n : ℝ) + 1)⁻¹
   let F e := sumMain B D u t s d e + extra B D u t (k + e) (e * (k + e))
@@ -243,7 +237,7 @@ public theorem estimate
           rw [Nat.cast_add, Nat.cast_one, ← mul_assoc, show _ * ε n = 1 from mul_inv_cancel₀ hn.ne',
             one_mul])
         (lt_add_of_pos_right k he)
-    have hyx := (hX _).mpr ⟨hy, fun i hi => hyt i (ht i hi)⟩
+    have hyx : Y ≤ X := le_fmeet hy fun i hi => hyt i (ht i hi)
     exact (sub_le_sub le_rfl (g.mono hyx)).trans hY
   have heq : F 0 = (D * (B.h - u) / B.nuLo) * (∑ i ∈ s, (t + d i) * d i) + extra B D u t k 0 := by
     dsimp only [F, sumMain]
