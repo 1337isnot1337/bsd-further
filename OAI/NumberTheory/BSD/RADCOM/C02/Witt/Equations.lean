@@ -19,12 +19,13 @@ namespace Cyclic
 
 variable (c : Cyclic p D)
 
-/-- Lift a rectangle-valued form to a row of the same precision. -/
-lemma lift_row (ha : Attain p a) (hk : ∀ i, c.k i ≤ k)
-    (f : Amb p D →ₗ[Ainf p] Cell p k a) :
-    ∃ r : Row p D, r.k = k ∧ r.ker a = LinearMap.ker f := by
-  choose s hs using fun i => cell_lift_p ha (hk i) (y := f (c.gen i))
-    (by rw [← map_smul, kill_gen, map_zero])
+include c in
+/-- The row reads the given linear map at its original precision and depth. -/
+lemma lift_row_exact (f : Amb p D →ₗ[Ainf p] Cell p k a) :
+    ∃ r : Row p D, ∃ e : r.k = k, (e ▸ r.readLin a : Amb p D →ₗ[Ainf p] Cell p k a) = f := by
+  have killed (i : Fin c.d) : (p.val : Ainf p) ^ c.k i • f (c.gen i) = 0 := by
+    rw [← map_smul, kill_gen, map_zero]
+  choose s hs using fun i => cell_torsion_iff.mp (killed i)
   let t (i : Fin c.d) := (p.val : Ainf p) ^ (k - c.k i) * s i
   let r : Row p D :=
     { k := k
@@ -33,9 +34,10 @@ lemma lift_row (ha : Attain p a) (hk : ∀ i, c.k i ≤ k)
         intro x y
         rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
         refine Finset.dvd_sum (fun i _ => ?_)
-        have hd : (p.val : Ainf p) ^ c.k i * (p.val : Ainf p) ^ (k - c.k i) =
-            (p.val : Ainf p) ^ k := by rw [← pow_add, Nat.add_sub_of_le (hk i)]
-        rw [← add_mul, ← sub_mul, ← hd]
+        have hk : k ≤ c.k i + (k - c.k i) := by omega
+        rw [← add_mul, ← sub_mul]
+        apply dvd_trans (pow_dvd_pow (p.val : Ainf p) hk)
+        rw [pow_add]
         exact mul_dvd_mul ((c.row i).add x y) (dvd_mul_right _ _) }
 
   have hval (x : D) : cell p k a (r.val x) = f ((1 : Ainf p) ⊗ₜ[ℤ] x) := by
@@ -43,15 +45,22 @@ lemma lift_row (ha : Attain p a) (hk : ∀ i, c.k i ≤ k)
     rw [map_sum, ← c.sum_gen, map_sum]
     refine Finset.sum_congr rfl (fun i _ => ?_)
     rw [cell_mul, map_smul, ← hs]
-  refine ⟨r,rfl,?_⟩
-  ext z
-  obtain ⟨ι,inst,w,x,rfl⟩ := amb_sum z
-  rw [r.mem_ker_sum, LinearMap.mem_ker]
-  have hread : cell p k a (∑ i, w i * r.val (x i)) = f (∑ i, w i ⊗ₜ[ℤ] x i) := by
-    rw [map_sum, map_sum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [cell_mul, hval, ← map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  rw [← hread, cell_eq_zero]
+  refine ⟨r, rfl, ?_⟩
+  change r.readLin a = f
+  apply LinearMap.ext
+  intro z
+  obtain ⟨ι, inst, w, x, rfl⟩ := amb_sum z
+  rw [r.read_sum, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [cell_mul, hval, ← map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+
+/-- Lift a rectangle-valued form to a row of the same precision. -/
+lemma lift_row (ha : Attain p a) (hk : ∀ i, c.k i ≤ k)
+    (f : Amb p D →ₗ[Ainf p] Cell p k a) :
+    ∃ r : Row p D, r.k = k ∧ r.ker a = LinearMap.ker f := by
+  obtain ⟨r, e, he⟩ := c.lift_row_exact f
+  subst k
+  exact ⟨r, rfl, congrArg LinearMap.ker he⟩
 
 lemma equations (hk : ∀ i, c.k i ≤ k + 1)
     (L : Lat p D) (hL : Tight L ⊤)

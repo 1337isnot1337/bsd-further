@@ -229,6 +229,87 @@ lemma deep_of_p_pow_dvd (hx : pW^k ∣ x) : Deep k h x := by
   | zero => simp
   | succ k ih => rwa [pow_succ', deep_p_mul]
 
+lemma IsTeich.deep (hx : IsTeich x) (hh : ‖W.ghost 0 x‖ ≤ exp (-h)) (k : ℕ) :
+    Deep k h x := by
+  cases k with
+  | zero => exact deep_empty
+  | succ k =>
+    rw [deep_succ, show D x = 0 from hx, and_iff_left deep_zero, High, hx.head]
+    exact hh
+
+lemma Deep.of_sub_dvd (hy : Deep k h y) (hd : pW ^ k ∣ x - y) : Deep k h x := by
+  simpa only [sub_add_cancel] using (deep_of_p_pow_dvd hd).add hy
+
+lemma deep_of_mem_teich_closure
+    (hy : y ∈ AddSubmonoid.closure {t : W p A | IsTeich t ∧ ‖ghost 0 t‖ ≤ exp (-h)})
+    (n : ℕ) : Deep n h y := by
+  induction hy using AddSubmonoid.closure_induction with
+  | mem t ht => exact IsTeich.deep ht.1 ht.2 n
+  | zero => exact deep_zero
+  | add _ _ _ _ hu hv => exact hu.add hv
+
+/-- Modulo p^k, depth h is generated additively by the Teichmüller elements
+of depth at least h. Multiplication by p is repeated addition in this closure. -/
+lemma deep_iff_teich_sum :
+    Deep k h x ↔ ∃ y ∈ AddSubmonoid.closure {t : W p A | IsTeich t ∧ ‖ghost 0 t‖ ≤ exp (-h)},
+      pW ^ k ∣ x - y := by
+  constructor
+  · intro hx
+    induction k generalizing x with
+    | zero => exact ⟨0, zero_mem _, by simp⟩
+    | succ k ih =>
+      have bound : ‖ghost 0 (head x)‖ ≤ exp (-h) := (deep_succ.mp hx).1
+      obtain ⟨z, hz⟩ := head_dvd x
+      have tail : Deep k h z := by
+        rw [← deep_p_mul, ← hz]
+        exact hx.sub ((head_teich x).deep bound _)
+      obtain ⟨y, hy, hd⟩ := ih tail
+      refine ⟨head x + pW * y, ?_, ?_⟩
+      · apply add_mem
+        · exact AddSubmonoid.subset_closure ⟨head_teich x, bound⟩
+        rw [← nsmul_eq_mul]
+        exact nsmul_mem hy p.val
+      · rw [← sub_sub, hz, ← mul_sub, pow_succ']
+        exact mul_dvd_mul_left _ hd
+  · rintro ⟨y, hy, hd⟩
+    exact (deep_of_mem_teich_closure hy k).of_sub_dvd hd
+
+/-- A single representative has the same depth at every precision, even
+when no scalar Teichmüller element attains h. -/
+lemma deep_lift_iff :
+    Deep k h x ↔ ∃ y : W p A, (∀ n, Deep n h y) ∧ pW ^ k ∣ x - y := by
+  constructor
+  · intro hx
+    obtain ⟨y, hy, hd⟩ := deep_iff_teich_sum.mp hx
+    exact ⟨y, deep_of_mem_teich_closure hy, hd⟩
+  · rintro ⟨y, hy, hd⟩
+    exact (hy k).of_sub_dvd hd
+
+/-- An additive map preserves depth at fixed precision exactly when it
+does so on the bounded Teichmüller generators. -/
+lemma deep_apply_iff {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
+    (f : W p A →+ W p B) :
+    (∀ x, Deep k h x → Deep k h (f x)) ↔
+      ∀ t, IsTeich t → ‖ghost 0 t‖ ≤ exp (-h) → Deep k h (f t) := by
+  constructor
+  · intro hf t ht bound
+    exact hf t (ht.deep bound k)
+  · intro hf x hx
+    obtain ⟨y, hy, z, hz⟩ := deep_iff_teich_sum.mp hx
+    have image : Deep k h (f y) := by
+      clear hz
+      induction hy using AddSubmonoid.closure_induction with
+      | mem t ht => exact hf t ht.1 ht.2
+      | zero =>
+        rw [map_zero]
+        exact deep_zero
+      | add u v _ _ hu hv =>
+        rw [map_add]
+        exact hu.add hv
+    apply image.of_sub_dvd
+    refine ⟨f z, ?_⟩
+    rw [← map_sub, hz, ← Nat.cast_pow, ← nsmul_eq_mul, map_nsmul, nsmul_eq_mul, Nat.cast_pow]
+
 variable {t : Ainf p}
 
 lemma deep_scalar_mul (ht : IsTeich t) (hh : ‖ghost 0 t‖ = exp (-g)) :
@@ -249,19 +330,17 @@ lemma deep_teich (ht : IsTeich t) (hh : ‖ghost 0 t‖ = exp (-h)) :
 
 lemma deep_factor (ht : IsTeich t) (hh : ‖ghost 0 t‖ = exp (-h)) (hx : Deep k h x) :
     ∃ z w, x = scalar A t * z + pW ^ k * w := by
-  induction k generalizing x with
-  | zero => exact ⟨0,x,by simp⟩
-  | succ k ih =>
-    obtain ⟨u,_,hu⟩ := teich_div ht (head_teich x) (hh.symm ▸ (deep_succ.mp hx).1)
-    obtain ⟨y,hy⟩ := head_dvd x
-    rw [hu] at hy
-
-    have dy : Deep k h y := by
-      rw [← deep_p_mul, ← hy]
-      exact hx.sub ((deep_teich ht hh).mul_right u)
-    obtain ⟨z,w,rfl⟩ := ih dy
-    refine ⟨u + pW*z, w, ?_⟩
-    linear_combination hy
+  obtain ⟨y, hy, w, hw⟩ := deep_iff_teich_sum.mp hx
+  have hd : scalar A t ∣ y := by
+    clear hw
+    induction hy using AddSubmonoid.closure_induction with
+    | mem u hu =>
+      obtain ⟨z, _, hz⟩ := teich_div ht hu.1 (hu.2.trans_eq hh.symm)
+      exact ⟨z, hz⟩
+    | zero => exact dvd_zero _
+    | add _ _ _ _ hu hv => exact dvd_add hu hv
+  obtain ⟨z, rfl⟩ := hd
+  exact ⟨z, w, sub_eq_iff_eq_add'.mp hw⟩
 
 lemma deep_ideal (ht : IsTeich t) (hh : ‖ghost 0 t‖ = exp (-h)) :
     Deep k h x ↔ x ∈ Ideal.span {scalar A t, pW ^ k} := by
@@ -308,11 +387,18 @@ lemma Deep.apply {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) 
     (hx : Deep k h x) (f : W p A →+ W p B)
     (hf : ∀ t z, f (scalar A t * z) = scalar B t * f z) :
     Deep k h (f x) := by
+  refine (deep_apply_iff f).mpr ?_ x hx
+  intro u hu bound
   apply deep_of_lt
   intro g hg
-  obtain ⟨c, hc, t, ht, he, z, w, rfl⟩ := hx.factor_lt hg
-  rw [map_add, hf, ← Nat.cast_pow, ← nsmul_eq_mul, map_nsmul,
-    nsmul_eq_mul, Nat.cast_pow]
-  exact (((deep_teich ht he).mul_right _).add (deep_of_p_pow_dvd (dvd_mul_right ..))).mono hc.le
+  rcases le_or_gt g 0 with hg0 | hg0
+  · exact deep_nonpos hg0
+  obtain ⟨c, hc, hch, t, ht, he⟩ := exists_teich_between p hg0.le hg
+  have hdiv : ‖ghost 0 u‖ ≤ ‖ghost 0 t‖ := by
+    rw [he]
+    exact bound.trans (exp_le_exp.mpr (neg_le_neg hch.le))
+  obtain ⟨z, _, hz⟩ := teich_div ht hu hdiv
+  rw [hz, hf]
+  exact ((deep_teich ht he).mul_right _).mono hc.le
 
 end OAI.NumberTheory.RankCircuits.W
