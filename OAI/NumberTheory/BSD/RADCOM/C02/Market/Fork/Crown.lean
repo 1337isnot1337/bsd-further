@@ -256,24 +256,17 @@ lemma crown_scale (N : Finset F.M) (t u) {r : ℝ} (hr : 0 ≤ r) :
 
 lemma row_push {a b c : F.M} (e : a+b=c) :
     XPush (row K α F a) (row K α F b) (row K α F c) := by
-  intro t ht
-  have p := sub_pos.mpr ht.2
-  rw [row_scale _ _ _ (inv_nonneg.mpr p.le), row_scale _ _ _ (inv_nonneg.mpr ht.1.le)]
-  have eq : (1-t) • (1-t)⁻¹ • a + t • t⁻¹ • b = c := by
-    rw [smul_inv_smul₀ p.ne', smul_inv_smul₀ ht.1.ne', e]
-  rw [← eq]
-  exact Mix.record id (.apt F.apt _ _)
+  rw [← e]
+  exact XPush.apt F.apt id a b
 
 lemma crown_push (N : Finset F.M) (t u t' u') :
     XPush (crown K α F N t u) (crown K α F N t' u') (crown K α F N (t+t') (u+u')) := by
   refine XPush.add (row_push K α F (add_zero _)) ?_
-  induction N using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact XPush.zero
-  | @insert n N hn ih =>
-    simp only [Finset.sum_insert hn]
-    refine XPush.add (XPush.add (row_push _ _ _ ?_) (row_push _ _ _ ?_)) ih
-    · rw [add_smul]
-    · rw [add_smul, add_smul]; abel
+  apply XPush.sum
+  intro n _
+  refine XPush.add (row_push _ _ _ ?_) (row_push _ _ _ ?_)
+  · rw [add_smul]
+  · rw [add_smul, add_smul, add_add_add_comm]
 
 end
 

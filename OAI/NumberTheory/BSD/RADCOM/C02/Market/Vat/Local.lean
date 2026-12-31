@@ -31,22 +31,8 @@ section
 variable {S : Scene}
 
 lemma shift_mix (x : XCfg S K α) (t r s) :
-    Mix t (shift r x) (shift s x) (shift ((1-t)*r+t*s) x) := by
-  induction x using XCfg.induction_on with
-  | zero => simp; exact .refl _
-  | add _ _ a b => simpa using a.add b
-  | record p f =>
-    simp only [shift_record]
-    exact Mix.record _ (by
-      unfold Scene.shift
-      convert Scene.Mix.horiz p.2 t (p.1+r) (p.1+s) using 2
-      ring)
-  | mask =>
-    simp only [shift_mask]
-    convert Mix.mask using 2 <;> ring
-  | play =>
-    simp only [shift_play]
-    convert Mix.play using 2 <;> ring
+    Mix t (shift r x) (shift s x) (shift ((1-t)*r+t*s) x) :=
+  (Mix.refl x).shift r s
 
 lemma shift_constant {f : XCfg S K α → ℝ} {x : XCfg S K α}
     (hc : ∀ ⦃x y z⦄, x.Valid → y.Valid → ∀ ⦃t⦄, t ∈ Set.Icc 0 1 →

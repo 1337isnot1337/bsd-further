@@ -77,15 +77,6 @@ lemma tour_play (q : XCfg.Script K) (f : α → q.A) (hc : affine θ c) (hs : af
   exact ((p.exact_token q f hc hs hh).replicate n).optional
     (mul_nonneg (Nat.cast_nonneg _) (levs_nn _))
 
-lemma tour_static (x : XCfg D.S K α) : p.Tour M n θ H (fun _ => x) := by
-  have a (c : ℝ) : affine θ (fun _ => c) := by simp only [affine]; ring
-  induction x using XCfg.induction_on with
-  | add _ _ h g => exact h.add g
-  | zero => exact tour_zero
-  | record => exact tour_record _ (.refl ..)
-  | mask => exact tour_mask (a _) (a _) _ _
-  | play => exact tour_play hh _ _ (a _) (a _)
-
 omit hh in
 lemma Tour.trip {x : Corner → XCfg D.S K α}
     (h : p.Tour M n θ H x) :
@@ -95,12 +86,23 @@ lemma Tour.trip {x : Corner → XCfg D.S K α}
 lemma tour {x y z : XCfg D.S K α} (h : Mix θ x y z) :
     p.Tour M n θ H (triple x y z) := by
   have a (x y : ℝ) : affine θ (triple x y ((1-θ)*x+θ*y)) := rfl
-  induction h with
-  | refl x => exact (tour_static hh x).trip
-  | add _ _ h g => exact (h.add g).trip
-  | @record l r m _ f hz => exact (tour_record (z:=triple l r m) f hz).trip
-  | @mask b f c s l r => exact (tour_mask (a c l) (a s r) b f).trip
-  | @play q f c s l r => exact (tour_play hh q f (a c l) (a s r)).trip
+  refine Mix.induction_on h ?_ ?_ ?_ ?_ ?_
+  · exact tour_zero.trip
+  · intro _ _ _ _ _ _ hx hy
+    exact (hx.add hy).trip
+  · intro l r m _ f hz
+    exact (tour_record (z := triple l r m) f hz).trip
+  · intro b f c s l r
+    exact (tour_mask (a c l) (a s r) b f).trip
+  · intro q f c s l r
+    exact (tour_play hh q f (a c l) (a s r)).trip
+
+lemma tour_static (x : XCfg D.S K α) : p.Tour M n θ H (fun _ => x) := by
+  have constant : triple x x x = fun _ => x := by
+    funext k
+    cases k <;> rfl
+  rw [← constant]
+  exact tour hh (.refl x)
 
 end Press
 

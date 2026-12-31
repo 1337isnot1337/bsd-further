@@ -20,12 +20,8 @@ variable {t : ℝ}
 
 lemma mix_site_shift {p q r : S.Site} (h : Scene.Mix t p q r) (a b : ℝ) :
     Scene.Mix t (Scene.shift a p) (Scene.shift b q) (Scene.shift ((1-t)*a+t*b) r) := by
-  cases h with
-  | apt A p q =>
-    simp only [← Scene.Apt.site_shift]
-    rw [show ((1-t) • p + t • q) + ((1-t)*a+t*b) • Scene.up _ =
-      (1-t) • (p+a • Scene.up _) + t • (q+b • Scene.up _) by module]
-    exact .apt ..
+  simpa only [Scene.one_smul_site] using
+    h.affine (u := t) zero_le_one zero_le_one zero_le_one (mul_comm _ _) (mul_comm _ _) a b
 
 end
 
@@ -35,57 +31,17 @@ open XCfg Filter
 variable {x y z : XCfg S K α} {s t : ℝ}
 
 lemma mix_shift_sameX (x : XCfg S K α) (t a b : ℝ) :
-    Mix t (shift a x) (shift b x) (shift ((1-t)*a+t*b) x) := by
-  induction x using XCfg.induction_on with
-  | zero => simpa only [map_zero] using Mix.refl _
-  | add _ _ ih ih' => simpa only [map_add] using ih.add ih'
-  | record p f =>
-    simp only [shift_record]
-    exact .record _ (mix_site_shift (.refl ..) a b)
-  | mask =>
-    simp only [shift_mask]
-    convert Mix.mask using 2 <;> ring
-  | play =>
-    simp only [shift_play]
-    convert Mix.play using 2 <;> ring
+    Mix t (shift a x) (shift b x) (shift ((1-t)*a+t*b) x) :=
+  (Mix.refl x).shift a b
 
 lemma mix_shiftX (h : Mix t x y z) (a b : ℝ) :
-    Mix t (shift a x) (shift b y) (shift ((1-t)*a+t*b) z) := by
-  induction h with
-  | refl x => exact mix_shift_sameX ..
-  | add _ _ ih ih' => simpa only [map_add] using ih.add ih'
-  | record _ h =>
-    simp only [shift_record]
-    exact .record _ (mix_site_shift h a b)
-  | mask =>
-    simp only [shift_mask]
-    convert Mix.mask using 2
-    ring
-  | play =>
-    simp only [shift_play]
-    convert Mix.play using 2
-    ring
+    Mix t (shift a x) (shift b y) (shift ((1-t)*a+t*b) z) :=
+  h.shift a b
 
 lemma mix_scaleX (x : XCfg S K α) (ht : t ∈ Set.Icc 0 1) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    Mix t (scale a x) (scale b x) (scale ((1-t)*a+t*b) x) := by
-  induction x using XCfg.induction_on with
-  | zero => simpa only [map_zero] using Mix.refl _
-  | add _ _ ih ih' => simpa only [map_add] using ih.add ih'
-  | record p f =>
-    simp only [scale_record]
-    apply Mix.record
-    obtain ⟨A,q,rfl⟩ := Scene.exists_site p
-    rw [← A.site_smul ha, ← A.site_smul hb,
-      ← A.site_smul (add_nonneg (mul_nonneg (sub_nonneg.mpr ht.2) ha) (mul_nonneg ht.1 hb)),
-      add_smul, mul_smul, mul_smul]
-    exact .apt ..
-  | mask =>
-    simp only [scale_mask]
-    convert Mix.mask using 2 <;> ring
-  | play =>
-    simp only [scale_play]
-    convert Mix.play using 2 <;> ring
+    Mix t (scale a x) (scale b x) (scale ((1-t)*a+t*b) x) :=
+  Mix.scale_same x ha hb (add_nonneg (mul_nonneg (sub_nonneg.mpr ht.2) ha) (mul_nonneg ht.1 hb))
 
 /-- Compatibility of `x` with a recession direction `y` and endpoint `z`.
 Typically these are matching lists of records and sensors, with sites of
@@ -95,6 +51,62 @@ def XPush (x y z : XCfg S K α) : Prop :=
   ∀ t ∈ Set.Ioo (0:ℝ) 1, Mix t (scale (1-t)⁻¹ x) (scale t⁻¹ y) z
 
 namespace XPush
+
+/-- Absorb the weights into the endpoints. Only the new weight needs
+to be interior, so the original witness may have weight zero or one. -/
+theorem of_mix (ht : t ∈ Set.Icc 0 1) (h : Mix t x y z) :
+    XPush (scale (1 - t) x) (scale t y) z := by
+  intro u hu
+  have left := sub_pos.mpr hu.2
+  have right := hu.1
+  have ha := (inv_pos.mpr left).le
+  have hb := (inv_pos.mpr right).le
+  have ht' := sub_nonneg.mpr ht.2
+  rw [scale_scale ha ht', scale_scale hb ht.1]
+  have l : (1 - u) * ((1 - u)⁻¹ * (1 - t)) = 1 * (1 - t) := by
+    rw [mul_inv_cancel_left₀ left.ne', one_mul]
+  have d : u * (u⁻¹ * t) = 1 * t := by
+    rw [mul_inv_cancel_left₀ right.ne', one_mul]
+  simpa only [mul_zero, add_zero, shift_zero, scale_one] using
+    h.affine (u := u) (mul_nonneg ha ht') (mul_nonneg hb ht.1) zero_le_one l d 0 0
+
+/-- A single normalized interpolation at any interior weight determines the push. -/
+theorem iff_at (ht : t ∈ Set.Ioo 0 1) :
+    XPush x y z ↔ Mix t (scale (1 - t)⁻¹ x) (scale t⁻¹ y) z := by
+  refine ⟨fun h => h t ht, ?_⟩
+  intro h
+  have left := sub_pos.mpr ht.2
+  have right := ht.1
+  have push := of_mix ⟨ht.1.le, ht.2.le⟩ h
+  rwa [scale_scale left.le (inv_pos.mpr left).le,
+    scale_scale right.le (inv_pos.mpr right).le,
+    mul_inv_cancel₀ left.ne', mul_inv_cancel₀ right.ne', scale_one, scale_one] at push
+
+theorem iff_midpoint :
+    XPush x y z ↔ Mix (1/2) (scale 2 x) (scale 2 y) z := by
+  have half : (1/2 : ℝ) ∈ Set.Ioo 0 1 := ⟨by norm_num, by norm_num⟩
+  rw [iff_at half, show (1 - 1/2 : ℝ)⁻¹ = 2 by norm_num,
+    show (1/2 : ℝ)⁻¹ = 2 by norm_num]
+
+/-- Records in a common apartment push by addition of their coordinates. -/
+theorem apt {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (A : S.Apt E) (f : α → β) (p q : FloorSpace E) :
+    XPush (record (K := K) (A.site p) f) (record (A.site q) f) (record (A.site (p + q)) f) := by
+  apply iff_midpoint.mpr
+  rw [scale_record, scale_record]
+  apply Mix.record
+  have two : (0 : ℝ) ≤ 2 := by norm_num
+  rw [← A.site_smul two, ← A.site_smul two]
+  have h := Scene.Mix.apt (t := 1/2) A ((2 : ℝ) • p) ((2 : ℝ) • q)
+  norm_num [smul_smul] at h
+  exact h
+
+theorem sum {I : Type*} {s : Finset I} {x y z : I → XCfg S K α}
+    (h : ∀ i ∈ s, XPush (x i) (y i) (z i)) :
+    XPush (∑ i ∈ s, x i) (∑ i ∈ s, y i) (∑ i ∈ s, z i) := by
+  apply iff_midpoint.mpr
+  rw [map_sum, map_sum]
+  exact Mix.sum fun i hi => iff_midpoint.mp (h i hi)
 
 lemma mix (ht : t ∈ Set.Ioo 0 1) (h : XPush (scale (1-t) x) (scale t y) z) :
     Mix t x y z := by

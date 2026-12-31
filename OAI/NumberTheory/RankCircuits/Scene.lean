@@ -177,6 +177,24 @@ theorem Mix.refl (t : ℝ) (x : S.Site) : Mix t x x x := by
 theorem Mix.core (t p q : ℝ) : Mix t (S.core p) (S.core q) (S.core ((1 - t) * p + t * q)) :=
   Mix.horiz 0 t p q
 
+/-- Change the interpolation weight while preserving the two weighted contributions
+up to a common scale. Horizontal translations add in the same apartment. -/
+theorem Mix.affine {p q r : S.Site} {t u a b c : ℝ} (h : Mix t p q r)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (l : (1 - u) * a = c * (1 - t)) (d : u * b = c * t) (i j : ℝ) :
+    Mix u (shift i (a • p)) (shift j (b • q)) (shift ((1 - u) * i + u * j) (c • r)) := by
+  cases h with
+  | @apt E _ _ _ A x y =>
+    rw [← A.site_smul ha, ← A.site_smul hb, ← A.site_smul hc,
+      ← A.site_shift, ← A.site_shift, ← A.site_shift]
+    have coords (v : FloorSpace E) :
+        (1 - u) • (a • x + i • v) + u • (b • y + j • v) =
+          c • ((1 - t) • x + t • y) + ((1 - u) * i + u * j) • v := by
+      rw [smul_add, smul_add, add_add_add_comm]
+      simp only [smul_add, smul_smul, l, d, add_smul]
+    rw [← coords]
+    exact .apt A _ _
+
 end Scene
 
 end OAI.NumberTheory.RankCircuits
