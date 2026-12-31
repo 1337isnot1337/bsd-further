@@ -1,11 +1,19 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Cells
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairData
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Frame
 
 /-! Finite window for averaging. -/
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.PairData
+
+variable (a : PairData)
+
+abbrev volume (s : Finset ℕ) (A : HMat ℕ) := (A.restr (a.output s)).detP
+
+theorem frame : Padded.Frame a.finalDom WallDom.rat (fun _ => a.grade) :=
+  .extension _
 
 structure Window (a : PairData) where
   F : Finset (HMat ℕ)
