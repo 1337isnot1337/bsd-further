@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton.Gap
+import OAI.NumberTheory.BSD.RADCOM.C06.Loop.Transport
 
 /-! Live page and basis of quaternions from anchor B. -/
 
@@ -124,20 +125,9 @@ lemma pins_value (i j) : a.val P (a.pins i j) = a.vector P j * star (a.vector P 
   | ia => exact (h.pins_lit i (j:=.a) rfl).trans (by rw [first,h.vector_ia])
   | ib => exact (h.pins_lit i (j:=.b) rfl).trans (by rw [col,h.vector_ib,mul_assoc])
 
-omit h in
-private lemma coords (β : ℍ) (pos : 0 < β.imJ) (k : β.imK = 0) (q : ℍ) :
-    ∃ x y z t : ℝ, x • (1:ℍ) + (y • β + (z • qi + t • (qi * β))) = q := by
-  let y := q.imJ/β.imJ
-  let t := q.imK/β.imJ
-  refine ⟨q.re - y * β.re + t * β.imI, y, q.imI - y * β.imI - t * β.re, t, ?_⟩
-  ext
-  · simp; ring
-  · simp
-  · simp [k,y,pos.ne']
-  · simp [k,t,pos.ne']
-
 lemma span (q : ℍ) : ∃ r : Pick → ℝ, ∑ i, r i • a.vector P i = q := by
-  obtain ⟨x,y,z,t,e⟩ := coords (a.vector P .b) h.alive.b_pos h.alive.b_normed.2 q
+  obtain ⟨x, y, z, t, e⟩ := h.alive.anchor_coords q
+  change x • (1 : ℍ) + (y • a.vector P .b + (z • qi + t • (qi * a.vector P .b))) = q at e
   refine ⟨fun | .a => x | .b => y | .ia => z | .ib => t, ?_⟩
   rw [show (Finset.univ : Finset Pick) = {.a,.b,.ia,.ib} from rfl]
   simpa [h.vector_a,h.vector_ia,h.vector_ib] using e
