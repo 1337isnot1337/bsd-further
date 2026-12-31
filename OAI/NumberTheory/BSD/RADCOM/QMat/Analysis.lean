@@ -17,7 +17,7 @@ open scoped Quaternion
 
 namespace OAI.NumberTheory.BSD.RADCOM.QMat
 
-variable {ι κ γ δ : Type}
+variable {ι κ γ : Type}
 
 open scoped RealInnerProductSpace
 
@@ -64,9 +64,7 @@ def innerCore : InnerProductSpace.Core ℝ (QMat ι κ) where
   re_inner_nonneg := inner_self_nonneg'
   definite A h := by
     refine QMat.ext fun i j => ?_
-    have hs := (entry_le' A i j).trans_eq h
-    have : ‖A i j‖ ^ 2 = 0 := hs.antisymm (sq_nonneg _)
-    simpa using this
+    simpa using ((entry_le' A i j).trans_eq h).antisymm (sq_nonneg _)
 
 instance : NormedAddCommGroup (QMat ι κ) := innerCore.toNormedAddCommGroup
 
@@ -77,9 +75,8 @@ theorem norm_sq_eq_sum (hs : A.Rows s) (ht : A.Cols t)
   rw [← real_inner_self_eq_norm_sq, inner_self_eq_sum hs ht]
 
 theorem norm_entry_le (A : QMat ι κ) (i j) : ‖A i j‖ ≤ ‖A‖ := by
-  have h := entry_le' A i j
-  rw [real_inner_self_eq_norm_sq] at h
-  exact le_of_sq_le_sq h (norm_nonneg _)
+  refine le_of_sq_le_sq ?_ (norm_nonneg _)
+  simpa only [real_inner_self_eq_norm_sq] using entry_le' A i j
 
 end InnerProductSpace
 
@@ -123,7 +120,8 @@ theorem adj_mul_self_eq_zero (A : QMat ι κ) : A.adj * A = 0 ↔ A = 0 := by
 theorem mul_self_adj_eq_zero (A : QMat ι κ) : A * A.adj = 0 ↔ A = 0 := by
   constructor
   · intro h
-    simpa using congrArg tr h
+    have hz := (adj_mul_self_eq_zero A.adj).mp (by simpa only [adj_adj] using h)
+    simpa only [adj_adj, adj_zero] using congrArg adj hz
   · rintro rfl; simp
 
 theorem abs_tr_mul_le (A : QMat ι κ) (B : QMat κ ι) : |(A * B).tr| ≤ ‖A‖ * ‖B‖ := by
@@ -192,12 +190,10 @@ theorem norm_sq_eq_sum_col {A : QMat ι κ} {t} (h : A.Cols t)
 theorem norm_mul_le (A : QMat ι κ) (B : QMat κ γ) : ‖A * B‖ ≤ ‖A‖ * ‖B‖ := by
   obtain ⟨s, ha, hb⟩ := (A.eventually_cols.and B.eventually_rows).exists
   -- Expand the product into outer products along the common axis.
-  have hprod : A * B = ∑ j ∈ s, (A * unitCol j) * (unitRow j * B) := by
-    calc
-      _ = A * diagId s * B := by rw [ha.mul_diagId]
-      _ = _ := by
-        rw [diagId_eq_sum, mul_sum, sum_mul]
-        simp only [mul_assoc]
+  have hprod : A * diagId s * B = ∑ j ∈ s, (A * unitCol j) * (unitRow j * B) := by
+    rw [diagId_eq_sum, mul_sum, sum_mul]
+    simp only [mul_assoc]
+  rw [ha.mul_diagId] at hprod
   rw [hprod]
   refine (norm_sum_le _ _).trans ?_
   simp only [norm_col_mul_row]
@@ -282,10 +278,7 @@ theorem _root_.Filter.Tendsto.qmat_mul
     : Filter.Tendsto (fun x => f x * g x) l (𝓝 (f₀ * g₀)) :=
   (continuous_mul.continuousAt.tendsto.comp (hf.prodMk_nhds hg) :)
 
-end
-
-section
-variable {X : Type*} [TopologicalSpace X]
+variable [TopologicalSpace X]
 
 @[fun_prop]
 theorem _root_.Continuous.qmat_mul
@@ -293,10 +286,7 @@ theorem _root_.Continuous.qmat_mul
     : Continuous (fun x => f x * g x) :=
   (continuous_mul.comp (hf.prodMk hg) :)
 
-end
-
-section
-variable {X : Type*} [TopologicalSpace X] {x₀ : X}
+variable {x₀ : X}
 
 @[fun_prop]
 theorem _root_.ContinuousAt.qmat_mul

@@ -46,10 +46,8 @@ instance (μ : HMeasure I) [G.ModMass μ] (k : I → J) : G.ModMass (HMeasure.ma
 
 section
 
-variable (μ : HMeasure I) [SlimSupport μ] {f g : I → ℝˢ}
+variable (μ : HMeasure I)
 
-
-omit [SlimSupport μ] in
 private theorem bounds_aux (f : I ⟶ᵢ ℝˢ) :
     (mass μ = 0 ∧ eval μ f = 0) ∨
     (0 < mass μ ∧ ∃ i ∈ supp μ, ∃ j ∈ supp μ,
@@ -60,28 +58,27 @@ private theorem bounds_aux (f : I ⟶ᵢ ℝˢ) :
     refine ⟨e.symm,?_⟩
     have h : μ.supp = ∅ := Finset.not_nonempty_iff_eq_empty.mp (by rw [μ.supp_nonempty_iff,← e]; simp)
     simp [μ.eval_eq,h]
-  · right
-    have h := μ.supp_nonempty_iff.mpr e
+  · have h := μ.supp_nonempty_iff.mpr e
     obtain ⟨i,hi,hmin⟩ := Finset.exists_min_image _ f h
     obtain ⟨j,hj,hmax⟩ := Finset.exists_max_image _ f h
-    refine ⟨e,i,hi,j,hj,?_,?_⟩
-    · rw [← μ.eval_const]
-      exact μ.mono_on hmin
-    · rw [← μ.eval_const]
-      exact μ.mono_on hmax
+    refine Or.inr ⟨e,i,hi,j,hj,?_,?_⟩
+    all_goals rw [← μ.eval_const]
+    · exact μ.mono_on hmin
+    · exact μ.mono_on hmax
 
-omit [SlimSupport μ] in
 /-- Bounds for an integral only need an internal representative on the support.
 A legal function on a slim support and a globally internal function both have one. -/
-theorem heval_bounds_of_rep (a : I ⟶ᵢ ℝˢ) (ha : ∀ i ∈ supp μ, a i = f i) :
+theorem heval_bounds_of_rep {f : I → ℝˢ} (a : I ⟶ᵢ ℝˢ)
+    (ha : ∀ i ∈ supp μ, a i = f i) :
     (mass μ = 0 ∧ heval μ f = 0) ∨
     (0 < mass μ ∧ ∃ i ∈ supp μ, ∃ j ∈ supp μ,
       mass μ * f i ≤ heval μ f ∧ heval μ f ≤ mass μ * f j) := by
   rw [heval_eq_eval _ _ ha]
-  rcases bounds_aux μ a with h | ⟨p,i,hi,j,hj,k⟩
-  · exact Or.inl h
-  · right
-    exact ⟨p,i,hi,j,hj,by rwa [← ha i hi, ← ha j hj]⟩
+  refine (bounds_aux μ a).imp_right ?_
+  rintro ⟨p,i,hi,j,hj,k⟩
+  exact ⟨p,i,hi,j,hj,by rwa [← ha i hi, ← ha j hj]⟩
+
+variable [SlimSupport μ] {f g : I → ℝˢ}
 
 theorem heval_bounds (hf : Legal f) :
     (mass μ = 0 ∧ heval μ f = 0) ∨
@@ -327,15 +324,13 @@ variable [Testable I] [Testable J] (P : HDist I)
 theorem rexpect_dirac (i : I) {f : I → G.R} (hf : Legal f) :
     rexpect (HDist.dirac i) f = f i := by
   have e : HDist.measure (HDist.dirac i) = dirac i := by standardize; rfl
-  simp only [rexpect, e]
-  exact reval_dirac i hf
+  simpa only [rexpect, e] using reval_dirac i hf
 
 theorem rexpect_map {g : I → J} {f : J → G.R} (hg : Legal g) (hf : Legal f) :
     rexpect (HDist.map P g) f = rexpect P (fun i => f (g i)) := by
   have e : HDist.measure (HDist.map P g) = HMeasure.map (HDist.measure P) g := by
     standardize; rfl
-  simp only [rexpect, e]
-  exact reval_map _ hg hf
+  simpa only [rexpect, e] using reval_map (HDist.measure P) hg hf
 
 
 
@@ -354,8 +349,7 @@ theorem rexpect_prod (Q : HDist J) [Testable (I ×ᵢ J)]
     rexpect (HDist.prod P Q) f = rexpect P (fun i => rexpect Q (fun j => f (ipair i j))) := by
   have e : HDist.measure (HDist.prod P Q) = prod (HDist.measure P) (HDist.measure Q) := by
     standardize; rfl
-  simp only [rexpect, e]
-  exact reval_prod _ _ hf
+  simpa only [rexpect, e] using reval_prod (HDist.measure P) (HDist.measure Q) hf
 
 end
 end OAI.NumberTheory.RankCircuits.NSA

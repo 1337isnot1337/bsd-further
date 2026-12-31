@@ -120,15 +120,8 @@ theorem tr_arrow (p q : Prop) (p' q' : Sample → Prop) (h : Tr j p p') (g : Tr 
 
 theorem tr_iff (p q : Prop) (p' q' : Sample → Prop) (h : Tr j p p') (g : Tr j q q')
     : Tr j (p ↔ q) (fun i => p' i ↔ q' i) := by
-  have u : ∀ᶠ i in base j, (p ↔ p' i) := by
-    by_cases hp : p
-    · exact (h.mp hp).mono fun _ hi => iff_of_true hp hi
-    · exact ((tr_not _ _ h).mp hp).mono fun _ hi => iff_of_false hp hi
-  have v : ∀ᶠ i in base j, (q ↔ q' i) := by
-    by_cases hq : q
-    · exact (g.mp hq).mono fun _ hi => iff_of_true hq hi
-    · exact ((tr_not _ _ g).mp hq).mono fun _ hi => iff_of_false hq hi
-  exact eventually_const.symm.trans (eventually_congr ((u.and v).mono fun _ h => iff_congr h.1 h.2))
+  simpa only [iff_iff_implies_and_implies] using
+    tr_and _ _ _ _ (tr_arrow _ _ _ _ h g) (tr_arrow _ _ _ _ g h)
 
 private theorem reidx_ev (r : Reidx j) {p : Sample → Prop}
     : (∀ᶠ i in base r.stage, p (r i)) ↔ ∀ᶠ i in base j, p i :=
@@ -162,10 +155,8 @@ theorem tr_all
     (f : ∀ (x : I) (r : Reidx j) (y : ∀ i, a (r i)),
       Rep r.stage x y → Tr r.stage (p x) (fun i => q (r i) (y i)))
     : Tr j (∀ x, p x) (fun i => ∀ y, q i y) := by
-  have t :=
-    tr_not _ _
-      (tr_ex I a (fun x => ¬ p x) (fun i y => ¬ q i y) h (fun x r y g => tr_not _ _ (f x r y g)))
-  simpa using t
+  simpa using tr_not _ _
+    (tr_ex I a (fun x => ¬ p x) (fun i y => ¬ q i y) h (fun x r y g => tr_not _ _ (f x r y g)))
 
 theorem tr_imp
     (p : Prop) (q : Sample → Prop) (b : p → Prop) (c : ∀ i, q i → Prop) (h : Tr j p q)
@@ -278,9 +269,7 @@ theorem readType_impl : readType.{u, v} = readTypeImpl := sealOp_eq _
 theorem rep_readType (Γ : Type u) (F : Γ → Type v) (e : Env Γ) (s : Sample → Γ) (t : Models j e s)
     : Rep j (readType Γ F e) (fun i => F (s i)) := by
   apply rep_hy.mpr
-  rw [readType_impl]
-  unfold readTypeImpl
-  rw [Equiv.apply_symm_apply, t]
+  rw [readType_impl, readTypeImpl, Equiv.apply_symm_apply, t]
   rfl
 
 def readPropImpl (Γ : Type u) (F : Γ → Prop) (e : Env Γ) :=
@@ -292,9 +281,7 @@ theorem readProp_impl : readProp.{u} = readPropImpl := sealOp_eq _
 
 theorem tr_readProp (Γ : Type u) (F : Γ → Prop) (e : Env Γ) (s : Sample → Γ) (t : Models j e s)
     : Tr j (readProp Γ F e) (fun i => F (s i)) := by
-  rw [readProp_impl]
-  unfold readPropImpl
-  rw [t]
+  rw [readProp_impl, readPropImpl, t]
   exact Iff.rfl
 
 def result {Γ : Type u} {α : Γ → Type v} (f : ∀ s, α s) (e : Env Γ) : G D :=
@@ -303,8 +290,7 @@ def result {Γ : Type u} {α : Γ → Type v} (f : ∀ s, α s) (e : Env Γ) : G
 theorem result_ok
     {Γ : Type u} {α : Γ → Type v} (f : ∀ s, α s) {e : Env Γ} {s : Sample → Γ} (t : Models j e s)
     : result f e = pay j (fun i => f (s i)) := by
-  unfold result
-  rw [t]
+  rw [result, t]
   rfl
 
 def Fits (Γ : Type u) (α : Γ → Type v) (f : ∀ s, α s) (e : Env Γ) (I : Obj.{v}) :=

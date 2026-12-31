@@ -41,8 +41,7 @@ def horiz (F : Frame S) : Normal S :=
   ⟨F, F.H, fun e => one_ne_zero (α := ℝ) (congrArg (·.fst) e)⟩
 
 lemma horiz_same (F G : Frame S) : Same (horiz F) (horiz G) := by
-  constructor <;>
-    simp [neg_def, site,horiz, Frame.site,Apt.site,Frame.H,up]
+  simp [Same, neg_def, site, horiz, Frame.site, Apt.site, Frame.H, up]
 
 
 
@@ -278,15 +277,12 @@ namespace Compatible
 variable {l m : Line}
 
 lemma symm (h : l.Compatible m) : m.Compatible l := by
-  rcases h with rfl|rfl|h
-  · exact Or.inl rfl
-  · exact Or.inr (Or.inl (neg_neg _).symm)
-  · exact Or.inr (Or.inr h.symm)
+  exact h.imp Eq.symm (Or.imp (fun e => by rw [e, neg_neg]) Ne.symm)
 
 lemma neg (h : l.Compatible m) : (-l).Compatible m := by
-  rcases h with rfl|rfl|h
-  · exact Or.inr (Or.inl rfl)
-  · exact Or.inl (neg_neg _)
+  rcases h with rfl | rfl | h
+  · simp [Compatible]
+  · simp [Compatible]
   · exact Or.inr (Or.inr h)
 
 lemma refl (l : Line) : l.Compatible l := Or.inl rfl
@@ -353,17 +349,17 @@ lemma Ceiling.tilt {T : Tripods S} {l : Line} {b t : ℝ}
   let w : ℝ → F.M := fun a => xy a u
   have ne (a : ℝ) : w a ≠ 0 := (l.tilt T a).ne
   have hh : Ceiling ⟨F,w c,ne c⟩ p b x := h
+  have affine (k : F.M) : ⟪w d,k⟫ = ⟪w c,k⟫ + (d-c) * ⟪F.H,k⟫ := by
+    unfold w
+    rw [Normal.inner_xy, Normal.inner_xy, Normal.inner_horiz]
+    cash
   rcases le_total c d with e|e
-  · exact hh.mix (up.cross (hdir_same F).1) (sub_nonneg.mpr e) (by
-      intro k
-      change ⟪xy d u,k⟫ = ⟪xy c u,k⟫ + _ * ⟪F.H,k⟫
-      rw [Normal.inner_xy,Normal.inner_xy,Normal.inner_horiz]
-      cash)
+  · exact hh.mix (up.cross (hdir_same F).1) (sub_nonneg.mpr e) affine
   rw [show (d-c)*t=(c-d)*(-t) by cash]
   exact hh.mix (lo.cross (hdir_same F).2) (sub_nonneg.mpr e) (by
     intro k
-    change ⟪xy d u,k⟫ = ⟪xy c u,k⟫ + _ * ⟪-F.H,k⟫
-    rw [Normal.inner_xy,Normal.inner_xy,inner_neg_left,Normal.inner_horiz]
-    cash)
+    change ⟪w d,k⟫ = ⟪w c,k⟫ + (c-d) * ⟪-F.H,k⟫
+    rw [inner_neg_left, mul_neg, ← neg_mul, neg_sub]
+    exact affine k)
 
 end OAI.NumberTheory.RankCircuits.Sharp
