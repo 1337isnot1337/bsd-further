@@ -30,14 +30,6 @@ lemma linear (n : ℕ) : Moment n (fun x ↦ (x : ℝ)) (n+1) := by
 lemma line (n : ℕ) : Moment n (fun x ↦ (1-x : ℝ)) 1 :=
   ((unit n).sub (linear n)).reval (by cash)
 
-private lemma continuous_power_log (n : ℕ) (hn : 0 < n) :
-    Continuous (fun x : ℝ ↦ x^n * log x) := by
-  cases n with
-  | zero => cases hn
-  | succ n =>
-    simp only [pow_succ, mul_assoc]
-    exact (continuous_id'.pow n).mul continuous_mul_log
-
 private lemma integral_power_log (n : ℕ) :
     ∫ x in (0:ℝ)..1, x^n * log x = -1/(n+1 : ℝ)^2 := by
   -- Substituting u = x^(n+1) gives one factor n+1 from log u and one from du.
@@ -64,51 +56,53 @@ lemma entropy (n : ℕ) : Moment n (fun x ↦ x * log x) (-((n+1)/(n+2))) where
 
 lemma poleTerm (n : ℕ) (hn : 0 < n) :
     Moment n (fun x ↦ (1-x)*log x) (-(1/(n+1) + 1/(n+2))) := by
-  have hl : Moment n log (-((n+2)/(n+1))) :=
-    ⟨(continuous_power_log n hn).continuousOn, by
-      simp [integral_power_log n]
-      cash⟩
+  have hl : Moment n log (-((n + 2) / (n + 1))) := by
+    constructor
+    · -- For n = m + 1 the weighted logarithm is the m-th entropy integrand.
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+      simpa only [RCLike.ofReal_real_eq_id, id_eq, pow_succ, mul_assoc] using (entropy m).cont
+    · simp [integral_power_log n]
+      cash
   simp only [sub_mul, one_mul]
   exact (hl.sub (entropy n)).reval (by cash)
 
 lemma ramp (n : ℕ) {c : ℝ} (hc : c ∈ I) :
     Moment n (fun x ↦ max (c-x) 0) (c^(n+2)) := by
   refine ⟨by fun_prop, ?_⟩
-  -- Restrict to [0,c] and scale the unit ramp by x = c*t.
-  have cut (x : ℝ) : x^n * max (c-x) 0 =
-      {t | t ≤ c}.indicator (fun t ↦ t^n * (c-t)) x := by
+  -- On [0,c] the weighted ramp is the difference of two monomials.
+  have cut (x : ℝ) : x ^ n * max (c - x) 0 =
+      {t | t ≤ c}.indicator (fun t ↦ t ^ n * c - t ^ (n + 1)) x := by
     by_cases hx : x ≤ c
-    · simp [hx]
+    · simp [hx, mul_sub, pow_succ]
     · simp [hx, max_eq_right (sub_nonpos.mpr (le_of_not_ge hx))]
-  have scale := intervalIntegral.mul_integral_comp_mul_left
-    (a := 0) (b := 1) (f := fun x ↦ x^n * (c-x)) c
-  rw [mul_zero, mul_one] at scale
-  have factor (t : ℝ) : (c*t)^n * (c-c*t) = c^(n+1) * (t^n * (1-t)) := by
-    rw [mul_pow, pow_succ]
-    ring
   simp only [RCLike.ofReal_real_eq_id, id_eq, cut, intervalIntegral.integral_indicator hc]
-  rw [← scale]
-  simp_rw [factor, intervalIntegral.integral_const_mul]
-  have h := (line n).val
-  simp only [RCLike.ofReal_real_eq_id, id_eq] at h
-  calc
-    _ = c^(n+2) * (((n+2 : ℝ)*(n+1)) * ∫ t in (0:ℝ)..1, t^n * (1-t)) := by ring
-    _ = c^(n+2) := by rw [h, mul_one]
+  rw [intervalIntegral.integral_sub ((intervalIntegral.intervalIntegrable_pow n).mul_const c)
+    (intervalIntegral.intervalIntegrable_pow (n + 1)), intervalIntegral.integral_mul_const,
+    integral_pow, integral_pow]
+  simp only [zero_pow (Nat.succ_ne_zero _), sub_zero, Nat.cast_add_one, pow_succ]
+  field_simp
+  ring
 
 open Complex in
 lemma cpow (n : ℕ) {z : ℂ} (hz : 0 < z.re) :
-    Moment n (fun x ↦ (x:ℂ)^z) (((n:ℂ)+2)*((n:ℂ)+1)/(n+z+1)) := by
-  have hn : 0 < ((n:ℂ)+z).re := by simp; cash
-  have he (x : ℝ) : (x:ℂ)^n * (x:ℂ)^z = (x:ℂ)^((n:ℂ)+z) := by
-    by_cases hx : x = 0
-    · simp only [hx, ofReal_zero, zero_cpow (show z ≠ 0 from fun e ↦ by simp [e] at hz),
-        zero_cpow (show (n:ℂ)+z ≠ 0 from fun e ↦ by simp [e] at hn), mul_zero]
-    rw [Complex.cpow_add _ _ (ofReal_ne_zero.mpr hx), Complex.cpow_natCast]
-  have hn' : (n:ℂ)+z+1 ≠ 0 := by intro e; rw [eq_neg_of_add_eq_zero_left e, neg_re, one_re] at hn; cash
-  constructor <;> simp only [RCLike.ofReal_eq_complex_ofReal, he]
-  · exact (continuous_ofReal_cpow_const hn).continuousOn
-  · rw [integral_cpow (.inl (by cash))]
-    rw [ofReal_zero, ofReal_one, zero_cpow hn', Complex.one_cpow, sub_zero, ← mul_div_assoc,
-      mul_one]
+    Moment n (fun x ↦ (x:ℂ)^z) (((n:ℂ)+2)*((n:ℂ)+1)/(n+z+1)) where
+  cont := ((Complex.continuous_ofReal.pow n).mul
+    (continuous_ofReal_cpow_const hz)).continuousOn
+  val := by
+    -- Combine the powers only in the open interval, where the base is nonzero.
+    have h : -1 < ((n : ℂ) + z).re := by
+      rw [add_re, natCast_re]
+      linarith [Nat.cast_nonneg (α := ℝ) n]
+    have h' : (n : ℂ) + z + 1 ≠ 0 := by
+      apply ne_zero_of_re_pos
+      rw [add_re, one_re]
+      linarith
+    have integral : (∫ x in (0 : ℝ)..1, (x : ℂ) ^ n * (x : ℂ) ^ z) =
+        ∫ x in (0 : ℝ)..1, (x : ℂ) ^ ((n : ℂ) + z) := by
+      refine intervalIntegral.integral_congr_Ioo_of_le zero_le_one fun x hx ↦ ?_
+      rw [Complex.cpow_add _ _ (ofReal_ne_zero.mpr hx.1.ne'), Complex.cpow_natCast]
+    simp only [RCLike.ofReal_eq_complex_ofReal]
+    rw [integral, integral_cpow (.inl h), ofReal_zero, ofReal_one, zero_cpow h',
+      Complex.one_cpow, sub_zero, ← mul_div_assoc, mul_one]
 
 end OAI.NumberTheory.RankCircuits.Zeta.Moments
