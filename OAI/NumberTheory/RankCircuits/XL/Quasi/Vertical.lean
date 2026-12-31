@@ -9,9 +9,11 @@ public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 /-!
 # Vertical differentiation on Fourier series
 
-A derivation of the fraction field which kills holomorphic modular forms (any
-congruence level) and sends E₂ to 1. Interpolate γ·z along a path of
-constant-denominator elements, using matrices with two integer parameters.
+The derivation kills holomorphic modular forms of positive congruence level
+with period-one expansions and sends E₂ to 1. For fixed b, interpolate in
+the lower left entry a. The denominator is 1 + a(z + b), so its contribution
+to the derivative at a = 0 is proportional to z + b. The E₂ correction
+is independent of b. Two values of b separate these contributions.
 -/
 
 public section
@@ -48,94 +50,95 @@ private lemma route_mem (N : ℕ) (a b : ℤ) (ha : (N:ℤ) ∣ a) (hb : (N:ℤ)
 
 private def factor : ℂ := 12 * (2 * π * I)⁻¹
 
+/-- The slope at zero splits into a weight term and the vertical derivative. -/
 private def Interp (f g : ℍ → ℂ) : Prop :=
-  ∃ N : ℤ,
-    N ≠ 0
-      ∧ ∀ z, ∃ P : ℂ[X],
-        P.eval 0 = f z ∧ (derivative P).eval 0 = factor * g z
-          ∧ ∀ a : ℤ,
-            N ∣ a
-              → ∃ Q : ℂ[X],
-                Q.eval (-(z : ℂ)) = P.eval (a : ℂ)
-                  ∧ ∀ b : ℤ, N ∣ b → Q.eval (b : ℂ) = f (route a b • z)
+  ∃ N : ℤ, N ≠ 0 ∧ ∀ z, ∃ u : ℂ, ∀ b : ℤ, N ∣ b → ∃ P : ℂ[X],
+    P.eval 0 = f z ∧ (derivative P).eval 0 = u * ((z : ℂ) + b) + factor * g z ∧
+    ∀ a : ℤ, N ∣ a → P.eval (a : ℂ) = f (route a b • z)
 
 private lemma interp_const (c : ℂ) : Interp (fun _ => c) 0 :=
-  ⟨1, one_ne_zero, fun _ => ⟨C c, by simp, by simp,
-    fun _ _ => ⟨C c, by simp, fun _ _ => by simp⟩⟩⟩
+  ⟨1, one_ne_zero, fun _ => ⟨0, fun _ _ => ⟨C c, by simp⟩⟩⟩
 
 variable {f g h k : ℍ → ℂ}
 
 private lemma Interp.neg (hf : Interp f g) : Interp (-f) (-g) := by
-  obtain ⟨N,n,r⟩ := hf
-  refine ⟨N,n,fun z => ?_⟩
-  obtain ⟨P,p,d,t⟩ := r z
-  refine ⟨-P, by simp [p], by simp [d], fun a ha => ?_⟩
-  obtain ⟨Q,q,e⟩ := t a ha
-  exact ⟨-Q, by simp [q], fun b hb => by simp [e b hb]⟩
+  obtain ⟨N, n, r⟩ := hf
+  refine ⟨N, n, fun z => ?_⟩
+  obtain ⟨u, t⟩ := r z
+  refine ⟨-u, fun b hb => ?_⟩
+  obtain ⟨P, p, d, e⟩ := t b hb
+  refine ⟨-P, by simp [p], ?_, fun a ha => by simp [e a ha]⟩
+  simp only [map_neg, eval_neg, d, Pi.neg_apply]
+  ring
 
 private lemma Interp.add (hf : Interp f g) (hh : Interp h k) :
     Interp (f + h) (g + k) := by
-  obtain ⟨N,n,r⟩ := hf
-  obtain ⟨M,m,s⟩ := hh
+  obtain ⟨N, n, r⟩ := hf
+  obtain ⟨M, m, s⟩ := hh
   have l := dvd_mul_right N M
-  have u := dvd_mul_left M N
-  refine ⟨N*M, mul_ne_zero n m,fun z => ?_⟩
-  obtain ⟨P,p,d,t⟩ := r z
-  obtain ⟨P',p',d',t'⟩ := s z
-  refine ⟨P + P', by simp [p,p'], ?_, fun a ha => ?_⟩
-  · simp [d,d',mul_add]
-  obtain ⟨Q,q,e⟩ := t a (l.trans ha)
-  obtain ⟨Q',q',e'⟩ := t' a (u.trans ha)
-  exact ⟨Q + Q', by simp [q,q'], fun b hb => by
-    simp [e b (l.trans hb), e' b (u.trans hb)]⟩
+  have j := dvd_mul_left M N
+  refine ⟨N * M, mul_ne_zero n m, fun z => ?_⟩
+  obtain ⟨u, t⟩ := r z
+  obtain ⟨v, t'⟩ := s z
+  refine ⟨u + v, fun b hb => ?_⟩
+  obtain ⟨P, p, d, e⟩ := t b (l.trans hb)
+  obtain ⟨Q, q, d', e'⟩ := t' b (j.trans hb)
+  refine ⟨P + Q, by simp [p, q], ?_, fun a ha => ?_⟩
+  · simp only [map_add, eval_add, d, d', Pi.add_apply]
+    ring
+  · simp [e a (l.trans ha), e' a (j.trans ha)]
 
 private lemma Interp.mul (hf : Interp f g) (hh : Interp h k) :
     Interp (f * h) (f*k + g*h) := by
-  obtain ⟨N,n,r⟩ := hf
-  obtain ⟨M,m,s⟩ := hh
+  obtain ⟨N, n, r⟩ := hf
+  obtain ⟨M, m, s⟩ := hh
   have l := dvd_mul_right N M
-  have u := dvd_mul_left M N
-  refine ⟨N*M, mul_ne_zero n m,fun z => ?_⟩
-  obtain ⟨P,p,d,t⟩ := r z
-  obtain ⟨P',p',d',t'⟩ := s z
-  refine ⟨P * P', by simp [p,p'], ?_, fun a ha => ?_⟩
-  · simp [d,d',p,p',derivative_mul]; ring
-  obtain ⟨Q,q,e⟩ := t a (l.trans ha)
-  obtain ⟨Q',q',e'⟩ := t' a (u.trans ha)
-  exact ⟨Q * Q', by simp [q,q'], fun b hb => by
-    simp [e b (l.trans hb), e' b (u.trans hb)]⟩
+  have j := dvd_mul_left M N
+  refine ⟨N * M, mul_ne_zero n m, fun z => ?_⟩
+  obtain ⟨u, t⟩ := r z
+  obtain ⟨v, t'⟩ := s z
+  refine ⟨f z * v + u * h z, fun b hb => ?_⟩
+  obtain ⟨P, p, d, e⟩ := t b (l.trans hb)
+  obtain ⟨Q, q, d', e'⟩ := t' b (j.trans hb)
+  refine ⟨P * Q, by simp [p, q], ?_, fun a ha => ?_⟩
+  · simp only [derivative_mul, eval_add, eval_mul, p, q, d, d', Pi.add_apply, Pi.mul_apply]
+    ring
+  · simp [e a (l.trans ha), e' a (j.trans ha)]
 
 private lemma Interp.of_zero (hg : Interp 0 g) : g = 0 := by
-  obtain ⟨N,n,r⟩ := hg
-  have zeros (P : ℂ[X]) (h : ∀ a : ℤ, N ∣ a → P.eval (a:ℂ) = 0) : P = 0 := by
-    have inj : Function.Injective (fun a : ℤ => (↑(N*a):ℂ)) := fun _ _ e =>
-      mul_left_cancel₀ n (Int.cast_injective e)
-    refine eq_zero_of_infinite_isRoot P ((Set.infinite_range_of_injective inj).mono ?_)
-    rintro _ ⟨a,rfl⟩
-    exact h _ (dvd_mul_right ..)
+  obtain ⟨N, n, r⟩ := hg
+  have inj : Function.Injective (fun a : ℤ => (↑(N * a) : ℂ)) :=
+    fun _ _ e => mul_left_cancel₀ n (Int.cast_injective e)
   funext z
-  obtain ⟨P,-,d,t⟩ := r z
-  have hp : P = 0 := by
-    refine zeros P (fun a ha => ?_)
-    obtain ⟨Q,q,e⟩ := t a ha
-    rw [← q, zeros Q e, eval_zero]
-  rw [hp, map_zero, eval_zero] at d
+  obtain ⟨u, t⟩ := r z
+  have zero (b : ℤ) (hb : N ∣ b) : u * ((z : ℂ) + b) + factor * g z = 0 := by
+    obtain ⟨P, -, d, e⟩ := t b hb
+    have hp : P = 0 := by
+      refine eq_zero_of_infinite_isRoot P ((Set.infinite_range_of_injective inj).mono ?_)
+      rintro _ ⟨a, rfl⟩
+      exact e _ (dvd_mul_right ..)
+    rw [← d, hp, map_zero, eval_zero]
+  have h := zero 0 (dvd_zero _)
+  rw [Int.cast_zero, add_zero] at h
+  have hu : u * N = 0 := by
+    linear_combination zero N dvd_rfl - h
   have hn : factor ≠ 0 := mul_ne_zero (by norm_num) (inv_ne_zero two_pi_I_ne_zero)
-  exact (mul_eq_zero.mp d.symm).resolve_left hn
+  simpa [(mul_eq_zero.mp hu).resolve_right (Int.cast_ne_zero.mpr n), hn] using h
 
-private def dpoly (a : ℤ) (z : ℍ) : ℂ[X] := 1 + C (a : ℂ) * (C (z : ℂ) + X)
-private lemma eval_shift (a : ℤ) (z : ℍ) : (dpoly a z).eval (-(z:ℂ)) = 1 := by
-  simp [dpoly]
+private def dpoly (b : ℤ) (z : ℍ) : ℂ[X] := 1 + X * C ((z : ℂ) + b)
+
 private lemma eval_int (a b : ℤ) (z : ℍ) :
-    (dpoly a z).eval (b:ℂ) = denom (route a b) z := by
+    (dpoly b z).eval (a : ℂ) = denom (route a b) z := by
   rw [denom_SL]
   simp [dpoly, route]
   ring
 
 private lemma interp_hol {N w : ℕ} (hn : 0 < N) (f : ModularForm Γ(N) w) :
     Interp f 0 := by
-  refine ⟨N, by omega, fun z => ⟨C (f z), by simp, by simp, fun a ha => ?_⟩⟩
-  refine ⟨(dpoly a z)^w * C (f z), by simp [eval_shift], fun b hb => ?_⟩
+  refine ⟨N, by omega, fun z => ⟨w * f z, fun b hb => ?_⟩⟩
+  refine ⟨dpoly b z ^ w * C (f z), by simp [dpoly], ?_, fun a ha => ?_⟩
+  · simp [derivative_mul, derivative_pow, dpoly]
+    ring
   rw [eval_mul, eval_pow, eval_int, eval_C]
   have s : (⇑f ∣[(w:ℤ)] route a b) z = f z := congrFun
     (SlashInvariantForm.slash_action_eqn f _ ⟨_,route_mem _ a b ha hb,rfl⟩) z
@@ -145,14 +148,15 @@ private lemma interp_hol {N w : ℕ} (hn : 0 < N) (f : ModularForm Γ(N) w) :
 open EisensteinSeries
 
 private lemma interp_e2 : Interp E2 1 := by
-  refine ⟨1, one_ne_zero, fun z =>
-    ⟨C (E2 z) + C factor * X, by simp, by simp, fun a _ => ?_⟩⟩
-  refine ⟨(dpoly a z)^2 * C (E2 z) +
-    C factor * C (a:ℂ) * dpoly a z, by simp [eval_shift], fun b _ => ?_⟩
+  refine ⟨1, one_ne_zero, fun z => ⟨2 * E2 z, fun b _ => ?_⟩⟩
+  refine ⟨dpoly b z ^ 2 * C (E2 z) + C factor * X * dpoly b z,
+    by simp [dpoly], ?_, fun a _ => ?_⟩
+  · simp [derivative_mul, derivative_pow, dpoly]
+    ring
   have h := E2_slash (route a b) z
   rw [SL_slash_apply, zpow_neg, zpow_ofNat,
     show route a b 1 0 = a by simp [route]] at h
-  rw [eval_add, eval_mul, eval_pow, eval_mul, eval_mul, eval_C, eval_C, eval_C, eval_int]
+  simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_int]
   have hn := denom_ne_zero (route a b) z
   rw [← inv_mul_cancel_right₀ (pow_ne_zero 2 hn) (E2 (route a b • z)), h]
   unfold factor
