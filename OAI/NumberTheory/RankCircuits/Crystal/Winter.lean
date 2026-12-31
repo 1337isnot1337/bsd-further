@@ -67,11 +67,25 @@ lemma char_eq {P} (hp : P ∈ grid J.fullN) :
   exact (grid _).sub_mem ((grid _).sub_mem ((grid _).zsmul_mem h _)
     ((grid _).nsmul_mem hp _)) ((E.auto_grid _).mpr h)
 
+/-- On each grid of level dividing `J.fullN`, the Frobenius equation
+gives the action of the quadratic order by sending its generator to Frobenius. -/
+def level {n} (dvd : n ∣ J.fullN) : w.b.Order →+* Module.End ℤ (Grid n) := by
+  let φ : Module.End ℤ (Grid n) := {
+    toFun t := ⟨w.F t.val, (E.auto_grid _).mpr t.property⟩
+    map_add' x y := Subtype.ext (map_add w.F x.val y.val)
+    map_smul' i x := Subtype.ext (map_zsmul w.F i x.val)
+  }
+  refine (QuadraticAlgebra.lift ⟨φ, ?_⟩).toRingHom
+  apply LinearMap.ext
+  intro t
+  apply Subtype.ext
+  change w.F (w.F t.val) = -(w.b.q : ℤ) • t.val + w.b.tr • w.F t.val
+  rw [w.char_eq (grid_mono dvd t.property), neg_smul, add_comm, sub_eq_add_neg]
+
 lemma raw_mul (α β : w.b.Order) {P} (hp : P ∈ grid J.fullN) :
     w.raw (α*β) P = w.raw α (w.raw β P) := by
-  simp only [raw_eq, map_add,map_zsmul, w.char_eq hp, QuadraticAlgebra.re_mul,
-    QuadraticAlgebra.im_mul]
-  module
+  have h := map_mul (w.level (dvd_refl J.fullN)) α β
+  exact congrArg Subtype.val (DFunLike.congr_fun h ⟨P, hp⟩)
 
 lemma raw_grid (α : w.b.Order) {P n} (hp : P ∈ grid n) :
     w.raw α P ∈ grid n := by rw [mem_grid,←map_nsmul, mem_grid.mp hp, map_zero]
@@ -81,22 +95,6 @@ lemma raw_norm (α : w.b.Order) {P} (hp : P ∈ grid J.fullN) :
   rw [← w.raw_mul _ _ hp, mul_comm, ← QuadraticAlgebra.algebraMap_norm_eq_mul_star,
     ← w.b.size_int,raw_eq]
   simp
-
-def level {n} (dvd : n ∣ J.fullN) : w.b.Order →+* Module.End ℤ (Grid n) where
-  toFun α := {
-    toFun t := ⟨w.raw α t, w.raw_grid α t.property⟩
-    map_add' t u := Subtype.ext (map_add (w.raw _) t.val u.val)
-    map_smul' i t := Subtype.ext (map_zsmul (w.raw _) i t.val)
-  }
-  map_one' :=
-    LinearMap.ext fun t =>
-      Subtype.ext (show w.raw 1 t = t by
-        simp [raw_eq, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one])
-  map_zero' := LinearMap.ext fun t => Subtype.ext (show w.raw 0 t = 0 by simp [raw_eq])
-  map_mul' α β := LinearMap.ext fun t => Subtype.ext (w.raw_mul _ _ (grid_mono dvd t.property))
-  map_add' α β :=
-    LinearMap.ext fun t =>
-      Subtype.ext (show w.raw (α + β) t = w.raw α t + w.raw β t by simp [raw_eq, add_smul]; abel)
 
 abbrev action := w.level (J.d_dvd.trans J.main_dvd)
 
