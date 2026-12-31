@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Ash
 
@@ -79,19 +80,10 @@ private lemma deep {n} (ht : P ∈ sprayTor p W) (hp : Ash P) (hd : Low n P.dy) 
   have ht' := b.ash_twice ht hp
   obtain ⟨m,c⟩ := Pt.exists_chord hp.ne hp.ne ht'.ne
   obtain ⟨_,_,hm⟩ := s.ash_chord hp hp ht' c
-  rw [← move_Δ _ P.x P.y]
-  apply deep_disc
-  · rw [move_a₁,low_bdd]; exact (sea W).a₁.bdd
-  · rw [move_a₂,low_bdd]
-    exact (sea W).a₂.bdd.add (((spray q).bdd_ofNat 3).mul (s.ash hp).x.bdd)
-  · rw [move_a₃]
-    convert hd using 1
-    rw [Pt.dy]; ring
-  · rw [move_a₄]
-    convert (low_bdd.mpr hm.bdd).right hd using 1
-    rw [c.tangent_eq,Pt.dx]; ring
-  · rw [move_a₆]
-    linear_combination -Pt.eqn hp.ne
+  rw [← move_Δ _ P.x P.y, c.move_tangent]
+  have h₂ := (sea W).a₂.bdd.add (((spray q).bdd_ofNat 3).mul (s.ash hp).x.bdd)
+  exact deep_disc _ (low_bdd.mpr (sea W).a₁.bdd) (low_bdd.mpr h₂) hd
+    ((low_bdd.mpr hm.bdd).right hd) rfl
 
 private lemma finite_depth [(gulf W).IsElliptic] :
     (Set.image (fun P => ‖P.dy‖) {P | P ∈ cove p W ∧ Ash P}).Finite := by
@@ -106,31 +98,32 @@ private lemma finite_depth [(gulf W).IsElliptic] :
 variable (hc : (shoal W).c₄ ≠ 0)
 include hc
 
+open Filter in
 lemma moored_of_fixed [(gulf W).IsElliptic] {v} (hv : FixedLane q V v) : b.Moored v := by
-  let D := Set.image (fun P => ‖P.dy‖) {P | P ∈ cove p W ∧ Ash P}
-  have : Fintype D := (b.finite_depth s).fintype
-  choose r hr er using (fun d : D => d.prop)
-  let f := QuotientAddGroup.mk' (coast W)
-  have hz (P) : f P = 0 ↔ P ∈ coast W := QuotientAddGroup.eq_zero_iff _
-  have hf := (Set.finite_iUnion (fun d => (Set.finite_singleton (f (r d))).insert (-f (r d)))).insert 0
   intro k
-  rw [← hz]
-  refine b.finite_thread_zero f v (hf.subset ?_) k
-  rintro _ ⟨i,rfl⟩
-  let P := b.node i v
-  by_cases h : P ∈ coast W
-  · exact .inl ((hz P).mpr h)
-  right
-  let d : D := ⟨‖P.dy‖,P,⟨b.node_cove hv i,h⟩,rfl⟩
-  apply Set.mem_iUnion.mpr
-  refine ⟨d,?_⟩
-  rcases s.separate hc h (hr d).2 (er d).symm with e | e
-  · left
-    change f P = -f (r d)
-    rwa [← add_eq_zero_iff_eq_neg,← map_add,hz]
-  · right
-    change f P = f (r d)
-    rwa [← sub_eq_zero,← map_sub,hz]
+  by_contra hk
+  -- If level k is outside the smooth subgroup, so is every later level.
+  have outside (j : ℕ) : Ash (b.node (k + j) v) := by
+    intro h
+    apply hk
+    rw [b.compat_pow k j]
+    exact (coast W).nsmul_mem h _
+  -- One depth recurs arbitrarily far along the sequence.
+  let depths := (fun P => ‖P.dy‖) '' {P | P ∈ cove p W ∧ Ash P}
+  have returns : ∃ᶠ j in atTop, ∃ d ∈ depths, ‖(b.node (k + j) v).dy‖ = d :=
+    Frequently.of_forall fun j => ⟨_, ⟨_, ⟨b.node_cove hv _, outside j⟩, rfl⟩, rfl⟩
+  obtain ⟨_, ⟨P, ⟨ht, hp⟩, rfl⟩, freq⟩ := (b.finite_depth s).frequently_exists.mp returns
+  obtain ⟨n, hn⟩ := ht.1
+  -- At a return with j ≥ n, multiplication by p^j kills both P and -P.
+  obtain ⟨j, hj, he⟩ := freq.forall_exists_of_atTop n
+  have kill : (p.val ^ j : ℕ) • P = 0 := by
+    obtain ⟨r, hr⟩ := pow_dvd_pow p.val hj
+    rw [hr, mul_comm, mul_smul, hn, smul_zero]
+  apply hk
+  rw [b.compat_pow k j]
+  rcases s.separate hc (outside j) hp he with h | h
+  · simpa only [smul_add, kill, add_zero] using (coast W).nsmul_mem h (p.val ^ j)
+  · simpa only [smul_sub, kill, sub_zero] using (coast W).nsmul_mem h (p.val ^ j)
 
 omit b in
 private lemma coast_square (P : Pt (gulf W)) :
