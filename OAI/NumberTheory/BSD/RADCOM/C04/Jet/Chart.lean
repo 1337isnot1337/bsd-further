@@ -149,17 +149,6 @@ private lemma restrict_sup {x y : Set Ω × L} {a b : L} (s : Set Ω)
     (x ⊔ y) ⊓ (s, a) = (x ⊓ (s, a)) ⊔ (y ⊓ (s, a)) :=
   Prod.ext (union_inter_distrib_right x.1 y.1 s) (hx.proj_sup hy d)
 
-private def error (_R : Requests C ι) (x : Set Ω × L) : ℝ := len x.2 - C.scale * μ.real x.1
-
-private lemma balance [IsFiniteMeasure μ] (i : ι) {x : Set Ω × L}
-    (hs : Split (R.left i) (R.right i) x.2) :
-    R.error x = R.error (x ⊓ R.P i) + R.error (x ⊓ R.Q i) := by
-  unfold error
-  rw [hs.eq, len_sup_disjoint ((R.disjoint i).mono inf_le_right inf_le_right),
-    ← measureReal_inter_add_sdiff₀ (R.measurable i) (measure_ne_top μ x.1),
-    mul_add, add_sub_add_comm]
-  rfl
-
 /-- A pair comes from the old chart or from pasting two earlier pairs
 along a requested splitting. Only the two restrictions need to agree. -/
 private inductive Piece : Set Ω × L → Prop
@@ -208,9 +197,8 @@ private lemma Piece.combine (hx : R.Piece x) (hy : R.Piece y) :
 
 variable (R)
 
-/-- Test the error after restricting to an old pair, optionally intersected
-with a requested left side. The chain condition keeps these tests closed
-under further left restrictions. -/
+/-- A test is an old pair, optionally intersected with a requested left side.
+The chain condition keeps these tests closed under further left restrictions. -/
 private def Test (x : Set Ω × L) : Prop :=
   C.Has x.1 x.2 ∨ ∃ (y : Set Ω × L) (i : ι), C.Has y.1 y.2 ∧ x = y ⊓ R.P i
 
@@ -223,46 +211,55 @@ private lemma restrict {x} (h : R.Test x) (i : ι) : R.Test (x ⊓ R.P i) := by
   · exact .inr ⟨y, i, hy, by rw [inf_assoc, inf_of_le_right (show R.P i ≤ R.P j from le)]⟩
   · exact .inr ⟨y, j, hy, by rw [inf_assoc, inf_of_le_left (show R.P j ≤ R.P i from le)]⟩
 
+private def Accurate (C : Prechart L μ) (x : Set Ω × L) : Prop :=
+  len x.2 = C.scale * μ.real x.1
+
 variable [IsFiniteMeasure μ]
 
-/-- Two pairs agreeing on the right have the same error if both
-left restrictions have zero error. -/
-private lemma replace_left (i : ι) {x z : Set Ω × L}
-    (hx : Split (R.left i) (R.right i) x.2) (hz : Split (R.left i) (R.right i) z.2)
-    (right : x ⊓ R.Q i = z ⊓ R.Q i)
-    (ex : R.error (x ⊓ R.P i) = 0) (ez : R.error (z ⊓ R.P i) = 0) :
-    R.error x = R.error z := by
-  rw [R.balance i (x := x) hx, R.balance i (x := z) hz, right, ex, ez]
+/-- On a test, cancel the left contribution from both the length and
+the scaled measure. This leaves precisely the formula on the right. -/
+private lemma accurate_iff_right (i : ι) (hx : Split (R.left i) (R.right i) x.2)
+    (ht : R.Test y) (hl : Accurate C (x ⊓ (y ⊓ R.P i))) :
+    Accurate C (x ⊓ y) ↔ Accurate C ((x ⊓ R.Q i) ⊓ y) := by
+  have hy : Split (R.left i) (R.right i) y.2 := by
+    rcases ht with h | ⟨z, j, hz, rfl⟩
+    · exact R.split_root i h
+    exact (R.split_root i hz).inf (R.split_left i j) (R.disjoint i)
+  have hs : Split (R.left i) (R.right i) (x ⊓ y).2 := hx.inf hy (R.disjoint i)
+  rw [← inf_assoc] at hl
+  change len ((x ⊓ y).2 ⊓ R.left i) = C.scale * μ.real ((x ⊓ y).1 ∩ R.e i) at hl
+  rw [inf_right_comm x (R.Q i) y]
+  unfold Accurate
+  rw [hs.eq, len_sup_disjoint ((R.disjoint i).mono inf_le_right inf_le_right),
+    ← measureReal_inter_add_sdiff₀ (R.measurable i) (measure_ne_top μ (x ⊓ y).1),
+    mul_add, hl, add_right_inj]
+  rfl
 
-private lemma zero (lo : C.lo = ⊥) (hx : R.Piece x) (ht : R.Test y) :
-    R.error (x ⊓ y) = 0 := by
+private lemma accurate_inter (lo : C.lo = ⊥) (hx : R.Piece x) (ht : R.Test y) :
+    Accurate C (x ⊓ y) := by
   induction hx generalizing y with
   | root h =>
     rcases ht with hy | ⟨z, i, hz, rfl⟩
-    · exact sub_eq_zero.mpr (by simpa [lo, len_bot] using C.len_eq (C.has_inter h hy))
+    · simpa [Accurate, lo, len_bot] using C.len_eq (C.has_inter h hy)
     · rw [← inf_assoc]
-      exact sub_eq_zero.mpr (R.len_root i (C.has_inter h hz))
+      exact R.len_root i (C.has_inter h hz)
   | paste i _ hs _ hq ep eq ip iq =>
-    have sy : Split (R.left i) (R.right i) y.2 := by
-      rcases ht with hy | ⟨z, j, hz, rfl⟩
-      · exact R.split_root i hy
-      exact (R.split_root i hz).inf (R.split_left i j) (R.disjoint i)
     have t := R.restrict ht i
-    refine Eq.trans (R.replace_left i ((hs i).inf sy (R.disjoint i))
-      ((hq.splits i).inf sy (R.disjoint i)) ?_ ?_ ?_) (iq ht)
-    · rw [inf_right_comm, eq, inf_right_comm]
-    · rw [inf_right_comm, ep, inf_right_comm, inf_assoc]
+    -- The left branch supplies the left length. The other branch supplies
+    -- the right length by cancellation on the same test.
+    refine (R.accurate_iff_right i (hs i) ht ?_).mpr ?_
+    · rw [← inf_assoc, inf_right_comm, ep, inf_right_comm, inf_assoc]
       exact ip t
-    · rw [inf_assoc]
-      exact iq t
+    · rw [eq]
+      exact (R.accurate_iff_right i (hq.splits i) ht (iq t)).mp (iq ht)
 
-private lemma accurate (lo : C.lo = ⊥) (hx : R.Piece x) : R.error x = 0 := by
+private lemma accurate (lo : C.lo = ⊥) (hx : R.Piece x) : Accurate C x := by
   have le : x ≤ (univ, C.hi) := by
     refine ⟨subset_univ _, ?_⟩
     cases hx with
     | root hc => exact hc.le C.univ (Filter.Eventually.of_forall fun _ _ => trivial)
     | paste i _ hs => exact (hs i).le.trans_eq (R.cover i)
-  have h := R.zero lo hx (show R.Test (univ, C.hi) from .inl C.univ)
+  have h := R.accurate_inter lo hx (show R.Test (univ, C.hi) from .inl C.univ)
   rwa [inf_eq_left.mpr le] at h
 
 theorem adjoin (lo : C.lo = ⊥)
@@ -278,7 +275,7 @@ theorem adjoin (lo : C.lo = ⊥)
     nullMeasurable := fun hx => hx.meas
     len_eq := fun hx => by
       rw [lo, len_bot, zero_add]
-      exact sub_eq_zero.mp (R.accurate lo hx)
+      exact R.accurate lo hx
     has_union := fun hx hy => (hx.combine hy).1
     has_inter := fun hx hy => (hx.combine hy).2
   }, lo, rfl, rfl, fun _ _ hx => .root hx, fun i => ?_⟩
