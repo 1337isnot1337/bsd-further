@@ -6,7 +6,7 @@ public import OAI.NumberTheory.Transcendence.TensorRate.PriceLaws
 import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 import OAI.NumberTheory.Transcendence.TensorRate.Triangle
 import OAI.NumberTheory.Transcendence.TensorRate.Copy.LabelMask
-import OAI.NumberTheory.Transcendence.TensorRate.Homogeneity
+import OAI.NumberTheory.Transcendence.TensorRate.FlatLimit
 
 /-!
 # Flat diagonal theorem
@@ -139,15 +139,14 @@ lemma width_pair (p : LabelPrice K S) (a b : S) : p.width (cond · a b) = p.d a 
 end WidthConvex
 
 open WidthConvex in
-public theorem WidthConvex.flat
+/-- On a Euclidean flat the distance law and joint convexity determine label widths. -/
+public theorem WidthConvex.flat_of_dist
     [Infinite K] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (p : LabelPrice K E) (jc : WidthConvex p) (hd : ∀ x y, p.d x y = dist x y)
-    (hom : ∀ s : Finset E, s.Nonempty → ∀ t : ℝ, 0 < t →
-      p.width (fun i : s => t • i.val) = t * p.width (Subtype.val : s → E))
     {s : Finset E} (hs : s.Nonempty) :
     p.width (Subtype.val : s → E) = width s := by
-  refine homogeneousFlatLaw_of_triangle_le (wid p id) ?_ (fun _ _ _ h => wid_mono p id h)
-    (wid_submodular p id) ?_ ?_ ?_ s hs
+  refine flatLaw_of_triangle_le (wid p id) ?_ (fun _ _ _ h => wid_mono p id h)
+    (wid_submodular p id) ?_ ?_ s hs
   · -- Uses also code/material from Chevron.Pricing (total_convex).
     intro P hn a b ha hb he
     have := hn.to_subtype
@@ -158,15 +157,30 @@ public theorem WidthConvex.flat
     simp only [Function.comp_apply, id_eq, hd, ← AffineMap.lineMap_apply_module,
       dist_left_lineMap, dist_lineMap_right, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb,
       and_self]
-  · intro u hu t ht
-    rw [wid_image]
-    exact hom u hu t ht
   · intro x y
-    rw [wid_eq p id (cond · x y) (by ext; simp [or_comm, eq_comm]),
-      Function.id_comp, width_pair p, hd]
+    have range : Set.range (cond · x y) = (↑({x, y} : Finset E) : Set E) := by
+      ext
+      simp [or_comm, eq_comm]
+    apply le_of_eq
+    rw [wid_eq p id _ range, Function.id_comp, width_pair p, hd]
   · intro x y z
-    rw [wid_eq p id ![x, y, z] (by ext; simp [eq_comm]; tauto)]
+    have range : Set.range ![x, y, z] = (↑({x, y, z} : Finset E) : Set E) := by
+      ext
+      simp [eq_comm]
+      tauto
+    rw [wid_eq p id _ range]
     rw [le_div_iff₀' (by norm_num : (0 : ℝ) < 2), ← hd x y, ← hd y z, ← hd z x]
     exact Triple.tri p ![x, y, z]
+
+/-- Compatibility with callers that already supply homogeneity on labels. -/
+public theorem WidthConvex.flat
+    [Infinite K] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (p : LabelPrice K E) (jc : WidthConvex p) (hd : ∀ x y, p.d x y = dist x y)
+    (hom : ∀ s : Finset E, s.Nonempty → ∀ t : ℝ, 0 < t →
+      p.width (fun i : s => t • i.val) = t * p.width (Subtype.val : s → E))
+    {s : Finset E} (hs : s.Nonempty) :
+    p.width (Subtype.val : s → E) = width s := by
+  clear hom
+  exact WidthConvex.flat_of_dist p jc hd hs
 
 end OAI.NumberTheory.Transcendence.TensorRate
