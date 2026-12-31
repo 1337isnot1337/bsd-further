@@ -41,26 +41,36 @@ theorem At.pure {s : S} (h : L.At s T) : L.Pure T := by
   · subst i; exact h x y e
   · rfl
 
-/-- A pure tensor has a factorization that works on every finite superset
-of some finite set of sites, with the same scalar and local factors. -/
+/-- A pure tensor factors over a finite subset of the layout support.
+The same scalar and local factors work on every finite superset of that subset. -/
 theorem Pure.factor_on_supersets (h : L.Pure T) :
-    ∃ (s : Finset S) (c : K) (f : S → X → K), (∀ i, L.At i (f i)) ∧
-      ∀ t : Finset S, s ⊆ t → ∀ x, T x = c * ∏ i ∈ t, f i x := by
+    ∃ s : Finset S, ↑s ⊆ L.supp ∧
+      ∃ (c : K) (f : S → X → K), (∀ i, L.At i (f i)) ∧
+        ∀ t : Finset S, s ⊆ t → ∀ x, T x = c * ∏ i ∈ t, f i x := by
   classical
   obtain ⟨s, c, f, hf, he⟩ := h
-  refine ⟨s, c, fun i x => if i ∈ s then f i x else 1, ?_, ?_⟩
+  -- Factors outside the support are constant. Absorb their product into the scalar.
+  have outside : Function.IsConst (fun x => ∏ i ∈ s with i ∉ L.supp, f i x) := by
+    intro x y
+    apply Finset.prod_congr rfl
+    intro i hi
+    exact hf i x y (L.rel_of_notMem (Finset.mem_filter.mp hi).2 x y)
+  obtain ⟨d, hd⟩ := Function.isConst_iff_exists_forall_eq.mp outside
+  let u := s.filter (· ∈ L.supp)
+  refine ⟨u, fun _ hi => (Finset.mem_filter.mp hi).2, c * d,
+    fun i x => if i ∈ u then f i x else 1, ?_, ?_⟩
   · intro i x y e
     dsimp only
     rw [hf i x y e]
-  · intro t hst x
+  · intro t hut x
     dsimp only
-    rw [Finset.prod_ite_mem, Finset.inter_eq_right.mpr hst]
-    exact he x
+    rw [he x, ← Finset.prod_filter_not_mul_prod_filter s (· ∈ L.supp), hd x, ← mul_assoc,
+      Finset.prod_ite_mem, Finset.inter_eq_right.mpr hut]
 
 theorem Pure.mul (h : L.Pure T) (k : L.Pure T') : L.Pure (fun x => T x * T' x) := by
   classical
-  obtain ⟨s, c, f, hf, he⟩ := h.factor_on_supersets
-  obtain ⟨t, d, g, hg, he'⟩ := k.factor_on_supersets
+  obtain ⟨s, -, c, f, hf, he⟩ := h.factor_on_supersets
+  obtain ⟨t, -, d, g, hg, he'⟩ := k.factor_on_supersets
   refine ⟨s ∪ t, c * d, fun i x => f i x * g i x, ?_, ?_⟩
   · intro i x y e
     exact congrArg₂ (· * ·) (hf i x y e) (hg i x y e)
@@ -101,19 +111,8 @@ theorem Pure.hom
 /-- Factor over any finite site set containing the support. -/
 theorem Pure.factor (h : L.Pure T) (s : Finset S) (hs : L.supp ⊆ s)
     : ∃ (c : K) (f : S → X → K), (∀ i, L.At i (f i)) ∧ ∀ x, T x = c * ∏ i ∈ s, f i x := by
-  classical
-  obtain ⟨t, c, f, hf, e⟩ := h.factor_on_supersets
-  have outside : Function.IsConst (fun x => ∏ i ∈ (s ∪ t) \ s, f i x) := by
-    intro x y
-    apply Finset.prod_congr rfl
-    intro i hi
-    have his := (Finset.mem_sdiff.mp hi).2
-    exact hf i x y (L.rel_of_notMem (fun hj => his (hs hj)) x y)
-  obtain ⟨d, hd⟩ := Function.isConst_iff_exists_forall_eq.mp outside
-  refine ⟨c * d, f, hf, ?_⟩
-  intro x
-  rw [e (s ∪ t) Finset.subset_union_right, ← hd x, mul_assoc,
-    Finset.prod_sdiff Finset.subset_union_left]
+  obtain ⟨t, ht, c, f, hf, e⟩ := h.factor_on_supersets
+  exact ⟨c, f, hf, e s (Finset.coe_subset.mp (ht.trans hs))⟩
 
 theorem Pure.factor_nonempty (h : L.Pure T) (s : Finset S) (hne : s.Nonempty) (hs : L.supp ⊆ s)
     : ∃ f : S → X → K, (∀ i, L.At i (f i)) ∧ ∀ x, T x = ∏ i ∈ s, f i x := by
@@ -173,11 +172,9 @@ theorem Pure.contract [Fintype Y] {T : X × Y → K} (h : (L.prod M).Pure T)
   classical
   rcases isEmpty_or_nonempty Y with hem | hn
   · simpa using L.pure_const (0 : K)
-  obtain ⟨s, c, f, hf, e⟩ := h.factor_on_supersets
+  obtain ⟨s, -, c, f, hf, e⟩ := h.factor_on_supersets
   let t := s ∪ M.finite_supp.toFinset
-  have ht : M.supp ⊆ t := by
-    intro i hi
-    exact Finset.mem_union_right _ (by simpa)
+  have ht : M.supp ⊆ t := by simp [t]
   refine ⟨t, c, fun i x => ∑ᶠ z : M.Leg i, f i (x, z.out), ?_, ?_⟩
   · intro i x x' he
     apply finsum_congr
