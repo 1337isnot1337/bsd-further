@@ -94,6 +94,30 @@ theorem tendsto_integral {ι : Type*} {f : ι → ℝ → ℝ} {g : ℝ → ℝ}
   · linarith only [h.1, u.1, v.2, drop, mul_le_mul_of_nonneg_left ey.1.le (sub_nonneg.mpr hxy.le)]
   · linarith only [h.2, u.2, v.1, drop, mul_le_mul_of_nonneg_left ex.2.le (sub_nonneg.mpr hxy.le)]
 
+/-- Suppose the loss of D on each subinterval of [a, b] is at most its length
+times the drop of an antitone function s, plus δ ≥ 0. For r > 0, the drops
+telescope with coefficient r and at most 1 + (b - a) / r steps contribute δ. -/
+private lemma quadrature_bound {δ r : ℝ} (D : ℝ → ℝ) {s : ℝ → ℝ}
+    (hs : AntitoneOn s (Icc a b)) (hd : 0 ≤ δ) (hr : 0 < r) (hab : a ≤ b)
+    (loss : ∀ x y, x ∈ Icc a b → y ∈ Icc a b → x ≤ y →
+      D x - D y ≤ (y - x) * (s x - s y) + δ) :
+    D a - D b ≤ r * (s a - s b) + (1 + (b - a) / r) * δ := by
+  refine march (P := fun x => x ≤ b →
+    D a - D x ≤ r * (s a - s x) + (1 + (x - a) / r) * δ) hr hab ?_ ?_ le_rfl
+  · intro x hx near hxb
+    -- Only the initial interval needs the comparison with r.
+    have ha := left_mem_Icc.mpr hab
+    have xm : x ∈ Icc a b := ⟨hx, hxb⟩
+    have drop := sub_nonneg.mpr (hs ha xm hx)
+    have width : x - a ≤ r := by linarith
+    have hδ := mul_nonneg (div_nonneg (sub_nonneg.mpr hx) hr.le) hd
+    linarith only [loss a x ha xm hx, mul_le_mul_of_nonneg_right width drop, hδ]
+  · intro x hx ih hy
+    have hxy : x ≤ x + r := le_add_of_nonneg_right hr.le
+    have step := loss x (x + r) ⟨hx, hxy.trans hy⟩ ⟨hx.trans hxy, hy⟩ hxy
+    rw [show x + r - a = x - a + r by ring, add_div, div_self hr.ne']
+    linarith only [ih (hxy.trans hy), step]
+
 theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
     (hf : AntitoneOn f (Icc a b)) (hg : AntitoneOn g (Icc a b))
     (h : ∀ {t u}, a ≤ t → t ≤ u → u ≤ b →
@@ -101,48 +125,35 @@ theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
     (hd : 0 ≤ δ) (hr : 0 < r) {t u : ℝ} (ht : a ≤ t) (le : t ≤ u) (hu : u ≤ b) :
     F t - F u ≤ (∫ v in t..u, f v - g v) +
       r * ((f t - f u) + (g t - g u)) + (1 + (u - t) / r) * δ := by
-  -- After subtracting the endpoint correction, each short step costs at most δ.
-  let D (x : ℝ) := F x + ((∫ v in t..x, f v) - (∫ v in t..x, g v)) - r * (f x + g x)
-  have tm : t ∈ Icc a b := ⟨ht, le.trans hu⟩
-  have short {x y} (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) (hs : y - x ≤ r) :
-      D x ≤ D y + δ := by
-    have xm : x ∈ Icc a b := ⟨hx, hxy.trans hy⟩
-    have ym : y ∈ Icc a b := ⟨hx.trans hxy, hy⟩
-    have drop := add_nonneg (sub_nonneg.mpr (hf xm ym hxy)) (sub_nonneg.mpr (hg xm ym hxy))
+  -- The gap between the two endpoint rectangles is the length times the drop of f + g.
+  have sub := Icc_subset_Icc ht hu
+  have tm : t ∈ Icc a b := sub (left_mem_Icc.mpr le)
+  let D (x : ℝ) := F x + ((∫ v in t..x, f v) - (∫ v in t..x, g v))
+  have bound := quadrature_bound D ((hf.add hg).mono sub) hd hr le (by
+    intro x y hx hy hxy
     unfold D
-    linarith only [h hx hxy hy, (primitive_bounds hf tm xm ym hxy).1,
-      (primitive_bounds hg tm xm ym hxy).2, mul_le_mul_of_nonneg_right hs drop]
-  -- Allow one initial short step and one more δ for each full step of length r.
-  have bound : D t ≤ D u + (1 + (u - t) / r) * δ := by
-    refine march (P := fun x => x ≤ u → D t ≤ D x + (1 + (x - t) / r) * δ) hr le ?_ ?_ le_rfl
-    · intro x hx near hxu
-      have hδ := mul_nonneg (div_nonneg (sub_nonneg.mpr hx) hr.le) hd
-      linarith only [short ht hx (hxu.trans hu) (by linarith), hδ]
-    · intro x hx ih hxu
-      have hxy : x ≤ x + r := le_add_of_nonneg_right hr.le
-      have step := short (ht.trans hx) hxy (hxu.trans hu) (by linarith)
-      rw [show x + r - t = x - t + r by ring, add_div, div_self hr.ne']
-      linarith only [ih (hxy.trans hxu), step]
-  have sub : uIcc t u ⊆ Icc a b := ordConnected_Icc.uIcc_subset tm ⟨ht.trans le, hu⟩
+    linarith only [h (sub hx).1 hxy (sub hy).2, (primitive_bounds hf tm (sub hx) (sub hy) hxy).1,
+      (primitive_bounds hg tm (sub hx) (sub hy) hxy).2])
+  rw [← uIcc_of_le le] at sub
   rw [intervalIntegral.integral_sub (hf.mono sub).intervalIntegrable (hg.mono sub).intervalIntegrable]
   simp only [D, intervalIntegral.integral_same] at bound
   linarith only [bound]
 
 /-- If each increment of ℓ dominates the right endpoint rectangle, the total
-increment dominates the integral. For every mesh bound r > 0, quadrature
-bounds the integral minus the total increment by r times the drop of f. -/
+increment dominates the integral. For every mesh bound r > 0, the integral
+minus the total increment is at most r times the drop of f. -/
 theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
     (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → (y - x) * f y ≤ ℓ y - ℓ x) :
     (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨r, hr, small⟩ := exists_pos_mul_lt hε (f a - f b)
-  -- The right endpoint enters quadrature with a minus sign, so integrate 0 - f.
-  have step {x y : ℝ} (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) :
-      ℓ x - ℓ y ≤ (y - x) * (0 - f y) + 0 := by
-    simpa only [zero_sub, mul_neg, add_zero, neg_sub] using neg_le_neg (h x y hx hxy hy)
-  have bound := quadrature (f := fun _ => 0) (F := ℓ) antitoneOn_const
-    (hf.antitoneOn (Icc a b)) step (le_refl 0) hr le_rfl hab le_rfl
-  simp at bound
+  -- The left rectangle bounds the integral above and the right bounds the increment below.
+  let D (x : ℝ) := ℓ x - ∫ u in a..x, f u
+  have bound := quadrature_bound D (hf.antitoneOn _) (le_refl 0) hr hab (by
+    intro x y hx hy hxy
+    unfold D
+    linarith only [upper hf hxy, telescope hf a x y, h x y hx.1 hxy hy.2])
+  simp only [D, intervalIntegral.integral_same, mul_zero] at bound
   linarith only [bound, small]
 
 
