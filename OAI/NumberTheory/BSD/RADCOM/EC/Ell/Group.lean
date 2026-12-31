@@ -7,8 +7,9 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Lift
 /-!
 # Group law over local rings
 
-The polynomial relation uniquely specifies addition. Existence is obtained first
-over local domains by the field computation, then by universal lifting in general.
+The polynomial relation uniquely specifies addition. The field computation gives
+both the sum and the vanishing determinant for the two points and the negative
+of their sum. Both conclusions descend to local domains and specialize together.
 No regularity hypothesis on the test ring is needed.
 -/
 
@@ -36,7 +37,8 @@ theorem AddRel.unique {P Q T U : E.Proj R} (ht : P.AddRel Q T) (hu : P.AddRel Q 
   obtain ⟨i, hi⟩ := exists_col_prim P Q
   exact unique_of_rep hi (ht i) (hu i)
 
-private theorem exists_addRel_domain [IsDomain R] (P Q : E.Proj R) : ∃ T, P.AddRel Q T := by
+private theorem exists_addRel_domain [IsDomain R] (P Q : E.Proj R)
+    : ∃ T, P.AddRel Q T ∧ Col.coeff P Q (-T) = 0 := by
   obtain ⟨F, _, f, _, hf⟩ := smooth_embeds E R
   obtain ⟨p, hp⟩ := Point.toProj_bijective.surjective (P.map f)
   obtain ⟨q, hq⟩ := Point.toProj_bijective.surjective (Q.map f)
@@ -47,15 +49,24 @@ private theorem exists_addRel_domain [IsDomain R] (P Q : E.Proj R) : ∃ T, P.Ad
   have he : (P.col Q i).Eqn E := Kum.eqn_of_map hf ((hm i).eqn (p + q).toProj.kum_eqn)
   obtain ⟨T, ht⟩ := Kum.exists_rep hi he
   have ht' : T.map f = (p + q).toProj := unique_of_rep (hi.map f) (rep_map ht f) (hm i)
-  refine ⟨T, fun j => rep_of_map hf ?_⟩
-  rw [ht']
-  exact hm j
+  refine ⟨T, ?_, ?_⟩
+  · intro j
+    apply rep_of_map hf
+    rw [ht']
+    exact hm j
+  · apply hf
+    rw [_root_.map_zero, Col.map_zero_iff, Proj.map_neg, ht', ← hp, ← hq, ← Point.toProj_neg]
+    exact p.det_toProj q
 
-theorem exists_addRel (P Q : E.Proj R) : ∃ T, P.AddRel Q T := by
-  obtain ⟨D, _, _, f, p, q, _, _, _, _, hp, hq, _⟩ := triple_lift P Q 0
-  obtain ⟨T, hT⟩ := exists_addRel_domain p q
-  rw [← hp, ← hq]
-  exact ⟨_, hT.map f⟩
+theorem exists_addRel_and_det (P Q : E.Proj R) :
+    ∃ T, P.AddRel Q T ∧ Col.coeff P Q (-T) = 0 := by
+  obtain ⟨D, _, _, f, p, q, _, _, _, rfl, rfl⟩ := pair_lift P Q
+  obtain ⟨T, hT, hdet⟩ := exists_addRel_domain p q
+  refine ⟨T.map f, hT.map f, ?_⟩
+  rw [← Proj.map_neg, ← Col.map_zero_iff, hdet, _root_.map_zero]
+
+theorem exists_addRel (P Q : E.Proj R) : ∃ T, P.AddRel Q T :=
+  (exists_addRel_and_det P Q).imp fun _ h => h.1
 
 def add (P Q : E.Proj R) : E.Proj R := (exists_addRel P Q).choose
 

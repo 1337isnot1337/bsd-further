@@ -109,11 +109,6 @@ private theorem vertical_rep {p y a b : R} (hp : y ^ 2 = p ^ 3 + a * p + b) (i)
 
 end Kum
 
-/-- Collinearity determinant in the cubic coordinates (xz, y, z³). -/
-@[expose] public def Col.det {R : Type} [CommRing R] (P Q T : Raw R) : R :=
-  P.x * P.z * (Q.y * T.z ^ 3 - Q.z ^ 3 * T.y) + Q.x * Q.z * (T.y * P.z ^ 3 - T.z ^ 3 * P.y)
-    + T.x * T.z * (P.y * Q.z ^ 3 - P.z ^ 3 * Q.y)
-
 private theorem Point.add_spec [E.Smooth F] (P Q : E.Point F)
     : P.toProj.AddRel Q.toProj (P + Q).toProj ∧
       Col.det P.toProj.toRaw Q.toProj.toRaw (-(P + Q)).toProj.toRaw = 0 := by

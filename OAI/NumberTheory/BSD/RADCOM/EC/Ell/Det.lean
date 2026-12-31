@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.GroupSpace
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.FormulaField
-import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Lift
 
 /-!
 # The cubic collinearity determinant
@@ -14,24 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve.Col
 
 open CategoryTheory AG AG.Space
 
-variable {R S F : Type} [CommRing R] [CommRing S] [Field F] {E : Curve}
-
-theorem det_scale (P Q T : Raw R) (a b c : R)
-    : det (P.scale a) (Q.scale b) (T.scale c) = det P Q T * (a * b * c) ^ 3 := by
-  simp [det]
-  ring
-
-theorem det_map (f : R →+* S) (P Q T : Raw R)
-    : f (det P Q T) = det (P.map f) (Q.map f) (T.map f) := by
-  simp [det]
-
-def coeff (P Q T : E.Proj R) : R := det P.toRaw Q.toRaw T.toRaw
-
-theorem map_zero_iff [IsLocalRing S] (f : R →+* S) (P Q T : E.Proj R)
-    : f (coeff P Q T) = 0 ↔ coeff (P.map f) (Q.map f) (T.map f) = 0 := by
-  rw [coeff, coeff, det_map, P.map_spec, Q.map_spec, T.map_spec, det_scale]
-  exact ((((P.factor f).isUnit.mul (Q.factor f).isUnit).mul (T.factor f).isUnit).pow 3)
-    |>.mul_left_eq_zero
+variable {R : Type} [CommRing R] {E : Curve}
 
 theorem cycle (P Q T : E.Proj R) : coeff P Q T = coeff Q T P := by
   unfold coeff det
@@ -41,22 +23,12 @@ theorem diag (P Q : E.Proj R) : coeff P P Q = 0 := by
   unfold coeff det
   ring
 
-private theorem chord_field [E.Smooth F] (P Q : E.Proj F) : coeff P Q (-(P + Q)) = 0 := by
-  obtain ⟨p, rfl⟩ := Point.toProj_bijective.surjective P
-  obtain ⟨q, rfl⟩ := Point.toProj_bijective.surjective Q
-  rw [← Point.toProj_add, ← Point.toProj_neg]
-  exact p.det_toProj q
-
 theorem sum_zero [IsLocalRing R] [E.Smooth R] (P Q T : E.Proj R) (h : P + Q + T = 0)
     : coeff P Q T = 0 := by
   obtain rfl : T = -(P + Q) := eq_neg_of_add_eq_zero_right h
-  obtain ⟨S, _, _, g, p, q, t, _, _, _, rfl, rfl, _⟩ := Proj.triple_lift P Q 0
-  rw [← Proj.map_add, ← Proj.map_neg, ← map_zero_iff]
-  obtain ⟨F, _, i, _, hi⟩ := smooth_embeds E S
-  have hz : coeff p q (-(p + q)) = 0 := by
-    apply hi
-    rw [map_zero, map_zero_iff, Proj.map_neg, Proj.map_add, chord_field]
-  rw [hz, map_zero]
+  obtain ⟨U, hU, hdet⟩ := Proj.exists_addRel_and_det P Q
+  rw [← hU.eq_add]
+  exact hdet
 
 variable {A : Type} [CommRing A] {Y : Space A} (p q r : Y ⟶ E.X A)
 
