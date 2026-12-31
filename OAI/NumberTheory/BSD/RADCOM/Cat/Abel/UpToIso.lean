@@ -4,24 +4,20 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Existence
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.ExtendSym
-public import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
 
 /-!
 # Extension up to isomorphism
 
-Theorem `Abel.extendUpToIso` applies the universal property to a total
-monoidal abelization `j` of a flat rectangle source, without
-assuming object injectivity, can extend any total PP monoidal functor
-(with rectangle and flat-image hypotheses) to a PP monoidal functor,
-agreeing up to monoidal isomorphism respecting cuts.
-
-Proof: also take the canonical abelization with object injectivity,
-and extend both the given functor and `j` strictly over this. The
-latter extension is an equivalence: one can test cut fullness and
-reflection, and essential surjectivity, on generators. Use its
-quasi-inverse.
+In `Abel.extendUpToIso`, the total monoidal abelization `j` need not
+be injective on objects. Under the rectangle and flatness hypotheses
+of the theorem, we first extend `j` and `F` strictly along the canonical abelization,
+which is injective on objects. The extension of `j` is an equivalence.
+To compare cuts, pull them back to a generator along a presentation.
+To lift an object, realize the same interval on both sides.
+Composing the other extension with the quasi-inverse gives the desired
+extension up to a monoidal isomorphism respecting cuts.
 -/
 
 public section
@@ -31,106 +27,52 @@ open Arr Ob
 
 variable {B C D E : Sheet}
 
-theorem spanning_induction (j : C.Map D) [j.Spans] (P : D.Ob → Prop)
-    (base : ∀ X, j.Dom X → P (j.ob X))
-    (sub : ∀ f : D.Arr, f.Mono → P f.tgt → P f.src)
-    (quot : ∀ f : D.Arr, f.Epi → P f.src → P f.tgt)
-    (A : D.Ob) : P A := by
-  obtain ⟨X,d,V,i,p,hi,m,hp,e⟩ := j.presents A
-  rw [← hp.tgt]
-  apply quot p e
-  rw [hp.src, ← hi.src]
-  apply sub i m
-  rw [hi.tgt]
-  exact base X d
-
-section TestOnGen
-variable (H : D.Map E) [H.Total] [H.PP]
-
-theorem reflects_of_generators (j : C.Map D) [j.Spans]
-    (refl : ∀ X, j.Dom X → ∀ U V, U ≤ (j.ob X).full → V ≤ (j.ob X).full →
-      H.cut U ≤ H.cut V → U ≤ V) : H.Reflects := by
-  have h : ∀ A : D.Ob, ∀ U V, U ≤ A.full → V ≤ A.full →
-      H.cut U ≤ H.cut V → U ≤ V := by
-    refine spanning_induction j _ refl ?_ ?_
-    · intro i m ih U V u v e
-      apply (m.map_le_map_iff u).mp
-      apply ih _ _ (by wt) (by wt)
-      rw [H.cut_mapT u,H.cut_mapT v]
-      exact map_mono _ e
-    · intro p g ih U V u v e
-      apply (g.comap_le_comap_iff u).mp
-      apply ih _ _ (by wt) (by wt)
-      rw [H.cut_comapT u,H.cut_comapT v]
-      exact comap_mono _ e
-  exact ⟨fun _ U V => h _ U V⟩
-
-theorem cutSurj_of_generators (j : C.Map D) [j.Spans]
-    (surj : ∀ X, j.Dom X → ∀ V, V ≤ (H.ob (j.ob X)).full →
-      ∃ U, U ≤ (j.ob X).full ∧ H.cut U = V) : H.CutSurj := by
-  have h : ∀ A : D.Ob, ∀ V, V ≤ (H.ob A).full → ∃ U, U ≤ A.full ∧ H.cut U = V := by
-    refine spanning_induction j _ surj ?_ ?_
-    · intro i m ih V v
-      obtain ⟨U,u,e⟩ := ih ((H.arr i).map V) (by wt)
-      exact ⟨i.comap U, by wt,
-        by rwₒ [H.cut_comapT u,e,(H.mono_arrT m).comap_map]⟩
-    · intro p g ih V v
-      obtain ⟨U,u,e⟩ := ih ((H.arr p).comap V) (by wt)
-      exact ⟨p.map U, by wt,
-        by rwₒ [H.cut_mapT u,e,(H.epi_arrT g).map_comap]⟩
-  exact ⟨fun A _ => h A⟩
-
-theorem essSurj_of_generators [D.Ab] [H.CutSurj] (k : C.Map E) [k.Spans]
-    (h : ∀ X, k.Dom X → ∃ l : H.Link, l.tgt = k.ob X) : H.EssSurj := by
-  constructor
-  refine spanning_induction k _ h ?_ ?_
-  · rintro i m ⟨l,e⟩
-    let f := l.iso.inv ⊚ i
-    have mf : f.Mono := by unfold f; wt
-    obtain ⟨U,u,d⟩ := H.cut_surj (H.dom_all l.src) (W := f.im) (by wt)
-    refine ⟨⟨l.src.sub U,i.src,by wt,(H.arr (l.src.incl U)).into f,by wt,
-      iso_into (by wt) mf (by wt) ?_⟩,rfl⟩
-    rw [← H.cut_imT, im_incl u, d]
-  · rintro p m ⟨l,e⟩
-    let f := p ⊚ l.iso
-    have mf : f.Epi := by unfold f; wt
-    obtain ⟨U,u,d⟩ := H.cut_surj (H.dom_all l.src) (W := f.ker) (by wt)
-    refine ⟨⟨l.src.quot U,p.tgt,by wt,f.outOf (H.arr (l.src.proj U)),by wt,
-      iso_outOf mf (by wt) (by wt) ?_⟩,rfl⟩
-    rw [← H.cut_kerT,ker_proj u,d]
-
-end TestOnGen
-
 namespace ExtendsAlong
+
+open Abel
 
 variable {H : D.Map E} [H.Total] [H.PP] {j : C.Map D} [j.PP]
   {F : C.Map E} [F.PP]
 
 theorem reflects [j.Spans] [j.CutSurj] [F.Reflects]
-    (h : H.ExtendsAlong j F) : H.Reflects := by
-  apply H.reflects_of_generators j
-  intro X d U V u v
-  obtain ⟨U,u',rfl⟩ := j.cut_surj d u
-  obtain ⟨V,v',rfl⟩ := j.cut_surj d v
-  rw [h.cut X d _ u',h.cut X d _ v', F.cut_le_cut (h.dom d) u' v']
-  exact fun e => j.cut_mono e
+    (h : H.ExtendsAlong j F) : H.Reflects where
+  le_of {A} _ {U V} hu hv e := by
+    obtain ⟨P, rfl⟩ := Presentation.exists_obj j A
+    -- Pullback detects order and commutes with H.
+    have le := (H.slice P.toSlice).pull_mono e
+    rw [P.valid.pull_map H hu, P.valid.pull_map H hv] at le
+    apply (P.valid.pull_le_pull_iff hu).mp
+    obtain ⟨S, hs, es⟩ := j.cut_surj P.dom (W := P.pull U) (P.host_eq ▸ P.valid.pull_le U)
+    obtain ⟨T, ht, et⟩ := j.cut_surj P.dom (W := P.pull V) (P.host_eq ▸ P.valid.pull_le V)
+    rw [← es, ← et, h.cut _ P.dom _ hs, h.cut _ P.dom _ ht] at le
+    rw [← es, ← et]
+    exact j.cut_mono ((F.cut_le_cut (h.dom P.dom) hs ht).mp le)
 
 theorem cutSurj [j.Spans] [F.CutSurj]
-    (h : H.ExtendsAlong j F) : H.CutSurj := by
-  apply H.cutSurj_of_generators j
-  intro X d V v
-  rw [h.ob X d] at v
-  obtain ⟨U,u,rfl⟩ := F.cut_surj (h.dom d) v
-  exact ⟨j.cut U,by wt,h.cut X d _ u⟩
+    (h : H.ExtendsAlong j F) : H.CutSurj where
+  cut_surj A _ V hv := by
+    obtain ⟨P, rfl⟩ := Presentation.exists_obj j A
+    -- Lift the pullback on the generator, then push it down the original slice.
+    have bound := (P.valid.map H).pull_le V
+    rw [H.host_slice, P.host_eq, h.ob _ P.dom] at bound
+    obtain ⟨U, hu, eq⟩ := F.cut_surj (h.dom P.dom) bound
+    have le : j.cut U ≤ P.host.full := P.host_eq ▸ j.cut_le_full P.dom hu
+    refine ⟨P.push (j.cut U), P.valid.push_le _, ?_⟩
+    rw [← P.valid.push_map H le, h.cut _ P.dom _ hu, eq, (P.valid.map H).push_pull hv]
 
 theorem isEquiv [D.Ab] [j.Total] [j.Spans] [j.CutSurj] [F.Embeds] [F.Spans]
-    (h : H.ExtendsAlong j F) : H.IsEquiv := by
-  have := h.cutSurj
-  refine { toCutSurj := this, toReflects := h.reflects, toEssSurj := ?_ }
-  apply H.essSurj_of_generators F
-  intro X _
-  rw [← h.ob X (by wt)]
-  exact ⟨⟨j.ob X,_,by wt,(H.ob (j.ob X)).id,by wt,by wt⟩,rfl⟩
+    (h : H.ExtendsAlong j F) : H.IsEquiv where
+  toCutSurj := h.cutSurj
+  toReflects := h.reflects
+  ess_surj Y := by
+    obtain ⟨I, B, rfl⟩ := has_window F Y
+    let A : Window j I := .canon (j.dom_all _)
+    -- H sends the host and both endpoints of A to those of B.
+    obtain ⟨g, hg, iso⟩ := (A.valid.map H).exists_over_iso B.valid
+      (by rw [H.host_slice, A.eq_host, h.ob _ A.dom, B.eq_host])
+      (by rw [A.valid.lo_map H, A.eq_lo, h.cut _ A.dom _ I.low, B.eq_lo])
+      (by rw [A.valid.hi_map H, A.eq_hi, h.cut _ A.dom _ I.bound, B.eq_hi])
+    exact ⟨⟨A.obj, B.obj, H.dom_all _, g, hg.obj, iso⟩, rfl⟩
 
 end ExtendsAlong
 
