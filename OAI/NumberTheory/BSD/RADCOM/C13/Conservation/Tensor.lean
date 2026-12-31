@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.TensorDefs
-import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Rule
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Marked
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Chain
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
