@@ -11,7 +11,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Flow
 
-variable {P : Ports} {Ω : Type*} {X : Type*} {Y : Type*} {Z : Type*} {A : Type} {ι : Type*} {d e : ℝ}
+variable {P : Ports} {Ω : Type*} {X : Type*} {Y : Type*} {A : Type} {ι : Type*} {d e : ℝ}
 
 namespace Test
 
@@ -154,13 +154,17 @@ theorem Bounded.mono (h : T.Bounded d) (l : d ≤ e) : T.Bounded e :=
     (S + T).Bounded d ↔ S.Bounded d ∧ T.Bounded d := by
   simp [Bounded, or_imp, forall_and]
 
-@[simp] theorem bounded_sum {s : Finset ι} {T : ι → Test P Ω} :
-    (∑ i ∈ s, T i).Bounded d ↔ ∀ i ∈ s, (T i).Bounded d := by
+private theorem forall_mem_sum (s : Finset ι) (T : ι → Test P Ω) (q : Read P Ω → Prop) :
+    (∀ r ∈ ∑ i ∈ s, T i, q r) ↔ ∀ i ∈ s, ∀ r ∈ T i, q r := by
   constructor
   · exact fun h i m r n ↦ h r (mem_sum.mpr ⟨i, m, n⟩)
   · intro h r n
     obtain ⟨i, m, n⟩ := mem_sum.mp n
     exact h i m r n
+
+@[simp] theorem bounded_sum {s : Finset ι} {T : ι → Test P Ω} :
+    (∑ i ∈ s, T i).Bounded d ↔ ∀ i ∈ s, (T i).Bounded d :=
+  forall_mem_sum s T (fun r ↦ r.depth ≤ d)
 
 @[simp] theorem bounded_pull {f : X → Ω} :
     (T.pull f).Bounded d ↔ T.Bounded d := by
@@ -182,8 +186,7 @@ theorem Bounded.shift (h : T.Bounded d) (e) :
   induction T using Multiset.induction_on with
   | empty => exact zero
   | @cons r t ih =>
-    have e : r ::ₘ t = {r} + t := by simp
-    rw [e]
+    rw [← Multiset.singleton_add]
     exact step r t ih
 
 theorem exists_bounded (T : Test P Ω) : ∃ d, T.Bounded d := by
@@ -197,12 +200,8 @@ theorem exists_bounded (T : Test P Ω) : ∃ d, T.Bounded d := by
 /-! Recoverability -/
 
 theorem can_exact {f : Ω → A} :
-    T.Can (.exact d f) ↔ T.Determines d f := by
-  constructor
-  · intro h
-    cases h with
-    | determined h => exact h
-  · exact fun h ↦ .determined h
+    T.Can (.exact d f) ↔ T.Determines d f :=
+  ⟨fun | .determined h => h, fun h ↦ .determined h⟩
 
 theorem Agree.mono (l : d ≤ e) (h : T.Agree d a b) : T.Agree e a b :=
   fun _ k _ _ m ↦ h (l.trans k) m
@@ -277,12 +276,8 @@ theorem le_total [Fintype ι] (T : ι → Test P Ω) (i : ι) :
     T i ≤ ∑ i, T i := le_sum (Finset.mem_univ i)
 
 @[simp] theorem sum_le {s : Finset ι} {T : ι → Test P Ω} :
-    (∑ i ∈ s, T i) ≤ U ↔ ∀ i ∈ s, T i ≤ U := by
-  constructor
-  · exact fun h _ m ↦ (le_sum m).trans h
-  · intro h r m
-    obtain ⟨i, a, b⟩ := mem_sum.mp m
-    exact h i a b
+    (∑ i ∈ s, T i) ≤ U ↔ ∀ i ∈ s, T i ≤ U :=
+  forall_mem_sum s T (fun r ↦ U.Can r)
 
 theorem Agree.pull {f : X → Ω} {x y} (h : (T.pull f).Agree d x y) :
     T.Agree d (f x) (f y) :=
@@ -362,9 +357,10 @@ theorem Additive.shift (h : T.Additive) (d) : (T.shift d).Additive :=
 theorem Additive.sub (h : T.Additive) {f g : X → Ω} {U : Test P X}
     (hf : T.pull f ≤ U) (hg : T.pull g ≤ U) :
     T.pull (f - g) ≤ U := by
-  have l := pull_mono h (fun x ↦ (f x, g x))
-  rw [pull_pull, add_pull, pull_pull, pull_pull] at l
-  exact l.trans (add_le.mpr ⟨hf, hg⟩)
+  refine le_trans ?_ (add_le.mpr ⟨hf, hg⟩)
+  have hpair := pull_mono h (fun x ↦ (f x, g x))
+  simp only [pull_pull, add_pull] at hpair
+  exact hpair
 
 theorem Additive.neg (h : T.Additive) {f : X → Ω} {U : Test P X}
     (hf : T.pull f ≤ U) : T.pull (-f) ≤ U := by

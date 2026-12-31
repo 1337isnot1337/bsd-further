@@ -265,10 +265,8 @@ theorem heval_mono_on (hf : Legal f) (hg : Legal g) :
   obtain ⟨b,hb⟩ := hg.on_supp μ
   rw [heval_eq_eval _ a ha,heval_eq_eval _ b hb]
   intro h
-  have t : ∀ i ∈ supp μ, a i ≤ b i := by
-    intro i hi
-    rw [ha i hi, hb i hi]
-    exact h i hi
+  have t : ∀ i ∈ supp μ, a i ≤ b i :=
+    fun i hi => (ha i hi).le.trans ((h i hi).trans (hb i hi).ge)
   standardize with t
   exact μ.mono_on t
 
@@ -276,9 +274,10 @@ theorem heval_mono (hf : Legal f) (hg : Legal g) (h : ∀ i, f i ≤ g i) :
     heval μ f ≤ heval μ g := heval_mono_on μ hf hg fun i _ => h i
 
 theorem heval_congr (hf : Legal f) (hg : Legal g) (h : ∀ i ∈ supp μ, f i = g i) :
-    heval μ f = heval μ g :=
-  (heval_mono_on μ hf hg fun i hi => (h i hi).le).antisymm
-    (heval_mono_on μ hg hf fun i hi => (h i hi).ge)
+    heval μ f = heval μ g := by
+  obtain ⟨a, ha⟩ := hf.on_supp μ
+  exact (heval_eq_eval μ a ha).trans
+    (heval_eq_eval μ a (fun i hi => (ha i hi).trans (h i hi))).symm
 
 theorem heval_add (hf : Legal f) (hg : Legal g) :
     heval μ (fun i => f i + g i) = heval μ f + heval μ g := by
@@ -292,13 +291,9 @@ theorem heval_add (hf : Legal f) (hg : Legal g) :
 
 theorem heval_sub (hf : Legal f) (hg : Legal g) :
     heval μ (fun i => f i - g i) = heval μ f - heval μ g := by
-  obtain ⟨a,ha⟩ := hf.on_supp μ
-  obtain ⟨b,hb⟩ := hg.on_supp μ
-  rw [← heval_congr μ (f := fun i => a i - b i) (g := fun i => f i - g i)
-      (by legal) (by legal) (fun i hi => by rw [ha i hi,hb i hi]),
-    ← heval_congr μ (by legal) (by legal) ha,
-    ← heval_congr μ (by legal) (by legal) hb]
-  standardize; exact μ.eval_sub ..
+  apply eq_sub_iff_add_eq.mpr
+  rw [← heval_add μ (f := fun i => f i - g i) (by legal) hg]
+  simp only [sub_add_cancel]
 
 theorem heval_mul (c : ℝˢ) (hf : Legal f) :
     heval μ (fun i => c * f i) = c * heval μ f := by

@@ -170,6 +170,8 @@ end W
 def W (p : Nat.Primes) (A : Type*) [NormedCommRing A] [WBase A]
     [NormedAlgebra (Cp p) A] := ↥(W.sub p A)
 
+abbrev Ainf (p : Nat.Primes) := W p (Cp p)
+
 namespace W
 
 variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
@@ -205,12 +207,8 @@ def mk (x : ℤ → A) (h : ∀ n, Valid p n x) : W p A :=
 def phi (i : ℤ) : W p A ≃+* W p A where
   toFun x := mk (shift i (seq x)) fun n => (valid x n).shift p i
   invFun x := mk (shift (-i) (seq x)) fun n => (valid x n).shift p _
-  left_inv x := ext fun j => by
-    change seq x (j + -i + i) = seq x j
-    simp
-  right_inv x := ext fun j => by
-    change seq x (j + i + -i) = seq x j
-    simp
+  left_inv x := ext fun j => congrArg (seq x) (show j + -i + i = j by simp)
+  right_inv x := ext fun j => congrArg (seq x) (show j + i + -i = j by simp)
   map_add' _ _ := ext fun _ => rfl
   map_mul' _ _ := ext fun _ => rfl
 
@@ -243,16 +241,6 @@ lemma D_spec (x : W p A) :
   ∀ m, m < k → ∀ j : ℤ, (p.val : ℝ)^j * h ≤ Real.log p.val →
     ‖ghost j (D^[m] x)‖ ≤ Real.exp (-((p.val : ℝ)^j * h))
 
-end W
-
-abbrev Ainf (p : Nat.Primes) := W p (Cp p)
-
-
-namespace W
-
-variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
-    [NormedAlgebra (Cp p) A]
-
 /-- Lift the maps `f ∘ g j` to `W p A`. The differential identity lets us
 bound the i-th iterate of `delta p` by applying `bound` to `d^[i] x`. -/
 private def liftGhost {R B : Type*} [CommRing R] [CommRing B]
@@ -276,6 +264,7 @@ private lemma ghost_D_spec (x : Ainf p) (j : ℤ) :
     (p.val : Cp p) * ghost j (D x) = ghost j x - ghost (j + -1) x ^ p.val := by
   simpa using congrArg (ghost j) (D_spec x)
 
+section
 variable {α : Type*} (f : (α → Cp p) →+* A)
     (hf : ∀ g : α → Cp p, (∀ a, ‖g a‖ ≤ 1) → ‖f g‖ ≤ 1)
 
@@ -306,21 +295,14 @@ def scalar : Ainf p →+* W p A :=
 
 lemma scalar_self (x : Ainf p) : scalar (Cp p) x = x := by ext; simp
 
-end W
-
-
-namespace W
-
-variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
-    [NormedAlgebra (Cp p) A]
+end
 
 lemma Teich_exists_of_seq (x : ℤ → A) (h : ∀ j, x (j+1) = x j ^ p.val)
     (h₀ : ‖x 0‖ ≤ 1) : ∃ y : W p A, IsTeich y ∧ seq y = x := by
-  have hx : x = shift (-1) x ^ p.val := by
-    ext j
-    simpa [shift] using h (j + -1)
   have d : delta p x = 0 := by
-    rw [delta, sub_eq_zero.mpr hx, smul_zero]
+    funext j
+    have hj : x j = x (j + -1) ^ p.val := by simpa using h (j + -1)
+    simp [delta, shift, hj]
   -- Taking the p-th power preserves and reflects membership in the closed unit ball.
   have periodic : Function.Periodic (fun j => ‖x j‖ ≤ 1) 1 := by
     intro j

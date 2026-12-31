@@ -142,28 +142,26 @@ deriving Inhabited
 
 /-- Produce upgraded product constraint if possible. -/
 def genProd? (s : State) (a : Pair) (stage : Nat) : Work (Option Fact) := do
+  let emit (make : Unit → Fact) : Work (Option Fact) := do
+    spend (a.p.size*a.q.size*2)
+    return some (make ())
   let x := s.signs.find? a.p
   if let some f := x then
     if f.eq then
-      spend (a.p.size*a.q.size*2)
-      return some (f.f.timesEq a.q)
+      return ← emit (fun _ => f.f.timesEq a.q)
   if a.diag then
     if let some f := x then
       if f.done then
-        spend (a.p.size*a.q.size*2)
-        return some (f.f.times f.f)
+        return ← emit (fun _ => f.f.times f.f)
     if stage == 0 then
-      spend (a.p.size*a.q.size*2)
-      return some (Fact.sq a.p)
+      return ← emit (fun _ => Fact.sq a.p)
     return none
   if let some g := s.signs.find? a.q then
     if g.eq then
-      spend (a.p.size*a.q.size*2)
-      return some (g.f.timesEq a.p)
+      return ← emit (fun _ => g.f.timesEq a.p)
     if let some f := x then
       if stage == 0 || (f.done && g.done) then
-        spend (a.p.size*a.q.size*2)
-        return some (f.f.times g.f)
+        return ← emit (fun _ => f.f.times g.f)
   return none
 
 def propProd (pairs : Array Pair) (s : State) : Work State := do
@@ -402,15 +400,11 @@ def run (w : Problem) (cfg : Params := {}) :
   let last := min cfg.tier 3
   let mut idx : Index := {}
   for i in [:last+1] do
-    let mut query := #[]
-    if i > 0 then
-      if i == 1 then idx ← Index.start w
-      if i == 2 then idx ← idx.touch
-      if i == 3 then idx ← idx.cross
-      query := idx.factors
-    else
-      if !w.clauses.isEmpty then
-        query := w.clauses.flatMap fun c => #[c.a.p.monic.1, c.b.p.monic.1]
+    if i == 1 then idx ← Index.start w
+    if i == 2 then idx ← idx.touch
+    if i == 3 then idx ← idx.cross
+    let query := if i > 0 then idx.factors else
+      w.clauses.flatMap fun c => #[c.a.p.monic.1, c.b.p.monic.1]
     let final := i == last
     let plan := { clauses := w.clauses, pairs := idx.pairs, query,
                   fullProbe := cfg.probe && (i > 0 || final) }
