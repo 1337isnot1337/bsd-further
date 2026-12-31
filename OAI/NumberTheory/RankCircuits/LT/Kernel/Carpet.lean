@@ -22,63 +22,73 @@ structure Carpet (p : Γ →* G) where
   pos (x : G) : w x ≠ 0
   total (x : G) : ∑' γ, w (p γ * x) = 1
 
-variable [Countable Γ] [BorelSpace G] [IsTopologicalGroup G]
-
 namespace Carpet
+
+omit [MeasurableSpace G] in
+open scoped Pointwise in
+/-- A compact set meets each orbit for at most a fixed number of group elements. -/
+lemma compact_orbit_bound [IsTopologicalGroup G] (p : Γ →* G)
+    (hd : ∀ C : Set G, IsCompact C → (p ⁻¹' C).Finite) {U : Set G} (hU : IsCompact U) :
+    ∃ N : ℕ, ∀ y, ∃ L : Finset Γ, L.card ≤ N ∧ ∀ γ, p γ * y ∈ U → γ ∈ L := by
+  classical
+  -- Relative to one hit, all other hits lie over U * U⁻¹.
+  have h := hd _ (hU.mul hU.inv)
+  refine ⟨h.toFinset.card, fun y => ?_⟩
+  by_cases e : ∃ γ, p γ * y ∈ U
+  · obtain ⟨γ, hγ⟩ := e
+    refine ⟨h.toFinset.image (· * γ), Finset.card_image_le, fun δ hδ =>
+      Finset.mem_image.mpr ⟨δ * γ⁻¹, h.mem_toFinset.mpr
+        ⟨_, hδ, _, Set.inv_mem_inv.mpr hγ, ?_⟩, inv_mul_cancel_right ..⟩⟩
+    beta_reduce
+    rw [map_mul, map_inv]
+    group
+  · exact ⟨∅, by simp, fun γ hγ => (e ⟨γ, hγ⟩).elim⟩
+
+variable [Countable Γ] [BorelSpace G] [IsTopologicalGroup G]
 
 lemma exists_carpet [T2Space G] [SigmaCompactSpace G] (p : Γ →* G)
     (hd : ∀ C : Set G, IsCompact C → (p ⁻¹' C).Finite) : Nonempty (Carpet p) := by
-  -- Normalize a weight along each orbit
-  let T (f : G → ℝ≥0∞) x := ∑' γ, f (p γ * x)
-  let N (f : G → ℝ≥0∞) x := f x / T f x
-  have nm (f) (h : Measurable f) : Measurable (N f) :=
-    h.div (Measurable.tsum fun γ =>
-      h.comp (continuous_const.mul continuous_id').measurable)
-  have total f x : T (N f) x = T f x / T f x := by
-    have eqn (γ : Γ) : T f (p γ * x) = T f x := by
-      simpa [T, mul_assoc] using (Equiv.mulRight γ).tsum_eq (fun δ => f (p δ * x))
-    change (∑' γ, f (p γ * x) / _) = _
-    simp only [eqn, div_eq_mul_inv, ENNReal.tsum_mul_right]
-    rfl
-
-  -- Start with normalized indicator weights of a compact cover
+  -- Choose positive weights so that the weighted orbit bounds have finite sum.
   obtain ⟨C, hc, hall⟩ := isSigmaCompact_univ (X := G)
-  let I i := (C i).indicator (fun _ => (1 : ℝ≥0∞))
-  have fin (i) (x) : T (I i) x ≠ ∞ := by
-    have h := hd _ ((hc i).image (f := fun y => y * x⁻¹) (by fun_prop))
-    unfold T
-    rw [tsum_eq_sum (s := h.toFinset)]
-    · rw [ENNReal.sum_ne_top]
-      intro γ _
-      by_cases hγ : p γ * x ∈ C i <;> simp [I, hγ]
-    · intro γ hγ
-      apply Set.indicator_of_notMem
-      intro hi
-      exact hγ (h.mem_toFinset.mpr ⟨_, hi, mul_inv_cancel_right _ _⟩)
-
-  -- Mix geometrically and normalize once more
-  let r : ℝ≥0∞ := 2⁻¹
-  let f x := ∑' i : ℕ, N (I i) x * r ^ i
+  choose N bound using fun i => compact_orbit_bound p hd (hc i)
+  obtain ⟨w, hw, finite⟩ := ENNReal.exists_pos_tsum_mul_lt_of_countable ENNReal.top_ne_zero
+    (fun i => (N i : ℝ≥0∞)) (fun _ => ENNReal.natCast_ne_top _)
+  let term i := (C i).indicator (fun _ => (w i : ℝ≥0∞))
+  let f x := ∑' i, term i x
   have mf : Measurable f := Measurable.tsum fun i =>
-    (nm _ (measurable_const.indicator (hc i).measurableSet)).mul_const _
+    measurable_const.indicator (hc i).measurableSet
   have pf x : 0 < f x := by
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hall.symm ▸ Set.mem_univ x)
     refine lt_of_lt_of_le ?_ (ENNReal.le_tsum i)
-    exact ENNReal.mul_pos (ENNReal.div_pos (by simp [I, hi]) (fin i x)).ne' (by simp [r])
-  have ff x : T f x ≠ ∞ := by
-    simp only [T, f]
+    rw [show term i x = w i from Set.indicator_of_mem hi _]
+    exact ENNReal.coe_pos.mpr (hw i)
+  let total x := ∑' γ, f (p γ * x)
+  have fin x : total x ≠ ∞ := by
+    unfold total f
     rw [ENNReal.tsum_comm]
-    simp_rw [ENNReal.tsum_mul_right]
-    change (∑' i, T (N (I i)) x * r ^ i) ≠ ∞
-    refine ne_top_of_le_ne_top (b := ∑' i : ℕ, r ^ i) ?_ (ENNReal.tsum_le_tsum ?_)
-    · simp [ENNReal.tsum_geometric, r]
-    · intro i
-      rw [total]
-      exact mul_le_of_le_one_left' ENNReal.div_self_le_one
-  refine ⟨N f, nm f mf, fun x => (ENNReal.div_pos (pf x).ne' (ff x)).ne', fun x => ?_⟩
-  change T (N f) x = 1
-  rw [total, ENNReal.div_self _ (ff x)]
-  exact (lt_of_lt_of_le (pf _) (ENNReal.le_tsum (f := fun γ => f (p γ * x)) 1)).ne'
+    refine (lt_of_le_of_lt (ENNReal.tsum_le_tsum fun i => ?_) finite).ne
+    obtain ⟨L, hL, hit⟩ := bound i x
+    have outside (γ) (hγ : γ ∉ L) : term i (p γ * x) = 0 :=
+      Set.indicator_of_notMem (mt (hit γ) hγ) _
+    rw [tsum_eq_sum outside]
+    calc
+      _ ≤ ∑ _γ ∈ L, (w i : ℝ≥0∞) :=
+        Finset.sum_le_sum fun γ _ =>
+          Set.indicator_le_self (C i) (fun _ => (w i : ℝ≥0∞)) (p γ * x)
+      _ ≤ _ := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+        exact mul_le_mul_left (Nat.cast_le.mpr hL) _
+  -- The orbit sum is positive and invariant, so it is a common denominator.
+  have pos x : total x ≠ 0 :=
+    (lt_of_lt_of_le (pf _) (ENNReal.le_tsum (f := fun γ => f (p γ * x)) 1)).ne'
+  have mtot : Measurable total := Measurable.tsum fun γ =>
+    mf.comp (continuous_const.mul continuous_id').measurable
+  refine ⟨fun x => f x / total x, mf.div mtot,
+    fun x => (ENNReal.div_pos (pf x).ne' (fin x)).ne', fun x => ?_⟩
+  have inv (γ : Γ) : total (p γ * x) = total x := by
+    simpa [total, mul_assoc] using (Equiv.mulRight γ).tsum_eq (fun δ => f (p δ * x))
+  simp only [inv, div_eq_mul_inv, ENNReal.tsum_mul_right]
+  exact ENNReal.div_self (pos x) (fin x)
 
 variable {p : Γ →* G} (c : Carpet p) (μ : Measure G)
 

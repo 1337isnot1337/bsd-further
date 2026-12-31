@@ -51,24 +51,9 @@ private lemma thicken (s : ℝ) {C U : Set G} (hU : U ∈ 𝓝 (1 : G)) (hC : Is
 
 variable (s) [Fact (0 < s)]
 
-private lemma compact_thin {U : Set G} (hU : IsCompact U) :
-    ∃ N, Thin s U N := by
-  classical
-  have h := (slab K s).discrete (hU.mul hU.inv)
-  refine ⟨h.toFinset.card,fun y => ?_⟩
-  by_cases e : ∃ γ, wall K s γ * y ∈ U
-  · obtain ⟨γ,hγ⟩ := e
-    refine ⟨h.toFinset.image (· * γ), Finset.card_image_le, fun δ hδ =>
-      Finset.mem_image.mpr ⟨δ * γ⁻¹, h.mem_toFinset.mpr
-        ⟨_, hδ, _, Set.inv_mem_inv.mpr hγ, ?_⟩, inv_mul_cancel_right ..⟩⟩
-    beta_reduce
-    rw [map_mul, map_inv]
-    group
-  · exact ⟨∅,by simp,fun γ hγ => (e ⟨γ,hγ⟩).elim⟩
-
 lemma tempo (A : Amp G) : ∃ r, Tempo s A r := by
   obtain ⟨U,hU,near⟩ := exists_compact_mem_nhds (1 : G)
-  obtain ⟨N,hN⟩ := compact_thin s hU
+  obtain ⟨N, hN⟩ := Carpet.compact_orbit_bound (wall K s) (fun _ => (slab K s).discrete) hU
   let E (n : ℕ) : Set G := {rung K s n}
   obtain ⟨m,hm,h⟩ := thicken s near
     (show IsCompact (E 1 * U) from isCompact_singleton.mul hU)

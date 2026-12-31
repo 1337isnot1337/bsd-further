@@ -37,8 +37,6 @@ lemma chorus {L : E →ₗ[ℂ] H} (inj : Function.Injective L)
       ⟪L x, L (B i y)⟫_ℂ = ⟪L (B j x), L y⟫_ℂ)
     {p : J} (pm : p ∈ S) (pull : ∀ x, P (L x) = L (B p x)) :
     Nonempty (Chorus L B S P) := by
-  choose ai hai using fun i : S => adj i.1 i.2
-  let ad (i : S) : S := ⟨ai i, (hai i).1⟩
   have decomp (μ : {μ : ℂ // μ ≠ 0}) :
       ∃ (ι : Type) (v : ι → E), Orthonormal ℂ (fun i => L (v i)) ∧
         (∀ i, P (L (v i)) = μ.1 • L (v i)) ∧
@@ -58,28 +56,42 @@ lemma chorus {L : E →ₗ[ℂ] H} (inj : Function.Injective L)
       exact mem_eigenspace_iff.mpr (show P (L (B i.1 x)) = μ.1 • L (B i.1 x) by
         rw [pull, comm p pm i.1 i.2, hp, map_smul, map_smul])
     let f (i : S) : End ℂ R := e.toLinearMap ∘ₗ (B i.1).restrict (st i) ∘ₗ e.symm.toLinearMap
-    have fc (a b : S) (x : R) : f a (f b x) = f b (f a x) := by
-      simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    have fc (a b : S) : Commute (f a) (f b) := by
+      apply LinearMap.ext
+      intro x
+      simp only [Module.End.mul_apply, f, LinearMap.comp_apply, LinearEquiv.coe_coe,
+        LinearEquiv.symm_apply_apply]
       exact Subtype.ext (congrArg L (comm a.1 a.2 b.1 b.2 (e.symm x).1))
-    let T : S × Bool → End ℂ R := fun ⟨i, b⟩ =>
-      if b then I • (f (ad i) - f i) else f i + f (ad i)
-    have Ts (k) : (T k).IsSymmetric := by
-      rcases k with ⟨i, b⟩; intro x y
-      have fa (u v : R) : ⟪u, f i v⟫_ℂ = ⟪f (ad i) u, v⟫_ℂ := by
-        change ⟪u.1, L (B i.1 (e.symm v).1)⟫_ℂ = ⟪L (B (ad i).1 (e.symm u).1), v.1⟫_ℂ
-        rw [← eL u, ← eL v]; exact (hai i).2 _ _
-      have h1 : ⟪f i x, y⟫_ℂ = ⟪x, f (ad i) y⟫_ℂ := by
-        rw [← inner_conj_symm, fa y x, inner_conj_symm]
-      cases b <;> simp [T, inner_add_left, inner_add_right, inner_sub_left, inner_sub_right,
-        inner_smul_left, inner_smul_right, h1, (fa x y).symm] <;> ring
-    have Tc : Pairwise (Function.onFun Commute T) := fun ⟨i, bi⟩ ⟨j, bj⟩ _ =>
-      LinearMap.ext fun x => by
-        change T (i, bi) (T (j, bj) x) = T (j, bj) (T (i, bi) x)
-        cases bi <;> cases bj <;> simp [T, map_add, map_sub, map_smul] <;>
-          rw [fc i j, fc i (ad j), fc (ad i) j, fc (ad i) (ad j)] <;> module
+    have closed (i : S) : ∃ j, star (f i) = f j := by
+      obtain ⟨j, hj, ha⟩ := adj i.1 i.2
+      refine ⟨⟨j, hj⟩, ((LinearMap.eq_adjoint_iff _ _).mpr ?_).symm⟩
+      intro u v
+      change ⟪L (B j (e.symm u).1), v.1⟫_ℂ = ⟪u.1, L (B i.1 (e.symm v).1)⟫_ℂ
+      rw [← eL u, ← eL v]
+      exact (ha _ _).symm
+    -- The real and imaginary parts are self-adjoint and commute with one another.
+    let parts : S ⊕ S → selfAdjoint (End ℂ R) :=
+      Sum.elim (fun i => realPart (f i)) (fun i => imaginaryPart (f i))
+    let T (k : S ⊕ S) : End ℂ R := parts k
+    have Ts k : (T k).IsSymmetric :=
+      (LinearMap.isSymmetric_iff_isSelfAdjoint _).mpr (parts k).property
+    have commute_parts (g : End ℂ R) (h : ∀ i, Commute g (f i)) (k) : Commute g (T k) := by
+      have hs i : Commute g (star (f i)) := by
+        obtain ⟨j, hj⟩ := closed i
+        rw [hj]
+        exact h j
+      cases k with
+      | inl i =>
+        simp only [T, parts, Sum.elim_inl, realPart_apply_coe]
+        exact ((h i).add_right (hs i)).smul_right _
+      | inr i =>
+        simp only [T, parts, Sum.elim_inr, imaginaryPart_apply_coe]
+        exact (((h i).sub_right (hs i)).smul_right _).smul_right _
+    have Tc : Pairwise (Function.onFun Commute T) := fun k l _ =>
+      commute_parts (T k) (fun i => (commute_parts (f i) (fc i) k).symm) l
     classical
     -- Collect the orthonormal bases of the joint eigenspaces into a basis of R.
-    let Q (χ : S × Bool → ℂ) := ⨅ k, eigenspace (T k) (χ k)
+    let Q (χ : S ⊕ S → ℂ) := ⨅ k, eigenspace (T k) (χ k)
     let b χ := (stdOrthonormalBasis ℂ (Q χ)).toBasis
     have dec : DirectSum.IsInternal Q :=
       LinearMap.IsSymmetric.directSum_isInternal_of_pairwise_commute Ts Tc
@@ -91,16 +103,18 @@ lemma chorus {L : E →ₗ[ℂ] H} (inj : Function.Injective L)
     · simp only [eL]
       exact wo.comp_linearIsometry R.subtypeₗᵢ
     · rintro ⟨χ, a⟩ j hj
-      let i : S := ⟨j, hj⟩; let z := w ⟨χ, a⟩
-      let c := (χ (i, false) + I * χ (i, true)) / 2
-      have he (t) : T (i, t) z = χ (i, t) • z :=
-        mem_eigenspace_iff.mp ((mem_iInf _).mp (dec.collectedBasis_mem b ⟨χ, a⟩) (i, t))
-      refine ⟨c, inj ?_⟩
-      dsimp only; rw [map_smul, eL]
-      refine congrArg Subtype.val (smul_right_injective R (two_ne_zero : (2 : ℂ) ≠ 0) (show (2 : ℂ) • f i z = (2 : ℂ) • (c • z) by
-        rw [show (2 : ℂ) • f i z = T (i, false) z + I • T (i, true) z by
-              simp [T, smul_smul]; module, he false, he true, smul_smul, ← add_smul, smul_smul]
-        congr 1; ring))
+      let i : S := ⟨j, hj⟩
+      let z := w ⟨χ, a⟩
+      have he k : T k z = χ k • z :=
+        mem_eigenspace_iff.mp ((mem_iInf _).mp (dec.collectedBasis_mem b ⟨χ, a⟩) k)
+      -- Recombine the two parts on their common eigenvector.
+      refine ⟨χ (.inl i) + I * χ (.inr i), inj ?_⟩
+      dsimp only
+      rw [map_smul, eL]
+      suffices f i z = (χ (.inl i) + I * χ (.inr i)) • z from congrArg Subtype.val this
+      have split : T (.inl i) + I • T (.inr i) = f i :=
+        realPart_add_I_smul_imaginaryPart (f i)
+      rw [← split, LinearMap.add_apply, LinearMap.smul_apply, he, he, smul_smul, add_smul]
     · intro y hy z hz
       simp only [eL] at hy
       have vanish : (innerSL ℂ y).toLinearMap.comp R.subtype = 0 :=
