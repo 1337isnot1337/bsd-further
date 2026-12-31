@@ -156,44 +156,6 @@ lemma boundary {g : G} (gen : Subgroup.zpowers g = Q)
         sweep_act _ _ (gen ▸ Subgroup.mem_zpowers g),sub_self,sub_zero,hy,map_sub,hl])⟩
   exact ⟨⟨(t.minus Q g) ∘ c, fun x z e ↦ sep x z (read x (c z) _ _ e rfl (hy z).symm)⟩, read⟩
 
-/-- If a subgroup module carries an invariant integer coordinate,
-and the coordinate function attains all integers on preimages of
-sweeps, then a lower bound for the quotient's cyclic defects results.
-If sharp, negative defect is detected by the coordinate. -/
-lemma detects [Finite C] {g : G} (gen : Subgroup.zpowers g = Q)
-    (mark : A →+ ℤ) (inv : ∀ h a, mark (r h a) = mark a)
-    (hits : ∀ m, ∃ a, mark a = m ∧ i a ∈ (s.sweep Q).range) :
-    Nat.card Q ≤ Nat.card (t.Plus Q) ∧
-    (Nat.card (t.Plus Q) ≤ Nat.card Q →
-      ∀ z : G, (∀ h ∈ Q, Commute z h) →
-      ∀ c, t.sweep Q c = 0 → t z c - c ∈ (t.delta g).range) := by
-  let k := ZMod (Nat.card Q)
-  have : NeZero (Nat.card Q) := ⟨Nat.card_pos.ne'⟩
-  choose a ma ha using fun x : k ↦ hits x.val
-  have known (x : k) (l : A) (h : a x - l ∈ (r.sweep Q).range) : x = (mark l : k) := by
-    obtain ⟨w,hw⟩ := h
-    have sync : r.Sync (trivial G ℤ) mark := inv
-    have e := sync.map_sweep Q w
-    rw [hw,map_sub,ma,sweep_card _ _ (show mark w ∈ (trivial G ℤ).fixed Q from fun _ _ ↦ rfl)] at e
-    simpa [k, nsmul_eq_mul, sub_eq_zero] using congrArg (Int.castAddHom k) e
-  obtain ⟨e,read⟩ := ses.boundary Q gen a (fun x y h ↦ by simpa [ma,k] using known x (a y) h) ha
-  rw [t.defect_size Q gen]
-  have ck : Nat.card k = Nat.card Q := by simp [k,Nat.card_eq_fintype_card,ZMod.card]
-  refine ⟨ck.symm.trans_le (Nat.card_le_card_of_injective _ e.injective), fun ge z hz d hd ↦ ?_⟩
-  have surj := (e.injective.bijective_of_nat_card_le (ge.trans_eq ck.symm)).surjective
-  have eq (y : B) (l : A) (D : (t.sweep Q).ker) (h : p y = D.val) (f : i l = s.sweep Q y) :
-      t.minus Q g D = e (mark l) := by
-    obtain ⟨x,hx⟩ := surj (t.minus Q g D)
-    rw [← known x l (read x D y l hx h f), hx]
-  obtain ⟨y,hy⟩ := ses.surj d
-  obtain ⟨l,hl⟩ := (ses.exact (s.sweep Q y)).mp (by rw [ses.right.map_sweep,hy,hd])
-  let D : (t.sweep Q).ker := ⟨d,hd⟩
-  let Z : (t.sweep Q).ker := ⟨t z d, by
-    rw [AddMonoidHom.mem_ker, ← t.central_sweep Q hz, hd, map_zero]⟩
-  apply (t.minus_zero Q g (Z-D)).mp
-  rw [map_sub,eq y l D hy hl,eq (s z y) (r z l) Z (by rw [ses.right,hy])
-    (by rw [ses.left,hl,s.central_sweep Q hz]),inv,sub_self]
-
 end Short
 
 /-- First cohomology vanishes. -/

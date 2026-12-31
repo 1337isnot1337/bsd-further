@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Mint
@@ -101,9 +102,31 @@ lemma rigid (g : ClearSky L S) (d : ℕ+) {τ} (gen : Subgroup.zpowers τ = Q)
     (z) (comm : ∀ t ∈ Q, Commute z t)
     (x : b.Registry d) (zero : (b.turn d).sweep Q x = 0) :
     b.turn d z x - x ∈ ((b.turn d).delta τ).range := by
-  exact ((b.short d).detects Q gen (AddMonoidHom.snd _ _) (fun _ _ ↦ rfl)
-    (fun n ↦ ⟨_,rfl,b.print_sweeps d Q 0 n (by simp)⟩)).2
-      (h.uniform b g d gen).2.le z comm x zero
+  -- The integer coordinate alone accounts for all the negative defects.
+  obtain ⟨f, read⟩ := b.defectEmbedding d Q gen
+  let e (n : ZMod (Nat.card Q)) := f (n, 0)
+  have inj : Function.Injective e := fun _ _ h ↦ congrArg Prod.fst (f.injective h)
+  have onto : Function.Surjective e := by
+    refine (inj.bijective_of_nat_card_le ?_).surjective
+    rw [← defect_size _ _ gen, (h.uniform b g d gen).2, Nat.card_zmod]
+  have coord (c : ((b.turn d).sweep Q).ker) (y : Cardboard L S) (l : b.U × ℤ)
+      (hy : b.record d y = c.val) (hl : b.print d l = cardboard.sweep Q y) :
+      (b.turn d).minus Q τ c = e l.2 := by
+    obtain ⟨n, hn⟩ := onto ((b.turn d).minus Q τ c)
+    have en : n = (l.2 : ZMod (Nat.card Q)) := read (n, 0) c y l hn hy hl
+    exact hn.symm.trans (congrArg e en)
+  -- Translating a lift by z preserves its integer coordinate.
+  obtain ⟨y, hy⟩ := (b.short d).surj x
+  obtain ⟨l, hl⟩ := ((b.short d).exact (cardboard.sweep Q y)).mp (by
+    rw [(b.short d).right.map_sweep, hy, zero])
+  let c : ((b.turn d).sweep Q).ker := ⟨x, zero⟩
+  let zc : ((b.turn d).sweep Q).ker := ⟨b.turn d z x, by
+    rw [AddMonoidHom.mem_ker, ← central_sweep _ _ comm, zero, map_zero]⟩
+  apply ((b.turn d).minus_zero Q τ (zc - c)).mp
+  rw [map_sub, coord c y l hy hl, coord zc (cardboard z y) (b.motion z l)
+    (((b.short d).right z y).trans (congrArg (b.turn d z) hy))
+    (by rw [(b.short d).left, hl, cardboard.central_sweep Q comm])]
+  exact sub_self _
 
 end Cover
 

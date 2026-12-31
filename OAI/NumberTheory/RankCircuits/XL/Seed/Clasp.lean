@@ -12,15 +12,7 @@ namespace Dance
 /-! Two counting devices for finite-group defects. -/
 
 variable {G A B C : Type*} [Group G] [Finite G] [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
-variable {r : Dance G A} {s : Dance G B} {t : Dance G C} {i : A →+ B} {p : B →+ C}
-
-lemma Short.clasp (ses : Short r s t i p)
-    (Q : Subgroup G) {g : G} (gen : Subgroup.zpowers g = Q)
-    {X : Type*} (a : X → A) (sep : ∀ x y, a x - a y ∈ (r.sweep Q).range → x = y)
-    (hit : ∀ x, i (a x) ∈ (s.sweep Q).range) :
-    Nonempty (X ↪ t.Minus Q g) := by
-  obtain ⟨e, _⟩ := ses.boundary Q gen a sep hit
-  exact ⟨e⟩
+variable {r : Dance G A} {s : Dance G B} {i : A →+ B}
 
 lemma brace {P F : Type*} [AddCommGroup P] [AddCommGroup F]
     (H : A →+ P) (σ : A →+ F) (surj : Function.Surjective σ)
