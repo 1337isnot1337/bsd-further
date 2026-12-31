@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Peel
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Repeat
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Iteration
-import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
