@@ -13,13 +13,32 @@ here, consider `flag_at X` to directly use the full flag API.
 
 @[expose] public section
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Sheet.NFlag
+namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 open scoped unitInterval
 
 variable {C : Sheet} [C.Length] [C.Complete] {X : C.Ob}
-  {U : C.Cut} {x y z w : C.NFlag} {a b c d : ℝ}
+
+omit [C.Complete] in
+theorem NC.len_val_mul (a : NC X) : len a.val = X.rk * len a := by
+  rw [len_eq]
+  rcases X.rk_nonneg.eq_or_lt with h | h
+  · rw [← h, zero_mul]
+    exact le_antisymm ((len_mono a.le).trans h.ge) a.val.len_nonneg
+  · exact (mul_div_cancel₀ _ h.ne').symm
+
+theorem NC.dist_val_mul (a b : NC X) : dist a.val b.val = X.rk * dist a b := by
+  rw [Cut.dist_eq, dist_eq_d1]
+  simp only [d1, OAI.NumberTheory.HeckeWeil.AR.gap, ← NC.val_inf, NC.len_val_mul]
+  ring
+
+theorem NC.continuous_val : Continuous (NC.val : NC X → _) :=
+  (LipschitzWith.of_dist_le_mul (K := ⟨X.rk,X.rk_nonneg⟩) fun a b =>
+    (NC.dist_val_mul a b).le).continuous
+
+namespace NFlag
+variable {U : C.Cut} {x y z w : C.NFlag} {a b c d : ℝ}
 
 section Operations
 
@@ -104,9 +123,9 @@ theorem InCap.mono (hx : x.InCap a b) (h : c ≤ a) (h' : b ≤ d) : x.InCap c d
 theorem InCap.add (hx : x.InCap a b) (hy : y.InCap c d) (h : x.host = y.host) :
     (x+y).InCap (a+c) (b+d) := by
   flag_at x.host at hx hy ⊢
-  constructor
-  · rw [← shift_anchor, ← cadd_anchor]; exact cadd_mono hx.1 hy.1
-  · rw [← shift_anchor, ← cadd_anchor]; exact cadd_mono hx.2 hy.2
+  constructor <;> rw [← shift_anchor, ← cadd_anchor]
+  · exact cadd_mono hx.1 hy.1
+  · exact cadd_mono hx.2 hy.2
 
 theorem InCap.smul (hx : x.InCap a b) (hc : 0 ≤ c) :
     (c • x).InCap (c*a) (c*b) := by
@@ -200,31 +219,7 @@ theorem cut_add_le (h : x.host = y.host) (bc : b < c)
 
 end CutAdd
 
-end OAI.NumberTheory.BSD.RADCOM.Sheet.NFlag
-
-namespace OAI.NumberTheory.BSD.RADCOM.Sheet
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-variable {C : Sheet} [C.Length] [C.Complete] {X : C.Ob}
-
-omit [C.Complete] in
-theorem NC.len_val_mul (a : NC X) : len a.val = X.rk * len a := by
-  rw [len_eq]
-  rcases X.rk_nonneg.eq_or_lt with h | h
-  · rw [← h, zero_mul]
-    exact le_antisymm ((len_mono a.le).trans h.ge) a.val.len_nonneg
-  · exact (mul_div_cancel₀ _ h.ne').symm
-
-theorem NC.dist_val_mul (a b : NC X) : dist a.val b.val = X.rk * dist a b := by
-  rw [Cut.dist_eq, dist_eq_d1]
-  simp only [d1, OAI.NumberTheory.HeckeWeil.AR.gap, ← NC.val_inf, NC.len_val_mul]
-  ring
-
-theorem NC.continuous_val : Continuous (NC.val : NC X → _) :=
-  (LipschitzWith.of_dist_le_mul (K := ⟨X.rk,X.rk_nonneg⟩) fun a b => (NC.dist_val_mul a b).le).continuous
-
-namespace NFlag
-variable {U : C.Cut} {x y z w : C.NFlag} {a b c d : ℝ}
-open scoped Topology unitInterval
+open scoped Topology
 
 theorem left (x : C.NFlag) (a : ℝ) : ContinuousWithinAt x.cut (Set.Iic a) a :=
   NC.continuous_val.continuousAt.comp_continuousWithinAt ((isFil_cut x.val).left a)
