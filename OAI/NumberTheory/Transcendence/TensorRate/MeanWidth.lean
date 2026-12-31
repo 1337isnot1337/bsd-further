@@ -72,10 +72,9 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 theorem integrable_support (S : Finset E) (hS : S.Nonempty)
     : Integrable (support S hS) (stdGaussian E) := by
-  have heq : support S hS = S.sup' hS (fun x u ↦ ⟪u, x⟫) := by
-    funext u
-    exact (Finset.sup'_apply hS (fun (x u : E) ↦ ⟪u, x⟫) u).symm
-  rw [heq]
+  -- Take the finite supremum in the space of functions, where integrability is closed under max.
+  unfold support
+  simp_rw [← Finset.sup'_apply hS (fun (x u : E) ↦ ⟪u, x⟫)]
   refine Finset.sup'_induction hS _
     (p := fun f : E → ℝ ↦ Integrable f (stdGaussian E))
     (fun _ hf _ hg ↦ hf.sup hg)
@@ -84,19 +83,14 @@ theorem integrable_support (S : Finset E) (hS : S.Nonempty)
 
 theorem normalized_integral_abs_inner (x : E)
     : Real.sqrt (2 * Real.pi) * ∫ u, |⟪u, x⟫| ∂(stdGaussian E) = 2 * ‖x‖ := by
-  let L := innerSL ℝ x
-  have hmap : (stdGaussian E).map L = (gaussianReal 0 1).map (‖x‖ * ·) := by
+  have h : IdentDistrib (innerSL ℝ x) (‖x‖ * ·) (stdGaussian E) (gaussianReal 0 1) := by
+    refine ⟨(innerSL ℝ x).continuous.aemeasurable, by fun_prop, ?_⟩
     rw [IsGaussian.map_eq_gaussianReal, gaussianReal_map_const_mul, integral_strongDual_stdGaussian,
       variance_dual_stdGaussian]
-    simp [L, Real.toNNReal_of_nonneg (sq_nonneg ‖x‖)]
+    simp [Real.toNNReal_of_nonneg (sq_nonneg ‖x‖)]
   have hi : (∫ u, |⟪u, x⟫| ∂(stdGaussian E)) = ‖x‖ * ∫ t : ℝ, |t| ∂(gaussianReal 0 1) := by
-    calc
-      _ = ∫ t : ℝ, |t| ∂((stdGaussian E).map L) := by
-        rw [integral_map L.continuous.aemeasurable (by fun_prop)]
-        simp only [L, innerSL_apply_apply, real_inner_comm x]
-      _ = ∫ t : ℝ, |‖x‖ * t| ∂(gaussianReal 0 1) := by
-        rw [hmap, integral_map (by fun_prop) (by fun_prop)]
-      _ = _ := by simp [abs_mul, integral_const_mul]
+    simpa only [innerSL_apply_apply, real_inner_comm x, Real.norm_eq_abs, abs_mul, abs_norm,
+      integral_const_mul] using h.norm.integral_eq
   rw [hi, mul_left_comm, normalized_integral_abs_gaussianReal, mul_comm]
 
 end
@@ -135,6 +129,11 @@ private theorem twice_width_eq [MeasurableSpace E] [BorelSpace E] {S : Finset E}
   have hs := integrable_support S hS
   rw [width_eq hS, integral_add hs hs.comp_neg, integral_neg_eq_self, mul_add, two_mul]
 
+@[simp]
+theorem width_singleton (a : E) : width {a} = 0 := by
+  borelize E
+  simpa [support] using twice_width_eq (Finset.singleton_nonempty a)
+
 private theorem range_of_three (a b c : ℝ)
     : max a (max b c) + max (-a) (max (-b) (-c)) = (|a - b| + |b - c| + |c - a|) / 2 := by
   grind [abs_eq_max_neg]
@@ -161,11 +160,6 @@ theorem width_triangle [DecidableEq E] (a b c : E)
 /-- A segment has normalized mean width equal to its length. -/
 theorem width_pair [DecidableEq E] (a b : E) : width {a, b} = dist a b := by
   simpa [dist_comm b a] using width_triangle a b b
-
-@[simp]
-theorem width_singleton (a : E) : width {a} = 0 := by
-  classical
-  simpa using width_pair a a
 
 theorem width_add [DecidableEq E] {S T : Finset E} (hS : S.Nonempty) (hT : T.Nonempty)
     : width (S + T) = width S + width T := by
