@@ -118,7 +118,7 @@ lemma repeat_at :
         ink D (knot i j d u) x = ink D (knot i j d (u + k)) x := by
   classical
   let A := {x : H // x ∈ E ∧ Cool D 1 x}
-  letI : Fintype A := (h.finite 1).fintype
+  let : Fintype A := (h.finite 1).fintype
   let N := Fintype.card (Fin t → A)
   -- A repeated window gives a period at most N. Every such period divides k.
   let k := (N + 2 * t + 1).factorial
