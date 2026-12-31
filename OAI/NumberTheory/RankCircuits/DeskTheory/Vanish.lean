@@ -3,6 +3,9 @@ module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
 public import OAI.NumberTheory.RankCircuits.Interpolation
+public import OAI.NumberTheory.RankCircuits.W.Mesh
+import OAI.NumberTheory.RankCircuits.W.Depth
+import OAI.NumberTheory.RankCircuits.WCompiler
 
 @[expose] public section
 noncomputable section
@@ -24,61 +27,26 @@ lemma negative_smul {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   exact ⟨_, mul_neg_of_pos_of_neg hr ha,
     by rintro _ ⟨_,hq,rfl⟩; exact mul_lt_mul_of_pos_left (h _ hq) hr⟩
 
-lemma pos_smul {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {U : Set (FloorSpace E)} (h : PosBand U) {r : ℝ} (hr : 0 < r) : PosBand (r • U) := by
-  obtain ⟨a, b, ha, h⟩ := h
-  exact ⟨_, r*b, mul_pos hr ha,
-    by
-      rintro _ ⟨_,hq,rfl⟩
-      exact ⟨mul_lt_mul_of_pos_left (h hq).1 hr, mul_lt_mul_of_pos_left (h hq).2 hr⟩⟩
-
 variable (F : Frame S)
-
-def left (a : ℝ) := half F.H a
-def right (a : ℝ) := half (-F.H) (-a)
-
-lemma mem_left (a : ℝ) (q : F.M) : q ∈ left F a ↔ q.fst < a := by
-  rw [left, mem_half, F.inner_H]
-lemma mem_right (a : ℝ) (q : F.M) : q ∈ right F a ↔ a < q.fst := by
-  rw [right, mem_half, inner_neg_left, F.inner_H, neg_lt_neg_iff]
-
-lemma left_cell {a : ℝ} (ha : a ≠ 0) : IsCell (left F a) := isCell_half _ ha
-lemma right_cell {a : ℝ} (ha : a ≠ 0) : IsCell (right F a) :=
-  isCell_half _ (neg_ne_zero.mpr ha)
-
 variable {K A : Type*} [CommRing K] [CommRing A] [Algebra K A] (e : Action S K A)
-
-lemma split {a : ℝ} (ha : a ≠ 0) (x) :
-    e.e F (left F a) x + e.e F (right F a) x = x := by
-  have c : IsCut univ F.H a := ⟨.univ, F.H_ne_zero, fun _ => ha⟩
-  simpa only [left, right, univ_inter, e.univ] using e.cut F c x
 
 def Up (x : A) : Prop := ∀ U, IsCell U → Negative U → e.e F U x = 0
 
-lemma stays {x : A} (hx : Up F e x) {a : ℝ} (ha : a < 0) :
-    e.e F (right F a) x = x := by
-  have h := split F e ha.ne x
-  rwa [hx _ (left_cell F ha.ne) ⟨_, ha, fun _ => (mem_left F a _).mp⟩, zero_add] at h
-
-lemma far_mul {x y : A} {U} (c : IsCell U) {a b d : ℝ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (hd : d ≠ 0)
-    (hu : ∀ q ∈ U, q.fst < d) (hs : d ≤ a + b)
-    (hx : e.e F (right F a) x = x) (hy : e.e F (right F b) y = y) :
-    e.e F U (x * y) = 0 := by
-  refine e.disjoint_range F c (right_cell F hd) (disjoint_left.mpr ?_)
-    (e.mul F (right_cell F ha) (right_cell F hb) (right_cell F hd) ?_ hx hy)
-  · exact fun _ hq h => (hu _ hq).not_gt ((mem_right F d _).mp h)
-  · rintro _ ⟨_,hq,_,hr,rfl⟩
-    rw [mem_right] at hq hr ⊢
-    exact hs.trans_lt (add_lt_add hq hr)
+lemma up_iff_forward {x : A} : Up F e x ↔ e.Forward F x := by
+  constructor
+  · intro hx a ha
+    have h := e.hsplit F ha.ne x
+    rwa [hx _ (F.below_cell ha.ne) ⟨a, ha, fun _ hq => hq⟩, zero_add] at h
+  · rintro hx U c ⟨a, ha, h⟩
+    exact e.disjoint_range F c (F.above_cell ha.ne)
+      (disjoint_left.mpr fun q hq => (h q hq).not_gt) (hx a ha)
 
 def ups : Subalgebra K A where
   carrier := {x | Up F e x}
   add_mem' hx hy U c h := by rw [map_add, hx U c h, hy U c h, add_zero]
-  mul_mem' hx hy U c := by
-    rintro ⟨d, hd, h⟩
-    have a := div_neg_of_neg_of_pos hd (show (0 : ℝ) < 2 from zero_lt_two)
-    exact far_mul F e c a.ne a.ne hd.ne h (by rw [add_halves]) (stays F e hx a) (stays F e hy a)
+  mul_mem' hx hy := by
+    apply (up_iff_forward F e).mpr
+    exact ((up_iff_forward F e).mp hx).mul ((up_iff_forward F e).mp hy)
   algebraMap_mem' k U c := by
     rintro ⟨d, hd, h⟩
     have h0 : 0 ∉ U := fun hg => hd.not_gt (h _ hg)
@@ -86,43 +54,40 @@ def ups : Subalgebra K A where
 
 def Static (x : A) : Prop := Up F e x ∧ ∀ U, IsCell U → PosBand U → e.e F U x = 0
 
-lemma tail {x : A} (hx : Static F e x) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    e.e F (right F b) (e.e F (right F a) x) = e.e F (right F a) x := by
-  have h := split F e hb.ne' (e.e F (right F a) x)
-  have c := (left_cell F hb.ne').inter (right_cell F ha.ne')
-  have p : PosBand (left F b ∩ right F a) :=
-    ⟨a,b,ha, fun _ ⟨h,g⟩ => ⟨(mem_right F _ _).mp g, (mem_left F _ _).mp h⟩⟩
-  rwa [e.inter F (left_cell F hb.ne') (right_cell F ha.ne'), hx.2 _ c p, zero_add] at h
-
-lemma comm {U V} (c : IsCell U) (d : IsCell V) (x : A) :
-    e.e F U (e.e F V x) = e.e F V (e.e F U x) := by
-  rw [e.inter F c d, e.inter F d c, inter_comm]
+/-- Lowering the cutoff from `b` to `a` preserves the projection of a static element
+when `0 < a < b`. The intervening band contributes zero. -/
+lemma Static.below_eq {x : A} (hx : Static F e x) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    e.e F (F.below b) x = e.e F (F.below a) x := by
+  have cb := F.below_cell (ha.trans hab).ne'
+  have band : PosBand (F.below b ∩ F.above a) :=
+    ⟨a, b, ha, fun _ h => ⟨h.2, h.1⟩⟩
+  have sub : F.below a ⊆ F.below b := fun _ h => lt_trans h hab
+  rw [← e.hcut F cb ha.ne', hx.2 _ (cb.inter (F.above_cell ha.ne')) band,
+    add_zero, inter_eq_self_of_subset_right sub]
 
 lemma static_mul {x y : A} (hx : Static F e x) (hy : Static F e y) :
-    Static F e (x*y) := by
+    Static F e (x * y) := by
   refine ⟨(ups F e).mul_mem hx.1 hy.1, ?_⟩
-  rintro U c ⟨a,b,ha,h⟩
-  let d := max b 1
-  have hd : 0 < d := lt_max_of_lt_right zero_lt_one
-  have hu : ∀ q ∈ U, q.fst < d := fun q hq => (h hq).2.trans_le (le_max_left ..)
-  have hp := add_pos hd zero_lt_one
-  have hn : (-1:ℝ) < 0 := neg_one_lt_zero
-  have ht := half_pos ha
-  rw [← split F e ht.ne' x, add_mul, map_add]
-  rw [far_mul F e c hp.ne' hn.ne hd.ne' hu (by linarith)
-    (tail F e hx ht hp) (stays F e hy.1 hn), add_zero]
-  rw [← split F e ht.ne' y, mul_add, map_add]
-  have l := left_cell F ht.ne'
-  have hstay := comm F e (right_cell F hn.ne) l x
-  rw [stays F e hx.1 hn] at hstay
-  rw [far_mul F e c hn.ne hp.ne' hd.ne' hu (by linarith)
-    hstay (tail F e hy ht hp), add_zero]
-  refine e.disjoint_range F c (left_cell F ha.ne') (disjoint_left.mpr ?_)
-    (e.mul F l l (left_cell F ha.ne') ?_ (e.idempotent F l x) (e.idempotent F l y))
-  · exact fun _ hq hh => (h hq).1.not_gt ((mem_left F ..).mp hh)
-  · rintro _ ⟨q,hq,r,hr,rfl⟩
-    rw [mem_left] at hq hr ⊢
-    exact (add_lt_add hq hr).trans_le (add_halves a).le
+  rintro U c ⟨a, b, ha, h⟩
+  -- Truncate above the output band, then lower both cutoffs to a / 2.
+  let d := max a b
+  have hd : 0 < d := ha.trans_le (le_max_left ..)
+  have sub : U ⊆ F.below d := fun _ hq => (h hq).2.trans_le (le_max_right ..)
+  obtain ⟨r, hr⟩ := exists_gt d
+  have half := half_pos ha
+  have lt : a / 2 < r := (half_lt_self ha).trans (lt_of_le_of_lt (le_max_left a b) hr)
+  have low := F.below_cell half.ne'
+  have fx := (up_iff_forward F e).mp hx.1
+  have fy := (up_iff_forward F e).mp hy.1
+  rw [← Action.trunc_left fy c hd sub hr, hx.below_eq F e half lt]
+  rw [mul_comm, ← Action.trunc_left (fx.project low) c hd sub hr, hy.below_eq F e half lt]
+  -- The sum of two frequencies below a / 2 lies strictly below the band.
+  refine e.disjoint_range F c (F.below_cell ha.ne')
+    (disjoint_left.mpr fun _ hq => (h hq).1.not_gt)
+    (e.mul F low low (F.below_cell ha.ne') ?_ (e.idempotent F low y) (e.idempotent F low x))
+  rintro _ ⟨q, hq, r, hr, rfl⟩
+  exact (add_lt_add (show q.fst < a / 2 from hq) (show r.fst < a / 2 from hr)).trans_le
+    (add_halves a).le
 
 def statics : Subalgebra K A where
   carrier := {x | Static F e x}
@@ -131,10 +96,8 @@ def statics : Subalgebra K A where
   mul_mem' := static_mul F e
   algebraMap_mem' k := ⟨
     (ups F e).algebraMap_mem k,
-    by
-      rintro U c ⟨a, b, ha, h⟩
-      have h0 : 0 ∉ U := fun hg => ha.not_gt (h hg).1
-      rw [Algebra.algebraMap_eq_smul_one, map_smul, e.one_zero F c h0, smul_zero]
+    fun U c h => by
+      rw [Algebra.algebraMap_eq_smul_one, map_smul, e.one_zero F c h.zero_notMem, smul_zero]
   ⟩
 
 end DC
@@ -192,17 +155,9 @@ lemma vanish_of_static_sep [Finite α] {f : α → β}
   have hg := mem_of_sep ((DC.statics F w.M.act).comap w.x.val)
     (fun a => W.ghost j (g (f a)))
     (fun a b hn => sep F a b (fun eq => hn (congrArg (fun x => W.ghost j (g x)) eq)))
-  exact hg.2 _ (c.smul r) (DC.pos_smul h r)
+  exact hg.2 _ (c.smul r) (PosBand.smul (F := F) h r)
 
 variable {w}
-
-lemma Forward.up_dc [Finite α] (hw : w.Forward) (F : Frame S) (g : α → Cp p) :
-    DC.Up F w.M.act (w.x.val g) := by
-  classical
-  exact mem_of_sep ((DC.ups F w.M.act).comap w.x.val) g fun a b hab =>
-    let t (x : α) : ℤ := if g x = g a then 1 else 0
-    ⟨fun x => (t x : Cp p),
-      fun U c h => w.vanishA_int F c t (hw F U c h _), by simp [t, hab.symm]⟩
 
 lemma Vanish.comp {γ : Type} {f : α → β}
     (h : w.Vanish f) (g : β → γ) : w.Vanish (g ∘ f) :=
@@ -220,9 +175,10 @@ lemma vanish_of_sep [Finite α] (hw : w.Forward) {f : α → β}
   apply vanish_of_static_sep
   intro F a b hab
   obtain ⟨g, ne, h⟩ := sep F a b hab
-  exact ⟨fun i => (g i : Cp p),
-    ⟨hw.up_dc F _, fun U c p => w.vanishA_int F c g (h U c p)⟩,
-    fun e => ne (Int.cast_injective e)⟩
+  -- The same integer separator works on both sides of zero.
+  refine ⟨fun i => (g i : Cp p), ⟨?_, ?_⟩, fun e => ne (Int.cast_injective e)⟩
+  · exact fun U c neg => w.vanishA_int F c g (hw F U c neg _)
+  · exact fun U c pos => w.vanishA_int F c g (h U c pos)
 
 lemma Vanish.separate {f : α → β} (h : w.Vanish f)
     (F : Frame S) {a b} (ne : f a ≠ f b) :
@@ -249,18 +205,11 @@ lemma vanish_pi [Finite α] {I : Type} {X : I → Type} (hw : w.Forward) {f : α
 lemma vanish_const [Finite α] (b : β) : w.Vanish (fun _ => b) :=
   vanish_of_static_sep w fun _ _ _ ne => (ne rfl).elim
 
-private lemma deepZero (k : ℕ) (h : ℝ) :
-    W.Deep k h (0 : W p w.M.A) := by
-  have e : W.D (0 : W p w.M.A) = 0 := by
-    apply W.seq_inj
-    rw [W.seq_D, map_zero, W.delta_zero]
-  intro m _ j _
-  rw [Function.iterate_fixed e, map_zero, norm_zero]
-  exact (Real.exp_pos _).le
-
 lemma Vanish.quiet {f : α → β} (h : w.Vanish f) : w.Quiet f := by
   intro l k F U c p
-  exact ⟨1, zero_lt_one, by rw [h F U c p l]; exact deepZero (w := w) k 1⟩
+  refine ⟨1, zero_lt_one, ?_⟩
+  rw [h F U c p l]
+  exact W.deep_zero
 
 end OAI.NumberTheory.RankCircuits.Spectrum.World
 
