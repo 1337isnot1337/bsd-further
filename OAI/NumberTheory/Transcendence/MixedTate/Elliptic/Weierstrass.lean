@@ -171,7 +171,7 @@ lemma surj_X (L : PeriodPair) (c : ℂ) : ∃ z, z ∉ L.lattice ∧ ℘[L] z = 
   have he := elliptic_const L h₁ h₂
     (ext_lattice h₁ h₂ ⟨g, hg, eq⟩ fun t ht => .analytic (hf t ht)) z 0
   rw [fill_apply (hf z hz).continuousAt, fill_of_eq hg.continuousAt eq] at he
-  simpa [f, g, sub_eq_zero, h z hz] using he
+  simp [f, g, sub_eq_zero, h z hz] at he
 
 lemma cubic_surj (L : PeriodPair) (h : y^2 = 4*x^3 - L.g₂*x - L.g₃) :
     ∃ z, z ∉ L.lattice ∧ ℘[L] z = x ∧ ℘'[L] z = y := by

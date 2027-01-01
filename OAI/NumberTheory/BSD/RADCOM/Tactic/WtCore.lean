@@ -464,7 +464,7 @@ def eqByNormalization (solve : Expr → M (Option Expr)) (x y : Expr)
 Try the instance before recursing, as an arbitrary membership need not respect order. -/
 def mkChain? (goal : Expr) (r : Relation) (x y h : Expr) : MetaM (Option (Expr × Expr)) :=
   observing? do
-    let rel := goal.appFn!.appFn!
+    let rel := goal.appFn!.cleanupAnnotations.appFn!
     -- Membership.mem takes the container first.
     let rel ← if r == .mem then whnfD (← mkAppM ``flip #[rel]) else pure rel
     -- Let Trans.trans infer u from h in the goal's relation. In particular,
