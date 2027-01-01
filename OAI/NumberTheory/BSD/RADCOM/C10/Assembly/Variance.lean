@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Moment2
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Stamp
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Profile
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.GoodSplit
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Means and variances
