@@ -49,23 +49,17 @@ private theorem factor (F : Pos R → Fin 3 → ℝ)
     : ∑ r, m r * ∏ i, F i (r.l i) = ∏ i, ∑ b, (if b = 0 then 0 else 8) * F i b := by
   simp only [Test.mass, h.weight, ite_mul, zero_mul, ← prod_mul_distrib, ← sum_filter]
   rw [Fintype.prod_sum]
-  refine sum_bij' (fun r _ => r.l) (fun l _ => .fit (matchOf σ) l) ?_ ?_ ?_ ?_ ?_
-  · intros; exact mem_univ _
-  · intro l _
-    exact mem_filter.mpr ⟨mem_univ _, fun i => by simp [Record.fit]⟩
+  refine sum_bij' (fun r _ => r.l) (fun l _ => .fit (matchOf σ) l)
+    (fun _ _ => mem_univ _) ?_ ?_ (fun _ _ => rfl) (fun _ _ => rfl)
+  · exact fun l _ => mem_filter.mpr ⟨mem_univ _, fun i => by simp [Record.fit]⟩
   · intro r hr
     exact Record.ext rfl
       (funext fun j => by simpa [Record.fit] using (mem_filter.mp hr).2 ((matchOf σ).symm j))
-  · intros; rfl
-  · intros; rfl
 
 private theorem mass_all : ∑ r, m r = (M.test 4).Z.rk := by
-  rw [h.size atFour]
   have g := h.factor σ (fun _ _ => 1)
   norm_num [Fin.sum_univ_succ, Pos] at g
-  rw [g]
-  unfold count
-  rw [pow_mul, pow_mul]
+  rw [h.size atFour, g, count, pow_mul, pow_mul]
   norm_num
 
 private theorem centered (i : Pos R) (F : Pos R → Fin 3 → ℝ) (hi : ∀ b, F i b = sign b)
@@ -97,8 +91,7 @@ private theorem correction_sum {r} (hr : m r ≠ 0) : correction r = scale R * �
   have hf : r.Fits (matchOf σ) := by
     by_contra g
     exact hr (by rw [Test.mass, ite_eq_right g])
-  unfold correction
-  rw [← Equiv.sum_comp (matchOf σ) (fun j => sign (r.r j))]
+  rw [correction, ← Equiv.sum_comp (matchOf σ) (fun j => sign (r.r j))]
   simp_rw [← hf _]
   ring
 
@@ -157,8 +150,7 @@ private theorem trace_free (a : O.Lane) : Form.dot 1 (O.g a) = 0 := by
   rcases k with k | k <;> simp [PermCharge.slope, z]
 
 private theorem trace_top (h : O.Basic) (i) : Form.dot 1 (O.d i ⊤) = 0 := by
-  rw [h.d_top]
-  simp only [map_sum, map_smul, trace_free hs, smul_zero, Finset.sum_const_zero]
+  simp only [h.d_top, map_sum, map_smul, trace_free hs, smul_zero, Finset.sum_const_zero]
 
 private theorem trace_le (h : O.Basic) {i U} (hu : O.Fresh i U) : Form.dot 1 (O.d i U) ≤ 0 := by
   let := WellOrderingRel.isWellOrder.linearOrder (α := O.Lane)
@@ -230,14 +222,10 @@ theorem display {w} (hw : 2 < w) : (a.display w).Valid := (h.tape.backdrop hw).d
 theorem lift_eq (r) {U} (hu : U ≤ X.total.full) {w} (hw : 2 < w)
     : M.sample w (a.lift r U) = (a.display w).gradeCut r U := by
   have hv := (h.tape.backdrop hw).v r
-  unfold Tape.display
-  rw [(h.tape.backdrop hw).gradeCut r hu, h.plot.host hw]
-  refine inf_eq_left.mpr ?_
-  exact (Arr.map_le_full _ _).trans (le_of_eq (congrArg Ob.full hv.tgt))
+  rw [Tape.display, (h.tape.backdrop hw).gradeCut r hu, h.plot.host hw]
+  exact inf_eq_left.mpr ((Arr.map_le_full _ _).trans (congrArg Ob.full hv.tgt).le)
 
 variable [C.Complete] [C.ProductLength]
-
-section Records
 
 theorem laws {w} (hw : 2 < w) : (a.display w).Laws := (h.display hw).laws
 
@@ -268,8 +256,6 @@ theorem ok {r} (hr : 0 < a.weight r) : (a.grove r).OK W where
     unfold Tape.display Backdrop.display at hp
     simpa only [Stack.widen_part] using! hp
   one := inv_mul_cancel₀ hr.ne'
-
-end Records
 
 variable [T.Laws] [C.Linear KB] [C.Compatible KB] [W.Good]
 
@@ -328,8 +314,7 @@ theorem trace_nonpos (r) {U} (hu : U ≤ X.total.full)
   rw [Tape.trace, hz, mul_zero, zero_add]
   apply le_of_tendsto (h.tendsto_rate r hu)
   filter_upwards [self_mem_nhdsWithin] with t ht
-  apply div_nonpos_of_nonpos_of_nonneg _ (le_of_lt ht)
-  apply sub_nonpos.mpr
+  refine div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ?_) (le_of_lt ht)
   apply (h.pp r hu).len_mono (M.valid_center W _) (M.valid_center W _)
   rw [Plot.center_sub_mul]
   exact sub_le_self _

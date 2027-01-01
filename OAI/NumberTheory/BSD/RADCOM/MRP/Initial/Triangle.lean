@@ -150,6 +150,11 @@ theorem triWidth :
   unfold WallRep.triWidth center I axes
   module
 
+private theorem weight_x (x : ℕ) (t : ℝ) (l : List ℕ) :
+    Wall.weight (l.map (fun i : ℕ => singleWall x (i : ℤ) t)) =
+      (l.length * t) • atom x := by
+  induction l <;> simp [*, single_wt, add_mul, add_smul, add_comm]
+
 namespace Good
 
 variable {a W} (h : a.Good W) {t} (ht : Thin t)
@@ -181,8 +186,7 @@ theorem map_bars (k) : (a.mul W 4).map (a.bars W k t) = a.both W k t := by
 theorem back_le_bars (htri : TensorTriangles W.empty W.k W.pool) (k) :
     a.back W 4 ≤ a.bars W k t := by
   have d := (a.mul W 4).comap_mono (h.cut_le_both ht htri k)
-  rw [← h.map_bars ht, (h.mul_iso 4).mono.comap_map (h.bars_le ht k)] at d
-  exact d
+  rwa [← h.map_bars ht, (h.mul_iso 4).mono.comap_map (h.bars_le ht k)] at d
 
 theorem both_le (k) : a.both W k t ≤ (a.src W a.center).full := by
   change _ ≤ (Cell.obj W (a.base 4)).full
@@ -236,15 +240,6 @@ theorem mark_le (k) : a.mark W k t ≤ (a.res W a.center).map (a.both W k t) := 
   rw [← h.map_xPatch ht]
   exact Arr.map_mono _ le_sup_left
 
-omit h ht [C.Tensor] [C.Length] [C.Linear KB] [W.Good] [C.Ranked] in
-private theorem weight_x (x : ℕ) (t : ℝ) (l : List ℕ) :
-    Wall.weight (l.map (fun i : ℕ => singleWall x (i : ℤ) t)) =
-      (l.length * t) • atom x := by
-  induction l with
-  | nil => simp
-  | cons i l ih =>
-    simp [single_wt, ih, add_mul, add_smul, add_comm]
-
 theorem meet_zero {n : ℕ} (hn : n * t = 8) {U : C.Cut}
     (hu : U ≤ (a.tgt W a.center).full)
     (hall : ∀ i : ℕ, i < n → U ≤ a.mark W i t) : U = ⊥ := by
@@ -263,8 +258,7 @@ theorem meet_zero {n : ℕ} (hn : n * t = 8) {U : C.Cut}
   · dsimp only [l]
     rw [weight_x, List.length_range, hn]
     apply Cut.len_eq_zero.mp
-    have hv := (h.scalar 4).sub ((atom_valid a.x_mem).real_smul 8)
-    refine (h.rk_tgt hv).trans ?_
+    refine (h.rk_tgt ((h.scalar 4).sub ((atom_valid a.x_mem).real_smul 8))).trans ?_
     rw [h.cap_face_shift]
     norm_num
   · intro p hp
@@ -283,13 +277,12 @@ private theorem loss_bound [C.Length] (Y Z : ℕ → C.Cut)
   induction n with
   | zero => exact ⟨U, le_rfl, by simp, by simp⟩
   | succ n ih =>
-    obtain ⟨V, hV, hv, d⟩ := ih (fun i hi => hu i (by omega))
-    refine ⟨V ⊓ Y n, inf_le_left.trans hV, ?_, ?_⟩
-    · intro i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with g|rfl
+    obtain ⟨V, hV, hv, d⟩ := ih (fun i hi => hu i (Nat.lt_succ_of_lt hi))
+    refine ⟨V ⊓ Y n, inf_le_left.trans hV, fun i hi => ?_, ?_⟩
+    · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with g | rfl
       · exact inf_le_left.trans (hv i g)
       · exact inf_le_right
-    · have g := (len_mono (sup_le (hV.trans (hu n (by omega))) (hy n))).trans (hl n)
+    · have g := (len_mono (sup_le (hV.trans (hu n (Nat.lt_succ_self n))) (hy n))).trans (hl n)
       push_cast
       linarith [len_val V (Y n)]
 
@@ -329,21 +322,16 @@ theorem excess {n : ℕ} (hn : n * t = 8) {U : C.Cut}
     len U ≤ len (a.back W 4) + 8*t := by
   have hn0 : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; norm_num at hn)
   have hu := (hb 0 hn0).trans (h.bars_le ht _)
-  have hsrc : (a.mul W 4).map U ≤ (a.src W a.center).full := by
-    change _ ≤ (Cell.obj W (a.base 4)).full
-    rw [← (h.mul_on 4).tgt]
-    exact Arr.map_le_full ..
-  have hc : a.cut W 4 ≤ (a.mul W 4).map U := by
-    rw [← h.map_back]
-    exact Arr.map_mono _ hl
+  have mapped (i : ℕ) (hi : i < n) : (a.mul W 4).map U ≤ a.both W i t :=
+    (Arr.map_mono _ (hb i hi)).trans (h.map_bars ht i).le
+  have hsrc := (mapped 0 hn0).trans (h.both_le ht 0)
+  have hc := (h.map_back 4).symm.le.trans (Arr.map_mono (a.mul W 4) hl)
   rw [h.len_back, add_comm, ← sub_le_iff_le_add, ← (h.mul_iso 4).mono.len_map hu,
     ← h.len_res hsrc hc, ← hn, mul_assoc, ← pow_two]
   apply h.face_excess htri ht hn
   · rw [← (h.res_on (h.scalar 4)).tgt]
     exact Arr.map_le_full ..
-  · intro i hi
-    rw [← h.map_bars ht]
-    exact Arr.map_mono _ (Arr.map_mono _ (hb i hi))
+  · exact fun i hi => Arr.map_mono _ (mapped i hi)
 
 end AxisPair.Good
 end OAI.NumberTheory.BSD.RADCOM.MRP.Initial

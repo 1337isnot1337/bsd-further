@@ -42,8 +42,7 @@ include h hv
 theorem on :
     into W s F p A :ₒ W.X s F (A - p.wt) ⟶ W.X s F A := by
   have d := ((W.regular h.has).wall h.face).on (hv.sub_wt h.step) h.step
-  rw [sub_add_cancel] at d
-  exact d
+  rwa [sub_add_cancel] at d
 
 theorem le : patch W s F p A ≤ (W.X s F A).full := by
   rw [← (h.on hv).tgt]
@@ -81,6 +80,15 @@ abbrev src (a : AxisPair) (W : World T C) := W.X a.axes ∅
 abbrev tgt (a : AxisPair) (W : World T C) := W.X a.axes {a.wall}
 abbrev res (a : AxisPair) (W : World T C) := (W.grid a.axes).res ∅ {a.wall}
 
+theorem slice_hi (a : AxisPair) (W : World T C) (w) (m : Bool) :
+    (a.slice W w m (!m)).hi = if m then a.cut W w else (Cell.obj W (a.base w)).full := by
+  cases m
+  · exact Ob.im_id _
+  · rfl
+
+abbrev mul (a : AxisPair) (W : World T C) (w) :=
+  Cell.mul W (axisCell w a.x) (axisCell w a.y)
+
 namespace Good
 
 variable {a : AxisPair} (h : a.Good W)
@@ -91,6 +99,17 @@ theorem new_wall : NewWall W a.axes ∅ a.wall :=
 
 theorem scalar (w : ℝ) : W.Valid a.axes (w • a.I) :=
   h.width w false
+
+theorem x : a.x ∈ W.pool := h.has a.x_mem
+
+theorem y : a.y ∈ W.pool := h.has a.y_mem
+
+theorem x_ok (w) : Cell.OK W (axisCell w a.x) := axisCell_ok h.x _
+
+theorem y_ok (w) : Cell.OK W (axisCell w a.y) := axisCell_ok h.y _
+
+theorem apart (u v) : (axisCell u a.x).Apart (axisCell v a.y) := by
+  simp [Cell.Apart, axisCell, h.ne]
 
 variable [C.Tensor] [C.Length] [C.Linear KB] [W.Good] {A : HMat ℕ}
 
@@ -114,6 +133,23 @@ variable {w : ℝ}
 
 theorem len_cut (hw : 2 < w) : len (a.cut W w) = w ^ 2 - 2 * w :=
   (h.new_wall.len_patch (h.scalar w)).trans (by rw [Face.cost_empty]; exact h.cap_cut_base hw)
+
+theorem mul_on (w) :
+    a.mul W w :ₒ Cell.obj W (axisCell w a.x) * Cell.obj W (axisCell w a.y)
+      ⟶ Cell.obj W (a.base w) := by
+  rw [base_eq_add h.ne]
+  exact Cell.mul_on (h.x_ok w) (h.y_ok w) (h.apart ..)
+
+theorem mul_iso (w) : (a.mul W w).Iso :=
+  W.action.iso (h.x_ok w) (h.y_ok w) (h.apart w w)
+
+theorem map_back (w) : (a.mul W w).map (a.back W w) = a.cut W w :=
+  (h.mul_iso w).epi.map_comap (by rw [(h.mul_on w).tgt]; exact h.cut_le w)
+
+theorem len_back : len (a.back W 4) = 8 := by
+  rw [← (h.mul_iso 4).mono.len_map (U := a.back W 4) (Arr.comap_le_full _ _),
+    h.map_back, h.len_cut (by norm_num)]
+  norm_num
 
 variable [C.Ranked]
 
@@ -162,51 +198,6 @@ theorem slice_lo (w) (m : Bool) :
 
 end Good
 
-theorem slice_hi (a : AxisPair) (W : World T C) (w) (m : Bool) :
-    (a.slice W w m (!m)).hi = if m then a.cut W w else (Cell.obj W (a.base w)).full := by
-  cases m
-  · exact Ob.im_id _
-  · rfl
-
-abbrev mul (a : AxisPair) (W : World T C) (w) :=
-  Cell.mul W (axisCell w a.x) (axisCell w a.y)
-
-namespace Good
-
-variable {a : AxisPair} (h : a.Good W)
-include h
-
-theorem x : a.x ∈ W.pool := h.has a.x_mem
-
-theorem y : a.y ∈ W.pool := h.has a.y_mem
-
-theorem x_ok (w) : Cell.OK W (axisCell w a.x) := axisCell_ok h.x _
-
-theorem y_ok (w) : Cell.OK W (axisCell w a.y) := axisCell_ok h.y _
-
-theorem apart (u v) : (axisCell u a.x).Apart (axisCell v a.y) := by
-  simp [Cell.Apart, axisCell, h.ne]
-
-variable [C.Tensor] [C.Length] [C.Linear KB] [W.Good]
-
-theorem mul_on (w) :
-    a.mul W w :ₒ Cell.obj W (axisCell w a.x) * Cell.obj W (axisCell w a.y)
-      ⟶ Cell.obj W (a.base w) := by
-  rw [base_eq_add h.ne]
-  exact Cell.mul_on (h.x_ok w) (h.y_ok w) (h.apart ..)
-
-theorem mul_iso (w) : (a.mul W w).Iso :=
-  W.action.iso (h.x_ok w) (h.y_ok w) (h.apart w w)
-
-theorem map_back (w) : (a.mul W w).map (a.back W w) = a.cut W w :=
-  (h.mul_iso w).epi.map_comap (by rw [(h.mul_on w).tgt]; exact h.cut_le w)
-
-theorem len_back : len (a.back W 4) = 8 := by
-  rw [← (h.mul_iso 4).mono.len_map (U := a.back W 4) (Arr.comap_le_full _ _),
-    h.map_back, h.len_cut (by norm_num)]
-  norm_num
-
-end Good
 end AxisPair
 
 namespace Layout
@@ -264,9 +255,7 @@ theorem rk_pair (hk : i.1 = j.1) :
     ((L.test W 4).pack.obj i j).rk = 16 := by
   have g := h.pair hk
   rw [pack_obj, ← (g.mul_on 4).src, (g.mul_iso 4).rk_eq, (g.mul_on 4).tgt]
-  refine (g.rk_src (g.scalar 4)).trans ?_
-  rw [g.cap_base (by norm_num)]
-  norm_num
+  exact (g.rk_src (g.scalar 4)).trans ((g.cap_base (w := 4) (by norm_num)).trans (by norm_num))
 
 theorem weight (hk : i.1 = j.1) (b : Fin 3) :
     (L.test W 4).weight i j b = if b = 0 then 0 else 8 := by
@@ -287,12 +276,10 @@ theorem testing : (L.plot W).Testing W where
     exact (rk_scalar h.has (by linarith : 0 ≤ w)).trans (by rw [L.axes_card])
   live := by
     change (L.test W 4).Live
-    constructor
-    · intro i
-      rw [pack_l, rk_axis (h.mem _) (by norm_num)]
+    constructor <;> intro i
+    · rw [pack_l, rk_axis (h.mem _) (by norm_num)]
       norm_num
-    · intro j
-      rw [pack_r, rk_axis (h.mem _) (by norm_num)]
+    · rw [pack_r, rk_axis (h.mem _) (by norm_num)]
       norm_num
   weight σ i b := h.weight (i := i) (j := matchOf σ i) rfl b
 

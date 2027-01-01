@@ -101,9 +101,18 @@ structure Layout (R : ℕ) where
   work : Set ℕ
   coords : ProbeCoords (launchDims R)
 
+theorem atom_cov (e : ℕ) : atom e = (QMat.unitCol e).cov := by simp [atom, HMat.diagId_eq_sum]
+
+theorem AxisPair.I_eq_add {a : AxisPair} (h : a.x ≠ a.y) : a.I = atom a.x + atom a.y := by
+  simp [I, axes, atom, HMat.diagId_eq_sum, h]
+
+theorem AxisPair.base_eq_add {a : AxisPair} (h : a.x ≠ a.y) (w)
+    : a.base w = axisCell w a.x + axisCell w a.y := by
+  apply Cell.ext <;> simp [base, cell, axisCell, axes, face, width, I_eq_add h, smul_add]
+
 namespace Layout
 
-variable (L : Layout R)
+variable (L : Layout R) (σ : Equiv.Perm (Fin R))
 
 abbrev axes : Finset ℕ := L.coords.axes
 
@@ -115,9 +124,6 @@ def pair (i j : Pos R) : AxisPair := ⟨L.axis (i, false), L.axis (j, true)⟩
 
 def sites (w : ℝ) (e : Site R) : Cell := axisCell w (L.axis e)
 
-section
-variable (σ : Equiv.Perm (Fin R))
-
 def matched (i : Pos R) : AxisPair := L.pair i (matchOf σ i)
 
 /-- Cells for intermediate evaluations: offset on at most some pairs; face on others. -/
@@ -128,8 +134,6 @@ def offset (m : Pos R → Bool) : HMat ℕ := ∑ i, (L.matched σ i).offset (m 
 def face (p : Pos R → Bool) : Face := Finset.univ.biUnion fun i => (L.matched σ i).face (p i)
 
 def lane (m p : Pos R → Bool) (A : C.Ob) : Lane C := ⟨A, L.face σ p, L.offset σ m⟩
-
-end
 
 /-- Diagonal by site coefficients. -/
 def diag (d : Site R → ℝ) : HMat ℕ := ∑ e, d e • atom (L.axis e)
@@ -224,6 +228,7 @@ theorem pair_ne (i j) : (L.pair i j).x ≠ (L.pair i j).y :=
 theorem pair_sub (i j) : (L.pair i j).axes ⊆ L.axes := by
   simp [pair, AxisPair.axes, insert_subset_iff, axis_mem]
 
+section
 variable {L} {W : World T C}
 
 theorem Ready.space [C.Tensor] (h : L.Ready W) : (L.plot W).Space W :=
@@ -242,22 +247,7 @@ theorem Ready.pair (h : L.Ready W) {i j : Pos R} (hk : i.1 = j.1) : (L.pair i j)
 theorem Ready.matched (h : L.Ready W) (σ i) : (L.matched σ i).Good W :=
   h.pair (i := i) (j := matchOf σ i) rfl
 
-end Layout
-
-theorem atom_cov (e : ℕ) : atom e = (QMat.unitCol e).cov := by simp [atom, HMat.diagId_eq_sum]
-
-theorem AxisPair.I_eq_add {a : AxisPair} (h : a.x ≠ a.y) : a.I = atom a.x + atom a.y := by
-  simp [I, axes, atom, HMat.diagId_eq_sum, h]
-
-theorem AxisPair.base_eq_add {a : AxisPair} (h : a.x ≠ a.y) (w)
-    : a.base w = axisCell w a.x + axisCell w a.y := by
-  apply Cell.ext <;> simp [base, cell, axisCell, axes, face, width, I_eq_add h, smul_add]
-
-namespace Layout
-
-open Finset
-
-variable (L : Layout R)
+end
 
 theorem sum_atom : ∑ e, atom (L.axis e) = HMat.diagId L.axes := by
   simp_rw [atom_cov]
@@ -278,8 +268,6 @@ theorem sum_pairSites (i j w) : ∑ e ∈ Weave.pairSites i j, L.sites w e = (L.
   rw [base_pair]
   simp [Weave.pairSites]
 
-variable (σ : Equiv.Perm (Fin R))
-
 private theorem disjoint_pairSites
     : Pairwise (fun i j =>
       Disjoint (Weave.pairSites i (matchOf σ i)) (Weave.pairSites j (matchOf σ j))) := by
@@ -298,8 +286,7 @@ theorem total_base (w) : ∑ i, (L.matched σ i).base w = ∑ e, L.sites w e := 
 
 theorem axes_matched : univ.biUnion (fun i => (L.matched σ i).axes) = L.axes := by
   have h := congrArg Cell.axes ((L.total_base σ 0).trans (L.total_sites 0))
-  rw [Cell.sum_axes] at h
-  exact h
+  rwa [Cell.sum_axes] at h
 
 theorem sum_I : ∑ i, (L.matched σ i).I = HMat.diagId L.axes := by
   have h := congrArg Cell.width ((L.total_base σ 1).trans (L.total_sites 1))
@@ -368,8 +355,7 @@ theorem pairMul [C.Tensor] (w i j)
       = Cell.mul W (axisCell w (L.pair i j).x) (axisCell w (L.pair i j).y) := by
   have hm :=
     (h.sites w).weave_mul (show Disjoint ({(i, false)} : Finset (Site R)) {(j, true)} by simp)
-  rw [Finset.sum_singleton, Finset.sum_singleton] at hm
-  exact hm
+  rwa [Finset.sum_singleton, Finset.sum_singleton] at hm
 
 theorem test [C.Tensor] [C.Length] [C.Linear KB] [W.Good] (w) : (L.test W w).Valid where
   good := (h.sites w).good
@@ -379,8 +365,7 @@ theorem test [C.Tensor] [C.Length] [C.Linear KB] [W.Good] (w) : (L.test W w).Val
       (if i.1 = j.1 then _ else _)
         ≤ ((L.test W w).V.obj {(i, false)} * (L.test W w).V.obj {(j, true)}).full
     split
-    · unfold AxisPair.back
-      rw [← h.pairMul]
+    · rw [AxisPair.back, ← h.pairMul]
       exact (Arr.comap_le_full _ _).trans
         (le_of_eq (congrArg Ob.full (((h.sites w).good.mul_on _ _).src)))
     · exact le_rfl
