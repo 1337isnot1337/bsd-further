@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Charge
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.RankDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 
 /-!
