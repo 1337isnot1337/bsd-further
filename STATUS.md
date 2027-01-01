@@ -1370,6 +1370,8 @@ Mack Ianni [derived the left bending identities by swapping the tensor output fa
 
 In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Codex and Cinna Davis (1337isnot1337) packaged eleven [OpenAI Math family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) solutions in a separate Lake project. OpenAI supplied the proofs, reference statements and configurations. The [local check](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/checks/Proof.lean) verifies that each exported name denotes a theorem and checks its axiom dependencies. See [what we checked](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/OPENAI-387.md#what-we-checked) for results and limitations. None of these modules enter the weak BSD counts.
 
+In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Codex and Cinna Davis (1337isnot1337) updated the separate family 387 project to OpenAI Math [a2bbc6fd](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean). In the six revised files, OpenAI generalized the norm and wild inertia lemmas to local fields and used defining equations for the two projections in the realization argument. These changes leave the weak BSD proof unchanged.
+
 ### 34 pull requests merged through e0017652
 
 #### k-irona
