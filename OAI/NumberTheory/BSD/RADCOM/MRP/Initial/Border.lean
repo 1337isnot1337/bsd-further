@@ -55,9 +55,7 @@ theorem Frame.sum_tangent
   | empty =>
     rw [Finset.sum_empty, Finset.sum_empty, cap, tangent, zero_axes, zero_face, zero_width,
       Face.cost_empty]
-    constructor
-    · simpa using (zero_cost ∅).capacity_self_pos
-    · simpa using tinv_scalar ∅ 1
+    exact ⟨by simpa using (zero_cost ∅).capacity_self_pos, by simpa using tinv_scalar ∅ 1⟩
   | @insert i s hi ih =>
     have hd := h.sep (Finset.disjoint_singleton_left.mpr hi)
     rw [Finset.sum_singleton] at hd
@@ -247,8 +245,7 @@ private theorem pair_quad
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [HMat.smul_quad, (hx _).quad, HMat.smul_quad, (hy _).quad, matched,
     AxisPair.inv_quad (L.pair_ne i (matchOf σ i)) ((hx i).cross r) ((hy (matchOf σ i)).cross r),
-    epsSite, epsSite, ← h.1]
-  rw [flipSite, flipSite]
+    epsSite, epsSite, ← h.1, flipSite, flipSite]
   exact pair_ring (Real.sq_sqrt (by unfold scale; positivity)) _ _ _
 
 private def slot (b : Bool) (x : Fin R → ℝ) (i : Pos R) : ℝ := if b = i.1 then x i.2 else 0
@@ -266,27 +263,18 @@ theorem Ready.slope (h : L.Ready W) (hr : keeps r σ) (b : Bool) (x y : Fin R �
       ring
     · intro c _ hc
       simp [slot, Ne.symm hc]
-  · rintro ⟨c, i⟩
+  all_goals
+    rintro ⟨c, i⟩
     apply At.of
     rw [axis, slot]
     by_cases he : b = c
     · subst c
-      rw [ite_eq_left rfl]
-      exact L.coords.col_apply b (Sum.elim x y) (.inl i) ()
-    · simp [he, L.coords.col_apply_of_ne he]
-  · rintro ⟨c, i⟩
-    apply At.of
-    rw [axis, slot]
-    by_cases he : b = c
-    · subst c
-      rw [ite_eq_left rfl]
-      exact L.coords.col_apply b (Sum.elim x y) (.inr i) ()
+      simp [L.coords.col_apply]
     · simp [he, L.coords.col_apply_of_ne he]
 
 theorem Ready.design [C.Tensor] (h : L.Ready W) : (L.plot W).Design W := by
   constructor <;> simp only [plot, Plot.border, Plot.axes, Plot.center]
-  · intro r μ
-    exact ⟨Kinds.Valid.diagId.real_smul _, L.cross_valid _ _, L.diag_valid _ _⟩
+  · exact fun r μ => ⟨Kinds.Valid.diagId.real_smul _, L.cross_valid _ _, L.diag_valid _ _⟩
   · intro r
     apply L.corner_strict
     have : 0 < R := lt_of_lt_of_le (by decide) h.lower

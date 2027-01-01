@@ -164,8 +164,8 @@ theorem Frame.good (h : Frame W f) : (weave W f).Good where
     rw [h.weave_mul hd.symm, h.weave_mul hd]
     exact world_comm (h.sum _) (h.sum _) (h.sep hd)
   unit_mul s := by
-    rw [h.weave_mul (show Disjoint ∅ s by simp), sum_empty, world_unit_left (h.sum s)]
-    rw [show (weave W f).unit = 1 from rfl, one_mul, weave_obj, Arr.comp_id (by wt)]
+    rw [h.weave_mul (show Disjoint ∅ s by simp), sum_empty, world_unit_left (h.sum s),
+      show (weave W f).unit = 1 from rfl, one_mul, weave_obj, Arr.comp_id (by wt)]
   assoc hst hsu htu := by
     rw [h.weave_mul (disjoint_union_left.mpr ⟨hsu, htu⟩), h.weave_mul hst,
       h.weave_mul (disjoint_union_right.mpr ⟨hst, hsu⟩), h.weave_mul htu,
@@ -182,7 +182,7 @@ structure Up (x y : Cell) : Prop where
 
 theorem Up.refl (x : Cell) : Up x x := ⟨rfl, le_rfl, rfl⟩
 
-variable {x' y' z : Cell} {g : ι → Cell}
+variable {x' y' z : Cell} {g : ι → Cell} {p : Wall ℤ}
 
 theorem Up.add (h : Up x x') (k : Up y y') : Up (x + y) (x' + y') where
   axes := by simp [h.axes, k.axes]
@@ -202,15 +202,13 @@ theorem res_self (hx : OK W x) : res W x x = (obj W x).id :=
 
 theorem res_on (hx : OK W x) (hy : OK W y) (h : Up x y) :
     res W x y :ₒ obj W x ⟶ obj W y := by
-  unfold obj
-  rw [← h.axes, ← h.width]
+  simp only [obj, ← h.axes, ← h.width]
   exact (W.regular hx.axes).res_on hx.face (h.face' hy) (.of_subset h.face) hx.valid
 
 theorem res_trans (hx : OK W x) (hy : OK W y) (hz : OK W z)
     (h : Up x y) (k : Up y z) :
     res W y z ⊚ res W x y = res W x z := by
-  unfold res
-  rw [← h.axes, ← h.width]
+  simp only [res, ← h.axes, ← h.width]
   exact (W.regular hx.axes).res_trans hx.face (h.face' hy)
     (show W.IsFace x.axes z.face from h.axes.symm ▸ k.face' hz)
     (.of_subset h.face) (.of_subset k.face) hx.valid
@@ -219,8 +217,7 @@ theorem res_mul_right (hx : OK W x) (hy : OK W y) (hy' : OK W y')
     (hd : Apart x y) (h : Up y y') :
     res W (x + y) (x + y') ⊚ mul W x y =
       mul W x y' ⊚ (obj W x).id * res W y y' := by
-  unfold mul
-  rw [← h.axes, ← h.width]
+  simp only [mul, ← h.axes, ← h.width]
   exact ((W.action.left hx hy.axes hd).comm
     (.res hy.face (h.face' hy') (.of_subset h.face) hy.valid)).symm
 
@@ -274,8 +271,6 @@ theorem advance_add' (x y : Cell) (p) :
     advance (x + y) p = x + advance y p :=
   Cell.ext rfl rfl (add_assoc ..)
 
-variable {p : Wall ℤ}
-
 theorem wall_on (hx : OK W x) (hp : W.Step x.axes p) :
     wall W x p :ₒ obj W x ⟶ obj W (advance x p) :=
   ((W.regular hx.axes).wall hx.face).on hx.valid hp
@@ -290,8 +285,7 @@ theorem wall_mul_left (hx : OK W x) (hy : OK W y) (hd : Apart x y)
     (hp : W.Step x.axes p) :
     wall W (x + y) p ⊚ mul W x y =
       mul W (advance x p) y ⊚ wall W x p * (obj W y).id := by
-  unfold wall
-  rw [add_axes, add_face, add_width, union_comm x.face, add_comm x.width]
+  rw [wall, add_axes, add_face, add_width, union_comm x.face, add_comm x.width]
   exact ((W.action.right hx.axes hy hd).comm (.wall hx.face hx.valid hp)).symm
 
 def wallFamily (W : World T C) [DecidableEq ι] (f : ι → Cell)
@@ -310,9 +304,8 @@ theorem wall_hom [DecidableEq ι] (hf : Frame W f) (hg : Frame W g)
   have adv {s : Finset ι} (h : i ∈ s) : ∑ j ∈ s, g j = advance (∑ j ∈ s, f j) p := by
     rw [← add_sum_erase _ _ h, ← add_sum_erase _ f h,
       hi, off (notMem_erase _ _), advance_add]
-  refine ⟨?_, ?_, ?_⟩
-  · intro s
-    rw [weave_obj, weave_obj, wallFamily]
+  refine ⟨fun s => ?_, ?_, ?_⟩
+  · rw [weave_obj, weave_obj, wallFamily]
     split
     · next h => rw [adv h]; exact wall_on (hf.sum s) (sp h)
     · next h => rw [off h]; wt
