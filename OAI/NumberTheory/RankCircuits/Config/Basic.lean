@@ -275,6 +275,97 @@ theorem Holds.shift (h : x.Holds p f) (d) : (shift d x).Holds (Scene.shift d p) 
       (congrArg (Scene.shift d) he)
 variable {t : ℝ} {z : XCfg S K α}
 
+/-- Induct on the additive generators of interpolation. Reflexive triples follow
+from the same generators by decomposing the common configuration. -/
+@[elab_as_elim] theorem Mix.induction_on
+    {P : XCfg S K α → XCfg S K α → XCfg S K α → Prop} (h : Mix t x y z)
+    (zero : P 0 0 0)
+    (add : ∀ {x y z x' y' z'}, P x y z → P x' y' z' → P (x+x') (y+y') (z+z'))
+    (record : ∀ {p q m} {B : Type} (f : α → B), Scene.Mix t p q m →
+      P (XCfg.record p f) (XCfg.record q f) (XCfg.record m f))
+    (mask : ∀ {b f c s c' s'}, P (XCfg.mask b f c s) (XCfg.mask b f c' s')
+      (XCfg.mask b f ((1-t)*c+t*c') ((1-t)*s+t*s')))
+    (play : ∀ {q f c s c' s'}, P (XCfg.play q f c s) (XCfg.play q f c' s')
+      (XCfg.play q f ((1-t)*c+t*c') ((1-t)*s+t*s'))) : P x y z := by
+  induction h with
+  | refl x =>
+    have fixed (v : ℝ) : (1 - t) * v + t * v = v := by
+      rw [← add_mul, sub_add_cancel, one_mul]
+    induction x using XCfg.induction_on with
+    | zero => exact zero
+    | add _ _ hx hy => exact add hx hy
+    | record p f => exact record f (.refl t p)
+    | mask b f c s =>
+      simpa only [fixed] using mask (b := b) (f := f) (c := c) (s := s) (c' := c) (s' := s)
+    | play q f c s =>
+      simpa only [fixed] using play (q := q) (f := f) (c := c) (s := s) (c' := c) (s' := s)
+  | add _ _ hx hy => exact add hx hy
+  | record f h => exact record f h
+  | mask => exact mask
+  | play => exact play
+
+/-- Preserve each weighted contribution up to a common scale. Shifts affect
+centers and sites, while sizes only scale. -/
+theorem Mix.affine {u a b c : ℝ} (h : Mix t x y z)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (l : (1 - u) * a = c * (1 - t)) (d : u * b = c * t) (i j : ℝ) :
+    Mix u (shift i (scale a x)) (shift j (scale b y))
+      (shift ((1 - u) * i + u * j) (scale c z)) := by
+  have size (p q : ℝ) :
+      (1 - u) * (a * p) + u * (b * q) = c * ((1 - t) * p + t * q) := by
+    simp only [mul_add, ← mul_assoc, l, d]
+  have center (p q : ℝ) :
+      (1 - u) * (a * p + i) + u * (b * q + j) =
+        c * ((1 - t) * p + t * q) + ((1 - u) * i + u * j) := by
+    rw [mul_add, mul_add, add_add_add_comm, size]
+  refine Mix.induction_on h ?_ ?_ ?_ ?_ ?_
+  · simp only [map_zero]
+    exact .refl _
+  · intro _ _ _ _ _ _ hx hy
+    simpa only [map_add] using hx.add hy
+  · intro _ _ _ _ f hm
+    simp only [scale_record, shift_record]
+    exact .record f (hm.affine ha hb hc l d i j)
+  · intro band f p s q r
+    simp only [scale_mask, shift_mask]
+    rw [← center, ← size]
+    exact .mask
+  · intro script f p s q r
+    simp only [scale_play, shift_play]
+    rw [← center, ← size]
+    exact .play
+
+theorem Mix.shift (h : Mix t x y z) (i j : ℝ) :
+    Mix t (shift i x) (shift j y) (shift ((1 - t) * i + t * j) z) := by
+  simpa only [scale_one] using
+    h.affine (u := t) zero_le_one zero_le_one zero_le_one (mul_comm _ _) (mul_comm _ _) i j
+
+/-- On one ray the resultant scale need only be nonnegative. It can vanish
+even when the interpolation weight lies outside the unit interval. -/
+theorem Mix.scale_same (x : XCfg S K α) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hc : 0 ≤ (1 - t) * a + t * b) :
+    Mix t (scale a x) (scale b x) (scale ((1 - t) * a + t * b) x) := by
+  have coord (p : ℝ) :
+      ((1 - t) * a + t * b) * p = (1 - t) * (a * p) + t * (b * p) := by
+    rw [add_mul, mul_assoc, mul_assoc]
+  induction x using XCfg.induction_on with
+  | zero =>
+    simp only [map_zero]
+    exact .refl _
+  | add _ _ hx hy => simpa only [map_add] using hx.add hy
+  | record p f =>
+    obtain ⟨A, v, rfl⟩ := Scene.exists_site p
+    simp only [scale_record]
+    rw [← A.site_smul ha, ← A.site_smul hb, ← A.site_smul hc,
+      add_smul, mul_smul, mul_smul]
+    exact .record f (.apt A _ _)
+  | mask =>
+    simp only [scale_mask, coord]
+    exact .mask
+  | play =>
+    simp only [scale_play, coord]
+    exact .play
+
 theorem Mix.sum {s : Finset I} {x y z : I → XCfg S K α}
     (h : ∀ i ∈ s, Mix t (x i) (y i) (z i)) :
     Mix t (∑ i ∈ s, x i) (∑ i ∈ s, y i) (∑ i ∈ s, z i) :=

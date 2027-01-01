@@ -40,12 +40,8 @@ lemma mix_tap {s : ℝ} (p q : Face ι) :
 
 lemma push_tap (p q : Face ι) :
     XPush (tap (K := K) a f p) (tap a f q) (tap a f (p+q)) := by
-  intro s hs
-  have hp := sub_pos.mpr hs.2
-  rw [scale_tap _ _ (inv_pos.mpr hp).le, scale_tap _ _ (inv_pos.mpr hs.1).le,
-    show p+q = (1-s) • ((1-s)⁻¹ • p) + s • (s⁻¹ • q) by
-      rw [smul_inv_smul₀ hp.ne',smul_inv_smul₀ hs.1.ne']]
-  exact mix_tap ..
+  simp only [tap, here, map_add]
+  exact XPush.apt a f _ _
 
 end
 
