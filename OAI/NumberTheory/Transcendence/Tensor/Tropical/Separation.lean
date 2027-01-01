@@ -65,7 +65,9 @@ lemma pow_catalyst (n : ℕ) (h : R (x * z) (y * z)) : R (x ^ n * z) (y ^ n * z)
   exact copies
 
 lemma pow (n : ℕ) (h : R x y) : R (x ^ n) (y ^ n) := by
-  simpa only [mul_one] using hR.pow_catalyst n (hR.mul_right 1 h)
+  induction n with
+  | zero => simpa using hR.refl 1
+  | succ n ih => rw [pow_succ, pow_succ]; exact hR.mul ih h
 
 lemma pow_mono (x) {m n : ℕ} (h : m ≤ n) : R (x ^ m) (x ^ n) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h

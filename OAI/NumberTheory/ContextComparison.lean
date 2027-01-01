@@ -160,7 +160,8 @@ theorem join_bound_iff [OrderBot L] :
       simpa only [sup_eq_right.mpr hyz] using worst x y z
 
 /-- Diminishing returns alone bound the gain over a fixed base. A nonempty
-family needs no bottom element, and the function need not be monotone. -/
+family needs no bottom element. Diminishing returns imply monotonicity.
+For y ≤ z, taking the increment z at both bases gives 0 ≤ p z - p y. -/
 theorem gap_sup'_le_sum
     (diminishing : ∀ x y z, y ≤ z → p (x ⊔ z) - p z ≤ p (x ⊔ y) - p y)
     {s : Finset ι} (hs : s.Nonempty) (x : ι → L) (y : L) :
