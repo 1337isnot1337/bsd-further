@@ -177,7 +177,7 @@ lemma extend_sph (dense : DenseRange (qrat q))
       v (irat γ * b * hereK q k) = γ • v b) :
     ∃ s : Sect X, Sph q s ∧ ∀ b, evG q b = 1 → s b = v b := by
   -- Keep the density argument for callers of the original extension lemma.
-  clear dense
+  let _ := dense
   apply ExistsUnique.exists
   apply (Sect.spherical_iff q v).mpr
   refine ⟨?_, compat⟩
