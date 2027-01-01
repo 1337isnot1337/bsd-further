@@ -70,6 +70,54 @@ lemma toll_le (S : O.Shift) (hx : 0 ≤ X) : S.toll X ≤ 1 :=
 lemma sub_le_toll (S : O.Shift) (X) : 1 - S.fee X ≤ S.toll X :=
   (by rw [sub_eq_add_neg, add_comm]; exact Real.add_one_le_exp _)
 
+/-- The range of directions available for the step s. -/
+structure Small (S : O.Shift) (s : ℝ) (D : Form v) : Prop where
+  pos : 0 < s
+  le : s ≤ 1
+  nonneg : 0 ≤ D
+  dom : s • (D + D) ∈ S.dom
+  fee : S.fee (s • (D + D)) ≤ 1 / 2
+
+lemma Fits.small (h : S.Fits) {D : Form v} (hD : 0 ≤ D) :
+    ∀ᶠ s in 𝓝[>] (0 : ℝ), S.Small s D := by
+  have he : Tendsto (fun s => s * S.fee (D+D)) (𝓝[>] 0) (𝓝 0) := by
+    simpa using (tendsto_id'.mpr nhdsWithin_le_nhds :
+      Tendsto (fun s : ℝ => s) (𝓝[>] 0) (𝓝 0)).mul_const (S.fee (D+D))
+  filter_upwards [Ioc_mem_nhdsGT zero_lt_one, h.small_mem (add_nonneg hD hD),
+    he.eventually (ge_mem_nhds (by norm_num : (0:ℝ) < 1/2))]
+    with s hs hd hf
+  exact ⟨hs.1, hs.2, hD, hd, by rwa [S.fee_smul]⟩
+
+/-- Maximum gain per s along any segment in the range. -/
+def cap (S : O.Shift) (D : Form v) : ℝ := S.fee (D + D) * 2
+
+variable {s : ℝ} {D : Form v}
+
+lemma cap_nonneg (S : O.Shift) (hD : 0 ≤ D) : 0 ≤ S.cap D :=
+  mul_nonneg (S.fee_nonneg (add_nonneg hD hD)) zero_le_two
+
+namespace Small
+
+variable (q : S.Small s D)
+include q
+
+lemma mem (hx : 0 ≤ X) (hle : X ≤ D+D) : s • X ∈ S.dom :=
+  down q.dom (smul_nonneg q.pos.le hx) (smul_le_smul_of_nonneg_left hle q.pos.le)
+
+lemma le_add : D ≤ D+D := le_add_of_nonneg_right q.nonneg
+
+lemma endpoint : s • D ∈ S.dom := q.mem q.nonneg q.le_add
+
+lemma fee_le (hle : X ≤ s • (D+D)) : S.fee X ≤ 1/2 :=
+  (S.fee_mono hle).trans q.fee
+
+omit q in
+lemma fee_cap (hle : X ≤ s • (D+D)) : S.fee X * 2 ≤ s * S.cap D := by
+  rw [cap, ← mul_assoc, ← S.fee_smul]
+  exact mul_le_mul_of_nonneg_right (S.fee_mono hle) zero_le_two
+
+end Small
+
 namespace Fits
 
 variable (h : S.Fits)
@@ -113,8 +161,7 @@ lemma back (hz : 0 ≤ Z) {i U} (hu : O.Fresh i U) :
         simp [u, Probe.sq, Form.sq, -Form.xy_self, smul_smul, Real.mul_self_sqrt hL.le]
       simp [Shot.src, c, e, inv_smul_smul₀ hL.ne']
     have valid : S.Valid c := by
-      refine ⟨hL, hlt, hx, hs.symm ▸ hy, ?_⟩
-      intro a
+      refine ⟨hL, hlt, hx, hs.symm ▸ hy, fun a => ?_⟩
       rw [hs, h.update p hx hy]
       change Real.exp _ * _ ≤ S.w X a
       rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _), mul_comm _ (S.w X a)]
@@ -154,17 +201,15 @@ lemma weight (hx : X ∈ S.dom) (hz : 0 ≤ Z) (hy : X + Z ∈ S.dom) (a : O.Lan
   | add Y Z hY hZ iy iz =>
     rw [← add_assoc] at hy ⊢
     have hxy := down hy (add_nonneg hx.1 hY) (le_add_of_nonneg_right hZ)
-    have h1 := S.fee_nonneg hY
-    have h2 := S.fee_nonneg hZ
     rw [S.fee_add]
     rcases le_or_gt 0 (1-S.fee Z) with hz | hz
     · calc
         _ ≤ ((1-S.fee Z) * (1-S.fee Y)) * S.w X a :=
-          mul_le_mul_of_nonneg_right (by nlinarith only [h1, h2]) ((h.ranks hx).w_pos a).le
-        _ ≤ _ := by
-          rw [mul_assoc]
-          exact (mul_le_mul_of_nonneg_left (iy hx hxy) hz).trans (iz hxy hy)
-    · exact (mul_nonpos_of_nonpos_of_nonneg (by linarith only [h1, hz])
+          mul_le_mul_of_nonneg_right (by nlinarith only [S.fee_nonneg hY, S.fee_nonneg hZ])
+            ((h.ranks hx).w_pos a).le
+        _ ≤ _ := (mul_assoc ..).trans_le
+          ((mul_le_mul_of_nonneg_left (iy hx hxy) hz).trans (iz hxy hy))
+    · exact (mul_nonpos_of_nonpos_of_nonneg (by linarith only [S.fee_nonneg hY, hz])
         ((h.ranks hx).w_pos a).le).trans ((h.ranks hy).w_pos a).le
 
 lemma corank (hy : Y ∈ S.dom) {i U} (hu : O.Fresh i U) :
@@ -177,8 +222,7 @@ lemma corank (hy : Y ∈ S.dom) {i U} (hu : O.Fresh i U) :
   rw [h.basic.r_top_sum h.toSetup, ← h.basic.grade_sum h.toSetup,
     (h.ranks hy).r_top_sum h.toSetup, ← Finset.sum_sub_distrib, Finset.mul_sum,
     ← Finset.sum_sub_distrib]
-  apply Finset.sum_le_sum
-  intro a _
+  refine Finset.sum_le_sum fun a _ => ?_
   have w := h.weight h.zero_mem hy.1 (by simpa) a
   rw [h.w_zero, zero_add] at w
   apply (mul_le_mul_of_nonneg_right ((le_div_iff₀ (h.basic.w_pos a)).mpr w)
@@ -195,60 +239,8 @@ lemma rank_le_two (hy : Y ∈ S.dom) (hf : S.fee Y ≤ 1/2) (i U) : S.r Y i U �
   rw [h.basic.r_top] at this
   nlinarith only [this, hf]
 
-end Fits
-
-/-- The range of directions available for the step s. -/
-structure Small (S : O.Shift) (s : ℝ) (D : Form v) : Prop where
-  pos : 0 < s
-  le : s ≤ 1
-  nonneg : 0 ≤ D
-  dom : s • (D + D) ∈ S.dom
-  fee : S.fee (s • (D + D)) ≤ 1 / 2
-
-lemma Fits.small (h : S.Fits) {D : Form v} (hD : 0 ≤ D) :
-    ∀ᶠ s in 𝓝[>] (0 : ℝ), S.Small s D := by
-  have he : Tendsto (fun s => s * S.fee (D+D)) (𝓝[>] 0) (𝓝 0) := by
-    simpa using (tendsto_id'.mpr nhdsWithin_le_nhds :
-      Tendsto (fun s : ℝ => s) (𝓝[>] 0) (𝓝 0)).mul_const (S.fee (D+D))
-  filter_upwards [Ioc_mem_nhdsGT zero_lt_one, h.small_mem (add_nonneg hD hD),
-    he.eventually (ge_mem_nhds (by norm_num : (0:ℝ) < 1/2))]
-    with s hs hd hf
-  exact ⟨hs.1, hs.2, hD, hd, by rwa [S.fee_smul]⟩
-
-/-- Maximum gain per s along any segment in the range. -/
-def cap (S : O.Shift) (D : Form v) : ℝ := S.fee (D + D) * 2
-
-variable {s : ℝ} {D : Form v}
-
-lemma cap_nonneg (S : O.Shift) (hD : 0 ≤ D) : 0 ≤ S.cap D :=
-  mul_nonneg (S.fee_nonneg (add_nonneg hD hD)) (by norm_num)
-
-namespace Small
-
-variable (q : S.Small s D)
+variable (q : S.Small s D) {i : O.Stage} {U : O.Term}
 include q
-
-lemma mem (hx : 0 ≤ X) (hle : X ≤ D+D) : s • X ∈ S.dom :=
-  down q.dom (smul_nonneg q.pos.le hx) (smul_le_smul_of_nonneg_left hle q.pos.le)
-
-lemma le_add : D ≤ D+D := le_add_of_nonneg_right q.nonneg
-
-lemma endpoint : s • D ∈ S.dom := q.mem q.nonneg q.le_add
-
-lemma fee_le (hle : X ≤ s • (D+D)) : S.fee X ≤ 1/2 :=
-  (S.fee_mono hle).trans q.fee
-
-omit q in
-lemma fee_cap (hle : X ≤ s • (D+D)) : S.fee X * 2 ≤ s * S.cap D := by
-  rw [cap, ← mul_assoc, ← S.fee_smul]
-  exact mul_le_mul_of_nonneg_right (S.fee_mono hle) (by norm_num)
-
-end Small
-
-namespace Fits
-
-variable (h : S.Fits) (q : S.Small s D) {i : O.Stage} {U : O.Term}
-include h q
 
 lemma rank_end (i U) : S.r (s • D) i U ≤ 2 :=
   h.rank_le_two q.endpoint (q.fee_le (smul_le_smul_of_nonneg_left q.le_add q.pos.le)) i U
@@ -308,7 +300,7 @@ lemma excursion (hx : 0 ≤ X) (hxy : X ≤ Y) (hy : Y ≤ D+D)
   have e0 : O.r j V = S.toll (z a) * S.r (z a) i U := by
     simpa only [h.r_zero, zero_add] using e h.zero_mem (by simpa)
   have toll_gap : (1 - S.toll (z a)) * 2 ≤ s * S.cap D :=
-    (mul_le_mul_of_nonneg_right (sub_le_comm.mp (S.sub_le_toll (z a))) (by norm_num)).trans
+    (mul_le_mul_of_nonneg_right (sub_le_comm.mp (S.sub_le_toll (z a))) zero_le_two).trans
       (Small.fee_cap z1)
   have toll_nonneg := sub_nonneg.mpr (S.toll_le zm.1)
   refine ⟨j, V, hij, hv, hvu, ?_, ?_⟩
@@ -322,10 +314,7 @@ lemma excursion (hx : 0 ≤ X) (hxy : X ≤ Y) (hy : Y ≤ D+D)
       rw [le_div_iff₀ ht.1, e0, e hm (ez.symm ▸ hz hi), ez, ← mul_sub, mul_assoc]
       apply mul_le_mul_of_nonneg_left _ (S.toll_pos _).le
       linarith only [m _ hi]
-    have slope_le := le_of_mul_le_mul_right
-      (by rw [mul_comm slope, mul_comm (S.cap D)]
-          exact hle.trans (h.segment_gain q x0 xy y1 hu) :
-        slope * s ≤ S.cap D * s) q.pos
+    have slope_le := le_of_mul_le_mul_left (hle.trans (h.segment_gain q x0 xy y1 hu)) q.pos
     suffices (1-S.toll (z a)) * slope ≤ s * S.cap D ^ 2 by linarith only [this, hderiv]
     rw [sq, ← mul_assoc]
     exact (mul_le_mul_of_nonneg_left slope_le toll_nonneg).trans

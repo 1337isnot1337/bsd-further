@@ -21,10 +21,14 @@ bound their degrees in advance. Then reflect the three witnesses together.
 
 noncomputable section
 
-namespace OAI.NumberTheory.BSD.RADCOM.Orchard.Trial
+namespace OAI.NumberTheory.BSD.RADCOM.Orchard
 open Energy Filter OAI.NumberTheory.HeckeWeil.AR
+open scoped Topology
 
-variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull} (A : Trial H)
+variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull}
+
+namespace Trial
+variable (A : Trial H)
 
 /-- Half the test, a PD lower bound. -/
 def core : Form v := (2 : ℝ)⁻¹ • A.D
@@ -106,26 +110,23 @@ lemma eventually_ready {ε} (he : 0 < ε) :
     (A.step.mul_const c).eventually (ge_mem_nhds (by simpa))
   filter_upwards [A.close zero_lt_one, small (A.drag + 2 * A.S.cap A.D),
     small ((A.S.cap A.D)^2)] with R hc hr hd k hk t ht
-  refine ⟨hk, ht, hr, hd, ?_⟩
-  intro i
+  refine ⟨hk, ht, hr, hd, fun i => ?_⟩
   rw [drag, neg_add]
   apply add_le_add (R.gain_lower ht)
+  have range := mul_le_mul_of_nonneg_left hk.range.1 (add_nonneg A.speed_nn zero_le_one)
   fin_cases i
   · change _ ≤ 0
     linarith only [A.speed_nn]
   · apply (le_div_iff₀ hk.pos).mpr
-    linarith only [hc k hk t ht, R.z_lower hk ht, A.speed_nn,
-      mul_le_mul_of_nonneg_left hk.range.1
-        (show 0 ≤ A.speed+1 by linarith only [A.speed_nn])]
-  · apply neg_le_neg
-    apply (div_le_iff₀ hk.pos).mpr
-    linarith only [hc k hk t ht, R.a_upper hk ht, A.speed_nn,
-      mul_le_mul_of_nonneg_left hk.range.1
-        (show 0 ≤ A.speed+1 by linarith only [A.speed_nn])]
+    linarith only [hc k hk t ht, R.z_lower hk ht, A.speed_nn, range]
+  · refine neg_le_neg ((div_le_iff₀ hk.pos).mpr ?_)
+    linarith only [hc k hk t ht, R.a_upper hk ht, A.speed_nn, range]
 
-namespace Run.Ready
+namespace Run
+variable {A} {R : A.Run}
 
-variable {A} {R : A.Run} {ε : ℝ} {k : Params v A.b} {t : ℝ} (h : R.Ready ε k t)
+namespace Ready
+variable {ε : ℝ} {k : Params v A.b} {t : ℝ} (h : R.Ready ε k t)
 include h
 
 lemma make (i : Fin 3) {j U W} (hu : O.Fresh j U) (hw : U ≤ W)
@@ -155,14 +156,15 @@ lemma direct (i : Fin 3) {j U W} (hu : O.Fresh j U) (hw : U ≤ W)
 lemma backward {j W} (hj : R.stage ≤ j) (hle : R.pick t ≤ W) :
     ∃ j' V, j ≤ j' ∧ R.Leg ε k t 2 j' W V := by
   have hu := R.fresh h.mem
+  have stable := (A.fits.ranks R.small.endpoint).r_stable hj hu
   refine h.make 2 (A.fits.fresh_mono hj hu) hle h.valid.bend_nonneg
     h.valid.bend_le R.small.le_add rfl ?_ ?_
-  · rw [(A.fits.ranks R.small.endpoint).r_stable hj hu]
+  · rw [stable]
     change O.r _ _ ≤ _
     have lb := (neg_le_neg A.loss_le_drag).trans (R.gain_lower h.mem)
     linarith only [mul_le_mul_of_nonneg_left lb R.pos.le,
       A.gain_eq R.pos A.D R.stage (R.pick t)]
-  · rw [(A.fits.ranks R.small.endpoint).r_stable hj hu, (A.fits.ranks
+  · rw [stable, (A.fits.ranks
       (R.small.mem h.valid.bend_nonneg (h.valid.bend_le.trans R.small.le_add))).r_stable hj hu]
     exact R.back_gain h.valid h.mem
 
@@ -191,11 +193,9 @@ theorem fork : Nonempty (R.Fork ε k t) := by
   · exact v₁.extend (h₂.trans h₃)
   · exact v₂.extend h₃
 
-end Run.Ready
+end Ready
 
-namespace Run
-
-variable {A} {R : A.Run} {δ : ℝ} {k : Params v A.b} {t : ℝ}
+variable {δ : ℝ} {k : Params v A.b} {t : ℝ}
 
 structure Copy (F : R.Fork δ k t) where
   term : Fin 3 → O.Term
@@ -204,35 +204,6 @@ structure Copy (F : R.Fork δ k t) where
   deg (i) : ‖P.d (term i) - O.d F.j (F.V i)‖ ≤ δ
   meet (i l) : |P.r (term i ⊓ term l) - O.r F.j (F.V i ⊓ F.V l)| ≤ δ
   charge (i a) : |P.r (term i ⊓ A.Q.cut a) - O.r F.j (F.V i ⊓ A.Q.cut a)| ≤ δ
-
-end Run
-
-lemma reflect {δ : ℝ} (hd : 0 < δ) :
-    ∀ᶠ R in A.fine, ∀ {k t}, R.Ready δ k t →
-      ∀ F : R.Fork δ k t, Nonempty (Run.Copy F) := by
-  have compact := A.pd_core.compact_cap O.ceiling
-    (-A.drag - δ - (A.D+A.D).dot O.ceiling)
-  obtain ⟨c,hc⟩ := (compact.image continuous_norm).bddAbove
-  let e := Fintype.equivFin A.Q.ι
-  have h := A.reflects 3 (fun i => A.Q.cut (e.symm i)) (fun _ => A.named _) c hd
-  filter_upwards [A.start_late.eventually h] with R hr k t ready F
-  have bounded (i) : ‖O.d F.j (F.V i)‖ ≤ c := by
-    have leg := F.leg i
-    have bd := (A.basic.ceil leg.fresh).bound (A.basic.r_le ..)
-    refine hc ⟨_, ⟨bd, ?_⟩, rfl⟩
-    have v := (Form.monotone_dot (sub_nonneg.mpr (A.core_dir ready.valid i)) bd).trans
-      (Form.dot_le_dot ((sub_le_self _ A.pd_core.nonneg).trans (A.dir_le ready.valid i))
-        O.ceiling_nonneg)
-    rw [map_sub, LinearMap.sub_apply] at v
-    linarith only [v, leg.slope, ready.lower i]
-  obtain ⟨z,zn,zr,zd,zm,zq⟩ := hr F.j (R.above.trans F.later) F.V
-    (fun i => (F.leg i).fresh) bounded
-  exact ⟨⟨z, zn, (fun i => (zr i).le), (fun i => (zd i).le), (fun i l => (zm i l).le),
-    fun i a => by simpa using (zq i (e a)).le⟩⟩
-
-namespace Run
-
-variable {A} {R : A.Run} {δ : ℝ} {k : Params v A.b} {t : ℝ}
 
 lemma Fork.rank_le (F : R.Fork δ k t) (i) : O.r F.j (F.V i) ≤ R.pulse.r t :=
   (A.basic.r_mono _ (F.leg i).le).trans_eq F.rank
@@ -247,8 +218,7 @@ lemma limits (i) : H.Limits (z.point i).1 (z.point i).2 :=
   H.limits_cut (z.named i)
 
 lemma rank_err (i) : |len (z.point i).1 - R.pulse.r t| ≤ 2*δ := by
-  rw [point, H.len_cut (z.named i)]
-  rw [abs_le]
+  rw [point, H.len_cut (z.named i), abs_le]
   obtain ⟨l,u⟩ := abs_le.mp (z.rank i)
   constructor <;> linarith only [l,u,F.rank_le i,(F.leg i).rank]
 
@@ -284,8 +254,7 @@ lemma net_err (hd : 0 ≤ δ) (i) :
       linarith only [mul_le_mul_of_nonneg_left lb R.pos.le,
         A.gain_eq R.pos A.D R.stage (R.pick t), h.rank]
     have e := z.rank_err i
-    simp only [point, H.len_cut (z.named i)] at e
-    rw [abs_sub_comm] at e
+    rw [point, H.len_cut (z.named i), abs_sub_comm] at e
     exact (abs_sub_le _ (R.pulse.r t) _).trans ((add_le_add abs_gain e).trans_eq (by ring))
   · intro a
     have fp := A.basic.fresh_inf fresh (R.ready a)
@@ -315,7 +284,28 @@ lemma score_err (hd : 0 ≤ δ) (i) :
 end Copy
 end Run
 
-open scoped Topology
+lemma reflect {δ : ℝ} (hd : 0 < δ) :
+    ∀ᶠ R in A.fine, ∀ {k t}, R.Ready δ k t →
+      ∀ F : R.Fork δ k t, Nonempty (Run.Copy F) := by
+  have compact := A.pd_core.compact_cap O.ceiling
+    (-A.drag - δ - (A.D+A.D).dot O.ceiling)
+  obtain ⟨c,hc⟩ := (compact.image continuous_norm).bddAbove
+  let e := Fintype.equivFin A.Q.ι
+  have h := A.reflects 3 (fun i => A.Q.cut (e.symm i)) (fun _ => A.named _) c hd
+  filter_upwards [A.start_late.eventually h] with R hr k t ready F
+  have bounded (i) : ‖O.d F.j (F.V i)‖ ≤ c := by
+    have leg := F.leg i
+    have bd := (A.basic.ceil leg.fresh).bound (A.basic.r_le ..)
+    refine hc ⟨_, ⟨bd, ?_⟩, rfl⟩
+    have v := (Form.monotone_dot (sub_nonneg.mpr (A.core_dir ready.valid i)) bd).trans
+      (Form.dot_le_dot ((sub_le_self _ A.pd_core.nonneg).trans (A.dir_le ready.valid i))
+        O.ceiling_nonneg)
+    rw [map_sub, LinearMap.sub_apply] at v
+    linarith only [v, leg.slope, ready.lower i]
+  obtain ⟨z,zn,zr,zd,zm,zq⟩ := hr F.j (R.above.trans F.later) F.V
+    (fun i => (F.leg i).fresh) bounded
+  exact ⟨⟨z, zn, (fun i => (zr i).le), (fun i => (zd i).le), (fun i l => (zm i l).le),
+    fun i a => by simpa using (zq i (e a)).le⟩⟩
 
 lemma trident {ε} (he : 0 < ε) :
     ∀ᶠ R in A.fine, ∀ k, Valid A.D k → ∀ t ∈ A.window,
@@ -334,22 +324,20 @@ lemma trident {ε} (he : 0 < ε) :
         A.prize.score (A.dir k i) t (z.point i) + ε := by
     unfold c at small
     linarith only [dom t ht x hx, z.score_err h hδ.le i, small.2]
+  have close : 6 * δ ≤ ε := by linarith only [small.1]
   refine ⟨⟨z.point 0, z.point 1, z.point 2, z.limits _, z.limits _, z.limits _,
     (z.rank_err 0).trans (by linarith only [he, small.1]),
-    (z.dist_err 0 1).trans (by linarith only [small.1]),
-    (z.dist_err 0 2).trans (by linarith only [small.1]),
+    (z.dist_err 0 1).trans close, (z.dist_err 0 2).trans close,
     ?_, fun hx => le 1 hx, fun hx => le 2 hx⟩⟩
   intro x hx
   rw [← add_zero (A.prize.score A.D t x)]
   exact le 0 hx
 
 theorem produces {ε : ℝ} (he : 0 < ε) : ∃ p : Pulse v A.b, p.Laws A.prize A.D A.l A.h ε := by
-  suffices ∀ᶠ R in A.fine, R.pulse.Laws A.prize A.D A.l A.h ε from
-    let ⟨R, h⟩ := this.exists
-    ⟨R.pulse, h⟩
-  filter_upwards [A.step.eventually (ge_mem_nhds he), A.close he,
-    A.low he, A.trident he] with R small close low trident
-  exact ⟨
+  obtain ⟨R, small, close, low, trident⟩ :=
+    ((A.step.eventually (ge_mem_nhds he)).and
+      ((A.close he).and ((A.low he).and (A.trident he)))).exists
+  exact ⟨R.pulse,
     R.pos,
     small,
     close _,
@@ -357,22 +345,15 @@ theorem produces {ε : ℝ} (he : 0 < ε) : ∃ p : Pulse v A.b, p.Laws A.prize 
     low _,
     R.integrable,
     fun hk hk' _ _ ht le hu => (R.release hk hk' ht le hu).trans (add_le_add le_rfl small),
-    trident _
-  ⟩
+    trident _⟩
 
-end OAI.NumberTheory.BSD.RADCOM.Orchard.Trial
+end Trial
 
 /-! ## Extension from named charges
 
 Finally, approximate an arbitrary charge on limiting degrees. Pulse laws
 are stable under this approximation, with slight worsening of accuracy.
 -/
-
-namespace OAI.NumberTheory.BSD.RADCOM.Orchard
-open Energy OAI.NumberTheory.HeckeWeil.AR Filter
-open scoped Topology
-
-variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull}
 
 lemma approximate (Q : H.Prize) (D : Form v) (b : B) (l : ℝ)
     {ε} (he : 0 < ε) :
@@ -382,7 +363,6 @@ lemma approximate (Q : H.Prize) (D : Form v) (b : B) (l : ℝ)
         Pulse.base Q D l k ≤ Pulse.base (H.lift C hc) D l k + ε := by
   obtain ⟨s,hs,small⟩ := exists_pos_mul_lt he (max Q.size (Q.size*D.dot 1))
   rw [max_mul_of_nonneg _ _ hs.le, max_lt_iff] at small
-  have h1 := small.1.le
   have h2 : Q.size*s*D.dot 1 ≤ ε := by linarith only [small.2]
   have each (i : Q.ι) : ∃ U, P.Named U ∧ dist (Q.cut i) (H.cut U) ≤ s ∧
       ‖Q.award i - P.d U‖ ≤ s := by
@@ -395,28 +375,24 @@ lemma approximate (Q : H.Prize) (D : Form v) (b : B) (l : ℝ)
   let Q' := H.lift C hc
   refine ⟨C,hc,rfl,?_,?_⟩
   · intro X t x
-    have pay : |Q.pay x.1 - Q'.pay x.1| ≤ ε := by
-      change |(_ + _) - ((∑ i, Q.c i * len (x.1 ⊓ H.cut (u i))) + Q.b*len x.1)| ≤ ε
-      rw [add_sub_add_right_eq_sub, ← Finset.sum_sub_distrib]
-      apply le_trans _ h1
-      rw [Weights.size, Finset.sum_mul]
-      apply (Finset.abs_sum_le_sum_abs ..).trans
-      apply Finset.sum_le_sum
-      intro i _
-      rw [← mul_sub, abs_mul, abs_of_nonneg (Q.nonneg i)]
-      apply mul_le_mul_of_nonneg_left _ (Q.nonneg i)
-      exact (abs_sub_le_d1 ..).trans ((d1_inf_left_le ..).trans (by
-        rw [← dist_eq_d1]; exact hd i))
     rw [Path.Hull.Prize.score, Path.Hull.Prize.score,
       sub_sub_sub_cancel_right, add_sub_add_left_eq_sub]
-    exact pay
+    change |(_ + _) - ((∑ i, Q.c i * len (x.1 ⊓ H.cut (u i))) + Q.b*len x.1)| ≤ ε
+    rw [add_sub_add_right_eq_sub, ← Finset.sum_sub_distrib]
+    apply le_trans _ small.1.le
+    rw [Weights.size, Finset.sum_mul]
+    apply (Finset.abs_sum_le_sum_abs ..).trans
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [← mul_sub, abs_mul, abs_of_nonneg (Q.nonneg i)]
+    apply mul_le_mul_of_nonneg_left _ (Q.nonneg i)
+    exact (abs_sub_le_d1 ..).trans ((d1_inf_left_le ..).trans (by
+      rw [← dist_eq_d1]; exact hd i))
   · intro k hk
     have deg : ‖Q.degree - Q'.degree‖ ≤ Q.size*s := by
       change ‖(_ + _) - ((∑ i, Q.c i • P.d (u i)) + Q.b • P.d ⊤)‖ ≤ _
       rw [add_sub_add_right_eq_sub, ← Finset.sum_sub_distrib, Weights.size, Finset.sum_mul]
       apply (norm_sum_le ..).trans
-      apply Finset.sum_le_sum
-      intro i _
+      refine Finset.sum_le_sum fun i _ => ?_
       rw [← smul_sub, norm_smul, Real.norm_of_nonneg (Q.nonneg i)]
       exact mul_le_mul_of_nonneg_left (he' i) (Q.nonneg i)
     have h := (Form.abs_dot_le_of_nonneg (quad_nonneg k) (Q.degree - Q'.degree)).trans
