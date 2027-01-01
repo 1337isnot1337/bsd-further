@@ -81,9 +81,9 @@ theorem zScore_dom {i} (pre : ∀ m, m < i → j m = l m)
 /-- The selected coordinate contributes its full distance-dependent margin.
 Every other coordinate contributes a nonnegative difference. -/
 theorem yScore_margin (i : Fin p.e.d)
-    (hy : Inside ((1-p.e.margin)*r.span) (r.cy v) y) :
+    (hy : Inside ((1 - p.e.margin) * r.span) (r.cy v) y) :
     let d := |((v i).val : ℝ) - (u i).val|
-    volume i * (d * (r.gap + (d-1)*r.span/2)) ≤ r.yScore v y - r.yScore u y := by
+    volume i * (d * (r.gap + (d - 1) * r.span / 2)) ≤ r.yScore v y - r.yScore u y := by
   have nonneg (m : Fin p.e.d) :
       0 ≤ volume m * ((∑ t, r.yTone (v m) t (y m)) - ∑ t, r.yTone (u m) t (y m)) := by
     apply mul_nonneg (volume_pos m).le
@@ -133,10 +133,10 @@ theorem select_full
 
 /-- The trimmed x tiles used by the panel construction lie in the full x tiles. -/
 theorem select
-    (hx : Inside ((1-p.e.margin)*r.side) (r.cx σ a j) x)
-    (hy : Inside ((1-p.e.margin)*r.span) (r.cy u) y)
+    (hx : Inside ((1 - p.e.margin) * r.side) (r.cx σ a j) x)
+    (hy : Inside ((1 - p.e.margin) * r.span) (r.cy u) y)
     (hz : Inside r.row (r.cz σ l) z)
-    (eq : x = y+z)
+    (eq : x = y + z)
     (le : r.yScore u y + r.zScore σ a l z ≤ r.xScore σ a j x) :
     j = l ∧ r.assign a j = u := by
   refine r.select_full ?_ hy hz eq le
