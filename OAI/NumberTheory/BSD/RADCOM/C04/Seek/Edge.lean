@@ -106,12 +106,12 @@ private lemma profile_gap {f g : s.B.X} {u v}
   rw [← gap_shift f g l, ← integral_gap_cut, intervalIntegral.integral_of_le lr,
     ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Set.Ioc l r)]
   · refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
-    simp only [p t, q t, if_neg ht.1.not_ge, if_pos ht.2]
+    simp only [p t, q t, ite_eq_right ht.1.not_ge, ite_eq_left ht.2]
   · intro t ht
     rcases le_or_gt t l with hl | hl
-    · simp only [p t, q t, if_pos hl, gap_self]
+    · simp only [p t, q t, ite_eq_left hl, gap_self]
     have hr : ¬ t ≤ r := fun h => ht ⟨hl, h⟩
-    simp only [p t, q t, if_neg hl.not_ge, if_neg hr, gap_self]
+    simp only [p t, q t, ite_eq_right hl.not_ge, ite_eq_right hr, gap_self]
 
 private lemma integral_gap_zero {L : Type*} [RankLat L] {u v : ℝ → L} (lr : l ≤ r)
     (le : ∀ t ∈ Set.Ioc l r, u t ≤ v t) : (∫ t in l..r, gap (u t) (v t)) = 0 := by
