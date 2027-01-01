@@ -45,30 +45,26 @@ theorem sub : F ⊆ expand F G n := Finset.subset_union_right
 theorem mono (le : G ⊆ H) : expand F G n ⊆ expand F H n :=
   Finset.union_subset_union (Finset.image_subset_image (Finset.sdiff_subset_sdiff le le_rfl)) le_rfl
 
-include g fg in
+include g fg
+
 theorem union_face : s.IsFace (G \ F ∪ F) := by rwa [Finset.sdiff_union_of_subset fg]
 
-include g fg in
 theorem doubles_disjoint (n)
     : G.Doubles (expand F G n) ∧ Disjoint (Face.scale (G \ F) (2 ^ (n + n))) F := by
   simpa only [Finset.sdiff_union_of_subset fg, expand] using
     ((g.subset Finset.sdiff_subset).doubles_scale (n + n)).union_disjoint Finset.sdiff_disjoint
       (union_face g fg)
 
-include g fg in
 theorem doubles (n) : G.Doubles (expand F G n) := (doubles_disjoint g fg n).1
 
-include g fg in
 theorem succ (n) : expand F (expand F G 1) n = expand F G (n + 1) := by
-  have cancel {L : Face} (d : Disjoint L F) : (L ∪ F) \ F = L := by
-    ext x
-    rw [Finset.mem_sdiff, Finset.mem_union]
-    exact ⟨fun h => h.1.resolve_right h.2, fun h => ⟨.inl h, Finset.disjoint_left.mp d h⟩⟩
-  rw [expand, expand, expand, cancel ((doubles_disjoint g fg 1).2), ← Face.scale_mul, ← pow_add]
+  have cancel := Finset.union_sdiff_cancel_left (doubles_disjoint g fg 1).2.symm
+  rw [Finset.union_comm F] at cancel
+  rw [expand, expand, expand, cancel, ← Face.scale_mul, ← pow_add]
   congr 3
   omega
 
-include fg
+omit g
 
 theorem point (p : s.Point G) (n) : s.Point (expand F G n) := (doubles p.face fg n).point p
 
@@ -102,13 +98,10 @@ theorem eventually_large (p : s.Point G)
     rw [dist_zero_right, norm_smul, Real.norm_of_nonneg (by positivity)]
     apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left small (by positivity))
     rwa [sq, mul_inv, mul_assoc, inv_mul_cancel₀ r.ne', mul_one]
-  have le :=
-    sub_nonneg.mp
-      (((p.face.valid_cost.real.sub (valid.real_smul _)).cap_empty_pos.mp (ball lt)).nonneg
-        s.nonneg)
-  have le' := smul_le_smul_of_nonneg_left le (sq_nonneg (Rad n))
-  rw [smul_inv_smul₀ (by positivity)] at le'
-  exact ⟨point fg p n, sub, (.trans (.of_le le') (cost_teq p.face fg n).tle)⟩
+  have pos := (p.face.valid_cost.real.sub (valid.real_smul _)).cap_empty_pos.mp (ball lt)
+  have le := smul_le_smul_of_nonneg_left (sub_nonneg.mp (pos.nonneg s.nonneg)) (sq_nonneg (Rad n))
+  rw [smul_inv_smul₀ (by positivity)] at le
+  exact ⟨point fg p n, sub, .trans (.of_le le) (cost_teq p.face fg n).tle⟩
 
 end Expand
 
@@ -203,8 +196,7 @@ private theorem Destination.forward
     (h : Destination s F P G) (gh : G ⊆ H) (node : s.Node H) (fh : F ⊆ H)
     : Destination s F P H := by
   intro ε pe
-  filter_upwards [h _ (half_pos pe), single_expand node fh (half_pos pe)] with n hp q
-  obtain ⟨B, p, g⟩ := hp
+  filter_upwards [h _ (half_pos pe), single_expand node fh (half_pos pe)] with n ⟨B, p, g⟩ q
   refine ⟨_, p.glue q ?_, Finset.mem_union_right _ q.mem⟩
   exact fun _ _ _ _ ub uh cl mb => cl.forward (ub _ g) uh (.of_subset (Expand.mono gh)) (mb _ g)
 
@@ -213,8 +205,7 @@ private theorem Destination.backward
     : Destination s F P G := by
   intro ε pe
   filter_upwards [h _ (half_pos pe), single_expand node fg (half_pos pe),
-    Expand.eventually_large (fg.trans gh) point] with n hp q large
-  obtain ⟨B, p, hh⟩ := hp
+    Expand.eventually_large (fg.trans gh) point] with n ⟨B, p, hh⟩ q large
   refine ⟨_, p.glue q ?_, Finset.mem_union_right _ q.mem⟩
   exact fun a r _ _ ub ug cl mb =>
     cl.backward ug (ub _ hh) ((large _ a r).mono Expand.sub (Expand.mono gh)) (mb _ hh)
@@ -242,8 +233,7 @@ theorem visit (g : Star s.Node F G) (pe : 0 < ε)
   have bound n A : s.cap G A ≤ ((Rad n) ^ 2) ^ s.dim * s.cap G A :=
     le_mul_of_one_le_left (g.1.face.cap_nonneg A) (one_le_pow₀ (one_le_pow₀ (rad_one n)))
   filter_upwards [d _ (half_pos pe), single (fun _ => g) g.1.face bound (half_pos pe)]
-    with n hp q
-  obtain ⟨B, pkt, hh⟩ := hp
+    with n ⟨B, pkt, hh⟩ q
   refine ⟨_, pkt.glue q ?_, Finset.mem_union_right _ q.mem⟩
   exact fun _ _ _ _ ub ug cl mb =>
     cl.forward (ub _ hh) ug (r.trans (Expand.doubles f sub n).refines) (mb _ hh)
@@ -253,15 +243,11 @@ def Block (s : Shape k) (F P : Face) (n : ℕ) (B : Finset Face) : Prop :=
 
 theorem visit_block (g : Star s.Node F G) : ∀ᶠ n in atTop, ∃ B, Block s F P n B ∧ G ∈ B := by
   have d := destination p fp (Expand.point fp p 1).node Expand.sub
-  filter_upwards [visit p fp g (half_pos one_pos), d _ (half_pos one_pos)] with n h d
-  obtain ⟨B, pkt, gm⟩ := h
-  obtain ⟨D, q, next⟩ := d
+  filter_upwards [visit p fp g (half_pos one_pos), d _ (half_pos one_pos)]
+    with n ⟨B, pkt, gm⟩ ⟨D, q, next⟩
   rw [Expand.succ p.face fp] at next
-  exact ⟨
-    _,
-    ⟨pkt.glue q (fun _ _ _ _ _ _ _ mb => mb _ pkt.mem), Finset.mem_union_right B next⟩,
-    Finset.mem_union_left D gm
-  ⟩
+  have glued := pkt.glue q (fun _ _ _ _ _ _ _ mb => mb _ pkt.mem)
+  exact ⟨_, ⟨glued, Finset.mem_union_right B next⟩, Finset.mem_union_left D gm⟩
 
 omit p fp
 
@@ -376,8 +362,7 @@ theorem sequence (hf : s.IsFace F) : Nonempty (Sequence s F) := by
       simpa only [one_mul] using (block i).1.cost A
     induction n with
     | zero =>
-      have eq : stage 0 = b 0 := by simp [stage]
-      rw [eq]
+      rw [show stage 0 = b 0 by simp [stage]]
       apply (cost 0).trans
       have := rad_nonneg (m + 0)
       exact le_mul_of_one_le_left (by unfold weight; positivity) (by norm_num)

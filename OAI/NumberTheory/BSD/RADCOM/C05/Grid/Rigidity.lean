@@ -22,6 +22,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 open Sheet
 open scoped Classical
 
+section
+
 variable {k : Kinds} {s : Shape k} {F : Face} {A B : HMat ℕ}
 variable {C : Sheet} {T : Tower} {m n : ℝ}
 
@@ -88,10 +90,8 @@ theorem Node.correct (hf : s.Node F) (ha : s.Valid false A) (bad : ¬ F.cost.TLe
     exact div_pos (mul_pos hf.face.cap_self_pos (lt_max_of_lt_left (neg_pos.mpr bad))) hi
   obtain ⟨P, cp⟩ := hf.face.exists_critical ha.neg hp
   have ne : F ≠ P := by
-    intro e
-    have cf := c.card
-    rw [e, cp.point.card] at cf
-    omega
+    rintro rfl
+    linarith only [c.card, cp.point.card]
   obtain ⟨w, hm, hw⟩ := Finset.exists_of_ssubset (ssubset_of_subset_of_ne cp.subset ne)
   have eq : insert w F = P :=
     Finset.eq_of_subset_of_card_le (Finset.insert_subset hm cp.subset)
@@ -133,9 +133,8 @@ theorem IsGrid.mid_rk
   | @mark H x y hs step =>
     simp only [Pattern.mid, Pattern.tgtF, Pattern.tgtA]
     have b : F.cost.TLe 0 H := by
-      apply HMat.TLe.of_le
       obtain ⟨c, u, q, -, hq, rfl⟩ := step
-      exact smul_nonneg hq.le u.sq_nonneg
+      exact .of_le (smul_nonneg hq.le u.sq_nonneg)
     rw [Ob.rk_plus, g.rk hf (ha.add (hs.valid rw)), ← mul_add, ← mul_add,
       hf.cap_cross ha (hs.valid rw) (hs.valid rw) a b b]
 
@@ -148,31 +147,23 @@ theorem IsGrid.short
   obtain ⟨mono, ex⟩ := g.rigLex hf ha hp
   refine ⟨ex, mono, Arr.epi_iff_len.mpr ?_⟩
   have l := hp.left_on hf ha g.typed
-  have r := hp.right_on hf ha g.typed
   have eq := ex.rk_eq
   rw [mono.len_eq, l.src, l.tgt, g.mid_rk hf ha a hp] at eq
-  rw [r.tgt, add_left_cancel eq]
+  rw [(hp.right_on hf ha g.typed).tgt, add_left_cancel eq]
 
-end Short
-
-section Shift
-
-variable [C.Linear KB]
-
+omit [C.Length] in
 theorem Laws.wall_shift {D : GridDom} (g : W.Laws D) {w : Wall ℤ} (hs : D.Step w)
     : W.Hom D (W.shift w.wt) (fun F A => W.d F w A) := by
   simpa using g.cross_d ((show D ≤ D from le_rfl).shift_zero) hs
 
-end Shift
+end Short
 
 theorem KillsMembers.quot
     [C.Coker] {D : GridDom} (k : W.KillsMembers D) (t : W.Typed D) (u : W.Stable D U)
     : (W.quot U).KillsMembers D := by
-  intro F A w hf ha hs hm
+  intro F A w hf ha hs hm x
   have e := (u.proj t).d hf ha hs
   have on := (t.quot U).d hf ha hs
-  intro x
-
   obtain ⟨y, -, eq⟩ :=
     Arr.epi_iff.mp (proj_epi W U F A) (by rw [((u.proj t).on hf ha).tgt]; exact Ob.id_mem _ x)
   rw [← Arr.apply_id on.src x, ← eq, ← Arr.comp_apply, ← e, Arr.comp_apply, k hf ha hs hm, map_zero]
@@ -188,9 +179,9 @@ private theorem quot_pattern
       ∧ (∀ x ∈ (p.left (W.quot U) F A).src.full,
         p.right (W.quot U) F A (p.left (W.quot U) F A x) = 0)
       ∧ (F.cost.TLe 0 A → Exact (p.left (W.quot U) F A) (p.right (W.quot U) F A)) := by
-  have i := u.incl g.typed
-  have j := u.proj g.typed
   have t := g.typed
+  have i := u.incl t
+  have j := u.proj t
   have s' := u.sub.typed
   have q := t.quot U
   obtain ⟨mono, ex⟩ := g.rigLex hf ha hp
@@ -278,14 +269,10 @@ theorem quot (u : W.StableGrid s false n U) (g : W.IsGrid s false m)
   intro x hx hz
   obtain ⟨w, hs, hn, hw, b, cap⟩ := hf.correct ha a
   have h := l.wall_shift hs
-  have bm :=
-    hp.middle_mono
-      (f := fun G B => (W.quot U).d G w B)
-      ha
-      (fun _ hb => (u.quot_pattern g hf hb (.cut hs hn hw)).1)
   have bo := hp.middle_on hf ha h
   suffices x = 0 from ⟨0, Cut.zero_mem _, (map_zero _).trans this.symm⟩
-  apply Arr.mono_iff.mp bm (by rwa [bo.src, ← right.src])
+  apply Arr.mono_iff.mp (hp.middle_mono (f := fun G B => (W.quot U).d G w B) ha
+    (fun _ hb => (u.quot_pattern g hf hb (.cut hs hn hw)).1)) (by rwa [bo.src, ← right.src])
   have hb := hs.valid_wt.add ha
   have ex := (u.quot_pattern g hf hb hp).2.2 b
   have t' := t.shift hs.valid_wt.dom_shift
@@ -300,7 +287,7 @@ theorem quot (u : W.StableGrid s false n U) (g : W.IsGrid s false m)
 
 end StableGrid
 end Grid
-end OAI.NumberTheory.BSD.RADCOM.C05
+end
 
 /-!
 ## Consequences of grid rigidity
@@ -309,9 +296,7 @@ Operations of taking images and finite sums on stable subgrids.
 One-point detection principles.
 -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
-
-open Sheet
+namespace Grid
 
 variable {T : Tower} [T.BasicLaws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
 variable {k : Kinds} {s : Shape k}
@@ -363,11 +348,8 @@ theorem IsGrid.stableGrid_sum
 theorem StableGrid.sup
     (u : W.StableGrid s false n U) (v : W.StableGrid s false l V) (g : W.IsGrid s false m)
     : ∃ m', W.StableGrid s false m' (fun F A => U F A ⊔ V F A) := by
-  have h : ∀ b : Bool, W.StableGrid s false (cond b n l) (cond b U V) := by
-    intro b
-    cases b
-    · exact v
-    · exact u
+  have h : ∀ b : Bool, W.StableGrid s false (cond b n l) (cond b U V) :=
+    fun | false => v | true => u
   simpa [sup_comm] using g.stableGrid_sum h
 
 /-! ## Detection -/
@@ -414,4 +396,5 @@ theorem Hom.map_eq_of_point
   obtain ⟨_, k⟩ := h.stableGrid_map g z u
   exact k.eq_of_point v z hp hb he hf ha
 
-end OAI.NumberTheory.BSD.RADCOM.C05.Grid
+end Grid
+end OAI.NumberTheory.BSD.RADCOM.C05

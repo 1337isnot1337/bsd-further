@@ -17,8 +17,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
 
-open Sheet Filter Topology Exhaust
+open Sheet Filter Topology
 open scoped Classical
+
+section
+open Exhaust
 
 variable {T : Tower} {C : Sheet} {k : Kinds}
   {W : Grid T C} {s : Shape k} {rw : Bool} {m : ℝ}
@@ -120,10 +123,8 @@ theorem determines_stage (a : s.Valid rw A) {n : ℕ} (h : q.threshold A ≤ n) 
   induction n, h using Nat.le_induction with
   | base => exact .refl
   | succ n hn ih =>
-    refine ih.trans ?_ (fun _ f => q.mono (Nat.le_succ _) f)
-    intro x y hx hy e
-    exact fun _ => q.step hn a.real (w.closed a (fun _ f => (q.star f).1) hx hy)
-      (fun _ f => e f) _
+    refine ih.trans (fun _ _ hx hy e G => ?_) (fun _ f => q.mono (Nat.le_succ _) f)
+    exact q.step hn a.real (w.closed a (fun _ f => (q.star f).1) hx hy) (fun _ f => e f) G
 
 theorem determines_star (a : s.Valid rw A) {n : ℕ} (h : q.threshold A ≤ n) :
     W.Determines A (· ∈ q.stage n) (Star s.Node F) := by
@@ -145,17 +146,14 @@ theorem solution (a : s.Valid rw A) :
     (b := q.stage n) (fun _ g => (q.star g).1) a
   let t := q.threshold A
   have cover G : Star s.Node F G ↔ ∃ n, G ∈ q.stage (n+t) := by
-    constructor
-    · intro g
-      obtain ⟨n,h⟩ := q.cover g
-      exact ⟨n, q.mono (by omega) h⟩
-    · rintro ⟨n,g⟩; exact q.star g
-  have chain := limit_chain (d := Star s.Node F)
+    refine ⟨fun g => ?_, fun ⟨_, g⟩ => q.star g⟩
+    obtain ⟨n, h⟩ := q.cover g
+    exact ⟨n, q.mono (Nat.le_add_right n t) h⟩
+  obtain ⟨Y, _, L, yc⟩ := limit_chain (d := Star s.Node F)
     (fun _ _ g h r => w.res_on g.1 h.1 r a) cover
-    (fun _ _ h => q.mono (by omega))
-    (fun n => by rw [zero_add]; exact w.determines_stage q a (by unfold t; omega))
+    (fun _ _ h => q.mono (Nat.add_le_add_right h t))
+    (fun n => by rw [zero_add]; exact w.determines_stage q a (Nat.le_add_left t n))
     (fun n => lim (n+t))
-  obtain ⟨Y, _, L, yc⟩ := chain
   have star := w.star_of_exists a L
   have v : W.vol s F A = Y.rk := by
     rw [vol, sections_X_eq]
@@ -196,12 +194,9 @@ public theorem res_mono (l : s.Large F P A) (a : s.Valid rw A) :
   exact L.ext hx (Cut.zero_mem _) (fun _ g => cl.of_large a.real l (by simpa using e) g)
 
 end IsGrid
-end OAI.NumberTheory.BSD.RADCOM.C05.Grid
-
-namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
+end
 
 namespace Exhaust.Sequence
-open Sheet Filter Topology
 variable {k : Kinds} {s : Shape k} {F : Face} (q : Sequence s F)
 
 /-- The finite kernel test at one stage of the exhaustion. -/
@@ -228,9 +223,6 @@ public theorem len_bound (w : W.IsGrid s rw m) (ha : s.Valid rw A) (n)
 end Exhaust.Sequence
 
 /-! ## Action on sections -/
-
-open Sheet
-open scoped Classical
 
 variable {T : Tower} {C : Sheet} {k : Kinds}
   {W : Grid T C} {s : Shape k} {rw : Bool} {m : ℝ}
@@ -284,8 +276,7 @@ theorem raise {u v} (f : s.IsFace F) (a : s.Valid rw A) (b : s.Valid rw B)
       exact res h g.1 g.2
   rw [no h]
   have la := w.star_ok f a
-  have lb := w.star_ok f b
-  obtain ⟨o, e⟩ := IsLimit.chosen lb (fun _ g => (node g.1).comp (la.on g)) (by
+  obtain ⟨o, e⟩ := IsLimit.chosen (w.star_ok f b) (fun _ g => (node g.1).comp (la.on g)) (by
     intro G H g h r
     rw [← Arr.comp_assoc, res g.1 h.1 r, Arr.comp_assoc, la.res g h r])
   refine ⟨fun g => node g, fun g => res g, by rwa [sections_X_eq, sections_X_eq], ?_⟩
@@ -328,7 +319,6 @@ theorem raised_res (f : s.IsFace F) (g : s.IsFace G) (r : G.Refines F) (a : s.Va
   rw [sections_res_eq h.1, sections_res_eq h.1]
   exact e h
 
-
 theorem raised_laws [T.BasicLaws] : (V).Laws (s.all rw) := by
   have typed : (V).Typed (s.all rw) := by
     intro _ e
@@ -353,11 +343,9 @@ theorem raised_kills : (V).KillsMembers (s.all rw) := by
   have r := w.raise_d f a t
   obtain ⟨P, l⟩ := Shape.IsFace.exists_large f b
   have node : Star s.Node F P := ⟨l.point.node,l.refines⟩
-  have on := (w.isLimit f b).on node
   apply (w.res_mono l b).inj _ (Cut.zero_mem _)
   · rw [r.eval node, w.mem l.point.node a t (l.subset m), Ob.zero_apply, map_zero]
-  · rw [on.src]; exact r.on.apply_mem x
-
+  · rw [((w.isLimit f b).on node).src]; exact r.on.apply_mem x
 
 theorem raised_pullback {D E : HMat ℕ} {i j u v r t x y}
     (f : s.IsFace F)
@@ -400,14 +388,13 @@ theorem raised_pullback {D E : HMat ℕ} {i j u v r t x y}
     have cz : W.Compatible (Star s.Node F) A z := by
       refine ⟨fun g => (i'.node g.1).src ▸ mem _ g, ?_⟩
       intro G H g h ref
-      have on := w.res_on g.1 h.1 ref a
       apply (pb h.1).inj _ (mem H h)
       · rw [← Arr.comp_apply, ← i'.res g.1 h.1 ref, Arr.comp_apply,
           ez G g, ez H h, (lb.compatible m).res g h ref]
       · rw [← Arr.comp_apply, ← j'.res g.1 h.1 ref, Arr.comp_apply,
           gz G g, gz H h, (ld.compatible n).res g h ref]
       rw [(i'.node h.1).src]
-      exact on.apply_mem _
+      exact (w.res_on g.1 h.1 ref a).apply_mem _
     obtain ⟨p, hp, ep⟩ := (w.isLimit f a).lift cz
     rw [i'.on.src]
     refine ⟨p, hp, lb.ext (i'.on.apply_mem p) hm (fun G g => ?_),
