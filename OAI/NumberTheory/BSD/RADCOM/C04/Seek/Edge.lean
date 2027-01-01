@@ -33,15 +33,11 @@ def excess (s : Play E g) (M : ℝ) (V U : s.B.L) :=
 
 variable {V U : s.B.L} {M : ℝ}
 
-section
-
 lemma Light.inf (v : s.Light V) (u : s.Light U) : s.Light (V ⊓ U) :=
   ne_top_of_le_ne_top (WithTop.add_ne_top.mpr ⟨v,u⟩) (s.B.ht_inf_le V U)
 
 lemma Light.sup (v : s.Light V) (u : s.Light U) : s.Light (V ⊔ U) :=
   ne_top_of_le_ne_top (WithTop.add_ne_top.mpr ⟨v,u⟩) (s.B.ht_sup_le V U)
-
-end
 
 namespace Ready
 variable (h : s.Ready)
@@ -49,12 +45,9 @@ include h
 
 lemma bill_eq (pos : 0 < M) (u : s.Light U) :
     s.B.ht U = ↑(s.bill M U * (M * s.Λ) : ℝ) := by
-  rw [bill, div_mul_cancel₀ _ (mul_pos pos h.Λp).ne']
   unfold Light at u
-  generalize s.B.ht U = x at *
-  cases x
-  · contradiction
-  · rfl
+  obtain ⟨r, hr⟩ := WithTop.ne_top_iff_exists.mp u
+  rw [bill, div_mul_cancel₀ _ (mul_pos pos h.Λp).ne', ← hr, WithTop.untopD_coe]
 
 lemma bill_nonneg (pos : 0 < M) (u : s.Light U) : 0 ≤ s.bill M U := by
   have t := s.B.ht_nonneg U
@@ -75,8 +68,6 @@ lemma cheap_hcut (pos : 0 < M) {f} (c : s.Cheap M f) (t) :
     s.Light (s.hcut f t) ∧ s.bill M (s.hcut f t) ≤ s.q ^ 3 := by
   rw [h.hcut_eq]; exact h.cheap_cut pos c _
 
-section
-
 open OAI.NumberTheory.RankCircuits
 
 private lemma angle (pos : 0 < M) (v : s.Light V) (u : s.Light U)
@@ -93,11 +84,9 @@ private lemma angle (pos : 0 < M) (v : s.Light V) (u : s.Light U)
 
 lemma excess_nonneg (pos : 0 < M) (v : s.Light V) (u : s.Light U) :
     0 ≤ s.excess M V U := by
-  have t := h.angle pos v u ∅ 0 (by simp)
-  rw [Finset.sum_empty] at t
-  exact nonneg_of_mul_nonneg_left t (mul_pos pos h.Λp)
+  apply nonneg_of_mul_nonneg_left _ (mul_pos pos h.Λp)
+  simpa only [Finset.sum_empty] using h.angle pos v u ∅ 0 (by simp)
 
-end
 end Ready
 
 variable {l r : ℝ}
@@ -116,16 +105,18 @@ private lemma profile_gap {f g : s.B.X} {u v}
     gap f g = ∫ t in l..r, gap (u t) (v t) := by
   rw [← gap_shift f g l, ← integral_gap_cut, intervalIntegral.integral_of_le lr,
     ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Set.Ioc l r)]
-  · apply setIntegral_congr_fun measurableSet_Ioc
-    intro t ht
-    dsimp only
-    rw [p,q,ite_eq_right ht.1.not_ge,ite_eq_right ht.1.not_ge,ite_eq_left ht.2,ite_eq_left ht.2]
+  · refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
+    simp only [p t, q t, if_neg ht.1.not_ge, if_pos ht.2]
   · intro t ht
-    rw [p,q]
-    rcases le_or_gt t l with le|lt
-    · rw [ite_eq_left le,ite_eq_left le,gap_of_le le_rfl]
-    have e : ¬ t ≤ r := fun tr => ht ⟨lt,tr⟩
-    rw [ite_eq_right lt.not_ge,ite_eq_right lt.not_ge,ite_eq_right e,ite_eq_right e,gap_of_le le_rfl]
+    rcases le_or_gt t l with hl | hl
+    · simp only [p t, q t, if_pos hl, gap_self]
+    have hr : ¬ t ≤ r := fun h => ht ⟨hl, h⟩
+    simp only [p t, q t, if_neg hl.not_ge, if_neg hr, gap_self]
+
+private lemma integral_gap_zero {L : Type*} [RankLat L] {u v : ℝ → L} (lr : l ≤ r)
+    (le : ∀ t ∈ Set.Ioc l r, u t ≤ v t) : (∫ t in l..r, gap (u t) (v t)) = 0 := by
+  rw [intervalIntegral.integral_of_le lr]
+  exact setIntegral_eq_zero_of_forall_eq_zero fun t ht => gap_of_le (le t ht)
 
 private def profile (s : Play E g) (l r : ℝ) (f : s.A.X) : s.B.X :=
   shift (clip (dil s.Λ⁻¹ (s.G f)) l r) (-l)
@@ -151,47 +142,33 @@ private lemma G_dil (f : s.A.X) (α : ℝ) :
 
 variable {i : FinPlace s.field} {α : ℝ} {f b : s.A.X}
 
-omit h in
-private lemma solar (s : Play E g) (i : FinPlace s.field) :
-    OrderedSolar (s.B.R i) :=
-  ⟨s.B.arith.solar i,s.B.arith.mono i⟩
-
-private lemma local_close (l r) (ha : 0 < α) (c : Close s.A i f b α (s.q ^ 3)) :
-    gap (s.B.R i (dil (α*s.Λ) (profile s l r f)))
-      (s.B.R i (dil (α*s.Λ) (profile s l r b))) ≤ s.q ^ 3 * α := by
-  have pos := mul_pos ha h.Λp
-  have sol := solar s i
-  simp only [profile,dil_shift pos.le,sol.shift,gap_shift,
-    dil_clip pos.le,dil_dil pos.le (inv_pos.mpr h.Λp).le,
-    mul_inv_cancel_right₀ h.Λp.ne',sol.clip]
-  apply (gap_clip_le ..).trans
-  apply (gap_le_d1 ..).trans
-  apply (d1_le ..).trans
-  rw [sol.rate, ← total_obj, h.link.gauss.two, Real.sqrt_one, one_mul,
-    ← h.G_dil, ← h.G_dil, h.link.solar_dist]
-  exact c
-
 private lemma local_defect (ha : 0 < α) (c : Close s.A i b f α (s.q ^ 3))
     (lr : l ≤ r) {A : ℝ} (le : A ≤ (r-l) * gap V U -
       (∫ t in l..r, gap V (s.hcut b t)) - ∫ t in l..r, gap (s.hcut f t) U) :
     (A - s.q ^ 3) * (α*s.Λ) ≤ defect (s.B.spec i) V U ((α*s.Λ) * (r-l)) := by
   have pos := mul_pos ha h.Λp
   have dt := sub_nonneg.mpr lr
-  let D x := s.B.R i (dil (α*s.Λ) x)
+  let D x := s.B.R i (dil (α * s.Λ) x)
+  have sol := s.B.arith.ordered i
   have norm (W : s.B.L) :
-      s.B.spec i W ((α*s.Λ) * (r-l)) = D (dil (r-l) (ind W)) := by
+      s.B.spec i W ((α * s.Λ) * (r - l)) = D (dil (r - l) (ind W)) := by
     unfold D
     rw [dil_dil pos.le dt]
     rfl
   have bound {x y : s.B.X} {u v} (p : Profile s l r x u) (q : Profile s l r y v) :
       gap (D x) (D y) ≤ (α*s.Λ) * ∫ t in l..r, gap (u t) (v t) := by
     rw [← profile_gap lr p q, ← gap_dil pos.le]
-    exact (solar s i).gap_le ..
+    exact sol.gap_le ..
   rw [(s.B.isSpec i).defect_gap _ _ (mul_nonneg pos.le dt), norm, norm]
-  have near : gap (D (profile s l r b)) (D (profile s l r f)) ≤ s.q ^ 3 * (α*s.Λ) :=
-    (h.local_close l r ha c).trans (by
-      have a : 1 ≤ s.Λ := by lcash only [h.lam_lo,h.T_huge] unfold [Play.Λ]
-      lcash only [a, h.qp, ha])
+  have near : gap (D (profile s l r b)) (D (profile s l r f)) ≤ s.q ^ 3 * (α * s.Λ) := by
+    simp only [D, profile, dil_shift pos.le, sol.shift, gap_shift, dil_clip pos.le,
+      dil_dil pos.le (inv_pos.mpr h.Λp).le, mul_inv_cancel_right₀ h.Λp.ne', sol.clip]
+    refine (gap_clip_le ..).trans ((gap_le_d1 ..).trans ((d1_le ..).trans ?_))
+    rw [sol.rate, ← total_obj, h.link.gauss.two, Real.sqrt_one, one_mul,
+      ← h.G_dil, ← h.G_dil, h.link.solar_dist]
+    have a : 1 ≤ s.Λ := by lcash only [h.lam_lo, h.T_huge] unfold [Play.Λ]
+    refine le_trans c ?_
+    lcash only [a, h.qp, ha]
   have total := (gap_triangle ..).trans (add_le_add
     (bound (profile_ind l r V) (h.profile_map l r b))
     ((gap_triangle ..).trans (add_le_add near
@@ -221,9 +198,7 @@ lemma excess_pay {fee A : ℝ} {target} (send : s.Sends M fee f target)
   rw [mul_assoc,mul_left_comm (α i)]
   apply mul_le_mul_of_nonneg_left _ (s.B.arith.weights i)
   rcases gap_est b hb with a|a
-  · apply h.local_defect ha _ lr a
-    rw [Close, dist_comm]
-    exact c
+  · exact h.local_defect (b := b) (f := f) ha (by rw [Close, dist_comm]; exact c) lr a
   · exact h.local_defect ha c lr a
 
 /-- Variant comparing `V` to a level of `f`. -/
@@ -231,15 +206,9 @@ lemma excess_level {fee err : ℝ} {target} (send : s.Sends M fee f target)
     (pos : 0 < M) (nn : 0 ≤ fee) (v : s.Light V) (u : s.Light (s.hcut f l)) (lr : l ≤ r)
     (gap_est : ∀ b ∈ target, (∫ t in l..r, gap V (s.hcut b t)) ≤ err) :
     fee * ((r-l) * gap V (s.hcut f l) - err - s.q ^ 3) ≤ s.excess M V (s.hcut f l) := by
-  apply h.excess_pay send pos nn v u lr
-  intro b hb
-  left
-  have zero : (∫ t in l..r, gap (s.hcut f t) (s.hcut f l)) = 0 := by
-    rw [intervalIntegral.integral_of_le lr]
-    apply setIntegral_eq_zero_of_forall_eq_zero
-    intro t ht
-    exact gap_of_le (antitone_cut (s.H f) ht.1.le)
-  rw [zero, sub_zero]
+  refine h.excess_pay send pos nn v u lr fun b hb => Or.inl ?_
+  rw [integral_gap_zero (u := s.hcut f) (v := fun _ => s.hcut f l) lr
+    (fun _ ht => hcut_anti f ht.1.le), sub_zero]
   exact sub_le_sub le_rfl (gap_est b hb)
 
 end Ready
@@ -267,19 +236,21 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Real MeasureTh
 
 variable {E : Curve} {g : ℕ} {s : Play E g}
 
+-- The rank increments telescope along successive joins, for either sign of c.
 private lemma batch {ι : Type*} (f : ι → s.B.L) (I : Finset ι)
-    (p : s.B.L → ℝ) (δ : ℝ) {U} (l : s.Light U)
+    (p : s.B.L → ℝ) (c δ : ℝ) {U} (l : s.Light U)
     (step : ∀ i ∈ I, ∀ V, s.Light V → U ≤ V →
-      s.Light (f i ⊔ V) ∧ p (f i ⊔ V) ≤ p V + δ) :
-    s.Light (I.sup f ⊔ U) ∧ p (I.sup f ⊔ U) ≤ p U + I.card * δ := by
+      s.Light (f i) ∧ c * gap (f i) V + p (f i ⊔ V) ≤ p V + δ) :
+    s.Light (I.sup f ⊔ U) ∧ c * gap (I.sup f) U + p (I.sup f ⊔ U) ≤ p U + I.card * δ := by
   classical
   induction I using Finset.induction_on with
-  | empty => simpa
+  | empty => simpa [gap_of_le (bot_le : (⊥ : s.B.L) ≤ U)] using l
   | @insert i I ni ih =>
     obtain ⟨v,vp⟩ := ih (fun j hj => step j (Finset.mem_insert_of_mem hj))
     obtain ⟨w,wp⟩ := step i (Finset.mem_insert_self ..) _ v le_sup_right
-    rw [Finset.sup_insert,sup_assoc,Finset.card_insert_of_notMem ni,Nat.cast_add,Nat.cast_one]
-    exact ⟨w, by linear_combination vp + wp⟩
+    rw [Finset.sup_insert, Finset.card_insert_of_notMem ni, Nat.cast_add, Nat.cast_one]
+    simp only [gap_eq_sup, sup_assoc] at vp wp ⊢
+    exact ⟨w.sup v, by linear_combination vp + wp⟩
 
 open OAI.NumberTheory.HeckeWeil.M.Gauss
 
@@ -288,12 +259,9 @@ lemma lift_bound (h : s.Ready) {a : s.A.X} (ha : 0 < size a)
     {C : ℝ} (hc : s.A.h a ≤ ↑C) (t : ℝ) :
     s.B.ht (cut (s.G a) (t * size a)) ≤ ↑(dens t / size a * C : ℝ) := by
   rw [h.link.spike ha]
-  obtain ⟨r,eq⟩ : ∃ r : ℝ, s.A.h a = ↑r := by
-    cases e : s.A.h a
-    · rw [e] at hc; exact False.elim ((WithTop.coe_lt_top C).not_ge hc)
-    · exact ⟨_,rfl⟩
-  rw [eq,WithTop.coe_le_coe] at hc
-  rw [eq,← WithTop.coe_mul,WithTop.coe_le_coe]
+  obtain ⟨r, eq⟩ := WithTop.ne_top_iff_exists.mp (ne_top_of_le_ne_top WithTop.coe_ne_top hc)
+  rw [← eq, WithTop.coe_le_coe] at hc
+  rw [← eq, ← WithTop.coe_mul, WithTop.coe_le_coe]
   exact mul_le_mul_of_nonneg_left hc (div_nonneg (dens_pos _).le ha.le)
 
 lemma Ready.hit_bill (h : s.Ready) {a : s.A.X} (ha : s.IsSmall a)
@@ -303,8 +271,7 @@ lemma Ready.hit_bill (h : s.Ready) {a : s.A.X} (ha : s.IsSmall a)
       s.bill M (s.hit z a) ≤ len (s.hit z a) + s.q * N s.n ^ (-0.29:ℝ) := by
   have c := lift_bound h (h.σp.trans_eq (h.norm_eq ha).symm) cost (tz g s.n z)
   rw [h.norm_eq ha,mul_comm _ s.σ] at c
-  apply h.bill_le pos
-  apply c.trans
+  refine h.bill_le pos (c.trans ?_)
   rw [WithTop.coe_le_coe, h.hit_rank ha]
   apply le_trans _ (mul_le_mul_of_nonneg_right (h.mills_tz hz) (mul_pos pos h.Λp).le)
   apply le_of_eq
@@ -335,8 +302,6 @@ private lemma floor {a} (ha : a ∈ s.pool r.deck) {V}
   have pay := h.excess_level (err := δ) e.aux_send e.pos (sub_nonneg.mpr sm) v u sm
     (fun b hb => (shortfall_integral_le V (s.H b) sm).trans
       ((shortfall_sub (s.H b) le 1).trans (h.high_dev sa hb.1 hz (hb.2 a ha))))
-  have a1 := h.bill_nonneg e.pos (v.inf u)
-  have a2 := h.bill_nonneg e.pos (v.sup u)
   have size : gap V U ≤ s.q * N s.n ^ (0.003:ℝ) :=
     (gap_le_len ..).trans ((len_mono le).trans (h.hit_le sa hz))
   have loss :
@@ -353,7 +318,8 @@ private lemma floor {a} (ha : a ∈ s.pool r.deck) {V}
         apply add_le_halves <;> lcash only [a, h.qp, h.N_huge] unfold [slack]
     · lcash only [a, h.qp, h.N_huge]
   rw [excess] at pay
-  linear_combination pay + a1 + a2 + c + loss - gap_eq V U
+  linear_combination pay + h.bill_nonneg e.pos (v.inf u) + h.bill_nonneg e.pos (v.sup u) +
+    c + loss - gap_eq V U
 
 private lemma attach {V} (v : s.Light V) :
     s.Light (s.peak r.deck z ⊔ V) ∧
@@ -364,18 +330,17 @@ private lemma attach {V} (v : s.Light V) :
     unfold δ
     rw [mul_add,← mul_assoc,← mul_assoc]
     apply add_le_halves <;> lcash only [h.volume_bound good.toUsable, h.wp r.todo, h.N_huge]
-  rw [gap_eq_sup]
-  refine (batch (s.hit z) (s.pool r.deck) (fun U => s.bill M U - len U) δ v ?_).imp
-    id (fun c => ?_)
+  refine (batch (s.hit z) (s.pool r.deck) (s.bill M) (-1) δ v ?_).imp id ?_
   · intro a ha U u _
-    obtain ⟨w,c⟩ := h.hit_bill (good.isSmall ha) e.pos (e.new_cost a ha) hz
-    refine ⟨w.sup u,?_⟩
-    have b := e.floor h good hz ha (w.inf u) inf_le_left
+    obtain ⟨w, c⟩ := h.hit_bill (good.isSmall ha) e.pos (e.new_cost a ha) hz
     have nn := h.excess_nonneg e.pos w u
     rw [excess] at nn
+    refine ⟨w, ?_⟩
+    rw [gap_eq]
     unfold δ
-    linear_combination c + b + nn - len_val (s.hit z a) U
-  · unfold peak
+    linear_combination c + e.floor h good hz ha (w.inf u) inf_le_left + nn
+  · intro c
+    unfold peak
     linear_combination c + loss
 
 lemma upper (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
@@ -384,20 +349,17 @@ lemma upper (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
         β⁻¹ * (∫ t in u..u+β, gap (s.peak r.deck z) (s.hcut r.test t)) +
           s.weight r.todo * N s.n ^ (-0.26:ℝ) := by
   let Y := s.peak r.deck z
-  let Z := s.hcut p.test u
   have bot : s.Light ⊥ := by rw [Light, s.B.ht_bot]; simp
   have v : s.Light Y := by simpa using (e.attach h good hz bot).1
   obtain ⟨l,c⟩ := h.cheap_hcut e.pos e.test u
   refine ⟨v.sup l,?_⟩
   have add := (e.attach h good hz (v.inf l)).2
-  rw [show s.peak r.deck z = Y from rfl, show s.hcut p.test u = Z from rfl,
-    sup_inf_self, gap_inf] at add
+  rw [show s.peak r.deck z = Y from rfl, sup_inf_self, gap_inf] at add
   have bp' : 0 < β := (one_div_pos.mpr h.np).trans_le bp
   have lr : u ≤ u+β := le_add_of_nonneg_right bp'.le
-  have o := h.hitOrders good.toUsable hz
   have pay := h.excess_level e.carry e.pos (inv_nonneg.mpr bp'.le) v l lr
     (fun b hb => (gap_integral_compare Y (s.H r.test) (s.H b) lr).trans
-      (add_le_add le_rfl (o.order _ _ (h.unit_cap good.cap)
+      (add_le_add le_rfl ((h.hitOrders good.toUsable hz).order _ _ (h.unit_cap good.cap)
         (h.unit_cap hb.1) good.split hb.2)))
   have loss : s.q^3 + s.weight r.todo * N s.n ^ (-0.27:ℝ) +
       β⁻¹ * (s.weight r.todo / N s.n + s.q^3) ≤ s.weight r.todo * N s.n ^ (-0.26:ℝ) := by
@@ -440,23 +402,15 @@ private lemma raise {a} (ha : a ∈ s.pool p.deck)
   let fee := (1 - 4 / s.n) * Find.v s.n s.j i
   have nn : 0 ≤ fee := mul_nonneg (by lcash only [h.huge]) (h.vp i).le
   have pay : fee * ((hi-lo)*(gap V U - s.q / N s.n ^ 3) - s.q^3) ≤ s.excess M V U := by
-    apply h.excess_pay (e.cover a ha) e.pos nn v l lr
-    intro b hb
-    right
-    have zero : (∫ t in lo..hi, gap V (s.hcut a t)) = 0 := by
-      rw [intervalIntegral.integral_of_le lr]
-      apply setIntegral_eq_zero_of_forall_eq_zero
-      intro t ht
-      exact gap_of_le ((freeze h a (z+d)).ge.trans (hcut_anti a ht.2))
-    rw [zero, sub_zero, mul_sub]
+    refine h.excess_pay (e.cover a ha) e.pos nn v l lr fun b hb => Or.inr ?_
+    rw [integral_gap_zero (u := fun _ => V) (v := s.hcut a) lr
+      (fun _ ht => (freeze h a (z + d)).ge.trans (hcut_anti a ht.2)), sub_zero, mul_sub]
     apply sub_le_sub le_rfl
     have anti : Antitone (fun t => gap (s.hcut b t) U) :=
       fun _ _ ht => gap_mono (hcut_anti b ht) le_rfl
     rw [← smul_eq_mul, ← intervalIntegral.integral_const]
-    refine intervalIntegral.integral_mono_on lr anti.intervalIntegrable
-      intervalIntegrable_const ?_
-    intro t ht
-    apply (anti ht.1).trans
+    refine intervalIntegral.integral_mono_on lr anti.intervalIntegrable intervalIntegrable_const
+      (fun t ht => (anti ht.1).trans ?_)
     dsimp only [lo]
     rw [freeze h]
     exact (gap_anti_right _ incl).trans (h.off_grid hz good.toUsable hb)
@@ -464,11 +418,7 @@ private lemma raise {a} (ha : a ∈ s.pool p.deck)
   have eqr : rate = (1 - 4 / s.n) * (d - 1 / s.n) := by
     unfold rate fee
     rw [eq, K_eq h.pos]
-    have := h.Tp
-    have := h.Λp
-    have := h.σp
-    have := h.vp i
-    field_simp
+    field_simp [h.Tp.ne', h.Λp.ne', h.σp.ne', (h.vp i).ne']
   have target : discount s.n * d ≤ rate := by
     rw [eqr, discount]
     have cost : 4 / s.n * d + (1 - 4 / s.n) * (1 / s.n) ≤ d / Real.sqrt s.n := by
@@ -488,8 +438,7 @@ private lemma raise {a} (ha : a ∈ s.pool p.deck)
   have k := h.Kp i
   rw [excess] at pay
   unfold rate at loss target
-  have nz := h.bill_nonneg e.pos (v.inf l)
-  linear_combination K s.n s.j i * (pay + c + nz) + loss +
+  linear_combination K s.n s.j i * (pay + c + h.bill_nonneg e.pos (v.inf l)) + loss +
     (mul_le_mul_of_nonneg_right target (gap_nonneg V U))
 
 lemma raise_peak (ok : s.Sound p) {U} (l : s.Light U)
@@ -500,16 +449,10 @@ lemma raise_peak (ok : s.Sound p) {U} (l : s.Light U)
       K s.n s.j i * s.bill M U + s.weight p.todo / N s.n := by
   have cost : (s.pool p.deck).card * (s.q / N s.n ^ 2) ≤ s.weight p.todo / N s.n := by
     lcash only [h.huge, h.g_le, h.qp, h.q_hi, h.T_lo, h.T_hi, h.N_lo, h.volume_bound ok.toUsable, h.wp p.todo]
-  rw [gap_eq_sup]
-  refine (batch (s.hit (z+d)) (s.pool p.deck)
-    (fun W => discount s.n * d * len W + K s.n s.j i * s.bill M W)
-    (s.q / N s.n ^ 2) l ?_).imp id (fun c => ?_)
-  · intro a ha W w le
-    obtain ⟨v,t⟩ := e.raise h good hz span ha w (incl.trans le)
-    rw [gap_eq_sup] at t
-    exact ⟨v.sup w,by linear_combination t⟩
-  · unfold peak
-    linear_combination c + cost
+  have all := batch (s.hit (z + d)) (s.pool p.deck) (fun W => K s.n s.j i * s.bill M W)
+    (discount s.n * d) (s.q / N s.n ^ 2) l
+    (fun _ ha _ w le => e.raise h good hz span ha w (incl.trans le))
+  exact ⟨all.1, all.2.trans (add_le_add le_rfl cost)⟩
 
 end Edge
 end OAI.NumberTheory.BSD.RADCOM.Find.Play
