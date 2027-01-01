@@ -33,10 +33,7 @@ lemma sharp {α : w.b.Order} (small : w.b.size α ≤ J.d^3) :
     ∃ a, (r.soft 1).Fr (w.b.size α + w.b.size α) (r.page.X a ∘ w.action α) := by
   set d := w.b.size α
   by_cases z : d = 0
-  · have c : α = 0 := by
-      apply w.b.cast_injective
-      unfold d at z
-      rw [map_zero,←norm_eq_zero,← sq_eq_zero_iff,← w.b.size_real, z, Nat.cast_zero]
+  · have c := w.b.eq_zero_of_size_eq_zero z
     rw [c,map_zero]
     exact ⟨r.pin,(at_c ((r.peak_X r.pin).mild.bd 0)).fr⟩
   have z := Nat.pos_of_ne_zero z
@@ -53,9 +50,7 @@ lemma sharp {α : w.b.Order} (small : w.b.size α ≤ J.d^3) :
   suffices ((center r.pin).soft 1).Fr (d+d) (r.page.X a ∘ w.action α) from
     this.pull center_pull_crystal.soft
   obtain ⟨A,B,da,db,ca,cb,h⟩ := w.kummer α.re α.im
-  have eq : α.re^2 + w.tr*α.re*α.im + r.q.val*α.im^2 = QuadraticAlgebra.norm α := by
-    rw [QuadraticAlgebra.norm_def]; simp only [b]; ring
-  rw [eq] at da db
+  rw [← w.b.size_formula α, Int.toNat_natCast] at da db
   have part (t) := h _ (r.full_add r.pin t) (r.pin.avoids t)
     ((w.action α t).val + a.val)
     ((map_add (w.raw α) _ _).symm) (a.avoids _)
@@ -66,27 +61,17 @@ variable {U n : ℕ}
 
 lemma re_im {α : w.b.Order} (s : r.Span U) (small : w.b.size α ≤ U) :
     6*α.re^2+3 ≤ ((U^20:ℕ):ℤ) ∧ 6*α.im^2+3 ≤ ((U^20:ℕ):ℤ) := by
-  have one : (1:ℝ) ≤ U := by exact_mod_cast (show 1 ≤ 100 by decide).trans s.1
-  have q : (w.b.q:ℝ) ≤ U := by exact_mod_cast s.2.1
-  have size : ‖w.b.cast α‖^2 ≤ U := by rw [← w.b.size_real]; exact_mod_cast small
-  have root : (1 + 2*Real.sqrt w.b.q)^2 ≤ 9*U := by
-    linarith [Real.sq_sqrt (Nat.cast_nonneg (α:=ℝ) w.b.q),sq_nonneg (Real.sqrt w.b.q - 1)]
-  have re : (α.re:ℝ)^2 ≤ 9*U^2 := by
-    calc
-      _ = |(α.re:ℝ)|^2 := (sq_abs _).symm
-      _ ≤ ((1 + 2*Real.sqrt w.b.q) * ‖w.b.cast α‖)^2 := by gcongr; exact w.b.re_le α
-      _ = (1 + 2*Real.sqrt w.b.q)^2 * ‖w.b.cast α‖^2 := mul_pow ..
-      _ ≤ 9*U * U := by gcongr
-      _ = 9*U^2 := by ring
-  have im : (α.im:ℝ)^2 ≤ 4*U := by
-    rw [← sq_abs]; cash only [w.b.im_le α,size,abs_nonneg (α.im:ℝ)]
-  have room : (54*U^2 + 3 : ℝ) ≤ U^20 := by
-    exact_mod_cast (show 54*U^2 + 3 ≤ U^20 by spade [s])
+  obtain ⟨re, im⟩ := w.b.coeff_sq_le α
+  have prod : (w.b.q : ℤ) * w.b.size α ≤ (U : ℤ) ^ 2 := by
+    exact_mod_cast (Nat.mul_le_mul s.2.1 small).trans_eq (sq U).symm
+  have size : w.b.size α ≤ U ^ 2 := small.trans (by simpa using s.reach 2 1)
+  have room : 24 * U ^ 2 + 3 ≤ U ^ 20 := by
+    linarith only [s.reach 19 2, s.reach 19 0, s.absorb 19, Nat.zero_le (U ^ 19)]
+  zify at size room
+  push_cast
   constructor
-  · have : 6*(α.re:ℝ)^2 + 3 ≤ U^20 := by linarith
-    exact_mod_cast this
-  · have : 6*(α.im:ℝ)^2 + 3 ≤ U^20 := by cash only [im,room,one]
-    exact_mod_cast this
+  · linarith only [re, prod, room]
+  · linarith only [im, size, room]
 
 theorem effect {α : w.b.Order} (s : r.Span U) (hn : n ≤ U^2) (small : w.b.size α ≤ U) :
     Effect r.pin (w.action α) n (w.b.size α) (U^100) := by

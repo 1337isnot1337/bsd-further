@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import Mathlib.Algebra.Ring.Periodic
-public import Mathlib.Data.Nat.Choose.Dvd
-public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Ring.Periodic
+public import OAI.NumberTheory.RankCircuits.OrbitDifference
 public import Mathlib.RingTheory.Binomial
 
 /- This development builds on Mathlib’s forward difference and binomial rings. -/
@@ -206,32 +205,38 @@ lemma mcoeff_eq_sum (f : ℤ → A) (i : Fin m) :
   refine Finset.sum_subset (Finset.range_mono i.isLt) fun j _ hj => ?_
   simp [g, Nat.choose_eq_zero_of_lt (by simpa using hj)]
 
+open fwdDiff_aux in
+/-- For a prime period the constant term is unrestricted. Each power of `p` on
+the first difference accounts for exactly `p - 1` further differences. -/
+lemma isMahler_iff_torsion_diff {p : ℕ} (hp : p.Prime)
+    (h : Periodic f (p : ℤ)) (e : ℕ) :
+    IsMahler ((p - 1) * e + 1) f ↔ p ^ e • Δ_[1] f = 0 := by
+  have shift : (shiftₗ ℤ A 1 ^ p) f = f := by
+    funext x
+    rw [shiftₗ_pow_apply, nsmul_one, h x]
+  have hz := OrbitDifference.sum_orbit_diff (fwdDiffₗ ℤ A 1) f p
+  unfold shiftₗ at shift
+  rw [shift, sub_self] at hz
+  rw [isMahler_succ_iff, IsMahler, ← coe_fwdDiffₗ_pow]
+  exact OrbitDifference.norm_ker_iff (fwdDiffₗ ℤ A 1) hp hz e
+
 lemma isMahler_periodic_one {p : ℕ} (hp : p.Prime)
     (h : ∀ x, f (x+p) = f x) (ht : p • f = 0) : IsMahler p f := by
-  funext x
-  have H := shift_eq_sum_fwdDiff_iter 1 f p x
-  rw [nsmul_one, h, Finset.sum_range_succ, Nat.choose_self, one_smul,
-    Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr hp.pos) ?_, Nat.choose_zero_right,
-    one_smul, iterate_zero_apply] at H
-  · simpa using H.symm
-  intro j hj hj0
-  obtain ⟨d, hd⟩ := hp.dvd_choose_self hj0 (Finset.mem_range.mp hj)
-  have H' : p • Δ_[1]^[j] f = 0 := by
-    rw [← fwdDiff_iter_const_smul, ht]
-    exact IsMahler.zero
-  rw [hd, mul_comm, mul_smul, show p • Δ_[1]^[j] f x = 0 from congrFun H' x, smul_zero]
+  have hiff := isMahler_iff_torsion_diff hp h 1
+  rw [mul_one, Nat.sub_add_cancel hp.pos, pow_one] at hiff
+  apply hiff.mpr
+  rw [← fwdDiff_const_smul, ht, diff_zero]
 
 lemma isMahler_periodic {p e : ℕ} (hp : p.Prime)
     (h : ∀ x, f (x+p) = f x) (ht : p^e • f = 0) : IsMahler (p*e) f := by
-  induction e generalizing f with
+  cases e with
   | zero => exact isMahler_zero_iff.mpr (by simpa using ht)
-  | succ e ih =>
-    rw [Nat.mul_succ, add_comm, IsMahler, iterate_add_apply]
-    apply isMahler_periodic_one hp
-    · intro x; rw [← fwdDiff_iter_comp_add, funext h]
-    rw [← fwdDiff_iter_const_smul]
-    apply ih
-    · simp only [Pi.smul_apply, h, implies_true]
-    simpa only [pow_succ, mul_smul] using ht
+  | succ e =>
+    have hd : p ^ (e + 1) • Δ_[1] f = 0 := by
+      rw [← fwdDiff_const_smul, ht, diff_zero]
+    apply ((isMahler_iff_torsion_diff hp h (e + 1)).mpr hd).mono
+    rw [Nat.sub_mul, one_mul]
+    have := Nat.mul_le_mul_right (e + 1) hp.pos
+    omega
 
 end OAI.NumberTheory.RankCircuits.Pas

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Gauss
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Four
+import OAI.NumberTheory.QuadraticDefect
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -141,22 +142,14 @@ theorem parallelogram
   rw [pic_theta_add, pic_theta_sub, add_assoc, add_sub_cancel, two_smul]
 
 theorem pic_theta_nsmul (n : ℕ)
-    : (n • x).pic (E.theta A).pic = (n ^ 2) • x.pic (E.theta A).pic := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [succ_nsmul, pic_theta_add, ih, pic_poincare_nsmul_left, pic_poincare_self, ← mul_smul,
-      show n.succ ^ 2 = n ^ 2 + 1 + n * 2 by rw [Nat.succ_eq_add_one]; ring, add_smul, add_smul,
-      one_smul]
+    : (n • x).pic (E.theta A).pic = (n ^ 2) • x.pic (E.theta A).pic :=
+  QuadraticDefect.para_nsmul (f := fun t : Y ⟶ E.X A => t.pic (E.theta A).pic)
+    E.parallelogram E.pic_theta_zero n x
 
 theorem pic_theta_zsmul (n : ℤ)
-    : (n • x).pic (E.theta A).pic = (n ^ 2) • x.pic (E.theta A).pic := by
-  cases n with
-  | ofNat n =>
-    rw [Int.ofNat_eq_natCast, natCast_zsmul, ← Int.natCast_pow, natCast_zsmul, pic_theta_nsmul]
-  | negSucc n =>
-    rw [show Int.negSucc n = -(↑(n + 1 : ℕ) : ℤ) from rfl, neg_smul, pic_theta_neg, neg_sq,
-      natCast_zsmul, ← Int.natCast_pow, natCast_zsmul, pic_theta_nsmul]
+    : (n • x).pic (E.theta A).pic = (n ^ 2) • x.pic (E.theta A).pic :=
+  QuadraticDefect.para_zsmul (f := fun t : Y ⟶ E.X A => t.pic (E.theta A).pic)
+    E.parallelogram E.pic_theta_zero n x
 
 variable (A)
 

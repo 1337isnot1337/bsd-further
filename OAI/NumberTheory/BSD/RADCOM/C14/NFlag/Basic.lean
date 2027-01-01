@@ -95,17 +95,12 @@ theorem le_at (X : C.Ob) (hx : x.host = X) (hy : y.host = X) :
 
 instance : PartialOrder C.NFlag where
   le_refl x := (le_at _ rfl rfl).mpr le_rfl
-  le_trans x y z h h' := by
-    have e := h.1
-    have e' := h'.1
-    rw [le_at _ e rfl] at h
-    rw [le_at _ rfl e'.symm] at h'
-    exact (le_at _ e e'.symm).mpr (h.trans h')
-  le_antisymm x y h h' := by
-    have e := h.1
-    rw [le_at _ e rfl] at h
-    rw [le_at _ rfl e] at h'
-    exact (eq_at _ e rfl).mpr (le_antisymm h h')
+  le_trans x y z h h' :=
+    (le_at _ h.1 h'.1.symm).mpr
+      (((le_at _ h.1 rfl).mp h).trans ((le_at _ rfl h'.1.symm).mp h'))
+  le_antisymm x y h h' :=
+    (eq_at _ h.1 rfl).mpr
+      (le_antisymm ((le_at _ h.1 rfl).mp h) ((le_at _ rfl h.1).mp h'))
 
 theorem host_eq (h : x ≤ y) : x.host = y.host := h.1
 
@@ -274,11 +269,7 @@ theorem cut_indic (h : U ≤ X.full) (t : ℝ) :
     (X.indic U).cut t = if t ≤ 0 then X.full else if t ≤ 1 then U else ⊥ := by
   flag_at X
   rw [indic, OAI.NumberTheory.HeckeWeil.AR.cut_ind]
-  split
-  · rfl
-  split
-  · exact val_nc h
-  · rfl
+  split_ifs <;> first | rfl | exact val_nc h
 
 theorem cut_shift (x : C.NFlag) (a t : ℝ) : (x.shift a).cut t = x.cut (t-a) := by
   flag_at x.host; rw [OAI.NumberTheory.HeckeWeil.AR.cut_shift]
@@ -355,13 +346,9 @@ theorem valAt_joinF :
     (X.joinF s f).valAt X = s.sup' hs fun i => (f i).valAt X := by
   apply eq_of_forall_ge_iff
   intro z
-  let y : C.NFlag := mk X z
-  rw [Finset.sup'_le_iff]
-  have hl : (X.joinF s f).valAt X ≤ z ↔ X.joinF s f ≤ y := by
-    rw [le_at X rfl rfl, show y.valAt X = z from valAt_mk _ _]
-  rw [hl, joinF_le hs hf rfl]
-  exact forall₂_congr fun i hi => by
-    rw [le_at X (hf i hi) rfl, show y.valAt X = z from valAt_mk _ _]
+  rw [Finset.sup'_le_iff, ← valAt_mk X z,
+    ← le_at X (x := X.joinF s f) (y := mk X z) rfl rfl, joinF_le hs hf rfl]
+  exact forall₂_congr fun i hi => le_at X (y := mk X z) (hf i hi) rfl
 
 end
 

@@ -65,11 +65,8 @@ theorem total_grade :
     simp [Z]
   have k : (U.ker f).montage.zone =
       U.montage.zone.whereIn (b.cold.boost f) Z.montage.zone := by
-    rw [Film.ker, Film.montage_inf,Film.montage_pre,Sub.zone_inf,
-      ← b.cold.packs_hom,Descends.zone_preimage]
-    ext
-    simp [Z]
-    exact fun hx _ => U.montage.hi hx
+    rw [Film.ker, Film.montage_inf, Film.montage_pre, ← b.cold.packs_hom,
+      Descends.zone_inf_preimage]
   have zero : b.Q.ht Z.montage.zone = 0 := b.total_bot c
   have plain := b.Q.ht_whereIn_plain U.montage.zone (b.cold.boost f) Z.montage.zone
   have rebate := b.Q.ht_whereIn U.montage.zone (b.cold.boost f) Z.montage.zone

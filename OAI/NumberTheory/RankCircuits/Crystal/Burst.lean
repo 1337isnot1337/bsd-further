@@ -65,6 +65,29 @@ lemma size_int (x : b.Order) : (b.size x : ℤ) = QuadraticAlgebra.norm x :=
     rw [order_norm]
     exact sq_nonneg _)
 
+lemma size_formula (x : b.Order) :
+    (b.size x : ℤ) = x.re ^ 2 + b.tr * x.re * x.im + b.q * x.im ^ 2 := by
+  rw [size_int, QuadraticAlgebra.norm_def]
+  ring
+
+/-- Completing the square in each coordinate leaves a factor of
+`4 * q - tr ^ 2` on the other square. The Hasse bound makes this factor at least one. -/
+lemma coeff_sq_le (x : b.Order) :
+    x.re ^ 2 ≤ 4 * (b.q : ℤ) * b.size x ∧ x.im ^ 2 ≤ 4 * (b.size x : ℤ) := by
+  rw [size_formula]
+  constructor
+  · linarith only [mul_le_mul_of_nonneg_right b.hasse (sq_nonneg x.re),
+      sq_nonneg (b.tr * x.re + 2 * (b.q : ℤ) * x.im)]
+  · linarith only [mul_le_mul_of_nonneg_right b.hasse (sq_nonneg x.im),
+      sq_nonneg (2 * x.re + b.tr * x.im)]
+
+lemma eq_zero_of_size_eq_zero {x : b.Order} (h : b.size x = 0) : x = 0 := by
+  obtain ⟨re, im⟩ := b.coeff_sq_le x
+  rw [h, Nat.cast_zero, mul_zero] at re im
+  ext
+  · exact sq_eq_zero_iff.mp (le_antisymm re (sq_nonneg _))
+  · exact sq_eq_zero_iff.mp (le_antisymm im (sq_nonneg _))
+
 lemma size_real (x : b.Order) : (b.size x : ℝ) = ‖b.cast x‖ ^ 2 := by
   rw [← order_norm, ← b.size_int x, Int.cast_natCast]
 
@@ -78,29 +101,6 @@ lemma root_im : 1/2 ≤ b.root.im :=
 lemma root_norm : ‖b.root‖ = Real.sqrt b.q := by
   rw [← b.size_gen, b.size_real, b.cast_gen]
   exact (Real.sqrt_sq (norm_nonneg _)).symm
-
-lemma im_le (x : b.Order) : |(x.im : ℝ)| ≤ 2 * ‖b.cast x‖ := by
-  have h := Complex.abs_im_le_norm (b.cast x)
-  have e : (b.cast x).im = x.im * b.root.im := by simp [cast_apply]
-  rw [e, abs_mul] at h
-  linarith [mul_le_mul_of_nonneg_left (b.root_im.trans (le_abs_self _))
-    (abs_nonneg (x.im : ℝ))]
-
-lemma re_le (x : b.Order) : |(x.re : ℝ)| ≤ (1+2*Real.sqrt b.q) * ‖b.cast x‖ := by
-  have e : (x.re : ℂ) = b.cast x - x.im * b.root := by simp [cast_apply]
-  rw [← Complex.norm_intCast, e]
-  refine le_trans (norm_sub_le ..) ?_
-  rw [norm_mul, Complex.norm_intCast, root_norm]
-  linarith [mul_le_mul_of_nonneg_right (b.im_le x) (Real.sqrt_nonneg b.q)]
-
-lemma cast_injective : Function.Injective b.cast := by
-  intro x y h
-  have him := b.im_le (x-y)
-  have hre := b.re_le (x-y)
-  rw [map_sub, h, sub_self, norm_zero, mul_zero, abs_nonpos_iff] at him hre
-  ext
-  · simpa [sub_eq_zero] using hre
-  · simpa [sub_eq_zero] using him
 
 lemma size_star (x : b.Order) : b.size (star x) = b.size x := by simp [size]
 

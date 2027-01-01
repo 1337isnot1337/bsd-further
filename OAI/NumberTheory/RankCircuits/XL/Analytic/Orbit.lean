@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Rational
+public import Mathlib.FieldTheory.Minpoly.Field
 
 /-!
 # Level fixed fields and the special-linear orbits
@@ -12,6 +13,110 @@ In particular, denominators can be chosen light with level one.
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Analytic
+
+/-! ### Minimality and descent of a finite product of distinct linear factors -/
+
+section
+open Polynomial hiding X
+
+variable {F : Type*} [Field F] {K D : Subfield F} {x : F} {s : Finset F}
+
+/-- Divisibility in the ambient field, given coefficient membership. -/
+lemma map_minpoly_dvd_of_coeff_mem {p : Polynomial F}
+    (hc : ∀ i, p.coeff i ∈ K) (hx : p.IsRoot x) :
+    (minpoly (↥K) x).map K.subtype ∣ p := by
+  have hp : p ∈ lifts K.subtype :=
+    (lifts_iff_coeff_lifts p).mpr fun i => ⟨⟨_, hc i⟩, rfl⟩
+  obtain ⟨q, rfl⟩ := (mem_lifts _).mp hp
+  apply Polynomial.map_dvd
+  apply minpoly.dvd
+  rw [aeval_def, ← eval_map]
+  exact hx
+
+/-- Each distinct image contributes a root of the minimal polynomial.
+The product over the images gives the reverse degree bound. -/
+theorem map_minpoly_eq_prod (hx : x ∈ s)
+    (hs : ∀ y ∈ s, ∃ f : F →ₐ[↥K] F, f x = y)
+    (hc : ∀ i, (∏ y ∈ s, (Polynomial.X - C y)).coeff i ∈ K) :
+    (minpoly (↥K) x).map K.subtype = ∏ y ∈ s, (Polynomial.X - C y) := by
+  have hm := monic_prod_X_sub_C (fun y : F => y) s
+  have hd := map_minpoly_dvd_of_coeff_mem hc (x := x) (by
+    rw [IsRoot.def, eval_prod]
+    exact Finset.prod_eq_zero hx (by simp))
+  have hi : IsIntegral (↥K) x := by
+    apply minpoly.ne_zero_iff.mp
+    intro he
+    rw [he, Polynomial.map_zero, zero_dvd_iff] at hd
+    exact hm.ne_zero hd
+  refine (eq_of_monic_of_dvd_of_natDegree_le
+    ((minpoly.monic hi).map K.subtype) hm hd ?_).symm
+  rw [natDegree_finsetProd_X_sub_C_eq_card s (fun y : F => y)]
+  apply card_le_degree_of_subset_roots
+  intro y hy
+  obtain ⟨f, rfl⟩ := hs y hy
+  apply (mem_roots ((minpoly.monic hi).map K.subtype).ne_zero).mpr
+  rw [IsRoot.def, eval_map]
+  exact minpoly.aeval_algHom (↥K) f x
+
+/-- An endomorphism preserving the coefficient field fixes the product
+exactly when it sends the chosen root into the set of images. -/
+theorem map_prod_eq_iff_mem (hx : x ∈ s)
+    (hs : ∀ y ∈ s, ∃ f : F →ₐ[↥K] F, f x = y)
+    (hc : ∀ i, (∏ y ∈ s, (Polynomial.X - C y)).coeff i ∈ K)
+    (φ : F →+* F) (hφ : ∀ a ∈ K, φ a ∈ K) :
+    (∏ y ∈ s, (Polynomial.X - C y)).map φ = ∏ y ∈ s, (Polynomial.X - C y) ↔
+      φ x ∈ s := by
+  let p := ∏ y ∈ s, (Polynomial.X - C y)
+  have hm : p.Monic := monic_prod_X_sub_C (fun y : F => y) s
+  have hr : p.IsRoot x := by
+    unfold p
+    rw [IsRoot.def, eval_prod]
+    exact Finset.prod_eq_zero hx (by simp)
+  have hmap : (p.map φ).IsRoot (φ x) := hr.map
+  constructor
+  · intro he
+    change p.map φ = p at he
+    rw [he] at hmap
+    have hmem := (mem_roots hm.ne_zero).mpr hmap
+    rw [show p.roots = s.val from roots_prod_X_sub_C s] at hmem
+    exact hmem
+  · intro hy
+    obtain ⟨f, hf⟩ := hs _ hy
+    have hc' (i) : (p.map φ).coeff i ∈ K := by
+      rw [coeff_map]
+      exact hφ _ (hc i)
+    have hd := map_minpoly_dvd_of_coeff_mem hc' hmap
+    rw [← hf, minpoly.algHom_eq f f.injective, map_minpoly_eq_prod hx hs hc] at hd
+    exact eq_of_monic_of_dvd_of_natDegree_le hm (hm.map φ) hd (hm.natDegree_map φ).le
+
+/-- Descent to the common fixed field inside K only requires orbit membership
+for the image of x under each endomorphism. -/
+theorem map_minpoly_eq_prod_iff (hx : x ∈ s)
+    (hs : ∀ y ∈ s, ∃ f : F →ₐ[↥K] F, f x = y)
+    (hc : ∀ i, (∏ y ∈ s, (Polynomial.X - C y)).coeff i ∈ K)
+    {ι : Type*} (φ : ι → F →+* F) (hφ : ∀ i, ∀ a ∈ K, φ i a ∈ K)
+    (hD : ∀ a, a ∈ D ↔ a ∈ K ∧ ∀ i, φ i a = a) :
+    (minpoly (↥D) x).map D.subtype = ∏ y ∈ s, (Polynomial.X - C y) ↔
+      ∀ i, φ i x ∈ s := by
+  constructor
+  · intro he i
+    apply (map_prod_eq_iff_mem hx hs hc (φ i) (hφ i)).mp
+    rw [← he]
+    ext j
+    rw [coeff_map, coeff_map]
+    exact ((hD _).mp ((minpoly (↥D) x).coeff j).property).2 i
+  · intro h
+    apply map_minpoly_eq_prod hx
+    · intro y hy
+      obtain ⟨f, hf⟩ := hs y hy
+      refine ⟨{ f.toRingHom with commutes' := ?_ }, hf⟩
+      intro a
+      exact f.commutes ⟨a, ((hD _).mp a.property).1⟩
+    · intro j
+      refine (hD _).mpr ⟨hc j, fun i => ?_⟩
+      rw [← coeff_map, (map_prod_eq_iff_mem hx hs hc (φ i) (hφ i)).mpr (h i)]
+
+end
 
 namespace FieldChart
 open UpperHalfPlane OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
@@ -177,6 +282,20 @@ lemma conjugates_full (x : X) (i : ℕ) : (conjugates x).coeff i ∈ full 1 := b
     simpa only [Polynomial.map_sub, map_X, map_C] using
       prod_shell (fun z => Polynomial.X - C z) x γ
   rw [← coeff_map, e]
+
+lemma shell_images (x : X) (y : X) (hy : y ∈ shell x) :
+    ∃ f : X →ₐ[↥(full 1)] X, f x = y := by
+  obtain ⟨γ, rfl⟩ := mem_shell.mp hy
+  exact ⟨{ sgAct γ with commutes' := fun a => full_one_iff.mp a.property γ }, rfl⟩
+
+theorem conjugates_minpoly (x : X) :
+    (minpoly (↥(full 1)) x).map (full 1).subtype = conjugates x :=
+  map_minpoly_eq_prod (mem_shell_self x) (shell_images x) (conjugates_full x)
+
+theorem natDegree_minpoly_full_one (x : X) :
+    (minpoly (↥(full 1)) x).natDegree = (shell x).card := by
+  rw [← natDegree_map_eq_of_injective (full 1).subtype.injective,
+    conjugates_minpoly, natDegree_conjugates]
 
 lemma conjugates_mem (R : Subring X) (h : ∀ γ, sgAct γ x ∈ R) (i : ℕ) :
     (conjugates x).coeff i ∈ R := by

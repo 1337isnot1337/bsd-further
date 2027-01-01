@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Service
+public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C02.Stable
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Scale
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Corner
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Transfer
@@ -160,7 +161,7 @@ private theorem windows_dup (w : S.Windows) [Dup.Rich S.F] : (Dup.stage S).Windo
   gen := Web.windows_dup w.gen
   loc v := Web.windows_dup (w.loc v)
 
-private theorem refined_after [Dup.Rich S.F] (w : S.Windows) :
+public theorem refined_after [Dup.Rich S.F] (w : S.Windows) :
     (Dup.stage S).reset.trim.Refined := by
   have h := S.windows_dup w
   refine {
@@ -260,17 +261,16 @@ end OAI.NumberTheory.HeckeWeil.G.Stage
 
 namespace OAI.NumberTheory.BSD.RADCOM.C02
 
-open OAI.NumberTheory.HeckeWeil.G
+open OAI.NumberTheory.HeckeWeil AR G
 
-public instance provideWindows : WindowsService where
-  stable := {
-    trim := Stage.windows_trim _
-    focus := Stage.windows_focus _
-    scaled := fun w c _ => Stage.windows_scaled _ w c
-    ultra u _ T := Ultra.windows_stage u T
-    dup := Stage.windows_dup _
-    reset := id
-  }
-  finishable w _ := Stage.refined_after _ w
+/-- Preservation of windows through the Gaussian lift. -/
+public theorem Windows.stable [RescaleAPI.{1}] {P : Type} {ν : P → ℝ} :
+    Stable (ν := ν) (fun S => S.Windows) where
+  trim := Stage.windows_trim _
+  focus := Stage.windows_focus _
+  scaled w c _ := Stage.windows_scaled _ w c
+  ultra u _ T := Ultra.windows_stage u T
+  dup := Stage.windows_dup _
+  reset := id
 
 end OAI.NumberTheory.BSD.RADCOM.C02

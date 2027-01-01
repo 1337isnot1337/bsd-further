@@ -73,10 +73,7 @@ theorem fiber_const
 theorem split_comap (hπ : π.Additive) (hi : i ≫ π = 𝟙 _) {s : X.Fn} (hs : s ∈ (L.pull π).sects)
     : π.comap (i.comap s) = s :=
   Fn.ext _ _ fun x =>
-    fiber_const hπ hi hs (x := i (π x)) (by
-      change (i ≫ π) _ = _
-      rw [hi]
-      rfl)
+    fiber_const hπ hi hs (x := i (π x)) (congrArg (fun u : Y ⟶ Y => u (π x)) hi)
 
 theorem Γpull_bijective_of_split (L : Line Y) (hπ : π.Additive) (hi : i ≫ π = 𝟙 _)
     : Function.Bijective (L.Γpull π) := by
@@ -165,19 +162,10 @@ theorem lin_select_adj
 theorem lin_diagId (I : OptI A) (c : ι → Color) (s : Finset ι)
     : E.lin I c c (QMat.diagId s) = E.axes A c ((↑) : s → ι) ≫ E.pad A c ((↑) : s → ι) := by
   classical
-  apply axes_ext
-  intro i
-  rw [lin_axis_diagId, Category.assoc]
-  split
-  · next h =>
-      have h' := E.pad_axis A c Subtype.val_injective (⟨i, h⟩ : s)
-      dsimp only at h'
-      rw [h']
-      rfl
-  · next h =>
-      rw [pad_axis_of_notMem, Hom.comp_zero]
-      rintro ⟨j, rfl⟩
-      exact h j.property
+  have hp : (QMat.pick s).Integral I.isSome (c ∘ Subtype.val) c :=
+    .select fun _ => rfl
+  rw [← QMat.adj_mul_pick s, E.lin_mul I hp.adj hp, QMat.pick, lin_select,
+    E.lin_select_adj I c Subtype.val_injective]
 
 /-! ## Sections -/
 

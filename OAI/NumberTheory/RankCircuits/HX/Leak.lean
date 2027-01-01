@@ -84,21 +84,17 @@ theorem leak_le {P Q : C.Zone B}
     (wins : ∀ x : C.Pin ⊤ D, x ∈ₕ R → C.act g x ∈ₕ Q → C.act f x ∈ₕ V) :
     U.leak V ≤ P.leak Q := by
   refine (leak_mono_left cover V).trans (le_trans ?_ (leak_mono_left maps Q))
-  have h : R.whereIn g Q ≤ R.whereIn f V := by
-    rw [le_iff]
-    simp only [mem_whereIn]
-    exact fun x hx => ⟨hx.1,wins x hx.1 hx.2⟩
-  have := dim_mono h
-  rw [dim_whereIn,dim_whereIn] at this
-  linarith
+  have bound := dim_mono (U := R.whereIn g Q) (V := R.whereIn f V)
+    (le_iff.mpr fun x hx => by
+      obtain ⟨hr, hq⟩ := mem_whereIn.mp hx
+      exact mem_whereIn.mpr ⟨hr, wins x hr hq⟩)
+  rwa [dim_whereIn, dim_whereIn, sub_le_sub_iff_left] at bound
 
 theorem leak_image_le (U V : C.Zone A) (f : kx.Arr A B) :
     (U.image f).leak (V.image f) ≤ U.leak V := by
-  apply leak_le U f (Knobs.id _) le_rfl
-  · simp [image_le_iff]
-  · intro x _
-    rw [act_id]
-    exact act_mem_image f
+  refine leak_le U f (Knobs.id _) le_rfl (by simp [image_le_iff]) ?_
+  intro x _ hx
+  exact act_mem_image f (by simpa using hx)
 
 end Zone
 
@@ -173,10 +169,7 @@ theorem leak_le {P Q : Y.Sub} (R : Z.Sub) (f : Z ⟶ₕ X) (g : Z ⟶ₕ Y)
 theorem leak_relImage_le (R : (X ×ₕ Y).Sub) (U V : X.Sub) :
     (R.relImage U).leak (R.relImage V) ≤ U.leak V := by
   apply leak_le (R ⊓ U.prod ⊤) (Hom.snd ..) (Hom.fst ..)
-  · rw [le_iff]
-    intro y hy
-    obtain ⟨x,hx,g⟩ := mem_relImage.mp hy
-    exact Hom.mem_image.mpr ⟨x.pair y, by simp [hx,g], by simp⟩
+  · simp [le_iff, Hom.mem_image, El.exists_pair, mem_relImage, and_comm]
   · simp [Hom.image_le_iff]
   · simp
     exact fun z hz _ g => mem_relImage.mpr ⟨_,g,by simpa⟩

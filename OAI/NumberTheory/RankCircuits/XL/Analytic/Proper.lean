@@ -40,7 +40,7 @@ lemma constant (h : ∀ w, XPlace w → w x ≤ 1) :
   obtain ⟨n,hn,hx⟩ := full_cover x
   have : NeZero n := ⟨hn.ne'⟩
   rw [← fiber_top] at hx
-  obtain ⟨w,hw,h'⟩ := refine_XPlace (HasRoots.top n) hf
+  obtain ⟨w,hw,h'⟩ := refine_XPlace_of_flat (N := n) hf
   exact v.mem_of_valuation_le_one x (h' x hx (h w hw))
 
 lemma extend_valuation {L M : Type*} [Field L] [Field M] (v : ValuationSubring L)
@@ -77,7 +77,7 @@ lemma Horiz.unit_ne {L : Subfield X} {n} {x} (h : Horiz L n x)
 
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic FieldChart
 
-lemma Horiz.val_ring {N : ℕ} [NeZero N] {K} (hK : HasRoots K N)
+lemma Horiz.val_ring_of_trivial {N : ℕ} [NeZero N] {K}
     (v : ValuationSubring (fiber N K))
     (h : ∀ c : ℂ, ∀ hc : c ∈ K,
       (⟨constX c, constX_mem_fiber.mpr hc⟩ : fiber N K) ∈ v)
@@ -86,12 +86,21 @@ lemma Horiz.val_ring {N : ℕ} [NeZero N] {K} (hK : HasRoots K N)
   obtain ⟨v', he⟩ := extend_valuation v (fiber N K).subtype
   have hv : Flat K v'.valuation :=
     fun c hc => (v'.valuation_le_one_iff _).mpr ((he _).mpr (h c hc))
-  obtain ⟨w,hw,h'⟩ := refine_XPlace hK hv
+  obtain ⟨w,hw,h'⟩ := refine_XPlace_of_flat (N := N) hv
   have transport (x : fiber N K) (hx : w x.val = 1) : x ∈ v :=
     (he x).mp (v'.mem_of_valuation_le_one _ (h' _ x.prop hx.le))
   obtain ⟨z,hz,hn,e⟩ := hf.unit_ne w hw
   refine ⟨⟨z,hz⟩, fun h0 => hn (congrArg Subtype.val h0), transport _ e, transport _ ?_⟩
   change w (f.val / z^n)⁻¹ = _
   rw [map_inv₀, e, inv_one]
+
+lemma Horiz.val_ring {N : ℕ} [NeZero N] {K} (hK : HasRoots K N)
+    (v : ValuationSubring (fiber N K))
+    (h : ∀ c : ℂ, ∀ hc : c ∈ K,
+      (⟨constX c, constX_mem_fiber.mpr hc⟩ : fiber N K) ∈ v)
+    {n} (f : fiber N K) (hf : Horiz (fiber N K) n f) :
+    ∃ z : fiber N K, z ≠ 0 ∧ (f / z^n) ∈ v ∧ (f / z^n)⁻¹ ∈ v :=
+  let _ := hK
+  Horiz.val_ring_of_trivial v h f hf
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

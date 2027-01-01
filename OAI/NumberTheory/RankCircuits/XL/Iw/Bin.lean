@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.RankCircuits.OrbitDifference
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Depth
 public import Mathlib.Data.Nat.Choose.Factorization
 public import Mathlib.Data.Nat.Choose.Sum
@@ -20,23 +21,13 @@ variable
 
 lemma addone_pow (f : End ℤ_[p] H) (n : ℕ) (x : H) :
     ((f + 1) ^ n) x =
-      ∑ k ∈ Finset.range (n+1), n.choose k • (f ^ k) x := by
-  rw [(Commute.one_right f).add_pow, LinearMap.sum_apply]
-  simp only [one_pow, mul_one, End.mul_apply, End.natCast_apply, map_nsmul]
+      ∑ k ∈ Finset.range (n+1), n.choose k • (f ^ k) x :=
+  OrbitDifference.orbit_eq_sum f x n
 
 lemma addone_sum (f : End ℤ_[p] H) (n : ℕ) (x : H) :
     ∑ i ∈ Finset.range n, ((f + 1) ^ i) x =
-      ∑ k ∈ Finset.range n, n.choose (k+1) • (f ^ k) x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, addone_pow]
-    rw [Finset.sum_range_succ (fun k => (n+1).choose (k+1) • _) n,
-      Finset.sum_range_succ _ n]
-    rw [← add_assoc, ← Finset.sum_add_distrib]
-    simp only [Nat.choose_self, add_left_inj]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Nat.choose, add_smul, add_comm]
+      ∑ k ∈ Finset.range n, n.choose (k+1) • (f ^ k) x :=
+  OrbitDifference.sum_orbit f x n
 
 lemma addone_sub (f : End ℤ_[p] H) (n : ℕ) (x : H) :
     ((f + 1) ^ n) x - x =
@@ -56,12 +47,8 @@ lemma addone_last {n : ℕ} (hn : 0 < n) (t : ℕ → H)
     simp
 
 lemma addone_sum_prime (hx : p.val • x = 0) (f : End ℤ_[p] H) (n : ℕ) :
-    ∑ i ∈ Finset.range (p.val ^ n), ((f + 1) ^ i) x = (f ^ (p.val ^ n - 1)) x := by
-  rw [addone_sum]
-  refine addone_last (pow_pos p.property.pos _) _ ?_
-  intro k hk
-  obtain ⟨c, hc⟩ := p.property.dvd_choose_pow (by omega) hk.ne
-  rw [← map_nsmul, hc, mul_comm, mul_smul, hx, smul_zero, map_zero]
+    ∑ i ∈ Finset.range (p.val ^ n), ((f + 1) ^ i) x = (f ^ (p.val ^ n - 1)) x :=
+  OrbitDifference.sum_orbit_prime_pow f p.property hx n
 
 lemma Cool.iterate (hx : Cool D d x) (i) (k : ℕ) : Cool D (d - k) ((D i ^ k) x) := by
   simpa using hx.read (List.replicate k (some i))
@@ -104,6 +91,7 @@ lemma Cool.slight (hx : Cool D n (p.val • x)) (i) :
 
 lemma char_p (hx : p.val • x = 0) (D : ι → End ℤ_[p] H) (n : ℕ) (i) :
     ((D i + 1) ^ (p.val ^ n)) x - x = (D i ^ (p.val ^ n)) x :=
-  Cool.slight (by rw [hx]; exact cool_zero _ _) i
+  OrbitDifference.orbit_sub_prime_pow (D i) p.property (by
+    rw [← map_nsmul, hx, map_zero]) n
 
 end OAI.NumberTheory.RankCircuits.XL.Iw

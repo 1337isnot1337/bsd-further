@@ -44,9 +44,9 @@ theorem roll_sup (t : G.R) : (U ⊔ V).roll t = U.roll t ⊔ V.roll t :=
   (roll_gc X t).l_sup
 
 theorem roll_inf_back (t : G.R) : (U ⊓ V.back t).roll t = U.roll t ⊓ V := by
-  ext; simp [hx_mem]
-  exact ⟨by rintro ⟨_,⟨h,k⟩,rfl⟩; exact ⟨⟨_,h,rfl⟩,k⟩,
-    by rintro ⟨⟨_,h,rfl⟩,k⟩; exact ⟨_,⟨h,k⟩,rfl⟩⟩
+  ext
+  simp [hx_mem]
+  grind
 
 theorem back_sup_roll (t : G.R) : (U ⊔ V.roll t).back t = U.back t ⊔ V := by
   ext x; simp only [mem_back,mem_sup,mem_roll]
@@ -122,12 +122,12 @@ namespace Obj.El
 variable (z : (X ×ₕ Y).El s) (t : G.R)
 
 @[simp] theorem fst_roll : (z.roll t).fst = z.fst.roll t := by
-  rw [← Hom.fst_apply, ← Hom.fst_apply z]
-  exact (Descends.fst X Y).hom_roll z t
+  induction z using El.ind
+  simp [Pin.fst, -act_fst]
 
 @[simp] theorem snd_roll : (z.roll t).snd = z.snd.roll t := by
-  rw [← Hom.snd_apply, ← Hom.snd_apply z]
-  exact (Descends.snd X Y).hom_roll z t
+  induction z using El.ind
+  simp [Pin.snd, -act_snd]
 
 theorem pair_roll (x : X.El s) (y : Y.El s) :
     (x.pair y).roll t = (x.roll t).pair (y.roll t) := by ext <;> simp

@@ -42,14 +42,15 @@ theorem image_le (U : C.Zone A) (f : kx.Arr A B) : w (U.image f) ≤ w U := by
 theorem prod (U : C.Zone A) (V : C.Zone B) :
     w (U.prod V) = w U + w V := by
   apply le_antisymm (hw.prod_le U V)
-  let K := (U.prod V).ker (Knobs.snd A B)
-  have g : K.image (Knobs.fst A B) = U := by
-    ext x
-    simp [K,Zone.mem_image,Pin.exists_pair,and_assoc]
+  have first := hw.image_le ((U.prod V).ker (Knobs.snd A B)) (Knobs.fst A B)
+  rw [Zone.prod_ker_snd_image_fst] at first
   apply le_trans _ (hw.grade (U.prod V) (Knobs.snd A B))
   rw [Zone.prod_image_snd]
-  exact add_le_add_left (by simpa only [g] using hw.image_le K (Knobs.fst A B)) _
+  exact add_le_add_left first _
 
+theorem grade_whereIn (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
+    w (U.whereIn f V) + w (U.image f ⊔ V) ≤ w U + w V :=
+  (Zone.grade_iff_whereIn (@w) (fun _ => hw.bot)).mp ⟨hw.grade, hw.prod_le⟩ U f V
 
 /-- Equality on a split surjection. -/
 theorem split (U : C.Zone A) (V : C.Zone B) (f : kx.Arr A B) (g : kx.Arr B A)

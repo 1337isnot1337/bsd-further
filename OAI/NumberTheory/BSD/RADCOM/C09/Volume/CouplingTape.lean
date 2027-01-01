@@ -108,10 +108,7 @@ lemma exhausts_slot (hT : T.Basic) (F : Profile G) (c : ℝ)
 lemma tangents_cap {A : W.C.Ob} (a : W.Bundle A) (X : W.G.Cut) :
     Tangents (W.cap A X) (len ∘ W.capHi A X) where
   continuous := a.continuous_cap X
-  lower _ := a.cap_tangent X _ _
-  upper {s t} _ := by
-    simp only [Function.comp_apply]
-    linarith only [a.cap_tangent X t s]
+  support := a.cap_tangent X
 
 lemma coupling_loss (hR : R.RectangleSpec)
     (hT : T.Input R) (hS : S.Input R) {P : Profile G} (hP : P.Lsc)

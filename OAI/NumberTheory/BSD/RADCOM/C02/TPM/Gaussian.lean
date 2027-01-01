@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Ice
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.IceLimits
 import OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.TensorPrice
 import OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
-import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 
 /-!
 # Gaussian widths on Euclidean flats and tangent widths on patches

@@ -15,6 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
 open Nat (Primes)
 open Filter
+open scoped Topology
 
 section
 
@@ -53,6 +54,30 @@ lemma Sect.finite_range_ig (s : Sect X) : (Set.range (fun k => s (ig k))).Finite
   rintro _ ⟨j,rfl⟩
   exact ⟨_, h.of_res (hk (KA.res N j))⟩
 
+/-- Local constancy on the compact image of `KA` gives one right neighborhood
+of the identity. Rational equivariance carries it to all of `GA`. -/
+lemma Sect.smooth_iff_locally (F : GA → X)
+    (equiv : ∀ γ g, F (irat γ * g) = γ • F g) :
+    (∀ᶠ u in 𝓝 1, ∀ g, F (g * u) = F g) ↔ ∀ g, ∀ᶠ a in 𝓝 g, F a = F g := by
+  constructor
+  · intro smooth
+    exact Sect.locally ⟨F, equiv, smooth⟩
+  intro locally
+  have uniform : ∀ᶠ u in 𝓝 1, ∀ g ∈ Set.range ig, F (g * u) = F g := by
+    apply (isCompact_range continuous_ig).eventually_forall_of_forall_eventually
+    intro g _
+    have mul : Tendsto (fun z : GA × GA => z.2 * z.1) (𝓝 (1, g)) (𝓝 g) := by
+      have cont : Continuous (fun z : GA × GA => z.2 * z.1) :=
+        continuous_snd.mul continuous_fst
+      simpa using cont.tendsto (1, g)
+    have snd := continuous_snd.tendsto ((1 : GA), g)
+    filter_upwards [mul.eventually (locally g), snd.eventually (locally g)] with z hm hs
+    exact hm.trans hs.symm
+  filter_upwards [uniform] with u hu
+  intro g
+  obtain ⟨γ, k, rfl⟩ := factor_irat_ig g
+  rw [mul_assoc, equiv, equiv, hu _ ⟨k, rfl⟩]
+
 variable {ι : Type*}
 
 def Cover (L : Level) (r : ι → GA) : Prop := ∀ g, ∃ i x, ∃ u ∈ L.ga, irat x * r i * u = g
@@ -65,31 +90,74 @@ lemma Cover.ext {r : ι → GA} (c : Cover L r)
   obtain ⟨i,x,u,m,rfl⟩ := c g
   rw [hs.sect m, ht.sect m, Sect.equiv, Sect.equiv, e]
 
+/-- Values on representatives descend uniquely when every presentation of a
+nearby point gives the prescribed value. The subgroup need not be open. -/
+theorem Sect.descent_iff (U : Subgroup GA) (r : ι → GA)
+    (cover : ∀ g, ∃ i γ, ∃ u ∈ U, irat γ * r i * u = g) (f : ι → X) :
+    (∃! s : Sect X, (∀ u ∈ U, ∀ g, s (g * u) = s g) ∧ ∀ i, s (r i) = f i) ↔
+      ∀ i, ∀ᶠ g in 𝓝 (r i), ∀ j γ, ∀ u ∈ U, irat γ * r j * u = g → γ • f j = f i := by
+  constructor
+  · rintro ⟨s, ⟨fixed, values⟩, _⟩ i
+    filter_upwards [s.locally (r i)] with g hg
+    rintro j γ u hu rfl
+    rwa [fixed u hu, s.equiv, values, values] at hg
+  intro compat
+  choose idx rat right mem decomp using fun g => cover g
+  let F (g : GA) := rat g • f (idx g)
+  -- Translate a neighborhood back to the representative before comparing values.
+  have near (i) (γ) (u) (hu : u ∈ U) :
+      ∀ᶠ g in 𝓝 (irat γ * r i * u), F g = γ • f i := by
+    have t : Tendsto (fun g => (irat γ)⁻¹ * g * u⁻¹)
+        (𝓝 (irat γ * r i * u)) (𝓝 (r i)) := by
+      simpa [mul_assoc] using
+        ((continuous_id'.tendsto (irat γ * r i * u)).const_mul (irat γ)⁻¹).mul_const u⁻¹
+    filter_upwards [t.eventually (compat i)] with g hg
+    unfold F
+    rw [← inv_smul_eq_iff, ← mul_smul]
+    apply hg (idx g) (γ⁻¹ * rat g) (right g * u⁻¹) (U.mul_mem (mem g) (U.inv_mem hu))
+    rw [map_mul, map_inv]
+    simpa only [mul_assoc] using
+      congrArg (fun a => (irat γ)⁻¹ * a * u⁻¹) (decomp g)
+  have value (i) (γ) (u) (hu : u ∈ U) :
+      F (irat γ * r i * u) = γ • f i :=
+    (near i γ u hu).self_of_nhds
+  have equiv (γ : QG) (g) : F (irat γ * g) = γ • F g := by
+    obtain ⟨i, δ, u, hu, rfl⟩ := cover g
+    rw [value i δ u hu, ← mul_smul]
+    simpa only [map_mul, mul_assoc] using value i (γ * δ) u hu
+  have fixed (u) (hu : u ∈ U) (g) : F (g * u) = F g := by
+    obtain ⟨i, γ, v, hv, rfl⟩ := cover g
+    rw [mul_assoc, value i γ (v * u) (U.mul_mem hv hu), value i γ v hv]
+  have smooth := (Sect.smooth_iff_locally F equiv).mpr (by
+    intro g
+    obtain ⟨i, γ, u, hu, rfl⟩ := cover g
+    rw [value i γ u hu]
+    exact near i γ u hu)
+  refine ⟨⟨F, equiv, smooth⟩, ⟨fixed, ?_⟩, ?_⟩
+  · intro i
+    change F (r i) = f i
+    simpa using value i 1 1 U.one_mem
+  rintro t ⟨ht, values⟩
+  apply Sect.ext
+  intro g
+  change t g = F g
+  obtain ⟨i, γ, u, hu, rfl⟩ := cover g
+  rw [ht u hu, t.equiv, values, value i γ u hu]
+
 lemma Cover.exists_sect {r : ι → GA} (c : Cover L r)
     (good : L.Good) (f : ι → X)
     (compat : ∀ i j x, (r i)⁻¹ * irat x * r j ∈ L.ga → x • f j = f i) :
     ∃ s : Sect X, Fixed L s ∧ ∀ i, s (r i) = f i := by
-  choose I a v m e using c
-  let F g := a g • f (I g)
-  have law (g) (i) (x) (u) (hu : u ∈ L.ga) (eqn : irat x * r i * u = g) :
-      F g = x • f i := by
-    unfold F
-    rw [← inv_smul_eq_iff, ← mul_smul]
-    apply compat
-    have h : (r i)⁻¹ * irat (x⁻¹ * a g) * r (I g) = u * (v g)⁻¹ := by
-      rw [eq_mul_inv_iff_mul_eq, map_mul, map_inv]
-      simpa only [mul_assoc, inv_mul_eq_iff_eq_mul] using (e g).trans eqn.symm
-    rw [h]
-    exact L.ga.mul_mem hu (L.ga.inv_mem (m g))
-  have eqv (γ : QG) (g) : F (irat γ * g) = γ • F g := by
-    simpa only [F,mul_smul] using law (irat γ * g) (I g) (γ * a g) _ (m g)
-      (by rw [map_mul, mul_assoc _ _ (r _), mul_assoc, e])
-  have fix (u) (hu : u ∈ L.ga) (g) : F (g * u) = F g :=
-    law _ (I g) (a g) _ (L.ga.mul_mem (m g) hu) (by rw [← mul_assoc,e])
-  let S : Sect X := ⟨F,eqv,
-    mem_of_superset (good.isOpen_ga.mem_nhds (Subgroup.one_mem _)) (fun _ m => fix _ m)⟩
-  exact ⟨S,(S.fixed_iff L).mpr fix,fun i =>
-    show F (r i) = _ by simpa using law (r i) i 1 1 (Subgroup.one_mem _) (by simp)⟩
+  simp_rw [Sect.fixed_iff]
+  apply ExistsUnique.exists
+  apply (Sect.descent_iff L.ga r c f).mpr
+  intro i
+  have t : Tendsto (fun g => (r i)⁻¹ * g) (𝓝 (r i)) (𝓝 1) := by
+    simpa using (continuous_id'.tendsto (r i)).const_mul (r i)⁻¹
+  filter_upwards [t.eventually (good.isOpen_ga.eventually_mem L.ga.one_mem)] with g hg
+  rintro j γ u hu rfl
+  apply compat
+  simpa only [← mul_assoc, mul_inv_cancel_right] using L.ga.mul_mem hg (L.ga.inv_mem hu)
 
 end
 

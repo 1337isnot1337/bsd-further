@@ -213,6 +213,52 @@ lemma soft_le_add_log_card (hw : 0 ≤ w) {c : I → WithBot ℝ} (h : ∀ i, c 
   rw [← soft_const]
   exact soft_mono hw h
 
+/-! ## Transfer from amplified prices -/
+
+/-- It suffices to find one positive degree for each error per copy.
+The degree need not tend to infinity. -/
+lemma le_of_amplified_bounds {x y : WithBot ℝ}
+    (h : ∀ ε : ℝ, 0 < ε → ∃ n : ℕ, 0 < n ∧ n • x ≤ n • y + ↑(n * ε)) :
+    x ≤ y := by
+  by_contra! hgap
+  obtain ⟨z, hy, hz⟩ := WithBot.lt_iff_exists_coe_btwn.mp hgap
+  obtain ⟨r, rfl, hr⟩ := WithBot.lt_iff_exists_coe.mp hz
+  obtain ⟨s, hzs, hsr⟩ := exists_between (WithBot.coe_lt_coe.mp hr)
+  obtain ⟨n, hn, hbound⟩ := h (s - z) (sub_pos.mpr hzs)
+  have hreal := hbound.trans (add_le_add (nsmul_le_nsmul_right hy.le n) le_rfl)
+  rw [← WithBot.coe_nsmul, ← WithBot.coe_nsmul, ← WithBot.coe_add,
+    WithBot.coe_le_coe, nsmul_eq_mul, nsmul_eq_mul, ← mul_add, add_comm z,
+    sub_add_cancel] at hreal
+  exact (mul_lt_mul_of_pos_left hsr (by positivity : 0 < (n : ℝ))).not_ge hreal
+
+/-- A soft cover transfers every amplified comparison exactly when its logarithmic
+cost per copy has infimum zero. An empty cover has zero cost and soft value ⊥. -/
+theorem soft_cover_iff (J : ℕ → Type*) [∀ n, Fintype (J n)] {d : ℝ} (hd : 0 ≤ d) :
+    (∀ ε : ℝ, 0 < ε → ∃ n : ℕ, 0 < n ∧ d * Real.log (Fintype.card (J n)) ≤ n * ε) ↔
+      ∀ x y : WithBot ℝ, (∀ n : ℕ, 0 < n → ∃ F : J n → WithBot ℝ,
+        n • x ≤ soft d F ∧ ∀ j, F j ≤ n • y) → x ≤ y := by
+  constructor
+  · intro cost x y cover
+    refine le_of_amplified_bounds fun ε hε => ?_
+    obtain ⟨n, hn, hc⟩ := cost ε hε
+    obtain ⟨F, hx, hy⟩ := cover n hn
+    exact ⟨n, hn, hx.trans ((soft_le_add_log_card hd hy).trans
+      (add_le_add le_rfl (WithBot.coe_le_coe.mpr hc)))⟩
+  · intro transfer ε hε
+    by_contra! expensive
+    -- A uniform positive cost would let constant zero bids cover a positive price.
+    apply (WithBot.coe_pos.mpr hε).not_ge
+    refine transfer ↑ε 0 fun n hn => ?_
+    have hc := expensive n hn
+    have : Nonempty (J n) := by
+      by_contra hempty
+      have := not_nonempty_iff.mp hempty
+      rw [Fintype.card_eq_zero, Nat.cast_zero, Real.log_zero, mul_zero] at hc
+      exact (mul_pos (by positivity : 0 < (n : ℝ)) hε).not_gt hc
+    refine ⟨fun _ => 0, ?_, fun _ => (smul_zero n).ge⟩
+    rw [soft_const, zero_add, ← WithBot.coe_nsmul, WithBot.coe_le_coe, nsmul_eq_mul]
+    exact hc.le
+
 /-! ## Iterated soft maximum -/
 
 variable {K : I → Type*} [∀ i, Fintype (K i)]
@@ -258,6 +304,24 @@ lemma sum_soft [DecidableEq I] (w : ℝ) (c : ∀ i : I, K i → WithBot ℝ) :
 lemma nsmul_soft (n : ℕ) (w : ℝ) (c : I → WithBot ℝ) :
     n • soft w c = soft w (fun f : Fin n → I => ∑ i, c (f i)) := by
   simpa using sum_soft w (fun _ : Fin n => c)
+
+/-- Test a soft bound on each fiber of an arbitrary partition of words.
+The covering cost counts the labels, including any unused labels. -/
+lemma soft_le_iff_fibers {J : ℕ → Type*} [∀ n, Fintype (J n)] [∀ n, DecidableEq (J n)]
+    {d : ℝ} (hd : 0 ≤ d) (c : I → WithBot ℝ) (label : ∀ n, (Fin n → I) → J n)
+    (cost : ∀ ε : ℝ, 0 < ε → ∃ n : ℕ, 0 < n ∧ d * Real.log (Fintype.card (J n)) ≤ n * ε)
+    {y : WithBot ℝ} :
+    soft d c ≤ y ↔ ∀ n : ℕ, 0 < n → ∀ j : J n,
+      soft d (fun x : {x // label n x = j} => ∑ i, c (x.val i)) ≤ n • y := by
+  constructor
+  · intro h n _ j
+    have hpow := nsmul_le_nsmul_right h n
+    rw [nsmul_soft, soft_fiberwise d (label n)] at hpow
+    exact (le_soft hd _ j).trans hpow
+  · intro h
+    refine (soft_cover_iff J hd).mp cost _ _ fun n hn => ?_
+    rw [nsmul_soft, soft_fiberwise d (label n)]
+    exact ⟨_, le_rfl, h n hn⟩
 
 /-! ## Continuity -/
 

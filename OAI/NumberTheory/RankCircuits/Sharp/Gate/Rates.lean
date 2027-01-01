@@ -12,7 +12,7 @@ namespace Stage
 
 variable {K : Type} [Field K] {R : Stage K}
          {x y : R.A} {a b c d r s t : ℝ} {i : R.I}
-         {P Q V : R.Port}
+         {P : R.Port}
 
 /-! ## Horizontal bounds -/
 
@@ -63,22 +63,21 @@ lemma lt_prod (hc : c ≠ 0) (hd : d ≠ 0) : (R.Lt c).Product (R.Lt d) (R.Lt (c
   under_prod hc hd
 
 lemma gt_prod (hc : c ≠ 0) (hd : d ≠ 0) : (R.Gt c).Product (R.Gt d) (R.Gt (c+d)) := by
-  unfold Gt
-  rw [neg_add]
-  exact under_prod (neg_ne_zero.mpr hc) (neg_ne_zero.mpr hd)
+  simpa only [Gt, neg_add] using
+    under_prod (R := R) (n := -hdir R.S) (neg_ne_zero.mpr hc) (neg_ne_zero.mpr hd)
 
 lemma le_prod : (R.Le c).Product (R.Le d) (R.Le (c+d)) := cap_prod
 
 lemma ge_prod : (R.Ge c).Product (R.Ge d) (R.Ge (c+d)) := by
-  unfold Ge
-  rw [neg_add]
-  exact cap_prod
+  simpa only [Ge, neg_add] using
+    cap_prod (R := R) (n := -hdir R.S) (c := -c) (d := -d)
 
-lemma rate_one (R : Stage K) : R.Rate 0 1 := by
-  refine ⟨?_, Ceiling.one⟩
-  unfold Ge
-  rw [neg_zero]
-  exact Ceiling.one
+lemma rate_one (R : Stage K) : R.Rate 0 1 :=
+  ⟨by
+    change Ceiling (-hdir R.S) R.p (-0) 1
+    rw [neg_zero]
+    exact Ceiling.one,
+    Ceiling.one⟩
 
 lemma Tot.above {f} (h : R.Tot f x) (c) :
     R.Tot (fun i => R.above c (f i)) (R.above c x) :=
@@ -214,9 +213,7 @@ lemma Port.ok.slab (h : P x) (ha : a ≠ 0) (hb : b ≠ 0) :
 
 lemma Port.ok.of_slab (h : P (R.slab a b x)) (ha : a ≠ 0) (hb : b ≠ 0)
     (l : a < r) (u : r < b) (hi : R.At i r) : P (R.slice i x) := by
-  have := h.slice i
-  rw [R.slice_slab i ha hb x,(hi x).slab_eq ha hb l u] at this
-  exact this
+  simpa only [R.slice_slab i ha hb x, (hi x).slab_eq ha hb l u] using h.slice i
 
 lemma Port.slab (P : R.Port) (ha : a ≠ 0) (hb : b ≠ 0)
     (h : ∀ i r, a ≤ r → r ≤ b → R.At i r → P (R.slice i x)) :
@@ -314,9 +311,8 @@ lemma Port.ok.clash (h : R.Mark l a x) (g : R.Mark (-l) b x) (e : 0 < a+b) : x =
 
 lemma Rate.untilt (h : R.Rate r x) (g : Ceiling (l.tilt R.T t) R.p 0 x) :
     R.Mark l (t*r) x := by
-  have := g.tilt h.le h.ge 0
-  rw [zero_sub,neg_mul,zero_add] at this
-  exact this
+  change Ceiling (l.tilt R.T 0) R.p (-(t*r)) x
+  simpa only [zero_sub, neg_mul, zero_add] using g.tilt h.le h.ge 0
 
 lemma Rate.mark_high (h : R.Rate r x) (l t) :
     R.Mark l (t*r) (R.high l t x) :=

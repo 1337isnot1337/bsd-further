@@ -69,11 +69,12 @@ theorem one_mem_iff : 1 ∈ L.sects ↔ L = 0 := by
 theorem ready_sub : (M - L).Ready o ↔ L.pull o = M.pull o ∧ L.pic = M.pic := by
   constructor
   · rintro ⟨h, k⟩
-    rw [pull_sub, sub_eq_zero] at h
-    rw [map_sub, sub_eq_zero] at k
-    exact ⟨h.symm, k.symm⟩
+    constructor
+    · exact Eq.symm (by simpa only [pull_sub, sub_eq_zero] using h)
+    · exact Eq.symm (by simpa only [map_sub, sub_eq_zero] using k)
   · rintro ⟨h, k⟩
-    exact ⟨by rw [pull_sub, h, sub_self], by rw [map_sub, k, sub_self]⟩
+    exact ⟨by simpa only [pull_sub, sub_eq_zero] using h.symm,
+      by simpa only [map_sub, sub_eq_zero] using k.symm⟩
 
 namespace Rigid
 
@@ -110,13 +111,11 @@ variable [X.ProperConnected]
 /-- Uniqueness even among sections merely taking value 1 there. -/
 theorem unique_of_mem (hs : L.Rigid o s) (ht : t ∈ L.sects) (e : o.comap t = 1) : s = t := by
   let u := hs.isUnit.unit
-  have hu : L.Rigid o u := hs
-  let v : X.Fn := ↑(u⁻¹)
-  have hv : (-L).Rigid o v := hu.inv
-  have hreg : v * t ∈ X.Reg := by simpa only [neg_add_cancel, mem_zero] using Line.mul_mem hv.mem ht
+  have hv := Rigid.inv (u := u) hs
+  have hreg : ↑(u⁻¹) * t ∈ X.Reg := by
+    simpa only [neg_add_cancel, mem_zero] using Line.mul_mem hv.mem ht
   apply hv.isUnit.mul_left_cancel
-  change v * s = v * t
-  rw [show v * s = 1 from Units.inv_mul u]
+  rw [show ↑(u⁻¹) * s = (1 : X.Fn) from Units.inv_mul u]
   have hc := reg_comap_const hreg (X.toPt ≫ o) (𝟙 X)
   rwa [id_comap, comp_comap, map_mul, hv.comap_eq, e, one_mul, map_one] at hc
 

@@ -209,9 +209,7 @@ lemma ab_reads (hf : c.Rational A B f) (z : S.Ok C) :
     c.Reg (triple S A B C) (abG (S.η A) (S.η B) (S.η C) f) ∧
     c.deg (triple S A B C) (abG (S.η A) (S.η B) (S.η C) f) =
       c.d A - c.pole A B f + c.d C := by
-  obtain ⟨h,e⟩ := hc.box_reads (S.eta_plus ..) rfl hf.reg (hc.full z)
-  rw [c.deg_graph] at e
-  exact ⟨h,e⟩
+  simpa only [c.deg_graph] using! hc.box_reads (S.eta_plus ..) rfl hf.reg (hc.full z)
 
 lemma ac_reads {U} (hf : c.Rational A C f) (hu : c.Reg B U) :
     c.Reg (triple S A B C) (acG (S.η A) (S.η B) (S.η C) f U) ∧
@@ -219,18 +217,18 @@ lemma ac_reads {U} (hf : c.Rational A C f) (hu : c.Reg B U) :
       c.d A - c.pole A C f + c.deg B U := by
   have s := hc.match_swap hf.ok_tgt hf.ok_src
   obtain ⟨h,e⟩ := hc.box_reads (S.eta_plus ..) rfl (s.comap hc hf.reg) hu
-  rw [s.deg_comap hc hf.reg, c.deg_graph] at e
   have m := hc.match_rotate hf.ok_src (hc.ok hu) hf.ok_tgt
-  exact ⟨m.comap hc h, (m.deg_comap hc h).trans e⟩
+  refine ⟨m.comap hc h, (m.deg_comap hc h).trans ?_⟩
+  simpa only [triple, s.deg_comap hc hf.reg, c.deg_graph] using e
 
 lemma bc_reads {U} (hf : c.Rational B C f) (hu : c.Reg A U) :
     c.Reg (triple S A B C) (bcG (S.η A) (S.η B) (S.η C) f U) ∧
     c.deg (triple S A B C) (bcG (S.η A) (S.η B) (S.η C) f U) =
       c.deg A U + (c.d B - c.pole B C f) := by
   obtain ⟨h,e⟩ := hc.box_reads rfl (S.eta_plus ..) hu hf.reg
-  rw [c.deg_graph] at e
   have m := hc.match_assoc (hc.ok hu) hf.ok_src hf.ok_tgt
-  exact ⟨m.comap hc h, (m.deg_comap hc h).trans e⟩
+  refine ⟨m.comap hc h, (m.deg_comap hc h).trans ?_⟩
+  simpa only [c.deg_graph] using e
 
 lemma deg_triple (a : S.Ok A) (b : S.Ok B) (z : S.Ok C) :
     c.deg (triple S A B C) ((S.η A ⊞ S.η B) ⊞ S.η C).full =
@@ -247,13 +245,9 @@ lemma copair_aux (hc : c.Law) (hf : c.Rational A C f) (hg : c.Rational B C g) :
     c.pole (S.plus A B) C (f.copair g) ≤ c.pole A C f + c.pole B C g := by
   obtain ⟨hx,ex⟩ := hc.ac_reads hf (hc.bot hg.ok_src)
   obtain ⟨hy,ey⟩ := hc.bc_reads hg (hc.bot hf.ok_src)
-  have ab := S.ok_plus hf.ok_src hg.ok_src
-  constructor
-  · refine ⟨ab, hf.ok_tgt, ?_, ?_⟩
-    · rw [S.eta_plus]
-      exact hf.on.copair hg.on
-    · rw [← Triple.sup_copair _ _ _ hf.on hg.on]
-      exact hc.sup hx hy
+  refine ⟨⟨S.ok_plus hf.ok_src hg.ok_src, hf.ok_tgt, ?_, ?_⟩, ?_⟩
+  · simpa only [S.eta_plus] using hf.on.copair hg.on
+  · simpa only [Triple.sup_copair _ _ _ hf.on hg.on] using! hc.sup hx hy
   · have h := hc.supermod hx hy
     rw [ex, ey, hc.deg_bot hf.ok_src, hc.deg_bot hg.ok_src,
       Triple.inf_copair _ _ _ hf.on hg.on, hc.deg_bot (hc.ok hx),
@@ -267,8 +261,7 @@ lemma pair_aux (hc : c.Law) (hf : c.Rational A B f) (hg : c.Rational A C g) :
   obtain ⟨hx,ex⟩ := hc.ab_reads hf hg.ok_tgt
   obtain ⟨hy,ey⟩ := hc.ac_reads hg (hc.full hf.ok_tgt)
   have on : f.pair g :ₒ S.η A ⟶ S.η (S.plus B C) := by
-    rw [S.eta_plus]
-    exact hf.on.pair hg.on
+    simpa only [S.eta_plus] using hf.on.pair hg.on
   have m := hc.match_assoc hf.ok_src hf.ok_tgt hg.ok_tgt
   have reg : c.Reg (S.plus A (S.plus B C)) (f.pair g).graph := by
     apply (m.reg_comap_iff (by rw [S.eta_plus]; exact on.graph_le_full)).mp

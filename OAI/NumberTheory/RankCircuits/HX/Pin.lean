@@ -59,23 +59,19 @@ variable (x : C.Pin s A) (y : C.Pin s B) (z : C.Pin s (Knobs.prod A B))
 @[simp] theorem fst_pair : (x.pair y).fst = x := by
   unfold pair fst
   rw [act_add, ← act_comp, ← act_comp]
-  have h : (Knobs.fst A B).comp (Knobs.inl ..) = Knobs.id A := Knobs.Coherent.fst_inl _ _
-  have g : (Knobs.fst A B).comp (Knobs.inr ..) = 0 := Knobs.Coherent.fst_inr _ _
-  rw [h, g]; simp
+  rw [Knobs.Coherent.fst_inl A B, Knobs.Coherent.fst_inr A B]
+  simp
 
 @[simp] theorem snd_pair : (x.pair y).snd = y := by
   unfold pair snd
   rw [act_add, ← act_comp, ← act_comp]
-  have h : (Knobs.snd A B).comp (Knobs.inl ..) = 0 := Knobs.Coherent.snd_inl _ _
-  have g : (Knobs.snd A B).comp (Knobs.inr ..) = Knobs.id B := Knobs.Coherent.snd_inr _ _
-  rw [h, g]; simp
+  rw [Knobs.Coherent.snd_inl A B, Knobs.Coherent.snd_inr A B]
+  simp
 
 @[simp] theorem eta : z.fst.pair z.snd = z := by
   unfold pair fst snd
   rw [← act_comp, ← act_comp, ← act_add_map]
-  suffices (Knobs.inl A B).comp (Knobs.fst ..) + (Knobs.inr A B).comp (Knobs.snd ..) =
-      Knobs.id _ from by rw [this, act_id]
-  exact Knobs.Coherent.sum_id A B
+  rw [Knobs.Coherent.sum_id A B, act_id]
 
 @[ext] theorem ext {z z' : C.Pin s (Knobs.prod A B)} (h : z.fst = z'.fst) (g : z.snd = z'.snd) :
     z = z' := by
@@ -118,11 +114,9 @@ end Pin
 
 @[simp] theorem act_pair (f : kx.Arr D A) (g : kx.Arr D B) (x : C.Pin s D) :
     C.act (f.pair g) x = (C.act f x).pair (C.act g x) := by
-  have h : (Knobs.fst ..).comp (f.pair g) = f := Knobs.Coherent.fst_pair _ _
-  have k : (Knobs.snd ..).comp (f.pair g) = g := Knobs.Coherent.snd_pair _ _
   ext
-  · rw [Pin.fst_pair, ← act_fst, ← act_comp,h]
-  · rw [Pin.snd_pair, ← act_snd, ← act_comp,k]
+  · rw [Pin.fst_pair, ← act_fst, ← act_comp, Knobs.Coherent.fst_pair f g]
+  · rw [Pin.snd_pair, ← act_snd, ← act_comp, Knobs.Coherent.snd_pair f g]
 
 @[simp] theorem act_prod {E : kx.Wire} (f : kx.Arr A B) (g : kx.Arr D E) (z : C.Pin s (Knobs.prod A D)) :
     C.act (f.prod g) z = (C.act f z.fst).pair (C.act g z.snd) := by

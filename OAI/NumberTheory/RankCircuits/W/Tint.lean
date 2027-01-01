@@ -56,10 +56,10 @@ lemma reduce_dvd (k) (x : W p A) :
       (mem_hush.mpr ⟨1,one_pos,deep_of_p_pow_dvd (dvd_mul_right ..)⟩)
   · intro hx
     obtain ⟨g,hg,h⟩ := mem_hush.mp hx
-    obtain ⟨c, hc, t, ht, he, y, z, rfl⟩ := h.factor_lt hg
-    have hz : reduce (scalar A t) = 0 :=
-      (reduce_zero _).mpr (fun k => mem_hush.mpr ⟨c,hc,deep_teich ht he⟩)
-    simp [hz]
+    obtain ⟨y, hy, hd⟩ := deep_lift_iff.mp h
+    have hz : reduce y = 0 :=
+      (reduce_zero _).mpr fun n => mem_hush.mpr ⟨g, hg, hy n⟩
+    simpa only [map_pow, map_natCast, map_sub, hz, sub_zero] using map_dvd reduce hd
 
 @[no_expose]
 def shift (i : ℤ) : Q p A →+* Q p A :=

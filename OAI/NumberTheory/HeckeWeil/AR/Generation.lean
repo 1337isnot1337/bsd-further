@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.HeckeWeil.AR.Cut
 public import OAI.NumberTheory.HeckeWeil.AR.Angle
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import OAI.NumberTheory.BSD.RADCOM.Darboux
 
 /-!
 # Generation by specialized levels
@@ -29,27 +30,8 @@ the right-endpoint sums.
 theorem right_bound
     (f g : ℝ → ℝ) (hf : Antitone f)
     {T : ℝ} (hT : 0 ≤ T) (inc : ∀ a b, 0 ≤ a → a ≤ b → b ≤ T → (b - a) * f b ≤ g b - g a)
-    : (∫ t in (0 : ℝ)..T, f t) ≤ g T - g 0 := by
-  -- Each bisection halves the error bound: the two drops of f telescope.
-  have bound (n : ℕ) (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ T) :
-      (∫ t in a..b, f t) - (g b - g a) ≤ (1/2 : ℝ)^n * ((b-a) * (f a - f b)) := by
-    induction n generalizing a b with
-    | zero =>
-      have h := intervalIntegral.integral_mono_on hab hf.intervalIntegrable
-        (intervalIntegrable_const (c := f a)) (fun x hx => hf hx.1) (μ := volume)
-      rw [intervalIntegral.integral_const, smul_eq_mul] at h
-      rw [pow_zero]
-      linarith [inc a b ha hab hb]
-    | succ n ih =>
-      have l : a ≤ (a+b)/2 := by linarith
-      have r : (a+b)/2 ≤ b := by linarith
-      rw [← intervalIntegral.integral_add_adjacent_intervals (b := (a+b)/2)
-        hf.intervalIntegrable hf.intervalIntegrable, pow_succ]
-      linear_combination ih a _ ha l (r.trans hb) + ih _ b (ha.trans l) r hb
-  have h := ge_of_tendsto' ((tendsto_pow_atTop_nhds_zero_of_lt_one
-    (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num)).mul_const _)
-    (fun n => bound n 0 T le_rfl hT le_rfl)
-  simpa using h
+    : (∫ t in (0 : ℝ)..T, f t) ≤ g T - g 0 :=
+  BSD.RADCOM.Darboux.integral_le_increment hf g hT inc
 
 variable {X Y : Type*} [Flags X] [WBT Y] {R : X → Y} {x : X} {T : ℝ}
 

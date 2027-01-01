@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Rift
 public import OAI.NumberTheory.RankCircuits.LT.Base.Good
+import OAI.NumberTheory.OrbitComparison
 
 @[expose] public section
 noncomputable section
@@ -43,23 +44,34 @@ private lemma separates (w : Spot L (some p)) (s : w.F ≃+* w.F)
   · rw [sub_eq_add_neg]
     exact (norm_add_le_max ..).trans (max_le hx.le (by rw [norm_neg, norm]; exact hx.le))
   by_contra! hy
-  have step (n : ℕ) : ‖x - (s^n) x - n * y‖ < 1 := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have e :
-          x - (s^(n+1)) x - n.succ * y =
-            s (x - (s^n) x - n*y) + -(n * (y - s y)) := by
-        rw [map_sub, map_mul, map_natCast, map_sub, Nat.cast_succ, pow_succ']
-        change x - s ((s^n) x) - _ = _
-        dsimp only [y]
-        ring
-      rw [e]
-      refine (norm_add_le_max ..).trans_lt (max_lt (by rwa [norm]) ?_)
-      rw [norm_neg, norm_mul]
-      exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) (norm_natCast_le_one _ _)) hy
-  have := step t.d
-  simp [per, y, t.norm_d_of_good good, hx] at this
+  -- Modulo the open unit ball, s fixes the displacement from x to s x.
+  let close (a b : w.F) := ‖a - b‖ < 1
+  have refl (a : w.F) : close a a := by
+    simp [close]
+  have trans {a b c} (hab : close a b) (hbc : close b c) : close a c := by
+    unfold close
+    rw [← sub_add_sub_cancel a b c]
+    exact (norm_add_le_max ..).trans_lt (max_lt hab hbc)
+  have translate {a b} (h : close a b) (c : w.F) : close (a + c) (b + c) := by
+    simpa only [close, add_sub_add_right_eq_sub] using h
+  have preserve {a b} (h : close a b) : close (s a) (s b) := by
+    unfold close
+    rw [← map_sub, norm]
+    exact h
+  have fixed : close (s (-y)) (-y) := by
+    unfold close
+    rw [map_neg, neg_sub_neg]
+    exact hy
+  have step : close (s x) (x + -y) := by
+    rw [← sub_eq_add_neg, show x - y = s x from sub_sub_cancel x (s x)]
+    exact refl _
+  have period : s^[t.d] x = x := by
+    rw [← RingAut.coe_pow, per, RingAut.one_apply]
+  have h := orbit_compare_add close refl trans translate s preserve fixed step t.d
+  unfold close at h
+  rw [period, sub_add_eq_sub_sub, sub_self, zero_sub, norm_neg, nsmul_eq_mul, norm_mul,
+    t.norm_d_of_good good, norm_neg, one_mul] at h
+  exact h.ne hx
 
 lemma localJob_separates {w : Spot L (some p)} (h : w.under t.i = v) (hs : ¬ t.Split v)
     (i : ℕ) (hi : i ∈ Set.Ioo 0 t.d) :

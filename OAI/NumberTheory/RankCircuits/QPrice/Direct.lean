@@ -17,29 +17,25 @@ variable {s : Finset S} {X I : Type} [Finite X] [Fintype I] {n : ℕ}
 
 open Filter in
 open scoped Classical in
-/-- At degree `m²` there are eventually at most `2^m` types, so an error linear
-in `m` cannot cover a strict gap in the original prices. -/
-private lemma le_of_types (I : Type) [Fintype I] (c : ℝ) {x y : WithBot ℝ}
-    (h : ∀ m n : ℕ, Fintype.card (I → Fin (n + 1)) ≤ 2 ^ m →
-      n • x ≤ n • y + ↑(m * c)) : x ≤ y := by
-  by_contra! hyx
-  obtain ⟨z, hz, hx⟩ := WithBot.lt_iff_exists_coe_btwn.mp hyx
-  obtain ⟨x, rfl, hx⟩ := WithBot.lt_iff_exists_coe.mp hx
-  rw [WithBot.coe_lt_coe] at hx
+/-- At degree `m²` the types fit in a binary tree of depth `m`.
+For any fixed cost per level we can make the cost per copy arbitrarily small. -/
+private lemma type_depth (I : Type) [Fintype I] (c : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ n m : ℕ, 0 < n ∧ Fintype.card (I → Fin (n + 1)) ≤ 2 ^ m ∧ m * c ≤ n * ε := by
   obtain ⟨m, hm, ht⟩ := ((tendsto_natCast_atTop_atTop.eventually
-    (eventually_gt_atTop (max 0 (c / (x - z))))).and
+    (eventually_gt_atTop (max 0 (c / ε)))).and
     (eventually_poly_le (2 * Fintype.card I) zero_lt_one)).exists
-  rw [one_mul, Real.rpow_natCast, pow_mul] at ht
-  have size : Fintype.card (I → Fin (m ^ 2 + 1)) ≤ 2 ^ m := by
+  obtain ⟨hm₀, hmc⟩ := max_lt_iff.mp hm
+  have hm' : 0 < m := by exact_mod_cast hm₀
+  refine ⟨m ^ 2, m, pow_pos hm' _, ?_, ?_⟩
+  · rw [one_mul, Real.rpow_natCast, pow_mul] at ht
     rw [Fintype.card_fun, Fintype.card_fin]
-    have hs : m ^ 2 + 1 ≤ (m + 1) ^ 2 := by rw [add_sq, one_pow]; omega
+    have hs : m ^ 2 + 1 ≤ (m + 1) ^ 2 := by
+      rw [add_sq, one_pow]
+      omega
     refine (Nat.pow_le_pow_left hs _).trans ?_
     exact_mod_cast ht
-  have bound := (h m _ size).trans (add_le_add (nsmul_le_nsmul_right hz.le _) le_rfl)
-  rw [← WithBot.coe_nsmul, ← WithBot.coe_nsmul, ← WithBot.coe_add,
-    WithBot.coe_le_coe, nsmul_eq_mul, nsmul_eq_mul, Nat.cast_pow] at bound
-  obtain ⟨hm₀, hmc⟩ := max_lt_iff.mp hm
-  nlinarith only [bound, mul_lt_mul_of_pos_left ((div_lt_iff₀ (sub_pos.mpr hx)).mp hmc) hm₀]
+  · rw [Nat.cast_pow, sq, mul_assoc]
+    exact mul_le_mul_of_nonneg_left ((div_lt_iff₀ hε).mp hmc).le hm₀.le
 
 omit [Fintype I] in
 /-- After `m` binary additions along each branch, the price increases by at most `m * c`. -/
@@ -135,7 +131,9 @@ lemma fold {L : Layout S X} (hs : s.Nonempty) (hL : L.supp ⊆ s)
     p.val L (∑ i, T i) ≤ soft (p.width s) (fun i => p.val L (T i)) := by
   classical
   obtain ⟨c, binary⟩ := p.binary s hs
-  refine le_of_types I c fun m n size => ?_
+  refine le_of_amplified_bounds fun ε hε => ?_
+  obtain ⟨n, m, hn, size, cost⟩ := type_depth I c hε
+  refine ⟨n, hn, le_trans ?_ (add_le_add le_rfl (WithBot.coe_le_coe.mpr cost))⟩
   rw [← p.val_tpow, pow_expand, ← Fintype.sum_fiberwise wordType, soft_expand]
   refine sum_le p (binary (L.pow n) ((L.supp_pow n).trans hL))
     (A := Finset.univ) (m := m) (by simpa using size) _ fun a => ?_
@@ -147,14 +145,17 @@ lemma direct {L : Layout S X} {T : I → X → K} (hs : s.Nonempty)
   apply le_antisymm (p.fold hs hL T)
   classical
   have hw := p.width_nonneg s
-  refine le_of_types I (p.width s * Real.log 2) fun m n size => ?_
-  rw [soft_expand, ← p.val_tpow, pow_expand]
-  refine le_trans (soft_le_add_log_card hw ?_) (add_le_add le_rfl (WithBot.coe_le_coe.mpr ?_))
-  · intro a
-    exact ((type_bounds p hs hL T a).2 hb).trans
-      (p.val_block_subtype hs (word_block hb n) (fun g => wordType g = a))
-  · rw [mul_left_comm (m : ℝ), ← Real.log_pow]
+  refine (soft_cover_iff (fun n => I → Fin (n + 1)) hw).mp ?_ _ _ ?_
+  · intro ε hε
+    obtain ⟨n, m, hn, size, cost⟩ := type_depth I (p.width s * Real.log 2) hε
+    refine ⟨n, hn, le_trans ?_ cost⟩
+    rw [mul_left_comm (m : ℝ), ← Real.log_pow]
     exact mul_le_mul_of_nonneg_left
       (Real.log_le_log (by positivity) (by exact_mod_cast size)) hw
+  · intro n _
+    rw [soft_expand, ← p.val_tpow, pow_expand]
+    refine ⟨_, le_rfl, fun a => ?_⟩
+    exact ((type_bounds p hs hL T a).2 hb).trans
+      (p.val_block_subtype hs (word_block hb n) (fun g => wordType g = a))
 
 end OAI.NumberTheory.RankCircuits.QPrice

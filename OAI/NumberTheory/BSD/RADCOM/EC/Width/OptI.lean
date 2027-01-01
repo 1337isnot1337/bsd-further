@@ -43,9 +43,7 @@ variable (i : RootI A)
 theorem mul_self : i.val * i.val = -1 := (pow_two i.val).symm.trans i.sq
 
 theorem pow_four : i.val ^ 4 = 1 :=
-  calc
-    _ = (i.val ^ 2) ^ 2 := pow_mul _ 2 2
-    _ = 1 := by rw [i.sq, neg_sq, one_pow]
+  by rw [show 4 = 2 * 2 from rfl, pow_mul, i.sq, neg_sq, one_pow]
 
 theorem mul_neg_eq : i.val * (-i.val) = 1 := by rw [mul_neg, i.mul_self, neg_neg]
 
@@ -73,13 +71,11 @@ variable {I J : OptI A}
 
 @[ext (iff := false)]
 theorem ext (h : I.isSome ↔ J.isSome) (hget : ∀ hI hJ, I.get hI = J.get hJ) : I = J := by
-  cases I with
-  | mk u i =>
-    cases J with
-    | mk v j =>
-      obtain rfl : u = v := propext h
-      congr
-      exact funext fun hu => hget hu hu
+  obtain ⟨u, i⟩ := I
+  obtain ⟨v, j⟩ := J
+  obtain rfl : u = v := propext h
+  congr
+  exact funext fun hu => hget hu hu
 
 theorem eq_some_get (h : I.isSome) : I = some (I.get h) :=
   ext (iff_of_true h trivial) fun _ _ => rfl

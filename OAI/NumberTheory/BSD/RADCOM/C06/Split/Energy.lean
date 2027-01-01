@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+import OAI.NumberTheory.BSD.RADCOM.SplitVariance
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -107,22 +108,43 @@ private theorem variance_nonneg (μ ν : FiniteMeasure X) (n : ℕ) : 0 ≤ vari
 private theorem hasSum_variance (μ ν : FiniteMeasure X) :
     HasSum (variance μ ν) (μ.mass * energy μ.normalize + ν.mass * energy ν.normalize -
       (μ + ν).mass * energy (μ + ν).normalize) := by
-  have weighted (ρ : FiniteMeasure X) :=
-    (term_summable ρ.normalize).hasSum.mul_left (ρ.mass : ℝ)
-  refine (((weighted μ).add (weighted ν)).sub (weighted (μ + ν))).congr_fun fun n => ?_
-  have mean : ((μ + ν).mass : ℝ) * eval n (μ + ν).normalize =
-      μ.mass * eval n μ.normalize + ν.mass * eval n ν.normalize := by
-    rw [mass_eval, mass_eval, mass_eval, FiniteMeasure.toMeasure_add,
-      integral_add_measure (cmInt _ _) (cmInt _ _)]
   have mass : ((μ + ν).mass : ℝ) = μ.mass + (ν.mass : ℝ) := measureReal_add_apply
-  unfold variance term
-  rw [mass] at mean ⊢
-  linear_combination 2 * coeff X n * eval n (μ + ν).normalize * mean
+  have tests (ρ : FiniteMeasure X) :
+      HasSum (fun n => coeff X n * eval n ρ.normalize ^ 2) (energy ρ.normalize) :=
+    (term_summable ρ.normalize).hasSum
+  rw [mass]
+  refine SplitVariance.hasSum_variance (tests (μ + ν)) (tests μ) (tests ν) ?_
+  intro n
+  rw [← mass, mass_eval, mass_eval, mass_eval, FiniteMeasure.toMeasure_add,
+    integral_add_measure (cmInt _ _) (cmInt _ _)]
+
+/-- Total mass-weighted squared displacement of both laws from their pooled law,
+measured on the same dense family of tests as the energy. -/
+public def energyVariance (μ ν : FiniteMeasure X) : ℝ := ∑' n, variance μ ν n
+
+public theorem energyVariance_eq (μ ν : FiniteMeasure X) :
+    energyVariance μ ν = μ.mass * energy μ.normalize + ν.mass * energy ν.normalize -
+      (μ + ν).mass * energy (μ + ν).normalize :=
+  (hasSum_variance μ ν).tsum_eq
 
 public theorem energy_add_le (μ ν : FiniteMeasure X)
     : (μ + ν).mass * energy (μ + ν).normalize
       ≤ μ.mass * energy μ.normalize + ν.mass * energy ν.normalize :=
   sub_nonneg.mp ((hasSum_variance μ ν).nonneg (variance_nonneg μ ν))
+
+public theorem normalize_eq_of_variance_nonpos (μ ν : FiniteMeasure X)
+    (h : energyVariance μ ν ≤ 0) (hμ : 0 < (μ.mass : ℝ)) :
+    μ.normalize = (μ + ν).normalize := by
+  rw [energyVariance_eq] at h
+  refine eq_of_test _ _ fun n => ?_
+  have bound := le_hasSum (hasSum_variance μ ν) n (fun i _ => variance_nonneg μ ν i)
+  -- Each test variance vanishes, and the left mass is positive.
+  unfold variance at bound
+  have deviations := nonpos_of_mul_nonpos_right (bound.trans h) (coeff_pos n)
+  rw [← sub_eq_zero, ← sq_nonpos_iff]
+  apply nonpos_of_mul_nonpos_right _ hμ
+  refine le_trans (le_add_of_nonneg_right ?_) deviations
+  positivity
 
 public theorem normalize_eq_of_le_energy_add
     (μ ν : FiniteMeasure X)
@@ -130,15 +152,9 @@ public theorem normalize_eq_of_le_energy_add
       ≤ (μ + ν).mass * energy (μ + ν).normalize)
     (hμ : 0 < (μ.mass : ℝ))
     : μ.normalize = (μ + ν).normalize := by
-  refine eq_of_test _ _ fun n => ?_
-  have bound := le_hasSum (hasSum_variance μ ν) n (fun i _ => variance_nonneg μ ν i)
-  -- Each variance is at most the energy drop, which is nonpositive by hypothesis.
-  unfold variance at bound
-  have deviations := nonpos_of_mul_nonpos_right (bound.trans (sub_nonpos.mpr h)) (coeff_pos n)
-  rw [← sub_eq_zero, ← sq_nonpos_iff]
-  apply nonpos_of_mul_nonpos_right _ hμ
-  refine le_trans (le_add_of_nonneg_right ?_) deviations
-  positivity
+  refine normalize_eq_of_variance_nonpos μ ν ?_ hμ
+  rw [energyVariance_eq]
+  exact sub_nonpos.mpr h
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Split

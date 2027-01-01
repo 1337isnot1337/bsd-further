@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Hall
-public import Mathlib.MeasureTheory.Group.FundamentalDomain
+public import OAI.NumberTheory.RankCircuits.OrbitDomain
 public import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
 
 /-! A measurable adelic modular domain, of finite covolume. Right translation. -/
@@ -20,29 +20,27 @@ def seed : X → ℝ := embeddingReal _ ∘ mapNatBool X
 
 def tiled : Set X := {x | x ∈ box ∧ ∀ g : QG, g • x ∈ box → seed x ≤ seed (g • x)}
 
-theorem measurableTiled : MeasurableSet tiled := by
+private theorem tiled_min : MeasurableSet tiled ∧ ∀ x : X, ∃! g : QG, g • x ∈ tiled := by
   have ms : Measurable seed := (measurable_embeddingReal _).comp (measurable_mapNatBool X)
-  simp only [tiled, imp_iff_not_or, Set.ofPred_and, ofPred_forall, Set.ofPred_or]
-  refine measurableBox.inter (MeasurableSet.iInter fun g => ?_)
-  exact ((measurable_const_smul g) measurableBox).compl.union
-    (measurableSet_le ms (ms.comp (measurable_const_smul g)))
-
-theorem inTiled (x : X) : ∃! g : QG, g • x ∈ tiled := by
   have inj : Function.Injective seed :=
     (measurableEmbedding_embeddingReal _).injective.comp (injective_mapNatBool X)
+  apply OrbitDomain.orbit_min (G := QG) measurableBox ms
+  · intro x _ g _ heq
+    apply free x
+    exact (inj heq).symm.trans (one_smul QG x).symm
+  intro x
   obtain ⟨g, hg⟩ := coverBox x
-  obtain ⟨h, hh, hmin⟩ :=
-    Set.exists_min_image _ (fun h : QG => seed (h • g • x)) (finiteReturns hg) ⟨1, by simpa⟩
-  have e (j : QG) (hj : j • x ∈ box) : seed ((h * g) • x) ≤ seed (j • x) := by
-    simpa [mul_smul] using hmin (j * g⁻¹) (by simpa [mul_smul])
-  rw [mem_ofPred_eq, ← mul_smul] at hh
-  refine ⟨h * g, ⟨hh, fun j => by rw [← mul_smul]; exact e _⟩, ?_⟩
-  rintro j ⟨hj, hj'⟩
-  apply free x
-  apply inj
-  specialize hj' (h * g * j⁻¹)
-  rw [mul_smul, inv_smul_smul] at hj'
-  exact le_antisymm (hj' hh) (e j hj)
+  refine ⟨seed (g • x), ?_, g, hg, le_rfl⟩
+  -- A return h from g • x gives the return h * g from x.
+  refine ((finiteReturns hg).image (fun h => h * g)).subset ?_
+  rintro j ⟨hj, _⟩
+  refine ⟨j * g⁻¹, ?_, inv_mul_cancel_right j g⟩
+  change (j * g⁻¹) • (g • x) ∈ box
+  rwa [mul_smul, inv_smul_smul]
+
+theorem measurableTiled : MeasurableSet tiled := tiled_min.1
+
+theorem inTiled (x : X) : ∃! g : QG, g • x ∈ tiled := tiled_min.2 x
 
 theorem domain : IsFundamentalDomain QG tiled μ := .mk' measurableTiled.nullMeasurableSet inTiled
 
@@ -55,9 +53,8 @@ def shift (k : GA) : X ≃ₜ X := (Homeomorph.refl ℍ).prodCongr (Homeomorph.m
 theorem shift_smul (k : GA) (g : QG) (x : X) : shift k (g • x) = g • shift k x :=
   Prod.ext rfl (mul_assoc ..)
 
-theorem domain_shift (k : GA) : IsFundamentalDomain QG (shift k ⁻¹' tiled) μ := by
-  refine .mk' (measurableTiled.preimage (shift k).measurable).nullMeasurableSet fun x => ?_
-  simpa only [mem_preimage, shift_smul] using inTiled (shift k x)
+theorem domain_shift (k : GA) : IsFundamentalDomain QG (shift k ⁻¹' tiled) μ :=
+  OrbitDomain.preimage_domain measurableTiled inTiled (shift k).measurable (shift_smul k)
 
 theorem preserving (k : GA) : MeasurePreserving (shift k) μ μ := by
   have hm := (shift k).measurable

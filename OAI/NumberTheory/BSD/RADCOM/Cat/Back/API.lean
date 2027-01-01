@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Dual
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Mirror
-import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
 import OAI.NumberTheory.BSD.RADCOM.Cat.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic

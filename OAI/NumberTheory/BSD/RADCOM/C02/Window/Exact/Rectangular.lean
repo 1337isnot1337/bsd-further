@@ -153,31 +153,39 @@ lemma rel_backward {y : P J} {B : Submodule ℚ (J → V)}
 
 include g
 
+/-- If a subspace operation can be realized between any two disjoint ports,
+one output works for all amplified witnesses of the input. -/
+lemma amp_lift (x : P I) (F : Submodule ℚ (I → V) → Submodule ℚ (J → V))
+    (step : ∀ {K : Slots} {p : Port I K} {q : Port J K}, p.Apart q →
+      ∃ u ≤ q.put c ⊤, ∀ {B : Submodule ℚ (I → V)},
+        w.rel (p.put c x) (B.map (p.inc V)) → w.rel u ((F B).map (q.inc V))) :
+    ∃ y, ∀ ⦃B⦄, w.Amp x B → w.Amp y (F B) := by
+  -- An original witness can be padded at every port.
+  obtain ⟨B, b⟩ := w.witness x
+  obtain ⟨_, p, q, h⟩ := Port.exists_apart I J
+  obtain ⟨u, hu, tu⟩ := step h
+  obtain ⟨y, rfl⟩ := w.put_fill g q hu
+  have hy : w.Amp y (F B) := ⟨_, q, tu (w.put p b)⟩
+  refine ⟨y, ?_⟩
+  rintro D ⟨L, r, d⟩
+  -- Enlarge the given padding to leave room for the output.
+  obtain ⟨_, a, t, ha⟩ := Port.exists_apart L J
+  obtain ⟨v, hv, tv⟩ := step (ha.comp r)
+  obtain ⟨z, rfl⟩ := w.put_fill g t hv
+  -- Both choices of output represent F B, hence they agree.
+  have hz : w.Amp z (F B) := ⟨_, t, tv (w.put (a.comp r) b)⟩
+  rw [← w.amp_uniq g hz hy]
+  exact ⟨_, t, tv (w.bigger d a)⟩
+
 lemma amp_map (x : P I) : ∃ y, ∀ ⦃B⦄, w.Amp x B → w.Amp y (B.map (expand V f)) := by
-  obtain ⟨B,b⟩ := w.witness x
-  obtain ⟨K,p,q,h⟩ := Port.exists_apart I J
-  obtain ⟨y,hy⟩ := w.put_fill g q (y := h.forward f c x) inf_le_right
-  have yb : w.Amp y (B.map (expand V f)) := ⟨_,q,by rw [hy]; exact w.rel_forward h f (w.put p b)⟩
-  use y
-  rintro D ⟨L,r,d⟩
-  obtain ⟨K',p',q',h'⟩ := Port.exists_apart L J
-  obtain ⟨z,hz⟩ := w.put_fill g q' (y := (h'.comp r).forward f c x) inf_le_right
-  have ze : z = y :=
-    w.amp_uniq g ⟨_,q',by rw [hz]; exact w.rel_forward _ f (w.put _ b)⟩ yb
-  exact ⟨_,q',by rw [← ze,hz]; exact w.rel_forward _ f (w.bigger d p')⟩
+  apply w.amp_lift g x (fun B => B.map (expand V f))
+  intro K p q h
+  exact ⟨h.forward f c x, inf_le_right, fun {_} hx => w.rel_forward h f hx⟩
 
 lemma amp_comap (x : P J) : ∃ y, ∀ ⦃B⦄, w.Amp x B → w.Amp y (B.comap (expand V f)) := by
-  obtain ⟨B,b⟩ := w.witness x
-  obtain ⟨K,p,q,h⟩ := Port.exists_apart J I
-  obtain ⟨y,hy⟩ := w.put_fill g q (y := h.symm.backward f c x) inf_le_right
-  have yb : w.Amp y (B.comap (expand V f)) := ⟨_,q,by rw [hy]; exact w.rel_backward h.symm f (w.put p b)⟩
-  use y
-  rintro D ⟨L,r,d⟩
-  obtain ⟨K',p',q',h'⟩ := Port.exists_apart L I
-  obtain ⟨z,hz⟩ := w.put_fill g q' (y := (h'.comp r).symm.backward f c x) inf_le_right
-  have ze : z = y :=
-    w.amp_uniq g ⟨_,q',by rw [hz]; exact w.rel_backward _ f (w.put _ b)⟩ yb
-  exact ⟨_,q',by rw [← ze,hz]; exact w.rel_backward _ f (w.bigger d p')⟩
+  apply w.amp_lift g x (fun B => B.comap (expand V f))
+  intro K p q h
+  exact ⟨h.symm.backward f c x, inf_le_right, fun {_} hx => w.rel_backward h.symm f hx⟩
 
 end Cover
 

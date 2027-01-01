@@ -168,45 +168,29 @@ end Link
 
 /-! ## Choosing lifts -/
 
-section
-variable (X Y : C.Ob) (a : C.Arr → D.Arr) (g : D.Arr)
-
 open Classical in
-private def pickArr : C.Arr :=
-  if h : ∃ f, (f :ₒ X ⟶ Y) ∧ a f = g then h.choose else X.zero Y
+private def pickLift {α β : Type*} (P : α → Prop) (fallback : {x // P x})
+    (a : α → β) (g : β) : {x // P x ∧ ((∃ y, P y ∧ a y = g) → a x = g)} :=
+  if h : ∃ y, P y ∧ a y = g then
+    ⟨h.choose, h.choose_spec.1, fun _ => h.choose_spec.2⟩
+  else
+    ⟨fallback.val, fallback.property, fun e => (h e).elim⟩
 
-private theorem pickArr_on : pickArr X Y a g :ₒ X ⟶ Y := by
-  unfold pickArr
-  split
-  · rename_i h; exact h.choose_spec.1
-  · wt
+private def pickArr (X Y : C.Ob) (a : C.Arr → D.Arr) (g : D.Arr) :=
+  pickLift (fun f : C.Arr => f :ₒ X ⟶ Y) ⟨X.zero Y, by wt⟩ a g
 
-private theorem pickArr_spec (h : ∃ f, (f :ₒ X ⟶ Y) ∧ a f = g) :
-    a (pickArr X Y a g) = g := by rw [pickArr, dite_eq_left h]; exact h.choose_spec.2
-
-variable (c : C.Cut → D.Cut) (W : D.Cut)
-
-open Classical in
-private def pickCut : C.Cut :=
-  if h : ∃ U, U ≤ X.full ∧ c U = W then h.choose else ⊥
-
-private theorem pickCut_le : pickCut X c W ≤ X.full := by
-  unfold pickCut
-  split
-  · rename_i h; exact h.choose_spec.1
-  · exact bot_le
-
-private theorem pickCut_spec (h : ∃ U, U ≤ X.full ∧ c U = W) :
-    c (pickCut X c W) = W := by rw [pickCut, dite_eq_left h]; exact h.choose_spec.2
-end
+private def pickCut (X : C.Ob) (c : C.Cut → D.Cut) (W : D.Cut) :=
+  pickLift (fun U => U ≤ X.full) ⟨⊥, bot_le⟩ c W
 
 /-- Arrow lift, if one exists. Typed unconditionally. -/
-@[no_expose] def liftArr (X Y : C.Ob) : D.Arr → C.Arr := pickArr X Y F.arr
-@[simp, wt] theorem src_liftArr (X Y g) : (F.liftArr X Y g).src = X := (pickArr_on ..).src
-@[simp, wt] theorem tgt_liftArr (X Y g) : (F.liftArr X Y g).tgt = Y := (pickArr_on ..).tgt
+@[no_expose] def liftArr (X Y : C.Ob) : D.Arr → C.Arr := fun g => (pickArr X Y F.arr g).1
+@[simp, wt] theorem src_liftArr (X Y g) : (F.liftArr X Y g).src = X :=
+  (pickArr X Y F.arr g).2.1.src
+@[simp, wt] theorem tgt_liftArr (X Y g) : (F.liftArr X Y g).tgt = Y :=
+  (pickArr X Y F.arr g).2.1.tgt
 
 theorem arr_liftArr_of_exists {g} (h : ∃ f, (f :ₒ X ⟶ Y) ∧ F.arr f = g) :
-    F.arr (F.liftArr X Y g) = g := pickArr_spec _ _ _ _ h
+    F.arr (F.liftArr X Y g) = g := (pickArr X Y F.arr g).2.2 h
 
 theorem arr_liftArr [F.Full] (d : F.Dom X) (e : F.Dom Y) {g}
     (t : g :ₒ F.ob X ⟶ F.ob Y) : F.arr (F.liftArr X Y g) = g :=
@@ -216,11 +200,11 @@ section
 variable [F.PP]
 
 /-- Cut lift, if one exists on given object. -/
-@[no_expose] def liftCut (X : C.Ob) : D.Cut → C.Cut := pickCut X F.cut
-@[wt] theorem liftCut_le_full (X W) : F.liftCut X W ≤ X.full := pickCut_le ..
+@[no_expose] def liftCut (X : C.Ob) : D.Cut → C.Cut := fun W => (pickCut X F.cut W).1
+@[wt] theorem liftCut_le_full (X W) : F.liftCut X W ≤ X.full := (pickCut X F.cut W).2.1
 
 theorem cut_liftCut_of_exists {W} (h : ∃ U, U ≤ X.full ∧ F.cut U = W) :
-    F.cut (F.liftCut X W) = W := pickCut_spec _ _ _ h
+    F.cut (F.liftCut X W) = W := (pickCut X F.cut W).2.2 h
 
 theorem cut_liftCut [F.CutSurj] (d : F.Dom X) {W} (w : W ≤ (F.ob X).full) :
     F.cut (F.liftCut X W) = W := F.cut_liftCut_of_exists (F.cut_surj d w)
@@ -234,26 +218,27 @@ namespace Link
 variable {F}
 
 @[no_expose] def liftArr (l m : F.Link) : D.Arr → C.Arr :=
-  pickArr l.src m.src (l.arr m)
+  fun g => (pickArr l.src m.src (l.arr m) g).1
 @[simp, wt] theorem src_liftArr (l m : F.Link) (g) :
-    (l.liftArr m g).src = l.src := (pickArr_on ..).src
+    (l.liftArr m g).src = l.src := (pickArr l.src m.src (l.arr m) g).2.1.src
 @[simp, wt] theorem tgt_liftArr (l m : F.Link) (g) :
-    (l.liftArr m g).tgt = m.src := (pickArr_on ..).tgt
+    (l.liftArr m g).tgt = m.src := (pickArr l.src m.src (l.arr m) g).2.1.tgt
 
 theorem arr_liftArr_of_exists (l m : F.Link) {g}
     (h : ∃ f, (f :ₒ l.src ⟶ m.src) ∧ l.arr m f = g) :
-    l.arr m (l.liftArr m g) = g := pickArr_spec _ _ _ _ h
+    l.arr m (l.liftArr m g) = g := (pickArr l.src m.src (l.arr m) g).2.2 h
 
 theorem arr_liftArr [F.Full] (l m : F.Link) {g} (t : g :ₒ l.tgt ⟶ m.tgt) :
     l.arr m (l.liftArr m g) = g := l.arr_liftArr_of_exists m (l.arr_surj m t)
 
 variable [F.PP]
 
-@[no_expose] def liftCut (l : F.Link) : D.Cut → C.Cut := pickCut l.src l.cut
-@[wt] theorem liftCut_le_full (l : F.Link) (W) : l.liftCut W ≤ l.src.full := pickCut_le ..
+@[no_expose] def liftCut (l : F.Link) : D.Cut → C.Cut := fun W => (pickCut l.src l.cut W).1
+@[wt] theorem liftCut_le_full (l : F.Link) (W) : l.liftCut W ≤ l.src.full :=
+  (pickCut l.src l.cut W).2.1
 
 theorem cut_liftCut_of_exists (l : F.Link) {W} (h : ∃ U, U ≤ l.src.full ∧ l.cut U = W) :
-    l.cut (l.liftCut W) = W := pickCut_spec _ _ _ h
+    l.cut (l.liftCut W) = W := (pickCut l.src l.cut W).2.2 h
 
 theorem cut_liftCut [F.CutSurj] (l : F.Link) {W} (w : W ≤ l.tgt.full) :
     l.cut (l.liftCut W) = W := l.cut_liftCut_of_exists (l.cut_surj w)

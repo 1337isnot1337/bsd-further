@@ -24,18 +24,10 @@ variable {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {x : H} {W : Kq p →* E
 lemma Cool.ray (hx : Cool (kPieces W) d x) (i) (n : ℕ) :
     W (gen p i ^ n) x = ∑ k ∈ Finset.range d,
       n.choose k • ((kPieces W i) ^ k) x := by
-  rw [map_pow, show W (gen p i) = kPieces W i + 1 from (sub_add_cancel ..).symm,
-    addone_pow]
-  rcases le_total (n+1) d with h|h
-  · apply Finset.sum_subset (Finset.range_mono h)
-    intro k _ hk
-    rw [Finset.mem_range] at hk
-    rw [Nat.choose_eq_zero_of_lt (by omega), zero_smul]
-  · symm
-    apply Finset.sum_subset (Finset.range_mono h)
-    intro k _ hk
-    rw [Finset.mem_range] at hk
-    rw [cool_zero_iff.mp ((hx.iterate i k).mono (by omega)), smul_zero]
+  rw [map_pow, show W (gen p i) = kPieces W i + 1 from (sub_add_cancel ..).symm]
+  have hd : (kPieces W i ^ d) x = 0 :=
+    cool_zero_iff.mp ((hx.iterate i d).mono (by omega))
+  exact (OrbitDifference.orbit_truncation_iff (kPieces W i) x d).mpr hd n
 
 def See (W : Kq p →* End O H) (ℓ : H →ₗ[O] Divs p) (m : ℕ) (t : G → Kq p) : Prop :=
   ∀ ⦃d x⦄, Cool (kPieces W) d x → TintCoin m d (fun u => ℓ (W (t u) x))

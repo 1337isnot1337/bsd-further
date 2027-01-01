@@ -68,10 +68,7 @@ theorem pull_width_axes {f : ι → κ} (W : HMat ι) (hf : Function.Injective f
 
 theorem lin_axis_selectOn (f : ι → κ) {i} (hi : i ∈ s)
     : E.lin I c d (QMat.selectOn s f) ≫ E.axis A c i = E.axisAt A (c i) d (f i) := by
-  classical
-  apply lin_axis_proj
-  · simp [QMat.selectOn_apply, hi]
-  · intro j hj; simp [QMat.selectOn_apply, Ne.symm hj]
+  rw [lin_axis_row, QMat.unitRow_mul_selectOn hi, row_unitRow_any]
 
 theorem width_restr_of_on (h : W.On s)
     : (E.width I (c ∘ ((↑) : s → ι)) (W.restr s)).pull (E.axes A c ((↑) : s → ι))
@@ -89,18 +86,17 @@ theorem pull_width_pad [Finite κ] {f : κ → ι} (W : HMat ι) (hf : Function.
   have hn (i) (hi : i ∉ r) : i ∉ Set.range f := by simpa [r, Set.mem_range] using hi
   rw [E.width_of_on I c (h.mono (Finset.subset_union_left (s₂ := r))), width_fintype]
   simp only [Line.pull_sum]
-  rw [← Finset.sum_subset (Finset.subset_union_right (s₁ := s) (s₂ := r))]
-  swap
-  · exact fun i _ hi =>
-      Finset.sum_eq_zero fun j _ =>
-        E.pull_widthTerm_of_zero I W (.inl (E.pad_axis_of_notMem A c (hn i hi)))
-  dsimp only [r]
-  rw [Finset.sum_image hf.injOn]
+  have restrictSum (g : ι → Line (E.powX A (c ∘ f))) (hz : ∀ i ∉ r, g i = 0) :
+      ∑ i ∈ s ∪ r, g i = ∑ k, g (f k) := by
+    have hsum : ∑ i ∈ r, g i = ∑ i ∈ s ∪ r, g i :=
+      Finset.sum_subset Finset.subset_union_right fun i _ hi => hz i hi
+    exact hsum.symm.trans (Finset.sum_image hf.injOn)
+  refine (restrictSum _ ?_).trans ?_
+  · exact fun i hi => Finset.sum_eq_zero fun j _ =>
+      E.pull_widthTerm_of_zero I W (.inl (E.pad_axis_of_notMem A c (hn i hi)))
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [← Finset.sum_subset (Finset.subset_union_right (s₁ := s) (s₂ := Finset.univ.image f))]
-  swap
-  · exact fun j _ hj => E.pull_widthTerm_of_zero I W (.inr (E.pad_axis_of_notMem A c (hn j hj)))
-  rw [Finset.sum_image hf.injOn]
+  refine (restrictSum _ ?_).trans ?_
+  · exact fun j hj => E.pull_widthTerm_of_zero I W (.inr (E.pad_axis_of_notMem A c (hn j hj)))
   refine Finset.sum_congr rfl fun l _ => ?_
   have hx (k : κ) : E.pad A c f ≫ E.axis A c (f k) = E.axisAt A (c (f k)) (c ∘ f) k :=
     (E.pad_axis A c hf k).trans (E.axisAt_self ..).symm

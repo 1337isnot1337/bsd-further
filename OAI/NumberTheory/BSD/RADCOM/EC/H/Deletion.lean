@@ -200,11 +200,8 @@ lemma ref_bijective_trans {ρ : Type} (T : ι → X.Sub) (g : κ → ι) (f : ρ
     (hg : Bijective (cRef V (.sub T g) n))
     (hf : Bijective (cRef V (.sub (T ∘ g) f) n)) :
     Bijective (cRef V (.sub T (g ∘ f)) n) := by
-  have e : ⇑(cRef V (.sub T (g ∘ f)) n) =
-      ⇑(cRef V (.sub (T ∘ g) f) n) ∘ ⇑(cRef V (.sub T g) n) :=
-    funext (fun x => (ref_ref (.sub T g) (.sub _ f) x).symm)
-  rw [e]
-  exact hf.comp hg
+  exact (congrArg Bijective (funext fun x : HC V T n =>
+    ref_ref (.sub T g) (.sub _ f) x)).mp (hf.comp hg)
 
 lemma exactCover_of_ref (r : Refines S T g) (h : ∀ n, Bijective (cRef V r n))
     (k : ExactCover V S) : ExactCover V T := fun n hn =>
@@ -241,22 +238,28 @@ theorem ref_bijective_deletion
       rw [← meet_cons]
       apply he
       intro j
-      cases j using Fin.cases with
-      | zero => rw [cons, Fin.cons_zero]; exact hi
-      | succ j => rw [cons, Fin.cons_succ]; exact hf' _ (hw j)
+      refine Fin.cases ?_ (fun k => ?_) j
+      · simp only [cons, Fin.cons_zero]
+        exact hi
+      · simp only [cons, Fin.cons_succ]
+        exact hf' (w k) (hw k)
     exact this.inf
+
+private lemma factor_word {α β γ : Type} {n : ℕ} {f : α → γ} (g : β → γ)
+    (cover : ∀ x, x ∉ Set.range f → x ∈ Set.range g)
+    (w : Word γ n) (hw : ∀ j, w j ∉ Set.range f) : ∃ v, g ∘ v = w := by
+  choose v hv using fun j => cover (w j) (hw j)
+  exact ⟨v, funext hv⟩
 
 theorem ref_bijective_inl
     (h : BasicCover T) (k : BasicCover S) (e : ∀ {n} (w : Word κ (n + 1)), ExactOn V T (meet S w))
     : ∀ n, Bijective (cRef V (.inl T S) n) := by
   refine ref_bijective_deletion V (basic_sum h k) Sum.inl_injective h ?_
   intro n w hw
-  have this (j) : ∃ i, Sum.inr i = w j := by
-    cases eq : w j with
-    | inl i => exact (hw j ⟨i, eq.symm⟩).elim
-    | inr i => exact ⟨i, rfl⟩
-  choose v hv using this
-  rw [← show Sum.inr ∘ v = w from funext hv]
+  obtain ⟨v,rfl⟩ := factor_word Sum.inr (by
+    rintro (i | i) h
+    · exact (h ⟨i,rfl⟩).elim
+    · exact ⟨i,rfl⟩) w hw
   exact e v
 
 theorem ref_bijective_inr
@@ -264,12 +267,10 @@ theorem ref_bijective_inr
     : ∀ n, Bijective (cRef V (.inr T S) n) := by
   refine ref_bijective_deletion V (basic_sum h k) Sum.inr_injective k ?_
   intro n w hw
-  have this (j) : ∃ i, Sum.inl i = w j := by
-    cases eq : w j with
-    | inr i => exact (hw j ⟨i, eq.symm⟩).elim
-    | inl i => exact ⟨i, rfl⟩
-  choose v hv using this
-  rw [← show Sum.inl ∘ v = w from funext hv]
+  obtain ⟨v,rfl⟩ := factor_word Sum.inl (by
+    rintro (i | i) h
+    · exact ⟨i,rfl⟩
+    · exact (h ⟨i,rfl⟩).elim) w hw
   exact e v
 
 end Cech

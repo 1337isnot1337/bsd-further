@@ -14,22 +14,6 @@ variable {w : ∀ {A}, C.Zone A → G.R}
 variable (hw : IsWeight (@w))
 include hw
 
-theorem grade_whereIn (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
-    w (U.whereIn f V) + w (U.image f ⊔ V) ≤ w U + w V := by
-  let g := f.comp (Knobs.fst A B) - Knobs.snd A B
-  have e : (U.prod V).image g = U.image f ⊔ V := by
-    ext x
-    simp [g,hx_mem,Pin.exists_pair]
-    constructor
-    · rintro ⟨a,b,⟨ha,hb⟩,rfl⟩
-      exact ⟨a, ha, _, V.neg_mem hb, (sub_eq_add_neg ..).symm⟩
-    · rintro ⟨a,ha,b,hb,rfl⟩
-      exact ⟨_,_,⟨ha,V.neg_mem hb⟩, by simp⟩
-
-  rw [← e,← hw.prod U V]
-  refine le_trans (add_le_add ?_ le_rfl) (hw.grade _ g)
-  exact hw.image_le _ (Knobs.fst A B)
-
 theorem submod (U V : C.Zone A) :
     w (U ⊓ V) + w (U ⊔ V) ≤ w U + w V := by
   have e : U ⊓ V = U.whereIn (Knobs.id A) V := by ext; simp

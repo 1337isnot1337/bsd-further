@@ -59,97 +59,72 @@ theorem pair_ge (u v) : ⟪u, v⟫ ≤ pair (G.p u) (G.p v) := by
   rw [dist_sq_eq, size_p, size_p, dist_eq_norm, norm_sub_sq_real] at h
   linarith
 
-/-- The extra pairing created by grading. -/
-def excess (z w : A.lane.U) : ℝ := pair (G.p z) (G.p w) - ⟪z, w⟫
+/-- Pair the two cone sums. The two unused pairings are bounded below by
+the inner products before grading. -/
+theorem antipodal (x y : A.lane.U) :
+    pair (G.p x) (G.p (-y)) + pair (G.p (-x)) (G.p y) + 2 * ⟪x, y⟫ ≤ G.m x * G.m y := by
+  have a := G.pair_sum_le y (cadd (G.p x) (G.p (-x)))
+  rw [mul_comm, ← m] at a
+  have b := G.pair_ge (-x) (-y)
+  rw [inner_neg_neg] at b
+  linear_combination a + pair_cadd (G.p x) (G.p (-x)) (G.p y) +
+    pair_cadd (G.p x) (G.p (-x)) (G.p (-y)) + b + G.pair_ge x y
 
-/-- Move the second argument parallel to `u - z`. The four-point bound before grading
-is exact on parallel vectors, so only the defect in direction `u` costs anything. -/
-theorem advance (z w u : A.lane.U) :
-    G.excess z w ≤ G.excess z (w + (u - z)) + G.m u * ‖w‖ := by
-  let y := w + (u - z)
-  have hd : dist w y = dist z u := by simp [y, dist_eq_norm, norm_sub_rev z]
-  have h := (four_point (G.p z) (G.p u) (G.p w) (G.p y)).trans
-    (mul_le_mul (G.dist_p ..) (G.dist_p ..) dist_nonneg dist_nonneg)
-  have e : dist z u * dist w y = ⟪z - u, w - y⟫ := by
-    rw [hd, dist_eq_norm, ← sq, ← real_inner_self_eq_norm_sq, show w - y = z - u by simp [y]]
-  rw [e, inner_sub_left, inner_sub_right, inner_sub_right] at h
-  have b := G.pair_sum_le u (G.p w)
-  rw [G.size_p, pair_comm (G.p w)] at b
-  have a := G.pair_ge w (-u)
-  rw [inner_neg_right, real_inner_comm] at a
-  unfold excess
-  linarith only [a, b, h, G.pair_ge u y]
+/-- At the midpoint z the displacements x−z and −y−(−z) coincide.
+Apply the four-point bound in both orientations. -/
+theorem mid (x y : A.lane.U) :
+    G.m ((2⁻¹ : ℝ) • (x + y)) ^ 2 ≤ 2 * (G.m x ^ 2 + G.m y ^ 2) := by
+  let z := (2⁻¹ : ℝ) • (x + y)
+  have step (x y z : A.lane.U) (h : z - x = -z - -y) :
+      pair (G.p z) (G.p (-z)) + pair (G.p x) (G.p (-y)) -
+        pair (G.p x) (G.p (-z)) - pair (G.p z) (G.p (-y)) ≤ ⟪z - x, -z - -y⟫ := by
+    refine (four_point ..).trans ((mul_le_mul (G.dist_p ..) (G.dist_p ..)
+      dist_nonneg dist_nonneg).trans_eq ?_)
+    rw [dist_eq_norm, dist_eq_norm, h, ← sq, real_inner_self_eq_norm_sq]
+  have a := step x y z (by unfold z; module)
+  have b := step (-x) (-y) (-z) (by unfold z; module)
+  simp only [neg_neg, inner_sub_left, inner_sub_right, inner_neg_left, inner_neg_right,
+    real_inner_self_eq_norm_sq, pair_comm (G.p (-z)) (G.p z)] at a b
+  have p := G.pair_ge x (-y)
+  have q := G.pair_ge (-x) y
+  rw [inner_neg_right] at p
+  rw [inner_neg_left] at q
+  have t : G.m z ^ 2 ≤ G.m x * G.m z + G.m z * G.m y := by
+    have e := G.m_sq z
+    unfold defect at e
+    linear_combination a + b + p + q + G.antipodal x z + G.antipodal z y + e
+  change G.m z ^ 2 ≤ _
+  linarith only [t, sq_nonneg (G.m z - G.m x - G.m y), sq_nonneg (G.m x - G.m y)]
 
-/-- For `2N` steps, use `u = 2 f` and average the bound at each step. The expected
-increment is `z = avg μ f`, bringing `-N z` to `N z`. A quadratic bound with moving
-center absorbs the variance and the one-step cost without changing the sample space. -/
-theorem jensen {E : Type*} [PseudoMetricSpace E] [Zero E] [MeasurableSpace E]
+/-- Each binary average halves the variance while the expected squared
+midpoint magnitude grows by at most four. -/
+theorem dyadic (k : ℕ) {E : Type*} [PseudoMetricSpace E] [Zero E] [MeasurableSpace E]
     {μ : Measure E} [Nice μ] [IsProbabilityMeasure μ]
-    {f : E → A.lane.U} (hf : Pleasant f) {N : ℕ} (hN : 0 < (N : ℝ)) :
-    N * G.m (avg μ f) ^ 2 ≤ 24 * avg μ (fun x ↦ ‖f x‖ ^ 2) +
-      (2 * N ^ 3 * (4 + N)) * avg μ (fun x ↦ G.m (f x) ^ 2) := by
-  let z := avg μ f
-  let v := avg μ (fun x ↦ ‖f x‖ ^ 2)
-  let r := avg μ (fun x ↦ G.m (f x) ^ 2)
-  let M : ℝ := N
-  let cost := 12 * M * v + M ^ 4 * (4 + M) * r
-  change 0 < M at hN
-  have hv : 0 ≤ v := avg_nonneg (by fun_prop) (fun _ ↦ sq_nonneg _)
-  have bound (n : ℕ) (hn : (n : ℝ) ≤ 2 * M) (w : A.lane.U) :
-      2 * M ^ 2 * G.excess z w ≤ (M + n) * ‖w - (M - n) • z‖ ^ 2 + n * cost := by
-    induction n generalizing w with
-    | zero =>
-      have p := pair_le (G.p z) (G.p w)
-      rw [G.size_p, G.size_p] at p
-      simp only [Nat.cast_zero, add_zero, sub_zero, zero_mul, excess, norm_sub_sq_real,
-        norm_smul, Real.norm_of_nonneg hN.le, real_inner_smul_right, real_inner_comm w z]
-      linear_combination 2 * M ^ 2 * p + M * sq_nonneg (‖w‖ - M * ‖z‖)
-    | succ n ih =>
-      rw [Nat.cast_succ] at hn ⊢
-      let c := M - (n + 1)
-      let y := w - c • z
-      have hw : ‖w‖ ≤ ‖y‖ + M * ‖z‖ := by
-        have a : |c| ≤ M := by
-          rw [abs_le]
-          unfold c
-          constructor <;> linarith
-        apply (norm_le_norm_sub_add w (c • z)).trans
-        rw [norm_smul, Real.norm_eq_abs]
-        gcongr
-      -- The centered argument moves by twice the centered sample. The extra
-      -- quadratic terms pay for the defect by Young’s inequality.
-      have step (x : E) :
-          2 * M ^ 2 * G.excess z w ≤ (M + n) * ‖y + (2 : ℝ) • (f x - z)‖ ^ 2 + n * cost +
-            (‖y‖ ^ 2 + 4 * M * ‖z‖ ^ 2 + M ^ 4 * (4 + M) * G.m (f x) ^ 2) := by
-        have a := G.advance z w ((2 : ℝ) • f x)
-        rw [G.smul zero_le_two] at a
-        have b := ih (by linarith) (w + ((2 : ℝ) • f x - z))
-        rw [show w + ((2 : ℝ) • f x - z) - (M - n) • z = y + (2 : ℝ) • (f x - z) by
-          unfold y c; module] at b
-        have p := G.m_nonneg (f x)
-        linear_combination 2 * M ^ 2 * a + b + 4 * M ^ 2 * G.m (f x) * hw +
-          sq_nonneg (‖y‖ - 2 * M ^ 2 * G.m (f x)) +
-          M * sq_nonneg (2 * ‖z‖ - M ^ 2 * G.m (f x))
-      have h := le_avg (μ := μ) (by fun_prop) step
-      simp only [norm_add_sq_real, norm_smul, Real.norm_of_nonneg zero_le_two,
-        mul_pow, norm_sub_sq_real, avg_pull] at h
-      rw [show avg μ f = z from rfl, real_inner_self_eq_norm_sq, sub_self, smul_zero,
-        inner_zero_right] at h
-      have hn' : (n : ℝ) ≤ 2 * M := by linarith
-      change _ ≤ (M + (n + 1)) * ‖y‖ ^ 2 + (n + 1) * cost
-      unfold cost at *
-      linear_combination h + 4 * v * hn' + 4 * (n : ℝ) * sq_nonneg ‖z‖
-  have endpt := bound (2 * N) (by simp [M]) (M • -z)
-  rw [excess, p, p, A.p_smul hN.le, G.c.gradeF_dil, pair_dil_right hN.le,
-    real_inner_smul_right, inner_neg_right, real_inner_self_eq_norm_sq] at endpt
-  rw [Nat.cast_mul, Nat.cast_ofNat, show M • -z - (M - 2 * N) • z = 0 by unfold M; module,
-    norm_zero] at endpt
-  rw [G.m_sq, defect]
-  apply le_of_mul_le_mul_left _ (sq_pos_of_pos hN)
-  unfold cost at endpt
-  unfold p
-  linear_combination endpt
-
+    {f : E → A.lane.U} (hf : Pleasant f) :
+    2 ^ k * G.m (avg μ f) ^ 2 ≤ 8 * (avg μ (fun x ↦ ‖f x‖ ^ 2) - ‖avg μ f‖ ^ 2) +
+      (2 * 8 ^ k) * avg μ (fun x ↦ G.m (f x) ^ 2) := by
+  induction k generalizing E with
+  | zero =>
+    have step (x : E) :
+        G.m (avg μ f) ^ 2 ≤ 8 * ‖f x - avg μ f‖ ^ 2 + 2 * G.m (f x) ^ 2 := by
+      have h := G.lip (f x) (avg μ f)
+      rw [dist_eq_norm] at h
+      nlinarith only [sq_le_sq.mpr (h.trans (le_abs_self _)),
+        sq_nonneg (G.m (avg μ f) - 2 * G.m (f x))]
+    have h := le_avg (μ := μ) (by fun_prop) step
+    simp only [norm_sub_sq_real, avg_pull, real_inner_self_eq_norm_sq] at h
+    linarith only [h]
+  | succ k ih =>
+    let g (x : E × E) := (2⁻¹ : ℝ) • (f x.1 + f x.2)
+    have h := ih (μ := μ.prod μ) (f := g) (by unfold g; fun_prop)
+    have b := avg_mono (μ := μ.prod μ) (by fun_prop) (by fun_prop)
+      (fun x : E × E ↦ G.mid (f x.1) (f x.2))
+    unfold g at h
+    simp (disch := fun_prop) only [avg_prod (μ := μ) (ν := μ), norm_smul, Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 2⁻¹),
+      norm_add_sq_real, mul_pow, avg_pull, real_inner_self_eq_norm_sq] at h b
+    rw [← two_smul ℝ (avg μ f), inv_smul_smul₀ (by norm_num : (2:ℝ) ≠ 0)] at h
+    rw [pow_succ, pow_succ]
+    linear_combination 2 * h + 4 * (8:ℝ) ^ k * b
 /-! Sign coupling -/
 
 open scoped Gauss.SignMetric
@@ -189,46 +164,35 @@ theorem avg_cond_slope (A : Data.{u}) (z : Signs (Fin A.r))
   change avg _ (fun x ↦ avg _ (fun y ↦ A.lane.pack (A.lane.cBi (signed z.1 x) (signed z.2 y)))) = _
   simp only [avg_pull, avg_signed, map_smul, LinearMap.smul_apply, sq, mul_smul]
 
-/-- A quantitative comparison of the sign gap and the Gaussian gap. -/
-theorem sign_cost {N : ℕ} (hN : 0 < (N : ℝ)) :
-    N * (𝔼 z, (meanAbs ^ 2 * G.m (A.lane.sign z)) ^ 2) ≤
-      24 + (2 * N ^ 3 * (4 + N)) * (2 * G.gap) := by
-  let k := 2 * (N : ℝ) ^ 3 * (4 + N)
-  rw [Finset.mul_expect]
-  calc
-    _ ≤ 𝔼 z : Signs (Fin A.r),
-        (24 * avg (gauss _) (fun v ↦ ‖A.lane.slope (cond z v)‖ ^ 2) +
-          k * avg (gauss _) (fun v ↦ G.m (A.lane.slope (cond z v)) ^ 2)) := by
-      refine Finset.expect_le_expect (fun z _ ↦ ?_)
-      have hz := G.jensen (μ := gauss _) (f := fun v ↦ A.lane.slope (cond z v)) (by fun_prop) hN
-      rwa [avg_cond_slope, G.smul (sq_nonneg _)] at hz
-    _ ≤ _ := by
-      rw [Finset.expect_add_distrib, ← Finset.mul_expect, ← Finset.mul_expect,
-        expect_cond (f := fun v ↦ ‖A.lane.slope v‖ ^ 2) (by fun_prop),
-        expect_cond (f := fun v ↦ G.m (A.lane.slope v) ^ 2) (by fun_prop)]
-      simp_rw [m_sq]
-      rw [avg_const_mul]
-      apply add_le_add _ le_rfl
-      exact mul_le_of_le_one_right (by norm_num) G.valid.lane.avg_slope_sq
-
-/-- A gap for signs implies a gap for Gaussians, uniformly.
-Taking `N` just above `48 / (meanAbs ^ 2 * γ) ^ 2` gives a gap `6 / (N ^ 3 * (4 + N))`. -/
+/-- With the first power of two above 16 / (meanAbs² γ)², the resulting
+Gaussian gap is of order γ⁶ for small γ. -/
 public theorem transfer {γ : ℝ} (hγ : 0 < γ)
     : ∃ δ, 0 < δ ∧ ∀ {A : Data.{u}} (G : Grade A), γ ≤ 𝔼 z, G.m (A.lane.sign z) → δ ≤ G.gap := by
-  set r := meanAbs ^ 2 * γ
+  let r := meanAbs ^ 2 * γ
   have hr : 0 < r := mul_pos (pow_pos meanAbs_pos _) hγ
-  let N := ⌊48 / r ^ 2⌋₊ + 1
-  have hn : 48 / r ^ 2 < (N : ℝ) := by simpa [N] using Nat.lt_floor_add_one (48 / r ^ 2)
-  have hN : 0 < (N : ℝ) := lt_trans (by positivity) hn
-  have p := (div_lt_iff₀ (sq_pos_of_pos hr)).mp hn
-  refine ⟨6 / ((N : ℝ) ^ 3 * (4 + N)), by positivity, fun {A} G hG ↦ ?_⟩
+  obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (16 / r ^ 2) (by norm_num : (1:ℝ) < 2)
+  have p := (div_lt_iff₀ (sq_pos_of_pos hr)).mp hk
+  refine ⟨2 / 8 ^ k, by positivity, fun {A} G hG ↦ ?_⟩
   have hl : r ^ 2 ≤ 𝔼 z, (meanAbs ^ 2 * G.m (A.lane.sign z)) ^ 2 := by
     rw [← uniform_avg_real]
     refine le_trans ?_ (avg_sq_le (Pleasant.finite _))
     rw [uniform_avg_real, ← Finset.mul_expect]
     exact pow_le_pow_left₀ hr.le (mul_le_mul_of_nonneg_left hG (sq_nonneg _)) 2
+  have cost (z : Signs (Fin A.r)) :
+      2 ^ k * (meanAbs ^ 2 * G.m (A.lane.sign z)) ^ 2 ≤
+        8 * avg (gauss _) (fun v ↦ ‖A.lane.slope (cond z v)‖ ^ 2) +
+        (2 * 8 ^ k) * avg (gauss _) (fun v ↦ G.m (A.lane.slope (cond z v)) ^ 2) := by
+    have h := G.dyadic k (μ := gauss _) (f := fun v ↦ A.lane.slope (cond z v)) (by fun_prop)
+    rw [avg_cond_slope, G.smul (sq_nonneg _)] at h
+    exact h.trans (add_le_add (by gcongr; exact sub_le_self _ (sq_nonneg _)) le_rfl)
+  have h := Finset.expect_le_expect (s := Finset.univ) (fun z _ ↦ cost z)
+  rw [← Finset.mul_expect, Finset.expect_add_distrib, ← Finset.mul_expect, ← Finset.mul_expect,
+    expect_cond (f := fun v ↦ ‖A.lane.slope v‖ ^ 2) (by fun_prop),
+    expect_cond (f := fun v ↦ G.m (A.lane.slope v) ^ 2) (by fun_prop)] at h
+  simp_rw [m_sq, avg_const_mul] at h
   rw [div_le_iff₀ (by positivity)]
-  linear_combination (G.sign_cost hN + (N : ℝ) * hl + p.le) / 4
+  unfold gap
+  linear_combination (h + 2 ^ k * hl + p.le + 8 * G.valid.lane.avg_slope_sq) / 4
 
 end Grade
 end OAI.NumberTheory.BSD.RADCOM.FrameBridge

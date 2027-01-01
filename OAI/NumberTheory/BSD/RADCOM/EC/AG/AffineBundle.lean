@@ -27,8 +27,34 @@ variable {X Y Z : Space A}
 
 open Space
 
-variable
-  {m n p : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
+variable {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+
+namespace Space
+
+lemma Universal.iso {R : LR A} {x : X R} (h : Universal x) (e : X ≅ Y) :
+    Universal (e.hom x) := by
+  intro S
+  have eq : (fun g : R →ₐ[A] S => Y.mapOne g (e.hom x)) =
+      (e.hom (R := S)) ∘ (fun g => X.mapOne g x) :=
+    funext fun g => (e.hom.natural_one g x).symm
+  rw [eq]
+  exact (bijective_hom e S).comp (h S)
+
+lemma IsAffine.universal (h : X.IsAffine) [IsLocalRing X.Reg] :
+    ∃ R, ∃ x : X R, Universal x := by
+  obtain ⟨B,_,_,⟨e⟩⟩ := h
+  have := (coordinates e).symm.toRingEquiv.isLocalRing
+  exact ⟨_, _, (Universal.spec (.of A B)).iso e.symm⟩
+
+lemma IsAffine.universal_at (h : X.IsAffine) (P : Ideal X.Reg) [P.IsPrime] :
+    ∃ R, ∃ x : (Space.invert P.primeCompl).space R, Universal x := by
+  let := (Space.invert P.primeCompl).ι.reg.toRingHom.toAlgebra
+  have : IsLocalization P.primeCompl (Space.invert P.primeCompl).space.Reg :=
+    h.isLocalization _
+  have := IsLocalization.AtPrime.isLocalRing (Space.invert P.primeCompl).space.Reg P
+  exact (h.invert _).universal
+
+end Space
 
 namespace Bundle
 
@@ -48,8 +74,9 @@ private lemma denominators_defines [Small.{0} M] :
   constructor
   · exact fun h d => h (Shrink.mulEquiv d).val (Shrink.mulEquiv d).property
   · intro h s hs
-    obtain ⟨d,e⟩ := Shrink.mulEquiv.{0}.surjective (⟨s,hs⟩ : M)
-    exact congrArg (fun a : M => IsUnit (evalReg x a.val)) e ▸ h d
+    let a : M := ⟨s,hs⟩
+    exact congrArg (fun b : M => IsUnit (evalReg x b.val))
+      (Shrink.mulEquiv.{0}.apply_symm_apply a) ▸ h (Shrink.mulEquiv.symm a)
 
 lemma clear_invert (b : X.Bounded) (V : Bundle X m) (W : Bundle X n)
     {f : Matrix n m (invert M).space.Fn}
@@ -73,37 +100,6 @@ lemma equal_invert (b : X.Bounded) {V : Bundle X m} {W : Bundle X n}
   exact ⟨_,(Shrink.mulEquiv d).property,e⟩
 
 end invert
-
-end Bundle
-
-namespace Space
-
-lemma Universal.iso {R : LR A} {x : X R} (h : Universal x) (e : X ≅ Y) :
-    Universal (e.hom x) := by
-  intro S
-  have eq : (fun g : R →ₐ[A] S => Y.mapOne g (e.hom x)) =
-      (e.hom (R := S)) ∘ (fun g => X.mapOne g x) :=
-    funext fun g => (e.hom.natural (.one g) (fun _ => x)).symm
-  rw [eq]
-  exact (bijective_hom e S).comp (h S)
-
-lemma IsAffine.universal (h : X.IsAffine) [IsLocalRing X.Reg] :
-    ∃ R, ∃ x : X R, Universal x := by
-  obtain ⟨B,_,_,⟨e⟩⟩ := h
-  have := (coordinates e).symm.toRingEquiv.isLocalRing
-  exact ⟨_, _, (Universal.spec (.of A B)).iso e.symm⟩
-
-lemma IsAffine.universal_at (h : X.IsAffine) (P : Ideal X.Reg) [P.IsPrime] :
-    ∃ R, ∃ x : (Space.invert P.primeCompl).space R, Universal x := by
-  let := (Space.invert P.primeCompl).ι.reg.toRingHom.toAlgebra
-  have : IsLocalization P.primeCompl (Space.invert P.primeCompl).space.Reg :=
-    h.isLocalization _
-  have := IsLocalization.AtPrime.isLocalRing (Space.invert P.primeCompl).space.Reg P
-  exact (h.invert _).universal
-
-end Space
-
-namespace Bundle
 
 section universal
 

@@ -78,9 +78,9 @@ open Filter
 
 /-- Any distinct classes unseen locally to high order, with Galois-bounded and
 archimedean realizations. Conclusion polynomial *cardinality*. -/
-lemma amplified {N : ℕ} [NeZero N] {p : Primes}
+lemma amplified_of_lamp {N : ℕ} [NeZero N] {p : Primes}
     (hn : 10 ≤ N) (hp : p.val ≤ N)
-    {L : Subfield ℂ} [NumberField L] (hl : HasRoots L N)
+    {L : Subfield ℂ} [NumberField L]
     (d : ∃ D, Lamp L N D)
     {ι : Type*} [Finite ι] (w : ι → V p) (hw : Function.Injective w)
     (h : ∀ i, Seen L N (w i))
@@ -118,7 +118,7 @@ lemma amplified {N : ℕ} [NeZero N] {p : Primes}
       (fun i => ink_rescale hue (ink_mono hle (hG i).ink_mem)) r))
     (fun r => mem_ink.mp (band_ink (integralClosure ℤ ℂ).toSubring u
       (ink_rescale hi (mem_ink.mpr hD.integral))
-      (fun i => mem_ink.mpr ((hG i).integral_scaled hl np (hz i) hu)) r))
+      (fun i => mem_ink.mpr ((hG i).integral_scaled_of_hidden np (hz i) hu)) r))
     (fun r s σ => by
       rw [Nat.cast_mul,Nat.cast_pow]
       exact band_glow nr kc σ (hD.glow σ) (fun i => gl i σ) r s)
@@ -131,5 +131,16 @@ lemma amplified {N : ℕ} [NeZero N] {p : Primes}
         refine b.trans ?_
         gcongr
     _ = _ := by ring
+
+lemma amplified {N : ℕ} [NeZero N] {p : Primes}
+    (hn : 10 ≤ N) (hp : p.val ≤ N)
+    {L : Subfield ℂ} [NumberField L] (hl : HasRoots L N)
+    (d : ∃ D, Lamp L N D)
+    {ι : Type*} [Finite ι] (w : ι → V p) (hw : Function.Injective w)
+    (h : ∀ i, Seen L N (w i))
+    (hz : ∀ i, Hidden N (N^10) (w i)) :
+    Nat.card ι ≤ 2 * N^29 * dim L :=
+  let _ := hl
+  amplified_of_lamp hn hp d w hw h hz
 
 end OAI.NumberTheory.RankCircuits.XL.GK

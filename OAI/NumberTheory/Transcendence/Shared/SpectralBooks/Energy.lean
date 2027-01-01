@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Extraction
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import OAI.NumberTheory.OrbitComparison
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -24,45 +25,64 @@ open Finset Filter Real
 open scoped Topology
 
 /-- Two positive dilation averages commute. If B grows faster on quadratics,
-then B f dominates A f at arbitrarily large scales. Otherwise Bⁿ f ≤ Aⁿ f
+then B f strictly dominates A f at arbitrarily large scales. Otherwise Bⁿ f ≤ Aⁿ f
 eventually for each n, contradicting the quadratic bounds on f. -/
-theorem dilation (f : ℝ → ℝ) {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+theorem dilation_strict (f : ℝ → ℝ) {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) {L U : ℝ} (hl : 0 < L)
     (hf : ∀ᶠ n in atTop, L * n ^ 2 ≤ f n ∧ f n ≤ U * n ^ 2)
     (gap : 8 * (a ^ 2 + b ^ 2) < c ^ 2 + d ^ 2) :
-    ∃ᶠ n in atTop, 8 * (f (a * n) + f (b * n)) ≤ f (c * n) + f (d * n) := by
+    ∃ᶠ n in atTop, 8 * (f (a * n) + f (b * n)) < f (c * n) + f (d * n) := by
   by_contra! h
   let A (g : ℝ → ℝ) (x : ℝ) := 8 * (g (a * x) + g (b * x))
   let B (g : ℝ → ℝ) (x : ℝ) := g (c * x) + g (d * x)
   have scale {x : ℝ} (hx : 0 < x) : Tendsto (fun n : ℝ => x * n) atTop atTop :=
     tendsto_id.const_mul_atTop hx
-  have step (k : ℕ) : ∀ᶠ n : ℝ in atTop,
-      (c ^ 2 + d ^ 2) ^ k * L * n ^ 2 ≤ B^[k] f n ∧
-        B^[k] f n ≤ (8 * (a ^ 2 + b ^ 2)) ^ k * U * n ^ 2 ∧
-        B (B^[k] f) n ≤ A (B^[k] f) n := by
-    induction k with
-    | zero =>
-      filter_upwards [hf, h] with n hn hm
-      simpa [A, B] using And.intro hn.1 (And.intro hn.2 hm.le)
-    | succ k ih =>
-      filter_upwards [(scale ha).eventually ih, (scale hb).eventually ih,
-        (scale hc).eventually ih, (scale hd).eventually ih, ih] with n h₁ h₂ h₃ h₄ h₅
-      rw [Function.iterate_succ_apply', pow_succ, pow_succ]
-      refine ⟨?_, h₅.2.2.trans ?_, ?_⟩
-      · unfold B
-        exact le_trans (le_of_eq (by ring)) (add_le_add h₃.1 h₄.1)
-      · unfold A
-        exact le_trans (mul_le_mul_of_nonneg_left (add_le_add h₁.2.1 h₂.2.1)
-          (by norm_num : (0 : ℝ) ≤ 8)) (le_of_eq (by ring))
-      · apply le_trans (add_le_add h₃.2.2 h₄.2.2)
-        unfold B A
-        simp only [← mul_assoc, mul_comm a c, mul_comm a d, mul_comm b c, mul_comm b d]
-        exact le_of_eq (by ring)
+  have monoA {g h : ℝ → ℝ} (le : g ≤ᶠ[atTop] h) : A g ≤ᶠ[atTop] A h := by
+    filter_upwards [(scale ha).eventually le, (scale hb).eventually le] with n h₁ h₂
+    exact mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) (by norm_num)
+  have monoB {g h : ℝ → ℝ} (le : g ≤ᶠ[atTop] h) : B g ≤ᶠ[atTop] B h := by
+    filter_upwards [(scale hc).eventually le, (scale hd).eventually le] with n h₁ h₂
+    exact add_le_add h₁ h₂
+  have commute : Function.Commute B A := by
+    intro g
+    funext n
+    simp only [A, B, ← mul_assoc, mul_comm a c, mul_comm a d, mul_comm b c, mul_comm b d]
+    ring
+
+  -- Both maps preserve the family of quadratics and multiply its coefficient.
+  let Q (v n : ℝ) := v * n ^ 2
+  have actA : Function.Semiconj Q (8 * (a ^ 2 + b ^ 2) * ·) A := by
+    intro v
+    funext n
+    dsimp [Q, A]
+    ring
+  have actB : Function.Semiconj Q ((c ^ 2 + d ^ 2) * ·) B := by
+    intro v
+    funext n
+    dsimp [Q, B]
+    ring
+  have lo : Q L ≤ᶠ[atTop] f := hf.mono fun _ hn => hn.1
+  have hi : f ≤ᶠ[atTop] Q U := hf.mono fun _ hn => hn.2
   have e : 1 < (c ^ 2 + d ^ 2) / (8 * (a ^ 2 + b ^ 2)) := (one_lt_div (by positivity)).mpr gap
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (U / L) e
-  obtain ⟨n, ⟨lo, hi, -⟩, hn⟩ := ((step k).and (eventually_gt_atTop 0)).exists
+  have bound : B^[k] (Q L) ≤ᶠ[atTop] A^[k] (Q U) :=
+    orbit_compare (EventuallyLE atTop) EventuallyLE.trans (F := B) (G := A) lo hi
+      monoB monoA (fun i => Eventually.of_forall fun n =>
+        le_of_eq (congrFun (commute (B^[i] f)) n)) h k
+  rw [← actB.iterate_right k L, ← actA.iterate_right k U,
+    mul_left_iterate, mul_left_iterate] at bound
+  obtain ⟨n, hn, hnpos⟩ := (bound.and (eventually_gt_atTop 0)).exists
   rw [div_pow, div_lt_div_iff₀ hl (by positivity)] at hk
-  nlinarith only [lo, hi, mul_lt_mul_of_pos_right hk (sq_pos_of_pos hn)]
+  unfold Q at hn
+  nlinarith only [hn, mul_lt_mul_of_pos_right hk (sq_pos_of_pos hnpos)]
+
+/-- The non-strict comparison used for the energy cutoffs. -/
+theorem dilation (f : ℝ → ℝ) {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) {L U : ℝ} (hl : 0 < L)
+    (hf : ∀ᶠ n in atTop, L * n ^ 2 ≤ f n ∧ f n ≤ U * n ^ 2)
+    (gap : 8 * (a ^ 2 + b ^ 2) < c ^ 2 + d ^ 2) :
+    ∃ᶠ n in atTop, 8 * (f (a * n) + f (b * n)) ≤ f (c * n) + f (d * n) := by
+  exact (dilation_strict f ha hb hc hd hl hf gap).mono fun _ hn => hn.le
 
 private def count (n : ℕ) := (states n).card
 

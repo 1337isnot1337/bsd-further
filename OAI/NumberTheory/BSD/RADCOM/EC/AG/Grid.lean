@@ -32,24 +32,6 @@ namespace Grid
 def pre (R : ι → LR A) (a : κ → ι) (g : Grid (fun j => R (a j)) S) : Grid R S :=
   thenMap (fun j => proj R (a j)) g
 
-end Grid
-
-section reindex
-
-variable (a : κ → ι) (g : Grid (fun j => R (a j)) S) (x : ∀ i, X (R i))
-
-@[simp] lemma Space.map_pre :
-    X.map (Grid.pre R a g) x = X.map g (fun j => x (a j)) := by
-  simp [Grid.pre]
-
-@[simp] lemma Bundle.act_pre (V : Bundle X m) :
-    V.act ⟨Grid.pre R a g,x⟩ = V.act ⟨g,fun j => x (a j)⟩ := by
-  simp [Grid.pre, V.comp, V.proj]
-
-end reindex
-
-namespace Grid
-
 /-- Index subset selected by the grid. -/
 def Large (g : Grid R S) (p : ι → Prop) : Prop :=
   ∃ h : Grid (fun i : Subtype p => R i) S, g = Grid.pre R Subtype.val h
@@ -93,6 +75,20 @@ lemma exists_large {J : Type*} [Finite J] (g : Grid R S)
 
 end Grid
 
+section reindex
+
+variable (a : κ → ι) (g : Grid (fun j => R (a j)) S) (x : ∀ i, X (R i))
+
+@[simp] lemma Space.map_pre :
+    X.map (Grid.pre R a g) x = X.map g (fun j => x (a j)) := by
+  simp [Grid.pre]
+
+@[simp] lemma Bundle.act_pre (V : Bundle X m) :
+    V.act ⟨Grid.pre R a g,x⟩ = V.act ⟨g,fun j => x (a j)⟩ := by
+  simp [Grid.pre, V.comp, V.proj]
+
+end reindex
+
 section covers
 
 variable
@@ -120,12 +116,10 @@ lemma Bundle.mem_hom_of_family {f : Matrix n m X.Fn}
   rw [mem_hom_grid]
   intro ι R S g x
   obtain ⟨j,k,a,d,y,rfl,e⟩ := exists_lift_grid u cov g x
-  rw [map_pre, act_pre, act_pre]
-  suffices ∀ z : ∀ i, X (R (a i)), z = (fun i => u j (y i)) →
-     f.map (Fn.eval (X.map d z)) * V.act ⟨d,z⟩ =
-       P.act ⟨d,z⟩ * d.mat (fun i => f.map (Fn.eval (z i))) from this _ e
-  rintro _ rfl
-  rw [← (u j).natural]
+  have mat_pre (M : ∀ i, Matrix n m (R i)) :
+      (Grid.pre R a d).mat M = d.mat (fun i => M (a i)) := rfl
+  rw [map_pre, act_pre, act_pre, mat_pre]
+  simp only [congrFun e, ← (u j).natural]
   exact mem_hom_grid.mp (hf j) d y
 
 lemma Line.mem_sects_of_family {L : Line X} {s : X.Fn}
@@ -141,7 +135,7 @@ section
 
 variable
   {n : Type} [Fintype n] [DecidableEq n]
-  {V : Bundle X m} {P : Bundle X n} {f : Matrix n m X.Fn} {L : Line X} {s : X.Fn}
+  {V : Bundle X m} {P : Bundle X n} {f : Matrix n m X.Fn}
 
 lemma Bundle.mem_hom_of_surjective (u : Y ⟶ X)
     (h : ∀ T, Function.Surjective (u (R := T)))
@@ -214,11 +208,7 @@ lemma Space.mapOne_comp (f : D →ₐ[A] S) (g : S →ₐ[A] T) (x : X D) :
     X.mapOne (g.comp f) x = X.mapOne g (X.mapOne f x) :=
   X.map_post (.one f) g (fun _ => x)
 
-namespace Space
-
-def Test.one (f : D →ₐ[A] S) (x : X D) : X.Test S := ⟨.one f, fun _ => x⟩
-
-end Space
+def Space.Test.one (f : D →ₐ[A] S) (x : X D) : X.Test S := ⟨.one f, fun _ => x⟩
 
 namespace Bundle
 
@@ -235,15 +225,10 @@ lemma map_sect_one {s : Matrix m Unit X.Fn} (hs : s ∈ V.sects)
 
 end Bundle
 
-namespace Line
-
-variable (L : Line X)
-
-lemma map_sect_one {s : X.Fn} (hs : s ∈ L.sects) (f : D →ₐ[A] S) (x : X D) :
+lemma Line.map_sect_one (L : Line X) {s : X.Fn} (hs : s ∈ L.sects)
+    (f : D →ₐ[A] S) (x : X D) :
     s (X.mapOne f x) = (L.act (.one f x) : S) * f (s x) :=
   hs (.one f x)
-
-end Line
 
 end unary
 
