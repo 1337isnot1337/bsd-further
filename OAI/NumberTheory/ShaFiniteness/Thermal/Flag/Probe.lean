@@ -13,10 +13,71 @@ public import OAI.NumberTheory.ShaFiniteness.Flags.Push
 @[expose] public section
 noncomputable section
 
-namespace OAI.NumberTheory.ShaFiniteness.Thermal.Input
+namespace OAI.NumberTheory.ShaFiniteness.Thermal
 open OAI.NumberTheory.HeckeWeil.AR
 
 universe u
+section
+variable [FlagTheory.{u}] {L M : Type u} [RankLat L] [RankLat M] {c : ℝ}
+
+omit [FlagTheory.{u}] in
+lemma heatFn_strictMono {a : ℝ} (ha : a ≠ 0) :
+    StrictMono (fun t => Real.exp (a * t) / a) := by
+  intro s t h
+  rcases ha.lt_or_gt with neg | pos
+  · exact div_lt_div_of_neg_of_lt neg (Real.exp_lt_exp.mpr (mul_lt_mul_of_neg_left h neg))
+  · exact div_lt_div_of_pos_right (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left h pos)) pos
+
+/-- Every heated cut occurs in the original flag. Outside the image of
+the capped interval, the two end cuts already give top and bottom. -/
+private lemma cut_heat_eq {x : F L} (hx : Capped x) {a : ℝ} (ha : a ≠ 0) (t : ℝ) :
+    ∃ s, cut (heat a x) t = cut x s := by
+  let g (s : ℝ) := Real.exp (a * s) / a
+  have hg : StrictMono g := heatFn_strictMono ha
+  have recover (s : ℝ) : cut (heat a x) (g s) = cut x s := cut_rescore_apply hg hx s
+  obtain ⟨l, r, cap⟩ := hx
+  rcases le_or_gt t (g l) with lo | lo
+  · refine ⟨l, ?_⟩
+    have h := antitone_cut (heat a x) lo
+    rw [recover, InCap.cut_top cap le_rfl] at h
+    rw [InCap.cut_top cap le_rfl, top_unique h]
+  rcases le_or_gt (g (r + 1)) t with hi | hi
+  · refine ⟨r + 1, ?_⟩
+    have h := antitone_cut (heat a x) hi
+    rw [recover, InCap.cut_bot cap (lt_add_one r)] at h
+    rw [InCap.cut_bot cap (lt_add_one r), bot_unique h]
+  have cont : Continuous g := by
+    unfold g
+    fun_prop
+  obtain ⟨s, _, hs⟩ := intermediate_value_Icc (hg.lt_iff_lt.mp (lo.trans hi)).le
+    cont.continuousOn (show t ∈ Set.Icc (g l) (g (r + 1)) from ⟨lo.le, hi.le⟩)
+  exact ⟨s, hs ▸ recover s⟩
+
+/-- At any nonzero exponent, mass transport tests precisely the intersections
+of the chosen cut with the levels of the flag. -/
+theorem mass_push_iff {f : L → M} (p : Grade c f) {x : F L} (hx : Capped x)
+    {a : ℝ} (ha : a ≠ 0) (U : L) :
+    mass a (pushF f x) (f U) = c * mass a x U ↔
+      ∀ t, f (cut x t ⊓ U) = f (cut x t) ⊓ f U := by
+  have transport : pushF f (heat a x) = heat a (pushF f x) :=
+    Push.push_rescore (X := F L) (Y := F M) p.toPush (heatFn_mono a) hx
+  unfold mass pot
+  rw [mul_left_comm c a, mul_right_inj' ha, ← transport, pair_comm, pair_comm _ (heat a x)]
+  rw [Grade.pair_push_ind_iff (X := F L) (Y := F M) p (heat a x) U]
+  constructor
+  · intro h t
+    have ht := h (Real.exp (a * t) / a)
+    unfold heat at ht
+    rw [cut_rescore_apply (heatFn_strictMono ha) hx] at ht
+    exact ht
+  · intro h t
+    obtain ⟨s, hs⟩ := cut_heat_eq hx ha t
+    rw [hs]
+    exact h s
+
+end
+
+namespace Input
 variable {p : Param} {ι : Type} [FlagTheory.{u}] {L : Type u} [RankLat L] (D : Input p ι L)
 
 /-- Cuts supported on the abstract probe. -/
@@ -64,27 +125,21 @@ lemma send_on {x : F L} (h : Lives D.base x) : D.S.On {j} (D.send j x) := by
 
 variable {x : F L}
 
-lemma send_bound {a b} (h : InCap a b x) : InCap a b (D.send j x) := by
-  have hl := D.send_mono j h.1
-  have hu := D.send_mono j h.2
-  rw [send_anchor] at hl hu
-  exact ⟨hl,hu⟩
+lemma send_bound {a b} (h : InCap a b x) : InCap a b (D.send j x) :=
+  Push.push_inCap (X := F L) (Y := F L) (D.copy j).toPush h
 
-lemma send_cap (h : Capped x) : Capped (D.send j x) := by
-  obtain ⟨a,b,h⟩ := h
-  exact ⟨a,b,D.send_bound j h⟩
+lemma send_cap (h : Capped x) : Capped (D.send j x) :=
+  Push.push_capped (X := F L) (Y := F L) (D.copy j).toPush h
 
-lemma send_heat (a : ℝ) (h : Capped x) : D.send j (heat a x) = heat a (D.send j x) := by
-  refine cut_ext (fun t => ?_)
-  unfold heat
-  rw [cut_send, cut_rescore (heatFn_mono a) h,
-      cut_rescore (heatFn_mono a) (D.send_cap j h)]
-  simp_rw [cut_send, map_iInf]
+lemma send_heat (a : ℝ) (h : Capped x) : D.send j (heat a x) = heat a (D.send j x) :=
+  Push.push_rescore (X := F L) (Y := F L) (D.copy j).toPush (heatFn_mono a) h
 
 lemma mass_send (a : ℝ) (h : Capped x) (U) :
     mass a (D.send j x) (D.copy j U) = mass a x U := by
-  unfold mass pot
-  rw [← send_ind, ← D.send_heat j a h, pair_send]
+  by_cases ha : a = 0
+  · simp [ha, mass]
+  have e := (D.copy j).embed
+  exact ((mass_push_iff e.toGrade h ha U).mpr fun _ => e.inf _ _).trans (one_mul _)
 
 end
 
@@ -116,4 +171,5 @@ lemma single_box {j k : ℕ} (h : j < k) : D.S.lattice {j} ≤ D.box k :=
 lemma reg_supported {j k : ℕ} (h : j < k) : (D.reg j).Supported (D.box k) :=
   fun l => Lives.mono (D.single_box h) (D.copy_on j l)
 
-end OAI.NumberTheory.ShaFiniteness.Thermal.Input
+end Input
+end OAI.NumberTheory.ShaFiniteness.Thermal
