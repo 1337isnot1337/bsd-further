@@ -151,7 +151,9 @@ lemma mixed_diff {s} {f : Poly (HMat ℕ)} (g : f.Homog 2) (hs : f.Shell s)
     {i j : QRow ℕ} {c c'} (hi : i.TintRay c) (hj : j.TintRay c')
     (W : HMat ℕ) :
     f (W + (i.sq + j.sq)) + f W - f (W+i.sq) - f (W+j.sq) = mixed f i j := by
-  clear hs hi hj
+  let _ := hs
+  let _ := hi
+  let _ := hj
   exact mixed_diff_of_homog g i.sq j.sq W
 
 omit h in
