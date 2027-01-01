@@ -115,16 +115,27 @@ def act : X.El s → Y.El s :=
   induction x using El.ind with
   | view p k => simp [pull, k]
 
+theorem zone_inf_pull (U : X.Sub) (V : Y.Sub) :
+    (U ⊓ h.pull V).zone = U.zone.whereIn f V.zone := by
+  ext x
+  simp [pull]
+  exact fun hx _ => U.hi hx
+
+theorem zone_push_sup (U : X.Sub) (V : Y.Sub) :
+    (h.push U ⊔ V).zone = U.zone.image f ⊔ V.zone := by
+  change (U.zone.image f ⊔ Y.den) ⊔ V.zone = _
+  rw [sup_assoc, sup_eq_right.mpr V.lo]
+
+/-- Passing to subquotients subtracts the same two denominator dimensions on each side. -/
+theorem dim_inf_pull_add_push_sup (U : X.Sub) (V : Y.Sub) :
+    (U ⊓ h.pull V).dim + (h.push U ⊔ V).dim = U.dim + V.dim := by
+  unfold Sub.dim
+  rw [h.zone_inf_pull, h.zone_push_sup, sub_add_sub_comm, Zone.dim_whereIn_add_sup,
+    ← sub_add_sub_comm]
+
 theorem dim (U : X.Sub) :
     (U ⊓ h.pull ⊥).dim + (h.push U).dim = U.dim := by
-  have e : (U ⊓ h.pull ⊥).zone = U.zone.whereIn f Y.den := by
-    ext
-    simp [pull]
-    exact fun hx _ => U.hi hx
-  unfold Sub.dim
-  rw [e, Zone.dim_whereIn, Zone.leak_eq]
-  change _ + ((U.zone.image f ⊔ Y.den).dim - _) = _
-  abel
+  simpa using h.dim_inf_pull_add_push_sup U ⊥
 
 end Descends
 end OAI.NumberTheory.RankCircuits.HX
