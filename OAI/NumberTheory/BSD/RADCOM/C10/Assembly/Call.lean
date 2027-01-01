@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Eval
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
 import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Slope formulas at zero
