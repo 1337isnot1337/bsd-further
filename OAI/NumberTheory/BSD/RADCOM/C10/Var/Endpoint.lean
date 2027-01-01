@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Law
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.ConeDrop
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Jump
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Rays
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
@@ -18,7 +19,8 @@ By the endpoint spot values this tests a matrix
   adjusted = M + a * rank(K) * identity.
 
 By ray monotonicity (w=0) the matrix is order-reversing in the PSD
-order. It has Lipschitz trace, so is Lipschitz because PSD spans.
+order. The trace drop controls its increments and the PSD cone
+transfers the Lipschitz bound from the trace to the matrix.
 Right derivatives in spanning directions give the gradient identity.
 -/
 
@@ -77,10 +79,10 @@ lemma lip_M (h : EndpointIn S K T M) : LipAt M 0 := by
   have ht : LipAt (fun Z => (corrected S K M Z).tr) 0 := by
     simp only [corrected, HMat.tr_add, HMat.tr_smul]
     exact h.traceLip.add (hc.mul (LipAt.const _))
-  apply psd_spans.lipAt_of_drop
+  apply ConeDrop.lipAt_of_psd_drop
     (inter_mem (S.isOpen_dom.mem_nhds S.zero_mem_dom) h.near) ht
   intro y hy z hz hyz
-  rw [dist_comm, dist_eq_norm, ← HMat.tr_sub]
+  rw [dist_eq_norm, ← HMat.tr_sub]
   exact HMat.norm_le_tr (sub_nonneg.mpr (anti_corrected h.le hy.1 hyz hy.2 hz.2))
 
 public theorem EndpointIn.out (h : EndpointIn S K T M) : EndpointOut S K T M := by
