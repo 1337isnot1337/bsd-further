@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Pairing.Gleam
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.ExpansionDefs
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Shell
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Basic
-import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Homog
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Basic
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Energy
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Quadratic
@@ -95,39 +94,34 @@ structure Reads (A : Flag T W) (m u : Finset ℕ) : Prop where
 
 variable {A : Flag T W}
 
-open Polynomial in
-private theorem second_diag
-    {P : Poly (HMat ℕ)} {b x : HMat ℕ} {B C₁ : ℝ}
-    (h : ∀ r : ℚ, P (b + r • x) = P b + r * B - (r : ℝ) ^ 2 * C₁)
-    : (-1 / 2) * ((d x ^ 2) • P) b = C₁ := by
-  have e : Poly.line b x P = C (P b) + Polynomial.X * C B - Polynomial.X ^ 2 * C C₁ := by
-    apply eq_of_infinite_eval_eq
-    apply (Set.infinite_range_of_injective (Rat.cast_injective (α := ℝ))).mono
-    rintro _ ⟨r, rfl⟩
-    simp
-    rw [Rat.cast_smul_eq_qsmul, h]
-    ring
-  rw [Poly.d_pow_apply, e]
-  norm_num [coeff_mul_C]
-  ring
-
+/-- On the translated fibre, agreement up to a constant transfers the four-point
+difference. Only the chosen mixed entry of `q` needs to be constant there. -/
 private theorem second
-    {P : Poly (HMat ℕ)} {b} {D} (hb : b ∈ D) (hq : Quadratic D (shifts m u) A.deg)
+    {P : Poly (HMat ℕ)} {b : HMat ℕ}
     (hp : ∀ z ∈ shifts m u, P (b + z) - P b = diff A.deg b z)
     (hx : x ∈ shifts m u) (hy : y ∈ shifts m u)
+    (hq : ∀ z ∈ shifts m u, q A.deg (b + z) x y = q A.deg b x y)
     : (-1 / 2) * ((d x * d y) • P) b = q A.deg b x y := by
-  have diag {z} (hz : z ∈ shifts m u) : (-1 / 2) * ((d z ^ 2) • P) b = q A.deg b z z := by
-    apply second_diag (B := diff A.deg b z + q A.deg b z z)
-    intro r
-    rw [add_sub_assoc, ← hq.on_line hb hz, ← hp _ ((shifts m u).smul_mem r hz)]
-    ring
-  have hxy := (shifts m u).add_mem hx hy
-  have h := diag hxy
-  rw [hq.add_left hb hx hy hxy, hq.add_right hb hx hx hy, hq.add_right hb hy hx hy, q_comm _ _ y x,
-      map_add, show (d x + d y) ^ 2 = d x ^ 2 + d y ^ 2 + d x * d y + d x * d y by ring]
-    at h
-  simp only [add_smul, Poly.add_apply] at h
-  linear_combination (h - diag hx - diag hy) / 2
+  let fibre : Set (HMat ℕ) := {w | ∃ z ∈ shifts m u, b + z = w}
+  have stable {v} (hv : v ∈ shifts m u) : ∀ w ∈ fibre, w + v ∈ fibre := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact ⟨z + v, (shifts m u).add_mem hz hv, (add_assoc b z v).symm⟩
+  have hb : b ∈ fibre := ⟨0, (shifts m u).zero_mem, add_zero b⟩
+  have inc (w) (hw : w ∈ fibre) : P (w + y) - P w = diff A.deg w y := by
+    obtain ⟨z, hz, rfl⟩ := hw
+    have hz' := hp (z + y) ((shifts m u).add_mem hz hy)
+    have hz₀ := hp z hz
+    unfold diff at hz' hz₀ ⊢
+    rw [← add_assoc] at hz'
+    linear_combination hz' - hz₀
+  have entry := Poly.mixed_pair_eq_iff_diff P x y (d2 A.deg b x y) (stable hx) (stable hy)
+  unfold q
+  congr 1
+  refine entry.mpr ?_ b hb
+  intro w hw
+  rw [inc _ (stable hx w hw), inc w hw]
+  obtain ⟨z, hz, rfl⟩ := hw
+  exact mul_left_cancel₀ (by norm_num : (-1 / 2 : ℝ) ≠ 0) (hq z hz)
 
 theorem Good.reads
     [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
@@ -160,7 +154,7 @@ theorem Good.reads
   intro b x y hb hx hy
   obtain ⟨_, h, r, e, f⟩ := patch hb
   have quad := e.quad f.lex
-  refine second h quad ?_ hx hy
+  refine second ?_ hx hy (fun _ hz => quad.const h hz hx hy)
   intro z hz
   rw [eq hb, eq (r (quad.stable h hz)), clip_add, clip_union hz.1.on g.disjoint, hz.2, add_zero,
     diff]

@@ -132,13 +132,27 @@ lemma mixed_box {s} {f : Poly (HMat ℕ)} (g : f.Homog 2) (hs : f.Shell s)
   rw [z,z]; ring
 
 omit h in
+/-- Two derivatives of a homogeneous quadratic are constant. The corresponding
+four-point difference therefore has the same value in arbitrary directions. -/
+lemma mixed_diff_of_homog {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : Poly E} (g : f.Homog 2) (u v W : E) :
+    f (W + (u + v)) + f W - f (W + u) - f (W + v) = ((d u * d v) • f) 0 := by
+  have constant : ∀ x ∈ Set.univ, ((d u * d v) • f) x = ((d u * d v) • f) 0 := by
+    intro x _
+    rw [mul_smul]
+    exact ((g.d v).d u).const x
+  have diff := (Poly.mixed_pair_eq_iff_diff (D := Set.univ) f u v _
+    (by simp) (by simp)).mp constant W (Set.mem_univ _)
+  rw [← diff, add_assoc]
+  ring
+
+omit h in
 lemma mixed_diff {s} {f : Poly (HMat ℕ)} (g : f.Homog 2) (hs : f.Shell s)
     {i j : QRow ℕ} {c c'} (hi : i.TintRay c) (hj : j.TintRay c')
     (W : HMat ℕ) :
     f (W + (i.sq + j.sq)) + f W - f (W+i.sq) - f (W+j.sq) = mixed f i j := by
-  rw [← add_assoc, hs.eval_add_sq hj, (hs.op _).eval_add_sq hi,
-      mixed_const g, hs.eval_add_sq hj W]
-  ring
+  clear hs hi hj
+  exact mixed_diff_of_homog g i.sq j.sq W
 
 omit h in
 lemma in_tint (x : Mark κ) : x.inRow.TintRay (src x) := lower_ray (.one x)
