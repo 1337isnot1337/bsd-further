@@ -158,10 +158,125 @@ lemma Slope.none (h : R.Slope (-l) a x) (e : -a < t) :
     R.Matches (R.high l t) x 0 := by
   intro p; rw [map_zero,h.high_zero e p]
 
+/-- A cut gives a lower bound at its own threshold. -/
+lemma Matches.slope (h : R.Matches (R.high l t) x y) : R.Slope l t y := by
+  intro p
+  rw [h p]
+  exact (p.loc x).mark_high l t
+
+lemma matches_high (l : Line) (t : ℝ) (x : R.A) :
+    R.Matches (R.high l t) x (R.high l t x) :=
+  fun p => (R.high_slice l t p.i x).symm
+
+/-- Recover the endpoint bound by testing each strict ceiling on a positive slice. -/
+lemma slope_of_open (e : b < a) (h : ∀ t ∈ Set.Ioo b a, R.Slope l t x) :
+    R.Slope l a x := by
+  intro p c hc hne
+  have lower : -c / p.r < a := (div_lt_iff₀ p.pos).mpr (by cash)
+  obtain ⟨t, ht, ta⟩ := exists_between (max_lt e lower)
+  obtain ⟨bt, ct⟩ := max_lt_iff.mp ht
+  have strict := (div_lt_iff₀ p.pos).mp ct
+  exact h t ⟨bt, ta⟩ p (show -(t * p.r) < c by cash) hne
+
+/-- The two slope bounds are equivalent to selecting the first summand
+at every interior threshold. The cuts need no continuity in the threshold. -/
+theorem slope_split_iff (e : b < a) :
+    R.Slope l a x ∧ R.Slope (-l) (-b) y ↔
+      ∀ t ∈ Set.Ioo b a, R.Matches (R.high l t) (x + y) x := by
+  constructor
+  · rintro ⟨hx, hy⟩ t ⟨bt, ta⟩ p
+    have low : - -b < t := by simpa only [neg_neg] using bt
+    rw [map_add, map_add, hx.high_eq ta, hy.high_zero low, add_zero]
+  intro h
+  refine ⟨slope_of_open e (fun t ht => (h t ht).slope), ?_⟩
+  apply slope_of_open (neg_lt_neg e)
+  intro t ht
+  have cut : R.Matches (R.high (-l) t) (x + y) y := by
+    intro p
+    have first := h (-t) ⟨by cash [ht.2], by cash [ht.1]⟩ p
+    have split := R.high_split l (-t) (p.e (x + y))
+    rw [neg_neg, ← first, map_add] at split
+    rw [map_add]
+    exact (add_left_cancel split).symm
+  exact cut.slope
+
 /-- Split realizes the tilted cut. -/
 lemma matches_split (hx : R.Slope l a x) (hy : R.Slope (-l) b y)
     (h : t < a) (h' : -b < t) : R.Matches (R.high l t) (x+y) x := by
-  intro p; rw [map_add,map_add,hx.high_eq h, hy.high_zero h',add_zero]
+  apply (slope_split_iff (h'.trans h)).mp _ t ⟨h', h⟩
+  rw [neg_neg]
+  exact ⟨hx, hy⟩
+
+/-- One empty symmetric box already gives both bounds at its radius.
+The two endpoint cuts agree, so the zero cut separates their complementary pieces. -/
+lemma sign_of_empty_box {d : ℝ} (hd : 0 < d)
+    (empty : ∀ p : R.Point, R.box l (-d) d (p.e x) = 0) :
+    R.Slope l d (R.high l 0 x) ∧ R.Slope (-l) d (R.high (-l) 0 x) := by
+  have upper := (matches_high (R := R) l d x).slope
+  have lower := (matches_high (R := R) (-l) d x).slope
+  have cut := matches_split upper lower hd (neg_lt_zero.mpr hd)
+  have pieces (p : R.Point) :
+      p.e (R.high l d x + R.high (-l) d x) = p.e x := by
+    have eq := sub_eq_zero.mp (show R.high l (-d) (p.e x) - R.high l d (p.e x) = 0 from empty p)
+    rw [map_add, matches_high l d x p, matches_high (-l) d x p, ← eq]
+    simpa only [neg_neg] using R.high_split l (-d) (p.e x)
+  have first (p : R.Point) : p.e (R.high l d x) = p.e (R.high l 0 x) := by
+    rw [cut p, pieces p, matches_high l 0 x p]
+  constructor
+  · intro p
+    rw [← first p]
+    exact upper p
+  intro p
+  have split := R.high_split l 0 x
+  rw [neg_zero] at split
+  have eq := (pieces p).trans (congrArg p.e split.symm)
+  rw [map_add, map_add, first p] at eq
+  rw [← add_left_cancel eq]
+  exact lower p
+
+/-- Interior boxes characterize the sign gap without a condition on its boundary. -/
+theorem sign_iff_empty_boxes {d : ℝ} (hd : 0 < d) :
+    (R.Slope l d (R.high l 0 x) ∧ R.Slope (-l) d (R.high (-l) 0 x)) ↔
+      ∀ u ∈ Set.Ioo 0 d, ∀ p : R.Point, R.box l (-u) u (p.e x) = 0 := by
+  constructor
+  · rintro ⟨hx, hy⟩ u ⟨hu, ud⟩ p
+    have split := R.high_split l 0 x
+    rw [neg_zero] at split
+    have cut (t : ℝ) (ht : -d < t) (td : t < d) := matches_split hx hy td ht p
+    rw [split] at cut
+    rw [box_def, ← cut (-u) (neg_lt_neg ud) (by cash), ← cut u (by cash) ud, sub_self]
+  intro empty
+  have bounds (u : ℝ) (hu : u ∈ Set.Ioo 0 d) :=
+    sign_of_empty_box hu.1 (empty u hu)
+  exact ⟨slope_of_open hd (fun u hu => (bounds u hu).1),
+    slope_of_open hd (fun u hu => (bounds u hu).2)⟩
+
+/-- The two weighted endpoint bounds average to minus half a bin width
+times the total weight. This works even for signed weights. -/
+theorem orient_endpoints (g a b x y : ℝ) :
+    (a + b) * (-(3 * g / 2) + g) ≤ a * x + b * y ∨
+    (a + b) * (-(3 * g / 2) + g) ≤ a * (-x - g) + b * (-y - g) := by
+  rcases le_total (a * x + b * y) (a * (-x - g) + b * (-y - g)) with h | h
+  · right
+    cash
+  · left
+    cash
+
+/-- For nonnegative weights the least uniform margin is attained by
+equal weights on the two adjacent bins starting at `-g` and `0`. -/
+theorem orient_iff (g d : ℝ) :
+    (∀ a b x y : ℝ, 0 ≤ a → 0 ≤ b →
+      (a + b) * (-d + g) ≤ a * x + b * y ∨
+      (a + b) * (-d + g) ≤ a * (-x - g) + b * (-y - g)) ↔ 3 * g / 2 ≤ d := by
+  constructor
+  · intro h
+    rcases h 1 1 (-g) 0 zero_le_one zero_le_one with left | right
+    · cash
+    · cash
+  intro hd a b x y ha hb
+  have weaken := mul_le_mul_of_nonneg_left
+    (add_le_add (neg_le_neg hd) (le_refl g)) (add_nonneg ha hb)
+  exact (orient_endpoints g a b x y).imp (weaken.trans ·) (weaken.trans ·)
 
 end Stage
 
