@@ -232,23 +232,27 @@ lemma single_star (i j : ι) (x : M) : single i j (star x) = single j i x := by
 @[simp] lemma erase_single_right (i j : ι) (x : M) : (single i j x).erase j = 0 := by
   rw [← single_star, erase_single_left]
 
-/-- Expand over any transversal of oriented vertex pairs. -/
-lemma sum_single (E : Edges ι M) (s : Finset (ι × ι))
-    (h : ∀ i j : ι, i ≠ j → ((i,j) ∈ s ↔ (j,i) ∉ s)) :
-    (∑ p ∈ s, single p.1 p.2 (E p.1 p.2)) = E := by
-  let F := ∑ p ∈ s, single p.1 p.2 (E p.1 p.2)
-  have step (i j : ι) (hne : i ≠ j) (hin : (i,j) ∈ s) : F i j = E i j := by
-    unfold F
-    rw [sum_apply, Finset.sum_eq_single_of_mem _ hin, single_self hne]
-    rintro ⟨a,b⟩ hin' hne'
-    grind [single_apply]
-  change F = E
+section
+variable (B : Edges ι M) (x : ι)
+
+/-- Edges not incident to x. -/
+def away : Edges ι M where
+  toFun i j := if i = x ∨ j = x then 0 else B i j
+  diag _ := by simp
+  flip i j := by simp only [or_comm]; split <;> simp [flip]
+
+lemma away_apply (i j : ι) :
+    B.away x i j = if i = x ∨ j = x then 0 else B i j := rfl
+
+@[simp] lemma away_left (j : ι) : B.away x x j = 0 := by simp [away_apply]
+
+@[simp] lemma away_right (i : ι) : B.away x i x = 0 := by simp [away_apply]
+
+@[simp] lemma erase_away : (B.away x).erase x = B.erase x := by
   ext i j
-  by_cases hne : i = j
-  · simp [hne]
-  by_cases hin : (i,j) ∈ s
-  · exact step i j hne hin
-  · rw [← flip, step j i (Ne.symm hne) ((h _ _ (Ne.symm hne)).mpr hin), flip]
+  simp [away_apply, i.2, j.2]
+
+end
 
 /-- Every coefficient. -/
 def All (E : Edges ι M) (p : M → Prop) : Prop := ∀ i j, p (E i j)

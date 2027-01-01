@@ -6,10 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
-# Raw loss bound and basic loss properties
-
-The raw loss has an upper bound uniform in the probe width; we also
-control the cost of adding more probe packets (at fixed effective widths).
+# Monotonicity in the widths and loss estimates after centering
 -/
 
 noncomputable section
@@ -19,91 +16,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Sky
 open Filter
 open scoped Topology
 
-lemma optimize {a b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c)
-    (h : ∀ t : ℝ, 0 < t → a ≤ (1+t) * (b^2 + c^2 / t)) : √a ≤ b + c := by
-  apply le_of_forall_gt_imp_ge_of_dense
-  intro d hd
-  obtain ⟨x,hb',hx⟩ := exists_between (lt_sub_iff_add_lt.mpr hd)
-  let y := d-x
-  have xp := lt_of_le_of_lt hb hb'
-  have hc' : c < y := by unfold y; linarith
-  have yp := lt_of_le_of_lt hc hc'
-  rw [show d = x+y from by unfold y; ring]
-  apply Real.sqrt_le_iff.mpr
-  refine ⟨by positivity, ?_⟩
-  calc
-    _ ≤ _ := h (y/x) (by positivity)
-    _ ≤ (1+y/x) * (x^2 + y^2 / (y/x)) := by gcongr
-    _ = (x+y)^2 := by field_simp
-
 variable {ι α : Type} {G : QGroup} {a : ℕ}
 variable (S : Sky G a)
 
 section
 variable [S.Laws]
-
-lemma sqrt_step [Finite ι] (B : Edges ι Packet) (k : ι → ℝ)
-    (p : ι → Packet) (i : ι) (q : Packet) {t : ℝ} (ht : 0 ≤ t) :
-    √(S.probeLoss B k (p + atOne i q) t) ≤
-      √(S.probeLoss B k p t) + √(budget k * Real.exp 1) * S.p q := by
-  have hq := S.p_nonneg q
-  rcases ht.eq_or_lt with he|ht'
-  · simp [← he]; positivity
-  by_cases hi : k i ≤ 0
-  · simp [S.probeLoss_vanish _ _ hi]; positivity
-  have hb := budget_pos k
-  apply optimize (by positivity) (by positivity)
-  intro r hr
-  rw [Real.sq_sqrt (S.probeLoss_nonneg _ _ _ ht), mul_pow, Real.sq_sqrt (by positivity)]
-  let s := r*t
-  have hs : 0 < s := by unfold s; positivity
-  let v' := S.v (B.aug p) (vaug k t - atOne (.inl i) (S.energy q s/s))
-  have he : 0 ≤ S.energy q s/s := div_nonneg (S.energy_nonneg q hs) hs.le
-  have hv : S.v (B.aug p) (vaug k t) - v' ≤ budget k * Real.exp 1 * S.p q ^ 2 / r := by
-    calc
-      _ ≤ _ := (S.v_secant_sub _ _ _ he).2
-      _ ≤ (S.energy q s/s) * (t * (budget k * Real.exp 1)) := by
-        apply mul_le_mul_of_nonneg_left _ he
-        rw [S.v_erase_aug_inl]
-        exact (S.v_aug_le _ _ _ ht).trans (mul_le_mul_of_nonneg_left
-          ((S.v_budget _ _).trans (budget_verase_le (le_of_not_ge hi))) ht)
-      _ ≤ (S.p q ^ 2/s) * (t * (budget k * Real.exp 1)) := by
-        gcongr; exact S.energy_le _ hs
-      _ = _ := by dsimp [s]; field_simp
-  have hw := Layered.width (S := S) (B.aug p) (vaug k t)
-    (x := .inl i) (y := .inr ()) (by simp) ht' q hs
-  rw [Edges.aug_add_single, vaug_add_atOne_inr, vaug_inr,
-    le_div_iff₀ (by positivity)] at hw
-  rw [show v' / t * (t+s) = (1+r)*v' by dsimp [s]; field_simp] at hw
-  calc
-    _ ≤ _ := S.probeLoss_mono _ _ _ (le_add_of_nonneg_right hs.le)
-    _ ≤ (t+s)*S.v B k - (1+r)*v' := sub_le_sub_left hw _
-    _ = (1+r)*(S.probeLoss B k p t + (S.v (B.aug p) (vaug k t) - v')) := by
-      unfold probeLoss s; ring
-    _ ≤ _ := by gcongr
-
-lemma many_steps {M : Type} [AddCommMonoid M] [Fintype ι] (f : (ι → M) → ℝ)
-    (q : ι → M) (c : ι → ℝ)
-    (h : ∀ p i, f (p + atOne i (q i)) ≤ f p + c i) (p : ι → M) :
-    f (p + q) ≤ f p + ∑ i, c i := by
-  simpa only [sum_atOne] using sum_steps f (fun i => atOne i (q i)) c h p Finset.univ
-
-public lemma sqrt_probeLoss_add [Fintype ι] (B : Edges ι Packet) (k : ι → ℝ)
-    (p q : ι → Packet) {t : ℝ} (ht : 0 ≤ t) :
-    √(S.probeLoss B k (p + q) t) ≤
-      √(S.probeLoss B k p t) + √(budget k * Real.exp 1) * ∑ i, S.p (q i) := by
-  rw [Finset.mul_sum]
-  exact many_steps (fun p => √(S.probeLoss B k p t)) q _
-    (fun _ _ => S.sqrt_step _ _ _ _ _ ht) p
-
-public lemma probeLoss_bound [Fintype ι] (B : Edges ι Packet) (k : ι → ℝ)
-    (p : ι → Packet) {t : ℝ} (ht : 0 ≤ t) :
-    S.probeLoss B k p t ≤ budget k * Real.exp 1 * (∑ i, S.p (p i))^2 := by
-  have h := S.sqrt_probeLoss_add B k 0 p ht
-  rw [zero_add, S.probeLoss_empty _ _ ht, Real.sqrt_zero, zero_add] at h
-  have hb := budget_pos k
-  simpa only [mul_pow, Real.sq_sqrt (by positivity : 0 ≤ budget k * Real.exp 1)] using
-    (Real.sqrt_le_iff.mp h).2
 
 public lemma probeLoss_width [Finite ι] (B : Edges ι Packet)
     {k l : ι → ℝ} (h : k ≤ l) (p : ι → Packet) {t : ℝ} (ht : 0 ≤ t) :

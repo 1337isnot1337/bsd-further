@@ -294,74 +294,161 @@ end
 
 variable [S.Layered]
 
-lemma add_single_bound [Finite ι] (B : Edges ι Packet) (x y : ι) (p : Packet) (k : ι → ℝ) :
-    S.v B k - S.v (B + Edges.single x y p) k ≤
-      2 * S.p p * budget k * Real.exp 1 := by
-  have hp := S.p_nonneg p
-  have hb := budget_nonneg k
-  have h0 : 0 ≤ 2 * S.p p * budget k * Real.exp 1 := by positivity
-  by_cases hxy : x = y
-  · simpa [hxy] using h0
-  by_cases hk : ∀ i, 0 < k i
-  case neg =>
-    push Not at hk
-    obtain ⟨i,hi⟩ := hk
-    rw [S.v_vanish _ hi, S.v_vanish _ hi, sub_self]
-    exact h0
-  let A := B + Edges.single x y p
-  have hdel (C : Edges ι Packet) (i : ι) :
-      S.v (C.erase i) (verase k i) ≤ budget k * Real.exp 1 :=
-    (S.v_budget _ _).trans (budget_verase_le (hk i).le)
-  have hcont : Continuous (fun t : ℝ => 2 * t * budget k * Real.exp 1) := by fun_prop
-  refine ge_of_tendsto (hcont.continuousWithinAt (s := Set.Ioi (S.p p))) ?_
-  filter_upwards [self_mem_nhdsWithin] with t (htp : S.p p < t)
-  have ht := hp.trans_lt htp
-  let z := S.energy p t / t
-  have hz : 0 ≤ z := div_nonneg (S.energy_nonneg p ht) ht.le
-  have hz' : z ≤ t := by
-    apply (div_le_iff₀ ht).mpr
-    rw [← sq]
-    exact (S.energy_le p ht).trans (pow_le_pow_left₀ hp htp.le 2)
-  have mid : S.v B (k - atOne x z) ≤ S.v A (k + atOne y t) := by
-    apply (div_le_div_iff_of_pos_right (hk y)).mp
-    refine (Layered.width B k hxy (hk y) p ht).trans ?_
-    exact div_le_div_of_nonneg_left (S.v_nonneg _ _) (hk y) (le_add_of_nonneg_right ht.le)
-  have left := (S.v_secant_sub B k x hz).2.trans
-    (mul_le_mul hz' (hdel B x) (S.v_nonneg _ _) ht.le)
-  have right := (S.v_secant A k y ht.le).2.trans
-    (mul_le_mul_of_nonneg_left (hdel A y) ht.le)
-  change S.v B k - S.v A k ≤ 2 * t * budget k * Real.exp 1
-  linarith only [left, right, mid]
+omit S in
+lemma optimize {a b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (h : ∀ t : ℝ, 0 < t → a ≤ (1+t) * (b^2 + c^2 / t)) : √a ≤ b + c := by
+  apply le_of_forall_gt_imp_ge_of_dense
+  intro d hd
+  obtain ⟨x,hb',hx⟩ := exists_between (lt_sub_iff_add_lt.mpr hd)
+  let y := d-x
+  have xp := lt_of_le_of_lt hb hb'
+  have hc' : c < y := by unfold y; linarith
+  have yp := lt_of_le_of_lt hc hc'
+  rw [show d = x+y from by unfold y; ring]
+  apply Real.sqrt_le_iff.mpr
+  refine ⟨by positivity, ?_⟩
+  calc
+    _ ≤ _ := h (y/x) (by positivity)
+    _ ≤ (1+y/x) * (x^2 + y^2 / (y/x)) := by gcongr
+    _ = (x+y)^2 := by field_simp
 
+/-- Trade a shift of the probe width for a shift of one base width, then optimize
+their ratio to control the square root of the total loss. -/
+lemma sqrt_step [Finite ι] (B : Edges ι Packet) (k : ι → ℝ)
+    (p : ι → Packet) (i : ι) (q : Packet) {t : ℝ} (ht : 0 ≤ t) :
+    √(S.probeLoss B k (p + atOne i q) t) ≤
+      √(S.probeLoss B k p t) + √(budget k * Real.exp 1) * S.p q := by
+  have hq := S.p_nonneg q
+  rcases ht.eq_or_lt with he|ht'
+  · simp [← he]; positivity
+  by_cases hi : k i ≤ 0
+  · simp [S.probeLoss_vanish _ _ hi]; positivity
+  have hb := budget_pos k
+  apply optimize (by positivity) (by positivity)
+  intro r hr
+  rw [Real.sq_sqrt (S.probeLoss_nonneg _ _ _ ht), mul_pow, Real.sq_sqrt (by positivity)]
+  let s := r*t
+  have hs : 0 < s := by unfold s; positivity
+  let v' := S.v (B.aug p) (vaug k t - atOne (.inl i) (S.energy q s/s))
+  have he : 0 ≤ S.energy q s/s := div_nonneg (S.energy_nonneg q hs) hs.le
+  have hv : S.v (B.aug p) (vaug k t) - v' ≤ budget k * Real.exp 1 * S.p q ^ 2 / r := by
+    calc
+      _ ≤ _ := (S.v_secant_sub _ _ _ he).2
+      _ ≤ (S.energy q s/s) * (t * (budget k * Real.exp 1)) := by
+        apply mul_le_mul_of_nonneg_left _ he
+        rw [S.v_erase_aug_inl]
+        exact (S.v_aug_le _ _ _ ht).trans (mul_le_mul_of_nonneg_left
+          ((S.v_budget _ _).trans (budget_verase_le (le_of_not_ge hi))) ht)
+      _ ≤ (S.p q ^ 2/s) * (t * (budget k * Real.exp 1)) := by
+        gcongr; exact S.energy_le _ hs
+      _ = _ := by dsimp [s]; field_simp
+  have hw := Layered.width (S := S) (B.aug p) (vaug k t)
+    (x := .inl i) (y := .inr ()) (by simp) ht' q hs
+  rw [Edges.aug_add_single, vaug_add_atOne_inr, vaug_inr,
+    le_div_iff₀ (by positivity)] at hw
+  rw [show v' / t * (t+s) = (1+r)*v' by dsimp [s]; field_simp] at hw
+  calc
+    _ ≤ _ := S.probeLoss_mono _ _ _ (le_add_of_nonneg_right hs.le)
+    _ ≤ (t+s)*S.v B k - (1+r)*v' := sub_le_sub_left hw _
+    _ = (1+r)*(S.probeLoss B k p t + (S.v (B.aug p) (vaug k t) - v')) := by
+      unfold probeLoss s; ring
+    _ ≤ _ := by gcongr
+
+omit S in
+lemma many_steps {M : Type} [AddCommMonoid M] [Fintype ι] (f : (ι → M) → ℝ)
+    (q : ι → M) (c : ι → ℝ)
+    (h : ∀ p i, f (p + atOne i (q i)) ≤ f p + c i) (p : ι → M) :
+    f (p + q) ≤ f p + ∑ i, c i := by
+  simpa only [sum_atOne] using sum_steps f (fun i => atOne i (q i)) c h p Finset.univ
+
+lemma sqrt_probeLoss_add [Fintype ι] (B : Edges ι Packet) (k : ι → ℝ)
+    (p q : ι → Packet) {t : ℝ} (ht : 0 ≤ t) :
+    √(S.probeLoss B k (p + q) t) ≤
+      √(S.probeLoss B k p t) + √(budget k * Real.exp 1) * ∑ i, S.p (q i) := by
+  rw [Finset.mul_sum]
+  exact many_steps (fun p => √(S.probeLoss B k p t)) q _
+    (fun _ _ => S.sqrt_step _ _ _ _ _ ht) p
+
+lemma probeLoss_bound [Fintype ι] (B : Edges ι Packet) (k : ι → ℝ)
+    (p : ι → Packet) {t : ℝ} (ht : 0 ≤ t) :
+    S.probeLoss B k p t ≤ budget k * Real.exp 1 * (∑ i, S.p (p i))^2 := by
+  have h := S.sqrt_probeLoss_add B k 0 p ht
+  rw [zero_add, S.probeLoss_empty _ _ ht, Real.sqrt_zero, zero_add] at h
+  have hb := budget_pos k
+  simpa only [mul_pow, Real.sq_sqrt (by positivity : 0 ≤ budget k * Real.exp 1)] using
+    (Real.sqrt_le_iff.mp h).2
+
+/-- Add all edges incident to one vertex at once. The square-root estimate
+for the probe controls the change of volume, even over an arbitrary graph. -/
+lemma add_star_bound [Fintype ι] (B A : Edges ι Packet) (k : ι → ℝ) (x : ι) :
+    S.v (B + A.away x) k - S.v (B + A) k ≤
+      (2 * ∑ j : {i // i ≠ x}, S.p (A j x)) * budget k * Real.exp 1 := by
+  let c := ∑ j : {i // i ≠ x}, S.p (A j x)
+  have hc : 0 ≤ c := Finset.sum_nonneg fun _ _ => S.p_nonneg _
+  have hb := budget_pos k
+  rcases le_total 0 (k x) with hx|hx
+  case inr =>
+    rw [S.v_vanish _ hx, S.v_vanish _ hx, sub_self]
+    change 0 ≤ 2 * c * budget k * Real.exp 1
+    positivity
+  let D := (B + A).erase x
+  let p := fun j : {i // i ≠ x} => B j x
+  let q := fun j : {i // i ≠ x} => A j x
+  let f (z) := S.probeLoss D (verase k x) z (k x)
+  have upper (z) : √(f z) ≤ √(budget k) := by
+    apply Real.sqrt_le_sqrt
+    refine (sub_le_self _ (S.v_nonneg ..)).trans ?_
+    have e : k x ≤ Real.exp (k x - 1) := by simpa using Real.add_one_le_exp (k x - 1)
+    refine (mul_le_mul e (S.v_budget _ _) (S.v_nonneg ..) (Real.exp_pos _).le).trans ?_
+    rw [budget_verase, mul_left_comm, ← Real.exp_add, sub_add_sub_cancel, sub_self,
+      Real.exp_zero, mul_one]
+  have cost := S.sqrt_probeLoss_add D (verase k x) p q hx
+  have d : √(f (p + q)) - √(f p) ≤ √(budget k * Real.exp 1 * Real.exp 1) * c := by
+    refine (sub_le_iff_le_add'.mpr cost).trans ?_
+    gcongr; exact budget_verase_le hx
+  have h := mul_le_mul d (add_le_add (upper (p + q)) (upper p)) (by positivity) (by positivity)
+  rw [mul_comm (_ - _), ← sq_sub_sq, Real.sq_sqrt (S.probeLoss_nonneg _ _ _ hx),
+    Real.sq_sqrt (S.probeLoss_nonneg _ _ _ hx), mul_assoc (budget k),
+    ← sq, Real.sqrt_mul hb.le, Real.sqrt_sq (Real.exp_pos _).le] at h
+  rw [S.v_as_aug _ k x, S.v_as_aug (B + A) k x, Edges.erase_add, Edges.erase_away,
+    ← Edges.erase_add, show (fun j : {i // i ≠ x} => (B + A.away x) j x) = p by
+      funext j; simp [p]]
+  change S.v (D.aug p) _ - S.v (D.aug (p + q)) _ ≤ 2 * c * budget k * Real.exp 1
+  unfold probeLoss at h
+  rw [sub_sub_sub_cancel_left] at h
+  refine h.trans (le_of_eq ?_)
+  linear_combination 2 * c * Real.exp 1 * Real.sq_sqrt hb.le
+
+/-- Peel one star at a time. The double sum charges each deleted edge twice. -/
 lemma add_bound [Fintype ι] (B A : Edges ι Packet) (k : ι → ℝ) :
-    S.v B k - S.v (B+A) k ≤
+    S.v B k - S.v (B + A) k ≤
       (∑ i, ∑ j, S.p (A i j)) * budget k * Real.exp 1 := by
-  let f (ij : ι × ι) := Edges.single ij.1 ij.2 (A ij.1 ij.2)
-  let p (ij : ι × ι) := S.p (A ij.1 ij.2)
-  have step (s : Finset (ι × ι)) (hs : ∀ i j : ι, i ≠ j → ((i,j) ∈ s ↔ (j,i) ∉ s)) :
-      -S.v (B+A) k ≤ -S.v B k + (2 * ∑ ij ∈ s, p ij) * budget k * Real.exp 1 := by
-    have h := sum_steps (fun C => -S.v C k) f
-      (fun ij => 2 * p ij * budget k * Real.exp 1)
-      (fun C ij => by
-        rw [← sub_le_iff_le_add', neg_sub_neg]
-        exact S.add_single_bound _ _ _ _ _) B s
-    rw [show ∑ ij ∈ s, f ij = A from A.sum_single s hs,
-      ← Finset.sum_mul, ← Finset.sum_mul, ← Finset.mul_sum] at h
-    exact h
-  -- Average over both orientations so each directed entry is charged exactly once.
-  let g := Fintype.equivFin ι
-  let s := Finset.univ.filter (fun ij : ι × ι => g ij.1 < g ij.2)
-  have hs : ∀ i j : ι, i ≠ j → ((i,j) ∈ s ↔ (j,i) ∉ s) := by
-    intro i j hij
-    simp [s]
-    exact ⟨le_of_lt, fun h => lt_of_le_of_ne h (g.injective.ne hij)⟩
-  have h := add_le_add (step s hs) (step sᶜ fun i j hij => by
-    simp only [Finset.mem_compl, not_not]
-    exact (hs j i hij.symm).symm)
-  rw [add_add_add_comm, ← add_mul, ← add_mul, ← mul_add, Finset.sum_add_sum_compl,
-    Fintype.sum_prod_type] at h
-  dsimp only [p] at h
-  linarith only [h]
+  suffices ∀ s : Finset ι, (∀ i ∉ s, ∀ j, A i j = 0) →
+      S.v B k - S.v (B + A) k ≤ (∑ i, ∑ j, S.p (A i j)) * budget k * Real.exp 1 by
+    exact this Finset.univ (by simp)
+  intro s
+  induction s using Finset.induction_on generalizing A with
+  | empty =>
+    intro h
+    have e : A = 0 := by ext i j; exact h i (by simp) j
+    simp [e]
+  | insert x s _ ih =>
+    intro hs
+    have apart i (hi : i ∉ s) j : A.away x i j = 0 := by
+      by_cases h : i = x
+      · simp [h]
+      · simp [Edges.away_apply, hs i (by simp [hi, h])]
+    have row i : ∑ j, S.p (A i j) = (∑ j, S.p (A.away x i j)) + S.p (A i x) +
+        (if i = x then ∑ j : {i // i ≠ x}, S.p (A j x) else 0) := by
+      rw [← sum_verase x, ← sum_verase x (fun j => S.p (A.away x i j))]
+      by_cases h : i = x
+      · subst i
+        simp [← A.flip x, S.p_star]
+      · simp [Edges.away_apply, h, fun j : {i // i ≠ x} => j.2]
+    simp_rw [row, Finset.sum_add_distrib]
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [← sum_verase x (fun i => S.p (A i x)), A.diag, S.p_zero, add_zero]
+    linear_combination ih (A.away x) apart + S.add_star_bound B A k x
 
 end Sky
 end OAI.NumberTheory.BSD.RADCOM.C09

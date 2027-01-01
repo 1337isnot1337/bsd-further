@@ -136,7 +136,7 @@ theorem zip [S.Basic] : S.Zip := by
   let r := (D.profile G).out x
   obtain ⟨C,hC,hzip⟩ := h.iris_zip p r
     (fun _ => Packet.lsc_profile G _) (fun _ => Packet.lsc_profile G _)
-    (fun j => (B x j).shrink_compactlyBelow G n) hu hε
+    (fun j => (B x j).shrink_compactlyBelow G n) hu (mul_pos hε hu)
   refine ⟨C,hC,?_⟩
   intro A w hw w' m
   let q := (A.profile G).out x
@@ -154,7 +154,18 @@ theorem zip [S.Basic] : S.Zip := by
   rw [S.raw_as_iris ((B+A).profile_lsc G) w x, row,
     S.raw_as_iris ((B.shrink n+A.away x).profile_lsc G) w' x, row',
     S.raw_as_iris ((B.away x + A).profile_lsc G) w x, row'', hw, sx]
-  unfold m
+  -- Isolating x multiplies the erased volume by its unchanged actual width.
+  have hm : m = u * S.raw (((B + A).erase x).profile G) (verase w' x) := by
+    let V := B.away x + A.away x
+    have e : V.erase x = (B + A).erase x := by simp [V, Edges.erase_add]
+    have wv : verase (w' - V.fee) x = verase w' x - (V.erase x).fee := by
+      funext i; simp [Edges.fee_erase, V, -Edges.erase_away]
+    unfold m
+    rw [Sky.raw_profile, S.v_as_aug V _ x, wv, ← e, Sky.raw_profile,
+      show (fun j : {i // i ≠ x} => V j x) = 0 by ext j; simp [V],
+      S.v_aug_zero, show (w' - V.fee) x = u by simp [V, Edges.fee_add, sx],
+      max_eq_left hu.le, mul_comm]
+  rw [hm, ← mul_assoc ε]
   simp only [widths, ← Edges.profile_erase, Edges.erase_add, Edges.erase_away]
   refine hzip (Edges.profile_lsc _ G) (Edges.profile_lsc _ G) ?_ _ (fun i => (A x i).lsc_profile _)
   intro i j
