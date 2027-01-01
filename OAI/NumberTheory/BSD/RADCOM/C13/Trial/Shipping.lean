@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Fees
 import OAI.NumberTheory.BSD.RADCOM.C13.Amp.Context
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 
 /-!
 # Shipping
