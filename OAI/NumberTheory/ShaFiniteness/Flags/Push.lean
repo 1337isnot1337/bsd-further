@@ -359,7 +359,7 @@ private lemma pair_layer_bound (hw : len w = c * len y)
   obtain ⟨r, hr, hI⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp hne
   obtain ⟨t, ht, hrt, hts⟩ := dense.exists_between hr
   apply hI (show t ∈ Set.Ioc r s from ⟨hrt, hts.le⟩)
-  simp only [Set.mem_setOf_eq, layer, mul_sub, mul_ite, mul_zero, ind_top,
+  simp only [Set.mem_ofPred_eq, layer, mul_sub, mul_ite, mul_zero, ind_top,
     pair_anchor_left, one_mul, hw, sub_left_inj] at ht
   exact ht.symm
 
