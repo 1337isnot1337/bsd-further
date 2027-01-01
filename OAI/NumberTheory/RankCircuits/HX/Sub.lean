@@ -75,13 +75,6 @@ theorem sub_mem (U : X.Sub) (hx : x ∈ₕ U) (hy : y ∈ₕ U) : x - y ∈ₕ U
 
 @[simp] theorem exists_mem (U : X.Sub) : ∃ x : X.El s, x ∈ₕ U := ⟨0,U.zero_mem⟩
 
-@[ext] theorem ext (h : ∀ x : X.El ⊤, x ∈ₕ U ↔ x ∈ₕ V) : U = V := by
-  apply zone_injective
-  ext p
-  constructor
-  · intro hp; exact view_mem.mp ((h (X.view p (U.hi hp))).mp (view_mem.mpr hp))
-  · intro hp; exact view_mem.mp ((h (X.view p (V.hi hp))).mpr (view_mem.mpr hp))
-
 -- Keep inclusion on elements so that callers can apply a containment proof to a member.
 instance : LE X.Sub := ⟨fun U V => ∀ ⦃s⦄ ⦃x : X.El s⦄, x ∈ₕ U → x ∈ₕ V⟩
 instance : LT X.Sub := ⟨fun U V => U ≤ V ∧ ¬ V ≤ U⟩
@@ -106,7 +99,7 @@ instance : Lattice X.Sub :=
   zone_injective.lattice zone zone_le
     (by
       intro A B
-      rw [lt_iff_le_not_ge, zone_le, zone_le]
+      simp only [lt_iff_le_not_ge, zone_le]
       exact Iff.rfl)
     (fun _ _ => rfl) (fun _ _ => rfl)
 
@@ -134,9 +127,9 @@ instance : IsModularLattice X.Sub where
     obtain ⟨q,hq,r,hr,rfl⟩ := Zone.mem_sup.mp (show p ∈ₕ U.zone ⊔ V.zone from h)
     exact ⟨X.view q (U.hi hq), view_mem.mpr hq,
       X.view r (V.hi hr), view_mem.mpr hr, rfl⟩
-  · rintro ⟨_,⟨q,hq,rfl⟩,_,⟨r,hr,rfl⟩,rfl⟩
-    rw [add_view, view_mem, zone_sup]
-    exact Zone.mem_sup.mpr ⟨q,hq,r,hr,rfl⟩
+  · rintro ⟨y, hy, z, hz, rfl⟩
+    exact (U ⊔ V).add_mem ((show U ≤ U ⊔ V from le_sup_left) hy)
+      ((show V ≤ U ⊔ V from le_sup_right) hz)
 
 @[legal] theorem legal_bot : Legal (fun X : C.Obj => (⊥ : X.Sub)) := by legal
 @[legal] theorem legal_top : Legal (fun X : C.Obj => (⊤ : X.Sub)) := by legal
@@ -145,6 +138,9 @@ instance : IsModularLattice X.Sub where
 
 theorem le_iff : U ≤ V ↔ ∀ ⦃x : X.El ⊤⦄, x ∈ₕ U → x ∈ₕ V := by
   rw [← zone_le, ← leAt_top, zone_leAt_iff]
+
+@[ext] theorem ext (h : ∀ x : X.El ⊤, x ∈ₕ U ↔ x ∈ₕ V) : U = V :=
+  le_antisymm (le_iff.mpr fun x => (h x).mp) (le_iff.mpr fun x => (h x).mpr)
 
 instance : ObsOrder X.Sub G where
   holds s U V := ∀ ⦃x : X.El s⦄, x ∈ₕ U → x ∈ₕ V

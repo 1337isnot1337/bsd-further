@@ -94,19 +94,14 @@ theorem eval_mem {x : C.Pin s (Knobs.pi W)} (h : x ∈ₕ pi U) (i : I) :
 
 theorem pi_mono (h : ∀ i, U i ≤ V i)
     (hW : Legal W := by legal) (hV : Legal V := by legal) :
-    pi U ≤ pi V := by
-  rw [le_iff]
-  intro x hx
-  rw [mem_pi]
-  exact fun i => h i (eval_mem hx i)
+    pi U ≤ pi V :=
+  le_iff.mpr fun _ hx => (mem_pi hW hV).mpr fun i => h i (eval_mem hx i)
 
 @[simp] theorem pi_bot :
     pi (fun i => (⊥ : C.Zone (W i))) = ⊥ := by
   by_cases hW : Legal W
-  · ext x
-    rw [mem_bot,mem_pi]
-    simp only [mem_bot]
-    exact ⟨fun h => Pin.pi_ext (fun i => by simp [h]), fun h => by simp [h]⟩
+  · refine eq_bot_iff.mpr (le_iff.mpr fun _ hx => mem_bot.mpr ?_)
+    exact Pin.pi_ext (fun i => by simpa using eval_mem hx i) hW
   simp [pi,hW]
 
 end Zone
@@ -161,14 +156,13 @@ end Obj
 
 theorem Descends.eval (X : I → C.Obj) (i : I) :
     Descends (Πₕ i, X i) (X i) (Knobs.eval (fun i => (X i).wire) i) := by
-  constructor
-  · by_cases hX : Legal X
-    · rw [Obj.pi_num]
-      exact Zone.image_eval_pi_le ..
-    rw [Obj.pi_num_not hX,Obj.pi_den]
-    exact (Zone.image_eval_pi_le ..).trans (X i).le
-  · rw [Obj.pi_den]
+  have den := Zone.image_eval_pi_le (fun j => (X j).den) i
+  refine ⟨?_, den⟩
+  by_cases hX : Legal X
+  · rw [Obj.pi_num]
     exact Zone.image_eval_pi_le ..
+  rw [Obj.pi_num_not hX]
+  exact den.trans (X i).le
 
 @[legal_def 3] def Hom.eval (X : I → C.Obj) (i : I) : (Πₕ i, X i) ⟶ₕ X i :=
   (Descends.eval X i).hom

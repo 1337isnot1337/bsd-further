@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I : NSA.Obj.{0}} [G.Small I]
-variable {X Y Z : C.Obj} {A B : I → C.Obj}
+variable {X Y : C.Obj} {A : I → C.Obj}
 
 
 namespace Obj.Sub
@@ -51,18 +51,13 @@ theorem eval_mem {x : (Πₕ i, A i).El s} (h : x ∈ₕ pi U) (i : I) : x.eval 
 
 theorem pi_mono (h : ∀ i, U i ≤ V i)
     (hA : Legal A := by legal) (hV : Legal V := by legal) :
-    pi U ≤ pi V := by
-  rw [le_iff]; intro x hx
-  rw [mem_pi]
-  exact fun i => h i (eval_mem hx i)
+    pi U ≤ pi V :=
+  le_iff.mpr fun _ hx => (mem_pi hA hV).mpr fun i => h i (eval_mem hx i)
 
 @[simp] theorem pi_bot :
     pi (fun i => (⊥ : (A i).Sub)) = ⊥ := by
-  rw [eq_bot_iff,le_iff]
-  intro x hx
-  rw [mem_bot]
-  ext i
-  simpa using eval_mem hx i
+  refine eq_bot_iff.mpr (le_iff.mpr fun _ hx => mem_bot.mpr ?_)
+  exact El.pi_ext fun i => by simpa using eval_mem hx i
 
 @[simp] theorem pi_top (hA : Legal A := by legal) :
     pi (fun i => (⊤ : (A i).Sub)) = ⊤ := by
@@ -79,12 +74,8 @@ end Obj.Sub
 theorem Descends.diag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) :
     Descends X (Πₕ _ : I, X) (Knobs.diag I X.wire) := by
   apply Descends.mk'
-  · rw [Obj.pi_num]
-    intro p hp
-    rw [Zone.mem_pi]
-    intro i
-    rwa [Pin.eval, ← act_comp, Knobs.Coherent.eval_diag, act_id]
-  · rw [Obj.pi_den]
+  all_goals
+    first | rw [Obj.pi_num] | rw [Obj.pi_den]
     intro p hp
     rw [Zone.mem_pi]
     intro i
