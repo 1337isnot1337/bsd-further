@@ -116,18 +116,64 @@ lemma above_shelf {w : Watch K Ω} {x y : Ω → K} {l : Line} {i : r.coarse.I}
   · exact near.lo.fork (l.fork_meet v)
   · exact near.flip.lo.fork ((-l).fork_meet v)
 
+/-- A bin [x, x + gap] gives the exact lower bound x in one orientation
+and -(x + gap) in the other. -/
+def endpointShelf (u : Bool) (i : r.coarse.I) : ℝ :=
+  if u then -r.coarse.right i else r.coarse.label i
+
+lemma endpointShelf_bound (u : Bool) (i : r.coarse.I) :
+    |endpointShelf u i| ≤ 3 * r.radius := by
+  cases u
+  · change |r.coarse.label i| ≤ 3 * r.radius
+    cash [r.coarse.bound i, r.room, r.radius_big]
+  · change |-(r.coarse.label i + r.gap)| ≤ 3 * r.radius
+    cash [r.coarse.bound i, r.room, r.radius_big, r.gap_pos, r.gap_le]
+
+lemma orient_endpointShelf (a b : ℝ) (i j : r.coarse.I) :
+    ∃ u, (a + b) * (-(3 * r.gap / 2) + r.gap) ≤
+      a * endpointShelf u i + b * endpointShelf u j := by
+  rcases orient_endpoints r.gap a b (r.coarse.label i) (r.coarse.label j) with h | h
+  · exact ⟨false, h⟩
+  refine ⟨true, ?_⟩
+  change _ ≤ a * (-(r.coarse.label i + r.gap)) + b * (-(r.coarse.label j + r.gap))
+  simpa only [neg_add, sub_eq_add_neg] using h
+
+lemma above_endpointShelf {w : Watch K Ω} {x y : Ω → K} {l : Line} {i : r.coarse.I}
+    (h : w.Box l (r.coarse.label i) (r.coarse.right i) x y) (u v : Bool) :
+    w.Slope ((l.turn u).meet v) (endpointShelf u i) y := by
+  cases u
+  · exact (h.low (r.coarse.order i)).fork (l.fork_meet v)
+  · exact (h.upper (r.coarse.order i)).fork ((-l).fork_meet v)
+
+/-- Only the first two slots need bins. Only the third needs the sign gap
+and smallness after a zero cut. -/
+structure FenceReady (r : Resolution) (axis : Axis) {R : Stage K} (X : Trio R.A) : Prop where
+  first (j : Fin 3) : j ≠ 2 → R.Bounded (Line.base axis) r.coarse.rad (X j)
+  bin (j : Fin 3) : j ≠ 2 → ∀ k, r.Small axis
+    (R.box (Line.base axis) (r.coarse.label k) (r.coarse.right k)) (X j)
+  sign (l : Line) : l.axis = axis → After (R.high l 0) l (3 * r.gap / 2) (X 2)
+  small (l : Line) : l.axis = axis → r.Small axis (R.high l 0) (X 2)
+
+lemma fenceReady_of_prepared {R : Stage K} {X : Trio R.A}
+    (h : ∀ j, r.Prepared axis (X j)) : r.FenceReady axis (R := R) X where
+  first j _ := (h j).first
+  bin j _ := (h j).bin
+  sign l hl p := (((h 2).sign l hl).1 p).lower
+    (mul_le_mul_of_nonneg_right (by cash [r.gap_pos]) p.pos.le)
+  small l hl := ((h 2).sign l hl).2
+
 open Game
 
 variable (G : Game K) [G.Live] {q : ℝ}
 
-/-- Build coarse fences. The first two slots are binned on a fixed
-line; orient jointly; the third splits along the two remaining rays. -/
-lemma fence (r : Resolution) (hq : 10^10*r.p ≤ q)
+/-- Orient both bins together using their exact endpoints. The third slot
+needs a sign margin of only three halves of the gap. -/
+lemma fence_of_ready (r : Resolution) (hq : 10^10*r.p ≤ q)
     {X : Trio G.Signal} (hx : ∀ j, Integer q (X j)) (axis : Axis) (a b : ℝ) :
     G.Get (2*q) (fun U => ∃ c : r.FenceIndex → r.Row K G.Ω axis,
       Total X (fun i => (c i).x) ∧
       (∀ i, (c i).Spec a b (1000*q) 1) ∧
-      ∀ w ∈ U, (∀ j, r.Prepared axis (w.e (X j))) →
+      ∀ w ∈ U, r.FenceReady axis (R := w.R) (fun j => w.e (X j)) →
         ∀ i, (c i).Fence w X) := by
   have hr := r.big
   have q4 : 1 ≤ 4*q := by cash
@@ -138,16 +184,18 @@ lemma fence (r : Resolution) (hq : 10^10*r.p ≤ q)
   refine (bins.both sign (by cash) (by cash)).map ?_
   rintro U ⟨⟨⟨x,ex,xs,xc⟩,⟨y,ey,ys,yc⟩⟩,h⟩
   choose z ez zs zc using h
-  choose turn sep using orient (r := r) a b
+  choose turn sep using orient_endpointShelf (r := r) a b
   let cut i := Cuts.box l (r.coarse.label i) (r.coarse.right i)
   have ax u v : ((l.turn u).away v).axis = axis := by simp [l]
   let row i j v : r.Row K G.Ω axis :=
     let u := turn i j
     { l := (l.turn u).meet v
       axis_eq := by simp [l]
-      s := tray (shelf u i) (shelf u j) (-2*r.gap)
-      bound := three (shelf_bound u i) (shelf_bound u j)
-        (by rw [tray2]; cash [r.radius_big,r.gap_pos,r.gap_le])
+      s := tray (endpointShelf u i) (endpointShelf u j) (-(3 * r.gap / 2))
+      bound := three (endpointShelf_bound u i) (endpointShelf_bound u j)
+        (by
+          rw [tray2]
+          cash [r.radius_big, r.gap_pos, r.gap_le])
       x := tray (x i) (y j) (z u v)
       cut := tray (cut i) (cut j) (.high ((l.turn u).away v) 0)
       over := three rfl rfl (ax u v) }
@@ -160,18 +208,32 @@ lemma fence (r : Resolution) (hq : 10^10*r.p ≤ q)
 
   rintro w hw prep ⟨i,j,v⟩
   let u := turn i j
-  have bx := xc w hw (prep 0).first i
-  have by' := yc w hw (prep 1).first j
+  have bx := xc w hw (prep.first 0 (by decide)) i
+  have by' := yc w hw (prep.first 1 (by decide)) j
   have bz : w.Take ((l.turn u).away v) 0 (X 2) (z u v) := (zc u w hw v).1
-  obtain ⟨gap,small⟩ := (prep 2).sign _ (ax u v)
+  have gap := prep.sign _ (ax u v)
+  have small := prep.small _ (ax u v)
   have hi := ((after_iff bz).mp gap).fork ((l.turn u).fork_away v)
   have e := (row i j v).axis_eq
-  refine ⟨three bx by' bz, three (((prep 0).bin i).bound bx e)
-    (((prep 1).bin j).bound by' e) (small.bound bz e),
-    above_shelf bx u v, above_shelf by' u v, ?_⟩
-  change w.Slope _ (-(-2*r.gap)) _
-  rw [neg_mul,neg_neg]
+  refine ⟨three bx by' bz, three ((prep.bin 0 (by decide) i).bound bx e)
+    ((prep.bin 1 (by decide) j).bound by' e) (small.bound bz e),
+    above_endpointShelf bx u v, above_endpointShelf by' u v, ?_⟩
+  change w.Slope _ (- -(3 * r.gap / 2)) _
+  rw [neg_neg]
   exact hi
+
+/-- Build coarse fences. The first two slots are binned on a fixed
+line; orient jointly; the third splits along the two remaining rays. -/
+lemma fence (r : Resolution) (hq : 10^10*r.p ≤ q)
+    {X : Trio G.Signal} (hx : ∀ j, Integer q (X j)) (axis : Axis) (a b : ℝ) :
+    G.Get (2*q) (fun U => ∃ c : r.FenceIndex → r.Row K G.Ω axis,
+      Total X (fun i => (c i).x) ∧
+      (∀ i, (c i).Spec a b (1000*q) 1) ∧
+      ∀ w ∈ U, (∀ j, r.Prepared axis (w.e (X j))) →
+        ∀ i, (c i).Fence w X) := by
+  refine (fence_of_ready G r hq hx axis a b).map ?_
+  rintro U ⟨c, total, spec, sound⟩
+  exact ⟨c, total, spec, fun w hw prep => sound w hw (fenceReady_of_prepared prep)⟩
 
 /-! ## Fine binning -/
 
@@ -284,6 +346,25 @@ lemma refine_row (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 10^10*r.p ≤ q)
   intro p
   exact (fc j w hw (fence.small j) (k i j) p).trans (fence.box j (s i j) p).symm
 
+/-- Fine refinement uses only the bounds needed for the coarse fence. -/
+theorem separate_of_ready (r : Resolution) (hq : 10^10*r.p ≤ q)
+    {X : Trio G.Signal} (hx : ∀ j, Integer q (X j)) (axis : Axis)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    G.Get q (fun U => ∃ c : r.RowIndex → r.Row K G.Ω axis,
+      Total X (fun i => (c i).x) ∧
+      (∀ i, (c i).Fine a b (10^6*q)) ∧
+      ∀ w ∈ U, r.FenceReady axis (R := w.R) (fun j => w.e (X j)) →
+        ∀ i, (c i).Sound w X) := by
+  have hr := r.big
+  refine (fence_of_ready G r hq hx axis a b).bind (by cash) ?_
+  rintro U ⟨c,t,hc,h⟩
+  refine (Get.batch (fun i => refine_row G ha hb hq (hc i)) _ (by lcash [r.fence_size])).map ?_
+  intro V f sub
+  choose d u hd g using f
+  exact ⟨fun i => d i.1 i.2,
+    t.trans (Z := fun i j => (d i j).x) u, fun _ => hd _ _,
+    fun w hw prep i => g i.1 w hw X (h w (sub hw) prep i.1) i.2⟩
+
 /-- One-axis separation lemma. -/
 theorem separate (r : Resolution) (hq : 10^10*r.p ≤ q)
     {X : Trio G.Signal} (hx : ∀ j, Integer q (X j)) (axis : Axis)
@@ -293,15 +374,9 @@ theorem separate (r : Resolution) (hq : 10^10*r.p ≤ q)
       (∀ i, (c i).Fine a b (10^6*q)) ∧
       ∀ w ∈ U, (∀ j, r.Prepared axis (w.e (X j))) →
         ∀ i, (c i).Sound w X) := by
-  have hr := r.big
-  refine (fence G r hq hx axis a b).bind (by cash) ?_
-  rintro U ⟨c,t,hc,h⟩
-  refine (Get.batch (fun i => refine_row G ha hb hq (hc i)) _ (by lcash [r.fence_size])).map ?_
-  intro V f sub
-  choose d u hd g using f
-  exact ⟨fun i => d i.1 i.2,
-    t.trans (Z := fun i j => (d i j).x) u, fun _ => hd _ _,
-    fun w hw prep i => g i.1 w hw X (h w (sub hw) prep i.1) i.2⟩
+  refine (separate_of_ready G r hq hx axis ha hb).map ?_
+  rintro U ⟨c, total, fine, sound⟩
+  exact ⟨c, total, fine, fun w hw prep => sound w hw (fenceReady_of_prepared prep)⟩
 
 end Resolution
 end OAI.NumberTheory.RankCircuits.Sharp
