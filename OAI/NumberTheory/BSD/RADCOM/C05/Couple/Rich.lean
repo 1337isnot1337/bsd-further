@@ -38,16 +38,6 @@ namespace Grid
 
 variable {s : Shape k} {E : HMat ℕ → Face → C.Cut}
 
-structure Ghost [C.Length] (W : Grid T C) (s : Shape k) (E : HMat ℕ → Face → C.Cut) : Prop where
-  le {A : HMat ℕ} {F : Face} : s.Valid false A → s.Point F → E A F ≤ (W.X F A).full
-  wall {A : HMat ℕ} {F : Face} {p : Wall ℤ}
-    : s.Valid false A → s.Point F → s.Step false p → (W.d F p A).map (E A F) ≤ E (A + p.wt) F
-  res {A : HMat ℕ} {F G : Face}
-    : s.Valid false A → s.Point F → s.Point G → G.Refines F → (W.res F G A).map (E A F) = E A G
-  small
-    : ∀ ε > (0 : ℝ), ∃ B,
-      s.Valid false B ∧ ∀ ⦃A F⦄, s.Valid false A → B ≤ A → s.Point F → len (E A F) ≤ ε * s.cap ∅ A
-
 variable [Ambient C]
 
 /-- Image rank larger if kernel smaller. -/
@@ -132,9 +122,7 @@ end Ghost
 
 local notation "D" => L.shape.part c
 local notation "D'" => L.shape.part (!c)
-local notation "I₀" => Shape.I (L.shape.part c)
 local notation "I₁" => Shape.I (L.shape.part (!c))
-local notation "Y₀" => L.axis (!c)
 
 variable [T.Laws]
 
@@ -172,21 +160,6 @@ theorem column_small {ε : ℝ} (he : 0 < ε)
     at r'
   exact sub_le_comm.mp r'
 
-theorem ghost_column {M : Face → Prop} (e : W.ColumnErrors L Q c M E)
-    : (W.freeze Q I₁).Ghost (D) E where
-  le ha hf := by
-    rw [freeze_X, Finset.union_comm, add_comm]
-    exact e.le ha hf
-  wall ha hf hs := by
-    rw [freeze_d, Finset.union_comm, add_comm I₁]
-    exact e.wall ha hf hs
-  res ha hf hg r := by
-    rw [freeze_res, Finset.union_comm Q, Finset.union_comm Q, add_comm]
-    exact e.res ha hf hg r
-  small ε he := by
-    obtain ⟨_, hb, t⟩ := g.column_small (c := c) he
-    exact ⟨_, hb, fun _ _ ha le hf => (le_sub_iff_add_le.mpr (e.len ha hf)).trans (t ha le)⟩
-
 theorem extend_rich
     {M} (rich : (D).Rich M)
     (q : (D').Point Q) (h : ∀ ⦃F⦄, M F → W.path L c (F ∪ Q) x = W.path L (!c) (F ∪ Q) x)
@@ -195,11 +168,11 @@ theorem extend_rich
   have alt : W.IsGrid (D' + D) false (W.massAt L) := by
     rw [add_comm, Shape.part_add_part_not]
     exact g.toIsGrid
-  obtain ⟨E, e⟩ := g.bar.exists_column q rich
+  obtain ⟨E, e, se⟩ := g.bar.exists_column q rich (fun _ he => g.column_small he)
   have van :=
-    (g.ghost_column e).vanish (alt.freeze (L.shape.apart_parts c).symm q ((D').valid_self false))
+    e.vanish (alt.freeze (L.shape.apart_parts c).symm q ((D').valid_self false))
       ((D).valid_self false) hf
-  have seed := e.seed h hf
+  have seed := se h hf
   rwa [van, Cut.mem_bot, sub_eq_zero] at seed
 
 /-- Product of two rich sets suffices for the path agreement test. -/
