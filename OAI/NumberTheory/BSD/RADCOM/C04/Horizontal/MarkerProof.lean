@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
-import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Model
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Substitution
