@@ -118,27 +118,44 @@ lemma Reading.grow_sub (h : Reading N n w b) (h' : Reading N n w' b')
 
 variable {L : Subfield ℂ} [NumberField L]
 
-lemma Fine.start (h : Fine L N w G) (hL : HasRoots L N) :
+lemma Fine.hidden_one (h : Fine L N w G) :
     Hidden N 1 w :=
-  let ⟨b,hb⟩ := h.fleck hL p
+  let ⟨b,hb⟩ := h.fleck_of_numberField p
   ⟨b,L,‹_›,G,h.ink_mem,h.mark,hb⟩
 
-lemma Fine.deep (h : Fine L N w G) (hL : HasRoots L N)
+lemma Fine.start (h : Fine L N w G) (hL : HasRoots L N) :
+    Hidden N 1 w :=
+  let _ := hL
+  h.hidden_one
+
+lemma Fine.fleck_of_hidden (h : Fine L N w G)
     (hn : 0 < n) (hw : Hidden N n w) :
     ∃ b, Fleck (stock L p) p.val n (G^p.val) b := by
   induction n, hn using Nat.le_induction with
-  | base => exact h.fleck hL p
+  | base => exact h.fleck_of_numberField p
   | succ n hn ih =>
     have old := hw.cut hn (by omega)
     obtain ⟨b,f⟩ := ih old.hidden
     have r : Reading N n w b := ⟨L,‹_›,G,h.ink_mem,h.mark,f⟩
     exact f.push hn p.prop.ne_zero (lift_value f.value (r.low hn old))
 
+lemma Fine.deep (h : Fine L N w G) (hL : HasRoots L N)
+    (hn : 0 < n) (hw : Hidden N n w) :
+    ∃ b, Fleck (stock L p) p.val n (G^p.val) b :=
+  let _ := hL
+  h.fleck_of_hidden hn hw
+
+lemma Fine.digit_of_hidden (h : Fine L N w G)
+    (hn : 0 < n) (hw : Hidden N n w) :
+    ∃ b, Reading N n w b ∧ ∃ d : Alphabet L p.val, spellsNear p b d :=
+  let ⟨b,f⟩ := h.fleck_of_hidden hn hw
+  ⟨b,⟨L,‹_›,G,h.ink_mem,h.mark,f⟩, spellsNear_exists f.value⟩
+
 lemma Fine.digit (h : Fine L N w G) (hL : HasRoots L N)
     (hn : 0 < n) (hw : Hidden N n w) :
     ∃ b, Reading N n w b ∧ ∃ d : Alphabet L p.val, spellsNear p b d :=
-  let ⟨b,f⟩ := h.deep hL hn hw
-  ⟨b,⟨L,‹_›,G,h.ink_mem,h.mark,f⟩, spellsNear_exists f.value⟩
+  let _ := hL
+  h.digit_of_hidden hn hw
 
 lemma atP_inv_other {q : Primes} (h : p ≠ q) : (p.val : ℂ)⁻¹ ∈ atP q := by
   have : ¬ (q.val:ℤ) ∣ (p.val:ℤ) := by
@@ -150,7 +167,7 @@ lemma atP_inv_other {q : Primes} (h : p ≠ q) : (p.val : ℂ)⁻¹ ∈ atP q :=
   simpa only [Int.cast_natCast] using atP_inv this
 
 /-- Tiny rescaling gives globally integral coefficients. -/
-lemma Fine.integral_scaled (h : Fine L N w G) (hL : HasRoots L N)
+lemma Fine.integral_scaled_of_hidden (h : Fine L N w G)
     (hn : 0 < n) (hw : Hidden N n w) {c : ℂ} (hc : c^n = (p.val:ℂ)^2) (i : ℕ) :
     IsIntegral ℤ (coeff i (rescale c G)) := by
   apply integral_of_loc
@@ -159,13 +176,19 @@ lemma Fine.integral_scaled (h : Fine L N w G) (hL : HasRoots L N)
   apply fun e => mem_ink.mp e i
   by_cases he : p = q
   · subst q
-    obtain ⟨_,f⟩ := h.deep hL hn hw
+    obtain ⟨_,f⟩ := h.fleck_of_hidden hn hw
     apply (f.widen (show stock L p ≤ atP p from inf_le_right)).scaled_root p.prop.ne_zero hcq
     rw [hc,div_self (pow_ne_zero _ (by exact_mod_cast p.prop.ne_zero))]
     exact one_mem _
-  · obtain ⟨_,f⟩ := h.fleck hL q
+  · obtain ⟨_,f⟩ := h.fleck_of_numberField q
     apply (f.widen (show stock L q ≤ atP q from inf_le_right)).scaled_root p.prop.ne_zero hcq
     rw [pow_one,div_eq_mul_inv, ← inv_pow]
     exact mul_mem hcq (pow_mem (atP_inv_other he) _)
+
+lemma Fine.integral_scaled (h : Fine L N w G) (hL : HasRoots L N)
+    (hn : 0 < n) (hw : Hidden N n w) {c : ℂ} (hc : c^n = (p.val:ℂ)^2) (i : ℕ) :
+    IsIntegral ℤ (coeff i (rescale c G)) :=
+  let _ := hL
+  h.integral_scaled_of_hidden hn hw hc i
 
 end OAI.NumberTheory.RankCircuits.XL.GK

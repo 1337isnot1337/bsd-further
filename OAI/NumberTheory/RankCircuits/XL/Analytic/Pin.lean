@@ -200,14 +200,14 @@ lemma pin_eventually_one (hx : x ∈ fiber 1 K) (hn : x ≠ 0) :
     filter_upwards [ha,hb] with v ha hb
     rw [map_div₀, ha, hb, div_one]
 
-variable {N : ℕ} [NeZero N]
+variable {N : ℕ} [hN : NeZero N]
 
-lemma pin_eventually_le (hK : HasRoots K N) (hx : x ∈ fiber N K) :
+lemma pin_eventually_le_of_based (hx : x ∈ based K) :
     ∀ᶠ v in pinFilter Γ K, v x ≤ 1 := by
   let p := conjugates x
   have h : ∀ᶠ v in pinFilter Γ K, ∀ i : p.support, v (p.coeff i) = 1 :=
     eventually_all.mpr fun i => pin_eventually_one Γ
-      (conjugates_fiber hK hx i) (mem_support_iff.mp i.prop)
+      (conjugates_based hx i) (mem_support_iff.mp i.prop)
   filter_upwards [h] with v hv
   refine val_le_of_root (monic_conjugates x) ?_ (eval_conjugates x)
   intro i
@@ -216,12 +216,18 @@ lemma pin_eventually_le (hK : HasRoots K N) (hx : x ∈ fiber N K) :
   · simp [hi]
   exact (hv ⟨_, mem_support_iff.mpr hi⟩).le
 
-lemma finite_pins (hK : HasRoots K N) (hx : x ∈ fiber N K) (hn : x ≠ 0) :
+include hN in
+lemma pin_eventually_le (hK : HasRoots K N) (hx : x ∈ fiber N K) :
+    ∀ᶠ v in pinFilter Γ K, v x ≤ 1 :=
+  let _ := hK
+  pin_eventually_le_of_based Γ hx.2
+
+lemma finite_pins_of_based (hx : x ∈ based K) (hn : x ≠ 0) :
     ∃ A : Set (Option ℂ), A.Finite ∧
       ∀ v : Valuation X Γ, Flat K v → v x ≠ 1 →
         ∃ a ∈ A, AlgPoint K a ∧ v (pin a) < 1 := by
   have h : ∀ᶠ v in pinFilter Γ K, v x = 1 := by
-    filter_upwards [pin_eventually_le Γ hK hx, pin_eventually_le Γ hK (inv_mem hx)]
+    filter_upwards [pin_eventually_le_of_based Γ hx, pin_eventually_le_of_based Γ (inv_mem hx)]
       with v hv hv'
     rw [map_inv₀, inv_le_one₀ (v.pos_iff.mpr hn)] at hv'
     exact hv.antisymm hv'
@@ -229,6 +235,14 @@ lemma finite_pins (hK : HasRoots K N) (hx : x ∈ fiber N K) (hn : x ≠ 0) :
   refine ⟨A,hA,fun v hv hne => ?_⟩
   by_contra! hc
   exact hne (h v hv hc)
+
+include hN in
+lemma finite_pins (hK : HasRoots K N) (hx : x ∈ fiber N K) (hn : x ≠ 0) :
+    ∃ A : Set (Option ℂ), A.Finite ∧
+      ∀ v : Valuation X Γ, Flat K v → v x ≠ 1 →
+        ∃ a ∈ A, AlgPoint K a ∧ v (pin a) < 1 :=
+  let _ := hK
+  finite_pins_of_based Γ hx.2 hn
 
 end FieldChart
 end OAI.NumberTheory.RankCircuits.XL.Analytic

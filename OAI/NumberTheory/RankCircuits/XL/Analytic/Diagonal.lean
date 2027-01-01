@@ -24,7 +24,7 @@ open UpperHalfPlane OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 open scoped LaurentSeries
 
 open Auto
-variable {N : ℕ} [NeZero N] {x : X} {K : Subfield ℂ}
+variable {N : ℕ} [hN : NeZero N] {x : X} {K : Subfield ℂ}
 
 abbrev hSeries (σ : Gal(ℂ/ℚ)) : Series →+* Series := mapH σ.toRingEquiv.toRingHom
 
@@ -207,12 +207,74 @@ lemma sgAct_fiber (hK : HasRoots K N) (hx : x ∈ fiber N K)
     rw [he, one_mul, mul_one]
   rw [diagAct_sg hx.1 hm, diagAct_fixed hx.2 hσ]
 
+open Polynomial hiding X
+
+/-! ### Transport and descent of the orbit polynomial -/
+
+lemma conjugates_dvd_map (σ : Gal(ℂ/ℚ)) (x : X) :
+    conjugates (diagAct σ x) ∣ (conjugates x).map (diagAct σ) := by
+  rw [← conjugates_minpoly (diagAct σ x)]
+  apply map_minpoly_dvd_of_coeff_mem
+  · intro i
+    rw [coeff_map]
+    exact diagAct_full (conjugates_full x i) σ
+  · exact IsRoot.map (show (conjugates x).IsRoot x from eval_conjugates x)
+
+/-- Transport the distinct translates as a set. The inverse action gives
+the reverse divisibility without choosing lifts of twisted matrices. -/
+theorem map_conjugates (σ : Gal(ℂ/ℚ)) (x : X) :
+    (conjugates x).map (diagAct σ) = conjugates (diagAct σ x) := by
+  have hd := conjugates_dvd_map σ⁻¹ (diagAct σ x)
+  rw [← diagAct_mul, inv_mul_cancel, diagAct_one] at hd
+  have h := Polynomial.map_dvd (diagAct σ) hd
+  have he : (diagAct σ).comp (diagAct σ⁻¹) = RingHom.id X := by
+    ext y
+    rw [RingHom.comp_apply, ← diagAct_mul, mul_inv_cancel, diagAct_one, RingHom.id_apply]
+  rw [Polynomial.map_map, he, Polynomial.map_id] at h
+  exact eq_of_monic_of_dvd_of_natDegree_le (monic_conjugates _)
+    ((monic_conjugates x).map _) (conjugates_dvd_map σ x)
+    (natDegree_le_of_dvd h (monic_conjugates _).ne_zero)
+
+lemma diagAct_mem_shell_iff (σ : Gal(ℂ/ℚ)) {y : X} :
+    diagAct σ y ∈ shell (diagAct σ x) ↔ y ∈ shell x := by
+  have root (a b : X) : b ∈ shell a ↔ (conjugates a).IsRoot b := by
+    change b ∈ (shell a).val ↔ _
+    rw [← mem_roots (monic_conjugates a).ne_zero, conjugates, roots_prod_X_sub_C]
+  rw [root, root, ← map_conjugates, isRoot_map_iff (diagAct σ).injective]
+
+/-- The level-one field over K is the fixed field inside the full level-one field.
+A coefficient automorphism need only send x to a translate. -/
+theorem conjugates_minpoly_iff (x : X) :
+    (minpoly (↥(fiber 1 K)) x).map (fiber 1 K).subtype = conjugates x ↔
+      ∀ σ : Gal(ℂ/ℚ), (∀ c ∈ K, σ c = c) → diagAct σ x ∈ shell x := by
+  let G := {σ : Gal(ℂ/ℚ) // ∀ c ∈ K, σ c = c}
+  have fixed (y : X) : y ∈ fiber 1 K ↔ y ∈ full 1 ∧ ∀ σ : G, diagAct σ.val y = y := by
+    constructor
+    · exact fun hy => ⟨hy.1, fun σ => diagAct_fixed hy.2 σ.property⟩
+    · exact fun hy => ⟨hy.1, based_of_fixed fun σ hσ => hy.2 ⟨σ, hσ⟩⟩
+  refine (map_minpoly_eq_prod_iff (mem_shell_self x) (shell_images x) (conjugates_full x)
+    (fun σ : G => diagAct σ.val) (fun σ _ hy => diagAct_full hy σ.val) fixed).trans ?_
+  exact ⟨fun h σ hσ => h ⟨σ, hσ⟩, fun h σ => h σ.val σ.property⟩
+
+theorem natDegree_minpoly_fiber_one
+    (h : ∀ σ : Gal(ℂ/ℚ), (∀ c ∈ K, σ c = c) → diagAct σ x ∈ shell x) :
+    (minpoly (↥(fiber 1 K)) x).natDegree = (shell x).card := by
+  rw [← natDegree_map_eq_of_injective (fiber 1 K).subtype.injective,
+    (conjugates_minpoly_iff x).mpr h, natDegree_conjugates]
+
+theorem conjugates_based (hx : x ∈ based K) (i : ℕ) :
+    (conjugates x).coeff i ∈ fiber 1 K := by
+  have he := (conjugates_minpoly_iff (K := K) x).mpr fun σ hσ => by
+    rw [diagAct_fixed hx hσ]
+    exact mem_shell_self x
+  rw [← he, coeff_map]
+  exact ((minpoly (↥(fiber 1 K)) x).coeff i).property
+
+include hN in
 lemma conjugates_fiber (hK : HasRoots K N) (hx : x ∈ fiber N K) (i) :
     (conjugates x).coeff i ∈ fiber 1 K :=
-  ⟨conjugates_full _ _, conjugates_mem (based K).toSubring
-    (fun γ => (sgAct_fiber hK hx γ).2) _⟩
-
-open Polynomial hiding X
+  let _ := hK
+  conjugates_based hx.2 i
 
 /-! ### Descending polynomial descriptions -/
 
