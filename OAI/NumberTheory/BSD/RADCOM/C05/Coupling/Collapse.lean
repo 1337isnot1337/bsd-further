@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Extend
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairData
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Scales
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Ultra
-import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.CellProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.AverageMark
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.WindowProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.ScaleBasic
@@ -88,7 +87,7 @@ private theorem mul {s} (hs : s ⊆ a.pad) :
   · exact small U B loss g (fun _ => Arr.len_nonneg _)
       (fun i => (B i).mul_error hs v g j u z)
 
-private theorem markCover {s} (hs : s ⊆ a.pad) :
+private theorem markCover [C.Ranked] {s} (hs : s ⊆ a.pad) :
     ((Padded.ultra U (seq B)).wall s).MarkCover (a.finalDom s) a.grade
       ((Padded.ultra U (seq B)).mark s) := by
   intro A H x y v g j p n
@@ -124,14 +123,12 @@ private theorem extend_seq [FreeUl U] : CanExtend T Y a.L a.pad :=
 omit loss
 variable [C.Biexact] [C.Compatible KB] (a)
 
-omit [C.Ab] in
+omit [C.Ab] [T.Laws] [C.Ranked] in
 private theorem packet (sc : Scales C) (hy : Y.IsStd a.pad true)
     {W : Padded T C} (hw : a.Folded W Y 1) (w : a.Window) :
     ∃ b : a.Packet T Y, b.w = w := by
   obtain ⟨R, hr⟩ := sc _ w.pos.le
-  obtain ⟨V, h⟩ := a.cells (a.scale hy hw R)
-  rw [hr] at h
-  exact ⟨⟨w,V,h,{
+  exact ⟨⟨w, W.whisker R, hr ▸ a.scale hy hw R, {
     d hs v p := (hy.std hs).laws.on (v.lift _) (p.lift _)
     mul hs ht e v z := hy.coherent.on hs ht e (v.lift _) (z.lift _)
     unit := hy.coherent.unit
