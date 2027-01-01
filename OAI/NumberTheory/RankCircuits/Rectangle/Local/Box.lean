@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Rix
-public import Mathlib.RingTheory.Ideal.Span
+public import OAI.NumberTheory.RankCircuits.AdicCancellation
 public import Mathlib.Algebra.Regular.Pow
 public import Mathlib.Tactic.LinearCombination
 
@@ -44,17 +44,15 @@ structure Bi (x y : R) : Prop where
   right : IsRegular y
   cancel {z : R} : x ∣ y * z → x ∣ z
 
-@[symm] lemma Bi.symm (h : Bi x y) : Bi y x := by
-  refine ⟨h.right,h.left,?_⟩
-  rintro z ⟨a,e⟩
-  obtain ⟨b,rfl⟩ := h.cancel (show x ∣ y*a from e ▸ dvd_mul_right ..)
-  exact ⟨b, h.left.left (by linear_combination e)⟩
+@[symm] lemma Bi.symm (h : Bi x y) : Bi y x :=
+  ⟨h.right, h.left, fun {z} => cancel_mod_swap h.left.left (fun _ => h.cancel) z⟩
 
-lemma Bi.box_cancel (h : Bi x y) : y*z ∈ box x (y*a) ↔ z ∈ box x a := by
-  refine ⟨fun H => ?_, mul_box y⟩
-  obtain ⟨b,c,e⟩ := mem_box.mp H
-  obtain ⟨d,ed⟩ := h.cancel (show x ∣ y*(z-a*c) from ⟨b,by linear_combination e⟩)
-  exact mem_box.mpr ⟨d,c,by linear_combination ed⟩
+lemma box_cancel (hc : ∀ w, x ∣ y * w → x ∣ w) :
+    y * z ∈ box x (y * a) ↔ z ∈ box x a :=
+  cancel_pair_iff.mp hc a z
+
+lemma Bi.box_cancel (h : Bi x y) : y*z ∈ box x (y*a) ↔ z ∈ box x a :=
+  WPrism.box_cancel (fun _ => h.cancel)
 
 lemma bi_prime (p : Prime x) (hx : IsRegular x) (hy : IsRegular y) (h : ¬ x ∣ y) :
     Bi x y :=
@@ -90,11 +88,11 @@ lemma mult_one (x : R) : mult x 1 = 1 :=
 
 /-- If L contains x and M is its preimage under multiplication by y,
 then multiplication by y carries M modulo (x, z) onto L ∩ (x, y) modulo (x, yz). -/
-lemma Bi.rix_box_inf (h : Bi x y) (z : R) {L M : Ideal R} (hx : x ∈ L)
+lemma rix_box_inf (hc : ∀ w, x ∣ y * w → x ∣ w) (z : R) {L M : Ideal R} (hx : x ∈ L)
     (preimage : ∀ b, y * b ∈ L ↔ b ∈ M) :
     rix (box x (y * z)) (L ⊓ box x y) = rix (box x z) M := by
   symm
-  refine rix_via (y • LinearMap.id) (fun _ _ => h.box_cancel.symm)
+  refine rix_via (y • LinearMap.id) (fun _ _ => (box_cancel hc).symm)
     (fun a ha => ⟨(preimage a).mpr ha, box_of_dvd_right _ (dvd_mul_right y a)⟩) ?_
   rintro w ⟨hw, hxy⟩
   obtain ⟨a, b, rfl⟩ := mem_box.mp hxy
@@ -106,16 +104,29 @@ lemma Bi.rix_box_inf (h : Bi x y) (z : R) {L M : Ideal R} (hx : x ∈ L)
   exact box_of_dvd _ (dvd_mul_right ..)
 
 /-- Multiplication by y identifies R/(x, z) with (x, y)/(x, yz). -/
-lemma Bi.rix_box_mul (h : Bi x y) (z : R) :
+lemma rix_box_mul (hc : ∀ w, x ∣ y * w → x ∣ w) (z : R) :
     rix (box x (y * z)) (box x y) = mult x z := by
   simpa only [top_inf_eq, mult] using
-    h.rix_box_inf z (L := ⊤) (M := ⊤) Submodule.mem_top (fun _ => Iff.rfl)
+    rix_box_inf hc z (L := ⊤) (M := ⊤) Submodule.mem_top (fun _ => Iff.rfl)
 
-lemma Bi.mult_mul (h : Bi x y) (z : R) :
+lemma mult_mul (hc : ∀ w, x ∣ y * w → x ∣ w) (z : R) :
     mult x (y * z) = mult x y * mult x z := by
   have k := box_mono (dvd_refl x) (dvd_mul_right y z)
-  rw [mul_comm (mult x y), ← h.rix_box_mul z]
+  rw [mul_comm (mult x y), ← rix_box_mul hc z]
   exact (rix_mul k le_top).symm
+
+lemma Bi.rix_box_inf (h : Bi x y) (z : R) {L M : Ideal R} (hx : x ∈ L)
+    (preimage : ∀ b, y * b ∈ L ↔ b ∈ M) :
+    rix (box x (y * z)) (L ⊓ box x y) = rix (box x z) M :=
+  WPrism.rix_box_inf (fun _ => h.cancel) z hx preimage
+
+lemma Bi.rix_box_mul (h : Bi x y) (z : R) :
+    rix (box x (y * z)) (box x y) = mult x z :=
+  WPrism.rix_box_mul (fun _ => h.cancel) z
+
+lemma Bi.mult_mul (h : Bi x y) (z : R) :
+    mult x (y * z) = mult x y * mult x z :=
+  WPrism.mult_mul (fun _ => h.cancel) z
 
 lemma Bi.mult_pow (h : Bi x y) (n : ℕ) : mult x (y^n) = mult x y ^ n := by
   induction n with

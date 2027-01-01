@@ -16,12 +16,6 @@ variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebr
 local notation "pW" => (p.val : W p A)
 local notation "q" => (p.val : ℝ)
 
-lemma head_congr {x y : W p A} (h : pW ∣ x-y) : head x = head y :=
-  head_eq (head_teich y) ((sub_add_sub_cancel x y (head y)) ▸ dvd_add h (head_dvd y))
-
-lemma head_scalar (t : Ainf p) : head (scalar A t) = scalar A (head t) :=
-  head_eq (head_teich t).scalar (by simpa using map_dvd (scalar A) (head_dvd t))
-
 lemma ghost_head_unit (t : Ainf p) (i) :
     ‖ghost i t‖ = 1 ↔ ‖ghost i (head t)‖ = 1 := by
   have d := (ghost_head_le t i).trans_lt (inv_lt_one_of_one_lt₀ (q_gt p))
@@ -39,6 +33,62 @@ private lemma lift_head_div (t : Ainf p) (x : W p A)
   have hd := head_dvd (scalar A t * y)
   rw [head_mul, head_scalar, hy.head, ← he] at hd
   exact ⟨y, by simpa using dvd_sub (head_dvd x) hd⟩
+
+/-- At precision one the scalar bound is a divisibility test on the head. -/
+private lemma high_iff_mem_pair {t : Ainf p} {h : ℝ} (ht : IsTeich t)
+    (hh : ‖ghost 0 t‖ = exp (-h)) (x : W p A) :
+    High h x ↔ x ∈ Ideal.span {scalar A t, pW} := by
+  rw [High, ← hh, Ideal.mem_span_pair]
+  constructor
+  · intro hx
+    obtain ⟨y, z, hz⟩ := lift_head_div t x (by rwa [ht.head])
+    refine ⟨y, z, ?_⟩
+    rw [mul_comm y, mul_comm z]
+    exact (sub_eq_iff_eq_add'.mp hz).symm
+  · rintro ⟨y, z, rfl⟩
+    have hd : pW ∣ y * scalar A t + z * pW - y * scalar A t := by
+      rw [add_sub_cancel_left]
+      exact dvd_mul_left _ _
+    rw [head_congr hd, head_mul, ht.scalar.head, map_mul, ghost_scalar,
+      mul_comm, ← Algebra.smul_def, norm_smul]
+    exact mul_le_of_le_one_right (norm_nonneg _) (norm_ghost_le ..)
+
+private lemma teich_ne_zero_of_height {t : Ainf p} {c : ℝ}
+    (he : ‖ghost 0 t‖ = exp (-c)) : t ≠ 0 := by
+  rintro rfl
+  rw [map_zero, norm_zero] at he
+  exact (exp_pos _).ne he
+
+/-- Intersect the scalar ideals at all attained heights strictly below h.
+The height h itself need not occur as the height of any scalar. -/
+lemma depth_inter {k : ℕ} {h : ℝ} {x : W p A} :
+    Deep k h x ↔ ∀ c : ℝ, c < h → ∀ t : Ainf p, IsTeich t →
+      ‖ghost 0 t‖ = exp (-c) → x ∈ Ideal.span {scalar A t, pW ^ k} := by
+  have atHeight {c : ℝ} {t : Ainf p} (ht : IsTeich t) (he : ‖ghost 0 t‖ = exp (-c)) :
+      Deep k c x ↔ x ∈ Ideal.span {scalar A t, pW ^ k} := by
+    rw [deep_iff, scalar_digits ht (teich_ne_zero_of_height he)]
+    simp only [high_iff_mem_pair ht he]
+  constructor
+  · intro hx c hc t ht he
+    exact (atHeight ht he).mp (hx.mono hc.le)
+  · intro hx
+    apply deep_of_lt
+    intro g hg
+    rcases le_or_gt g 0 with hg0 | hg0
+    · exact deep_nonpos hg0
+    obtain ⟨c, hgc, hch, t, ht, he⟩ := exists_teich_between p hg0.le hg
+    exact ((atHeight ht he).mpr (hx c hch t ht he)).mono hgc.le
+
+/-- Multiplication by p^m shifts the precision by exactly m at every height. -/
+lemma depth_p {k : ℕ} {h : ℝ} {x : W p A} (m : ℕ) :
+    Deep (k + m) h (pW ^ m * x) ↔ Deep k h x := by
+  rw [depth_inter, depth_inter]
+  refine forall_congr' fun c => forall_congr' fun _ => forall_congr' fun t => ?_
+  refine forall_congr' fun ht => forall_congr' fun he => ?_
+  have hn : head t ≠ 0 := by
+    rw [ht.head]
+    exact teich_ne_zero_of_height he
+  exact cancel_pair_pow (p_cancel_scalar t hn) k m x
 
 private lemma unit_ghost_zero (t : Ainf p) (h : ‖ghost 0 t‖ = 1) : IsUnit t := by
   rw [ghost_head_unit] at h
@@ -59,32 +109,6 @@ lemma unit_ghost (t : Ainf p) (i) : IsUnit t ↔ ‖ghost i t‖ = 1 := by
       _ ≤ _ := mul_le_of_le_one_right (norm_nonneg _) (norm_ghost_le ..)
   · intro h
     simpa using (unit_ghost_zero (phi i t) (by simpa)).map (phi i).symm
-
-/-- Cancellation modulo a regular element lifts to every power of that element. -/
-lemma cancel_mod_pow {R : Type*} [CommMonoid R] {a b : R} (ha : IsLeftRegular a)
-    (cancel : ∀ x, a ∣ b * x → a ∣ x) (n : ℕ) {x : R} (h : a ^ n ∣ b * x) :
-    a ^ n ∣ x := by
-  induction n generalizing x with
-  | zero => simp
-  | succ n ih =>
-    obtain ⟨y, rfl⟩ := cancel x ((dvd_pow_self _ n.succ_ne_zero).trans h)
-    rw [mul_left_comm, pow_succ', ha.dvd_cancel_left] at h
-    rw [pow_succ', ha.dvd_cancel_left]
-    exact ih h
-
-lemma scalar_cancel_p (t : Ainf p) (ht : head t ≠ 0) (x : W p A)
-    (n : ℕ) (h : pW^n ∣ scalar A t * x) : pW^n ∣ x := by
-  refine cancel_mod_pow regular.left ?_ n h
-  intro y hy
-  have he := head_eq_zero.mpr hy
-  rw [head_mul, head_scalar] at he
-  have hg := congrArg (ghost 0) he
-  rw [map_mul, ghost_scalar, map_zero] at hg
-  have hu : IsUnit (ghost 0 (head t)) :=
-    isUnit_iff_ne_zero.mpr fun e => ht ((head_teich t).eq_zero_of_ghost 0 e)
-  apply head_eq_zero.mp
-  apply (head_teich y).eq_zero_of_ghost 0
-  exact (hu.map (algebraMap _ A)).mul_right_eq_zero.mp hg
 
 lemma scalar_regular_head (t : Ainf p) (ht : head t ≠ 0) : IsRegular (scalar A t) := by
   rw [Commute.isRegular_iff (Commute.all _)]
