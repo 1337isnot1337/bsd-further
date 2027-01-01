@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.DisplayWires
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPullback
+import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Simulation
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WireTests
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Build
 
@@ -44,6 +46,7 @@ theorem nullity
 end Wires
 
 namespace Seed
+section
 universe u v w
 variable
   {O : Type u} {Hom : O → O → Type v} [∀ A B, AddCommGroup (Hom A B)]
@@ -55,6 +58,12 @@ structure Value (s : Seed P Cut) where
   val {A} : Cut A → ℝ
   modular {A} (x y : Cut A) : val (x ⊓ y) + val (x ⊔ y) = val x + val y
   nullity {A B} (f : Hom A B) (x : Cut A) : val (s.map f x) + val (x ⊓ s.comap f ⊥) = val x
+
+/-- The two projection tests supply both laws of a real-valued seed valuation. -/
+def Value.ofProjections (d : ∀ {A}, Cut A → ℝ) (tests : s.ProjectionNullity d) : s.Value where
+  val := d
+  modular := ((s.value_iff_projections d).mpr tests).1
+  nullity := ((s.value_iff_projections d).mpr tests).2
 
 namespace Display.Simulation
 variable {F} (h : F.Simulation) (v : s.Value)
@@ -77,6 +86,29 @@ theorem exists_charge : ∃ q : C.Charge, ∀ A (x : Cut A), q (F.cut x) = v.val
     obtain ⟨x, rfl⟩ := h.cut_surj hu
     rw [F.src_arr, F.tgt_arr, ← F.cut_map, F.ker_arr, ← F.cut_inf, cut, cut, cut, v.nullity]
 
+/-- A prescribed dimension extends uniquely to the simulated sheet exactly when
+it satisfies rank-nullity on both projections. No positivity is required. -/
+theorem exists_unique_charge_iff_projections (d : ∀ {A}, Cut A → ℝ) :
+    (∃! q : C.Charge, ∀ A (x : Cut A), q (F.cut x) = d x) ↔ s.ProjectionNullity d := by
+  constructor
+  · rintro ⟨q, hq, _⟩
+    have wire {A B} (f : Hom A B) (x : Cut A) :
+        d (s.map f x) + d (x ⊓ s.comap f ⊥) = d x := by
+      rw [← hq, ← hq, ← hq, F.cut_map, F.cut_inf, ← F.ker_arr]
+      apply q.map
+      rw [F.src_arr]
+      exact F.cut_full x
+    exact ⟨fun A B => wire (P.fst A B), fun A B => wire (P.snd A B)⟩
+  · intro tests
+    obtain ⟨q, hq⟩ := h.exists_charge (Value.ofProjections d tests)
+    refine ⟨q, hq, ?_⟩
+    intro r hr
+    apply Charge.ext_fiber
+    intro X U hu
+    obtain ⟨A, rfl⟩ := h.obj_bij.2 X
+    obtain ⟨x, rfl⟩ := h.cut_surj hu
+    exact (hr A x).trans (hq A x).symm
+
 open OAI.NumberTheory.HeckeWeil.AR
 
 theorem exists_length (strict : ∀ A, StrictMono (v.val (A := A)))
@@ -95,6 +127,26 @@ theorem exists_length (strict : ∀ A, StrictMono (v.val (A := A)))
   exact ⟨l, ⟨sq⟩, hq⟩
 
 end Display.Simulation
+end
+
+open OAI.NumberTheory.HeckeWeil.AR
+
+/-- Strictness supplies kernel excision and makes the extending charge a rank.
+The simulation also preserves the specified zero object and intersections. -/
+theorem exists_ranked_simulation
+    {O : Type 1} {Hom : O → O → Type 1} [∀ A B, AddCommGroup (Hom A B)]
+    {P : Preadd O Hom} {Cut : O → Type 1} [∀ A, Lattice (Cut A)] [∀ A, BoundedOrder (Cut A)]
+    (s : Seed P Cut) (d : ∀ {A}, Cut A → ℝ) (tests : s.ProjectionNullity d)
+    (strict : ∀ A, StrictMono (@d A)) (Z : O) (hz : (⊤ : Cut Z) = ⊥) :
+    ∃ (C : Sheet) (_ : C.Length) (F : s.Display C),
+      F.Simulation ∧ F.obj Z = 0 ∧ F.Intersection ∧ C.Ranked ∧
+      ∀ A (x : Cut A), len (F.cut x) = d x := by
+  let v := Value.ofProjections d tests
+  have pb := s.weakPB_of_rank d strict v.nullity
+  obtain ⟨C, F, h, zero, inter⟩ := pb.exists_simulation Z hz
+  obtain ⟨l, ranked, eval⟩ := h.exists_length v strict
+  exact ⟨C, l, F, h, zero, inter, ranked, eval⟩
+
 end Seed
 
 end OAI.NumberTheory.BSD.RADCOM.Builder
