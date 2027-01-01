@@ -119,8 +119,8 @@ private lemma reel {G : Type*} {P : ℕ → G → Prop} {M H : ℕ} (b : ℕ)
   gcongr
   exact paid_bound hm' b
 
-lemma film {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.val ≤ N)
-    {L : Subfield ℂ} [NumberField L] (hl : HasRoots L N)
+lemma film_of_lamp {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.val ≤ N)
+    {L : Subfield ℂ} [NumberField L]
     (d : ∃ D, Lamp L N D)
     {G ι : Type*} [AddGroup G] [Finite ι]
     (P : G → Prop) (w : G → ι → V p)
@@ -148,7 +148,7 @@ lemma film {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.val ≤ N)
       inj x y (hT x hx).1 (hT y hy).1 (congrFun h)) ?_
     intro i U hU
     rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
-    refine (amplified hn hp hl d (Subtype.val : U → V p)
+    refine (amplified_of_lamp hn hp d (Subtype.val : U → V p)
       Subtype.val_injective ?_ ?_).trans t
     · rintro ⟨y,hy⟩
       obtain ⟨x,hx,rfl⟩ := hU y hy
@@ -162,11 +162,11 @@ lemma film {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.val ≤ N)
     ⟨hx.1, free n nn q hq dn x hx.1 hx.2⟩)
     (pow_pos p.prop.pos _) ?_ S (fun x hx => ⟨hs x hx, fun i =>
       let ⟨_,fine,_⟩ := seen x (hs x hx) i
-      fine.start hl⟩)
+      fine.hidden_one⟩)
   intro n nn c hc T hT
   choose r read code spells using fun (x : ↥T) i =>
     let ⟨_,fine,_⟩ := seen x (hT x x.property).1 i
-    fine.digit hl nn ((hT x x.property).2 i)
+    fine.digit_of_hidden nn ((hT x x.property).2 i)
 
   have : Finite (Alphabet L p.val) := Nat.finite_of_card_ne_zero (by
     rw [card_Alphabet]; exact pow_ne_zero _ p.prop.ne_zero)
@@ -177,6 +177,24 @@ lemma film {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.val ≤ N)
   rw [ws]
   exact (read x i).grow_sub (read y i) nn
     (spellsNear_close (spells x i) (by rw [e]; exact spells _ _))
+
+lemma film {p : Primes} {N : ℕ} [NeZero N] (hn : 10 ≤ N) (hp : p.val ≤ N)
+    {L : Subfield ℂ} [NumberField L] (hl : HasRoots L N)
+    (d : ∃ D, Lamp L N D)
+    {G ι : Type*} [AddGroup G] [Finite ι]
+    (P : G → Prop) (w : G → ι → V p)
+    (sub : ∀ x y, P x → P y → P (x-y))
+    (ws : ∀ x y i, w (x-y) i = w x i - w y i)
+    (inj : ∀ x y, P x → P y → (∀ i, w x i = w y i) → x = y)
+    (seen : ∀ x, P x → ∀ i, Seen L N (w x i))
+    (b : ℕ)
+    (free : ∀ n : ℕ, 0 < n → ∀ q : Primes, b ≤ q.val → q.val ∣ n →
+      ∀ x, P x → (∀ i, Hidden N n (w x i)) → ∀ i, Hidden N (n+1) (w x i))
+    {H : ℕ} (hh : N^10 ≤ 2^H)
+    (S : Finset G) (hs : ∀ x ∈ S, P x) :
+    S.card ≤ p.val ^ ((dim L * (H+1)^b + (1+N*29+dim L))*Nat.card ι) :=
+  let _ := hl
+  film_of_lamp hn hp d P w sub ws inj seen b free hh S hs
 
 /-- Constants for the final estimate, allowing automatic weakening from `film`. -/
 lemma envelope_cash (p : Primes) (B k b slots : ℕ) :
