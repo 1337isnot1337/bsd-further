@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Expected
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Real
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Defs
 public import Mathlib.MeasureTheory.Integral.Prod
+import OAI.NumberTheory.Amortize
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Add
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Mass
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Signs
@@ -550,28 +551,49 @@ theorem fill {a : ℕ} (ha : 0 < a) (hb : β = (a : ℝ)⁻¹) (hj : Fintype.car
     : 0 < (s.law J) {x | x.gram ∈ full} := by
   by_contra! hn
   have bad : ∀ᵐ y ∂s.law J, y.gram ∉ full := ae_iff.mpr (by simpa using le_antisymm hn bot_le)
-  have bound (n : ℕ)
-      : ∀ I : Type, ∀ [Fintype I] [DecidableEq I] [Nonempty I],
-        Fintype.card J < Fintype.card I
-          → strain β (s.law I) ≤ -(n + 1) * (Fintype.card I : ℝ) ^ 2 / 8 := by
+  -- Doubling preserves strain per letter. At each doubled size the quadratic
+  -- deficit would bound that same quantity by minus one eighth of the size.
+  have deficit (n : ℕ) :
+      ∀ I : Type, ∀ [Fintype I] [DecidableEq I] [Nonempty I],
+        Fintype.card J < Fintype.card I →
+          strain β (s.law I) / Fintype.card I ≤ -(2 ^ n * (Fintype.card I : ℝ)) / 8 := by
     induction n with
     | zero =>
       intro I _ _ _ hi
       have hs := h.small hi bad
       rw [hj] at hs
-      simpa using (h.stat I).strain_bound ha hb hs
+      have hp : 0 < (Fintype.card I : ℝ) := by exact_mod_cast Fintype.card_pos
+      rw [div_le_iff₀ hp, pow_zero]
+      linarith only [(h.stat I).strain_bound ha hb hs]
     | succ n ih =>
       intro I _ _ _ hi
-      have h₂ := ih (I ⊕ I) (by rw [Fintype.card_sum]; omega)
-      rw [h.doubling, Fintype.card_sum, Nat.cast_add] at h₂
-      rw [Nat.cast_succ]
-      linarith only [h₂, show 0 ≤ (n:ℝ) * (Fintype.card I : ℝ)^2 by positivity]
-  cases exists_nat_gt (-8 * strain β (s.law (J ⊕ J)) / (Fintype.card (J ⊕ J) : ℝ) ^ 2) with
-  | intro n hn =>
-    have hp : 0 < (Fintype.card (J ⊕ J) : ℝ) := by exact_mod_cast Fintype.card_pos
-    rw [div_lt_iff₀ (by positivity)] at hn
-    specialize bound n (J ⊕ J) (by rw [Fintype.card_sum]; omega)
-    linarith only [hn,bound, sq_nonneg (Fintype.card (J ⊕ J) : ℝ)]
+      have larger : Fintype.card J < Fintype.card (I ⊕ I) := by
+        rw [Fintype.card_sum]
+        omega
+      have doubled := ih (I ⊕ I) larger
+      rw [h.doubling, Fintype.card_sum, Nat.cast_add, ← two_mul,
+        mul_div_mul_left _ _ two_ne_zero] at doubled
+      rw [pow_succ]
+      linarith only [doubled]
+  -- Start above the saturation size and test only the sizes obtained by doubling.
+  let size : ℝ := Fintype.card (J ⊕ J)
+  have hp : 0 < size := by
+    unfold size
+    exact_mod_cast Fintype.card_pos
+  have larger : Fintype.card J < Fintype.card (J ⊕ J) := by
+    rw [Fintype.card_sum]
+    exact lt_add_of_pos_right _ Fintype.card_pos
+  let sizes := Set.range fun n : ℕ => 2 ^ n * size
+  have hu : ¬ BddAbove sizes := by
+    refine not_bddAbove_iff.mpr fun M => ?_
+    obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (M / size) (one_lt_two : (1 : ℝ) < 2)
+    exact ⟨_, ⟨n, rfl⟩, (div_lt_iff₀ hp).mp hn⟩
+  have slope : (0 : ℝ) ≤ -1 / 8 := by
+    apply slope_nonneg_of_unbounded (a := -(strain β (s.law (J ⊕ J)) / size)) hu
+    rintro _ ⟨n, rfl⟩
+    dsimp only [size]
+    linarith only [deficit n (J ⊕ J) larger]
+  norm_num at slope
 
 end Series.Valid
 end OAI.NumberTheory.BSD.RADCOM.C11.Dimension
