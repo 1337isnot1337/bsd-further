@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Budget
 import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Length
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 
 /-!
