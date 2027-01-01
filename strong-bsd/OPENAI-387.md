@@ -1,16 +1,24 @@
 # What OpenAI’s strong BSD proof changes here
 
-OpenAI’s [December 25 release](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026), [merged December 27](https://github.com/openai/math/pull/11), gives the leading coefficient in every rank. Its [eight papers and eleven Lean challenges](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) include separate results for elliptic curves over ℚ and abelian varieties over number fields. All upstream links below refer to `0364b3e0`.
+OpenAI’s [December 25 release](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026), [merged December 27](https://github.com/openai/math/pull/11), gives the leading coefficient in every rank. Its [eight papers and eleven Lean challenges](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) include separate results for elliptic curves over ℚ and abelian varieties over number fields. The mathematical discussion and the linked papers and challenges use this release.
 
 The [family 387 Lean project](https://github.com/1337isnot1337/bsd-further/tree/main/strong-bsd/lean) builds separately from weak BSD. The [root verification record](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary) covers weak BSD. The deductions below assume the upstream statements and the stated normalizations.
 
 ## What we checked
 
-We matched the Git blobs and modes of all 18,121 upstream files to the pinned OpenAI revision. We compiled all 18,097 proof modules directly with Lean 4.34.1 using the project’s elaboration options. The local aggregate import compiled. Lean confirmed that each of the eleven named results is a theorem. For each theorem it reported exactly the three permitted axioms, `propext`, `Classical.choice` and `Quot.sound`.
+### Current source
+
+Of the 18,121 files imported in [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), 18,115 already matched OpenAI Math [a2bbc6fd](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean). We copied the six changed proof files from that revision. The eleven challenge statements and their configurations are unchanged. The build, axiom checks and statement comparisons for the updated proofs are pending.
+
+The modularity proofs now use local lemmas for preservation of the norm and closedness of wild inertia. In the realization argument, two irreducible definitions keep the real operators and the relations modulo `m` abstract during kernel replay. The proofs use their defining equations when they need the underlying expressions.
+
+### Original verification
+
+For [0364b3e0](https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/lean), we matched the Git blobs and modes of all 18,121 imported files to the upstream source. We compiled all 18,097 proof modules directly with Lean 4.34.1 using the project’s elaboration options. The local aggregate import compiled. Lean confirmed that each of the eleven named results is a theorem. For each theorem it reported exactly the three permitted axioms, `propext`, `Classical.choice` and `Quot.sound`.
 
 We scanned each module’s private Lean data. The 773,095 constant records include generated helpers. We found no new axiom declarations, references to `sorry` or constants marked `unsafe`. All 522 records marked `partial` were generated implementations ending in `._unsafe_rec`. Of these, 411 implement total recursive definitions and 111 implement partial metaprograms.
 
-For each of the eleven targets, we compared its type and the local definitions used in its statement with the compiled reference. All eleven matched. The reference files from two separate builds were byte-for-byte identical. This structural check trusts Lean’s compiled files and the shared libraries. We have not run an independent Comparator comparison or replayed the complete proofs in a fresh kernel.
+For each of the eleven targets, we compared its type and the local definitions used in its statement with the compiled reference. All eleven matched. The reference files from two separate builds were byte-for-byte identical. This structural check trusts Lean’s compiled files and the shared libraries. Those checks did not include an independent Comparator comparison or a replay of the complete proofs in a fresh kernel.
 
 ## A second route to the rank equality
 
