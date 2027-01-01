@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Profile
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Stamp
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Calibration
