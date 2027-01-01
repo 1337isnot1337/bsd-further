@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Site.Budget
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # A lane box
