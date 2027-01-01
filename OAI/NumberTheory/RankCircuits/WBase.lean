@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Place
+public import OAI.NumberTheory.RankCircuits.W.GhostWindow
 public import OAI.Algebra.Order.MultiplicationBounds
 
 public section
@@ -19,143 +19,48 @@ instance (p : Nat.Primes) : WBase (Cp p) where
   one_le := norm_one.le
   norm_pow _ _ _ := _root_.norm_pow _ _
 
+end OAI.NumberTheory.RankCircuits
+
+namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Coil
+open OAI.NumberTheory.RankCircuits
+
+variable {A : Type*} [NormedCommRing A] [WBase A]
+
+lemma layers_deep : Layers (Height (A:=A)) where
+  zero _ := by simp [Height,(Real.exp_pos _).le]
+  one := by simpa [Height] using (WBase.one_le (A:=A))
+  add hx hy := (IsUltrametricDist.norm_add_le_max ..).trans (max_le hx hy)
+  neg hx := by simpa [Height]
+  mul hx hy := by
+    rw [Height, neg_add, Real.exp_add]
+    exact (norm_mul_le ..).trans (mul_le_mul hx hy (norm_nonneg _) (Real.exp_pos _).le)
+
+end OAI.NumberTheory.BSD.RADCOM.Dusk.Coil
+
+namespace OAI.NumberTheory.RankCircuits
 namespace W
 
-variable (p : Nat.Primes)
-variable {A : Type*} [NormedCommRing A]
+open OAI.NumberTheory.BSD.RADCOM.Dusk.Coil
 
-/-- shift on ghost sequences -/
-@[expose] def shift (i : ℤ) : (ℤ → A) →+* (ℤ → A) where
-  toFun x j := x (j + i)
-  map_zero' := rfl
-  map_one' := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
+variable (p : Nat.Primes) {A : Type*} [NormedCommRing A] [NormedAlgebra (Cp p) A] [WBase A]
 
-variable [NormedAlgebra (Cp p) A]
-
-/-- arithmetic differential on nonprojected ghost sequences -/
-@[expose] def delta (x : ℤ → A) : ℤ → A :=
-  (p.val : Cp p)⁻¹ • (x - shift (-1) x ^ p.val)
-
-
-lemma p_unit : IsUnit (p.val : Cp p) :=
-  isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr p.property.ne_zero)
-
-lemma p_unit_alg (R : Type*) [CommRing R] [Algebra (Cp p) R] :
-    IsUnit (p.val : R) := by
-  simpa using (p_unit p).map (algebraMap (Cp p) R)
-
-lemma delta_spec (x : ℤ → A) :
-    (p.val : ℤ → A) * delta p x = x - shift (-1) x ^ p.val := by
-  rw [delta, ← map_natCast (algebraMap (Cp p) (ℤ → A)), ← Algebra.smul_def,
-    smul_smul, mul_inv_cancel₀ (p_unit p).ne_zero, one_smul]
-
-lemma delta_shift (i : ℤ) (x : ℤ → A) :
-    delta p (shift i x) = shift i (delta p x) := by
-  ext j
-  simp [delta, shift, add_right_comm j i]
-
-lemma delta_zero : delta p (0 : ℤ → A) = 0 := by
-  simp [delta, p.property.ne_zero]
-
-lemma delta_one : delta p (1 : ℤ → A) = 0 := by simp [delta]
-
-lemma delta_add (x y : ℤ → A) :
-    delta p (x + y) = delta p x + delta p y -
-      shift (-1) (∑ i ∈ Finset.Ioo 0 p.val,
-        x ^ i * y ^ (p.val - i) * ((p.val.choose i / p.val : ℕ) : ℤ → A)) := by
-  apply (p_unit_alg p _).mul_right_inj.mp
-  rw [delta_spec, mul_sub, mul_add, delta_spec, delta_spec,
-    ← map_pow, add_pow_prime_eq' p.property]
-  simp only [map_add, map_mul, map_pow, map_natCast]
-  ring
-
-
-lemma delta_mul (x y : ℤ → A) :
-    delta p (x * y) = delta p x * y + shift (-1) x ^ p.val * delta p y := by
-  apply (p_unit_alg p _).mul_right_inj.mp
-  rw [delta_spec, mul_add, ← mul_assoc, delta_spec,
-    mul_left_comm (p.val : ℤ → A) _ (delta p y), delta_spec, map_mul, mul_pow]
-  ring
-
-/-- compatible to depth n -/
-@[expose] def Valid (n : ℕ) (x : ℤ → A) : Prop :=
-  ∀ i, i < n → ∀ j, ‖(delta p)^[i] x j‖ ≤ 1
-
-lemma Valid.shift (i : ℤ) {n : ℕ} {x : ℤ → A} (h : Valid p n x) :
-    Valid p n (shift i x) := by
-  have comm : Function.Commute (delta p) (W.shift (A := A) i) := delta_shift p i
-  intro k hk j
-  rw [comm.iterate_left k]
-  exact h k hk (j + i)
-
-
-lemma valid_succ {n : ℕ} {x : ℤ → A} :
-    Valid p (n + 1) x ↔ (∀ j, ‖x j‖ ≤ 1) ∧ Valid p n (delta p x) := by
-  constructor
-  · exact fun h => ⟨h 0 (Nat.zero_lt_succ _), fun i hi => h (i+1) (Nat.succ_lt_succ hi)⟩
-  · rintro ⟨h,g⟩ (_|i) hi
-    · exact h
-    · exact g i (Nat.lt_of_succ_lt_succ hi)
-
-private lemma Valid.of_succ {n : ℕ} {x : ℤ → A} (h : Valid p (n + 1) x) :
-    Valid p n x :=
-  fun i hi => h i (Nat.lt_succ_of_lt hi)
-
-variable [WBase A]
-
-/-- Construct the subring of valid sequences together with its membership test.
-At depth n + 1 the correction in the addition law lies in the depth n subring. -/
-private def finiteRingAux (n : ℕ) :
-    {S : Subring (ℤ → A) // ∀ {x}, x ∈ S ↔ Valid p n x} := by
-  induction n with
-  | zero => exact ⟨⊤, by simp [Valid]⟩
-  | succ n ih =>
-    obtain ⟨S, e⟩ := ih
-    have step {x : ℤ → A} : Valid p (n+1) x ↔ (∀ j, ‖x j‖ ≤ 1) ∧ delta p x ∈ S :=
-      (valid_succ p).trans (and_congr_right' e.symm)
-    have old {x : ℤ → A} (h : Valid p (n+1) x) : x ∈ S :=
-      e.mpr (h.of_succ p)
-    have shifted {x : ℤ → A} (h : x ∈ S) : shift (-1) x ∈ S :=
-      e.mpr ((e.mp h).shift p (-1))
-    have delta_sum {x y : ℤ → A} (hx : x ∈ S) (hy : y ∈ S) :
-        delta p (x+y) ∈ S ↔ delta p x + delta p y ∈ S := by
-      rw [delta_add, sub_eq_add_neg]
-      apply add_mem_cancel_right
-      apply S.neg_mem
-      apply shifted
-      exact S.sum_mem fun _ _ =>
-        S.mul_mem (S.mul_mem (S.pow_mem hx _) (S.pow_mem hy _)) (natCast_mem S _)
-    exact ⟨{
-      carrier := {x | Valid p (n+1) x}
-      zero_mem' := step.mpr (by simp [delta_zero])
-      one_mem' := step.mpr ⟨fun _ => WBase.one_le, by simp [delta_one]⟩
-      add_mem' := fun {x y} hx hy => step.mpr
-        ⟨fun j => (IsUltrametricDist.norm_add_le_max (x j) (y j)).trans
-          (max_le ((step.mp hx).1 _) ((step.mp hy).1 _)),
-        (delta_sum (old hx) (old hy)).mpr (S.add_mem (step.mp hx).2 (step.mp hy).2)⟩
-      mul_mem' := fun {x y} hx hy => step.mpr
-        ⟨fun j => (norm_mul_le (x j) (y j)).trans
-          (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right
-            ((step.mp hx).1 _) (norm_nonneg _) ((step.mp hy).1 _)), by
-          rw [delta_mul]
-          exact S.add_mem (S.mul_mem (step.mp hx).2 (old hy))
-            (S.mul_mem (S.pow_mem (shifted (old hx)) _) (step.mp hy).2)⟩
-      neg_mem' := fun {x} hx => by
-        refine step.mpr ⟨fun j => by simpa using (step.mp hx).1 j, ?_⟩
-        -- Apply the sum test to x + (-x) and cancel delta x.
-        apply (add_mem_cancel_left (step.mp hx).2).mp
-        apply (delta_sum (old hx) (S.neg_mem (old hx))).mp
-        simp [delta_zero]
-    }, Iff.rfl⟩
-
-def finiteRing (n : ℕ) : Subring (ℤ → A) :=
-  (finiteRingAux p n).val
+/-- Restriction to each window preserves the pointwise ring operations.
+At height zero the unilateral product has height zero again. -/
+def finiteRing (n : ℕ) : Subring (ℤ → A) where
+  carrier := {x | ∀ j, Prec p Height n 0 (window j x)}
+  zero_mem' := fun _ => (layers_deep.prec p n).zero 0
+  one_mem' := fun _ => (layers_deep.prec p n).one
+  add_mem' := fun hx hy j => (layers_deep.prec p n).add (hx j) (hy j)
+  neg_mem' := fun hx j => (layers_deep.prec p n).neg (hx j)
+  mul_mem' := by
+    intro x y hx hy j
+    have product := (layers_deep.prec p n).mul (hx j) (hy j)
+    rw [add_zero] at product
+    exact product
 
 lemma mem_finiteRing {n : ℕ} {x : ℤ → A} :
     x ∈ finiteRing p n ↔ Valid p n x :=
-  (finiteRingAux p n).property
+  (valid_iff_windows p).symm
 
 variable (A) in
 private def sub : Subring (ℤ → A) := ⨅ n, finiteRing p n
