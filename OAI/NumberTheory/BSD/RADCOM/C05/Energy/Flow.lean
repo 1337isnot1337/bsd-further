@@ -22,7 +22,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
+open scoped Topology
 
 variable {ι : Type*} {l : Filter ι} {u : Ultrafilter ι}
 variable {L : ι → Type*} [∀ i, RankLat (L i)]
@@ -39,13 +39,10 @@ variable {d : ∀ i, Deg (L i) ℝ} {D : Deg M ℝ}
 lemma ENet.fin (h : ENet l d) : ∀ᶠ i in l, (d i).EFin :=
   h.elim fun _ hc => hc.mono fun _ hi => hi.eFin
 
-lemma eNet_iff : ENet l d ↔ ∃ b, ∀ᶠ i in l, (d i).EFin ∧ (d i).s ≤ b := by
-  constructor
-  · rintro ⟨c,h⟩
-    exact ⟨c^2/2,h.mono fun _ hi => ⟨hi.eFin,hi.s_le⟩⟩
-  · rintro ⟨b,h⟩
-    exact ⟨√(2*b),h.mono fun _ hi =>
-      hi.1.bound.mono (Real.sqrt_le_sqrt (by gcongr; exact hi.2))⟩
+lemma eNet_iff : ENet l d ↔ ∃ b, ∀ᶠ i in l, (d i).EFin ∧ (d i).s ≤ b :=
+  ⟨fun ⟨c, h⟩ => ⟨c ^ 2 / 2, h.mono fun _ hi => ⟨hi.eFin, hi.s_le⟩⟩,
+    fun ⟨b, h⟩ => ⟨√(2 * b), h.mono fun _ hi =>
+      hi.1.bound.mono (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hi.2 (by norm_num)))⟩⟩
 
 lemma ENet.tendsto_s (h : ENet u d) :
     Tendsto (fun i => (d i).s) u (𝓝 (limUnder u (fun i => (d i).s))) := by
@@ -60,11 +57,10 @@ lemma ETight.ui2 (h : ETight l d) : SLaw.UI2 (fun i => (d i).slope) l := h
 
 lemma ETight.net (h : ETight l d) (ev : ∀ᶠ i in l, (d i).EFin) : ENet l d := by
   obtain ⟨c,hc⟩ := h.ui2.ms
-  rw [eNet_iff]
-  refine ⟨c/2,?_⟩
-  filter_upwards [ev,hc] with i hi hc
+  refine eNet_iff.mpr ⟨c / 2, ?_⟩
+  filter_upwards [ev, hc] with i hi hc
   rw [hi.slope_ms] at hc
-  exact ⟨hi,by linarith⟩
+  exact ⟨hi, by linarith⟩
 
 lemma ETight.total (h : ETight l d) (ev : ∀ᶠ i in l, (d i).EFin) :
     ∃ c, ∀ᶠ i in l, total (L i) ≤ c := by
@@ -106,8 +102,7 @@ theorem tight_iff_s : ETight l d ↔ Tendsto (fun i => (d i).s) l (𝓝 D.s) := 
     ⟨fun ht => ?_, fun ht => (ht.const_mul _).congr' (h.net.fin.mono fun _ hi => hi.slope_ms.symm)⟩
   have ht' := ht.div_const 2
   rw [mul_div_cancel_left₀ _ (by norm_num)] at ht'
-  refine ht'.congr' ?_
-  filter_upwards [h.net.fin] with i hi
+  refine ht'.congr' (h.net.fin.mono fun i hi => ?_)
   rw [hi.slope_ms, mul_div_cancel_left₀ _ (by norm_num)]
 
 theorem tendsto_s (ht : ETight l d) : Tendsto (fun i => (d i).s) l (𝓝 D.s) := h.tight_iff_s.mp ht
@@ -130,8 +125,7 @@ theorem tendsto_tail {r} (hr : 0 ≤ r)
   have ht := h.tendsto_s_escape.sub (h.tendsto_slope.slHead r)
   rw [show D.s + escape u d D - D.slope.head r = D.slope.tailReal r + escape u d D by linarith]
     at ht
-  refine ht.congr' ?_
-  filter_upwards [h.net.fin] with i hi
+  refine ht.congr' (h.net.fin.mono fun i hi => ?_)
   have he := hi.slope_square.head_add_tailReal hr
   rw [hi.slope_ms] at he
   linarith
@@ -158,12 +152,9 @@ theorem escape_mono
 
 end Flow
 
-section add
-
 lemma EFin.H_add {D' : Deg M ℝ} (h : D.EFin) (h' : D'.EFin) (s t : ℝ) :
     (D+D').H (s+t) ≤ D.H s + D'.H t := by
-  rw [(h.add h').feasible.H_le_iff]
-  rintro x ⟨hx,hx'⟩
+  refine (h.add h').feasible.H_le_iff.mpr fun x ⟨hx, hx'⟩ => ?_
   refine le_trans ?_ (add_le_add (h.score_le_H s hx) (h'.score_le_H t hx'))
   simp only [score, deg_add]
   exact le_of_eq (by ring)
@@ -180,19 +171,15 @@ theorem ETight.add
   refine ((h.ui2.add h'.ui2).dilate (x := fun _ => 2) (Eventually.of_forall fun _ => le_rfl)).of_dom
     ?_
   filter_upwards [hd,hd'] with i h h'
-  constructor
-  · intro t
-    rw [show t = 2 * (t / 2) by ring, SLaw.call_dilate _ (by norm_num)]
+  refine ⟨fun t => ?_, fun t => ?_⟩
+  · rw [show t = 2 * (t / 2) by ring, SLaw.call_dilate _ (by norm_num)]
     refine le_trans ?_ (le_mul_of_one_le_left (SLaw.call_nonneg _ _) (by norm_num))
     rw [two_mul, SLaw.call_add, (h.add h').slope_call, h.slope_call, h'.slope_call]
     exact h.H_add h' _ _
-  · intro t
-    rw [show t = 2 * (t / 2) by ring, SLaw.put_dilate _ (by norm_num)]
+  · rw [show t = 2 * (t / 2) by ring, SLaw.put_dilate _ (by norm_num)]
     refine le_trans ?_ (le_mul_of_one_le_left (SLaw.put_nonneg _ _) (by norm_num))
     rw [two_mul, SLaw.put_add, (h.add h').slope_put, h.slope_put, h'.slope_put]
     exact h.put_add h' _ _
-
-end add
 
 private theorem tailReal_mono_fee_add
     {a b : SLaw} {c : ℝ} (hb : b.Square) (h : ∀ t, a.fee (t + c) ≤ b.fee t) (r)
@@ -203,8 +190,6 @@ private theorem tailReal_mono_fee_add
     show (fun x => x + c) ⁻¹' Ioi (r + c) = Ioi r by ext; simp]
   exact integral_mono_of_nonneg (Eventually.of_forall fun _ => a.fee_nonneg _) (hb.int_fee r)
     (Eventually.of_forall h)
-
-section charges
 
 theorem EFin.tailReal_le
     {D' : Deg M ℝ}
@@ -261,8 +246,6 @@ theorem EFin.tailReal_charges
   ⟩
   rw [abs_sub_comm]
   exact charges_lip hf a hb h
-
-end charges
 
 variable {f : ∀ i, J → F (L i)} {a : ι → J → ℝ}
 
