@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Variance
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Layer
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Ticket laws
