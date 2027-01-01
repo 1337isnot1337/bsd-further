@@ -3,6 +3,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Poly
+import OAI.NumberTheory.ContextComparison
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.RingTheory.Derivation.Lie
@@ -58,6 +59,27 @@ variable (x v : E) (p q : Poly E)
 @[simp]
 theorem eval_line (t : ℝ) : (line x v p).eval t = p (x + t • v) :=
   (exists_line x v p).choose_spec t
+
+/-- A constant difference at unit steps determines the entire difference of the
+two restrictions. Natural steps suffice for polynomial interpolation. -/
+theorem line_increment_iff (p : Poly E) (v w : E) (b : ℝ) :
+    (∀ x, p (x + v) = p (x + w) + b) ↔
+      ∀ x, line x v p = line x w p + X * C b := by
+  constructor
+  · intro step x
+    have translate (z : E) : p (v + z) = p (w + z) + b := by
+      simpa only [add_comm z] using step z
+    apply Polynomial.eq_of_infinite_eval_eq
+    refine (Set.infinite_range_of_injective (Nat.cast_injective (R := ℝ))).mono ?_
+    rintro _ ⟨n, rfl⟩
+    rw [Set.mem_ofPred_eq, eval_line, eval_add, eval_line, eval_mul, eval_X, eval_C]
+    have copies := ContextComparison.nsmul_zero_catalyst (fun a d t => p a = p d + t)
+      (fun a => (add_zero (p a)).symm) (by
+        intro a d e r t h k
+        rw [h, k, add_assoc, add_comm t r]) translate n x
+    simpa only [Nat.cast_smul_eq_nsmul, nsmul_eq_mul, add_comm x] using copies
+  · intro h x
+    simpa using congrArg (eval (1 : ℝ)) (h x)
 
 @[simp]
 theorem coeff_zero_line : (line x v p).coeff 0 = p x := by simp [coeff_zero_eq_eval_zero]

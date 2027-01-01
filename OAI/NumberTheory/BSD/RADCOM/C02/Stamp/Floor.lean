@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.PileTurn
+import OAI.NumberTheory.ContextComparison
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Fan.Proof
 
 @[expose] public noncomputable section
@@ -163,10 +164,15 @@ lemma Swap.refl (x : Pile S D) : E.Swap a x x 0 := by intro; simp
 lemma Swap.mono {d : Money s.u} (h : E.Swap a x y c) (le : c ≤ d) : E.Swap a x y d :=
   fun z => (h z).trans (add_le_add le_rfl (WithBot.coe_le_coe.mpr le))
 
+private lemma floor_trans {z : Pile S D} {d : Money s.u}
+    (h : E.floor a x ≤ E.floor a y + ↑c) (k : E.floor a y ≤ E.floor a z + ↑d) :
+    E.floor a x ≤ E.floor a z + ↑(c + d) := by
+  rw [add_comm c, WithBot.coe_add, ← add_assoc]
+  exact h.trans (add_le_add k le_rfl)
+
 lemma Swap.trans {z : Pile S D} {d : Money s.u} (h : E.Swap a x y c) (k : E.Swap a y z d) :
-    E.Swap a x z (c+d) := by
-  intro w; rw [add_comm c, WithBot.coe_add, ← add_assoc]
-  exact (h w).trans (add_le_add (k w) le_rfl)
+    E.Swap a x z (c+d) :=
+  fun w => floor_trans (h w) (k w)
 
 lemma Swap.mul_right (h : E.Swap a x y c) (z : Pile S D) :
     E.Swap a (x*z) (y*z) c := by
@@ -177,9 +183,10 @@ lemma Swap.mul {z w : Pile S D} {d : Money s.u} (h : E.Swap a x y c) (k : E.Swap
   (h.mul_right z).trans (by rw [mul_comm y, mul_comm y]; exact k.mul_right _)
 
 lemma Swap.pow (h : E.Swap a x y c) (n : ℕ) : E.Swap a (x^n) (y^n) (n • c) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, zero_smul]; exact .refl _
-  | succ n ih => rw [pow_succ, pow_succ, succ_nsmul]; exact ih.mul h
+  let R (u v : Additive (Pile S D)) (t : Money s.u) :=
+    E.floor a u.toMul ≤ E.floor a v.toMul + ↑t
+  exact ContextComparison.nsmul_zero_catalyst R (fun _ => by simp [R])
+    (fun p q => floor_trans p q) (x := .ofMul x) (y := .ofMul y) (r := c) h n
 
 variable (E a)
 

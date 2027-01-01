@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Board
+import OAI.NumberTheory.ContextComparison
 public import OAI.NumberTheory.HeckeWeil.T.Score.Refine
 
 /-!
@@ -283,14 +284,7 @@ lemma Cover.add (h : D.Cover W) (A B : Bag) :
 /-- Recycling a fixed auxiliary summand has vanishing cost per copy. -/
 lemma Le.mass (h : D.Le A B) (cv : D.Cover W) : D.mass W A ≤ D.mass W B := by
   obtain ⟨C, h⟩ := h
-  have rep (n : ℕ) (K : Bag) : D.cost (n • A + C + K) ≤ D.cost (n • B + C + K) := by
-    induction n generalizing K with
-    | zero => simp
-    | succ n ih =>
-      have h₁ := h (n • A + K)
-      have h₂ := ih (B + K)
-      simp only [succ_nsmul, add_assoc, add_comm, add_left_comm] at h₁ h₂ ⊢
-      exact h₁.trans h₂
+  have rep := ContextComparison.nsmul_le D.cost h
   let f (n : ℕ) := exp (W⁻¹ * (D.J * log n))
   have hf : Tendsto f atTop atTop :=
     tendsto_exp_atTop.comp

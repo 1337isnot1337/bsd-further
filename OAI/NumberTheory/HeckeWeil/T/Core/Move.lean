@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Project
+import OAI.NumberTheory.ContextComparison
 
 /-!
 # Changes of information including movement
@@ -36,20 +37,17 @@ lemma refl (p : Book E K) (V : View E X) : Change p V V 0 := fun _ _ => by simp
 
 lemma sup (h : Change p V W c) (h' : Change p V' W' c') :
     Change p (V ⊔ V') (W ⊔ W') (c + c') := by
-  intro B T
-  rw [WithBot.coe_add, ← add_assoc, sup_assoc V]
-  refine le_trans ?_ (add_le_add (h _ T) le_rfl)
-  rw [sup_assoc W, sup_left_comm W W', sup_left_comm W V']
-  exact h' ..
+  let R (A D : View E X) (r : ℝ) := ∀ T, p.vval D T ≤ p.vval A T + ↑r
+  have trans : ∀ {A D F r t}, R A D r → R D F t → R A F (r + t) := by
+    intro A D F r t first second T
+    rw [WithBot.coe_add, ← add_assoc]
+    exact (second T).trans (add_le_add (first T) le_rfl)
+  exact ContextComparison.sup R trans h h'
 
 lemma finset_sup {I : Type} (s : Finset I) (v w : I → View E X) (r : I → ℝ)
     (h : ∀ i ∈ s, Change p (v i) (w i) (r i)) :
-    Change p (s.sup v) (s.sup w) (∑ i ∈ s, r i) := by
-  induction s using Finset.induction_on with
-  | empty => simpa using refl p ⊥
-  | insert i s hi ih =>
-    rw [Finset.sup_insert, Finset.sup_insert, Finset.sum_insert hi]
-    exact (h i (by simp)).sup (ih (fun j hj => h j (by simp [hj])))
+    Change p (s.sup v) (s.sup w) (∑ i ∈ s, r i) :=
+  ContextComparison.sup_sum_rel (R := Change p) (refl p ⊥) sup h
 
 end Change
 

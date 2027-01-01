@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Direct
+import OAI.NumberTheory.ContextComparison
 
 /-!
 # Stable information-change costs
@@ -49,12 +50,8 @@ lemma prod_left (h : Flux P V W c) (R : View E Y) : Flux P (R.prod V) (R.prod W)
 
 lemma sum {I : Type} (u : Finset I) (V W : I → View E X) (r : I → ℝ)
     (h : ∀ i ∈ u, Flux P (V i) (W i) (r i)) :
-    Flux P (u.sup V) (u.sup W) (∑ i ∈ u, r i) := by
-  induction u using Finset.induction_on with
-  | empty => simpa using refl P ⊥
-  | insert i u hi ih =>
-    rw [Finset.sup_insert, Finset.sup_insert, Finset.sum_insert hi]
-    exact (h i (by simp)).sup (ih (fun j hj => h j (by simp [hj])))
+    Flux P (u.sup V) (u.sup W) (∑ i ∈ u, r i) :=
+  ContextComparison.sup_sum_rel (R := Flux P) (refl P ⊥) sup h
 
 lemma pow (h : Flux P V W c) (n : ℕ) : Flux P (V.pow n) (W.pow n) (n • c) := by
   have e (V : View E X) : V.pow n = Finset.univ.sup (fun i => V.comap (· i)) := by
