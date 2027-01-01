@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Whit.Scale
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Law
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Center
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Satellite
-import OAI.NumberTheory.RankCircuits.LT.CFT.Done
 import OAI.NumberTheory.RankCircuits.LT.Match.Done
 
 @[expose] public section
