@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Tie
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Budget
 import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Half
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.WordSplit
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
