@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
+import OAI.NumberTheory.ContextComparison
 import OAI.NumberTheory.HeckeWeil.G.Separation
 
 @[expose] public section
@@ -67,13 +68,8 @@ theorem nsmul (h : Credit B m) (x : R) (n : ℕ) : n * m x ≤ m (n • x) := by
 /-- Contextual ceiling monotonicity implies credit monotonicity. -/
 theorem mono (h : Credit B m) {x y} (hB : ∀ z, B (x + z) ≤ B (y + z)) : m x ≤ m y := by
   have L (n : ℕ) (z : R) : B (n • x + z) ≤ B (n • y + z) := by
-    induction n generalizing z with
-    | zero => simp
-    | succ n ih =>
-      rw [succ_nsmul, add_assoc, succ_nsmul, add_assoc]
-      refine (ih (x + z)).trans ?_
-      rw [add_left_comm, add_left_comm _ y]
-      exact hB _
+    simpa only [add_zero] using ContextComparison.nsmul_le B (x := x) (y := y) (c := 0)
+      (by simpa only [add_zero] using hB) n z
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨n, z, pos, t⟩ := h.tight y ε hε
   exact le_of_mul_le_mul_left
