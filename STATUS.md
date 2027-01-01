@@ -162,6 +162,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 1d0f6083 | 13,267 | 1,746,241 | 67,379,767 | 342,727 (16.41%) |
 | Main, 162ed0be | 13,270 | 1,747,000 | 67,422,585 | 341,968 (16.37%) |
 | Main, 5355648a | 13,278 | 1,750,837 | 67,610,269 | 338,131 (16.19%) |
+| Main, fc847aa1 | 13,278 | 1,750,434 | 67,603,340 | 338,534 (16.21%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -2035,6 +2036,21 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 
 * <https://github.com/1337isnot1337/bsd-further/pull/1805> Removed two direct imports. `Slide.Prepare` still gets `Slide.Boost` through `Slide.Normalize` and `BareProof.Polar`. `Outer.Quadratic` gets `CFT.Done` through `Match.Done` and `Match.Cubic`.
 
+### 7 pull requests merged through fc847aa1
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1833> Used a single entry calculation for both the matrix sum and the column bound. Factored out the estimate for additive maps and used the word bijection to prove that every parity value occurs. OpenAI Codex and Cinna Davis used the marginal cover in `val_mv` and kept the original assumption in `rotation` by using it to choose a separating coordinate.
+* <https://github.com/1337isnot1337/bsd-further/pull/1836> Applied the limit chain theorem directly in the grid construction. The shifted stages now use monotonicity and the bound `t ≤ n + t` to pass the threshold.
+* <https://github.com/1337isnot1337/bsd-further/pull/1837> Used `Fin.snocEquiv` to write the average over extended histories as a product average. Bounded the absolute value of the credit using its range. OpenAI Codex and Cinna Davis added the modification notice to `Slit`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1838> Proved positivity of the mixed dot product from `no_nonpos` and positivity on the diagonal. Reused `prepend_all` for the concatenation and finiteness conditions in the routing argument.
+* <https://github.com/1337isnot1337/bsd-further/pull/1839> Applied `maximal_list_test` directly to both bids and offers. In `Full.mem`, wrote each product after insertion as a power of the new bid times an old bid.
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1834> Removed the direct imports of `Coh.Tensor` from `Diagonal` and `Shipping`. Both modules still import it through `Clip` and `Boxing`, respectively.
+* <https://github.com/1337isnot1337/bsd-further/pull/1835> Removed the redundant imports of `Coh.Tensor` in `Price` and `Mixed`. The public imports of `Cost.Theory` and `PackProof.Service` still bring in the tensor lemmas.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -2050,6 +2066,16 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### fc847aa1
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/fc847aa1d82366db69b2c3b21904e40cdc81dab4>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 177 project modules and reused 13,101 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,278 project modules. It checked 382,234 declarations, including 251,018 theorems and 57,435 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,667 distinct direct dependencies matched the sources.
+
+At the time of this update, the solution and challenge had both been exported for this revision. The independent comparison was still pending. Comparator last matched the solution at <https://github.com/1337isnot1337/bsd-further/commit/5355648a5d27f3606239d4fabcf19cae4c8e247c> to the separately compiled challenge using Lean’s built-in kernel. Nanoda was disabled. The exporter ran without Landlock sandboxing.
 
 ### 5355648a
 
