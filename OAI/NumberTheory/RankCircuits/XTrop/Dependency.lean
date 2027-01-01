@@ -51,15 +51,28 @@ In unsigned mode a vanishing term stays zero. -/
 private theorem Cone.mul {a x y : k.K} {m n : Bool}
     (ha : Good k true m a) (bound : a ≼ 1) (hx : Cone k signed t n x)
     (h : a * x = y) : Cone k signed t (m ^^ n) y := by
-  rcases hx with good | small
-  · left
-    cases signed with
-    | false => exact Step.prod_right k a x y h good
-    | true => exact Step.prod_sign k a x y h m n ha good
-  · right
-    have hy := bound.mul (Grow.refl x)
-    rw [h, one_mul] at hy
-    exact hy.trans_much small
+  subst y
+  apply (Cone.tests k).mpr
+  intro c sign moderate
+  -- The sign bit accounts for the direction. Only the magnitude of the
+  -- coefficient changes the test scalar.
+  have orientation : cond (m ^^ n) (a * x) (-(a * x)) = |a| * cond n x (-x) := by
+    cases m
+    · change 0 ≤ a at ha
+      rw [abs_of_nonneg ha]
+      cases n
+      · exact (mul_neg a x).symm
+      · rfl
+    · change a ≤ 0 at ha
+      rw [abs_of_nonpos ha]
+      cases n
+      · exact (neg_mul_neg a x).symm
+      · exact (neg_mul a x).symm
+  rw [orientation, ← mul_assoc]
+  apply (Cone.tests k).mp hx (c * |a|) (fun hs => mul_nonneg (sign hs) (abs_nonneg a))
+  have magnitude : |a| ≼ 1 := by
+    simpa only [Grow, abs_abs] using bound
+  simpa only [one_mul] using moderate.mul magnitude
 
 /-- A coefficient of `-1` and a sum equal to `-t` use the same sign reversal.
 Cash certifies the additive inverse by checking that the two polynomials sum to zero. -/

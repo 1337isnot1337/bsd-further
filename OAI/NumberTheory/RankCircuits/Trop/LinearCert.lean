@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Trop.Pack
+public import OAI.NumberTheory.RankCircuits.Trop.SignTransport
 
 /-!
 The solver tracks signs relative to a chosen scale. Adding a term small
@@ -36,23 +37,35 @@ namespace Cone
 
 variable {signed : Bool} {t x y : k.K}
 
+/-- Test the sign violation against the magnitude of the target. For a
+nonnegative conclusion the violation is `-x`. At target zero these tests
+require the exact sign in signed mode and exact vanishing otherwise. -/
+theorem tests {minus : Bool} :
+    Cone k signed t minus x ↔
+      ∀ c : k.K, (signed = true → 0 ≤ c) → c ≼ 1 → c * (cond minus x (-x)) ≤ |t| := by
+  cases signed
+  · have test := small_tests (g := 2) (x := cond minus x (-x)) (y := |t|)
+    cases minus
+    all_goals simpa [Cone, Good, Much, Grow, abs_nonneg] using test
+  · have test := signed_tests (g := 2) (x := cond minus x (-x)) (y := |t|)
+    cases minus
+    all_goals simpa [Cone, Good, Much, Grow, abs_nonneg] using test
+
 theorem add (hx : Cone k signed t false x) (hy : Cone k signed t false y) :
     Cone k signed t false (x + y) := by
-  refine add_of_dominant (Cone k signed t false) hx hy ?_
-  intro a b hab hb
-  have bound : a + b ≼ b := Grow.add_of_abs_le hab
-  rcases hb with good | small
-  · left
-    cases signed with
-    | false =>
-      change b = 0 at good
-      subst b
-      exact bound.eq_zero
-    | true =>
-      change 0 ≤ b at good
-      rw [abs_of_nonneg good] at hab
-      exact neg_le_iff_add_nonneg'.mp ((neg_le_abs a).trans hab)
-  · exact Or.inr (bound.trans_much small)
+  apply (tests k).mpr
+  intro c sign bound
+  -- Give each summand half the target by doubling its test scalar.
+  have sign' : signed = true → 0 ≤ 2 * c := fun h => mul_nonneg zero_le_two (sign h)
+  have bound' : 2 * c ≼ 1 := by
+    rw [two_mul]
+    exact bound.add bound
+  have left := (tests k).mp hx (2 * c) sign' bound'
+  have right := (tests k).mp hy (2 * c) sign' bound'
+  apply (mul_le_mul_iff_right₀ zero_lt_two).mp
+  change 2 * (c * -(x + y)) ≤ 2 * |t|
+  rw [← mul_assoc, neg_add, mul_add, two_mul |t|]
+  exact add_le_add left right
 
 end Cone
 end X.D

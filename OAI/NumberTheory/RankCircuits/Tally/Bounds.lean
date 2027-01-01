@@ -20,6 +20,19 @@ open Summator (Valid mass)
 universe u v
 variable {K : Type u} [Field K] [LinearOrder K] {ι : Sort v}
 
+/-- A monotone linear sum preserves relative smallness. Each test compares
+two valid functions directly, with no bound on the mass of the sum. -/
+theorem small_sum [IsStrictOrderedRing K] (S : (ι → K) → K) [Summator S] (p : ι → Prop)
+    (mono : ∀ {u v}, Valid S u → Valid S v → (∀ i, p i → u i ≤ v i) → S u ≤ S v)
+    {g : K} {f d : ι → K} (hf : Valid S f) (hd : Valid S d)
+    (h : ∀ i, p i → (f i = 0 ∨ f i ≺ₐ[g] d i) ∧ 0 ≤ d i) :
+    (S f = 0 ∨ S f ≺ₐ[g] S d) ∧ 0 ≤ S d := by
+  apply small_tests.mpr
+  intro c bound
+  have scaled := Sums.mul_left S c (Sums.self S f hf)
+  rw [← scaled.eq]
+  exact mono scaled.valid hd fun i hi => small_tests.mp (h i hi) c bound
+
 /-- A sum operator for which every valid function is, somewhere,
 at least its average. `Q` can ask that "somewhere" be in a good set.
 Two slots (`full` true/false, see `Ascend`).
@@ -92,9 +105,19 @@ instance (priority := low) : Ascend S Eq full where
 theorem ale {s} (h : Q p) (hf : Valid S f) (hg : Valid S g)
     (small : mass S ≼ₐ[s] 1) (r : ∀ i, p i → f i ≤ₐ[s] g i) :
     S f ≤ₐ[s] S g := by
-  rcases diff S full h hf hg with k | ⟨e,i,hi,k⟩
-  · trop only [k]
-  · trop only [e,small,k,r i hi]
+  apply almostLE_tests.mpr
+  intro c hc bound
+  rcases diff S full h hf hg with zero | ⟨pos, i, hi, upper⟩
+  · rw [zero.2, mul_zero]
+    exact zero_le_one
+  -- The comparison with a pointwise difference costs a factor of the mass.
+  have moderate : c * mass S ≼ₐ[s] 1 := by
+    simpa only [one_mul] using bound.mul small
+  calc
+    c * (S f - S g) ≤ c * (mass S * (f i - g i)) :=
+      mul_le_mul_of_nonneg_left upper hc
+    _ = c * mass S * (f i - g i) := (mul_assoc _ _ _).symm
+    _ ≤ 1 := almostLE_tests.mp (r i hi) _ (mul_nonneg hc pos.le) moderate
 
 instance (priority := low) (s) {m} [d : Display S m] : Ascend S (AlmostLE s) full where
   Side := m ≼ₐ[s] 1
