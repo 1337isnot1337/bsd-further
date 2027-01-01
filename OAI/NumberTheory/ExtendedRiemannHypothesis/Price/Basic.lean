@@ -122,8 +122,8 @@ private lemma pull_mul_bound {L : Layout S X} {M : Layout S Y} {T : X → K} {U 
       split <;> simp [hi]
     rcases hfib with hinj | rfl
     · refine ColumnBound.of_single zero_le_one bound fun y z hy hz => hinj ?_
-      have hy' : x = f y := of_not_not fun hn => hy (if_neg hn)
-      exact hy'.symm.trans (of_not_not fun hn => hz (if_neg hn))
+      have hy' : x = f y := of_not_not fun hn => hy (ite_eq_right hn)
+      exact hy'.symm.trans (of_not_not fun hn => hz (ite_eq_right hn))
     · exact bound
   · simp [h]
 

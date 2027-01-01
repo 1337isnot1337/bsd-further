@@ -300,7 +300,7 @@ private lemma pierce [Fintype X] (t : X → K) (W : Finset (X → K))
   let F i := ∑ j, f i j * (d * r.val j)
   have eq (w : X → K) : ∑ i, F i * w i =
       d * ∑ i, ∑ j, f i j * (w i * r.val j) := by
-    simp only [F, Finset.sum_mul, Finset.mul_sum, mul_assoc, mul_comm, mul_left_comm]
+    simp only [F, Finset.mul_sum, mul_comm, mul_left_comm]
   apply (mul_eq_zero.mp (show d * _ = 0 from ?_)).resolve_left hd
   rw [← eq]
   refine h F (fun i => ?_) (fun w hm => by rw [eq, hw _ hm, mul_zero])
