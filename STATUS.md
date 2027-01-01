@@ -161,6 +161,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 57e257b6 | 13,268 | 1,746,642 | 67,385,894 | 342,326 (16.39%) |
 | Main, 1d0f6083 | 13,267 | 1,746,241 | 67,379,767 | 342,727 (16.41%) |
 | Main, 162ed0be | 13,270 | 1,747,000 | 67,422,585 | 341,968 (16.37%) |
+| Main, 5355648a | 13,278 | 1,750,837 | 67,610,269 | 338,131 (16.19%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1994,6 +1995,46 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * <https://github.com/1337isnot1337/bsd-further/pull/1799> At each point, transported the first column evaluation to the target of the second and took their difference on the direct sum. Rank–nullity at one sufficiently large sample point bounds the common kernel by the rank of the first column.
 * <https://github.com/1337isnot1337/bsd-further/pull/1800> Compared the two capacities one cell apart. Their supporting slopes bound each gap times the cell width by the increment of a single difference, so the sum telescopes and continuity gives the limit.
 
+### 29 pull requests merged through 5355648a
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1801> Recovered a unique linear isometry from mixed inner products against a spanning subfamily and a one-sided norm bound. Four quaternionic paths determine the gauge. For Gaussian families, mixed covariances and a variance bound recover equality in law when the selected observables span the source family in L².
+* <https://github.com/1337isnot1337/bsd-further/pull/1803> The product over the distinct SL₂(ℤ) translates is the minimal polynomial over K(j) exactly when every coefficient automorphism fixing K sends the given function to one of those translates. OpenAI Codex and Cinna Davis retained the nonzero level argument in five corollaries for callers that supply it explicitly.
+* <https://github.com/1337isnot1337/bsd-further/pull/1806> Proved that amplified soft bounds transfer exactly when the infimum of the logarithmic cost per copy is zero. The wire trial now groups all words with equal score, even when their histograms differ. For a pair of marginals, both costs must be small at the same degree.
+* <https://github.com/1337isnot1337/bsd-further/pull/1807> Characterized the test sets that force both affine slope bounds. The test points and their images under `t ↦ −t / (1 + tk)` must both be unbounded above. Doubling gives the required sizes for the strain argument. For mixed determinants the supporting secant gives monotonicity, and admissible backward steps give the upper bound.
+* <https://github.com/1337isnot1337/bsd-further/pull/1808> Bounded the variance of a split by its energy gain, with equality when the first moments agree. For a Bernoulli rate c, fixed rows now need only c(1 − c) ≤ 4κ²n. Scaling the numerator and denominator preserves the rate when more independent rows are needed.
+* <https://github.com/1337isnot1337/bsd-further/pull/1811> Showed that a divergent reciprocal sum gives three primes with the same integral trace and nearby phases in one log window. For a closed subgroup, divergence is equivalent to containing every pure time translation and a phase of trace zero at time zero. This makes every prime admissible. Phase generation is needed to conclude that the subgroup is the whole group.
+* <https://github.com/1337isnot1337/bsd-further/pull/1812> Proved that one positive window width suffices to test the normalized limit of a weighted prime sum, even for signed unbounded weights. For nonnegative multiples of log p / p, the window test is equivalent to unit logarithmic density. The finite quotient argument now uses the cumulative limit directly.
+* <https://github.com/1337isnot1337/bsd-further/pull/1813> Equated mixed derivative and forward difference equations for polynomials when each forward step stays in the domain and preserves the prescribed value. Applied the four-point identity to homogeneous quadratics and recovered a mixed entry on a translated fibre without polarization. OpenAI Codex and Cinna Davis retained the named shell and tint hypotheses in `mixed_diff` for existing callers.
+* <https://github.com/1337isnot1337/bsd-further/pull/1814> Equated validity with precision at height zero on every translated window. Depth is equivalent to precision at the scaled height for all sufficiently negative starts. These criteria give the finite subring laws and show that cell projections preserve validity. The ghost lemmas now come from `W.Depth`. OpenAI Codex and Cinna Davis preserved the argument order of `precise_ghosts` for explicit calls after its move to `W.Depth`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1815> Characterized when an additive prescription extends to a homomorphism and where all real extensions agree. Applied the criterion to canonical gauges and tower characters. Equal site histograms now give an exact test for extending scores from a sparse tensor support, and every such extension yields the same reader bills.
+* <https://github.com/1337isnot1337/bsd-further/pull/1816> Characterized regular measures on clopen tests by nonnegative monotone masses and exact splitting of directed gaps. The joins agree with unions on a common set of full measure. The same criterion gives the patch and cylinder laws and the positive-scale colength test.
+* <https://github.com/1337isnot1337/bsd-further/pull/1817> Equated stable range one with a constrained factorization of determinant-one matrices. Three fixed unipotents generate each principal congruence quotient. Every element has an ordered expression using four powers, with the lower generator used twice.
+* <https://github.com/1337isnot1337/bsd-further/pull/1818> Showed that a live trace and a second trace satisfying the trace laws agree on all closed walks if they agree through length five. A single move for the phase product lowers the bound to four, including for a skeleton with a live compass. OpenAI Codex and Cinna Davis removed one unused simplification argument from the four-step proof.
+* <https://github.com/1337isnot1337/bsd-further/pull/1819> Proved that one-step exactness gives every block of a descending filtration. Applied the result to Witt rectangles and branch jets. At an arbitrary cutoff, one lift at the attained depth of a nonzero evaluation works for all jet precisions.
+* <https://github.com/1337isnot1337/bsd-further/pull/1820> Proved that individual catalysts for a finite family of comparisons can be combined once and reused for all multiplicities. Applied the result to route costs, polynomial increments and powers. Characterized when a single join gives the worst comparison over all contexts. OpenAI Codex and Cinna Davis corrected the explanation of why diminishing returns imply monotonicity. They retained the axiom-free induction for plain powers.
+* <https://github.com/1337isnot1337/bsd-further/pull/1821> Showed that a surviving product of n elements of a left ideal gives at least p^(n + 1) elements in the cyclic module when no ideal element fixes a nonzero vector there. Derived a logarithmic bound per depth and applied it to muted scripts.
+* <https://github.com/1337isnot1337/bsd-further/pull/1822> Characterized valuations on seed cuts using rank-nullity for the two biproduct projections. The tests also characterize the unique extension to a real-valued charge on a simulation. Strict monotonicity and a zero label give a ranked simulation preserving intersections.
+* <https://github.com/1337isnot1337/bsd-further/pull/1823> Characterized primality by containment after replacing a single factor in a finite product of additive spans. Only the full ambient product has to lie in the ring. Applied the criterion to extract a pure power and choose one base that avoids a finite family of primes.
+* <https://github.com/1337isnot1337/bsd-further/pull/1824> Characterized cancellation modulo a by preimages of two-generator ideals. Used the same induction to detect precision from successive digits in Witt vectors and integers. Described depth by an intersection of scalar ideals and showed how multiplication by a power of p shifts it.
+* <https://github.com/1337isnot1337/bsd-further/pull/1825> Identified the sum of midpoint thresholds with the difference of two tangents to the square function. This gives a sharp score gap in terms of the distance between grid indices. The tile selection argument now needs trimming only in the y coordinate. OpenAI Codex and Cinna Davis adjusted spacing in the new formulas.
+* <https://github.com/1337isnot1337/bsd-further/pull/1826> Characterized signed cones by scalar inequalities. Proved that nonnegative moderate scalars are exactly the multipliers that preserve approximate order. Showed that monotone linear sums preserve relative smallness without a bound on the total mass.
+* <https://github.com/1337isnot1337/bsd-further/pull/1827> Proved that the pairing detects every mixed rank when the marginal ranks scale and the mixed ranks satisfy a one-sided bound. For capped flags, mass transport at any nonzero exponent detects preservation of intersections with the chosen cut. OpenAI Codex and Cinna Davis updated a deprecated lemma name in the proof.
+* <https://github.com/1337isnot1337/bsd-further/pull/1828> Derived a dimension identity by projecting a restricted relation onto each factor. It characterizes graphs of unique HX morphisms and bounds the combined change in the image and preimage by the two input leaks.
+* <https://github.com/1337isnot1337/bsd-further/pull/1829> Characterized two slope bounds by the cuts strictly between them. The two endpoint estimates reduce the coarse fence margin from twice the bin width to three halves of it. Equal weights on adjacent bins show that this is sharp for that orientation test.
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1804> Used one integral estimate for both signs of the gap and a common bound for the two atoms. The matrix argument keeps the pivot row unscaled. OpenAI Codex and Cinna Davis replaced five deprecated rewrites in `profile_gap` with `ite_eq_left` and `ite_eq_right`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1809> Proved that integration commutes with finite averages and reused the identity in the dimension estimates. OpenAI Codex and Cinna Davis retained the normalized strain bound in `fill` and removed two unused simplification rules from `test_eq`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1810> Used the pushforward bound for sums over a tensor coordinate. The general price still requires an injective map for weighted contraction, while a flexible price allows repetitions. A common bound on finite sums now controls both short entries and the number of tests after substitution. OpenAI Codex and Cinna Davis switched the two support tests to Lean’s current name for the conditional identity. They also removed two unused simplification rules in the duality proof.
+* <https://github.com/1337isnot1337/bsd-further/pull/1830> Used one integration formula for both shifted ladders in the proof of `account`. The reserve estimate now chooses a common upper bound for the jump depths. The final lift price bound keeps its original hypotheses and conclusion.
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1805> Removed two direct imports. `Slide.Prepare` still gets `Slide.Boost` through `Slide.Normalize` and `BareProof.Polar`. `Outer.Quadratic` gets `CFT.Done` through `Match.Done` and `Match.Cubic`.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -2009,6 +2050,16 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 5355648a
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/5355648a5d27f3606239d4fabcf19cae4c8e247c>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 8,473 project modules and reused 4,805 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,278 project modules. It checked 382,220 declarations, including 251,014 theorems and 57,421 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,671 distinct direct dependencies matched the sources.
+
+At the time of this update, the solution and challenge had both been exported for this revision. The independent comparison was still pending. Comparator last matched the solution at <https://github.com/1337isnot1337/bsd-further/commit/162ed0be2e4f362a44c1e32b1751e9b6f3ab5b7f> to the separately compiled challenge using Lean’s built-in kernel. Nanoda was disabled. The exporter ran without Landlock sandboxing.
 
 ### 162ed0be
 

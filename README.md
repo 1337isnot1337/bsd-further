@@ -6,7 +6,7 @@ Please avoid code golf. Keep helpful intermediate lemmas and explanations, even 
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/162ed0be2e4f362a44c1e32b1751e9b6f3ab5b7f>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`. The axiom scan covered all 13,270 project modules. Comparator matched the solution to the challenge using Lean’s built-in kernel. See [verification details](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary).
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/5355648a5d27f3606239d4fabcf19cae4c8e247c>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`. The axiom scan covered all 13,278 project modules. The last completed independent comparison was for <https://github.com/1337isnot1337/bsd-further/commit/162ed0be2e4f362a44c1e32b1751e9b6f3ab5b7f>. See [verification details](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary).
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
 
@@ -20,12 +20,12 @@ A [separate Lake project](https://github.com/1337isnot1337/bsd-further/tree/main
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At <https://github.com/1337isnot1337/bsd-further/commit/162ed0be2e4f362a44c1e32b1751e9b6f3ab5b7f>, the proof uses **1,424 fewer project modules (9.69%)** and 341,968 fewer lines (16.37%) than the original.
+At <https://github.com/1337isnot1337/bsd-further/commit/5355648a5d27f3606239d4fabcf19cae4c8e247c>, the proof uses **1,416 fewer project modules (9.64%)** and 338,131 fewer lines (16.19%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,270 | 1,747,000 |
+| bsd-further | 13,278 | 1,750,837 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
