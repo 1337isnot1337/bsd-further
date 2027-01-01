@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Pressure
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
