@@ -50,28 +50,25 @@ lemma lim (v x : G) :
     rw [succ_nsmul, ← add_assoc, Nat.cast_add, Nat.cast_one]
     linarith only [h.add (x + n • v) v]
   · refine ⟨-f (-x), Set.forall_mem_range.mpr fun n => ?_⟩
-    have g := h.add (-x) (x + n • v)
-    rw [neg_add_cancel_left, h.smul] at g
-    linarith only [g]
+    rw [le_sub_iff_add_le, neg_add_eq_sub, sub_le_iff_le_add']
+    simpa only [neg_add_cancel_left, h.smul] using h.add (-x) (x + n • v)
 
 lemma tilt_zero (v : G) : tilt f v 0 = 0 := by simp [tilt, h.smul]
 
 lemma tilt_sublinear (v : G) : Sublinear (tilt f v) where
   add x y := by
-    refine le_of_tendsto_of_tendsto' ((h.lim v (x + y)).comp (tendsto_atTop_mono
-      (g := fun n => n + n) (f := id) (fun _ => Nat.le_add_right ..) tendsto_id))
-      ((h.lim v x).add (h.lim v y)) fun n => ?_
+    refine le_of_tendsto_of_tendsto' ((h.lim v (x + y)).comp
+      (tendsto_id.atTop_add_atTop tendsto_id)) ((h.lim v x).add (h.lim v y)) fun n => ?_
     dsimp
     rw [add_nsmul, add_add_add_comm, Nat.cast_add]
     linarith only [h.add (x + n • v) (y + n • v)]
   smul m x := by
     rcases Nat.eq_zero_or_pos m with rfl | hm
     · simp [h.tilt_zero]
-    refine tendsto_nhds_unique ((h.lim v (m • x)).comp (tendsto_atTop_mono
-      (g := fun n => m * n) (f := id) (fun n => Nat.le_mul_of_pos_left n hm) tendsto_id))
+    refine tendsto_nhds_unique ((h.lim v (m • x)).comp
+      (tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_left n hm) tendsto_id))
       (((h.lim v x).const_mul (m : ℝ)).congr (fun n => ?_))
-    simp only [Function.comp_apply, Nat.cast_mul, mul_smul, ← smul_add, h.smul]
-    ring
+    simp only [Function.comp_apply, Nat.cast_mul, mul_smul, ← smul_add, h.smul, mul_sub, mul_assoc]
 
 lemma tilt_add (v z : G) : tilt f v (z + v) = tilt f v z + f v := by
   refine tendsto_nhds_unique (h.lim _ _) ((((h.lim v z).comp (tendsto_add_atTop_nat 1)).add
@@ -80,17 +77,15 @@ lemma tilt_add (v z : G) : tilt f v (z + v) = tilt f v z + f v := by
   ring
 
 lemma tilt_twice (v w : G) : tilt (tilt f v) w v = f v := by
-  have g (n : ℕ) := h.tilt_add v (n • w)
   rw [tilt]
-  simp [add_comm v, g, (h.tilt_sublinear v).smul]
+  simp [add_comm v, h.tilt_add, (h.tilt_sublinear v).smul]
 
 variable {I : Type*} {s : Finset I} {x : I → G} {b : ℝ}
 
 lemma tilt_slope (hf : ∀ z, ∑ i ∈ s, (f z - f (z - x i)) ≤ b) (v z) :
     ∑ i ∈ s, (tilt f v z - tilt f v (z - x i)) ≤ b := by
   refine le_of_tendsto' (tendsto_finsetSum s (fun i _ => (h.lim v z).sub (h.lim v _))) fun n => ?_
-  simp only [sub_sub_sub_cancel_right, sub_add_eq_add_sub]
-  exact hf _
+  simpa only [sub_sub_sub_cancel_right, sub_add_eq_add_sub] using hf (z + n • v)
 
 /-- A discrete difference inequality in several directions bounds already the slope at
 the sum of directions. -/
@@ -99,16 +94,14 @@ lemma slope (hf : ∀ z, ∑ i ∈ s, (f z - f (z - x i)) ≤ b) :
   induction s using Finset.induction_on generalizing f b with
   | empty => simpa [h.zero] using hf 0
   | insert i s hi ih =>
-    let y := ∑ j ∈ insert i s, x j
-    rw [← h.tilt_twice _ (x i)]
-    change tilt (tilt f y) (x i) (∑ j ∈ insert i s, x j) ≤ _
-    rw [Finset.sum_insert hi, add_comm (x i), (h.tilt_sublinear y).tilt_add, ← le_sub_iff_add_le]
-    refine ih ((h.tilt_sublinear y).tilt_sublinear _) fun z => ?_
-    have g := (h.tilt_sublinear y).tilt_slope (h.tilt_slope hf y) (x i) z
-    have k := (h.tilt_sublinear y).tilt_add (x i) (z - x i)
-    rw [sub_add_cancel] at k
-    rw [Finset.sum_insert hi] at g
-    linarith only [g, k]
+    let g := h.tilt_sublinear ((∑ j ∈ s, x j) + x i)
+    rw [Finset.sum_insert hi, add_comm, ← h.tilt_twice _ (x i), g.tilt_add, ← le_sub_iff_add_le]
+    refine ih (g.tilt_sublinear _) fun z => ?_
+    have hs := g.tilt_slope (h.tilt_slope hf _) (x i) z
+    rw [Finset.sum_insert hi] at hs
+    have he := g.tilt_add (x i) (z - x i)
+    rw [sub_add_cancel] at he
+    linarith only [hs, he]
 
 end Sublinear
 
@@ -127,21 +120,19 @@ lemma sublinear_groups {f : (∀ i, J i → G) → ℝ} {δ : (I → G) → ℝ}
   let := Fintype.ofFinite I
   let g (p : Sigma J) : I → G := Pi.single p.1 (x p.1 p.2)
   have eq : ∑ p, g p = (fun i => ∑ j, x i j) := by
-    rw [Fintype.sum_sigma]
-    funext i
-    simp [g, Pi.single_apply]
+    simp [funext_iff, Fintype.sum_sigma, g, Pi.single_apply]
   rw [← eq]
   refine hd.slope (fun z => ?_)
   let t : ∀ i, J i → G := fun i _ => z i
   have e (i : I) : (∑ _ : J i, δ z) = f t := by
-    rw [show t = focus (0 : ∀ i, J i → G) z i by funext; simp [focus, t], rot]
-    simp
+    have hzero : focus (0 : ∀ i, J i → G) z i = t := by
+      funext k j
+      simp [focus, t]
+    simpa [hzero] using (rot 0 z i).symm
   rw [Fintype.sum_sigma]
   simp only [Finset.sum_sub_distrib, g, e, ← rot, Finset.sum_const, nsmul_eq_mul, ← hf.smul]
-  rw [sub_le_iff_le_add]
-  refine le_trans ?_ (add_le_add le_rfl (hf.sum _ _))
-  refine le_trans ?_ (hf.add ..)
-  refine (congrArg f ?_).le
+  refine sub_le_iff_le_add.mpr (le_trans ?_ (add_le_add le_rfl (hf.sum _ _)))
+  refine (congrArg f ?_).le.trans (hf.add ..)
   funext i j
   have q (k : I) : focus x z k i j = z i - if i = k then x i j else 0 := by
     by_cases h : i = k <;> simp [focus, h]
@@ -160,11 +151,7 @@ def heightReal (V : View E X) (T : X → K) := (H.book.vval V T).unbotD 0
 
 lemma coe_heightReal {V : View E X} (hv : V.Separates) {T : X → K} (hT : T ≠ 0) :
     ↑(H.heightReal V T) = H.book.vval V T := by
-  rw [heightReal]
-  generalize hh : H.book.vval V T = b
-  cases b with
-  | bot => exact (H.rules.vval_ne hv hT hh).elim
-  | coe => rfl
+  exact H.rules.coe_real V.layout ((hv.expand_eq_zero T).not.mpr hT)
 
 lemma transl_height (V : View E X) (T : X → K) (e : E) :
     H.heightReal (V.map (· + e)) T = H.heightReal V T := by
@@ -220,8 +207,7 @@ def tags (I B : Type) [Fintype I] : View I B where
 omit [Finite B] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 lemma tags_map [DecidableEq E] (x : I → E) :
     (tags I B).map x = ghzView (Finset.univ.image x) B := by
-  ext
-  simp [tags, ghzView]
+  exact View.ext fun _ _ _ => by simp [tags, ghzView]
 
 lemma w_sublinear {I X : Type} [Finite X] (V : View I X) (T : X → K) :
     Sublinear (fun x => H.heightReal (V.map x) T) where
@@ -244,37 +230,23 @@ lemma rotation (x : ∀ i, J i → E) (z : I → E) (i : I) :
   let V (j : J i) := (tags I B).map (z - Pi.single i (x i j))
   have rel (a b c) :
       (wired r (focus x z i)).rel a b c ↔ (View.pi V).rel a (r i b) (r i c) := by
-    rw [rel_wired]
-    simp only [View.rel_pi, V, View.rel_map, tags, Pi.sub_apply]
-    constructor
-    · intro h j k hk
-      by_cases he : k = i
-      · subst k
-        apply h
-        simpa [focus] using hk
-      · have bc : b = c := (r k).injective (funext fun j => h k j (by simpa [focus, he] using hk))
-        exact bc ▸ rfl
-    · intro h k j hj
-      by_cases he : k = i
-      · subst k
-        exact h j i (by simpa [focus] using hj)
-      · have bc : b = c := (r i).injective (funext fun j => h j k (by simpa [focus, he] using hj))
-        exact bc ▸ rfl
-  have sep (j) : (V j).Separates := by
-    rw [show V j = _ from tags_map _]
-    exact ghz_sep (Finset.univ_nonempty.image _)
+    simp only [rel_wired, View.rel_pi, V, View.rel_map, tags, Pi.sub_apply]
+    refine Iff.trans ?_ forall_comm
+    refine forall_congr' fun k => ?_
+    rcases eq_or_ne k i with rfl | he
+    · simp [focus]
+    · by_cases ha : z k = a <;> simp [focus, he, ha, ← funext_iff]
+  have sep (j) : (V j).Separates := fun _ _ h => h _ Classical.ofNonempty rfl
   rw [ExactPrice.heightReal, H.rules.vval_iso (U := tpi fun _ => 1) (r i) rel (by simp),
     H.rules.vval_pi]
   simp_rw [← H.coe_heightReal (sep _) one_ne_zero]
-  rw [← WithBot.coe_sum]
-  rfl
+  rw [← WithBot.coe_sum, WithBot.unbotD_coe]
 
 omit [Finite B] [Nonempty B] [Finite Z] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] in
 lemma wired_sep (x : ∀ i, J i → E) : (wired r x).Separates := by
-  obtain ⟨i⟩ := ‹Nonempty I›
-  intro b c h
-  exact (r i).injective (funext fun j => (rel_wired ..).mp (h _) i j rfl)
+  let i : I := Classical.ofNonempty
+  exact fun _ _ h => (r i).injective (funext fun j => (rel_wired ..).mp (h _) i j rfl)
 
 lemma w_readout (x : ∀ i, J i → E) :
     H.heightReal ((tags I B).map (fun i => ∑ j, x i j)) 1 ≤
@@ -292,7 +264,7 @@ lemma w_wired_bound [DecidableEq E] (z : I → E)
   have : Nonempty Z := (r Classical.ofNonempty).nonempty
   rw [← H.coe_heightReal (wired_sep r x) one_ne_zero, WithBot.coe_le_coe]
   refine le_trans ?_ (w_readout H r x)
-  rw [show (fun i => ∑ j, x i j) = (· + v) ∘ (m • z) by ext; exact hx _,
+  rw [show (fun i => ∑ j, x i j) = (· + v) ∘ (m • z) from funext hx,
     ← View.map_map, H.transl_height, (w_sublinear H (tags I B) 1).smul m z,
     tags_map, H.height_ghz (Finset.univ_nonempty.image _)]
 
@@ -346,8 +318,7 @@ lemma checks_add (g h : Grid I n) : checks (g + h) = checks g + checks h := by
 
 omit [Fintype I] in
 lemma touch_inj (i : I) : Function.Injective (touch (n := n) i) := by
-  intro a b h
-  funext j
+  refine fun a b h => funext fun j => ?_
   by_cases e : j = i <;> simpa [touch, e] using congrFun h j
 
 /-- Partition into checked and free. -/
@@ -359,18 +330,15 @@ lemma word_ext (i : I) {b c : Word I n} (hp : parity b = parity c)
   funext o
   induction k : n - (o i).val using Nat.strong_induction_on generalizing o with
   | h k ih =>
-    by_cases h : o ∈ Set.range (touch i)
-    · obtain ⟨y, rfl⟩ := h
-      have e := congrFun hp y
-      simp only [parity, checks, repeatBit] at e
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-        ← Finset.add_sum_erase _ (fun j => c (touch j y)) (Finset.mem_univ i)] at e
-      refine add_right_cancel (e.trans (congrArg (_ + ·) (Finset.sum_congr rfl fun j hj => ?_)))
-      symm
-      refine ih _ ?_ _ rfl
-      have hj := (Finset.mem_erase.mp hj).1.symm
-      simp [touch, hj] at *
-      omega
+    rcases Classical.em (o ∈ Set.range (touch i)) with ⟨y, rfl⟩ | h
+    · have e := sub_eq_zero.mpr (congrFun hp y)
+      simp only [parity, checks, repeatBit, ← Finset.sum_sub_distrib] at e
+      rw [Fintype.sum_eq_single i] at e
+      · exact sub_eq_zero.mp e
+      · intro j hj
+        refine sub_eq_zero.mpr (ih _ ?_ _ rfl)
+        simp [touch, Ne.symm hj] at *
+        omega
     · exact hf ⟨o, h⟩
 
 lemma word_bij (i : I) : Function.Bijective
@@ -383,19 +351,14 @@ lemma word_bij (i : I) : Function.Bijective
 /-- Free bit readout parametrizes code. -/
 def free (i : I) : Code I n ≃ (Free n i → Bit) :=
   Equiv.ofBijective (fun b o => b.val o) (by
-    constructor
-    · intro b c h
-      exact Subtype.ext (word_ext i (b.property.trans c.property.symm) (congrFun h))
-    · intro f
-      obtain ⟨b, h⟩ := (word_bij i).surjective (0, f)
-      exact ⟨⟨b, (Prod.mk.inj h).1⟩, (Prod.mk.inj h).2⟩)
+    refine ⟨fun b c h => Subtype.ext (word_ext i (b.property.trans c.property.symm)
+      (congrFun h)), fun f => ?_⟩
+    obtain ⟨b, h⟩ := (word_bij i).surjective (0, f)
+    exact ⟨⟨b, (Prod.mk.inj h).1⟩, (Prod.mk.inj h).2⟩)
 
 lemma parity_surj [Nonempty I] :
     Function.Surjective (parity : Word I n → Syndrome I n) := by
-  intro y
-  obtain ⟨i⟩ := ‹Nonempty I›
-  obtain ⟨b, h⟩ := (word_bij i).surjective (y, 0)
-  exact ⟨b, (Prod.mk.inj h).1⟩
+  exact Prod.fst_surjective.comp (word_bij (I := I) (n := n) Classical.ofNonempty).surjective
 
 variable {E : Type} [AddCommGroup E] (x : I → E)
 
@@ -407,12 +370,9 @@ def checkLoc (y : Cell I n) := loc x (fun i => (y i).succ)
 
 lemma loc_touch (i : I) (y : Cell I n) :
     x i + loc x (touch i y) = checkLoc x y := by
-  rw [checkLoc, loc, loc, ← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-    ← Finset.add_sum_erase _ (fun j => (y j).succ.val • x j) (Finset.mem_univ i),
-    ← add_assoc]
-  refine congrArg₂ _ ?_ (Finset.sum_congr rfl fun j hj => ?_)
-  · simp [touch, succ_nsmul']
-  · simp [touch, (Finset.mem_erase.mp hj).1]
+  rw [checkLoc, loc, loc, ← Fintype.sum_ite_eq' i x, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  by_cases h : j = i <;> simp [touch, h, succ_nsmul']
 
 lemma sum_free (i : I) :
     ∑ o : Free n i, (x i + loc x o.val) = Nat.card (Cell I (n + 1)) • x i +
@@ -429,8 +389,7 @@ def raw (n : ℕ) : Layout E (Grid I n) :=
 
 lemma rel_raw (a : E) (g h : Grid I n) :
     (raw x n).rel a g h ↔ ∀ o i, x i + loc x o = a → g o i = h o i := by
-  simp [raw]
-  simp only [eq_comm]
+  simp [raw, eq_comm]
 
 /-- Restrict to the board, still rectangular since checks are local. -/
 def test (n : ℕ) : Layout E (Board I n) where
@@ -441,9 +400,8 @@ def test (n : ℕ) : Layout E (Board I n) where
     obtain ⟨g, h⟩ := (raw x n).glue d (fun a => (f a).val)
     refine ⟨⟨g, ?_⟩, h⟩
     funext y
-    have e := (rel_raw ..).mp (h (checkLoc x y))
     refine Eq.trans ?_ (congrFun (f (checkLoc x y)).property y)
-    exact Finset.sum_congr rfl fun i _ => e _ i (loc_touch x i y)
+    exact Finset.sum_congr rfl fun i _ => (rel_raw ..).mp (h _) _ i (loc_touch x i y)
 
 variable {K : Type} [Field K]
 
@@ -454,8 +412,7 @@ def delta (g : I → Bit) : K := if ∀ i j, g i = g j then 1 else 0
 def sync (g : Grid I n) : K := if ∀ o i j, g o i = g o j then 1 else 0
 
 lemma sync_as : sync = (tpi (fun _ => delta) : Grid I n → K) := by
-  ext g
-  simp [sync, delta, Finset.prod_ite_zero]
+  simp [funext_iff, sync, delta, Finset.prod_ite_zero]
 
 /-- Synchronization on the board: our arithmetic probe. -/
 def probe (g : Board I n) : K := sync g.val
@@ -465,9 +422,8 @@ lemma probe_ne : (probe : Board I n → K) ≠ 0 := by
   simpa [probe, sync] using congrFun h ⟨0, checks_zero⟩
 
 lemma probe_int (g : Board I n) : IsIntegral ℤ (probe g : K) := by
-  unfold probe sync; split
-  · exact isIntegral_one
-  · exact isIntegral_zero
+  unfold probe sync
+  split <;> simp [isIntegral_one, isIntegral_zero]
 
 variable [Nonempty I]
 
@@ -475,18 +431,15 @@ variable [Nonempty I]
 def mask (s : Syndrome I n) (g : Board I n) : Grid I n := g.val + repeatBit (parity_surj s).choose
 
 lemma mask_local (s : Syndrome I n) : (test x n).Local (raw x n) (mask s) := by
-  intro a g h r
-  refine (rel_raw ..).mpr fun o i hi => ?_
-  simp [mask, (rel_raw ..).mp r o i hi]
+  exact fun a g h r => (rel_raw ..).mpr fun o i hi =>
+    congrArg (· + repeatBit (parity_surj s).choose o i) ((rel_raw ..).mp r o i hi)
 
 lemma checks_mask (s : Syndrome I n) (g : Board I n) : checks (mask s g) = s := by
-  rw [mask, checks_add, g.property, zero_add]
-  exact (parity_surj s).choose_spec
+  simpa only [mask, checks_add, g.property, zero_add] using! (parity_surj s).choose_spec
 
 lemma mask_inj : Function.Injective (Function.uncurry (mask (I := I) (n := n))) := by
   rintro ⟨s, g⟩ ⟨t, h⟩ (e : mask s g = mask t h)
-  have st : s = t := by rw [← checks_mask s g, e, checks_mask]
-  subst t
+  obtain rfl : s = t := by rw [← checks_mask s g, e, checks_mask]
   exact Prod.ext rfl (Subtype.ext (add_right_cancel e))
 
 lemma mask_sync (s : Syndrome I n) (g : Board I n) :
@@ -501,9 +454,8 @@ lemma write_inj : Function.Injective (writeCode (I := I) (n := n)) :=
 
 lemma probe_push : View.push writeCode 1 = (probe : Board I n → K) := by
   ext g
-  by_cases h : g ∈ Set.range writeCode
-  · obtain ⟨b, rfl⟩ := h
-    rw [View.push_injective _ write_inj]
+  rcases Classical.em (g ∈ Set.range writeCode) with ⟨b, rfl⟩ | h
+  · rw [View.push_injective _ write_inj]
     simp [probe, sync, writeCode, repeatBit]
   · rw [View.push_of_notMem _ _ h, probe, sync, ite_eq_right]
     intro e
@@ -518,16 +470,14 @@ lemma lowerProbe {E K I : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (H : ExactPrice E K) (x : I → E) (n : ℕ) :
     Nat.card (Cell I (n + 1)) * (width (Finset.univ.image x) * Real.log 2) ≤
       H.real (test x n) probe := by
-  let y (i : I) (o : Free n i) := x i + loc x o.val
-  have h := w_wired_bound H free x y _ _ (sum_free x)
+  rw [← WithBot.coe_le_coe, ← Price.book_real, H.rules.coe_real _ probe_ne,
+    ← H.rules.vval_view, ← probe_push, ← H.rules.vval_comap]
+  have h := w_wired_bound (J := Free n) H free x (fun i o => x i + loc x o.val) _ _
+    (sum_free x)
   rw [show (Nat.card Bit : ℝ) = 2 by simp [Bit, Nat.card_eq_fintype_card, ZMod.card]] at h
-  rw [← WithBot.coe_le_coe, ← Price.book_real, H.rules.coe_real _ probe_ne]
-  rw [← H.rules.vval_view, ← probe_push, ← H.rules.vval_comap]
   refine h.trans (H.rules.vmono ?_ 1)
-  intro a b c hr
-  refine (rel_wired ..).mpr fun i o hi => ?_
-  change (raw x n).rel a (repeatBit b.val) (repeatBit c.val) at hr
-  exact (rel_raw ..).mp hr o.val i hi
+  exact fun _ b c hr => (rel_wired ..).mpr fun i o hi =>
+    (rel_raw x _ (repeatBit b.val) (repeatBit c.val)).mp hr o.val i hi
 
 end Parity
 

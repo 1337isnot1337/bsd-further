@@ -29,7 +29,8 @@ open OAI.NumberTheory.RankCircuits.Config (Flavor)
 open OAI.NumberTheory.Transcendence.Tensor
 open OAI.NumberTheory.HeckeWeil.T
 open Filter
-open OAI.NumberTheory.ExtendedRiemannHypothesis (soft scaleBot)
+open OAI.NumberTheory.ExtendedRiemannHypothesis (soft scaleBot soft_mono soft_const
+  soft_add_const soft_le_add_log_card continuous_soft soft_sigma trivAV trivAV_le_one logBot_mono)
 open scoped Classical OAI.NumberTheory.ExtendedRiemannHypothesis
 
 variable {E K F : Type} [Field K] [Field F] (H : Ice E K)
@@ -85,9 +86,8 @@ lemma val_smul (L : Layout E X) (a : F) (T) :
   apply le_antisymm (h.scalar ..)
   by_cases ha : a = 0
   · simp [ha]
-  have g := add_le_add (h.scalar L a⁻¹ (a • T)) (le_refl (C.scalar a))
-  rwa [inv_smul_smul₀ ha, add_assoc, ← Tariff.scalar_mul, inv_mul_cancel₀ ha, Tariff.scalar_one,
-    add_zero] at g
+  simpa only [inv_smul_smul₀ ha, add_assoc, ← Tariff.scalar_mul, inv_mul_cancel₀ ha,
+    Tariff.scalar_one, add_zero] using add_le_add (h.scalar L a⁻¹ (a • T)) (le_refl (C.scalar a))
 
 lemma val_zero (L : Layout E X) : p.val L 0 = ⊥ := by
   simpa using h.val_smul L 0 0
@@ -105,10 +105,9 @@ lemma iso {L : Layout E X} {M : Layout E Y} {T U} (e : X ≃ Y)
     (r : ∀ a x y, L.rel a x y ↔ M.rel a (e x) (e y))
     (hm : ∀ x, T x = U (e x)) : p.val L T = p.val M U := by
   rw [show T = U ∘ e from funext hm]
-  apply le_antisymm
-  · exact h.pull (fun _ _ _ => (r ..).mp) e.injective U
-  · have f : M.Local L e.symm := fun _ _ _ v => (r ..).mpr (by simpa)
-    simpa [Function.comp_def] using h.pull f e.symm.injective (U ∘ e)
+  refine le_antisymm (h.pull (fun _ _ _ => (r ..).mp) e.injective U) ?_
+  have f : M.Local L e.symm := fun _ _ _ v => (r ..).mpr (by simpa)
+  simpa [Function.comp_def] using h.pull f e.symm.injective (U ∘ e)
 
 lemma stable {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (ha : IsLocal L M A)
     {Z : Type} [Finite Z] [DecidableEq Z] (N : Layout E Z) (T) :
@@ -123,14 +122,12 @@ lemma minor {w : ℝ} {q} (hq : Minor p w q) : Fair H e C q where
   upper L T := (hq.le _ _).trans (h.upper L T)
   free ha T := by
     rw [← add_zero (q.val _ _)]
-    apply hq.lift
-    intro Z _ N V
+    refine hq.lift fun {Z} _ N V => ?_
     simpa only [mv_kron_tmul, one_mv, add_zero] using h.stable ha N (tmul T V)
   move := by
     intro X Y _ _ L a b T
     rw [← add_zero (q.val _ _)]
-    apply hq.lift
-    intro Z _ N V
+    refine hq.lift fun {Z} _ N V => ?_
     let U := tmul T V ∘ (Equiv.prodAssoc ..).symm
     have iso d : p.val (((Layout.atom d X).prod L).prod N) (tmul T V) =
         p.val ((Layout.atom d X).prod (L.prod N)) U :=
@@ -139,24 +136,18 @@ lemma minor {w : ℝ} {q} (hq : Minor p w q) : Fair H e C q where
     exact h.move ..
   scalar L a T := by
     rw [← add_zero (q.val _ _)]
-    apply hq.lift
-    intro Z _ N V
-    rw [add_zero, show tmul (a • T) V = a • tmul T V from funext fun _ => mul_assoc ..]
-    exact h.scalar ..
+    refine hq.lift fun {Z} _ N V => ?_
+    simpa only [add_zero, show tmul (a • T) V = a • tmul T V from funext fun _ => mul_assoc ..]
+      using h.scalar (L.prod N) a (tmul T V)
   burst := by
     intro X Y I _ _ _ _ L M f hf inj T U eq
     rw [← add_zero (q.val L T)]
-    apply hq.lift
-    intro Z _ N V
+    refine hq.lift fun {Z} _ N V => ?_
     rw [add_zero]
     refine h.burst (L := L.prod N) (M := M.prod N) (fun i yz => (f i yz.1, yz.2))
       (fun i _ _ _ e => ⟨hf i _ e.1, e.2⟩) ?_ ?_
-    · rintro ⟨i, y, z⟩ ⟨j, y', z'⟩ he
-      obtain ⟨g, rfl⟩ : f i y = f j y' ∧ z = z' := Prod.mk.inj he
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (inj (a₁ := (i, y)) (a₂ := (j, y')) g)
-      rfl
-    · intro i
-      rw [← eq i]; rfl
+    · exact (inj.prodMap Function.injective_id).comp (Equiv.prodAssoc I Y Z).symm.injective
+    · exact fun i => congrArg (fun W => tmul W V) (eq i)
 
 /-- Each marginal cell of a tensor power is a box on which the local matrix is
 constant. Restricting to a cell only deletes entries from each column. -/
@@ -164,14 +155,10 @@ theorem val_mv {r w} (hw : 0 ≤ w) (hm : Minor r w p)
     {L : Layout E X} {M : Layout E Y} {A : Matrix Y X F} (ha : IsLocal L M A) (T) :
     p.val M (mv A T) ≤ p.val L T + C.columnFee A := by
   have ht : Times p := by
-    refine ⟨h.iso, hm.mul, ?_⟩
-    intro X _ _ L
-    refine
-      (h.iso (M := Layout.subsingle E Unit) (U := 1) (Equiv.equivPUnit X) ?_ (fun _ => rfl)).trans
-        hm.unit
-    intro a x y
-    rw [Subsingleton.elim x y]
-    simp
+    refine ⟨h.iso, hm.mul, fun {X} _ _ L => ?_⟩
+    refine (h.iso (M := Layout.subsingle E Unit) (U := 1) (Equiv.equivPUnit X) ?_
+      (fun _ => rfl)).trans hm.unit
+    exact fun a x y => by rw [Subsingleton.elim x y]; simp
   let := Fintype.ofFinite X
   let V := (M.prod L).view
   refine marginal_cover V hw fun n _ => ?_
@@ -180,15 +167,11 @@ theorem val_mv {r w} (hw : 0 ≤ w) (hm : Minor r w p)
   let a (m : Marginal V n) := ∏ i, A (m.rep i).1 (m.rep i).2
   let R (m : Marginal V n) : Matrix (Fin n → Y) (Fin n → X) K :=
     Matrix.of fun y x => (B m).indicator (fun _ => 1) (y, x)
-  have col (m : Marginal V n) (x : Fin n → X) :
-      a m • (fun y => (R m).map e y x) =
-        {y | (y, x) ∈ B m}.indicator (tpi (fun i y => A y (x i))) := by
-    ext y
+  have entry (m : Marginal V n) (y : Fin n → Y) (x : Fin n → X) :
+      a m * (R m).map e y x =
+        {z | (z, x) ∈ B m}.indicator (tpi (fun i z => A z (x i))) y := by
     by_cases hy : (y, x) ∈ B m
-    · rw [Set.indicator_of_mem (show y ∈ {z | (z, x) ∈ B m} from hy)]
-      simp only [Set.indicator_of_mem hy, R, Matrix.map_apply, Matrix.of_apply, map_one,
-        Pi.smul_apply, smul_eq_mul, mul_one]
-      exact ((Marginal.same (x := g (y, x)) hy).pure ha).symm
+    · simpa [R, hy] using ((Marginal.same (m := m) (x := g (y, x)) hy).pure ha).symm
     · simp [R, hy]
   have eq : tpow (mv A T) n = ∑ m, a m • mv ((R m).map e) (tpow T n) := by
     rw [show tpow (mv A T) n = mv (tpiMat (fun _ : Fin n => A)) (tpow T n) from
@@ -197,15 +180,8 @@ theorem val_mv {r w} (hw : 0 ≤ w) (hm : Minor r w p)
     simp only [mv_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun x _ => ?_
-    let d := marginal V (g (y, x))
-    rw [Finset.sum_eq_single d]
-    · have hx : (y, x) ∈ B d := rfl
-      rw [← mul_assoc, show a d * (R d).map e y x = _ from congrFun (col d x) y,
-        Set.indicator_of_mem (show y ∈ {z | (z, x) ∈ B d} from hx)]
-      rfl
-    · intro m _ hm
-      simp [R, show (y, x) ∉ B m from Ne.symm hm]
-    · simp
+    simp only [← mul_assoc, entry, ← Finset.sum_mul]
+    simp [Set.indicator, B, Marginal.cell, tpiMat]
   refine ⟨fun m => p.val (M.pow n) (a m • mv ((R m).map e) (tpow T n)), ?_, fun m => ?_⟩
   · rw [← ht.val_tpow, eq]
     exact hm.soft _ _
@@ -217,8 +193,8 @@ theorem val_mv {r w} (hw : 0 ≤ w) (hm : Minor r w p)
   refine add_le_add le_rfl ?_
   rw [C.feeOp_eq]
   refine C.toll_add_le fun x => ?_
-  rw [Pi.zero_apply, WithBot.coe_zero, zero_add, C.marks_zero_score, add_comm,
-    ← C.mass_smul, col]
+  rw [Pi.zero_apply, WithBot.coe_zero, zero_add, C.marks_zero_score, add_comm, ← C.mass_smul,
+    show a m • (fun y => (R m).map e y x) = _ from funext fun y => entry m y x]
   refine (C.mass_project ..).trans ?_
   rw [C.mass_pi]
   simpa using Finset.sum_le_sum (s := Finset.univ)
@@ -264,7 +240,7 @@ lemma mem_closure (L : Layout E X) (T) :
 lemma le_bid (L : Layout E X) (T) (a) : (p).val L (piece e T a) ≤ B L T a :=
   csInf_le (OrderBot.bddBelow (offers H e C w _ _))
     ⟨Unit, inferInstance, fun _ => T, fun _ => a,
-      by simp, by rw [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const]; simp⟩
+      by simp, by rw [soft_const]; simp⟩
 
 variable {w}
 
@@ -274,14 +250,13 @@ lemma softBook (hw : 0 ≤ w) : Soft w p := by
   have hc : (fun i => (p).val L (T i)) ∈ closure s := by
     rw [show closure s = _ from closure_pi_set _ _]
     exact fun _ _ => mem_closure H e C w L _
-  refine (isClosed_le continuous_const (OAI.NumberTheory.ExtendedRiemannHypothesis.continuous_soft hw)).closure_subset_iff.mpr ?_ hc
+  refine (isClosed_le continuous_const (continuous_soft hw)).closure_subset_iff.mpr ?_ hc
   intro b hb
   choose J _ U a eq cost using fun i => hb i (Set.mem_univ i)
   refine csInf_le (OrderBot.bddBelow (offers H e C w _ _))
     ⟨Sigma J, inferInstance, fun i => U i.1 i.2, fun i => a i.1 i.2, ?_, ?_⟩
   · simp only [Fintype.sum_sigma, eq]
-  · rw [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_sigma]
-    simp only [cost]
+  · simp only [soft_sigma, cost]
 
 lemma induction (hw : 0 ≤ w) (L : Layout E X) (f : (X → F) → WithBot ℝ)
     (a : WithBot ℝ)
@@ -293,23 +268,25 @@ lemma induction (hw : 0 ≤ w) (L : Layout E X) (f : (X → F) → WithBot ℝ)
     ?_ (mem_closure H e C w L T)
   rintro _ ⟨I, _, U, b, rfl, rfl⟩
   apply (hs _).trans
-  rw [Pi.add_apply, id_eq, ← OAI.NumberTheory.ExtendedRiemannHypothesis.soft_add_const]
-  exact OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono hw fun _ => ha _ _
+  rw [Pi.add_apply, id_eq, ← soft_add_const]
+  exact soft_mono hw fun _ => ha _ _
+
+private lemma map_le {Y : Type} [Finite Y] (hw : 0 ≤ w) (L : Layout E X) (M : Layout E Y)
+    (f : (X → F) → Y → F) (hf : ∀ x y, f (x + y) = f x + f y) {a T}
+    (hb : ∀ V b, (p).val M (f (piece e V b)) ≤ B L V b + a) :
+    (p).val M (f T) ≤ (p).val L T + a := by
+  refine induction H e C hw L (fun V => (p).val M (f V)) a ?_ hb T
+  intro I _ V
+  rw [show f (∑ i, V i) = ∑ i, f (V i) from map_sum (AddMonoidHom.mk' f hf) V Finset.univ]
+  exact softBook H e C hw _ _
 
 lemma submul (hw : 0 ≤ w) {Y : Type} [Finite Y] (L : Layout E X) (M : Layout E Y) (T U) :
     (p).val (L.prod M) (tmul T U) ≤ (p).val L T + (p).val M U := by
-  refine induction H e C hw L (fun V => (p).val (L.prod M) (tmul V U)) _ ?_ ?_ T
-  · intro I _ V
-    rw [show tmul (∑ i, V i) U = ∑ i, tmul (V i) U by ext; simp [Finset.sum_mul]]
-    exact softBook H e C hw _ _
-  intro V a
+  refine map_le H e C hw L (L.prod M) (fun V => tmul V U)
+    (fun _ _ => funext fun _ => add_mul ..) fun V a => ?_
   rw [add_comm]
-  refine induction H e C hw M (fun W => (p).val (L.prod M) (tmul (piece e V a) W)) _ ?_ ?_ U
-  · intro I _ W
-    rw [show tmul (piece e V a) (∑ i, W i) = ∑ i, tmul (piece e V a) (W i) by
-      ext; simp [Finset.mul_sum]]
-    exact softBook H e C hw _ _
-  intro W b
+  refine map_le H e C hw M (L.prod M) (tmul (piece e V a))
+    (fun _ _ => funext fun _ => mul_add ..) fun W b => ?_
   have e : tmul (piece e V a) (piece e W b) = piece e (tmul V W) (a * b) := by
     ext; simp [piece]; ring
   rw [e, add_comm]
@@ -326,38 +303,29 @@ lemma fair (hc : C.c ≤ w)
     simpa [bid, piece] using le_bid H e C w L T 1
   case scale =>
     intro X _ L a T
-    refine induction H e C hw L (fun V => (p).val L (a • V)) _ ?_ ?_ T
-    · intro I _ V
-      rw [Finset.smul_sum]
-      exact softBook H e C hw _ _
-    intro V b
+    refine map_le H e C hw L L (a • ·) (smul_add a) fun V b => ?_
     have e : a • piece e V b = piece e V (a * b) := (mul_smul ..).symm
     rw [e]
     refine (le_bid ..).trans ?_
     rw [bid, bid, ← e, Tariff.mass_smul, add_comm (C.scalar a), ← add_assoc]
   case lin =>
     intro X Y _ _ L M A ha T
-    refine induction H e C hw L (fun V => (p).val M (mv (A.map e) V)) _ ?_ ?_ T
-    · intro I _ V
-      rw [mv_sum]
-      exact softBook H e C hw _ _
-    intro V b
-    have e : mv (A.map e) (piece e V b) = piece e (mv A V) b := by
-      rw [piece, piece, mv_smul]
-      let := Fintype.ofFinite X
-      congr 1
-      ext y
-      simp [mv, finsum_eq_sum_of_fintype]
-    rw [e]
-    refine (le_bid ..).trans ?_
-    rw [bid, bid, ← e, add_assoc]
-    refine add_le_add ?_ (hm ..)
     let := Fintype.ofFinite X
     let := Fintype.ofFinite Y
-    have hs : (L.prod M).Local (M.prod L) Prod.swap := fun _ _ _ g => ⟨g.2,g.1⟩
-    refine H.mono_kernel (f := fun i => A i.2 i.1) (Layout.Pure.pull ha hs) ?_ ?_
-    · exact fun _ _ => OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV_le_one _
-    · intro y; simp [mv_apply, mul_comm]
+    refine map_le H e C hw L M (mv (A.map e)) (map_add (mvLinear (A.map e)))
+      fun V b => ?_
+    have he : mv (A.map e) (piece e V b) = piece e (mv A V) b := by
+      rw [piece, piece, mv_smul]
+      congr 1
+      ext y
+      simp [mv_apply]
+    rw [he]
+    refine (le_bid ..).trans ?_
+    rw [bid, bid, ← he, add_assoc]
+    refine add_le_add (H.mono_kernel (f := fun i => A i.2 i.1) ha.transpose.raw
+      (fun _ _ => trivAV_le_one _) ?_) (hm ..)
+    intro y
+    simp [mv_apply, mul_comm]
   case move =>
     intro X Y _ _ L a b T
     refine induction H e C hw _ _ _ (softBook H e C hw _) ?_ T
@@ -365,67 +333,57 @@ lemma fair (hc : C.c ≤ w)
     refine (le_bid ..).trans ?_
     rw [bid, bid, add_right_comm _ _ (WithBot.some _)]
     refine add_le_add ?_ le_rfl
-    by_cases h : V = 0
-    · simp [h]
-    have : Nonempty X := ⟨(Function.ne_iff.mp h).choose.1⟩
-    rw [← H.val_wire]
-    exact H.via_wire ..
+    rcases isEmpty_or_nonempty X with hX | hX
+    · simp [Subsingleton.elim V 0]
+    · rw [← H.val_wire]
+      exact H.via_wire ..
   case burst =>
     intro X Y I _ _ _ _ L M f hf inj T U eq
     have c := C.c_nonneg
     let := Fintype.ofFinite X
     let := Fintype.ofFinite Y
-    rw [← OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const, show (fun _ : I => (p).val M U) = fun i => (p).val M (T ∘ f i) by
-      funext i; rw [eq], ← add_zero ((p).val L T)]
+    rw [← soft_const, show (fun _ : I => (p).val M U) = fun i => (p).val M (T ∘ f i)
+      from funext fun i => congrArg ((p).val M) (eq i).symm, ← add_zero ((p).val L T)]
     refine induction H e C hw L (fun V => soft _ (fun i => (p).val M (V ∘ f i))) _ ?_ ?_ T
     · intro J _ V
       refine le_trans ?_ (soft_mix c hc (fun i j => (p).val M (V j ∘ f i)))
-      refine OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono c fun i => ?_
+      refine soft_mono c fun i => ?_
       rw [show (∑ j, V j) ∘ f i = ∑ j, V j ∘ f i by ext; simp]
       exact softBook H e C hw _ _
     intro V a
     rw [add_zero, bid]
-    calc
-      _ ≤ soft C.c (fun i => H.val L V + C.mass (piece e V a ∘ f i)) := by
-        refine OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono c fun i => (le_bid H e C w M (V ∘ f i) a).trans
-          (add_le_add ?_ le_rfl)
-        exact H.val_pull_le V (hf i) fun x y g =>
-          Prod.mk.inj (inj (a₁ := (i,x)) (a₂ := (i,y)) g) |>.2
-      _ ≤ _ := by
-        rw [soft_const_add]
-        refine add_le_add le_rfl ?_
-        simp_rw [Tariff.mass_eq]
-        rw [← soft_prod _ (fun z : I × Y => C.scalar ((piece e V a ∘ f z.1) z.2))]
-        exact soft_inj c (fun i x => f i.1 i.2 = x) (fun i _ => ⟨_, rfl, le_rfl⟩)
-          (fun _ _ _ e d => inj (e.trans d.symm))
+    refine le_trans (b := soft C.c (fun i => H.val L V + C.mass (piece e V a ∘ f i)))
+      (soft_mono c fun i => (le_bid H e C w M (V ∘ f i) a).trans (add_le_add ?_ le_rfl)) ?_
+    · exact H.val_pull_le V (hf i) fun x y g =>
+        (Prod.mk.inj (inj (a₁ := (i, x)) (a₂ := (i, y)) g)).2
+    rw [soft_const_add]
+    refine add_le_add le_rfl ?_
+    simp_rw [Tariff.mass_eq]
+    rw [← soft_prod _ (fun z : I × Y => C.scalar ((piece e V a ∘ f z.1) z.2))]
+    exact soft_inj c (fun i x => f i.1 i.2 = x) (fun i _ => ⟨_, rfl, le_rfl⟩)
+      (fun _ _ _ e d => inj (e.trans d.symm))
 
 lemma mass_le (hc : C.c + C.c ≤ w) (L : Layout E X) (T) :
     C.mass T ≤ (p).val L T := by
-  let := Fintype.ofFinite X
   have hn := add_nonneg C.c_nonneg C.c_nonneg
   rw [← add_zero ((p).val L T)]
-  refine induction H e C (hn.trans hc) L _ _ ?_ ?_ T
-  · intro I _ V
-    exact (C.mass_sum V).trans (soft_mono_width hn hc _)
+  refine induction H e C (hn.trans hc) L C.mass _
+    (fun {I} _ V => (C.mass_sum V).trans (soft_mono_width hn hc _)) ?_ T
   intro V a
   rw [bid, add_zero]
   by_cases h : V = 0
-  · rw [show piece e V a = 0 by ext; simp [piece, h], Tariff.mass_zero]; exact bot_le
-  apply le_add_of_nonneg_left
-  rw [H.val_eq_real L h, WithBot.coe_nonneg]
-  exact H.nonneg L V
+  · simp [piece, h, show e ∘ (0 : X → K) = 0 by ext; simp]
+  exact le_add_of_nonneg_left (H.price.val_nonneg L h)
 
 lemma shape (hw : 0 < w) (hc : C.c + C.c ≤ w) (hf : Fair H e C p) : Shape p w := by
   refine ⟨hw, softBook H e C hw.le, ?_, fun e h => hf.pull h e.injective,
     submul H e C hw.le⟩
   let L := Layout.subsingle E Unit
-  have ex : H.val L 1 = 0 := H.val_one _
-  have em : C.mass (1 : Unit → F) = 0 := by
-    rw [show (1 : Unit → F) = Pi.single () 1 by ext ⟨⟩; simp,
-      Tariff.mass_single, Tariff.scalar_one]
+  have em : C.mass (1 : Unit → F) = 0 := by simp [Tariff.mass_eq, soft_const]
+  refine le_antisymm ?_ (em.symm.le.trans (mass_le H e C hc L _))
   have u := hf.upper L 1
-  rw [show e ∘ (1 : Unit → K) = 1 by ext; simp, ex, em, add_zero] at u
-  exact le_antisymm u (em.symm.le.trans (mass_le H e C hc L _))
+  rwa [show e ∘ (1 : Unit → K) = 1 by ext; simp,
+    show H.val L 1 = 0 from H.val_one _, em, add_zero] at u
 
 end Pan
 
@@ -437,17 +395,14 @@ lemma descend [Fintype I] (hd : DenseArch e C)
     (h : C.mass (e ∘ T - ∑ i, a i • (e ∘ U i)) < r) :
     ∃ b : I → K, C.mass (e ∘ (T - ∑ i, b i • U i)) < r := by
   let f (a : I → F) := C.mass (e ∘ T - ∑ i, a i • (e ∘ U i))
-  suffices ∃ b : I → K, f (e ∘ b) < r by
-    obtain ⟨b, hb⟩ := this
-    exact ⟨b, by rw [show e ∘ (T - ∑ i, b i • U i) =
-      e ∘ T - ∑ i, (e ∘ b) i • (e ∘ U i) by ext; simp]; exact hb⟩
+  simp_rw [show ∀ b : I → K, e ∘ (T - ∑ i, b i • U i) =
+    e ∘ T - ∑ i, e (b i) • (e ∘ U i) from fun b => by ext; simp]
   by_cases hv : C.arch
   · obtain ⟨_,_,hd,cs⟩ := hd hv
-    by_contra! bad
     have hf : Continuous f := (Tariff.continuous_mass cs).comp (by fun_prop)
-    have g := DenseRange.piMap (fun _ : I => hd)
-    exact h.not_ge (g.induction_on (p := fun b => r ≤ f b) a
-      (isClosed_le continuous_const hf) bad)
+    by_contra! bad
+    exact h.not_ge ((DenseRange.piMap (fun _ : I => hd)).induction_on
+      (p := fun b => r ≤ f b) a (isClosed_le continuous_const hf) bad)
   · obtain ⟨b, hb⟩ := Descent.ultra e C hv a Finset.univ T U
     exact ⟨b, hb.trans_lt h⟩
 
@@ -460,43 +415,34 @@ lemma package (hd : DenseArch e C) {s : Finset E} (hs : s.Nonempty)
     {A B B' : ℝ}
     (h : (book H e C w).val L (e ∘ T) < ↑(A + B)) (hB : B < B') :
     ∃ Z, H.val L Z ≤ ↑A ∧ C.mass (e ∘ (T - Z)) ≤ ↑B' := by
-  let u := H.width s
-  let r := C.c + C.c
-  have hu : 0 ≤ u := H.width_nonneg _
-  have hr : 0 ≤ r := add_nonneg C.c_nonneg C.c_nonneg
-  have wn := (add_nonneg hu hr).trans hw
+  have hu := H.width_nonneg s
+  have hr := add_nonneg C.c_nonneg C.c_nonneg
   obtain ⟨_, ⟨I, _, U, a, eq, rfl⟩, cost⟩ :=
     exists_lt_of_csInf_lt (offers_ne ..) h
-  obtain ⟨p, hp, h⟩ := soft_budget wn (fun i => bid H e C L (U i) (a i))
-  let cheap (i : I) := H.val L (U i) ≤ ↑A + scaleBot u (p i)
-  have low (i : I) (hi : ¬ cheap i) :
-      C.mass (piece e (U i) (a i)) ≤ ↑B + scaleBot r (p i) := by
-    have hj : ↑A + scaleBot u (p i) < H.val L (U i) := not_le.mp hi
-    by_contra! bad
-    apply (h i).not_gt
-    have nz : H.val L (U i) ≠ ⊥ := (bot_le.trans_lt hj).ne'
-    apply lt_of_le_of_lt _ (WithBot.add_lt_add_left nz bad)
-    apply le_trans _ (add_le_add hj.le le_rfl)
-    rw [add_add_add_comm (↑A : WithBot ℝ), ← WithBot.coe_add, ← scale_add]
-    exact add_le_add cost.le (scale_antitone (hp.nonpos i) hw)
+  obtain ⟨p, hp, h⟩ := soft_budget ((add_nonneg hu hr).trans hw)
+    (fun i => bid H e C L (U i) (a i))
+  let cheap (i : I) := H.val L (U i) ≤ ↑A + scaleBot (H.width s) (p i)
   let V i := if cheap i then U i else 0
-  let D i := piece e (U i) (a i) - a i • (e ∘ V i)
   have dle : C.mass (e ∘ T - ∑ i, a i • (e ∘ V i)) ≤ ↑B := by
     rw [← eq, ← Finset.sum_sub_distrib]
-    refine (C.mass_sum D).trans (hp.bound hr fun i => ?_)
+    refine (C.mass_sum _).trans (hp.bound hr fun i => ?_)
     by_cases hi : cheap i
-    · simp [D, V, piece, hi]
-    · simpa [D, V, hi, show e ∘ (0 : X → K) = 0 by ext; simp] using low i hi
+    · simp [V, piece, hi]
+    simp only [V, ite_eq_right hi, show e ∘ (0 : X → K) = 0 by ext; simp, smul_zero, sub_zero]
+    have hj : ↑A + scaleBot (H.width s) (p i) < H.val L (U i) := not_le.mp hi
+    apply (WithBot.add_le_add_iff_left (bot_le.trans_lt hj).ne').mp
+    refine (h i).trans (le_trans ?_ (add_le_add hj.le le_rfl))
+    rw [add_add_add_comm (↑A : WithBot ℝ), ← WithBot.coe_add, ← scale_add]
+    exact add_le_add cost.le (scale_antitone (hp.nonpos i) hw)
   obtain ⟨b, hb⟩ := descend e C hd T V a
     (dle.trans_lt (WithBot.coe_lt_coe.mpr hB))
   refine ⟨_, (H.fold hs hL _).trans (hp.bound hu fun i => ?_), hb.le⟩
   rw [H.val_smul]
   by_cases hi : cheap i
   · rw [show V i = U i from ite_eq_left hi, Ice.triv_charge]
-    exact le_trans (add_le_of_nonpos_left
-      (by simpa using OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_mono (OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV K |>.nonneg _) (OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV_le_one (b i)))) hi
-  · rw [show V i = 0 from ite_eq_right hi, H.val_eq_bot.mpr rfl, WithBot.add_bot]
-    exact bot_le
+    refine (add_le_of_nonpos_left ?_).trans hi
+    simpa using logBot_mono ((trivAV K).nonneg _) (trivAV_le_one (b i))
+  · simp [V, hi, H.val_zero]
 
 end Pan
 
@@ -508,11 +454,13 @@ open InfinitePlace Completion in
 -- Cf. HW.T.Prices.
 lemma dense [NumberField K] [IsTotallyComplex K] (σ : Arch K) : DenseRange σ := by
   have d (v : InfinitePlace K) : DenseRange v.embedding := by
-    apply ((surjective_extensionEmbedding_of_isComplex
-      (IsTotallyComplex.isComplex v)).denseRange.comp (denseRange_coe v)
-      (isometry_extensionEmbedding v).continuous).mono
+    have hd :=
+      (surjective_extensionEmbedding_of_isComplex (IsTotallyComplex.isComplex v)).denseRange.comp
+        (denseRange_coe v) (isometry_extensionEmbedding v).continuous
+    simp only [Function.comp_def, extensionEmbedding_coe] at hd
+    refine hd.mono ?_
     rintro _ ⟨x, rfl⟩
-    exact ⟨_, (extensionEmbedding_coe v x).symm⟩
+    exact ⟨WithAbs.equiv _ x, rfl⟩
   have h := d (InfinitePlace.mk σ)
   rcases embedding_mk_eq σ with e | e <;> rw [e] at h
   · exact h
@@ -525,12 +473,10 @@ variable (σ₀ : Arch K) (v : Flavor K) (t : ℕ+)
 lemma arch_dense [NumberField K] [IsTotallyComplex K] : DenseArch (v.emb σ₀) (v.tariff t) := by
   intro ha
   cases v with
-  | cold => exact ha.elim
-  | fin => exact ha.elim
+  | cold | fin => exact ha.elim
   | arch σ =>
-    refine ⟨inferInstanceAs (TopologicalSpace ℂ), inferInstanceAs (IsTopologicalRing ℂ),
-      dense σ, ?_⟩
-    exact Tariff.continuous_charge _ |>.comp (continuous_norm (E := ℂ)).sqrt
+    exact ⟨inferInstanceAs (TopologicalSpace ℂ), inferInstanceAs (IsTopologicalRing ℂ),
+      dense σ, (Tariff.continuous_charge _).comp (continuous_norm (E := ℂ)).sqrt⟩
 
 variable [MetricSpace E]
 
@@ -561,10 +507,8 @@ lemma bundle (hd : ∀ x y, H.dist x y = dist x y) {p q w}
       refine ⟨w * Real.log (Fintype.card Bool), fun L _ T U => ?_⟩
       let f (b : Bool) := if b then T else U
       rw [show T + U = ∑ b, f b by simp [f]]
-      exact (hm.soft L f).trans (OAI.NumberTheory.ExtendedRiemannHypothesis.soft_le_add_log_card hw (by
-        rintro (_|_)
-        · exact le_max_right ..
-        · exact le_max_left ..)) }
+      refine (hm.soft L f).trans (soft_le_add_log_card hw ?_)
+      rintro (_ | _) <;> simp [f] }
   refine ⟨{ price := P, move := ?_, burst := ?_, dom := ?_ }, fun _ _ => rfl⟩
   · intro X Y _ _ L T x y
     by_cases ht : T = 0
@@ -596,25 +540,22 @@ public lemma bid_for [Zero E] (hd : ∀ x y, H.dist x y = dist x y)
           (C).mass (ι ∘ (tpow T n - Z)) ≤ ↑(n * B) := by
   let s := insert (0 : E) L.finite_supp.toFinset
   have hs : s.Nonempty := Finset.insert_nonempty ..
-  have nn := H.width_nonneg s
-  obtain ⟨w, hw⟩ := exists_gt (H.width s + ((C).c + (C).c))
-  have cw := lt_of_le_of_lt (le_add_of_nonneg_left nn) hw
   have cn := (C).c_nonneg
-  have wn := lt_of_le_of_lt (add_nonneg cn cn) cw
+  obtain ⟨w, hw⟩ := exists_gt (H.width s + ((C).c + (C).c))
+  have cw := (le_add_of_nonneg_left (H.width_nonneg s)).trans_lt hw
+  have wn := (add_nonneg cn cn).trans_lt cw
   have fair := Pan.fair H ι C ((le_add_of_nonneg_right cn).trans cw.le) (v.mass_mv t)
   obtain ⟨q, hq, h⟩ := (Pan.shape H ι C wn cw.le fair).exists_minor L (ι ∘ T)
-  have hf := fair.minor hq
-  obtain ⟨r,hr⟩ := bundle H σ₀ v t hd hf wn.le hq
+  obtain ⟨r, hr⟩ := bundle H σ₀ v t hd (fair.minor hq) wn.le hq
   refine ⟨r, fun A B g => ?_⟩
   rw [hr] at g
   obtain ⟨b, gb, ble⟩ := exists_between g
   lift b to ℝ using (bot_le.trans_lt gb).ne'
   filter_upwards [eventually_gt_atTop 0, h _ gb] with n hn e
-  have hsupp : (L.pow n).supp ⊆ s := by
-    intro x hx
-    exact Finset.mem_insert_of_mem (L.finite_supp.mem_toFinset.mpr (L.supp_pow n hx))
-  refine Pan.package H ι C (arch_dense _ _ _) hs hw.le hsupp _ (B := n * (b - A)) ?_
-    (mul_lt_mul_of_pos_left (by have := WithBot.coe_lt_coe.mp ble; linarith) (by positivity))
+  refine Pan.package H ι C (arch_dense _ _ _) hs hw.le (fun x hx =>
+    Finset.mem_insert_of_mem (L.finite_supp.mem_toFinset.mpr (L.supp_pow n hx))) _
+    (B := n * (b - A)) ?_ (mul_lt_mul_of_pos_left
+      (sub_lt_iff_lt_add'.mpr (WithBot.coe_lt_coe.mp ble)) (by positivity))
   rw [show ι ∘ tpow T n = tpow (ι ∘ T) n by ext; simp [tpow],
     ← mul_add, add_sub_cancel]
   rwa [← WithBot.coe_nsmul, nsmul_eq_mul] at e
