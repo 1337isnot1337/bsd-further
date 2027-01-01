@@ -7,13 +7,11 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Quadratic
 @[expose] public section
 noncomputable section
 
-open scoped RealInnerProductSpace Topology
+open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss Room Arena.Valid
-
-universe u v w
 
 section algebra
 
@@ -77,6 +75,18 @@ end Fast
 
 open scoped Fast
 
+theorem Arena.good_sum [A.Valid] {ι : Type*} (s : Finset ι) (f : ι → A.T)
+    (h : ∀ i, A.good (f i)) : A.good (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => good_add) good_zero fun i _ => h i
+
+theorem quad_param {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    (q : QuadraticMap ℝ (Param m) V) :
+    avg (gauss _) (fun z => q z) =
+      (∑ i : Fin m, q (Pi.single i 1,0)) + ∑ i : Fin m, q (0,Pi.single i 1) := by
+  rw [gauss_quad_prod]
+  exact congrArg₂ _ (gauss_quad_pi (q.comp (LinearMap.inl ..)))
+    (gauss_quad_pi (q.comp (LinearMap.inr ..)))
+
 namespace Shape
 
 variable (w : Shape A m)
@@ -133,23 +143,7 @@ theorem c_neg (x y : Half m) : w.c (x,-y) = -w.c (x,y) := map_neg (w.cxy x) y
 theorem avg_c : avg (gauss _) (fun z => w.c z) = 0 := by
   rw [gauss_quad_prod]; simp only [c_x, c_y, avg_zero, add_zero]
 
-end Shape
-
-theorem Arena.good_sum [A.Valid] {ι : Type*} (s : Finset ι) (f : ι → A.T)
-    (h : ∀ i, A.good (f i)) : A.good (∑ i ∈ s, f i) :=
-  Finset.sum_induction _ _ (fun _ _ => good_add) good_zero fun i _ => h i
-
-theorem quad_param {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-    (q : QuadraticMap ℝ (Param m) V) :
-    avg (gauss _) (fun z => q z) =
-      (∑ i : Fin m, q (Pi.single i 1,0)) + ∑ i : Fin m, q (0,Pi.single i 1) := by
-  rw [gauss_quad_prod]
-  exact congrArg₂ _ (gauss_quad_pi (q.comp (LinearMap.inl ..)))
-    (gauss_quad_pi (q.comp (LinearMap.inr ..)))
-
-namespace Shape
-
-variable (w : Shape A m) [A.Valid]
+variable [A.Valid]
 
 theorem good_test (i z) : A.good (w.test i z) := Arena.Valid.good_test i (w.L z)
 
@@ -223,9 +217,7 @@ theorem dot_pc (i z z') : ⟪p.c z, p.c z'⟫ ≤ p.G i z ⬝ p.pc z' :=
   (p.d_p i z _).trans (A.d_le _ (p.good_test i z) _)
 
 theorem d_T (i v) : 0 ≤ A.d p.h (A.p p.h v) (p.T i) := by
-  have h : avg (gauss _) (fun z => ⟪p.c z, v⟫) ≤
-      avg (gauss _) (fun z => A.d p.h (A.p p.h v) (p.test i z)) :=
-    avg_mono (by fun_prop) (by fun_prop) fun z => p.d_p i z v
+  have h := avg_mono (μ := gauss _) (by fun_prop) (by fun_prop) (fun z => p.d_p i z v)
   simpa only [avg_pull, p.avg_c, inner_zero_left, Shape.T] using h
 
 theorem d_K (v) : 0 ≤ A.d p.h (A.p p.h v) p.K := by
@@ -254,9 +246,9 @@ theorem ple_hom {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   have ht : 0 < t := by unfold t; positivity
   let y := t⁻¹ • x
   have hy : y ∈ Metric.closedBall (0 : X) 1 := by
-    rw [Metric.mem_closedBall, dist_zero_right]
     unfold y
-    rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ ht]
+    rw [Metric.mem_closedBall, dist_zero_right, norm_smul,
+      Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ ht]
     simp [t]
   have hy' : dist (f y) 0 ≤ max C 0 :=
     (hC (Set.mem_image_of_mem _ hy)).trans (le_max_left ..)
@@ -268,8 +260,7 @@ theorem ple_hom {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
       exact mul_le_mul_of_nonneg_left hy' (by positivity)
 
 @[fun_prop] theorem Plan.ple_G (p : Plan A m) [A.Valid] (i) : Pleasant (p.G i) := by
-  apply ple_hom (p.cont_G i) 2 (B := 1) zero_le_one
-  intro x t _
+  refine ple_hom (p.cont_G i) 2 (B := 1) zero_le_one fun x t _ => ?_
   rw [Room.dist_zero, Room.dist_zero, p.G_scale, norm_scale (sq_nonneg _), one_mul]
 
 namespace Arena
@@ -277,14 +268,12 @@ namespace Arena
 variable (A) [A.Valid]
 
 @[fun_prop] theorem ple_moment (j) : Pleasant (A.moment j) := by
-  apply ple_hom (cont_moment j) (2*j+2) (B := 1) zero_le_one
-  intro x t ht
+  refine ple_hom (cont_moment j) (2*j+2) (B := 1) zero_le_one fun x t ht => ?_
   rw [dist_zero_right, dist_zero_right, Real.norm_of_nonneg (moment_nonneg ..),
     Real.norm_of_nonneg (moment_nonneg ..), moment_smul _ ht, one_mul]
 
 @[fun_prop] theorem ple_env : Pleasant A.env := by
-  apply ple_hom cont_env 4 (B := 2) (by norm_num)
-  intro z t ht
+  refine ple_hom cont_env 4 (B := 2) (by norm_num) fun z t ht => ?_
   rw [dist_zero_right, dist_zero_right, Real.norm_of_nonneg (env_nonneg ..),
     Real.norm_of_nonneg (env_nonneg ..), two_mul]
   exact env_scale ht ht z.1 z.2

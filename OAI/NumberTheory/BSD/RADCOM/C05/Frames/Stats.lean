@@ -16,18 +16,14 @@ including from the sharp estimate.
 @[expose] public section
 noncomputable section
 
-open scoped RealInnerProductSpace Topology
+open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
-open OAI.NumberTheory.BSD.RADCOM.Gauss Room Arena.Valid
+open OAI.NumberTheory.BSD.RADCOM.Gauss Room Arena.Valid MeasureTheory
 open scoped Fast
 
-universe u v w
-
 section avg
-
-open MeasureTheory
 
 variable {X : Type*} [MeasurableSpace X] [PseudoMetricSpace X] [Zero X]
   (μ : Measure X) [Nice μ] {f g : X → ℝ}
@@ -62,6 +58,11 @@ theorem acs_const [IsProbabilityMeasure μ] {c : ℝ} (hc : 0 ≤ c)
   simpa only [avg_const, Real.sqrt_sq hc] using acs μ h
 
 end avg
+
+theorem sq_sub_le {E : Type*} [SeminormedAddCommGroup E] (x y : E) {d : ℝ} (h : dist x y ≤ d) :
+    ‖x‖^2 - ‖y‖^2 ≤ 2 * (‖x‖ * d) := by
+  have ht : ‖x‖ - ‖y‖ ≤ d := (norm_sub_norm_le x y).trans (by rwa [← dist_eq_norm])
+  nlinarith [sq_nonneg (‖x‖-‖y‖), mul_le_mul_of_nonneg_left ht (norm_nonneg x)]
 
 variable {κ : Bool → ℝ} {A : Arena κ} {m : ℕ}
 
@@ -141,16 +142,14 @@ theorem D_mono {h} (t : A.Move p.h h) : p.D ≤ (p.grade h).D := by
 /-- Sharp Gaussian estimate weaker form. -/
 theorem sharp (i) : κ i / 2 * p.GG i + A.e (p.T i) (p.T i) ≤
     (1 + κ i / 2) * (Real.sqrt (p.GG i) * ‖A.G p.h (p.T i)‖) := by
-  calc
-    _ ≤ (1 + κ i / 2) * avg (gauss _) (fun z => A.G p.h (p.T i) ⬝ p.G i z) :=
-      Arena.Valid.sharp p.h i p.L
-    _ ≤ _ := by
-      have := k_pos (A := A) i
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      unfold GG
-      refine acs_const _ (nn _) fun z => ?_
-      rw [Room.symm]
-      exact cs ..
+  refine le_trans (b := (1 + κ i / 2) * avg (gauss _) (fun z => A.G p.h (p.T i) ⬝ p.G i z))
+    (Arena.Valid.sharp p.h i p.L) ?_
+  have := k_pos (A := A) i
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  unfold GG
+  refine acs_const _ (nn _) fun z => ?_
+  rw [Room.symm]
+  exact cs ..
 
 /-- Squared calibration error. -/
 def calibration (i : Bool) := avg (gauss _) (fun z => dist (p.G i z) (p.pc z)^2)
@@ -165,17 +164,6 @@ theorem cal_le (i) : p.calibration i ≤ p.GG i - p.S := by
   rw [real_inner_self_eq_norm_sq] at h
   linarith
 
-end Plan
-
-theorem sq_sub_le {E : Type*} [SeminormedAddCommGroup E] (x y : E) {d : ℝ} (h : dist x y ≤ d) :
-    ‖x‖^2 - ‖y‖^2 ≤ 2 * (‖x‖ * d) := by
-  have ht : ‖x‖ - ‖y‖ ≤ d := (norm_sub_norm_le x y).trans (by rwa [← dist_eq_norm])
-  nlinarith [sq_nonneg (‖x‖-‖y‖), mul_le_mul_of_nonneg_left ht (norm_nonneg x)]
-
-namespace Plan
-
-variable (p : Plan A m) [A.Valid]
-
 theorem dist_g_proj (i z) :
     dist (p.g i z) (p.R.proj (p.pc z)) ≤ dist (p.G i z) (p.pc z) := by
   rw [← p.proj_G]
@@ -184,15 +172,13 @@ theorem dist_g_proj (i z) :
 theorem gg_sub (i) : (p.gg i - p.D) / 2 ≤
     Real.sqrt (p.gg i) * Real.sqrt (p.calibration i) := by
   rw [gg, D, ← avg_sub, ← avg_div, calibration]
-  refine acs _ fun z => ?_
-  rw [div_le_iff₀ (by norm_num), mul_comm _ (2:ℝ)]
+  refine acs _ fun z => (div_le_iff₀' (by norm_num)).mpr ?_
   exact sq_sub_le _ _ (p.dist_g_proj i z)
 
 theorem D_sub (i) : (p.D - p.gg i) / 2 ≤
     Real.sqrt p.D * Real.sqrt (p.calibration i) := by
   rw [gg, D, ← avg_sub, ← avg_div, calibration]
-  refine acs _ fun z => ?_
-  rw [div_le_iff₀ (by norm_num), mul_comm _ (2:ℝ)]
+  refine acs _ fun z => (div_le_iff₀' (by norm_num)).mpr ?_
   exact sq_sub_le _ _ (by rw [dist_comm]; exact p.dist_g_proj i z)
 
 end Plan
@@ -232,8 +218,6 @@ theorem avg_err (i j) :
 
 variable [A.Valid]
 
-open MeasureTheory
-
 theorem e_T (h : A.Sound) (i j) :
     |A.e (w.T i) (w.T j) + kij κ i j * (w.S / 2)| ≤ w.E + w.E := by
   let μ := gauss (Param m)
@@ -246,7 +230,7 @@ theorem e_T (h : A.Sound) (i j) :
   have h2 : MeasurePreserving (fun z => (z.2.1,z.1.2)) ν μ :=
     h1.comp (Measure.measurePreserving_swap (μ := μ) (ν := μ))
   rw [← avg_err]
-  refine (abs_amono (gauss (Param m × Param m)) fun z => w.sound h i j z.1 z.2).trans_eq ?_
+  refine (abs_amono ν fun z => w.sound h i j z.1 z.2).trans_eq ?_
   rw [avg_add]
   exact congrArg₂ _ (avg_comp h1 (fun z => A.env (w.L z)) (by fun_prop))
     (avg_comp h2 (fun z => A.env (w.L z)) (by fun_prop))
@@ -302,8 +286,7 @@ theorem mean_le (v : A.U) : p.mean v ≤ Real.sqrt p.S * ‖v‖ := by
   simpa only [norm_pc, norm_p] using cs (p.pc z) (A.p p.h v)
 
 theorem le_width {v : A.U} (hv : ‖v‖ ≤ 1) : p.mean v ≤ p.width := by
-  refine le_csSup ?_ ⟨v,hv,rfl⟩
-  use Real.sqrt p.S
+  refine le_csSup ⟨Real.sqrt p.S, ?_⟩ ⟨v, hv, rfl⟩
   rintro _ ⟨w,hw,rfl⟩
   exact (p.mean_le w).trans (mul_le_of_le_one_right (Real.sqrt_nonneg _) hw)
 

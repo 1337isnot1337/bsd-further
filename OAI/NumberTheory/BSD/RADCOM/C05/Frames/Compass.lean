@@ -23,8 +23,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
 
-universe u v w
-
 open Room Arena.Valid
 open scoped Fast Matrix Matrix.Norms.Frobenius Gauss.SignMetric MatMeasure
 
@@ -56,10 +54,9 @@ theorem dir_symm (q : Sign m) : (dir q).IsSymm := outer_symm _
 
 theorem avg_outer_sign : avg (signLaw m) (fun q => outer (signVec q)) = 1 := by
   ext i j
-  calc
-    _ = avg (signLaw m) (fun q => outer (signVec q) i j) :=
-      (avg_linear _ (Matrix.entryLinearMap ℝ ℝ i j) _).symm
-    _ = _ := by rw [Matrix.one_apply]; exact sign_snd ..
+  rw [Matrix.one_apply]
+  exact (avg_linear (signLaw m) (Matrix.entryLinearMap ℝ ℝ i j)
+    (fun q => outer (signVec q))).symm.trans (sign_snd i j)
 
 theorem dir_outer (q : Sign m) :
     dir q = (m : ℝ)⁻¹ • outer (signVec q) := by
@@ -85,8 +82,7 @@ theorem step_nn : 0 ≤ step m :=
 
 theorem avg_sum (F : Sign m → ℝ) :
     m * avg (signLaw m) F = ∑ q, step m * F q := by
-  rw [uniform_avg_eq, smul_eq_mul, ← Finset.mul_sum, ← mul_assoc]
-  rw [step, count, div_eq_mul_inv]
+  rw [uniform_avg_eq, smul_eq_mul, ← Finset.mul_sum, ← mul_assoc, step, count, div_eq_mul_inv]
 
 theorem chain_psd (s : Finset (Sign m)) : (chain s).PosSemidef :=
   Matrix.posSemidef_sum _ fun _ _ => (dir_psd _).smul step_nn
@@ -142,11 +138,11 @@ theorem add_dirs (hm : 0 < m) (Y : (A.room h).F) :
   let D (q : Sign m) := step m • dir q
   let e q := Real.sqrt (A.cost h C B q)
   have he : ∑ q, e q ≤ Real.sqrt (A.loss h C B) := by
-    refine Real.le_sqrt_of_sq_le ?_
+    apply Real.le_sqrt_of_sq_le
     simpa only [e, Real.sq_sqrt (A.cost_nn ..), Finset.card_univ, loss, count]
       using sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := e)
-  have ha := path_bound B D F (fun q => e q * ‖Y‖ - step m * F (dir q)) (by
-    intro q X
+  have ha := path_bound B D F (fun q => e q * ‖Y‖ - step m * F (dir q)) (fun q => by
+    intro X
     have hs := A.sector_p h (C X) (C (step m • dir q)) Y
     rw [← map_add, map_smul, A.p_scale _ step_nn, dot_scale _ step_nn,
       A.excess_smul _ step_nn] at hs
@@ -161,9 +157,11 @@ end Arena
 
 /-! ## Expected loss -/
 
+variable {A : Arena κ}
+
 namespace Plan
 
-variable {A : Arena κ} {r : ℕ} (p : Plan A r)
+variable {r : ℕ} (p : Plan A r)
 
 /-- The expected squared error is bounded by 2 m · 2^m times the flatness estimate. -/
 def lossCap (m : ℕ) (R : ℝ) :=
@@ -176,11 +174,10 @@ theorem avg_loss [A.Valid] (hm : 0 < m)
   apply mul_le_mul_of_nonneg_left _ count_pos.le
   calc
     _ ≤ ∑ _q : Sign m, 2 * (step m * p.flatCap m (R + m)) := by
-      refine Finset.sum_le_sum fun q _ => ?_
-      let s := prior q
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-        (p.defect_le (signUnit_dot hm q) (hb.add (chain_psd s))
-          ((norm_add_le ..).trans (add_le_add hR (chain_norm hm s)))) step_nn) (by norm_num)
+      refine Finset.sum_le_sum fun q _ => mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left ?_ step_nn) (by norm_num)
+      exact p.defect_le (signUnit_dot hm q) (hb.add (chain_psd (prior q)))
+        ((norm_add_le ..).trans (add_le_add hR (chain_norm hm (prior q))))
     _ = _ := by simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, count]
 
 end Plan
@@ -222,8 +219,6 @@ theorem sign_split (Q : QuadraticMap ℝ (Param m) E) :
 
 end
 
-variable {A : Arena κ}
-
 namespace Shape
 
 variable (w : Shape A m)
@@ -254,17 +249,14 @@ def hatCal (i : Bool) :=
 def biasCost (C : Mat m →ₗ[ℝ] A.U) :=
   8 * ((‖C 1‖ ^ 2 + A.loss p.h C 0) / (m : ℝ)^2 + (p.hatCal false + p.hatCal true))
 
-variable [A.Valid]
-
-omit [A.Valid] in
 theorem hatCal_nn (i) : 0 ≤ p.hatCal i := unn fun _ => sq_nonneg _
 
-theorem biasCost_nn (C) : 0 ≤ p.biasCost C := by
-  have := A.loss_nn p.h C 0
-  have := p.hatCal_nn false
-  have := p.hatCal_nn true
-  unfold biasCost
-  positivity
+variable [A.Valid]
+
+theorem biasCost_nn (C) : 0 ≤ p.biasCost C :=
+  mul_nonneg (by norm_num) (add_nonneg
+    (div_nonneg (add_nonneg (sq_nonneg _) (A.loss_nn ..)) (sq_nonneg _))
+    (add_nonneg (p.hatCal_nn _) (p.hatCal_nn _)))
 
 theorem d_bias (hm : 0 < m) {C} (hc : p.Compatible C) (Y : p.R.F) :
     A.d p.h Y p.bias ≤ p.biasCost C + ‖Y‖ ^ 2 / 2 := by
@@ -280,8 +272,7 @@ theorem d_bias (hm : 0 < m) {C} (hc : p.Compatible C) (Y : p.R.F) :
     exact add_le_add (cs ..) le_rfl
   have h' : 2 * a ≤ 8 * ((r ^ 2 + A.loss p.h C 0) / (m : ℝ)^2) + ‖Y‖^2 / 4 := by
     have ha : a ≤ (r / m + s / m) * ‖Y‖ := by
-      rw [← add_div, div_mul_eq_mul_div, le_div_iff₀ (by positivity), mul_comm a]
-      exact h
+      rwa [← add_div, div_mul_eq_mul_div, le_div_iff₀' (by positivity)]
     have hs : s ^ 2 = A.loss p.h C 0 := Real.sq_sqrt (A.loss_nn ..)
     rw [← hs, add_div (r ^ 2), ← div_pow, ← div_pow]
     linarith only [ha, sq_nonneg (r / m - ‖Y‖/8), sq_nonneg (s / m - ‖Y‖/8)]

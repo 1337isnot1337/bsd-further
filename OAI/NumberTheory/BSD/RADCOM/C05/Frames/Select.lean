@@ -27,18 +27,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
 
-universe u v w
-
 open Room Arena.Valid
 open scoped Fast
 
-variable {κ : Bool → ℝ}
-
-variable {l : ℕ}
+variable {κ : Bool → ℝ} {l : ℕ}
 
 section
 
-variable {A : Arena κ}
+variable {A : Arena κ} {m : ℕ}
 
 namespace Arena
 
@@ -75,8 +71,7 @@ theorem of_weight {a : ℕ → ℝ} (ha : ∀ j, 0 < a j) {k v}
     A.stat j v ≤ 1 / a j := by
   by_contra! hn
   apply h
-  have hone : 1 ≤ a j * A.stat j v := by
-    rw [mul_comm]; exact (div_le_iff₀ (ha j)).mp hn.le
+  have hone := (div_le_iff₀' (ha j)).mp hn.le
   exact max_eq_right (sub_nonpos.mpr (hone.trans <|
     Finset.single_le_sum (f := fun i => a i * A.stat i v)
       (fun i _ => mul_nonneg (ha i).le (A.stat_nn ..)) (Finset.mem_range.mpr hj)))
@@ -85,7 +80,7 @@ end Arena
 
 namespace Shape
 
-variable {m : ℕ} (p : Shape A m)
+variable (p : Shape A m)
 
 /-- Product weight across entries. -/
 def mass (a : ℕ → ℝ) (k : ℕ) (w : Col m l) :=
@@ -134,7 +129,7 @@ end Shape
 
 namespace Plan
 
-variable {m : ℕ} (p : Plan A m)
+variable (p : Plan A m)
   (α : ℝ) (a : ℕ → ℝ) (k : ℕ) (s : Finset (Test l))
 
 /-- Positivity of reward is an open finite requirement. -/
@@ -159,9 +154,7 @@ theorem select {f : ℕ → Col A.r l} (ht : DenseRange f)
     ∃ j, 0 < (Plan.init A p.h).reward α a k s (f j) := by
   obtain ⟨w, hw⟩ : ∃ w, 0 < p.reward α a k s w := by
     by_contra! hn
-    have hh := amono (gauss _) hn
-    rw [avg_const] at hh
-    exact h.not_ge hh
+    exact h.not_ge (avg_le (by fun_prop) hn)
   exact ht.exists_mem_open
     (isOpen_lt continuous_const ((Plan.init A p.h).cont_reward α a k s))
     ⟨p.send w, by simpa only [Set.mem_ofPred_eq, p.reward_send] using hw⟩
@@ -234,14 +227,12 @@ private theorem choose_line {ι : Type} (P : ℕ → ι → ℕ → ℕ → Prop
     (eventually_ge_atTop _).filter_mono (Ultrafilter.of_le _)
   have top : (U.map code : Filter ℕ) ≤ atTop := by
     rw [Ultrafilter.coe_map]
-    refine tendsto_atTop.2 fun r => ?_
-    filter_upwards [above r ∅] with x hx
-    exact hx.1.trans ((hn x).trans (Nat.left_le_pair ..))
+    exact tendsto_atTop.2 fun r => (above r ∅).mono fun x hx =>
+      hx.1.trans ((hn x).trans (Nat.left_le_pair ..))
   refine ⟨⟨U.map code, top⟩, fun r i => ?_⟩
   change ∀ᶠ x in U, P r i (code x).unpair.1 (code x).unpair.2
   simp only [code, Nat.unpair_pair]
-  filter_upwards [above r {i}] with x hx
-  exact hj x r hx.1 i (hx.2 (Finset.mem_singleton_self _))
+  exact (above r {i}).mono fun x hx => hj x r hx.1 i (hx.2 (Finset.mem_singleton_self _))
 
 theorem Ready.select (h : Ready u p) :
     ∃ M : ℕ → ℝ,
@@ -298,18 +289,15 @@ theorem Ready.select (h : Ready u p) :
     gtrop v [small (i,j,s,t)] with [Plan.cost]
   refine ⟨v.ul, f, v.top, W, fun z => (TopologicalSpace.denseSeq (T (f z)) z.unpair.2).2,
     fun s => v.upper (bound s), ?_, ?_, ?_, fun i j s t => v.limit_iff.mp (cov i j s t), ?_⟩
-  · intro i s
-    apply v.upper
+  · refine fun i s => v.upper ?_
     change v.g (fun z => ‖(b (f z)).g i (eval (W z) s)‖) ≼ 1
     gtrop v [bound s, cov i i s s] with [Plan.H, real_inner_self_eq_norm_sq]
   · exact fun r x y =>
       (stat r x y).mono fun _ hz => (le_add_of_nonneg_right (sq_nonneg _)).trans hz
-  · intro i j s t
-    apply v.much_iff.mp
+  · refine fun i j s t => v.much_iff.mp ?_
     change v.g (fun z => (b (f z)).err i j (eval (W z) s) (eval (W z) t)) ≺ 1
     gtrop v [small (i,j,s,t)] with [Plan.cost]
-  · intro i s
-    apply v.much_iff.mp
+  · refine fun i s => v.much_iff.mp ?_
     change v.g (fun z => dist ((b (f z)).G i (eval (W z) s))
       ((b (f z)).center i (eval (W z) s))) ≺ 1
     gtrop v [small (i,i,s,s)] with [Plan.cost]
