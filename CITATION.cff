@@ -11,8 +11,9 @@ message: >-
   For the strong BSD proofs, credit OpenAI and cite the revision of family 387
   you used. The current sources come from
   https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean.
-  For the separate Lake project and its original checks, credit OpenAI Codex and Cinna
-  Davis and cite https://github.com/1337isnot1337/bsd-further/pull/1196.
+  For the separate Lake project and its checks, credit OpenAI Codex and Cinna
+  Davis. Cite https://github.com/1337isnot1337/bsd-further/pull/1196 for the original import
+  and https://github.com/1337isnot1337/bsd-further/pull/1802 for the update.
 title: "bsd-further: Shortening the Lean proof of weak BSD over the rationals"
 type: software
 authors:

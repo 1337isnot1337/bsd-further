@@ -2,9 +2,9 @@
 
 This Lake project contains the eleven solutions in [OpenAI Math family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) and the modules they import. The project at the repository root still builds weak BSD, family 386. Both projects use module names beginning with `OAI`, so run Lake from this directory.
 
-The 18,121 imported files now come from [a2bbc6fd](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean). Six proof files changed. The build, axiom checks and statement comparisons for this revision are pending.
+The 18,121 imported files now come from [a2bbc6fd](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean). Six proof files changed since [0364b3e0](https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/lean).
 
-The following results refer to [0364b3e0](https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/lean). We compiled all 18,097 proof modules and the local import list with Lean 4.34.1. The axiom check passed for all eleven theorems. A structural comparison matched each of the eleven theorem statements and the local definitions it uses to the corresponding compiled reference. The [verification notes](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/OPENAI-387.md) describe the checks and their limits.
+The Lean 4.34.1 build covered all 18,097 proof modules and the local import list. The axiom check passed for all eleven theorems. A structural comparison matched each of the eleven theorem statements and the local definitions it uses to the corresponding compiled reference. The [verification notes](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/OPENAI-387.md) describe the checks and their limits.
 
 ## Where to start
 

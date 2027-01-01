@@ -8,7 +8,9 @@ The [family 387 Lean project](https://github.com/1337isnot1337/bsd-further/tree/
 
 ### Current source
 
-Of the 18,121 files imported in [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), 18,115 already matched OpenAI Math [a2bbc6fd](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean). We copied the six changed proof files from that revision. The eleven challenge statements and their configurations are unchanged. The build, axiom checks and statement comparisons for the updated proofs are pending.
+Of the 18,121 files imported in [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), 18,115 already matched OpenAI Math [a2bbc6fd](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean). OpenAI Codex and Cinna Davis copied the six revised proof files from that release in [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802). The eleven challenge statements and their configurations are unchanged.
+
+The Lean 4.34.1 build covered all 18,097 proof modules and the aggregate import. The first aggregate import failed while reading a compiled file. The five files for that module matched their recorded hashes. For the aggregate and both theorem checks, we used Lean’s heap reader for server, private and compiler data to stay within the host’s memory mapping limit. All eleven theorems passed the axiom check. The two earlier builds produced byte-identical reference files, so we used one set. All eleven theorem statements and the local definitions they use matched the compiled references. This structural comparison trusts the compiled files and shared libraries. It does not inspect proof bodies or replay proofs in an independent kernel.
 
 The modularity proofs now use local lemmas for preservation of the norm and closedness of wild inertia. In the realization argument, two irreducible definitions keep the real operators and the relations modulo `m` abstract during kernel replay. The proofs use their defining equations when they need the underlying expressions.
 
