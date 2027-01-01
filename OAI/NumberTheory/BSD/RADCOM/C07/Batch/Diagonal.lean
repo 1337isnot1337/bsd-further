@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Clip
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracCone
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 
 /-!
 # Reading on the diagonal
