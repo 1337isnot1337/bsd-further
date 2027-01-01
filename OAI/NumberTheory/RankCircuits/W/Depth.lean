@@ -76,6 +76,85 @@ lemma deep_iff :
     exact (high_ghost hj).mpr (hx i hi j hj)
   · exact fun hx i hi _ hj => (high_ghost hj).mp (hx i hi)
 
+end OAI.NumberTheory.RankCircuits.W
+
+namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Coil
+open OAI.NumberTheory.RankCircuits
+
+variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
+variable {k : ℕ} {c : ℝ}
+local notation "q" => (p.val : ℝ)
+
+@[expose] def ghosts (j : ℤ) (a : W p A) (n : ℕ) := W.ghost (j + n) a
+
+lemma ghosts_eq_window (j : ℤ) (a : W p A) :
+    ghosts j a = W.window j (W.seq a) :=
+  funext fun n => W.ghost_eq (j + n) a
+
+lemma step_ghosts (j : ℤ) (a : W p A) :
+    step p (ghosts j a) = ghosts (j + 1) (W.D a) := by
+  rw [ghosts_eq_window, ghosts_eq_window, W.step_window, W.seq_D]
+
+lemma iter_ghosts (j : ℤ) (a : W p A) (n : ℕ) :
+    (step p)^[n] (ghosts j a) 0 = W.ghost (j + n) (W.D^[n] a) := by
+  have comm : Function.Semiconj (W.seq (p := p) (A := A)) W.D (W.delta p) := W.seq_D
+  rw [ghosts_eq_window, W.iter_window, ← comm.iterate_right n, W.window, Nat.cast_zero,
+    add_zero, W.ghost_eq]
+
+lemma precise_ghosts {j : ℤ} {a : W p A}
+    (hj : ∀ i : ℕ, i < k → q^(j+i) * c ≤ Real.log q) :
+    Prec p Height k (q^j * c) (ghosts j a) ↔ W.Deep k c a := by
+  rw [prec_steps,W.deep_iff]
+  refine forall_congr' fun n => forall_congr' fun hn => ?_
+  rw [iter_ghosts,W.high_ghost (hj n hn), zpow_add₀ (W.q_pos p).ne', zpow_natCast,
+    ← mul_assoc,mul_comm (q^n)]
+  rfl
+
+lemma ghosts_prec_zero (k : ℕ) (j : ℤ) (a : W p A) :
+    Prec p Height k 0 (ghosts j a) := by
+  rw [ghosts_eq_window]
+  exact (W.valid_iff_windows p).mp (W.valid a k) j
+
+end OAI.NumberTheory.BSD.RADCOM.Dusk.Coil
+
+namespace OAI.NumberTheory.RankCircuits.W
+
+open Filter Topology Real OAI.NumberTheory.BSD.RADCOM.Dusk.Coil
+
+variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
+variable {x y : W p A} {k : ℕ} {h g : ℝ}
+
+local notation "pW" => (p.val : W p A)
+local notation "q" => (p.val : ℝ)
+
+variable (p) in
+/-- Moving the start at least `k` places below a bound for the nonnegative
+part of the height gives the logarithmic cutoff throughout the window. -/
+private lemma eventually_window_bound (k : ℕ) (h : ℝ) :
+    ∀ᶠ j : ℤ in atBot, ∀ i : ℕ, i < k → q ^ (j + i) * h ≤ log q := by
+  obtain ⟨b, hb⟩ := exists_bound p (max h 0)
+  filter_upwards [eventually_le_atBot (b - k)] with j hj
+  intro i hi
+  have hji : j + i ≤ b := by omega
+  calc
+    q ^ (j + i) * h ≤ q ^ (j + i) * max h 0 :=
+      mul_le_mul_of_nonneg_left (le_max_left _ _) (qpow_pos p _).le
+    _ ≤ q ^ b * max h 0 :=
+      mul_le_mul_of_nonneg_right (zpow_le_zpow_right₀ (q_gt p).le hji) (le_max_right _ _)
+    _ ≤ log q := hb
+
+/-- At every real height, depth is scaled precision on all sufficiently
+negative windows. Any one of these windows past the cutoff detects depth. -/
+lemma deep_iff_windows :
+    Deep k h x ↔ ∀ᶠ j : ℤ in atBot, Prec p Height k (q ^ j * h) (ghosts j x) := by
+  have bound := eventually_window_bound p k h
+  constructor
+  · intro hx
+    exact bound.mono fun _ hj => (precise_ghosts hj).mpr hx
+  · intro hw
+    obtain ⟨j, hj, hprec⟩ := (bound.and hw).exists
+    exact (precise_ghosts hj).mp hprec
+
 lemma deep_succ :
     Deep (k+1) h x ↔ High h x ∧ Deep k h (D x) := by
   simp only [deep_iff]
@@ -166,22 +245,26 @@ lemma error_add (hx : F h x) (hy : F h y) :
 
 end Filtered
 
-lemma deep_filtered (k : ℕ) : Filtered (Deep k (p:=p) (A:=A)) := by
-  induction k with
-  | zero => constructor <;> intros <;> exact deep_empty
-  | succ k f =>
-    refine ⟨fun _ => deep_zero, fun _ => deep_nonpos le_rfl, ?_, ?_, fun _ => (deep_phi _).mpr⟩
-    · intro h x y hx hy
-      obtain ⟨hx₀,hx'⟩ := deep_succ.mp hx
-      obtain ⟨hy₀,hy'⟩ := deep_succ.mp hy
-      refine deep_succ.mpr ⟨hx₀.add hy₀, ?_⟩
-      simpa using f.sub (f.add hx' hy') (f.error_add hx.prev hy.prev)
-    · intro h g x y hx hy
-      obtain ⟨hx₀,hx'⟩ := deep_succ.mp hx
-      obtain ⟨hy₀,hy'⟩ := deep_succ.mp hy
-      refine deep_succ.mpr ⟨hx₀.mul hy₀, ?_⟩
-      rw [D_mul, ← map_pow]
-      exact f.add (f.mul hx' hy.prev) (f.mul (f.down (f.pow hx.prev p.val)) hy')
+lemma deep_filtered (k : ℕ) : Filtered (Deep k (p:=p) (A:=A)) where
+  zero _ := deep_zero
+  int _ := deep_nonpos le_rfl
+  phi j := (deep_phi j).mpr
+  add := by
+    intro h x y hx hy
+    apply deep_iff_windows.mpr
+    filter_upwards [deep_iff_windows.mp hx, deep_iff_windows.mp hy] with j hxj hyj
+    have hadd : ghosts j (x + y) = ghosts j x + ghosts j y :=
+      funext fun _ => map_add _ _ _
+    rw [hadd]
+    exact (layers_deep.prec p k).add hxj hyj
+  mul := by
+    intro h g x y hx hy
+    apply deep_iff_windows.mpr
+    filter_upwards [deep_iff_windows.mp hx, deep_iff_windows.mp hy] with j hxj hyj
+    have hmul : ghosts j (x * y) = ghosts j x * ghosts j y :=
+      funext fun _ => map_mul _ _ _
+    rw [hmul, mul_add]
+    exact (layers_deep.prec p k).mul hxj hyj
 
 lemma Deep.add (hx : Deep k h x) (hy : Deep k h y) : Deep k h (x+y) :=
   (deep_filtered k).add hx hy
