@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 import OAI.NumberTheory.Amortize
+import OAI.NumberTheory.QuadraticDefect
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
@@ -48,10 +49,12 @@ lemma zero (h : Para f) : f 0 = 0 := by
   rw [add_zero, sub_zero] at e
   linear_combination (norm := module) (-1/2:ℝ) • e
 
-lemma neg (h : Para f) (x : G) : f (-x) = f x := by
-  have e := h 0 x
-  rw [zero_add, zero_sub, h.zero, zero_add, two_smul] at e
-  exact add_left_cancel e
+private lemma integral (h : Para f) (x y : G) :
+    f (x + y) + f (x - y) = (2 : ℕ) • (f x + f y) := by
+  rw [h, two_smul, two_smul]
+
+lemma neg (h : Para f) (x : G) : f (-x) = f x :=
+  QuadraticDefect.para_neg h.integral h.zero x
 
 lemma polar_self (h : Para f) (x : G) : polar f x x = f x := by
   have e := h x x
@@ -62,12 +65,14 @@ lemma polar_self (h : Para f) (x : G) : polar f x x = f x := by
 
 lemma cube (h : Para f) (x y z : G) :
     f (x+y+z) = f (x+y) + f (x+z) + f (y+z) - f x - f y - f z := by
-  have h₂ := h (x+z) y
-  have h₃ := h x (y-z)
-  rw [add_right_comm x z] at h₂
-  rw [← add_sub_assoc, sub_sub_eq_add_sub] at h₃
-  linear_combination (norm := module)
-    (1/2:ℝ) • h (x+y) z + (1/2:ℝ) • h₂ - (1/2:ℝ) • h₃ - h y z
+  have inj : Function.Injective fun v : V => v + v := by
+    intro u v huv
+    apply smul_right_injective V (two_ne_zero' ℝ)
+    simpa only [two_smul] using huv
+  have e := QuadraticDefect.cubeDefect_of_injective h.integral inj x y z
+  rw [QuadraticDefect.cubeDefect, sub_eq_zero, add_comm z x] at e
+  rw [eq_sub_iff_add_eq.mpr e]
+  abel
 
 lemma polar_add_left (h : Para f) (x y z : G) :
     polar f (x+y) z = polar f x z + polar f y z := by
@@ -131,8 +136,7 @@ lemma polar_sum_right (h : Para f) {ι : Type*} (s : Finset ι) (a : ι → G) (
 
 lemma zsmul (h : Para f) (n : ℤ) (x : G) :
     f (n • x) = (n:ℝ)^2 • f x := by
-  rw [← h.polar_self (n • x), h.polar_zsmul_left, h.polar_zsmul_right, h.polar_self,
-    pow_two, mul_smul, Int.cast_smul_eq_zsmul, Int.cast_smul_eq_zsmul]
+  rw [QuadraticDefect.para_zsmul h.integral h.zero, ← Int.cast_pow, Int.cast_smul_eq_zsmul]
 
 lemma nsmul (h : Para f) (n : ℕ) (x : G) :
     f (n • x) = (n:ℝ)^2 • f x := by
