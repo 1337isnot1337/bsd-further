@@ -25,7 +25,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
+open scoped Topology
 
 open Energy
 variable {B : Blocks} {v : Dims B}
@@ -175,7 +175,10 @@ private lemma squeeze
   obtain ⟨bi,hb,he⟩ := he t ht
   filter_upwards [he, hb.eventually (gt_mem_nhds hε)] with _ he hε using he.trans_lt hε
 
-section side
+theorem EINet.symm [l.NeBot] (h : EINet l d e E) : E.IsSymm := fun _ _ =>
+  tendsto_nhds_unique (Euler.tendsto_apply h.tendsto tendsto_const_nhds tendsto_const_nhds)
+    ((Euler.tendsto_apply h.tendsto tendsto_const_nhds tendsto_const_nhds).congr'
+      (h.ei.mono fun _ hi => hi.symm _ _))
 
 variable {f : ∀ i, J → F (L i)} {g : J → F M}
 variable {a b : ι → Side v J} {A Z : Side v J}
@@ -220,11 +223,11 @@ theorem side_flow
     (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j)) (ha : Tendsto a u (𝓝 A))
     (hn : ∀ᶠ i in u, 0 ≤ a i)
     : Flow u (fun i => (d i).side (f i) (a i)) (D.side g A) := by
-  have hu := h.net.side (fun j => (hf j).rep) ha hn
+  have hrep (j) := (hf j).rep
+  have hu := h.net.side hrep ha hn
   have hA := ge_of_tendsto ha hn
-  refine Flow.of_H hu (h.growth.side g hA) ?_ (h.top.side (fun j => (hf j).rep) ha).lim
-    (fun s => ?_)
-  · exact C.tendsto_total'
+  refine Flow.of_H hu (h.growth.side g hA) C.tendsto_total'
+    (h.top.side hrep ha).lim fun s => ?_
   obtain ⟨c, hc⟩ := h.net
   obtain ⟨k, hk⟩ := hu
   let Y (t : ℝ) := t • (1 : Form v)
@@ -233,7 +236,7 @@ theorem side_flow
   let R := (D.side g A).H s
   let b (t : ℝ) :=
     √(total M) * loss c k ((Y t).dot 1) (D.cross E g A (P t)) + dist ((D.side g (A + P t)).H s) R
-  refine squeeze (b := b) ?_ ?_
+  refine squeeze (b := b) ?_ fun t ht => ?_
   · have ht : Tendsto id (𝓝[>] (0 : ℝ)) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
     have hY : Tendsto Y (𝓝[>] 0) (𝓝 0) := by simpa using ht.smul_const (1 : Form v)
     have hP : Tendsto P (𝓝[>] 0) (𝓝 0) := hY.prodMk_nhds tendsto_const_nhds
@@ -253,25 +256,24 @@ theorem side_flow
       ((tendsto_loss c k (Form.tendsto_dot hY (tendsto_const_nhds (x := 1))) hx).const_mul
         (√(total M))).add hd
     simpa using hb
-  · intro t ht
-    have han := hn.mono fun _ hi => add_nonneg hi (hp t ht)
-    have hp' : (A + P t).1.PD := Form.pd_iff.mpr ⟨t, ht, le_add_of_nonneg_left hA.1⟩
-    have hl := h.sidePD (fun j => (hf j).rep) (ha.add_const (P t)) han hp'
-    have hx := FlagRec.tendsto_cross hf h.tendsto ha (tendsto_const_nhds (x := P t))
-    refine ⟨
-      _,
-      (C.tendsto_total'.sqrt.mul (tendsto_loss c k (tendsto_const_nhds (x := (Y t).dot 1)) hx)).add
-        ((hl.flow.tendsto_H (tendsto_const_nhds (x := s))).dist (tendsto_const_nhds (x := R))),
-      ?_
-    ⟩
-    filter_upwards [h.ei,hc,hk,hn,hl.net.fin,eventually_all.mpr fun j => (hf j).ev]
-      with i hi hc hk ha hfin hf
-    exact (dist_triangle_left ..).trans
-      (add_le_add
-        ((hfin.H_dist hk.eFin _).trans
-          (mul_le_mul_of_nonneg_left (dist_side hi hc hk (fun j => hi.adm (hf j)) ha (hp t ht).1)
-            (Real.sqrt_nonneg _)))
-        le_rfl)
+  have han := hn.mono fun _ hi => add_nonneg hi (hp t ht)
+  have hp' : (A + P t).1.PD := Form.pd_iff.mpr ⟨t, ht, le_add_of_nonneg_left hA.1⟩
+  have hl := h.sidePD hrep (ha.add_const (P t)) han hp'
+  have hx := FlagRec.tendsto_cross hf h.tendsto ha (tendsto_const_nhds (x := P t))
+  refine ⟨
+    _,
+    (C.tendsto_total'.sqrt.mul (tendsto_loss c k (tendsto_const_nhds (x := (Y t).dot 1)) hx)).add
+      ((hl.flow.tendsto_H (tendsto_const_nhds (x := s))).dist (tendsto_const_nhds (x := R))),
+    ?_
+  ⟩
+  filter_upwards [h.ei,hc,hk,hn,hl.net.fin,eventually_all.mpr fun j => (hf j).ev]
+    with i hi hc hk ha hfin hf
+  exact (dist_triangle_left ..).trans
+    (add_le_add
+      ((hfin.H_dist hk.eFin _).trans
+        (mul_le_mul_of_nonneg_left (dist_side hi hc hk (fun j => hi.adm (hf j)) ha (hp t ht).1)
+          (Real.sqrt_nonneg _)))
+      le_rfl)
 
 theorem test_flow (hx : Tendsto X u (𝓝 Y)) (hn : ∀ᶠ i in u, 0 ≤ X i)
     : Flow u (fun i => (d i).test (X i)) (D.test Y) := by
@@ -332,18 +334,6 @@ theorem ineq
   rw [← (h.growth.side _ hc.left).coe_s, ← (h.growth.side _ (add_nonneg hc.left hc.right)).coe_s,
     ← EReal.coe_add, EReal.coe_le_coe_iff]
   exact h.ineq_s hg hc ht
-
-end EILimit
-end side
-
-theorem EINet.symm [l.NeBot] (h : EINet l d e E) : E.IsSymm := fun _ _ =>
-  tendsto_nhds_unique (Euler.tendsto_apply h.tendsto tendsto_const_nhds tendsto_const_nhds)
-    ((Euler.tendsto_apply h.tendsto tendsto_const_nhds tendsto_const_nhds).congr'
-      (h.ei.mono fun _ hi => hi.symm _ _))
-
-namespace EILimit
-variable {C : RankCone u L M} (h : EILimit C d D e E)
-include h
 
 theorem ei_limit (ht : EITight u d) : D.EI E where
   toEGrowth := h.growth

@@ -9,8 +9,8 @@ import OAI.NumberTheory.Amortize
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set Filter
+open scoped unitInterval Topology
 
 variable {L : Type*} [RankLat L] {d e : Deg L ℝ} {x y : F L}
 
@@ -37,12 +37,11 @@ lemma energy_mono (hf : ∀ ⦃x⦄, d.FinReg x → e.FinReg x)
 lemma Same.obj (h : d.Same e) (hx : d.FinReg x) : d.obj x = e.obj x :=
   congrArg (· - _) (hx.fd_congr (fun _ => h.eq))
 
-lemma Same.energy (h : d.Same e) : d.energy = e.energy := by
-  refine le_antisymm (energy_le_iff.mpr (fun x hx => ?_)) (energy_le_iff.mpr (fun x hx => ?_))
-  · rw [h.obj hx]
-    exact (h.finReg.mp hx).obj_le_energy
-  · rw [← h.obj (h.finReg.mpr hx)]
-    exact (h.finReg.mpr hx).obj_le_energy
+lemma Same.energy (h : d.Same e) : d.energy = e.energy :=
+  le_antisymm
+    (energy_mono (fun _ => h.finReg.mp) fun _ hx => (hx.fd_congr (fun _ => h.eq)).le)
+    (energy_mono (fun _ => h.finReg.mpr) fun _ hx =>
+      ((h.finReg.mpr hx).fd_congr (fun _ => h.eq)).symm.le)
 
 lemma sigma_nonneg (d : Deg L ℝ) : 0 ≤ d.sigma := Real.sqrt_nonneg _
 
@@ -62,9 +61,11 @@ lemma real_growth_iff :
     d.Growth ↔ ∃ c : ℝ, ∀ x, d.FinReg x → d.fd x ≤ c * size x := by
   simp [Growth]
 
-lemma Growth.small (h : d.Growth) : d.Small := by
-  obtain ⟨_, hc⟩ := real_growth_iff.mp h
-  exact small_of_growth hc
+lemma Growth.small (h : d.Growth) : d.Small :=
+  (real_growth_iff.mp h).elim fun _ hc => small_of_growth hc
+
+lemma IsOpt.obj_eq (hx : d.IsOpt x) : d.obj x = d.s :=
+  (EReal.toReal_coe _).symm.trans (congrArg EReal.toReal hx.eq.symm)
 
 namespace EBase
 
@@ -105,8 +106,7 @@ lemma s_le_iff {r : ℝ} : d.s ≤ r ↔ ∀ x, d.FinReg x → d.obj x ≤ r := 
 lemma obj_le_fin (hx : d.FinReg x) : d.obj x ≤ d.s := h.s_le_iff.mp le_rfl x hx
 
 lemma exists_gt {r : ℝ} (hr : r < d.s) : ∃ x, d.FinReg x ∧ r < d.obj x := by
-  rw [← not_le, h.s_le_iff] at hr
-  simpa only [not_forall, not_le, exists_prop] using hr
+  simpa only [← not_le, h.s_le_iff, not_forall, exists_prop] using hr
 
 lemma exists_seq : ∃ x : ℕ → F L, (∀ n, d.FinReg (x n)) ∧
     Tendsto (fun n => d.obj (x n)) atTop (𝓝 d.s) := by
@@ -124,9 +124,8 @@ private lemma cauchy {x : ℕ → F L} (hx : ∀ n, d.FinReg (x n))
   have ha := (h.obj_chord (hx m) (hx n) halfTime).trans
     (h.obj_le_fin (h.finReg_chord (hx m) (hx n) _))
   rw [coe_halfTime] at ha
-  have hsq : dist (x m) (x n) ^ 2 < ε ^ 2 := by
-    linarith only [ha, hN m hm, hN n hn]
-  exact lt_of_pow_lt_pow_left₀ 2 hε.le hsq
+  apply lt_of_pow_lt_pow_left₀ 2 hε.le
+  linarith only [ha, hN m hm, hN n hn]
 
 private lemma gap_limit {x : ℕ → F L} (hx : ∀ n, d.FinReg (x n))
     (ht : Tendsto (fun n => d.obj (x n)) atTop (𝓝 d.s))
@@ -136,20 +135,19 @@ private lemma gap_limit {x : ℕ → F L} (hx : ∀ n, d.FinReg (x n))
   have bound (t : ℝ) (h₀ : 0 < t) (h₁ : t ≤ 1) :
       (1-t) * δ ≤ d.s - d.obj y := by
     have ha : (1-t) * d.s + t * d.obj y + (1-t) * t * δ ≤ d.s :=
-      le_of_tendsto
+      le_of_tendsto'
         (((ht.const_mul (1-t)).add_const (t * d.obj y)).add
           ((((hp.dist tendsto_const_nhds).pow 2).div_const 2).const_mul _))
-        (.of_forall fun n => (h.obj_chord (hx n) hy ⟨t,h₀.le,h₁⟩).trans
-          (h.obj_le_fin (h.finReg_chord (hx n) hy _)))
+        fun n => (h.obj_chord (hx n) hy ⟨t, h₀.le, h₁⟩).trans
+          (h.obj_le_fin (h.finReg_chord (hx n) hy _))
     apply le_of_mul_le_mul_left _ h₀
     linarith only [ha]
-  have hlim : Tendsto (fun t => (1-t) * δ) (𝓝[>] (0:ℝ)) (𝓝 δ) := by
-    have ht₀ : Tendsto (fun t => t) (𝓝[>] (0:ℝ)) (𝓝 0) :=
-      tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-    simpa using (ht₀.const_sub 1).mul_const δ
-  exact le_of_tendsto hlim
-    (mem_of_superset (Ioc_mem_nhdsGT (show (0:ℝ) < 1 from zero_lt_one))
-      (fun t ht => bound t ht.1 ht.2))
+  have ht₀ : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+  have hlim := (ht₀.const_sub 1).mul_const δ
+  rw [sub_zero, one_mul] at hlim
+  exact le_of_tendsto hlim (mem_of_superset (Ioc_mem_nhdsGT (show (0 : ℝ) < 1 from zero_lt_one))
+    fun t ht => bound t ht.1 ht.2)
 
 private lemma opt_spec :
     size d.opt = d.sigma ∧ ∀ y, d.FinReg y → d.fd y ≤ pair d.opt y := by
@@ -183,8 +181,7 @@ lemma len_opt : len d.opt = d.deg ⊤ := by
   linarith only [hk 1, hk (-1)]
 
 lemma deg_top_eq_pair : d.deg ⊤ = pair d.opt (indic ⊤) := by
-  rw [← h.len_opt, indic_top, pair_anchor]
-  ring
+  rw [← h.len_opt, indic_top, pair_anchor, one_mul]
 
 lemma deg_le_pair {U : L} (hr : d.Reg U) : d.deg U ≤ pair d.opt (indic U) :=
   (h.fd_indic U).symm.le.trans (h.opt_spec.2 _ (h.finReg_indic hr))
@@ -210,8 +207,7 @@ lemma tendsto_opt {ι : Type*} {l : Filter ι} {f : ι → F L}
   have hr : Tendsto (fun i => √(2 * (d.s - d.obj (f i)))) l (𝓝 0) := by
     simpa using ((tendsto_const_nhds (x := d.s)).sub ht).const_mul 2 |>.sqrt
   rw [tendsto_iff_dist_tendsto_zero]
-  refine squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ hr
-  filter_upwards [hf] with i hi
+  refine squeeze_zero' (.of_forall fun _ => dist_nonneg) (hf.mono fun i hi => ?_) hr
   rw [dist_comm]
   exact h.dist_opt_le hi
 
@@ -271,7 +267,7 @@ lemma opt_eq_of_support {p : F L} (hp : size p ≤ d.sigma)
   exact eq_of_pair ha ((pow_le_pow_left₀ (size_nonneg _) hp 2).trans ha)
 
 lemma isOpt_iff : d.IsOpt x ↔ d.Adm x ∧ d.obj x = d.s :=
-  ⟨fun hopt => ⟨hopt.adm, EReal.coe_eq_coe_iff.mp (hopt.eq.symm.trans h.coe_s.symm)⟩,
+  ⟨fun hopt => ⟨hopt.adm, hopt.obj_eq⟩,
     fun ⟨ha,he⟩ => ⟨ha, by rw [he, h.coe_s]⟩⟩
 
 lemma isOpt_of_le (hx : d.Adm x) (hle : d.s ≤ d.obj x) : d.IsOpt x :=
@@ -279,12 +275,12 @@ lemma isOpt_of_le (hx : d.Adm x) (hle : d.s ≤ d.obj x) : d.IsOpt x :=
 
 lemma isOpt_opt_iff :
     d.IsOpt d.opt ↔ d.Adm d.opt ∧ d.fd d.opt = 2 * d.s := by
-  rw [h.isOpt_iff, obj, h.size_sq_opt]
-  exact and_congr_right fun _ => by constructor <;> intro <;> linarith
+  rw [h.isOpt_iff, obj, h.size_sq_opt, sub_eq_iff_eq_add,
+    show d.s + 2 * d.s / 2 = 2 * d.s by ring]
 
 lemma opt_eq (hx : d.IsOpt x) : d.opt = x := by
   have ha := h.dist_opt_le hx.adm
-  rw [(h.isOpt_iff.mp hx).2, sub_self, mul_zero, Real.sqrt_zero] at ha
+  rw [hx.obj_eq, sub_self, mul_zero, Real.sqrt_zero] at ha
   exact dist_le_zero.mp ha
 
 end EFin
@@ -304,14 +300,9 @@ lemma obj_le_energy (hx : d.Adm x) : (d.obj x : EReal) ≤ d.energy := by
   by_cases hh : d.energy = ⊤
   · rw [hh]; exact le_top
   have hf : d.EFin := ⟨h, hh⟩
-  rw [← hf.coe_s]
-  exact EReal.coe_le_coe (hf.obj_le hx)
+  exact (EReal.coe_le_coe (hf.obj_le hx)).trans_eq hf.coe_s
 
 end EBase
-
-lemma IsOpt.obj_eq (hx : d.IsOpt x) : d.obj x = d.s := by
-  rw [s, hx.eq]
-  exact (EReal.toReal_coe _).symm
 
 lemma Full.eBase (h : d.Full) : d.EBase := ⟨h.toLaw, h.top⟩
 

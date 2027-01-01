@@ -26,13 +26,11 @@ example {x : F L} (hx : d.FinReg x) (t : ℝ) :
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory
+open scoped unitInterval
 
 variable {L V W : Type*} [RankLat L]
 variable {d e : Deg L V} {x y : F L}
-
-section FinReg
 
 lemma FinReg.reg (hx : d.FinReg x) (t : ℝ) : d.Reg (cut x t) := hx.mem t
 
@@ -97,8 +95,6 @@ lemma finReg_chord (hx : d.FinReg x) (hy : d.FinReg y) (t : I) : d.FinReg (chord
 
 end EBase
 
-end FinReg
-
 section
 
 variable [NormedAddCommGroup V] [NormedAddCommGroup W]
@@ -112,10 +108,7 @@ lemma slab_add (d e : Deg L V) (x : F L) :
 
 lemma slab_eq (hb : d.deg ⊥ = 0) (x : F L) (t : ℝ) :
     d.slab x t = d.deg (cut x t) - d.deg (cut (0 : F L) t) := by
-  rw [slab, cut_zero]
-  split
-  · rfl
-  · rw [hb]
+  simp only [slab, cut_zero, apply_ite d.deg, hb]
 
 lemma integrable_slab (hb : d.deg ⊥ = 0) (hx : Simple x) : Integrable (d.slab x) := by
   obtain ⟨a,b,hab⟩ := hx.capped
@@ -123,8 +116,7 @@ lemma integrable_slab (hb : d.deg ⊥ = 0) (hx : Simple x) : Integrable (d.slab 
     rw [funext (slab_eq hb x)]
     exact Integrable.sub (hx.cutFunc.map d.deg).integrable_of_isFiniteMeasure
       ((simple_zero (X := F L)).cutFunc.map d.deg).integrable_of_isFiniteMeasure
-  refine hi.integrable_of_forall_notMem_eq_zero ?_
-  intro t ht
+  refine hi.integrable_of_forall_notMem_eq_zero fun t ht => ?_
   change InCap a b x at hab
   rcases not_and_or.mp ht with hl|hr
   · obtain ⟨ha,ht0⟩ := le_min_iff.mp (not_lt.mp hl)
@@ -305,20 +297,14 @@ end EBase
 
 end
 
-section
-
-variable {d e : Deg L ℝ}
-
+variable {d e : Deg L ℝ} in
 lemma Adm.fd_mono (hx : d.Adm x) (hx' : e.Adm x)
     (he : ∀ ⦃U⦄, d.Reg U → d.deg U ≤ e.deg U)
     (ht : d.deg ⊤ = e.deg ⊤) : d.fd x ≤ e.fd x := by
   refine integral_mono_ae hx.integrable hx'.integrable ?_
   filter_upwards [hx.ae] with t ht'
   rw [slab, slab, ht]
-  gcongr
-  exact he ht'
-
-end
+  exact sub_le_sub_right (he ht') _
 
 @[simp] lemma finReg_zero_degree [Zero V] : (0 : Deg L V).FinReg x ↔ Simple x :=
   ⟨fun h => h.simple, fun h => ⟨h, fun _ => trivial⟩⟩
@@ -360,9 +346,7 @@ lemma EBase.add [AddCommMonoid V] [PartialOrder V] [IsOrderedAddMonoid V]
   top := ⟨h.top, k.top⟩
   inf hx hy := ⟨h.inf hx.1 hy.1, k.inf hx.2 hy.2⟩
   sup hx hy := ⟨h.sup hx.1 hy.1, k.sup hx.2 hy.2⟩
-  deg_bot := by
-    change d.deg ⊥ + e.deg ⊥ = _
-    rw [h.deg_bot, k.deg_bot, add_zero]
+  deg_bot := (congrArg₂ (· + ·) h.deg_bot k.deg_bot).trans (add_zero _)
   supermod {x y} hx hy := by
     change d.deg x + e.deg x + (d.deg y + e.deg y)
       ≤ d.deg (x ⊓ y) + e.deg (x ⊓ y) + (d.deg (x ⊔ y) + e.deg (x ⊔ y))

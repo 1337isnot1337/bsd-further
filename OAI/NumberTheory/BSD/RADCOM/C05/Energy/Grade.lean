@@ -19,7 +19,7 @@ charges, and to scalar energy. We work with weight 1.
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness MeasureTheory Filter
 
 open Energy
 
@@ -103,8 +103,7 @@ lemma le_obj (hx : d.FinReg x) : d.obj x ≤ e.obj (pushF f x) := by
 
 lemma energy_le : d.energy ≤ e.energy :=
   energy_le_iff.mpr fun _ hx =>
-    EReal.coe_le_coe_iff.mpr (h.le_obj hx)
-      |>.trans (h.finReg hx).obj_le_energy
+    (EReal.coe_le_coe (h.le_obj hx)).trans (h.finReg hx).obj_le_energy
 
 lemma eFin (g : e.Small) : d.EFin :=
   ⟨h.source, (h.energy_le.trans_lt (lt_top_iff_ne_top.mpr g)).ne⟩
@@ -114,17 +113,15 @@ lemma dist_opt (g : e.Small) :
   have ke : e.EFin := ⟨h.target, g⟩
   obtain ⟨y, hy, ho⟩ := (h.eFin g).exists_seq
   have ht := (h.eFin g).tendsto_opt (.of_forall fun n => h.source.adm (hy n)) ho
-  refine le_of_tendsto_of_tendsto'
+  exact le_of_tendsto_of_tendsto'
     (((tendsto_const_nhds.dist (h.grade.toPush.continuous_pushF.continuousAt.tendsto.comp ht)).pow
-      2).div_const _) (tendsto_const_nhds.sub ho) fun n => ?_
-  exact (ke.gap (ke.adm (h.finReg (hy n)))).trans
-    (sub_le_sub_left (h.le_obj (hy n)) _)
+      2).div_const _) (tendsto_const_nhds.sub ho) fun n =>
+    (ke.gap (ke.adm (h.finReg (hy n)))).trans (sub_le_sub_left (h.le_obj (hy n)) _)
 
 lemma opt (g : e.Small) (he : d.energy = e.energy) :
     e.opt = pushF f d.opt := by
   have hs : d.s = e.s := congrArg EReal.toReal he
-  have := h.dist_opt g
-  rw [hs] at this
+  have hgap := h.dist_opt g
   exact dist_eq_zero.mp (by nlinarith)
 
 end Improve
@@ -134,10 +131,8 @@ variable {b c : FChain L}
 section Reg
 variable {A : Type*} {d : Deg L A}
 
-lemma ChainReg.edge (h : d.ChainReg c) (hb : d.Reg ⊥) {x} (hx : c.Edge x) : d.Reg x := by
-  rcases hx with rfl | ⟨i, rfl⟩
-  · exact hb
-  · exact h.hi i
+lemma ChainReg.edge (h : d.ChainReg c) (hb : d.Reg ⊥) {x} (hx : c.Edge x) : d.Reg x :=
+  Or.elim hx (fun he => he.symm ▸ hb) fun ⟨i, he⟩ => he.symm ▸ h.hi i
 
 lemma chainReg_of_edge (h : ∀ ⦃x⦄, c.Edge x → d.Reg x) : d.ChainReg c :=
   ⟨fun i => h (c.edge_lo i), fun i => h (c.edge_hi i)⟩
@@ -166,8 +161,7 @@ lemma chainReg_congr {A' : Type*} {e : Deg L A'} (h : ∀ x, d.Reg x ↔ e.Reg x
   ⟨fun g => ⟨fun i => (h _).mp (g.lo i), fun i => (h _).mp (g.hi i)⟩,
     fun g => ⟨fun i => (h _).mpr (g.lo i), fun i => (h _).mpr (g.hi i)⟩⟩
 
-variable [AddCommMonoid A] [SMul ℝ A]
-
+variable [AddCommMonoid A] [SMul ℝ A] in
 @[simp] lemma chainReg_charges {ι : Type*} [Fintype ι] (x : ι → F L) (a : ι → A) :
     (d.charges x a).ChainReg c ↔ d.ChainReg c :=
   chainReg_congr fun _ => .rfl
@@ -202,10 +196,9 @@ lemma grade_side {B : Blocks} {v : Dims B} (d : Deg L (Form v)) (a) (c : FChain 
 
 end Charges
 
-variable {d : Deg L V}
-
 namespace EBase
-variable [PartialOrder V] (h : d.EBase)
+section
+variable {d : Deg L V} [PartialOrder V] (h : d.EBase)
 include h
 
 omit [NormedSpace ℝ V] in
@@ -239,13 +232,10 @@ lemma slab_cat {x} (hx : c.CanCatF x) :
 
 lemma fd_cat {x} (hx : c.CanCatF x) :
     d.fd (c.catF x) = (d.grade c).fd x := by
-  rw [fd, fd]
-  simp_rw [h.slab_cat hx]
+  simp only [fd, h.slab_cat hx]
 
-variable (hc : d.ChainReg c)
+variable (hc : d.ChainReg c) [IsOrderedAddMonoid V] [IsOrderedModule ℝ V]
 include hc
-
-variable [IsOrderedAddMonoid V] [IsOrderedModule ℝ V]
 
 lemma improve_grade : d.Improve (d.grade c) c.grade where
   grade := c.grade_grade
@@ -285,9 +275,8 @@ lemma adm_tr (r : b.Refine c) (g : (d.grade c).FClosed) {x} (hx : (d.grade b).Ad
       (d.grade b).fd x ≤ (d.grade c).fd (r.trF x) :=
   (h.improve_tr hc r).adm g hx
 
-end EBase
+end
 
-namespace EBase
 variable {d : Deg L ℝ} (h : d.EBase) (hc : d.ChainReg c)
 include h
 

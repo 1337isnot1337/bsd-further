@@ -19,7 +19,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
+open scoped Topology
 
 open OAI.NumberTheory.ShaFiniteness.WProd
 
@@ -38,14 +38,6 @@ section
 
 variable (d : ∀ i, Deg (L i) V)
 
-lemma wprod_charge (x : F (WProd L w)) (a : V) :
-    (wprod w d).charge x a = wprod w (fun i => (d i).charge (get x i) a) := by
-  ext b
-  · rfl
-  · simp only [deg_charge, deg_wprod, smul_add, Finset.sum_add_distrib]
-    rw [pair_get, Finset.sum_smul]
-    simp only [get_indic, mul_smul]
-
 lemma wprod_charges {J : Type*} [Fintype J] (x : J → F (WProd L w)) (a : J → V) :
     (wprod w d).charges x a =
       wprod w (fun i => (d i).charges (fun j => get (x j) i) a) := by
@@ -56,6 +48,10 @@ lemma wprod_charges {J : Type*} [Fintype J] (x : J → F (WProd L w)) (a : J →
     simp only [mul_smul]
     congr 1
     rw [Finset.sum_comm]
+
+lemma wprod_charge (x : F (WProd L w)) (a : V) :
+    (wprod w d).charge x a = wprod w (fun i => (d i).charge (get x i) a) := by
+  simp only [charge_eq_charges, wprod_charges]
 
 lemma finReg_wprod (x : F (WProd L w)) :
     (wprod w d).FinReg x ↔ ∀ i, (d i).FinReg (get x i) :=
@@ -112,13 +108,11 @@ lemma FinReg.fd_wprod (hx : (wprod w d).FinReg x) :
     (wprod w d).fd x = ∑ i, (w i).1 • (d i).fd (get x i) :=
   Deg.fd_wprod (hx.adm_get h)
 
-variable (w)
+variable (w) in
 lemma finReg_central (a : ι → ℝ) : (wprod w d).FinReg (central a) := by
-  rw [finReg_wprod]
-  simp only [get_central]
+  simp only [finReg_wprod, get_central]
   exact fun i => (h i).finReg_anchor _
 
-variable {w}
 omit [NormedSpace ℝ V] in
 lemma adm_get_translate (hx : ∀ i, (d i).Adm (get x i)) (a : ι → ℝ) (i) :
     (d i).Adm (get (translate a x) i) := by
@@ -151,8 +145,6 @@ lemma FinReg.fd_translate (hx : (wprod w d).FinReg x) (a : ι → ℝ) :
   Deg.fd_translate h (hx.adm_get h) a
 
 end
-
-section Scalar
 
 variable {d : ∀ i, Deg (L i) ℝ}
 
@@ -223,19 +215,17 @@ lemma eFin_of_wprod (g : (wprod w d).Small) (i) : (d i).EFin := by
   refine ⟨h i, small_of_le (r := (wprod w d).s / (w i).1) (energy_le_coe_iff.mpr ?_)⟩
   intro x hx
   have hr : (wprod w d).FinReg (WProd.join (Pi.single i x)) := by
-    rw [finReg_wprod_join]
-    intro j
+    refine (finReg_wprod_join ..).mpr fun j => ?_
     obtain rfl | hji := eq_or_ne j i
     · simpa using hx
     · rw [Pi.single_eq_of_ne hji]
       exact (h j).finReg_zero
   rw [le_div_iff₀' (w i).2]
-  apply le_trans _ (k.obj_le_fin hr)
-  rw [hr.obj_wprod h, get_join, Finset.sum_eq_single i]
-  · rw [Pi.single_eq_same]
-  · intro j _ hji
-    rw [Pi.single_eq_of_ne hji, (h j).obj_zero, mul_zero]
-  · simp
+  refine le_trans ?_ (k.obj_le_fin hr)
+  rw [hr.obj_wprod h, get_join, Finset.sum_eq_single_of_mem i (Finset.mem_univ i),
+    Pi.single_eq_same]
+  intro j _ hji
+  rw [Pi.single_eq_of_ne hji, (h j).obj_zero, mul_zero]
 
 lemma small_wprod_iff : (wprod w d).Small ↔ ∀ i, (d i).Small :=
   ⟨fun g i => (eFin_of_wprod h g i).small,
@@ -247,18 +237,15 @@ lemma energy_wprod :
   · have k := eFin_of_wprod h g
     rw [← (eFin_wprod w k).coe_s, s_wprod w k, ereal_coe_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [EReal.coe_mul, (k i).coe_s]
-  rw [show (wprod w d).energy = ⊤ from not_ne_iff.mp g]
+  rw [not_ne_iff.mp g]
   rw [small_wprod_iff w h, not_forall] at g
   obtain ⟨i, hi⟩ := g
-  have hi : (d i).energy = ⊤ := not_ne_iff.mp hi
   refine (top_unique ?_).symm
   apply le_trans _ (Finset.single_le_sum
     (fun j _ => mul_nonneg (EReal.coe_nonneg.mpr (w j).2.le) (h j).energy_nonneg)
     (Finset.mem_univ i))
-  rw [hi, EReal.coe_mul_top_of_pos (w i).2]
+  rw [not_ne_iff.mp hi, EReal.coe_mul_top_of_pos (w i).2]
 end
-
-section Central
 
 variable (d) in
 lemma charge_central (a : ι → ℝ) :
@@ -289,11 +276,7 @@ lemma energy_charge_central (h : ∀ i, (d i).EBase) (a : ι → ℝ) :
       mt ((eBase_wprod w h).small_charge_iff _ zero_le_one).mp g
     rw [not_ne_iff.mp g, not_ne_iff.mp gg, EReal.top_add_coe]
 
-end Central
-end Scalar
 end Product
-
-section Grade
 
 variable {L : Type*} [RankLat L] {c : FChain L}
 
@@ -332,10 +315,8 @@ lemma EBase.fd_center_means [CompleteSpace V] (a : c.ι → ℝ) :
 
 end
 
-variable {d : Deg L ℝ}
-
 namespace EBase
-variable (h : d.EBase) (hc : d.ChainReg c)
+variable {d : Deg L ℝ} (h : d.EBase) (hc : d.ChainReg c)
 include h hc
 
 lemma energy_grade :
@@ -354,6 +335,5 @@ lemma pair_opt_center (a : c.ι → ℝ) :
   pair_opt_central _ (h.eFin_layerD hc g) a
 
 end EBase
-end Grade
 
 end OAI.NumberTheory.BSD.RADCOM.Deg
