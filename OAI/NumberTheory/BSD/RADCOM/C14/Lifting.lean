@@ -40,7 +40,7 @@ theorem l : W.Free C L := s.l_eq ▸ s.h.comap s.c s.hj
 
 theorem y : W.Regular C Y := s.y_eq ▸ s.z.comap s.c.bundle s.hj
 
-attribute [local wt_fwd] x h c hf hj
+attribute [local wt_fwd] x h c hf hj z y l
 
 theorem len_Z : len Z - len H = len X - len X' := by
   rwₒ [← s.z_eq, ← s.x'_eq, sup_comm, ← gap_eq_sup, Arr.gap_map]
@@ -70,19 +70,15 @@ theorem through (hd : 0 ≤ d) (g : G ≤ v.bar d A X) :
     W.bmass.gap ((v.bredArr d f).map G) (v.bar d B H) ≤
       W.bmass (v.bar d C Y ⊓ (v.bredArr d j).comap
         ((v.bredArr d f).map G ⊔ v.bar d B H)) - d * len L := by
-  have z := s.z
-  have y := s.y
   have m : (v.bredArr d f).map G ⊔ v.bar d B H ≤ v.bar d B Z :=
     sup_le ((map_mono _ g).trans (n.map_bar hd (by wt) (by wt) s.hf (s.z_eq ▸ le_sup_right)))
       (n.bar_mono hd (by wt) (s.z_eq ▸ le_sup_left))
-  have p : (v.bredArr d j).map (v.bar d C Y) ≤ v.bar d B Z := by
-    apply n.map_bar hd (by wt) (by wt) s.hj
-    rw [← s.y_eq, map_comap]; exact inf_le_right
+  have p := n.map_bar hd s.y.toBHost s.z.toBHost s.hj
+    ((map_le_iff_le_comap (by wt)).mpr s.y_eq.ge)
   have e := (v.strict_bred hd B).gap_mono_left (by wt) p ((v.bredArr d f).map G ⊔ v.bar d B H)
   rwₒ [W.bmass.gap_map, W.bmass.gap_of_ge m, Charge.gap, n.bmass_bar hd, n.bmass_bar hd] at e
   rwₒ [W.bmass.gap_eq_sup, n.bmass_bar hd]
-  have l := (s.len_Z.trans s.len_Y.symm)
-  linear_combination e + d*l
+  linear_combination e + d * (s.len_Z.trans s.len_Y.symm)
 
 /-- Charge through a span. The image of the gate is required to go to early
 on the suffix and, back on the lifted side, land inside `P` on the prefix. -/
@@ -97,14 +93,11 @@ theorem charge (hT : 0 ≤ T) (ht : T ≤ d) (g : G ≤ v.bar d A X)
       W.bmass.gap G (v.bar d A X') + T * (len X - len X') := by
   have hd := hT.trans ht
   have hr := sub_nonneg.mpr ht
-  have l := s.l
-  have y := s.y
   let U := v.bar d C Y ⊓ (v.bredArr d j).comap ((v.bredArr d f).map G ⊔ v.bar d B H)
-  have u : U ≤ v.bar d C Y := inf_le_left
   have p : v.frontPart T d C U ≤ v.bar T C Y ⊓ P := by
-    apply le_inf _ (prefixOK U u inf_le_right)
+    refine le_inf ?_ (prefixOK U inf_le_left inf_le_right)
     rwₒ [← n.frontPart_bar hT ht]
-    exact v.frontPart_mono _ _ _ u
+    exact v.frontPart_mono _ _ _ inf_le_left
   have q : v.tailPart T d C U ≤ v.bar (d-T) C L := by
     rwₒ [v.tailPart_le_iff hT ht, ← s.l_eq, s.h.bar_comap s.c s.hj v hr,
       v.tailPre_comap hT ht s.hj]
@@ -131,8 +124,9 @@ structure Plan {W : Coh} (_D : Drum W) (_B : Box) (_Δ : ℝ) where
   V : Strip W
   H : Strip W
 
-namespace Plan
 variable {W : Coh} {D : Drum W} {B : Box} {Δ : ℝ}
+
+namespace Plan
 variable (P : Plan D B Δ)
 
 structure Valid [W.Here] : Prop where
@@ -163,9 +157,8 @@ theorem nn : 0 ≤ Δ := p.pos.le
 
 attribute [local wt_fwd] h v free nn
 
-theorem pin (hu : 0 ≤ u) : D.Pinned B (P.X u) := by
-  apply p.h.pinned_tie
-  wt
+theorem pin (hu : 0 ≤ u) : D.Pinned B (P.X u) :=
+  p.h.pinned_tie (by wt)
 
 theorem x_eq (u) : P.X u u = P.V u ⊓ (D.ev B u).comap (P.H u) :=
   p.h.tie_eq (by wt)
@@ -181,10 +174,8 @@ theorem x_wide (hu : 0 ≤ u) (hw : u ≤ w) :
 
 theorem x_step (hu : 0 ≤ u) (hw : u ≤ w) :
     P.X u w ⊓ (D.ev B w).comap (P.H w) = P.X w w := by
-  rw [p.x_wide hu hw, p.x_eq w, inf_assoc, ← comap_inf]
-  have l : P.H w ≤ (D.tape.pre w u).comap (P.H u) :=
-    (map_le_iff_le_comap (by wt)).mp (p.tree.pre_le hu hw)
-  rw [inf_eq_right.mpr l]
+  rw [p.x_wide hu hw, p.x_eq w, inf_assoc, ← comap_inf,
+    inf_eq_right.mpr ((map_le_iff_le_comap (by wt)).mp (p.tree.pre_le hu hw))]
 
 theorem x_zero : P.X 0 = P.V := by
   refine (p.pin le_rfl).eq_of_eq p.h p.v.toPinned ((p.x_eq 0).trans (inf_eq_left.mpr ?_))
@@ -196,15 +187,14 @@ theorem x_zero : P.X 0 = P.V := by
 theorem span (hu : 0 ≤ u) (e : u+Δ=w) :
     Span (D.S B w) (D.T w) (D.T Δ) (D.bev B w) (D.btape.put Δ w)
       (P.X u w) (P.H w) (P.X w w) (P.Z u w) (P.L w) (P.Y u w) := by
-  have hw : u ≤ w := e ▸ le_add_of_nonneg_right p.nn
-  have hd : Δ ≤ w := e ▸ le_add_of_nonneg_left hu
-  refine ⟨(p.pin hu).regular w, p.free (hu.trans hw), by wt, by wt, by wt,
-    p.x_step hu hw, rfl, ?_, ?_, ?_⟩
-  · rw [p.h.Harr_put p.nn hd]; rfl
-  · rw [p.h.Harr_put p.nn hd]; rfl
-  refine sup_le le_sup_left ?_
+  subst w
+  have hw := le_add_of_nonneg_right (a := u) p.nn
+  have hd : Δ ≤ u + Δ := le_add_of_nonneg_left hu
+  have last (U : W.G.Back.Cut) := congrArg (fun j => Arr.comap j U) (p.h.Harr_put p.nn hd)
+  refine ⟨(p.pin hu).regular _, p.free (hu.trans hw), by wt, by wt, by wt,
+    p.x_step hu hw, rfl, last _, last _, sup_le le_sup_left ?_⟩
   rw [p.x_wide hu hw, map_inf_comap, p.h.Harr_put p.nn hd, p.h.tape.put_im p.nn hd,
-    show w - Δ = u by rw [← e, add_sub_cancel_right]]
+    add_sub_cancel_right]
   refine inf_le_right.trans ?_
   rw [← p.tree.pre_eq hu hw, comap_map, sup_comm]
   exact sup_le_sup inf_le_left le_rfl
@@ -245,9 +235,17 @@ difference term for a lift reflects last-block entropy and the slot
 survivor rank drop. Shift scores so we use integration windows
 `(u,u+Δ]` for each step; these score shifts account for error terms.
 -/
-
 section
 open Filter
+
+private theorem pay_window {α : Type*} [PartialOrder α] [OrderBot α]
+    {A : α} {f : ℝ → α} (hf : Ladder A f) (k : α → ℝ) (hk : k ⊥ = 0)
+    {a : ℝ} (ha : f (-a) = A) :
+    ∀ᶠ b in atTop, pay (fun t => k (f t)) + a * k A = ∫ t in (0 : ℝ)..b, k (bump f a t) := by
+  have start : bump f a 0 = A := by simpa only [bump, zero_sub] using ha
+  refine (hf.bump_ok a).eventually_ceil.mono fun b hb => ?_
+  simpa only [hk, sub_zero, zero_mul, zero_add, mul_zero] using
+    (hf.pay_bump k a).symm.trans ((hf.bump_ok a).pay_formula start hb k)
 
 theorem account {α β : Type*} [PartialOrder α] [OrderBot α] [PartialOrder β] [OrderBot β]
     {A : α} {B : β} {f : ℝ → α} {g : ℝ → β} (hf : Ladder A f) (hg : Ladder B g)
@@ -260,21 +258,13 @@ theorem account {α β : Type*} [PartialOrder α] [OrderBot α] [PartialOrder β
     pay (fun t => k (f t)) + a * k A - (pay (fun t => l (g t)) + b * l B) ≤
       Δ * (E 0 - endval) := by
   let F (t : ℝ) := k (bump f a t) - l (bump g b t)
-  have s := hf.bump_ok a
-  have p := hg.bump_ok b
-  have sa : bump f a 0 = A := by simpa [bump]
-  have pb : bump g b 0 = B := by simpa [bump]
-  have z : Stepped F := (s.step.map k).sub (p.step.map l)
-  have top : Tendsto (fun n : ℕ => (n:ℝ) * Δ) atTop atTop :=
-    tendsto_natCast_atTop_atTop.atTop_mul_const hd
-  obtain ⟨n,he,h1,h2⟩ := (tail.and (top.eventually (s.eventually_ceil.and p.eventually_ceil))).exists
-  have i1 := hf.pay_bump k a
-  have i2 := hg.pay_bump l b
-  rw [hk, sub_zero] at i1
-  rw [hl, sub_zero] at i2
-  rw [← i1, ← i2, s.pay_formula sa h1 k, p.pay_formula pb h2 l, zero_mul, zero_mul, hk, hl,
-    mul_zero, sub_zero, sub_zero, zero_add, zero_add,
-    ← intervalIntegral.integral_sub (s.step.map k).ii (p.step.map l).ii, ← he]
+  have s := (hf.bump_ok a).step.map k
+  have p := (hg.bump_ok b).step.map l
+  have z : Stepped F := s.sub p
+  have windows := (pay_window hf k hk ha).and (pay_window hg l hl hb)
+  obtain ⟨n, he, h1, h2⟩ :=
+    (tail.and ((tendsto_natCast_atTop_atTop.atTop_mul_const hd).eventually windows)).exists
+  rw [h1, h2, ← intervalIntegral.integral_sub s.ii p.ii, ← he]
   change (∫ t in (0:ℝ)..n*Δ, F t) ≤ _
   clear he h1 h2
   induction n with
@@ -294,17 +284,15 @@ def net {W : Coh} (v : W.Place) (T : ℝ) (C : W.C.Ob) (Y : W.G.Back.Cut) :=
   (T * W.r C) * v.liftPrice T C (v.bar T C Y) - T * len Y
 
 section
-variable {W : Coh} [W.Strict] {v : W.Place} {T : ℝ}
+variable [W.Strict] {v : W.Place} {T : ℝ}
 variable {C : W.C.Ob} (r : v.Rate T C)
 include r
 
 theorem net_bot : net v T C ⊥ = 0 := by
-  rw [net, r.liftPrice_free r.register.neutral.free_bot]
-  simp
+  simp [net, r.liftPrice_free r.register.neutral.free_bot]
 
 theorem net_full : net v T C (W.H C).full = -(T * W.r C) := by
-  rw [net, r.liftPrice_free r.register.neutral.free_full]
-  simp
+  simp [net, r.liftPrice_free r.register.neutral.free_full]
 
 theorem net_le {X Y : W.G.Back.Cut} (x : W.Regular C X) (y : W.BHost C Y) :
     net v T C Y ≤ 2 * (W.cost C X + W.bmass.gap (v.bar T C X) (v.bar T C Y)) - T * len X := by
@@ -317,7 +305,6 @@ theorem net_le {X Y : W.G.Back.Cut} (x : W.Regular C X) (y : W.BHost C Y) :
 end
 
 namespace Plan
-variable {W : Coh} {D : Drum W} {B : Box} {Δ : ℝ}
 variable (P : Plan D B Δ) [W.Here]
 
 /-- The charge and schedule assumptions used to bound lift price. -/
@@ -345,17 +332,14 @@ include p
 
 theorem credit_zero :
     credit P T r 0 = 2 * (D.cost B P.V 0 - r P.V) - T * len (P.V 0) := by
-  rw [credit, p.tree.zero p.h.calibrated, p.x_zero, Cut.len_bot]
-  ring
+  simp [credit, p.tree.zero p.h.calibrated, p.x_zero, sub_eq_add_neg]
 
 theorem credit_tail : ∀ᶠ n : ℕ in atTop, credit P T r (n * Δ) = T * (D.ρ * μ) := by
-  have top : Tendsto (fun n : ℕ => (n:ℝ) * Δ) atTop atTop :=
-    tendsto_natCast_atTop_atTop.atTop_mul_const p.pos
+  have top := tendsto_natCast_atTop_atTop.atTop_mul_const p.pos
   filter_upwards [top.eventually p.total,
     (tendsto_atTop_add_const_right _ (-B.mass) top).eventually p.slot.nil] with n hh hnil
-  have z : P.X (n * Δ) = ⊥ := bot_unique ((p.catchX n).trans_eq (by simpa [sub_eq_add_neg] using hnil))
-  rw [credit, z, hh, p.award.bot]
-  simp [cost]
+  have z := bot_unique ((p.catchX n).trans_eq (by simpa only [sub_eq_add_neg] using hnil))
+  simp [credit, z, hh, p.award.bot, cost]
 
 theorem tape_rate : D.v.Rate T (D.T Δ) :=
   ⟨normal _, p.t, p.h.neutral _, (p.h.rank_T p.nn).symm ▸ mul_pos p.h.pos p.pos⟩
@@ -399,8 +383,6 @@ theorem bound :
   linear_combination h
 
 end Paid
-end Plan
-end
 
 /-!
 ## Through-charge gates for lifting
@@ -411,10 +393,6 @@ that basket, with T time prepended. On the suffix its image lands in
 early; through the whole interval it lands in early plus mask.
 -/
 
-section
-namespace Plan
-variable {W : Coh} {D : Drum W} {B : Box} {Δ : ℝ}
-variable (P : Plan D B Δ) [W.Here]
 
 structure Ready (F : ℝ → Thread W) (T e : ℝ) (x y : W.G.Back.NFlag)
     (Q : ℝ → ℝ → W.C.Back.Cut) (J : ℝ → Strip W) : Prop extends P.Valid where
@@ -469,26 +447,24 @@ theorem tail [Reception] (w : ℝ) {G}
       D.v.tailPre T (T+d) (D.T w) (D.v.bar (T+d-T) (D.T w) (P.H w)) := by
   have t := p.t.le
   have l : T ≤ T+d := le_add_of_nonneg_right hd
-  have hz : G ≤ (D.v.bred (T+d) (D.S B w)).full :=
-    (hg.trans (D.v.tailPre_le t l ..))
-  rwₒ [map_le_iff_le_comap, ← D.v.tailPre_comap t l (p.h.bev_on ..),
+  have hz := hg.trans (D.v.tailPre_le t l ..)
+  rwₒ [Arr.map_le_iff_le_comap, ← D.v.tailPre_comap t l (p.h.bev_on ..),
     add_sub_cancel_left, p.base]
   refine hg.trans (D.v.tailPre_mono _ _ _ (Finset.sup_le fun s hs => ?_))
   have s0 := p.g.jump_lower p.g0 hs
-  rwₒ [← map_le_iff_le_comap]
-  have st := p.f.stable s B
-  exact (p.h.arrival_mono hd (st.regular w).le (inf_le_right.trans (p.posts.leFlag s w)) s0 le_rfl).trans
-    (p.f.receives p.h B w s0 d hd)
+  rwₒ [← Arr.map_le_iff_le_comap]
+  exact (p.h.arrival_mono hd ((p.f.stable s B).regular w).le
+    (inf_le_right.trans (p.posts.leFlag s w)) s0 le_rfl).trans (p.f.receives p.h B w s0 d hd)
 
 theorem image (w : ℝ) {G}
     (hg : G ≤ D.v.refill T d (D.S B w) (P.V w) (D.basket d B (P.onV J) w)) :
     (D.v.bredArr (T+d) (D.bev B w)).map G ≤
       D.v.bar (T+d) (D.T w) (P.H w) ⊔ Q (T+d) w := by
   have z := add_nonneg p.t.le hd
-  rwₒ [p.base, map_le_iff_le_comap]
+  rwₒ [p.base, Arr.map_le_iff_le_comap]
   refine hg.trans (p.g.refill_basket_le p.h p.g0 p.t.le hd (fun s hs => ?_))
   refine (p.h.refill_gate_le p.t.le hd ((p.g.stable s).regular _).le hs p.he p.low).trans ?_
-  rwₒ [← map_le_iff_le_comap]
+  rwₒ [← Arr.map_le_iff_le_comap]
   exact (p.h.arrival_mono z ((p.posts.stable s).regular w).le inf_le_right
     (add_nonneg p.he hs) le_rfl).trans (p.posts.arrival w z hs)
 
@@ -503,30 +479,21 @@ theorem bonus (hu : 0 ≤ u) (e' : u+Δ=w) (hs : s ≤ w-2*Δ) {U}
     (um : U ≤ (D.v.bredArr d (D.btape.put Δ w)).comap
       (D.v.bar d (D.T w) (P.H w) ⊔ Q d w)) :
     U ≤ D.v.bar d (D.T Δ) (y.cut s) := by
-  let bar := D.v.bar d (D.T Δ)
   have hw : Δ ≤ w := e' ▸ le_add_of_nonneg_left hu
   have j := p.span hu e'
   have put := p.posts.put hd hw
-  rw [← p.base] at put
-  have masked : U ≤ bar (P.L w) ⊔ Q d Δ := by
-    rw [← j.l_eq]; unfold bar
-    rw [j.h.bar_comap j.c j.hj D.v hd]
-    exact um.trans put
-  have l : P.L w ≤ x.cut s := by
-    rw [L, p.base]
+  dsimp only at put
+  rw [← p.base, ← j.h.bar_comap j.c j.hj D.v hd, j.l_eq] at put
+  have liftCut {X a} (l : X ≤ x.cut a) :=
+    (W.extended D.p).bar_mono hd (p.light.free a).toBHost l
+  refine le_trans ?_ (p.posts.bonus s hd)
+  rw [inf_comm, ← sup_inf_assoc_of_le _ (liftCut (x.anti (sub_le_self s B.mass_nonneg)))]
+  refine le_inf ((um.trans put).trans (sup_le_sup (liftCut ?_) le_rfl)) (uy.trans (liftCut ?_))
+  · rw [L, p.base]
     exact (p.light.plain hw).trans (x.anti (by linarith only [hs, p.nn]))
-  have m : P.Y u w ≤ x.cut (s-B.mass) := by
-    apply (P.y_le u w).trans
+  · refine (P.y_le u w).trans ?_
     rw [p.base]
     exact (p.light.ink B hw).trans (x.anti (sub_le_sub_right hs B.mass))
-  have shift : bar (x.cut s) ≤ bar (x.cut (s-B.mass)) :=
-    (W.extended D.p).bar_mono hd (p.light.free _).toBHost
-      (x.anti (sub_le_self _ B.mass_nonneg))
-  apply le_trans _ (p.posts.bonus s hd)
-  rw [inf_comm, ← sup_inf_assoc_of_le _ shift]
-  exact le_inf
-    (masked.trans (sup_le_sup ((W.extended D.p).bar_mono hd (p.light.free _).toBHost l) le_rfl))
-    (uy.trans ((W.extended D.p).bar_mono hd (p.light.free _).toBHost m))
 
 variable [Reception]
 
@@ -538,40 +505,32 @@ theorem award : P.Award T y.cut (P.reserve J d) where
     have t := p.t.le
     have z := add_nonneg t hd
     have n : D.v.Normal := normal _
-    have uw : u ≤ w := e' ▸ le_add_of_nonneg_right p.nn
-    have hw := hu.trans uw
-    have hg : G ≤ D.v.refill T d (D.S B w) (P.V w) M := inf_le_inf
-      (n.bar_mono z (p.v.regular _).toBHost (p.x_le hu w)) le_rfl
+    have hw := hu.trans (show u ≤ w from e' ▸ le_add_of_nonneg_right p.nn)
+    have hg := p.image hd w (G := G)
+      (inf_le_inf (n.bar_mono z (p.v.regular _).toBHost (p.x_le hu w)) le_rfl)
     have j := p.span hu e'
     have l : T ≤ T+d := le_add_of_nonneg_right hd
     refine (j.charge n t l (G := G) inf_le_left (p.tail hd w inf_le_right) ?_).trans_eq ?_
     · intro U uy ue
-      have um := p.image hd w hg
       rw [← n.frontPart_bar t l (p.posts.stepF.regular s).toBHost]
-      apply D.v.frontPart_mono
-      exact p.bonus z hu e' hs uy (ue.trans (comap_mono _ (sup_le um le_sup_left)))
-    · have l' : P.X w w ≤ P.X u w := j.x'_eq ▸ inf_le_left
-      rw [n.gap_refill t hd j.x.toBHost l' (D.basket_le ..),
-        p.reserve_eq hd hw (p.pin hu), p.reserve_eq hd hw (p.pin hw)]
+      exact D.v.frontPart_mono _ _ _ (p.bonus z hu e' hs uy
+        (ue.trans (comap_mono _ (sup_le hg le_sup_left))))
+    · rw [n.gap_refill t hd j.x.toBHost (j.x'_eq ▸ inf_le_left : P.X w w ≤ P.X u w)
+        (D.basket_le ..), p.reserve_eq hd hw (p.pin hu), p.reserve_eq hd hw (p.pin hw)]
       unfold cost bar Drum.v
       abel
 
 omit hd in
 theorem exists_award : ∃ r, P.Award T y.cut r ∧ D.bill B J P.V ≤ r P.V := by
-  have : ∃ d : ℝ, 0 ≤ d ∧ ∀ s ∈ jumps (P.onV J), B.highDepth D.p s ≤ d := by
-    obtain ⟨c,hc⟩ := ((jumps (P.onV J)).finite_toSet.image (B.highDepth D.p)).bddAbove
-    exact ⟨max c 0, le_max_right .., fun s hs => (hc ⟨s,hs,rfl⟩).trans (le_max_left ..)⟩
-  obtain ⟨d,h,h'⟩ := this
-  refine ⟨_, p.award h, ?_⟩
-  rw [reserve, inf_eq_right.mpr (p.g.basket_bar p.h h 0)]
-  exact p.g.basket_mass p.h p.g0 0 h h'
+  obtain ⟨c, hc⟩ := ((jumps (P.onV J)).finite_toSet.image (B.highDepth D.p)).bddAbove
+  have hd := le_max_right c 0
+  refine ⟨_, p.award hd, ?_⟩
+  rw [reserve, inf_eq_right.mpr (p.g.basket_bar p.h hd 0)]
+  exact p.g.basket_mass p.h p.g0 0 hd fun s hs => (hc ⟨s, hs, rfl⟩).trans (le_max_left ..)
 
 end Ready
 end Plan
-end
 
-section
-variable {W : Coh} {D : Drum W} {B : Box} {Δ : ℝ}
 variable [W.Here]
 
 theorem pay_net {v : W.Place} {T : ℝ} {C : W.C.Ob} (r : v.Rate T C)
@@ -597,29 +556,22 @@ theorem finish {P : Plan D B Δ} {F : ℝ → Thread W} {T e : ℝ}
       (2 / T) * (D.cost B P.V B.mass + D.bill B G P.V - D.bill B J P.V + Δ * D.rate B P.V) +
         D.ρ * (y.mean - D.mean F + 2*Δ) - len (P.V 0) := by
   obtain ⟨r,a,l⟩ := p.exists_award
-  have paid : P.Paid T (D.mean F) y.cut (P.onV G) r := {
-    toValid := p.toValid
-    t := p.t
-    total := by rw [p.base]; exact p.f.eventually_len p.h
-    target := p.posts.stepF.simple.ladder p.posts.stepF.host
-    floor := p.posts.bright
-    slot := (p.graded g.toGraded).toLadder
-    stable := (p.graded g.toGraded).stable
-    catchX i := by
-      let u : ℝ := i * Δ
-      have hu : 0 ≤ u := mul_nonneg (Nat.cast_nonneg _) p.nn
-      apply le_inf (p.x_le hu)
-      apply (p.pin hu).le_of_le p.h (g.stable _).toPinned (w := u)
+  have slot := p.graded g.toGraded
+  have paid : P.Paid T (D.mean F) y.cut (P.onV G) r := by
+    refine ⟨p.toValid, p.t, ?_, p.posts.stepF.simple.ladder p.posts.stepF.host,
+      p.posts.bright, slot.toLadder, slot.stable, fun i => ?_, a⟩
+    · rw [p.base]
+      exact p.f.eventually_len p.h
+    · have hu := mul_nonneg (Nat.cast_nonneg (α := ℝ) i) p.nn
+      refine le_inf (p.x_le hu) ((p.pin hu).le_of_le p.h (g.stable _).toPinned (w := i * Δ) ?_)
       rw [p.x_eq, p.base]
       exact inf_le_right.trans (g.catchStep i)
-    award := a
-  }
   have h := paid.bound
   rw [pay_net paid.tape_rate p.posts.stepF, p.h.rank_T p.nn] at h
   rw [show pay (fun t => D.rate B (P.onV G t)) = D.bill B G P.V from rfl] at h
-  have hd := p.pos
-  rw [← mul_le_mul_iff_right₀ p.t, mul_sub, mul_add T, ← mul_assoc T (2/T), mul_div_cancel₀ _ p.t.ne',
-    ← mul_le_mul_iff_right₀ hd]
+  rw [← mul_le_mul_iff_right₀ p.t, mul_sub, mul_add T, ← mul_assoc T (2 / T),
+    mul_div_cancel₀ _ p.t.ne', ← mul_le_mul_iff_right₀ p.pos]
+  have hΔ : 0 < Δ := p.pos
   linear_combination h + 2 * Δ * l
 
 public theorem liftBound
@@ -634,6 +586,6 @@ public theorem liftBound
         + D.ρ * (y.mean - D.mean F + 2 * Δ) - len (V 0) :=
   finish (P := ⟨V, D.early F⟩)
     ⟨⟨h, hd, v, fun _ => f.free h _, f.tree h⟩, f, rfl, ht, he, low, light, posts⟩ g
-end
 
+end
 end OAI.NumberTheory.BSD.RADCOM.C14.Drum.Lifting
