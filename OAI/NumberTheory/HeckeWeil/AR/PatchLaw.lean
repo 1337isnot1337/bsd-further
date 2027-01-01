@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Scores
-public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import OAI.NumberTheory.ClopenLaw
 
 /-!
 # Stone model for scores
@@ -73,69 +73,66 @@ lemma split (d : Patch D) {a b x : L} (ha : a ∈ D) (hb : b ∈ D) (hx : x ∈ 
   rw [inf_comm (a ⊓ b), ← inf_assoc, inf_eq_left.mpr inf_le_left] at e
   linarith
 
-/-- On any list of coordinates we can realize their masses. Recursively
-branch in each cell (a required true, b required false). -/
+lemma continuous_mass (x : L) :
+    Continuous (fun μ : FiniteMeasure (World L) => μ.toMeasure.real (holds x)) :=
+  ClopenLaw.continuous_mass (clopen x)
+
+/-- A principal filter witnesses every failure of inclusion. -/
+lemma le_of_holds_subset {a b : L} (h : holds a ⊆ holds b) : a ≤ b := by
+  classical
+  let f : World L := ⟨fun x => decide (a ≤ x), by simp, by simp⟩
+  have ha : f ∈ holds a := decide_eq_true le_rfl
+  exact of_decide_eq_true (h ha)
+
+/-- A distributive patch satisfies the directed gap law on its own indices. -/
+lemma law (d : Patch D) :
+    ∃ μ : FiniteMeasure (World L), ∀ x ∈ D, μ.toMeasure.real (holds x) = len x := by
+  let m (x y : D) : D := ⟨x.val ⊓ y.val, d.inf_mem x.property y.property⟩
+  let j (x y : D) : D := ⟨x.val ⊔ y.val, d.sup_mem x.property y.property⟩
+  have rep := clopen_law_iff (fun x : D => holds x.val) m j (fun x => len x.val)
+    (fun x => clopen x.val) (fun x y => holds_inf x.val y.val)
+    (fun x y => union_subset (mono_holds le_sup_left) (mono_holds le_sup_right))
+    ⟨⊤, d.top_mem⟩ ⟨⊥, d.bot_mem⟩ holds_top len_bot
+  obtain ⟨μ, fin, _, mass, _⟩ := rep.mp
+    ⟨fun x => len_nonneg x.val, fun _ _ h => len_mono (le_of_holds_subset h),
+      fun a b x => split d a.property b.property x.property⟩
+  exact ⟨⟨μ, fin⟩, fun x hx => mass ⟨x, hx⟩⟩
+
+/-- On a bounded sublattice, representing lengths forces distributivity.
+The two sides have equal mass, and strict length separates comparable elements. -/
+theorem patch_iff_law (bot : ⊥ ∈ D) (top : ⊤ ∈ D)
+    (inf_mem : ∀ {x y}, x ∈ D → y ∈ D → x ⊓ y ∈ D)
+    (sup_mem : ∀ {x y}, x ∈ D → y ∈ D → x ⊔ y ∈ D) :
+    Patch D ↔ ∃ μ : FiniteMeasure (World L), ∀ x ∈ D, μ.toMeasure.real (holds x) = len x := by
+  refine ⟨law, ?_⟩
+  rintro ⟨μ, mass⟩
+  have joins {x y} (hx : x ∈ D) (hy : y ∈ D) :
+      holds (x ⊔ y) =ᵐ[μ.toMeasure] (holds x ∪ holds y : Set _) := by
+    apply ClopenLaw.ae_union (meas x) (meas y)
+      (union_subset (mono_holds le_sup_left) (mono_holds le_sup_right))
+    rw [← holds_inf, mass _ (sup_mem hx hy), mass _ (inf_mem hx hy), mass _ hx, mass _ hy,
+      add_comm, len_val]
+  refine ⟨bot, top, inf_mem, sup_mem, ?_⟩
+  intro x y z hx hy hz
+  symm
+  apply eq_of_len_eq le_inf_sup
+  rw [← mass _ (sup_mem (inf_mem hx hy) (inf_mem hx hz)), ← mass _ (inf_mem hx (sup_mem hy hz))]
+  apply measureReal_congr
+  apply (joins (inf_mem hx hy) (inf_mem hx hz)).trans
+  rw [holds_inf, holds_inf, holds_inf, ← inter_union_distrib_left]
+  exact ae_eq_set_inter .rfl (joins hy hz).symm
+
+/-- Restriction to the cell realizes all coordinates, including the requested list. -/
 lemma finite_law (d : Patch D) (s : Finset D) {a b : L} (ha : a ∈ D) (hb : b ∈ D) :
     ∃ μ : FiniteMeasure (World L), ∀ u : D, (u ∈ s ∨ a ≤ u.val ∨ u.val ≤ b) →
       μ.toMeasure.real (holds u.val) = gap (u.val ⊓ a) b := by
-  classical
-  induction s using Finset.induction_on generalizing a b with
-  | empty =>
-    let f : World L := ⟨fun x => decide (a ≤ x), by simp, by simp⟩
-    refine ⟨⟨ENNReal.ofReal (gap a b) • Measure.dirac f, ⟨by simp⟩⟩, fun u hu => ?_⟩
-    change (ENNReal.ofReal (gap a b) • Measure.dirac f).real _ = _
-    by_cases h : a ≤ u.val
-    · have k : f ∈ holds u.val := decide_eq_true h
-      simp [Measure.real, k, gap_nonneg, inf_eq_right.mpr h]
-    · have k : f ∉ holds u.val := fun q => h (of_decide_eq_true q)
-      have g : u.val ≤ b := by simpa [h] using hu
-      simp [Measure.real, k, gap_of_le (inf_le_left.trans g)]
-  | @insert x s _ ih =>
-    obtain ⟨μ, hμ⟩ := ih (d.inf_mem ha x.property) hb
-    obtain ⟨ν, hν⟩ := ih ha (d.sup_mem hb x.property)
-    refine ⟨μ + ν, fun u hu => ?_⟩
-    rw [Finset.mem_insert] at hu
-    change (μ.toMeasure + ν.toMeasure).real _ = _
-    rw [measureReal_add_apply, hμ, hν, ← inf_assoc,
-      split d (d.inf_mem u.property ha) hb x.property]
-    · rcases hu with ((rfl | h) | h | h)
-      · exact .inr (.inr le_sup_right)
-      · exact .inl h
-      · exact .inr (.inl h)
-      · exact .inr (.inr (h.trans le_sup_left))
-    · rcases hu with ((rfl | h) | h | h)
-      · exact .inr (.inl inf_le_right)
-      · exact .inl h
-      · exact .inr (.inl (inf_le_left.trans h))
-      · exact .inr (.inr h)
-
-lemma continuous_mass (x : L) :
-    Continuous (fun μ : FiniteMeasure (World L) => μ.toMeasure.real (holds x)) := by
-  let f : C(World L, ℝ) := ⟨(holds x).indicator (fun _ => 1),
-    (clopen x).continuous_indicator continuous_const⟩
-  apply (FiniteMeasure.continuous_integral_boundedContinuousFunction
-    (BoundedContinuousFunction.mkOfCompact f)).congr
-  intro μ
-  change (∫ w, (holds x).indicator (fun _ => (1 : ℝ)) w ∂μ.toMeasure) = _
-  simp [integral_indicator (meas x)]
-
-/-- Stone model for any patch, via compactness. -/
-lemma law (d : Patch D) :
-    ∃ μ : FiniteMeasure (World L), ∀ x ∈ D, μ.toMeasure.real (holds x) = len x := by
-  have kc := isCompact_setOfPred_finiteMeasure_eq_of_compactSpace (World L)
-    ⟨total L, total_nonneg L⟩
-  refine (kc.inter_iInter_nonempty
-    (fun x : D => {μ | μ.toMeasure.real (holds x.1) = len x.1})
-    (fun x => isClosed_eq (continuous_mass x.val) continuous_const) ?_).elim
-    fun μ hm => ⟨μ, fun x hx => mem_iInter.mp hm.2 ⟨x, hx⟩⟩
-  intro s
-  obtain ⟨μ, h⟩ := finite_law d s d.top_mem d.bot_mem
-  simp only [inf_top_eq, gap_eq, inf_bot_eq, len_bot, sub_zero] at h
-  refine ⟨μ, ?_, mem_iInter₂.mpr fun x hx => h x (.inl hx)⟩
-  apply Subtype.ext
-  change μ.toMeasure.real univ = total L
-  rw [← holds_top]
-  exact h ⟨_, d.top_mem⟩ (.inr (.inl le_rfl))
+  obtain ⟨μ, mass⟩ := law d
+  refine ⟨⟨μ.toMeasure.restrict (holds a \ holds b), inferInstance⟩, fun u _ => ?_⟩
+  change (μ.toMeasure.restrict _).real _ = _
+  rw [measureReal_restrict_apply (meas u.val), ← inter_sdiff_assoc, ← holds_inf, gap_eq,
+    ← mass _ (d.inf_mem u.property ha), ← mass _ (d.inf_mem (d.inf_mem u.property ha) hb),
+    holds_inf (u.val ⊓ a) b]
+  exact eq_sub_of_add_eq (measureReal_sdiff_add_inter (meas b))
 
 /-- A representing measure on the compactum (at scale c). -/
 structure Model (D : Set L) (μ : Measure (World L)) (c : ℝ) : Prop extends Patch D where
@@ -160,16 +157,9 @@ lemma Model.ae_bot : ∀ᵐ w ∂μ, w ∉ holds ⊥ := by
 lemma Model.ae_sup {x y : L} (hx : x ∈ D) (hy : y ∈ D) :
     holds (x ⊔ y) =ᵐ[μ] (holds x ∪ holds y : Set _) := by
   have := h.finite
-  exact (ae_eq_of_subset_of_measure_ge
+  apply ClopenLaw.ae_union (meas x) (meas y)
     (union_subset (mono_holds le_sup_left) (mono_holds le_sup_right))
-    (by
-      rw [← ofReal_measureReal (μ := μ), ← ofReal_measureReal (μ := μ) (s := _ ∪ _)]
-      apply ENNReal.ofReal_le_ofReal
-      have k := measureReal_union_add_inter (μ := μ) (s := holds x) (meas y)
-      rw [← holds_inf, h.seen (h.inf_mem hx hy), h.seen hx, h.seen hy] at k
-      rw [← mul_add, ← len_val] at k
-      rw [h.seen (h.sup_mem hx hy)]
-      linarith)
-    ((meas x).union (meas y)).nullMeasurableSet (measure_ne_top μ _)).symm
+  rw [← holds_inf, h.seen (h.sup_mem hx hy), h.seen (h.inf_mem hx hy), h.seen hx, h.seen hy,
+    add_comm, ← mul_add, len_val, mul_add]
 
 end OAI.NumberTheory.HeckeWeil.AR.Stone
