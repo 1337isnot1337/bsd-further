@@ -43,14 +43,12 @@ theorem PreservesLen.complete [C.Length] [C.Ranked] (v : P.PreservesLen F) (h : 
 theorem simulateRank (P : Carpet S)
     : ∃ (C : Sheet) (_ : C.Length) (F : P.toSeed.Display C),
       F.Simulation ∧ F.obj S.zero = 0 ∧ P.PreservesLen F ∧ C.Complete := by
-  obtain ⟨C, F, h, z, -⟩ :=
-    P.weakPB.exists_simulation S.zero (by rw [← P.map_id ⊤, S.id_zero, P.map_zero])
-  let v : P.toSeed.Value := {
-    val := len
-    modular := len_val
-    nullity := fun f x => by rw [P.len_map, sub_add_cancel]
-  }
-  obtain ⟨L, _, e⟩ := h.exists_length v (fun _ => strictMono_len)
+  have tests : P.toSeed.ProjectionNullity len :=
+    ⟨fun A B => P.len_map_add (S.fst A B), fun A B => P.len_map_add (S.snd A B)⟩
+  have zero : (⊤ : P.Cut S.zero) = ⊥ := by
+    rw [← P.map_id ⊤, S.id_zero, P.map_zero]
+  obtain ⟨C, L, F, h, z, -, _, e⟩ :=
+    P.toSeed.exists_ranked_simulation len tests (fun _ => strictMono_len) S.zero zero
   have p : P.PreservesLen F := fun {A} => e A
   exact ⟨C, L, F, h, z, p, p.complete h⟩
 
