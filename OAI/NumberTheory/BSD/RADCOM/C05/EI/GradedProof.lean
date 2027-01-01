@@ -16,14 +16,13 @@ open Energy OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
   OAI.NumberTheory.ShaFiniteness.WProd
 
 variable {B : Blocks} {v : Dims B}
+section Products
 variable
   {ι : Type*} [Fintype ι]
   {L : ι → Type*} [∀ i, RankLat (L i)]
   {w : ι → {r : ℝ // 0 < r}} {d : ∀ i, Deg (L i) (Form v)}
 
 section WProd
-
-section
 variable {J : Type*} [Fintype J] {f : J → F (WProd L w)}
 variable (e : ι → Euler v)
 variable (h : ∀ i, (d i).EBase) (hf : ∀ j, (wprod w d).FinReg (f j))
@@ -45,8 +44,6 @@ theorem adjust_wprod (a b z : Side v J) (k : ℝ)
   simp only [smul_zero, Finset.sum_const_zero] at zero
   simp only [adjust, zero, cross_wprod e h hf, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum,
     mul_left_comm k]
-
-end
 
 end WProd
 
@@ -80,15 +77,8 @@ theorem SafeCharge.of_central (s : ι → ℝ) (M : Form v) : (wprod w d).SafeCh
 theorem oppositeBonus_wprod : (wprod w d).OppositeBonus (bonusEuler w d) := by
   refine ⟨bonusEuler_symm w d, fun p q => ?_⟩
   let s := fun i => (p.xy q).dot (d i).avg
-  refine ⟨
-    _,
-    _,
-    adm_central w h s,
-    adm_central w h (-s),
-    fd_central_neg w h s,
-    pair_central_neg w s,
-    le_of_eq ?_
-  ⟩
+  refine ⟨central s, central (-s), adm_central w h s, adm_central w h (-s),
+    fd_central_neg w h s, pair_central_neg w s, le_of_eq ?_⟩
   rw [bonusEuler_sq, fd_central_avg w h, size_central_sq]
   refine congrArg (p.k q * ·) ?_
   rw [map_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -160,16 +150,14 @@ theorem ei_wprod_shift (h : ∀ i, (d i).EBase) (g : (wprod w d).EI e) (m : ι �
   simp only [move, amount] at p
   exact p
 
-end OAI.NumberTheory.BSD.RADCOM.Deg
+end Products
 
 /-! ## Grading -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.Deg
-open Energy OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-  OAI.NumberTheory.ShaFiniteness.WProd Filter
+open Filter
 open scoped Topology
 
-variable {B : Blocks} {v : Dims B} {L : Type*} [RankLat L] {c : FChain L}
+variable {L : Type*} [RankLat L] {c : FChain L}
 variable {d : Deg L (Form v)} {e : Euler v} {J : Type*} [Fintype J]
 
 section Cat
@@ -337,14 +325,8 @@ theorem ineq_grade_expansion
   have fin := hd.finReg_center hc u
   have base := hd.eBase_grade hc
   have adm := base.adm fin
-  have cats (i) : c.CanCatF (prepend H g i) := by
-    cases i with
-    | none => exact c.canCatF_center hu.antitone
-    | some i => exact hcat i
-  have fins (i) : (d.grade c).FinReg (prepend H g i) := by
-    cases i with
-    | none => exact fin
-    | some i => exact hg i
+  have cats : ∀ i, c.CanCatF (prepend H g i) := prepend_all (c.canCatF_center hu.antitone) hcat
+  have fins : ∀ i, (d.grade c).FinReg (prepend H g i) := prepend_all fin hg
   refine base.energy_side_of_obj_error (t * ((d.grade c).side f b).fd H + t ^ 2 * size H ^ 2 / 2)
     (fun y hy x hx => ?_)
   obtain ⟨s, hs, hx'⟩ := (ht.and (c.eventually_canCatF_translate hx.simple.capped hu)).exists
@@ -372,13 +354,11 @@ theorem ineq_grade (hi : d.Ineq e) : (d.grade c).Ineq e := by
     c := fun _ => -s
     w := fun _ _ => 1
     nonneg := fun _ _ => zero_le_one
-    fd_eq := by
-      intro j
+    fd_eq := fun j => by
       simp only [g, one_smul, Fintype.sum_unique]
       rw [(hf j).fd_grade_translate hd hc, fd, neg_smul]
       abel
-    pair_eq := by
-      intro j x
+    pair_eq := fun j x => by
       simp only [g, one_mul, Fintype.sum_unique]
       rw [pair_comm, pair_comm (translate _ _), pair_translate, pair_central_smul,
         pair_comm (c.center u)]

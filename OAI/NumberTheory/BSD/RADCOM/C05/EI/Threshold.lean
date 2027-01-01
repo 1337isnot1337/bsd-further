@@ -51,10 +51,9 @@ private theorem gap_anti
     {A A' : L} (hne : A ≠ A') (hle : len A ≤ len A') (h : IsGap z w A t) (h' : IsGap z w A' t')
     : t' ≤ t := by
   by_contra! hn
-  have a := h A'
   have b := h' A
   rw [dist_comm] at b
-  linarith only [a, b, mul_pos hw (dist_pos.mpr hne),
+  linarith only [h A', b, mul_pos hw (dist_pos.mpr hne),
     mul_nonneg (sub_nonneg.mpr hn.le) (sub_nonneg.mpr hle)]
 
 private theorem exists_gap
@@ -64,7 +63,7 @@ private theorem exists_gap
     {A} (hA : c.Edge A)
     : ∃ t ∈ T, IsGap (c.flag s) w A t := by
   obtain ⟨r, hr⟩ := hA.exists_gap hs hsep
-  obtain ⟨t, ht, h₁, h₂⟩ := hT.exists_between (show r < r + w by linarith)
+  obtain ⟨t, ht, h₁, h₂⟩ := hT.exists_between (lt_add_of_pos_right r hw)
   refine ⟨t, ht, c.separate hs (fun i => ?_)⟩
   rcases hr i with ⟨a, b⟩ | ⟨a, b⟩
   · exact .inl ⟨a, by linarith⟩
@@ -126,14 +125,12 @@ private theorem gap_map
     intro i
     by_cases he : c.hi i = ⊤
     · left; simp [he, f]
-    right
     have hb := (bot_le.trans_lt (hst i)).ne'
-    exact ⟨_, ht _ (c.edge_hi i), by simp [f, he, hb]⟩
+    exact .inr ⟨_, ht _ (c.edge_hi i), by simp [f, he, hb]⟩
   · have reg := hc.edge h.bot hA
     dsimp only [f]
     split
-    · rw [dist_self, mul_zero, add_zero]
-      exact ⟨reg, le_rfl⟩
+    · exact ⟨reg, by rw [dist_self, mul_zero, add_zero]⟩
     · exact gap_call h _ reg (hg A hA)
 
 end EdgeMap
@@ -157,18 +154,15 @@ theorem ESystem.tendsto_of_penalty
     rw [tendsto_iff_dist_tendsto_zero]
     refine squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) ?_
       ((tendsto_const_nhds (x := C - a)).div_atTop hw)
-    filter_upwards [he,pos] with j hj hp
-    have le : X.dot (d.deg (u j)) ≤ C := hC hj.1
+    filter_upwards [he, pos] with j hj hp
     rw [dist_comm, le_div_iff₀' hp, le_sub_iff_add_le']
-    exact hj.2.trans le
+    exact hj.2.trans (hC hj.1)
   have low : ∀ᶠ j in (l : Filter J), a ≤ X.dot (d.deg (u j)) := by
     filter_upwards [he, pos] with j hj hp
     exact (le_add_of_nonneg_right (mul_nonneg hp.le dist_nonneg)).trans hj.2
-  have mem : ∀ᶠ j in (l : Filter J), d.deg (u j) ≤ M ∧ a ≤ X.dot (d.deg (u j)) :=
-    (he.and low).mono fun j hj => ⟨hM hj.1.1, hj.2⟩
   obtain ⟨N, -, hN⟩ :=
     (hX.compact_cap M a).ultrafilter_le_nhds (l.map (fun j => d.deg (u j)))
-      (le_principal_iff.mpr mem)
+      (le_principal_iff.mpr ((he.and low).mono fun _ hj => ⟨hM hj.1.1, hj.2⟩))
   change Tendsto (fun j => d.deg (u j)) l (𝓝 N) at hN
   have le := (h.closed.limit_pair hu hN (he.mono fun _ hj => ⟨hj.1, le_rfl⟩)).2
   have lo := ge_of_tendsto ((X.dot.continuous_of_finiteDimensional.tendsto _).comp hN) low
@@ -276,10 +270,9 @@ theorem EFin.sandwich_atCharge
     rw [← off.1, ← EReal.coe_add, sub_add_cancel]
     exact fin.coe_s.trans_le (fin.energy_le_grade reg)
   · intro x hx cat
-    have hx' := h.finReg_cat cat (hx.grade_translate s)
     change _ ≤ g.s - fee
     rw [le_sub_iff_add_le, ← off.2 x hx, ← fin.obj_cat cat]
-    exact fin.obj_le_fin hx'
+    exact fin.obj_le_fin (h.finReg_cat cat (hx.grade_translate s))
 
 theorem EFin.tendsto_atCharge
     {D : Deg L ℝ} (h : D.EFin) (hc : D.ChainReg c) {s : c.ι → ℝ} (hs : StrictAnti s)
@@ -317,13 +310,12 @@ theorem ThresholdBound.strictBench (ht : d.ThresholdBound e) (h : d.ESystem) : d
     mul_le_mul_of_nonneg_left (hs.antitone hij) (pos j).le
   have fin j := hc.finReg_flag h.bot (anti j)
   choose T hT cmp using fun j => widen_threshold (p := p) (X := X) (d := d) hq (ht p hε (fin j))
-  have hw j : 0 < n j / 4 := by have := pos j; positivity
+  have hw j : 0 < n j / 4 := div_pos (pos j) (by norm_num)
   have hw' : Tendsto (fun j => n j / 4) l atTop := hn.atTop_div_const (by norm_num)
   have sep j : ∀ ⦃i k⦄, i < k → (n j • s) k + 2 * (2 * (n j / 4)) ≤ (n j • s) i := by
     intro i k hik
-    have := mul_le_mul_of_nonneg_left (hsep hik) (pos j).le
     simp only [Pi.smul_apply, smul_eq_mul]
-    linarith only [this]
+    linarith only [mul_le_mul_of_nonneg_left (hsep hik) (pos j).le]
   obtain ⟨b, hb, lim⟩ := h.recover_mixedSq hX hc hst anti hw hw' sep hT (p.xy q)
   let ν j := size (c.center (n j • s)) ^ 2 / 2
   let z j := c.flag (n j • s)

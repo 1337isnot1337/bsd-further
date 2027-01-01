@@ -61,9 +61,8 @@ private theorem no_nonpos
   exact (not_lt_of_ge hn) (by positivity)
 
 include hk in
-theorem Inner.dot_pos (hp : Inner p) (hq : Inner q) : 0 < dot k p q := by
-  by_contra! hn
-  exact no_nonpos hp (hq.self_pos hk)
+theorem Inner.dot_pos (hp : Inner p) (hq : Inner q) : 0 < dot k p q :=
+  lt_of_not_ge fun hn => no_nonpos hp (hq.self_pos hk)
     (mul_nonpos_of_nonneg_of_nonpos (mul_pos hp.left hq.left).le hn) hk
 
 private def sub (x : Vec) (t : ℝ) (y : Vec) : Vec := ⟨x.a - t * y.a, x.b - t * y.b, x.z - t * y.z⟩
@@ -76,7 +75,7 @@ private theorem sub_dot (k : ℝ) (x : Vec) (t : ℝ) (y p : Vec)
     : dot k (sub x t y) p = dot k x p - t * dot k y p := by
   simp only [dot, sub]; ring
 
-include hk in
+include hk
 theorem reference (hp : Inner p) (m : Vec)
     : ∃ y,
       dot k y p = 0
@@ -89,7 +88,6 @@ theorem reference (hp : Inner p) (m : Vec)
     field_simp
     ring
 
-include hk in
 theorem fit (hp : Inner p) (hq : Inner q) (hy : dot k y p = 0) (m : Vec)
     : let s := dot k p p * ((dot k q m - dot k q y) / dot k q p)
       dot k p p * (dot k m m / 2)
@@ -99,9 +97,8 @@ theorem fit (hp : Inner p) (hq : Inner q) (hy : dot k y p = 0) (m : Vec)
   have hz : dot k q z = 0 := by
     unfold z t
     rw [dot_sub, dot_sub, one_mul, div_mul_cancel₀ _ (hq.dot_pos hk hp).ne', sub_self]
-  have nonpos : dot k z z ≤ 0 := by
-    by_contra! h
-    exact no_nonpos hq h (by rw [hz, mul_zero]) hk
+  have nonpos : dot k z z ≤ 0 :=
+    not_lt.mp fun h => no_nonpos hq h (by rw [hz, mul_zero]) hk
   have h' := mul_nonpos_of_nonneg_of_nonpos (hp.self_pos hk).le nonpos
   simp only [z, sub_dot, dot_sub, dot_comm k m p, dot_comm k m y, dot_comm k p y, hy] at h'
   dsimp only
@@ -123,9 +120,8 @@ theorem spreadEnergy_lt (h : (D.grade c).EFin) {δ : ℝ} (hs : D.withinV c < ((
   have lt : 2 * (D.grade c).s - D.betweenV c < 2 * δ := by
     rw [← EReal.coe_lt_coe_iff, EReal.coe_sub, EReal.coe_mul]
     have two : ((2 : ℝ) : EReal) = 2 := by
-      rw [← one_add_one_eq_two, EReal.coe_add, EReal.coe_one]; exact one_add_one_eq_two
-    rw [two]
-    exact hs
+      rw [← one_add_one_eq_two, EReal.coe_add, EReal.coe_one, one_add_one_eq_two]
+    rwa [two]
   unfold spreadEnergy
   linarith only [lt]
 
@@ -253,12 +249,10 @@ theorem Weak.cert (w : Weak k U d R q m) (h : Setup k U d m) (hq : Inner q)
     refine Finset.sum_le_sum fun i _ => ?_
     rw [mul_left_comm, mul_left_comm (dot k p p) (c.mass i), ← mul_add]
     refine mul_le_mul_of_nonneg_left ?_ (c.mass_nonneg i)
-    unfold s
-    simp only [h.means]
+    simp only [s, h.means]
     exact fit h.hk hp hq (hy (r.parent i)) _
   rw [lt_div_iff₀' hC, lt_div_iff₀' pos] at hsmall
   have gain := mul_le_mul_of_nonneg_left (hw c hc) pos.le
-  rw [mul_add] at gain
   linarith only [gain, agg, fee, hsmall]
 
 theorem Certificate.charge
@@ -272,11 +266,10 @@ theorem Certificate.charge
   have offset_eq : offset k d' c y = offset k d c y := by simp [offset, hmove, hy]
   rw [offset_eq, hR, hmove, charge_grade]
   have hn := (hp.self_pos h'.hk).le
-  have pay := w p hp c hc y hy
   have fd := mul_le_mul_of_nonneg_left (h.le_fd_grade (h.reg hc) hx) hn
   have gain := (h.good hc).s_charge_lower (h.finReg_grade (h.reg hc) hx) hn
   rw [FChain.size_gradeF] at gain
-  linarith only [pay, fd, gain]
+  linarith only [w p hp c hc y hy, fd, gain]
 
 private theorem ray_cell (hk : 0 ≤ k) {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) (z : Vec)
     : let a := dot k (ray t) z
@@ -302,9 +295,8 @@ theorem Certificate.ray_bound
     exact mul_le_mul_of_nonneg_left (ray_cell h.hk.1 ht.le ht1 _) (c.mass_nonneg i)
   have claim : R - quadratic k c (m c) ≤ ε := by
     have a := ((w _ (inner_ray ht)).quadratic h (inner_ray ht) hc).trans small.le
-    rw [dot_ray_self] at a
-    exact le_of_mul_le_mul_left (a.trans (mul_le_mul_of_nonneg_right (by linarith only [ht]) hε.le))
-      (mul_pos zero_lt_two ht)
+    rw [dot_ray_self, mul_comm (2 : ℝ) t, mul_assoc] at a
+    linarith only [le_of_mul_le_mul_left a ht, hε]
   rw [spreadEnergy, eq] at small
   linarith only [small, fee, mul_le_mul_of_nonneg_left claim (sub_nonneg.mpr ht1)]
 
@@ -319,8 +311,7 @@ theorem EFin.direction_gap
     : d.s + r + dist (d + e).opt d.opt ^ 2 / 2 ≤ (d + e).s := by
   obtain ⟨x, hx, f, s, hs, f'⟩ := (h.direction_iff g r).mp hr
   have conv := h.tendsto_opt (.of_forall fun i => h.adm (hx i).1) f
-  have distconv : Tendsto (fun i => dist (d + e).opt (x i)) atTop (𝓝 (dist (d + e).opt d.opt)) :=
-    tendsto_const_nhds.dist conv
+  have distconv := (tendsto_const_nhds (x := (d + e).opt)).dist conv
   refine (add_le_add_left (add_le_add_right hs _) _).trans ?_
   refine le_of_tendsto ((f.add f').add ((distconv.pow 2).div_const 2)) (.of_forall fun i => ?_)
   have hd := h.adm (hx i).1
