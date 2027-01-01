@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Serre
-import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cube
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Basis
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Cartier
