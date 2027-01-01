@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Mass
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Ice
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Thermal
-import OAI.NumberTheory.HeckeWeil.T.Core.Marginal
+import OAI.NumberTheory.HeckeWeil.T.Score.Margin
 import OAI.NumberTheory.HeckeWeil.T.Extract.Descend
 import OAI.NumberTheory.HeckeWeil.T.Extract.Minor
 import OAI.NumberTheory.HeckeWeil.T.Norm.Toll
@@ -173,8 +173,8 @@ theorem val_mv {r w} (hw : 0 ≤ w) (hm : Minor r w p)
     rw [Subsingleton.elim x y]
     simp
   let := Fintype.ofFinite X
-  refine le_of_counts (Y × X) w fun n => ?_
   let V := (M.prod L).view
+  refine marginal_cover V hw fun n _ => ?_
   let g (z : (Fin n → Y) × (Fin n → X)) : Fin n → Y × X := fun i => (z.1 i, z.2 i)
   let B (m : Marginal V n) := g ⁻¹' m.cell
   let a (m : Marginal V n) := ∏ i, A (m.rep i).1 (m.rep i).2
@@ -206,11 +206,9 @@ theorem val_mv {r w} (hw : 0 ≤ w) (hm : Minor r w p)
     · intro m _ hm
       simp [R, show (y, x) ∉ B m from Ne.symm hm]
     · simp
-  rw [← ht.val_tpow, eq]
-  refine (hm.soft _ _).trans ((OAI.NumberTheory.ExtendedRiemannHypothesis.soft_le_add_log_card
-    hw ?_).trans (add_le_add le_rfl (WithBot.coe_le_coe.mpr
-      (mul_le_mul_of_nonneg_left (Marginal.log_le V n) hw))))
-  intro m
+  refine ⟨fun m => p.val (M.pow n) (a m • mv ((R m).map e) (tpow T n)), ?_, fun m => ?_⟩
+  · rw [← ht.val_tpow, eq]
+    exact hm.soft _ _
   rw [nsmul_add, ← ht.val_tpow]
   have hb : Box ((M.pow n).prod (L.pow n)).view (B m) :=
     m.box.pull fun _ _ _ e i => ⟨e.1 i, e.2 i⟩
