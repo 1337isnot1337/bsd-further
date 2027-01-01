@@ -4,6 +4,8 @@ module
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 
+import OAI.NumberTheory.AdditiveExtension
+
 /-! ## Basics on sector prices, scores and trials -/
 
 @[expose] public section
@@ -44,6 +46,33 @@ lemma push {f : X → Y} (h : L.SameHist x y) (hf : L.Local M f) :
   exact ⟨e, fun i => hf s (he i)⟩
 
 end SameHist
+
+open OAI.NumberTheory.AdditiveExtension in
+/-- Scores prescribed on any family of letters extend exactly when they
+respect the site histograms of all finite words in that family. -/
+theorem score_extension_iff (L : Layout S X) (e : Y → X) (w : Y → ℝ) :
+    (∃ u, L.IsScore u ∧ ∀ y, u (e y) = w y) ↔
+    ∀ (I : Type) [Fintype I] (x y : I → Y),
+      L.SameHist (fun i => e (x i)) (fun i => e (y i)) → ∑ i, w (x i) = ∑ i, w (y i) := by
+  constructor
+  · rintro ⟨u, hu, he⟩ I _ x y h
+    simpa only [he] using hu h
+  intro consistent
+  have prescribed := (extend_marginal_iff (fun s y => L.coord s (e y)) w).mpr (by
+    intro I _ x y h
+    apply consistent I x y
+    intro s
+    obtain ⟨σ, hσ⟩ := h s
+    exact ⟨σ, fun i => (L.coord_eq_iff s _ _).mp (hσ i)⟩)
+  obtain ⟨F, hF⟩ := prescribed
+  refine ⟨fun x => F (marginal L.coord x), ?_, hF⟩
+  intro I _ x y h
+  rw [← map_sum, ← map_sum]
+  apply congrArg F
+  apply (sum_marginal_eq_iff L.coord x y).mpr
+  intro s
+  obtain ⟨σ, hσ⟩ := h s
+  exact ⟨σ, fun i => (L.coord_eq_iff s _ _).mpr (hσ i)⟩
 
 namespace IsScore
 

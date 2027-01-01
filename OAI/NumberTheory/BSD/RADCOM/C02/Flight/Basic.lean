@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.T.Generator
+public import OAI.NumberTheory.HeckeWeil.T.Basic.Score
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Basic
 
 @[expose] public noncomputable section
@@ -12,57 +12,9 @@ open scoped Classical
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 
 lemma IsScore.toView {S X : Type} {L : Layout S X} [Finite X] {w : X → ℝ}
-    (hw : L.IsScore w) : L.view.Score w := by
-  cases isEmpty_or_nonempty X with
-  | inl =>
-    rw [show w = fun _ => 0 by ext x; exact isEmptyElim x]
-    exact .const 0
-  | inr hx =>
-    obtain ⟨a⟩ := hx
-    choose t ht using fun (F : Finset S) (x : X) => L.glue a (fun s => if s ∈ F then x else a)
-    have aux (F : Finset S) : L.view.Score (fun x => w (t F x)) := by
-      induction F using Finset.induction with
-      | empty =>
-        have h (x) : t ∅ x = a := L.separate fun s => by simpa using ht ∅ x s
-        simp_rw [h]
-        exact .const _
-      | @insert s F _ ih =>
-        let G := insert s F
-        have e : (fun x => w (t (insert s F) x)) =
-            (fun x => w (t F x) + (w (t G x) - w (t F x))) := by
-          ext; unfold G; abel
-        rw [e]
-        refine .add ih (.site s ?_)
-        intro x y hxy
-        let l : Bool → X | true => t G x | false => t F y
-        let r : Bool → X | true => t F x | false => t G y
-        suffices h : L.SameHist l r by
-          have e := hw h
-          simp only [Fintype.sum_bool, l, r] at e
-          exact sub_eq_sub_iff_add_eq_add.mpr (e.trans (add_comm ..))
-        intro u
-        by_cases hu : u = s
-        · subst u
-          have congr (A : Finset S) : L.rel s (t A x) (t A y) := by
-            refine L.trans (ht ..) (L.trans ?_ (L.symm (ht ..)))
-            split
-            · exact hxy
-            · exact L.refl ..
-          refine ⟨Equiv.swap true false, ?_⟩
-          rintro (_|_)
-          · rw [Equiv.swap_apply_right]; exact L.symm (congr _)
-          · rw [Equiv.swap_apply_left]; exact congr _
-        · have congr z : L.rel u (t G z) (t F z) := by
-            refine L.trans (ht ..) (L.trans ?_ (L.symm (ht ..)))
-            simp [G, hu]
-          exact ⟨Equiv.refl _, by rintro (_|_); exact L.symm (congr _); exact congr _⟩
-    have e (x) : t L.finite_supp.toFinset x = x := by
-      apply L.separate
-      intro s
-      by_cases h : s ∈ L.supp
-      · simpa [h] using ht L.finite_supp.toFinset x s
-      · exact L.view.rel_of_notMem h _ _
-    simpa only [e] using aux L.finite_supp.toFinset
+    (hw : L.IsScore w) : L.view.Score w :=
+  (ExtendedRiemannHypothesis.View.Score.iff_sameHist L.view w).mpr
+    fun _ _ _ _ h => hw h
 
 end OAI.NumberTheory.Transcendence.Tensor.Layout
 
