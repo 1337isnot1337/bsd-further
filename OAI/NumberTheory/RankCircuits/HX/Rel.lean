@@ -71,6 +71,16 @@ variable {R : (X ×ₕ Y).Sub} {x : X.El s} {y : Y.El s}
     x ∈ₕ R.relPreimage V ↔ ∃ y ∈ₕ V, x.pair y ∈ₕ R := by
   simp [relPreimage,hx_mem,and_comm]
 
+theorem relImage_mono (R : (X ×ₕ Y).Sub) : Monotone R.relImage := by
+  intro U U' h s y hy
+  obtain ⟨x, hx, hxy⟩ := mem_relImage.mp hy
+  exact mem_relImage.mpr ⟨x, h hx, hxy⟩
+
+theorem relPreimage_mono (R : (X ×ₕ Y).Sub) : Monotone R.relPreimage := by
+  intro V V' h s x hx
+  obtain ⟨y, hy, hxy⟩ := mem_relPreimage.mp hx
+  exact mem_relPreimage.mpr ⟨y, h hy, hxy⟩
+
 open Descends in
 private theorem act12 (z : (X ×ₕ Y ×ₕ Z).El s) :
     ((fst X _).pair ((fst Y Z).comp (snd ..))).act z = z.fst.pair z.snd.fst := by
@@ -107,6 +117,64 @@ theorem dim_ker_add_range (R : (X ×ₕ Y).Sub) :
     intro x y
     by_cases h : y = 0 <;> simp [h]
   simpa [k,range] using (Descends.snd X Y).dim R
+
+/-- Project the restricted relation onto the first coordinate. -/
+theorem dim_inf_prod_fst (R : (X ×ₕ Y).Sub) (U : X.Sub) (V : Y.Sub) :
+    (R ⊓ U.prod V).dim = (R.vert ⊓ V).dim + (U ⊓ R.relPreimage V).dim := by
+  have vertical : (R ⊓ U.prod V).vert = R.vert ⊓ V := by
+    ext y
+    simp
+  have domain : (R ⊓ U.prod V).dom = U ⊓ R.relPreimage V := by
+    ext x
+    simp only [mem_dom, mem_inf, mem_prod, El.fst_pair, El.snd_pair, mem_relPreimage]
+    constructor
+    · rintro ⟨y, hxy, hx, hy⟩
+      exact ⟨hx, y, hy, hxy⟩
+    · rintro ⟨hx, y, hy, hxy⟩
+      exact ⟨y, hxy, hx, hy⟩
+  rw [← dim_vert_add_dom, vertical, domain]
+
+/-- Project the same restriction onto the second coordinate. -/
+theorem dim_inf_prod_snd (R : (X ×ₕ Y).Sub) (U : X.Sub) (V : Y.Sub) :
+    (R ⊓ U.prod V).dim = (U ⊓ R.ker).dim + (R.relImage U ⊓ V).dim := by
+  have kernel : (R ⊓ U.prod V).ker = U ⊓ R.ker := by
+    ext x
+    simp [and_comm]
+  have image : (R ⊓ U.prod V).range = R.relImage U ⊓ V := by
+    ext y
+    simp only [mem_range, mem_inf, mem_prod, El.fst_pair, El.snd_pair, mem_relImage]
+    constructor
+    · rintro ⟨x, hxy, hx, hy⟩
+      exact ⟨⟨x, hx, hxy⟩, hy⟩
+    · rintro ⟨⟨x, hx, hxy⟩, hy⟩
+      exact ⟨x, hxy, hx, hy⟩
+  rw [← dim_ker_add_range, kernel, image]
+
+/-- The image counts the part of U in the domain, less the kernel, plus the vertical space. -/
+theorem dim_relImage (R : (X ×ₕ Y).Sub) (U : X.Sub) :
+    (R.relImage U).dim = R.vert.dim + (U ⊓ R.dom).dim - (U ⊓ R.ker).dim := by
+  have full : R.relPreimage ⊤ = R.dom := by
+    ext x
+    simp [mem_relPreimage, mem_dom]
+  have projections := (R.dim_inf_prod_fst U ⊤).symm.trans (R.dim_inf_prod_snd U ⊤)
+  rw [full, inf_top_eq, inf_top_eq] at projections
+  exact eq_sub_of_add_eq' projections.symm
+
+/-- Restricting the target from top to V leaves the second projection kernel
+unchanged. Cancelling it gives conservation on the domain and above the vertical space. -/
+theorem dim_rel_splice (R : (X ×ₕ Y).Sub) (U : X.Sub) (V : Y.Sub) :
+    (U ⊓ R.relPreimage V).dim + (R.relImage U ⊔ V).dim =
+      (U ⊓ R.dom).dim + (R.vert ⊔ V).dim := by
+  have projections := (R.dim_inf_prod_fst U V).symm.trans (R.dim_inf_prod_snd U V)
+  linarith only [projections, R.dim_relImage U, dim_inf_add_sup (R.relImage U) V,
+    dim_inf_add_sup R.vert V]
+
+/-- The failure of the quantitative adjunction is the vertical leak minus the domain leak. -/
+theorem leak_relImage_eq (R : (X ×ₕ Y).Sub) (U : X.Sub) (V : Y.Sub) :
+    (R.relImage U).leak V - U.leak (R.relPreimage V) =
+      R.vert.leak V - U.leak R.dom := by
+  rw [leak_eq, leak_eq R.vert, leak, leak]
+  linarith only [R.dim_rel_splice U V]
 
 /-- No need to saturate the wire domain by the denominator. -/
 theorem zone_dom (R : (X ×ₕ Y).Sub) :

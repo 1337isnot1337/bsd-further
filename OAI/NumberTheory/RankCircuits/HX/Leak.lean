@@ -165,14 +165,46 @@ theorem leak_le {P Q : Y.Sub} (R : Z.Sub) (f : Z ⟶ₕ X) (g : Z ⟶ₕ Y)
     simp only [mem_inf,Hom.mem_preimage]
     exact fun x hx => ⟨hx.1,wins x hx.1 hx.2⟩)))
 
+/-- Only the part of the input in the domain and the part of the target
+above the vertical space can contribute to the two output leaks. -/
+theorem leak_rel_splice_le (R : (X ×ₕ Y).Sub) (U U' : X.Sub) (V V' : Y.Sub) :
+    (U ⊓ R.relPreimage V).leak (U' ⊓ R.relPreimage V') +
+      (R.relImage U ⊔ V).leak (R.relImage U' ⊔ V') ≤
+        (U ⊓ R.dom).leak (U' ⊓ R.dom) + (R.vert ⊔ V).leak (R.vert ⊔ V') := by
+  -- Enlarge the first target and shrink the second source. For each
+  -- output the resulting pair is nested, so its leak is a dimension difference.
+  have bound {Z : C.Obj} (F : X.Sub → Y.Sub → Z.Sub)
+      (mono : ∀ {A A' : X.Sub} {B B' : Y.Sub}, A ≤ A' → B ≤ B' → F A B ≤ F A' B') :
+      (F U V).leak (F U' V') ≤ (F U (V ⊔ V')).dim - (F (U ⊓ U') V').dim := by
+    have nested : F (U ⊓ U') V' ≤ F U (V ⊔ V') := mono inf_le_left le_sup_right
+    calc
+      _ ≤ (F U (V ⊔ V')).leak (F U' V') :=
+        leak_mono_left (mono le_rfl le_sup_left) _
+      _ ≤ (F U (V ⊔ V')).leak (F (U ⊓ U') V') :=
+        leak_anti_right _ (mono inf_le_right le_rfl)
+      _ = _ := by rw [leak, inf_eq_right.mpr nested]
+  have first := bound (fun A B => A ⊓ R.relPreimage B)
+    (fun h k => inf_le_inf h (R.relPreimage_mono k))
+  have second := bound (fun A B => R.relImage A ⊔ B)
+    (fun h k => sup_le_sup (R.relImage_mono h) k)
+  refine (add_le_add first second).trans_eq ?_
+  rw [sub_add_sub_comm, R.dim_rel_splice, R.dim_rel_splice,
+    leak, leak_eq, ← inf_inf_distrib_right, ← sup_sup_distrib_left]
+  abel
+
+theorem leak_rel_splice (R : (X ×ₕ Y).Sub) (U U' : X.Sub) (V V' : Y.Sub) :
+    (U ⊓ R.relPreimage V).leak (U' ⊓ R.relPreimage V') +
+      (R.relImage U ⊔ V).leak (R.relImage U' ⊔ V') ≤ U.leak U' + V.leak V' := by
+  apply (R.leak_rel_splice_le U U' V V').trans
+  exact add_le_add (by simpa using leak_inf_le U R.dom U' R.dom)
+    (by simpa using leak_sup_le R.vert V R.vert V')
+
 /-- Contraction through any fixed relation. -/
 theorem leak_relImage_le (R : (X ×ₕ Y).Sub) (U V : X.Sub) :
     (R.relImage U).leak (R.relImage V) ≤ U.leak V := by
-  apply leak_le (R ⊓ U.prod ⊤) (Hom.snd ..) (Hom.fst ..)
-  · simp [le_iff, Hom.mem_image, El.exists_pair, mem_relImage, and_comm]
-  · simp [Hom.image_le_iff]
-  · simp
-    exact fun z hz _ g => mem_relImage.mpr ⟨_,g,by simpa⟩
+  have joint := R.leak_rel_splice U V ⊥ ⊥
+  simp only [sup_bot_eq, leak_self, add_zero] at joint
+  exact (le_add_of_nonneg_left (leak_nonneg _ _)).trans joint
 
 end Obj.Sub
 
