@@ -114,15 +114,30 @@ theorem id_preimage (U : X.Sub) : (id X).preimage U = U := by ext; simp
 theorem preimage_comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) (W : Z.Sub) :
     (g.comp f).preimage W = f.preimage (g.preimage W) := by ext; simp
 
+/-- On a graph the vertical summand in the first projection vanishes. -/
+theorem dim_graph_inf_prod (U : X.Sub) (V : Y.Sub) :
+    (f.graph ⊓ U.prod V).dim = (U ⊓ f.preimage V).dim := by
+  have vertical : f.graph.vert = ⊥ :=
+    bot_unique (leAt_top.mp (Sub.isGraph_iff.mp f.isGraph).2)
+  simpa only [vertical, bot_inf_eq, Sub.dim_bot, zero_add, preimage] using
+    f.graph.dim_inf_prod_fst U V
+
+/-- The second projection loses precisely the kernel inside U. -/
+theorem dim_graph_inf_prod_snd (U : X.Sub) (V : Y.Sub) :
+    (f.graph ⊓ U.prod V).dim = (U ⊓ f.ker).dim + (f.image U ⊓ V).dim := by
+  have kernel : f.graph.ker = f.ker := by
+    ext x
+    simp
+  simpa only [kernel, image] using f.graph.dim_inf_prod_snd U V
+
+theorem dim_splice (U : X.Sub) (V : Y.Sub) :
+    (U ⊓ f.preimage V).dim + (f.image U ⊔ V).dim = U.dim + V.dim :=
+  (f.graph.isGraph_iff_dim.mp f.isGraph) U V
+
 /-- Rank-nullity on every subspace. -/
 theorem dim_inf_ker_add_image (U : X.Sub) :
     (U ⊓ f.ker).dim + (f.image U).dim = U.dim := by
-  let R := f.graph ⊓ U.prod ⊤
-  have d : R.dom = U := by ext; simp [R,hx_mem]
-  have v : R.vert = ⊥ := by ext; simp [R,eq_comm]
-  have k : R.ker = U ⊓ f.ker := by ext; simp [R,and_comm]
-  change _ + R.range.dim = _
-  rw [← k,R.dim_ker_add_range,← R.dim_vert_add_dom,d,v,Sub.dim_bot,zero_add]
+  simpa using f.dim_splice U ⊥
 
 theorem dim_ker_add_range :
     f.ker.dim + f.range.dim = X.dim := by
@@ -134,15 +149,13 @@ theorem dim_image_le (U : X.Sub) : (f.image U).dim ≤ U.dim :=
 /-- The quantitative image/preimage adjunction. -/
 theorem leak_image (U : X.Sub) (V : Y.Sub) :
     (f.image U).leak V = U.leak (f.preimage V) := by
-  have h := f.dim_inf_ker_add_image (U ⊓ f.preimage V)
-  rw [inf_assoc,inf_eq_right.mpr (f.ker_le_preimage V),image_inf_preimage] at h
-  unfold Sub.leak
-  linarith [f.dim_inf_ker_add_image U]
+  exact sub_eq_zero.mp (vanish_top.mp ((f.graph.isGraph_iff_leak ⊤).mp f.isGraph U V))
 
 theorem dim_graph : f.graph.dim = X.dim := by
-  have d : f.graph.dom = ⊤ := by ext; simp [hx_mem]
-  have v : f.graph.vert = ⊥ := by ext; simp [eq_comm]
-  rw [← Sub.dim_vert_add_dom,d,v,Sub.dim_bot,zero_add,Sub.dim_top]
+  have full : (⊤ : X.Sub).prod (⊤ : Y.Sub) = ⊤ := by
+    ext z
+    simp
+  simpa [full] using f.dim_graph_inf_prod ⊤ ⊤
 
 theorem rank_le_left : f.rank ≤ X.dim := f.dim_image_le _
 theorem rank_le_right : f.rank ≤ Y.dim := Sub.dim_le _

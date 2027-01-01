@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Coil
+public import OAI.NumberTheory.RankCircuits.W.Depth
 public import OAI.NumberTheory.RankCircuits.WAction
 
 /-! # Projections on unilateral ghosts -/
@@ -15,94 +15,12 @@ open scoped Pointwise RealInnerProductSpace
 variable {S : Scene} {p : Nat.Primes}
 local notation "q" => (p.val : ℝ)
 
-variable (M : Model S (Cp p)) (F : Frame S) {U U' : Set F.M}
-variable {k : ℕ} {c : ℝ}
-
-@[simps]
-def seg (U : Set F.M) : (ℕ → M.A) →ₗ[Cp p] (ℕ → M.A) where
-  toFun x n := M.act.e F (q ^ n • U) (x n)
-  map_add' _ _ := funext fun _ => map_add _ _ _
-  map_smul' _ _ := funext fun _ => map_smul _ _ _
-
-lemma seg_head (U : Set F.M) (x) : seg M F U x 0 = M.act.e F U (x 0) := by simp
-
-lemma seg_sube (h : IsCell U) (h' : IsCell U') (sub : U ⊆ U') (x) :
-    seg M F U (seg M F U' x) = seg M F U x := by
-  funext n
-  have hp := pow_pos (W.q_pos p) n
-  rw [seg_apply,seg_apply,seg_apply, M.act.inter F (h.smul hp) (h'.smul hp),
-    ← Set.smul_set_inter₀ hp.ne', Set.inter_eq_left.mpr sub]
-
-lemma seg_strip (U : Set F.M) (x) :
-    seg M F (q • U) (strip p x) = strip p (seg M F U x) := by
-  ext; rw [seg_apply, strip_apply, strip_apply, seg_apply, map_smul, smul_smul,pow_succ]
-
-lemma seg_tick (h : IsCell U) {a} (ha : M.act.e F U a = a) :
-    seg M F U (tick p a) = tick p a := by
-  funext n
-  simpa only [seg_apply,tick,Nat.cast_pow] using
-    M.act.pow_support F h ha (p.val^n) (pow_ne_zero _ p.prop.ne_zero)
-
-lemma seg_disj (h : IsCell U) (h' : IsCell U') (d : Disjoint U U')
-    {x} (hx : seg M F U' x = x) : seg M F U x = 0 := by
-  rw [← hx]
-  funext n
-  have hp := pow_pos (W.q_pos p) n
-  rw [seg_apply, seg_apply, M.act.inter F (h.smul hp) (h'.smul hp),
-    ← Set.smul_set_inter₀ hp.ne', d.inter_eq, Set.smul_set_empty, M.act.empty]
-  rfl
+variable (M : Model S (Cp p)) (F : Frame S) {U : Set F.M}
+variable {k : ℕ}
 
 lemma seg_ghosts (h : IsCell U) (a) (j : ℤ) :
     seg M F (q^j • U) (ghosts j a) = ghosts j (M.wact.e F U a) := by
-  funext n
-  rw [seg_apply,ghosts,ghosts,M.ghost_e F h,zpow_add₀ (W.q_pos p).ne',
-    zpow_natCast,smul_smul,mul_comm]
-
-lemma seg_next {x : ℕ → M.A} {a b} (e : x 0 = a+b)
-    (ha : Prec p Height (k+1) c (seg M F U (tick p a)))
-    (hb : Prec p Height (k+1) c (seg M F U (tick p b))) :
-    Prec p Height k (q*c) (seg M F (q • U) (nextSeq p x a b)) ↔
-      Prec p Height (k+1) c (seg M F U x) := by
-  rw [nextSeq, seg_strip, layers_deep.prec_strip (by simp [e]), map_sub,map_add]
-  constructor
-  · intro h
-    simpa using (layers_deep.prec ..).add h ((layers_deep.prec ..).add ha hb)
-  · intro h
-    exact (layers_deep.prec ..).sub h ((layers_deep.prec ..).add ha hb)
-
-lemma prec_seg (h : IsCell U) {x} (hx : Prec p Height k c x) :
-    Prec p Height k c (seg M F U x) := by
-  induction k generalizing U c x with
-  | zero => trivial
-  | succ k ih =>
-    induction h with
-    | univ =>
-      have e : seg M F Set.univ x = x := by
-        funext n
-        rw [seg_apply, Set.smul_set_univ₀ (pow_pos (W.q_pos p) n).ne',M.act.univ]
-      exact e.symm ▸ hx
-    | empty =>
-      rw [show seg M F ∅ x = 0 by ext; simp [M.act.empty]]
-      exact (layers_deep.prec ..).zero _
-
-    | @cut U h w d hw hd hp =>
-      have cut : IsCut U w d := ⟨h,hw,hd⟩
-      let a := M.act.e F (U ∩ half w d) (x 0)
-      let b := M.act.e F (U ∩ half (-w) (-d)) (x 0)
-      have e : seg M F U x 0 = a + b :=
-        (seg_head ..).trans (M.act.cut F cut _).symm
-      have ha : Height c a := (M.contraction F cut.left _).trans hx.head
-      have hb : Height c b := (M.contraction F cut.flip.left _).trans hx.head
-      rw [← seg_sube M F cut.left h Set.inter_subset_left]
-      refine (seg_next M F e ?_ ?_).mp
-        (ih (cut.left.smul (W.q_pos p)) (layers_deep.prec_next e hp ha hb))
-      · rw [seg_tick M F cut.left (M.act.idempotent F cut.left _)]
-        exact layers_deep.prec_tick _ _ ha
-      · have dis : Disjoint (U ∩ half w d) (U ∩ half (-w) (-d)) := by
-          rw [Set.disjoint_left]; simp; exact fun _ _ h _ => h.le
-        rw [seg_disj M F cut.left cut.flip.left dis
-          (seg_tick M F cut.flip.left (M.act.idempotent F cut.flip.left _))]
-        exact (layers_deep.prec ..).zero _
+  rw [ghosts_eq_window, ghosts_eq_window, M.window_e F h]
 
 lemma step_seg_support (h : IsCell U) {x} (hx : seg M F U x = x) :
     seg M F (q • U) (step p x) = step p x := by

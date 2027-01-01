@@ -154,10 +154,8 @@ instance revalTotLittle (k) : Ascend (reval (G := G) μ) (TotLittle k) where
   Along p := ∀ i ∈ s, p i
   surely b i _ := b i
   lift _ {f g} lf lg ok := by
-    obtain ⟨nonneg, zero | ⟨i, hi, ratio⟩⟩ :=
-      residue_comparison_point (μ := μ) (s := s) (f := f) (g := g) lf lg
-        (fun i hi => (ok i hi).2) (fun i hi e => by trop only [ok i hi, e])
-    · trop only [zero, nonneg]
-    · trop only [ratio, nonneg, ok i hi]
+    refine small_sum (reval (G := G) μ) (fun i => i ∈ s) ?_ lf lg ok
+    intro u v lu lv le
+    exact reval_mono_on μ lu lv fun i hi => le i (h.eq ▸ hi)
 
 end OAI.NumberTheory.RankCircuits.Tally

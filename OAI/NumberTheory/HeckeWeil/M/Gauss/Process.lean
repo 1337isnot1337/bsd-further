@@ -3,6 +3,8 @@ module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Model
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
 public import Mathlib.Probability.Process.FiniteDimensionalLaws
+public import Mathlib.MeasureTheory.Function.L2Space
+import OAI.NumberTheory.GramExtension
 
 /-! Families: uniqueness from laws of scalar linear combinations. Gaussian process law. -/
 
@@ -73,6 +75,37 @@ lemma families (T : Model κ) (X : J → RV ι) (Y : J → RV κ)
   intro I a
   rw [(S.law _).map_eq, (T.law _).map_eq]
   simp [h]
+
+open scoped RealInnerProductSpace
+
+/-- The L² class of an observable identifies forms equal almost everywhere. -/
+def toL2 (X : RV ι) : Lp ℝ 2 S.P := (S.L2 X).toLp X
+
+lemma inner_toL2 (X Y : RV ι) : ⟪S.toL2 X, S.toL2 Y⟫ = S.c X Y := by
+  rw [← S.moment_eq, toL2, toL2, L2.inner_def]
+  apply integral_congr_ae
+  filter_upwards [(S.L2 X).coeFn_toLp, (S.L2 Y).coeFn_toLp] with ω hx hy
+  rw [Real.inner_apply, hx, hy]
+
+/-- It suffices to test covariances against a subfamily spanning the source
+observables in L², provided the target variances are no larger. -/
+lemma families_of_mixed {K : Type*} (T : Model κ) (X : J → RV ι) (Y : J → RV κ)
+    (e : K → J)
+    (hs : Submodule.span ℝ (Set.range ((S.toL2 ∘ X) ∘ e)) =
+      Submodule.span ℝ (Set.range (S.toL2 ∘ X)))
+    (mixed : ∀ i j, S.c (X i) (X (e j)) = T.c (Y i) (Y (e j)))
+    (bound : ∀ i, T.c (Y i) (Y i) ≤ S.c (X i) (X i)) :
+    IdentDistrib (fun ω i => X i ω) (fun ω i => Y i ω) S.P T.P := by
+  have gram (i j) : ⟪T.toL2 (Y i), T.toL2 (Y (e j))⟫ =
+      ⟪S.toL2 (X i), S.toL2 (X (e j))⟫ := by
+    rw [T.inner_toL2, S.inner_toL2, mixed]
+  have norms (i) : ‖T.toL2 (Y i)‖ ≤ ‖S.toL2 (X i)‖ := by
+    rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, T.inner_toL2, S.inner_toL2]
+    exact Real.sqrt_le_sqrt (bound i)
+  apply S.families T X Y
+  intro i j
+  rw [← S.inner_toL2, ← T.inner_toL2]
+  exact (gram_eq_of_span_eq (S.toL2 ∘ X) (T.toL2 ∘ Y) e hs gram norms i j).symm
 
 lemma indep {K : Type*} (X : J → RV ι) (Y : K → RV ι)
     (h : ∀ i j, S.c (X i) (Y j) = 0) :

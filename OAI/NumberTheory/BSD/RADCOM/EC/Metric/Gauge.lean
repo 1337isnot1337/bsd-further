@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.ValProper
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Const
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Group
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Bound
-import Mathlib.Algebra.Category.Grp.Injective
+import OAI.NumberTheory.AdditiveExtension
 
 /-!
 # Canonical metrics
@@ -241,6 +241,14 @@ theorem Canonical.of_unit (hs : s ∈ L.sects) (u : IsUnit s) : L.Canonical :=
 mention side conditions at every step. No estimates on this arbitrary
 extension are used. -/
 
+private def logWeight (v : Abs r) (x : X (LR.self KB)) (L : Line X) (a : ℝ) : Prop :=
+  ∃ g, Gauge.IsCanonical L g ∧ g r v x = a
+
+private theorem logWeight_add (v : Abs r) (x : X (LR.self KB)) :
+    ∀ L M a b, logWeight v x L a → logWeight v x M b → logWeight v x (L + M) (a + b) := by
+  rintro L M _ _ ⟨g, hg, rfl⟩ ⟨h, hh, rfl⟩
+  exact ⟨g + h, hg.add hh, rfl⟩
+
 private theorem hasHom (v : Abs r) (x : X (LR.self KB))
     : ∃ b : Line X →+ ℝ,
       (x = 0 → ∀ L, b L = 0)
@@ -256,20 +264,11 @@ private theorem hasHom (v : Abs r) (x : X (LR.self KB))
   swap
   · exact ⟨0, fun _ _ => rfl, fun h h' => (hX ⟨h, h'⟩).elim⟩
   obtain ⟨_, _⟩ := hX
-  choose k hk using fun L : good (X := X) => (show Canonical L.val from L.property)
-  let b : good (X := X) →+ ℝ :=
-    AddMonoidHom.mk' (fun L => k L r v x) (by
-      intro L M
-      rw [(hk (L + M)).unique ((hk L).add (hk M))]
-      rfl)
-  obtain ⟨b', hb'⟩ :=
-    (Module.Baer.of_divisible ℝ).extension_property_addMonoidHom good.subtype Subtype.val_injective
-      b
-  refine ⟨b', fun h => (hx h).elim, ?_⟩
-  intro _ _ L g hg
-  let L' : good := ⟨L, ⟨g, hg⟩⟩
-  rw [hg.unique (hk L')]
-  exact DFunLike.congr_fun hb' L'
+  obtain ⟨b, hb⟩ := (AdditiveExtension.extend_add_iff (Module.Baer.of_divisible ℝ)
+      (logWeight v x) (logWeight_add v x)).mpr (by
+    rintro L _ _ ⟨g, hg, rfl⟩ ⟨h, hh, rfl⟩
+    rw [hg.unique hh])
+  exact ⟨b, fun h => (hx h).elim, fun _ _ _ g hg => hb _ _ ⟨g, hg, rfl⟩⟩
 
 private def hom (v : Abs r) (x : X (LR.self KB)) := (hasHom v x).choose
 
@@ -369,6 +368,35 @@ theorem size_sum_le
   exact v.sum_le _ (div_nonneg hB gp.le) (fun i hi => (le_div_iff₀ gp).mpr (h i hi))
 
 variable [X.ProperConnected] [X.ValProper]
+
+/-- Away from the normalized origin the canonical data force the gauge
+exactly on lines with a positive canonical multiple. -/
+theorem gauge_forced_iff (L : Line X) (v : Abs r) (hx : x ≠ 0) :
+    (∀ b : Line X →+ ℝ, (x = 0 → ∀ M, b M = 0) →
+      (∀ ⦃M g⦄, Gauge.IsCanonical M g → b M = g r v x) → Real.exp (b L) = L.gauge v x) ↔
+    ∃ n : ℕ, 0 < n ∧ (n • L).Canonical := by
+  have prescribed : ∀ M a, logWeight v x M a → hom v x M = a := by
+    rintro M _ ⟨g, hg, rfl⟩
+    exact (hasHom v x).choose_spec.2 inferInstance inferInstance hg
+  have criterion := AdditiveExtension.forced_value_iff (logWeight v x)
+    ⟨0, .zero, rfl⟩ (logWeight_add v x) ⟨hom v x, prescribed⟩ L
+  constructor
+  · intro forced
+    have eq (b : Line X →+ ℝ) (hb : ∀ M a, logWeight v x M a → b M = a) :
+        Real.exp (b L) = L.gauge v x :=
+      forced b (fun h => (hx h).elim) (fun _ g hg => hb _ _ ⟨g, hg, rfl⟩)
+    obtain ⟨n, P, Q, _, _, hn, ⟨g, hg, _⟩, ⟨h, hh, _⟩, e⟩ :=
+      criterion.mp fun b c hb hc => Real.exp_injective ((eq b hb).trans (eq c hc).symm)
+    refine ⟨n, hn, ?_⟩
+    have diff : (Q - P).Canonical := ⟨h - g, hh.sub hg⟩
+    rwa [← e, add_sub_cancel_left] at diff
+  · rintro ⟨n, hn, g, hg⟩ b _ hb
+    have sat := criterion.mpr ⟨n, 0, n • L, 0, g r v x, hn, ⟨0, .zero, rfl⟩,
+      ⟨g, hg, rfl⟩, zero_add _⟩
+    apply congrArg Real.exp
+    refine sat b (hom v x) ?_ prescribed
+    rintro M _ ⟨h, hh, rfl⟩
+    exact hb hh
 
 theorem gauge_eq (h : Gauge.IsCanonical L g) (v : Abs r) (x : X (LR.self KB))
     : L.gauge v x = g.weight v x :=

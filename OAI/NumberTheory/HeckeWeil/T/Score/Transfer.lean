@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open Filter
 open scoped Classical
 
 variable {K X Y : Type} [Field K] [Finite X] [Finite Y]
@@ -86,21 +85,21 @@ lemma sc_pass {V : View E X} {W : View E Y} {s : X → ℝ} {t : Y → ℝ}
     P.score W t (mv A T) ≤ P.score V s T + j + C.columnToll s t A := by
   obtain ⟨u, hu, hv⟩ := finite_cover W.fin
   have g := P.fold hu
-  apply le_of_thin
-  intro ε he
-  filter_upwards [eventually_gt_atTop 0, marginal_light V g.nonneg (half_pos he),
-    marginal_light W g.nonneg (half_pos he)] with n hn l k
+  refine marginal_pair_cover W V g.nonneg fun n hn => ?_
   let F := tpiMat (fun _ : Fin n => A)
+  refine ⟨fun i => P.book.vval (W.pow n) (i.1.cell.indicator (mv F (i.2.cut T))) +
+    ↑(i.1.mark t), ?_, ?_⟩
+  · simp only [soft_prod]
+    refine (P.cut_soft g hv hn ht _).trans
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono g.nonneg fun m => ?_)
+    have eq : tpow (mv A T) n = mv F (tpow T n) := (mv_pi _ _).symm
+    rw [Marginal.cut, eq, ← sum_cut V T, mv_sum, ind_sum,
+      OAI.NumberTheory.ExtendedRiemannHypothesis.soft_add_const]
+    exact add_le_add (g.vbound ((W.supp_pow n).trans hv) _) le_rfl
+  rintro ⟨m, q⟩
   have powerToll : C.columnToll (tsumScore s n) (tsumScore t n) F = n • C.columnToll s t A := by
     simpa using! C.toll_pi (fun _ : Fin n => s) (fun _ => t) (fun _ => A)
-  rw [show (n : ℝ) * ε = n * (ε / 2) + n * (ε / 2) by ring, WithBot.coe_add, ← add_assoc,
-    nsmul_add, nsmul_add, ← powerToll]
-  refine (P.cut_soft g hv hn ht _).trans (k.bound g.nonneg fun m => ?_)
-  have eq : tpow (mv A T) n = mv F (tpow T n) := (mv_pi _ _).symm
-  rw [Marginal.cut, eq, ← sum_cut V T, mv_sum, ind_sum]
-  refine (add_le_add (g.vbound ((W.supp_pow n).trans hv) _) le_rfl).trans ?_
-  rw [← OAI.NumberTheory.ExtendedRiemannHypothesis.soft_add_const]
-  refine l.bound g.nonneg fun q => ?_
+  rw [nsmul_add, nsmul_add, ← powerToll]
   have pass := h n hn q.box m.box (q.cut T)
   have ee : q.cell.indicator (q.cut T) = q.cut T := by
     ext x; by_cases e : x ∈ q.cell <;> simp [Marginal.cut, e]

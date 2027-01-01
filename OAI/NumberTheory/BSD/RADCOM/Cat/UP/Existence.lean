@@ -2,9 +2,7 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Seed
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FitsCut
-import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Simulation
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Charge
-import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPullback
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Spec
 
 /-!
@@ -357,10 +355,8 @@ theorem honest (t : F.Intersection) : D.HonestMeets where
 
 omit s in
 public theorem exists_model : Nonempty (Model U C) := by
-  let q : (seed U C).Value := { val := value, modular := modular, nullity := nullity }
-  have pb := (seed U C).weakPB_of_rank q.val value_strict q.nullity
-  obtain ⟨D, F, s, hz, t⟩ := pb.exists_simulation 0 top_zero
-  obtain ⟨l, r, h⟩ := s.exists_length q value_strict
+  obtain ⟨D, l, F, s, hz, t, r, h⟩ :=
+    (seed U C).exists_ranked_simulation value projection_nullity value_strict 0 top_zero
   exact ⟨{ D, length := l, ranked := r, honestMeets := honest s t,
            data := spec s hz h }⟩
 

@@ -38,13 +38,13 @@ lemma Shield.diag (s : Shield N k w x) (σ : Gal(ℂ/ℚ)) :
 
 lemma Cover.diag (c : Cover x B) (σ : Gal(ℂ/ℚ)) :
     Cover (diagAct σ x) B := by
-  obtain ⟨m,hm,hx⟩ := full_cover x
-  have : NeZero m := ⟨hm.ne'⟩
   intro γ
-  have h : (Duo.rat cyclC (sgQ γ) * Duo.diag cyclC σ).ga =
-      ig (sgK γ * KA.diagA (cyclC σ)) := by simp
-  obtain ⟨δ,_,e⟩ := opposite_model m h
-  rw [sgAct,← companion_diag,← companion_rat,← mul_smul,e x hx,far_diag]
+  have hm : sgAct γ (diagAct σ x) ∈ shell (diagAct σ x) :=
+    mem_shell.mpr ⟨γ, rfl⟩
+  have h := (diagAct_mem_shell_iff σ⁻¹).mpr hm
+  rw [← diagAct_mul, inv_mul_cancel, diagAct_one] at h
+  obtain ⟨δ, he⟩ := mem_shell.mp h
+  rw [← far_diag σ⁻¹, ← he]
   exact c δ
 
 lemma Bottom.diag (b : Bottom N k w x B) (σ : Gal(ℂ/ℚ)) :

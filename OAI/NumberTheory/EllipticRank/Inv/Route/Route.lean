@@ -2,6 +2,8 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Route.Cargo
+import OAI.NumberTheory.ContextComparison
+import Mathlib.Algebra.BigOperators.Pi
 
 @[expose] public section
 noncomputable section
@@ -84,18 +86,36 @@ theorem trans (p : r.Can a b s f i) (q : r.Can b c s' f' i') :
   let ⟨_,g,q'⟩ := q.up h
   ⟨_,g,p'.trans q'⟩
 
+/-- A single cargo suffices for arbitrary batches of different jobs. The three
+totals count slow units, fast units and fast steps, respectively. -/
+theorem common_catalyst_iff {ι : Type*} (jobs : Finset ι) (x y : ι → P.Cargo)
+    (slow fast steps : ι → ℕ) :
+    (∀ j ∈ jobs, ∃ c, r.Can (c + x j) (c + y j) (slow j) (fast j) (steps j)) ↔
+      ∃ c, ∀ n : ι → ℕ,
+        r.Can (c + ∑ j ∈ jobs, n j • x j) (c + ∑ j ∈ jobs, n j • y j)
+          (∑ j ∈ jobs, n j * slow j) (∑ j ∈ jobs, n j * fast j)
+          (∑ j ∈ jobs, n j * steps j) := by
+  have carry_iff (a b c : P.Cargo) (s f i : ℕ) :
+      (∀ z, r.Can (a + c + z) (b + c + z) s f i) ↔ r.Can (c + a) (c + b) s f i := by
+    constructor
+    · intro h
+      simpa only [add_zero, add_comm c] using h 0
+    · intro h z
+      simpa only [add_comm c, add_comm z] using h.carry z
+  simpa only [carry_iff, Prod.fst_sum, Prod.snd_sum, Prod.smul_mk, Nat.nsmul_eq_mul] using
+    ContextComparison.common_catalyst_iff
+      (fun a b (cost : ℕ × ℕ × ℕ) => r.Can a b cost.1 cost.2.1 cost.2.2)
+      (fun _ => nil) (fun p q => p.trans q) jobs x y (fun j => (slow j, fast j, steps j))
+
 /-- Repeatedly use c as catalyst. -/
 theorem repeat_catalyst (p : r.Can (c+a) (c+b) s f i) (k : ℕ) :
     r.Can (c+k•a) (c+k•b) (k*s) (k*f) (k*i) := by
-  induction k with
-  | zero => simp only [zero_smul,zero_mul]; exact nil
-  | succ k ih =>
-    rw [succ_nsmul,succ_nsmul,Nat.succ_mul,Nat.succ_mul,Nat.succ_mul]
-    rw [show c + (k•a + a) = a + (c + k•a) by ac_rfl]
-    refine (ih.carry a).trans ?_
-    rw [show a + (c+k•b) = k•b + (c+a) by ac_rfl,
-        show c + (k•b + b) = k•b + (c+b) by ac_rfl]
-    exact p.carry _
+  have step (z : P.Cargo) : r.Can (a + c + z) (b + c + z) s f i := by
+    simpa only [add_comm c, add_comm z] using p.carry z
+  have copies := ContextComparison.nsmul
+    (fun x y (cost : ℕ × ℕ × ℕ) => r.Can x y cost.1 cost.2.1 cost.2.2)
+    (fun _ => nil) (fun h g => h.trans g) (r := (s, f, i)) step k 0
+  simpa only [add_zero, add_comm c, Prod.smul_mk, Nat.nsmul_eq_mul] using copies
 
 theorem slow (a : P.Cargo) :
     r.Can (a + stride P • r.load false) (a + stride P • r.unload false) 1 0 0 := by

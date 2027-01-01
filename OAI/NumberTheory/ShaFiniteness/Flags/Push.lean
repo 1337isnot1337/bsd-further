@@ -3,13 +3,15 @@ module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 public import OAI.NumberTheory.ShaFiniteness.Flags.Maps
+public import OAI.NumberTheory.ShaFiniteness.Flags.Rescore
 
 /-!
 # Operations on flags induced by operations on cuts
 
 `Push` maps preserve shifts and scaling, and `dist²`, `d1` and `call` have the
 same Lipschitz factor as cut lengths. `Grade` maps also preserve marginal laws
-up to that factor. `Embed` maps are homotheties of the cones.
+up to that factor. Equality in the pairing bound detects preservation of
+all intersections between the two flags. `Embed` maps are homotheties of the cones.
 
 Operations of the type `cone of flags X → ...` work with arbitrary given
 flags presentations. When applying a lemma to canonical flag types `F L`, one
@@ -66,6 +68,16 @@ lemma lipschitz : LipschitzWith ⟨c, p.nonneg⟩ f := .of_dist_le_mul p.dist_le
 
 lemma continuous : Continuous f := p.lipschitz.continuous
 
+/-- Continuity preserves the limit of a decreasing chain. For the empty chain
+the infimum is top, which is preserved by the definition of a push. -/
+lemma map_iInf_antitone {ι : Type*} [LinearOrder ι] {u : ι → L} (hu : Antitone u) :
+    f (⨅ i, u i) = ⨅ i, f (u i) := by
+  cases isEmpty_or_nonempty ι with
+  | inl h => simp [p.top]
+  | inr h =>
+    exact tendsto_nhds_unique ((p.continuous.tendsto _).comp (tendsto_atTop_iInf hu))
+      (tendsto_atTop_iInf (p.mono.comp_antitone hu))
+
 lemma abs_tail_le (u : ℝ → L) (t : ℝ) :
     |tailLen (fun t => f (u t)) t| ≤ c * |tailLen u t| := by
   unfold tailLen
@@ -115,6 +127,24 @@ lemma push_shift (x : X) (s : ℝ) : push f (shift x s) = shift (push f x : Y) s
 
 lemma push_anchor (s : ℝ) : push f (anchor s : X) = (anchor s : Y) := by
   rw [anchor, anchor, p.push_shift, p.push_zero]
+
+lemma push_inCap {x : X} {a b : ℝ} (hx : InCap a b x) : InCap a b (push f x : Y) := by
+  have lo := p.push_mono hx.1
+  have hi := p.push_mono hx.2
+  rw [p.push_anchor] at lo hi
+  exact ⟨lo, hi⟩
+
+lemma push_capped {x : X} (hx : Capped x) : Capped (push f x : Y) := by
+  obtain ⟨a, b, h⟩ := hx
+  exact ⟨a, b, p.push_inCap h⟩
+
+/-- Rescoring takes infima only along the original chain of cuts. -/
+lemma push_rescore {x : X} {g : ℝ → ℝ} (hg : Monotone g) (hx : Capped x) :
+    push f (rescore g x) = rescore g (push f x : Y) := by
+  refine cut_ext fun t => ?_
+  rw [p.cut_push, cut_rescore hg hx, cut_rescore hg (p.push_capped hx)]
+  simp_rw [p.cut_push, iInf_subtype']
+  exact p.map_iInf_antitone (fun _ _ h => antitone_cut x h)
 
 lemma push_ind (U : Obj X) : push f (ind U : X) = (ind (f U) : Y) := by
   refine cut_ext fun t => ?_
@@ -169,6 +199,14 @@ end Push
 
 lemma push_id (x : X) : push id x = x :=
   cut_ext fun _ => Push.id.cut_push ..
+
+/-- A strictly increasing rescore recovers each cut at the transformed threshold. -/
+lemma cut_rescore_apply {g : ℝ → ℝ} (hg : StrictMono g) {x : X} (hx : Capped x) (t : ℝ) :
+    cut (rescore g x) (g t) = cut x t := by
+  rw [cut_rescore hg.monotone hx]
+  refine le_antisymm (le_cut_of_forall_lt fun s hs => ?_) ?_
+  · exact iInf₂_le (κ := fun u => g u < g t) s (hg hs)
+  exact le_iInf₂ fun _ hs => antitone_cut x (hg.lt_iff_lt.mp hs).le
 
 lemma chord_defect {A B : Type*} [Cat A] [Cat B] {f : A → B}
     (h : ∀ x y, dist (f x) (f y) ^ 2 ≤ c * dist x y ^ 2) (x y : A) (t : I) :
@@ -253,6 +291,116 @@ lemma dist_sq_of_displ (hc : 0 ≤ c)
   rw [← displ_second (bt_tight _) (bt_tight _), h, integral_smul_measure,
     displ_second (bt_tight _) (bt_tight _), smul_eq_mul, ENNReal.toReal_ofReal hc]
 
+lemma len_of_marginal_scale (hc : 0 ≤ c)
+    (h : displ 0 z = ENNReal.ofReal c • displ 0 x) : len z = c * len x := by
+  have e := displ_mean 0 z
+  rw [h, integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal hc, displ_mean,
+    len_zero, len_zero, sub_zero, sub_zero] at e
+  exact e.symm
+
+lemma size_sq_of_marginal_scale (hc : 0 ≤ c)
+    (h : displ 0 z = ENNReal.ofReal c • displ 0 x) : size z ^ 2 = c * size x ^ 2 := by
+  rw [size, size, dist_comm, dist_comm x]
+  exact dist_sq_of_displ hc h
+
+/-- The shifted gaps defining calls depend only on the second marginal and
+the mixed intersection ranks. -/
+lemma displ_scale_of_mixed_rank (hc : 0 ≤ c)
+    (hy : ∀ t, len (cut w t) = c * len (cut y t))
+    (hm : ∀ s t, len (cut z s ⊓ cut w t) = c * len (cut x s ⊓ cut y t)) :
+    displ z w = ENNReal.ofReal c • displ x y := by
+  apply displ_scale_of_call hc
+  intro a
+  rw [call, call, ← integral_gap_cut, ← integral_gap_cut, ← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+  dsimp only
+  rw [cut_shift, cut_shift, gap, gap, inf_comm (cut w t), inf_comm (cut y t),
+    hy, hm, mul_sub]
+
+lemma pair_scale_of_displ (hc : 0 ≤ c)
+    (hx : ∀ s, len (cut z s) = c * len (cut x s))
+    (hy : ∀ t, len (cut w t) = c * len (cut y t))
+    (h : displ z w = ENNReal.ofReal c • displ x y) :
+    pair z w = c * pair x y := by
+  have sx := size_sq_of_marginal_scale hc (marginal_scale hc hx)
+  have sy := size_sq_of_marginal_scale hc (marginal_scale hc hy)
+  rw [pair, pair, sx, sy, dist_sq_of_displ hc h,
+    ← mul_div_assoc, mul_sub, mul_add]
+
+open Filter in
+/-- The top terms in the layer formula cancel. The remaining difference is
+nonnegative, so equality of integrals forces equality on a dense set.
+Approaching each threshold from the left then recovers its indicator pairing. -/
+private lemma pair_layer_bound (hw : len w = c * len y)
+    (hle : ∀ s, c * pair (ind (cut x s)) y ≤ pair (ind (cut z s)) w) :
+    c * pair x y ≤ pair z w ∧
+      (pair z w = c * pair x y →
+        ∀ s, pair (ind (cut z s)) w = c * pair (ind (cut x s)) y) := by
+  have lower := (integrable_layer_pair x y).const_mul c
+  have upper := integrable_layer_pair z w
+  have bound : ∀ s, c * layer (fun U => pair (ind U) y) x s ≤
+      layer (fun U => pair (ind U) w) z s := by
+    intro s
+    simp only [layer, mul_sub, mul_ite, mul_zero, ind_top, pair_anchor_left, one_mul, hw]
+    exact sub_le_sub (hle s) le_rfl
+  constructor
+  · rw [← integral_layer_pair, ← integral_layer_pair, ← integral_const_mul]
+    exact integral_mono lower upper bound
+  intro h s
+  rw [← integral_layer_pair, ← integral_layer_pair, ← integral_const_mul] at h
+  have ae := (integral_eq_iff_of_ae_le lower upper (.of_forall bound)).mp h.symm
+  have dense := Measure.dense_of_ae ae
+  have left := ((continuous_ind.tendsto _).comp
+    (cut_left x s).tendsto).pair (tendsto_const_nhds (x := y))
+  have right := ((continuous_ind.tendsto _).comp
+    (cut_left z s).tendsto).pair (tendsto_const_nhds (x := w))
+  apply tendsto_nhds_unique_of_frequently_eq right (left.const_mul c)
+  intro hne
+  obtain ⟨r, hr, hI⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp hne
+  obtain ⟨t, ht, hrt, hts⟩ := dense.exists_between hr
+  apply hI (show t ∈ Set.Ioc r s from ⟨hrt, hts.le⟩)
+  simp only [Set.mem_ofPred_eq, layer, mul_sub, mul_ite, mul_zero, ind_top,
+    pair_anchor_left, one_mul, hw, sub_left_inj] at ht
+  exact ht.symm
+
+/-- With scaled marginals and one-sided domination, the pairing detects
+equality of every mixed rank, even for unbounded flags. -/
+theorem pair_eq_iff_mixed_rank (hc : 0 ≤ c)
+    (hx : ∀ s, len (cut z s) = c * len (cut x s))
+    (hy : ∀ t, len (cut w t) = c * len (cut y t))
+    (hm : ∀ s t, c * len (cut x s ⊓ cut y t) ≤ len (cut z s ⊓ cut w t)) :
+    pair z w = c * pair x y ↔
+      ∀ s t, len (cut z s ⊓ cut w t) = c * len (cut x s ⊓ cut y t) := by
+  constructor
+  · intro h
+    have inner (s : ℝ) := pair_layer_bound
+      (x := y) (z := w) (y := ind (cut x s)) (w := ind (cut z s)) (c := c)
+      (by rw [len_ind, len_ind, hx]) (by
+        intro t
+        rw [pair_ind, pair_ind, inf_comm (cut y t), inf_comm (cut w t)]
+        exact hm s t)
+    have bound (s : ℝ) : c * pair (ind (cut x s)) y ≤ pair (ind (cut z s)) w := by
+      rw [pair_comm, pair_comm _ w]
+      exact (inner s).1
+    have outer := pair_layer_bound (len_of_marginal_scale hc (marginal_scale hc hy)) bound
+    intro s t
+    have hs := outer.2 h s
+    rw [pair_comm, pair_comm _ y] at hs
+    have ht := (inner s).2 hs t
+    rw [pair_ind, pair_ind, inf_comm (cut w t), inf_comm (cut y t)] at ht
+    exact ht
+  · intro ranks
+    exact pair_scale_of_displ hc hx hy (displ_scale_of_mixed_rank hc hy ranks)
+
+theorem displ_scale_iff_mixed_rank (hc : 0 ≤ c)
+    (hx : ∀ s, len (cut z s) = c * len (cut x s))
+    (hy : ∀ t, len (cut w t) = c * len (cut y t))
+    (hm : ∀ s t, c * len (cut x s ⊓ cut y t) ≤ len (cut z s ⊓ cut w t)) :
+    displ z w = ENNReal.ofReal c • displ x y ↔
+      ∀ s t, len (cut z s ⊓ cut w t) = c * len (cut x s ⊓ cut y t) := by
+  refine ⟨fun h => ?_, displ_scale_of_mixed_rank hc hy⟩
+  exact (pair_eq_iff_mixed_rank hc hx hy hm).mp (pair_scale_of_displ hc hx hy h)
+
 end Law
 
 namespace Grade
@@ -264,21 +412,46 @@ lemma marginal_push (x : X) :
     displ 0 (push f x : Y) = ENNReal.ofReal c • displ 0 x :=
   marginal_scale p.nonneg fun t => by rw [p.toPush.cut_push, p.len_eq]
 
-lemma len_push (x : X) : len (push f x : Y) = c * len x := by
-  have h := displ_mean (0 : Y) (push f x)
-  rw [p.marginal_push, integral_smul_measure, smul_eq_mul,
-    ENNReal.toReal_ofReal p.nonneg, displ_mean,
-    len_zero, len_zero, sub_zero, sub_zero] at h
-  exact h.symm
+lemma len_push (x : X) : len (push f x : Y) = c * len x :=
+  len_of_marginal_scale p.nonneg (p.marginal_push x)
 
-lemma size_push_sq (x : X) : size (push f x : Y) ^ 2 = c * size x ^ 2 := by
-  rw [size, size, dist_comm, dist_comm x]
-  exact dist_sq_of_displ p.nonneg (p.marginal_push x)
+lemma size_push_sq (x : X) : size (push f x : Y) ^ 2 = c * size x ^ 2 :=
+  size_sq_of_marginal_scale p.nonneg (p.marginal_push x)
 
 lemma le_pair_push (x y : X) :
     c * pair x y ≤ pair (push f x : Y) (push f y) := by
   rw [pair, pair, p.size_push_sq, p.size_push_sq, ← mul_div_assoc, mul_sub, mul_add]
   exact div_le_div_of_nonneg_right (sub_le_sub le_rfl (p.toPush.dist_push_sq_le ..)) (by norm_num)
+
+/-- A grade preserves the pairing up to scale exactly when it preserves
+the intersections between these two chains of cuts. -/
+theorem pair_push_iff (x y : X) :
+    pair (push f x : Y) (push f y) = c * pair x y ↔
+      ∀ s t, f (cut x s ⊓ cut y t) = f (cut x s) ⊓ f (cut y t) := by
+  have marginal (u : X) (s : ℝ) : len (cut (push f u : Y) s) = c * len (cut u s) := by
+    rw [p.toPush.cut_push, p.len_eq]
+  rw [pair_eq_iff_mixed_rank p.nonneg (marginal x) (marginal y) (by
+    intro s t
+    rw [p.toPush.cut_push, p.toPush.cut_push, ← p.len_eq]
+    exact len_mono (p.mono.map_inf_le _ _))]
+  refine forall_congr' fun s => forall_congr' fun t => ?_
+  rw [p.toPush.cut_push, p.toPush.cut_push, ← p.len_eq]
+  exact ⟨fun h => eq_of_len_eq (p.mono.map_inf_le _ _) h.symm, fun h => congrArg len h.symm⟩
+
+lemma pair_push_ind_iff (x : X) (U : Obj X) :
+    pair (push f x : Y) (ind (f U)) = c * pair x (ind U) ↔
+      ∀ t, f (cut x t ⊓ U) = f (cut x t) ⊓ f U := by
+  rw [← p.toPush.push_ind, p.pair_push_iff]
+  constructor
+  · intro h t
+    simpa only [cut_ind_one] using h t 1
+  · intro h t s
+    rw [cut_ind]
+    split
+    · simp only [p.top, inf_top_eq]
+    · split
+      · exact h t
+      · simp only [p.bot, inf_bot_eq]
 
 end Grade
 
@@ -343,9 +516,8 @@ lemma dist_push_sq (x y : X) :
   dist_sq_of_displ p.nonneg (p.displ_push x y)
 
 lemma pair_push (x y : X) :
-    pair (push f x : Y) (push f y) = c * pair x y := by
-  rw [pair, pair, p.dist_push_sq, p.toGrade.size_push_sq, p.toGrade.size_push_sq,
-    ← mul_div_assoc, mul_sub, mul_add]
+    pair (push f x : Y) (push f y) = c * pair x y :=
+  (p.toGrade.pair_push_iff x y).mpr fun _ _ => p.inf _ _
 
 lemma push_chord (x y : X) (t : I) :
     push f (chord x y t) = chord (push f x : Y) (push f y) t :=

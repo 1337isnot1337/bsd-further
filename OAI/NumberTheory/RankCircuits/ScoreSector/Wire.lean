@@ -18,35 +18,102 @@ open Filter
 
 namespace OAI.NumberTheory.RankCircuits.ScoreSector
 
+/-- On a fiber of constant score the soft price is the common score plus the
+logarithmic cost of its multiplicity. Empty fibers impose no condition. -/
+lemma soft_le_iff_flat_fibers [Fintype X] {d : ℝ} (hd : 0 ≤ d) (w : X → ℝ)
+    {J : ℕ → Type*} [∀ n, Fintype (J n)] (label : ∀ n, (Fin n → X) → J n)
+    (flat : ∀ n x y, label n x = label n y → ∑ i, w (x i) = ∑ i, w (y i))
+    (cost : ∀ ε : ℝ, 0 < ε → ∃ n : ℕ, 0 < n ∧ d * Real.log (Fintype.card (J n)) ≤ n * ε)
+    {z : EReal} :
+    embedBot (soft d (fun x => ↑(w x))) ≤ z ↔
+      ∀ n : ℕ, 0 < n → ∀ (j : J n) (x : Fin n → X), label n x = j →
+        ↑(((∑ i, w (x i)) + d * Real.log (Nat.card {y // label n y = j})) / n) ≤ z := by
+  let c (x : X) : WithBot ℝ := ↑(w x)
+  have test := fun r : ℝ => soft_le_iff_fibers hd c label cost (y := ↑r)
+  have fiber (n : ℕ) (hn : 0 < n) (j : J n) (x : Fin n → X) (hx : label n x = j) (r : ℝ) :
+      soft d (fun y : {y // label n y = j} => ∑ i, c (y.val i)) ≤ n • (↑r : WithBot ℝ) ↔
+        ↑(((∑ i, w (x i)) + d * Real.log (Nat.card {y // label n y = j})) / n) ≤ (r : EReal) := by
+    have : Nonempty {y // label n y = j} := ⟨⟨x, hx⟩⟩
+    have same (y : {y // label n y = j}) :
+        ∑ i, c (y.val i) = (↑(∑ i, w (x i)) : WithBot ℝ) := by
+      rw [← flat n y.val x (y.property.trans hx.symm), WithBot.coe_sum]
+    rw [funext same, soft_const, ← WithBot.coe_nsmul, ← WithBot.coe_add,
+      WithBot.coe_le_coe, nsmul_eq_mul, EReal.coe_le_coe_iff,
+      div_le_iff₀ (by positivity : 0 < (n : ℝ)), mul_comm r, Nat.card_eq_fintype_card]
+  -- Test against real separators to include both infinite endpoints of EReal.
+  constructor
+  · intro h n hn j x hx
+    by_contra! hgap
+    obtain ⟨r, hz, hr⟩ := EReal.exists_between_coe_real hgap
+    have bound : soft d c ≤ ↑r := embedBot_le.mp (h.trans hz.le)
+    exact hr.not_ge ((fiber n hn j x hx r).mp ((test r).mp bound n hn j))
+  · intro h
+    by_contra! hgap
+    obtain ⟨r, hz, hr⟩ := EReal.exists_between_coe_real hgap
+    apply hr.not_ge
+    rw [← embedBot_coe, embedBot_le]
+    refine (test r).mpr fun n hn j => ?_
+    rcases isEmpty_or_nonempty {y // label n y = j} with hempty | ⟨⟨x, hx⟩⟩
+    · rw [soft_empty]
+      exact bot_le
+    exact (fiber n hn j x hx r).mpr ((h n hn j x hx).trans hz.le)
+
+private lemma score_eq_of_type_eq (w : X → ℝ) {n : ℕ} {x y : Fin n → X}
+    (h : wordType x = wordType y) : ∑ i, w (x i) = ∑ i, w (y i) := by
+  obtain ⟨σ, hσ⟩ := perm_of_wordType_eq h
+  exact Fintype.sum_equiv σ _ _ fun i => congrArg w (hσ i).symm
+
+lemma soft_le_iff_types [Fintype X] {d : ℝ} (hd : 0 ≤ d) (w : X → ℝ) {z : EReal} :
+    embedBot (soft d (fun x => ↑(w x))) ≤ z ↔
+      ∀ n : ℕ, 0 < n → ∀ (c : X → Fin (n + 1)) (x : Fin n → X), wordType x = c →
+        ↑(((∑ i, w (x i)) + d * Real.log (Nat.card {y : Fin n → X // wordType y = c})) / n) ≤ z := by
+  refine soft_le_iff_flat_fibers hd w (J := fun n => X → Fin (n + 1)) (fun _ => wordType)
+    (fun _ _ _ => score_eq_of_type_eq w) ?_
+  intro ε hε
+  obtain ⟨n, hn, hc⟩ := ((eventually_gt_atTop 0).and (eventually_log_types X hd hε)).exists
+  exact ⟨n, hn, by rwa [Nat.card_eq_fintype_card] at hc⟩
+
 lemma soft_le_of_types [Fintype X] {d : ℝ} (hd : 0 ≤ d) (w : X → ℝ) {z : EReal}
     (h : ∀ (n : ℕ), 0 < n → ∀ (c : X → Fin (n+1)) (x : Fin n → X), wordType x = c →
       ↑(((∑ i, w (x i)) + d * Real.log (Nat.card {y : Fin n → X // wordType y = c})) / n) ≤ z) :
-    embedBot (soft d (fun x => ↑(w x))) ≤ z := by
-  cases he : soft d (fun x => ↑(w x)) with
-  | bot => exact bot_le
-  | coe r =>
-    rw [embedBot_coe]
-    by_contra! hn
-    obtain ⟨p, hp, hpr⟩ := EReal.exists_between_coe_real hn
-    obtain ⟨q, hq, hqp⟩ := EReal.exists_between_coe_real hp
-    obtain ⟨n, hn, hcost⟩ := ((eventually_gt_atTop 0).and
-      (eventually_log_types X hd (sub_pos.mpr (EReal.coe_lt_coe_iff.mp hqp)))).exists
-    have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
-    have hi : (n:ℝ) * r ≤ (n:ℝ)*q + d * Real.log (Nat.card (X → Fin (n+1))) := by
-      rw [← WithBot.coe_le_coe, ← nsmul_eq_mul, WithBot.coe_nsmul, ← he,
-        nsmul_soft, soft_fiberwise _ wordType, WithBot.coe_add,
-        Nat.card_eq_fintype_card]
+    embedBot (soft d (fun x => ↑(w x))) ≤ z :=
+  (soft_le_iff_types hd w).mpr h
 
-      refine soft_le_add_log_card hd fun c => ?_
-      let m := Fintype.card {y : Fin n → X // wordType y = c}
-      rw [← sub_add_cancel ((n:ℝ)*q) (d * Real.log m), WithBot.coe_add]
-      refine soft_le_add_log_card hd fun x => ?_
-      have hx := EReal.coe_le_coe_iff.mp ((h n hn c x x.property).trans hq.le)
-      rw [div_le_iff₀ hn', mul_comm q, Nat.card_eq_fintype_card] at hx
-      rw [← WithBot.coe_sum, WithBot.coe_le_coe, le_sub_iff_add_le]
-      exact hx
-    have hc := mul_lt_mul_of_pos_left (EReal.coe_lt_coe_iff.mp hpr) hn'
-    linarith
+/-- Different histograms can give the same total score. Each attained score
+needs just one trial, with all words of that score available as labels. -/
+lemma soft_le_iff_score [Fintype X] {d : ℝ} (hd : 0 ≤ d) (w : X → ℝ) {z : EReal} :
+    embedBot (soft d (fun x => ↑(w x))) ≤ z ↔
+      ∀ n : ℕ, 0 < n → ∀ x : Fin n → X,
+        ↑(((∑ i, w (x i)) + d * Real.log
+          (Nat.card {y : Fin n → X // ∑ i, w (y i) = ∑ i, w (x i)})) / n) ≤ z := by
+  let total (n : ℕ) (x : Fin n → X) := ∑ i, w (x i)
+  have cost (ε : ℝ) (hε : 0 < ε) : ∃ n : ℕ, 0 < n ∧
+      d * Real.log (Fintype.card (Set.range (total n))) ≤ n * ε := by
+    obtain ⟨n, hn, hc⟩ := ((eventually_gt_atTop 0).and (eventually_log_types X hd hε)).exists
+    refine ⟨n, hn, ?_⟩
+    cases isEmpty_or_nonempty (Set.range (total n)) with
+    | inl empty =>
+      rw [Fintype.card_eq_zero, Nat.cast_zero, Real.log_zero, mul_zero]
+      positivity
+    | inr nonempty =>
+      -- Pick a representative for each score. Equal histograms force equal scores.
+      have count : Fintype.card (Set.range (total n)) ≤ Fintype.card (X → Fin (n + 1)) := by
+        refine Fintype.card_le_of_injective (fun t => wordType (Set.rangeSplitting (total n) t)) ?_
+        intro a b hab
+        apply Subtype.ext
+        rw [← Set.apply_rangeSplitting (total n) a, ← Set.apply_rangeSplitting (total n) b]
+        exact score_eq_of_type_eq w hab
+      rw [Nat.card_eq_fintype_card] at hc
+      exact (mul_le_mul_of_nonneg_left
+        (Real.log_le_log (by positivity) (by exact_mod_cast count)) hd).trans hc
+  rw [soft_le_iff_flat_fibers hd w (fun n => Set.rangeFactorization (total n))
+    (fun _ _ _ h => congrArg Subtype.val h) cost]
+  constructor
+  · intro h n hn x
+    simpa only [Set.rangeFactorization_eq_rangeFactorization_iff, total] using h n hn _ x rfl
+  · intro h n hn j x hx
+    subst j
+    simpa only [Set.rangeFactorization_eq_rangeFactorization_iff, total] using h n hn x
 
 end OAI.NumberTheory.RankCircuits.ScoreSector
 
@@ -55,10 +122,10 @@ variable [Field K] {v : AbsoluteValue K ℝ} (P : Price W v) [DecidableEq S] (a 
 
 open Trial
 
-private abbrev wireTrial (a b : S) [Finite X] {n : ℕ} [NeZero n] (c : X → Fin (n + 1))
+private abbrev wireTrial (a b : S) [Finite X] {n : ℕ} [NeZero n] (w : X → ℝ) (r : ℝ)
     : Trial (Layout.wire a b X) where
   I := Fin n
-  A := {x // wordType x = c} × {x // wordType x = c}
+  A := {x : Fin n → X // ∑ i, w (x i) = r} × {x : Fin n → X // ∑ i, w (x i) = r}
   M := Layout.wire a b _
   word p i := (p.1.val i, p.2.val i)
   loc i _ _ _ h :=
@@ -78,16 +145,15 @@ lemma sector_wire [Fintype X] (w : X → ℝ) :
         ((Layout.supp_atom _ _).trans (by simp))
         ((Layout.supp_atom _ _).trans (by simp)))
     · rw [P.sector_delta hw, embedBot_coe]
-  · refine soft_le_of_types (P.width_nonneg _ hs) _ fun n hn c x hx => ?_
+  · refine (soft_le_iff_score (P.width_nonneg _ hs) w).mpr fun n hn x => ?_
     have : NeZero n := ⟨hn.ne'⟩
-    let A := {y : Fin n → X // wordType y = c}
-    let z : A := ⟨x,hx⟩
+    let r := ∑ i, w (x i)
+    let A := {y : Fin n → X // ∑ i, w (y i) = r}
+    let z : A := ⟨x, rfl⟩
     have : Nonempty A := ⟨z⟩
-    let t := wireTrial a b c
-    have ht : t.Flat (fun p => w p.1) := fun u v => by
-      obtain ⟨σ,hσ⟩ := perm_of_wordType_eq (u.1.property.trans v.1.property.symm)
-      exact Fintype.sum_equiv σ _ _ fun i => congrArg w (hσ i).symm
-
+    let t := wireTrial a b (n := n) w r
+    have ht : t.Flat (fun p => w p.1) :=
+      fun u v => u.1.property.trans v.1.property.symm
     have he : t.read (wire X K) = wire A K := by
       funext ⟨u,v⟩
       change (∏ i, wire X K (u.val i,v.val i)) = _

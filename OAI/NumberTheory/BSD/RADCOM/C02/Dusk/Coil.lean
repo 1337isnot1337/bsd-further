@@ -1,11 +1,24 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.W.Depth
+public import OAI.NumberTheory.RankCircuits.Place
 
 /-! # Unilateral ghost arithmetic -/
 
 @[expose] public section
 noncomputable section
+namespace OAI.NumberTheory.RankCircuits.W
+
+variable (p : Nat.Primes)
+
+lemma p_unit : IsUnit (p.val : Cp p) :=
+  isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr p.property.ne_zero)
+
+lemma p_unit_alg (R : Type*) [CommRing R] [Algebra (Cp p) R] :
+    IsUnit (p.val : R) := by
+  simpa using (p_unit p).map (algebraMap (Cp p) R)
+
+end OAI.NumberTheory.RankCircuits.W
+
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open OAI.NumberTheory.RankCircuits
 variable {p : Nat.Primes} {A B : Type*} [CommRing A] [CommRing B]
@@ -240,53 +253,10 @@ lemma prec_steps : Prec p L k c x ↔
       rw [← mul_assoc, ← pow_succ, ← Function.iterate_succ_apply]
       exact h _ (by omega)
 
-variable {A : Type*} [NormedCommRing A] [WBase A]
+variable {A : Type*} [NormedCommRing A]
 open Real (exp)
 
 def Height (c : ℝ) (a : A) : Prop := ‖a‖ ≤ exp (-c)
 
-lemma layers_deep : Layers (Height (A:=A)) where
-  zero _ := by simp [Height,(Real.exp_pos _).le]
-  one := by simpa [Height] using (WBase.one_le (A:=A))
-  add hx hy := (IsUltrametricDist.norm_add_le_max ..).trans (max_le hx hy)
-  neg hx := by simpa [Height]
-  mul hx hy := by
-    rw [Height, neg_add, Real.exp_add]
-    exact (norm_mul_le ..).trans (mul_le_mul hx hy (norm_nonneg _) (Real.exp_pos _).le)
-
-variable [NormedAlgebra (Cp p) A]
-
-def ghosts (j : ℤ) (a : W p A) (n : ℕ) := W.ghost (j + n) a
-
-lemma step_ghosts (j : ℤ) (a : W p A) :
-    step p (ghosts j a) = ghosts (j+1) (W.D a) := by
-  funext n
-  rw [step_apply]
-  simp only [ghosts,W.ghost_eq,W.seq_D]
-  rw [show j + n = j + 1 + n + -1 by omega, show j + (↑(n+1) : ℤ) = j+1+n by omega]
-  rfl
-
-lemma iter_ghosts (j : ℤ) (a : W p A) (n : ℕ) :
-    (step p)^[n] (ghosts j a) 0 = W.ghost (j+n) (W.D^[n] a) := by
-  induction n generalizing j a with
-  | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply, step_ghosts, ih,
-      show (j+1) + n = j + (n+1:ℕ) by omega,
-      Function.iterate_succ_apply]
-
-lemma precise_ghosts {j : ℤ} {a : W p A}
-    (hj : ∀ i : ℕ, i < k → q^(j+i) * c ≤ Real.log q) :
-    Prec p Height k (q^j * c) (ghosts j a) ↔ W.Deep k c a := by
-  rw [prec_steps,W.deep_iff]
-  refine forall_congr' fun n => forall_congr' fun hn => ?_
-  rw [iter_ghosts,W.high_ghost (hj n hn), zpow_add₀ (W.q_pos p).ne', zpow_natCast,
-    ← mul_assoc,mul_comm (q^n)]
-  rfl
-
-lemma ghosts_prec_zero (k : ℕ) (j : ℤ) (a : W p A) :
-    Prec p Height k 0 (ghosts j a) := by
-  rw [prec_steps]
-  intro n _
-  rw [Height,mul_zero, neg_zero, Real.exp_zero,iter_ghosts]
-  exact W.norm_ghost_le ..
+end Coil
+end OAI.NumberTheory.BSD.RADCOM.Dusk

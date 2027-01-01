@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Map
+import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPullback
 
 /-!
 # Blocks and graphs
@@ -236,27 +237,12 @@ lemma Integral.move {P : Carpet S} {f : S.Hom A B} (hf : P.Integral f)
     exact P.via_relation (S.double A B) hs hf.reg hf.le (P.map_fst_graph f)
       (by rw [map_snd_graph, P.len_map_iso h, len_graph]) hx
 
-/-- Weak pullback axiom for Barr realization. -/
-theorem weakPB : P.toSeed.WeakPB := by
-  intro A B C f g x y hfg
-  let w := S.comp f (S.fst A B) - S.comp g (S.snd A B)
-  let z := P.block (S.inl A B) (S.inr A B) x y
-  let v := P.map (S.inr A B) y
-  refine ⟨_, S.fst A B, S.snd A B, z ⊓ P.comap w ⊥, ?_, ?_, ?_⟩
-  · have wl : S.comp w (S.inl A B) = f := by simp [w, S.sub_comp, S.comp_assoc]
-    have wr : S.comp w (S.inr A B) = -g := by simp [w, S.sub_comp, S.comp_assoc]
-    have hw : z ≤ P.comap w ⊥ ⊔ v := by
-      rw [← P.comap_map, ← P.gc]
-      unfold v z block
-      rw [P.map_sup, ← P.map_comp, ← P.map_comp, wl, wr, P.map_neg, sup_eq_right.mpr hfg]
-    have hw' : z ⊓ P.comap w ⊥ ⊔ v = z := by
-      rw [inf_sup_assoc_of_le _ (show v ≤ z from le_sup_right), inf_of_le_left hw]
-    have hv : P.map (S.fst A B) v = ⊥ := by
-      unfold v
-      rw [← P.map_comp, S.fst_inr, P.map_zero]
-    rw [← sup_bot_eq (P.map _ (_ ⊓ _)), ← hv, ← P.map_sup, hw']
-    exact P.map_block_fst (S.double A B) x y
-  · exact (P.monotone_map _ inf_le_left).trans_eq (P.map_block_snd (S.double A B) x y)
-  · exact bot_unique ((P.gc ..).mpr inf_le_right)
+lemma len_map_add (f : S.Hom A B) (x : P.Cut A) :
+    len (P.map f x) + len (x ⊓ P.comap f ⊥) = len x := by
+  rw [P.len_map, sub_add_cancel]
+
+/-- Strict length gives kernel excision and hence weak pullbacks. -/
+theorem weakPB : P.toSeed.WeakPB :=
+  P.toSeed.weakPB_of_rank len (fun _ => strictMono_len) P.len_map_add
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet

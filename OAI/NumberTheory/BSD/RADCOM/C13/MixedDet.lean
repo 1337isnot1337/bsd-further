@@ -9,7 +9,7 @@ public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 import Mathlib.Topology.Instances.Real.Lemmas
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
-import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
+import OAI.NumberTheory.Amortize
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
 
@@ -103,42 +103,42 @@ private lemma neg_convex {r : ℚ} (ha : A + r • d ∈ D) (hon : d.On s) (hd :
   simpa only [add_smul, ← add_assoc, two_mul, ← neg_add, neg_le_neg_iff] using
     h.midpoint hx' (hon.rat_smul _) (hd.rat_smul ht.le)
 
+/-- Outside the unit interval the secant dominates the nonnegative profile. -/
+private lemma secant_nonneg (ha : A ∈ D) (hon : d.On s) (hd : d.Step)
+    {r : ℚ} (hr : A + r • d ∈ D) (hout : r ≤ 0 ∨ 1 ≤ r) :
+    0 ≤ f A + (r : ℝ) * (f (A + d) - f A) := by
+  apply (h.nonneg hr).trans
+  rcases hout with hleft | hright
+  · have chord := (h.neg_convex hD hr hon hd).chord le_rfl hleft zero_le_one
+    simp only [Rat.cast_zero, Rat.cast_one, zero_smul, one_smul, add_zero] at chord
+    linarith only [chord]
+  · have start : A + (0 : ℚ) • d ∈ D := by simpa using ha
+    have chord := (h.neg_convex hD start hon hd).chord le_rfl zero_le_one hright
+    simp only [Rat.cast_zero, Rat.cast_one, zero_smul, one_smul, add_zero] at chord
+    linarith only [chord]
+
 lemma step (ha : A ∈ D) (hon : d.On s) (hd : d.Step) :
     f A ≤ f (A+d) := by
-  -- On the integer ray, -f is a convex sequence bounded above by zero.
-  let g (n : ℕ) := -f (A + (n : ℚ) • d)
-  have bound (n : ℕ) : g n ≤ 0 :=
-    neg_nonpos.mpr (h.nonneg (hD.add_step ha (hon.rat_smul _) (hd.rat_smul n.cast_nonneg)))
-  have cv := h.neg_convex hD (r := 0) (A := A) (by simpa using ha) hon hd
-  suffices g 1 ≤ g 0 by simpa [g] using this
-  refine nat_slope_nonpos g ?_ ⟨0, bound⟩
-  intro n
-  simpa only [g, show n + 2 = n + 1 + 1 from rfl, Nat.cast_add, Nat.cast_one] using
-    cv (Nat.cast_nonneg n) zero_lt_one
+  -- The domain contains every forward step, with no determinant hypothesis.
+  apply le_of_amortized (f A)
+  intro n hn
+  have hr := hD.add_step ha (hon.rat_smul n) (hd.rat_smul n.cast_nonneg)
+  have bound := h.secant_nonneg hD ha hon hd hr (Or.inr (by exact_mod_cast Nat.succ_le_of_lt hn))
+  rw [Rat.cast_natCast] at bound
+  linarith only [bound]
 
 lemma monotoneOn : MonotoneOn f D := fun A ha _ hb hab =>
   hD.walk (P := fun X => f A ≤ f X) ha hb hab le_rfl fun _ hw _ hon hd ih =>
     ih.trans (h.step hD (hD.add_step hw hon hd) hon hd)
 
-open Filter in
 lemma step_le (hon : d.On s) (hd : d.Step) {k : ℝ} (hk : 0 ≤ k)
     (hline : ∀ r : ℚ, 0 < 1 + r * k → A + r • d ∈ D) :
     f (A+d) ≤ f A * (1+k) := by
-  -- For rational q > k the backward point at -1/q lies in the domain.
-  -- Bound the forward gain by q times the initial value and let q decrease to k.
-  obtain ⟨q, _, hq, lim⟩ := Real.exists_seq_rat_strictAnti_tendsto k
-  apply ge_of_tendsto' ((lim.const_add 1).const_mul (f A))
-  intro n
-  have pos := hk.trans_lt (hq n)
-  have hr : -(q n)⁻¹ < 0 := neg_neg_of_pos (inv_pos.mpr (by exact_mod_cast pos))
-  have hm := hline (-(q n)⁻¹) (by
-    rw [Rat.cast_neg, Rat.cast_inv, neg_mul, ← sub_eq_add_neg, sub_pos,
-      inv_mul_lt_iff₀ pos, mul_one]
-    exact hq n)
-  have slopes := (h.neg_convex hD hm hon hd).adjacent le_rfl hr zero_lt_one
-  simp only [Rat.cast_one, Rat.cast_zero, Rat.cast_neg, Rat.cast_inv, zero_smul, add_zero,
-    one_smul, zero_sub, neg_neg, div_inv_eq_mul, sub_zero, div_one] at slopes
-  linarith only [slopes, mul_nonneg (h.nonneg hm) pos.le]
+  -- The determinant condition also supplies the admissible backward steps.
+  have ha : A ∈ D := by simpa using hline 0 (by simp)
+  have bounds := (affine_exterior_iff (a := f A) (b := f (A + d) - f A) hk).mp
+    (fun r hp hout => h.secant_nonneg hD ha hon hd (hline r hp) hout)
+  linarith only [bounds.2.1]
 
 end
 

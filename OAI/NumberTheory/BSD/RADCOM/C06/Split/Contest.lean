@@ -180,6 +180,17 @@ public def MaxLaw (c : Contest G S) (p : ProbabilityMeasure G) : Prop :=
 
 variable [BorelSpace G]
 
+/-- The energy shortfall of the parent bounds the total variance of the split.
+In particular, a shortfall of at most ε per unit mass costs at most ε times the mass. -/
+public theorem MaxLaw.variance_le
+    (hp : c.MaxLaw p) (hy : c.Valid y) (hz : c.Valid z)
+    (h : c.law x = c.law y + c.law z) :
+    energyVariance (c.law y) (c.law z) ≤ c.mass x * (energy p - energy (c.prob x)) := by
+  rw [energyVariance_eq, ← h, mul_sub]
+  refine sub_le_sub ?_ le_rfl
+  rw [mass_add h, add_mul]
+  exact add_le_add (hp _ hy) (hp _ hz)
+
 public theorem MaxLaw.matches_left
     (hp : c.MaxLaw p) (hx : c.Matches p x) (hy : c.Valid y) (hz : c.Valid z)
     (h : c.law x = c.law y + c.law z)
@@ -187,11 +198,9 @@ public theorem MaxLaw.matches_left
   refine matches_of_eq fun hpos => ?_
   have hxpos : 0 < c.mass x := (mass_add h).symm ▸ add_pos_of_pos_of_nonneg hpos (c.mass_nonneg z)
   rw [← hx.prob hxpos, prob, prob, h]
-  refine normalize_eq_of_le_energy_add _ _ ?_ hpos
-  rw [← h]
-  change c.mass y * energy (c.prob y) + c.mass z * energy (c.prob z) ≤ c.mass x * energy (c.prob x)
-  rw [hx.prob hxpos, mass_add h, add_mul]
-  exact add_le_add (hp _ hy) (hp _ hz)
+  refine normalize_eq_of_variance_nonpos _ _ ?_ hpos
+  refine (hp.variance_le hy hz h).trans ?_
+  rw [hx.prob hxpos, sub_self, mul_zero]
 
 public theorem MaxLaw.matches_add
     (hp : c.MaxLaw p) (hx : c.Matches p x) (hy : c.Valid y) (hz : c.Valid z)

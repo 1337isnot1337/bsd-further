@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Topology.Algebra.Ring.Real
+import OAI.NumberTheory.ContextComparison
 public import OAI.NumberTheory.Amortize
 import OAI.NumberTheory.HeckeWeil.G.Separation
 
@@ -54,6 +55,15 @@ lemma mul (h : R x a) (g : R y b) : R (x * y) (a * b) :=
 lemma le_mul_right (x y) : R x (x * y) := by
   simpa only [mul_one] using hR.mul_left x (hR.one_le y)
 
+/-- The extra factor is carried through all copies. -/
+lemma pow_catalyst (n : ℕ) (h : R (x * z) (y * z)) : R (x ^ n * z) (y ^ n * z) := by
+  let S (a b : Additive A) (_ : ℕ) := R a.toMul b.toMul
+  have copies := ContextComparison.nsmul S (fun a => hR.refl a.toMul)
+    (fun p q => hR.trans p q) (x := .ofMul x) (y := .ofMul y) (c := .ofMul z)
+    (r := 0) (fun w => hR.mul_right w.toMul h) n 0
+  simp only [add_zero] at copies
+  exact copies
+
 lemma pow (n : ℕ) (h : R x y) : R (x ^ n) (y ^ n) := by
   induction n with
   | zero => simpa using hR.refl 1
@@ -68,12 +78,7 @@ private lemma powers_of_catalytic (hu : IsPowerUnit R u) (h : catalytic R x y) :
   obtain ⟨c, hc⟩ := h
   obtain ⟨k, hk⟩ := hu c
   refine ⟨k, fun n => hR.trans (hR.le_mul_right _ c) (hR.trans ?_ (hR.mul_left _ hk))⟩
-  induction n with
-  | zero => simpa using hR.refl c
-  | succ n ih =>
-    rw [pow_succ', pow_succ, mul_assoc, mul_assoc]
-    refine hR.trans (hR.mul_left _ ih) ?_
-    rw [mul_left_comm]; exact hR.mul_left _ hc
+  exact hR.pow_catalyst n hc
 
 end Compatible
 

@@ -2,20 +2,16 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Decode
-import Mathlib.MeasureTheory.Measure.Prokhorov
+import OAI.NumberTheory.ClopenLaw
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!
 # Realization of trial-cell expression masses
 
-Expression events are clopen in the compact bit space. For any finite set
-of requested expressions, we realize masses simultaneously by successive
-splitting. More precisely, on a region `A∖B`, `B ⊆ A` both expression events,
-and writing `m` for expression mass, we realize requested masses
-`m(A∩X) - m(B∩X)`. Splitting on request `X` inserts the event
-`B ∪ (A∩X)` between `B` and `A`, so addition telescopes for the remaining requests.
-
-Then we use weak compactness to realize all expressions at once.
+Expression events are clopen in the compact bit space. The kernel valuation
+gives modularity. Equal kernel lengths for equal events then give monotonicity,
+so the clopen law applies. We transfer the Borel measure to the product
+σ-algebra before using the additional clock laws of a good cell.
 -/
 
 open MeasureTheory Set Filter
@@ -41,12 +37,99 @@ lemma clopen_event (e) : IsClopen (event e) := by
   | sup _ _ h k => exact h.union k
   | inf _ _ h k => exact h.inter k
 
+private lemma event_sup (e f) : event (.sup e f) = event e ∪ event f := rfl
+
+section Borel
+
+local instance : MeasurableSpace Ω := borel Ω
+local instance : BorelSpace Ω := ⟨rfl⟩
+
+private lemma borel_law (v : Expr → ℝ) (zero : v .bot = 0)
+    (mono : ∀ ⦃e f⦄, event e ⊆ event f → v e ≤ v f)
+    (modular : ∀ e f, v (.sup e f) + v (.inf e f) = v e + v f) :
+    ∃ μ : Measure Ω, IsFiniteMeasure μ ∧ ∀ e, μ.real (event e) = v e := by
+  have eq {e f} (h : event e = event f) : v e = v f :=
+    le_antisymm (mono h.subset) (mono h.symm.subset)
+  have nonneg (e) : 0 ≤ v e := by
+    rw [← zero]
+    exact mono (empty_subset _)
+  have split (a b x : Expr) :
+      gapMass PosExpr.inf v (.inf a x) b + gapMass PosExpr.inf v a (.sup b x) =
+        gapMass PosExpr.inf v a b := by
+    have union : v (.inf a (.sup b x)) = v (.sup (.inf a b) (.inf a x)) := by
+      apply eq
+      rw [event_inf, event_sup, event_sup, event_inf, event_inf, inter_union_distrib_left]
+    have inter : v (.inf (.inf a x) b) = v (.inf (.inf a b) (.inf a x)) := by
+      apply eq
+      simp only [event_inf]
+      rw [inter_comm (event a ∩ event b), ← inter_assoc,
+        inter_eq_self_of_subset_left inter_subset_left]
+    unfold gapMass
+    rw [union, inter]
+    linarith only [modular (.inf a b) (.inf a x)]
+  obtain ⟨μ, fin, _, mass, _⟩ := (clopen_law_iff event PosExpr.inf PosExpr.sup v
+    clopen_event event_inf (fun _ _ => Subset.rfl) .top .bot event_top zero).mp
+    ⟨nonneg, mono, split⟩
+  exact ⟨μ, fin, mass⟩
+
+end Borel
+
+/-- A monotone modular assignment to expression events comes from a finite
+measure on the product σ-algebra exactly when the empty event has mass zero. -/
+public theorem cylinder_law_iff (v : Expr → ℝ) :
+    (v .bot = 0 ∧ (∀ ⦃e f⦄, event e ⊆ event f → v e ≤ v f) ∧
+      ∀ e f, v (.sup e f) + v (.inf e f) = v e + v f) ↔
+    ∃ μ : Measure Ω, IsFiniteMeasure μ ∧ ∀ e, μ.real (event e) = v e := by
+  constructor
+  · rintro ⟨zero, mono, modular⟩
+    obtain ⟨μ, _, hμ⟩ := borel_law v zero mono modular
+    have m : Measurable[borel Ω] (id : Ω → Ω) := by
+      let : MeasurableSpace Ω := borel Ω
+      let : BorelSpace Ω := ⟨rfl⟩
+      exact Measurable.of_eval (fun i => (continuous_apply i).measurable)
+    refine ⟨@Measure.map _ _ (borel Ω) _ id μ, inferInstance, fun e => ?_⟩
+    rw [Measure.real, Measure.map_apply m (measurableSet_event e)]
+    exact hμ e
+  · rintro ⟨μ, fin, mass⟩
+    refine ⟨?_, ?_, ?_⟩
+    · rw [← mass, event_bot, measureReal_empty]
+    · intro e f h
+      rw [← mass, ← mass]
+      exact measureReal_mono h
+    · intro e f
+      rw [← mass, ← mass, ← mass, ← mass, event_sup, event_inf]
+      exact measureReal_union_add_inter (measurableSet_event f)
+
 namespace Cell
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 variable {C : Sheet} [C.Length] {c : Cell C}
 
-noncomputable def tally (c : Cell C) (e : Expr) := c.mass (c.kern e)
+/-- For positive scale the colength law exists exactly when kernel lengths
+depend only on the event. The kernels themselves need no order hypothesis. -/
+public theorem colength_law_iff (hρ : 0 < c.ρ) :
+    (∀ e f, event e = event f → len (c.kern e) = len (c.kern f)) ↔
+    ∃ μ : Measure Ω, IsFiniteMeasure μ ∧ ∀ e, μ.real (event e) = c.mass (c.kern e) := by
+  constructor
+  · intro ext
+    apply (cylinder_law_iff (fun e => c.mass (c.kern e))).mp
+    refine ⟨?_, ?_, ?_⟩
+    · change (c.host.rk - len c.host.full) / _ = 0
+      simp
+    · intro e f h
+      -- Intersecting with f preserves e's event and joins the two kernels.
+      have same := ext (.inf e f) e (inter_eq_self_of_subset_left h)
+      have bound : len (c.kern f) ≤ len (c.kern (.inf e f)) :=
+        len_mono (show c.kern f ≤ c.kern e ⊔ c.kern f from le_sup_right)
+      exact div_le_div_of_nonneg_right (sub_le_sub_left (bound.trans_eq same) _) hρ.le
+    · intro e f
+      unfold mass
+      change (_ - len (c.kern e ⊓ c.kern f)) / _ + (_ - len (c.kern e ⊔ c.kern f)) / _ = _
+      rw [← add_div, ← add_div, sub_add_sub_comm, len_val, ← sub_add_sub_comm]
+  · rintro ⟨μ, _, realize⟩ e f h
+    have eq : c.mass (c.kern e) = c.mass (c.kern f) := by
+      rw [← realize, ← realize, h]
+    exact sub_right_injective ((div_left_inj' hρ.ne').mp eq)
 
 namespace Good
 variable (h : c.Good)
@@ -64,110 +147,11 @@ public lemma kern_anti {e f} (k : event e ⊆ event f) :
 public lemma kern_le (e) : c.kern e ≤ c.host.full :=
   h.kern_anti (e := .bot) (empty_subset _)
 
-lemma tally_mono {e f} (k : event e ⊆ event f) :
-    c.tally e ≤ c.tally f := by
-  unfold tally mass
-  refine div_le_div_of_nonneg_right (sub_le_sub_left ?_ _) h.ρ_pos.le
-  exact len_mono (h.kern_anti k)
-
-lemma tally_eq {e f} (k : event e = event f) : c.tally e = c.tally f :=
-  le_antisymm (h.tally_mono k.subset) (h.tally_mono k.symm.subset)
-
-omit h in
-lemma tally_mod (e f) : c.tally (.sup e f) + c.tally (.inf e f) = c.tally e + c.tally f := by
-  unfold tally mass
-  change (_ - len (c.kern e ⊓ c.kern f)) / _ + (_ - len (c.kern e ⊔ c.kern f)) / _ = _
-  rw [← add_div, ← add_div, sub_add_sub_comm, len_val, ← sub_add_sub_comm]
-
-section Split
-
-local instance : MeasurableSpace Ω := borel Ω
-local instance : BorelSpace Ω := ⟨rfl⟩
-
-lemma split_mass (s : Finset Expr) {a b : Expr} (k : event b ⊆ event a) :
-    ∃ μ : Measure Ω, IsFiniteMeasure μ ∧
-      (∀ᵐ ω ∂μ, ω ∈ event a \ event b) ∧
-      μ.real univ = c.tally a - c.tally b ∧
-      ∀ e ∈ s, μ.real (event e) = c.tally (.inf a e) - c.tally (.inf b e) := by
-  classical
-  induction s using Finset.induction_on generalizing a b with
-  | empty =>
-    rcases (h.tally_mono k).eq_or_lt with he|he
-    · exact ⟨0, inferInstance, by simp, by simp [he], by simp⟩
-    obtain ⟨ω, hω⟩ : (event a \ event b).Nonempty :=
-      sdiff_nonempty.mpr (fun he' => he.not_ge (h.tally_mono he'))
-    let d : NNReal := ⟨_, sub_nonneg.mpr he.le⟩
-    refine ⟨d • Measure.dirac ω, inferInstance, Measure.ae_smul_measure ?_ d, ?_, by simp⟩
-    · exact (ae_dirac_iff ((clopen_event a).1.measurableSet.diff
-        (clopen_event b).1.measurableSet)).mpr hω
-    · simp [Measure.real, d]; rfl
-  | @insert e s _ ih =>
-    let v := PosExpr.sup b (.inf a e)
-    have kb : event b ⊆ event v := fun _ => Or.inl
-    obtain ⟨μ, _, p, m, f⟩ := ih kb
-    obtain ⟨ν, _, q, n, g⟩ := ih (show event v ⊆ event a from union_subset k inter_subset_left)
-    replace p : ∀ᵐ ω ∂μ, ω ∈ event e ∧ ω ∈ event a \ event b :=
-      p.mono (by rintro _ ⟨h|⟨h,x⟩, y⟩; exact (y h).elim; exact ⟨x,h,y⟩)
-    replace q : ∀ᵐ ω ∂ν, ω ∉ event e ∧ ω ∈ event a \ event b :=
-      q.mono (by rintro _ ⟨x,y⟩; exact ⟨fun z => y (.inr ⟨x,z⟩), x, fun w => y (kb w)⟩)
-    refine ⟨μ + ν, inferInstance, ae_add_measure_iff.mpr ⟨p.mono fun _ => And.right,
-      q.mono fun _ => And.right⟩, ?_, ?_⟩
-    · rw [measureReal_add_apply, m, n]; ring
-    · intro x hx
-      rw [measureReal_add_apply]
-      rcases Finset.mem_insert.mp hx with he|hx
-      · subst x
-        rw [measureReal_congr (s := event e) (t := univ) (μ := μ)
-          (p.mono fun _ hx => propext (iff_of_true hx.1 trivial)),
-          measureReal_congr (s := event e) (t := ∅) (μ := ν)
-          (q.mono fun _ hx => propext (iff_of_false hx.1 id)), measureReal_empty, m]
-        have t := tally_mod (c := c) b (.inf a e)
-        rw [h.tally_eq (e := .inf b (.inf a e)) (f := .inf b e) (by
-          rw [event_inf, event_inf, event_inf, ← inter_assoc, inter_eq_self_of_subset_left k])] at t
-        dsimp only [v]
-        linarith only [t]
-      · rw [f _ hx, g _ hx]
-        ring
-
-omit h in
-lemma continuous_real (e) :
-    Continuous (fun μ : FiniteMeasure Ω => (μ : Measure Ω).real (event e)) := by
-  have f := FiniteMeasure.continuous_integral_boundedContinuousFunction
-    (BoundedContinuousFunction.mkOfCompact
-      ⟨(event e).indicator (fun _ => 1), (clopen_event e).continuous_indicator continuous_const⟩)
-  refine f.congr (fun μ => ?_)
-  exact integral_indicator_one ((clopen_event e).1.measurableSet)
-
-lemma split_compact :
-    ∃ μ : Measure Ω, IsFiniteMeasure μ ∧ ∀ e, μ.real (event e) = c.tally e := by
-  have z : c.tally .bot = 0 := by
-    change (c.host.rk - len c.host.full) / _ = 0
-    simp
-  let cap : NNReal := ⟨c.tally .top, z ▸ h.tally_mono (e := .bot) (empty_subset _)⟩
-  obtain ⟨μ, _, hμ⟩ := (isCompact_setOfPred_finiteMeasure_eq_of_compactSpace Ω cap).inter_iInter_nonempty
-    (fun e => {μ | (μ : Measure Ω).real (event e) = c.tally e})
-    (fun e => isClosed_eq (continuous_real e) continuous_const) (by
-      intro s
-      obtain ⟨ν, fin, _, n, g⟩ := h.split_mass s (a := .top) (b := .bot) (empty_subset _)
-      rw [z, sub_zero] at n
-      refine ⟨⟨ν, fin⟩, NNReal.eq n, mem_iInter₂.mpr (fun e he => ?_)⟩
-      change ν.real _ = _
-      rw [g e he, h.tally_eq (f := e) (by simp [event_inf, event_top]),
-        h.tally_eq (e := .inf .bot e) (f := .bot) (by simp [event_inf, event_bot]), z, sub_zero])
-  exact ⟨μ, inferInstance, mem_iInter.mp hμ⟩
-
-end Split
-
 public lemma exists_realization :
     ∃ μ : Measure Ω, IsFiniteMeasure μ ∧ ∀ e, μ.real (event e) = c.mass (c.kern e) := by
-  obtain ⟨μ, _, hμ⟩ := h.split_compact
-  have m : Measurable[borel Ω] (id : Ω → Ω) := by
-    let : MeasurableSpace Ω := borel Ω
-    let : BorelSpace Ω := ⟨rfl⟩
-    exact Measurable.of_eval (fun i => (continuous_apply i).measurable)
-  refine ⟨@Measure.map _ _ (borel Ω) _ id μ, inferInstance, fun e => ?_⟩
-  rw [Measure.real, Measure.map_apply m (measurableSet_event e)]
-  exact hμ e
+  apply (colength_law_iff h.ρ_pos).mp
+  intro e f he
+  exact congrArg len (le_antisymm (h.kern_anti he.symm.subset) (h.kern_anti he.subset))
 
 end Good
 

@@ -236,7 +236,7 @@ lemma rotation (x : ∀ i, J i → E) (z : I → E) (i : I) :
     rcases eq_or_ne k i with rfl | he
     · simp [focus]
     · by_cases ha : z k = a <;> simp [focus, he, ha, ← funext_iff]
-  have sep (j) : (V j).Separates := fun _ _ h => h _ i rfl
+  have sep (j) : (V j).Separates := fun _ _ h => h _ Classical.ofNonempty rfl
   rw [ExactPrice.heightReal, H.rules.vval_iso (U := tpi fun _ => 1) (r i) rel (by simp),
     H.rules.vval_pi]
   simp_rw [← H.coe_heightReal (sep _) one_ne_zero]

@@ -26,67 +26,54 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Shape
 
 open scoped Quaternion
 
-private theorem exists_pos_diagonal {A : HMat ℕ} (ha : 0 ≤ A) (hn : A ≠ 0)
-    : ∃ i, 0 < A.diagonal i := by
-  by_contra! h
-  have diagonal_zero (i : ℕ) : A.diagonal i = 0 := (h i).antisymm (HMat.diagonal_nonneg ha i)
-  apply hn ((HMat.tr_eq_zero ha).mp ?_)
-  change (∑ᶠ i, A.diagonal i) = 0
-  simp only [diagonal_zero, finsum_zero]
+variable {k : Kinds} {s : Shape k}
 
-variable {k : Kinds} {s : Shape k} {A : HMat ℕ}
-
-private theorem exists_wall (h : s.Valid false A) (ha : 0 ≤ A) (hn : A ≠ 0)
-    : ∃ w : Wall ℤ,
-      s.Step false w ∧ 0 < w.t ∧ 0 ≤ A - w.wt ∧ (A - w.wt).mat.rank < A.mat.rank
-        ∧ ¬ w.v.RowLE (A - w.wt).mat := by
-  obtain ⟨i, hi⟩ := exists_pos_diagonal ha hn
-  let v := QMat.unitRow i * A.mat
-  let t := (A.diagonal i)⁻¹
-  have ne : v * QMat.unitCol i ≠ 0 := by
-    intro hzero
-    have hdiag := congrArg (fun M : QMat Unit Unit ↦ (M () ()).re) hzero
-    exact hi.ne' (by simpa only [v, HMat.diagonal, QMat.mul_unitCol_apply, QMat.unitRow_mul_apply,
-      QMat.zero_apply, Quaternion.re_zero] using hdiag)
-  have vn : v ≠ 0 := fun hz => ne (by rw [hz, QMat.zero_mul])
-  have vl : v.RowLE A.mat := QMat.mul_rowLE ..
-  have hr : RatReal t := by
-    obtain ⟨q, hq⟩ := mem_qRat.mp (h.entries.diagonal i)
-    exact RatReal.inv ⟨q, Quaternion.coe_injective ((qcoe_ratCast q).trans hq)⟩
-  have tp : 0 < t := inv_pos.mpr hi
-  let w : Wall ℤ := ⟨v, 0, t⟩
-  have ray : s.Ray v := ⟨vl.trans h.rowLE, vn, k i, (QMat.Graded.unitRow i).mul h.width.mat⟩
-  have hw : s.Step false w := ⟨ray, hr, tp.le⟩
-  -- The wall uses the unnormalized pivot row, with the same rank-one weight as LDL.
-  have peel_eq : A.peel i = A - w.wt := by
-    have scale : A.diagonal i * t ^ 2 = t := by
-      rw [pow_two, ← mul_assoc, show A.diagonal i * t = 1 from mul_inv_cancel₀ hi.ne', one_mul]
-    change A.peel i = A - t • v.sq
-    rw [HMat.peel, HMat.pivotRow, ite_eq_right hi.ne']
-    change A - A.diagonal i • (t • v).sq = _
-    rw [QMat.sq_smul, smul_smul, scale]
-  have hb : 0 ≤ A - w.wt := peel_eq ▸ HMat.peel_nonneg ha i
-  have bx : (A - w.wt).mat * QMat.unitCol i = 0 := by
-    rw [← HMat.quad_eq_zero hb, HMat.quad_unitCol, ← peel_eq, HMat.diagonal_peel_self]
-  have nl : ¬ v.RowLE (A - w.wt).mat := fun e => ne (e.mul_eq_zero bx)
-  refine ⟨w, hw, tp, hb, ?_, nl⟩
-  have le : (A - w.wt).mat.RowLE A.mat :=
-    HMat.rowLE_of_le hb (sub_le_self _ (smul_nonneg tp.le v.sq_nonneg))
-  by_contra! ge
-  exact nl (vl.trans (le.symm_of_rank_le ge))
+section
+variable {t : Shape k} {F G P Q : Face} {A : HMat ℕ}
 
 /-- Every nonnegative rational width occurs as the cost of a face. -/
 theorem Valid.exists_face (h : s.Valid false A) (ha : 0 ≤ A) : ∃ F, s.IsFace F ∧ F.cost = A := by
   classical
   induction e : A.mat.rank using Nat.strong_induction_on generalizing A with
   | h n ih =>
-    by_cases hz : A = 0
-    · exact ⟨∅, face_empty _, by simp [hz]⟩
-    obtain ⟨w, hw, ht, hb, hr, nl⟩ := exists_wall h ha hz
-    obtain ⟨F, hf, hc⟩ := ih _ (e ▸ hr) (h.sub_wt hw) hb rfl
+    by_cases hp : ∀ i, A.diagonal i ≤ 0
+    · refine ⟨∅, face_empty _, Face.cost_empty.trans ((HMat.tr_eq_zero ha).mp ?_).symm⟩
+      change (∑ᶠ i, A.diagonal i) = 0
+      exact finsum_eq_zero_of_forall_eq_zero fun i => (hp i).antisymm (HMat.diagonal_nonneg ha i)
+    push Not at hp
+    obtain ⟨i, hi⟩ := hp
+    let v := QMat.unitRow i * A.mat
+    let w : Wall ℤ := ⟨v, 0, (A.diagonal i)⁻¹⟩
+    have ne : v * QMat.unitCol i ≠ 0 := by
+      intro hz
+      have hdiag := congrArg (fun M : QMat Unit Unit => (M () ()).re) hz
+      exact hi.ne' (by simpa only [v, HMat.diagonal, QMat.mul_unitCol_apply, QMat.unitRow_mul_apply,
+        QMat.zero_apply, Quaternion.re_zero] using hdiag)
+    have vl : v.RowLE A.mat := QMat.mul_rowLE ..
+    have vn : v ≠ 0 := fun hz => ne (by rw [hz, QMat.zero_mul])
+    have tp : 0 < w.t := inv_pos.mpr hi
+    have hw : s.Step false w := by
+      refine ⟨⟨vl.trans h.rowLE, vn, k i, (QMat.Graded.unitRow i).mul h.width.mat⟩, ?_, tp.le⟩
+      obtain ⟨q, hq⟩ := mem_qRat.mp (h.entries.diagonal i)
+      exact RatReal.inv ⟨q, Quaternion.coe_injective ((qcoe_ratCast q).trans hq)⟩
+    -- The wall uses the unnormalized pivot row, with the same rank-one weight as LDL.
+    have peel_eq : A.peel i = A - w.wt := by
+      change A.peel i = A - (A.diagonal i)⁻¹ • (QMat.unitRow i * A.mat).sq
+      rw [HMat.peel, ← HMat.smul_pivotRow ha, QMat.sq_smul, smul_smul, pow_two,
+        inv_mul_cancel_left₀ hi.ne']
+    have hb := HMat.peel_nonneg ha i
+    have nl : ¬ v.RowLE (A.peel i).mat := by
+      intro hv
+      refine ne (hv.mul_eq_zero ?_)
+      rw [← HMat.quad_eq_zero hb, HMat.quad_unitCol, HMat.diagonal_peel_self]
+    have hr : (A.peel i).mat.rank < A.mat.rank := by
+      have le := HMat.rowLE_of_le hb (HMat.peel_le ha i)
+      exact lt_of_not_ge fun ge => nl (vl.trans (le.symm_of_rank_le ge))
+    have valid : s.Valid false (A.peel i) := peel_eq.symm ▸ h.sub_wt hw
+    obtain ⟨F, hf, hc⟩ := ih _ (e ▸ hr) valid hb rfl
     have hn : ¬ w.v.RowLE F.cost.mat := hc.symm ▸ nl
-    refine ⟨insert w F, hf.insert hw ht hn, ?_⟩
-    rw [Face.cost_insert (hf.notMem hn), hc, add_sub_cancel]
+    refine ⟨insert w F, hf.insert hw tp hn, ?_⟩
+    rw [Face.cost_insert (hf.notMem hn), hc, peel_eq, add_sub_cancel]
 
 /-! ### Steps -/
 
@@ -95,6 +82,7 @@ inductive Steps (s : Shape k) (rw : Bool) : HMat ℕ → Prop
   | zero : s.Steps rw 0
   | tail {A : HMat ℕ} {w : Wall ℤ} (h : s.Steps rw A) (hw : s.Step rw w) : s.Steps rw (A + w.wt)
 
+section
 variable {rw : Bool} {B : HMat ℕ} {w : Wall ℤ}
 
 theorem Step.steps (h : s.Step rw w) : s.Steps rw w.wt := by
@@ -102,27 +90,19 @@ theorem Step.steps (h : s.Step rw w) : s.Steps rw w.wt := by
 
 namespace Steps
 
-theorem valid (h : s.Steps rw A) : s.Valid rw A := by
-  induction h with
-  | zero => exact .zero
-  | tail _ hw ih => exact ih.add_wt hw
+theorem valid (h : s.Steps rw A) : s.Valid rw A :=
+  Steps.rec (motive := fun X _ => s.Valid rw X) .zero (fun _ hw ih => ih.add_wt hw) h
 
-theorem nonneg (h : s.Steps rw A) : 0 ≤ A := by
-  induction h with
-  | zero => exact le_rfl
-  | tail _ hw ih => exact add_nonneg ih (smul_nonneg hw.nonneg (QMat.sq_nonneg _))
+theorem nonneg (h : s.Steps rw A) : 0 ≤ A :=
+  Steps.rec (motive := fun X _ => 0 ≤ X) le_rfl
+    (fun _ hw ih => add_nonneg ih (smul_nonneg hw.nonneg (QMat.sq_nonneg _))) h
 
-theorem ofRat (rw : Bool) (h : s.Steps false A) : s.Steps rw A := by
-  induction h with
-  | zero => exact .zero
-  | tail _ hw ih => exact ih.tail (hw.ofRat _)
+theorem ofRat (rw : Bool) (h : s.Steps false A) : s.Steps rw A :=
+  Steps.rec (motive := fun X _ => s.Steps rw X) .zero (fun _ hw ih => ih.tail (hw.ofRat rw)) h
 
-theorem add (h : s.Steps rw A) (g : s.Steps rw B) : s.Steps rw (A + B) := by
-  induction g with
-  | zero => rwa [add_zero]
-  | tail _ hw ih =>
-    rw [← add_assoc]
-    exact ih.tail hw
+theorem add (h : s.Steps rw A) (g : s.Steps rw B) : s.Steps rw (A + B) :=
+  Steps.rec (motive := fun X _ => s.Steps rw (A + X)) (by rwa [add_zero])
+    (fun _ hw ih => by simpa only [add_assoc] using ih.tail hw) g
 
 theorem sum {ι : Type*} {f : ι → HMat ℕ} {I : Finset ι} (h : ∀ i ∈ I, s.Steps rw (f i))
     : s.Steps rw (∑ i ∈ I, f i) :=
@@ -150,22 +130,19 @@ theorem reach
   | @tail X w hx hw ih =>
     rw [← add_assoc]
     intro g
-    apply step (by simpa using hx) hw g
-    apply ih
-    simpa [← sub_sub] using g.tail hw
+    exact step (by simpa using hx) hw g (ih (by simpa [← sub_sub] using g.tail hw))
 
 end Steps
 
 theorem IsFace.steps {F : Face} (h : s.IsFace F) : s.Steps false F.cost :=
   .sum fun _ hw => (h.step' hw).steps
 
-theorem Valid.steps (h : s.Valid false A) (ha : 0 ≤ A) : s.Steps false A := by
-  obtain ⟨_, hf, rfl⟩ := h.exists_face ha
-  exact hf.steps
+theorem Valid.steps (h : s.Valid false A) (ha : 0 ≤ A) : s.Steps false A :=
+  (h.exists_face ha).elim fun _ hf => hf.2 ▸ hf.1.steps
 
 theorem steps_self (s : Shape k) : s.Steps false s.I := (s.valid_self _).steps s.nonneg
 
-end OAI.NumberTheory.BSD.RADCOM.C05.Shape
+end
 
 /-!
 ## Capacities, large and critical completions
@@ -173,9 +150,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Shape
 Capacity estimates in the face/shape language.
 -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.C05.Shape
-
-variable {k : Kinds} {s t : Shape k} {F G P Q : Face} {A B : HMat ℕ} {rw rw' : Bool}
+variable {B : HMat ℕ} {rw rw' : Bool}
 
 theorem IsFace.isCost (h : s.IsFace F) : s.I.IsCost F.cost :=
   ⟨s.nonneg, h.cost_nonneg, h.valid_cost.rowLE⟩
@@ -208,11 +183,8 @@ theorem Critical.mono (h : s.Critical F P A) (hg : F ⊆ G) (hp : G ⊆ P) : s.C
   ⟨h.point, hp, h.teq.mono ((h.point.face.subset hp).subset_rowLE hg)⟩
 
 theorem critical_empty : s.Critical ∅ P A ↔ s.Point P ∧ P.cost = A := by
-  constructor
-  · intro h
-    have he := h.teq.symm
-    rw [Face.cost_empty, HMat.teq_zero_cost] at he
-    exact ⟨h.point, he⟩
+  refine ⟨fun h => ⟨h.point, ?_⟩, ?_⟩
+  · simpa only [Face.cost_empty, HMat.teq_zero_cost] using h.teq.symm
   · rintro ⟨hp, rfl⟩
     exact ⟨hp, Finset.empty_subset _, .refl ..⟩
 
@@ -274,13 +246,11 @@ theorem cap_congr (h : s.IsFace F) (he : F.cost.TEq A B) : s.cap F A = s.cap F B
 
 theorem cap_smul (h : s.IsFace F) (A) {r : ℝ} (hr : 0 ≤ r)
     : s.cap F (r • A) = r ^ (s.dim - F.card) * s.cap F A := by
-  rw [← h.rank]
-  exact h.isCost.capacity_smul A hr
+  simpa only [h.rank] using h.isCost.capacity_smul A hr
 
 theorem cap_growth (h : s.IsFace F)
     : ∃ K : ℝ, 0 < K ∧ ∀ A, s.cap F A ≤ K * ‖A‖ ^ (s.dim - F.card) := by
-  rw [← h.rank]
-  exact h.isCost.capacity_growth
+  simpa only [h.rank] using h.isCost.capacity_growth
 
 end IsFace
 
@@ -303,14 +273,12 @@ theorem critical (h : s.Point F) (ha : s.Valid rw A) : s.Critical F F A :=
 /-- Capacity on a subface of a point, at the point's cost. -/
 theorem cap_cost (h : s.Point P) (hf : F ⊆ P) (B) : s.cap F P.cost = s.cap P B := by
   classical
-  let G := P \ F
-  have hu : F ∪ G = P := Finset.union_sdiff_of_subset hf
-  have d : Disjoint F G := Finset.disjoint_sdiff
-  have he : P.cost = F.cost + G.cost := hu ▸ Face.cost_union d
+  obtain ⟨G, d, rfl⟩ : ∃ G, Disjoint F G ∧ F ∪ G = P :=
+    ⟨P \ F, Finset.disjoint_sdiff, Finset.union_sdiff_of_subset hf⟩
   have ff := h.face.subset hf
-  have fg : s.IsFace G := h.face.subset Finset.sdiff_subset
-  have fu : s.IsFace (F ∪ G) := hu.symm ▸ h.face
-  rw [h.cap_eq, he, ← ff.isCost.capacity_critical fg.isCost (fu.disjoint_of_union d)]
+  have fg := h.face.subset (Finset.subset_union_right : G ⊆ F ∪ G)
+  rw [h.cap_eq, Face.cost_union d,
+    ← ff.isCost.capacity_critical fg.isCost (h.face.disjoint_of_union d)]
   apply ff.cap_congr
   simpa only [zero_add] using F.cost.teq_self_zero.add (HMat.TEq.refl _ G.cost)
 
@@ -330,18 +298,16 @@ variable [DecidableEq (Wall ℤ)] {w : Wall ℤ}
 theorem IsFace.cap_line (h : s.IsFace (Insert.insert w F)) (hw : w ∉ F) (A)
     : ∃ c, ∀ r : ℝ, s.cap F (A + r • w.wt) = s.cap (Insert.insert w F) A * max (c + r) 0 := by
   have hm := Finset.mem_insert_self w F
-  unfold cap
-  rw [Face.cost_insert hw, add_comm w.wt]
-  exact h.of_insert.isCost.capacity_ray_smul A (h.step hm).ray.rowLE (h.not_rowLE_of_insert hw)
-    (h.pos hm)
+  simpa only [cap, Face.cost_insert hw, add_comm w.wt F.cost] using!
+    h.of_insert.isCost.capacity_ray_smul A (h.step hm).ray.rowLE
+      (h.not_rowLE_of_insert hw) (h.pos hm)
 
 theorem IsFace.cap_cut (h : s.IsFace (Insert.insert w F)) (hw : w ∉ F) (A)
     : s.cap F (A - w.wt) = max (s.cap F A - s.cap (Insert.insert w F) A) 0 := by
   have hm := Finset.mem_insert_self w F
-  unfold cap
-  rw [Face.cost_insert hw, add_comm w.wt]
-  exact h.of_insert.isCost.capacity_ray_cut A (h.step hm).ray.rowLE (h.not_rowLE_of_insert hw)
-    (h.pos hm)
+  simpa only [cap, Face.cost_insert hw, add_comm w.wt F.cost] using!
+    h.of_insert.isCost.capacity_ray_cut A (h.step hm).ray.rowLE
+      (h.not_rowLE_of_insert hw) (h.pos hm)
 
 /--
 If P is large over F, then along a chain within P, removing a wall
@@ -351,12 +317,10 @@ theorem Large.cap_cut (h : s.Large F P A) (hf : F ⊆ G) (hw : w ∉ G) (hg : in
     : s.cap G (A - w.wt) = 0 := by
   have hGP := (Finset.subset_insert w G).trans hg
   have hG := h.mono hf hGP
-  apply le_antisymm _ (hG.face.cap_nonneg _)
-  have hle : G.cost.TLe (A - w.wt) (P.cost - w.wt) := by
-    simpa only [sub_eq_add_neg] using hG.tle.add (HMat.TLe.refl _ (-w.wt))
-  apply (hG.face.cap_mono_tle hle).trans
-  rw [(h.point.face.subset hg).cap_cut hw, h.point.cap_cost hGP A, h.point.cap_cost hg A, sub_self,
-    max_self]
+  have le := hG.face.cap_mono_tle (hG.tle.add (HMat.TLe.refl _ (-w.wt)))
+  rw [← sub_eq_add_neg, ← sub_eq_add_neg, (h.point.face.subset hg).cap_cut hw P.cost,
+    h.point.cap_cost hGP A, h.point.cap_cost hg A, sub_self, max_self] at le
+  exact le.antisymm (hG.face.cap_nonneg _)
 
 end Insert
 
@@ -367,9 +331,7 @@ theorem IsFace.exists_critical (h : s.IsFace F) (ha : s.Valid false A) (hp : 0 <
     : ∃ P, s.Critical F P A := by
   classical
   obtain ⟨G, g, he⟩ := (h.valid_tcompress ha).exists_face (h.isCost.isCost_tcompress hp).nonneg
-  have hd : Disjoint F.cost.mat.rowSpace G.cost.mat.rowSpace := by
-    rw [he]
-    exact h.isCost.disjoint_tcompress A
+  have hd := he.symm ▸ h.isCost.disjoint_tcompress A
   have d := h.disjoint g hd
   refine ⟨F ∪ G, ⟨h.union g hd, ?_⟩, Finset.subset_union_left, ?_⟩
   · rw [Finset.card_union_of_disjoint d, ← h.rank, ← g.rank, he]
@@ -377,25 +339,14 @@ theorem IsFace.exists_critical (h : s.IsFace F) (ha : s.Valid false A) (hp : 0 <
   · rw [Face.cost_union d, he]
     simpa only [zero_add] using (F.cost.teq_self_zero.add (HMat.teq_tcompress F.cost ha.rowLE)).symm
 
-theorem IsFace.exists_large (h : s.IsFace F) (ha : s.Valid rw A) : ∃ P, s.Large F P A := by
-  obtain ⟨r, hr, le⟩ := HMat.exists_le_rat_smul_of_rowLE s.nonneg ha.rowLE
-  have hp : 0 < s.cap F (r • s.I) := by
-    have rp : 0 < (r : ℝ) := by exact_mod_cast hr
-    rw [← Rat.cast_smul_eq_qsmul ℝ, h.cap_smul _ rp.le]
-    exact mul_pos (pow_pos rp _) h.cap_self_pos
-  obtain ⟨P, hc⟩ := h.exists_critical ((s.valid_self _).rat_smul r) hp
-  exact ⟨P, hc.large.mono_width (.of_le le)⟩
-
-theorem IsFace.exists_point (h : s.IsFace F) : ∃ P, s.Point P ∧ F ⊆ P := by
-  obtain ⟨P, hc⟩ := h.exists_critical (s.valid_self _) h.cap_self_pos
-  exact ⟨P, hc.point, hc.subset⟩
+theorem IsFace.exists_point (h : s.IsFace F) : ∃ P, s.Point P ∧ F ⊆ P :=
+  (h.exists_critical (s.valid_self _) h.cap_self_pos).imp fun _ hc => ⟨hc.point, hc.subset⟩
 
 theorem exists_point (s : Shape k) : ∃ P, s.Point P ∧ P.cost = s.I := by
-  have h := face_empty s
-  obtain ⟨P, hc⟩ := h.exists_critical (s.valid_self _) h.cap_self_pos
-  exact ⟨P, critical_empty.mp hc⟩
+  simpa only [critical_empty] using
+    s.face_empty.exists_critical (s.valid_self _) s.face_empty.cap_self_pos
 
-end OAI.NumberTheory.BSD.RADCOM.C05.Shape
+end
 
 /-!
 ## Density and real steps in a shape
@@ -404,11 +355,10 @@ The rational widths are dense. Every real width strictly positive
 in the shape is a sum of step costs (rows remain rational).
 -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.C05.Shape
-
 open Filter Topology
 
-variable {k : Kinds} {s : Shape k} {A : HMat ℕ}
+section
+variable {A : HMat ℕ} {F : Face} {rw : Bool}
 
 /-- Space of real widths in the shape. -/
 @[expose]
@@ -428,11 +378,10 @@ instance (s : Shape k) : FiniteDimensional ℝ s.space := by
 
 theorem Valid.mem_closure (h : s.Valid true A) : A ∈ closure {B | s.Valid false B} := by
   obtain ⟨p, hp⟩ := A.exists_on
-  have h0 : A ∈ closure {B | k.Width false B ∧ B.On p} :=
-    h.width.mem_closure (fun _ => (Color.closure_coeff .E).ge) hp
   have hc : Continuous (fun B : HMat ℕ => B.pull s.I.mat.rowProj) := by fun_prop
   rw [← HMat.pull_rowProj h.rowLE]
-  refine Set.MapsTo.closure ?_ hc h0
+  refine Set.MapsTo.closure (s := {B | k.Width false B ∧ B.On p}) ?_ hc
+    (h.width.mem_closure (fun _ => (Color.closure_coeff .E).ge) hp)
   rintro B ⟨hb, -⟩
   exact ⟨QMat.rowLE_rowProj.mp (B.pull_rowLE _), hb.pull s.width.mat.rowProj⟩
 
@@ -449,35 +398,6 @@ private theorem interior_closure_subset
   exact affineSpan_le.mpr <|
     closure_minimal (subset_affineSpan _ _) (affineSpan ℝ U).closed_of_finiteDimensional
 
-/-- A convex family of widths whose closure contains all rational steps
-contains every strictly positive real width. -/
-theorem Valid.strict_mem {U : HMat ℕ → Prop} (ha : s.Valid true A) (h : s.I.Strict A)
-    (hc : Convex ℝ {x : s.space | U x})
-    (valid : ∀ ⦃B⦄, U B → s.Valid true B)
-    (dense : ∀ ⦃B⦄, s.Steps false B → B ∈ closure {C | U C}) : U A := by
-  let P := {x : s.space | 0 < s.cap ∅ x}
-  have hct := (s.face_empty).continuous_cap
-  have ho : IsOpen P := isOpen_lt continuous_const (hct.comp continuous_subtype_val)
-  have hA : (⟨A, ha⟩ : s.space) ∈ P := ha.cap_empty_pos.mpr h
-  refine interior_closure_subset hc (interior_maximal ?_ ho hA)
-  intro x hx
-  rw [closure_subtype, ← closure_closure, mem_closure_iff_frequently]
-  have hr := mem_closure_iff_frequently.mp (mem_space.mp x.prop).mem_closure
-  have hp : ∀ᶠ B in 𝓝 (x : HMat ℕ), 0 < s.cap ∅ B := hct.continuousAt.eventually (lt_mem_nhds hx)
-  refine (hr.and_eventually hp).mono ?_
-  rintro B ⟨hb, bp⟩
-  have hs := hb.steps ((hb.cap_empty_pos.mp bp).nonneg s.nonneg)
-  refine closure_mono ?_ (dense hs)
-  exact fun _ hu => ⟨⟨_, valid hu⟩, hu, rfl⟩
-
-theorem Valid.steps_of_strict {rw : Bool} (ha : s.Valid rw A) (h : s.I.Strict A)
-    : s.Steps rw A := by
-  cases rw
-  · exact ha.steps (h.nonneg s.nonneg)
-  · exact ha.strict_mem (U := s.Steps true) h
-      (fun _ hx _ hy _ _ h1 h2 _ => (Steps.smul hx h1).add (Steps.smul hy h2))
-      (fun _ h => h.valid) (fun _ h => subset_closure (h.ofRat true))
-
 theorem Valid.frequently_above (ha : s.Valid true A)
     : ∃ᶠ B in 𝓝 A, s.Valid false B ∧ s.I.Strict (B - A) := by
   refine (mem_closure_iff_frequently (s := {B | s.Valid false B ∧ s.I.Strict (B - A)})).mp ?_
@@ -487,19 +407,46 @@ theorem Valid.frequently_above (ha : s.Valid true A)
   apply isClosed_closure.mem_of_tendsto ht
   filter_upwards [self_mem_nhdsWithin] with t ht
   have hb := ha.add ((s.valid_self true).real_smul t)
-  have hp : 0 < s.cap ∅ ((A + t • s.I) - A) :=
-    (hb.sub ha).cap_empty_pos.mpr <| by
-      rw [add_sub_cancel_left]
-      exact HMat.strict_smul_self _ ht
+  have hp : 0 < s.cap ∅ ((A + t • s.I) - A) := by
+    rw [(hb.sub ha).cap_empty_pos, add_sub_cancel_left]
+    exact HMat.strict_smul_self _ ht
   have hc : Continuous (fun B => s.cap ∅ (B - A)) :=
-    (s.face_empty).continuous_cap.comp (continuous_id.sub continuous_const)
+    s.face_empty.continuous_cap.comp (continuous_id.sub continuous_const)
   rw [mem_closure_iff_frequently]
   refine ((mem_closure_iff_frequently.mp hb.mem_closure).and_eventually
     (hc.continuousAt.eventually (lt_mem_nhds hp))).mono ?_
   rintro B ⟨hB, hp⟩
   exact ⟨hB, (hB.real.sub ha).cap_empty_pos.mp hp⟩
 
-variable {F : Face} {rw : Bool}
+/-- A convex family of widths whose closure contains all rational steps
+contains every strictly positive real width. -/
+theorem Valid.strict_mem {U : HMat ℕ → Prop} (ha : s.Valid true A) (h : s.I.Strict A)
+    (hc : Convex ℝ {x : s.space | U x})
+    (valid : ∀ ⦃B⦄, U B → s.Valid true B)
+    (dense : ∀ ⦃B⦄, s.Steps false B → B ∈ closure {C | U C}) : U A := by
+  let P := {x : s.space | 0 < s.cap ∅ x}
+  have ho : IsOpen P :=
+    isOpen_lt continuous_const (s.face_empty.continuous_cap.comp continuous_subtype_val)
+  have hA : (⟨A, ha⟩ : s.space) ∈ P := ha.cap_empty_pos.mpr h
+  refine interior_closure_subset hc (interior_maximal ?_ ho hA)
+  intro x hx
+  rw [closure_subtype, ← closure_closure, mem_closure_iff_frequently]
+  have hv := mem_space.mp x.prop
+  have hx' := (hv.cap_empty_pos.mp hx).nonneg s.nonneg
+  refine hv.frequently_above.mono ?_
+  rintro B ⟨hb, hs⟩
+  have hB := hx'.trans (sub_nonneg.mp (hs.nonneg s.nonneg))
+  refine closure_mono ?_ (dense (hb.steps hB))
+  intro C hu
+  exact ⟨⟨C, valid hu⟩, hu, rfl⟩
+
+theorem Valid.steps_of_strict {rw : Bool} (ha : s.Valid rw A) (h : s.I.Strict A)
+    : s.Steps rw A := by
+  cases rw
+  · exact ha.steps (h.nonneg s.nonneg)
+  · exact ha.strict_mem (U := s.Steps true) h
+      (fun _ hx _ hy _ _ h1 h2 _ => (Steps.smul hx h1).add (Steps.smul hy h2))
+      (fun _ h => h.valid) (fun _ h => subset_closure (h.ofRat true))
 
 /-- There are large completions with capacity arbitrarily close to target. -/
 theorem IsFace.exists_large_cap (h : s.IsFace F) (ha : s.Valid rw A) {c : ℝ} (hc : s.cap F A < c)
@@ -511,28 +458,28 @@ theorem IsFace.exists_large_cap (h : s.IsFace F) (ha : s.Valid rw A) {c : ℝ} (
     (ha'.frequently_above.and_eventually (h.continuous_cap.continuousAt.eventually (Ioo_mem_nhds hp
       hc'))).exists
   obtain ⟨P, hk⟩ := h.exists_critical hb hbp
-  have hle : A ≤ B :=
-    calc
-      A ≤ A + r • s.I :=
-        le_add_of_nonneg_right (by
-          rw [← Rat.cast_smul_eq_qsmul ℝ]
-          exact smul_nonneg (by positivity) s.nonneg)
-      _ ≤ B := sub_nonneg.mp (hs.nonneg s.nonneg)
-  exact ⟨P, hk.large.mono_width (.of_le hle), (hk.cap_eq A).symm.trans_lt hbc⟩
+  have pad := smul_nonneg (show 0 ≤ (r : ℝ) by positivity) s.nonneg
+  rw [Rat.cast_smul_eq_qsmul] at pad
+  have le := (le_add_of_nonneg_right pad).trans (sub_nonneg.mp (hs.nonneg s.nonneg))
+  exact ⟨P, hk.large.mono_width (.of_le le), (hk.cap_eq A).symm.trans_lt hbc⟩
 
 theorem Valid.eventually_steps (h : s.Valid rw A)
     : ∀ᶠ r : ℚ in atTop, s.Steps rw (r • s.I - A) := by
-  have hp : ∀ᶠ r : ℝ in atTop, 0 < s.cap ∅ (-A + r • s.I) :=
-    (face_empty s).isCost.capacity_pos_add_ref (-A)
-  filter_upwards [hp.ratCast_atTop] with r hr
-  rw [Rat.cast_smul_eq_qsmul, add_comm] at hr
+  filter_upwards [(s.face_empty.isCost.capacity_pos_add_ref (-A)).ratCast_atTop] with r hr
+  rw [Rat.cast_smul_eq_qsmul, add_comm, ← sub_eq_add_neg] at hr
   have hv := ((s.valid_self rw).rat_smul r).sub h
-  rw [← sub_eq_add_neg] at hr
   exact hv.steps_of_strict (hv.cap_empty_pos.mp hr)
 
 theorem Valid.exists_common_steps {B : HMat ℕ} (ha : s.Valid rw A) (hb : s.Valid rw B)
     : ∃ C, s.Valid rw C ∧ s.Steps rw (C - A) ∧ s.Steps rw (C - B) := by
   obtain ⟨r, hr⟩ := (ha.eventually_steps.and hb.eventually_steps).exists
   exact ⟨_, (s.valid_self _).rat_smul r, hr⟩
+
+end
+
+variable {F : Face} {A : HMat ℕ} {rw : Bool}
+
+theorem IsFace.exists_large (h : s.IsFace F) (ha : s.Valid rw A) : ∃ P, s.Large F P A :=
+  (h.exists_large_cap ha (lt_add_one (s.cap F A))).imp fun _ hp => hp.1
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Shape

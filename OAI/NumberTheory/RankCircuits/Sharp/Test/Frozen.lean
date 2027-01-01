@@ -73,15 +73,22 @@ lemma like (x y : α → 𝓞 K) :
     h.Like (u.hear x) (u.hear y) ↔ u.Frozen h (x-y) := by
   rw [frozen_oa,map_sub]; rfl
 
+/-- A single matching cut transfers frozen membership to its output. -/
+lemma frozen_of_match {x y : α → K} {l : Line} {t : ℝ}
+    (cut : u.R.Matches (u.R.high l t) (u.tune x) (u.tune y))
+    (hx : u.Frozen h x) : u.Frozen h y := by
+  rw [frozen_tune] at hx ⊢
+  intro o
+  rw [cut o]
+  exact h.all _ (hx o) t
+
 lemma frozen_split (x y : α → K) {l : Line} {a b : ℝ} (e : -b < a)
     (hx : u.R.Slope l a (u.tune x)) (hy : u.R.Slope (-l) b (u.tune y))
     (hz : u.Frozen h (x+y)) : u.Frozen h x := by
   obtain ⟨t,lt,gt⟩ := exists_between e
-  rw [frozen_tune,map_add] at hz
-  rw [frozen_tune]
-  intro o
-  rw [Stage.matches_split hx hy gt lt o]
-  exact h.all _ (hz o) t
+  refine u.frozen_of_match h (l := l) (t := t) ?_ hz
+  rw [map_add]
+  exact Stage.matches_split hx hy gt lt
 
 abbrev zero : u.R.Hue := Stage.Hue.zero _
 

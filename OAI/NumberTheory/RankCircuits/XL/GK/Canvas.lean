@@ -60,8 +60,7 @@ private lemma constant_apart [NumberField L] {q}
     puff_C, puff_C, ← map_mul, map_intCast]
   exact congrArg HahnSeries.C (mul_comm c (d : ℂ))
 
-lemma Fine.fleck [NumberField L] (h : Fine L N w G)
-    (hL : HasRoots L N) (q : Primes) :
+lemma Fine.fleck_of_numberField [NumberField L] (h : Fine L N w G) (q : Primes) :
     ∃ b, Fleck (stock L q) p.val 1 (G^p.val) b := by
   have : G^p.val ∈ ink (stock L q) :=
     mem_ink.mpr fun i => mem_stock.mpr
@@ -76,7 +75,7 @@ lemma Fine.fleck [NumberField L] (h : Fine L N w G)
   have fr (z) : fraction (port N (stock L q)) (j z) :=
     qxp_fraction q z.property
   intro P hP hs
-  obtain ⟨z,nz,hz,hz'⟩ := Horiz.val_ring hL
+  obtain ⟨z,nz,hz,hz'⟩ := Horiz.val_ring_of_trivial
     (apartVal port_inj hP fr) (fun _ hc => constant_apart hP hs hc) y hf
   change j (_⁻¹) ∈ apart _ hP at hz'
   rw [map_inv₀] at hz'
@@ -84,6 +83,12 @@ lemma Fine.fleck [NumberField L] (h : Fine L N w G)
   rw [← map_pow, ← map_mul, div_mul_cancel₀ _ (pow_ne_zero _ nz),
     port, RingHom.comp_apply, ha, map_pow, ← e]
   rfl
+
+lemma Fine.fleck [NumberField L] (h : Fine L N w G)
+    (hL : HasRoots L N) (q : Primes) :
+    ∃ b, Fleck (stock L q) p.val 1 (G^p.val) b :=
+  let _ := hL
+  h.fleck_of_numberField q
 
 lemma stock_mono {E : Subfield ℂ} (q) (hle : L ≤ E) : stock L q ≤ stock E q :=
   fun _ h => mem_stock.mpr ⟨hle (mem_stock.mp h).1,(mem_stock.mp h).2⟩

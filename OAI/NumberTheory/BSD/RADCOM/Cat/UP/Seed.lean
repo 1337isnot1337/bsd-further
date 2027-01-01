@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Fits
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Seed
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPullback
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
 
@@ -441,12 +441,6 @@ def seed : Seed (preadd U C) Cell where
     rw [e]
     exact inf_le_left.trans (map_sub_le ..)
 
-theorem modular (a b : Cell x) : value (a ⊓ b) + value (a ⊔ b) = value a + value b := by
-  obtain ⟨A,rfl⟩ := piece_surj x a
-  obtain ⟨B,rfl⟩ := piece_surj x b
-  rw [← piece_inf,← piece_sup,value_piece,value_piece,value_piece,value_piece]
-  exact (v x).add A B
-
 theorem nullity (u : Wire x y) (a : Cell x) :
     value (push u a) + value (a ⊓ pull u ⊥) = value a := by
   obtain ⟨A,h,rfl⟩ := piece_on x a
@@ -458,6 +452,12 @@ theorem nullity (u : Wire x y) (a : Cell x) :
   refine (value_tendsto x h).congr' ?_
   filter_upwards [h,u.host] with i hi p
   exact ((u.rep i).len_map_add (p.src.symm ▸ hi)).symm
+
+theorem projection_nullity : (seed U C).ProjectionNullity value :=
+  ⟨fun x y => nullity (fst x y), fun x y => nullity (snd x y)⟩
+
+theorem modular (a b : Cell x) : value (a ⊓ b) + value (a ⊔ b) = value a + value b :=
+  (((seed U C).value_iff_projections value).mpr projection_nullity).1 a b
 
 theorem rep_zero_obj : ∀ᶠ i in (U : Filter _), (0 : Obj U C).rep i = 0 := rep_obj _
 

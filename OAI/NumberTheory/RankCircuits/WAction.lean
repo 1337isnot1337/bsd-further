@@ -33,10 +33,121 @@ lemma Action.pow_support {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
 
 namespace Model
 
-variable (M : Model S (Cp p))
-
 lemma scale_pos (p : Nat.Primes) (j : ℤ) : 0 < (p.val : ℝ)^j :=
   zpow_pos (by exact_mod_cast p.property.pos) _
+
+end Model
+end OAI.NumberTheory.RankCircuits.Spectrum
+
+namespace OAI.NumberTheory.BSD.RADCOM.Dusk
+namespace Coil
+open OAI.NumberTheory.RankCircuits Spectrum
+open scoped Pointwise
+
+variable {S : Scene} {p : Nat.Primes}
+local notation "q" => (p.val : ℝ)
+
+variable (M : Model S (Cp p)) (F : Frame S) {U U' : Set F.M}
+variable {k : ℕ} {c : ℝ}
+
+@[expose, simps]
+def seg (U : Set F.M) : (ℕ → M.A) →ₗ[Cp p] (ℕ → M.A) where
+  toFun x n := M.act.e F (q ^ n • U) (x n)
+  map_add' _ _ := funext fun _ => map_add _ _ _
+  map_smul' _ _ := funext fun _ => map_smul _ _ _
+
+lemma seg_head (U : Set F.M) (x) : seg M F U x 0 = M.act.e F U (x 0) := by simp
+
+lemma seg_sube (h : IsCell U) (h' : IsCell U') (sub : U ⊆ U') (x) :
+    seg M F U (seg M F U' x) = seg M F U x := by
+  funext n
+  have hp : 0 < q ^ n := by
+    simpa only [zpow_natCast] using Model.scale_pos p n
+  rw [seg_apply,seg_apply,seg_apply, M.act.inter F (h.smul hp) (h'.smul hp),
+    ← Set.smul_set_inter₀ hp.ne', Set.inter_eq_left.mpr sub]
+
+lemma seg_strip (U : Set F.M) (x) :
+    seg M F (q • U) (strip p x) = strip p (seg M F U x) := by
+  funext n
+  rw [seg_apply, strip_apply, strip_apply, seg_apply, map_smul, smul_smul, pow_succ]
+
+lemma seg_tick (h : IsCell U) {a} (ha : M.act.e F U a = a) :
+    seg M F U (tick p a) = tick p a := by
+  funext n
+  simpa only [seg_apply,tick,Nat.cast_pow] using
+    M.act.pow_support F h ha (p.val^n) (pow_ne_zero _ p.prop.ne_zero)
+
+lemma seg_disj (h : IsCell U) (h' : IsCell U') (d : Disjoint U U')
+    {x} (hx : seg M F U' x = x) : seg M F U x = 0 := by
+  rw [← hx]
+  funext n
+  have hp : 0 < q ^ n := by
+    simpa only [zpow_natCast] using Model.scale_pos p n
+  rw [seg_apply, seg_apply, M.act.inter F (h.smul hp) (h'.smul hp),
+    ← Set.smul_set_inter₀ hp.ne', d.inter_eq, Set.smul_set_empty, M.act.empty]
+  rfl
+
+lemma seg_next {x : ℕ → M.A} {a b} (e : x 0 = a+b)
+    (ha : Prec p Height (k+1) c (seg M F U (tick p a)))
+    (hb : Prec p Height (k+1) c (seg M F U (tick p b))) :
+    Prec p Height k (q*c) (seg M F (q • U) (nextSeq p x a b)) ↔
+      Prec p Height (k+1) c (seg M F U x) := by
+  rw [nextSeq, seg_strip, layers_deep.prec_strip (by simp [e]), map_sub,map_add]
+  constructor
+  · intro h
+    simpa using (layers_deep.prec ..).add h ((layers_deep.prec ..).add ha hb)
+  · intro h
+    exact (layers_deep.prec ..).sub h ((layers_deep.prec ..).add ha hb)
+
+lemma prec_seg (h : IsCell U) {x} (hx : Prec p Height k c x) :
+    Prec p Height k c (seg M F U x) := by
+  have hq : 0 < q := by exact_mod_cast p.prop.pos
+  induction k generalizing U c x with
+  | zero => trivial
+  | succ k ih =>
+    induction h with
+    | univ =>
+      have e : seg M F Set.univ x = x := by
+        funext n
+        rw [seg_apply, Set.smul_set_univ₀ (pow_pos hq n).ne',M.act.univ]
+      exact e.symm ▸ hx
+    | empty =>
+      have empty : seg M F ∅ x = 0 := by
+        ext
+        simp [M.act.empty]
+      rw [empty]
+      exact (layers_deep.prec ..).zero _
+
+    | @cut U h w d hw hd hp =>
+      have cut : IsCut U w d := ⟨h,hw,hd⟩
+      let a := M.act.e F (U ∩ half w d) (x 0)
+      let b := M.act.e F (U ∩ half (-w) (-d)) (x 0)
+      have e : seg M F U x 0 = a + b :=
+        (seg_head ..).trans (M.act.cut F cut _).symm
+      have ha : Height c a := (M.contraction F cut.left _).trans hx.head
+      have hb : Height c b := (M.contraction F cut.flip.left _).trans hx.head
+      rw [← seg_sube M F cut.left h Set.inter_subset_left]
+      refine (seg_next M F e ?_ ?_).mp
+        (ih (cut.left.smul hq) (layers_deep.prec_next e hp ha hb))
+      · rw [seg_tick M F cut.left (M.act.idempotent F cut.left _)]
+        exact layers_deep.prec_tick _ _ ha
+      · have dis : Disjoint (U ∩ half w d) (U ∩ half (-w) (-d)) := by
+          rw [Set.disjoint_left]
+          simp
+          exact fun _ _ h _ => h.le
+        rw [seg_disj M F cut.left cut.flip.left dis
+          (seg_tick M F cut.flip.left (M.act.idempotent F cut.flip.left _))]
+        exact (layers_deep.prec ..).zero _
+
+end Coil
+end OAI.NumberTheory.BSD.RADCOM.Dusk
+
+namespace OAI.NumberTheory.RankCircuits.Spectrum
+open Set
+open scoped Pointwise
+
+namespace Model
+variable {S : Scene} {p : Nat.Primes} (M : Model S (Cp p))
 
 /-- If the ring coordinates determine each element, it suffices to check that
 on each cell U, coordinate j projects to the scaled cell p^j • U. -/
@@ -104,48 +215,20 @@ private lemma delta_support (F : Frame S) {U : Set F.M} (h : IsCell U)
   have hp : (p.val : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr p.property.ne_zero
   rwa [smul_smul, zpow_neg_one, mul_inv_cancel₀ hp, one_smul] at support
 
-/-- For sequences valid to depth n, the correction in the addition law for delta
-is valid to the same depth. Thus we can remove it from the validity test. -/
-private lemma valid_delta_sum {n : ℕ} {y z : ℤ → M.A}
-    (hy : Valid p n y) (hz : Valid p n z) :
-    Valid p n (delta p (y + z)) ↔ Valid p n (delta p y + delta p z) := by
-  let R : Subring (ℤ → M.A) := finiteRing p n
-  simp only [← mem_finiteRing p] at hy hz ⊢
-  rw [delta_add, sub_eq_add_neg]
-  apply add_mem_cancel_right
-  apply R.neg_mem
-  rw [mem_finiteRing]
-  apply Valid.shift
-  rw [← mem_finiteRing]
-  exact R.sum_mem fun _ _ =>
-    R.mul_mem (R.mul_mem (R.pow_mem hy _) (R.pow_mem hz _)) (natCast_mem R _)
+open OAI.NumberTheory.BSD.RADCOM.Dusk.Coil
+
+/-- On a window starting at `j`, projection starts with the cell scaled by `p ^ j`. -/
+private lemma window_seqAct (F : Frame S) (U : Set F.M) (x : ℤ → M.A) (j : ℤ) :
+    window j (M.seqAct.e F U x) = seg M F (((p.val : ℝ) ^ j) • U) (window j x) := by
+  funext n
+  have hp : (p.val : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr p.property.ne_zero
+  rw [seg_apply, window, window, seqAct_apply, zpow_add₀ hp, zpow_natCast, smul_smul, mul_comm]
 
 private lemma seq_valid (F : Frame S) {n} {U : Set F.M} (h : IsCell U)
     {x} (hx : Valid p n x) : Valid p n (M.seqAct.e F U x) := by
-  induction n generalizing U x with
-  | zero => simp [Valid]
-  | succ n ih =>
-    have old : Valid p n x := fun i hi => hx i (Nat.lt_succ_of_lt hi)
-    obtain ⟨bound, hdelta⟩ := (valid_succ p).mp hx
-    rw [valid_succ]
-    refine ⟨fun j => (M.contraction F (h.smul (scale_pos p j)) (x j)).trans (bound j), ?_⟩
-    induction h with
-    | univ => rwa [M.seqAct.univ]
-    | empty =>
-      rw [M.seqAct.empty, delta_zero, ← mem_finiteRing]
-      exact (finiteRing p n).zero_mem
-    | @cut U h u b hu hb cutIH =>
-      have H : IsCut U u b := ⟨h, hu, hb⟩
-      -- The parent gives validity of the sum of the two differentials.
-      rw [← M.seqAct.cut F H, M.valid_delta_sum (ih H.left old) (ih H.flip.left old)] at cutIH
-      -- Each differential stays on its own side, so projecting recovers the left one.
-      have dy := M.delta_support F H.left (M.seqAct.idempotent F H.left x)
-      have dz := M.delta_support F H.flip.left (M.seqAct.idempotent F H.flip.left x)
-      let fence : CutFence F.M := ⟨u, b, hu⟩
-      have disj : Disjoint (U ∩ half u b) (U ∩ half (-u) (-b)) :=
-        fence.disjoint.mono inter_subset_right inter_subset_right
-      have left := ih H.left cutIH
-      rwa [map_add, dy, M.seqAct.disjoint_range F H.left H.flip.left disj dz, add_zero] at left
+  refine (valid_iff_windows p).mpr fun j => ?_
+  rw [M.window_seqAct]
+  exact prec_seg M F (h.smul (scale_pos p j)) ((valid_iff_windows p).mp hx j)
 
 instance instWA : Algebra (Ainf p) (W p M.A) := (scalar M.A).toAlgebra
 
@@ -190,6 +273,11 @@ lemma ghost_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (j : ℤ)
 private lemma seq_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) :
     seq (M.wact.e F U x) = M.seqAct.e F U (seq x) :=
   M.seq_lift F h x
+
+lemma window_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (j : ℤ) :
+    window j (seq (M.wact.e F U x)) =
+      seg M F (((p.val : ℝ) ^ j) • U) (window j (seq x)) := by
+  rw [M.seq_e F h, M.window_seqAct]
 
 lemma D_support (F : Frame S) {U : Set F.M} (h : IsCell U)
     {x : W p M.A} (hx : M.wact.e F U x = x) :

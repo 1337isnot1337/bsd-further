@@ -179,11 +179,11 @@ lemma cover_one {ι : Type*} [Finite ι] (P : Submodule ℚ X) (Q : ι → Submo
   obtain ⟨i,hi⟩ := h x x.prop
   exact hx i hi
 
-variable {N : ℕ} [NeZero N] {x : X}
+variable {N : ℕ} [hN : NeZero N] {x : X}
 
-lemma refine_pointwise (hK : HasRoots K N) (ha : XPlace a)
+lemma refine_pointwise_of_based (ha : XPlace a)
     (h : ∀ y ∈ fiber 1 K, a y ≤ 1 → v y ≤ 1)
-    (hx : x ∈ fiber N K) (hv : v x < 1) :
+    (hx : x ∈ based K) (hv : v x < 1) :
     ∃ γ, turn a γ x < 1 := by
   by_contra! hc
   have hn : x ≠ 0 := (turn a 1).pos_iff.mp (one_pos.trans_le (hc 1))
@@ -193,19 +193,28 @@ lemma refine_pointwise (hK : HasRoots K N) (ha : XPlace a)
     rw [map_inv₀]
     exact inv_le_one_of_one_le₀ (hc γ)
   have hi := val_le_of_root (monic_conjugates x⁻¹)
-    (fun i => h _ (conjugates_fiber hK (inv_mem hx) i) (conjugates_mem _ e i))
+    (fun i => h _ (conjugates_based (inv_mem hx) i) (conjugates_mem _ e i))
     (eval_conjugates _)
   rw [map_inv₀, inv_le_one₀ (v.pos_iff.mpr hn)] at hi
   exact (not_le.mpr hv) hi
 
-lemma refine_turn (hK : HasRoots K N) (hv : Flat K v) (ha : XPlace a)
+include hN in
+lemma refine_pointwise (hK : HasRoots K N) (ha : XPlace a)
+    (h : ∀ y ∈ fiber 1 K, a y ≤ 1 → v y ≤ 1)
+    (hx : x ∈ fiber N K) (hv : v x < 1) :
+    ∃ γ, turn a γ x < 1 :=
+  let _ := hN
+  let _ := hK
+  refine_pointwise_of_based ha h hx.2 hv
+
+lemma refine_turn_of_flat (hv : Flat K v) (ha : XPlace a)
     (h : ∀ y ∈ fiber 1 K, a y ≤ 1 → v y ≤ 1) :
     ∃ γ, ∀ x ∈ fiber N K, turn a γ x ≤ 1 → v x ≤ 1 := by
   obtain ⟨s,hs⟩ := finite_sg N
   obtain ⟨γ,hγ⟩ := cover_one (ballLin hv (fiber N K))
     (fun γ : s => ballLin ((turn_place ha γ).flat K) (fiber N K)) (by
       rintro x ⟨hx,hv⟩
-      obtain ⟨δ,hd⟩ := refine_pointwise hK ha h hx hv
+      obtain ⟨δ,hd⟩ := refine_pointwise_of_based ha h hx.2 hv
       obtain ⟨γ,hγ,he⟩ := hs δ
       rw [turn_apply, he x hx.1] at hd
       exact ⟨⟨γ,hγ⟩, hx, hd⟩)
@@ -218,27 +227,52 @@ lemma refine_turn (hK : HasRoots K N) (hv : Flat K v) (ha : XPlace a)
   rw [map_inv₀, inv_lt_one₀ ((turn a γ).pos hn)] at e
   exact (not_le.mpr e) hle
 
-lemma flat_pin (hK : HasRoots K N) (hv : Flat K v)
-    (hn : ∃ x ∈ fiber N K, 1 < v x) :
+lemma refine_turn (hK : HasRoots K N) (hv : Flat K v) (ha : XPlace a)
+    (h : ∀ y ∈ fiber 1 K, a y ≤ 1 → v y ≤ 1) :
+    ∃ γ, ∀ x ∈ fiber N K, turn a γ x ≤ 1 → v x ≤ 1 :=
+  let _ := hK
+  refine_turn_of_flat hv ha h
+
+lemma flat_pin_of_based (hv : Flat K v)
+    (hn : ∃ x ∈ based K, 1 < v x) :
     ∃ z, AlgPoint K z ∧ v (pin z) < 1 := by
   obtain ⟨x,hx,he⟩ := hn
-  obtain ⟨_,_,h⟩ := finite_pins Γ hK hx (v.pos_iff.mp (one_pos.trans he))
+  obtain ⟨_,_,h⟩ := finite_pins_of_based Γ hx (v.pos_iff.mp (one_pos.trans he))
   obtain ⟨z,_,hz,hp⟩ := h v hv he.ne'
   exact ⟨z,hz,hp⟩
+
+include hN in
+lemma flat_pin (hK : HasRoots K N) (hv : Flat K v)
+    (hn : ∃ x ∈ fiber N K, 1 < v x) :
+    ∃ z, AlgPoint K z ∧ v (pin z) < 1 :=
+  let _ := hN
+  let _ := hK
+  flat_pin_of_based hv (hn.imp fun _ h => ⟨h.1.2, h.2⟩)
+
+lemma refine_center_of_flat (hv : Flat K v)
+    {z} (hz : AlgPoint K z) (hp : v (pin z) < 1) :
+    ∃ γ, ∀ x ∈ fiber N K, turn (anchor z) γ x ≤ 1 → v x ≤ 1 :=
+  refine_turn_of_flat hv (anchor_place z)
+    fun _ hx => (pin_agree hv ((anchor_place z).flat K) hz hp (anchor_pin z) hx).mpr
 
 lemma refine_center (hK : HasRoots K N) (hv : Flat K v)
     {z} (hz : AlgPoint K z) (hp : v (pin z) < 1) :
     ∃ γ, ∀ x ∈ fiber N K, turn (anchor z) γ x ≤ 1 → v x ≤ 1 :=
-  refine_turn hK hv (anchor_place z)
-    fun _ hx => (pin_agree hv ((anchor_place z).flat K) hz hp (anchor_pin z) hx).mpr
+  let _ := hK
+  refine_center_of_flat hv hz hp
 
-lemma refine_XPlace (hK : HasRoots K N) (hv : Flat K v) :
+lemma refine_XPlace_of_flat (hv : Flat K v) :
     ∃ w, XPlace w ∧ ∀ x ∈ fiber N K, w x ≤ 1 → v x ≤ 1 := by
   by_cases hn : ∃ x ∈ fiber N K, 1 < v x
-  · obtain ⟨z,hz,hp⟩ := flat_pin hK hv hn
-    obtain ⟨γ,hγ⟩ := refine_center hK hv hz hp
+  · obtain ⟨z,hz,hp⟩ := flat_pin_of_based hv (hn.imp fun _ h => ⟨h.1.2, h.2⟩)
+    obtain ⟨γ,hγ⟩ := refine_center_of_flat (N := N) hv hz hp
     exact ⟨_, turn_place (anchor_place z) γ, hγ⟩
   exact ⟨_, far_place, fun x hx _ => not_lt.mp fun he => hn ⟨x,hx,he⟩⟩
+
+lemma refine_XPlace (hK : HasRoots K N) (hv : Flat K v) :
+    ∃ w, XPlace w ∧ ∀ x ∈ fiber N K, w x ≤ 1 → v x ≤ 1 :=
+  let _ := hK
+  refine_XPlace_of_flat hv
 
 omit [NeZero N] in
 lemma fiber_top : fiber N ⊤ = full N := by rw [fiber, based_top, inf_top_eq]
@@ -249,10 +283,10 @@ lemma algPoint_top : ∀ z, AlgPoint ⊤ z
 
 lemma XPlace_pin (ha : XPlace a) : ∃ z, a (pin z) < 1 := by
   obtain ⟨x,hx⟩ := ha.nontriv
-  obtain ⟨n,hn,hm⟩ := full_cover x
-  have : NeZero n := ⟨hn.ne'⟩
-  rw [← fiber_top] at hm
-  obtain ⟨z,_,hz⟩ := flat_pin (HasRoots.top n) (ha.flat ⊤) ⟨x,hm,hx⟩
+  have hm : x ∈ based ⊤ := by
+    rw [based_top]
+    exact trivial
+  obtain ⟨z,_,hz⟩ := flat_pin_of_based (ha.flat ⊤) ⟨x,hm,hx⟩
   exact ⟨z,hz⟩
 
 lemma nontriv_full (ha : XPlace a) (m : ℕ) : ∃ x ∈ full m, 1 < a x := by
@@ -264,7 +298,7 @@ variable (N)
 
 lemma agree_pin (ha : XPlace a) {z} (hz : a (pin z) < 1) :
     ∃ γ, Agree (full N) a (turn (anchor z) γ) := by
-  obtain ⟨γ,h⟩ := refine_center (HasRoots.top N) (ha.flat _) (algPoint_top z) hz
+  obtain ⟨γ,h⟩ := refine_center_of_flat (N := N) (ha.flat _) (algPoint_top z) hz
   rw [fiber_top] at h
   exact ⟨γ,(Agree.of_imp h (nontriv_full ha N)).symm⟩
 
@@ -299,10 +333,10 @@ lemma residue (ha : XPlace a) (hx : a x ≤ 1) :
 
 lemma finite_support (hn : x ≠ 0) :
     (closedUnit (full N) '' {w | XPlace w ∧ w x ≠ 1}).Finite := by
-  obtain ⟨m,hm,hx⟩ := full_cover x
-  have : NeZero m := ⟨hm.ne'⟩
-  rw [← fiber_top] at hx
-  obtain ⟨A,hA,h⟩ := finite_pins ℝ≥0 (HasRoots.top m) hx hn
+  have hx : x ∈ based ⊤ := by
+    rw [based_top]
+    exact trivial
+  obtain ⟨A,hA,h⟩ := finite_pins_of_based ℝ≥0 hx hn
   obtain ⟨s,hs⟩ := finite_sg N
   let f (p : Option ℂ × SG) := closedUnit (full N) (turn (anchor p.1) p.2)
   refine ((hA.prod s.finite_toSet).image f).subset ?_

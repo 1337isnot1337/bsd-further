@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.CutWord
@@ -80,6 +81,26 @@ variable {r} {f : R.A → R.A} {l : Line} {a : ℝ} {x y : R.A} {axis : Axis}
 
 lemma after_iff (h : R.Matches f x y) : After f l a x ↔ R.Slope l a y := by
   unfold After Slope; exact forall_congr' fun p => by rw [h p]
+
+/-- Reversing the line stays on the same axis. Thus one sign bound on
+every line is equivalent to the two bounds for each symmetric box. -/
+theorem after_sign_iff_empty_boxes {d : ℝ} (hd : 0 < d) :
+    (∀ l : Line, l.axis = axis → After (R.high l 0) l d x) ↔
+      ∀ l : Line, l.axis = axis → ∀ u ∈ Set.Ioo 0 d, ∀ p : R.Point,
+        R.box l (-u) u (p.e x) = 0 := by
+  constructor
+  · intro h l hl
+    apply (sign_iff_empty_boxes hd).mp
+    exact ⟨(after_iff (matches_high l 0 x)).mp (h l hl),
+      (after_iff (matches_high (-l) 0 x)).mp (h (-l) hl)⟩
+  intro empty l hl
+  apply (after_iff (matches_high l 0 x)).mpr
+  exact ((sign_iff_empty_boxes hd).mpr (empty l hl)).1
+
+lemma after_sign_of_empty_box {d : ℝ} (hd : 0 < d)
+    (empty : ∀ p : R.Point, R.box l (-d) d (p.e x) = 0) :
+    After (R.high l 0) l d x :=
+  (after_iff (matches_high l 0 x)).mpr (sign_of_empty_box hd empty).1
 
 lemma Small.bound (g : r.Small axis f x) (h : R.Matches f x y) (hl : l.axis = axis) :
     R.Bounded l r.radius y :=

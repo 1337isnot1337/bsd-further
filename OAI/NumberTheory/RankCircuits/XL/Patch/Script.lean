@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Standard
+public import OAI.NumberTheory.RankCircuits.XL.Iw.Dice
 import OAI.NumberTheory.RankCircuits.XL.North.Seal
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 
@@ -127,35 +128,63 @@ theorem no_cycle (h : Supported tr s x) {f : Script p} (hf : muted a f) (he : pl
 
 end Supported
 
+/-- Muted scripts are the kernel of the score reduced modulo p. -/
+def mutedIdeal (a : Anchor p) : Ideal (Script p) :=
+  RingHom.ker (PadicInt.toZMod.comp (score (resTr a)).toRingHom)
+
+theorem mem_mutedIdeal {f : Script p} : f ∈ mutedIdeal a ↔ muted a f := by
+  rw [mutedIdeal, RingHom.mem_ker]
+  exact padic_zero_iff
+
+/-- The logarithm of the orbit container size bounds the nilpotence cost. -/
+theorem Supported.kill_log
+    {s : Finset (Packet a)} (h : Supported tr s x)
+    (l : List (Script p)) (hl : ∀ f ∈ l, muted a f)
+    (t : Set H) (fin : t.Finite) (ht : Nat.log p.val t.ncard ≤ l.length)
+    (horb : ∀ f, play tr f x ∈ t) : play tr l.prod x = 0 := by
+  refine orbit_kill_log (play tr) (mutedIdeal a) x ?_ l
+    (fun f hf => mem_mutedIdeal.mpr (hl f hf)) t fin ht horb
+  intro f g hg fixed
+  have support : Supported tr s (play tr f x) := h.mask f (fun _ hz _ => hz)
+  exact support.no_cycle (mem_mutedIdeal.mp hg) fixed
+
 /-- Bound nilpotence by a finite orbit container. -/
 theorem Supported.kill
     {s : Finset (Packet a)} (h : Supported tr s x)
     (l : List (Script p)) (hl : ∀ f ∈ l, muted a f)
     (t : Set H) (fin : t.Finite) (ht : t.ncard ≤ l.length) (horb : ∀ f, play tr f x ∈ t)
     : play tr l.prod x = 0 := by
-  have hx : x ∈ t := by simpa using horb 1
-  induction l using List.reverseRecOn generalizing x t with
-  | nil =>
-    have : 0 < t.ncard := Set.ncard_pos fin |>.mpr ⟨_, hx⟩
-    exact False.elim (this.not_ge ht)
-  | append_singleton l f ih =>
-    by_cases h0 : x = 0
-    · simp [h0]
-    have hf := hl f (by simp)
-    have horb' (g) : play tr g (play tr f x) ∈ t \ {x} := by
-      rw [← End.mul_apply, ← map_mul]
-      refine ⟨horb _, fun he => h0 (h.no_cycle ?_ he)⟩
-      rw [muted, map_mul, norm_mul]
-      exact (mul_le_of_le_one_left (norm_nonneg _) (PadicInt.norm_le_one _)).trans_lt hf
-    rw [List.prod_append, List.prod_singleton, map_mul, End.mul_apply]
-    have hs : (t \ {x}).ncard < t.ncard :=
-      Set.ncard_lt_ncard ⟨Set.sdiff_subset, fun g => (g hx).2 rfl⟩ fin
-    simp only [List.length_append, List.length_singleton] at ht
-    exact ih (h.mask f (fun _ hz _ => hz))
-      (fun _ hm => hl _ (by simp [hm]))
-      _ fin.sdiff (by omega) horb' (by simpa using horb' 1)
+  exact h.kill_log l hl t fin ((Nat.log_le_self _ _).trans ht) horb
 
 variable {ι : Type} {D : ι → End ℤ_[p] H}
+
+/-- Only muted fixed points at depth one obstruct joint nilpotence. -/
+theorem play_kill_log_iff
+    {C : ℕ}
+    (fin : Finite (M ⊓ chill D 1 : Submodule ℤ_[p] H))
+    (num : Nat.card (M ⊓ chill D 1 : Submodule ℤ_[p] H) ≤ C) (hD : Holds D M) (ht : Holds tr M)
+    (hc : ∀ i g, Commute (D i) (tr g)) :
+    (∀ x ∈ M, Cool D 1 x → ∀ f, muted a f → play tr f x = x → x = 0) ↔
+    ∀ d x, x ∈ M → Cool D d x → ∀ l : List (Script p), Nat.log p.val C * d ≤ l.length →
+      (∀ f ∈ l, muted a f) → play tr l.prod x = 0 := by
+  simpa only [mem_mutedIdeal] using
+    kill_log_iff (play tr) (mutedIdeal a) hD (holds_play ht)
+      (fun f i => (comm_play (hc i) f).symm) fin num
+
+/-- Spectral support on the depth-one submodule suffices for all depths. -/
+theorem play_kill_log
+    {C : ℕ}
+    (fin : Finite (M ⊓ chill D 1 : Submodule ℤ_[p] H))
+    (num : Nat.card (M ⊓ chill D 1 : Submodule ℤ_[p] H) ≤ C) (hD : Holds D M) (ht : Holds tr M)
+    (hc : ∀ i g, Commute (D i) (tr g))
+    (hs : ∀ x ∈ M, Cool D 1 x → ∃ s, Supported (a := a) tr s x)
+    (d : ℕ) (hx : x ∈ M) (hk : Cool D d x)
+    (l : List (Script p)) (len : Nat.log p.val C * d ≤ l.length) (hl : ∀ f ∈ l, muted a f)
+    : play tr l.prod x = 0 := by
+  refine (play_kill_log_iff (a := a) fin num hD ht hc).mp ?_ d x hx hk l len hl
+  intro y hy cold f hf fixed
+  obtain ⟨s, support⟩ := hs y hy cold
+  exact support.no_cycle hf fixed
 
 /-- Joint spectral nilpotence cost at most C per layer. -/
 theorem play_kill
@@ -167,27 +196,8 @@ theorem play_kill
     (hx : x ∈ M) (hk : Cool D d x)
     (l : List (Script p)) (len : C * d ≤ l.length) (hl : ∀ f ∈ l, muted a f)
     : play tr l.prod x = 0 := by
-  induction d generalizing x l with
-  | zero => rw [cool_zero_iff.mp hk, map_zero]
-  | succ d ih =>
-    rw [Nat.mul_succ] at len
-    let y := play tr (l.drop C).prod x
-    have hy : y ∈ M := holds_play ht _ hx
-    have cold : Cool D 1 y := by
-      refine cool_one_iff.mpr fun i => ?_
-      dsimp only [y]
-      rw [← End.mul_apply, ← (commute_letter (fun j => (comm_play (hc j) _).symm) i).eq,
-        End.mul_apply]
-      exact ih (hD.hit i hx) (hk.hit i) _ (by rw [List.length_drop]; omega)
-        (fun _ h => hl _ (List.mem_of_mem_drop h))
-    obtain ⟨s, hs⟩ := hs _ hy
-    rw [← List.take_append_drop C l, List.prod_append, map_mul, End.mul_apply]
-    refine hs.kill _
-      (fun _ h => hl _ (List.mem_of_mem_take h))
-      ((M ⊓ chill D 1 : Submodule ℤ_[p] H) : Set H) fin ?_ ?_
-    · rw [List.length_take_of_le (by omega), ← Nat.card_coe_set_eq]
-      exact num
-    · exact fun f => ⟨holds_play ht _ hy, cold.map fun j => (comm_play (hc j) _).symm⟩
+  exact play_kill_log fin num hD ht hc (fun y hy _ => hs y hy) d hx hk l
+    ((Nat.mul_le_mul_right d (Nat.log_le_self p.val C)).trans len) hl
 
 end
 end OAI.NumberTheory.RankCircuits.XL.Patch
