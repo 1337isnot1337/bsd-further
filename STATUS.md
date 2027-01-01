@@ -163,6 +163,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 162ed0be | 13,270 | 1,747,000 | 67,422,585 | 341,968 (16.37%) |
 | Main, 5355648a | 13,278 | 1,750,837 | 67,610,269 | 338,131 (16.19%) |
 | Main, fc847aa1 | 13,278 | 1,750,434 | 67,603,340 | 338,534 (16.21%) |
+| Main, b5ad6e47 | 13,278 | 1,750,120 | 67,598,692 | 338,848 (16.22%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -2051,6 +2052,24 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * <https://github.com/1337isnot1337/bsd-further/pull/1834> Removed the direct imports of `Coh.Tensor` from `Diagonal` and `Shipping`. Both modules still import it through `Clip` and `Boxing`, respectively.
 * <https://github.com/1337isnot1337/bsd-further/pull/1835> Removed the redundant imports of `Coh.Tensor` in `Price` and `Mixed`. The public imports of `Cost.Theory` and `PackProof.Service` still bring in the tensor lemmas.
 
+### 10 pull requests merged through b5ad6e47
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1840> Shared the hypotheses for the grade and product lemmas. In the boundary argument, reused the representation of each flag to prove the flow estimate and pass to the limit.
+* <https://github.com/1337isnot1337/bsd-further/pull/1843> Grouped the axis-pair identities with the layout definitions. In the triangle argument, used the map of each bar to bound the image of their intersection.
+* <https://github.com/1337isnot1337/bsd-further/pull/1845> Moved the meet and join limit lemmas next to the definition of `Approaches`. The fee estimate in `Small.fee_cap` now sits beside the other bounds and still needs only the order inequality.
+* <https://github.com/1337isnot1337/bsd-further/pull/1846> In `avg_plug_sign`, rewrote the Gaussian average as a constant average over signs. In `of_weight`, used the division inequality that gives the factors in the required order.
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1841> Removed the direct imports of `Coh.Mul` from `Euler.Local` and `Stage.Rank`. The remaining paths start with `Loc.Killed` and `Loom.Assemble`, respectively.
+* <https://github.com/1337isnot1337/bsd-further/pull/1842> Removed the direct imports of `Coh.Tensor` from `Movement` and `Subset`. Both files still import its lemmas through `Loom.Assemble` and `Batch.Rounds`, respectively.
+* <https://github.com/1337isnot1337/bsd-further/pull/1847> Removed the direct imports of `HMat.Basic` from `Assembly.Blend` and `Assembly.Profile`. Both files still expose its lemmas through `Assembly.LaneBox`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1848> Removed the direct imports of `Coh.Tensor` from `Slide.Normalize` and `Renew.StableProof`. The public import paths begin with `BareProof.Polar` and `D.LocalProof`, respectively.
+* <https://github.com/1337isnot1337/bsd-further/pull/1849> Removed the direct imports of `HMat.Basic` from `Assembly.Calibration` and `Assembly.Call`. The public paths through `Assembly.Display` and `Assembly.Eval` preserve the same dependencies.
+* <https://github.com/1337isnot1337/bsd-further/pull/1850> Removed the public import of `HMat.Basic` from `Matrix.Lipschitz` and the ordinary import from `First.Lift`. The public routes through `Matrix.Repeat` and `Qry.Law` keep the declarations available.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -2066,6 +2085,16 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### b5ad6e47
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/b5ad6e47f895be079e5ded8cabb352f2dcbf6dcd>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 389 project modules and reused 12,889 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,278 project modules. It checked 382,242 declarations, including 251,023 theorems and 57,437 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,655 distinct direct dependencies matched the sources.
+
+At the time of this update, the solution and challenge had both been exported for this revision. The independent comparison was still pending. Comparator last matched the solution at <https://github.com/1337isnot1337/bsd-further/commit/5355648a5d27f3606239d4fabcf19cae4c8e247c> to the separately compiled challenge using Lean’s built-in kernel. Nanoda was disabled. The exporter ran without Landlock sandboxing.
 
 ### fc847aa1
 
