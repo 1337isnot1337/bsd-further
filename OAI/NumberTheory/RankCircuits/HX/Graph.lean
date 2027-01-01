@@ -36,6 +36,36 @@ theorem isGraph_iff :
     rw [show El.pair 0 (y-z) = x.pair y - x.pair z by ext <;> simp]
     exact R.sub_mem hy hz
 
+/-- At any observation, functionality is equivalent to negligible error in adjunction.
+Testing the two extreme pairs isolates the domain and vertical errors separately. -/
+theorem isGraph_iff_leak (R : (X ×ₕ Y).Sub) (s : Obs G) :
+    R.IsGraph s ↔ ∀ (U : X.Sub) (V : Y.Sub),
+      s.Vanish ((R.relImage U).leak V - U.leak (R.relPreimage V)) := by
+  rw [isGraph_iff]
+  constructor
+  · rintro ⟨total, single⟩ U V
+    have domain : U ⊆[s] R.dom := (LeAt.of_le le_top).trans total
+    have vertical : R.vert ⊆[s] V := single.trans (LeAt.of_le bot_le)
+    rw [leak_relImage_eq]
+    rtrop only [leAt_iff_vanish.mp domain, leAt_iff_vanish.mp vertical]
+  · intro test
+    constructor
+    · have domain := test ⊤ ⊤
+      rw [leak_relImage_eq, leak_eq_zero.mpr le_top, zero_sub] at domain
+      apply leAt_iff_vanish.mpr
+      rtrop only [domain]
+    · have vertical := test ⊥ ⊥
+      rw [leak_relImage_eq, leak_eq_zero.mpr bot_le, sub_zero] at vertical
+      exact leAt_iff_vanish.mpr vertical
+
+/-- At the finest observation the splice conserves dimension exactly. -/
+theorem isGraph_iff_dim (R : (X ×ₕ Y).Sub) :
+    R.IsGraph ⊤ ↔ ∀ (U : X.Sub) (V : Y.Sub),
+      (U ⊓ R.relPreimage V).dim + (R.relImage U ⊔ V).dim = U.dim + V.dim := by
+  rw [isGraph_iff_leak]
+  refine forall_congr' fun U => forall_congr' fun V => ?_
+  rw [vanish_top, sub_eq_zero, leak_eq, leak, sub_eq_sub_iff_add_eq_add, add_comm]
+
 theorem IsGraph.atObs (h : R.IsGraph ⊤) (s : Obs G) : R.IsGraph s := by
   rw [isGraph_iff] at *
   exact ⟨.of_le (leAt_top.mp h.1), .of_le (leAt_top.mp h.2)⟩

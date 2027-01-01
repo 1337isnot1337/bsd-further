@@ -99,6 +99,17 @@ def Obj.Sub.toHom (R : (X ×ₕ Y).Sub) (h : R.IsGraph ⊤) : X ⟶ₕ Y := ⟨R
 theorem Obj.Sub.toHom_apply {R : (X ×ₕ Y).Sub} {h : R.IsGraph ⊤}
     {x : X.El s} {y : Y.El s} : R.toHom h x = y ↔ x.pair y ∈ₕ R := Hom.pair_mem_graph.symm
 
+/-- Ordinary splice conservation characterizes graphs of unique HX morphisms. -/
+theorem Obj.Sub.existsUnique_hom_iff (R : (X ×ₕ Y).Sub) :
+    (∃! f : X ⟶ₕ Y, f.graph = R) ↔ ∀ (U : X.Sub) (V : Y.Sub),
+      (U ⊓ R.relPreimage V).dim + (R.relImage U ⊔ V).dim = U.dim + V.dim := by
+  rw [← R.isGraph_iff_dim]
+  constructor
+  · rintro ⟨f, rfl, _⟩
+    exact f.isGraph
+  · intro h
+    exact ⟨R.toHom h, rfl, fun _ e => Hom.graph_injective e⟩
+
 namespace Descends
 
 variable {f : kx.Arr X.wire Y.wire} (h : Descends X Y f)
