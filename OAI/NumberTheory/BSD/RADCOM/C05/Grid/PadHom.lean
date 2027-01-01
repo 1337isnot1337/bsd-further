@@ -52,10 +52,8 @@ variable {W Z Y : PadGrid T C} {s : Shape k} {rw : Bool} {p : Finset ℕ}
   {a b c : Finset ℕ} {F G H : Face} {A B D : HMat ℕ}
   {f : Finset ℕ → Face → HMat ℕ → C.Arr}
 
-theorem SoundSplit.ready (h : W.SoundSplit s rw p Y) : W.Ready s rw p Y where
-  typed := h.typed
-  on := h.on
-  iso := h.iso
+theorem SoundSplit.ready (h : W.SoundSplit s rw p Y) : W.Ready s rw p Y :=
+  ⟨h.typed, h.on, h.iso⟩
 
 /-! ### The two triple products -/
 
@@ -69,6 +67,9 @@ theorem Split.triple_eq (h : W.Split s rw p Y) (t : Triple s rw p a b c F G H A 
     W.tripleLeft Y t = W.tripleRight Y t :=
   h.triple t
 
+omit [C.Tensor] in
+private theorem Hom.id_on (X : C.Ob) : X.id :ₒ X ⟶ X := ⟨rfl, rfl⟩
+
 section Triple
 
 variable (d : s.Apart (k.coord p)) (y : Y.Split (0 : Shape k) rw p Y)
@@ -78,22 +79,16 @@ include d in
 theorem Ready.tripleLeft (w : W.Ready s rw p Y) :
     W.tripleLeft Y t :ₒ
       (W.grid a).X F A * (Y.grid b).X G B * (Y.grid c).X H D ⟶
-      (W.grid (a ∪ b ∪ c)).X (F ∪ G ∪ H) (A+B+D) := by
-  have := w.on (t.left₂ d)
-  have := w.on t.left₁
-  unfold PadGrid.tripleLeft
-  wt
+      (W.grid (a ∪ b ∪ c)).X (F ∪ G ∪ H) (A+B+D) :=
+  (w.on (t.left₂ d)).comp ((w.on t.left₁).mul (Hom.id_on ((Y.grid c).X H D)))
 
 include y in
 theorem Ready.tripleRight (w : W.Ready s rw p Y) :
     W.tripleRight Y t :ₒ
       (W.grid a).X F A * (Y.grid b).X G B * (Y.grid c).X H D ⟶
       (W.grid (a ∪ b ∪ c)).X (F ∪ G ∪ H) (A+B+D) := by
-  have := w.on t.right₂
-  have := y.on t.right₁
   rw [Finset.union_assoc, Finset.union_assoc F, add_assoc, mul_assoc]
-  unfold PadGrid.tripleRight
-  wt
+  exact (w.on t.right₂).comp ((Hom.id_on ((W.grid a).X F A)).mul (y.on t.right₁))
 
 include d in
 theorem Hom.tripleLeft (h : W.Hom s rw p Y Z f) (w : W.Ready s rw p Y) (z : Z.Ready s rw p Y) :
@@ -136,11 +131,7 @@ include h
 theorem comm_flip (j : Join s rw p a b F G A B) :
     f (a ∪ b) (G ∪ F) (B+A) ⊚ W.mul a b F G A B =
       Z.mul a b F G A B ⊚ f a F A * ((Y.grid b).X G B).id := by
-  rw [Finset.union_comm G, add_comm B]
-  exact h.comm j
-
-omit h [C.Tensor] in
-private theorem id_on (X : C.Ob) : X.id :ₒ X ⟶ X := by wt
+  rw [Finset.union_comm G, add_comm B, h.comm j]
 
 theorem back (w : W.Ready s rw p Y) (z : Z.SoundSplit s rw p Y)
     (mono : ∀ ⦃a F A⦄, a ⊆ p → (s + k.coord a).Node F → (s + k.coord a).Valid rw A →
@@ -220,9 +211,8 @@ theorem forward [C.Biexact] (w : W.SoundSplit s rw p Y) (z : Z.Ready s rw p Y)
     have := z.tripleRight w.tail t
     have := (h.hom ha).on hf.node va
     change Z.tripleLeft Y t = Z.tripleRight Y t
-    have e := ((epi ha hf.node va).mul (((Y.grid b).X G B).epi_id)).mul
-      (((Y.grid c).X H D).epi_id)
-    apply e.cancel (by wt) (by wt)
+    apply (((epi ha hf.node va).mul ((Y.grid b).X G B).epi_id).mul
+      ((Y.grid c).X H D).epi_id).cancel (by wt) (by wt)
     rw [← h.tripleLeft w.apart t w.ready z, ← h.tripleRight w.tail t, w.triple_eq]
 
 end Hom
@@ -288,9 +278,9 @@ omit [C.Rectangle] in
 
 variable (w : W.SoundSplit s rw p Y) (u : W.Stable s rw p Y U)
 
-namespace Stable
-
 include w u
+
+namespace Stable
 
 private theorem incl_im (j : Join s rw p a b F G A B) :
     (W.mul a b F G A B ⊚ (W.grid a).incl (U a) F A * ((Y.grid b).X G B).id).im =
@@ -304,7 +294,9 @@ theorem incl : (W.sub Y U).Hom s rw p Y W (fun a => (W.grid a).incl (U a)) where
   comm j := Arr.comp_into (Grid.incl_mono ..)
     (by have := w.on j; unfold Grid.incl; wt) (u.incl_im w j).le
 
-private theorem ready_sub [C.Biexact] : (W.sub Y U).Ready s rw p Y where
+variable [C.Biexact]
+
+private theorem ready_sub : (W.sub Y U).Ready s rw p Y where
   typed ha := (w.typed ha).sub _
   on j := by
     simp only [PadGrid.sub, Grid.sub_X, Grid.incl]
@@ -315,8 +307,6 @@ private theorem ready_sub [C.Biexact] : (W.sub Y U).Ready s rw p Y where
       ((w.iso j).mono.comp (Arr.Mono.mul (Grid.incl_mono ..) (Ob.mono_id _))
         (by unfold Grid.incl; wt))
       (Grid.incl_mono ..) (by unfold Grid.incl; wt) (u.incl_im w j)
-
-variable [C.Biexact]
 
 private theorem proj_ker (j : Join s rw p a b F G A B) :
     ((W.grid (a ∪ b)).proj (U (a ∪ b)) (F ∪ G) (A+B) ⊚ W.mul a b F G A B).ker =
@@ -347,7 +337,6 @@ private theorem ready_quot : (W.quot Y U).Ready s rw p Y where
 end Stable
 
 variable [C.Biexact]
-include w u
 
 theorem SoundSplit.sub : (W.sub Y U).SoundSplit s rw p Y :=
   (u.incl w).back (u.ready_sub w) w (fun _ _ _ _ _ _ => Grid.incl_mono ..)

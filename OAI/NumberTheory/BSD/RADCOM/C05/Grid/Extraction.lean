@@ -82,7 +82,7 @@ private theorem tangent (b : k.Valid i true B)
 private theorem test (v : τ.Valid (k.coord j).Node)
     : (τ.freeze (k.coord (i \ j)).std).Valid (k.coord i).Node := by
   classical
-  rw [show k.coord i = (k.coord (i \ j)) + k.coord j from (GridSelection.coord_diff k sub).symm]
+  rw [← GridSelection.coord_diff k sub]
   exact v.freeze fun _ hg =>
     (k.apart_coord Finset.sdiff_disjoint).node_right (k.coord (i \ j)).point_std hg
 
@@ -144,10 +144,8 @@ end GridCompare
 
 namespace Four
 
-open GridLaw MeasureTheory Gauss
+open GridLaw
 open QMat (unitCol)
-
-variable {k : Kinds}
 
 namespace Plane
 
@@ -156,9 +154,7 @@ variable {c : Bool} (q : Plane k c)
 def col : Fin 3 → QCol ℕ := ![unitCol q.i, unitCol q.j, unitCol q.i + unitCol q.j]
 
 theorem active (t) : Active k c (q.col t) := by
-  have a {x} (h : k x = c) : Active k c (unitCol x) := by
-    rw [← h]
-    exact .unitCol _
+  have a {x} (h : k x = c) : Active k c (unitCol x) := h ▸ .unitCol _
   fin_cases t
   · exact a q.ki
   · exact a q.kj
@@ -188,7 +184,7 @@ theorem layout_axes (hp : p.Valid k pool) : (layout hp).axes = p.axes 2 := by
 theorem layout_pair (hp : p.Valid k pool) (hd : 2 ≤ d) (i j)
     : (((layout hp false).col i).adj * p.pairing d * (layout hp true).col j).tr = cross i j := by
   have z := hp.pairing_apply_axis d (show 0 < d by omega)
-  have t := hp.pairing_apply_axis d (show 1 < d by omega)
+  have t := hp.pairing_apply_axis d (show 1 < d from hd)
   fin_cases i <;> fin_cases j
     <;> simp [cross, Plane.col, layout, QMat.add_mul, QMat.mul_add, QMat.tr_fintype,
       QMat.mul_unitCol_apply, QMat.unitRow_mul_apply, z, t, (hp.axis_injective true).eq_iff]
@@ -292,12 +288,9 @@ public theorem gridExtraction
     comparison.pair_cost hp cl.law Finset.Subset.rfl (by omega)
   have good
       : ∀ᵐ y ∂cl.J.μ, ∀ a, a ⊆ p.pad →
-        (cl.right a y).grid.Good (k.coord (p.axes n ∪ a)) (p.form n) 1 := by
-    rw [ae_all_iff]
-    intro a
-    rw [ae_all_iff]
-    intro ha
-    exact (cl.compare runs ha).good_ae hp cl.law Finset.subset_union_left
+        (cl.right a y).grid.Good (k.coord (p.axes n ∪ a)) (p.form n) 1 :=
+    ae_all_iff.mpr fun a => ae_all_iff.mpr fun ha =>
+      (cl.compare runs ha).good_ae hp cl.law Finset.subset_union_left
   have cmp := comparison.restrict (p.axes_mono hn) cl.law.lane.valid cl.law.step.valid
   let face := (k.coord (p.axes n \ p.axes 2)).std
   let left x := (cl.left ∅ x).freeze face
@@ -317,9 +310,7 @@ public theorem gridExtraction
         rw [obsL, obsR, avg_const_mul, avg_const_mul]
         exact mul_le_mul_of_nonneg_left (cmp.le test val) c.pos.le)
       integrable avg_le (cost_ae.mono fun _ hy => hy.1) (good.and cost_ae)
-  have high : ε ≤ (c.score i).eval (right y).grid 1 - price * cost y := by
-    rw [c.eval]
-    exact le
+  rw [← c.eval (right y).grid i] at le
   exact ⟨
     i,
     cl.J.u y,
@@ -334,7 +325,7 @@ public theorem gridExtraction
         apply le_trans (add_le_add_left (bound A va) 2)
         rw [le_inv_mul_iff₀ hw, mul_add]
         change _ ≤ (c.score i).eval (right y).grid 1
-        linarith only [high, mul_le_mul_of_nonneg_right (min_le_left price (ε / 2)) nn,
+        linarith only [le, mul_le_mul_of_nonneg_right (min_le_left price (ε / 2)) nn,
           min_le_right price (ε / 2)]
     }
   ⟩

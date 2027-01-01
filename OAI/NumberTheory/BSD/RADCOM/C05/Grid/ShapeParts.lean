@@ -82,8 +82,7 @@ theorem point (h : s.Same t) : s.Point F ↔ t.Point F := ⟨
 ⟩
 
 theorem apart (h : s.Same t) (g : u.Same v) : s.Apart u ↔ t.Apart v := by
-  unfold Apart
-  rw [h.rowSpace, g.rowSpace]
+  simp only [Apart, h.rowSpace, g.rowSpace]
 
 theorem relDelta_pos (h : s.Same t) : 0 < s.I.relDelta t.I :=
   (HMat.relDelta_pos s.nonneg h.2).mpr h.strict
@@ -229,21 +228,12 @@ theorem card_facePart_add (k : Kinds) (c F)
 theorem Point.part (h : s.Point F) (c) : (s.part c).Point (k.facePart c F) := ⟨
   h.face.part _,
   (h.face.part c).card_le.antisymm <| by
-    have := (h.face.part (!c)).card_le
-    have := card_facePart_add k c F
-    have := dim_parts s c
-    have := h.card
-    omega
+    linarith only [(h.face.part (!c)).card_le, card_facePart_add k c F, dim_parts s c, h.card]
 ⟩
 
 theorem Node.part (h : s.Node F) (c) : (s.part c).Node (k.facePart c F) := ⟨
   h.face.part _,
-  by
-    have := (h.face.part (!c)).card_le
-    have := card_facePart_add k c F
-    have := dim_parts s c
-    have := h.le
-    omega
+  by linarith only [(h.face.part (!c)).card_le, card_facePart_add k c F, dim_parts s c, h.le]
 ⟩
 
 theorem Node.point_part_or (h : s.Node F) (c)
@@ -252,12 +242,7 @@ theorem Node.point_part_or (h : s.Node F) (c)
   · exact .inl hc
   rcases (h.part (!c)).cases with hd | hd
   · exact .inr hd
-  have := card_facePart_add k c F
-  have := dim_parts s c
-  have := h.le
-  have := hc.card
-  have := hd.card
-  omega
+  linarith only [card_facePart_add k c F, dim_parts s c, h.le, hc.card, hd.card]
 
 theorem Node.exists_point_part (h : s.Node F) : ∃ c, (s.part c).Point (k.facePart c F) :=
   (h.point_part_or false).elim (fun h => ⟨_, h⟩) (fun h => ⟨_, h⟩)
@@ -323,8 +308,6 @@ theorem Critical.parts {Q} (h : (s.part c).Critical F P A) (g : (s.part (!c)).Cr
 
 end
 
-section Capacity
-
 theorem IsFace.cap_parts
     [DecidableEq (Wall ℤ)]
     {rw' : Bool}
@@ -338,8 +321,6 @@ theorem Valid.cap_empty_parts
     : s.cap ∅ (A + B) = (s.part c).cap ∅ A * (s.part (!c)).cap ∅ B := by
   classical
   simpa only [Finset.empty_union] using (face_empty _).cap_parts (face_empty _) ha hb
-
-end Capacity
 
 /-! ## Orthogonality -/
 
