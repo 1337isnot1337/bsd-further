@@ -103,6 +103,17 @@ def Compass.token [Shapes κ] (a : Compass κ) : Token (Move κ) where
 
 variable [Deck κ]
 
+/-- The phase slide realizes iβ in one move. Only the first trace needs
+a live compass and a skeleton. -/
+theorem Skeleton.trace_iff_four {P : Page κ} (h : Skeleton P) {a : Compass κ}
+    (live : a.token.Live (trace P)) {t : List (Move κ) → ℝ} (tr : IsTrace t) :
+    (∀ c w, Walk c w c → trace P w = t w) ↔
+      ∀ c w, Walk c w c → w.length ≤ 4 → trace P w = t w := by
+  apply live.trace_iff_four tr (z := (fwd (a.pick .M)).lit)
+  · simp [Move.lit, Pick.lit]
+  · exact h.val_lit live (b := a.pick .M) (x := fwd (a.pick .M))
+      (by simp) rfl (by simp [fwd]) rfl
+
 /-- Function agrees with pattern polynomial, shifted, at least on PSD widths. -/
 def TestsPair (P : Page κ) (x y : Tile κ) (f : HMat ℕ → ℝ) : Prop :=
   ∃ U, ∀ W, W.Width (x.supp ∪ y.supp) → 0 ≤ W → f W = P [x, y] (U + W)

@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton.Thread
-import OAI.NumberTheory.BSD.RADCOM.C06.Loop.Transport
 import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Bracket
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
@@ -256,8 +255,8 @@ lemma val_lit {S : Token (Move κ)} (live : S.Live (trace P))
     {b : κ} (hb : (shape b).src = .M) (hi : S.i = istep b)
     {x : Move κ} (ho : tgt x = .M) (hp : x.pout.phased = false) :
     S.val (trace P) x.lit = qi * S.val (trace P) x := by
-  apply live.val_eq
-  intro w hw _
+  apply live.val_eq_short
+  intro w hw _ _
   have wa : Walk (src x) w .M := by
     have e : tgt x.lit = tgt x := by rcases x with ⟨_,_,_|_|_|_⟩ <;> rfl
     rw [e, ho] at hw
