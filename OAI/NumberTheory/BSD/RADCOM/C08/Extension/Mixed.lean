@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Escape
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 
 namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag Probe OAI.NumberTheory.HeckeWeil.AR
