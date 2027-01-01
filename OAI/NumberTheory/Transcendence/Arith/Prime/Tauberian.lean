@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.RankCircuits.Analytic.PNT
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.NumberTheory.Chebyshev
@@ -317,14 +318,16 @@ theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (mod_cast p
 
 def theta (m : Nat.Primes → ℝ) (x : ℝ) : ℝ := ∑ p ∈ primes ⌊x⌋₊, m p * log p.val
 
-structure Weight (m : Nat.Primes → ℝ) (C : ℝ) : Prop where
+public structure Weight (m : Nat.Primes → ℝ) (C : ℝ) : Prop where
   nn (p) : 0 ≤ m p
   bound (p) : m p ≤ C
-  c : 0 ≤ C
 
 namespace Weight
 variable {m : Nat.Primes → ℝ} {C : ℝ} (w : Weight m C)
 include w
+
+public theorem c : 0 ≤ C :=
+  (w.nn ⟨2, Nat.prime_two⟩).trans (w.bound _)
 
 theorem summand_nn (p) : 0 ≤ m p * log p.val := mul_nonneg (w.nn p) (log_nn p)
 
@@ -470,6 +473,23 @@ theorem theta_tendsto (h : Boundary m) : Tendsto (fun x => theta m x / x) atTop 
   simp [error, g, div_eq_mul_inv, Real.log_nonneg hx, Real.exp_neg,
     Real.exp_log (zero_lt_one.trans_le hx)]
 
-end Tauberian.Weight
+end Weight
+
+open OAI.NumberTheory.RankCircuits.PNT
+
+/-- The boundary estimate in logarithmic coordinates, with the same cutoff as the
+signed window theorem. The analytic argument uses both bounds on the weights. -/
+public theorem weighted_cumulative_limit {m : Nat.Primes → ℝ} {C : ℝ}
+    (hn : ∀ p, 0 ≤ m p) (hb : ∀ p, m p ≤ C) (h : Boundary m) :
+    Tendsto (fun t => (∑ p ∈ primesLE t, m p * logp p) / exp t) atTop (𝓝 1) := by
+  have w : Weight m C := ⟨hn, hb⟩
+  refine ((w.theta_tendsto h).comp Real.tendsto_exp_atTop).congr fun t => ?_
+  have cutoff : primes ⌊exp t⌋₊ = primesLE t := by
+    ext p
+    simp only [Weight.cutoff, mem_primesLE, logp]
+  change theta m (exp t) / exp t = _
+  simp only [theta, cutoff, logp]
+
+end Tauberian
 
 end OAI.NumberTheory.Transcendence.Arith.Prime.PIT

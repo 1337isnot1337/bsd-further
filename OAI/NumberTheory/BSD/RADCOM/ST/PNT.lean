@@ -89,16 +89,67 @@ public lemma primesOC_eq_logWindow (n a b : ℝ) :
   change n+a < logPrime p ∧ logPrime p ≤ n+b ↔ _
   rw [lt_sub_iff_add_lt, sub_le_iff_le_add, add_comm a, add_comm b]
 
-/-- The qualitative PNT gives the density of `log p / p` on bounded log windows. -/
-public lemma logDensity_of_pnt (pnt : Basic) : LogDensity pWeight 1 := by
-  refine logDensity_of_tilt (fun p ↦ (pWeight_pos p).le) fun a b hab ↦ ?_
-  refine (pnt.tendsto_add_sum hab.le).congr fun n ↦ ?_
+/-- Test the limiting log density against the exponential on an interval. -/
+private lemma tendsto_tilt_of_logDensity {w : Nat.Primes → ℝ} (hw : ∀ p, 0 ≤ w p)
+    (hd : LogDensity w 1) {a b : ℝ} (hab : a < b) :
+    Tendsto (fun n ↦ ∑ p ∈ logWindow n (Ioc a b), exp (logPrime p - n) * w p)
+      atTop (𝓝 (exp b - exp a)) := by
+  have hv : VagueTendsto (raw w) atTop volume := by
+    refine VagueTendsto.of_Ioc fun x y _ ↦ ?_
+    have h0 : volume (frontier (Ioc x y)) = 0 :=
+      LogDensity.null_frontier_interval Ioo_subset_Ioc_self Ioc_subset_Icc_self
+    simpa only [raw_real hw _ bddAbove_Ioc, mul_one] using
+      hd measurableSet_Ioc (Metric.isBounded_Ioc x y) h0
+  have ht : VagueTendsto (fun n ↦ tilt (raw w n)) atTop (tilt volume) :=
+    hv.withDensity continuous_exp (fun _ ↦ (exp_pos _).le)
+  have h0 : tilt volume (frontier (Ioc a b)) = 0 :=
+    withDensity_absolutelyContinuous _ _
+      (LogDensity.null_frontier_interval Ioo_subset_Ioc_self Ioc_subset_Icc_self)
+  simpa only [tilt_raw, raw_real (fun _ ↦ mul_nonneg (exp_pos _).le (hw _)) _ bddAbove_Ioc,
+    tilt_volume hab] using ht.real (Metric.isBounded_Ioc a b) h0
+
+private lemma weighted_window_eq_tilt (m : Nat.Primes → ℝ) (n a b : ℝ) :
+    (∑ p ∈ primesOC (n + a) (n + b), m p * logp p) / exp n =
+      ∑ p ∈ logWindow n (Ioc a b), exp (logPrime p - n) * (m p * pWeight p) := by
   rw [primesOC_eq_logWindow, Finset.sum_div]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
-  change logPrime p / _ = _
+  change m p * logPrime p / _ = _
   rw [exp_sub, exp_logPrime, pWeight]
   have hp : (p.val : ℝ) ≠ 0 := by exact_mod_cast p.property.ne_zero
   field_simp
+
+/-- A nonnegative weight has unit log density exactly when its weighted prime
+count has the corresponding cumulative limit. No upper bound is needed. -/
+public lemma logDensity_iff_cumulative {m : Nat.Primes → ℝ} (hm : ∀ p, 0 ≤ m p) :
+    LogDensity (fun p ↦ m p * pWeight p) 1 ↔
+      Tendsto (fun t ↦ (∑ p ∈ primesLE t, m p * logp p) / exp t) atTop (𝓝 1) := by
+  have hw (p) := mul_nonneg (hm p) (pWeight_pos p).le
+  constructor
+  · intro hd
+    -- The interval (0, 1] alone recovers the cumulative limit.
+    apply (weighted_window_iff (fun p ↦ m p * logp p) zero_lt_one).mpr
+    simpa only [← weighted_window_eq_tilt, add_zero, exp_zero, one_mul] using
+      tendsto_tilt_of_logDensity hw hd zero_lt_one
+  intro hc
+  refine logDensity_of_tilt hw fun a b hab ↦ ?_
+  simpa only [weighted_window_eq_tilt, one_mul] using tendsto_weighted_add_sum hc hab.le
+
+/-- Any one positive window width characterizes density on all bounded continuity sets. -/
+public lemma logDensity_iff_window {m : Nat.Primes → ℝ} (hm : ∀ p, 0 ≤ m p) {h : ℝ} (hh : 0 < h) :
+    LogDensity (fun p ↦ m p * pWeight p) 1 ↔
+      Tendsto (fun t ↦ (∑ p ∈ primesOC t (t + h), m p * logp p) / exp t)
+        atTop (𝓝 (exp h - 1)) := by
+  rw [logDensity_iff_cumulative hm, weighted_window_iff _ hh, one_mul]
+
+/-- The qualitative PNT is equivalent to unit log density of `log p / p`. -/
+public lemma basic_iff_logDensity : Basic ↔ LogDensity pWeight 1 := by
+  rw [basic_iff_tendsto_W]
+  simpa only [W_eq_sum, one_mul] using
+    (logDensity_iff_cumulative (m := fun _ ↦ 1) (fun _ ↦ zero_le_one)).symm
+
+/-- The qualitative PNT gives the density of `log p / p` on bounded log windows. -/
+public lemma logDensity_of_pnt (pnt : Basic) : LogDensity pWeight 1 :=
+  basic_iff_logDensity.mp pnt
 
 /-- PNT in bounded log windows. -/
 public lemma logDensity_pWeight : LogDensity pWeight 1 :=
