@@ -60,15 +60,10 @@ lemma cellDown_surj (p : Nat.Primes) (hl : l ≤ k) (hb : b ≤ a) :
   obtain ⟨x,rfl⟩ := cell_surj y
   exact ⟨_, cellDown_cell hl hb x⟩
 
-/-- Head lift; handles non-attained cut by purity. -/
+/-- The head alone keeps the first digit's depth at every precision. -/
 lemma deep_head {x : Ainf p} (h : W.Deep 1 a x) (k : ℕ) :
-    W.Deep k a (W.head x) := by
-  cases k with
-  | zero => exact W.deep_empty
-  | succ k =>
-    have e : W.D (W.head x) = 0 := W.head_teich _
-    rw [W.deep_succ, e, and_iff_left W.deep_zero, W.High, (W.head_teich x).head]
-    exact deep_one_iff.mp h
+    W.Deep k a (W.head x) :=
+  (W.head_teich x).deep (deep_one_iff.mp h) k
 
 lemma rect_nonpos (h : a ≤ 0) : rect p k a = ⊤ :=
   top_unique (fun _ _ => W.deep_nonpos h)
@@ -181,16 +176,36 @@ lemma cell_kill_theta (ha : Attain p a) (y : Cell p k a) :
     theta p a • y = 0 :=
   deep_kill ha.deep y
 
+/-- The p^l-torsion consists of the images of multiples of p^(k-l).
+For l ≥ k the exponent is zero and the whole cell is killed. -/
+lemma cell_torsion_iff {y : Cell p k a} :
+    (p.val : Ainf p) ^ l • y = 0 ↔
+      ∃ x : Ainf p, cell p k a ((p.val : Ainf p) ^ (k - l) * x) = y := by
+  constructor
+  · intro hy
+    obtain ⟨z, rfl⟩ := cell_surj y
+    rcases le_or_gt l k with hl | hl
+    · rw [← cell_mul, cell_eq_zero] at hy
+      have hd : W.Deep (k - l) a z := by
+        apply (deep_p_pow_mul l (k - l) z).mp
+        rwa [Nat.add_sub_of_le hl]
+      -- Subtract a lift that vanishes in the full cell.
+      obtain ⟨w, hw, x, hx⟩ := W.deep_lift_iff.mp hd
+      exact ⟨x, by rw [← hx, map_sub, cell_eq_zero.mpr (hw k), sub_zero]⟩
+    · exact ⟨z, by rw [Nat.sub_eq_zero_of_le hl.le, pow_zero, one_mul]⟩
+  · rintro ⟨x, rfl⟩
+    have hk : k ≤ l + (k - l) := by omega
+    obtain ⟨z, hz⟩ := pow_dvd_pow (p.val : Ainf p) hk
+    rw [cell_mul, ← mul_smul, ← pow_add, hz, mul_comm, mul_smul, cell_kill_p, smul_zero]
+
 /-- If killed by p^l, lift visibly divisible by p^(k-l). -/
 lemma cell_lift_p (ha : Attain p a) (hl : l ≤ k) {y : Cell p k a}
     (hy : (p.val : Ainf p) ^ l • y = 0) :
-    ∃ x : Ainf p, cell p k a ((p.val : Ainf p) ^ (k-l) * x) = y := by
-  obtain ⟨z,rfl⟩ := cell_surj y
-  rw [← cell_mul, cell_eq_zero] at hy
-  have hd : W.Deep (k-l) a z :=
-    (deep_p_pow_mul l (k-l) z).mp (by rwa [Nat.add_sub_of_le hl])
-  obtain ⟨w,x,rfl⟩ := ha.deep_factor hd
-  exact ⟨x, by rw [map_add, cell_eq_zero.mpr (ha.deep.mul_right w), zero_add]⟩
+    ∃ x : Ainf p, cell p k a ((p.val : Ainf p) ^ (k-l) * x) = y :=
+  -- Retain the named arguments for callers of the earlier lemma.
+  let _ := ha
+  let _ := hl
+  cell_torsion_iff.mp hy
 
 /-- Embed a basic layer of shorter depth into a rectangle.
 This is the annihilator calculation on the image of its generator. -/
@@ -205,7 +220,7 @@ private lemma cell_correct (ha : Attain p a) (hb : Attain p b) (hba : b ≤ a)
     (hp : (p.val : Ainf p) • e = 0) (he : theta p (a - b) • e = 0) :
     ∃ z : Cell p (k + 1) a, (p.val : Ainf p) • z = 0 ∧ theta p b • z = e := by
   have hp' : (p.val : Ainf p) ^ 1 • e = 0 := by rwa [pow_one]
-  obtain ⟨x,hx⟩ := cell_lift_p ha (by omega) hp'
+  obtain ⟨x,hx⟩ := cell_torsion_iff.mp hp'
   rw [Nat.add_sub_cancel] at hx
   subst e
   rw [← cell_mul, cell_eq_zero, mul_left_comm, deep_p_pow_mul,
@@ -226,7 +241,7 @@ lemma cell_solve (ha : Attain p a) (hb : Attain p b) (hba : b ≤ a)
     (hv : theta p (a - b) • v = 0)
     (he : (p.val : Ainf p) • v = theta p b • u) :
     ∃ y : Cell p (k + 1) a, (p.val : Ainf p) • y = u ∧ theta p b • y = v := by
-  obtain ⟨x,hx⟩ := cell_lift_p ha (show k ≤ k + 1 from Nat.le_succ _) hu
+  obtain ⟨x,hx⟩ := cell_torsion_iff.mp hu
   rw [Nat.add_sub_cancel_left, pow_one, cell_mul] at hx
   let e := v - theta p b • cell p (k + 1) a x
   have hp' : (p.val : Ainf p) • e = 0 := by

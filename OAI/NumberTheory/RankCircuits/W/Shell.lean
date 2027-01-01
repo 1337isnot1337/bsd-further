@@ -101,21 +101,21 @@ variable
 
 lemma Deep.norm_le {k : ℕ} (hx : Deep k h x) :
     ‖ghost 0 x‖ ≤ max (exp (-h)) (((p.val:ℝ)⁻¹)^k) := by
-  by_contra! hbad
-  obtain ⟨ht, hp⟩ := max_lt_iff.mp hbad
-  have hpos := (exp_pos _).trans ht
-  -- At the observed ghost valuation, both summands would have strictly smaller norm.
-  have hg : -log ‖ghost 0 x‖ < h := neg_lt.mp ((lt_log_iff_exp_lt hpos).mpr ht)
-  obtain ⟨c, hc, t, _, he, z, w, hxz⟩ := hx.factor_lt hg
-  have hsmall : ‖ghost 0 (scalar A t * z)‖ < ‖ghost 0 x‖ := by
-    rw [map_mul, ghost_scalar, ← Algebra.smul_def, norm_smul, he]
-    exact (mul_le_of_le_one_right (exp_pos _).le (norm_ghost_le ..)).trans_lt
-      ((lt_log_iff_exp_lt hpos).mp (neg_lt.mp hc))
-  have htail : ‖ghost 0 ((p.val : W p A) ^ k * w)‖ < ‖ghost 0 x‖ :=
-    (norm_ghost_le_of_dvd (p := p) (n := k) (dvd_mul_right ..) 0).trans_lt hp
-  apply lt_irrefl ‖ghost 0 x‖
-  conv_lhs => rw [hxz, map_add]
-  exact (IsUltrametricDist.norm_add_le_max ..).trans_lt (max_lt hsmall htail)
+  obtain ⟨y, hy, hd⟩ := deep_iff_teich_sum.mp hx
+  have bound : ‖ghost 0 y‖ ≤ exp (-h) := by
+    clear hd
+    induction hy using AddSubmonoid.closure_induction with
+    | mem t ht => exact ht.2
+    | zero =>
+      rw [map_zero, norm_zero]
+      exact (exp_pos _).le
+    | add u v _ _ hu hv =>
+      rw [map_add]
+      exact (IsUltrametricDist.norm_add_le_max ..).trans (max_le hu hv)
+  calc
+    ‖ghost 0 x‖ = ‖ghost 0 y + ghost 0 (x - y)‖ := by rw [← map_add, add_comm, sub_add_cancel]
+    _ ≤ _ := (IsUltrametricDist.norm_add_le_max ..).trans
+      (max_le_max bound (norm_ghost_le_of_dvd hd 0))
 
 lemma norm_le_of_deep (hx : ∀ k, Deep k h x) :
     ‖ghost 0 x‖ ≤ exp (-h) := by
