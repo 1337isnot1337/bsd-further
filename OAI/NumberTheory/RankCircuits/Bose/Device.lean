@@ -27,6 +27,31 @@ abbrev Reader (S K A : Type) [Field K] [AddCommMonoid A] [Module K A] := Device 
 
 namespace Device
 
+section Sparse
+
+variable [Zero A] {X : Type} (L : Layout S X) (T : X → A) (w : {x // T x ≠ 0} → ℝ)
+
+/-- Only words in the nonzero support need to be tested. -/
+def SupportConsistent : Prop :=
+  ∀ (I : Type) [Fintype I] (x y : I → {x // T x ≠ 0}),
+    L.SameHist (fun i => (x i).val) (fun i => (y i).val) →
+      ∑ i, w (x i) = ∑ i, w (y i)
+
+variable (h : SupportConsistent L T w)
+
+/-- Extend the supported scores once and retain the original layout and coefficients. -/
+def ofSupport : Device S A where
+  X := X
+  loc := L
+  w := ((L.score_extension_iff Subtype.val w).mpr h).choose
+  isScore := ((L.score_extension_iff Subtype.val w).mpr h).choose_spec.1
+  val := T
+
+lemma ofSupport_apply (x : {x // T x ≠ 0}) : (ofSupport L T w h).w x.val = w x :=
+  ((L.score_extension_iff Subtype.val w).mpr h).choose_spec.2 x
+
+end Sparse
+
 /-- Map of coefficients. -/
 @[simps!]
 abbrev map (D : Device S A) (f : A → B) : Device S B := { D with val := fun x => f (D.val x) }
@@ -111,6 +136,24 @@ structure Le (D E : Device S A) : Prop where
 /-- Equivalence in the contextual preorder. -/
 structure Same (D E : Device S A) : Prop where
   test : ∀ R, bill P R D = bill P R E
+
+/-- Every global score extending the prescribed values gives the same
+reader bills. A nonzero pairing requires a nonzero coefficient. -/
+lemma ofSupport_same {X : Type} (L : Layout S X) (T : X → A) (w : {x // T x ≠ 0} → ℝ)
+    (h : SupportConsistent L T w) {u : X → ℝ} (hu : L.IsScore u)
+    (he : ∀ x : {x // T x ≠ 0}, u x.val = w x) :
+    Same P (ofSupport L T w h) ⟨X, L, u, hu, T⟩ := by
+  refine ⟨fun R => ?_⟩
+  let D := ofSupport L T w h
+  let E : Device S A := ⟨X, L, u, hu, T⟩
+  refine P.sector_score_congr (T := (read R D).val) (read R D).isScore (read R E).isScore ?_
+  rintro ⟨i, x⟩ hx
+  have nz : T x ≠ 0 := by
+    intro hz
+    apply hx
+    change R.val i (T x) = 0
+    rw [hz, map_zero]
+  exact congrArg (R.w i + ·) ((ofSupport_apply L T w h ⟨x, nz⟩).trans (he ⟨x, nz⟩).symm)
 
 variable {P} {D E F : Device S A}
 

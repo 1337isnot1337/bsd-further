@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Framed
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DivFilter
-import Mathlib.Algebra.Category.Grp.Injective
+import OAI.NumberTheory.AdditiveExtension
 
 /-!
 # Compatible points through any point at any level
@@ -14,8 +14,8 @@ Two uses of extension into divisible groups:
 
 For the second, we build a character on families of lines. On families with
 rigid sections evaluating to a fixed scalar eventually, we require the
-character to be this scalar. This is a character on a subgroup, by uniqueness
-of rigid sections. The extension to all families respects eventual equality.
+character to be this scalar. Multiplication and uniqueness of rigid sections
+give a single-valued additive relation. Its extension respects eventual equality.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
@@ -42,26 +42,6 @@ private lemma through (h : Module.Baer ℤ G) (hD : 0 < D) (x : G) :
     rw [← map_nsmul, Nat.cast_mul, nsmul_eq_mul, ← div_div]
     rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hn.ne')]
 
-private lemma extend {H : Type*} [AddCommGroup H] (h : Module.Baer ℤ G)
-    (R : H → G → Prop) (zero : R 0 0)
-    (add : ∀ a b x y, R a x → R b y → R (a+b) (x+y))
-    (neg : ∀ a x, R a x → R (-a) (-x))
-    (uniq : ∀ a x y, R a x → R a y → x = y) :
-    ∃ f : H →+ G, ∀ a x, R a x → f a = x := by
-  let S : AddSubgroup (H × G) :=
-    { carrier := {p | R p.1 p.2}
-      zero_mem' := zero
-      add_mem' := add _ _ _ _
-      neg_mem' := neg _ _ }
-  let i : S →+ H := (AddMonoidHom.fst _ _).comp S.subtype
-  have hi : Function.Injective i := by
-    rintro ⟨⟨a,x⟩,ha⟩ ⟨⟨b,y⟩,hb⟩ (rfl : a = b)
-    cases uniq a x y ha hb
-    rfl
-  obtain ⟨f,hf⟩ := h.extension_property_addMonoidHom i hi
-    ((AddMonoidHom.snd _ _).comp S.subtype)
-  exact ⟨f,fun a x hax => DFunLike.congr_fun hf ⟨(a,x),hax⟩⟩
-
 variable {K : Type} [Field K] {X : Space K} [X.Group]
 
 private lemma units_baer (K : Type) [Field K] [IsAlgClosed K] :
@@ -79,19 +59,12 @@ private def Test (q : ℕ → X (.self K)) (L : ℕ → Line X) (u : Additive K�
 
 private lemma exists_character [X.ProperConnected] [IsAlgClosed K] (q : ℕ → X (.self K)) :
     ∃ f : (ℕ → Line X) →+ Additive Kˣ, ∀ L u, Test q L u → f L = u := by
-  refine extend (units_baer K) (Test q) ?_ ?_ ?_ ?_
-  · exact Eventually.of_forall fun _ => ⟨1, .one, map_one _⟩
+  refine (AdditiveExtension.extend_add_iff (units_baer K) (Test q) ?_).mpr ?_
   · intro L M u v hx hy
     refine (Eventually.and hx hy).mono ?_
     rintro d ⟨⟨s,hs,e⟩,⟨t,ht,e'⟩⟩
     refine ⟨s*t, hs.mul ht, ?_⟩
     rw [map_mul, e, e']
-    rfl
-  · intro L u hx
-    refine Eventually.mono hx ?_
-    rintro d ⟨s,hs,e⟩
-    refine ⟨s⁻¹, Line.Rigid.inv (u := s) hs, ?_⟩
-    rw [map_inv, e]
     rfl
   · intro L u v hx hy
     obtain ⟨d,⟨s,hs,e⟩,t,ht,e'⟩ := (Eventually.and hx hy).exists
