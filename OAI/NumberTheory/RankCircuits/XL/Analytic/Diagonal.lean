@@ -273,6 +273,7 @@ theorem conjugates_based (hx : x ∈ based K) (i : ℕ) :
 include hN in
 lemma conjugates_fiber (hK : HasRoots K N) (hx : x ∈ fiber N K) (i) :
     (conjugates x).coeff i ∈ fiber 1 K :=
+  let _ := hN
   let _ := hK
   conjugates_based hx.2 i
 

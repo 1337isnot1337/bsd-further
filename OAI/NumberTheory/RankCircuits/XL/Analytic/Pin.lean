@@ -219,6 +219,7 @@ lemma pin_eventually_le_of_based (hx : x ∈ based K) :
 include hN in
 lemma pin_eventually_le (hK : HasRoots K N) (hx : x ∈ fiber N K) :
     ∀ᶠ v in pinFilter Γ K, v x ≤ 1 :=
+  let _ := hN
   let _ := hK
   pin_eventually_le_of_based Γ hx.2
 
@@ -241,6 +242,7 @@ lemma finite_pins (hK : HasRoots K N) (hx : x ∈ fiber N K) (hn : x ≠ 0) :
     ∃ A : Set (Option ℂ), A.Finite ∧
       ∀ v : Valuation X Γ, Flat K v → v x ≠ 1 →
         ∃ a ∈ A, AlgPoint K a ∧ v (pin a) < 1 :=
+  let _ := hN
   let _ := hK
   finite_pins_of_based Γ hx.2 hn
 

@@ -203,6 +203,7 @@ lemma refine_pointwise (hK : HasRoots K N) (ha : XPlace a)
     (h : ∀ y ∈ fiber 1 K, a y ≤ 1 → v y ≤ 1)
     (hx : x ∈ fiber N K) (hv : v x < 1) :
     ∃ γ, turn a γ x < 1 :=
+  let _ := hN
   let _ := hK
   refine_pointwise_of_based ha h hx.2 hv
 
@@ -244,6 +245,7 @@ include hN in
 lemma flat_pin (hK : HasRoots K N) (hv : Flat K v)
     (hn : ∃ x ∈ fiber N K, 1 < v x) :
     ∃ z, AlgPoint K z ∧ v (pin z) < 1 :=
+  let _ := hN
   let _ := hK
   flat_pin_of_based hv (hn.imp fun _ h => ⟨h.1.2, h.2⟩)
 
