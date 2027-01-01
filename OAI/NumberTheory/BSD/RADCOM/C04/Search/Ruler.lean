@@ -143,7 +143,6 @@ lemma point_mono : Monotone r.point :=
   fun _ _ le => add_le_add le_rfl (mul_le_mul_of_nonneg_right le h.wpos.le)
 
 lemma wide_ok : r.wide.Inside (xspan n) := by
-  simp only [wide, xspan, Seg.Inside]
   have a : r.w ≤ 1 / n := by linarith [h.wsmall, h.wpos]
   exact ⟨neg_le_neg a, neg_le_self h.wpos.le, a⟩
 
@@ -166,10 +165,9 @@ lemma pin_left (b) : (r.pin b).hi ≤ r.heart.lo := by
   exact h.point_mono (by lcash only [binU_le h.three b, h.huge])
 
 lemma heart_common (b) : r.heart.Inside (r.common b) := by
-  refine ⟨(h.pin_le b).trans (h.pin_left b), ?_, ?_⟩
-  · exact neg_le_self (div_nonneg h.wpos.le (by positivity))
-  · simp only [heart, common, point, centerBase]
-    lcash only [binL_nonneg h.three b, h.wpos]
+  refine ⟨(h.pin_le b).trans (h.pin_left b), neg_le_self (div_nonneg h.wpos.le (by positivity)), ?_⟩
+  simp only [heart, common, point, centerBase]
+  lcash only [binL_nonneg h.three b, h.wpos]
 
 lemma common_stripe (b m) : (r.common b).Inside (r.stripe b m) := by
   have c := h.heart_common b
@@ -193,14 +191,11 @@ lemma pin_common {b c : Fin n} (le : b ≤ c) : (r.pin c).Inside (r.common b) :=
 
 lemma pin_test {c : Fin n} {x} (mem : x ∈ (r.pin c).set) (b m) :
     x ∈ (r.stripe b m).set ↔ b ≤ c := by
-  constructor
-  · intro yes
-    by_contra! lt
-    have le : (r.pin c).hi ≤ (r.stripe b m).lo :=
-      h.point_mono ((bin_gap h.three lt).trans (off_mem h.three b m).1.le)
-    exact yes.1.not_ge (mem.2.trans le)
-  · intro le
-    exact (h.common_stripe b m).subset ((h.pin_common le).subset mem)
+  refine ⟨fun yes => ?_, fun le => (h.common_stripe b m).subset ((h.pin_common le).subset mem)⟩
+  by_contra! lt
+  have le : (r.pin c).hi ≤ (r.stripe b m).lo :=
+    h.point_mono ((bin_gap h.three lt).trans (off_mem h.three b m).1.le)
+  exact yes.1.not_ge (mem.2.trans le)
 
 lemma pin_wide (b) : (r.pin b).Inside r.wide :=
   (h.pin_common le_rfl).trans (h.common_wide b)
@@ -220,17 +215,14 @@ lemma column_wide (b) : (r.column b).Inside r.wide := by
 
 /-! Ticks and amounts. -/
 
-lemma tick_mono : Monotone r.tick := by
-  intro x y le
-  unfold tick
-  gcongr
-  · exact h.breadth_pos.le
-  · exact h.wpos.le
-  · exact h.ηpos.le
+lemma tick_mono : Monotone r.tick :=
+  fun _ _ le => div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_right (add_le_add (Nat.cast_le.mpr le) le_rfl) h.ηpos.le)
+    h.wpos.le) h.breadth_pos.le
 
-lemma tick_nonneg (t) : 0 ≤ r.tick t := by
-  have := h.breadth_pos; have := h.wpos; have := h.ηpos
-  unfold tick; positivity
+lemma tick_nonneg (t) : 0 ≤ r.tick t :=
+  div_nonneg (mul_nonneg h.wpos.le
+    (mul_nonneg (by positivity : 0 ≤ (t : ℝ) + 1) h.ηpos.le)) h.breadth_pos.le
 
 lemma tick_normalized {t : ℕ} (le : t ≤ k) :
     r.tick t / r.w ≤ ((t:ℝ)+1)/k + η k := by
@@ -366,9 +358,8 @@ lemma wide_ratio {s : Ruler n k i} (lt : s.u < r.u) :
 
 lemma fits {s : Ruler n k i} (lt : s.u < r.u) :
     s.outer.event ⊆ r.core.event := by
-  apply Shape.subset
-  · intro _
-    simp only [outer, core, heart, wide, Seg.set]
+  refine Shape.subset (fun _ => ?_) ?_
+  · simp only [outer, core, heart, wide, Seg.set]
     apply Ioc_subset_Ioc <;> lcash only [h.wide_ratio lt, h.wpos, h.three]
   · simp only [outer, core]
     lcash only [h.wide_ratio lt, h.zero_lower, h.wpos, h.big, h.small] unfold [η]
@@ -380,9 +371,8 @@ lemma pre_lo (b t) : 1 / N n ^ 6 ≤ (r.pre b t).amount := by
   rw [h.pre_amount]; lcash only [h.V_large, h.bank, h.N_lo] unfold [η, δ]
 
 lemma pre_hi (b) {t} (le : t ≤ k) : (r.pre b t).amount ≤ η k ^ 2 := by
-  rw [h.pre_amount]
+  rw [h.pre_amount, ← mul_assoc]
   have a : ((t:ℝ)+1)*η k ≤ 2 := by lcash only [le, h.big] unfold [η]
-  rw [← mul_assoc]
   lcash only [a, h.V_small, h.Vpos, h.big, h.gap, power h.huge h.N_lo] unfold [η]
 
 end Ready

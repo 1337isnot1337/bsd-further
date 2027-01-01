@@ -15,8 +15,10 @@ required. The ranks and solid/dark conditions follow by local window geometry.
 
 @[expose] public section
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Find.Search.Layout
+namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 open OAI.NumberTheory.HeckeWeil.AR
+
+namespace Layout
 
 variable {g n k : ℕ} {L : Type 1} [RankLat L]
   (p : Layout g n k L) (r : Frame g n k) {i : Axis g}
@@ -31,12 +33,10 @@ lemma marker_apart {b c} (ne : b ≠ c) :
   Or.imp (p.marker_before r) (p.marker_before r) (lt_or_gt_of_ne ne)
 
 lemma marker_foyer (b) :
-    (p.marker r b).step.Inside (p.foyer r 0 (.start g)) := by
-  constructor
-  · refine le_trans ?_ (p.marker_floor r b)
-    exact le_sup_of_le_right (Window.le_view ..)
-  · refine (p.marker_roof r b (Finset.subset_univ _) (Finset.mem_univ b)).trans ?_
-    exact sup_le_sup le_rfl (Window.view_mono _ (p.pad_dock ..))
+    (p.marker r b).step.Inside (p.foyer r 0 (.start g)) :=
+  ⟨le_trans (le_sup_of_le_right (Window.le_view ..)) (p.marker_floor r b),
+    (p.marker_roof r b (Finset.subset_univ _) (Finset.mem_univ b)).trans
+      (sup_le_sup le_rfl (Window.view_mono _ (p.pad_dock ..)))⟩
 
 variable {p r} {D : Demand g n k}
 
@@ -53,9 +53,10 @@ lemma probe_before (p : Layout g n k L) (fit : D.Fits r)
 namespace Setup
 
 variable (h : p.Setup r) (fit : D.Fits r)
+include h
 
 section Fit
-include h fit
+include fit
 variable {q : Pos n k i} {a}
 
 lemma probe_front (d : D i q a) (y) :
@@ -78,8 +79,7 @@ lemma probe_marker (d : D i q a) (y b) :
     (p.probe r i q a y).step.Apart (p.marker r b).step := by
   by_cases z : i = 0
   · subst i
-    left
-    refine (h.probe_front fit d y).trans ?_
+    refine .inl ((h.probe_front fit d y).trans ?_)
     rw [← Hist.start_eq q.hist]
     exact le_trans (sup_le_sup le_rfl (Window.view_mono _ (p.hub_pad ..))) (p.marker_floor ..)
   · exact ((h.cross z _ _).left (h.probe_foyer fit d y)).right (p.marker_foyer ..)
@@ -126,8 +126,6 @@ lemma power (d : D i q a) :
   ring
 
 end Fit
-
-include h
 
 lemma central_rank (x : Cells g k) :
     (p.book.central r x).rank = p.ρ (g+1) :=
@@ -189,13 +187,11 @@ lemma run : ∃ t, p.book.Run p.j f r D t := by
     dim := h.dim law }⟩
 
 end Setup
-end OAI.NumberTheory.BSD.RADCOM.Find.Search.Layout
+end Layout
 
 /-! ### Credit moments
 
 We use power 2 for probe information, and power 1 (later on) for the tax. -/
-
-namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 
 variable {g k : ℕ}
 open scoped BigOperators
@@ -213,16 +209,15 @@ lemma credit_moment (ι : Type*) [Fintype ι] [DecidableEq ι] {r : ℕ} (hr : 0
   refine le_trans (sub_le_sub_right (discrete_lower ι r k hr h.kpos) _) ?_
   rw [sub_le_comm, ← Finset.expect_sub_distrib]
   refine le_trans ?_ (Fintype.expect_const (ι := ι → Fin k) _).le
-  apply Finset.expect_le_expect; intro x _
+  refine Finset.expect_le_expect fun x _ => ?_
   -- On [0, 1], taking rth powers multiplies the score difference by at most r.
   refine (le_abs_self _).trans ((abs_pow_sub_pow_le ..).trans ?_)
   refine (mul_le_of_le_one_right (by positivity)
-    (pow_le_one₀ (by positivity) ?_)).trans ?_
-  · refine max_le ?_ ?_
-    · rw [abs_of_nonneg (le_max_right _ 0)]
-      exact max_le (sub_le_self _ (by positivity)) zero_le_one
-    · rw [abs_of_nonneg (credit_mem g x).1]
-      exact (credit_mem g x).2
+    (pow_le_one₀ (by positivity) (max_le ?_ ?_))).trans ?_
+  · rw [abs_of_nonneg (le_max_right _ 0)]
+    exact max_le (sub_le_self _ (by positivity)) zero_le_one
+  · rw [abs_of_nonneg (credit_mem g x).1]
+    exact (credit_mem g x).2
   · apply mul_le_mul_of_nonneg_right _ (by positivity)
     rw [credit]
     refine (abs_max_sub_max_le_abs ..).trans ?_
@@ -247,7 +242,7 @@ lemma credit_scaled (ι : Type*) [Fintype ι] [DecidableEq ι] {r : ℕ}
 
 lemma credit_full :
     1 - δ k 0.95 ≤ (g+2).factorial * (𝔼 x : Cells g k, credit g x) := by
-  have c := h.credit_scaled (Axis g) (show 0 < 1 from Nat.zero_lt_one) (by decide)
+  have c := h.credit_scaled (Axis g) Nat.zero_lt_one (by decide)
     (by unfold Axis; rw [Fintype.card_fin])
   simpa using c
 
@@ -298,7 +293,7 @@ lemma sum_desk {i : Axis g} (f : Pos n k i → ℝ) (b : Fin k) :
   rfl
 
 namespace Layout.Valid
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
+open OAI.NumberTheory.ShaFiniteness
 
 variable [RankLat L] {p : Layout g n k L} (h : p.Valid)
 include h
@@ -307,20 +302,16 @@ lemma intel_lower (i b) :
     (1 - δ k 0.9) * η k * K n p.j i ≤ ∑ d, p.intel i (.atDesk b d) := by
   have kp := (K_pos h.pos p.j i).le
   have pos : 0 ≤ 1 - 2 * η k := by lcash only [h.big] unfold [η, δ]
+  have slack := h.credit_slack.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (h.credit_face i) (sq_nonneg _)) pos)
+  refine le_trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right slack h.ηpos.le) kp) ?_
   calc
-    _ ≤ ((1-η k)^2 * (1 - δ k 0.95) * (1 - 2*η k)) * η k * K n p.j i :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h.credit_slack h.ηpos.le) kp
-    _ ≤ ((1-η k)^2 * (((g+2).factorial / (2:ℝ)) * ∑ x : Hist k i.val, tailSum i x) *
-        (1 - 2*η k)) * η k * K n p.j i :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-            (h.credit_face i) (sq_nonneg _)) pos) h.ηpos.le) kp
     _ = ∑ x : Hist k i.val, p.coeff i * tailSum i x * ((1-2*η k) * η k) := by
         rw [← Finset.sum_mul, ← Finset.mul_sum, coeff]
         ring
     _ ≤ _ := by
         rw [sum_desk]
-        apply Finset.sum_le_sum; intro x _
+        refine Finset.sum_le_sum fun x _ => ?_
         change _ ≤ ∑ s, p.coeff i * tailSum i x * (p.patch i x (b,s)).amount
         rw [← Finset.mul_sum]
         exact mul_le_mul_of_nonneg_left (h.serial_lo ..)
