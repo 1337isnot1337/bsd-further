@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Normalize
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Pad
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Boost
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Boost
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
