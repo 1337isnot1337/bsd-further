@@ -22,11 +22,11 @@ theorem schedule
   classical
   choose g hg using (fun q => exists_surjective_nat (Option (D q)))
   have hdense (q : Q) (n : ℕ) (r : Q) : ∃ r', r ≤ r' ∧ ∀ d, g q n = some d → done d r' := by
-    cases g q n
-    · exact ⟨r, le_rfl, fun _ h => by cases h⟩
-    · next d =>
-        obtain ⟨r', hl, hd⟩ := step d r
-        exact ⟨r', hl, fun _ h => by cases h; exact hd⟩
+    cases g q n with
+    | none => exact ⟨r, le_rfl, fun _ h => by cases h⟩
+    | some d =>
+      obtain ⟨r', hl, hd⟩ := step d r
+      exact ⟨r', hl, fun _ h => by cases h; exact hd⟩
   choose f hf hd using hdense
 
   let s : ℕ → Q :=
@@ -86,16 +86,15 @@ lemma done_dense (h : O.Basic) (p : Test O) (F : Fin p.k → O.Term) (q : State 
     ∃ q', q ≤ q' ∧ Done p F q' := by
   by_cases he : ∃ i, q.i ≤ i ∧ ∃ V, (∀ j, O.Fresh i (V j)) ∧ Checks p F i V
   · obtain ⟨i, hi, V, hf, hc⟩ := he
-    let q' : State O := {
+    refine ⟨{
       i
       s := q.s ∪ Set.range V
       count := q.count.union (Set.countable_range V)
-      fresh := by
-        rintro x (hx | ⟨j, rfl⟩)
-        · exact h.fresh_mono hi (q.fresh hx)
-        · exact hf j
-    }
-    exact ⟨q', ⟨hi, Set.subset_union_left⟩, fun _ => ⟨V, fun j => Or.inr ⟨j, rfl⟩, hc⟩⟩
+      fresh := ?_
+    }, ⟨hi, Set.subset_union_left⟩, fun _ => ⟨V, fun j => Or.inr ⟨j, rfl⟩, hc⟩⟩
+    rintro x (hx | ⟨j, rfl⟩)
+    · exact h.fresh_mono hi (q.fresh hx)
+    · exact hf j
   · exact ⟨q, le_rfl, fun h' => (he h').elim⟩
 
 def Named (q : ℕ → State O) (x : O.Term) : Prop := ∃ n, x ∈ (q n).s
@@ -113,11 +112,9 @@ lemma chain (h : O.Basic) (t : Set (Test O)) (ht : t.Countable) (q₀ : State O)
   let done {q} (d : D q) := Done d.1.1 (fun a => (d.2 a).1)
   obtain ⟨q, h0, hm, hd⟩ :=
     schedule D hD done (fun _ => done_dense h _ _) q₀
-  refine ⟨q, h0, hm, ?_⟩
-  intro p hp F hn
+  refine ⟨q, h0, hm, fun p hp F hn => ?_⟩
   have hf : ∀ᶠ n in atTop, ∀ a, F a ∈ (q n).s := by
-    rw [eventually_all]
-    intro a
+    refine eventually_all.mpr fun a => ?_
     obtain ⟨n, hx⟩ := hn a
     exact eventually_atTop.mpr ⟨n, fun _ hn' => (hm hn').2 hx⟩
   obtain ⟨n, hf⟩ := hf.exists
@@ -147,21 +144,18 @@ lemma closures (h : O.Basic) (q : ℕ → State O)
       · exact h.fresh_inf hx' hy'
       · exact h.fresh_sup hx' hy',
       rfl, rfl⟩
-  change Fin 2 → O.Term at V
-  change ∀ j : Fin 2, V j ∈ (q b).s at hv
-  change V 0 = x ⊓ y at hinf
-  change V 1 = x ⊔ y at hsup
+  change V (0 : Fin 2) = x ⊓ y at hinf
+  change V (1 : Fin 2) = x ⊔ y at hsup
   rw [← hinf, ← hsup]
-  exact ⟨⟨b, hv 0⟩, ⟨b, hv 1⟩⟩
+  exact ⟨⟨b, hv (0 : Fin 2)⟩, ⟨b, hv (1 : Fin 2)⟩⟩
 
 lemma stats_congr (h : O.Basic) (i : O.Stage) (P : O.Path)
     (e : ∀ x, O.Fresh i x → O.r i x = P.r x ∧ O.d i x = P.d x)
     {k l} {F : Fin k → O.Term} {V : Fin l → O.Term}
     (hF : ∀ a, O.Fresh i (F a)) (hV : ∀ j, O.Fresh i (V j)) :
     stats O (O.r i) (O.d i) F V = stats O P.r P.d F V := by
-  funext j
   unfold stats
-  exact Prod.ext (e _ (hV j)).1 (Prod.ext (e _ (hV j)).2
+  exact funext fun j => Prod.ext (e _ (hV j)).1 (Prod.ext (e _ (hV j)).2
     (Prod.ext
       (funext fun b => (e _ (h.fresh_inf (hV j) (hV b))).1)
       (funext fun a => (e _ (h.fresh_inf (hV j) (hF a))).1)))
@@ -216,8 +210,8 @@ theorem path
   refine ⟨W, fun j => ⟨b, hw j⟩, ?_⟩
   have ef (a) := e b _ ((q b).fresh (hF' a))
   rw [← show (fun a => (O.r (q b).i (F a), O.d (q b).i (F a)))
-        = (fun a => (P.r (F a), P.d (F a))) from funext fun a => Prod.ext (ef a).1 (ef a).2]
-  rw [← stats_congr h (q b).i P (e b) (fun a => (q b).fresh (hF' a)) (fun j => (q b).fresh (hw j))]
+        = (fun a => (P.r (F a), P.d (F a))) from funext fun a => Prod.ext (ef a).1 (ef a).2,
+      ← stats_congr h (q b).i P (e b) (fun a => (q b).fresh (hF' a)) (fun j => (q b).fresh (hw j))]
   exact hwc
 
 open TopologicalSpace
@@ -289,12 +283,8 @@ public theorem Basic.hasPaths {B : Blocks} {v : Dims B} {O : Orchard v} (h : O.B
   have := hZ.to_subtype
   obtain ⟨P, h0, hn, hc⟩ :=
     path h _ ((Set.countable_range ball).union (Set.countable_range score)) i s hs hf
-  exact ⟨
-    P,
-    h0,
-    hn,
-    reflects h P (fun k l δ z => hc _ (Or.inl ⟨(k, l, δ, z), rfl⟩)),
-    fun X hX => sees P X (fun a => hc _ (Or.inr ⟨(⟨X, hX⟩, a), rfl⟩))
-  ⟩
+  refine ⟨P, h0, hn, reflects h P ?_, fun X hX => sees P X ?_⟩
+  · exact fun k l δ z => hc _ (Or.inl ⟨(k, l, δ, z), rfl⟩)
+  · exact fun a => hc _ (Or.inr ⟨(⟨X, hX⟩, a), rfl⟩)
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard

@@ -54,11 +54,8 @@ lemma limits_top : H.Limits ⊤ O.whole := by
   rw [← H.top, whole, ← h.path_d_top P]
   exact H.limits_cut P.named_top
 
-lemma bot_ne_top : (⊥ : H.L) ≠ ⊤ := by
-  intro e
-  have := H.len_top h
-  rw [← e, len_bot] at this
-  exact zero_ne_one this
+lemma bot_ne_top : (⊥ : H.L) ≠ ⊤ := fun e =>
+  zero_ne_one ((len_bot (L := H.L)).symm.trans ((congrArg len e).trans (H.len_top h)))
 
 end
 
@@ -81,9 +78,21 @@ lemma Limits.approaches (hx : H.Limits x d) : ∃ U, H.Approaches U x d := by
   change ∀ n, ∃ U, P.Named U ∧ (H.cut U, P.d U) = f n at hf
   choose U hu he using hf
   rw [← show (fun n => (H.cut (U n), P.d (U n))) = f from funext he] at ht
-  exact ⟨U, hu, (ht.fst_nhds : _), (ht.snd_nhds : _)⟩
+  exact ⟨U, hu, ht.fst_nhds, ht.snd_nhds⟩
 
 lemma Limits.regular (hx : H.Limits x d) : H.Regular x := ⟨d, hx⟩
+
+variable {U V : ℕ → O.Term}
+
+lemma Approaches.inf (hu : H.Approaches U x d) (hv : H.Approaches V y e) :
+    Tendsto (fun n => H.cut (U n ⊓ V n)) atTop (𝓝 (x ⊓ y)) := by
+  simp_rw [H.inf (hu.named _) (hv.named _)]
+  exact hu.cut.inf_nhds hv.cut
+
+lemma Approaches.sup (hu : H.Approaches U x d) (hv : H.Approaches V y e) :
+    Tendsto (fun n => H.cut (U n ⊔ V n)) atTop (𝓝 (x ⊔ y)) := by
+  simp_rw [H.sup (hu.named _) (hv.named _)]
+  exact hu.cut.sup_nhds hv.cut
 
 include h
 
@@ -99,8 +108,7 @@ lemma Limits.ceil (hx : H.Limits x d) : O.Ceil (len x) d := by
   · exact le_of_tendsto_of_tendsto' (hu.deg.sub_const _)
       ((tendsto_const_nhds.sub hu.cut.len).smul tendsto_const_nhds)
       (fun n => (hc n).relative)
-  · intro X hx hp
-    exact le_of_tendsto' (Form.tendsto_dot tendsto_const_nhds hu.deg)
+  · exact fun X hx hp => le_of_tendsto' (Form.tendsto_dot tendsto_const_nhds hu.deg)
       (fun n => (hc n).perp X hx hp)
 
 lemma Limits.bound (hx : H.Limits x d) : d ≤ O.ceiling := (hx.ceil h).bound (H.len_le h x)
@@ -138,20 +146,6 @@ lemma extract_lower {ι : Type*} {u : Ultrafilter ι} {f : ι → H.L} {m k : ι
 
 variable {H}
 
-variable {U V : ℕ → O.Term}
-
-omit h in
-lemma Approaches.inf (hu : H.Approaches U x d) (hv : H.Approaches V y e) :
-    Tendsto (fun n => H.cut (U n ⊓ V n)) atTop (𝓝 (x ⊓ y)) := by
-  simp_rw [H.inf (hu.named _) (hv.named _)]
-  exact hu.cut.inf_nhds hv.cut
-
-omit h in
-lemma Approaches.sup (hu : H.Approaches U x d) (hv : H.Approaches V y e) :
-    Tendsto (fun n => H.cut (U n ⊔ V n)) atTop (𝓝 (x ⊔ y)) := by
-  simp_rw [H.sup (hu.named _) (hv.named _)]
-  exact hu.cut.sup_nhds hv.cut
-
 lemma Approaches.extract_sort (hu : H.Approaches U x d) (hv : H.Approaches V y e)
     {u : Ultrafilter ℕ} (hl : (u : Filter ℕ) ≤ atTop) :
     ∃ a b, H.Limits (x ⊓ y) a ∧ H.Limits (x ⊔ y) b ∧ a + b = d + e ∧
@@ -166,8 +160,7 @@ lemma Approaches.extract_sort (hu : H.Approaches U x d) (hv : H.Approaches V y e
   obtain ⟨a, ha, hat⟩ := H.extract_lower h ((hu.inf hv).mono_left hl)
     (Eventually.of_forall hi) (ht.sub_const _) (Eventually.of_forall lb)
   have hb : Tendsto (fun n => P.d (U n ⊔ V n)) (u : Filter ℕ) (𝓝 (d + e - a)) := by
-    apply (ht.sub hat).congr
-    intro n
+    refine (ht.sub hat).congr fun n => ?_
     rw [← val, add_sub_cancel_left]
   exact ⟨a, _, ha, H.limits_of_tendsto ((hu.sup hv).mono_left hl) hb (Eventually.of_forall hs),
     add_sub_cancel .., hb⟩
@@ -212,11 +205,9 @@ lemma Regular.exists_optimal (hx : H.Regular x) : ∃ d, H.Optimal x d := by
       (continuous_const.prodMk continuous_id'))
   obtain ⟨d, hd, hmax⟩ := hc.exists_isMaxOn (f := t)
     ⟨e, ⟨he.bound h, le_rfl⟩, he⟩ (Form.continuous_dot continuous_const continuous_id').continuousOn
-  refine ⟨d, hd.2, ?_⟩
-  intro m hm
-  rcases le_total (t e) (t m) with le | le
-  · exact hmax ⟨⟨hm.bound h, le⟩, hm⟩
-  · exact le.trans hd.1.2
+  refine ⟨d, hd.2, fun {m} hm => ?_⟩
+  exact (le_total (t e) (t m)).elim (fun le => hmax ⟨⟨hm.bound h, le⟩, hm⟩)
+    (fun le => le.trans hd.1.2)
 
 lemma Regular.optimal (hx : H.Regular x) : H.Optimal x (H.degree x) := by
   rw [degree, dite_eq_left (hx.exists_optimal h)]
@@ -279,29 +270,25 @@ lemma top : H.degree ⊤ = O.whole :=
     (g.greatest (H.limits_top g.toBasic))
 
 lemma piece (s : Set O.Lane) : H.degree (H.cut (O.piece s)) = P.d (O.piece s) := by
-  let t := sᶜ
-  have hi : O.piece s ⊓ O.piece t = ⊥ := by
-    rw [← g.piece_inter, Set.inter_compl_self, g.piece_empty]
-  have hs : O.piece s ⊔ O.piece t = ⊤ := by
-    rw [← g.piece_union, Set.union_compl_self, g.piece_univ]
   have hns := P.named_piece s
-  have hnt := P.named_piece t
+  have hnt := P.named_piece sᶜ
   apply le_antisymm _ (g.named_le hns)
-  rw [← add_le_add_iff_right (P.d (O.piece t))]
+  rw [← add_le_add_iff_right (P.d (O.piece sᶜ))]
   refine (add_le_add le_rfl (g.named_le hnt)).trans
     ((g.super (H.regular_cut hns) (H.regular_cut hnt)).trans_eq ?_)
-  rw [← H.inf hns hnt, ← H.sup hns hnt, ← g.path_d_val hns hnt, hi, hs,
+  rw [← H.inf hns hnt, ← H.sup hns hnt, ← g.path_d_val hns hnt,
+    ← g.piece_inter, Set.inter_compl_self, g.piece_empty,
+    ← g.piece_union, Set.union_compl_self, g.piece_univ,
     H.bot, H.top, g.bot, g.top, g.path_d_bot, g.path_d_top]
   rfl
 
 lemma closed : IsClosed {p : H.L × Form v | H.Regular p.1 ∧ p.2 ≤ H.degree p.1} := by
   apply IsSeqClosed.isClosed
   intro q p hq ht
-  have hl (n) := g.limits (hq n).1
   have hd (n) := (hq n).2
   have tu := ht.mono_left (Ultrafilter.of_le atTop)
-  obtain ⟨a, ha, hm⟩ := H.extract_lower g.toBasic tu.fst_nhds (Eventually.of_forall hl)
-    tu.snd_nhds (Eventually.of_forall hd)
+  obtain ⟨a, ha, hm⟩ := H.extract_lower g.toBasic tu.fst_nhds
+    (Eventually.of_forall fun n => g.limits (hq n).1) tu.snd_nhds (Eventually.of_forall hd)
   exact ⟨ha.regular, (le_of_tendsto_of_tendsto' tu.snd_nhds hm hd).trans (g.greatest ha)⟩
 
 end Best

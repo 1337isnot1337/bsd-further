@@ -19,7 +19,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Orchard
 
-open Energy Filter
+open Energy
 variable {B : Blocks} {v : Dims B} {O : Orchard v}
 
 namespace Charge
@@ -45,16 +45,14 @@ lemma sum_le {f : Q.ι → ℝ} {x : ℝ} (hf : ∀ a, f a ≤ x) :
 lemma net_sub (t : ℝ) : Q.net t r U - Q.net t r' V =
     (∑ a, Q.c a * (r (U ⊓ Q.cut a) - r' (V ⊓ Q.cut a))) +
       (Q.b - t) * (r U - r' V) := by
-  simp only [net, mul_sub, Finset.sum_sub_distrib]
-  ring
+  simp only [net, mul_sub, Finset.sum_sub_distrib, add_sub_add_comm]
 
 lemma net_sub_le (t : ℝ) {x : ℝ} (h : |r U - r' V| ≤ x)
     (h' : ∀ a, r (U ⊓ Q.cut a) - r' (V ⊓ Q.cut a) ≤ x) :
     Q.net t r U - Q.net t r' V ≤ Q.budget t * x := by
   rw [Q.net_sub, budget, add_mul]
-  refine add_le_add (Q.sum_le h') ((le_abs_self _).trans ?_)
-  rw [abs_mul]
-  exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
+  exact add_le_add (Q.sum_le h') ((le_abs_self _).trans
+    ((abs_mul ..).trans_le (mul_le_mul_of_nonneg_left h (abs_nonneg _))))
 
 lemma net_le (t : ℝ) (hm : Monotone r) (U) :
     Q.net t r U ≤ (Q.size + (Q.b - t)) * r U := by
@@ -87,15 +85,13 @@ lemma net_super (t : ℝ) {m w} (hr : O.Ranks m w) (i U V) :
   rw [add_add_add_comm, ← mul_add, ← Finset.sum_add_distrib]
   conv_rhs => rw [add_add_add_comm, ← mul_add, ← Finset.sum_add_distrib]
   rw [hr.r_val]
-  apply add_le_add _ le_rfl
-  refine Finset.sum_le_sum fun a _ => ?_
+  refine add_le_add (Finset.sum_le_sum fun a _ => ?_) le_rfl
   rw [← mul_add, ← mul_add, ← hr.r_val]
-  apply mul_le_mul_of_nonneg_left _ (Q.nonneg a)
-  exact add_le_add
+  exact mul_le_mul_of_nonneg_left (add_le_add
     (hr.r_mono i (le_inf (inf_le_inf inf_le_left inf_le_left)
       (inf_le_left.trans inf_le_right)))
     (hr.r_mono i (sup_le (inf_le_inf le_sup_left le_rfl)
-      (inf_le_inf le_sup_right le_rfl)))
+      (inf_le_inf le_sup_right le_rfl)))) (Q.nonneg a)
 
 end Charge
 
@@ -202,17 +198,15 @@ lemma obj_stable {i j U} (hq : A.Q.Fresh i) (hij : i ≤ j) (hu : O.Fresh i U) (
     A.Q.net_stable _ A.fits.toSetup (A.fits.ranks q.endpoint) hq hij hu]
 
 lemma obj_high {i U} (hu : O.Fresh i U) : A.obj s i A.h U ≤ 0 := by
-  let m := A.S.r (s • A.D) i U
   have r := A.fits.ranks q.endpoint
-  have g : A.gain s A.D i U ≤ A.S.fee A.D * m := by
+  have g : A.gain s A.D i U ≤ A.S.fee A.D * A.S.r (s • A.D) i U := by
     rw [gain, div_le_iff₀' q.pos, ← mul_assoc, ← A.S.fee_smul]
     exact A.fits.gain_zero q.endpoint hu
   apply (add_le_add g (A.Q.net_le A.h (r.r_mono i) U)).trans
-  change A.S.fee A.D * m + _ * m ≤ 0
   rw [← add_mul]
-  apply mul_nonpos_of_nonpos_of_nonneg _ (r.r_nonneg ..)
+  refine mul_nonpos_of_nonpos_of_nonneg ?_ (r.r_nonneg ..)
   have hp := A.S.fee_nonneg A.pd.nonneg
-  unfold Shift.fee at *
+  unfold Shift.fee at hp ⊢
   linarith only [A.covers.hi, hp]
 
 lemma obj_low {i U} (hu : O.Fresh i U) : A.obj s i A.l U ≤ A.obj s i A.l ⊤ := by
@@ -222,8 +216,7 @@ lemma obj_low {i U} (hu : O.Fresh i U) : A.obj s i A.l U ≤ A.obj s i A.l ⊤ :
   have mn : 0 ≤ m := sub_nonneg.mpr (r.r_mono i le_top)
   have co : (1 - A.S.fee (s • A.D)) * m₀ ≤ m := A.fits.corank q.endpoint hu
   have bound : m₀ ≤ 2*m := by
-    have f : A.S.fee (s • A.D) ≤ 1/2 :=
-      q.fee_le (smul_le_smul_of_nonneg_left q.le_add q.pos.le)
+    have f := q.fee_le (smul_le_smul_of_nonneg_left q.le_add q.pos.le)
     nlinarith only [mn, co, f]
   have g : A.gain s A.D i U - A.gain s A.D i ⊤ ≤ A.S.fee A.D * (2*m) := by
     rw [gain, gain, ← sub_div, div_le_iff₀' q.pos, ← mul_assoc, ← A.S.fee_smul]
@@ -275,7 +268,7 @@ lemma exists_run (q : A.S.Small s A.D) {n} (hn : A.start ≤ n) :
 /-- Budget on how negative the gain at a pick can be. -/
 def loss : ℝ := 1 + A.budget * 2
 
-lemma loss_nn : 0 ≤ A.loss := by have := A.budget_nn; unfold loss; positivity
+lemma loss_nn : 0 ≤ A.loss := add_nonneg zero_le_one (mul_nonneg A.budget_nn zero_le_two)
 
 namespace Run
 
