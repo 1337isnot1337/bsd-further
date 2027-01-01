@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Tone
@@ -77,25 +78,33 @@ theorem zScore_dom {i} (pre : ∀ m, m < i → j m = l m)
         add_lt_add_iff_left]
       grows [volume_pos i]
 
+/-- The selected coordinate contributes its full distance-dependent margin.
+Every other coordinate contributes a nonnegative difference. -/
+theorem yScore_margin (i : Fin p.e.d)
+    (hy : Inside ((1 - p.e.margin) * r.span) (r.cy v) y) :
+    let d := |((v i).val : ℝ) - (u i).val|
+    volume i * (d * (r.gap + (d - 1) * r.span / 2)) ≤ r.yScore v y - r.yScore u y := by
+  have nonneg (m : Fin p.e.d) :
+      0 ≤ volume m * ((∑ t, r.yTone (v m) t (y m)) - ∑ t, r.yTone (u m) t (y m)) := by
+    apply mul_nonneg (volume_pos m).le
+    exact sub_nonneg.mpr (sum_le_sum fun t _ => r.yTone_dom _ t (hy m))
+  simp only [yScore, ← mul_sum]
+  rw [← sum_sub_distrib]
+  simp only [← mul_sub]
+  apply le_trans _ (single_le_sum (fun m _ => nonneg m) (mem_univ i))
+  exact mul_le_mul_of_nonneg_left (r.yTone_sum_margin (u i) (hy i)) (volume_pos i).le
+
 theorem yScore_gap {i} (ne : u i ≠ v i)
     (hy : Inside ((1-p.e.margin)*r.span) (r.cy v) y) :
     volume i * r.gap ≤ r.yScore v y - r.yScore u y := by
-  obtain ⟨t,h⟩ : ∃ t, ¬ (t < u i ↔ t < v i) := by
-    rcases ne.lt_or_gt with l|l
-    · exact ⟨_, fun e => lt_irrefl _ (e.mpr l)⟩
-    · exact ⟨_, fun e => lt_irrefl _ (e.mp l)⟩
-  have pos (m t) : 0 ≤ volume m * (r.yTone (v m) t (y m) - r.yTone (u m) t (y m)) :=
-    mul_nonneg (volume_pos m).le (sub_nonneg.mpr (r.yTone_dom _ _ (hy m)))
-  simp only [yScore, ←sum_sub_distrib, ←mul_sub]
-  apply le_trans _ (single_le_sum (fun m _ => sum_nonneg fun t _ => pos m t) (mem_univ i))
-  apply le_trans _ (single_le_sum (fun t _ => pos i t) (mem_univ t))
-  exact mul_le_mul_of_nonneg_left (le_sub_comm.mp
-    (le_sub_iff_add_le.mpr (r.yTone_gap (hy i) h))) (volume_pos i).le
+  apply le_trans _ (r.yScore_margin (u := u) i hy)
+  exact mul_le_mul_of_nonneg_left
+    (le_grid_margin (by grows) (by grows) ne.symm) (volume_pos i).le
 
 /-- Hence matched tiles only, as a y-score penalty would dominate
 starting at a first difference (geometry forces y index to differ there). -/
-theorem select
-    (hx : Inside ((1-p.e.margin)*r.side) (r.cx σ a j) x)
+theorem select_full
+    (hx : Inside r.side (r.cx σ a j) x)
     (hy : Inside ((1-p.e.margin)*r.span) (r.cy u) y)
     (hz : Inside r.row (r.cz σ l) z)
     (eq : x = y+z)
@@ -115,12 +124,24 @@ theorem select
       have sum : x i = y i + z i := congrFun eq i
       have loc : |z i - r.cz σ j i| < r.row/2 := by
         cash only [hx i,hy i,sum,decomp,r.row_split,show 0 < p.e.margin by grows,
-          show 0 < r.side by grows, show 0 < r.span by grows]
+          show 0 < r.span by grows]
       have h := hz i
       unfold cz zmid row at loc h
       rw [← sub_sub] at loc h
       exact knot_unique loc h
   exact ⟨funext (fun i => (both i).1), funext (fun i => (both i).2)⟩
+
+/-- The trimmed x tiles used by the panel construction lie in the full x tiles. -/
+theorem select
+    (hx : Inside ((1 - p.e.margin) * r.side) (r.cx σ a j) x)
+    (hy : Inside ((1 - p.e.margin) * r.span) (r.cy u) y)
+    (hz : Inside r.row (r.cz σ l) z)
+    (eq : x = y + z)
+    (le : r.yScore u y + r.zScore σ a l z ≤ r.xScore σ a j x) :
+    j = l ∧ r.assign a j = u := by
+  refine r.select_full ?_ hy hz eq le
+  intro i
+  cash only [hx i, show 0 < p.e.margin by grows, show 0 < r.side by grows]
 
 end Rise
 end OAI.NumberTheory.EllipticRank.Geo

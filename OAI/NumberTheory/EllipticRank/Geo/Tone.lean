@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Tiles
@@ -60,6 +61,31 @@ theorem xTone_add (σ i s k t y z) :
 
 variable {σ : Design p} {i : Fin p.e.d} {s : ℕ} {k l : Fin p.K}
   {u v t : Fin r.T} {y z : ℝ}
+
+/-- The first tangent is common to all y indices and cancels in comparisons. -/
+theorem yTone_sum (u : Fin r.T) (y : ℝ) :
+    2 * r.span * (∑ t, r.yTone u t y) =
+      tangent (r.ymid u) y - tangent (r.span / 2 - r.field / 2) y := by
+  rw [ymid, knot_eq_grid, r.field_div, ← grid_tone]
+  apply congrArg (fun s : ℝ => 2 * r.span * s)
+  refine sum_congr rfl fun t _ => ?_
+  by_cases ht : t < u
+  · rw [yTone, yn_eq_one ht, one_mul, ite_eq_left ht, ysep, ymid, knot_eq_grid, r.field_div]
+  · rw [yTone, yn_eq_zero ht, zero_mul, ite_eq_right ht]
+
+/-- Sum all thresholds before comparing indices. The y trim gives exactly
+`r.gap` of slack at the nearest midpoint. -/
+theorem yTone_sum_margin (u : Fin r.T) (h : |y - r.ymid v| ≤ (1 - p.e.margin) * r.span / 2) :
+    let d := |(v.val : ℝ) - u.val|
+    d * (r.gap + (d - 1) * r.span / 2) ≤ (∑ t, r.yTone v t y) - ∑ t, r.yTone u t y := by
+  have step : 0 < r.span := by grows
+  have hy : |y - r.ymid v| ≤ r.span / 2 - r.gap := by
+    rw [r.gap_eq]
+    linarith only [h]
+  apply (mul_le_mul_iff_right₀ (show 0 < 2 * r.span by positivity)).mp
+  rw [mul_sub, r.yTone_sum, r.yTone_sum, sub_sub_sub_cancel_right]
+  simp only [ymid, knot_eq_grid, r.field_div] at hy ⊢
+  exact grid_margin step v u hy
 
 theorem zTone_dom (s k t) (h : |z - r.zmid σ i l| ≤ r.row/2) :
     r.zTone σ i s k t z ≤ r.zTone σ i s l t z := by
