@@ -15,8 +15,6 @@ Any hand extension respecting the bids must hit all threshold prices exactly.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence.Tensor (Plane)
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
 open OAI.NumberTheory.BSD.RADCOM.Layout
@@ -41,9 +39,8 @@ lemma toField_eq (g : Gen ℚ R) (M : Matrix R g.X K)
   subst M; rfl
 
 lemma toField_prod {N : Layout τ} (g : Card ℚ D L) (h : Card ℚ D N) :
-    toField K (D.prod g h) = D.prod (toField K g) (toField K h) := by
-  refine toField_eq K (D.prod g h) (D.prod (toField K g) (toField K h)).T ?_
-  exact fun _ _ => Rat.cast_mul ..
+    toField K (D.prod g h) = D.prod (toField K g) (toField K h) :=
+  toField_eq K (D.prod g h) (D.prod (toField K g) (toField K h)).T fun _ _ => Rat.cast_mul ..
 
 omit [CharZero K] in
 lemma toField_one (D : Decor τ) (L : Layout τ) :
@@ -161,8 +158,6 @@ def Bid.Accept (b : Bid s D) (F : Hand s D) : Prop := F.price b.pile ≤ ↑b.va
 
 abbrev Quest.total (q : Quest D) (F : Hand s D) := (q.ticket K I).total F
 
-section
-
 lemma Ticket.Valid.price_total {t : Ticket D K I} {b} (p : t.Valid S b) (F : Hand s D) :
     F.price (t.pile S) = ↑(t.baseCash s + t.total F) := p.price F
 
@@ -189,8 +184,6 @@ lemma Quest.ident_total (F : Hand s D) (L : Layout τ) :
   rw [h,map_zero,zero_add]
   rfl
 
-end
-
 structure Offer (D : Decor τ) where
   q : Quest D
   v : ℝ
@@ -207,8 +200,8 @@ def Fair (c : Cold D) (a : ℝ) (m : Set (Offer D)) : Prop :=
 variable {a : ℝ} {m : Set (Offer D)}
 
 lemma Fair.maximize (h : Fair c a m) :
-    ∃ n, m ⊆ n ∧ Maximal (Fair c a) n := by
-  exact maximal_list_test (fun l : List (Offer D) => (aggregate l).Safe c a) h
+    ∃ n, m ⊆ n ∧ Maximal (Fair c a) n :=
+  maximal_list_test (fun l : List (Offer D) => (aggregate l).Safe c a) h
 
 def bid (s : Spec S) (o : Offer D) := (o.q.ticket K I).bid s o.v
 
@@ -228,13 +221,11 @@ lemma fair_iff (h : s.Common c) :
     Fair c a m ↔ (s.raw D).Admissible a (bid s '' m) := by
   constructor
   · intro p
-    rw [Set.image_eq_range]
-    rw [Hand.admissible_range]
+    rw [Set.image_eq_range, Hand.admissible_range]
     intro l
     have q := p (l.map Subtype.val) (by
       intro o ho; obtain ⟨x,_,rfl⟩ := List.mem_map.mp ho; exact x.property)
-    rw [← safe_iff h, List.map_map] at q
-    exact q
+    rwa [← safe_iff h, List.map_map] at q
   · intro adm l hl
     rw [← safe_iff h]
     refine adm _ fun b hb => ?_
@@ -267,10 +258,8 @@ lemma make (h : s.Common c) (k : Contact D)
       rcases (k.rc t).card_supp K a hp with e | e
       · simp [e]
       · exact .inl e
-    · intro t
-      exact ((k.quest ha t).valid S).pile_eq
-    · intro t
-      exact le_of_eq ((k.quest ha t).price_raw h)
+    · exact fun t => ((k.quest ha t).valid S).pile_eq
+    · exact fun t => ((k.quest ha t).price_raw h).le
   obtain ⟨m,p,mx⟩ := seed.maximize
   exact ⟨⟨a,ha,m,mx,fun t => p (Set.mem_range_self t)⟩, rfl⟩
 
@@ -291,8 +280,7 @@ lemma first [SliceAPI] (z : Session c k) (h : s.Common c) :
   have adm := (Offer.fair_iff h).mp z.max.1
   obtain ⟨F,step,ok⟩ := adm.extend (Hand.stage_raw s D z.pos) (by
     intro n sub full
-    refine full.funded_one (fun t => ?_)
-    exact ((k.quest z.pos t).valid S).fund full
+    exact full.funded_one fun t => ((k.quest z.pos t).valid S).fund full
       (sub (show (k.offer c z.pos t).bid s ∈ _ from ⟨_,z.seed t,rfl⟩)))
   exact ⟨F,h,step,fun o ho => ((o.q.valid S).accept F o.v).mp
     (ok (o.bid s) ⟨o,ho,rfl⟩)⟩
@@ -313,7 +301,7 @@ lemma Holds.real_tax (h : z.Holds F) (L : Layout τ) : ∃ r, F.tax L = Money.ca
 
 lemma Holds.threshold (h : z.Holds F) :
     z.m = {o | o.q.total F ≤ Money.cast s.u o.v} := by
-  have p : z.m ⊆ {o | o.q.total F ≤ Money.cast s.u o.v} := fun o ho => h.upper o ho
+  have p : z.m ⊆ {o | o.q.total F ≤ Money.cast s.u o.v} := fun o => h.upper o
   refine Set.Subset.antisymm p (z.max.2 ?_ p)
   rw [Offer.fair_iff h.common]
   refine h.step.admissible ?_
@@ -345,9 +333,8 @@ lemma Holds.adjusted (h : z.Holds F) (q : Quest D) :
   exact h.total q
 
 lemma Holds.contact_quote (h : z.Holds F) (t : τ) :
-    z.quote (k.quest z.pos t) = (k.quest z.pos t).raw c := by
-  apply (Money.cast_strictMono s.u).injective
-  rw [← h.total, h.contact]
+    z.quote (k.quest z.pos t) = (k.quest z.pos t).raw c :=
+  (Money.cast_strictMono s.u).injective ((h.total _).symm.trans (h.contact t))
 
 end Session
 end OAI.NumberTheory.BSD.RADCOM.Stamp
