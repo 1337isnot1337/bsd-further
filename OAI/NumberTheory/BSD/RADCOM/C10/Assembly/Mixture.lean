@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Call
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Profile
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Slope law of a painted interval
