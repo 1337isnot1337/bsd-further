@@ -4,6 +4,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Orthogonal
 public import OAI.NumberTheory.BSD.RADCOM.C06.Loop.Path
 public import OAI.NumberTheory.BSD.RADCOM.ST.QGroup
+import OAI.NumberTheory.GramExtension
+import Mathlib.Tactic.FinCases
 
 @[expose] public noncomputable section
 
@@ -21,6 +23,29 @@ namespace Token
 
 def Anchor (S : Token α) (x : α) : Prop :=
   x = S.i ∨ x = rv S.i ∨ x = S.b ∨ x = rv S.b ∨ x = S.x ∨ x = rv S.x
+
+/-- The nonzero J coordinate of the second anchor determines the coefficients
+of both the anchor and its left translate by i. -/
+theorem Live.anchor_coords (h : S.Live t) (q : ℍ) :
+    ∃ x y z u : ℝ, x • (1 : ℍ) + (y • S.val t S.b +
+      (z • qi + u • (qi * S.val t S.b))) = q := by
+  let β := S.val t S.b
+  let y := q.imJ / β.imJ
+  let u := q.imK / β.imJ
+  refine ⟨q.re - y * β.re + u * β.imI, y, q.imI - y * β.imI - u * β.re, u, ?_⟩
+  ext
+  · simp [β]
+    ring
+  · simp [β]
+  · simp [h.b_normed.2, y, β, h.b_pos.ne']
+  · simp [h.b_normed.2, u, β, h.b_pos.ne']
+
+private theorem Live.four_span (h : S.Live t) (P : ℍ → Prop)
+    (one : P 1) (b : P (S.val t S.b)) (i : P qi) (ib : P (qi * S.val t S.b))
+    (add : ∀ {x y}, P x → P y → P (x + y)) (smul : ∀ (c : ℝ) {x}, P x → P (c • x))
+    (q : ℍ) : P q := by
+  obtain ⟨x, y, z, u, rfl⟩ := h.anchor_coords q
+  exact add (smul x one) (add (smul y b) (add (smul z i) (smul u ib)))
 
 /-- Quaternion induction on anchor paths. -/
 theorem Live.span
@@ -40,27 +65,11 @@ theorem Live.span
     · cases b <;> simp [hop] at hx; simp [hx, Anchor]
     · exact ha x hx
     · cases a <;> simp [hop] at hx; simp [hx, Anchor]
-  have sub {x y} (hx : P x) (hy : P y) : P (x - y) := by
-    simpa only [neg_smul, one_smul, ← sub_eq_add_neg] using add hx (smul (-1) hy)
-  have mj (w) (hw : Walk M w M) (ha : ∀ x ∈ w, S.Anchor x) : P (S.eval t w * qj) := by
-    have mp := m _ (hw.append S.wb)
-    have mn := m (w ++ S.conj) (hw.append (by simp [conj]))
-    simp only [List.mem_append, or_imp, forall_and] at mp mn
-    have g := sub (mp ⟨ha, by simp [Anchor]⟩) (mn ⟨ha, by simp [conj, Anchor]⟩)
-    rw [eval_append, eval_append, eval_cons, eval_nil, mul_one, ← mul_sub, h.diff, mul_smul_comm]
-      at g
-    simpa only [inv_smul_smul₀ h.d_pos.ne'] using smul (S.d t)⁻¹ g
-  rw [← qmk_eta q, qmk_eq]
-  apply add
-  · apply add
-    · apply add
-      · exact smul _ (m _ (.nil M) (by simp))
-      · apply smul
-        simpa [h.val_i] using m _ S.wi (by simp [Anchor])
-    · apply smul
-      simpa using mj _ (.nil M) (by simp)
-  · apply smul
-    simpa [h.val_i] using mj _ S.wi (by simp [Anchor])
+  refine h.four_span P ?_ ?_ ?_ ?_ add smul q
+  · exact m [] (.nil M) (by simp)
+  · simpa using m [S.b] S.wb (by simp [Anchor])
+  · simpa [h.val_i] using m [S.i] S.wi (by simp [Anchor])
+  · simpa [h.val_i] using m [S.i, S.b] (S.wi.append S.wb) (by simp [Anchor])
 
 /-- Test against anchors by inner products. -/
 theorem Live.inner_ext
@@ -95,54 +104,64 @@ theorem Live.val_eq
   intro w hw ha
   rw [← eval_cons, h.eval_re (show Walk (tgt x) (x :: w) (tgt x) by simp [hw]), ht w hw ha]
 
-/-- Values of paths from E to M span the quaternions over the reals. -/
-private theorem Live.path_span (h : S.Live t) :
-    Submodule.span ℝ (Set.range fun w : {w : List α // Walk M w E} => S.eval t w.val) = ⊤ := by
+/-- Four paths from E to M with values 1, b, i and i * b for a live token. -/
+def anchorPath (S : Token α) : Fin 4 → {w : List α // Walk M w E}
+  | 0 => ⟨[S.x], S.wx⟩
+  | 1 => ⟨[S.b, S.x], S.wb.append S.wx⟩
+  | 2 => ⟨[S.i, S.x], S.wi.append S.wx⟩
+  | 3 => ⟨[S.i, S.b, S.x], S.wi.append (S.wb.append S.wx)⟩
+
+theorem Live.path_span (h : S.Live t) :
+    Submodule.span ℝ (Set.range fun j => S.eval t (S.anchorPath j).val) = ⊤ := by
+  let V := Submodule.span ℝ (Set.range fun j => S.eval t (S.anchorPath j).val)
+  have mem (j) : S.eval t (S.anchorPath j).val ∈ V := Submodule.subset_span ⟨j, rfl⟩
   apply top_unique
-  intro x _
-  apply h.span M E (fun y => y ∈ Submodule.span ℝ
-    (Set.range fun w : {w : List α // Walk M w E} => S.eval t w.val))
-  · exact fun w hw _ => Submodule.subset_span ⟨⟨w, hw⟩, rfl⟩
-  · exact fun {_ _} hy hz => Submodule.add_mem _ hy hz
-  · exact fun c {_} hy => Submodule.smul_mem _ c hy
+  intro q _
+  refine h.four_span (fun x => x ∈ V) ?_ ?_ ?_ ?_ (fun {_ _} hp hq => V.add_mem hp hq)
+    (fun c {_} hp => V.smul_mem c hp) q
+  · simpa [anchorPath, h.val_x] using mem 0
+  · simpa [anchorPath, h.val_x] using mem 1
+  · simpa [anchorPath, h.val_x, h.val_i] using mem 2
+  · simpa [anchorPath, h.val_x, h.val_i] using mem 3
+
+/-- Agreement on the four anchor paths determines a gauge. -/
+theorem Live.gauge_ext_four (h : S.Live t) {g g' : Gauge}
+    (hx : g (S.eval t [S.x]) = g' (S.eval t [S.x]))
+    (hb : g (S.eval t [S.b, S.x]) = g' (S.eval t [S.b, S.x]))
+    (hi : g (S.eval t [S.i, S.x]) = g' (S.eval t [S.i, S.x]))
+    (hib : g (S.eval t [S.i, S.b, S.x]) = g' (S.eval t [S.i, S.b, S.x])) :
+    g = g' := by
+  have eq : g.toLinearEquiv.toLinearMap = g'.toLinearEquiv.toLinearMap := by
+    apply LinearMap.ext_on_range h.path_span
+    intro j
+    fin_cases j
+    · exact hx
+    · exact hb
+    · exact hi
+    · exact hib
+  exact LinearIsometryEquiv.ext (LinearMap.congr_fun eq)
 
 theorem Live.gauge_ext
     (h : S.Live t) {g g' : Gauge} (ht : ∀ w, Walk M w E → g (S.eval t w) = g' (S.eval t w))
-    : g = g' := by
-  have e : g.toLinearEquiv.toLinearMap = g'.toLinearEquiv.toLinearMap :=
-    LinearMap.ext_on_range h.path_span fun w => ht w.val w.property
-  exact LinearIsometryEquiv.ext (LinearMap.congr_fun e)
+    : g = g' :=
+  h.gauge_ext_four (ht _ S.wx) (ht _ (S.wb.append S.wx)) (ht _ (S.wi.append S.wx))
+    (ht _ (S.wi.append (S.wb.append S.wx)))
 
 theorem gauge_exists (h : S.Live t) (k : T.Live t)
     : ∃ g : Gauge, ∀ w, Walk M w E → g (T.eval t w) = S.eval t w := by
   let Path := {w : List α // Walk M w E}
-  let combine (U : Token α) := Finsupp.linearCombination ℝ (fun w : Path => U.eval t w.val)
-  -- The trace determines each Gram entry, hence the norm of any path sum.
-  have pair (u v : Path) : ⟪S.eval t u.val, S.eval t v.val⟫ = ⟪T.eval t u.val, T.eval t v.val⟫ :=
-    (h.eval_inner u.property v.property).trans (k.eval_inner u.property v.property).symm
-  have norm_eq (a : Path →₀ ℝ) : ‖combine S a‖ = ‖combine T a‖ := by
-    rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner]
-    simp only [combine, Finsupp.linearCombination_apply, Finsupp.sum, sum_inner, inner_sum,
-      real_inner_smul_left, real_inner_smul_right, pair]
-  -- Choose coefficients linearly for T and use the same coefficients for S.
-  have full : LinearMap.range (combine T) = ⊤ := by
-    unfold combine
-    rw [Finsupp.range_linearCombination, k.path_span]
-  obtain ⟨coeff, right⟩ := (combine T).exists_rightInverse_of_surjective full
-  have recover (x : ℍ) : combine T (coeff x) = x := LinearMap.congr_fun right x
-  let f : ℍ →ₗᵢ[ℝ] ℍ := {
-    toLinearMap := (combine S).comp coeff
-    norm_map' := fun x => (norm_eq (coeff x)).trans (congrArg norm (recover x))
-  }
-  -- Any two choices of coefficients differ by a sum of norm zero on both sides.
-  have map_sum (a : Path →₀ ℝ) : f (combine T a) = combine S a := by
-    change combine S (coeff (combine T a)) = combine S a
-    rw [← sub_eq_zero, ← norm_eq_zero, ← map_sub, norm_eq, map_sub, recover, sub_self, norm_zero]
-  refine ⟨f.toLinearIsometryEquiv rfl, ?_⟩
-  intro u hu
-  change f (T.eval t u) = S.eval t u
-  simpa only [combine, Finsupp.linearCombination_single, one_smul] using
-    map_sum (Finsupp.single ⟨u, hu⟩ 1)
+  let x (w : Path) := T.eval t w.val
+  let y (w : Path) := S.eval t w.val
+  have mixed (w : Path) (j : Fin 4) :
+      ⟪y w, y (T.anchorPath j)⟫ = ⟪x w, x (T.anchorPath j)⟫ := by
+    have walk := (T.anchorPath j).property
+    exact (h.eval_inner w.property walk).trans (k.eval_inner w.property walk).symm
+  have bound (w : Path) : ‖y w‖ ≤ ‖x w‖ := by
+    dsimp [x, y]
+    rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner,
+      h.eval_inner w.property w.property, k.eval_inner w.property w.property]
+  obtain ⟨f, hf, _⟩ := (gram_extension x y T.anchorPath k.path_span).mpr ⟨mixed, bound⟩
+  exact ⟨f.toLinearIsometryEquiv rfl, fun w hw => hf ⟨w, hw⟩⟩
 
 end Token
 
