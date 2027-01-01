@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Blend
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.HessAPI
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Endpoint
 
