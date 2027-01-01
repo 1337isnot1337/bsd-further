@@ -160,6 +160,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 98c0a18d | 13,270 | 1,746,842 | 67,391,433 | 342,126 (16.38%) |
 | Main, 57e257b6 | 13,268 | 1,746,642 | 67,385,894 | 342,326 (16.39%) |
 | Main, 1d0f6083 | 13,267 | 1,746,241 | 67,379,767 | 342,727 (16.41%) |
+| Main, 162ed0be | 13,270 | 1,747,000 | 67,422,585 | 341,968 (16.37%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -1952,6 +1953,45 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 
 * <https://github.com/1337isnot1337/bsd-further/pull/1774> Removed the direct imports of `HMat.DetBlock` from `Sweep.Dup` and `HMat.Schur` from `Sweep.Proof`. Both remain reachable through the other imports.
 
+### 25 pull requests merged through 162ed0be
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1775> Chose a cochain representative once for the refinement, pullback, base change and bundle map identities. Factoring words through either summand now uses a single covering argument. Acyclicity handles all positive degrees in the base change proof.
+* <https://github.com/1337isnot1337/bsd-further/pull/1776> Used one lifting construction for arrows and cuts. It selects a preimage with the prescribed endpoints or cut bound when one exists and otherwise returns a zero arrow or the bottom cut. Distributing composition over the pairing of the two mapped projections gives the addator identities. The tensor product identity specializes naturality and the swap identity specializes `split_swap`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1782> Chose common finite supports in the width proofs and factored diagonal projection through coordinate selection and padding. A single restriction argument now handles both sums in the padding formula.
+* <https://github.com/1337isnot1337/bsd-further/pull/1784> Shortened the dimension argument for leak bounds and used coordinate membership for the order and bottom laws on products. The subobject proofs now share the extensionality lemma. The two zone dimension proofs keep the later results on joint kernels and images intact.
+* <https://github.com/1337isnot1337/bsd-further/pull/1796> Factored rule handling and caching into shared helpers in the `wt` tactic. In the Weierstrass proof, `linear_ode` now derives analyticity of `g` from analyticity of `f` and the local identity `f′ = g`. OpenAI Codex and Cinna Davis fixed the transitivity step for annotated relations and simplified the final contradiction in `surj_X`.
+
+#### Mack Ianni (mack-dot)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1777> Integrated across the band before subdividing in height. For an infinite label type, regularity and directness make the exponential bound equivalent to exact cone rank. Additivity and strictness of rank then recover horizontal splitting. OpenAI Codex and Cinna Davis marked the existing `split` argument of `rank_of_exp` as unused.
+* <https://github.com/1337isnot1337/bsd-further/pull/1778> For a weight that vanishes on the bottom zone, used the graph of a map on a restricted preimage to characterize grading with product subadditivity and to characterize rank-nullity. The two coordinate inclusions recover the product bound. Passing to subquotients subtracts the same denominator dimensions on both sides.
+* <https://github.com/1337isnot1337/bsd-further/pull/1779> Applied the Newton expansion to orbits and their sums. On the kernel of the cyclic norm for a prime `p`, multiplication by `p^e` kills exactly the elements annihilated by `e * (p - 1)` successive differences. The torsion test for a function of prime period applies to its first difference, leaving the constant term free.
+* <https://github.com/1337isnot1337/bsd-further/pull/1781> For a complete convex cone containing its dual, projected a displacement onto the cone and used the residual to find common bounds. The potential’s Lipschitz constant transfers to the concentric ball of one-third the radius. Testing a linear functional proves the converse. The matrix and observable proofs use the positive semidefinite case.
+* <https://github.com/1337isnot1337/bsd-further/pull/1783> Characterized integral quadratic maps among functions vanishing at zero that satisfy the parallelogram law. It suffices to check the cube defect on representatives modulo doubles. When the source is divisible by two, the diagonal determines a unique symmetric biadditive pairing. OpenAI Codex and Cinna Davis made the normalization hypothesis explicit in the introduction.
+* <https://github.com/1337isnot1337/bsd-further/pull/1785> Characterized `XPush` by one normalized interpolation at any interior weight. At the midpoint both scale factors are two. The affine formulas also handle translations, and the general tour construction now gives the constant tour.
+* <https://github.com/1337isnot1337/bsd-further/pull/1787> Selected a measurable domain with exactly one translating element per point. One nonempty finite cost sublevel per orbit suffices when equal costs separate admissible translates. A separate transport argument handles restrictions to invariant events.
+* <https://github.com/1337isnot1337/bsd-further/pull/1788> Compared iterates of two maps preserving a transitive relation. One comparison at the starting point and a one-sided interchange inequality along the first orbit suffice. The initial bounds also cover zero steps.
+* <https://github.com/1337isnot1337/bsd-further/pull/1791> Characterized depth through k Witt digits by congruence modulo p^k to a finite sum of bounded Teichmüller elements. The sum gives a lift at the same depth at every precision. This yields a torsion criterion for cells and a row representing the original linear map. OpenAI Codex and Cinna Davis marked `ha` and `hl` in `cell_lift_p` and `ha` in `lift_row` as unused without changing either signature.
+* <https://github.com/1337isnot1337/bsd-further/pull/1798> Characterized unique descent of smooth adelic sections by local compatibility. Locally constant, covariant away values extend uniquely to a spherical section without an explicit density hypothesis. OpenAI Codex and Cinna Davis kept the named argument `dense` in `extend_sph` for existing callers.
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1780> Removed two direct imports. `Envelope.Present` still reaches `Cat.Image` through `Cat.Cancel`, and `Conservation.Tensor` reaches `Conservation.Rule` through `Chain` and `Rules`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1786> Removed two direct imports. `Flags.Canonical` still imports `ScoreProof` through `Flags.Basic`. The public path from `Extension.Vertical` to `Slide.RightProof` runs through `BareProof.Polar` and `Slide.Boost`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1789> Removed two direct imports. Gaussian still gets the width definitions through IceLimits, and MarkerProof gets the width rank through LitMult.API and LitMult.Proof.
+* <https://github.com/1337isnot1337/bsd-further/pull/1790> Removed two direct imports. Unary.RR still imports Unary.Cube through Unary.Points, and Cat.Back.API imports Cat.Sub through Cat.Length.Basic.
+
+#### Almantas Zemblys (rEphEOn)
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1792> Bounded the volume loss from all edges incident to one vertex with a single probe. Removing one vertex’s incident edges at a time recovers the volume bound. The zero-center argument uses the same estimate.
+* <https://github.com/1337isnot1337/bsd-further/pull/1793> Transferred the Gaussian gap by repeatedly averaging independent pairs. Each step halves the variance and bounds the expected squared midpoint magnitude by four times the previous expectation. For a fixed positive lower bound on the mean magnitude on sign vectors, the Gaussian gap has a positive lower bound independent of the data.
+* <https://github.com/1337isnot1337/bsd-further/pull/1794> Averaged directly over folded grades. Translation preserves the folded width and the summand rank, and the pencil estimate charges only the missing immediate predecessor. This removes the two cell construction modules.
+* <https://github.com/1337isnot1337/bsd-further/pull/1795> Used a bilinear form to evaluate the two features directly in angular deconvolution. Pullback acts on both arguments. The sharper evaluation bound offsets the larger form bound, preserving the inversion estimate.
+* <https://github.com/1337isnot1337/bsd-further/pull/1799> At each point, transported the first column evaluation to the target of the second and took their difference on the direct sum. Rank–nullity at one sufficiently large sample point bounds the common kernel by the rank of the first column.
+* <https://github.com/1337isnot1337/bsd-further/pull/1800> Compared the two capacities one cell apart. Their supporting slopes bound each gap times the cell width by the increment of a single difference, so the sum telescopes and continuity gives the limit.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -1967,6 +2007,16 @@ In [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 162ed0be
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/162ed0be2e4f362a44c1e32b1751e9b6f3ab5b7f>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 8,854 project modules and reused 4,416 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,270 project modules. It checked 381,887 declarations, including 250,717 theorems and 57,392 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,645 distinct direct dependencies matched the sources.
+
+Comparator matched the solution to the separately compiled challenge using Lean’s built-in kernel. The configuration disables Nanoda. The exporter ran without Landlock sandboxing.
 
 ### 1d0f6083
 
