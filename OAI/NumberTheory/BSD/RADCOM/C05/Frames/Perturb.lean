@@ -6,16 +6,16 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Compass
 @[expose] public section
 noncomputable section
 
-open scoped RealInnerProductSpace Topology
+open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
 
-universe u v w
-
 open Room Arena.Valid
 open scoped Fast Matrix Matrix.Norms.Frobenius Gauss.SignMetric MatMeasure
+
+variable {κ : Bool → ℝ} {A : Arena κ}
 
 namespace Dial
 
@@ -81,12 +81,10 @@ theorem budget_nn {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
 
 theorem budget_mono {x y z x' y' z' : ℝ}
     (hx : x ≤ x') (hy : y ≤ y') (hz : z ≤ z') :
-    d.budget x y z ≤ d.budget x' y' z' :=
-  add_le_add
-    (mul_le_mul_of_nonneg_left
-      (add_le_add (mul_le_mul_of_nonneg_left hx (sq_nonneg _)) hy) d.τp.le)
-    (mul_le_mul_of_nonneg_left
-      (add_le_add hz (mul_le_mul_of_nonneg_left hx (sq_nonneg _))) (inv_pos.mpr d.τp).le)
+    d.budget x y z ≤ d.budget x' y' z' := by
+  have hn := mul_le_mul_of_nonneg_left hx (sq_nonneg (d.n : ℝ))
+  exact add_le_add (mul_le_mul_of_nonneg_left (add_le_add hn hy) d.τp.le)
+    (mul_le_mul_of_nonneg_left (add_le_add hz hn) (inv_pos.mpr d.τp).le)
 
 private theorem young (a b c : ℝ) {t : ℝ} (ht : 0 < t) :
     (a + b) * (c + a) ≤ t * (a^2 + b^2) + t⁻¹ * (c^2 + a^2) := by
@@ -97,14 +95,6 @@ private theorem young (a b c : ℝ) {t : ℝ} (ht : 0 < t) :
 theorem budget_le (x y z : ℝ) (hy : 0 ≤ y) :
     (d.n * x + Real.sqrt y) * (z + d.n * x) ≤ d.budget (x^2) y (z^2) := by
   simpa only [mul_pow, Real.sq_sqrt hy, budget] using young (d.n * x) (Real.sqrt y) z d.τp
-
-end Dial
-
-variable {κ : Bool → ℝ} {A : Arena κ}
-
-namespace Dial
-
-variable (d : Dial)
 
 def lossAvg (h : A.Grade) (C : Mat d.m →ₗ[ℝ] A.U) :=
   avg d.μ (fun X => A.loss h C (X-1))
@@ -149,9 +139,7 @@ theorem norm_f (X) : ‖d.f p C X‖ = ‖C X‖ := norm_p ..
 
 theorem dist_f {t : ℝ} (ht : 0 ≤ t) (X Z) :
     dist (d.f p C (X + t • Z)) (d.f p C X) ≤ t * ‖d.f p C Z‖ := by
-  rw [norm_f]
-  unfold f
-  rw [map_add, map_smul]
+  rw [norm_f, f, f, map_add, map_smul]
   apply (dist_p ..).trans_eq
   rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht]
 
@@ -196,8 +184,7 @@ theorem directions (X B) :
   unfold H
   simp_rw [Room.symm (d.Y p C X)]
   rw [avg_sub, avg_const_inner, avg_linear, mul_sub, lin]
-  have h : ⟪C X, C (B+1)⟫ = ⟪C X,C B⟫ + ⟪C X,C 1⟫ := by rw [map_add, inner_add_right]
-  rw [h]
+  rw [map_add C B 1, inner_add_right]
   unfold f
   linarith only [A.add_dirs p.h C B d.mp (d.Y p C X)]
 
@@ -253,12 +240,10 @@ theorem drop_le {k : ℕ} {t} (ht : 0 < t) (hkt : k * t = d.s) (q) :
     rw [abs_of_nonneg (d.drop_nn p C ht ..), ← d.norm_f p C]
     exact (A.drop_bounds _ (d.good p) ht _ _ _ (d.dist_f p C ht.le X (dir q))).2
   · intro X
-    rw [drop_formula, norm_f, mul_sub, mul_div_cancel₀ _ ht.ne']
-    rw [H, H]
-    have h : ⟪C (X+t • dir q), C (dir q)⟫ =
-        ⟪C X,C (dir q)⟫ + t * ‖C (dir q)‖ ^ 2 := by
-      rw [map_add, map_smul, inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
-    rw [h]; ring
+    rw [drop_formula, norm_f, mul_sub, mul_div_cancel₀ _ ht.ne', H, H]
+    rw [map_add C X (t • dir q), map_smul, inner_add_left, real_inner_smul_left,
+      real_inner_self_eq_norm_sq]
+    ring
 
 theorem pick (hc : p.Compatible C) {k : ℕ} {t} (ht : 0 < t) (hkt : k * t = d.s) :
     ∃ X, avg (signLaw d.m) (fun q => d.drop p C t q X) + d.drift p C X ^ 2 / d.n ^ 2 ≤

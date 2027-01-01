@@ -20,9 +20,7 @@ open scoped RealInnerProductSpace Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
-open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
-
-universe u v w
+open OAI.NumberTheory.BSD.RADCOM.Gauss
 
 open Room Arena.Valid
 open scoped Fast Matrix Matrix.Norms.Frobenius Gauss.SignMetric MatMeasure
@@ -60,8 +58,7 @@ def correction (m k : ℕ) :=
   (avg (gauss (Half m)) (fun x => radial x ^ k))^2
 
 theorem correction_sq (hm : 0 < m) : correction m 2 = 1 := by
-  unfold correction
-  rw [avg_radial_sq hm, one_pow]
+  rw [correction, avg_radial_sq hm, one_pow]
 
 theorem tendsto_correction (k : ℕ) : Tendsto (fun m => correction m k) atTop (𝓝 1) := by
   simpa using! (tendsto_avg_radial k).pow 2
@@ -81,12 +78,10 @@ theorem avg_columnFlip (f : Col r m → ℝ) (hf : Pleasant f := by fun_prop) :
 theorem avg_plug_sign (hm : 0 < m) (f : Param r → ℝ) (hf : Pleasant f := by fun_prop) :
     avg (gauss (Col r m)) (fun w => avg (signLaw m) (fun q => f (plug w (signDiag q)))) =
       avg (gauss _) f := by
-  rw [avg_comm (by fun_prop)]
-  calc
-    _ = avg (signLaw m) (fun _ => avg (gauss _) f) := avg_congr fun q => by
-      simpa only [signUnit_dot hm q, Real.sqrt_one, one_smul] using!
-        avg_eval (signUnit q, signUnit q) f
-    _ = _ := by simp only [avg_pull]
+  rw [avg_comm (by fun_prop), ← avg_const (signLaw m) (avg (gauss _) f)]
+  refine avg_congr fun q => ?_
+  simpa only [signUnit_dot hm q, Real.sqrt_one, one_smul] using!
+    avg_eval (signUnit q, signUnit q) f
 
 theorem avg_plug (m k : ℕ) (f : Param r → ℝ)
     (h : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → ∀ x y, f (a • x, b • y) = (a*b)^k * f (x,y))
@@ -156,10 +151,9 @@ theorem cmp_bias :
 end
 
 @[fun_prop] theorem ple_cmp_S :
-    Pleasant (fun w : Col r m => (p.compress w).S) := by
-  change Pleasant (fun w : Col r m => avg (gauss _) (fun z =>
-    ‖p.c (plug w z)‖ ^ 2))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).S) :=
+  pleasant_avg (gauss (Param m)) (f := fun (w : Col r m) z =>
+    ‖p.c (plug w z)‖ ^ 2) (by fun_prop)
 
 theorem avg_cmp_S (hm : 0 < m) :
     avg (gauss (Col r m)) (fun w => (p.compress w).S) =
@@ -170,10 +164,9 @@ theorem avg_cmp_S (hm : 0 < m) :
     rw [p.c_scale, norm_smul, Real.norm_of_nonneg (mul_nonneg ha hb), mul_pow])
 
 @[fun_prop] theorem ple_cmp_D [A.Valid] :
-    Pleasant (fun w : Col r m => (p.compress w).D) := by
-  change Pleasant (fun w : Col r m => avg (gauss _) (fun z =>
-    ‖p.R.proj (p.pc (plug w z))‖ ^ 2))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).D) :=
+  pleasant_avg (gauss (Param m)) (f := fun (w : Col r m) z =>
+    ‖p.R.proj (p.pc (plug w z))‖ ^ 2) (by fun_prop)
 
 theorem avg_cmp_D [A.Valid] (hm : 0 < m) :
     avg (gauss (Col r m)) (fun w => (p.compress w).D) =
@@ -186,10 +179,9 @@ theorem avg_cmp_D [A.Valid] (hm : 0 < m) :
       norm_smul, Real.norm_of_nonneg (mul_nonneg ha hb), mul_pow])
 
 @[fun_prop] theorem ple_cmp_B [A.Valid] :
-    Pleasant (fun w : Col r m => (p.compress w).B) := by
-  change Pleasant (fun w : Col r m => avg (gauss _) (fun z =>
-    ‖p.c (plug w z)‖ ^ 2 + p.pc (plug w z) ⬝ A.p p.h (-p.c (plug w z))))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).B) :=
+  pleasant_avg (gauss (Param m)) (f := fun (w : Col r m) z =>
+    ‖p.c (plug w z)‖ ^ 2 + p.pc (plug w z) ⬝ A.p p.h (-p.c (plug w z))) (by fun_prop)
 
 theorem avg_cmp_B [A.Valid] (hm : 0 < m) :
     avg (gauss (Col r m)) (fun w => (p.compress w).B) =
@@ -204,42 +196,38 @@ theorem avg_cmp_B [A.Valid] (hm : 0 < m) :
       ← mul_assoc, ← sq, ← mul_add])
 
 @[fun_prop] theorem ple_cmp_Q4 :
-    Pleasant (fun w : Col r m => (p.compress w).Q4) := by
-  change Pleasant (fun w : Col r m => avg (gauss _) (fun z =>
-    ‖p.c (plug w z)‖ ^ 4))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).Q4) :=
+  pleasant_avg (gauss (Param m)) (f := fun (w : Col r m) z =>
+    ‖p.c (plug w z)‖ ^ 4) (by fun_prop)
 
 theorem avg_cmp_Q4 :
     avg (gauss (Col r m)) (fun w => (p.compress w).Q4) =
-      correction m 4 * p.Q4 := by
-  exact avg_plug m 4 (fun z => ‖p.c z‖ ^ 4) (by
+      correction m 4 * p.Q4 :=
+  avg_plug m 4 (fun z => ‖p.c z‖ ^ 4) (by
     intro a b ha hb x y
     rw [p.c_scale, norm_smul, Real.norm_of_nonneg (mul_nonneg ha hb), mul_pow])
 
 @[fun_prop] theorem ple_cmp_M [A.Valid] (j) :
-    Pleasant (fun w : Col r m => (p.compress w).M j) := by
-  change Pleasant (fun w : Col r m => avg (gauss _) (fun z =>
-    A.moment j (p.c (plug w z))))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).M j) :=
+  pleasant_avg (gauss (Param m)) (f := fun (w : Col r m) z =>
+    A.moment j (p.c (plug w z))) (by fun_prop)
 
 theorem avg_cmp_M [A.Valid] (j) :
     avg (gauss (Col r m)) (fun w => (p.compress w).M j) =
-      correction m (2*j+2) * p.M j := by
-  exact avg_plug m (2*j+2) (fun z => A.moment j (p.c z)) (by
+      correction m (2*j+2) * p.M j :=
+  avg_plug m (2*j+2) (fun z => A.moment j (p.c z)) (by
     intro a b ha hb x y
     rw [p.c_scale, moment_smul j (mul_nonneg ha hb)])
 
 @[fun_prop] theorem ple_cmp_E [A.Valid] :
-    Pleasant (fun w : Col r m => (p.compress w).E) := by
-  change Pleasant (fun w : Col r m => avg (gauss _) (fun z =>
-    A.env (p.L (plug w z))))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).E) :=
+  pleasant_avg (gauss (Param m)) (f := fun (w : Col r m) z =>
+    A.env (p.L (plug w z))) (by fun_prop)
 
 @[fun_prop] theorem ple_cmp_hatS :
-    Pleasant (fun w : Col r m => (p.compress w).hatS) := by
-  change Pleasant (fun w : Col r m => avg (signLaw m) (fun q =>
-    ‖p.c (plug w (signDiag q))‖ ^ 2))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).hatS) :=
+  pleasant_avg (signLaw m) (f := fun (w : Col r m) q =>
+    ‖p.c (plug w (signDiag q))‖ ^ 2) (by fun_prop)
 
 theorem avg_cmp_hatS (hm : 0 < m) :
     avg (gauss (Col r m)) (fun w => (p.compress w).hatS) =
@@ -247,10 +235,9 @@ theorem avg_cmp_hatS (hm : 0 < m) :
   avg_plug_sign hm (fun z => ‖p.c z‖ ^ 2)
 
 @[fun_prop] theorem ple_cmp_hatD :
-    Pleasant (fun w : Col r m => (p.compress w).hatD) := by
-  change Pleasant (fun w : Col r m => avg (signLaw m) (fun q =>
-    ‖p.g false (plug w (signDiag q))‖ ^ 2))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).hatD) :=
+  pleasant_avg (signLaw m) (f := fun (w : Col r m) q =>
+    ‖p.g false (plug w (signDiag q))‖ ^ 2) (by fun_prop)
 
 theorem avg_cmp_hatD (hm : 0 < m) :
     avg (gauss (Col r m)) (fun w => (p.compress w).hatD) =
@@ -258,16 +245,14 @@ theorem avg_cmp_hatD (hm : 0 < m) :
   avg_plug_sign hm (fun z => ‖p.g false z‖ ^ 2)
 
 @[fun_prop] theorem ple_cmp_hatC :
-    Pleasant (fun w : Col r m => (p.compress w).hatC) := by
-  change Pleasant (fun w : Col r m => avg (signLaw m) (fun q =>
-    p.c (plug w (signDiag q))))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).hatC) :=
+  pleasant_avg (signLaw m) (f := fun (w : Col r m) q =>
+    p.c (plug w (signDiag q))) (by fun_prop)
 
 @[fun_prop] theorem ple_cmp_hatCal [A.Valid] (i) :
-    Pleasant (fun w : Col r m => (p.compress w).hatCal i) := by
-  change Pleasant (fun w : Col r m => avg (signLaw m) (fun q =>
-    dist (p.G i (plug w (signDiag q))) (p.pc (plug w (signDiag q)))^2))
-  fun_prop
+    Pleasant (fun w : Col r m => (p.compress w).hatCal i) :=
+  pleasant_avg (signLaw m) (f := fun (w : Col r m) q =>
+    dist (p.G i (plug w (signDiag q))) (p.pc (plug w (signDiag q)))^2) (by fun_prop)
 
 theorem avg_cmp_hatCal [A.Valid] (hm : 0 < m) (i) :
     avg (gauss (Col r m)) (fun w => (p.compress w).hatCal i) =
@@ -313,8 +298,7 @@ theorem slopeCap_nn (w : Col r m) : 0 ≤ p.slopeCap w :=
   add_nonneg (p.biasCap_nn _) (p.biasCap_nn _)
 
 @[fun_prop] theorem ple_biasCap : Pleasant (p.biasCap (m := m)) := by
-  unfold biasCap biasCost
-  show Pleasant (fun w =>
+  change Pleasant (fun w : Col r m =>
     8 * ((‖design p.cxy w 1‖ ^ 2 + A.loss p.h (design p.cxy w) 0) / (m : ℝ)^2 +
       ((p.compress w).hatCal false + (p.compress w).hatCal true)))
   fun_prop
