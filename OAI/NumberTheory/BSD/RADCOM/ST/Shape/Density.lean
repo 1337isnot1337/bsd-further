@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Statement
-import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Triple
+public import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Triple
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.RealParts
 import OAI.NumberTheory.BSD.RADCOM.ST.QGroupOrder
 
@@ -22,17 +22,13 @@ open Real Metric
 
 variable {G : QGroup} {H : Subgroup (Z G)}
 
-private def integralTraces (H : Subgroup (Z G)) : Prop :=
-  ∀ᶠ p : Nat.Primes in cofinite, ∃ z ∈ H, Z.t z = logPrime p ∧
-    ∃ a : ℤ, 2 * Real.sqrt p.val * (z.g : ℍ).re = a
-
 private lemma dist_trans (x y : Z G) : dist (x⁻¹ * y) 1 = dist y x := by
   simpa using dist_mul_left x⁻¹ y x
 
-private lemma small_shift (hi : integralTraces H) {s : Set (Z G)} (hs : s ∈ 𝓝 1) :
+private lemma small_shift (hi : large (admissible H)) {s : Set (Z G)} (hs : s ∈ 𝓝 1) :
     ∃ v ∈ H, v ∈ s ∧ 0 < v.t := by
   obtain ⟨d, hd, hsub⟩ := Metric.mem_nhds_iff.mp hs
-  obtain ⟨x, hx, y, hy, -, -, hxy, -, hd, -⟩ := triple hi hd
+  obtain ⟨x, hx, y, hy, -, -, hxy, -, hd, -⟩ := triple_of_large hi hd
   refine ⟨_, H.mul_mem (H.inv_mem hx) hy, hsub ?_, by simpa⟩
   simpa [dist_trans] using hd
 
@@ -79,7 +75,7 @@ private lemma gap_zero {x z : Z G} {c : ℝ} (hc : c ≠ 0)
     (h : (z.g : ℍ).re = c * exp (-z.t/2)) : gap x c z = 0 := by
   simp [gap, rp, h, hc]
 
-private lemma no_min (hi : integralTraces H) {s : Set (Z G)} {x z : Z G} {c : ℝ}
+private lemma no_min (hi : large (admissible H)) {s : Set (Z G)} {x z : Z G} {c : ℝ}
     (hz : z ∈ H) (hs : s ∈ 𝓝 z)
     (hpos : ∀ w ∈ (H : Set (Z G)) ∩ s, 0 < rp (x⁻¹ * w))
     (hmin : IsMinOn (gap x c) ((H : Set (Z G)) ∩ s) z) : False := by
@@ -126,13 +122,13 @@ private lemma branch (hc : IsClosed (H : Set (Z G))) (hi : isolated H) :
     exact hδ' (show u.t ∈ ball 0 δ by simpa) ⟨u, ⟨hu, he⟩, rfl⟩
 
 /-- In the isolated-kernel case, three collisions in a short branch force zero trace. -/
-private lemma near_pair (hc : IsClosed (H : Set (Z G))) (hi : integralTraces H)
+private lemma near_pair_of_isolated (hc : IsClosed (H : Set (Z G))) (hi : large (admissible H))
     (hiso : isolated H) {ε : ℝ} (hε : 0 < ε) :
     ∃ x ∈ H, ∃ z ∈ H, Z.t z - Z.t x ∈ Ioo 0 ε ∧
       (x.g : ℍ).re = 0 ∧ (z.g : ℍ).re = 0 := by
   obtain ⟨r, hr, δ, hδ, hpos, hinj, hbd⟩ := branch hc hiso
   obtain ⟨x, hx, y, hy, z, hz, hxy, hyz, dy, dz, c, ex, ey, ez⟩ :=
-    triple hi (lt_min hr (lt_min hδ hε))
+    triple_of_large hi (lt_min hr (lt_min hδ hε))
   have hshort : z.t - x.t < min δ ε :=
     lt_of_le_of_lt (le_abs_self _) (by
       simpa [Z.dist_eq, Real.dist_eq] using
@@ -175,6 +171,57 @@ private lemma near_pair (hc : IsClosed (H : Set (Z G))) (hi : integralTraces H)
   rw [gap_zero hzero ey, ← ew]
   exact hm hv
 
+/-- The phases occurring in H at time zero. -/
+private def phaseKernel (hc : IsClosed (H : Set (Z G))) : QGroup := by
+  let inj : G →* Z G := {
+    toFun := Z.mk 0
+    map_one' := rfl
+    map_mul' := fun _ _ => Z.ext (by simp) rfl
+  }
+  have hc' : IsClosed (H.comap inj : Set G) :=
+    hc.preimage (Z.continuous_mk continuous_const continuous_id)
+  exact QGroup.ofClosed _ hc'
+
+private lemma mem_phaseKernel (hc : IsClosed (H : Set (Z G))) (g : G) :
+    (g : ℍ) ∈ phaseKernel hc ↔ Z.mk 0 g ∈ H := by
+  dsimp only [phaseKernel]
+  exact QGroup.coe_mem_ofClosed ..
+
+/-- An infinite kernel can cancel the real part without changing the time. -/
+private lemma zero_at_time (hc : IsClosed (H : Set (Z G))) [Infinite (phaseKernel hc)]
+    {z : Z G} (hz : z ∈ H) :
+    ∃ w ∈ H, Z.t w = z.t ∧ (w.g : ℍ).re = 0 := by
+  obtain ⟨k, hk⟩ := QGroup.exists_re_mul_zero (G := phaseKernel hc) z.g
+  rcases k with ⟨_, g, h, rfl⟩
+  change Z.mk 0 g ∈ H at h
+  exact ⟨_, H.mul_mem hz h, add_zero _, hk⟩
+
+/-- In either kernel case, zero traces occur at arbitrarily small positive time gaps. -/
+private lemma near_pair (hc : IsClosed (H : Set (Z G))) (hi : large (admissible H))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ x ∈ H, ∃ z ∈ H, Z.t z - Z.t x ∈ Ioo 0 ε ∧
+      (x.g : ℍ).re = 0 ∧ (z.g : ℍ).re = 0 := by
+  let K := phaseKernel hc
+  cases finite_or_infinite K with
+  | inl hf =>
+    refine near_pair_of_isolated hc hi ?_ hε
+    have hp : IsOpen ((K : Set ℍ) \ {1})ᶜ := ((Set.toFinite _).sdiff).isClosed.isOpen_compl
+    have hev : ∀ᶠ z : Z G in 𝓝 1, (z.g : ℍ) ∈ ((K : Set ℍ) \ {1})ᶜ :=
+      (continuous_subtype_val.comp Z.continuous_g).continuousAt (hp.mem_nhds (by simp))
+    filter_upwards [hev] with z hz hm he
+    refine Z.ext he (Subtype.ext ?_)
+    by_contra hn
+    exact hz ⟨(mem_phaseKernel hc _).mpr (by rwa [← he]), hn⟩
+  | inr _ =>
+    have hs : Z.t ⁻¹' Iio ε ∈ 𝓝 (1 : Z G) :=
+      Z.continuous_t.continuousAt (Iio_mem_nhds hε)
+    obtain ⟨v, hv, hu, hl⟩ := small_shift hi hs
+    obtain ⟨x, hx, tx, ex⟩ := zero_at_time hc H.one_mem
+    obtain ⟨z, hz, tz, ez⟩ := zero_at_time hc hv
+    refine ⟨x, hx, z, hz, ?_, ex, ez⟩
+    rw [tz, tx, Z.t_one, sub_zero]
+    exact ⟨hl, hu⟩
+
 private lemma tau_four {z : Z G} (hz : z ∈ H) (he : (z.g : ℍ).re = 0) :
     Z.tau (4*z.t) ∈ H := by
   have h := H.mul_mem hz hz
@@ -184,8 +231,9 @@ private lemma tau_four {z : Z G} (hz : z ∈ H) (he : (z.g : ℍ).re = 0) :
   · simp only [Z.g_mul]
     simp [← pow_two, QGroup.sq_of_re_zero _ he]
 
-private lemma isolated_case (hc : IsClosed (H : Set (Z G))) (hi : integralTraces H)
-    (hiso : isolated H) (t : ℝ) : Z.tau t ∈ H := by
+/-- Fourth powers turn the time gaps into a dense subgroup of pure translations. -/
+private lemma pure_times (hc : IsClosed (H : Set (Z G))) (hi : large (admissible H))
+    (t : ℝ) : Z.tau t ∈ H := by
   let S : AddSubgroup ℝ := {
     carrier := {x | Z.tau x ∈ H}
     zero_mem' := H.one_mem
@@ -205,53 +253,67 @@ private lemma isolated_case (hc : IsClosed (H : Set (Z G))) (hi : integralTraces
   have hd : Dense (S : Set ℝ) := by
     apply S.dense_of_not_isolated_zero
     intro ε hε
-    obtain ⟨x,hx,z,hz,⟨hl,hu⟩,ex,ez⟩ := near_pair hc hi hiso (show 0 < ε/4 by positivity)
+    obtain ⟨x,hx,z,hz,⟨hl,hu⟩,ex,ez⟩ := near_pair hc hi (show 0 < ε/4 by positivity)
     exact ⟨4*z.t-4*x.t, S.sub_mem (tau_four hz ez) (tau_four hx ex), by linarith, by linarith⟩
   have hs : IsClosed (S : Set ℝ) := hc.preimage Z.continuous_tau
   exact hs.closure_subset (hd t)
+
+private lemma phase_at_zero (pure : ∀ t, Z.tau t ∈ H) {z : Z G} (hz : z ∈ H) :
+    Z.mk 0 z.g ∈ H := by
+  convert H.mul_mem (pure (-z.t)) hz using 1
+  exact Z.ext (by simp) (by simp)
+
+private lemma at_time (pure : ∀ t, Z.tau t ∈ H) {g : G} (hg : Z.mk 0 g ∈ H) (t : ℝ) :
+    Z.mk t g ∈ H := by
+  convert H.mul_mem (pure t) hg using 1
+  exact Z.ext (by simp) (by simp)
+
+/-- A zero trace at time zero translates to an integral trace at every prime. -/
+private lemma all_admissible (pure : ∀ t, Z.tau t ∈ H) {g : G} (hg : Z.mk 0 g ∈ H)
+    (he : (g : ℍ).re = 0) : admissible H = univ := by
+  apply Set.eq_univ_of_forall
+  intro p
+  refine ⟨_, at_time pure hg (logPrime p), rfl, 0, ?_⟩
+  simp [he]
+
+/-- For a closed subgroup, divergence characterizes pure time translations
+together with a trace-zero phase in the kernel of the time projection. -/
+public theorem trace_iff (hc : IsClosed (H : Set (Z G))) :
+    large (admissible H) ↔ (∀ t : ℝ, Z.tau t ∈ H) ∧
+      ∃ g : G, Z.mk 0 g ∈ H ∧ (g : ℍ).re = 0 := by
+  constructor
+  · intro hi
+    have pure := pure_times hc hi
+    obtain ⟨x, hx, _, _, _, ex, _⟩ := near_pair hc hi zero_lt_one
+    exact ⟨pure, x.g, phase_at_zero pure hx, ex⟩
+  · rintro ⟨pure, g, hg, he⟩
+    rw [all_admissible pure hg he]
+    exact large_of_cofinite (Eventually.of_forall fun _ => mem_univ _)
+
+/-- For closed subgroups, divergence forces every prime to be admissible. -/
+public theorem admissible_eq_univ (hc : IsClosed (H : Set (Z G))) (hi : large (admissible H)) :
+    admissible H = univ := by
+  obtain ⟨pure, g, hg, he⟩ := (trace_iff hc).mp hi
+  exact all_admissible pure hg he
+
+/-- Phase generation is needed only to pass from pure translations to the whole group. -/
+public theorem eq_top_of_large (hc : IsClosed (H : Set (Z G)))
+    (hg : ∀ F : QGroup, (∀ z ∈ H, (Z.g z : ℍ) ∈ F) → G ≤ F)
+    (hi : large (admissible H)) : H = ⊤ := by
+  have pure := ((trace_iff hc).mp hi).1
+  have le : G ≤ phaseKernel hc := by
+    apply hg
+    intro z hz
+    exact (mem_phaseKernel hc _).mpr (phase_at_zero pure hz)
+  apply top_unique
+  intro z _
+  exact at_time pure ((mem_phaseKernel hc z.g).mp (le z.g.property)) z.t
 
 end Density
 open Density
 
 public theorem density : Density := by
-  intro G H hc ht hg hi
-  let inj : G →* Z G := {
-    toFun := Z.mk 0
-    map_one' := rfl
-    map_mul' := fun _ _ => Z.ext (by simp) rfl
-  }
-  have hc' : IsClosed (H.comap inj : Set G) :=
-    hc.preimage (Z.continuous_mk continuous_const continuous_id)
-  let K := QGroup.ofClosed _ hc'
-  have hk (g : G) : (g : ℍ) ∈ K ↔ Z.mk 0 g ∈ H := QGroup.coe_mem_ofClosed ..
-  suffices pure : ∀ t, Z.tau t ∈ H by
-    have le : G ≤ K := by
-      apply hg
-      intro z hz
-      apply (hk _).mpr
-      convert H.mul_mem (pure (-z.t)) hz using 1
-      exact Z.ext (by simp) (by simp)
-    apply top_unique
-    intro z _
-    convert H.mul_mem (pure z.t) ((hk z.g).mp (le z.g.property)) using 1
-    exact Z.ext (by simp) (by simp)
-  cases finite_or_infinite K with
-  | inl hf =>
-    apply isolated_case hc hi
-    have hp : IsOpen ((K : Set ℍ) \ {1})ᶜ := ((Set.toFinite _).sdiff).isClosed.isOpen_compl
-    have hev : ∀ᶠ z : Z G in 𝓝 1, (z.g : ℍ) ∈ ((K : Set ℍ) \ {1})ᶜ :=
-      (continuous_subtype_val.comp Z.continuous_g).continuousAt (hp.mem_nhds (by simp))
-    filter_upwards [hev] with z hz hm he
-    refine Z.ext he (Subtype.ext ?_)
-    by_contra hn
-    exact hz ⟨(hk _).mpr (by rwa [← he]), hn⟩
-  | inr _ =>
-    intro t
-    obtain ⟨z, hz, he⟩ := ht (t / 4)
-    obtain ⟨k, hk⟩ := QGroup.exists_re_mul_zero (G := K) z.g
-    rcases k with ⟨_, g, h, rfl⟩
-    change Z.mk 0 g ∈ H at h
-    have hp := tau_four (H.mul_mem hz h) hk
-    simpa [he, show 4 * (t / 4) = t by ring] using hp
+  intro G H hc _ hg hi
+  exact eq_top_of_large hc hg (large_of_cofinite (P := admissible H) hi)
 
 end OAI.NumberTheory.BSD.RADCOM.ST
