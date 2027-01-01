@@ -18,6 +18,9 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 
 open MeasureTheory Filter
+open scoped BigOperators
+
+section
 open scoped ENNReal
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
@@ -30,19 +33,12 @@ private theorem sym₂_zero [SFinite μ] {f g : α → ℝ} (h : AtMean μ f 0) 
     : AtMean (μ.prod μ) (fun x => f x.1 * g x.2 + g x.1 * f x.2) 0 :=
   (sym₂ h (.auto k)).of_eq (by ring)
 
-private theorem cube
-    [SFinite μ]
-    {f g h : α → ℝ} {u v : ℝ} (f₁ : AtMean μ f u) (g₁ : AtMean μ g 0) (h₁ : AtMean μ h 0)
-    (fg : Integrable (fun x => f x * g x) μ) (fh : Integrable (fun x => f x * h x) μ)
-    (gh : AtMean μ (fun x => g x * h x) v)
-    : AtMean (μ.prod μ)
-      (fun x =>
-        (f x.1 + f x.2) * ((g x.1 + g x.2) * (h x.1 + h x.2)) - f x.1 * (g x.1 * h x.1)
-          - f x.2 * (g x.2 * h x.2))
-      (2 * u * v) := by
-  refine (((sym₂ f₁ gh).add (sym₂_zero g₁ fh)).add (sym₂_zero h₁ fg)).congr
-    (Eventually.of_forall fun x => ?_) (by ring)
-  ring
+private theorem mean_expect {ι : Type} [Fintype ι] (f : ι → α → ℝ)
+    (hf : ∀ i, Integrable (f i) μ) :
+    AtMean μ (fun x => 𝔼 i, f i x) (𝔼 i, ∫ x, f i x ∂μ) := by
+  simp_rw [Finset.expect_eq_sum_div_card]
+  exact ⟨(integrable_finsetSum _ fun i _ => hf i).div_const _,
+    by rw [integral_div, integral_finsetSum _ (fun i _ => hf i)]⟩
 
 namespace Doubling
 
@@ -93,23 +89,21 @@ theorem corrected (β : ℝ) (D : α → ℝ) (hD : Integrable D μ)
   have pair := (m.comp measurePreserving_fst).add (m.comp measurePreserving_snd)
   have mv : AtMean μ v u := ⟨hv.integrable (by norm_num), he⟩
   have mix (i j) :=
-    cube (f := v)
-      (g := fun x => (g x).g i j)
-      (h := fun x => (g x).r i j)
-      mv (h.mean_entry_g i j) (h.mean_entry_r i j) (hv.integrable_mul (h.entry_g_memLp i j))
-      (hv.integrable_mul (h.entry_r_memLp i j 2)) (h.mean_entry_mixed i j i j)
+    ((sym₂ mv (h.mean_entry_mixed i j i j)).add
+      (sym₂_zero (h.mean_entry_g i j) (hv.integrable_mul (h.entry_r_memLp i j 2)))).add
+      (sym₂_zero (h.mean_entry_r i j) (hv.integrable_mul (h.entry_g_memLp i j)))
   have cash := ((mix 0 0).add (mix 1 1)).add ((mix 0 1).const_mul (2 * β))
   have q := (detMix h 0 0 1 1).sub ((detMix h 0 1 0 1).const_mul β)
   apply AtMean.eq
   refine (pair.add (((sym₂ mv mv).sub cash).add q)).congr (Eventually.of_forall fun _ => ?_) ?_
-  · simp only [Pi.sub_apply, GVal.penalty, GVal.cash, GVal.q, GVal.add_r, GVal.g, Prod.fst_add,
-      Matrix.add_apply]
+  · simp only [Pi.sub_apply, Pi.mul_apply, GVal.penalty, GVal.cash, GVal.q, GVal.add_r, GVal.g,
+      Prod.fst_add, Matrix.add_apply]
     ring
   · simp [crossCoeff]
     ring
 
 end Doubling
-end OAI.NumberTheory.BSD.RADCOM.C11
+end
 
 /-!
 ## Single-word strain
@@ -121,8 +115,7 @@ On the other hand strain doubles upon doubling the word,
 using independent marginals and the two-block identity.
 -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.C11
-open MeasureTheory Filter Energy
+open Energy
 
 set_option synthInstance.maxSize 1024
 
@@ -130,8 +123,14 @@ variable {I : Type}
 
 def SVal.gram (x : SVal I) : HMat I := x.1 1
 
+@[fun_prop]
+theorem SVal.continuous_gram : Continuous (SVal.gram (I := I)) := by
+  unfold SVal.gram
+  fun_prop
+
 namespace Dimension
 
+section
 variable [Fintype I]
 
 def diagCost (H : HMat I) : ℝ := 2 * ∑ i, (H i i).re ^ 2
@@ -146,27 +145,24 @@ structure Law (β : ℝ) (μ : Measure (SVal I)) : Prop where
 
 section Signs
 open PermCharge
-open scoped BigOperators
 
 variable [DecidableEq I]
 
 private theorem fourth (i j k l : I) (hij : i ≠ j)
     : (𝔼 s, signVec s i * signVec s j * (signVec s k * signVec s l))
       = (if l = j ∧ k = i then 1 else 0) + (if l = i ∧ k = j then 1 else 0) := by
+  have cancel (s : I → ZMod 2) (m : I) :
+      signVec s i * signVec s j * (signVec s i * signVec s m) = signVec s m * signVec s j := by
+    rw [mul_mul_mul_comm, signVec_mul_self, one_mul, mul_comm]
   by_cases hk : k = i
   · subst k
-    have : ∀ s,
-        signVec s i * signVec s j * (signVec s i * signVec s l) = signVec s l * signVec s j := by
-      intro s
-      rw [mul_mul_mul_comm, signVec_mul_self, one_mul, mul_comm]
-    simp [this, expect_signVec_mul, hij]
+    simp [cancel, expect_signVec_mul, hij]
   by_cases hl : l = i
   · subst l
-    have : ∀ s,
-        signVec s i * signVec s j * (signVec s k * signVec s i) = signVec s k * signVec s j := by
-      intro s
-      rw [mul_comm (signVec s k), mul_mul_mul_comm, signVec_mul_self, one_mul, mul_comm]
-    simp [this, expect_signVec_mul, hk]
+    have swap (s : I → ZMod 2) :=
+      (congrArg (signVec s i * signVec s j * ·) (mul_comm (signVec s k) (signVec s i))).trans
+        (cancel s k)
+    simp [swap, expect_signVec_mul, hk]
   let f (s) := signVec s i * signVec s j * (signVec s k * signVec s l)
   have h : (𝔼 s, -f s) = 𝔼 s, f s := by
     refine Fintype.expect_equiv (Equiv.addRight (Pi.single i 1)) _ _ (fun s => ?_)
@@ -188,16 +184,11 @@ private theorem mean_mul (H : HMat I) (i j : I)
   by_cases hij : j = i
   · subst j
     simp [mean_test]
-  have hm (s k l)
-      : signVec s i * signVec s j * (signVec s k * signVec s l * (H k l).re)
-        = signVec s i * signVec s j * (signVec s k * signVec s l) * (H k l).re :=
-    (mul_assoc _ _ _).symm
   unfold test
-  simp_rw [Finset.mul_sum, hm, Finset.expect_sum_comm, ← Finset.expect_mul,
-    fourth i j _ _ (Ne.symm hij)]
+  simp_rw [Finset.mul_sum, ← mul_assoc (signVec _ i * signVec _ j) _ (H _ _).re,
+    Finset.expect_sum_comm, ← Finset.expect_mul, fourth i j _ _ (Ne.symm hij)]
   simp only [add_mul, ite_mul, one_mul, zero_mul, Finset.sum_add_distrib]
   simp [ite_and, hij]
-
   rw [← H.star_apply i j, two_mul]
   simp
 
@@ -232,8 +223,7 @@ private theorem test_eq (x : SVal I) (h : IsMass x.1) (s : I → ZMod 2)
   have hd : QMat.diag (fun i : I => ones i ()) = 1 := QMat.diag_one
   rw [SVal.mass, Gram.mass_int_quad h, hd, HMat.pull_one]
   simp only [test, SVal.gram, SymMat.ev_eq, dotProduct, Matrix.mulVec, Finset.mul_sum,
-    HMat.real_apply, hs]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+    HMat.real_apply, hs, Finset.sum_mul, mul_assoc, mul_left_comm, mul_comm]
 
 namespace Law
 
@@ -246,11 +236,8 @@ private theorem moment_test (s)
   have he : (fun x => test x.gram s) =ᵐ[μ] SVal.mass (signInt s) :=
     h.mass.mono fun x hx => test_eq x hx s
   have m := h.expected (signInt s) (fun i => by unfold signInt; split <;> simp)
-  exact ⟨
-    m.memLp.ae_eq he.symm,
-    (integral_congr_ae he).trans m.mean,
-    (integral_congr_ae (he.mono fun _ hx => congrArg _ hx)).trans_le m.bound
-  ⟩
+  exact ⟨m.memLp.ae_eq he.symm, (integral_congr_ae he).trans m.mean,
+    (integral_congr_ae (he.mono fun _ hx => congrArg _ hx)).trans_le m.bound⟩
 
 theorem trace_memLp : MemLp (fun x => x.gram.tr) 2 μ := by
   simp_rw [← mean_test, Finset.expect_eq_sum_div_card, div_eq_mul_inv]
@@ -258,25 +245,13 @@ theorem trace_memLp : MemLp (fun x => x.gram.tr) 2 μ := by
 
 theorem trace_mean : ∫ x, x.gram.tr ∂μ = Fintype.card I * β⁻¹ := by
   have := h.grade.prob
-  simp_rw [← mean_test, Finset.expect_eq_sum_div_card]
-  rw [integral_div, integral_finsetSum, ← Finset.expect_eq_sum_div_card]
-  · simp_rw [fun s => (h.moment_test s).mean]
-    exact Finset.expect_const Finset.univ_nonempty _
-  exact fun s _ => (h.moment_test s).memLp.integrable (by norm_num)
+  have avg := mean_expect (μ := μ) (fun s (x : SVal I) => test x.gram s)
+    (fun s => (h.moment_test s).memLp.integrable (by norm_num))
+  simp_rw [← mean_test, avg.eq, fun s => (h.moment_test s).mean]
+  exact Finset.expect_const Finset.univ_nonempty _
 
 end Law
 end Signs
-
-end Dimension
-
-@[fun_prop]
-theorem SVal.continuous_gram : Continuous (SVal.gram (I := I)) := by
-  unfold SVal.gram
-  fun_prop
-
-namespace Dimension
-
-variable [Fintype I]
 
 namespace Law
 variable {β : ℝ} {μ : Measure (SVal I)} (h : Law β μ)
@@ -300,34 +275,25 @@ theorem integrable_diagCost : Integrable (fun x => diagCost x.gram) μ := by
   exact (integrable_finsetSum _
     (fun i _ => (h.diagonal_memLp i).integrable_mul (h.diagonal_memLp i))).const_mul _
 
-end Law
+open scoped RealInnerProductSpace
 
-open scoped RealInnerProductSpace BigOperators
-
+omit h in
 private theorem young (H : HMat I) (t : ℝ)
     : 2 * t * H.tr - t ^ 2 * H.rePart.mat.rank ≤ (HMat.real H).dot (HMat.real H) := by
   let A := SymMat.toHMat (HMat.real H)
   let P : HMat I := ⟨A.mat.rowProj, A.mat.adj_rowProj⟩
   have hP : P.mat = A.mat.rowProj := rfl
   have h₁ : ⟪P,P⟫ = (H.rePart.mat.rank : ℝ) := by
-    rw [HMat.inner_eq_tr, hP, QMat.rowProj_mul_self, QMat.tr_rowProj]
-    unfold A
-    rw [HMat.toHMat_real]
+    rw [HMat.inner_eq_tr, hP, QMat.rowProj_mul_self, QMat.tr_rowProj, ← HMat.toHMat_real]
   have h₂ : ⟪A,P⟫ = H.tr := by
     rw [HMat.inner_eq_tr, hP, QMat.mul_rowProj]
     exact (SymMat.tr_toHMat _).trans (HMat.tr_real H)
   have q : 0 ≤ ⟪A - t • P, A - t • P⟫ := real_inner_self_nonneg
-  simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right, h₁,
-      ((real_inner_comm A P).trans h₂), h₂]
-    at q
+  simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right,
+    h₁, (real_inner_comm A P).trans h₂, h₂] at q
   rw [← SymMat.toHMat_dot]
   change _ ≤ ⟪A,A⟫
   linarith
-
-namespace Law
-
-variable {β : ℝ} {μ : Measure (SVal I)} (h : Law β μ)
-include h
 
 open Doubling
 
@@ -349,25 +315,18 @@ theorem strain_bound
     have k (c : ℝ) : AtMean μ (fun _ => c) c := ⟨integrable_const _, by simp⟩
     have low :=
       (AtMean.auto hD).add (((v.const_mul (2 * t)).sub (k (t ^ 2 * (4 * (a : ℝ) - 1)))).const_mul 2)
-    calc
-      _ = ∫ x, D x + 2 * (2*t*x.gram.tr - t^2 * (4*(a:ℝ)-1)) ∂μ := by exact low.eq.symm
-      _ ≤ ∫ x, (𝔼 s, B s x) ∂μ := by
-        refine integral_mono_ae low.integrable ?_ ?_
-        · simp_rw [Finset.expect_eq_sum_div_card]
-          exact (integrable_finsetSum _ fun s _ => hB s).div_const _
-        filter_upwards [small] with x hx
-        dsimp only [B, D]
-        rw [mean_penalty]
-        have : (x.gram.rePart.mat.rank : ℝ) + 1 ≤ 4 * (a : ℝ) := by exact_mod_cast hx
-        gcongr
-        refine le_trans ?_ (young x.gram t)
-        gcongr
-        linarith only [this]
-      _ ≤ 0 := by
-        simp_rw [Finset.expect_eq_sum_div_card]
-        rw [integral_div, integral_finsetSum _ (fun s _ => hB s)]
-        exact div_nonpos_of_nonpos_of_nonneg (Finset.sum_nonpos fun s _ => (h.moment_test s).bound)
-          (by positivity)
+    have avg := mean_expect B hB
+    have upper := avg.eq.trans_le (Finset.expect_le Finset.univ_nonempty
+      (fun s _ => (h.moment_test s).bound))
+    refine low.eq.symm.trans_le ((integral_mono_ae low.integrable avg.integrable ?_).trans upper)
+    filter_upwards [small] with x hx
+    dsimp only [B, D]
+    rw [mean_penalty]
+    have hr : (x.gram.rePart.mat.rank : ℝ) + 1 ≤ 4 * (a : ℝ) := by exact_mod_cast hx
+    gcongr
+    refine le_trans ?_ (young x.gram t)
+    gcongr
+    exact le_sub_iff_add_le.mpr hr
   have e : β * (m * β⁻¹) ^ 2 = m ^ 2 * a := by
     rw [hb, inv_inv]
     field_simp
@@ -391,16 +350,9 @@ theorem doubles
   ring
 
 end Law
-end Dimension
-end OAI.NumberTheory.BSD.RADCOM.C11
+end
 
-namespace OAI.NumberTheory.BSD.RADCOM.C11.Dimension
-
-open MeasureTheory Filter
-
-set_option synthInstance.maxSize 1024
-
-variable {I J K : Type}
+variable {J K : Type}
 
 abbrev Profile (I : Type) := HMat I × (I → GVal)
 
@@ -477,11 +429,8 @@ private theorem penalty_continuous (β : ℝ)
 private theorem measurable_read (β : ℝ) : Measurable (read (I := I) β) := by
   apply Continuous.measurable
   unfold read
-  apply Continuous.sub
-  · refine (penalty_continuous _).comp (Continuous.prodMk ?_ ?_)
-    · fun_prop
-    · fun_prop
-  · fun_prop
+  refine Continuous.sub ((penalty_continuous β).comp (Continuous.prodMk ?_ ?_)) ?_
+  all_goals fun_prop
 
 private theorem read_parts (β) (x : SVal (I ⊕ I))
     : read β (parts (.refl (I ⊕ I)) x) = x.total.penalty β x.gram.tr - diagCost x.gram := by
@@ -499,15 +448,11 @@ variable {s : Series} {β : ℝ} (h : s.Valid β)
 include h
 
 theorem doubling : strain β (s.law (I ⊕ I)) = 2 * strain β (s.law I) := by
-  let e := Equiv.refl (I ⊕ I)
-  have k
-      : (∫ x, read β (parts e x) ∂s.law (I ⊕ I))
-        = ∫ x, read β (twoProfiles x) ∂((s.law I).prod (s.law I)) := by
-    rw [← integral_map (measurable_parts e).aemeasurable (measurable_read β).aestronglyMeasurable,
-      ← integral_map measurable_twoProfiles.aemeasurable (measurable_read β).aestronglyMeasurable,
-      h.marginal]
-  simp_rw [e, read_parts] at k
-  rw [strain, k]
+  rw [strain]
+  simp_rw [← read_parts]
+  have m := measurable_read (I := I) β
+  rw [← integral_map (measurable_parts (.refl (I ⊕ I))).aemeasurable m.aestronglyMeasurable,
+    h.marginal, integral_map measurable_twoProfiles.aemeasurable m.aestronglyMeasurable]
   exact (h.stat I).doubles
 
 private theorem select_left (e : J ⊕ K ≃ I) (bad : ∀ᵐ y ∂s.law J, y.gram ∉ full)
@@ -523,8 +468,7 @@ private theorem select_left (e : J ⊕ K ≃ I) (bad : ∀ᵐ y ∂s.law J, y.gr
 private theorem small (hcard : Fintype.card J < Fintype.card I) (bad : ∀ᵐ y ∂s.law J, y.gram ∉ full)
     : ∀ᵐ x ∂s.law I, x.gram.rePart.mat.rank < Fintype.card J := by
   have all : ∀ᵐ x ∂s.law I, ∀ f : J ↪ I, x.gram.select f ∉ full := by
-    apply ae_all_iff.mpr
-    intro f
+    refine ae_all_iff.mpr fun f => ?_
     classical
     have hn : ¬ Function.Surjective f := fun hf => hcard.not_ge (Fintype.card_le_of_surjective _ hf)
     obtain ⟨i, hi⟩ := not_forall.mp hn
@@ -538,12 +482,10 @@ private theorem small (hcard : Fintype.card J < Fintype.card I) (bad : ∀ᵐ y 
     x.gram.rePart.mat.exists_select_row (η := J) (by simpa [Nat.card_eq_fintype_card] using low)
   apply hx f
   change (x.gram.select f).rePart.PosDef
-  have he : (x.gram.select f).rePart = x.gram.rePart.select f := by ext i j <;> simp
-  rw [he]
-  have hp : 0 ≤ x.gram.rePart := by
-    rw [← HMat.toHMat_real, Energy.SymMat.toHMat_nonneg]
-    exact HMat.real_nonneg pos
-  exact (HMat.posDef_select_iff hp _).mpr hf
+  rw [show (x.gram.select f).rePart = x.gram.rePart.select f by ext i j <;> simp]
+  refine (HMat.posDef_select_iff ?_ _).mpr hf
+  rw [← HMat.toHMat_real, Energy.SymMat.toHMat_nonneg]
+  exact HMat.real_nonneg pos
 
 /-- Positive probability of a full real block at saturation size. -/
 theorem fill {a : ℕ} (ha : 0 < a) (hb : β = (a : ℝ)⁻¹) (hj : Fintype.card J = 4 * a)
@@ -557,9 +499,7 @@ theorem fill {a : ℕ} (ha : 0 < a) (hb : β = (a : ℝ)⁻¹) (hj : Fintype.car
     induction n with
     | zero =>
       intro I _ _ _ hi
-      have hs := h.small hi bad
-      rw [hj] at hs
-      simpa using (h.stat I).strain_bound ha hb hs
+      simpa using (h.stat I).strain_bound ha hb (by rw [← hj]; exact h.small hi bad)
     | succ n ih =>
       intro I _ _ _ hi
       have h₂ := ih (I ⊕ I) (by rw [Fintype.card_sum]; omega)
@@ -574,4 +514,5 @@ theorem fill {a : ℕ} (ha : 0 < a) (hb : β = (a : ℝ)⁻¹) (hj : Fintype.car
     linarith only [hn,bound, sq_nonneg (Fintype.card (J ⊕ J) : ℝ)]
 
 end Series.Valid
-end OAI.NumberTheory.BSD.RADCOM.C11.Dimension
+end Dimension
+end OAI.NumberTheory.BSD.RADCOM.C11
