@@ -200,14 +200,8 @@ lemma unique (c : Cool q n) {w : Hue} (a : n • u = 0) (b : n • w = 0)
   dye_injective (t.rigid c h ((dye_tors a).trans (dye_tors b).symm))
 
 lemma prod {ι : Type*} {s : Finset ι} {f : ι → X} (r : ∀ i ∈ s, f i ∈ R)
-    (h : ∏ i ∈ s, f i ∈ m) : ∃ i ∈ s, f i ∈ m := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty] at h; silk [t.ring]
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi] at h
-    simp only [Finset.forall_mem_insert, Finset.exists_mem_insert] at *
-    exact (t.ring.prime.prime r.1 (t.ring.box.prod_mem r.2) h).imp_right (ih r.2)
+    (h : ∏ i ∈ s, f i ∈ m) : ∃ i ∈ s, f i ∈ m :=
+  t.ring.prime.prod_mem r h
 
 lemma compare (c : Cool q n) (hx : x ∈ K) (hy : y ∈ K) (h : Tint m (x^n) (y^n)) :
     ∃ u, n • u = 0 ∧ Tint m x (y * dye u) := by

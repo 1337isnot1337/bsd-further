@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Bond
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Krull
@@ -96,15 +97,9 @@ lemma detect_mod (p : PrimeAt R P) (nr : Noeth R R)
 
 lemma dart_witness (p : PrimeAt R P) (g : ¬dart R n W f ≤ P) :
     ∃ x ∈ R / W, x ^ n / f ∉ P := by
-  obtain ⟨k,e⟩ : ∃ k, n = k+1 := Nat.exists_eq_succ_of_ne_zero h.pos.ne'
-  subst n
-  unfold dart at g
-  rw [pow_succ',mul_assoc,Span.mul_le] at g
-  push Not at g
-  obtain ⟨x,y,hx,hy,v⟩ := g
-  have r := h.pocket_dart.le
-  unfold dart at r
-  exact ⟨x,hx,h.detect p (by silk) v (by silk)⟩
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero h.pos.ne'
+  have integral : (R / W) ^ (k + 1) * ⌜f⁻¹⌝ ≤ R := h.pocket_dart.le
+  simpa only [div_eq_mul_inv] using (p.witness k integral).mp g
 
 lemma inf (k : Lace S n W f) : Lace (R ⊓ S) n W f where
   box := by silk [h.box,k.box]

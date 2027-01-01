@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Pins
 
@@ -12,25 +13,11 @@ section
 variable {F : Type*} [Field F] (R P A B : Span F)
 
 lemma prime_mul (h : PrimeAt R P) (ha : A ≤ R) (hb : B ≤ R) (e : M A B P)
-    (hna : ¬ A ≤ P) : B ≤ P := by
-  intro y hy
-  by_contra n
-  exact hna fun x hx =>
-    (h.prime (ha hx) (hb hy) (Span.mul_le.mp e hx hy)).resolve_right n
+    (hna : ¬ A ≤ P) : B ≤ P :=
+  (h.mul_le ha hb e).resolve_left hna
 
-lemma prime_pow (n : ℕ) (h : PrimeAt R P) (ha : A ≤ R) (e : A ^ n ≤ P) : A ≤ P := by
-  intro x hx
-  have hx' : x ^ n ∈ P := e (atom_le.mp (by
-    rw [atom_pow]
-    exact pow_le_pow_left₀ bot_le (atom_le.mpr hx) n))
-  clear e
-  induction n with
-  | zero =>
-    rw [pow_zero] at hx'
-    exact (h.proper (Span.one_le.mpr hx')).elim
-  | succ n ih =>
-    rw [pow_succ] at hx'
-    exact (h.prime (h.box.pow_mem (ha hx) n) (ha hx) hx').elim ih id
+lemma prime_pow (n : ℕ) (h : PrimeAt R P) (ha : A ≤ R) (e : A ^ n ≤ P) : A ≤ P :=
+  h.pow_le ha e
 
 lemma local_inv (x : F) (h : Local R P) (hx : x ∈ R) (n : x ∉ P) : x⁻¹ ∈ R :=
   h.inv hx n

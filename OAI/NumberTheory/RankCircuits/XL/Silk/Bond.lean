@@ -100,8 +100,12 @@ lemma Box.bond_test (r : Box R) (h : Noeth R R)
   silk
 
 lemma PrimeAt.outside_pow (p : PrimeAt R P) (hx : x ∈ R) (g : x ∉ P) (k : ℕ) :
-    x ^ k ∉ P :=
-  (p.surround.pow ⟨hx,g⟩ k).2
+    x ^ k ∉ P := by
+  intro inside
+  have le : ⌜x⌝ ^ k ≤ P := by
+    rw [← atom_pow, atom_le]
+    exact inside
+  exact g (atom_le.mp (p.pow_le (atom_le.mpr hx) le))
 
 lemma PrimeAt.meet (p : PrimeAt R P) {s : Finset (Span F)}
     (h : ∀ I ∈ s, Pocket R I ∧ ¬I ≤ P) :
@@ -146,6 +150,16 @@ lemma Over.avoid (m : Over R M) (le : M * N ≤ R)
     · silk [d*(y*z)]
     have t := Finset.mem_erase.mpr ⟨n,q⟩
     silk [h Q q,w Q t,v Q t]
+
+/-- A single base avoids all the primes after taking its normalized power. -/
+lemma Over.avoid_pow (m : Over R M) (k : ℕ) (total : M ^ (k + 1) * ⌜y⌝ ≤ R)
+    {s : Finset (Span F)} (h : ∀ P ∈ s, PrimeAt R P ∧ ¬ M ^ (k + 1) * ⌜y⌝ ≤ P) :
+    ∃ x ∈ M, ∀ P ∈ s, x ^ (k + 1) * y ∉ P := by
+  have integral := total
+  rw [pow_succ', mul_assoc] at integral h
+  obtain ⟨x, hx, outside⟩ := m.avoid integral h
+  refine ⟨x, hx, fun P hp => ?_⟩
+  exact mt ((h P hp).1.diagonal k total hx).mp (outside P hp)
 
 theorem Sealed.pick (s : Sealed R) (m : Pocket R M) (ne : M ≠ 0)
     {t : Finset (Span F)} (h : ∀ P ∈ t, Bond R P) :

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Span
 public import Mathlib.Algebra.Field.Subfield.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! # Silk dictionary
 Conventions:
@@ -107,5 +108,194 @@ lemma Local.prime (h : Local R M) : PrimeAt R M where
     refine or_iff_not_imp_left.mpr fun nh => ?_
     have nx : x ≠ 0 := fun e => nh (e ▸ zero_mem M)
     simpa only [inv_mul_cancel_left₀ nx] using h.pocket.over.mul_mem (h.inv hx nh) hp
+
+section Products
+
+open Finset
+
+variable {P A B : Span F} {ι : Type*} {s : Finset ι} {U V : ι → Span F}
+
+lemma Box.prod_le (r : Box R) (h : ∀ i ∈ s, U i ≤ R) : (∏ i ∈ s, U i) ≤ R := by
+  refine prod_induction U (· ≤ R) ?_ r.one h
+  intro A B ha hb
+  exact Span.mul_le.mpr fun _ _ hx hy => r.mul_mem (ha hx) (hb hy)
+
+lemma PrimeAt.mul_le (p : PrimeAt R P) (ha : A ≤ R) (hb : B ≤ R) (h : A * B ≤ P) :
+    A ≤ P ∨ B ≤ P := by
+  by_cases a : A ≤ P
+  · exact Or.inl a
+  obtain ⟨x, hx, outside⟩ := SetLike.not_le_iff_exists.mp a
+  right
+  intro y hy
+  exact (p.prime (ha hx) (hb hy) (Span.mul_le.mp h hx hy)).resolve_left outside
+
+/-- Primality detects a factor when each span lies in the ring. -/
+lemma PrimeAt.prod_le (p : PrimeAt R P) (h : ∀ i ∈ s, U i ≤ R)
+    (le : (∏ i ∈ s, U i) ≤ P) : ∃ i ∈ s, U i ≤ P := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    rw [prod_empty] at le
+    exact (p.proper le).elim
+  | @insert i s hi ih =>
+    rw [prod_insert hi] at le
+    rw [forall_mem_insert] at h
+    rw [exists_mem_insert]
+    exact (p.mul_le h.1 (p.box.prod_le h.2) le).imp_right (ih h.2)
+
+lemma PrimeAt.pow_le (p : PrimeAt R P) (ha : A ≤ R) {n : ℕ} (h : A ^ n ≤ P) :
+    A ≤ P := by
+  have le : (∏ _i ∈ range n, A) ≤ P := by
+    simpa only [prod_const, card_range] using h
+  obtain ⟨_, _, inside⟩ := p.prod_le (fun _ _ => ha) le
+  exact inside
+
+lemma PrimeAt.prod_mem (p : PrimeAt R P) {f : ι → F} (h : ∀ i ∈ s, f i ∈ R)
+    (mem : ∏ i ∈ s, f i ∈ P) : ∃ i ∈ s, f i ∈ P := by
+  let singleton : F →* Span F := { toFun := atom, map_one' := atom_one, map_mul' := atom_mul }
+  have le : (∏ i ∈ s, singleton (f i)) ≤ P := by
+    rw [← map_prod]
+    exact atom_le.mpr mem
+  obtain ⟨i, hi, inside⟩ := p.prod_le (fun i hi => atom_le.mpr (h i hi)) le
+  exact ⟨i, hi, atom_le.mp inside⟩
+
+/-- Each ambient factor occurs in all replacements except its own. -/
+private lemma prod_replacements [DecidableEq ι] {M : Type*} [CommMonoid M]
+    (s : Finset ι) (U V : ι → M) :
+    (∏ i ∈ s, V i * ∏ j ∈ s.erase i, U j) =
+      (∏ i ∈ s, V i) * (∏ i ∈ s, U i) ^ (s.card - 1) := by
+  rw [prod_mul_distrib]
+  congr 1
+  calc
+    (∏ i ∈ s, ∏ j ∈ s.erase i, U j) = ∏ j ∈ s, ∏ _i ∈ s.erase j, U j := by
+      apply prod_comm' (t := fun i => s.erase i) (s' := fun j => s.erase j)
+        (f := fun _ j => U j)
+      intro i j
+      rw [mem_erase, mem_erase]
+      exact ⟨fun ⟨hi, ne, hj⟩ => ⟨⟨ne.symm, hi⟩, hj⟩,
+        fun ⟨⟨ne, hi⟩, hj⟩ => ⟨hi, ne.symm, hj⟩⟩
+    _ = ∏ j ∈ s, U j ^ (s.card - 1) := by
+      apply prod_congr rfl
+      intro j hj
+      rw [prod_const, card_erase_of_mem hj]
+    _ = (∏ j ∈ s, U j) ^ (s.card - 1) := prod_pow _ _ _
+
+/-- Only the whole ambient product must lie in the ring. Each single replacement
+then lies there too, even when individual factors do not. -/
+lemma PrimeAt.prod_replace_iff (p : PrimeAt R P) [DecidableEq ι]
+    (total : (∏ i ∈ s, U i) ≤ R) (sub : ∀ i ∈ s, V i ≤ U i) :
+    (∏ i ∈ s, V i) ≤ P ↔ ∃ i ∈ s, V i * (∏ j ∈ s.erase i, U j) ≤ P := by
+  rcases s.eq_empty_or_nonempty with rfl | _
+  · simp [p.proper]
+  constructor
+  · intro inside
+    have integral (i : ι) (hi : i ∈ s) : V i * (∏ j ∈ s.erase i, U j) ≤ R := by
+      apply (mul_le_mul_left (sub i hi) _).trans
+      rw [mul_prod_erase s U hi]
+      exact total
+    apply p.prod_le integral
+    rw [prod_replacements, mul_comm]
+    have power : (∏ i ∈ s, U i) ^ (s.card - 1) ≤ R := by
+      simpa only [prod_const, card_range] using
+        p.box.prod_le (s := range (s.card - 1)) (U := fun _ => ∏ i ∈ s, U i)
+          (fun _ _ => total)
+    exact Span.mul_le.mpr fun _ _ hx hy => p.pocket.over.mul_mem (power hx) (inside hy)
+  · rintro ⟨i, hi, inside⟩
+    rw [← mul_prod_erase s V hi]
+    apply le_trans _ inside
+    exact mul_le_mul_right (prod_le_prod fun j hj => sub j (mem_of_mem_erase hj)) _
+
+universe u
+
+/-- The empty product tests properness. Two factors test elementwise primality. -/
+theorem primeAt_iff_prod (r : Box R) (q : Pocket R P) :
+    PrimeAt R P ↔ ∀ {ι : Type u} [DecidableEq ι] (s : Finset ι) (U V : ι → Span F),
+      (∏ i ∈ s, U i) ≤ R → (∀ i ∈ s, V i ≤ U i) →
+        ((∏ i ∈ s, V i) ≤ P ↔ ∃ i ∈ s, V i * (∏ j ∈ s.erase i, U j) ≤ P) := by
+  constructor
+  · intro p ι _ s U V total sub
+    exact p.prod_replace_iff total sub
+  intro test
+  refine ⟨r, q, ?_, ?_⟩
+  · simpa using test (∅ : Finset (ULift.{u} Bool)) (fun _ => R) (fun _ => R)
+      (by simpa using r.one) (fun _ _ => le_rfl)
+  · intro x y hx hy hxy
+    let pair : Finset (ULift.{u} Bool) := {⟨false⟩, ⟨true⟩}
+    let V (i : ULift.{u} Bool) := if i.down then ⌜y⌝ else ⌜x⌝
+    have sub (i : ULift.{u} Bool) (_hi : i ∈ pair) : V i ≤ R := by
+      unfold V
+      split
+      · exact atom_le.mpr hy
+      · exact atom_le.mpr hx
+    have inside : (∏ i ∈ pair, V i) ≤ P := by
+      simpa [pair, V, ← atom_mul] using hxy
+    obtain ⟨i, _, single⟩ :=
+      (test pair (fun _ => R) V (r.prod_le (fun _ _ => le_rfl)) sub).mp inside
+    have small : V i ≤ P := by
+      apply le_trans _ single
+      exact le_mul_of_one_le_right' (one_le_prod fun _ _ => r.one)
+    unfold V at small
+    split at small
+    · exact Or.inr (atom_le.mp small)
+    · exact Or.inl (atom_le.mp small)
+
+/-- Restrict all copies of A to B, leaving the last factor M unchanged.
+For a prime, restricting just one copy gives the same containment test. -/
+lemma PrimeAt.pow_mul_le_iff (p : PrimeAt R P) (k : ℕ)
+    (total : A ^ (k + 1) * M ≤ R) (sub : B ≤ A) :
+    B ^ (k + 1) * M ≤ P ↔ B * (A ^ k * M) ≤ P := by
+  let n := k + 1
+  let factors (C : Span F) (i : ℕ) := if i = n then M else C
+  have product (C : Span F) (t : Finset ℕ) (hn : n ∉ t) :
+      (∏ i ∈ insert n t, factors C i) = C ^ t.card * M := by
+    have constant : (∏ i ∈ t, factors C i) = ∏ _i ∈ t, C := by
+      apply prod_congr rfl
+      intro i hi
+      exact ite_eq_right (ne_of_mem_of_not_mem hi hn)
+    rw [prod_insert hn, constant, prod_const, mul_comm]
+    simp only [factors, ite_true]
+  have full (C : Span F) :
+      (∏ i ∈ insert n (range n), factors C i) = C ^ n * M := by
+    rw [product C _ notMem_range_self, card_range]
+  have integral : (∏ i ∈ insert n (range n), factors A i) ≤ R := by
+    rw [full]
+    exact total
+  have restrict (i : ℕ) (_hi : i ∈ insert n (range n)) : factors B i ≤ factors A i := by
+    by_cases hi : i = n
+    · simp [factors, hi]
+    simpa only [factors, ite_eq_right hi] using sub
+  constructor
+  · intro inside
+    rw [← full B] at inside
+    obtain ⟨i, hi, single⟩ := (p.prod_replace_iff integral restrict).mp inside
+    rcases mem_insert.mp hi with eq | hi
+    · subst i
+      rw [show factors B n = factors A n by simp [factors],
+        mul_prod_erase _ _ (mem_insert_self _ _), full] at single
+      rw [pow_succ', mul_assoc] at single
+      exact (mul_le_mul_left sub _).trans single
+    · have ne := ne_of_mem_of_not_mem hi (notMem_range_self (n := n))
+      have hn : n ∉ (range n).erase i := fun h => notMem_range_self (mem_of_mem_erase h)
+      rw [show factors B i = B from ite_eq_right ne, erase_insert_of_ne ne.symm,
+        product A _ hn, card_erase_of_mem hi, card_range] at single
+      exact single
+  · intro single
+    rw [pow_succ', mul_assoc]
+    have rest := mul_le_mul_left (pow_le_pow_left₀ bot_le sub k) M
+    exact (mul_le_mul_right rest B).trans single
+
+/-- A pure power tests the same colon as one occurrence of its base. -/
+lemma PrimeAt.diagonal (p : PrimeAt R P) (k : ℕ) (total : A ^ (k + 1) * ⌜y⌝ ≤ R)
+    (hx : x ∈ A) : x ^ (k + 1) * y ∈ P ↔ x ∈ P / (A ^ k * ⌜y⌝) := by
+  rw [← atom_le, atom_mul, atom_pow, p.pow_mul_le_iff k total (atom_le.mpr hx),
+    ← Span.le_div, atom_le]
+
+/-- Integrality of the normalized product suffices to extract a pure power. -/
+lemma PrimeAt.witness (p : PrimeAt R P) (k : ℕ) (h : A ^ (k + 1) * ⌜y⌝ ≤ R) :
+    ¬ A ^ (k + 1) * ⌜y⌝ ≤ P ↔ ∃ x ∈ A, x ^ (k + 1) * y ∉ P := by
+  rw [pow_succ', mul_assoc, ← Span.le_div, SetLike.not_le_iff_exists]
+  exact exists_congr fun x => and_congr_right fun hx => (p.diagonal k h hx).not.symm
+
+end Products
 
 end OAI.NumberTheory.RankCircuits.XL.Silk

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Rotor
 
@@ -45,12 +46,10 @@ lemma norm_reach (h : CutPower G n x) : Reach B G n (N x) := by
   refine ⟨_,c.norm_mem ha,_,c.norm_mem hb,?_,?_⟩
   · simpa only [Twist.run,map_pow,map_mul,prod_pow,prod_mul_distrib]
       using congrArg N e
-  · have : N b ∈ surround G P := by
-      change ∏ i ∈ range r, (σ ^ i) b ∈ _
-      refine prod_induction _ _ (fun _ _ h => hp.prime.surround.mul h)
-        hp.prime.surround.one (fun i hi => ⟨c.cycle hb _,?_⟩)
-      exact mt (mem_air_equiv (σ ^ i).symm).mpr (g _ (mem_image_of_mem _ hi))
-    exact this.2
+  · intro inside
+    change ∏ i ∈ range r, (σ ^ i) b ∈ P at inside
+    obtain ⟨i, hi, mem⟩ := hp.prime.prod_mem (fun i _ => c.cycle hb i) inside
+    exact g _ (mem_image_of_mem _ hi) ((mem_air_equiv (σ ^ i).symm).mpr mem)
 
 lemma reach_mem (noeth : Noeth G G)
     (h : Reach B G n x) (e : σ x = x) : x ∈ B := by
