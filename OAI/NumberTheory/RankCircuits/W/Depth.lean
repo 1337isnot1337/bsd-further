@@ -81,8 +81,8 @@ end OAI.NumberTheory.RankCircuits.W
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Coil
 open OAI.NumberTheory.RankCircuits
 
-variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
-variable {k : ℕ} {c : ℝ}
+variable {p : Nat.Primes} {k : ℕ} {c : ℝ}
+variable {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 local notation "q" => (p.val : ℝ)
 
 @[expose] def ghosts (j : ℤ) (a : W p A) (n : ℕ) := W.ghost (j + n) a
