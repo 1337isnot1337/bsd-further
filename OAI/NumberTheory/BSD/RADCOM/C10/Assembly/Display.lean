@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Beta
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Profile
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Mean
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Proof
