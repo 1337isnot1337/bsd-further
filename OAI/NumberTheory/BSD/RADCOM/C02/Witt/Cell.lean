@@ -78,18 +78,32 @@ lemma rect_basic :
   gen y _ := ⟨y, by rw [smul_eq_mul, mul_one, sub_self]; exact W.deep_zero⟩
   ann r := by rw [smul_eq_mul, mul_one]; exact mem_rect
 
+lemma rect_exact (p : Nat.Primes) (a : ℝ) (k : ℕ) :
+    let f : Module.End (Ainf p) (Ainf p) := LinearMap.mulLeft _ (p.val : Ainf p)
+    Submodule.comap f (rect p (k + 1) a) = rect p k a ∧
+      rect p (k + 1) a ⊔ LinearMap.range f = rect p 1 a := by
+  constructor
+  · exact Submodule.ext fun _ => W.deep_p_mul
+  · refine le_antisymm (sup_le (rect_mono (Nat.succ_pos k) le_rfl) ?_) ?_
+    · rintro _ ⟨x, rfl⟩
+      exact deep_one_p.mul_right x
+    · intro y hy
+      obtain ⟨x, hx⟩ := W.head_dvd y
+      refine Submodule.mem_sup.mpr ⟨W.head y, deep_head hy _, _, ⟨x, rfl⟩, ?_⟩
+      rw [LinearMap.mulLeft_apply, ← hx, add_comm, sub_add_cancel]
+
+/-- Multiplication by p^m identifies the first n digits with the block after m digits. -/
+theorem rect_blocks (p : Nat.Primes) (a : ℝ) (m n : ℕ) :
+    let K : ℕ → Submodule (Ainf p) (Ainf p) := fun k => rect p k a
+    let f : Module.End (Ainf p) (Ainf p) := LinearMap.mulLeft _ (p.val : Ainf p)
+    (K (n + m)).comap (f ^ m) = K n ∧ K (n + m) ⊔ LinearMap.range (f ^ m) = K m :=
+  (exact_powers_iff (fun k => rect p k a) (LinearMap.mulLeft _ (p.val : Ainf p))
+    (fun _ _ h => rect_mono h le_rfl) rect_zero).mp (rect_exact p a) m n
+
 @[no_expose]
 def rectStep (p : Nat.Primes) (k : ℕ) (a : ℝ)
-    : Link (rect p k a) ⊤ (rect p (k + 1) a) (rect p 1 a) := by
-  refine Link.linear (LinearMap.mulLeft _ (p.val : Ainf p)) le_top (rect_mono (by omega) le_rfl) ?_
-    ?_ ?_
-  · exact fun _ _ => (deep_one_p).mul_right _
-  · exact fun _ _ => W.deep_p_mul.symm
-  · intro y hy
-    obtain ⟨x, hx⟩ := W.head_dvd y
-    refine ⟨x, trivial, ?_⟩
-    rw [LinearMap.mulLeft_apply, ← hx, sub_sub_cancel]
-    exact deep_head hy _
+    : Link (rect p k a) ⊤ (rect p (k + 1) a) (rect p 1 a) :=
+  Link.of_comap_sup _ (rect_exact p a k)
 
 lemma rect_chain (k : ℕ) (ha : t → Attain p a) :
     Chain t (rect p k a) ⊤ (k * max a 0) := by
@@ -97,13 +111,8 @@ lemma rect_chain (k : ℕ) (ha : t → Attain p a) :
   · rw [rect_nonpos h, max_eq_right h, mul_zero]
     exact .refl
   rw [max_eq_left h]
-  induction k with
-  | zero =>
-    rw [rect_zero, Nat.cast_zero, zero_mul]
-    exact .refl
-  | succ k ih =>
-    rw [Nat.cast_succ, add_mul, one_mul]
-    exact ((rectStep p k a).chain ih).step (rect_basic.layer h ha)
+  exact Chain.of_exact (fun n => rect p n a) _ rect_zero (rect_exact p a)
+    (rect_basic.layer h ha).chain k
 
 lemma cell_chain (k : ℕ) (ha : t → Attain p a) :
     Chain t (⊥ : Submodule (Ainf p) (Cell p k a)) ⊤ (k * max a 0) := by

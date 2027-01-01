@@ -223,13 +223,8 @@ lemma step_dvd : g^(q+1) ∣ g*x ↔ g^q ∣ x := by
   · exact mul_dvd_mul_left _
 
 lemma cancel (hz : W.branchEval σ j z ≠ 0)
-    (h : g^q ∣ z*x) : g^q ∣ x := by
-  induction q generalizing x with
-  | zero => rw [pow_zero]; exact one_dvd _
-  | succ q ih =>
-    obtain ⟨y,rfl⟩ := hg.cancel_one hz ((dvd_pow_self _ q.succ_ne_zero).trans h)
-    rw [mul_left_comm, hg.step_dvd] at h
-    exact hg.step_dvd.mpr (ih h)
+    (h : g^q ∣ z*x) : g^q ∣ x :=
+  W.cancel_mod_pow hg.regular.left (fun _ => hg.cancel_one hz) q h
 
 lemma spray_step (hz : W.branchEval σ j z ≠ 0) :
     g*x ∈ spray σ j (q+1) z ↔ x ∈ spray σ j q z := by
@@ -249,19 +244,31 @@ lemma spray_step (hz : W.branchEval σ j z ≠ 0) :
 lemma mem_one : x ∈ spray σ j 1 z ↔ ∃ u, g ∣ x - z*u := by
   simp only [mem_spray, hg.pow_mem, pow_one]
 
+lemma spray_exact (hz : W.branchEval σ j z ≠ 0) (q : ℕ) :
+    let f : Module.End (Ainf p) T := LinearMap.mulLeft _ g
+    (sprayLat σ j (q + 1) z).comap f = sprayLat σ j q z ∧
+      sprayLat σ j (q + 1) z ⊔ LinearMap.range f = sprayLat σ j 1 z := by
+  constructor
+  · exact Submodule.ext fun _ => hg.spray_step hz
+  · refine le_antisymm (sup_le ?_ ?_) ?_
+    · exact spray_anti σ j z (Nat.succ_pos q)
+    · rintro _ ⟨x, rfl⟩
+      exact hg.mem_one.mpr ⟨0, by simp⟩
+    · intro y hy
+      obtain ⟨u, x, hx⟩ := hg.mem_one.mp hy
+      refine Submodule.mem_sup.mpr ⟨z * u, ?_, _, ⟨x, rfl⟩, ?_⟩
+      · exact Ideal.mul_mem_right _ _ (spray_last _ _ _ _)
+      · exact (sub_eq_iff_eq_add'.mp hx).symm
+
 def step_link (hz : W.branchEval σ j z ≠ 0) (q : ℕ)
-    : Link (sprayLat σ j q z) ⊤ (sprayLat σ j (q + 1) z) (sprayLat σ j 1 z) := by
-  refine Link.linear (LinearMap.mulLeft _ g) le_top (spray_anti _ _ _ (by omega)) ?_ ?_ ?_
-  · intro x _
-    exact hg.mem_one.mpr ⟨0, by simp⟩
-  · intro x _
-    exact (hg.spray_step hz).symm
-  · intro y hy
-    obtain ⟨u, x, hx⟩ := hg.mem_one.mp hy
-    have : y - g * x = z * u := (sub_eq_iff_eq_add'.mpr (sub_eq_iff_eq_add.mp hx))
-    refine ⟨x, trivial, ?_⟩
-    rw [LinearMap.mulLeft_apply, this, mem_sprayLat]
-    exact Ideal.mul_mem_right _ _ (spray_last _ _ _ _)
+    : Link (sprayLat σ j q z) ⊤ (sprayLat σ j (q + 1) z) (sprayLat σ j 1 z) :=
+  Link.of_comap_sup _ (hg.spray_exact hz q)
+
+lemma spray_chain (hz : Value σ j z a) (q : ℕ) :
+    Chain True (sprayLat σ j q z) ⊤ (q * a) := by
+  refine Chain.of_exact (fun n => sprayLat σ j n z) _ ?_ (hg.spray_exact hz.ne)
+    hz.spray_one_chain q
+  rw [sprayLat, spray_zero, Submodule.restrictScalars_top]
 
 end Generator
 
@@ -269,14 +276,8 @@ variable [NumberField F] [IsGalois ℚ F]
 
 lemma Value.spray_chain (hz : Value σ j z a) (q : ℕ) :
     Chain True (sprayLat σ j q z) ⊤ (q*a) := by
-  obtain ⟨g,hg⟩ := generator_exists σ j
-  induction q with
-  | zero =>
-    rw [sprayLat, spray_zero, Submodule.restrictScalars_top, Nat.cast_zero, zero_mul]
-    exact .refl
-  | succ q ih =>
-    rw [Nat.cast_succ, add_mul, one_mul]
-    exact ((hg.step_link hz.ne _).chain ih).trans hz.spray_one_chain
+  obtain ⟨g, hg⟩ := generator_exists σ j
+  exact hg.spray_chain hz q
 
 lemma branch_cancel (hz : W.branchEval σ j z ≠ 0) :
     z*x ∈ W.branch σ j ^ q ↔ x ∈ W.branch σ j ^ q := by
@@ -334,6 +335,76 @@ lemma mem_jet_all :
   have hx := h b hb' hb
   rw [mem_jet, jetIdeal_eq hb'] at hx
   exact hx
+
+/-- Lift the first jet once for all precisions. A nonzero evaluation has its
+own attained depth, even when the prescribed cutoff is unattained. -/
+lemma jet_lift (hx : x ∈ jet σ j 1 a) :
+    ∃ y, (∀ n, y ∈ jet σ j n a) ∧ W.branchEval σ j y = W.branchEval σ j x := by
+  by_cases hzero : W.branchEval σ j x = 0
+  · exact ⟨0, fun _ => Submodule.zero_mem _, by rw [map_zero, hzero]⟩
+  let d := -Real.log ‖W.branchEval σ j x‖ / (p.val : ℝ) ^ j
+  have hd : Value σ j x d := by
+    unfold Value d
+    rw [mul_div_cancel₀ _ (W.qpow_pos p j).ne', neg_neg, exp_log (norm_pos_iff.mpr hzero)]
+  let z := Over.ofL F (theta p d)
+  have hz : Value σ j z d := value_theta σ j hd.attain
+  -- The quotient has norm one. Lift it and retain the factor θ(d).
+  have hunit : ‖W.branchEval σ j x / W.branchEval σ j z‖ ≤ ‖(1 : Cp p)‖ := by
+    rw [norm_div, norm_one, div_le_one (norm_pos_iff.mpr hz.ne)]
+    exact (hd.trans hz.symm).le
+  obtain ⟨r, hr⟩ := exists_ghost_factor j hunit
+  refine ⟨z * Over.ofL F r, ?_, ?_⟩
+  · intro n
+    apply mem_jet_all.mpr
+    intro b hb hba
+    have hcut := mem_jet_all.mp hx b hb hba
+    rw [jet_eq hb, mem_sprayLat, mem_spray_one, hd, value_theta σ j hb,
+      Real.exp_le_exp, neg_le_neg_iff, mul_le_mul_iff_right₀ (W.qpow_pos p j)] at hcut
+    rw [jet_eq hb, mem_sprayLat]
+    have hzmem : z ∈ spray σ j n (Over.ofL F (theta p b)) :=
+      Ideal.mem_of_dvd _ (map_dvd (Over.ofL F) (hb.dvd hd.attain hcut)) (spray_last _ _ _ _)
+    exact Ideal.mul_mem_right _ _ hzmem
+  · rw [mul_one] at hr
+    rw [map_mul, ev_L σ j r, ← hr, mul_div_cancel₀ _ hz.ne]
+
+namespace Generator
+
+variable {g : Over F (Ainf p)} (hg : Generator σ j g)
+include hg
+
+lemma jet_exact (a : ℝ) (n : ℕ) :
+    let f : Module.End (Ainf p) T := LinearMap.mulLeft _ g
+    (jet σ j (n + 1) a).comap f = jet σ j n a ∧
+      jet σ j (n + 1) a ⊔ LinearMap.range f = jet σ j 1 a := by
+  constructor
+  · ext x
+    rw [Submodule.mem_comap, LinearMap.mulLeft_apply, mem_jet_all, mem_jet_all (x := x)]
+    refine forall_congr' fun b => forall_congr' fun hb => forall_congr' fun _ => ?_
+    rw [jet_eq hb, jet_eq hb, mem_sprayLat, mem_sprayLat]
+    exact hg.spray_step (value_theta σ j hb).ne
+  · refine le_antisymm (sup_le (jet_pow_mono (Nat.succ_pos n)) ?_) ?_
+    · rintro _ ⟨x, rfl⟩
+      refine branch_pow_le_jet ?_
+      rw [hg.pow_mem, pow_one]
+      exact dvd_mul_right g x
+    · intro x hx
+      obtain ⟨y, hy, he⟩ := jet_lift hx
+      have hdiv : g ∣ x - y := by
+        rw [hg.dvd, map_sub, he, sub_self]
+      obtain ⟨u, hu⟩ := hdiv
+      refine Submodule.mem_sup.mpr ⟨y, hy _, _, ⟨u, rfl⟩, ?_⟩
+      exact (sub_eq_iff_eq_add'.mp hu).symm
+
+/-- Every power of a regular branch generator shifts jet precision exactly
+at any real depth. -/
+theorem jet_blocks (a : ℝ) (m n : ℕ) :
+    let K := fun k => jet σ j k a
+    let f : Module.End (Ainf p) T := LinearMap.mulLeft _ g
+    (K (n + m)).comap (f ^ m) = K n ∧ K (n + m) ⊔ LinearMap.range (f ^ m) = K m :=
+  (exact_powers_iff (fun k => jet σ j k a) (LinearMap.mulLeft _ g)
+    (fun _ _ h => jet_pow_mono h) jet_pow_zero).mp (hg.jet_exact a) m n
+
+end Generator
 
 lemma L_mul (r : Ainf p) (x : T) : Over.ofL F r * x = r • x :=
   (Algebra.smul_def ..).symm

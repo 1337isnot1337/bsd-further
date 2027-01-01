@@ -11,6 +11,42 @@ open OAI.NumberTheory.RankCircuits
 
 open Length
 
+/-- The two equalities say that powers of `f` identify `M / K n` with
+`K m / K (n + m)`. It suffices to check this for a single step. -/
+theorem exact_powers_iff {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    (K : ℕ → Submodule R M) (f : Module.End R M) (hK : Antitone K) (h0 : K 0 = ⊤) :
+    (∀ n, (K (n + 1)).comap f = K n ∧ K (n + 1) ⊔ LinearMap.range f = K 1) ↔
+    ∀ m n : ℕ, (K (n + m)).comap (f ^ m) = K n ∧
+      K (n + m) ⊔ LinearMap.range (f ^ m) = K m := by
+  constructor
+  · intro step m n
+    induction m with
+    | zero =>
+      simp [Module.End.one_eq_id, h0]
+    | succ m ih =>
+      rw [← Nat.add_assoc n m 1, pow_succ', Module.End.mul_eq_comp]
+      constructor
+      · rw [Submodule.comap_comp, (step (n + m)).1, ih.1]
+      · -- Intersect the one-step image with K (m + 1), then use the
+        -- induction hypothesis to describe the part coming from K m.
+        have hle : K (n + m + 1) ≤ K (m + 1) :=
+          hK (Nat.succ_le_succ (Nat.le_add_left m n))
+        have hmap : (K (n + m)).map f ≤ K (n + m + 1) :=
+          Submodule.map_le_iff_le_comap.mpr (step (n + m)).1.ge
+        rw [LinearMap.range_comp]
+        symm
+        calc
+          K (m + 1) = K 1 ⊓ K (m + 1) :=
+            (inf_eq_right.mpr (hK (Nat.succ_pos m))).symm
+          _ = K (n + m + 1) ⊔ LinearMap.range f ⊓ K (m + 1) := by
+            rw [← (step (n + m)).2, sup_inf_assoc_of_le _ hle]
+          _ = K (n + m + 1) ⊔ (K m).map f := by
+            rw [← Submodule.map_comap_eq, (step m).1]
+          _ = K (n + m + 1) ⊔ (LinearMap.range (f ^ m)).map f := by
+            rw [← ih.2, Submodule.map_sup, ← sup_assoc, sup_eq_left.mpr hmap]
+  · intro blocks n
+    simpa only [pow_one] using blocks 1 n
+
 variable
   {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
   {t : Prop} {L U V : Submodule (Ainf p) M} {a b c : ℝ}
@@ -82,6 +118,27 @@ def map (f : M →ₗ[Ainf p] N) (hf : Function.Injective f) (hle : L ≤ U)
     exact ⟨x, hx, by simp⟩
 
 end Length.Link
+
+/-- The image link for a map inducing an isomorphism from M/L to U'/L'. -/
+@[no_expose]
+def Length.Link.of_comap_sup (f : M →ₗ[Ainf p] N)
+    (h : L'.comap f = L ∧ L' ⊔ LinearMap.range f = U') : Link L ⊤ L' U' := by
+  simpa only [top_inf_eq, Submodule.map_top, h.1, h.2] using Link.image f ⊤ L'
+
+/-- In an exact filtration each new quotient contributes the first chain.
+Transport along the image link preserves the tightness parameter. -/
+lemma Length.Chain.of_exact (K : ℕ → Submodule (Ainf p) M) (f : Module.End (Ainf p) M)
+    (h0 : K 0 = ⊤)
+    (step : ∀ n, (K (n + 1)).comap f = K n ∧ K (n + 1) ⊔ LinearMap.range f = K 1)
+    (first : Chain t (K 1) ⊤ a) (n : ℕ) :
+    Chain t (K n) ⊤ (n * a) := by
+  induction n with
+  | zero =>
+    rw [h0, Nat.cast_zero, zero_mul]
+    exact .refl
+  | succ n ih =>
+    rw [Nat.cast_succ, add_mul, one_mul]
+    exact ((Link.of_comap_sup f (step n)).chain ih).trans first
 
 lemma len_self (L : Submodule (Ainf p) M) : len L L = 0 :=
   (Chain.refl (tight := False)).len_eq
