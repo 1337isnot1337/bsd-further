@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Rotation
 import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
-import OAI.NumberTheory.BSD.RADCOM.ST.PNT
+import Mathlib.NumberTheory.SumPrimeReciprocals
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Data.Finset.Sort
 
@@ -15,37 +15,84 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST.Density
 
 local instance : LinearOrder Nat.Primes := inferInstanceAs (LinearOrder {n : ℕ // n.Prime})
 
-private lemma center_grows : Tendsto (fun n : ℕ => 2 * log n) atTop atTop :=
-  (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop (by norm_num)
+/-- Primes at whose log times the subgroup realizes an integral trace. -/
+@[expose] public def admissible {G : QGroup} (H : Subgroup (Z G)) : Set Nat.Primes :=
+  {p | ∃ z ∈ H, Z.t z = logPrime p ∧ ∃ a : ℤ, 2 * Real.sqrt p.val * (z.g : ℍ).re = a}
 
-/-- Each fixed-width log window ending at 2 log n eventually contains
-more than any prescribed multiple of n primes. -/
-private lemma many {d : ℝ} (hd : 0 < d) (k : ℕ) :
-    ∀ᶠ n : ℕ in atTop, k*n < (logWindow (2 * log n) (Ioo (-d) 0)).card := by
-  have ht := (logDensity_pWeight.tendsto_Ioo (neg_nonpos.mpr hd.le)).comp center_grows
-  have hz := (isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
-    (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul (2 * k * exp d)
-  filter_upwards [eventually_gt_atTop 0, hz.eventually (gt_mem_nhds
-    (show 2 * k * exp d * 0 < d/2 by linarith)),
-    ht.eventually (lt_mem_nhds (show d/2 < (0 - -d)*1 by linarith))] with n hn hsmall hmass
-  let S := logWindow (2 * log n) (Ioo (-d) 0)
-  have hn' : 0 < (n : ℝ) := by positivity
-  have he : exp (2 * log n - d) = (n : ℝ)^2 / exp d := by
-    rw [exp_sub, two_mul, exp_add, exp_log hn', sq]
+/-- The reciprocal sum over the selected primes diverges. -/
+@[expose] public def large (P : Set Nat.Primes) : Prop :=
+  ¬ Summable (P.indicator (fun p : Nat.Primes => (1 : ℝ) / p.val))
+
+public lemma large_of_cofinite {P : Set Nat.Primes} (h : ∀ᶠ p in cofinite, p ∈ P) :
+    large P := by
+  intro hs
+  apply Nat.Primes.not_summable_one_div
+  exact hs.congr_cofinite (h.mono fun _ hp => Set.indicator_of_mem hp _)
+
+/-- Some log window of width d beats any prescribed multiple of the square root
+of its upper endpoint in prime coordinates. Otherwise the reciprocal sums of
+the windows are bounded by a geometric series with ratio exp (-d/2). -/
+private lemma many {P : Set Nat.Primes} (hP : large P) {d : ℝ} (hd : 0 < d) (k : ℕ) :
+    ∃ b : ℝ, ∃ S : Finset Nat.Primes,
+      (∀ p ∈ S, p ∈ P ∧ logPrime p ∈ Ico (b - d) b) ∧
+      k * ⌈exp (b / 2)⌉₊ < S.card := by
+  classical
   by_contra! h
-  refine hmass.not_ge (le_trans ?_ hsmall.le)
-  change ∑ p ∈ S, pWeight p ≤ 2 * k * exp d * (log n / n)
+  let bound (n : ℕ) := (2 * k * exp (d / 2)) * exp (n * (-d / 2))
+  have hs : Summable bound :=
+    (Real.summable_exp_nat_mul_iff.mpr (show -d / 2 < 0 by linarith)).mul_left _
+  let index (p : Nat.Primes) := ⌊logPrime p / d⌋₊
+  have window (n : ℕ) (p : Nat.Primes) (hp : index p = n) :
+      logPrime p ∈ Ico (n * d + d - d) (n * d + d) := by
+    have hl := Nat.floor_le (div_pos (logPrime_pos p) hd).le
+    have hu := Nat.lt_floor_add_one (logPrime p / d)
+    unfold index at hp
+    rw [hp, le_div_iff₀ hd] at hl
+    rw [hp, div_lt_iff₀ hd, add_mul, one_mul] at hu
+    exact ⟨by simpa using hl, hu⟩
+  apply hP
+  apply summable_of_sum_le (c := ∑' n, bound n)
+  · intro p
+    exact Set.indicator_nonneg (fun _ _ => by positivity) _
+  intro s
+  rw [Finset.sum_indicator_eq_sum_filter]
+  let t := s.filter (· ∈ P)
+  change ∑ p ∈ t, (1 : ℝ) / p.val ≤ _
+  have maps : ∀ p ∈ t, index p ∈ t.image index := fun _ => Finset.mem_image_of_mem index
+  rw [← Finset.sum_fiberwise_of_maps_to maps]
+  have hnonneg (n : ℕ) : 0 ≤ bound n := by
+    unfold bound
+    positivity
+  refine le_trans (Finset.sum_le_sum ?_) (hs.sum_le_tsum _ (fun n _ => hnonneg n))
+  intro n _
+  let S := t.filter (fun p => index p = n)
+  let b := n * d + d
+  have good (p) (hp : p ∈ S) : p ∈ P ∧ logPrime p ∈ Ico (b - d) b := by
+    obtain ⟨ht, he⟩ := Finset.mem_filter.mp hp
+    exact ⟨(Finset.mem_filter.mp ht).2, window n p he⟩
+  have hcard : (S.card : ℝ) ≤ k * (2 * exp (b / 2)) := by
+    have hc : (S.card : ℝ) ≤ (k : ℝ) * ⌈exp (b / 2)⌉₊ := by
+      exact_mod_cast h b S good
+    refine hc.trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg k))
+    have hb : 1 ≤ exp (b / 2) := by
+      apply Real.one_le_exp_iff.mpr
+      unfold b
+      positivity
+    linarith [Nat.ceil_lt_add_one (exp_pos (b / 2)).le]
   calc
-    _ ≤ ∑ _ ∈ S, 2 * log n / exp (2 * log n - d) := by
+    _ ≤ ∑ _ ∈ S, exp (-(n * d)) := by
       refine Finset.sum_le_sum fun p hp => ?_
-      obtain ⟨a,b⟩ := (mem_logWindow bddAbove_Ioo).mp hp
-      have hp' := exp_le_exp.mpr (show 2 * log n - d ≤ logPrime p by linarith)
-      rw [exp_logPrime] at hp'
-      exact div_le_div₀ (by positivity) (by linarith : logPrime p ≤ 2 * log n) (exp_pos _) hp'
-    _ ≤ ((k*n:ℕ) : ℝ) * (2 * log n / exp (2 * log n - d)) := by
+      have hl : n * d ≤ logPrime p := by simpa [b] using (good p hp).2.1
+      rw [one_div, ← exp_logPrime p, ← exp_neg]
+      exact exp_le_exp.mpr (neg_le_neg hl)
+    _ ≤ k * (2 * exp (b / 2)) * exp (-(n * d)) := by
       rw [Finset.sum_const, nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr h) (by positivity)
-    _ = _ := by rw [he, Nat.cast_mul]; field_simp
+      exact mul_le_mul_of_nonneg_right hcard (exp_pos _).le
+    _ = bound n := by
+      unfold bound b
+      rw [← mul_assoc (k : ℝ), mul_comm (k : ℝ) 2, mul_assoc (2 * (k : ℝ)),
+        ← exp_add, mul_assoc (2 * (k : ℝ)), ← exp_add]
+      ring_nf
 
 variable {G : QGroup}
 
@@ -64,10 +111,9 @@ private lemma trace_bound {p : Nat.Primes} {z : Z G} {a : ℤ}
   rw [← ha, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * Real.sqrt p.val)]
   exact mul_le_of_le_one_right (by positivity) (by simpa using qRe_le (z.g : ℍ))
 
-/-- Three nearby phases with the same integral trace in one log window. -/
-public lemma triple {H : Subgroup (Z G)}
-    (h : ∀ᶠ p : Nat.Primes in cofinite, ∃ z ∈ H, Z.t z = logPrime p ∧
-      ∃ a : ℤ, 2 * Real.sqrt p.val * (z.g : ℍ).re = a)
+/-- Divergence gives a triple with one integral trace in one phase ball,
+even when the subgroup is not closed. -/
+public lemma triple_of_large {H : Subgroup (Z G)} (h : large (admissible H))
     {d : ℝ} (hd : 0 < d) :
     ∃ x ∈ H, ∃ y ∈ H, ∃ z ∈ H, Z.t x < Z.t y ∧ Z.t y < Z.t z ∧
       dist y x < d ∧ dist z x < d ∧
@@ -78,13 +124,14 @@ public lemma triple {H : Subgroup (Z G)}
   classical
   obtain ⟨t, -, htfin, htcover⟩ := (isCompact_univ (X := G)).finite_cover_balls (half_pos hd)
   let := htfin.fintype
-  have all_good := center_grows.eventually
-    (eventually_logWindow (bddBelow_Ioo : BddBelow (Ioo (-d) 0)) h)
-  obtain ⟨n,hn,hcard,good⟩ := ((eventually_gt_atTop (0 : ℕ)).and
-    ((many hd (10 * Fintype.card t)).and all_good)).exists
-  let S := logWindow (2 * log n) (Ioo (-d) 0)
-  have near (p : S) : logPrime p - 2 * log n ∈ Ioo (-d) 0 := (mem_logWindow bddAbove_Ioo).mp p.property
-  choose z hz ht hh using (fun p : S => good p p.property)
+  obtain ⟨b, S, good, hcard⟩ := many h hd (10 * Fintype.card t)
+  let n := ⌈exp (b / 2)⌉₊
+  change 10 * Fintype.card t * n < S.card at hcard
+  have hn : 0 < n := Nat.ceil_pos.mpr (exp_pos _)
+  have near (p : S) : logPrime p ∈ Ico (b - d) b := (good p p.property).2
+  have witnesses (p : S) : ∃ z ∈ H, Z.t z = logPrime p ∧
+      ∃ a : ℤ, 2 * Real.sqrt p.val.val * (z.g : ℍ).re = a := (good p p.property).1
+  choose z hz ht hh using witnesses
   choose a ha using hh
   have hcov (i : S) : ∃ g : t, dist (z i).g g.val < d/2 := by
     obtain ⟨g,hg,hg'⟩ := mem_iUnion₂.mp (htcover (mem_univ (z i).g))
@@ -93,8 +140,12 @@ public lemma triple {H : Subgroup (Z G)}
   let code (p : S) := (a p, g p)
   let tags := Finset.Icc (-(2*n:ℤ)) (2*n) ×ˢ (Finset.univ : Finset t)
   have mem (p : S) (_ : p ∈ Finset.univ) : code p ∈ tags := by
-    have le := exp_le_exp.mpr (sub_nonpos.mp (near p).2.le)
-    rw [exp_logPrime, two_mul, exp_add, exp_log (by positivity : 0 < (n : ℝ)), ← sq] at le
+    have le : (p.val.val : ℝ) ≤ (n : ℝ) ^ 2 := by
+      calc
+        _ = exp (logPrime p) := (exp_logPrime p).symm
+        _ ≤ exp b := exp_le_exp.mpr (near p).2.le
+        _ = exp (b / 2) ^ 2 := by rw [sq, ← exp_add, add_halves]
+        _ ≤ _ := pow_le_pow_left₀ (exp_pos _).le (Nat.le_ceil _) 2
     have bound := (trace_bound (ha p)).trans (mul_le_mul_of_nonneg_left
       (sqrt_le_iff.mpr ⟨by positivity, le⟩) zero_le_two)
     refine Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ?_, Finset.mem_univ _⟩
@@ -133,5 +184,18 @@ public lemma triple {H : Subgroup (Z G)}
     exact re_eq (ht _) (ha _)
   exact ⟨_, hz (p i), _, hz (p j), _, hz (p k), mono (show i < j from Nat.zero_lt_succ 0),
     mono (show j < k from Nat.lt_succ_self 1), close j, close k, _, re i, re j, re k⟩
+
+/-- Three nearby phases with the same integral trace in one log window. -/
+public lemma triple {H : Subgroup (Z G)}
+    (h : ∀ᶠ p : Nat.Primes in cofinite, ∃ z ∈ H, Z.t z = logPrime p ∧
+      ∃ a : ℤ, 2 * Real.sqrt p.val * (z.g : ℍ).re = a)
+    {d : ℝ} (hd : 0 < d) :
+    ∃ x ∈ H, ∃ y ∈ H, ∃ z ∈ H, Z.t x < Z.t y ∧ Z.t y < Z.t z ∧
+      dist y x < d ∧ dist z x < d ∧
+      ∃ c : ℝ,
+        (x.g : ℍ).re = c * exp (-x.t/2) ∧
+        (y.g : ℍ).re = c * exp (-y.t/2) ∧
+        (z.g : ℍ).re = c * exp (-z.t/2) :=
+  triple_of_large (large_of_cofinite (P := admissible H) h) hd
 
 end OAI.NumberTheory.BSD.RADCOM.ST.Density
