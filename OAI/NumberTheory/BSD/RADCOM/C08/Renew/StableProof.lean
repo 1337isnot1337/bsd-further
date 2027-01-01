@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableHigh
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 
 /-!
 # Rank comparison for stable cuts
