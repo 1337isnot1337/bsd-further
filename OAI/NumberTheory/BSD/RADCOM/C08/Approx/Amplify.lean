@@ -207,9 +207,12 @@ theorem Row.copies {a b : R} (h : F.Row s a b) (n : ℕ)
     Colors.copies (F.core_fin.union F.wing_fin) h.finite h.fresh (Fin n)
   exact ⟨_, _, _, fun i => h.move _ (fix i) ((fresh i).mono_left subset_union_left), pair⟩
 
-theorem amplifyRows
+/-- Use the variance at the specified rate when the rows are already fixed. -/
+theorem amplifyRows_of_variance
     [HasCodes R]
-    {n k : ℕ} (hn : 0 < n) (hk : k ≤ n) (large : 1 ≤ F.κ ^ 2 * n) (rate : k / (n : ℝ) = F.rate)
+    {n k : ℕ} (hn : 0 < n) (hk : k ≤ n)
+    (budget : F.rate * (1 - F.rate) ≤ 4 * F.κ ^ 2 * n)
+    (rate : k / (n : ℝ) = F.rate)
     (zone : Fin n → Set ℕ) (u v : Fin n → R) (row : ∀ i, F.Row (zone i) (u i) (v i))
     (pair : Pairwise (fun i j => Disjoint (zone i) (zone j)))
     : ∃ s a b e, F.Block s a b e := by
@@ -244,11 +247,11 @@ theorem amplifyRows
   intro W hW
   have hrow i : C.cell i * C.roll u = u i * C.cell i :=
     (cell_sum C.meas u i).trans ((C.loc i).comm (hu i) disjoint_compl_right).eq
-  refine Kernel.bound C _ _ u hrow
+  refine Kernel.bound_of_variance C _ _ u hrow
     (fun i => (zone i)ᶜ)
     ?_ ?_
     (fun i => hW.mono (compl_subset_compl.mpr (mono i)))
-    (hW.mono (compl_subset_compl.mpr (singleton_subset_iff.mpr hj))) ?_ hn hk F.κ_pos large
+    (hW.mono (compl_subset_compl.mpr (singleton_subset_iff.mpr hj))) ?_ hn hk F.κ_pos.le ?_
   · exact fun i h => hd (.inr (.inr (all i h))) rfl
   · intro i j ne
     apply (row j).loc_u.mono
@@ -256,6 +259,16 @@ theorem amplifyRows
     exact union_subset (row i).away (fun _ hj hi => disjoint_left.mp (pair ne) hi hj)
   · rw [rate]
     exact fun i => (row i).low
+  · rw [rate]
+    exact budget
+
+theorem amplifyRows
+    [HasCodes R]
+    {n k : ℕ} (hn : 0 < n) (hk : k ≤ n) (large : 1 ≤ F.κ ^ 2 * n) (rate : k / (n : ℝ) = F.rate)
+    (zone : Fin n → Set ℕ) (u v : Fin n → R) (row : ∀ i, F.Row (zone i) (u i) (v i))
+    (pair : Pairwise (fun i j => Disjoint (zone i) (zone j)))
+    : ∃ s a b e, F.Block s a b e := by
+  exact amplifyRows_of_variance hn hk (Kernel.variance_of_large large F.rate) rate zone u v row pair
 
 theorem Seed.amplify
     [HasCodes R] [Nonempty I]
@@ -265,6 +278,31 @@ theorem Seed.amplify
   obtain ⟨_, _, _, row⟩ := h.toRow
   obtain ⟨_, _, _, rows, pair⟩ := row.copies n
   exact amplifyRows hn hk large rate _ _ _ rows pair
+
+/-- A seed cannot demand more output than the mass of the top cut. -/
+theorem Seed.rate_le_one [Nonempty I] {u v : I → R} (h : F.Seed s u v) : F.rate ≤ 1 := by
+  have bound := (h.low ⊤ Cut.local_top).trans
+    (Finset.expect_le Finset.univ_nonempty fun i _ => out.le (u i) ⊤)
+  simpa only [mass_top, mul_one] using bound
+
+/-- Only the rational rate is prescribed. A common multiple supplies enough
+independent rows without changing that rate. -/
+theorem Seed.amplify_of_rate
+    [HasCodes R] [Nonempty I]
+    {u v : I → R} (h : F.Seed s u v)
+    {n k : ℕ} (hn : 0 < n) (rate : k / (n : ℝ) = F.rate)
+    : ∃ t a b e, F.Block t a b e := by
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hk : k ≤ n := by
+    exact_mod_cast (div_le_one hn').mp (rate.le.trans h.rate_le_one)
+  have scale : 0 < F.κ ^ 2 * n := mul_pos (pow_pos F.κ_pos 2) hn'
+  obtain ⟨l, hl⟩ := exists_nat_gt (1 / (F.κ ^ 2 * n))
+  have hl' : 0 < (l : ℝ) := (div_pos zero_lt_one scale).trans hl
+  have hlNat : 0 < l := by exact_mod_cast hl'
+  refine h.amplify (Nat.mul_pos hn hlNat) (Nat.mul_le_mul_right l hk) ?_ ?_
+  · rw [Nat.cast_mul, ← mul_assoc, mul_comm _ (l : ℝ)]
+    exact ((div_lt_iff₀ scale).mp hl).le
+  · rw [Nat.cast_mul, Nat.cast_mul, mul_div_mul_right _ _ hl'.ne', rate]
 
 end Frame
 end OAI.NumberTheory.BSD.RADCOM.C08.Approx
