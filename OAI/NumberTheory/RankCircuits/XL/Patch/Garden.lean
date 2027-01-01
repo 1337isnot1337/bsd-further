@@ -99,7 +99,8 @@ theorem harvest
             ∧ X ≤ (π.level U thin ⊓ chill π.ops T) ⊓ b.ker := by
   classical
   let C := Control.headBill F h
-  obtain ⟨T, k, hT, hk⟩ := depth_choice h d C L
+  let cost := Nat.log p.val C
+  obtain ⟨T, k, hT, hk⟩ := depth_choice h d cost L
   refine ⟨T, ?_⟩
   intro n Q π δ hn size ur on
   let M := π.level U thin
@@ -131,7 +132,7 @@ theorem harvest
   have fx : Finite X := ((Tiny.of_fin fin).of_le xs).1
   have roll : Rolls π.ops b := pr.roll.rolls.gusts
   -- Divide out one dimension. Uniform finite-stage growth.
-  have big : p.val ^ (L * (C * T + 1) ^ (h + 2)) < Nat.card X := by
+  have big : p.val ^ (L * (cost * T + 1) ^ (h + 2)) < Nat.card X := by
     have by_ (y) (hy : y ∈ Y) : b y ∈ Y := by
       obtain ⟨z, hz, rfl⟩ := hy
       exact ⟨_, roll.holds (hD.inf holds_chill) hz, DFunLike.congr_fun (roll.commutes cf).eq z⟩
@@ -151,7 +152,7 @@ theorem harvest
     rw [← pow_mul] at this
     exact (pow_lt_pow_right₀ p.property.one_lt hk).not_ge this
   refine ⟨
-    C * T,
+    cost * T,
     s.filter (fun Z => δ Z ≠ 0),
     X,
     ⟨fx, ?_, ?_, ?_, big, ?_⟩,
@@ -169,10 +170,10 @@ theorem harvest
     exact ((π.control hu).core pr π.diamonds π.comm_tr (π.main hu).holds_diam ur).of_le
       (fun _ hz => ⟨sub (xs hz.1).1, hz.2, hz.1.2⟩)
   · intro l len hm z hz
-    refine play_kill head.1 head.2 hD lay.holds_tr
+    refine play_kill_log head.1 head.2 hD lay.holds_tr
       (fun i g => (comm g i).symm)
       ?_ T (xs hz).1 (xs hz).2 l len hm
-    intro w hw
+    intro w hw _
     obtain ⟨s, _, h⟩ := lay.spectral w hw
     exact ⟨s, h⟩
   · intro Z hz
