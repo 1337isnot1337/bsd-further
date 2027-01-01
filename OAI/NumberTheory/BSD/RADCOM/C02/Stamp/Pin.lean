@@ -18,7 +18,6 @@ Calculus for `Gen.Cheaper`. Also tools for `Gen.pin`, via
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open Filter
 open scoped Classical
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
@@ -50,8 +49,7 @@ lemma ask_congr {g h : Gen K Unit} {X : Type} (x : X → g.X) (y : X → h.X)
     (tensor : ∀ i, g.T () (x i) = h.T () (y i)) :
     ask P g = ask P h := by
   refine P.sc_match_sep (g.sep.map _) (h.sep.map _) x y ?_ left right score tensor
-  intro p i j
-  exact forall_congr' fun a => forall_congr' fun _ => rel a i j
+  exact fun _ i j => forall_congr' fun a => forall_congr' fun _ => rel a i j
 
 lemma ask_iso {g h : Gen K Unit} {e} (he : g.Iso h e) :
     ask P g = ask P h :=
@@ -64,25 +62,21 @@ lemma ask_shift (g : Gen K Unit) (c : ℝ) :
 lemma ask_prod (g h : Gen K Unit) :
     ask P ((g.prod h).rows (fun _ => ((),()))) = ask P g + ask P h := by
   have H := P.sc_prod (g.hs.map (cloud 1)) (h.hs.map (cloud 1)) (g.T ()) (h.T ())
-  rw [← View.map_prod] at H
-  exact H
+  rwa [← View.map_prod] at H
 
 lemma ask_translate (na : ¬ C.arch) (g : Gen K Unit) (e : Plane) :
     ask P (g.move (· + e)) = ask P g := by
   have h := P.sc_transl na (g.sep.map (cloud 1)) (g.hs.map _) (g.T ()) (cloud 1 e)
-  have eq : (· + cloud 1 e) ∘ cloud 1 = cloud 1 ∘ (· + e) := by
-    funext x
-    exact congrArg (WithLp.toLp 2) (Prod.ext (add_zero _) (smul_add (1 : ℝ) x e).symm)
-  rw [View.map_map, eq, ← View.map_map] at h
-  exact h
+  have eq : (· + cloud 1 e) ∘ cloud 1 = cloud 1 ∘ (· + e) :=
+    funext fun x => congrArg (WithLp.toLp 2) (Prod.ext (add_zero _) (smul_add (1 : ℝ) x e).symm)
+  rwa [View.map_map, eq, ← View.map_map] at h
 
 lemma ask_eq_hubPrice (g : Gen K Unit) (J : ℝ) :
     ask P g = P.hubPrice 1 g J := by
   refine P.sc_match_sep (g.sep.map _)
     ((View.separates_atom ..).prod (g.sep.map _)) id (fun x => ((),x)) ?_ (fun i _ => ⟨i,rfl⟩) (fun i _ => ⟨i.2,rfl⟩)
     (fun _ => rfl) (fun _ => rfl)
-  intro p i j
-  exact ⟨fun h => ⟨fun _ => rfl, h⟩, fun h => h.2⟩
+  exact fun _ _ _ => ⟨fun h => ⟨fun _ => rfl, h⟩, fun h => h.2⟩
 
 lemma Gets.ask_le {g h : Gen K Unit} {s : Finset Plane} {c : ℝ}
     (p : Gets C 1 s c g h) :
@@ -112,8 +106,7 @@ lemma pin_iso {g h : Gen K R} {e} (he : g.Iso h e) (z : Gen K R) :
     (e := (Equiv.refl z.X).prodCongr e) ⟨?_, ?_, ?_⟩
   · exact fun p i j => and_congr_right' (he.rel p i.2 j.2)
   · exact fun i => congrArg (z.s i.1 + ·) (he.s i.2)
-  · intro r i
-    exact finsum_congr (fun u => congrArg (z.T u i.1 * ·) (he.tensor u i.2))
+  · exact fun _ i => finsum_congr fun u => congrArg (z.T u i.1 * ·) (he.tensor u i.2)
 
 lemma pin_comm (g h : Gen K R) : pin P g h = pin P h g := by
   rw [pin_eq, pin_eq]
@@ -135,9 +128,8 @@ lemma pin_translate (na : ¬ C.arch) (z g : Gen K R) (e : Plane) :
   have eq : z.view.prod (g.view.map (· + e)) =
       ((z.view.map (· - e)).prod g.view).map (· + e) := by
     rw [View.map_prod, View.map_map,
-      show (· + e) ∘ (· - e) = id by funext x; exact sub_add_cancel .., View.map_id]
-  intro p i j
-  exact (congrArg (fun v => v.rel p i j) eq).to_iff
+      show (· + e) ∘ (· - e) = id from funext fun x => sub_add_cancel x e, View.map_id]
+  exact fun p i j => (congrArg (fun v => v.rel p i j) eq).to_iff
 
 end
 
@@ -147,9 +139,7 @@ lemma traceProd_eq [Fintype R] (g h : Gen K R) :
   unfold traceProd left prod
   refine congrArg (fun T : Matrix Unit (g.X × h.X) K => {g.prod h with T}) ?_
   ext i p
-  simp only [Matrix.mul_apply, Matrix.of_apply,
-    finsum_eq_sum_of_fintype, Fintype.sum_prod_type]
-  simp
+  simp [Matrix.mul_apply, finsum_eq_sum_of_fintype, Fintype.sum_prod_type]
 
 lemma pin_left [Fintype R] [Fintype A] (P : Price Site C)
     (z : Gen K A) (M : Matrix A R K) (g : Gen K R) :
@@ -277,9 +267,7 @@ lemma contract_eq_left [Fintype R] [Fintype A] (dir : Plane) (J : ℝ)
   refine congrArg
     (fun T : Matrix A (x.X × y.X) K => { (x.move (· - J • dir)).prod y with T }) ?_
   ext a i
-  simp only [Matrix.of_apply, Matrix.mul_apply]
-  rw [Fintype.sum_prod_type]
-  simp
+  simp [Matrix.mul_apply, Fintype.sum_prod_type]
 
 lemma Cheaper.contract [Fintype R] [Finite A]
     {x x' : Gen K R} {y y' : Gen K (R × A)} {b c : ℝ}

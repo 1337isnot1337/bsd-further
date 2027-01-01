@@ -35,7 +35,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
 variable
   {K : Type} [Field K] [CharZero K]
-  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {s : Spec S}
 
 open Moment Print Print.Printer C02
 
@@ -104,9 +104,7 @@ def ray : Tits (p.ride.Space p.F) where
     intro s t hs ht
     simpa only [max_eq_left hs, max_eq_left ht, max_self, max_eq_left zero_le_one] using
       p.along.ray hs ht
-  nonpos := by
-    intro t ht
-    rw [max_eq_right ht, p.along.zero]
+  nonpos := fun ⦃t⦄ ht => by rw [max_eq_right ht, p.along.zero]
 
 lemma ray_eq {t : ℝ} (ht : 0 ≤ t) : p.ray t = p.z t :=
   congrArg p.z (max_eq_left ht)
@@ -117,8 +115,7 @@ lemma pair : rayPair p.ray (p.pt p.x) = p.payoff + p.b * len (p.z 1) := by
   rw [p.shift, rayPair_shift,p.ray_eq zero_le_one]
   congr 1
   unfold payoff rayPair limUnder
-  apply congrArg lim
-  apply Filter.map_congr
+  refine congrArg lim (Filter.map_congr ?_)
   filter_upwards [eventually_ge_atTop 0] with t ht
   rw [p.ray_eq ht]
 
@@ -262,12 +259,10 @@ lemma long (ht : 0 < t) (hJ : 0 < J) (hH : 1 ≤ t*J) :
 
 lemma reading (c : Clock) :
     p.rb.Reading p.ride p.cal p.payoff (2*cap p.ride.L p.b + 1) c := by
-  constructor
-  · intro t ε he
-    exact (c.tendsto_j.eventually (p.short (c.t_pos t))).mono fun _ h =>
+  refine ⟨fun t ε he => ?_, fun t ε he => ?_⟩
+  · exact (c.tendsto_j.eventually (p.short (c.t_pos t))).mono fun _ h =>
       h.trans (le_add_of_nonneg_right he.le)
-  · intro t ε he
-    have lim : Tendsto (fun j => -(theta p.μ (c.J j) * loss p.b) / c.L t j) atTop (𝓝 0) :=
+  · have lim : Tendsto (fun j => -(theta p.μ (c.J j) * loss p.b) / c.L t j) atTop (𝓝 0) :=
       ((p.theta_tends.comp c.tendsto_j).mul_const _).neg.div_atTop (c.tendsto_l t)
     filter_upwards [lim.eventually (le_mem_nhds (neg_neg_of_pos he)),
       (c.tendsto_l t).eventually (eventually_ge_atTop 1),
@@ -275,8 +270,6 @@ lemma reading (c : Clock) :
     exact h.trans (p.long (c.l_pos t j) (c.j_pos j) (one_le_mul_of_one_le_of_one_le hL hJ))
 
 end Scene
-
-section
 
 open Scene
 
@@ -315,10 +308,9 @@ public theorem readout
   have b_eq p : (g p).b = b := rfl
   have cal p : (g p).cal = (g q).cal := by
     have target : AR.len (g p).target = AR.len (g q).target := len p q
-    apply cal_eq
-    · exact congrArg theta (μ_eq p)
-    · simp only [Scene.cal, m_eq, target, b_eq]
-      rw [μ_eq p]
+    refine cal_eq (congrArg theta (μ_eq p)) ?_
+    simp only [Scene.cal, m_eq, target, b_eq]
+    rw [μ_eq p]
 
   refine ⟨?_, (g q).cal, 2 * cap L b + 1, ?_, ?_⟩
   · use AR.size (z q 1) * (2*cap L b + 1) + |b*m|
@@ -326,12 +318,10 @@ public theorem readout
     have sz : AR.size ((g p).z 1) = AR.size (z q 1) :=
       size_common (fun j => z j 1) (fun i j => rev_common (μ i j)) (fun _ => AllTight.tight _) p q
     have bd := (g p).bound
-    rw [sz, m_eq, L_eq p, b_eq] at bd
-    exact bd
+    rwa [sz, m_eq, L_eq p, b_eq] at bd
   · intro i v j
     have rd := (g ⟨i, v, j⟩).reading T.clock
-    rw [cal, L_eq, b_eq] at rd
-    exact rd
+    rwa [cal, L_eq, b_eq] at rd
   · intro t
     use upper L b m (g q).μ (T.clock.T t)
     have ht := T.clock.t_pos t
@@ -339,8 +329,6 @@ public theorem readout
       (eventually_ge_atTop 1)] with n hn
     intro i v j
     have bd := (g ⟨i, v, j⟩).uniform ht (T.clock.j_pos n) hn
-    rw [cal, m_eq, L_eq, b_eq, μ_eq] at bd
-    exact bd
+    rwa [cal, m_eq, L_eq, b_eq, μ_eq] at bd
 
-end
 end OAI.NumberTheory.BSD.RADCOM.Stamp

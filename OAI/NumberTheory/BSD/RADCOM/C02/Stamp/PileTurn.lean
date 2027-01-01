@@ -37,8 +37,7 @@ lemma slice_T (g : Scroll S D) (k i r x) :
 
 lemma Rel.slice (k : ℕ) : Rel g h → Rel (g.slice k) (h.slice k) := by
   rintro ⟨e,p⟩
-  refine ⟨e,p.mono fun i hi => ?_⟩
-  obtain ⟨f,H⟩ := hi
+  refine ⟨e, p.mono fun i ⟨f, H⟩ => ?_⟩
   refine ⟨f,H.rel,H.score,fun r x => ?_, H.wt⟩
   rw [slice_T, slice_T, H.wt, H.T]
   rfl
@@ -47,10 +46,8 @@ lemma Rel.slice (k : ℕ) : Rel g h → Rel (g.slice k) (h.slice k) := by
 def erase (g : Scroll S D) : Scroll S D := plain g.caged
 
 lemma Rel.erase : Rel g h → Rel g.erase h.erase := by
-  rintro ⟨e,p⟩
-  refine ⟨e,p.mono fun i hi => ?_⟩
-  obtain ⟨f,H⟩ := hi
-  exact ⟨f,H.rel,H.score,H.T,fun _ => rfl⟩
+  rintro ⟨e, p⟩
+  exact ⟨e, p.mono fun _ ⟨f, H⟩ => ⟨f, H.rel, H.score, H.T, fun _ => rfl⟩⟩
 
 lemma slice_mul_erase (g h : Scroll S D) (k : ℕ) :
     Rel ((g.mul h.erase).slice k) ((g.slice k).mul h.erase) := by
@@ -134,8 +131,8 @@ lemma live_twirl (g : Scroll S D) (σ : g.Control) :
     exact Gen.T_ne p
   · intro h; obtain ⟨r,x,p⟩ := Gen.exists_ne_T h
     apply Gen.T_ne (g := (g.twirl σ).card i) (r := (σ i x).relabel D.alpha r) (x := x)
-    rw [twirl_T]
-    simpa only [Equiv.symm_apply_apply]
+    rw [twirl_T, Equiv.symm_apply_apply]
+    exact p
 
 omit [CharZero K] in
 lemma relabel_append_symm {M : Layout τ} (e : Hom L L) (d : Hom M M)
@@ -199,34 +196,6 @@ end Pile
 lemma two_rel (p q : Plane) {B : Type} (r : Plane) (x y : B) :
     (two p q B).rel r x y ↔ (r = p ∨ r = q → x = y) := or_imp.symm
 
-namespace Scroll
-
-@[instance_reducible]
-def banner (S : Setup K I) (D : Decor τ) (a : ℝ) (B : Type) [Finite B] : Scroll S D :=
-  plain (caged_const (D.blank (Gen.banner K B {D.spot a})))
-
-variable {B : Type} [Finite B]
-
-lemma banner_view (i : I) :
-    ((banner S D a B).card i).view = two 0 (D.spot a) B := by
-  refine View.ext fun p x y => ?_
-  change (p ∈ ({0,D.spot a} : Finset Plane) → x = y) ↔ _
-  simp [two_rel]
-
-lemma banner_live [Nonempty B] : (banner S D a B).pile.Live := by
-  refine Eventually.of_forall fun _ =>
-    Gen.T_ne (r := Classical.arbitrary _) (x := (Classical.arbitrary B)) ?_
-  exact one_ne_zero
-
-lemma price_banner (F : Hand s D) (ha : 0 < a) (B : Type)
-    [Finite B] [Nonempty B] :
-    F.price (banner S D a B).pile = ↑(Money.cast s.u (a * Real.log (Nat.card B))) := by
-  change F.val (fun _ => D.blank (Gen.banner K B {D.spot a})) = _
-  rw [F.val_blank (caged_const _), s.ask_banner]
-  simp [width_pair, Decor.spot, norm_smul, D.unit, abs_of_pos ha, Spec.mkMoney_const]
-
-end Scroll
-
 variable {B : Type} [Finite B]
 
 omit [CharZero K] in
@@ -238,6 +207,27 @@ lemma Caged.fan {u : Ultrafilter I} {g : I → Card K D L} (hg : Caged u g)
   exact hg.prod (caged_const z)
 
 namespace Scroll
+
+@[instance_reducible]
+def banner (S : Setup K I) (D : Decor τ) (a : ℝ) (B : Type) [Finite B] : Scroll S D :=
+  plain (caged_const (D.blank (Gen.banner K B {D.spot a})))
+
+lemma banner_view (i : I) :
+    ((banner S D a B).card i).view = two 0 (D.spot a) B := by
+  refine View.ext fun p x y => ?_
+  change (p ∈ ({0,D.spot a} : Finset Plane) → x = y) ↔ _
+  simp [two_rel]
+
+lemma banner_live [Nonempty B] : (banner S D a B).pile.Live :=
+  Eventually.of_forall fun _ =>
+    Gen.T_ne (r := Classical.arbitrary _) (x := Classical.arbitrary B) one_ne_zero
+
+lemma price_banner (F : Hand s D) (ha : 0 < a) (B : Type)
+    [Finite B] [Nonempty B] :
+    F.price (banner S D a B).pile = ↑(Money.cast s.u (a * Real.log (Nat.card B))) := by
+  change F.val (fun _ => D.blank (Gen.banner K B {D.spot a})) = _
+  rw [F.val_blank (caged_const _), s.ask_banner]
+  simp [width_pair, Decor.spot, norm_smul, D.unit, abs_of_pos ha, Spec.mkMoney_const]
 
 @[instance_reducible]
 def fan (g : Scroll S D) (a : ℝ) (σ : B → Hom g.lay g.lay) : Scroll S D where
@@ -291,8 +281,7 @@ lemma tag_T (g : Scroll S D) (a : ℝ) (i r x) :
 
 lemma Rel.tag (a : ℝ) {g h : Scroll S D} : Rel g h → Rel (g.tag a) (h.tag a) := by
   rintro ⟨e,p⟩
-  refine ⟨e,p.mono fun i hi => ?_⟩
-  obtain ⟨f,H⟩ := hi
+  refine ⟨e, p.mono fun i ⟨f, H⟩ => ?_⟩
   refine ⟨f.prodCongr (conjugate e), ?_, fun x => H.score x.1,
     ?_, fun x => H.wt x.1⟩
   · intro p x y; refine and_congr (H.rel ..) ?_
@@ -421,8 +410,8 @@ lemma Hand.picker_step {E F : Hand s D}
   intro x hx ε hε
   obtain ⟨n,hn,y,hy,h⟩ := tight.erase x hx (ε/2) (by positivity)
   let z := x ^ n * Pile.erase y
-  have l : (z.tag a).Live := by
-    rw [Pile.live_tag, Pile.live_mul, Pile.live_erase]; exact ⟨hx.pow n,hy⟩
+  have l := (Pile.live_tag z a).mpr
+    ((Pile.live_mul ..).mpr ⟨hx.pow n, (Pile.live_erase y).mpr hy⟩)
   obtain ⟨m,hm,k,hk⟩ := p _ l (n * (ε/2)) (by positivity)
   replace hk := hk.trans (add_le_add (dom _) le_rfl)
   rw [price_slice_tag ha r] at hk
@@ -431,8 +420,8 @@ lemma Hand.picker_step {E F : Hand s D}
   rw [nsmul_add, nsmul_add] at q
   replace q := q.trans (add_le_add hk le_rfl)
   rw [← WithBot.coe_nsmul, ← WithBot.coe_nsmul,
-    add_assoc, ← WithBot.coe_add, ← map_nsmul, ← map_nsmul, ← map_add] at q
-  rw [add_right_comm, WithBot.add_le_add_iff_right WithBot.coe_ne_bot,
+    add_assoc, ← WithBot.coe_add, ← map_nsmul, ← map_nsmul, ← map_add,
+    add_right_comm, WithBot.add_le_add_iff_right WithBot.coe_ne_bot,
     show m * (n * (ε/2)) + m • (n * (ε/2)) = (↑(n*m) : ℝ) * ε by
       rw [Nat.cast_mul, nsmul_eq_mul]; ring,
     ← price_pow, mul_pow, ← pow_mul, ← map_pow, Pile.slice_mul_erase,

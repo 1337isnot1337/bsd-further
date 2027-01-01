@@ -19,11 +19,7 @@ will let us check it just for layout identities.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence.Tensor (Plane)
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
-open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
@@ -40,7 +36,7 @@ theorem maximal_list_test
 
 variable
   {K : Type} [Field K] [CharZero K]
-  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {s : Spec S}
 
 @[ext]
 structure Bid (s : Spec S) (D : Decor τ) where
@@ -102,8 +98,8 @@ private lemma admissible_iff_closure :
 /-- Maximal on the full domain. -/
 def Full (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop := Maximal (Admissible E a) m
 
-lemma Admissible.maximize (h : Admissible E a m) : ∃ n, m ⊆ n ∧ Full E a n := by
-  exact maximal_list_test (fun l : List (Bid s D) => E.Safe a l.prod) h
+lemma Admissible.maximize (h : Admissible E a m) : ∃ n, m ⊆ n ∧ Full E a n :=
+  maximal_list_test (fun l : List (Bid s D) => E.Safe a l.prod) h
 
 lemma Full.adm (h : Full E a m) : Admissible E a m := h.1
 
@@ -130,13 +126,13 @@ lemma Full.pow (h : Full E a m) (hb : b ∈ m) (n : ℕ) : b ^ n ∈ m :=
 
 lemma Full.mem (h : Full E a m)
     (ok : ∀ n : ℕ, ∀ c ∈ m, E.Safe a (b ^ n * c)) : b ∈ m := by
-  have adm : Admissible E a (insert b m) := by
-    -- By commutativity each product is a power of b times an old bid.
-    rw [admissible_iff_closure, Set.insert_eq, Submonoid.closure_union, Submonoid.forall_mem_sup]
-    intro x hx c hc
-    obtain ⟨n, rfl⟩ := Submonoid.mem_closure_singleton.mp hx
-    exact ok n c (h.closure_subset hc)
-  exact h.2 adm (Set.subset_insert _ _) (Set.mem_insert _ _)
+  refine h.2 (show Admissible E a (insert b m) from ?_)
+    (Set.subset_insert _ _) (Set.mem_insert _ _)
+  -- By commutativity each product is a power of b times an old bid.
+  rw [admissible_iff_closure, Set.insert_eq, Submonoid.closure_union, Submonoid.forall_mem_sup]
+  intro x hx c hc
+  obtain ⟨n, rfl⟩ := Submonoid.mem_closure_singleton.mp hx
+  exact ok n c (h.closure_subset hc)
 
 lemma Full.tight (h : Full E a m) (bad : b ∉ m) :
     ∃ n : ℕ, 0 < n ∧ ∃ c ∈ m, ¬ E.Safe a (b ^ n * c) := by
@@ -145,8 +141,6 @@ lemma Full.tight (h : Full E a m) (bad : b ∉ m) :
   rintro (_|n) c hc
   · rw [pow_zero,one_mul]; exact h.adm.safe hc
   · exact q _ (Nat.succ_pos n) _ hc
-
-section
 
 lemma Stage.unsafe_mul (stage : Stage E a)
     (hb : ¬ E.Safe a b) (hc : ¬ E.Safe a c) : ¬ E.Safe a (b * c) := by
@@ -173,14 +167,11 @@ lemma Full.not_mul (stage : Stage E a) (h : Full E a m) (hb : b ∉ m) (hc : c �
     ← mul_pow]
   exact h.mul (h.pow p _) (h.mul (h.pow hd _) (h.pow he _))
 
-end
-
 variable {x y : Pile S D} {u v : Money s.u}
 
 lemma Full.swap (h : Full E a m) (p : E.Swap a x y u) (hy : (⟨y,v⟩ : Bid s D) ∈ m) :
     (⟨x,v+u⟩ : Bid s D) ∈ m := by
-  apply h.mem
-  intro n c hc
+  refine h.mem fun n c hc => ?_
   have q := h.adm.safe (h.mul (h.pow hy n) hc)
   simp only [Safe, Bid.pile_mul, Bid.pile_pow, Bid.val_mul, Bid.val_pow] at q ⊢
   rw [nsmul_add, add_right_comm, WithBot.coe_add]
@@ -200,8 +191,7 @@ lemma Full.closed (h : Full E a m)
   rw [not_le] at hu
   obtain ⟨z, hz⟩ := WithBot.ne_bot_iff_exists.mp (ne_bot_of_gt hu)
   rw [← hz, WithBot.coe_lt_coe] at hu
-  apply hu.not_ge
-  refine Money.le_of_eps fun ε hε => ?_
+  refine hu.not_ge (Money.le_of_eps fun ε hε => ?_)
   have q := h.adm.safe (h.mul (h.pow (ok (ε / n) (by positivity)) n) hc)
   simp only [Safe, Bid.pile_mul, Bid.pile_pow, Bid.val_mul, Bid.val_pow] at q
   rwa [← hz, WithBot.coe_le_coe, nsmul_add, add_right_comm,
@@ -248,8 +238,7 @@ lemma Full.minimum (stage : Stage E a) (h : Full E a m) (fund : Funded m) (hx : 
     rw [map_add, ← add_assoc, add_comm _ r]
     exact add_le_add le_rfl (add_le_add le_rfl le)
   have mem : sInf s' ∈ s' := by
-    apply h.closed
-    intro ε hε
+    refine h.closed fun ε hε => ?_
     obtain ⟨c,hc,lt⟩ := exists_lt_of_csInf_lt ne (lt_add_of_pos_right (sInf s') hε)
     apply h.up hc
     rw [add_assoc, ← map_add, add_le_add_iff_left, Money.cast_le]
@@ -276,6 +265,8 @@ lemma Full.read (stage : Stage E a) (h : Full E a m) (fund : Funded m) :
   · intro x; by_cases hx : x.Live <;> simp [hx]
   · intro x hx w; rw [dite_eq_left hx, p x hx, WithBot.coe_le_coe]
 
+variable {F : Hand s D}
+
 namespace Read
 
 variable {f : Pile S D → WithBot (Money s.u)}
@@ -283,7 +274,7 @@ variable {f : Pile S D → WithBot (Money s.u)}
 lemma upper (r : Read E a m f) (hx : (⟨x,v⟩ : Bid s D) ∈ m) :
     f x ≤ ↑v := by
   rcases eq_or_ne (f x) ⊥ with h|h
-  · rw [h]; exact bot_le
+  · exact h.le.trans bot_le
   · exact (r.mem ((r.ne_bot x).mp h) _).mp hx
 
 lemma get (r : Read E a m f) (hx : x.Live) :
@@ -305,10 +296,8 @@ lemma swap (r : Read E a m f) (p : E.Swap a x y u) : f x ≤ f y + ↑u := by
     exact r.upper (r.full.swap p q)
 
 lemma swap_zero (r : Read E a m f) (p : E.Swap a x y 0 ∧ E.Swap a y x 0) :
-    f x = f y := by
-  apply le_antisymm
-  · simpa using r.swap p.1
-  · simpa using r.swap p.2
+    f x = f y :=
+  le_antisymm (by simpa using r.swap p.1) (by simpa using r.swap p.2)
 
 lemma mul (r : Read E a m f) (x y : Pile S D) : f (x*y) = f x + f y := by
   by_cases h : (x*y).Live
@@ -323,10 +312,8 @@ lemma mul (r : Read E a m f) (x y : Pile S D) : f (x*y) = f x + f y := by
   rw [ex, ey, ← WithBot.coe_add]
   refine le_antisymm (r.upper (r.full.mul p q)) ?_
   -- Split the accepted bid w. Bidding below u on x forces acceptance of the rest on y.
-  rw [e, WithBot.coe_le_coe, ← le_sub_iff_add_le']
-  rw [← WithBot.coe_le_coe, ← ey, ← r.mem hy]
-  apply r.full.closed
-  intro ε hε
+  rw [e, WithBot.coe_le_coe, ← le_sub_iff_add_le', ← WithBot.coe_le_coe, ← ey, ← r.mem hy]
+  refine r.full.closed fun ε hε => ?_
   have below : (⟨x, u - Money.cast s.u ε⟩ : Bid s D) ∉ m := by
     rw [r.mem hx, ex, WithBot.coe_le_coe, not_le]
     exact sub_lt_self _ (Money.cast_pos.mpr hε)
@@ -349,18 +336,14 @@ lemma spectator (r : Read E a m f) (hx : x.Spectator) : f x = E.price x := by
 lemma exists_hand (r : Read E a m f) : ∃ F : Hand s D, F.price = f := by
   let F : Hand s D := {
     val := fun g => if h : Caged S.u g then f h.pile else ⊥
-    ne_bot := by
-      intro _ g h
+    ne_bot h := by
       rw [dite_eq_left h]; exact r.ne_bot _
-    dominates := by
-      intro _ g h
+    dominates h := by
       rw [dite_eq_left h]; exact (r.stage.raw_le h.pile).trans (r.lower _)
-    empty := by
-      intro g h
+    empty {g} h := by
       rw [dite_eq_left h, r.spectator ⟨g,h,rfl⟩]
       exact E.empty h
-    prod := by
-      intro _ _ g k h p
+    prod h p := by
       rw [dite_eq_left h, dite_eq_left p, dite_eq_left (h.mul p)]
       exact r.mul h.pile p.pile
     rename := by
@@ -368,15 +351,12 @@ lemma exists_hand (r : Read E a m f) : ∃ F : Hand s D, F.price = f := by
     cheaper := by
       intro _ _ _ _ h k p; rw [dite_eq_left h,dite_eq_left k]
       exact r.swap (E.swap_cheaper a h k p) }
-  refine ⟨F, ?_⟩
-  funext x
+  refine ⟨F, funext fun x => ?_⟩
   cases x using Pile.ind with
   | mk g =>
     change (if h : Caged S.u g.card then f h.pile else ⊥) = _
     rw [dite_eq_left g.caged]
     exact (r.swap_zero (E.swap_erase a g.pile)).symm
-
-variable {F : Hand s D}
 
 lemma tight (r : Read E a m F.price) : Tight E F a := by
   intro x hx ε hε
@@ -424,8 +404,6 @@ lemma Admissible.extend (stage : Stage E a) (adm : Admissible E a m)
   have le (x) := (stage.le x).trans (r.lower x)
   exact ⟨F, ⟨le,r.lower,r.relay,picker_step stage.pos r.relay le r.tight stage.picker⟩,
     fun _ hb => r.upper (sub hb)⟩
-
-variable {F : Hand s D}
 
 lemma Step.admissible (step : Step E a F)
     (p : ∀ b ∈ m, F.price b.pile ≤ ↑b.val) : Admissible E a m := by

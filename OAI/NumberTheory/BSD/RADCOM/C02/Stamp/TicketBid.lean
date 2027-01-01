@@ -29,7 +29,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
 variable
   {K : Type} [Field K] [CharZero K]
-  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {s : Spec S}
 
 namespace Ticket
 
@@ -47,7 +47,6 @@ lemma Valid.pile_eq (h : t.Valid S b) : t.pile S = h.card_caged.pile :=
 lemma Valid.pile_live (h : t.Valid S b) : (t.pile S).Live := by
   rw [h.pile_eq]; exact h.card_live
 
-section
 variable (E : Hand s D) (a : ℝ)
 
 lemma Valid.price (h : t.Valid S b) :
@@ -85,8 +84,6 @@ lemma Valid.fund (h : t.Valid S b) {r : ℝ} (full : E.Full a m) (mem : t.bid s 
     show Money.cast s.u r + _ =
       t.baseCash s + Money.cast s.u r + (-t.baseCash s + Money.cast s.u c) from by abel]
   exact full.swap (h.swaps E a hc).2 mem
-
-end
 
 def piles (l : List (Ticket D K I)) (S : Setup K I) : Pile S D := (l.map (fun t => t.pile S)).prod
 
@@ -144,16 +141,14 @@ lemma GoodList.swaps (h : GoodList S l) :
       E.Swap a (Pile.wire S D (layout l)) (piles l S) (-bases l s + Money.cast s.u c) := by
   induction l with
   | nil =>
-    use 0
-    intro s E a
+    refine ⟨0, fun {s} E a => ?_⟩
     simp only [bases, List.map_nil, List.sum_nil, map_zero, neg_zero, add_zero]
     exact ⟨.refl _,.refl _⟩
   | cons t l ih =>
     obtain ⟨⟨b,p⟩,q⟩ := good_cons.mp h
     obtain ⟨c,ih⟩ := ih q
     obtain ⟨d,hd⟩ := exists_gt b
-    use d+c
-    intro s E a
+    refine ⟨d + c, fun {s} E a => ?_⟩
     rw [map_add, show bases (t::l) s = t.baseCash s + bases l s from rfl,
       show layout (t::l) = t.L ++ₗ layout l from rfl, Pile.wire_append]
     obtain ⟨p₁,p₂⟩ := p.swaps E a hd
@@ -191,19 +186,16 @@ lemma ask_tiny_bound (g : Gen K Unit)
       ↑(-b) ≤ Gen.ask P g ∧ Gen.ask P g ≤ ↑b := by
   let f := cloud 1
   let z (_ : Plane) : Site := 0
-  use max (freight g.view f z) (freight g.view z f)
-  intro C na P
+  refine ⟨max (freight g.view f z) (freight g.view z f), fun {C} na P => ?_⟩
   have zero : P.score (g.view.map z) g.s (g.T ()) = 0 := by
     have e : g.view.map z = View.copies {0} id := by
       refine View.ext fun p x y => ⟨?_,?_⟩
       · intro h hp
-        rw [Finset.mem_singleton] at hp
-        subst p
+        obtain rfl := Finset.mem_singleton.mp hp
         exact g.sep (fun q => h q rfl)
       · intro h q e
         have hp : p ∈ ({0} : Finset Site) := by subst p; simp [z]
-        have he : x = y := h hp
-        rw [he]
+        rw [show x = y from h hp]
     let := Fintype.ofFinite g.X
     rw [e,P.ghz_score (Finset.singleton_nonempty _), width_singleton,
       C.c_nonarch na, add_zero, hs, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_zero]
@@ -213,8 +205,7 @@ lemma ask_tiny_bound (g : Gen K Unit)
       rcases bin x with h|h <;> simp [h]
     · obtain ⟨⟨⟩,x,hx⟩ := Gen.exists_ne_T live
       refine le_trans ?_ (Finset.le_sup (Finset.mem_univ x))
-      rw [(bin x).resolve_left hx]
-      simp
+      simp [(bin x).resolve_left hx]
   constructor
   · have p := P.sc_move _ g.hs f z (g.T ())
     rw [zero, Hand.fee_le_iff, zero_add] at p
@@ -279,7 +270,7 @@ lemma Spec.all (R : S.Pair → Prop) (h : ∀ s : Spec S, ∀ᶠ q in s.u, R q) 
   by_contra bad
   have ev : ∀ᶠ i in S.u, ∃ q : S.Pair, q.1 = i ∧ ¬ R q := by
     rw [not_eventually, Ultrafilter.frequently_iff_eventually] at bad
-    filter_upwards [bad] with i hi
+    refine bad.mono fun i hi => ?_
     obtain ⟨P,hP⟩ := not_forall.mp hi
     exact ⟨⟨i,P⟩,rfl,hP⟩
   obtain ⟨i,q,_⟩ := ev.exists
@@ -308,8 +299,7 @@ lemma Ticket.GoodList.regular {l : List (Ticket D K I)} (h : GoodList S l) (a : 
   · intro s
     obtain ⟨r,e⟩ := Money.st_exists_between (p s).1 (p s).2
     rw [mixedCash,Money.mk_cast] at e
-    rw [phi,e.limUnder_eq]
-    exact e
+    rwa [phi, e.limUnder_eq]
 
 theorem ticketRegularity : TicketRegularity := by intro _ _ _ _ _ _ _ a _ _ h; exact h.regular a
 
@@ -327,9 +317,7 @@ lemma Ticket.admissible_iff {ι : Type*} (t : ι → Ticket D K I) (valid : ∀ 
       List.sum_map_add,bases,map_list_sum]
   have eq : (l.map (fun i => (t i).bid s (r i))).prod.pile = piles (l.map t) S := by
     rw [Bid.pile_list_prod,piles,List.map_map,List.map_map]; rfl
-  rw [Hand.Safe,sum,eq,
-    h.floor_eq, mixedCash, Money.mk_cast.mpr ((h.regular a).tendsto s),
-    WithBot.coe_le_coe]
-  rw [add_comm (bases _ _), add_le_add_iff_right, Money.cast_le]
+  rw [Hand.Safe, sum, eq, h.floor_eq, mixedCash, Money.mk_cast.mpr ((h.regular a).tendsto s),
+    WithBot.coe_le_coe, add_comm (bases _ _), add_le_add_iff_right, Money.cast_le]
 
 end OAI.NumberTheory.BSD.RADCOM.Stamp
