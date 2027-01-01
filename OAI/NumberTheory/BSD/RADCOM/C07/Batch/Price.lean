@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PlusPrice
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Finish
 
 /-!
