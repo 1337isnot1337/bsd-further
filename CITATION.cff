@@ -8,10 +8,12 @@ message: >-
   https://github.com/1337isnot1337/bsd-further. For the weak BSD proof, credit
   OpenAI and the original contributors at
   https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md.
-  For the strong BSD proofs, credit OpenAI and cite OpenAI Math family 387
-  at https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md.
+  For the strong BSD proofs, credit OpenAI and cite the revision of family 387
+  you used. The current sources come from
+  https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean.
   For the separate Lake project and its checks, credit OpenAI Codex and Cinna
-  Davis and cite https://github.com/1337isnot1337/bsd-further/pull/1196.
+  Davis. Cite https://github.com/1337isnot1337/bsd-further/pull/1196 for the original import
+  and https://github.com/1337isnot1337/bsd-further/pull/1802 for the update.
 title: "bsd-further: Shortening the Lean proof of weak BSD over the rationals"
 type: software
 authors:
@@ -30,9 +32,16 @@ references:
     repository-code: https://github.com/openai/math
     url: https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md
   - type: software
-    title: "OpenAI Math, family 387 (strong BSD)"
+    title: "OpenAI Math, family 387 (strong BSD, original import)"
     authors:
       - name: OpenAI
     commit: 0364b3e06d1c3b91010358658966a9ae79491f15
     repository-code: https://github.com/openai/math
     url: https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md
+  - type: software
+    title: "OpenAI Math, family 387 (strong BSD)"
+    authors:
+      - name: OpenAI
+    commit: a2bbc6fd79ca59f967fa6599169d1e688ca75185
+    repository-code: https://github.com/openai/math
+    url: https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean

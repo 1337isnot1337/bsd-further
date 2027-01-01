@@ -14,7 +14,7 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 OpenAI’s [December 25, 2026 release](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) gives the first nonzero Taylor coefficient in every rank for elliptic curves over ℚ and, more generally, abelian varieties over number fields. The [family 387 guide](strong-bsd/OPENAI-387.md) explains a second route to rank equality and what the formula implies for [our calculations](strong-bsd/).
 
-A [separate Lake project](https://github.com/1337isnot1337/bsd-further/tree/main/strong-bsd/lean) contains all eleven solutions and their dependencies. We built the proofs, checked the axioms of all eleven theorems and compared the structure of their statements with the compiled references. See the [build instructions](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/README.md#build-and-check) and [scope of verification](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/OPENAI-387.md#what-we-checked). The root project and the counts below cover weak BSD (family 386).
+A [separate Lake project](https://github.com/1337isnot1337/bsd-further/tree/main/strong-bsd/lean) contains all eleven solutions and their dependencies. We repeated the build and axiom checks from [0364b3e0](https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/lean) on [a2bbc6fd](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean). All eleven theorems passed. Their statements and the local definitions they use matched the compiled references. See the [build instructions](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/lean/README.md#build-and-check) and [scope of verification](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/OPENAI-387.md#what-we-checked). The root project and the counts below cover weak BSD (family 386).
 
 ## Measuring progress
 
@@ -87,7 +87,7 @@ The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1
 
 If you use a specific improvement, credit its author or coauthors by name and cite the pull request or commit that introduced it. See the [credits for individual improvements](STATUS.md#credits-for-individual-improvements) for names and pull requests.
 
-For a research note or computation, credit its authors and cite the exact version you used. For the strong BSD proofs, credit OpenAI and cite [OpenAI Math family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md). For the separate Lake project and its checks, credit OpenAI Codex and Cinna Davis and cite [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196).
+For a research note or computation, credit its authors and cite the exact version you used. For the strong BSD proofs, credit OpenAI and cite the revision of family 387 you used. The current sources come from [a2bbc6fd](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean). For the separate Lake project and its checks, credit OpenAI Codex and Cinna Davis. Cite [PR #1196](https://github.com/1337isnot1337/bsd-further/pull/1196) for the original import and [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802) for the update.
 
 For the project as a whole, please credit OpenAI Codex and Cinna Davis. Cite https://itsdavis.com/ and the revision you used from https://github.com/1337isnot1337/bsd-further.
 
