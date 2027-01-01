@@ -81,9 +81,6 @@ theorem adjust
 
 end Rewrites
 end Rewrites
-end Deg
-
-namespace Deg
 
 variable {τ : ι → Type*} [∀ i, Fintype (τ i)]
 
@@ -121,8 +118,7 @@ theorem rewrites (s : ℝ) (a : Side v ι)
   fst := rfl
   charges x := r.route_weight s a.2 (pair · x) (fun i => r.pair_eq i x)
   fee X := by
-    refine r.route_weight s a.2 (fun x => X.dot (d.fd x)) ?_
-    intro i
+    refine r.route_weight s a.2 (fun x => X.dot (d.fd x)) fun i => ?_
     simp only [r.fd_eq, map_add, map_sum, map_smul, smul_eq_mul]
 
 theorem reroute_zero : r.reroute 0 0 = 0 := by
@@ -191,11 +187,9 @@ def ProbeAt (d : Deg L (Form v)) (e : Euler v) (f : ι → F L) (p q : Probe v) 
 
 theorem charge_top_is_shift (a : Deg L ℝ) (s : ℝ) : a.charge (indic ⊤) s = a.shift s := by
   rw [shift_eq_charge, indic_top]
-  exact Deg.ext
-    (fun _ => Iff.rfl)
-    fun _ => by
-      simp only [deg_charge, pair_anchor_left, smul_eq_mul, one_mul, mul_one]
-      rw [mul_comm]
+  refine Deg.ext (fun _ => Iff.rfl) fun _ => ?_
+  simp only [deg_charge, pair_anchor_left, smul_eq_mul, one_mul, mul_one]
+  rw [mul_comm]
 
 variable {d : Deg L (Form v)} {e : Euler v} {f : ι → F L} {g : (Σ i, τ i) → F L}
 
@@ -253,8 +247,7 @@ theorem ProbeAt.of_indicator
     c := fun i => (l i).lo
     w := fun i => (l i).jump
     nonneg := fun i j => ((l i).jump_pos j).le
-    fd_eq := fun i => by
-      refine Form.ext_probe fun p => ?_
+    fd_eq := fun i => Form.ext_probe fun p => by
       simp only [g, map_add, map_sum, map_smul, smul_eq_mul, hd.fd_indic]
       rw [← (hd.adm (hf i)).fd_test, fd_eq_spread]
       exact (hl i).spread_eq (hd.test p.sq_nonneg).deg_bot
@@ -268,10 +261,7 @@ theorem ProbeAt.of_indicator
     funext fun j => by cases j <;> rfl]
   exact h (prepend_all hd.top hA)
 
-end Deg
 /-! ## Comparisons and density -/
-
-namespace Deg
 
 /--
 Single comparison inequality, formulated in real energies assuming
@@ -279,8 +269,6 @@ growth.
 -/
 def Comparison (d : Deg L (Form v)) (e : Euler v) (f : ι → F L) (a b z : Side v ι) (k : ℝ) : Prop :=
   (d.side f a).s + d.adjust e f a b z k ≤ (d.side f (a + b)).s
-
-variable {d : Deg L (Form v)} {e : Euler v} {f : ι → F L}
 
 open Topology
 
@@ -304,8 +292,7 @@ theorem Comparison.limit
   refine (le_sub_iff_add_le).mp ((hd.side f ha).s_le_iff.mpr fun x hx => ?_)
   have hx' : d.FinReg x := hx
   refine le_of_tendsto_of_tendsto ((hd.adm hx').tendsto_obj_side tendsto_const_nhds hA) (ht.sub hu)
-    ?_
-  filter_upwards [h] with j hj
+    (h.mono fun j hj => ?_)
   exact ((hd.side f hj.1).obj_le_fin hx').trans (le_sub_iff_add_le.mpr hj.2.2)
 
 /--
@@ -345,8 +332,7 @@ theorem ProbeAt.wide (hd : d.EGrowth) {p : Probe v} (h : ∀ q, d.ProbeAt e f p 
       exact add_le_add ih ih'
   refine le_trans (add_le_add le_rfl ?_) (hd.s_ge_of_opt hb ha hu ho)
   let b : Side v ι := (Y - q.sq, 0)
-  rw [show (Y, n) = b + (q.sq, n) by simp [b]]
-  rw [hu.fd_side_add, adjust, map_add, add_sub_assoc]
+  rw [show (Y, n) = b + (q.sq, n) by simp [b], hu.fd_side_add, adjust, map_add, add_sub_assoc]
   exact add_le_add (hExtra b ⟨sub_nonneg.mpr hY, le_rfl⟩) hle
 
 /-- The optimizer bound on all probe pairs gives both comparisons. -/
@@ -413,12 +399,9 @@ theorem EGrowth.dense_indicator
           ∀ (q : Probe v) {J : Type} [Fintype J] {A : J → L}, (∀ j, d.Reg (A j)) →
             d.ProbeAt e (fun j => indic (A j)) ⟨i,x⟩ q})
     : d.EI e := by
-  refine hd.ei_of_forward he ?_
-  intro ι _ f hf
-  refine Wide.forward_mixed ?_
+  refine hd.ei_of_forward he fun hf => Wide.forward_mixed ?_
   rintro ⟨i, x⟩
-  refine Wide.dense hd ((h i).mono ?_) x
-  intro x hx
+  refine Wide.dense hd ((h i).mono fun x hx => ?_) x
   exact ProbeAt.wide hd (fun q => ProbeAt.of_indicator hd (hx q) hf)
 
 end Deg
