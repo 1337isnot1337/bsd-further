@@ -49,8 +49,7 @@ lemma congr (hf : ExtHol f x) (h : f =ᶠ[𝓝[≠] x] g) : ExtHol g x :=
 
 private lemma hol (hf : ExtHol f x) : AnalyticAt ℂ (fill f) x := by
   obtain ⟨g, hg, e⟩ := hf
-  apply hg.congr
-  refine eventuallyEq_nhds_of_eventuallyEq_nhdsNE ?_ (fill_of_eq hg.continuousAt e).symm
+  refine hg.congr (eventuallyEq_nhds_of_eventuallyEq_nhdsNE ?_ (fill_of_eq hg.continuousAt e).symm)
   filter_upwards [eventually_nhdsNE_eventually_nhds_iff.mpr e,
     hg.eventually_analyticAt.filter_mono nhdsWithin_le_nhds] with y ey hay
   exact (fill_of_eq hay.continuousAt (ey.filter_mono nhdsWithin_le_nhds)).symm
@@ -108,9 +107,8 @@ lemma elliptic_const (L : PeriodPair) (h₁ : Per f L.ω₁) (h₂ : Per f L.ω�
 
 lemma ext_lattice (h₁ : Per f L.ω₁) (h₂ : Per f L.ω₂) (h0 : ExtHol f 0)
     (h : ∀ x, x ∉ L.lattice → ExtHol f x) (x) : ExtHol f x := by
-  by_cases hx : x ∈ L.lattice
-  · exact (Per.lattice h₁ h₂ hx).neg.translate (by simpa using h0)
-  · exact h x hx
+  exact Classical.byCases (fun hx : x ∈ L.lattice =>
+    (Per.lattice h₁ h₂ hx).neg.translate (by simpa using h0)) (h x)
 
 /-! ### The Weierstrass function -/
 
@@ -155,7 +153,7 @@ lemma pole_X (h : x ∈ L.lattice) : ¬ ExtHol ℘[L] x := by
 lemma surj_X (L : PeriodPair) (c : ℂ) : ∃ z, z ∉ L.lattice ∧ ℘[L] z = c := by
   by_contra! h
   let f z := (℘[L] z - c)⁻¹
-  have hp z (hz : z ∈ L.lattice) : Per f z := .of_periodic fun t => by simp [f, per_X hz t]
+  have hp z (hz : z ∈ L.lattice) : Per f z := .of_periodic ((per_X hz).comp fun u => (u - c)⁻¹)
   have h₁ := hp _ L.ω₁_mem_lattice; have h₂ := hp _ L.ω₂_mem_lattice
   have hf z (hz : z ∉ L.lattice) : AnalyticAt ℂ f z :=
     ((ana_X hz).sub analyticAt_const).inv (sub_ne_zero.mpr (h z hz))
@@ -173,8 +171,7 @@ lemma surj_X (L : PeriodPair) (c : ℂ) : ∃ z, z ∉ L.lattice ∧ ℘[L] z = 
   have he := elliptic_const L h₁ h₂
     (ext_lattice h₁ h₂ ⟨g, hg, eq⟩ fun t ht => .analytic (hf t ht)) z 0
   rw [fill_apply (hf z hz).continuousAt, fill_of_eq hg.continuousAt eq] at he
-  simp [g] at he
-  exact inv_ne_zero (sub_ne_zero.mpr (h z hz)) he
+  simp [f, g, sub_eq_zero, h z hz] at he
 
 lemma cubic_surj (L : PeriodPair) (h : y^2 = 4*x^3 - L.g₂*x - L.g₃) :
     ∃ z, z ∉ L.lattice ∧ ℘[L] z = x ∧ ℘'[L] z = y := by
@@ -190,8 +187,7 @@ lemma punct_Y (L : PeriodPair) (x : ℂ) : ∀ᶠ t in 𝓝[≠] x, ℘'[L] t �
     isPreconnected_univ (Set.mem_univ 0) (Set.mem_univ x)
   -- Differentiating the double pole gives finite order at zero.
   have h : meromorphicOrderAt ℘[L] 0 = ↑(-2 : ℤ) := by
-    rw [L.order_weierstrassP 0 L.lattice.zero_mem]
-    norm_num
+    norm_num [L.order_weierstrassP 0 L.lattice.zero_mem]
   rw [← L.deriv_weierstrassP, meromorphicOrderAt_deriv_eq_sub_one (by norm_num) h]
   exact WithTop.coe_ne_top
 
@@ -210,12 +206,13 @@ lemma deriv_Y (h : x ∉ L.lattice) :
   apply mul_left_cancel₀ hn
   linear_combination e / 2
 
-private lemma linear_ode {h : ℂ → ℂ} (hf : AnalyticAt ℂ f x) (hg : AnalyticAt ℂ g x)
-    (hh : AnalyticAt ℂ h x) (ef : f x = 0) (eg : g x = 0)
+private lemma linear_ode {h : ℂ → ℂ} (hf : AnalyticAt ℂ f x) (hh : AnalyticAt ℂ h x)
+    (ef : f x = 0) (eg : g x = 0)
     (hd : ∀ᶠ t in 𝓝 x, HasDerivAt f (g t) t ∧ HasDerivAt g (f t * h t) t) :
     f =ᶠ[𝓝 x] 0 := by
   have df : deriv f =ᶠ[𝓝 x] g := hd.mono fun _ ht => ht.1.deriv
   have dg : deriv g =ᶠ[𝓝 x] f * h := hd.mono fun _ ht => ht.2.deriv
+  have hg := hf.deriv.congr df
   -- If both vanish to order n, so do their derivatives.
   have vanishes (n : ℕ) : n ≤ analyticOrderAt f x ∧ n ≤ analyticOrderAt g x := by
     induction n with
@@ -232,34 +229,31 @@ private lemma compare_lat (he : L.g₂ = M.g₂) (hx : x ∉ L.lattice) (hy : y 
   obtain ⟨a,rfl⟩ : ∃ a, y = x+a := ⟨y-x, by abel⟩
   rw [add_sub_cancel_left]
   have add (t : ℂ) : AnalyticAt ℂ (· + a) t := by fun_prop
-  have eq : ℘[L] =ᶠ[𝓝 x] fun t => ℘[M] (t+a) := by
-    rw [eventuallyEq_iff_sub]
-    have h := (ana_X hy).fun_comp (f := (· + a)) (add x)
-    refine linear_ode ((ana_X hx).sub h)
-      ((ana_Y hx).sub ((ana_Y hy).fun_comp (f := (· + a)) (add x)))
-      (((ana_X hx).add h).mul (analyticAt_const (v := (6 : ℂ))))
-      (sub_eq_zero.mpr e) (sub_eq_zero.mpr d) ?_
-    filter_upwards [off_lat hx, (add x).continuousAt.eventually (off_lat hy)] with t ht ha
-    refine ⟨(deriv_X ht).sub ((deriv_X ha).comp_add_const t a), ?_⟩
-    convert! (deriv_Y ht).sub ((deriv_Y ha).comp_add_const t a) using 1
-    simp [he]
-    ring
-  have hm : Meromorphic (fun t => ℘[M] (t+a)) :=
-    fun _ => (M.meromorphic_weierstrassP _).comp_analyticAt (add _)
   by_contra hn
-  exact pole_X hz ⟨_, (ana_X hn).fun_comp (f := (· + a)) (add z),
-    meromorphic_id L.meromorphic_weierstrassP hm (eq.filter_mono nhdsWithin_le_nhds) z⟩
+  refine pole_X hz ⟨_, (ana_X hn).fun_comp (f := (· + a)) (add z),
+    meromorphic_id (g := fun t => ℘[M] (t + a)) L.meromorphic_weierstrassP
+      (fun t => (M.meromorphic_weierstrassP _).comp_analyticAt (add t))
+      (x := x) (Filter.EventuallyEq.filter_mono ?_ nhdsWithin_le_nhds) z⟩
+  rw [eventuallyEq_iff_sub]
+  have h := (ana_X hy).fun_comp (f := (· + a)) (add x)
+  refine linear_ode (g := fun t => ℘'[L] t - ℘'[M] (t + a)) ((ana_X hx).sub h)
+    (((ana_X hx).add h).mul (analyticAt_const (v := (6 : ℂ))))
+    (sub_eq_zero.mpr e) (sub_eq_zero.mpr d) ?_
+  filter_upwards [off_lat hx, (add x).continuousAt.eventually (off_lat hy)] with t ht ha
+  refine ⟨(deriv_X ht).sub ((deriv_X ha).comp_add_const t a), ?_⟩
+  convert! (deriv_Y ht).sub ((deriv_Y ha).comp_add_const t a) using 1
+  simp [he]
+  ring
 
 lemma lattice_ext (he : L.g₂ = M.g₂) (hd : L.g₃ = M.g₃) : L.lattice = M.lattice := by
   suffices ∀ {L M : PeriodPair}, L.g₂ = M.g₂ → L.g₃ = M.g₃ → L.lattice ≤ M.lattice from
     le_antisymm (this he hd) (this he.symm hd.symm)
   intro L M he hd z hz
-  obtain ⟨x,hx⟩ := (punct_off L 0).exists
-  have h := L.derivWeierstrassP_sq _ hx
-  rw [he, hd] at h
-  obtain ⟨y,hy,e,d⟩ := cubic_surj M h
-  simpa using M.lattice.sub_mem (compare_lat he hx hy e.symm d.symm hz)
-    (compare_lat he hx hy e.symm d.symm L.lattice.zero_mem)
+  obtain ⟨x, hx⟩ := (punct_off L 0).exists
+  obtain ⟨y, hy, e, d⟩ := cubic_surj M (x := ℘[L] x) (y := ℘'[L] x)
+    (by rw [L.derivWeierstrassP_sq _ hx, he, hd])
+  have shift {w} (hw : w ∈ L.lattice) := compare_lat he hx hy e.symm d.symm hw
+  simpa using M.lattice.sub_mem (shift hz) (shift L.lattice.zero_mem)
 
 lemma cubic_inj (hx : x ∉ L.lattice) (hy : y ∉ L.lattice)
     (e : ℘[L] x = ℘[L] y) (d : ℘'[L] x = ℘'[L] y) :
@@ -274,19 +268,12 @@ lemma Y_eq (h : x-y ∈ L.lattice) : ℘'[L] x = ℘'[L] y := by
 
 lemma X_eq_iff (hx : x ∉ L.lattice) (hy : y ∉ L.lattice) :
     ℘[L] x = ℘[L] y ↔ x-y ∈ L.lattice ∨ x+y ∈ L.lattice := by
-  refine ⟨fun e => ?_, ?_⟩
-  · have he : ℘'[L] x ^ 2 = ℘'[L] y ^ 2 := by
-      rw [L.derivWeierstrassP_sq _ hx, L.derivWeierstrassP_sq _ hy, e]
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp he with d | d
-    · exact .inl (cubic_inj hx hy e d)
-    · right
-      rw [← sub_neg_eq_add]
-      exact cubic_inj hx (by simpa) (by rw [L.weierstrassP_neg, e])
-        (by rw [L.derivWeierstrassP_neg, d])
-  · rintro (h | h)
-    · exact X_eq h
-    · rw [← L.weierstrassP_neg y]
-      exact X_eq (by simpa)
+  rw [← sub_neg_eq_add]
+  refine ⟨fun e => ?_, fun h => h.elim X_eq fun h' => (X_eq h').trans (L.weierstrassP_neg y)⟩
+  have he := L.derivWeierstrassP_sq _ hx
+  rw [e, ← L.derivWeierstrassP_sq _ hy, sq_eq_sq_iff_eq_or_eq_neg, ← L.derivWeierstrassP_neg] at he
+  exact he.imp (cubic_inj hx hy e)
+    (cubic_inj hx (by simpa) (e.trans (L.weierstrassP_neg y).symm))
 
 lemma Y_zero (L : PeriodPair) (z : ℂ) : ℘'[L] z = 0 ↔ 2*z ∈ L.lattice := by
   rw [two_mul, ← sub_neg_eq_add, ← CharZero.eq_neg_self_iff, ← L.derivWeierstrassP_neg]
@@ -307,22 +294,17 @@ variable {a : ℂ}
 def scalePair (L : PeriodPair) (a : ℂ) (ha : a ≠ 0) : PeriodPair where
   ω₁ := a * L.ω₁
   ω₂ := a * L.ω₂
-  indep := by
-    rw [LinearIndependent.pair_iff]
-    intro r s h
-    refine LinearIndependent.pair_iff.mp L.indep r s ?_
-    simp only [Complex.real_smul] at h ⊢
-    apply mul_left_cancel₀ ha
-    linear_combination h
+  indep := LinearIndependent.pair_iff.mpr fun r s h =>
+    LinearIndependent.pair_iff.mp L.indep r s (mul_left_cancel₀ ha (by
+      rw [mul_add, mul_zero, mul_smul_comm, mul_smul_comm, h]))
 
 lemma scalePair_scale (L : PeriodPair) (a : ℂ) (ha : a ≠ 0) :
     LatticeScale L (scalePair L a ha) a where
   ne := ha
   mem z := by
-    rw [mem_lattice, mem_lattice]
+    simp only [mem_lattice, scalePair]
     refine exists_congr fun m => exists_congr fun n => ?_
-    simpa only [scalePair, mul_add, mul_left_comm a] using
-      (mul_right_inj' ha (b := (m:ℂ)*L.ω₁ + n*L.ω₂) (c := z))
+    rw [mul_left_comm _ a, mul_left_comm (n : ℂ) a, ← mul_add, mul_right_inj' ha]
 
 namespace LatticeScale
 
@@ -343,25 +325,16 @@ lemma equiv_coe (s : LatticeScale L M a) (z : L.lattice) :
     (s.equiv z : ℂ) = a*z := rfl
 
 lemma X (s : LatticeScale L M a) (z : ℂ) : ℘[M] (a*z) = ℘[L] z / a^2 := by
-  unfold weierstrassP
-  rw [← s.equiv.tsum_eq, ← tsum_div_const]
-  refine tsum_congr fun w => ?_
-  rw [s.equiv_coe, ← mul_sub]
-  simp only [mul_pow, div_eq_mul_inv, mul_inv_rev]
-  ring
+  rw [weierstrassP, weierstrassP, ← s.equiv.tsum_eq, ← tsum_div_const]
+  simp only [s.equiv_coe, ← mul_sub, mul_pow, div_eq_mul_inv, mul_inv_rev, one_mul, sub_mul]
 
 lemma Y (s : LatticeScale L M a) (z : ℂ) : ℘'[M] (a*z) = ℘'[L] z / a^3 := by
-  unfold derivWeierstrassP
-  rw [← s.equiv.tsum_eq, neg_div, ← tsum_div_const]
-  refine congrArg Neg.neg (tsum_congr fun w => ?_)
-  rw [s.equiv_coe, ← mul_sub, mul_pow]
-  simp only [div_eq_mul_inv, mul_inv_rev, mul_assoc]
+  rw [derivWeierstrassP, derivWeierstrassP, ← s.equiv.tsum_eq, neg_div, ← tsum_div_const]
+  simp only [s.equiv_coe, ← mul_sub, mul_pow, div_eq_mul_inv, mul_inv_rev, mul_assoc]
 
 lemma G (s : LatticeScale L M a) (n : ℕ) : M.G n = L.G n / a^n := by
-  unfold PeriodPair.G
-  rw [← s.equiv.tsum_eq, ← tsum_div_const]
-  refine tsum_congr fun w => ?_
-  rw [s.equiv_coe, mul_pow, mul_inv_rev, div_eq_mul_inv]
+  rw [PeriodPair.G, PeriodPair.G, ← s.equiv.tsum_eq, ← tsum_div_const]
+  simp only [s.equiv_coe, mul_pow, mul_inv_rev, div_eq_mul_inv]
 
 lemma g₂ (s : LatticeScale L M a) : M.g₂ = L.g₂ / a^4 := by
   rw [PeriodPair.g₂, s.G, PeriodPair.g₂, mul_div_assoc]
@@ -405,13 +378,11 @@ lemma singular (h : disc p q = 0) :
   by_cases hp : p = 0
   · simp [hp] at h
     exact ⟨0, by simp [h], by simp [hp]⟩
-  let u := -(3*q)/(2*p)
-  have hu : (2*p)*u = -(3*q) := by unfold u; field_simp
-  have e : 6*u^2 - p / 2 = 0 := by
-    apply mul_left_cancel₀ (pow_ne_zero 2 hp)
-    linear_combination 3/2 * (2*p*u - 3*q) * hu - h/2
-  refine ⟨u, ?_, e⟩
-  linear_combination (2*u/3)*e - hu/3
+  let u := -(3 * q) / (2 * p)
+  have hu : 2 * p * u = -(3 * q) := mul_div_cancel₀ _ (mul_ne_zero (by norm_num) hp)
+  suffices e : 6 * u ^ 2 - p / 2 = 0 from ⟨u, by linear_combination (2*u/3)*e - hu/3, e⟩
+  apply mul_left_cancel₀ (pow_ne_zero 2 hp)
+  linear_combination 3/2 * (2*p*u - 3*q) * hu - h/2
 
 lemma disc_ne (L : PeriodPair) : disc L.g₂ L.g₃ ≠ 0 := by
   intro h
@@ -419,26 +390,22 @@ lemma disc_ne (L : PeriodPair) : disc L.g₂ L.g₃ ≠ 0 := by
   obtain ⟨z,hz,rfl,d⟩ := cubic_surj L (x := u) (y := 0) (by rw [hu]; norm_num)
   -- At a singular point Y and Y' both vanish. Since Y'' = 12 X Y,
   -- uniqueness forces Y to vanish locally, contradicting its isolated zeros.
-  have he : ℘'[L] =ᶠ[𝓝 z] 0 := by
-    have := ana_X hz
-    refine linear_ode (g := fun t => 6 * ℘[L] t ^ 2 - L.g₂ / 2)
-      (h := fun t => 12 * ℘[L] t) (ana_Y hz) (by fun_prop) (by fun_prop) d e ?_
-    filter_upwards [off_lat hz] with t ht
-    refine ⟨deriv_Y ht, ?_⟩
-    convert! (((deriv_X ht).pow 2).const_mul 6).sub_const (L.g₂ / 2) using 1
-    ring
-  obtain ⟨_, hn, hzero⟩ := ((punct_Y L z).and (he.filter_mono nhdsWithin_le_nhds)).exists
-  exact hn hzero
+  have hx := ana_X hz
+  suffices he : ℘'[L] =ᶠ[𝓝 z] 0 by
+    obtain ⟨_, hn, hzero⟩ := ((punct_Y L z).and (he.filter_mono nhdsWithin_le_nhds)).exists
+    exact hn hzero
+  refine linear_ode (g := fun t => 6 * ℘[L] t ^ 2 - L.g₂ / 2)
+    (h := fun t => 12 * ℘[L] t) (ana_Y hz) (by fun_prop) d e ?_
+  refine (off_lat hz).mono fun t ht => ⟨deriv_Y ht, ?_⟩
+  exact ((((deriv_X ht).pow 2).const_mul 6).sub_const (L.g₂ / 2)).congr_deriv (by ring)
 
 lemma invariant_zero (h : disc p q ≠ 0) : invariant p q = 0 ↔ p = 0 := by
   simp [invariant, h]
 
 lemma inv_inj_right (hp : p ≠ 0) (h : invariant p q = invariant p s) : q^2 = s^2 := by
-  have hd : disc p q = disc p s := by
-    rw [invariant, invariant, div_eq_mul_inv, div_eq_mul_inv] at h
-    exact inv_injective (mul_left_cancel₀ (mul_ne_zero (by norm_num) (pow_ne_zero 3 hp)) h)
-  rw [disc, disc] at hd
-  linear_combination -hd/27
+  have hn : 1728 * p ^ 3 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero _ hp)
+  simpa only [invariant, div_eq_mul_inv, mul_right_inj' hn, inv_inj, disc, sub_right_inj,
+    mul_right_inj' (show (27 : K) ≠ 0 by norm_num)] using h
 
 variable [IsAlgClosed K]
 
@@ -448,26 +415,22 @@ lemma scale_of_invariant (hpq : disc p q ≠ 0) (hrs : disc r s ≠ 0)
   have step {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) {n : ℕ} (hn : 0 < n) :
       ∃ t, t ≠ 0 ∧ y = x / t^n := by
     obtain ⟨t,ht⟩ := IsAlgClosed.exists_pow_nat_eq (x / y) hn
-    refine ⟨t,fun e => div_ne_zero hx hy ?_, ?_⟩
-    · rw [← ht, e, zero_pow hn.ne']
-    · rw [ht]; field_simp
+    refine ⟨t, fun e => div_ne_zero hx hy ?_, by rw [ht, div_div_cancel₀ hx]⟩
+    rw [← ht, e, zero_pow hn.ne']
   have iff : p = 0 ↔ r = 0 := by rw [← invariant_zero hpq, h, invariant_zero hrs]
-  by_cases hp : p = 0
-  · subst p
-    obtain rfl := iff.mp rfl
+  obtain rfl | hp := eq_or_ne p 0
+  · obtain rfl := iff.mp rfl
     simp [disc] at hpq hrs
-    obtain ⟨t,ht,e⟩ := step hpq hrs (by decide : 0 < 6)
-    exact ⟨t,ht,by simp,e⟩
+    simpa using step hpq hrs (by decide : 0 < 6)
   have hr := iff.not.mp hp
   obtain ⟨t,ht,rfl⟩ := step hp hr (by decide : 0 < 4)
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp (inv_inj_right hr
     (h.symm.trans (invariant_scale ht).symm)) with e | e
   · exact ⟨t,ht,rfl,e⟩
-  obtain ⟨i,hi⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : K) (by decide : 0 < 2)
-  have i4 : i^4 = 1 := by rw [show 4 = 2*2 from rfl, pow_mul, hi]; ring
-  have i6 : i^6 = -1 := by rw [show 6 = 4+2 from rfl, pow_add, i4, hi, one_mul]
-  exact ⟨t*i, mul_ne_zero ht (by rintro rfl; simp at i4),
-    by rw [mul_pow, i4, mul_one], by rw [mul_pow, i6, mul_neg_one, div_neg, ← e]⟩
+  obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (-(t ^ 2)) (by decide : 0 < 2)
+  refine ⟨u, by rintro rfl; simp [ht] at hu, ?_, ?_⟩
+  · rw [show 4 = 2 * 2 from rfl, pow_mul, pow_mul, hu, neg_sq]
+  · rw [e, show 6 = 2 * 3 from rfl, pow_mul, pow_mul, hu, (by decide : Odd 3).neg_pow, div_neg]
 
 lemma LatticeScale.pairJ_eq (s : LatticeScale L M a) : pairJ M = pairJ L := by
   rw [pairJ, s.g₂, s.g₃, invariant_scale s.ne, pairJ]
