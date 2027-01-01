@@ -110,7 +110,7 @@ theorem Skeleton.trace_iff_four {P : Page κ} (h : Skeleton P) {a : Compass κ}
     (∀ c w, Walk c w c → trace P w = t w) ↔
       ∀ c w, Walk c w c → w.length ≤ 4 → trace P w = t w := by
   apply live.trace_iff_four tr (z := (fwd (a.pick .M)).lit)
-  · simp [Move.lit, fwd, Pick.lit]
+  · simp [Move.lit, Pick.lit]
   · exact h.val_lit live (b := a.pick .M) (x := fwd (a.pick .M))
       (by simp) rfl (by simp [fwd]) rfl
 
