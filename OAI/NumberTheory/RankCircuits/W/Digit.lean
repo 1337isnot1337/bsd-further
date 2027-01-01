@@ -26,30 +26,31 @@ lemma unit_int {x : ℤ} (hx : ¬(p.val:ℤ) ∣ x) : IsUnit (x : Ainf p) := by
   rw [unit_ghost _ 0, map_intCast, cp_norm_int_unit]
   exact hx
 
+/-- Congruence modulo p^k is equivalent to agreement of all k digits
+after reducing the arithmetic differentials modulo the maximal ideal. -/
+lemma int_digits (p : Nat.Primes) (k : ℕ) (x y : ℤ) :
+    (p.val : ℤ) ^ k ∣ x - y ↔
+      ∀ i < k, ¬IsUnit (D^[i] (x : Ainf p) - D^[i] (y : Ainf p)) := by
+  choose d hd spec using D_int p
+  have cast : Function.Semiconj (Int.cast : ℤ → Ainf p) d D := fun z => (hd z).symm
+  have hp : IsLeftRegular (p.val : ℤ) :=
+    (IsRegular.of_ne_zero (by exact_mod_cast p.prop.ne_zero)).left
+  have gain (n : ℕ) (v w : ℤ) (h : (p.val : ℤ) ^ (n + 1) ∣ v - w) :
+      (p.val : ℤ) ^ (n + 2) ∣ (v - p.val * d v) - (w - p.val * d w) := by
+    rw [spec, spec, sub_sub_cancel, sub_sub_cancel]
+    exact dvd_pow_sub_pow_succ (p := p) ((dvd_pow_self _ n.succ_ne_zero).trans h) h
+  rw [dvd_sub_iff_digits d hp gain]
+  refine forall_congr' fun i => forall_congr' fun _ => ?_
+  rw [← cast.iterate_right i x, ← cast.iterate_right i y, ← Int.cast_sub,
+    unit_ghost _ 0, map_intCast, cp_norm_int_unit, not_not]
+
 /-- Separation of residues by δ iterates. -/
 lemma digit_separate {x y : ℤ} {k : ℕ} (h : ¬x ≡ y [ZMOD (p.val:ℤ)^k]) :
     ∃ i < k, IsUnit (D^[i] (x:Ainf p) - D^[i] (y:Ainf p)) := by
   contrapose! h
   apply Int.ModEq.symm
   rw [Int.modEq_iff_dvd]
-  induction k generalizing x y with
-  | zero => simp
-  | succ k ih =>
-    have h0 : (p.val:ℤ) ∣ x-y := by
-      by_contra g
-      exact h 0 (by omega) (by simpa using unit_int g)
-    have hp : (p.val : ℤ) ^ k ∣ x - y := ih (fun i hi => h i (by omega))
-    have he := dvd_pow_sub_pow_succ (p := p) h0 hp
-    obtain ⟨a,ha,hx⟩ := D_int p x
-    obtain ⟨b,hb,hy⟩ := D_int p y
-
-    have hx' : (p.val : ℤ) ^ k ∣ a - b := ih (by
-      intro i hi
-      rw [← ha,← hb]
-      exact h (i+1) (by omega))
-    rw [show x-y = (x^p.val-y^p.val) + p.val*(a-b) by linarith]
-    rw [pow_succ'] at he ⊢
-    exact dvd_add he (mul_dvd_mul_left _ hx')
+  exact (int_digits p k x y).mpr h
 
 end W
 

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.RankCircuits.AdicCancellation
 public import OAI.NumberTheory.RankCircuits.WBase
 public import OAI.NumberTheory.RankCircuits.Place.Basic
 
@@ -218,6 +219,15 @@ private lemma contract (x y : W p A) (n : ℕ) (h : pW ^ (n+1) ∣ x-y) :
   have hp := (dvd_pow_self pW n.succ_ne_zero).trans h
   simpa using map_dvd (phi (-1)) (dvd_pow_sub_pow_succ (p := p) hp h)
 
+/-- Two Witt elements agree modulo p^k precisely when their first k
+arithmetic differentials agree modulo p, starting with the elements themselves. -/
+lemma dvd_sub_digits (k : ℕ) (x y : W p A) :
+    pW ^ k ∣ x - y ↔ ∀ i < k, pW ∣ D^[i] x - D^[i] y := by
+  apply dvd_sub_iff_digits D regular.left
+  intro n v w hvw
+  rw [D_spec, D_spec, sub_sub_cancel, sub_sub_cancel]
+  exact contract v w n hvw
+
 private lemma exists_head (x : W p A) : ∃ y, IsTeich y ∧ pW ∣ x - y := by
   obtain ⟨y,e,h⟩ := fixed _ contract x
     (dvd_sub_comm.mpr (by rw [← D_spec]; simp))
@@ -231,12 +241,14 @@ lemma head_dvd (x : W p A) : pW ∣ x - head x := (exists_head x).choose_spec.2
 
 lemma IsTeich.eq {x y : W p A} (hx : IsTeich x) (hy : IsTeich y)
     (h : pW ∣ x-y) : x = y := by
-  apply sub_eq_zero.mp (separated _ ?_)
-  rintro (_|n)
-  · simp
-  induction n with
-  | zero => simpa using h
-  | succ n ih => simpa only [iff.mp hx, iff.mp hy] using contract _ _ _ ih
+  apply sub_eq_zero.mp
+  apply separated
+  intro k
+  refine (dvd_sub_digits k x y).mpr ?_
+  rintro (_ | i) _
+  · exact h
+  · rw [Function.iterate_succ_apply, Function.iterate_succ_apply, hx, hy, sub_self]
+    exact dvd_zero _
 
 lemma head_eq {x y : W p A} (hy : IsTeich y) (h : pW ∣ x-y) : head x = y :=
   (head_teich x).eq hy ((sub_add_sub_cancel _ x _) ▸
@@ -259,6 +271,12 @@ lemma head_eq_zero {x : W p A} : head x = 0 ↔ pW ∣ x := by
 
 @[simp] lemma head_phi (i) (x : W p A) : head (phi i x) = phi i (head x) :=
   head_eq ((head_teich x).phi i) (by simpa using map_dvd (phi i) (head_dvd x))
+
+lemma head_congr {x y : W p A} (h : pW ∣ x-y) : head x = head y :=
+  head_eq (head_teich y) ((sub_add_sub_cancel x y (head y)) ▸ dvd_add h (head_dvd y))
+
+lemma head_scalar (t : Ainf p) : head (scalar A t) = scalar A (head t) :=
+  head_eq (head_teich t).scalar (by simpa using map_dvd (scalar A) (head_dvd t))
 
 lemma ghost_head_le (x : W p A) (i) :
     ‖ghost i x - ghost i (head x)‖ ≤ q⁻¹ := by
@@ -302,5 +320,61 @@ lemma teich_div {t : Ainf p} {x : W p A} (ht : IsTeich t) (hx : IsTeich x)
   ext i
   rw [map_mul, ghost_scalar, ← Algebra.smul_def, ghost_eq i y, e]
   exact (smul_inv_smul₀ (hne i) _).symm
+
+/-- Cancellation modulo a regular element lifts to every power of that element. -/
+lemma cancel_mod_pow {R : Type*} [CommMonoid R] {a b : R} (ha : IsLeftRegular a)
+    (cancel : ∀ x, a ∣ b * x → a ∣ x) (n : ℕ) {x : R} (h : a ^ n ∣ b * x) :
+    a ^ n ∣ x := by
+  induction n generalizing x with
+  | zero => simp
+  | succ n ih =>
+    obtain ⟨y, rfl⟩ := cancel x ((dvd_pow_self _ n.succ_ne_zero).trans h)
+    rw [mul_left_comm, pow_succ', ha.dvd_cancel_left] at h
+    rw [pow_succ', ha.dvd_cancel_left]
+    exact ih h
+
+lemma scalar_cancel_p (t : Ainf p) (ht : head t ≠ 0) (x : W p A)
+    (n : ℕ) (h : pW^n ∣ scalar A t * x) : pW^n ∣ x := by
+  refine cancel_mod_pow regular.left ?_ n h
+  intro y hy
+  have he := head_eq_zero.mpr hy
+  rw [head_mul, head_scalar] at he
+  have hg := congrArg (ghost 0) he
+  rw [map_mul, ghost_scalar, map_zero] at hg
+  have hu : IsUnit (ghost 0 (head t)) :=
+    isUnit_iff_ne_zero.mpr fun e => ht ((head_teich t).eq_zero_of_ghost 0 e)
+  apply head_eq_zero.mp
+  apply (head_teich y).eq_zero_of_ghost 0
+  exact (hu.map (algebraMap _ A)).mul_right_eq_zero.mp hg
+
+/-- Reverse scalar cancellation modulo p using regularity of p. -/
+lemma p_cancel_scalar (t : Ainf p) (ht : head t ≠ 0) :
+    ∀ x : W p A, scalar A t ∣ pW * x → scalar A t ∣ x := by
+  apply cancel_mod_swap regular.left
+  intro x
+  simpa only [pow_one] using scalar_cancel_p t ht x 1
+
+/-- The shifted p-th power fixes the scalar and contracts the error. -/
+private lemma scalar_gain {t : Ainf p} (ht : IsTeich t) (n : ℕ) (x : W p A)
+    (hx : x ∈ Ideal.span {scalar A t, pW ^ (n + 1)}) :
+    x - pW * D x ∈ Ideal.span {scalar A t, pW ^ (n + 2)} := by
+  obtain ⟨z, w, e⟩ := Ideal.mem_span_pair.mp hx
+  have hd : pW ^ (n + 1) ∣ x - z * scalar A t := by
+    refine ⟨w, ?_⟩
+    rw [← e, add_sub_cancel_left, mul_comm]
+  obtain ⟨v, hv⟩ := contract x (z * scalar A t) n hd
+  rw [map_mul, mul_pow, IsTeich.iff.mp ht.scalar] at hv
+  rw [D_spec, sub_sub_cancel]
+  refine Ideal.mem_span_pair.mpr ⟨phi (-1) z ^ p.val, v, ?_⟩
+  rw [mul_comm v]
+  exact (sub_eq_iff_eq_add'.mp hv).symm
+
+/-- At every precision, membership in the scalar ideal modulo p^k is
+detected by reducing each of the first k differentials modulo p. -/
+lemma scalar_digits {t : Ainf p} (ht : IsTeich t) (hne : t ≠ 0) (k : ℕ) (x : W p A) :
+    x ∈ Ideal.span {scalar A t, pW ^ k} ↔
+      ∀ i < k, D^[i] x ∈ Ideal.span {scalar A t, pW} := by
+  have hn : head t ≠ 0 := by rwa [ht.head]
+  exact digits_iff D id (p_cancel_scalar t hn) (scalar_gain ht) k x
 
 end OAI.NumberTheory.RankCircuits.W
