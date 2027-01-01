@@ -55,7 +55,7 @@ lemma Weight.ramp {f : Fin k → ℝ} (w : Weight f) (G : ℕ → ℝ)
   rw [sub_le_comm, Finset.expect_mul, ← Finset.expect_sub_distrib]
   calc
     _ ≤ 𝔼 a : Fin k, (W a * P a - W (a.val+1) * P (a.val+1)) := by
-      apply Finset.expect_le_expect; intro a _
+      refine Finset.expect_le_expect fun a _ => ?_
       have dec : W (a.val+1) ≤ f a := by
         unfold W; split
         · exact w.anti (Nat.le_succ a.val)
@@ -78,9 +78,46 @@ lemma Fine.bandwidth (h : Fine g k) : 1 ≤ bandwidth k := by
   change 1 ≤ 2 * Real.log k
   lcash only [h.big]
 
+variable {l : ℕ}
+
+lemma expect_push (f : Hist k (l+1) → ℝ) :
+    𝔼 y, f y = 𝔼 x : Hist k l, 𝔼 a, f (x.push a) := by
+  symm
+  rw [Finset.expect_comm, ← expect_prod (fun p : Fin k × Hist k l => f (p.2.push p.1))]
+  exact Fintype.expect_equiv (Fin.snocEquiv (fun _ => Fin k)) _ _ (fun _ => rfl)
+
+lemma Hist.push_le {x y : Hist k l} (h : x ≤ y) {a b} (le : a ≤ b) :
+    x.push a ≤ y.push b := by
+  intro j
+  cases j using Fin.lastCases with
+  | last => simpa only [push, Fin.snoc_last]
+  | cast j => simpa only [push, Fin.snoc_castSucc] using h j
+
+namespace Weight
+
+variable {f : Hist k (l+1) → ℝ} (w : Weight f)
+include w
+
+lemma push (x : Hist k l) : Weight (fun a => f (x.push a)) :=
+  ⟨fun _ => w.bound _, fun _ _ le => w.anti (Hist.push_le le_rfl le)⟩
+
+lemma pop [Nonempty (Fin k)] : Weight (fun x : Hist k l => 𝔼 a, f (x.push a)) :=
+  ⟨fun _ => ⟨Finset.expect_nonneg fun _ _ => (w.bound _).1,
+    Finset.expect_le Finset.univ_nonempty fun _ _ => (w.bound _).2⟩,
+    fun _ _ le => Finset.expect_le_expect fun _ _ => w.anti (Hist.push_le le le_rfl)⟩
+
+end Weight
+
+lemma credit_weight : Weight (fun x : Hist k (g+1) => credit g x) := by
+  refine ⟨credit_mem g, ?_⟩
+  intro x y le
+  refine max_le_max (sub_le_sub le_rfl (Finset.sum_le_sum fun i _ => ?_)) le_rfl
+  exact div_le_div_of_nonneg_right (add_le_add (Nat.cast_le.mpr (le i)) le_rfl)
+    (Nat.cast_nonneg _)
+
 namespace Layout
 
-variable {l : ℕ} {L : Type 1} [RankLat L] (p : Layout g n k L) (c : L → ℝ)
+variable {L : Type 1} [RankLat L] (p : Layout g n k L) (c : L → ℝ)
 
 structure Rich (p : Layout g n k L) (c : L → ℝ) : Prop extends Valid p where
   rent : Rent c (bandwidth k)
@@ -129,9 +166,8 @@ lemma full_pile (d : Draw g n k) :
   let rem : Step L := ⟨p.pile d.frame i x Finset.univ,(p.win d.frame x).roof⟩
   have bound : rem.rank ≤ p.ρ i.val * (2*η k) := by
     have full := ((h.drawn d).node i x).rank
-    have filled := (h.drawn d).pile_rank i x Finset.univ
     simp only [rem, Step.rank, Step.diff, Window.step] at full ⊢
-    linear_combination full - filled +
+    linear_combination full - (h.drawn d).pile_rank i x Finset.univ +
       (mul_le_mul_of_nonneg_left (h.tokens_lo i x) (h.ρ_pos _).le)
   have cap := (h.rent.cap (show rem.Valid from p.pile_roof ..)).trans
     (mul_le_mul_of_nonneg_left bound h.rent.nonneg)
@@ -183,8 +219,7 @@ lemma gain_through {t} (le : t ≤ k) :
   apply (le_div_iff₀ (h.ρ_pos _)).mpr
   refine le_trans ?_ (Finset.expect_le_expect fun d _ => h.through_tip i x d t)
   rw [p.resample c i x h.toEnv]
-  apply Finset.le_expect Finset.univ_nonempty
-  intro z _
+  refine Finset.le_expect Finset.univ_nonempty fun z _ => ?_
   have ok := (h.ready i).pre_ok z le
   refine le_trans ?_ (Finset.expect_congr rfl (fun b _ =>
     (h.rate_spec i x h.rent _ ok).2)).ge
@@ -203,8 +238,7 @@ lemma gain_lower (t : ℕ) (le : t ≤ k) :
 lemma gain_zero : p.gain c i x 0 ≤ 4*W := by
   have := h.draw_exists
   apply (div_le_iff₀ (h.ρ_pos _)).mpr
-  apply Finset.expect_le Finset.univ_nonempty
-  intro d _
+  refine Finset.expect_le Finset.univ_nonempty fun d _ => ?_
   refine (sub_le_sub (h.rent.mono (sup_le_sup le_rfl
     ((p.win d.frame x).view_mono (h.dock_apron d.frame i)))) le_rfl).trans ?_
   refine (h.rent.marginal_cap (p.base_pile ..) (Window.le_view ..)).trans ?_
@@ -228,45 +262,7 @@ lemma children {f : Fin k → ℝ} (w : Weight f) :
   have b := w.ramp _ (h.gain_lower i x) (h.gain_zero i x)
   simpa only [h.gain_step i x, show 4*W + 8*W = 12*W by ring] using b
 
-end Rich
-end Layout
-
 /-! ### Iterating the density estimate -/
-
-variable {l : ℕ}
-
-lemma expect_push (f : Hist k (l+1) → ℝ) :
-    𝔼 y, f y = 𝔼 x : Hist k l, 𝔼 a, f (x.push a) := by
-  symm
-  rw [Finset.expect_comm, ← expect_prod (fun p : Fin k × Hist k l => f (p.2.push p.1))]
-  exact Fintype.expect_equiv (Fin.snocEquiv (fun _ => Fin k)) _ _ (fun _ => rfl)
-
-lemma Hist.push_le {x y : Hist k l} (h : x ≤ y) {a b} (le : a ≤ b) :
-    x.push a ≤ y.push b := by
-  intro j
-  cases j using Fin.lastCases with
-  | last => simpa only [push, Fin.snoc_last]
-  | cast j => simpa only [push, Fin.snoc_castSucc] using h j
-
-namespace Weight
-
-variable {f : Hist k (l+1) → ℝ} (w : Weight f)
-include w
-
-lemma push (x : Hist k l) : Weight (fun a => f (x.push a)) :=
-  ⟨fun _ => w.bound _, fun _ _ le => w.anti (Hist.push_le le_rfl le)⟩
-
-lemma pop [Nonempty (Fin k)] : Weight (fun x : Hist k l => 𝔼 a, f (x.push a)) :=
-  ⟨fun _ => ⟨Finset.expect_nonneg fun _ _ => (w.bound _).1,
-    Finset.expect_le Finset.univ_nonempty fun _ _ => (w.bound _).2⟩,
-    fun _ _ le => Finset.expect_le_expect fun _ _ => w.anti (Hist.push_le le le_rfl)⟩
-
-end Weight
-
-namespace Layout.Rich
-
-variable {L : Type 1} [RankLat L] {p : Layout g n k L} {c : L → ℝ} (h : p.Rich c)
-include h
 
 theorem weighted (le : l ≤ g+1) {f : Hist k l → ℝ} (w : Weight f) :
     (𝔼 x, f x) * Step.full.diff c - l*(12*bandwidth k*η k) ≤ 𝔼 x, f x * p.density c x := by
@@ -282,21 +278,7 @@ theorem weighted (le : l ≤ g+1) {f : Hist k l → ℝ} (w : Weight f) :
       h.children ⟨l,le⟩ x (w.push x))
     rwa [Finset.expect_sub_distrib, Fintype.expect_const] at b
 
-end Layout.Rich
-
 /-! ### Yield -/
-
-lemma credit_weight : Weight (fun x : Hist k (g+1) => credit g x) := by
-  refine ⟨credit_mem g, ?_⟩
-  intro x y le
-  refine max_le_max (sub_le_sub le_rfl (Finset.sum_le_sum fun i _ => ?_)) le_rfl
-  exact div_le_div_of_nonneg_right (add_le_add (Nat.cast_le.mpr (le i)) le_rfl)
-    (Nat.cast_nonneg _)
-
-namespace Layout.Rich
-
-variable {L : Type 1} [RankLat L] {p : Layout g n k L} {c : L → ℝ} (h : p.Rich c)
-include h
 
 lemma yield_density :
     p.book.yield p.j c = (g+2).factorial * (𝔼 x : Hist k (g+1), credit g x * p.density c x) := by
@@ -321,8 +303,8 @@ theorem high_yield : Step.full.diff c - δ k 0.1 ≤ p.book.yield p.j c := by
   refine le_trans ?_ (sub_le_sub (mul_le_mul_of_nonneg_right h.credit_full h.root_mem.1) le_rfl)
   rw [sub_mul, one_mul, sub_sub]
   refine sub_le_sub le_rfl ?_
-  have a : bandwidth k ≤ 2 * (k:ℝ) ^ (0.001:ℝ) := by
-    exact mul_le_mul_of_nonneg_left (growth h.big).2 (by norm_num)
+  have a : bandwidth k ≤ 2 * (k:ℝ) ^ (0.001:ℝ) :=
+    mul_le_mul_of_nonneg_left (growth h.big).2 (by norm_num)
   have b := h.fact.trans (growth h.big).2
   have d : ((g+1:ℕ):ℝ) ≤ 2*(k:ℝ)^(0.001:ℝ) := by push_cast; exact h.axis_bound
   apply add_le_halves
@@ -331,5 +313,6 @@ theorem high_yield : Step.full.diff c - δ k 0.1 ≤ p.book.yield p.j c := by
       lcash only [a, h.big] unfold [η]
     lcash only [h.big, b, d, e] unfold [δ]
 
-end Layout.Rich
+end Rich
+end Layout
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

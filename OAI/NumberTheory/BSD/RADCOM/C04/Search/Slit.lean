@@ -137,12 +137,10 @@ lemma remove (cap : p.A.Has l d C) (y : Tail k i) :
 
 lemma difference (y : Tail k i) :
     p.stairSet d y \ p.removeSet d y = d ∩ p.rearCell y := by
-  ext c
-  constructor
-  · rintro ⟨st,no⟩
-    refine ⟨st.1, fun a => ⟨mem_iInter.mp st.2 a, ?_⟩⟩
-    by_contra! over
-    exact no (.inl ⟨st, mem_iUnion.mpr ⟨a,over⟩⟩)
+  refine Set.ext fun c => ⟨?_, ?_⟩
+  · rintro ⟨st, no⟩
+    exact ⟨st.1, fun a => ⟨mem_iInter.mp st.2 a,
+      le_of_not_gt fun over => no (.inl ⟨st, mem_iUnion.mpr ⟨a, over⟩⟩)⟩⟩
   · rintro ⟨mem,rear⟩
     refine ⟨⟨mem, mem_iInter.mpr (fun a => (rear a).1)⟩, ?_⟩
     rintro (spill|high)
@@ -170,15 +168,12 @@ lemma Setup.visit (h : p.Setup r)
     p.Visit r i x s y l Z (p.slit (l 0) (p.win r x) E P (p.A.put l s) y) := by
   have diff : p.region r i x s y =
       (p.cell r x ∩ p.stairSet s.event y) \ (d ∪ p.removeSet s.event y) := by
-    ext c
-    have iff := Set.ext_iff.mp (h.difference (d := s.event) y) c
-    constructor
-    · rintro ⟨⟨cell,shape⟩,rear⟩
-      obtain ⟨st,no⟩ := iff.mpr ⟨shape,rear⟩
-      exact ⟨⟨cell,st⟩, fun m => m.elim (out c shape) no⟩
-    · rintro ⟨⟨cell,st⟩,no⟩
-      obtain ⟨m,rear⟩ := iff.mp ⟨st,fun c => no (.inr c)⟩
-      exact ⟨⟨cell,m⟩,rear⟩
+    rw [region, Set.inter_assoc, ← h.difference (d := s.event) y]
+    refine Set.ext fun c => ⟨?_, ?_⟩
+    · rintro ⟨cell, st, no⟩
+      exact ⟨⟨cell, st⟩, fun m => m.elim (out c st.1) no⟩
+    · rintro ⟨⟨cell, st⟩, no⟩
+      exact ⟨cell, st, fun m => no (.inr m)⟩
   have cap := h.atlas.shape l ok
   have des := ((h.node i x).chart e).zoom room (h.atlas.sup pad (h.remove cap y))
     (h.stair cap y)
@@ -260,8 +255,7 @@ lemma probe_congr (e : r.Before s i.val) (same : ∀ t < q, r.extra i t = s.extr
 
 lemma sensor_congr (e : r.Before s i.val) (same : ∀ t < q, r.extra i t = s.extra i t)
     (a) : p.sensor r i q a = p.sensor s i q a := by
-  unfold sensor
-  rw [funext (p.probe_congr e same a)]
+  rw [sensor, sensor, funext (p.probe_congr e same a)]
 
 lemma marker_congr (e : r.At s 0) (b) :
     p.marker r b = p.marker s b := by
