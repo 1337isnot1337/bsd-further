@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.A.CellAnalysis
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
