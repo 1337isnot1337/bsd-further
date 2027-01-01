@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.First.Turn
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # The two-step hypothesis suffices
