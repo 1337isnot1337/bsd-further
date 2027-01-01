@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft)
-open Filter
 open scoped Classical
 
 variable
@@ -34,18 +33,13 @@ private lemma eq_of_pair_bids {a b : WithBot ℝ} {w : ℝ} (hw : 0 ≤ w)
     (h : ∀ n : ℕ, 0 < n → ∃ F : Marginal V n × Marginal W n → WithBot ℝ,
       n • a ≤ soft w F ∧ n • b ≤ soft w F ∧ ∀ i, F i ≤ n • a ∧ F i ≤ n • b) :
     a = b := by
-  have both (ε : ℝ) (he : 0 < ε) : ∀ᶠ n : ℕ in atTop,
-      n • a ≤ n • b + ↑(n * ε) ∧ n • b ≤ n • a + ↑(n * ε) := by
-    filter_upwards [eventually_gt_atTop 0, marginal_light V hw (half_pos he),
-      marginal_light W hw (half_pos he)] with n hn l k
-    obtain ⟨F, ha, hb, bids⟩ := h n hn
-    have bound {c} (hc : ∀ i, F i ≤ c) : soft w F ≤ c + ↑(n * ε) := by
-      rw [soft_prod, show n * ε = n * (ε / 2) + n * (ε / 2) by ring,
-        WithBot.coe_add, ← add_assoc]
-      exact l.bound hw fun i => k.bound hw fun j => hc (i, j)
-    exact ⟨ha.trans (bound fun i => (bids i).2), hb.trans (bound fun i => (bids i).1)⟩
-  exact le_antisymm (le_of_thin fun ε he => (both ε he).mono fun _ h => h.1)
-    (le_of_thin fun ε he => (both ε he).mono fun _ h => h.2)
+  apply le_antisymm
+  · refine marginal_pair_cover V W hw fun n hn => ?_
+    obtain ⟨F, ha, _, bids⟩ := h n hn
+    exact ⟨F, ha, fun i => (bids i).2⟩
+  · refine marginal_pair_cover V W hw fun n hn => ?_
+    obtain ⟨F, _, hb, bids⟩ := h n hn
+    exact ⟨F, hb, fun i => (bids i).1⟩
 
 lemma sc_prod (hs : V.Score s) (ht : W.Score t) (T : X → K) (U : Y → K) :
     P.score (V.prod W) (fun i => s i.1 + t i.2) (tmul T U) =

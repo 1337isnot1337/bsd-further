@@ -11,7 +11,6 @@ public import OAI.NumberTheory.HeckeWeil.T.Score.Product
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft)
-open Filter
 open scoped Classical
 
 variable
@@ -67,9 +66,7 @@ lemma sc_direct (hu : u.Nonempty) (hv : V.supp ⊆ u) (hs : V.Score s)
       (fun z => hi (Finset.prod_eq_zero (Finset.mem_univ k) z))
       (fun z => hj (Finset.prod_eq_zero (Finset.mem_univ k) z))
   refine le_antisymm (P.sc_fold (P.fold_sharp hu) hv hs A) ?_
-  apply le_of_thin
-  intro ε he
-  filter_upwards [eventually_gt_atTop 0, marginal_light V hw he] with n hn l
+  refine marginal_cover V hw fun n hn => ?_
   let F (f : Fin n → I) (m : Marginal V n) :=
     P.book.vval (V.pow n) (m.cell.indicator (word A f)) + ↑(m.mark s)
   have word_le (f : Fin n → I) :
@@ -77,14 +74,12 @@ lemma sc_direct (hu : u.Nonempty) (hv : V.supp ⊆ u) (hs : V.Score s)
     rw [← P.sc_word hs, ← sum_bucket (marginal V) (word A f)]
     refine (P.sc_fold (P.fold_sharp hu) ((V.supp_pow n).trans hv) (hs.pow n) _).trans_eq ?_
     exact soft_congr (fun m => P.sc_mono (m.mono hs _))
-  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.nsmul_soft]
-  refine (OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono hw word_le).trans ?_
-  rw [soft_comm]
-  have cut (m) : soft (width u + C.c) (fun f => F f m) ≤ n • P.score V s (∑ i, A i) := by
-    unfold F
+  refine ⟨fun m => soft (width u + C.c) (fun f => F f m), ?_, fun m => ?_⟩
+  · rw [OAI.NumberTheory.ExtendedRiemannHypothesis.nsmul_soft, ← soft_comm _ F]
+    exact OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono hw word_le
+  · dsimp only [F]
     rw [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_add_const, ← direct, ← ind_sum, ← sum_word]
     exact P.cut_le hn hs m _
-  exact l.bound hw cut
 
 lemma sc_fiber (hu : u.Nonempty) (hv : V.supp ⊆ u) (hs : V.Score s)
     {f : X → I} (hf : ∀ a ∈ u, V.Has a f) (T : X → K) :

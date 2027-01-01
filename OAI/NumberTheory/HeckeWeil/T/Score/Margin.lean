@@ -12,7 +12,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Core.Marginal
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft)
+open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft soft_cover_iff)
 open Filter
 open scoped Classical
 
@@ -35,6 +35,32 @@ lemma marginal_light [Finite X] (V : View S X) {w ε : ℝ} (hw : 0 ≤ w) (he :
     ∀ᶠ n : ℕ in atTop, Light (Marginal V n) w (n * ε) := by
   filter_upwards [slowCounts X w he] with n hn
   exact (mul_le_mul_of_nonneg_left (Marginal.log_le V n) hw).trans hn
+
+/-- Marginal cuts give soft covers with arbitrarily small cost per copy. -/
+lemma marginal_cover [Finite X] (V : View S X) {w : ℝ} (hw : 0 ≤ w) {x y : WithBot ℝ}
+    (h : ∀ n : ℕ, 0 < n → ∃ F : Marginal V n → WithBot ℝ,
+      n • x ≤ soft w F ∧ ∀ m, F m ≤ n • y) : x ≤ y :=
+  (soft_cover_iff (Marginal V) hw).mp
+    (fun _ he => ((eventually_gt_atTop 0).and (marginal_light V hw he)).exists) x y h
+
+/-- Choose one degree at which both marginal costs fit their half of the budget.
+Separate infimum-zero conditions would not ensure a common degree. -/
+lemma marginal_pair_cover {R Y : Type} [Finite X] [Finite Y] (V : View S X) (W : View R Y)
+    {w : ℝ} (hw : 0 ≤ w) {x y : WithBot ℝ}
+    (h : ∀ n : ℕ, 0 < n → ∃ F : Marginal V n × Marginal W n → WithBot ℝ,
+      n • x ≤ soft w F ∧ ∀ m, F m ≤ n • y) : x ≤ y := by
+  refine (soft_cover_iff (fun n => Marginal V n × Marginal W n) hw).mp ?_ x y h
+  intro ε he
+  obtain ⟨n, hn, hv, hw'⟩ := ((eventually_gt_atTop 0).and
+    ((marginal_light V hw (half_pos he)).and (marginal_light W hw (half_pos he)))).exists
+  refine ⟨n, hn, ?_⟩
+  rcases isEmpty_or_nonempty (Marginal V n × Marginal W n) with hempty | ⟨⟨p, q⟩⟩
+  · rw [Fintype.card_eq_zero, Nat.cast_zero, Real.log_zero, mul_zero]
+    positivity
+  have : Nonempty (Marginal V n) := ⟨p⟩
+  have : Nonempty (Marginal W n) := ⟨q⟩
+  rw [Fintype.card_prod, Nat.cast_mul, Real.log_mul (by positivity) (by positivity), mul_add]
+  exact (add_le_add hv hw').trans_eq (by rw [← mul_add, add_halves])
 
 /-- Marginal score. -/
 def Marginal.mark (m : Marginal V n) (s : X → ℝ) := tsumScore s n m.rep
@@ -96,9 +122,8 @@ lemma le_of_cuts {S : Type} {W : View S X} (hs : W.Score s) {r}
     P.score V s T ≤ r := by
   obtain ⟨u, hu, hv⟩ := finite_cover V.fin
   have fold := P.fold hu
-  refine le_of_thin fun ε he => ?_
-  filter_upwards [eventually_gt_atTop 0, marginal_light W fold.nonneg he] with n hn l
-  exact (P.cut_soft fold hv hn hs T).trans (l.bound fold.nonneg (h n hn))
+  refine marginal_cover W fold.nonneg fun n hn => ?_
+  exact ⟨_, P.cut_soft fold hv hn hs T, h n hn⟩
 
 lemma sc_shift_le (hs : V.Score s) {t} (ht : V.Score t) (T : X → K)
     {c : ℝ} (h : ∀ x, T x ≠ 0 → s x ≤ t x + c) :
