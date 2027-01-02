@@ -25,7 +25,7 @@ Build the tower directly on admissible stages with arrows that relay anchors.
 The whitened stage already provides the factors needed to install each flip.
 -/
 
-variable {P : Type} {ν : P → ℝ} {F : Frame} {A B : F}
+variable {P : Type} {ν : P → ℝ} {F : Frame} {A : F}
 variable {S T V : Scene ν F} {ok final : Stage ν → Prop}
 
 structure Allowed (ok : Stage ν → Prop) (n : ℕ) (a : Arrow S T) : Prop where
@@ -58,17 +58,14 @@ structure Bright (ok : Stage ν → Prop) (a : Arrow S T) : Prop extends a.White
 open White in
 lemma white_relays (S : Scene ν F) :
     ∃ b : Arrow S (world S), Relays b ∧ b.White := by
-  obtain ⟨b, hb⟩ := Ultra.exists_arrow (U := U) ⊤ (fun i _ => jump S i) (by
-    intro A x hx
-    obtain ⟨_, l, -⟩ := target S x hx
-    exact ⟨_, l⟩)
+  obtain ⟨b, hb⟩ := Ultra.exists_arrow (U := U) ⊤ (fun i _ => jump S i)
+    (fun x hx => (target S x hx).imp fun _ h => h.1)
   refine ⟨b, Relays.ultra (fun i _ => (replication_relays S.st (pos i)).lift) hb,
     fun n => hb.sync (.of_forall fun _ _ => S.lift_sync _ n),
     Ultra.robust U (fun i => (node S i).st), ?_, ?_⟩
   · intro A x hx
     obtain ⟨y, ly, ny⟩ := target S x hx
-    have e : b.gen.pt x = y := Region.ext ((hb.gen hx).unique ly)
-    exact e.symm ▸ ny
+    exact (show b.gen.pt x = y from Region.ext ((hb.gen hx).unique ly)).symm ▸ ny
   intro A k hk
   let m := fun i => N i / k
   have hm : ∀ᶠ i in U, m i * k = N i :=
@@ -102,11 +99,10 @@ lemma brighter (h : ok S.st) :
       (fun i => hk.scaled h (√(White.N i))⁻¹ (by have := White.pos i; positivity))
   let : Dup.Rich T.st.F := inferInstanceAs (Dup.Rich
     (Ultra.frame White.U fun i => (White.node S i).st.F))
-  refine ⟨_, b.trans (Fog.arrow T), Fog.white T w,
+  exact ⟨_, b.trans (Fog.arrow T), Fog.white T w,
     fun n => ⟨hk.reset (hk.dup t), fun _ _ => (Fog.white T w).sync _, r.trans (Fog.relays T)⟩,
-    ?_, ?_, fun hf => hf t⟩
-  · exact Dup.factor (W := Dup.web T.st.X)
-  · exact fun v => Dup.factor (W := Dup.web (T.st.Y v))
+    Dup.factor (W := Dup.web T.st.X), fun v => Dup.factor (W := Dup.web (T.st.Y v)),
+    fun hf => hf t⟩
 
 lemma installs (h : ok S.st) (n : ℕ) :
     ∃ T, ∃ a : Arrow S T, Allowed ok n a ∧ a.Installs n := by
@@ -118,8 +114,7 @@ lemma installs (h : ok S.st) (n : ℕ) :
     ?_, (double_relays T.st).liftWith _⟩, ib.pre w⟩
   intro m hm
   apply T.lift_sync_with
-  funext A
-  exact ite_eq_right hm.ne
+  exact funext fun _ => ite_eq_right hm.ne
 
 end
 
@@ -139,9 +134,6 @@ lemma Locked.lift (ha : Locked ok a n) {b : Arrow T V} (hb : Allowed ok n b) :
   rw [b.gen.size_eq (center_opt ..)]
   exact ha _ hb c q
 
-end
-
-section
 variable {ι : Type 1} {U : Ultrafilter ι} [Free U]
 
 /-- Bids pass to ultralimits. -/
@@ -173,9 +165,7 @@ lemma upper (U : Ultrafilter ι) [Free U] {T : ι → Scene ν F} (n : ℕ)
   choose W w hw using fun i => brighter hk (ha i).good
   let d := fun i => (a i).trans (w i)
   obtain ⟨b, hb⟩ := Ultra.exists_arrow_of_normal (U := U) ⊤ (fun i _ => d i)
-    (by
-      intro i _ A x hx
-      exact (hw i).normal ((a i).gen.center hx))
+    (fun i _ {A} _ hx => (hw i).normal ((a i).gen.center hx))
   refine ⟨_, b, ⟨hk.ultra U (fun i => (W i).st) (fun i => ((hw i).allowed n).good),
     fun _ h => hb.sync (.of_forall fun i _ =>
     ((ha i).pres h).trans ((hw i).sync _)),
@@ -194,12 +184,10 @@ lemma upper (U : Ultrafilter ι) [Free U] {T : ι → Scene ν F} (n : ℕ)
     refine bid_limit (q := fun i => (d i).send q) ?_ ?_ ly
       (fun i => (opt_bid ..).send (w i) (center_opt ..))
     · have h := hb.gen q.cg
-      rw [Ultra.aGen_top] at h
-      exact h
+      rwa [Ultra.aGen_top] at h
     · intro v
       have h := hb.loc v (q.cz v)
-      rw [Ultra.aLoc_top] at h
-      exact h
+      rwa [Ultra.aLoc_top] at h
   refine le_trans (ge_of_tendsto ly.size ?_) hy.size_le
   exact hr.mono fun i hi => (xs i).ge.trans' hi
 
@@ -214,8 +202,7 @@ lemma maximal (S : Scene ν F) (hg : ok S.st) (n : ℕ) :
   intro C hc hchain p hp
   have : Nonempty C := ⟨⟨p, hp⟩⟩
   have : IsDirectedOrder C := by
-    constructor
-    intro x y
+    refine ⟨fun x y => ?_⟩
     obtain ⟨z, hz, h, k⟩ := hchain.directedOn _ x.property _ y.property
     exact ⟨⟨z, hz⟩, h, k⟩
   let U : Ultrafilter (C × ℕ) := Ultrafilter.of (atTop ×ˢ atTop)
@@ -232,11 +219,9 @@ lemma maximal (S : Scene ν F) (hg : ok S.st) (n : ℕ) :
 lemma lock (S : Scene ν F) (hg : ok S.st) (n : ℕ) :
     ∃ T, ∃ a : Arrow S T, Allowed ok n a ∧ Locked ok a n := by
   obtain ⟨_, ⟨T, a, ha, rfl⟩, h⟩ := maximal hk S hg n
-  refine ⟨_, a, ha, ?_⟩
-  intro V b hb c A q
-  have k : a.profile ≤ (a.trans b).profile :=
-    fun p => b.improves p.c (a.send p.q)
-  exact h ⟨V, a.trans b, ha.trans hb, rfl⟩ k ⟨A, c, q⟩
+  refine ⟨_, a, ha, fun {V} b hb c {A} q => ?_⟩
+  exact h ⟨V, a.trans b, ha.trans hb, rfl⟩
+    (fun p => b.improves p.c (a.send p.q)) ⟨A, c, q⟩
 
 end
 
@@ -324,9 +309,8 @@ lemma cocone (hk : Stable ok) : ∃ T, Nonempty (d.Cocone T) := by
   let p (n : ℕ) : G.Patch U := ⟨fun i => n ≤ i.down, Ultra.down.eventually
     (eventually_ge_atTop n)⟩
   let a (n : ℕ) (i) (hi : p n i) := d.back (w i) (show n ≤ i.down from hi)
-  choose b hb using fun (n : ℕ) => Ultra.exists_arrow_of_normal (p n) (a n) (by
-    intro i hi A x hx
-    exact d.back_normal (hw i).toWhite hi hx)
+  choose b hb using fun (n : ℕ) => Ultra.exists_arrow_of_normal (p n) (a n)
+    (fun i hi {A} _ hx => d.back_normal (hw i).toWhite hi hx)
   refine ⟨_, ⟨b, ?_, ?_, ?_⟩⟩
   · intro n
     have ha (i : White.I) (hi : p n i) : Allowed ok n (a n i hi) :=
@@ -399,8 +383,7 @@ lemma opt_level (c : Spec ν) (n) (q : Query (d.node n) A) :
       opt c ((b.leg n).send q) := by
     unfold opt
     congr 2
-    · funext v
-      exact b.loc n v (q.cz v)
+    · exact funext fun v => b.loc n v (q.cz v)
     · exact b.gen n q.cg
   rw [← e, ← Locked.lift c q (d.lock n) ((b.allowed (n + 1)).weaken (Nat.le_succ n))]
   exact b.g.hit (n := n + 1) (center_opt ..)
@@ -442,8 +425,7 @@ lemma upgrade (hk : Stable ok) (hf : Finishable ok final) (s : Stage ν) (hs : o
     solar := b.solar
     optim := fun A μ hμ le s z hz x hx => b.optimal ⟨μ, hμ, le, s⟩
       ⟨x, z, b.g.center hx, fun v => (b.l v).center (hz v)⟩ hx hz
-    normal := by
-      intro A x hx
+    normal hx := by
       obtain ⟨_, h, rfl⟩ := c.post_image a ha hx
       exact ha.normal h
     refine_all := fun A n hn => by
