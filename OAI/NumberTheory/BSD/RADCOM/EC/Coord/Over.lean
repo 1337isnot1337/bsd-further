@@ -23,7 +23,6 @@ open CategoryTheory Space
 
 namespace Space.Hom
 
-section
 variable {A : Type} [CommRing A] {X X' Y Y' Z Z' : Space A}
 variable (σ : A →+* A)
 
@@ -68,7 +67,6 @@ lemma castBase_add [Space.Group Y] (e : X.base σ = X')
     castBase σ e rfl (f + g) = castBase σ e rfl f + castBase σ e rfl g := by
   cases e; exact base_add f g σ
 
-end
 end Space.Hom
 
 variable {X Y Z : Space KB} [X.GalStable] [Y.GalStable] [Z.GalStable]
@@ -80,7 +78,7 @@ namespace Space
 instance : (pt KB).GalStable := ⟨fun _ => rfl⟩
 
 instance : (pi G).GalStable :=
-  ⟨fun σ => (congrArg pi (funext fun i => GalStable.base_eq (X := G i) σ) : _)⟩
+  ⟨fun σ => congrArg pi (funext fun i => GalStable.base_eq (X := G i) σ)⟩
 
 namespace Hom
 variable (σ τ : Gal(KB/ℚ))
@@ -186,10 +184,9 @@ lemma proj (i : ι) : Over F (proj G i) :=
   fun σ _ => twist_proj σ i
 
 lemma of_proj {u : X ⟶ Space.pi G}
-    (h : ∀ i, Over F (u ≫ Space.proj G i)) : Over F u := by
-  intro σ hσ
-  refine eq_of_proj fun i => ?_
-  simpa only [twist_comp, twist_proj] using h i σ hσ
+    (h : ∀ i, Over F (u ≫ Space.proj G i)) : Over F u :=
+  fun σ hσ => eq_of_proj fun i => by
+    simpa only [twist_comp, twist_proj] using h i σ hσ
 
 variable [Y.Group] [Y.GalStableGroup]
 
@@ -216,22 +213,6 @@ lemma Fn.Over.comap {s : Y.Fn} {f : X ⟶ Y} (hs : Over F s)
     (hf : f.Over F) : Over F (f.comap s) :=
   fun σ h => by rw [twist_comap, hf σ h, hs σ h]
 
-end Space
-
-namespace Line
-
-lemma twist_pull (σ : Gal(KB/ℚ)) (L : Line Y) (f : X ⟶ Y) :
-    twist σ (L.pull f) = (twist σ L).pull (f.twist σ) :=
-  Hom.castBase_pull _ _ _ _ _
-
-lemma Over.pull {L : Line Y} {f : X ⟶ Y} (hL : Over F L)
-    (hf : f.Over F) : Over F (L.pull f) :=
-  fun σ h => by rw [twist_pull, hf σ h, hL σ h]
-
-end Line
-
-namespace Space
-
 omit [X.GalStable] in
 private lemma value_eq {s : X.Fn} {L : Line X} (hs : s ∈ L.sects)
     {p : pt KB ⟶ X} (hz : L.pull p = 0) :
@@ -251,6 +232,18 @@ lemma twist_value {s : X.Fn} {L : Line X} (hs : s ∈ L.sects)
   exact congrArg (Fn.eval (() : pt KB (LR.self KB))) h
 
 end Space
+
+namespace Line
+
+lemma twist_pull (σ : Gal(KB/ℚ)) (L : Line Y) (f : X ⟶ Y) :
+    twist σ (L.pull f) = (twist σ L).pull (f.twist σ) :=
+  Hom.castBase_pull _ _ _ _ _
+
+lemma Over.pull {L : Line Y} {f : X ⟶ Y} (hL : Over F L)
+    (hf : f.Over F) : Over F (L.pull f) :=
+  fun σ h => by rw [twist_pull, hf σ h, hL σ h]
+
+end Line
 
 private lemma finitely_test {M : Type*} [AddCommGroup M] [Module KB M]
     [FiniteDimensional KB M] {κ : Type*} (tests : κ → Submodule KB M) :
@@ -282,14 +275,10 @@ lemma Line.exists_over {L : Line X} [FiniteDimensional KB L.sects]
     obtain ⟨K', hK'⟩ := NF.exists_mem (s (value i.val))
     exact ⟨K ⊔ K', hK.mono le_sup_left, (le_sup_right (a := K)) hK'⟩
   choose K hK using ex
-  let B := F ⊔ u.sup K
-  refine ⟨B, fun σ hσ => ?_⟩
-  apply sub_eq_zero.mp
+  refine ⟨F ⊔ u.sup K, fun σ hσ => sub_eq_zero.mp ?_⟩
   have hm : X.twist σ s - s ∈ L.sects := L.sects.sub_mem
-    ((hL.mono (show F ≤ B from le_sup_left)).twist_mem hσ hs) hs
-  apply detect _ hm
-  intro K' p hz hp
-  refine hu ⟨_, hm⟩ ?_ ⟨p, hz, K', hp⟩
+    ((hL.mono (show F ≤ F ⊔ u.sup K from le_sup_left)).twist_mem hσ hs) hs
+  refine detect _ hm fun K' p hz hp => hu ⟨_, hm⟩ ?_ ⟨p, hz, K', hp⟩
   intro i hi
   change X.twist σ s (value i.val) - s (value i.val) = 0
   have hk : σ ∈ (K i).fix := NF.fix_antitone

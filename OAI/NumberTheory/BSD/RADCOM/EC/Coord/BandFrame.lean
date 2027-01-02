@@ -32,11 +32,12 @@ theorem twist_bandSec (σ : Gal(KB/ℚ)) (x : Fin n → KB)
   E.extend_bandSec KB n σ.toRingHom x
 
 /-- Band frame on unary. For n = 0 this is just the empty frame. -/
+@[expose]
 def bandFrame : Frame (E.X KB) (Fin n) := Frame.ofSec (E.band KB n)
 
-theorem bandFrame_sec : (E.bandFrame n).sec = E.band KB n := by unfold bandFrame; rfl
+theorem bandFrame_sec : (E.bandFrame n).sec = E.band KB n := rfl
 
-theorem bandFrame_synth : (E.bandFrame n).synth = E.bandSec KB n := by unfold bandFrame; rfl
+theorem bandFrame_synth : (E.bandFrame n).synth = E.bandSec KB n := rfl
 
 theorem bandFrame_basis : (E.bandFrame n).Basis :=
   Frame.basis_of_injective (E.bandSec_injective KB n)
@@ -47,9 +48,8 @@ theorem bandFrame_over : (E.bandFrame n).Over F := (E.bandFrame_basis n).over (E
 
 @[simp]
 theorem bandFrame_coord_bandSec (x : Fin n → KB)
-    : (E.bandFrame n).coord (E.bandSec KB n x) = x := by
-  rw [← bandFrame_synth]
-  exact (E.bandFrame_basis n).coord_synth x
+    : (E.bandFrame n).coord (E.bandSec KB n x) = x :=
+  (E.bandFrame_basis n).coord_synth x
 
 variable {n}
 
@@ -61,8 +61,7 @@ theorem over_bandSec_iff (x : Fin n → KB) : (E.bandSec KB n x).Over F ↔ ∀ 
   · intro h i
     rw [F.mem_iff_fix]
     intro σ hσ
-    have hx := h σ hσ
-    rw [twist_bandSec] at hx
+    have hx := (E.twist_bandSec n σ x).symm.trans (h σ hσ)
     exact congrFun (E.bandSec_injective KB n hx) i
   · rw [← bandFrame_synth]
     exact (E.bandFrame_over n).synth_over
@@ -133,13 +132,11 @@ theorem Loss.along
     exact h.sec i _
   coord s hs _ hb := by
     rw [along_coord]
-    apply h.coord
+    refine h.coord ?_ fun x => ?_
     · have := (L.pull p).comap_mem q hs
       rwa [← Line.pull_comp, e, Line.pull_id] at this
-    · intro x
-      have h' := hb (q x)
-      rw [Line.size, hL.gauge_pull hp, ← comp_apply, e] at h'
-      exact h'
+    · have h' := hb (q x)
+      rwa [Line.size, hL.gauge_pull hp, ← comp_apply, e] at h'
 
 end Frame
 
@@ -199,8 +196,7 @@ theorem one_for [X.ProperConnected] : (one X).For 0 where
     ext R x
     let g : Grid (fun _ : Unit => LR.self KB) R := .one (Algebra.ofId KB R)
     have hx := reg_const h (X.map g (fun _ => 0)) x
-    rw [mem_Reg.mp h g] at hx
-    exact hx
+    rwa [mem_Reg.mp h g] at hx
 
 theorem one_over [X.GalStable] {F : NF} : (one X).Over F :=
   ((basis_iff _).mpr (one_proj X)).over fun _ => .one
@@ -213,11 +209,8 @@ theorem one_loss {r : RP} (v : Abs r) : (one X).Loss v 0 1 where
     simpa using hb 0
 
 end Frame
-end OAI.NumberTheory.BSD.RADCOM
 
-namespace OAI.NumberTheory.BSD.RADCOM
-
-open AG Filter
+open Filter
 
 namespace FinFrame
 
@@ -232,6 +225,15 @@ structure Good (f : FinFrame X) (E : Curve) (L : Line X) (g : ℕ) (C : ℝ) (D 
   loss {r : RP} (v : Abs r) : f.frame.Loss v L (E.clip r (Real.exp (C * D)))
   size_le : (f.size : ℝ) ≤ C * D ^ (2 * g)
 
+variable {f : FinFrame X} {E : Curve} {L : Line X} {g D : ℕ} {C : ℝ}
+
+namespace Good
+
+theorem loss_good (h : f.Good E L g C D) {p} (hp : E.Good p) (v : Abs (some p))
+    : f.frame.Loss v L 1 := by
+  simpa only [E.clip_good hp] using h.loss v
+
+end Good
 end FinFrame
 
 namespace Curve
@@ -244,16 +246,5 @@ def FramesOK (s : Finset ℕ) (f : ℕ → FinFrame E.world) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ᶠ D in divFilter, (f D).Good E (E.dLine D A) s.card C D
 
 end Curve
-
-namespace FinFrame.Good
-
-variable {X : Space KB} [X.GalStable] [X.Group]
-variable {f : FinFrame X} {E : Curve} {L : Line X} {g D : ℕ} {C : ℝ}
-
-theorem loss_good (h : f.Good E L g C D) {p} (hp : E.Good p) (v : Abs (some p))
-    : f.frame.Loss v L 1 := by
-  simpa only [E.clip_good hp] using h.loss v
-
-end FinFrame.Good
 
 end OAI.NumberTheory.BSD.RADCOM
