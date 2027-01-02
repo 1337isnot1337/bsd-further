@@ -22,7 +22,8 @@ chart joins to identify all moments with the displacement law.
 -/
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Print.Rot
+namespace OAI.NumberTheory.BSD.RADCOM.Print
+namespace Rot
 
 open Filter MeasureTheory
 open scoped Classical Topology ENNReal BigOperators
@@ -55,9 +56,8 @@ lemma empirical_limit (u : Ultrafilter I) (x : Levels A) (B : ℝ)
       Integrable (fun t => t^2) μ ∧
       ∀ f : ℝ → ℝ, Continuous f →
         Tendsto (fun i => 𝔼 j, f (x i j)) u (𝓝 (∫ t, f t ∂μ)) := by
-  have hb : -B ≤ B := by
-    obtain ⟨i,k⟩ := h.exists
-    exact (abs_le.mp (k (Classical.arbitrary _))).1.trans (abs_le.mp (k _)).2
+  obtain ⟨i, hi⟩ := h.exists
+  have hb : -B ≤ B := (abs_le.mp (hi (Classical.arbitrary _))).1.trans (abs_le.mp (hi _)).2
   let C := Set.Icc (-B) B
   let z i j : C := Set.projIcc _ _ hb (x i j)
   let μ := (u.map fun i => empirical (z i)).lim
@@ -81,7 +81,8 @@ lemma empirical_limit (u : Ultrafilter I) (x : Levels A) (B : ℝ)
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open Stamp Moment OAI.NumberTheory.HeckeWeil AR G T
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View expBot scaleBot soft)
+open OAI.NumberTheory.ExtendedRiemannHypothesis
+  (View expBot scaleBot soft scaleBot_add expBot_add expBot_soft scaleBot_coe expBot_coe)
 open Real (exp)
 
 variable {K τ : Type} [Field K]
@@ -132,10 +133,10 @@ lemma pin {C : Tariff K} (na : ¬ C.arch) (P : Price Site C)
 lemma moment_soft (i : I) (d : A i → ℝ) {J : ℝ} (hJ : 0 < J) :
     𝔼 j, exp (d j/J) = expBot (scaleBot J⁻¹
       (soft J (fun j => ↑(d j)) + ↑(-(J * Real.log (Nat.card (A i)))))) := by
-  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_add, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft hJ.ne', OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe,
-    OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_coe, mul_neg, inv_mul_cancel_left₀ hJ.ne', Real.exp_neg,
-    Nat.card_eq_fintype_card, Real.exp_log (by positivity), Fintype.expect_eq_sum_div_card]
-  simp only [div_eq_mul_inv, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_coe, mul_comm J⁻¹]
+  rw [scaleBot_add, expBot_add, expBot_soft hJ.ne', scaleBot_coe, expBot_coe, mul_neg,
+    inv_mul_cancel_left₀ hJ.ne', Real.exp_neg, Nat.card_eq_fintype_card,
+    Real.exp_log (by positivity), Fintype.expect_eq_sum_div_card]
+  simp only [div_eq_mul_inv, scaleBot_coe, expBot_coe, mul_comm J⁻¹]
 
 lemma center (M : ∀ i, Matrix (A i) (A i) K) (b : Levels A) (i) :
     (array M b i).Centered :=
@@ -185,14 +186,12 @@ variable (v : g.Valid S)
 include v
 
 lemma fairR (hb : Bdd S b) : (F.bare A).rev.Fair (g.r F b) := by
-  obtain ⟨_,h⟩ := v
-  obtain ⟨t,k⟩ := deck_le F g.right (h.mono fun _ p => p.2.1) hb
+  obtain ⟨t, k⟩ := deck_le F g.right (v.choose_spec.mono fun _ p => p.2.1) hb
   exact ((F.bare A).rev.fair_o.lift t).down k
 
 lemma fairL (hb : Bdd S b) : (F.bare A).Fair (g.l F b) := by
-  obtain ⟨_,h⟩ := v
   have hb' : Bdd S (-b) := by simpa [Bdd] using hb
-  obtain ⟨t,k⟩ := deck_le F g.left (h.mono fun _ p => p.2.2) hb'
+  obtain ⟨t, k⟩ := deck_le F g.left (v.choose_spec.mono fun _ p => p.2.2) hb'
   exact ((F.bare A).fair_o.lift t).down k
 
 variable {ribbon : Ribbon s D} {F} (z : F.Tested ribbon)
@@ -202,20 +201,17 @@ omit [F.Works] in
 lemma tends_Q (b c : Levels A) {J} (hJ : 0 < J) :
     Tendsto (fun i => ENNReal.ofReal (𝔼 j, exp ((c i j - b i j) / J))) S.u
       (𝓝 ((F.bare A).Q (g.l F b) (g.r F c) J)) := by
-  obtain ⟨_,h⟩ := v
   unfold l r
   rw [z.bare hJ (near _ _) (near _ _), simpleQ, Spec.rowPrice, Spec.mkMoney,
     ← map_neg, ← Money.bill_coe, ← Money.bill_add, ← s.map]
-  apply tendsto_map'_iff.mpr
-  refine (Money.ruler_bill hJ _ _).congr' ?_
-  filter_upwards [s.eventually_fst.mpr h] with t ht
+  refine tendsto_map'_iff.mpr ((Money.ruler_bill hJ _ _).congr' ?_)
+  filter_upwards [s.eventually_fst.mpr v.choose_spec] with t ht
   dsimp only [Function.comp_apply, Pi.neg_apply]
   rw [pin (S.na _) _ D.unit hJ g _ ht.1, ← moment_soft _ _ hJ]
 
 lemma aligns (hb : Bdd S b) : (F.bare A).Align (g.l F b) (g.r F b) := by
-  refine ⟨fairL F v hb, fairR F v hb, fun J hJ => ?_⟩
-  refine tendsto_nhds_unique (tends_Q v z b b hJ) ?_
-  simp
+  exact ⟨fairL F v hb, fairR F v hb, fun J hJ =>
+    tendsto_nhds_unique (tends_Q v z b b hJ) (by simp)⟩
 
 lemma moment (hb : Bdd S b) (hc : Bdd S c) {J} (hJ : 0 < J) :
     Tendsto (fun i => 𝔼 j, exp ((c i j - b i j) / J)) S.u
@@ -231,8 +227,7 @@ lemma lit (hb : Bdd S b) : F.Lit (g.r F b) := (aligns v z hb).rev.gen
 lemma limit (hb : Bdd S b) (hc : Bdd S c) :
     Tendsto (fun J => J * ((F.bare A).T (g.l F b) (g.r F c) J -
       (len (g.pt F c) - len (g.pt F b)))) atTop (𝓝 (dist (g.pt F b) (g.pt F c)^2 / 2)) := by
-  refine ((F.bare_match A).exact (aligns v z hb).rev (aligns v z hc).rev).congr ?_
-  intro J
+  refine ((F.bare_match A).exact (aligns v z hb).rev (aligns v z hc).rev).congr fun J => ?_
   have a := (aligns v z hb).rev.v_eq
   rw [Desk.rev_rev, add_eq_zero_iff_neg_eq] at a
   unfold pt
@@ -309,14 +304,10 @@ theorem laws : g.Laws F where
   align := aligns v z
   R hb hc hj := moment v z hb hc hj
   displ {b c} hb hc f hf := by
-    obtain ⟨B, hB⟩ := hb
-    obtain ⟨C, hC⟩ := hc
     obtain ⟨μ, hμ, hi, k⟩ :=
-      empirical_limit S.u
-        (fun i j => c i j - b i j)
-        (C + B) ((hC.and hB).mono fun i h j => (abs_sub ..).trans (add_le_add (h.1 j) (h.2 j)))
-    have hb : Bdd S b := ⟨B, hB⟩
-    have hc : Bdd S c := ⟨C, hC⟩
+      empirical_limit S.u (fun i j => c i j - b i j) (hc.choose + hb.choose)
+        ((hc.choose_spec.and hb.choose_spec).mono fun i h j =>
+          (abs_sub ..).trans (add_le_add (h.1 j) (h.2 j)))
     suffices displ (g.pt F b) (g.pt F c) = μ by
       rw [this]
       exact k f hf
@@ -331,15 +322,12 @@ theorem laws : g.Laws F where
       obtain ⟨hd, h⟩ := point_max v z hb hc t
       rw [displ_call, call_left, gap_eq_sup, sup_comm]
       refine (sub_le_sub_right (len_mono h) _).trans_eq ?_
-      symm
-      apply mean v z hb hd
+      refine (mean v z hb hd ?_).symm
       refine (k (fun x => max (x - t) 0) (by fun_prop)).congr fun i => ?_
       refine Finset.expect_congr rfl fun j _ => ?_
       rw [← max_sub_sub_right, sub_self, max_comm, sub_right_comm]
 
-end OAI.NumberTheory.BSD.RADCOM.Print.Rot
-
-namespace OAI.NumberTheory.BSD.RADCOM.Print
+end Rot
 open OAI.NumberTheory.HeckeWeil
 public theorem apartment : LatticeGoal where
   rot test _ v := Rot.laws v test

@@ -203,10 +203,8 @@ lemma ten_rel {L' M'} (r : Hom L L') (s : Hom M M')
   unfold rel ten
   rw [T.prod_perm, ← T.perm_trans, ← T.perm_trans]
   congr 1
-  funext i
-  apply Equiv.ext
-  rintro ⟨⟨a,j⟩,⟨b,k⟩⟩
-  exact Prod.ext rfl (Hom.relabel_append ..)
+  refine funext fun i => Equiv.ext fun ⟨⟨a, j⟩, ⟨b, k⟩⟩ =>
+    Prod.ext rfl (Hom.relabel_append ..)
 
 lemma actY_ten (f : Mat A C) (g : Mat B E) (x : T.Y D A L) (y : T.Y D B M) :
     T.actY D (f ⊡ g) (T.ten D x y) = T.ten D (T.actY D f x) (T.actY D g y) := by
@@ -222,10 +220,8 @@ lemma ten_swap (x : T.Y D A L) (y : T.Y D B M) :
     T.rel D (.swap L M) (T.actY D (.gate (.swap A B)) (T.ten D x y)) = T.ten D y x := by
   rw [T.rel_gate, ten, ten, ← T.prod_swap, ← T.perm_trans, ← T.perm_trans]
   congr 1
-  funext i
-  apply Equiv.ext
-  rintro ⟨⟨a,j⟩,⟨b,k⟩⟩
-  exact Prod.ext rfl (Hom.relabel_swap ..)
+  refine funext fun i => Equiv.ext fun ⟨⟨a, j⟩, ⟨b, k⟩⟩ =>
+    Prod.ext rfl (Hom.relabel_swap ..)
 
 lemma prod_perm_left (g : A.Gate C) (x : T.X A) (y : T.X B) :
     T.prod (T.perm g x) y = T.perm (g.prod (.refl B)) (T.prod x y) := by
@@ -243,10 +239,8 @@ lemma ten_assoc (x : T.Y D A L) (y : T.Y D B M) (z : T.Y D C N) :
   rw [T.prod_perm_left, T.prod_perm_right, ← T.prod_assoc]
   simp only [← T.perm_trans]
   congr 1
-  funext i
-  apply Equiv.ext
-  rintro ⟨⟨⟨a,j⟩,⟨b,k⟩⟩,⟨c,l⟩⟩
-  exact Prod.ext rfl (Hom.relabel_assoc ..)
+  refine funext fun i => Equiv.ext fun ⟨⟨⟨a, j⟩, ⟨b, k⟩⟩, ⟨c, l⟩⟩ =>
+    Prod.ext rfl (Hom.relabel_assoc ..)
 
 lemma ten_unit (x : T.Y D A L) :
     T.rel D (.right L) (T.actY D (.gate (.runit A))

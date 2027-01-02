@@ -56,6 +56,9 @@ abbrev Printer.table [Nonempty I] {τ : Type} {D : Decor τ} (F : Printer S D) [
   Ink.deck_mix
 ⟩
 
+/-- Internal row matrices. -/
+abbrev RowsMat (K : Type) (A B : Rows I) := ∀ i, Matrix (B i) (A i) K
+
 namespace Table
 
 variable (T : Table S) {A B C : Rows I}
@@ -92,8 +95,7 @@ theorem deck_concat_sup'
     {s : I → Sites} (hs : CloseSites S.u s)
     : T.deck A (fun i => Gen.concat (s i) (fun j => x j i))
       = Finset.univ.sup' Finset.univ_nonempty (fun j => T.deck A (x j)) := by
-  apply eq_of_forall_ge_iff
-  intro y
+  refine eq_of_forall_ge_iff fun y => ?_
   rw [T.deck_concat_le_iff x hx hs, Finset.sup'_le_iff]
   simp
 
@@ -101,8 +103,7 @@ theorem deck_concat_bool
     (x : Bool → Slip K A) (hx : ∀ j, Near S.u (x j)) {s : I → Sites} (hs : CloseSites S.u s)
     : T.deck A (fun i => Gen.concat (s i) (fun j => x j i))
       = T.deck A (x false) ⊔ T.deck A (x true) := by
-  apply eq_of_forall_ge_iff
-  intro y
+  refine eq_of_forall_ge_iff fun y => ?_
   rw [T.deck_concat_le_iff x hx hs, Bool.forall_bool, sup_le_iff]
 
 theorem zero_le {x : Slip K A} (hx : Near S.u x) (zero : ∀ᶠ i in S.u, (x i).T = 0) (y : T.X A)
@@ -117,19 +118,11 @@ theorem deck_back (x : T.X A) : T.deck A (T.back x) = x := (T.repr x).choose_spe
 
 /-! ## Pushing rows -/
 
-end Table
-
-/-- Internal row matrices. -/
-abbrev RowsMat (K : Type) (A B : Rows I) := ∀ i, Matrix (B i) (A i) K
-
-namespace Table
-variable (T : Table S) {A B C : Rows I}
-
 def push (m : RowsMat K A B) (x : T.X A) : T.X B := T.deck B (fun i => (T.back x i).left (m i))
 
 theorem push_deck (m : RowsMat K A B) {x} (hx : Near S.u x)
-    : T.push m (T.deck A x) = T.deck B (fun i => (x i).left (m i)) := by
-  exact le_antisymm
+    : T.push m (T.deck A x) = T.deck B (fun i => (x i).left (m i)) :=
+  le_antisymm
     (T.le_of_before (((T.deck_le_iff (T.near_back _) hx).mp (T.deck_back _).le).left m))
     (T.le_of_before (((T.deck_le_iff hx (T.near_back _)).mp (T.deck_back _).ge).left m))
 
@@ -137,8 +130,7 @@ theorem push_comp (n : RowsMat K B C) (m : RowsMat K A B) (x : T.X A)
     : T.push (fun i => n i * m i) x = T.push n (T.push m x) := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   rw [T.push_deck _ hx, T.push_deck m hx, T.push_deck n (hx.left m)]
-  congr 1
-  funext i
+  refine congrArg (T.deck C) (funext fun i => ?_)
   simp [Gen.left, Matrix.mul_assoc]
 
 theorem push_id (x : T.X A) : T.push (fun _ => 1) x = x := by
@@ -146,9 +138,8 @@ theorem push_id (x : T.X A) : T.push (fun _ => 1) x = x := by
   rw [T.push_deck _ hx]
   simp [Gen.left]
 
-theorem push_zero (x : T.X A) (y : T.X B) : T.push 0 x ≤ y := by
-  exact T.zero_le ((T.near_back x).left (0 : RowsMat K A B)) (.of_forall fun i => Matrix.zero_mul _)
-    y
+theorem push_zero (x : T.X A) (y : T.X B) : T.push 0 x ≤ y :=
+  T.zero_le ((T.near_back x).left (0 : RowsMat K A B)) (.of_forall fun i => Matrix.zero_mul _) y
 
 theorem push_lift (m : RowsMat K A B) (x : T.X A) (r : ℝ)
     : T.push m ((T.X A).lift x r) = (T.X B).lift (T.push m x) r := by
@@ -157,19 +148,16 @@ theorem push_lift (m : RowsMat K A B) (x : T.X A) (r : ℝ)
   rfl
 
 theorem push_mono (m : RowsMat K A B) : Monotone (T.push m) := by
-  intro x y
-  obtain ⟨x, hx, rfl⟩ := T.repr x
-  obtain ⟨y, hy, rfl⟩ := T.repr y
-  rw [T.push_deck m hx, T.push_deck m hy, T.deck_le_iff hx hy]
-  exact fun h => T.le_of_before (h.left m)
+  intro x y h
+  refine T.le_of_before (((T.deck_le_iff (T.near_back x) (T.near_back y)).mp ?_).left m)
+  rwa [T.deck_back, T.deck_back]
 
 theorem push_add (m n : RowsMat K A B) (x : T.X A)
     : T.push (m + n) x ≤ T.push m x ⊔ T.push n x := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   rw [T.push_deck _ hx, T.push_deck m hx, T.push_deck n hx]
   have aux (a b : T.X B) : (∀ y, b ≤ y → a ≤ y) → a ≤ b := fun h => h _ le_rfl
-  apply aux
-  intro y
+  refine aux _ _ fun y => ?_
   obtain ⟨y, hy, rfl⟩ := T.repr y
   rw [sup_le_iff, T.deck_le_iff (hx.left m) hy, T.deck_le_iff (hx.left n) hy]
   rintro ⟨hm, hn⟩
@@ -178,9 +166,7 @@ theorem push_add (m n : RowsMat K A B) (x : T.X A)
   · refine .of_forall fun i => ?_
     rw [Fintype.sum_bool, add_comm]
     exact Matrix.add_mul ..
-  · rintro (_ | _)
-    · exact hm
-    · exact hn
+  · exact fun | false => hm | true => hn
 
 /-- Two inputs represented together. -/
 theorem repr_two (x y : T.X A)
@@ -224,8 +210,7 @@ variable (T : Table S)
 theorem push_gate (g : A.Gate B) (x : T.X A) : T.push (gateMat K g) x = T.perm g x := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   rw [T.push_deck _ hx, ← T.deck_perm g hx]
-  congr 1
-  funext i
+  refine congrArg (T.deck B) (funext fun i => ?_)
   unfold Gen.left Gen.rows
   congr 1
   ext b a
@@ -267,9 +252,7 @@ theorem perm_of_eventually {g h : A.Gate B} (he : ∀ᶠ i in S.u, g i = h i) (x
     : T.perm g x = T.perm h x := by
   obtain ⟨x, hx, rfl⟩ := T.repr x
   rw [← T.deck_perm g hx, ← T.deck_perm h hx]
-  refine T.deck_eq_of_eventually (hx.rows _) ?_
-  filter_upwards [he] with i e
-  rw [e]
+  exact T.deck_eq_of_eventually (hx.rows _) (he.mono fun i e => by rw [e])
 
 theorem perm_o (g : A.Gate B) : T.perm g (T.X A).o = (T.X B).o := by
   rw [← T.deck_wire, ← T.deck_perm g .wire, ← T.deck_wire]

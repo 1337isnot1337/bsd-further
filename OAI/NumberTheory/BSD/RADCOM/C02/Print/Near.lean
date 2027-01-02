@@ -74,14 +74,13 @@ def pouch (u : Ultrafilter I) : Filter (I × Sites) where
 
 variable {u : Ultrafilter I}
 
-theorem pouch_lift {p : I → Prop} (h : ∀ᶠ i in u, p i) : ∀ᶠ a in pouch u, p a.1 := by
-  exact ⟨1, one_pos, fun _ _ => h.mono fun _ hp => ⟨∅, .empty, fun _ _ _ => hp⟩⟩
+theorem pouch_lift {p : I → Prop} (h : ∀ᶠ i in u, p i) : ∀ᶠ a in pouch u, p a.1 :=
+  ⟨1, one_pos, fun _ _ => h.mono fun _ hp => ⟨∅, .empty, fun _ _ _ => hp⟩⟩
 
 theorem pouch_lower {p : I × Sites → Prop} (h : ∀ᶠ a in pouch u, p a)
     : ∀ᶠ i in u, ∃ s, p (i, s) := by
   obtain ⟨r, hr, h⟩ := h
-  filter_upwards [h r hr] with i ⟨s, hs, hp⟩
-  exact ⟨s, hp _ (by exact Finset.Subset.refl _) hs⟩
+  filter_upwards [h r hr] with i ⟨s, hs, hp⟩ using ⟨s, hp _ (Finset.Subset.refl _) hs⟩
 
 theorem pouch_small (u : Ultrafilter I) {δ : ℝ} (hδ : 0 < δ) : ∀ᶠ a in pouch u, Small δ a.2 :=
   ⟨δ, hδ, fun _ _ => .of_forall fun _ => ⟨∅, .empty, fun _ _ hs => hs⟩⟩
@@ -103,17 +102,13 @@ def uses {R : Type} (g : Gen K R) : Sites := g.view.finite_supp.toFinset
 theorem in_uses {R : Type} (g : Gen K R) : g.In (uses g) := fun _ hp =>
   .inr (g.view.finite_supp.mem_toFinset.mpr hp)
 
-theorem Near.uses_close (hx : Near u x) : CloseSites u (fun i => uses (x i)) := by
-  intro ε hε
-  filter_upwards [hx ε hε] with i hi p hp
-  exact hi _ ((x i).view.finite_supp.mem_toFinset.mp hp)
+theorem Near.uses_close (hx : Near u x) : CloseSites u (fun i => uses (x i)) :=
+  fun ε hε => (hx ε hε).mono fun i hi _ hp => hi _ ((x i).view.finite_supp.mem_toFinset.mp hp)
 
 theorem Near.of_pouch (h : ∀ᶠ a in pouch u, (x a.1).In a.2) : Near u x := by
   intro δ hδ
   filter_upwards [pouch_lower (h.and (pouch_small u hδ))] with i ⟨s, hx, hs⟩ p hp
-  rcases hx hp with rfl | h
-  · simpa using hδ.le
-  · exact hs _ h
+  exact hs.insert hδ.le p (Finset.mem_insert.mpr (hx hp))
 
 theorem Near.in_pouch (hx : Near u x) : ∀ᶠ a in pouch u, (x a.1).In a.2 :=
   hx.uses_close.in_pouch.mono fun _ hs _ hp =>
@@ -149,10 +144,9 @@ theorem concat
     {J : Type} [Finite J]
     {x : J → ∀ i, Gen K (A i)} (hx : ∀ j, Near u (x j))
     {s : I → Sites} (hs : CloseSites u s)
-    : Near u (fun i => Gen.concat (s i) (fun j => x j i)) := by
-  refine .of_pouch ?_
-  filter_upwards [eventually_all.mpr (fun j => (hx j).in_pouch), hs.in_pouch] with a h h'
-  exact Gen.in_concat h h'
+    : Near u (fun i => Gen.concat (s i) (fun j => x j i)) :=
+  .of_pouch (((eventually_all.mpr fun j => (hx j).in_pouch).and hs.in_pouch).mono
+    fun _ h => Gen.in_concat h.1 h.2)
 
 theorem stack
     {P : OAI.NumberTheory.HeckeWeil.G.Slots} {x : P → ∀ i, Gen K (A i)} (hx : ∀ j, Near u (x j))
@@ -168,8 +162,7 @@ end
 variable [Field K] [CharZero K] {S : Setup K I}
 
 theorem unit_pouch (S : Setup K I) : Tendsto (fun a => (S.C a.1).unit 1 a.2) (pouch S.u) (𝓝 0) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
+  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
   have hp : 0 < ε / 11 := by positivity
   filter_upwards [pouch_small S.u hp] with a ha
   rw [Real.dist_eq, sub_zero, Tariff.unit, tariffUnit, Tariff.c, ite_eq_right (S.na _), mul_zero,
@@ -200,9 +193,8 @@ theorem in_pouch (h : Before S x y) {ε : ℝ} (hε : 0 < ε)
 
 theorem of_pouch
     (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ a in pouch S.u, Gen.Gets (S.C a.1) 1 a.2 ε (x a.1) (y a.1))
-    : Before S x y := by
-  intro ε hε
-  exact pouch_lower ((pouch_small _ hε).and (h ε hε))
+    : Before S x y :=
+  fun ε hε => pouch_lower ((pouch_small _ hε).and (h ε hε))
 
 theorem near_out (h : Before S x y) : Near S.u x :=
   .of_pouch ((h.in_pouch one_pos).mono fun _ hg => hg.outIn)
@@ -213,8 +205,7 @@ theorem near_in (h : Before S x y) : Near S.u y :=
 theorem refl (hx : Near S.u x) : Before S x x :=
   .of_pouch fun _ hε => hx.in_pouch.mono fun _ hg => (Gen.Gets.refl hg).mono hε.le
 
-theorem trans (h : Before S x y) (h' : Before S y z) : Before S x z := by
-  refine .of_pouch fun ε hε => ?_
+theorem trans (h : Before S x y) (h' : Before S y z) : Before S x z := .of_pouch fun ε hε => by
   filter_upwards [h.in_pouch (half_pos hε), h'.in_pouch (half_pos hε)] with _ hg hg'
   exact (hg.trans hg').mono (add_halves ε).le
 
@@ -233,8 +224,7 @@ theorem rows (h : Before S x y) (f : ∀ i, B i → A i)
   .of_pouch fun _ hε => (h.in_pouch hε).mono fun _ hg => hg.rows _
 
 theorem shift_le (h : Before S x y) {a b : I → ℝ} (le : ∀ δ : ℝ, 0 < δ → ∀ᶠ i in S.u, a i ≤ b i + δ)
-    : Before S (fun i => (x i).shift (a i)) (fun i => (y i).shift (b i)) := by
-  refine .of_pouch fun ε hε => ?_
+    : Before S (fun i => (x i).shift (a i)) (fun i => (y i).shift (b i)) := .of_pouch fun ε hε => by
   filter_upwards [h.in_pouch (half_pos hε), pouch_lift (le _ (half_pos hε))] with _ hg hi
   exact (hg.shift ..).mono (by linarith)
 
@@ -249,15 +239,13 @@ theorem iso (hx : Near S.u x) (h : ∀ᶠ i in S.u, ∃ e, (x i).Iso (y i) e) : 
 
 theorem zero (hx : Near S.u x) (hy : Near S.u y) (h : ∀ᶠ i in S.u, (x i).T = 0) : Before S x y := by
   refine .of_pouch fun _ _ => ?_
-  filter_upwards [hx.in_pouch, hy.in_pouch, pouch_lift h] with _ a b c
-  exact .zero a b c _
+  filter_upwards [hx.in_pouch, hy.in_pouch, pouch_lift h] with _ a b c using .zero a b c _
 
 variable {J : Type} [Finite J]
 
 theorem branch
     {g : J → Slip K A} (hg : ∀ j, Near S.u (g j)) {s : I → Sites} (hs : CloseSites S.u s) (j : J)
-    : Before S (g j) (fun i => Gen.concat (s i) (fun k => g k i)) := by
-  refine .of_pouch fun _ hε => ?_
+    : Before S (g j) (fun i => Gen.concat (s i) (fun k => g k i)) := .of_pouch fun _ hε => by
   filter_upwards [eventually_all.mpr (fun j => (hg j).in_pouch), hs.in_pouch] with _ h sub
   exact (Gen.Gets.of_branch h j sub).mono hε.le
 
@@ -265,8 +253,7 @@ theorem concat
     {g : J → Slip K A}
     (hy : Near S.u y) (h : ∀ j, Before S (g j) y)
     {s : I → Sites} (hs : CloseSites S.u s)
-    : Before S (fun i => Gen.concat (s i) (fun j => g j i)) y := by
-  refine .of_pouch fun ε hε => ?_
+    : Before S (fun i => Gen.concat (s i) (fun j => g j i)) y := .of_pouch fun ε hε => by
   filter_upwards [hy.in_pouch, eventually_all.mpr (fun j => (h j).in_pouch (half_pos hε)),
     hs.in_pouch, loss_pouch S (Real.log (Nat.card J)) hε] with _ a b c d
   exact (Gen.Gets.fork (S.na _) a b c).mono d
@@ -277,9 +264,7 @@ theorem of_sum
     (hx : Near S.u x) (hy : Near S.u y)
     (m : J → ∀ i, Matrix (A i) (x i).X K)
     (he : ∀ᶠ i in S.u, (x i).T = ∑ j, m j i) (h : ∀ j, Before S (fun i => (x i).set (m j i)) y)
-    : Before S x y := by
-  refine .of_pouch fun ε hε => ?_
-
+    : Before S x y := .of_pouch fun ε hε => by
   filter_upwards [hx.in_pouch, hy.in_pouch, pouch_lift he,
     eventually_all.mpr (fun j => (h j).in_pouch (half_pos hε)),
     loss_pouch S (Real.log (Nat.card J)) hε] with _ a b c d e

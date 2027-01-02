@@ -14,7 +14,7 @@ direct sum on the two diagonal blocks.
 noncomputable section
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open OAI.NumberTheory.HeckeWeil.T OAI.NumberTheory.BSD.RADCOM.Print Filter
+open OAI.NumberTheory.HeckeWeil.T Filter
 open scoped Classical Pointwise Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Print
@@ -56,8 +56,7 @@ lemma narrow {d : ℝ} (hd : 0 ≤ d) (hl : Small d (uses f.l)) (hr : Small d (u
   rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr lo), sub_le_iff_le_add]
   calc
     _ ≤ width (u + t) := by
-      apply width_mono
-      intro p hp
+      refine width_mono fun p hp => ?_
       rcases Finset.mem_union.mp hp with hp|hp
       · obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp hp
         exact Finset.mem_add.mpr ⟨q, Finset.mem_union_left _ hq, _,
@@ -86,16 +85,14 @@ lemma supp : f.all.supp ⊆ f.sites := by
 lemma tag_l {p : Plane} (hp : p ∈ f.ls) {a b}
     (h : f.all.view.rel (f.move p) a b) : a.1.1 = b.1.1 := by
   refine (h.1 p rfl ?_).choose.symm
-  rcases Finset.mem_insert.mp hp with rfl|hs
-  · exact .inl rfl
-  · exact Gen.supp_sumView f.x ((Set.Finite.mem_toFinset _).mp hs)
+  exact (Finset.mem_insert.mp hp).elim Or.inl fun hs =>
+    Gen.supp_sumView f.x ((Set.Finite.mem_toFinset _).mp hs)
 
 lemma tag_r {p : Plane} (hp : p ∈ f.rs) {a b}
     (h : f.all.view.rel p a b) : a.2.1 = b.2.1 := by
   refine (h.2 ?_).choose.symm
-  rcases Finset.mem_insert.mp hp with rfl|hs
-  · exact .inl rfl
-  · exact Gen.supp_sumView f.y ((Set.Finite.mem_toFinset _).mp hs)
+  exact (Finset.mem_insert.mp hp).elim Or.inl fun hs =>
+    Gen.supp_sumView f.y ((Set.Finite.mem_toFinset _).mp hs)
 
 def mat (i : Bool) : Matrix A f.all.X K :=
   Matrix.of fun a t => if t.1.1 = i ∧ t.2.1 = i then f.all.T a t else 0
@@ -166,15 +163,13 @@ lemma pin_eq (i) (P : Price Site C) (z : Gen K A) :
     exact ite_eq_left (And.intro rfl rfl)
 
 end Frame
-end OAI.NumberTheory.BSD.RADCOM.Print
 
-namespace OAI.NumberTheory.BSD.RADCOM.Print.Table
-open Stamp Filter OAI.NumberTheory.HeckeWeil.T PP Moment Layout
-open scoped Classical Topology
+namespace Table
+open Stamp PP Moment Layout
 
 variable
   {I : Type 1} {K τ : Type} [Field K] [CharZero K]
-  {A B : Rows I} {L M : Layout τ} {S : Setup K I} {s : Spec S} {D : Decor τ}
+  {A : Rows I} {L : Layout τ} {S : Setup K I} {s : Spec S} {D : Decor τ}
   (T : Table S) (r : Ribbon s D)
   (J : ℝ)
 
@@ -205,11 +200,9 @@ public theorem fee_block (hJ : 0 < J) (u u' : T.X A) (v v' : T.Y D A L) (h : T.f
         = T.fee r J (T.deck A (x b)) (T.deck (D.rows A L) (y b)) := by
     rw [cost]
     have m : Caged S.u (fun i => (f i).diag.set ((f i).mat b)) := d
-    apply le_antisymm
-    · refine H.cheaper_zero m (single b b) (Eventually.of_forall fun i P z => ?_)
-      simp [(f i).pin_eq]
-    · refine H.cheaper_zero (single b b) m (Eventually.of_forall fun i P z => ?_)
-      simp [(f i).pin_eq]
+    exact le_antisymm
+      (H.cheaper_zero m (single b b) (.of_forall fun i P z => by simp [(f i).pin_eq]))
+      (H.cheaper_zero (single b b) m (.of_forall fun i P z => by simp [(f i).pin_eq]))
   intro p q
   have eq : q = H.val (L := L) (fun i => (f i).diag) := by
     unfold H q
@@ -230,9 +223,8 @@ public theorem fee_block (hJ : 0 < J) (u u' : T.X A) (v v' : T.Y D A L) (h : T.f
   constructor
   · exact H.cheaper_zero d all ((zero _ _ h).mono fun i hi => (f i).cheaper hi)
   · intro k
-    symm
-    refine H.val_congr d all ?_
-    filter_upwards [zero _ _ h, zero _ _ k] with i hi ki
-    exact (f i).diag_eq hi ki
+    refine (H.val_congr d all ?_).symm
+    filter_upwards [zero _ _ h, zero _ _ k] with i hi ki using (f i).diag_eq hi ki
 
-end OAI.NumberTheory.BSD.RADCOM.Print.Table
+end Table
+end OAI.NumberTheory.BSD.RADCOM.Print
