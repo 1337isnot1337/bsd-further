@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Request
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Selection
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.InstallProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Match.TraceBounds
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 

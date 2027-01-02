@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Variation.CellEnergy
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Signs
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 noncomputable section
 
