@@ -56,8 +56,8 @@ def y' (w : Width) (e : ℝ) := e / w.c
 
 def peak (w : Width) (e t p : ℝ) := shape (w.x e t) (w.y' e) p
 
-lemma x_pos (he : 0 < e) (t) : 0 < w.x e t := by
-  have := w.a_pos'; unfold x; positivity
+lemma x_pos (he : 0 < e) (t) : 0 < w.x e t :=
+  div_pos he (mul_pos (Real.exp_pos t) w.a_pos')
 
 lemma y'_pos (he : 0 < e) : 0 < w.y' e := div_pos he w.c_pos'
 
@@ -125,8 +125,7 @@ lemma spread {s t} (h : s < t) : ∀ᶠ ℓ in 𝓝 (0 : ℝ), Spread s t ℓ :=
     (s := {(0 : ℝ)}) isCompact_singleton (k.prod k) o (by
       rintro ⟨_,x,y⟩ ⟨(rfl : _ = _),hx,hy⟩
       simpa using shape_lt (region_pos hx) (region_pos hy) h)
-  filter_upwards [ou.mem_nhds (hu rfl)] with ℓ hℓ x hx y hy
-  exact @b (ℓ,x,y) ⟨hℓ,hv ⟨hx,hy⟩⟩
+  filter_upwards [ou.mem_nhds (hu rfl)] with ℓ hℓ x hx y hy using @b (ℓ, x, y) ⟨hℓ, hv ⟨hx, hy⟩⟩
 
 variable {G : QGroup}
 
@@ -153,20 +152,16 @@ lemma clip {B : Box} {f : Z G → ℝ} (hf : Continuous f)
       (((nn z).lt_of_ne (Ne.symm hz)).trans_le (le z)).ne'
   refine ⟨⟨g,nn,ls.measurable,bd,hs⟩,ls,fun z => ?_,fun z => ?_,?_⟩
   · change B.sector A z ≤ g z
-    rw [B.sector_apply ha]
-    unfold indicator
-    split
-    · rename_i hz
-      exact le_min (B.profile_of_mem hz.1).ge ((high z hz.1 hz.2).trans (le_max_left ..))
-    exact nn _
+    simp only [B.sector_apply ha, indicator]
+    split_ifs with hz
+    · exact le_min (B.profile_of_mem hz.1).ge ((high z hz.1 hz.2).trans (le_max_left ..))
+    · exact nn _
   · change g z ≤ B.sector D z
     by_cases hz : z ∈ B.strip
-    · rw [B.sector_apply hd]
-      unfold indicator
-      split
+    · simp only [B.sector_apply hd, indicator]
+      split_ifs with he
       · exact (le z).trans (B.profile_le _)
-      · rename_i he
-        exact (min_le_right ..).trans (max_le (low z hz (fun h => he ⟨hz,h⟩)) le_rfl)
+      · exact (min_le_right ..).trans (max_le (low z hz (fun h => he ⟨hz, h⟩)) le_rfl)
     · exact (le z).trans ((B.profile_of_notMem hz).le.trans ((B.sector D).nonneg _))
   · intro z hz u hu
     change u < g z ↔ _
@@ -190,8 +185,7 @@ lemma of_size (hw : w.Sized B (2/B.ell)) (hb : 0 < B.h)
     (he : e ∈ Icc (2/B.ell * B.nuLo * B.h) (2 * (2/B.ell) * B.nuLo * B.h))
     (hs : 0 ≤ s) (ht : 0 ≤ t) (h : Spread s t B.ell) :
     Framed w e B s t := by
-  have a := he.1
-  have b := he.2
+  obtain ⟨a, b⟩ := he
   refine ⟨?_,?_,?_,lt_of_lt_of_le (by positivity) a,hs,ht,h⟩
   · change e / (B.nuLo * w.a) ∈ region
     have p := mul_pos B.nuLo_pos w.a_pos'
@@ -249,8 +243,7 @@ lemma profile (q : G) {r : ℝ} (hr : r ∈ Ico (w.peak e B.lo s) (w.peak e B.lo
   obtain ⟨Q,l,a,b,m⟩ := clip (B := B) cf
     (open_cap q t).measurableSet (open_cap q s).measurableSet
     (fun z hz hg => ((test z _).mp (hr.2.trans (h.lower hz.2.le (le_of_lt hg)))).le)
-    (by
-      intro z hz hg
+    (fun z hz hg => by
       rw [← not_lt, ← test, not_lt]
       exact (h.upper hz.1.le (p z) (not_lt.mp hg)).trans hr.1)
   exact ⟨Q,l,a,b,fun z hz u hu => (test z u).trans (m z hz u hu).symm⟩
@@ -273,8 +266,7 @@ variable (h : F.Valid) {U A A' : Set G}
 
 omit [W.Here] in
 lemma mono (s : A' ⊆ A) (a : Helps F U A) : Helps F U A' := by
-  filter_upwards [a] with ℓ hℓ
-  obtain ⟨C,pos,sep⟩ := hℓ
+  filter_upwards [a] with ℓ ⟨C, pos, sep⟩
   refine ⟨C,pos,fun B e => ?_⟩
   obtain ⟨Q,l,u,b,c⟩ := sep B e
   exact ⟨Q,l,fun z hz ha => u z hz (s ha),b,c⟩
@@ -287,9 +279,7 @@ lemma empty : Helps F U ∅ := by
 
 lemma union (a : Helps F U A) (b : Helps F U A') :
     Helps F U (A ∪ A') := by
-  filter_upwards [a,b] with ℓ ha hb
-  obtain ⟨C,c,f⟩ := ha
-  obtain ⟨D,d,g⟩ := hb
+  filter_upwards [a, b] with ℓ ⟨C, c, f⟩ ⟨D, d, g⟩
   refine ⟨C+D,add_pos c d,fun B e => ?_⟩
   obtain ⟨Q,l,x,y,z⟩ := f B e
   obtain ⟨R,m,x',y',z'⟩ := g B e
@@ -298,10 +288,8 @@ lemma union (a : Helps F U A) (b : Helps F U A') :
     · exact (x t ht u).trans (le_max_left ..)
     · exact (x' t ht u).trans (le_max_right ..)
   rw [add_mul, add_mul, EReal.coe_add]
-  calc
-    _ ≤ F.charge B B.mass Q + F.charge B B.mass R :=
-      le_trans (le_add_of_nonneg_right (h.k.charge_nonneg le_rfl _)) (h.k.charge_submod ..)
-    _ ≤ _ := add_le_add z z'
+  refine le_trans ?_ (add_le_add z z')
+  exact le_trans (le_add_of_nonneg_right (h.k.charge_nonneg le_rfl _)) (h.k.charge_submod ..)
 
 lemma bound : ∃ K : ℝ, 0 ≤ K ∧ ∀ B : Box,
     W.d (F.fam.S B B.mass) / F.fam.ρ ≤ K * B.nuLo * B.h^2 := by
@@ -383,17 +371,14 @@ lemma compact (hsup : Supply F) (ha : IsCompact A) (hu : IsOpen U) (sub : A ⊆ 
 
 lemma separates (hsup : Supply F) : F.Separates := by
   intro A U ha hu sub
-  filter_upwards [compact h hsup ha hu sub] with ℓ hℓ
-  obtain ⟨C,c,b⟩ := hℓ
+  filter_upwards [compact h hsup ha hu sub] with ℓ ⟨C, c, b⟩
   refine ⟨C,c,fun B e => ?_⟩
   obtain ⟨Q,l,x,y,z⟩ := b B e
   refine ⟨Q,l,fun g => ?_,y,le_trans ?_ z⟩
-  · rw [B.sector_apply ha.measurableSet]
-    unfold indicator
-    split
-    · rename_i hg
-      exact x _ hg.1 hg.2
-    exact Q.nonneg _
+  · simp only [B.sector_apply ha.measurableSet, indicator]
+    split_ifs with hg
+    · exact x _ hg.1 hg.2
+    · exact Q.nonneg _
   · have t := h.ps.charge_add B Q 0 B.mass
     rw [zero_add] at t
     change F.charge B 0 Q ≤ _

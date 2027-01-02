@@ -18,23 +18,6 @@ open scoped RealInnerProductSpace Quaternion
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
-namespace Cell
-
-variable {C : Sheet} [C.Length] {c : Cell C} {m : Stage}
-
-namespace StageLaws
-
-variable (h : c.StageLaws m)
-include h
-
-public lemma coord_rv : RV m.coord :=
-  ⟨h.coord_law.measurable, _, isCompact_Icc.prod isCompact_Icc, h.coord_mem⟩
-
-public lemma in_rect : ∀ᵐ ω ∂m.μ, m.coord ω ∈ rect c.box :=
-  h.coord_law.quasiMeasurePreserving.ae (ae_restrict_mem (measurable_rect _))
-
-end StageLaws
-end Cell
 
 /-- Localization of integral inequalities. If an inequality conditioned
 on any `z`-event holds for each parameter value, specialize parameter
@@ -68,14 +51,18 @@ public lemma localize {μ : Measure Ω} [IsFiniteMeasure μ]
     (setIntegral_congr_fun (hz.meas (me a)) fun ω w => ?_)
   rw [show φ n (z ω) = a from w.2]
 
-namespace Cell
+namespace Cell.StageLaws
 
 variable {C : Sheet} [C.Length] {c : Cell C} {m : Stage}
 
-namespace StageLaws
-
 variable (h : c.StageLaws m)
 include h
+
+public lemma coord_rv : RV m.coord :=
+  ⟨h.coord_law.measurable, _, isCompact_Icc.prod isCompact_Icc, h.coord_mem⟩
+
+public lemma in_rect : ∀ᵐ ω ∂m.μ, m.coord ω ∈ rect c.box :=
+  h.coord_law.quasiMeasurePreserving.ae (ae_restrict_mem (measurable_rect _))
 
 lemma weighted_nonneg {f : Ω → ℝ} (hf : RV f)
     (zero : ∀ E : Set (ℝ × ℝ), MeasurableSet E → ∫ ω in m.coord ⁻¹' E, f ω ∂m.μ = 0)
@@ -105,7 +92,7 @@ lemma weighted {f : Ω → ℝ} (hf : RV f) {g : ℝ × ℝ → ℝ}
   have p (A) (ha : A ≤ c.box) : P (rect A) := by
     unfold P D
     rw [integral_sub hf.int.integrableOn hv.int.integrableOn, sub_eq_zero,
-      ← integral_map h.coord_rv.meas.aemeasurable hg.aestronglyMeasurable,
+      ← integral_map hz.meas.aemeasurable hg.aestronglyMeasurable,
       (h.coord_law.restrict_preimage (measurable_rect A)).map_eq,
       Measure.restrict_restrict (measurable_rect _),
       inter_eq_self_of_subset_left (rect_mono ha), setIntegral_congr_set (h.coord_ae ha)]
@@ -123,15 +110,14 @@ lemma weighted {f : Ω → ℝ} (hf : RV f) {g : ℝ × ℝ → ℝ}
     · rw [k]; exact p A a
   · intro E hE ih
     unfold P at *
-    rw [preimage_compl, setIntegral_compl (h.coord_rv.meas hE) hD.int, all, ih, sub_zero]
+    rw [preimage_compl, setIntegral_compl (hz.meas hE) hD.int, all, ih, sub_zero]
   · intro E dis m ih
     unfold P
-    rw [preimage_iUnion, integral_iUnion (fun i => h.coord_rv.meas (m i))
+    rw [preimage_iUnion, integral_iUnion (fun i => hz.meas (m i))
       (fun _ _ k => (dis k).preimage _) hD.int.integrableOn]
     exact (tsum_congr ih).trans tsum_zero
 
-end StageLaws
-end Cell
+end Cell.StageLaws
 
 @[expose] public section
 namespace Decode
@@ -182,8 +168,7 @@ variable [IsFiniteMeasure μ]
 lemma integral_J_mul (E) (t i) {f} (hf : RV f) :
     ∫ ω in E, J t i ω * f ω ∂μ =
       bipolar (fun s => ∫ ω in E ∩ event (success t i s), f ω ∂μ) := by
-  unfold J bipolar
-  simp_rw [div_mul_eq_mul_div, add_mul]
+  simp_rw [J, bipolar, div_mul_eq_mul_div, add_mul]
   rw [integral_div, integral_add, integral_success, integral_success]
   all_goals exact RV.int (by fun_prop)
 
