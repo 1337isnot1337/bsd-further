@@ -19,7 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Raster
 
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Jet Filter Topology
 
-variable {E : Curve} {g : ℕ} {ι : Type*}
+variable {E : Curve} {g : ℕ} {ι : Type*} {T : First}
 
 section
 variable {X : Type*} [Flags X]
@@ -75,14 +75,13 @@ lemma strictCut_pond [Finite ι] (f : ι → X) {t} (ht : 0 ≤ t) :
 
 lemma flag_ext {x y : X} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : ∀ t, 0 ≤ t → strictCut x t = strictCut y t) : x = y := by
-  apply strictCut_ext
-  intro t
+  refine strictCut_ext fun t => ?_
   by_cases ht : 0 ≤ t
   · exact h t ht
   have h1 := strictCut_mono hx t
   have h2 := strictCut_mono hy t
   rw [strictCut_zero, ite_eq_left (not_le.mp ht), top_le_iff] at h1 h2
-  rw [h1, h2]
+  exact h1.trans h2.symm
 
 end
 
@@ -162,20 +161,16 @@ variable {s} {x : s.Mesh}
 private lemma MeshOK.uniform (h : s.MeshOK x) :
     RankCone.Uniform s.U (fun i => canonical (s.meshAt x i)) := by
   obtain ⟨a, b, e⟩ := h.cap
-  refine ⟨a, b, e.mono fun i hi => ⟨?_, ?_⟩⟩
-  · rw [← canonical_anchor, canonical_le_canonical]
-    exact hi.1
-  · rw [← canonical_anchor, canonical_le_canonical]
-    exact hi.2
+  refine ⟨a, b, e.mono fun _ hi => ?_⟩
+  constructor <;> rw [← canonical_anchor, canonical_le_canonical]
+  · exact hi.1
+  · exact hi.2
 
 lemma MeshOK.listed (h : s.MeshOK x) : s.Z (s.read x) := by
   classical
-  let good k := Generated s.tuner s.p.W (x k)
-  let y : s.Mesh := fun k => if good k then x k else fun _ => 0
+  let y : s.Mesh := fun k => if Generated s.tuner s.p.W (x k) then x k else fun _ => 0
   have e : ∀ᶠ i in s.U, canonical (s.meshAt x i) = canonical (s.meshAt y i) :=
-    (s.k_top.eventually h.gen).mono fun i hi => by
-      dsimp only [meshAt, y]
-      rw [ite_eq_left (show good _ from hi)]
+    (s.k_top.eventually h.gen).mono fun i hi => by simp only [meshAt, y, if_pos hi]
   refine ⟨y, fun k => ?_, h.uniform.congr e, (s.X.cone.limF_congr e).symm⟩
   dsimp only [y]
   split
@@ -220,8 +215,8 @@ private lemma simplex_iUnion {T : First} {J : Type} [Fintype J] [DecidableEq J]
     {w : ℝ} {B : Box} (hw : B.mass ≤ w) [Finite ι] (C : ι → Set T.Color)
     {P b} (hP : Named T P) (hb : 0 ≤ b) :
     p.simplex w B (⋃ j, C j) P b = pond (fun j => p.simplex w B (C j) P b) := by
-  apply flag_ext (by simpa using (p.simplex_cap w B (⋃ j, C j) P b).1) (pond_nonneg _)
-  intro t ht
+  refine flag_ext (by simpa using (p.simplex_cap w B (⋃ j, C j) P b).1) (pond_nonneg _)
+    fun t ht => ?_
   simp_rw [strictCut_pond _ ht, strict_simplex h hw _ hP hb ht]
   exact p.event_iUnion ..
 
@@ -237,42 +232,6 @@ private lemma colors_split (c : Find.Color E) {k} (hk : c.depth ≤ k) :
     have h := E.packetField_mono (show j ≤ k from hk)
     exact ⟨{r // NF.restrictGal h r = σ}, inferInstance, Subtype.val,
       fun T => colorsOver_split T h σ⟩
-
-namespace Study
-variable (s : Study)
-
-lemma names_eventually {P : s.Ax → s.Pt} (hP : ∀ j, P j ∈ s.E.labels) :
-    ∀ᶠ n in atTop, Named (s.T n) (fun _ => P) := by
-  filter_upwards [eventually_all.mpr fun j =>
-    s.stage_top.eventually (s.E.eventually_label (hP j))] with n hn
-  intro _ j
-  rw [s.field]
-  exact hn j
-
-lemma gen_simplex {B : Box} (hw : B.mass ≤ s.p.W) (c : Find.Color s.E)
-    {P : s.Ax → s.Pt} {b} (hP : ∀ j, P j ∈ s.E.labels) (hb : 0 ≤ b) :
-    Generated s.tuner s.p.W
-      (fun n => (s.source n).simplex s.p.W B (colorsOf _ c) (fun _ => P) b) := by
-  rcases B.h_nonneg.eq_or_lt with hh | hh
-  · apply Generated.zero.congr
-    refine .of_forall fun n => ?_
-    obtain ⟨h1, h2⟩ := (s.source n).simplex_cap s.p.W B (colorsOf _ c) (fun _ => P) b
-    rw [← hh] at h2
-    simpa using le_antisymm h1 h2
-  obtain ⟨k, hk, hPk⟩ := ((eventually_ge_atTop c.depth).and
-    (eventually_all.mpr fun j => s.E.eventually_label (hP j))).exists
-  obtain ⟨I, hI, f, hf⟩ := colors_split c hk
-  have g (i : I) :
-      Generated s.tuner s.p.W
-        (fun n => (s.source n).simplex s.p.W B (colorsOver _ (f i)) (fun _ => P) b) := by
-    simp_rw [Page.simplex_vertical _ s.Rpos hh _ hPk]
-    exact (Generated.sim _ (Page.vertical_fixed s.Rpos hh hw _ hPk hb)).dil hh
-  apply (Generated.pond g).congr
-  filter_upwards [s.names_eventually hP] with n hn
-  rw [hf]
-  exact (simplex_iUnion (s.source_valid n).geo hw _ hn hb).symm
-
-end Study
 
 namespace Mask
 variable {P : Type}
@@ -302,7 +261,6 @@ lemma coef_pair [Zero P] {i j : Fin g} (h : i ≠ j) (v y : P) (β) :
   · simp [coef, hk, h]
   · simp [coef, hk, Pi.single_apply]
 
-variable {T : First}
 variable (a : Mask g (E.Point KB)) (p : Page T E (Fin g))
 variable (w : ℝ) (B : Box) (C : Set T.Color)
 
@@ -315,7 +273,6 @@ abbrev simplex (β : ℝ) : p.X w := p.simplex w B C (fun _ => a.label) (a.coef 
 end Mask
 
 namespace Spray
-variable {T : First}
 variable (sp : Spray E g) (p : Page T E (Fin g)) (w : ℝ)
 variable (B : Box) (C : Set T.Color) (q : Query g (E.Point KB))
 
@@ -370,6 +327,34 @@ namespace Study
 
 variable (s : Study)
 
+lemma names_eventually {P : s.Ax → s.Pt} (hP : ∀ j, P j ∈ s.E.labels) :
+    ∀ᶠ n in atTop, Named (s.T n) (fun _ => P) := by
+  filter_upwards [eventually_all.mpr fun j =>
+    s.stage_top.eventually (s.E.eventually_label (hP j))] with n hn
+  exact named_const (by rw [s.field]; exact hn)
+
+lemma gen_simplex {B : Box} (hw : B.mass ≤ s.p.W) (c : Find.Color s.E)
+    {P : s.Ax → s.Pt} {b} (hP : ∀ j, P j ∈ s.E.labels) (hb : 0 ≤ b) :
+    Generated s.tuner s.p.W
+      (fun n => (s.source n).simplex s.p.W B (colorsOf _ c) (fun _ => P) b) := by
+  rcases B.h_nonneg.eq_or_lt with hh | hh
+  · refine Generated.zero.congr (.of_forall fun n => ?_)
+    obtain ⟨h1, h2⟩ := (s.source n).simplex_cap s.p.W B (colorsOf _ c) (fun _ => P) b
+    rw [← hh] at h2
+    simpa using le_antisymm h1 h2
+  obtain ⟨k, hk, hPk⟩ := ((eventually_ge_atTop c.depth).and
+    (eventually_all.mpr fun j => s.E.eventually_label (hP j))).exists
+  obtain ⟨I, hI, f, hf⟩ := colors_split c hk
+  have g (i : I) :
+      Generated s.tuner s.p.W
+        (fun n => (s.source n).simplex s.p.W B (colorsOver _ (f i)) (fun _ => P) b) := by
+    simp_rw [Page.simplex_vertical _ s.Rpos hh _ hPk]
+    exact (Generated.sim _ (Page.vertical_fixed s.Rpos hh hw _ hPk hb)).dil hh
+  apply (Generated.pond g).congr
+  filter_upwards [s.names_eventually hP] with n hn
+  rw [hf]
+  exact (simplex_iUnion (s.source_valid n).geo hw _ hn hb).symm
+
 abbrev Addr := Query s.p.g s.Pt
 abbrev Patch := Mask s.p.g s.Pt
 
@@ -381,11 +366,8 @@ lemma mask_labels (hq : q.Test) (k) {a} (ha : a ∈ (s.spray k).emit q) :
     (s.E.grid_le_packetField l).trans (s.E.packetField_labels l)) q hq.valid hq.labels a ha
 
 lemma mask_eventually {a : s.Patch} (ha : a.All (· ∈ s.E.labels)) :
-    ∀ᶠ n in atTop, a.All (· ∈ s.E.rational (s.T n).K) := by
-  filter_upwards [eventually_all.mpr fun j =>
-    s.stage_top.eventually (s.E.eventually_label (ha j))] with n hn
-  rw [s.field]
-  exact hn
+    ∀ᶠ n in atTop, a.All (· ∈ s.E.rational (s.T n).K) :=
+  (s.names_eventually (P := a.label) ha).mono fun _ hn => hn 1
 
 lemma safe_eventually (hq : q.Test) (k) :
     ∀ᶠ n in atTop, (s.spray k).Safe (s.T n) q :=

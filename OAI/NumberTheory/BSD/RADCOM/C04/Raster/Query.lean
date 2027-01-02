@@ -100,9 +100,7 @@ lemma all_pair (h : good 0) {p q} (hp : good p) (hq : good q) (i j : Fin g) :
     (pair i j p q).All good := by
   intro k
   rw [label_pair]
-  split
-  · exact hp
-  split <;> assumption
+  split_ifs <;> assumption
 
 end Mask
 
@@ -161,9 +159,7 @@ variable [Zero P] [Zero P'] {r : Frame g} {m : Mask g P}
 lemma Match.map {f : P → P'} (h : q.Match r m) (hf : f 0 = 0) :
     (q.map f).Match r (m.map f) := by
   cases q with
-  | axis m' =>
-    obtain ⟨rfl, he⟩ := h
-    exact ⟨rfl, he⟩
+  | axis m' => exact ⟨congrArg (Mask.map f) h.1, h.2⟩
   | ray v p =>
     obtain ⟨i, hi, rfl⟩ := h
     exact ⟨i, hi, Mask.map_single hf i p⟩
@@ -171,9 +167,7 @@ lemma Match.map {f : P → P'} (h : q.Match r m) (hf : f 0 = 0) :
 lemma Match.all {good : P → Prop} (h : q.Match r m) (hq : q.All good)
     (hz : good 0) : m.All good := by
   cases q with
-  | axis m' =>
-    obtain ⟨rfl, _⟩ := h
-    exact hq
+  | axis m' => exact h.1.symm ▸ (show m'.All good from hq)
   | ray v p =>
     obtain ⟨i, _, rfl⟩ := h
     exact Mask.all_single hz hq i
@@ -252,10 +246,9 @@ lemma through_ray {v : QRow ℕ} {j} {p : P} (hp : L • p = b (v, j))
     (sep : ∀ k, (v, k) ∈ w.support → b (v, j) = b (v, k) → j = k) :
     through L b (.ray v p : Query g P) w = w (v, j) := by
   rw [through_eq, Finset.sum_eq_single (v, j)]
-  · rw [ite_eq_left]
-    exact ⟨rfl, hp⟩
+  · exact if_pos (show Hit L b (.ray v p : Query g P) (v, j) from ⟨rfl, hp⟩)
   · rintro ⟨v', k⟩ hl ne
-    rw [ite_eq_right]
+    apply if_neg
     rintro ⟨hv, hb⟩
     change v = v' at hv
     subst v'

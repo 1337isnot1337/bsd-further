@@ -66,10 +66,10 @@ private lemma thick_pos (hx : s.p.Index s.E x) (hl : l ∈ x.1.support) :
   lt_of_le_of_ne (hx.wi.nonneg _) (Ne.symm (Finsupp.mem_support_iff.mp hl))
 
 lemma stem_tagged (hx : s.p.Index s.E x) :
-    Tagged s.Z (s.stem x) := by
-  apply Tagged.sup _ (s.dcut_tagged hx.di)
-  exact Tagged.iSup (fun l => .level
+    Tagged s.Z (s.stem x) :=
+  Tagged.sup (Tagged.iSup fun l => .level
     (s.sweep_valid _ (ray_wall hx.wi l.prop) (s.thick_pos hx l.prop)).listed _)
+    (s.dcut_tagged hx.di)
 
 /-- Expected remaining length. -/
 private def remainder (x : TI) := s.p.ρ x * max (s.p.w x) 0
@@ -121,11 +121,10 @@ private lemma remainder_loss {j} (hj : h.r.row j = l.1) (t : ℝ) :
   exact h.loss hj t
 
 private lemma le_ker (hy : s.p.Index s.E y) (hyx : y ≤ x) :
-    s.stem y ≤ h.p.ker := by
-  refine sup_le (s.walls_le ?_)
+    s.stem y ≤ h.p.ker :=
+  sup_le (s.walls_le fun l hl =>
+    h.sweep_kill _ (ray_wall hy.wi hl) (s.thick_pos hy hl) (hyx.1 l))
     ((s.dcut_mono hy.di.nonneg hyx.2).trans h.dcut_le_ker)
-  intro l hl
-  exact h.sweep_kill _ (ray_wall hy.wi hl) (s.thick_pos hy hl) (hyx.1 l)
 
 private lemma len_ker : len h.p.ker = 1 - s.remainder x := by
   rw [h.epi.len_ker, s.total_one, h.total, s.remainder_live h.live]
@@ -144,7 +143,7 @@ private lemma step (hx : s.p.Index s.E x) (hr : Ray s.p.g l.1) (hl : x.1 l = 0)
     (ih : 1 - s.remainder x ≤ len (s.stem x)) :
     1 - s.remainder (x + TI.wall l.1 l.2 t) ≤ len (s.stem (x + TI.wall l.1 l.2 t)) := by
   let y := x + TI.wall l.1 l.2 t
-  have hg : s.stem x ≤ s.stem y := s.grow hl t
+  have hg := s.grow hl t
   by_cases hxt : s.p.Live s.E x
   · obtain ⟨h, j, hj⟩ := s.hatch_probe hxt ⟨hr.toPrimitive, hr.cols⟩
     have hgain := h.sweep_gain default hr ht hj
@@ -203,8 +202,7 @@ lemma le_stem (hx : s.p.Index s.E x) {z : s.L}
     (h : ∀ u : Hatch s x, z ≤ u.p.ker) : z ≤ s.stem x := by
   by_cases hd : s.p.Live s.E x
   · obtain ⟨u⟩ := s.hatch_nonempty hd
-    rw [← u.ker]
-    exact h u
+    exact (h u).trans_eq u.ker
   · rw [s.stem_top hx hd]; exact le_top
 
 lemma stem_mono (hx : s.p.Index s.E x) (hy : s.p.Index s.E y) (hxy : x ≤ y) :
@@ -241,17 +239,15 @@ lemma comap_map (z : s.L) : h.p.comap (h.p.map z) = s.stem x ⊔ z := by
 lemma comap_map_of_le {z : s.L} (hz : s.stem x ≤ z) : h.p.comap (h.p.map z) = z := by
   rw [h.comap_map, sup_eq_right.mpr hz]
 
-lemma stem_le_comap (z : h.Y.L) : s.stem x ≤ h.p.comap z := by
-  rw [← h.ker]
-  exact h.p.ker_le _
+lemma stem_le_comap (z : h.Y.L) : s.stem x ≤ h.p.comap z :=
+  h.ker.ge.trans (h.p.ker_le _)
 
 lemma stem_digit (p : Nat.Primes) {t : ℝ} (ht : 0 ≤ t) :
     s.stem (x + TI.digit p t) = h.p.comap (h.Y.cone.lim (fun i =>
       (s.tape i).pcut (h.page i).dim p t (s.p.w x))) := by
   have hd : 0 ≤ Finsupp.single p t := Finsupp.single_nonneg.mpr ht
   rw [← h.dcut_single, ← h.digit _ hd, h.comap_map]
-  unfold Study.stem
-  simp only [Prod.fst_add, TI.digit_fst, add_zero, Prod.snd_add, TI.digit_snd,
+  simp only [Study.stem, Prod.fst_add, TI.digit_fst, add_zero, Prod.snd_add, TI.digit_snd,
     sup_assoc, sup_eq_right.mpr (s.dcut_mono h.digit_nonneg (le_add_of_nonneg_right hd))]
 
 /-- Image of a wall increment. -/
@@ -281,14 +277,11 @@ lemma comap : h.p.comap (h.ledge l t) = s.stem (x + TI.wall l.1 l.2 t) :=
 
 lemma len_ledge :
     len (h.ledge l t) = s.p.ρ x * s.p.w x * (t / h.r.a j) := by
-  rw [ledge, h.len_map _ hf.le]
-  have hd := h.loss hf.row t
-  have hu := s.stem_len h.live.index
-  have hv := s.stem_len hf.index
+  have hd := h.remainder_loss hf.row t
   rw [min_eq_left hf.bound] at hd
-  rw [s.p.w_wall] at hv
-  rw [max_eq_left h.live.pos.le] at hu hv
-  rw [← hd, ← hu, ← hv]
+  rw [ledge, h.len_map _ hf.le, ← hd]
+  unfold Study.remainder
+  rw [← s.stem_len h.live.index, ← s.stem_len hf.index]
   abel
 
 /-- Pure tests on any band feed into the ledge. -/
@@ -296,10 +289,7 @@ lemma veil_le {B : Box} (hw : B.mass ≤ s.p.w x) :
     h.veil B l j t ≤ h.ledge l t := by
   have hd : 0 < x.1 l + t := add_pos_of_nonneg_of_pos (h.live.index.wi.nonneg l) hf.pos
   refine (h.sweep_fill hw hf.ray hd hf.row hf.pos hf.bound le_rfl).trans ?_
-  apply h.p.map_mono
-  apply s.le_stem hf.index
-  intro u
-  exact u.sweep_kill B.band hf.ray hd (by simp)
+  exact h.p.map_mono (s.le_stem hf.index fun u => u.sweep_kill B.band hf.ray hd (by simp))
 
 end Faced
 end Hatch

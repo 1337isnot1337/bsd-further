@@ -72,8 +72,7 @@ lemma n_top : Tendsto s.n s.U atTop :=
 
 lemma tall (f : ℕ → ℕ) :
     ∀ᶠ i in s.U, s.E.packetField (f (s.k i)) ≤ (s.tape i).K := by
-  apply s.late_event (P := fun j n => s.E.packetField (f j) ≤ (s.T n).K)
-  intro j
+  refine s.late_event (P := fun j n => s.E.packetField (f j) ≤ (s.T n).K) fun j => ?_
   filter_upwards [s.stage_top.eventually (eventually_ge_atTop (f j))] with n hn
   rw [s.field]
   exact s.E.packetField_mono hn
@@ -94,8 +93,7 @@ lemma spread_grows :
   spread_top_real.comp s.k_top
 
 lemma total_one : OAI.NumberTheory.HeckeWeil.AR.total s.L = 1 := by
-  apply tendsto_nhds_unique s.X.cone.tendsto_total'
-  refine tendsto_const_nhds.congr fun i => ?_
+  refine tendsto_nhds_unique s.X.cone.tendsto_total' (tendsto_const_nhds.congr fun i => ?_)
   rw [total_L, max_eq_left s.Wpos.le]
   change 1 = (s.source _).rho * _
   rw [s.source_rho, inv_mul_cancel₀ s.Wpos.ne']
@@ -131,9 +129,8 @@ variable {s : Study} {x : TI} (h : Hatch s x)
 lemma full (i) : (h.M i).Full :=
   (h.stable i).mono fun _ hs => hs.full
 
-lemma small : ∀ᶠ i in s.U, (h.M i).Small (s.tape i).K (h.ε i) := by
-  filter_upwards [s.badges_over] with i hi
-  exact {
+lemma small : ∀ᶠ i in s.U, (h.M i).Small (s.tape i).K (h.ε i) :=
+  s.badges_over.mono fun i hi => {
     «over» := (h.stable i).mono fun _ hs => hs.over_field _ hi
     integ := (h.stable i).mono fun _ hs => hs.integral
     bound := fun _ ht => (h.stable i).mono fun _ hs σ _ _ =>
@@ -153,8 +150,7 @@ lemma width_le : s.p.w x ≤ s.p.W :=
 
 lemma total_residual :
     OAI.NumberTheory.HeckeWeil.AR.total h.Y.L = density s.p h.r * s.p.w x := by
-  apply tendsto_nhds_unique h.Y.cone.tendsto_total'
-  refine tendsto_const_nhds.congr fun i => ?_
+  refine tendsto_nhds_unique h.Y.cone.tendsto_total' (tendsto_const_nhds.congr fun i => ?_)
   rw [total_L, max_eq_left h.live.pos.le]
   exact congrArg (· * _) (h.rho' i).symm
 
@@ -215,6 +211,19 @@ private lemma choose_IMat {w : Tape.WeightPlan} {d e : Tape.Dim w}
     ∃ M : IMat d e, ∀ᶠ k in Tape.limFilter, P k (M k) :=
   ⟨fun k => Classical.epsilon (P k), h.mono fun _ => Classical.epsilon_spec⟩
 
+/-- Scale in a component. -/
+abbrev Lk (i : s.Ω) := spread (s.k i)
+
+lemma Lpos (i) : 0 < (s.Lk i : ℝ) :=
+  Nat.cast_pos.mpr (spread_pos _)
+
+lemma tendsto_sq : Tendsto (fun i => (s.Lk i : ℝ)^2) s.U atTop :=
+  (tendsto_pow_atTop (by decide : 2 ≠ 0)).comp s.spread_grows
+
+lemma tendsto_div_sq (a : ℝ) :
+    Tendsto (fun i => a / (s.Lk i : ℝ)^2) s.U (𝓝 0) :=
+  tendsto_const_nhds.div_atTop s.tendsto_sq
+
 /-- Hatch in every frame. -/
 lemma exists_hatch {x : TI} (hx : s.p.Live s.E x) {r : Frame s.p.g}
     (hr : Ready s.p.R x.1 r) : ∃ h : Hatch s x, h.r = r := by
@@ -229,9 +238,8 @@ lemma exists_hatch {x : TI} (hx : s.p.Live s.E x) {r : Frame s.p.g}
         (s.spray (s.k i)).Stable s.E.adapt ((s.sourceAt i).slot k) ((page i).slot k)
           (spread (s.k i)) (badge s.E (s.k i)) x.1 r (Tape.n k * ε i) (M k) := by
     apply choose_IMat
-    refine ((matrices _ (Nat.succ_pos (s.k i)) _ (badge_grid s.E (s.k i))).filter_mono
-      Tape.limFilter_le).mono fun k hk => ?_
-    exact hk (s.copies (s.n i))
+    exact ((matrices _ (Nat.succ_pos (s.k i)) _ (badge_grid s.E (s.k i))).filter_mono
+      Tape.limFilter_le).mono fun _ hk => hk (s.copies (s.n i))
   choose M stable using hm
   exact ⟨{
     live := hx
@@ -245,28 +253,9 @@ lemma exists_hatch {x : TI} (hx : s.p.Live s.E x) {r : Frame s.p.g}
     M := M
     ε := ε
     nonneg _ := div_nonneg hc.le (sq_nonneg _)
-    tendsto := tendsto_const_nhds.div_atTop ((tendsto_pow_atTop (by decide : 2 ≠ 0)).comp s.spread_grows)
+    tendsto := s.tendsto_div_sq C
     stable := stable
   }, rfl⟩
-
-end Study
-
-namespace Study
-
-variable (s : Study)
-
-/-- Scale in a component. -/
-abbrev Lk (i : s.Ω) := spread (s.k i)
-
-lemma Lpos (i) : 0 < (s.Lk i : ℝ) :=
-  Nat.cast_pos.mpr (spread_pos _)
-
-lemma tendsto_sq : Tendsto (fun i => (s.Lk i : ℝ)^2) s.U atTop :=
-  (tendsto_pow_atTop (by decide : 2 ≠ 0)).comp s.spread_grows
-
-lemma tendsto_div_sq (a : ℝ) :
-    Tendsto (fun i => a / (s.Lk i : ℝ)^2) s.U (𝓝 0) :=
-  tendsto_const_nhds.div_atTop s.tendsto_sq
 
 lemma tendsto_slack :
     Tendsto (fun i => slack (s.Lk i)) s.U (𝓝 0) :=
@@ -284,9 +273,10 @@ lemma offset_nonneg {w : WI} (hw : 0 ≤ w) (q : Query s.p.g s.Pt) (i : s.Ω) :
   div_nonneg (through_nonneg hw) (sq_nonneg _)
 
 lemma tendsto_offset {w : WI} (hw : 0 ≤ w) (q : Query s.p.g s.Pt) :
-    Tendsto (fun i => offset (s.Lk i) (badge s.E (s.k i)) w q) s.U (𝓝 0) := by
-  refine squeeze_zero (s.offset_nonneg hw q) (fun i => ?_) (s.tendsto_div_sq (total w))
-  exact div_le_div_of_nonneg_right (through_le_total hw) (sq_nonneg _)
+    Tendsto (fun i => offset (s.Lk i) (badge s.E (s.k i)) w q) s.U (𝓝 0) :=
+  squeeze_zero (s.offset_nonneg hw q)
+    (fun _ => div_le_div_of_nonneg_right (through_le_total hw) (sq_nonneg _))
+    (s.tendsto_div_sq (total w))
 
 lemma source_pair (i : s.Ω) : ∀ᶠ j in Tape.limFilter,
     (s.spray (s.k i)).Pair s.E.adapt ((s.sourceAt i).slot j) (s.Lk i) :=

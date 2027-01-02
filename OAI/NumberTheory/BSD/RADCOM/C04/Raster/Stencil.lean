@@ -49,8 +49,7 @@ lemma drop (hx : Stencil T B C x P)
     {z : T.L d v} (hz : Stencil T B C z P)
     (hv : B.mass ≤ v) (hw : v ≤ w) :
     (T.drop d w v).map x = z := by
-  rw [hx.eq_paint, hz.eq_paint]
-  simp only [Pull.map_iSup, drop_paint _ hv hw _ hx.portrait]
+  simp only [hx.eq_paint, hz.eq_paint, Pull.map_iSup, drop_paint _ hv hw _ hx.portrait]
 
 lemma map_thenDig (hx : Stencil T B C x P)
     {e : Dim T.M} {M : IMat d e} {δ} (hM : M.Small T.K δ)
@@ -61,8 +60,7 @@ lemma map_thenDig (hx : Stencil T B C x P)
   portrait := hx.portrait.image hM
   eq_paint := by
     have hm : (M.thenDig d').Small T.K (w - v) := hδ ▸ hM.thenDig hd
-    rw [hx.eq_paint]
-    simp only [Pull.map_iSup, map_paint hm hv hw _ hx.portrait]
+    simp only [hx.eq_paint, Pull.map_iSup, map_paint hm hv hw _ hx.portrait]
     exact iSup_congr fun _ => iSup_congr fun _ =>
       T.paint_congr _ _ (fun u _ => (P u).image_thenDig M d')
 
@@ -207,39 +205,34 @@ lemma stencil_down (hw : B.mass ≤ s.p.w x) (hm : h.Tight i)
     (hy : s.traceStencil i B C y q f) :
     Stencil (s.tape i) B C ((h.down i).map y)
       (fun u => (s.traceRows i q f u).image (h.M i)) := by
-  have hd : h.ε i + DI.wt x.2 = h.wide i - s.p.w x := by
-    rw [wide, ← budget_eq (x := x)]
-    ring
-  exact hy.map_thenDig hm h.digit_nonneg hd hw (h.w_le_wide i)
+  refine hy.map_thenDig hm h.digit_nonneg ?_ hw (h.w_le_wide i)
+  rw [wide, ← budget_eq (x := x)]
+  ring
 
 lemma kill (hw : B.mass ≤ s.p.w x) (hm : h.Tight i) (hq : q.Valid)
     (hy : s.traceStencil i B C y q f)
     (hh : ∀ u ∈ Set.Ioc 0 B.h, f u ≤ s.delay x i q - slack (s.Lk i)) :
-    (h.down i).map y = ⊥ := by
-  apply le_bot_iff.mp
-  apply (h.stencil_down hw hm hy).le (.bot _ hw C) le_rfl hw
-  intro u hu
-  exact (h.stable i).mono fun _ hs => (hs.kill q hq (f u) (hh u hu)).le
+    (h.down i).map y = ⊥ :=
+  le_bot_iff.mp <| (h.stencil_down hw hm hy).le (.bot _ hw C) le_rfl hw fun u hu =>
+    (h.stable i).mono fun _ hs => (hs.kill q hq (f u) (hh u hu)).le
 
 lemma lower (hw : B.mass ≤ s.p.w x) (hAB : A ≤ B)
     (hm : h.Tight i) (hq : q.Valid) (ha : q.Attached h.r a)
     (hy : s.traceStencil i B C y q f) (hz : h.stencil i A C z a f')
     (hh : ∀ u ∈ Set.Ioc 0 A.h, f' u ≤ f u - s.delay x i q - slack (s.Lk i)) :
-    z ≤ (h.down i).map y := by
-  apply hz.le (h.stencil_down hw hm hy) hAB hw
-  intro u hu
-  exact (h.stable i).mono fun _ hs =>
-    (a.mono_rows _ _ (hh u hu)).trans (hs.lower q hq (f u) a ha)
+    z ≤ (h.down i).map y :=
+  hz.le (h.stencil_down hw hm hy) hAB hw fun u hu =>
+    (h.stable i).mono fun _ hs =>
+      (a.mono_rows _ _ (hh u hu)).trans (hs.lower q hq (f u) a ha)
 
 lemma upper (hw : B.mass ≤ s.p.w x)
     (hm : h.Tight i) (hq : q.Valid) (ha : q.Attached h.r a)
     (hy : s.traceStencil i B C y q f) (hz : h.stencil i B C z a f')
     (hh : ∀ u ∈ Set.Ioc 0 B.h, f u - s.delay x i q + slack (s.Lk i) ≤ f' u) :
-    (h.down i).map y ≤ z := by
-  apply (h.stencil_down hw hm hy).le hz le_rfl hw
-  intro u hu
-  exact (h.stable i).mono fun _ hs =>
-    (hs.upper q hq (f u) a ha).trans (a.mono_rows _ _ (hh u hu))
+    (h.down i).map y ≤ z :=
+  (h.stencil_down hw hm hy).le hz le_rfl hw fun u hu =>
+    (h.stable i).mono fun _ hs =>
+      (hs.upper q hq (f u) a ha).trans (a.mono_rows _ _ (hh u hu))
 
 end Hatch
 end OAI.NumberTheory.BSD.RADCOM.C04.Raster
