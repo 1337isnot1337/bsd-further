@@ -13,7 +13,7 @@ namespace Length
 
 variable
   {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
-  {tight : Prop} {L U V : Submodule (Ainf p) M} {a b c : ℝ}
+  {tight : Prop} {L U V : Submodule (Ainf p) M} {a b : ℝ}
 variable {N : Type*} [AddCommGroup N] [Module (Ainf p) N] {L' U' : Submodule (Ainf p) N}
 
 namespace Chain
@@ -82,9 +82,8 @@ def symm : Link L' U' L U where
 
 include l
 
-lemma gen (h : (x, y) ∈ l.rel) (g : (z, w) ∈ l.rel) (hz : Gen L x z) : Gen L' y w := by
-  obtain ⟨r, hr⟩ := hz
-  exact ⟨r, (l.low (l.rel.sub_mem g (l.rel.smul_mem r h))).mp hr⟩
+lemma gen (h : (x, y) ∈ l.rel) (g : (z, w) ∈ l.rel) (hz : Gen L x z) : Gen L' y w :=
+  hz.imp fun r hr => (l.low (l.rel.sub_mem g (l.rel.smul_mem r h))).mp hr
 
 lemma kills (hk : Kills L U a) : Kills L' U' a := by
   intro y hy
@@ -104,14 +103,11 @@ lemma layer (h : Layer tight L U a) : Layer tight L' U' a where
     obtain ⟨ha,x,hx⟩ := h.basic ht
     obtain ⟨y,r⟩ := l.hit hx.mem
     refine ⟨ha,y,l.mem' r, ?_, fun c => (l.low (l.rel.smul_mem c r)).symm.trans (hx.ann c)⟩
-    intro w hw
-    obtain ⟨z,s⟩ := l.hit' hw
-    exact l.gen r s (hx.gen (l.mem s))
+    exact fun w hw => (l.hit' hw).elim fun z s => l.gen r s (hx.gen (l.mem s))
 
 lemma eq (h : L = U) : L' = U' := by
-  apply le_antisymm l.le'
   subst U
-  intro y hy
+  refine le_antisymm l.le' fun y hy => ?_
   obtain ⟨x,r⟩ := l.hit' hy
   exact (l.low r).mp (l.mem r)
 
@@ -120,8 +116,7 @@ lemma cut (h₁ : L ≤ V) (h₂ : V ≤ U) :
     ∃ V', Nonempty (Link L V L' V') ∧ Nonempty (Link V U V' U') := by
   let R := l.rel ⊓ V.comap (LinearMap.fst (Ainf p) M N)
   let V' := R.map (LinearMap.snd (Ainf p) M N)
-  have lo : L' ≤ V' := by
-    intro y hy
+  have lo : L' ≤ V' := fun y hy => by
     obtain ⟨x, r⟩ := l.hit' (l.le' hy)
     exact ⟨(x, y), ⟨r, h₁ ((l.low r).mpr hy)⟩, rfl⟩
   have hi : V' ≤ U' := Submodule.map_le_iff_le_comap.mpr fun _ r => l.mem' r.1
@@ -142,10 +137,8 @@ lemma cut (h₁ : L ≤ V) (h₂ : V ≤ U) :
     refine ⟨fun hx => ⟨z, ⟨r, hx⟩, rfl⟩, ?_⟩
     -- Two lifts of the same second coordinate differ in the first by an element of L.
     rintro ⟨w, hw, he⟩
-    have hzero : z.2 - w.2 ∈ L' := by
-      change w.2 = z.2 at he
-      rw [he, sub_self]
-      exact L'.zero_mem
+    change w.2 = z.2 at he
+    have hzero : z.2 - w.2 ∈ L' := by simp [he]
     exact mem_of_sub (h₁ ((l.low (l.rel.sub_mem r hw.1)).mpr hzero)) hw.2
 
 lemma chain (h : Chain tight L U a) : Chain tight L' U' a := by
@@ -155,9 +148,7 @@ lemma chain (h : Chain tight L U a) : Chain tight L' U' a := by
     obtain ⟨_,⟨l₁⟩,⟨l₂⟩⟩ := l.cut g.le h.le
     exact (ih l₁).step (l₂.layer h)
 
-end Link
-
-namespace Link
+omit l
 
 /-- Linear map inducing an isomorphism. -/
 @[no_expose]
@@ -171,9 +162,7 @@ def linear
   rel := U.comap (LinearMap.fst (Ainf p) M N) ⊓
     L'.comap (LinearMap.snd (Ainf p) M N - f.comp (LinearMap.fst (Ainf p) M N))
   mem _ r := r.1
-  mem' z r := by
-    have h : z.2 - f z.1 ∈ L' := r.2
-    exact mem_of_sub (hl' h) (hinto r.1)
+  mem' z r := mem_of_sub (hl' (show z.2 - f z.1 ∈ L' from r.2)) (hinto r.1)
   hit x hx := ⟨f x, hx, show f x - f x ∈ L' by simp⟩
   hit' _ hy := honto hy
   low z r := by
@@ -187,10 +176,8 @@ def image (f : M →ₗ[Ainf p] N) (U : Submodule (Ainf p) M) (L' : Submodule (A
   refine linear f inf_le_left le_sup_left
     (fun x hx => Submodule.mem_sup_right (Submodule.mem_map.mpr ⟨x, hx, rfl⟩))
     (fun x hx => by rw [Submodule.mem_inf, Submodule.mem_comap, and_iff_right hx])
-    ?_
-  intro y hy
-  obtain ⟨z, hz, w, hw, rfl⟩ := Submodule.mem_sup.mp hy
-  obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hw
+    (fun y hy => ?_)
+  obtain ⟨z, hz, w, ⟨x, hx, rfl⟩, rfl⟩ := Submodule.mem_sup.mp hy
   exact ⟨x, hx, by rwa [add_sub_cancel_right]⟩
 
 @[no_expose]
@@ -221,9 +208,8 @@ lemma cut (h : Chain tight L U a) (hle : V ≤ U) (hfg : tight → V.FG) :
       rw [← eq] at hb hc
       have lo := hi.step ((Link.swap _ W).symm.layer hb)
       rw [inf_comm] at hj
-      have up := (Link.swap W _).chain hj
       rw [sup_comm] at hc
-      exact ⟨_,_,lo, up.step hc, by rw [add_add_add_comm, hij, hbc]⟩
+      exact ⟨_, _, lo, ((Link.swap W _).chain hj).step hc, by rw [add_add_add_comm, hij, hbc]⟩
 
 lemma loose_cut (h : Chain False L U a) (hl : L ≤ V) (hu : V ≤ U) :
     ∃ b c, Chain False L V b ∧ Chain False V U c ∧ b + c = a := by

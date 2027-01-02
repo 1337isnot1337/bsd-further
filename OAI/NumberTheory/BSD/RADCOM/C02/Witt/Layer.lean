@@ -26,9 +26,8 @@ lemma mem_of_sub {x y : M} (h : x - y ∈ L) (hy : y ∈ L) : x ∈ L := by
 
 namespace Gen
 
-lemma mem (h : Gen L x y) (hle : L ≤ U) (hx : x ∈ U) : y ∈ U := by
-  obtain ⟨r,h⟩ := h
-  exact mem_of_sub (hle h) (U.smul_mem _ hx)
+lemma mem (h : Gen L x y) (hle : L ≤ U) (hx : x ∈ U) : y ∈ U :=
+  h.elim fun r hr => mem_of_sub (hle hr) (U.smul_mem r hx)
 
 /-- If L ≤ V and two elements are comparable modulo L, the one outside V
 generates the one inside V modulo L. -/
@@ -64,8 +63,7 @@ lemma mono (h : Kills L U a) (ha : Attain p a) (hb : Attain p b) (hab : a ≤ b)
 
 lemma trans (h : Kills L U a) (h' : Kills U V b)
     (ha : Attain p a) (hb : Attain p b) : Kills L V (a + b) := by
-  intro x hx
-  apply smul_mem_of_dvd (ha.assoc_add hb).symm.dvd
+  refine fun x hx => smul_mem_of_dvd (ha.assoc_add hb).symm.dvd ?_
   rw [mul_smul]
   exact h (h' hx)
 
@@ -161,8 +159,7 @@ lemma interval {L' U' : Submodule (Ainf p) M} (h : Layer tight L U a)
     exact ⟨d,hd,fun _ hx => hl (h.kills hd hlt (hu hx))⟩
   have hzero : 0 ∈ lowerBounds S := fun _ hd => hd.1.nonneg
   refine ⟨sInf S, hle, ?_, le_csInf hne hzero, ?_, ?_, False.elim⟩
-  · introv hx hy
-    exact (h.total (hu hx) (hu hy)).imp (fun g => g.mono hl) (fun g => g.mono hl)
+  · exact fun _ hx _ hy => (h.total (hu hx) (hu hy)).imp (·.mono hl) (·.mono hl)
   · intro d hd hlt
     obtain ⟨c,⟨hc,hk⟩,hcd⟩ := exists_lt_of_csInf_lt hne hlt
     exact hk.mono hc hd hcd.le
@@ -184,15 +181,13 @@ lemma add_eq (h : Layer False L U a) (h₁ : Layer False L V b)
     push Not at hnk
     obtain ⟨x,hx,hout⟩ := hnk
     have hed := hec.le.trans hc
-    refine h₁.lower (hd.sub he hed) ?_
-    intro y hy
+    refine h₁.lower (hd.sub he hed) fun y hy => ?_
     have cmp := h.total (U.smul_mem (theta p e) hx) (h₂.le hy)
     apply (Gen.of_notMem cmp h₁.le hout hy).smul_mem
     rw [← mul_smul]
     exact smul_mem_of_dvd (hd.assoc_sub he hed).dvd (hk hx)
-  · exact h.upper (add_nonneg h₁.nonneg h₂.nonneg) fun _ hd hlt =>
-      Kills.add_limit h₁.nonneg h₂.nonneg (fun _ hb => h₁.kills hb)
-        (fun _ hc => h₂.kills hc) hd hlt
+  · exact h.upper (add_nonneg h₁.nonneg h₂.nonneg) fun _ =>
+      Kills.add_limit h₁.nonneg h₂.nonneg (fun _ hb => h₁.kills hb) (fun _ hc => h₂.kills hc)
 
 lemma loose_cut (h : Layer False L U a) (hl : L ≤ V) (hu : V ≤ U) :
     ∃ b c, Layer False L V b ∧ Layer False V U c ∧ b + c = a := by
@@ -233,12 +228,10 @@ lemma upper (h : Basic L U a x) (hb : Attain p b) (hba : b ≤ a) :
   mem := h.mem
   gen _ hy := (h.gen hy).mono le_sup_left
   ann r := by
-    constructor
-    · intro hr
-      obtain ⟨s,hs⟩ := Gen.iff_mem.mpr hr
-      rw [← mul_smul, ← sub_smul, h.ann] at hs
-      simpa only [sub_add_cancel] using (hs.mono hba).add (hb.deep.mul_left s)
-    · exact deep_one_smul_mem hb (mem_singleton L _) (Submodule.mem_sup_left h.p_mem)
+    refine ⟨fun hr => ?_, deep_one_smul_mem hb (mem_singleton L _) (Submodule.mem_sup_left h.p_mem)⟩
+    obtain ⟨s, hs⟩ := Gen.iff_mem.mpr hr
+    rw [← mul_smul, ← sub_smul, h.ann] at hs
+    simpa only [sub_add_cancel] using (hs.mono hba).add (hb.deep.mul_left s)
 
 lemma normal_one (h : Basic L U a x) (ha : Attain p a) (hy : y ∈ U) :
     ∃ b, Attain p b ∧ b ≤ a ∧ L ⊔ Ainf p ∙ y = L ⊔ Ainf p ∙ (theta p b • x) := by
@@ -255,8 +248,7 @@ lemma normal (h : Basic L U a x) (ha : Attain p a) (hle : V ≤ U) (hfg : V.FG) 
   | singleton y => exact h.normal_one ha (hle (Submodule.mem_span_singleton_self y))
   | sup V W _ _ ihV ihW =>
     -- The two summands are comparable modulo L, so only one needs normalization.
-    have hV : V ≤ U := le_sup_left.trans hle
-    have hW : W ≤ U := le_sup_right.trans hle
+    obtain ⟨hV, hW⟩ := sup_le_iff.mp hle
     by_cases hWV : W ≤ L ⊔ V
     · rw [← sup_assoc, sup_eq_left.mpr hWV]
       exact ihV hV
@@ -271,9 +263,8 @@ lemma normal (h : Basic L U a x) (ha : Attain p a) (hle : V ≤ U) (hfg : V.FG) 
 
 lemma fg_iff (h : Basic L U a x) (ha : Attain p a) : L.FG ↔ U.FG := by
   constructor
-  · intro hL
-    rw [h.eq]
-    exact hL.sup (Submodule.fg_span_singleton _)
+  · rw [h.eq]
+    exact fun hL => hL.sup (Submodule.fg_span_singleton _)
   · intro hU
     -- Modulo the generator, L and U have the same image.
     apply Submodule.fg_of_fg_map_of_fg_inf_ker (Ainf p ∙ x).mkQ
