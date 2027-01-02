@@ -65,11 +65,9 @@ private lemma high (E : Curve) :
   exact ((tendsto_pow_atTop (by decide : 2 ≠ 0)).comp
     (tendsto_natCast_atTop_atTop.mono_left highFilter.le_atTop)).atTop_mul_const E.seed_pos
 
-private lemma tall_ne (P : E.Point KB) : ∀ᶠ m in highFilter, tall E m ≠ P := by
-  refine ((high E).eventually (eventually_gt_atTop (E.height P))).mono ?_
-  intro m h eq
-  rw [eq] at h
-  exact lt_irrefl _ h
+private lemma tall_ne (P : E.Point KB) : ∀ᶠ m in highFilter, tall E m ≠ P :=
+  ((high E).eventually (eventually_gt_atTop (E.height P))).mono fun _ h eq =>
+    h.ne (congrArg E.height eq.symm)
 
 private lemma contact (P : E.Point KB) {U : Set RP} (cof : U ∈ cofinite)
     {d : ℝ} (lt : d < 1) :
@@ -94,8 +92,9 @@ private lemma cof_lift {P : Nat.Primes → Prop} (e : ∀ᶠ p in cofinite, P p)
 private def pay (s : Play E g) (x : ℝ) (m : ℕ) :=
   exp x * (s.R * E.height (tall E m))
 
-namespace Ready
+variable {c b : Cluster E g} {todo : Finset (Axis g)} {i : Fin g} {m : ℕ} {β : Axis g → ℝ}
 
+namespace Ready
 variable (h : s.Ready)
 include h
 
@@ -122,12 +121,11 @@ private lemma send {f : Sim E g} (vf : f.Valid s.W s.k)
   have nn : 0 ≤ a := E.contactBill_nonneg ..
   obtain ⟨S,sum,p⟩ := bill_fin (E.contactBill_over rat U) nn zero
   let base := s.R / f.c i * f.box.nuLo
-  have bp : 0 < base := mul_pos (div_pos h.Rp pos) f.box.nuLo_pos
+  have pos' := div_pos h.Rp pos
   refine ⟨S,fun v => base * a (placeAbs v.2), ?_, ?_⟩
   · dsimp only
     simp_rw [mul_left_comm (placeWeight _ _) base]
     rw [← Finset.mul_sum, sum]
-    have pos' := div_pos h.Rp pos
     calc
       _ = s.R / f.c i * exp x * (fee * f.c i * E.height (tall E m)) := by
         unfold pay; field_simp
@@ -137,7 +135,7 @@ private lemma send {f : Sim E g} (vf : f.Valid s.W s.k)
         (mul_le_mul_of_nonneg_left (exp_le_exp.mpr start) pos'.le) (Bill.deg_nonneg nn)
   · intro v hv
     have pv := p v hv
-    refine ⟨mul_pos bp pv,_,mem,?_⟩
+    refine ⟨mul_pos (mul_pos pos' f.box.nuLo_pos) pv, _, mem, ?_⟩
     change Close _ _ _ _ (base * a (placeAbs v.2)) _
     rw [Curve.contactBill_apply] at pv ⊢
     split at pv
@@ -146,28 +144,22 @@ private lemma send {f : Sim E g} (vf : f.Valid s.W s.k)
       exact ok _ hU _ _ (h.tall_rat _) ne.symm pv
     · exact (lt_irrefl _ pv).elim
 
-end Ready
-
 /-! ## Updating the deck -/
 
 private def swap (c : Cluster E g) (i : Fin g) (m : ℕ) : Cluster E g :=
   { c with P := Function.update c.P i (tall E m) }
 
-variable {c b : Cluster E g} {todo : Finset (Axis g)} {i : Fin g} {m : ℕ} {β : Axis g → ℝ}
-
+omit h in
 private lemma swap_member (mbr : s.Member c todo b) :
     s.Member (swap c i m) (todo.erase i.succ) (swap b i m) := by
   refine ⟨mbr.1, fun j => ?_⟩
-  by_cases h : j = i
-  · simp [swap,h]
-  · simpa [swap,h] using mbr.2 j
+  by_cases eq : j = i
+  · simp [swap, eq]
+  · simpa [swap, eq] using mbr.2 j
 
+omit h in
 private lemma swapped_i (mbr : s.Member (swap c i m) (todo.erase i.succ) b) :
     b.P i = tall E m := by simpa [swap] using mbr.2 i
-
-namespace Ready
-variable (h : s.Ready)
-include h
 
 private lemma swap_legal (hc : s.Legal c) (i m) :
     s.Legal (swap c i m) := by
@@ -183,8 +175,7 @@ private lemma principal_le (mbr : s.Member (swap c i m) (todo.erase i.succ) b) :
     split at t
     · rw [s.height_tor t]
       exact E.height_nonneg _
-    · rw [t]
-      simp [swap,ne]
+    · simp [t, swap, ne]
   rw [principal, principal, ← Finset.add_sum_erase _ _ (Finset.mem_univ i), swapped_i mbr,
       mul_add,add_left_comm]
   refine add_le_add le_rfl (add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ h.Rp.le))
@@ -217,8 +208,7 @@ private lemma cover (hc : s.Legal c) (todo : Finset (Axis g)) (i : Fin g) :
   obtain ⟨b,hb,k,r,hr,bin,rfl⟩ := pool_mem_small h ha
   have mbr := road_member.mp hb
   apply (h.send (h.valid (mbr.legal hc) r) (i := i) (inv_pos.mpr (h.vp _)) _ _ _).mono
-  · intro m sent
-    exact sent _ ⟨swap b i m,road_member.mpr (swap_member mbr),k,r,bin,rfl⟩
+  · exact fun m sent => sent _ ⟨swap b i m, road_member.mpr (swap_member mbr), k, r, bin, rfl⟩
   · rw [(h.shape ..).height, aperture]; lcash only [h.huge, h.g_le,
       h.v_succ_lo i, h.v_hi i.succ, h.rad.1, h.rad.2, h.Rbox.1, h.Rbox.2, h.N_lo]
   · rw [(h.shape ..).lo,mbr.1]
@@ -234,17 +224,17 @@ private lemma road_send (hc : s.Legal c) {a : Fin g → ℝ} (ha : ∀ j, 0 ≤ 
         s.S.sim (s.roadTest (swap c i m) a) ∈ target) →
       s.Sends (pay s c.x m) fee (s.S.sim (s.roadTest c a)) target := by
   apply (h.send (h.road_valid hc ha) (i := i) ci.1 _ (h.road_dims ..).lo.ge low).mono
-  · intro m sent target mem
-    exact sent _ (mem (h.prices.sim_cap _ (h.road_valid (h.swap_legal hc i m) ha)))
+  · exact fun m sent _ mem =>
+      sent _ (mem (h.prices.sim_cap _ (h.road_valid (h.swap_legal hc i m) ha)))
   · rw [(h.road_dims ..).height]
     change _ ≤ s.R / a i
     lcash only [h.Rbox.1, h.n_pow, h.huge, ci.1, ci.2]
 
 private lemma budget_low (hb : s.Fares β) (i : Fin g) :
     (β i.succ)⁻¹ < (s.via β i)⁻¹ := by
-  rw [← one_div,← one_div]
-  apply one_div_lt_one_div_of_lt (h.via_ok hb i).1
-  rw [via]; lcash only [h.huge, h.g_le]
+  rw [← one_div, ← one_div]
+  exact one_div_lt_one_div_of_lt (h.via_ok hb i).1
+    (sub_lt_self _ (one_div_pos.mpr (mul_pos (by norm_num) h.np)))
 
 /-! ## Edge construction and route -/
 
@@ -269,11 +259,7 @@ private lemma drive_edge (hc : s.Legal c) (hb : s.Fares β) (hi : i.succ ∈ tod
   have send_test := h.road_send hc (fun j => (h.via_ok hb j).1.le) (h.via_ok hb i)
     (h.budget_low hb i)
   have aux := h.road_valid hc nn
-  suffices ev : ∀ᶠ m in highFilter,
-      s.Edge (s.road β c todo) (s.road β (swap c i m) (todo.erase i.succ))
-        i.succ (β i.succ) (pay s c.x m) (s.S.sim (s.roadTest c a)) by
-    obtain ⟨m,e⟩ := ev.exists
-    exact ⟨_,_,_,h.swap_legal hc _ _,e⟩
+  apply (eventually_const (f := highFilter)).mp
   have lim := h.growth c.x
   filter_upwards [send_test, send_aux, h.new_cost hc todo i, h.cover hc todo i,
     lim.eventually (h.pool_cheap (road_usable hc todo)),
@@ -281,7 +267,8 @@ private lemma drive_edge (hc : s.Legal c) (hb : s.Fares β) (hi : i.succ ∈ tod
     lim.eventually (eventually_gt_atTop 0), tall_ne (c.P i)]
     with m send lift cost cov old cheap test pos ne
   have legal := h.swap_legal hc i m
-  refine ⟨hi,rfl,pos,cost,old,cov,test,send _ (fun cap => ⟨cap,le_rfl⟩),cheap,
+  refine ⟨swap c i m, pay s c.x m, s.S.sim (s.roadTest c a), legal,
+    hi, rfl, pos, cost, old, cov, test, send _ (fun cap => ⟨cap, le_rfl⟩), cheap,
     h.prices.sim_cap _ aux,?_,lift _ (fun cap => ⟨cap,?_⟩)⟩
   · intro z hz
     change z ∈ s.pool (s.roadDeck (swap c i m) (todo.erase i.succ)) at hz
@@ -295,10 +282,9 @@ private lemma drive_edge (hc : s.Legal c) (hb : s.Fares β) (hi : i.succ ∈ tod
   · refine h.road_high legal (todo.erase i.succ) (h.road_valid legal nn)
       (h.span_road ..) (h.road_dims ..).height.ge (fun _ hs => hs) ?_ (fun j => (bound j).2)
     intro j aj
-    have : j = i := by
-      by_contra hj
-      exact aj.ne' (show a j = 0 from ite_eq_right hj)
-    exact ⟨rfl,by simp [this]⟩
+    by_cases eq : j = i
+    · exact ⟨rfl, by simp [eq]⟩
+    · exact (aj.ne' (show a j = 0 from ite_eq_right eq)).elim
 
 /-- Positive-axis navigation. -/
 public lemma drive (hc : s.Legal c) (hb : s.Fares β) (out : 0 ∉ todo) :
