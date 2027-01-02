@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Sector
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Calibration
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Score
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Arena.Valid
