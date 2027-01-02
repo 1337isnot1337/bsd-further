@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Slot
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Turning a paired label by deck translation
