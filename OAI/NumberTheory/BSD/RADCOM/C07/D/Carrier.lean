@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Decoder
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
 
 /-!

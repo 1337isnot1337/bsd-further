@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.System
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BoxQuotmodel
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 /-!
 # Polynomial reading for arbitrary flat cut
