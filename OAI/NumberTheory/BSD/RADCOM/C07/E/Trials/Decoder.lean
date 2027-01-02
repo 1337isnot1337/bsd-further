@@ -27,7 +27,31 @@ variable {C : Sheet} [C.Length] {c : Cell C} (h : c.Good)
 variable {M N : Set Zraw}
 include h
 
-section projectors
+lemma rv_label : RV c.model.label :=
+  (h.laws.coord_rv.pair h.laws.rv_g).comp
+    (g := fun p => ((p.1.1, p.2), p.1.2)) (by fun_prop)
+
+public lemma label_law : MeasurePreserving c.model.label c.μ c.law := ⟨h.rv_label.meas, rfl⟩
+
+lemma finite_law : IsFiniteMeasure c.law := by
+  have := h.finite
+  unfold law
+  infer_instance
+
+omit h in
+@[local fun_prop] private lemma base_cont : Continuous base := by unfold base; fun_prop
+
+lemma base_law : MeasurePreserving base c.law (volume.restrict (rect c.box)) :=
+  ⟨base_cont.measurable, by
+    rw [law, Measure.map_map base_cont.measurable h.rv_label.meas]
+    exact h.laws.coord_law.map_eq⟩
+
+private lemma intLaw {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    (m : MeasurableSet M) {f : Sample → E} (hf : Continuous f) :
+    (∫ s in Prod.fst ⁻¹' M, f s ∂c.law) = ∫ ω in c.maskEvent M, f (c.model.label ω) ∂c.μ :=
+  setIntegral_map (measurable_fst m) hf.measurable.aestronglyMeasurable
+    h.rv_label.meas.aemeasurable
 
 variable [C.Complete]
 
@@ -52,7 +76,7 @@ lemma proj (m : MeasurableSet M) :
   exact ⟨⟨_, p.toOn⟩, p, Ob.ker_project d s.symm⟩
 
 lemma proj_univ : c.proj univ = c.host.id := by
-  obtain ⟨p, -⟩ := h.proj MeasurableSet.univ
+  have p := (h.proj MeasurableSet.univ).1
   apply p.toProj.uniq c.host.projOn_id.toProj
   · rw [p.im, compl_univ, show c.mask ∅ = _ from h.cut_empty]
     simp
@@ -74,8 +98,8 @@ lemma map_cut (m : MeasurableSet M) {X} (hx : c.Access X) :
   rw [p.toProj.stable_iff (h.cut_le hx), p.im, k, mask, mask,
     ← h.cut_union hx (h.access_mask m.compl), ← h.cut_union hx (h.access_mask m),
     ← h.cut_inter (c.seeds.union hx (h.access_mask m.compl))
-      (c.seeds.union hx (h.access_mask m)), ← union_inter_distrib_left]
-  rw [show c.maskEvent Mᶜ = (c.maskEvent M)ᶜ from rfl, compl_inter_self, union_empty]
+      (c.seeds.union hx (h.access_mask m)), ← union_inter_distrib_left,
+    show c.maskEvent Mᶜ = (c.maskEvent M)ᶜ from rfl, compl_inter_self, union_empty]
 
 public lemma comap_cut (m : MeasurableSet M) {X} (hx : c.Access X) :
     (c.proj M).comap (c.cut X) = c.cut (c.maskEvent M ∩ X) := by
@@ -90,7 +114,7 @@ public lemma comap_cut (m : MeasurableSet M) {X} (hx : c.Access X) :
 lemma proj_inter (m : MeasurableSet M) (n : MeasurableSet N) :
     c.proj (M ∩ N) = c.proj M ⊚ c.proj N := by
   obtain ⟨p, k⟩ := h.proj m
-  obtain ⟨q, -⟩ := h.proj n
+  have q := (h.proj n).1
   obtain ⟨r, l⟩ := h.proj (m.inter n)
   have pq := p.comp q (h.map_cut m (h.access_mask n.compl))
   apply r.toProj.uniq pq.toProj
@@ -98,29 +122,6 @@ lemma proj_inter (m : MeasurableSet M) (n : MeasurableSet N) :
   · rw [Arr.ker_comp (q.tgt.trans p.src.symm), k, l, mask,
       h.comap_cut n (h.access_mask m), inter_comm M N]
     exact le_rfl
-
-end projectors
-
-lemma rv_label : RV c.model.label :=
-  (h.laws.coord_rv.pair h.laws.rv_g).comp
-    (g := fun p => ((p.1.1, p.2), p.1.2)) (by fun_prop)
-
-public lemma label_law : MeasurePreserving c.model.label c.μ c.law := ⟨h.rv_label.meas, rfl⟩
-
-lemma finite_law : IsFiniteMeasure c.law := by
-  have := h.finite
-  unfold law
-  infer_instance
-
-omit h in
-@[local fun_prop] private lemma base_cont : Continuous base := by unfold base; fun_prop
-
-lemma base_law : MeasurePreserving base c.law (volume.restrict (rect c.box)) :=
-  ⟨base_cont.measurable, by
-    rw [law, Measure.map_map base_cont.measurable h.rv_label.meas]
-    exact h.laws.coord_law.map_eq⟩
-
-variable [C.Complete]
 
 lemma len_proj (m : MeasurableSet M) :
     len (c.proj M) = c.ρ * c.law.real (Prod.fst ⁻¹' M) := by
@@ -143,22 +144,12 @@ lemma mass_clock (m : MeasurableSet M) {A} (ha : A ≤ c.box) :
   exact (h.mass_mask m (clock A)).trans
     (measureReal_congr (EventuallyEqSet.inter (.refl ..) (h.laws.coord_ae ha).symm))
 
-omit h in
+section
+omit h
+
 private lemma int_dot {μ : Measure Ω} {f : Ω → ℍ} (i : Integrable f μ) (q : ℍ) :
     ⟪q,∫ ω, f ω ∂μ⟫ = ∫ ω, ⟪q, f ω⟫ ∂μ :=
   ((innerSL ℝ q).integral_comp_comm i).symm
-
-lemma response_eq (m : MeasurableSet M) (t) :
-    c.response t M = ∫ ω in c.maskEvent M, c.V t ω ∂c.μ := by
-  have := h.finite
-  nth_rw 1 [← recompose (∫ ω in c.maskEvent M, c.V t ω ∂c.μ)]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [int_dot (rv_V c t).int, integral_V]
-  rw [← funext (fun s => h.mass_mask m (success t i s))]
-  rfl
-
-section
-omit h
 
 /--
 Localize the quadratic inequality to a continuous quaternion parameter.
@@ -227,8 +218,7 @@ private lemma saturate {μ : Measure Ω} [IsFiniteMeasure μ]
     all_goals exact RV.int (by fun_prop)
 
   constructor
-  · apply ext_inner_left ℝ
-    intro q
+  · refine ext_inner_left ℝ fun q => ?_
     rw [int_dot hv.int, int_dot (RV.int (by fun_prop))]
     exact variation continuous_const
   · rw [eq, variation hs] at zero
@@ -237,7 +227,13 @@ private lemma saturate {μ : Measure Ω} [IsFiniteMeasure μ]
 
 end
 
-variable {t} (ht : c.Legal t) (hp : c.PSD t)
+lemma response_eq (m : MeasurableSet M) (t) :
+    c.response t M = ∫ ω in c.maskEvent M, c.V t ω ∂c.μ := by
+  have := h.finite
+  nth_rw 1 [← recompose (∫ ω in c.maskEvent M, c.V t ω ∂c.μ)]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [int_dot (rv_V c t).int, integral_V, ← funext (fun s => h.mass_mask m (success t i s))]
+  rfl
 
 omit h in
 private def A (t : Trial) (x : ℝ × ℝ) := Real.exp x.1 * D t.e t.l x
@@ -245,14 +241,7 @@ private def A (t : Trial) (x : ℝ × ℝ) := Real.exp x.1 * D t.e t.l x
 omit h in
 @[local fun_prop] private lemma cont_A (t) : Continuous (A t) := by unfold A; fun_prop
 
-omit [C.Complete] in
-private lemma intLaw {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-    (m : MeasurableSet M) {f : Sample → E} (hf : Continuous f) :
-    (∫ s in Prod.fst ⁻¹' M, f s ∂c.law) = ∫ ω in c.maskEvent M, f (c.model.label ω) ∂c.μ :=
-  setIntegral_map (measurable_fst m) hf.measurable.aestronglyMeasurable
-    h.rv_label.meas.aemeasurable
-
+variable {t} (ht : c.Legal t) (hp : c.PSD t)
 include ht hp
 
 lemma saturated (m : MeasurableSet M) :
@@ -299,10 +288,9 @@ lemma unit (he : t.l * c.box.h < t.e) : ∀ᵐ s ∂c.law, ‖s.1.2‖ = 1 := by
   have := h.finite
   let a ω := A t (c.model.coord ω)
   let b ω := a ω * ‖c.model.g ω‖^2
-  have pos ω : 0 < a ω := by
-    apply mul_pos (Real.exp_pos _) (D_pos ?_)
-    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.laws.coord_mem ω).2.2
-      (c.box.nuHi_pos.le.trans ht.slope)) he
+  have pos ω : 0 < a ω :=
+    mul_pos (Real.exp_pos _) (D_pos ((mul_le_mul_of_nonneg_left (h.laws.coord_mem ω).2.2
+      (c.box.nuHi_pos.le.trans ht.slope)).trans_lt he))
   have ha : RV a := h.laws.coord_rv.comp (cont_A t)
   have hb : RV b := (ha.pair h.laws.rv_g).comp (g := fun x => x.1 * ‖x.2‖^2) (by fun_prop)
   let M : Set Zraw := {x | 1 ≤ ‖x.2‖^2}
@@ -318,10 +306,8 @@ lemma unit (he : t.l * c.box.h < t.e) : ∀ᵐ s ∂c.law, ‖s.1.2‖ = 1 := by
   have e' : (fun ω => a ω - b ω) =ᵐ[c.μ] 0 := by
     refine (integral_eq_zero_iff_of_nonneg_ae ?_ (ha.int.sub hb.int)).mp ?_
     · filter_upwards [(ae_restrict_iff' me).mp e] with ω hω
-      apply sub_nonneg.mpr
-      rcases le_total 1 (‖c.model.g ω‖^2) with k|k
-      · exact (sub_eq_zero.mp (hω k)).le
-      · exact mul_le_of_le_one_right (pos ω).le k
+      exact sub_nonneg.mpr ((le_total 1 (‖c.model.g ω‖^2)).elim
+        (fun k => (sub_eq_zero.mp (hω k)).le) (mul_le_of_le_one_right (pos ω).le))
     · simp only [Pi.sub_apply, integral_sub ha.int hb.int]
       exact sub_eq_zero.mpr (h.laws.second (cont_A t)).symm
   filter_upwards [e'] with ω hω

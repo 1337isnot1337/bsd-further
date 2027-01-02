@@ -119,8 +119,8 @@ lemma reachBand {I : Band} (hi : I ≤ p.c.box.band) :
   have m := measurableSet_Ioo (a := I.lo) (b := I.hi) |>.preimage p.coord_meas.fst
   by_cases h : I.Disj p.d'.box.band
   · refine (p.access (p.matched.disj hi h)).congr_mem m (p.ae.mpr ⟨clockBand p.left hi, ?_⟩)
-    filter_upwards [p.right.laws.in_rect] with ω hm
-    exact iff_of_false (fun h => h) (disjoint_right.mp h.carrier hm.1)
+    exact p.right.laws.in_rect.mono fun _ hm =>
+      iff_of_false id (disjoint_right.mp h.carrier hm.1)
   · refine (p.access (p.matched.subband hi h)).congr_mem m (p.ae.mpr ⟨clockBand p.left hi, ?_⟩)
     filter_upwards [p.right.laws.in_rect,
       clockBand p.right (Band.inter_le_right h)] with ω hm he
@@ -136,14 +136,12 @@ lemma reachIoo {a b} (ha : p.c.box.lo ≤ a) (hb : b ≤ p.c.box.hi) :
 
 lemma freq_fields : Measurable[p.seeds.fields] p.freq := by
   have m : Measurable p.freq := p.coord_meas.fst
-  apply p.seeds.sees_both
-  · intro t
-    refine (p.reachIoo (le_max_left _ t) le_rfl).congr_mem
+  refine p.seeds.sees_both (fun t => ?_) (fun t => ?_)
+  · refine (p.reachIoo (le_max_left _ t) le_rfl).congr_mem
       (measurableSet_lt measurable_const m) ?_
     filter_upwards [p.freq_ae] with ω hm
     simp [hm.1, hm.2]
-  · intro t
-    refine (p.reachIoo le_rfl (min_le_left _ (-t))).congr_mem
+  · refine (p.reachIoo le_rfl (min_le_left _ (-t))).congr_mem
       (measurableSet_lt measurable_const m.neg) ?_
     filter_upwards [p.freq_ae] with ω hm
     simp [hm.1, hm.2]
@@ -184,19 +182,16 @@ lemma seen_pred {w : Width} {e} (hc : w.Legal p.c.box e p.l)
   let y k : Trial := ⟨b k,e+p.u,p.l⟩
   have hx k : p.c.Legal (x k) := by simpa only [Cell.Legal, x, (g k).1] using hc
   have hy k : p.d'.Legal (y k) := by simpa only [Cell.Legal, y, (g k).2.1] using hd
-  let A k := joint (success (x k) i s) (success (y k) i s)
-  let F k := (A k).indicator (fun _ => (1 : ℝ))
+  let F k := (joint (success (x k) i s) (success (y k) i s)).indicator (fun _ => (1 : ℝ))
   apply p.seeds.seen_limit (F := fun n ω => Split.Exchange.blockAvg (fun k => F k ω) n) _
     (p.pred_meas ..)
-  · rw [p.ae]
-    exact ⟨ae_limit p.left p.left.laws x hx ha.injective (fun k => (g k).1)
+  · exact p.ae.mpr ⟨ae_limit p.left p.left.laws x hx ha.injective (fun k => (g k).1)
         tendsto_const_nhds tendsto_const_nhds i s,
       ae_limit p.right p.right.laws y hy hb.injective (fun k => (g k).2.1)
         tendsto_const_nhds tendsto_const_nhds i s⟩
   · intro n
-    have v k : Seen p.seed (F k) :=
-      p.seeds.seen_indicator (p.access ((g k).2.2 e (hx k) (hy k) i s))
-    exact p.seeds.seen_mul (p.seeds.seen_sum _ v) (by positivity)
+    exact p.seeds.seen_mul (p.seeds.seen_sum _ (F := F) fun k =>
+      p.seeds.seen_indicator (p.access ((g k).2.2 e (hx k) (hy k) i s))) (by positivity)
 
 end
 
@@ -206,9 +201,7 @@ def read (t a : ℝ) := (2 + 4 * δ + δ ^ 2) / 8 * (1 + Real.exp t) / Real.exp 
 
 lemma mono_read (t) : StrictMono (read t) := by
   have h : 0 < slope t := by have := δ_pos; unfold slope; positivity
-  intro _ _ ha
-  unfold read
-  gcongr
+  exact fun _ _ ha => add_lt_add_right (mul_lt_mul_of_pos_left ha h) _
 
 lemma diag_formula (n e l i s x g) :
     prediction (.diag n) e l i s x g =
