@@ -41,8 +41,6 @@ lemma AnchorLaws.smaller {ok' : ℝ → Prop} (h : AnchorLaws r c ok)
   control f _ _ ht hu := h.control f (k _ ht) (k _ hu)
   ea x f p _ ht := h.ea x f p (k _ ht)
 
-variable {R : ∀ A, Set (W A)} [∀ A, Region.Pointed (R A)] [Subweb R]
-
 lemma AnchorLaws.mono_at {c' : ∀ A : Reg s, ℝ → W (r A)} (h : AnchorLaws r c ok)
     (h0 : ok 0) (e : ∀ A t, ok t → c' A t = c A t) : AnchorLaws r c' ok where
   zero A := (e A 0 h0).trans (h.zero _)
@@ -52,6 +50,8 @@ lemma AnchorLaws.mono_at {c' : ∀ A : Reg s, ℝ → W (r A)} (h : AnchorLaws r
   ten _ _ _ ht := by rw [e _ _ ht, e _ _ ht, e _ _ ht]; exact h.ten _ _ ht
   control f _ _ ht hu := by rw [e _ _ ht, e _ _ hu]; exact h.control f ht hu
   ea x f p _ ht := by rw [e _ _ ht, e _ _ ht]; exact h.ea x f p ht
+
+variable {R : ∀ A, Set (W A)} [∀ A, Region.Pointed (R A)] [Subweb R]
 
 lemma AnchorLaws.in_subweb {c : ∀ A : Reg s, ℝ → W.sub R (r A)}
     (h : AnchorLaws r (fun A t => (c A t).val) ok) :
@@ -90,8 +90,6 @@ lemma Relays.trans {a : Arrow S T} {b : Arrow T V} (ha : Relays a) (hb : Relays 
   gen r _ h := hb.gen r _ (ha.gen r _ h)
   loc v _ r _ h := hb.loc v r _ (ha.loc v r _ h)
 
-section step
-
 variable {s₀ t₀ : Stage ν}
 
 def EmbRelays {F H : Frame} {W : Web F} {D : Web H}
@@ -117,11 +115,12 @@ lemma StepRelays.liftWith {e : Step S.st t₀} (h : StepRelays e) (f) :
 lemma StepRelays.lift {e : Step S.st t₀} (h : StepRelays e) :
     Relays (S.liftArrow e) := h.liftWith _
 
+open Web
+
+section
 variable {H : Frame} {W : Web F} {D : Web H}
   {k : Recode F H} {r : Recode (frame s) F}
   {A B : Reg s}
-
-open Web
 
 lemma joint_trans (r : Recode (frame s) F) (k : Recode F H) (g : Gate (A ×ₑ B) (A ×ₑ B)) :
     joint (r.trans k) g = k.zip _ _ ≫ᵍ k.map (joint r g) ≫ᵍ (k.zip _ _)⁻¹ᵍ := by
@@ -149,15 +148,12 @@ lemma laws_of_emb [CompleteCat W] (e : CEmb W D k) {c : ∀ A : Reg s, ℝ → W
       e.ten (h.center _ ht) (h.center _ hu), inv_act]
   ea x f p t _ := ea x f p t
 
-end step
+end
 
 section
-
 open Ultra OAI.NumberTheory.Transcendence.Schanuel.CAT.UL Filter Topology
 
 variable {ι : Type 1} {U : Ultrafilter ι}
-
-section
 
 variable {K : ι → Frame} {W : ∀ i, Web (K i)}
 
@@ -209,8 +205,6 @@ lemma into_trans (r : Recode (Ent.frame s) F) (k : ∀ i, Recode F (K i)) :
     into U (fun i => r.trans (k i)) = r.trans (into U k) := by
   refine Recode.ext rfl (fun _ => HEq.rfl) ?_ ?_ <;> simp [Recode.trans, into, seq_total]
 
-end
-
 lemma Relays.ultra [Free U]
     {T : ι → Scene ν F} {p : G.Patch U} {a : ∀ i, p i → Arrow S (T i)}
     (h : ∀ i hi, Relays (a i hi))
@@ -236,7 +230,7 @@ lemma Relays.ultra [Free U]
 end
 
 namespace Fog
-open Web Dup
+open Dup
 
 section
 variable {W : Web F} {A B : Reg s} (r : Recode (frame s) F)
@@ -269,7 +263,7 @@ lemma laws {c : ∀ A : Reg s, ℝ → W (r A)} (h : AnchorLaws r c (fun _ => Tr
   ten _ _ _ ht := by rw [← (inject W).ten, ← (inject W).act, h.ten _ _ ht]
   control f _ _ ht hu htu := by
     rw [← (inject W).ten, ← (inject W).act, h.control f ht hu htu]
-  ea {A B C D} x f p t ht := by
+  ea x f p t ht := by
     obtain ⟨E, y, hy⟩ := one x
     have e : (0 : web W E) ⊗ᵍ x = inject W (F.swap _ _ ▷ᵍ y) := by
       rw [(inject W).act, hy.realize, act_swap]

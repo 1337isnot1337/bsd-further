@@ -109,8 +109,7 @@ variable (a : Step S T) (hs : S.Trimmed) {A : S.F}
 include hs in
 lemma mem {x : S.X A} (hx : Center x) :
     a.gen.pt x ∈ T.trimSet (a.r A) := by
-  apply Metric.mem_closure_iff.mpr
-  intro ε he
+  refine Metric.mem_closure_iff.mpr fun ε he => ?_
   obtain ⟨t, ht, d⟩ := J_close S (hs A x) he
   have h : Center (J S t x) := (ball_center S (hx.dil _)).dil _
   exact ⟨_, ne_top_of_le_ne_top (J_fin _ ht _) (a.height h),
@@ -130,8 +129,7 @@ lemma val {x : S.X A} (hx : Center x) : (point a hs x).val = a.gen.pt x := by
     zero _ := Region.ext ((val a hs center_zero).trans (a.gen.zero _))
     center hx := by
       change Center (point a hs _).val
-      rw [val _ _ hx]
-      exact a.gen.center hx
+      exact (val a hs hx).symm ▸ a.gen.center hx
     dist hx hy := by
       change dist (point a hs _).val (point a hs _).val = _
       rw [val _ _ hx, val _ _ hy, a.gen.dist hx hy]
@@ -169,8 +167,7 @@ lemma coreJ {x : u.T.X (u.step.r A)} (hx : x ∈ u.X.set A) (t : ℝ) :
 lemma coreFixed (x : u.T.trim.X (u.step.r A)) (hx : x.val ∈ u.X.set A) :
     x ∈ closure {y | y.val ∈ u.X.set A ∧
       ∀ᶠ n in atTop, u.flips.gate n A ▷ᵍ y = y} := by
-  apply Metric.mem_closure_iff.mpr
-  intro ε he
+  refine Metric.mem_closure_iff.mpr fun ε he => ?_
   obtain ⟨t, ht, d⟩ := J_close u.T x.mem (half_pos he)
   obtain ⟨y, ⟨hy, hf⟩, dy⟩ := Metric.mem_closure_iff.mp
     (u.X.tail_fixed A hx) _ (half_pos he)
@@ -218,8 +215,7 @@ def core (hs : S.Trimmed) : Core (step u.step hs).gen u.flips where
   ten hx hy := u.X.ten hx hy
   incl {A x} hx := by
     change (point u.step hs x).val ∈ u.X.set A
-    rw [val _ _ hx]
-    exact u.X.incl hx
+    exact (val u.step hs hx).symm ▸ u.X.incl hx
   flip_set n _ _ hx := u.X.flip_set n hx
   flip_input n A x hx := by
     apply Region.ext
@@ -258,8 +254,7 @@ lemma refine_all (A : S.F) (n : ℕ) (hn : 0 < n) :
   refine ⟨B, g, fun x hx => ?_⟩
   obtain ⟨y, hy, ny, ey⟩ := h x.val hx
   have m : y ∈ u.T.trimSet B := by
-    apply Metric.mem_closure_iff.mpr
-    intro ε he
+    refine Metric.mem_closure_iff.mpr fun ε he => ?_
     obtain ⟨t, ht, d⟩ := J_close u.T x.mem he
     obtain ⟨z, hz, _, ez⟩ := h _ (coreJ u hx t)
     refine ⟨z, ?_, ?_⟩
@@ -275,8 +270,7 @@ lemma refine_all (A : S.F) (n : ℕ) (hn : 0 < n) :
         ((le_mul_of_one_le_left (sq_nonneg _) (by exact_mod_cast hn)).trans_lt ds)
   refine ⟨⟨y, m⟩, hy, ny, Region.ext ?_⟩
   change g ▷ᵍ (powPt (W := u.T.trimX) (A := B) ⟨y, m⟩ n).val = x.val
-  rw [Subweb.val_powPt]
-  exact ey
+  rw [Subweb.val_powPt, ey]
 
 @[instance_reducible] def trim (hs : S.Trimmed) : Upgrade S where
   T := u.T.trim

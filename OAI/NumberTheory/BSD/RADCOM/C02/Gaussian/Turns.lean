@@ -14,14 +14,18 @@ public import OAI.NumberTheory.HeckeWeil.EN.Air
 
 noncomputable section
 
-namespace OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Round
+namespace OAI.NumberTheory.BSD.RADCOM.C02.Gaussian
 
 open OAI.NumberTheory.HeckeWeil AR Ent G
 
-open Web Ultra Filter Topology OAI.NumberTheory.Transcendence.Schanuel.CAT.UL
+open Web
 
 variable {s : Scale} {P : Type} {ν : P → ℝ}
   {A B : Reg s}
+
+namespace Round
+
+open Ultra Filter Topology OAI.NumberTheory.Transcendence.Schanuel.CAT.UL
 
 abbrev I := ULift.{1} ℕ
 abbrev U := Ultra.standard
@@ -55,8 +59,7 @@ lemma loc_lim {v} {x : ∀ n, (S n).L v A} {d : ℝ}
     ⟨√d, (down.eventually hx).mono fun i hi => by
       rw [← hi, Real.sqrt_sq (size_nonneg _)]
       exact ((g i.down).loc_size ..).le⟩
-  rw [loc_eq g hn.lim_pt]
-  exact hn.lim_pt
+  exact (loc_eq g hn.lim_pt).symm ▸ hn.lim_pt
 
 lemma gen_lim {x : ∀ n, (S n).G A} {d : ℝ}
     (hx : ∀ᶠ n in atTop, size (x n)^2 = d) :
@@ -84,8 +87,8 @@ variable (h : ∀ n, (g n).Persistent)
 
 @[instance_reducible] def base : Anchored s (stage T) where
   r := r g
-  gen A t := gen g fun _ => anchor t
-  loc v A t := loc g v fun _ => anchor t
+  gen _ t := gen g fun _ => anchor t
+  loc v _ t := loc g v fun _ => anchor t
   gen_laws := AnchorLaws.in_subweb
     (R := fun A => tightSet (Aux.X U (fun i => (T i.down).toBare) A)) (laws_into le_rfl _ _
     (.of_forall fun i => (h i.down).gen)
@@ -95,12 +98,10 @@ variable (h : ∀ n, (g n).Persistent)
     (fun A t _ => loc_lim g (anchor_sq _ A t))
   clean A t _ := (height g (anchor_sq _ A t)
     (.of_forall fun n => (((S n).good A).anchor t).le)).antisymm ((stage T).h_nonneg _)
-  solar v A t _ := by
-    symm
-    apply loc_eq
-    refine ((gen_lim g (anchor_sq _ A t)).gR v).congr (.of_forall fun i => ?_)
-    exact ((g i.down).solar v _).symm.trans
-      (congrArg _ (((S i.down).solar v).anchor t))
+  solar v A t _ := Eq.symm <| loc_eq g <|
+    ((gen_lim g (anchor_sq _ A t)).gR v).congr (.of_forall fun i =>
+      ((g i.down).solar v _).symm.trans
+        (congrArg _ (((S i.down).solar v).anchor t)))
 
 lemma emits {F : Frame} {r : Recode (Ent.frame s) F} {W : Web F} {G : Geo s}
     (e : Site G W r) {x : G A} {y : G B} {f : Value A B}
@@ -149,14 +150,11 @@ lemma cycle {ok : ℕ → Stage ν → Prop} {final : Stage ν → Prop}
   choose T ht g hg using h
   exact ⟨stage T, hk U _ down _ (fun i => ht i.down), _, ⟨replay g hg⟩⟩
 
-end OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Round
+end Round
 
-namespace OAI.NumberTheory.BSD.RADCOM.C02.Gaussian
+open Extract
 
-open OAI.NumberTheory.HeckeWeil AR Ent G Web Extract
-
-variable {s : Scale} {P : Type} {ν : P → ℝ}
-  {A B : Reg s} {T : Stage ν}
+variable {T : Stage ν}
 
 section
 variable {F : Frame} {W : Web F} {r : Recode (frame s) F}
@@ -218,13 +216,11 @@ lemma Read.gen_dil {b : Full s T} (d : Read b S)
   have p : pair (d.gen.get (dil t x)) (d.gen.get x) = pair (dil t x) x := by
     rw [pair, d.gen_size hx, d.gen_size hy, d.gen.dist hy hx, inv_one, one_mul]
     rfl
-  apply eq_of_pair
-  · rw [pair_dil_right ht, p, pair_dil_left ht, pair_self, d.gen_size hy, size_dil ht]
-    exact le_of_eq (by ring)
-  · rw [pair_dil_right ht, p, pair_dil_left ht, pair_self, size_dil ht, d.gen_size hx]
+  apply eq_of_pair <;>
+    rw [pair_dil_right ht, p, pair_dil_left ht, pair_self] <;>
+    simp only [d.gen_size hy, d.gen_size hx, size_dil ht] <;>
     exact le_of_eq (by ring)
 
-section
 variable {u : Upgrade T} (l : Landing s u)
 
 /-- The ambient lift of the landing system. -/
@@ -234,22 +230,15 @@ def lift : GaussianLift l.sys u.T where
   normal x := u.normal (l.xx.mem x).1
   refines A n hn := by
     obtain ⟨B, g, h⟩ := u.refine_all (l.r A) n hn
-    refine ⟨B, g, fun x => ?_⟩
-    obtain ⟨y, _, h⟩ := h _ (l.xx.mem x).1
-    exact ⟨y, h⟩
+    exact ⟨B, g, fun x => (h _ (l.xx.mem x).1).imp fun _ hy => hy.2⟩
   hn {A} μ hμ hle V z x := by
     obtain ⟨p, h⟩ := l.optim μ hμ hle V z x
     have hp : hn (aug μ l.sys.R l.sys.h V z x) = p :=
       (((l.sys.good A).restrict hμ hle).aug_cost ..).unique
         (fun y => h (l.xx.val y))
-    rw [hp]
-    exact (((u.T.arith.restrict hμ hle).aug_cost ..).unique h).symm
+    exact (congrArg l.xx.val hp).trans (((u.T.arith.restrict hμ hle).aug_cost ..).unique h).symm
 
-end
-
-section
-
-variable (u : Upgrade T) (b : Full s T)
+variable (u) (b : Full s T)
 
 @[instance_reducible] def port : Landing s u where
   r := b.r
@@ -274,8 +263,6 @@ lemma landed (h : StepRelays u.step) :
     (h.loc v _ _ (b.loc_laws v)).mono_at trivial (fun _ _ _ => (l.yy v).val_anchor ..)
   exact ⟨⟨ea _ hg, fun v => ea _ (hx v)⟩, hg.smaller (by simp),
     fun v => (hx v).smaller (by simp)⟩
-
-end
 
 variable [RescaleAPI.{1}]
 

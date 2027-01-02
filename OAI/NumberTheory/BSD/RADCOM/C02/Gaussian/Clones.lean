@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Relays
 public import OAI.NumberTheory.HeckeWeil.G.Install
@@ -40,9 +41,8 @@ def Controls (ρ : Recode (frame s) (frame s)) : Prop :=
       joint ρ (Gate.shear f) = (Gate.shear f').up ∧
       joint ρ (ctrl f p) = (ctrl f' p').up
 
-lemma controls_nil : Controls (Recode.nil (frame s)) := by
-  intro A B C f p
-  exact ⟨fun _ _ => (), fun _ _ => .refl _, rfl, rfl⟩
+lemma controls_nil : Controls (Recode.nil (frame s)) :=
+  fun _ _ => ⟨fun _ _ => (), fun _ _ => .refl _, rfl, rfl⟩
 
 lemma controls_refl : Controls (Recode.refl (frame s)) :=
   fun f p => ⟨f, p, rfl, rfl⟩
@@ -170,9 +170,8 @@ lemma cons_zip_left {E : Frame} (r : Recode E F) (ρ : Recode E E) (A B : E) :
   simp only [Recode.trans_zip, Recode.cons]
   rw [r.map_seq, ← seq_seq (r.zip A (ρ A) ⊠ᵍ _)]
   symm
-  rw [← seq_seq, seq_seq (r.zip _ _ ⊠ᵍ _), r.zip_shuffle]
-  rw [seq_seq, seq_seq, r.zip_par, r.map_id]
-  rw [← seq_seq (r.zip _ _ ⊠ᵍ _), ← par_seq, seq_id, ← seq_seq]
+  rw [← seq_seq, seq_seq (r.zip _ _ ⊠ᵍ _), r.zip_shuffle, seq_seq, seq_seq,
+    r.zip_par, r.map_id, ← seq_seq (r.zip _ _ ⊠ᵍ _), ← par_seq, seq_id, ← seq_seq]
 
 variable {c : ∀ A : Reg s, ℝ → W (r A)}
 
@@ -186,9 +185,8 @@ def consAlign (h : AnchorLaws r c (fun _ => True)) {t : ℝ}
     (a : PAlign c t k ρ y) :
     PAlign c t k.cons ρ.cons (fun A => c A t ⊗ᵍ y A) where
   e A := F.id _ ⊠ᵍ a.e A ≫ᵍ r.zip A (ρ A)
-  act {A B} g := by
-    have e := (refl (r.map g)).par (show Sq .. from a.act g)
-    exact e.trans ((r.zip_par g (ρ.map g)).symm)
+  act {A B} g :=
+    ((refl (r.map g)).par (show Sq .. from a.act g)).trans (r.zip_par g (ρ.map g)).symm
   zip A B := by
     rw [cons_zip_right, par_seq]
     have e := Gates.shuffle (F.id (r A)) (a.e A) (F.id (r B)) (a.e B)
@@ -205,15 +203,12 @@ def nilAlign (h : AnchorLaws r c (fun _ => True)) (t : ℝ) :
     exact (id_seq r.start).trans (seq_id r.start).symm
   zip A B := by
     -- gates with target singleton
-    apply F.faithful
-    intro ω z
-    apply (F.eval r.start ω).symm.injective
+    refine F.faithful fun ω z => (F.eval r.start ω).symm.injective ?_
     exact Subsingleton.elim ..
   matchPt A := by
     rw [act_zero]
     have e := h.speed (Reg.unit s) (t := 0) (u := t) trivial trivial
-    rw [h.zero, Reg.rate_unit, zero_mul, sq_eq_zero_iff, dist_eq_zero] at e
-    exact e
+    rwa [h.zero, Reg.rate_unit, zero_mul, sq_eq_zero_iff, dist_eq_zero] at e
 
 def reflAlign (c : ∀ A : Reg s, ℝ → W (r A)) (t : ℝ) :
     PAlign c t (.refl _) (.refl _) (fun A => c A t) where
@@ -246,18 +241,16 @@ lemma laws [CompleteCat W] (h : AnchorLaws r c (fun _ => True)) {d : ℝ}
   intro A B C D x f p t
   obtain ⟨a⟩ := ha t
   obtain ⟨f', p', hf, hp⟩ := hc f p
-  rw [defect_scaled, defect_scaled, a.dist_eq, a.dist_eq]
-  rw [defect_label _ hp, defect_label _ hf, mul_left_comm (16 : ℝ)]
+  rw [defect_scaled, defect_scaled, a.dist_eq, a.dist_eq, defect_label _ hp,
+    defect_label _ hf, mul_left_comm (16 : ℝ)]
   exact mul_le_mul_of_nonneg_left (h.ea _ f' p' trivial) (Rescale.factor_pos d).le
 
 lemma repeat_relays (W : Web F) [CompleteCat W] (n : ℕ) {c : ℝ} (hc : 0 < c)
-    (h : c ^ 2 * n = 1) : EmbRelays (repeatEmb W n hc h) := by
-  intro _ _ _ ha
-  exact laws ha _ (controls_pow n) (fun t => powAlign ha t n)
+    (h : c ^ 2 * n = 1) : EmbRelays (repeatEmb W n hc h) :=
+  fun _ _ ha => laws ha _ (controls_pow n) (fun t => powAlign ha t n)
 
-lemma twice_relays (W : Web F) [CompleteCat W] : EmbRelays (Double.embed W) := by
-  intro _ _ _ ha
-  exact laws ha _ controls_refl.cons (fun t => ⟨consAlign ha (reflAlign _ t)⟩)
+lemma twice_relays (W : Web F) [CompleteCat W] : EmbRelays (Double.embed W) :=
+  fun _ _ ha => laws ha _ controls_refl.cons (fun t => ⟨consAlign ha (reflAlign _ t)⟩)
 
 end Clones
 

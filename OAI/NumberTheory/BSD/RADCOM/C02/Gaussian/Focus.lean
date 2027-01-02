@@ -67,7 +67,6 @@ lemma laws : AnchorLaws r (line H r) (fun _ => True) where
 
 end
 
-section
 variable {X : Type 1} [Cat X] (D : Tits X)
 
 lemma line_zero (x : Tra D) (t : ℝ) :
@@ -96,8 +95,6 @@ lemma launch (p : Tits X) (h : ∀ u, 0 < u →
     apply le_trans _ (abs_dist_sub_le _ _ 0)
     rw [z u hu, z w hw, ← sub_mul, abs_mul, abs_of_nonneg (size_nonneg _)]
   simpa using ray.eq_flow p (.of_forall fun _ => (dist_flow_self _ _ hs).le) ht
-
-end
 
 variable {T : Stage ν}
 
@@ -162,8 +159,8 @@ lemma solar (v) {x : T.X (a.r A)} (hx : Center x)
       size (proj ((f.ly v).D _) (T.dir v x u)) = u * size (T.dir v x 1) := by
     rw [T.dir_apply, T.dir_apply, dil_one, T.size_R, ← hd u hu]
     exact (loc_size d ((T.center_R ..).mpr (hx.dil _))).symm
-  rw [← d.gen_dil (fits_gen h ht hx) hp.le,
-    ← d.solar v (Extract.fits_dil (fits_gen h ht hx) t), loc, ← T.dir_apply]
+  have fit := fits_gen h ht hx
+  rw [← d.gen_dil fit hp.le, ← d.solar v (Extract.fits_dil fit t), loc, ← T.dir_apply]
   exact congrArg _ ((f.R_lim v ht x hp.le).unique
     ((lim_proj ..).congr ((eventually_ge_atTop 0).mono fun _ hs =>
       launch _ _ k hs hp.le)))
@@ -224,12 +221,9 @@ lemma pin_match : Match T.universal (pin a) := by
   have n u (hu : 0 ≤ u) : size (a.gen A u) ^ 2 = A.rate * u ^ 2 := by
     rw [size, ← a.gen_laws.zero A, a.gen_laws.speed A hu le_rfl, sub_zero]
   change a.gen A t = dil t (a.gen A 1)
-  apply eq_of_pair
-  · rw [pair_dil_right ht, pair, a.gen_laws.speed A ht zero_le_one, n t ht,
-      n 1 zero_le_one]
-    exact le_of_eq (by ring)
-  · rw [pair_dil_right ht, pair, a.gen_laws.speed A ht zero_le_one, n t ht,
-      size_dil ht, mul_pow, n 1 zero_le_one]
+  apply eq_of_pair <;>
+    rw [pair_dil_right ht, pair, a.gen_laws.speed A ht zero_le_one, n t ht] <;>
+    simp only [size_dil ht, mul_pow, n 1 zero_le_one] <;>
     exact le_of_eq (by ring)
 
 def unpin (c : Continuation (pin a) S) : Continuation a S :=
