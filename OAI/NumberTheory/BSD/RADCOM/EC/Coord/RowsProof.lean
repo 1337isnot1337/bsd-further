@@ -32,7 +32,7 @@ open Matrix Real AG
 open OAI.NumberTheory.RankCircuits.EC (Pt)
 
 variable {E : Curve} {P : E.Point KB} {F : NF} {S : Finset Nat.Primes}
-variable {n i j : ℕ} {τ : KB} {C D : ℝ}
+variable {n j : ℕ} {τ : KB} {C D : ℝ}
 
 private structure Success
     (F : NF) (S : Finset Nat.Primes) (P : E.Point KB) (τ : KB) (i : Fin n) (C D : ℝ)
@@ -48,8 +48,7 @@ private structure Success
 private lemma success_lead {i : Fin n} {a : Fin n → KB} (hτ : Scale F S P n τ) (hi : i.val+1 < n)
     (ha : Global F P i.val C D a) (hl : Leading P τ i.val a) :
     Success F S P τ i C D a := by
-  refine ⟨ha,fun _ => hl,?_⟩
-  intro p hg hS w
+  refine ⟨ha, fun _ => hl, fun {p} hg hS w => ?_⟩
   let v := w.lift
   have := hg.smooth_V v
   let Q := E.liftV v P
@@ -85,19 +84,15 @@ private lemma lastpivot (P : E.Point KB) (i : Fin n)
   obtain ⟨y,hy,hne⟩ := this
   obtain ⟨l,-,hl⟩ := Finset.exists_max_image Finset.univ (fun j => v.abs (y j))
     ⟨i, Finset.mem_univ i⟩
-  have nz : y l ≠ 0 := by
-    intro h
-    apply hne
-    funext j
+  have nz : y l ≠ 0 := fun h => hne (funext fun j => by
     refine v.abs.eq_zero.mp (le_antisymm ?_ (v.abs.nonneg _))
-    simpa [h] using hl j (Finset.mem_univ j)
-  have vv := (E.bandJets_van ..).mp hy
+    simpa [h] using hl j (Finset.mem_univ j))
   refine ⟨l,(y l)⁻¹ • y, inv_mul_cancel₀ nz, fun j => ?_, ?_⟩
   · rw [Pi.smul_apply, smul_eq_mul, map_mul, map_inv₀,
       inv_mul_le_iff₀ (v.abs.pos nz), mul_one]
     exact hl j (Finset.mem_univ j)
   · rw [map_smul]
-    exact vv.smul _
+    exact ((E.bandJets_van ..).mp hy).smul _
 
 private structure EndRow
     (F : NF) (S : Finset Nat.Primes) (P : E.Point KB) (i : Fin n) (a : Fin n → KB)
@@ -123,13 +118,11 @@ private lemma endrow (F : NF) (S : Finset Nat.Primes) (P : E.Point KB) (i : Fin 
     simp [d, seat, Pi.single_apply]
     split <;> simp
   choose a ha hf hs hi using fun j => approx0 S (hd j) (FinTail.of_all (bd j))
-  refine ⟨a,ha, fun j => (Abs.integral_iff _).mpr ?_,
-    fun v j => by simpa [seat, d] using hi j v, ?_⟩
-  · intro p v
-    rw [← sub_add_cancel (a j) (d (seat F v) j)]
+  refine ⟨a, ha, fun j => (Abs.integral_iff _).mpr fun p v => ?_,
+    fun v j => by simpa [seat, d] using hi j v, fun {p} hS w => ?_⟩
+  · rw [← sub_add_cancel (a j) (d (seat F v) j)]
     exact (v.nonarch ..).trans (max_le (hf j p v) (bd j p v))
-  · intro p hS w
-    obtain ⟨eq,b,v⟩ := hx p w
+  · obtain ⟨eq, b, v⟩ := hx p w
     refine ⟨x p w,b,v,?_⟩
     let z := d (seat F w.lift)
     have ez : z ⬝ᵥ x p w = 1 := by
@@ -145,8 +138,6 @@ private lemma endrow (F : NF) (S : Finset Nat.Primes) (P : E.Point KB) (i : Fin 
     rw [← sub_add_cancel a z, add_dotProduct, ez, w.lift.nonarch.add_eq_right_of_lt w.lift.abs.map_neg hlt, map_one]
 
 private def torusCost : ℝ := Metric.diam (Set.univ : Set Pt) ^ 2
-
-private lemma torusCost_nn : 0 ≤ torusCost := sq_nonneg _
 
 private lemma Trial.allow_last (t : Trial E n) (P : E.Point KB) (d : ℝ)
     (i : Fin n) (hi : ¬ i.val + 1 < n) :
@@ -165,14 +156,13 @@ private lemma Trial.allow_last (t : Trial E n) (P : E.Point KB) (d : ℝ)
     exact_mod_cast (not_lt.mp hi)
   refine mul_le_mul_of_nonneg_left (exp_le_exp.mpr ?_) t.nonneg
   change _ ≤ -t.c * n * x ^ 2 + _ + _ + _
-  linarith only [h1, mul_le_mul_of_nonneg_left h2 torusCost_nn,
+  linarith only [h1, mul_le_mul_of_nonneg_left h2 (show 0 ≤ torusCost from sq_nonneg _),
     mul_nonneg (Nat.cast_nonneg n) (E.height_nonneg P)]
 
 private lemma Trial.coeff_bound (t : Trial E n)
     {K : ℝ} (band : E.BandBound n t.σ.av K) (l) :
     t.σ.av.abs (t.x l) ≤ K * t.B := by
-  refine band.lower ?_ l
-  intro Q
+  refine band.lower (fun Q => ?_) l
   obtain ⟨Q,rfl⟩ := (E.project KB).surjective Q
   refine (t.est Q).trans (mul_le_of_le_one_right t.nonneg
     (exp_le_one_iff.mpr ?_))
@@ -184,8 +174,7 @@ private abbrev HasBand (E : Curve) (n : ℕ) (B : ℝ) := ∀ v : Abs none, E.Ba
 private lemma success_end {B : ℝ} (band : HasBand E n B) (i : Fin n)
     (hi : ¬ i.val + 1 < n) {a} (ha : EndRow F S P i a) :
     Success F S P τ i torusCost (torusCost + (fee F S + 2 + B)) a := by
-  refine ⟨⟨ha.field,ha.integral,?_⟩,fun h => (hi h).elim,fun _ => ha.pivot⟩
-  intro t
+  refine ⟨⟨ha.field, ha.integral, fun t => ?_⟩, fun h => (hi h).elim, fun _ => ha.pivot⟩
   let A := exp (fee F S) * (exp (B * √n) * t.B)
   have hA : 0 ≤ A := mul_nonneg (exp_nonneg _) (mul_nonneg (exp_nonneg _) t.nonneg)
   refine le_trans ?_ (t.allow_last P _ i hi)
@@ -256,8 +245,7 @@ private lemma arithmetic {p} (hg : E.Good p) (hS : p ∈ S)
   exact zero_ne_one h
 
 private lemma flag (hu : IsUnit J) (hne : τ ≠ 0) : E.JetRowsFlag P J := by
-  refine ⟨hu, ?_⟩
-  intro k hk x
+  refine ⟨hu, fun {k} hk x => ?_⟩
   rw [cutRows_mulVec_zero_iff]
   refine ⟨?_, fun hv => mulVec_zero_of_van hJ hv hk⟩
   induction k with
@@ -284,8 +272,7 @@ private lemma arch {B : ℝ} (hB : 0 ≤ B) (band : HasBand E n B) :
     have h := (hJ i).arch t
     simp only [Trial.allow, t, dotProduct_single, mul_one, neg_zero,
       zero_mul, zero_add] at h
-    rw [add_mul, ← add_assoc, exp_add, mul_comm]
-    exact h
+    rwa [add_mul, ← add_assoc, exp_add, mul_comm]
 
 omit hJ
 
@@ -300,7 +287,7 @@ public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Curve.exists_jetRows (E : Curv
   obtain ⟨D, hD, f⟩ := g F T
   let D' := torusCost + (fee F T + 2 + B)
   refine ⟨max D D' + B, add_nonneg (hD.trans (le_max_left ..)) hB.le, fun P hP n => ?_⟩
-  have band : HasBand E n B := fun v => b n none v
+  have band : HasBand E n B := b n none
   have suc : ∃ τ, τ ≠ 0 ∧ ∀ i : Fin n, ∃ a, Success F T P τ i (max C torusCost) (max D D') a := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · exact ⟨1, one_ne_zero, fun i => Fin.elim0 i⟩
@@ -313,9 +300,8 @@ public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Curve.exists_jetRows (E : Curv
       exact ⟨a, (success_end band i hi ha).mono (le_max_right ..) (le_max_right ..)⟩
   obtain ⟨τ, hne, r⟩ := suc
   choose rows hrows using r
-  let J := Matrix.of rows
-  have ar : E.JetRowsInt F S J :=
+  have ar : E.JetRowsInt F S (Matrix.of rows) :=
     arithmetic hrows hp (Finset.mem_insert_self ..) (Finset.subset_insert ..)
-  exact ⟨J, ar, flag hrows ar.unit hne, arch hrows hB.le band⟩
+  exact ⟨_, ar, flag hrows ar.unit hne, arch hrows hB.le band⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Curve.RowAux

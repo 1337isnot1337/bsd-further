@@ -138,8 +138,8 @@ private lemma iso_gauge {r : RP} (v : Abs r) (x : C R) :
   have e : isoLine n P = L.pull f := by
     rw [isoLine_eq, show L = tgt n _ _ - _ from rfl, Line.pull_sub, pull_tgt, pull_src]
     rfl
-  have base := iso_ready n (fst C C) (snd C C) o
-  rw [e, ← base.comap_canon f rfl, Hom.comap_apply, ← constP_apply P x]
+  rw [e, ← (iso_ready n (fst C C) (snd C C) o).comap_canon f rfl,
+    Hom.comap_apply, ← constP_apply P x]
   exact gauge_iso n _ _ v .fst .snd o rfl (f x)
 
 private def carry (f g : (C).Fn) : (C).Fn →ₗ[KB] (C).Fn where
@@ -155,9 +155,8 @@ private lemma carry_def (f g s) :
 variable {n P} {f g s : (E.X KB).Fn}
 
 private lemma carry_mem (hf : f ∈ (2 • θ).sects) (hg : g ∈ (3 • θ).sects) (hs : s ∈ (n • θ).sects) :
-    carry n P f g s ∈ ((n+5) • θ).sects := by
-  rw [carry_def]
-  exact (isoLine_ready n P).canon_mul_mem_iff.mpr
+    carry n P f g s ∈ ((n+5) • θ).sects :=
+  (isoLine_ready n P).canon_mul_mem_iff.mpr
     (Line.mul_mem (Line.comap_mem _ _ hs) (Line.mul_mem (Line.comap_mem _ _ hf)
       (Line.comap_mem _ _ hg)))
 
@@ -181,9 +180,8 @@ private lemma carry_jet (hf : f ∈ (2 • θ).sects) (hg : g ∈ (3 • θ).sec
   have hL : (isoLine n P).Strict :=
     (h.nsmul _).sub (((h.nsmul _).pull _).add
       (((h.nsmul _).pull _).add ((h.nsmul _).pull _)))
-  have h0 : E.jet 0 0 ((isoLine n P).canon 0) = 1 := by
-    rw [hL.jet_zero (isoLine_ready n P).canon_mem]
-    exact Line.canon_basepoint _ _ («R» := R) ⟨⟩
+  have h0 := (hL.jet_zero (isoLine_ready n P).canon_mem 0).trans
+    (Line.canon_basepoint (isoLine n P) 0 («R» := R) ⟨⟩)
   rw [carry_def, ((van_tr hs).mul_right _).jet_mul_left, h0, one_mul,
     (van_tr hs).jet_mul_right, van_zero_order.jet_mul_right,
     jet_tr, jet_tr, jet_tr, jet_zero _ hf, jet_zero _ hg,
@@ -206,9 +204,8 @@ private lemma carry_over (hp : P ∈ E.rational F)
       (((h.nsmul _).pull b).add ((h.nsmul _).pull c)))
   exact (hL.canon .zero).mul ((hs.comap a).mul ((hf.comap b).mul (hg.comap c)))
 
-variable (n P f g s)
-
-private lemma carry_size {r : RP} (v : Abs r) (Q : E.Point KB) :
+private lemma carry_size (n : ℕ) (P : E.Point KB) (f g s : (C).Fn)
+    {r : RP} (v : Abs r) (Q : E.Point KB) :
     ((n+5) • θ).size v (carry n P f g s) Q.toProj *
       (E.greenV v P ^ n *
         (E.greenV v (n • P) ^ 2 * E.greenV v (-(n • P)) ^ 3)) =
@@ -223,12 +220,12 @@ private lemma carry_size {r : RP} (v : Abs r) (Q : E.Point KB) :
     mul_assoc, mul_assoc, iso_gauge, Fn.mul_apply, Fn.mul_apply,
     Hom.comap_apply, Hom.comap_apply, Hom.comap_apply, tr_apply, tr_apply, tr_apply,
     map_mul, map_mul, mass, Line.size, Line.size, Line.size,
-    mul_mul_mul_comm, mul_mul_mul_comm (v.abs (@f R _)) _ (Line.gauge ..)]
-  rw [Point.toProj_add, Point.toProj_add, Point.toProj_add, Point.toProj_neg, Point.toProj_nsmul]
+    mul_mul_mul_comm, mul_mul_mul_comm (v.abs (@f R _)) _ (Line.gauge ..),
+    Point.toProj_add, Point.toProj_add, Point.toProj_add, Point.toProj_neg, Point.toProj_nsmul]
 
 /-! ## Choosing auxiliary sections for normalization -/
 
-variable {n P f g s} {r : RP}
+variable {r : RP}
 
 private def Aux (P : E.Point KB) (F : NF) (v : Abs r) (n : ℕ) (K : ℝ) : Prop :=
   (K = 1 → ∃ x ∈ F, v.abs x = E.greenV v P ^ n)
@@ -246,11 +243,10 @@ private lemma aux_pair (hp : P ∈ E.rational F) (v : Abs r) {K : ℝ} (hK : 0 <
       m ≤ K ∧ 1 ≤ K * m) :
     Aux P F v n K := by
   let m := max ((n • θ).size v f P.toProj) ((n • θ).size v g P.toProj)
-  have he : ∃ t, (t = f ∨ t = g) ∧ (n • θ).size v t P.toProj = m := by
+  obtain ⟨t, ht, eq⟩ : ∃ t, (t = f ∨ t = g) ∧ (n • θ).size v t P.toProj = m := by
     rcases max_choice ((n • θ).size v f P.toProj) ((n • θ).size v g P.toProj) with e|e
     · exact ⟨_, .inl rfl,e.symm⟩
     · exact ⟨_, .inr rfl,e.symm⟩
-  obtain ⟨t,ht,eq⟩ := he
   have hm : 1 ≤ K * m := (hb v P).2
   let x : KB := @t R P.toProj
   have hne : x ≠ 0 := by
@@ -273,16 +269,15 @@ private lemma aux_pair (hp : P ∈ E.rational F) (v : Abs r) {K : ℝ} (hK : 0 <
     inv_mul_cancel₀ hne, fun w hw Q => ?_⟩
   rw [Line.size_smul, map_inv₀, AV.restr_eq_iff.mp hw _ hx, E.greenV_congr hp hw,
     inv_mul_le_iff₀ (v.abs.pos hne), mul_left_comm, ex, sq, mul_assoc]
-  refine le_trans ?_ (le_mul_of_one_le_right hK.le hm)
+  refine le_trans (le_trans ?_ (hb w Q).1) (le_mul_of_one_le_right hK.le hm)
   rcases ht with rfl | rfl
-  · exact le_trans (le_max_left ..) (hb w Q).1
-  · exact le_trans (le_max_right ..) (hb w Q).1
+  · exact le_max_left ..
+  · exact le_max_right ..
 
 private lemma aux_two (hp : P ∈ E.rational F) (v : Abs r) :
     Aux P F v 2 (E.geoSlack r) := by
   refine aux_pair hp v (one_pos.trans_le (E.one_le_geoSlack _)) (E.sx_mem KB)
-    (Line.pow_mem (E.sz_mem KB) 2) E.over_sx (E.over_sz.pow _) ?_
-  intro w Q
+    (Line.pow_mem (E.sz_mem KB) 2) E.over_sx (E.over_sz.pow _) fun w Q => ?_
   rw [size_nsmul_theta, size_nsmul_theta, Fn.pow_apply, map_pow,
     ← max_mul_of_nonneg _ _ (pow_nonneg (E.greenV_pos w Q).le _), mul_comm]
   exact E.greenV_xz w Q
@@ -290,8 +285,7 @@ private lemma aux_two (hp : P ∈ E.rational F) (v : Abs r) :
 private lemma aux_three (hp : P ∈ E.rational F) (v : Abs r) :
     Aux P F v 3 (E.geoSlack r ^ 5) := by
   refine aux_pair hp v (pow_pos (one_pos.trans_le (E.one_le_geoSlack _)) _) (E.sy_mem KB)
-    (Line.pow_mem (E.sz_mem KB) 3) E.over_sy (E.over_sz.pow _) ?_
-  intro w Q
+    (Line.pow_mem (E.sz_mem KB) 3) E.over_sy (E.over_sz.pow _) fun w Q => ?_
   rw [size_nsmul_theta, size_nsmul_theta, Fn.pow_apply, map_pow,
     ← max_mul_of_nonneg _ _ (pow_nonneg (E.greenV_pos w Q).le _), mul_comm]
   exact E.greenV_yz w Q
@@ -322,13 +316,11 @@ public theorem transport (E : Curve) : ∃ K : ℝ,
           P ∈ E.rational F → ∀ (n : ℕ) {r : RP} (v : Abs r), ∃ L, Transport n P F v K L := by
   let B := E.geoSlack none ^ 12
   have hB : 1 ≤ B := one_le_pow₀ (E.one_le_geoSlack _)
-  refine ⟨Real.log B, Real.log_nonneg hB, ?_⟩
-  intro F P hp n r v
+  refine ⟨Real.log B, Real.log_nonneg hB, fun {F P} hp n {r} v => ?_⟩
   obtain ⟨f, hf, of_, ef, bf⟩ := (aux_two (nsmul_mem hp n) v).2
   obtain ⟨g, hg, og, eg, bg⟩ := (aux_three (neg_mem (nsmul_mem hp n)) v).2
-  refine
-    ⟨carry n P f g, carry_mem hf hg, carry_over hp of_ og, carry_van, carry_jet hf hg ef eg, ?_⟩
-  intro w hw s Q
+  refine ⟨carry n P f g, carry_mem hf hg, carry_over hp of_ og, carry_van,
+    carry_jet hf hg ef eg, fun {w} hw s Q => ?_⟩
   have eq (r : RP) : E.clip r (Real.exp (Real.log B)) = E.geoSlack r ^ 12 := by
     rw [Real.exp_log (one_pos.trans_le hB)]
     cases r with
@@ -339,10 +331,9 @@ public theorem transport (E : Curve) : ∃ K : ℝ,
       · rw [E.clip_bad h]
         simp [B, geoSlack, h]
   rw [eq, div_mul_eq_mul_div, le_div_iff₀ (pow_pos (E.greenV_pos ..) _)]
-  have e := carry_size n P f g s w Q
   apply le_of_mul_le_mul_right _
     (mul_pos (pow_pos (E.greenV_pos w (n • P)) 2) (pow_pos (E.greenV_pos w (-(n • P))) 3))
-  rw [mul_assoc, e, mul_comm (E.geoSlack r ^ 12), mul_assoc]
+  rw [mul_assoc, carry_size n P f g s w Q, mul_comm (E.geoSlack r ^ 12), mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (Line.size_nonneg ..)
   refine le_trans
     (mul_le_mul (bf w hw _) (bg w hw _) (Line.size_nonneg ..)

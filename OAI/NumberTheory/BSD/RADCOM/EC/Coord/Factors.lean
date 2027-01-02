@@ -14,10 +14,11 @@ prime to p, for each good prime p. The argument takes place over
 fixed axes and fixed width ratio, so all losses may depend on these.
 -/
 
-@[expose] public section
-
 namespace OAI.NumberTheory.BSD.RADCOM.Frame
-open CategoryTheory AG AG.Space Filter
+open CategoryTheory AG AG.Space
+
+@[expose] public section
+open Filter
 
 variable {X : Space KB} [X.Group] [X.GalStable]
 
@@ -51,8 +52,7 @@ lemma Factor.add (h : Factor E L g d) (h' : Factor E L g d') :
     Factor E L g (d+d') := by
   obtain ⟨C,hC,h⟩ := h
   obtain ⟨C',hC',h'⟩ := h'
-  refine ⟨C+C',add_pos hC hC',?_⟩
-  filter_upwards [h,h'] with D h h'
+  refine ⟨C + C', add_pos hC hC', (h.and h').mono fun D ⟨h, h'⟩ => ?_⟩
   obtain ⟨ι,_,F,hF,hl,hn⟩ := h
   obtain ⟨κ,_,G,hG,hl',hn'⟩ := h'
   refine ⟨_,_,F.concat G,hF.concat hG,?_,?_⟩
@@ -76,8 +76,7 @@ lemma Factor.scale (h : Factor E L g d) (q : ℚ)
     Factor E L g (q*d) := by
   obtain ⟨C,hC,h⟩ := h
   obtain ⟨N,hN,hb⟩ := Abs.exists_le_kCost (q : KB)
-  refine ⟨N+C, by positivity, ?_⟩
-  filter_upwards [h, divFilter.eventually_pos] with D h hD
+  refine ⟨N + C, by positivity, (h.and divFilter.eventually_pos).mono fun D ⟨h, hD⟩ => ?_⟩
   obtain ⟨ι,_,F,hF,hl,hn⟩ := h
   refine ⟨ι,_,F.scale q,hF.scale q,?_,hn.trans ?_⟩
   · intro r v
@@ -115,12 +114,10 @@ lemma factor_one
   obtain ⟨hn,hf⟩ := Nat.find_spec ex
   change 0 < n at hn
   rw [← inv_mul_cancel₀ (Nat.cast_ne_zero (R := ℚ) |>.mpr hn.ne')]
-  apply hf.scale
-  intro p hp v
+  refine hf.scale _ fun p hp v => ?_
   obtain ⟨m,-,hpm,hfm⟩ := h p hp
-  have dvd : n ∣ m := Nat.dvd_of_mod_eq_zero (by
-    by_contra hne
-    exact Nat.find_min ex (Nat.mod_lt m hn) ⟨Nat.pos_of_ne_zero hne, hfm.mod hf⟩)
+  have dvd : n ∣ m := Nat.dvd_of_mod_eq_zero (Classical.byContradiction fun hne =>
+    Nat.find_min ex (Nat.mod_lt m hn) ⟨Nat.pos_of_ne_zero hne, hfm.mod hf⟩)
   rw [Rat.cast_inv, Rat.cast_natCast, map_inv₀,
     (v.nat_unit n).mpr (fun he => hpm (dvd_trans he dvd)), inv_one]
 
@@ -133,9 +130,9 @@ lemma Cert.iso [X.GalStableGroup] [X.ProperConnected] [X.ValProper]
   let f := LinearMap.mulLeft KB ((L - M).canon 0)
   let p := LinearMap.mulLeft KB ((M - L).canon 0)
   have hf : ∀ s ∈ M.sects, f s ∈ L.sects := fun _ => e.canon_mul_mem_iff.mpr
-  refine ⟨ι,_,F.via f p,hF.via hf (fun _ => e.symm.canon_mul_mem_iff.mpr) ?_ ?_ ?_,?_,hn⟩
-  · exact fun _ _ => ((hL.sub hM).canon .zero).mul
-  · exact fun _ _ => ((hM.sub hL).canon .zero).mul
+  refine ⟨ι, _, F.via f p, hF.via hf (fun _ => e.symm.canon_mul_mem_iff.mpr)
+    (fun _ _ => ((hL.sub hM).canon .zero).mul)
+    (fun _ _ => ((hM.sub hL).canon .zero).mul) ?_, ?_, hn⟩
   · intro s _
     change _ * (_ * s) = _
     rw [← mul_assoc, Line.canon_mul_symm, one_mul, Rat.cast_one, one_smul]
@@ -156,12 +153,9 @@ lemma Cert.along [X.ProperConnected] [X.ValProper]
   exact ⟨ι,_,F.along p q,(hF.isFor.along e hid).lax (hF.over.along hp e),
     fun _ v => (hl v).along e hadd hL,hn⟩
 
-end OAI.NumberTheory.BSD.RADCOM.Frame
-
 end
 
-namespace OAI.NumberTheory.BSD.RADCOM.Frame
-open CategoryTheory AG AG.Space UnaryAux
+open UnaryAux
 
 /-! ## Isogeny transfer
 
@@ -178,12 +172,10 @@ variable {g m : ℕ}
 noncomputable def tors (X : Space KB) [X.Group] (m : ℕ) : AddSubgroup (pt KB ⟶ X) where
   carrier := {t | m • t = 0}
   zero_mem' := smul_zero _
-  add_mem' := by
-    intro a b (ha : m • a = 0) (hb : m • b = 0)
-    exact show m • (a + b) = 0 by rw [smul_add, ha, hb, add_zero]
-  neg_mem' := by
-    intro a (ha : m • a = 0)
-    exact show m • -a = 0 by rw [smul_neg, ha, neg_zero]
+  add_mem' {a b} (ha : m • a = 0) (hb : m • b = 0) :=
+    show m • (a + b) = 0 by rw [smul_add, ha, hb, add_zero]
+  neg_mem' {a} (ha : m • a = 0) :=
+    show m • -a = 0 by rw [smul_neg, ha, neg_zero]
 
 local notation "K" => tors X m
 local notation "f" => m • 𝟙 X
@@ -210,8 +202,7 @@ local notation "tr" => trace (X := X) (m := m)
 lemma trace_mem {L : Line X} {s : X.Fn} (hs : s ∈ (L.pull f).sects) :
     tr s ∈ (L.pull f).sects := by
   rw [trace_apply]
-  apply Submodule.sum_mem
-  intro t _
+  refine Submodule.sum_mem _ fun t _ => ?_
   have h := (L.pull f).comap_mem (translate t.val) hs
   rwa [← Line.pull_comp, Line.translate_nsmul (show m • t.val = 0 from t.property)] at h
 
@@ -255,8 +246,7 @@ lemma trace_size [X.ProperConnected] [X.ValProper] {L : Line X} (hL : L.Canonica
   specialize hb (translate t.val x)
   rw [Line.size, hL.gauge_pull (Hom.Additive.id.nsmul m), ← comp_apply,
     Line.translate_nsmul (show m • t.val = 0 from t.property)] at hb
-  rw [Line.size, hL.gauge_pull (Hom.Additive.id.nsmul m)]
-  exact hb
+  rwa [Line.size, hL.gauge_pull (Hom.Additive.id.nsmul m)]
 
 /-- Trace viewed downstairs (extended linearly from sections to all
 functions, with arbitrary values off the section space). -/
@@ -268,9 +258,8 @@ lemma exists_down (hm : 0 < m) (deck : DeckFacts X g) (L : Line X) :
   have hcast : ((m : ℤ) : KB) ≠ 0 := by exact_mod_cast hm.ne'
   have e : 𝟙 X ≫ f = (m : ℤ) • 𝟙 X := by simp
   have e' : (f) ≫ 𝟙 X = (m : ℤ) • 𝟙 X := by simp
-  have inj : Function.Injective em :=
-    fun _ _ h => deck.injective hcast e L (Subtype.ext h)
-  obtain ⟨k,hk⟩ := em.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr inj)
+  obtain ⟨k, hk⟩ := em.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr
+    (fun _ _ h => deck.injective hcast e L (Subtype.ext h)))
   refine ⟨incl.comp (k.comp tr), fun s hs => ⟨(k (tr s)).property, ?_⟩⟩
   obtain ⟨u,hu,he⟩ := deck.invariant hcast e e' (trace_mem hs) (trace_invariant s)
   change em (k (tr s)) = _
@@ -300,8 +289,7 @@ public lemma Cert.isogeny
   have hcard : 0 < N := pow_pos hm _
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [card_tors hfib]; exact hcard.ne')
   let := Fintype.ofFinite K
-  have hcount : Fintype.card K = N := by
-    rw [← Nat.card_eq_fintype_card, card_tors hfib]
+  have hcount : Fintype.card K = N := Nat.card_eq_fintype_card.symm.trans (card_tors hfib)
   obtain ⟨down,hd⟩ := exists_down hm deck L
   let back := down.comp p.comap.toLinearMap
   have ep : (L.pull q).pull p = L.pull f := by rw [← Line.pull_comp, he]
