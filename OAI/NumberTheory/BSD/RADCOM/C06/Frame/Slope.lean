@@ -143,6 +143,29 @@ lemma low_full_le (h : F.low Ω u t = F.full 0) : F.r u ≤ t * F.r 0 := by
   rw [← (hd.hi_opt (-t)).2, h, hf.score_full hu, neg_one_mul, neg_mul, neg_sub_neg] at hh
   exact sub_nonneg.mp hh
 
+lemma high_of_neg (ht : t < 0) : F.high Ω u t = F.full 0 := by
+  obtain ⟨X,hx,h0⟩ := hf.high_lifts hu t
+  have hd := hf.fullOn hu 1
+  have ho : (F.degree Ω u 1).Opt t (X 0) := h0.symm ▸ hd.lo_opt t
+  have h := hd.score_le_H t hd.top
+  rw [← ho.2, hf.score_full hu, hx.score hf hu] at h
+  have hdle : len (X u) ≤ F.r u := len_mono (hx.le hu)
+  rw [← h0]
+  by_contra he
+  have hlt : len (X 0) < F.r 0 := strictMono_len (lt_of_le_of_ne (hx.le .zero) he)
+  linarith only [h,hdle,mul_lt_mul_of_neg_left hlt ht]
+
+lemma low_of_neg (ht : t < 0) : F.low Ω u t = ⊥ := by
+  obtain ⟨X,hx,h0⟩ := hf.low_lifts hu t
+  have hd := hf.fullOn hu (-1)
+  have ho : (F.degree Ω u (-1)).Opt (-t) (X 0) := h0.symm ▸ hd.hi_opt (-t)
+  have h := hd.H_nonneg (-t)
+  rw [← ho.2, hx.score hf hu] at h
+  rw [← h0]
+  by_contra he
+  have hlt : 0 < len (X 0) := by simpa using strictMono_len (bot_lt_iff_ne_bot.mpr he)
+  linarith only [h, Cut.len_nonneg (X u), mul_pos (neg_pos.mpr ht) hlt]
+
 end Ready
 
 namespace Ent
@@ -255,8 +278,7 @@ lemma high_eq_bot_of_ker (he : f.Epi) (hk : f.ker = F.high Ω u t) :
       inf_eq_right.mpr ((h.comap_lifts hf hg hw).le),
       Arr.map_full h.on.src, he.im, h.on.tgt,
       sup_eq_left.mpr hw.le]
-  apply le_bot_iff.mp
-  apply hj.lo_le
+  refine le_bot_iff.mp (hj.lo_le ?_)
   rw [hj.opt_iff]
   refine ⟨hj.bot, fun W hw => ?_⟩
   have hp := hpre _ hj.bot
@@ -265,33 +287,4 @@ lemma high_eq_bot_of_ker (he : f.Epi) (hk : f.ker = F.high Ω u t) :
 
 end Ent
 
-namespace Ready
-
-variable (hf : F.Ready Ω) (hu : Good Ω u) {t : ℝ}
-include hf hu
-
-lemma high_of_neg (ht : t < 0) : F.high Ω u t = F.full 0 := by
-  obtain ⟨X,hx,h0⟩ := hf.high_lifts hu t
-  have hd := hf.fullOn hu 1
-  have ho : (F.degree Ω u 1).Opt t (X 0) := h0.symm ▸ hd.lo_opt t
-  have h := hd.score_le_H t hd.top
-  rw [← ho.2, hf.score_full hu, hx.score hf hu] at h
-  have hdle : len (X u) ≤ F.r u := len_mono (hx.le hu)
-  rw [← h0]
-  by_contra he
-  have hlt : len (X 0) < F.r 0 := strictMono_len (lt_of_le_of_ne (hx.le .zero) he)
-  linarith only [h,hdle,mul_lt_mul_of_neg_left hlt ht]
-
-lemma low_of_neg (ht : t < 0) : F.low Ω u t = ⊥ := by
-  obtain ⟨X,hx,h0⟩ := hf.low_lifts hu t
-  have hd := hf.fullOn hu (-1)
-  have ho : (F.degree Ω u (-1)).Opt (-t) (X 0) := h0.symm ▸ hd.hi_opt (-t)
-  have h := hd.H_nonneg (-t)
-  rw [← ho.2, hx.score hf hu] at h
-  rw [← h0]
-  by_contra he
-  have hlt : 0 < len (X 0) := by simpa using strictMono_len (bot_lt_iff_ne_bot.mpr he)
-  linarith only [h, Cut.len_nonneg (X u), mul_pos (neg_pos.mpr ht) hlt]
-
-end Ready
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame

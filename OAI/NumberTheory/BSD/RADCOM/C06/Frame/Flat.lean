@@ -108,9 +108,7 @@ lemma Flat.sub (hx : F.Flat Ω X) (hf : F.Ready Ω) : (F.sub X).Ready Ω := by
           (hx.action (hv.swap hs) (hz.swap hs) ht'),
       ← Arr.subMap_comp (by simp) (hx.action hv hz ht) (hx.sw hs hz).le,
       hf.sw_nat hs hv hz ht]
-  · intro w hw
-    rw [hx.r_sub hw]
-    exact len_mono (hx.le hw)
+  · exact fun _ hw => (hx.r_sub hw).trans_le (len_mono (hx.le hw))
 
 lemma Flat.quot (hx : F.Flat Ω X) (hf : F.Ready Ω) : (F.quot X).Ready Ω := by
   refine Valid.ready_of_le { ex := fun hp => (hx.pen hp).quot (hf.ex hp)
@@ -126,12 +124,42 @@ lemma Flat.quot (hx : F.Flat Ω X) (hf : F.Ready Ω) : (F.quot X).Ready Ω := by
           (hx.action (hv.swap hs) (hz.swap hs) ht'),
       ← Arr.quotMap_comp (by simp) (hx.action hv hz ht) (hx.sw hs hz).le,
       hf.sw_nat hs hv hz ht]
-  · intro w hw
-    rw [hx.r_quot hw]
-    exact sub_le_self _ (Cut.len_nonneg _)
+  · exact fun _ hw => (hx.r_quot hw).trans_le (sub_le_self _ (Cut.len_nonneg _))
 
 end
-section
+open Filter Topology
+
+private lemma flat_limit [C.Length] [C.Ranked] {x : ℕ → HMat ℕ → C.Cut}
+    (hx : ∀ n, F.Flat Ω (x n))
+    (hl : ∀ ⦃w⦄, Good Ω w → Tendsto (fun n => x n w) atTop (𝓝 (X w))) :
+    F.Flat Ω X where
+  pen hp := Pen.FlatCut.of_tendsto (.of_forall fun n => (hx n).pen hp)
+    (fun _ hu => hl ⟨_,hp,hu⟩)
+  sw {a b w} hs hu := tendsto_nhds_unique_of_eventuallyEq
+    ((F.sw a b w).continuous_map.continuousAt.tendsto.comp (hl hu)) (hl (hu.swap hs))
+    (Eventually.of_forall fun n => (hx n).sw hs hu)
+
+/-! ### Flat cuts viewed at default -/
+
+/-- A cut at default lifts to a flat cut. -/
+def Lifts (F : Frame T C) (Ω : Set Pos) (U : C.Cut) : Prop :=
+  ∃ X, F.Flat Ω X ∧ X 0 = U
+
+/-- Lift of a cut at default. -/
+def lifted (F : Frame T C) (Ω : Set Pos) (U : C.Cut) :=
+  Classical.epsilon (fun X => F.Flat Ω X ∧ X 0 = U)
+
+lemma Flat.lifts (hx : F.Flat Ω X) : F.Lifts Ω (X 0) := ⟨X,hx,rfl⟩
+
+variable {U V : C.Cut}
+
+lemma Lifts.flat (h : F.Lifts Ω U) : F.Flat Ω (F.lifted Ω U) :=
+  (Classical.epsilon_spec h).1
+
+lemma Lifts.zero (h : F.Lifts Ω U) : F.lifted Ω U 0 = U :=
+  (Classical.epsilon_spec h).2
+
+lemma Lifts.le (h : F.Lifts Ω U) : U ≤ (F.obj 0).full := h.zero ▸ h.flat.le .zero
 
 variable [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
   [C.Length] [C.Ranked] [Laws T C]
@@ -205,68 +233,23 @@ private lemma Flat.dist_le (hx : F.Flat Ω X) (hy : F.Flat Ω Y) (hf : F.Ready �
   rw [Cut.dist_eq, Cut.dist_eq, d1, d1, mul_add]
   exact add_le_add (hx.gap_le hy hf hu hr) (hy.gap_le hx hf hu hr)
 
-end
-
-open Filter Topology
-
-private lemma flat_limit [C.Length] [C.Ranked] {x : ℕ → HMat ℕ → C.Cut}
-    (hx : ∀ n, F.Flat Ω (x n))
-    (hl : ∀ ⦃w⦄, Good Ω w → Tendsto (fun n => x n w) atTop (𝓝 (X w))) :
-    F.Flat Ω X where
-  pen hp := Pen.FlatCut.of_tendsto (.of_forall fun n => (hx n).pen hp)
-    (fun _ hu => hl ⟨_,hp,hu⟩)
-  sw {a b w} hs hu := tendsto_nhds_unique_of_eventuallyEq
-    ((F.sw a b w).continuous_map.continuousAt.tendsto.comp (hl hu)) (hl (hu.swap hs))
-    (Eventually.of_forall fun n => (hx n).sw hs hu)
-
-/-! ### Flat cuts viewed at default -/
-
-/-- A cut at default lifts to a flat cut. -/
-def Lifts (F : Frame T C) (Ω : Set Pos) (U : C.Cut) : Prop :=
-  ∃ X, F.Flat Ω X ∧ X 0 = U
-
-/-- Lift of a cut at default. -/
-def lifted (F : Frame T C) (Ω : Set Pos) (U : C.Cut) :=
-  Classical.epsilon (fun X => F.Flat Ω X ∧ X 0 = U)
-
-lemma Flat.lifts (hx : F.Flat Ω X) : F.Lifts Ω (X 0) := ⟨X,hx,rfl⟩
-
-variable {U V : C.Cut}
-
-lemma Lifts.flat (h : F.Lifts Ω U) : F.Flat Ω (F.lifted Ω U) :=
-  (Classical.epsilon_spec h).1
-
-lemma Lifts.zero (h : F.Lifts Ω U) : F.lifted Ω U 0 = U :=
-  (Classical.epsilon_spec h).2
-
-lemma Lifts.le (h : F.Lifts Ω U) : U ≤ (F.obj 0).full := h.zero ▸ h.flat.le .zero
-
-variable [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
-  [C.Length] [C.Ranked] [Laws T C]
-
 lemma Flat.lifted_eq (hx : F.Flat Ω X) (hf : F.Ready Ω) (hu : Good Ω u) :
     F.lifted Ω (X 0) u = X u :=
   hx.lifts.flat.eq_at hx hf hu hx.lifts.zero
 
 lemma Lifts.sup (h : F.Lifts Ω U) (h' : F.Lifts Ω V) (hf : F.Ready Ω) :
-    F.Lifts Ω (U ⊔ V) := by
-  obtain ⟨X,hx,rfl⟩ := h
-  obtain ⟨Y,hy,rfl⟩ := h'
-  exact (hx.sup hy hf).lifts
+    F.Lifts Ω (U ⊔ V) :=
+  ⟨_, h.flat.sup h'.flat hf, congrArg₂ (· ⊔ ·) h.zero h'.zero⟩
 
 lemma Lifts.inf (h : F.Lifts Ω U) (h' : F.Lifts Ω V) (hf : F.Ready Ω) :
-    F.Lifts Ω (U ⊓ V) := by
-  obtain ⟨X,hx,rfl⟩ := h
-  obtain ⟨Y,hy,rfl⟩ := h'
-  exact (hx.inf hy hf).lifts
+    F.Lifts Ω (U ⊓ V) :=
+  ⟨_, h.flat.inf h'.flat hf, congrArg₂ (· ⊓ ·) h.zero h'.zero⟩
 
 lemma Ready.lipschitz_lifted (hf : F.Ready Ω) (hu : Good Ω u) :
     ∃ r, LipschitzOnWith r (fun W => F.lifted Ω W u) {W | F.Lifts Ω W} := by
   obtain ⟨r,hpos,hr⟩ := exists_rank_bound T C hu
   refine ⟨⟨r,hpos.le⟩, LipschitzOnWith.of_dist_le_mul ?_⟩
-  intro A hA B hB
-  change F.Lifts Ω A at hA
-  change F.Lifts Ω B at hB
+  intro A (hA : F.Lifts Ω A) B (hB : F.Lifts Ω B)
   exact (hA.flat.dist_le hB.flat hf hu hr).trans (by rw [hA.zero, hB.zero]; exact le_rfl)
 
 omit [C.Ranked] in
@@ -316,9 +299,8 @@ lemma Lifts.project (h : F.Lifts Ω U) (h' : F.Lifts Ω V) (hf : F.Ready Ω)
 lemma Hom.epi (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω) (he : (a 0).Epi)
     (hu : Good Ω u) : (a u).Epi := by
   have h0 : (a 0).im = G.full 0 := by rw [he.im, (ha.on .zero).tgt]
-  have h : (a u).im = G.full u := (ha.im hf hg).eq_at hg.flat_full hg hu h0
   rw [Arr.Epi, (ha.on hu).tgt]
-  exact h
+  exact (ha.im hf hg).eq_at hg.flat_full hg hu h0
 
 lemma Hom.mono_at (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω)
     (hm : (a 0).Mono) (hu : Good Ω u) : (a u).Mono :=

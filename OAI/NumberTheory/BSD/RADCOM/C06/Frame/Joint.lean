@@ -11,13 +11,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 open Sheet OAI.NumberTheory.HeckeWeil.AR MeasureTheory Filter Topology
-variable
-  {T : Tower} {C : Sheet}
-  {F G : Frame T C} {Ω : Set Pos} {X : HMat ℕ → C.Cut} {u : HMat ℕ} {U V : C.Cut} {f : C.Arr}
-
-variable {c : Set ℕ} {v w : HMat ℕ} {p q : Finset Pos} {n : ℕ} {t : ℝ}
-
-variable [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor] [C.Length] [C.Complete] [Laws T C]
+variable {T : Tower} {C : Sheet} {F G : Frame T C} {u : HMat ℕ} {f : C.Arr}
+  {c : Set ℕ} {v : HMat ℕ} {p q : Finset Pos}
+  [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor] [C.Length] [C.Complete] [Laws T C]
 
 open Label Set
 open scoped Classical
@@ -31,6 +27,22 @@ private def reading (F : Frame T C) (c : Set ℕ) (u : HMat ℕ) : Label (F.obj 
       .const _ 0
   else
     .const _ 0
+
+private def joint (F : Frame T C) (c : Set ℕ) : Label (F.obj 0).End Sample :=
+  Label.pi (fun i => F.reading c i.val)
+
+omit [C.Ab] [C.Linear KB] [C.Tensor] in
+private lemma same_eval {A B : C.Ob} {L : Label A.End Sample} {M : Label B.End Sample}
+    (h : A = B)
+    (he : ∀ (w : HMat ℕ) (t : ℝ),
+      (L.map fun s : Sample => s.v w).proj (Ioi t) =
+      (M.map fun s : Sample => s.v w).proj (Ioi t)) : L.Same M := by
+  subst B
+  have : L = M := ext_pi fun i => ext_Ioi fun t => Ob.Hom.ext (by
+    specialize he i t
+    simp_rw [Sample.v_val] at he
+    exact he)
+  rw [this]
 
 namespace Ready
 
@@ -83,19 +95,8 @@ private lemma reading_intertwines (hg : G.Ready (cloud c)) (h : F.Ent (cloud c) 
 private lemma reading_commutes (u v) : (F.reading c u).Commutes (F.reading c v) :=
   fun s t => Ob.Hom.ext ((hf.reading_intertwines hf (hf.reading_ent u s) v).comm t)
 
-end Ready
-
-private def joint (F : Frame T C) (c : Set ℕ) : Label (F.obj 0).End Sample :=
-  Label.pi (fun i => F.reading c i.val)
-
-namespace Ready
-
-variable (hf : F.Ready (cloud c))
-include hf
-
 private lemma coord (i) : (F.joint c).coord i = F.reading c i := by
-  unfold joint
-  rw [coord_pi]
+  rw [joint, coord_pi]
   exact fun {_ _} _ => hf.reading_commutes _ _
 
 private lemma ent_joint (s) : F.Ent (cloud c) F ((F.joint c).proj s) := by
@@ -141,26 +142,6 @@ private lemma integral (u) :
     exact hf.slope_moment hu
   · rw [hf.reading_const hu, supported_sample _ _ hu, law_const]
     simp
-
-end Ready
-
-omit [C.Ab] [C.Linear KB] [C.Tensor] in
-private lemma same_eval {A B : C.Ob} {L : Label A.End Sample} {M : Label B.End Sample}
-    (h : A = B)
-    (he : ∀ (w : HMat ℕ) (t : ℝ),
-      (L.map fun s : Sample => s.v w).proj (Ioi t) =
-      (M.map fun s : Sample => s.v w).proj (Ioi t)) : L.Same M := by
-  subst B
-  have : L = M := ext_pi fun i => ext_Ioi fun t => Ob.Hom.ext (by
-    specialize he i t
-    simp_rw [Sample.v_val] at he
-    exact he)
-  rw [this]
-
-namespace Ready
-
-variable (hf : F.Ready (cloud c))
-include hf
 
 private lemma joint_recopy (g : Equiv.Perm ℕ) :
     ((F.recopy g).joint (g ⁻¹' c)).Same ((F.joint c).map fun s : Sample => s.recopy g) := by
@@ -256,8 +237,7 @@ private lemma focus {E} (he : MeasurableSet E) (hp : 0 < (F.joint c).law E) :
     exact ENNReal.toReal_pos hp.ne' (measure_ne_top _ _)
   obtain ⟨B,hB⟩ := C.exists_rk_eq (inv_pos_of_pos hr).le
   refine ⟨_,hh.tensor B,?_,?_⟩
-  · rw [r, tensor_obj, Ob.rk_mul, hB]
-    exact mul_inv_cancel₀ hr.ne'
+  · rw [r, tensor_obj, Ob.rk_mul, hB, mul_inv_cancel₀ hr.ne']
   · rw [hh.joint_tensor]
     refine ae_tensorRight (H.joint c) B ?_
     rw [heq]
@@ -318,9 +298,7 @@ private lemma joint_pure (h : F.Pure (cloud c)) :
   · rw [hf.eval_joint, hf.reading_const hu, supported_sample _ _ hu]
   rw [v_sample F hu, ← Label.map_const (F.joint c)]
   congr 1
-  apply Label.map_congr
-  · exact (Sample.continuous_v u).measurable
-  · exact measurable_const
+  refine (F.joint c).map_congr (Sample.continuous_v u).measurable measurable_const ?_
   apply (integral_eq_iff_of_ae_le (hf.integrable u) (integrable_const (F.r u)) ?_).mp
   · rw [hf.integral, v_sample F hu, integral_const, Ready.mass, h.one, one_smul]
   have hh : F.high (cloud c) u (F.r u) = ⊥ := by
