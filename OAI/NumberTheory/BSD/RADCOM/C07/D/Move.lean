@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
