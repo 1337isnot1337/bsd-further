@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Criterion
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BundleProof
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkSub
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
