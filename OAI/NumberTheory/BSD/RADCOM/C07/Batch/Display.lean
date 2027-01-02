@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Workbench
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PaintField
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Positive lattice in a batch
