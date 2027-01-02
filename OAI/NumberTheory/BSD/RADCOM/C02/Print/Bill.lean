@@ -41,8 +41,7 @@ lemma val_mono {x x' y y'} (hx : Near S.u x) (hx' : Near S.u x')
     (hy : Near S.u y) (hy' : Near S.u y')
     (h : T.deck A x ≤ T.deck A x') (k : T.deck (D.rows A L) y ≤ T.deck _ y') :
     (r.hand J).val (D.joint J x y) ≤ (r.hand J).val (D.joint J x' y') := by
-  apply le_eps
-  intro ε he
+  refine le_eps fun ε he => ?_
   refine (r.hand J).cheaper (c := fun _ => ε) (hx.caged.joint hy.caged J)
     (hx'.caged.joint hy'.caged J) ?_
   filter_upwards [(T.deck_le_iff hx hx').mp h _ (half_pos he),
@@ -89,16 +88,12 @@ lemma val_shift {x : Slip K A} {y : Slip K (D.rows A L)}
     (hx : Near S.u x) (hy : Near S.u y) (a b : ℝ) :
     (r.hand J).val (D.joint J (fun i => (x i).shift a) (fun i => (y i).shift b)) =
       (r.hand J).val (D.joint J x y) + ↑(Money.cast s.u (a+b)) := by
-  have hx' := (hx.shift (fun _ => a)).caged
-  have hy' := (hy.shift (fun _ => b)).caged
   have c := hx.caged.joint hy.caged J
-  have c' := hx'.joint hy' J
+  have c' := (hx.shift (fun _ => a)).caged.joint (hy.shift (fun _ => b)).caged J
   apply le_antisymm
-  · refine (r.hand J).cheaper (c := fun _ => a+b) c' c
-      (Eventually.of_forall fun i P z => ?_)
-    have p : Gen.Cheaper (S.C i) ((x i).shift a) (x i) a :=
-      fun P z => (Gen.pin_shift P z _ a).le
-    exact p.contract (fun P z => (Gen.pin_shift P z _ b).le) (S.na i) _ _ P z
+  · exact (r.hand J).cheaper (c := fun _ => a + b) c' c (.of_forall fun i =>
+      Gen.Cheaper.contract (fun P z => (Gen.pin_shift P z _ a).le)
+        (fun P z => (Gen.pin_shift P z _ b).le) (S.na i) _ _)
   · have q := (r.hand J).cheaper (c := fun _ => -(a+b)) c c'
     rw [s.mkMoney_const, map_neg] at q
     refine (add_le_add_left (q (Eventually.of_forall fun i => ?_)) _).trans ?_
@@ -200,9 +195,7 @@ public lemma bill_ten (x : T.X A) (y : T.Y D A L) (z : T.X B) (w : T.Y D B M) :
     change J * Real.log (Nat.card (A i.1 × B i.1)) = _
     rw [Nat.card_prod, Nat.cast_mul, Real.log_mul, mul_add] <;>
       exact (Nat.cast_pos.mpr Nat.card_pos).ne'
-  unfold bill
-  rw [T.fee_ten, (r.hand J).tax_append, e]
-  simp only [neg_add_rev, WithBot.coe_add]
+  simp only [bill, T.fee_ten, (r.hand J).tax_append, e, neg_add_rev, WithBot.coe_add]
   ac_rfl
 
 public lemma bill_pad (L : Layout τ) {x y} (hx : Near S.u x) (hy : Near S.u y) :
@@ -251,8 +244,7 @@ public lemma bill_anti (x : T.X A) (y : T.Y D A L)
     (r.anti ha hab (hx.joint hy b)).trans
       ((r.hand a).cheaper (hx.joint hy b) (hx.joint hy a)
         (Eventually.of_forall fun i => Gen.separation_cheaper (S.na i) D.unit ha.le hab _ _))
-  unfold bill
-  rw [r.tax_eq b a]
+  rw [bill, bill, r.tax_eq b a]
   refine (add_le_add_left (add_le_add_left p _) _).trans (le_of_eq ?_)
   have e := row_add s (b-a) a A
   rw [sub_add_cancel] at e
@@ -278,9 +270,8 @@ lemma val_half {x : Slip K A} {y : Slip K (D.rows A L)}
     exact (r.anti hJ (by linarith) c).trans ((r.hand J).cheaper_zero c (hw.prod d)
       (Eventually.of_forall fun i => Gen.contract_cut (S.na i) _ _ _ _ _))
   unfold Hand.m
-  rw [(r.hand J).val_origin_right L hx, r.tax_eq (J+J) J]
-  rw [add_assoc (s.ask z), ← WithBot.coe_add, add_neg_cancel,
-    WithBot.coe_zero, add_zero, ← add_assoc]
+  rw [(r.hand J).val_origin_right L hx, r.tax_eq (J+J) J, add_assoc (s.ask z),
+    ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero, add_zero, ← add_assoc]
   exact add_le_add_left p _
 
 public lemma bill_half (x : T.X A) (y : T.Y D A L) (hJ : 0 < J) :
