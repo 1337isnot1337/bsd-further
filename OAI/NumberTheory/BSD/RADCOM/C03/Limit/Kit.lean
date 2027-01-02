@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.AdmOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LinkCone
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # The relaxation chart on admissible bundles
