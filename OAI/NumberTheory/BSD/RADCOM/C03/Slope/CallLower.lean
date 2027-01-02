@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.SlopeTail
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
