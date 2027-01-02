@@ -9,17 +9,14 @@ public import OAI.NumberTheory.RankCircuits.WAction
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
-section
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum Spectrum Virtual
 open Real (exp)
 
-variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {S : Scene} {p : Nat.Primes}
 
-variable {u : Store S p A}
+section
+variable {A : Type} [CommRing A] [Algebra (Cp p) A] {u : Store S p A}
 variable {r : S.Site} {T : Scene}
-
-variable {F : Frame S} {x : F.M}
 
 namespace Store
 
@@ -105,15 +102,10 @@ end Sat
 
 end
 
-open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum Spectrum Virtual
-open Real (exp)
-
-variable {S : Scene} {p : Nat.Primes} {α X Y : Type}
+variable {α X Y : Type}
 variable [Finite α] [Nonempty α]
 variable {u : Store S p (α → Cp p)}
 variable {r : S.Site} {T : Scene}
-
-variable {F : Frame S} {x : F.M}
 
 namespace Store
 
@@ -151,8 +143,7 @@ lemma exists_rep :
   let F := {j : α → α // u.Held r j}
   let code := fun a (j : F) => j.val a
   have hc : u.Held r code := held_pi (fun j => j.property)
-  refine ⟨_, hc.comp (Function.invFun code), ?_⟩
-  intro X f hf
+  refine ⟨_, hc.comp (Function.invFun code), fun {X} {f} hf => ?_⟩
   funext a
   let k : F := ⟨_, hf.comp (Function.invFun f)⟩
   let b := Function.invFun code (code a)
@@ -185,15 +176,12 @@ lemma Held.tap (h : u.Held r f) (s : Sat u) {a : ℝ}
 
 lemma Held.eval (h : u.Held r f) (s : Sat u) : s.Eval r (s.val f) := by
   obtain ⟨c,hc⟩ := (Set.finite_range fun a => ‖f a‖).bddAbove
-  exact (h.tap s (a:= -c) fun i => (hc (Set.mem_range_self i)).trans
-    (by rw [neg_neg]; linarith [Real.add_one_le_exp c])).eval
+  obtain ⟨a, ha⟩ := exp_bound c
+  exact (h.tap s (a := a) fun i => (hc (Set.mem_range_self i)).trans ha).eval
 
 lemma Held.norm (h : u.Held r f) (s : Sat u) {c : ℝ} (hc : 0 ≤ c)
-    (hf : ∀ i, ‖f i‖ ≤ c) : ‖(s.yard r).value (s.val f)‖ ≤ c := by
-  refine le_of_forall_gt_imp_ge_of_dense fun d hd => ?_
-  have e := Real.exp_log (hc.trans_lt hd)
-  rw [← e, ← neg_neg (Real.log d)]
-  exact (h.tap s fun i => by simpa [e] using (hf i).trans hd.le).norm_le
+    (hf : ∀ i, ‖f i‖ ≤ c) : ‖(s.yard r).value (s.val f)‖ ≤ c :=
+  exp_test hc fun a ha => (h.tap s (a := a) fun i => (hf i).trans ha.le).norm_le
 
 end Store
 
@@ -236,7 +224,7 @@ lemma ghost_symbol_reads {f} (h : u.Held r f) (i : ℤ) :
 end Sat
 
 namespace View
-
+variable {F : Frame S} {x : F.M}
 variable (v : View F x r) (s : Sat u)
 
 abbrev symbol : (v.model s).Symbol α := s.symbol v.place
