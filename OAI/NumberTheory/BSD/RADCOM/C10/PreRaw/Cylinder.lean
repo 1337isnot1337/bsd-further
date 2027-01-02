@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Spectator
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Base
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.TiltPenalty
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Slope
 
 /-!
