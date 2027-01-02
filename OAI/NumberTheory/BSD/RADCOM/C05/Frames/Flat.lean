@@ -10,14 +10,11 @@ import Mathlib.Analysis.Matrix.PosDef
 @[expose] public section
 noncomputable section
 
-open Filter
-open scoped RealInnerProductSpace Topology
+open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
-
-universe u v w
 
 open Room Arena.Valid
 open scoped Fast Matrix Matrix.Norms.Frobenius
@@ -44,8 +41,6 @@ theorem outer_self {v : Half m} (hv : v ⬝ᵥ v = 1) : outer v *ᵥ v = v := by
 theorem outer_eigen {B : Mat m} {v : Half m} {t : ℝ} (h : B *ᵥ v = t • v) :
     B * outer v = t • outer v := by
   rw [outer, Matrix.mul_vecMulVec, h, Matrix.smul_vecMulVec]
-
-section
 
 variable {ι : Type*} [Fintype ι]
 
@@ -82,8 +77,6 @@ theorem path_bound (B : Mat m) (D : ι → Mat m) (f : Mat m → ℝ) (d : ι �
       have hi : i ∉ prior i := by simp [prior]
       simp only [F, hs, Finset.sum_insert hi, add_comm (D i), ← add_assoc, sub_le_iff_le_add']
       exact step i
-
-end
 
 /-! ## Geometry of the defect -/
 
@@ -134,8 +127,8 @@ private theorem excess_sector' (v y : A.U) :
 
 theorem excess_step {t : ℝ} (ht : 0 ≤ t) (v y) :
     A.excess h (v + t • y) y ≤ A.excess h v y := by
-  rcases ht.eq_or_lt with h0|h0
-  · simp [← h0]
+  rcases ht.eq_or_lt with rfl | h0
+  · simp
   · simpa only [A.excess_smul h ht, mul_le_mul_iff_right₀ h0] using
       (A.excess_sector' h v (t • y)).1
 
@@ -197,14 +190,13 @@ theorem defect_eigen {v : Half m} (hv : v ⬝ᵥ v = 1) {X : Mat m}
     {R : ℝ} (hR : ‖X‖ + a ≤ R) :
     p.defect X (outer v) ≤ Real.sqrt (R ^ 2 * p.S) * p.width := by
   let Y := X - a • outer v
-  have hs' : Y.IsSymm := hs.sub ((outer_symm v).smul a)
   have he' : Y *ᵥ v = 0 := by
     rw [show Y = _ - _ from rfl, Matrix.sub_mulVec, he, Matrix.smul_mulVec, outer_self hv, sub_self]
   have hY : ‖Y‖ ≤ R := (norm_sub_le ..).trans (by
     rwa [norm_smul, Real.norm_of_nonneg ha, outer_norm hv, mul_one])
   calc
     _ ≤ p.defect Y (outer v) := by simpa [Y] using p.defect_step ha Y (outer v)
-    _ ≤ _ := p.defect_ker hv hs' he'
+    _ ≤ _ := p.defect_ker hv (hs.sub ((outer_symm v).smul a)) he'
     _ ≤ _ := mul_le_mul_of_nonneg_right
       (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right
         (pow_le_pow_left₀ (norm_nonneg _) hY 2) p.S_nn)) p.width_nn
@@ -288,13 +280,11 @@ theorem defect_le {v : Half m} (hv : v ⬝ᵥ v = 1) {B : Mat m} (hb : B.PosSemi
     gcongr Real.sqrt (2 * ?_) * _
     exact mul_le_mul_of_nonneg (sub_le_self R (ha i)) hxi (ht i) hd)
   rw [hD, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hpath
-  calc
-    _ ≤ p.defect (R • 1) (outer v) + m * c := sub_le_iff_le_add'.mp hpath
-    _ ≤ d + m * c := by
-      have h := hx Finset.univ
-      rw [hD] at h
-      exact add_le_add (p.defect_eigen hv (Matrix.isSymm_one.smul R) hr
-        (by rw [Matrix.smul_mulVec, Matrix.one_mulVec]) (add_le_add h le_rfl)) le_rfl
+  refine (sub_le_iff_le_add'.mp hpath).trans (add_le_add ?_ le_rfl)
+  have h := hx Finset.univ
+  rw [hD] at h
+  exact p.defect_eigen hv (Matrix.isSymm_one.smul R) hr
+    (by rw [Matrix.smul_mulVec, Matrix.one_mulVec]) (add_le_add h le_rfl)
 
 end Plan
 

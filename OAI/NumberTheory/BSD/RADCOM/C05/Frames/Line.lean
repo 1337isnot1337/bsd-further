@@ -128,31 +128,29 @@ def sqrt (x : u.K) : u.K :=
     fun _ => congrArg Real.sqrt)
 
 @[trop_trigger sqrt]
-theorem sqrt_nonneg (x : u.K) : 0 ≤ u.sqrt x := by
-  rw [← u.c_zero]
-  exact u.le fun _ => Real.sqrt_nonneg _
+theorem sqrt_nonneg (x : u.K) : 0 ≤ u.sqrt x :=
+  u.c_zero.ge.trans (u.le fun n => Real.sqrt_nonneg ((u.surj x).choose n))
 
 @[trop_trigger sqrt]
 theorem sqrt_spec (x : u.K) :
     u.sqrt x ^ 2 = max x 0 := by
   obtain ⟨f, rfl⟩ := u.surj x
-  rcases le_total 0 (u.g f) with h|h
-  · rw [max_eq_left h, ← u.g_sqrt, ← u.g_pow]
-    rw [← u.c_zero] at h
+  rw [← u.g_sqrt, ← u.g_pow, ← u.c_zero]
+  rcases le_total (u.c 0) (u.g f) with h | h
+  · rw [max_eq_left h]
     exact u.eq_iff.mpr ((u.le_iff.mp h).mono fun _ => Real.sq_sqrt)
-  · rw [max_eq_right h, ← u.g_sqrt, ← u.g_pow, ← u.c_zero]
-    rw [← u.c_zero] at h
-    apply u.eq_iff.mpr
-    filter_upwards [u.le_iff.mp h] with n hn
+  · rw [max_eq_right h]
+    refine u.eq_iff.mpr ((u.le_iff.mp h).mono fun n hn => ?_)
     rw [Real.sqrt_eq_zero_of_nonpos hn, sq, mul_zero]
 
 /-! ## Asymptotics -/
 
+section
+
 variable {x y : u.K} {f h : ℕ → ℝ} {a b : ℝ}
 
-theorem nonneg (p : ∀ n, 0 ≤ f n) : 0 ≤ u.g f := by
-  rw [← u.c_zero]
-  exact u.le p
+theorem nonneg (p : ∀ n, 0 ≤ f n) : 0 ≤ u.g f :=
+  u.c_zero.ge.trans (u.le p)
 
 theorem c_pos : 0 < u.c a ↔ 0 < a := by rw [← u.c_zero, u.c_lt_iff]
 
@@ -182,9 +180,8 @@ theorem bound_iff : u.g f ≼ 1 ↔ ∃ C, ∀ᶠ n in u.l, |f n| ≤ C := by
   rw [bound, ← g_abs]
   exact exists_congr fun _ => u.le_iff
 
-theorem upper (hx : u.g f ≼ 1) : ∃ C, ∀ᶠ n in u.l, f n ≤ C := by
-  obtain ⟨C, h⟩ := u.bound_iff.mp hx
-  exact ⟨C, h.mono fun _ h => (le_abs_self _).trans h⟩
+theorem upper (hx : u.g f ≼ 1) : ∃ C, ∀ᶠ n in u.l, f n ≤ C :=
+  (u.bound_iff.mp hx).imp fun _ h => h.mono fun _ hn => (le_abs_self _).trans hn
 
 theorem much : x ≺ 1 ↔ ∀ ε : ℝ, 0 < ε → |x| < u.c ε := by
   constructor
@@ -194,9 +191,8 @@ theorem much : x ≺ 1 ↔ ∀ ε : ℝ, 0 < ε → |x| < u.c ε := by
     specialize h ((2 ^ n)⁻¹) (inv_pos.mpr (pow_pos zero_lt_two _))
     simp only [g_pull] at h
     rw [abs_one, abs_of_pos (zero_lt_two (α := u.K)), max_self] at hn
-    apply (not_lt_of_ge hn)
-    rw [← lt_inv_mul_iff₀ (pow_pos (zero_lt_two (α := u.K)) _), mul_one]
-    exact h
+    apply not_lt_of_ge hn
+    rwa [← lt_inv_mul_iff₀ (pow_pos (zero_lt_two (α := u.K)) _), mul_one]
 
 theorem ale : x ≤ᵢ y ↔ ∀ ε : ℝ, 0 < ε → x < y + u.c ε := by
   rw [AlmostLE, much]
@@ -214,9 +210,8 @@ theorem c_ale : u.c a ≤ᵢ u.c b ↔ a ≤ b := by
 
 theorem much_iff :
     u.g f ≺ 1 ↔ Tendsto f u.l (𝓝 0) := by
-  rw [much, Metric.tendsto_nhds]
+  rw [much, Metric.tendsto_nhds, ← g_abs]
   simp only [Real.dist_eq, sub_zero]
-  rw [← g_abs]
   exact forall₂_congr fun _ _ => u.lt_iff
 
 theorem limit_iff :
@@ -251,11 +246,9 @@ theorem tiny_pos (n) : 0 < tiny n :=
   one_div_pos.mpr (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one)
 
 @[trop_trigger g]
-theorem tiny_much : u.g tiny ≺ 1 ∧ 0 < u.g tiny := by
-  refine ⟨u.much_iff.mpr ?_,?_⟩
-  · exact tendsto_one_div_add_atTop_nhds_zero_nat.mono_left u.top
-  rw [← u.c_zero]
-  exact u.lt tiny_pos
+theorem tiny_much : u.g tiny ≺ 1 ∧ 0 < u.g tiny :=
+  ⟨u.much_iff.mpr (tendsto_one_div_add_atTop_nhds_zero_nat.mono_left u.top),
+    u.c_zero.ge.trans_lt (u.lt tiny_pos)⟩
 
 theorem eventually_tiny (j : ℕ) (h : u.g f ≺ 1) : ∀ᶠ n in u.l, |f n| < tiny j := by
   rw [← u.lt_iff, u.g_abs]
@@ -278,10 +271,7 @@ theorem infinite {g : ℕ → ℕ} (h : Tendsto g u.l Filter.atTop) :
     (eventually_gt_atTop C))).exists
   exact not_lt_of_ge hn hn'
 
-end OAI.NumberTheory.BSD.RADCOM.Frames.Line
-
-namespace OAI.NumberTheory.BSD.RADCOM.Frames.Line
-open OAI.NumberTheory.RankCircuits.Growth
+end
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
   {ι : Type*} {s : Finset ι} {x y : ι → K} {t : K}

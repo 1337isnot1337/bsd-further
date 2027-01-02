@@ -20,17 +20,13 @@ inputs, and the axisGram result of pure trace refinement, identify it.
 noncomputable section
 
 open Filter
-open scoped RealInnerProductSpace Topology
+open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
 
-universe u v w
-
-variable {κ : Bool → ℝ}
-
-variable {A : ℕ → Arena κ} [∀ n, (A n).Valid] {u : Line}
+variable {κ : Bool → ℝ} {A : ℕ → Arena κ} [∀ n, (A n).Valid] {u : Line}
   {m : ℕ → ℕ} {p : Plans A m} {l : ℕ}
 
 def targetCov (κ : Bool → ℝ) (α : ℝ) (i j : Bool) (s t : Param l) :=
@@ -130,9 +126,8 @@ theorem ker_nn (s) {t} (ht : J t t = 0) :
 
 omit h [∀ n, (A n).Valid] in
 theorem ker_symm (s t) :
-    p.ker u r i j s t = p.ker u r j i t s := by
-  unfold Plans.ker
-  simp_rw [Plan.study_symm _ _ i j]
+    p.ker u r i j s t = p.ker u r j i t s :=
+  congrArg u.limit (funext fun n => (p n).study_symm (r n) i j s t)
 
 theorem rigid : Rigid (p.ker u r i j) where
   left t := IsQuad.limit (fun n => (p n).study_quad (r n) i j t)
@@ -181,10 +176,10 @@ theorem ker_alt :
 
 theorem ker_right (s) {t} (ht : J t t = 0) :
     p.ker u r i j s t = r.mass u * p.alpha u * J s t ^ 2 := by
-  rw [← ker_lift]
-  rw [(h.rigid r.next i j).transfer (by rwa [J_lift]) (spare l).null_r
-    (spare l).cross (jm _) (jm _) (by rw [J_symm, jp])]
-  rw [J_lift, h.ker_alt]
+  rw [← ker_lift,
+    (h.rigid r.next i j).transfer (by rwa [J_lift]) (spare l).null_r
+      (spare l).cross (jm _) (jm _) (by rw [J_symm, jp]),
+    J_lift, h.ker_alt]
   ring
 
 theorem ker_null (s t) (hn : J s s = 0 ∨ J t t = 0) :
@@ -224,9 +219,8 @@ theorem toRow :
 theorem coeff : p.traceCoeff u i j = kij κ i j * (p.alpha u / 2) := by
   have he : p.traceCoeff u i j -
       kij κ i j * ((p.east u i j - p.traceCoeff u i j)/2) = 0 := by
-    apply tendsto_nhds_unique ((h.toRow ..).sub
-      ((((h.toEast ..).sub (h.toRow ..)).div_const _).const_mul _))
-    apply u.much_iff.mp
+    refine tendsto_nhds_unique ((h.toRow ..).sub
+      ((((h.toEast ..).sub (h.toRow ..)).div_const _).const_mul _)) (u.much_iff.mp ?_)
     gtrop u [h.axisGram (i,false) (j,false), h.e_pure i j false]
       with [Plan.east_gap]
   unfold Plans.traceCoeff at *
