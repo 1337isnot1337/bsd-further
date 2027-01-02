@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Road
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.High
 
 /-!

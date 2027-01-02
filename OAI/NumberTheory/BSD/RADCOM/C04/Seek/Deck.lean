@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Regression
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Watch
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.BinProof
 
 /-! # Union bounds on usable decks of clusters -/
