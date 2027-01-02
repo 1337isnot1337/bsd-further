@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 open Sheet
 open scoped Classical
 
-variable {T : Tower} {C : Sheet} {k : Kinds}
+variable {T : Tower} {C E : Sheet} {k : Kinds}
   {s : Shape k} {rw : Bool} {p a b c : Finset ℕ}
   {F G H : Face} {A B D : HMat ℕ}
 
@@ -235,17 +235,8 @@ theorem freeze {t : Shape k} (w : W.Split (s + t) rw p Y)
 
 end Split
 end PadGrid
-end OAI.NumberTheory.BSD.RADCOM.C05
 
 /-! ### Padding under amplification and strict functors -/
-
-namespace OAI.NumberTheory.BSD.RADCOM.C05
-
-open Sheet
-open scoped Classical
-
-variable {T : Tower} {C E : Sheet} {k : Kinds}
-  {s : Shape k} {rw : Bool} {p : Finset ℕ}
 
 namespace Grid
 
@@ -314,14 +305,12 @@ theorem tensorLeft (X : C.Ob) : (W.tensorLeft X).Split s rw p Y where
 theorem map [φ.Total] [E.Tensor] [φ.Sym] [φ.StrictMul] :
     (W.map φ).Split s rw p (Y.map φ) where
   left ha hb ab f v := by
-    simp only [map_grid, Grid.map_X]
-    rw [← Grid.map_tensorLeft]
+    simp only [map_grid, Grid.map_X, ← Grid.map_tensorLeft]
     exact (h.left ha hb ab f v).functor φ (Shape.dom_closed ..)
       ((y hb).tensorLeft _)
       ((w (Finset.union_subset ha hb)).freeze (d.pad_freeze_left ha hb ab f v))
   right ha hb ab g v := by
-    simp only [map_grid, Grid.map_X]
-    rw [← Grid.map_tensorRight]
+    simp only [map_grid, Grid.map_X, ← Grid.map_tensorRight]
     exact (h.right ha hb ab g v).functor φ (Shape.dom_closed ..)
       ((w ha).tensorRight _)
       ((w (Finset.union_subset ha hb)).freeze (d.pad_freeze_right ha hb ab g v))

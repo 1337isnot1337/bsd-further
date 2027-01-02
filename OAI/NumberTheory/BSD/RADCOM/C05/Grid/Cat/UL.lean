@@ -105,8 +105,7 @@ theorem tensorLeft (l : UP.Fits U L)
     : IsUL U (fun i => (W i).tensorLeft (L i)) D (w.tensorLeft (UP.ob U L)) where
   fits_X n a := UP.Fits.mul l (p.fits_X n a)
   X n a := by
-    rw [tensorLeft_X, p.X n a]
-    exact (UP.ob_mul l (p.fits_X n a)).symm
+    simp only [tensorLeft_X, p.X n a, UP.ob_mul l (p.fits_X n a)]
   fits_arrow e := by
     simp only [tensorLeft_arrow]
     exact UP.FitsArr.mul l.id (p.fits_arrow e)
@@ -118,8 +117,7 @@ theorem tensorRight (l : UP.Fits U L)
     : IsUL U (fun i => (W i).tensorRight (L i)) D (w.tensorRight (UP.ob U L)) where
   fits_X n a := UP.Fits.mul (p.fits_X n a) l
   X n a := by
-    rw [tensorRight_X, p.X n a]
-    exact (UP.ob_mul (p.fits_X n a) l).symm
+    simp only [tensorRight_X, p.X n a, UP.ob_mul (p.fits_X n a) l]
   fits_arrow e := by
     simp only [tensorRight_arrow]
     exact UP.FitsArr.mul (p.fits_arrow e) l.id
@@ -157,10 +155,8 @@ theorem hom (d : D.Closed) (h : ∀ᶠ i in (U : Filter ι), (W i).Hom D (V i) (
 theorem iso (d : D.Closed) (h : ∀ᶠ i in (U : Filter ι), (W i).Iso D (V i) (f i))
     : w.Iso D v (fun F A => UP.arr U (fun i => f i F A)) := by
   have k := h.mono fun _ hi => hi.toHom
-  exact {
-    toHom := p.hom q d k
-    iso := fun n a => UP.arr_iso (p.fits_hom q k n a) (h.mono fun _ hi => hi.iso n a)
-  }
+  exact ⟨p.hom q d k, fun n a =>
+    UP.arr_iso (p.fits_hom q k n a) (h.mono fun _ hi => hi.iso n a)⟩
 
 end
 
@@ -173,10 +169,8 @@ theorem cuts (d : D.Closed) (h : ∀ᶠ i in (U : Filter ι), (W i).Cuts D) : w.
   have k := h.mono fun _ hi => hi n m a s nx
   change (w.arrow f).Mono ∧ Exact (w.arrow f) (w.arrow g)
   rw [p.arrow i, p.arrow j]
-  exact ⟨
-    UP.arr_mono (p.fits_arrow i) (k.mono fun _ h => h.1),
-    UP.arr_exact (p.fits_arrow i) (p.fits_arrow j) (k.mono fun _ h => h.2)
-  ⟩
+  exact ⟨UP.arr_mono (p.fits_arrow i) (k.mono fun _ => And.left),
+    UP.arr_exact (p.fits_arrow i) (p.fits_arrow j) (k.mono fun _ => And.right)⟩
 
 variable [∀ i, (C i).Reg] [∀ i, (C i).Linear KB]
 
@@ -185,20 +179,16 @@ theorem word {F A G B} {f : EdgeTerm T} (wf : Word D F A G B @f)
   induction wf with
   | edge e => exact ⟨p.fits_arrow e, p.arrow e⟩
   | id n a =>
-    dsimp only
-    rw [p.X n a]
+    simp only [p.X n a]
     exact ⟨(p.fits_X n a).id, (UP.arr_id (p.fits_X n a)).symm⟩
   | sca n a x =>
-    dsimp only
-    rw [p.X n a]
+    simp only [p.X n a]
     exact ⟨(p.fits_X n a).sca x, (UP.arr_sca (p.fits_X n a) x).symm⟩
   | add _ _ i j =>
-    dsimp only
-    rw [i.2, j.2]
+    simp only [i.2, j.2]
     exact ⟨i.1.add, (UP.arr_add i.1 j.1).symm⟩
   | comp _ _ i j =>
-    dsimp only
-    rw [i.2, j.2]
+    simp only [i.2, j.2]
     exact ⟨i.1.comp j.1, (UP.arr_comp i.1 j.1).symm⟩
 
 variable [T.BasicLaws]
