@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Realize
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateRight
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Connectivity
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Zero-deviation lanes generate
