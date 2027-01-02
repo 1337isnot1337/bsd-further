@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Success
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Push
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
-public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-! Cylinder flags and optimizers. -/
 
