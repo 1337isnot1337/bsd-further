@@ -60,15 +60,12 @@ lemma not_before (p : Pos n k i) : p.token ∉ p.before :=
   fun h => (lt_irrefl p) (mem_before.mp h)
 
 lemma token_before {p q : Pos n k i} (lt : p < q) (e : p.hist = q.hist) :
-    p.token ∈ q.before := by
-  rw [mem_before, ← e, pos_token]
-  exact lt
+    p.token ∈ q.before :=
+  mem_before.mpr (by rw [← e, pos_token]; exact lt)
 
 lemma before_subset {p q : Pos n k i} (lt : p < q) (e : p.hist = q.hist) :
-    p.before ⊆ q.before := by
-  intro t ht
-  rw [mem_before, ← e]
-  exact lt_trans (mem_before.mp ht) lt
+    p.before ⊆ q.before :=
+  fun _ ht => mem_before.mpr (by rw [← e]; exact lt_trans (mem_before.mp ht) lt)
 
 end Pos
 
@@ -127,8 +124,8 @@ lemma At.lab (e : r.At s i) : r.lab i = s.lab i :=
 lemma At.tag (e : r.At s i) (x t) : r.tag i x t = s.tag i x t :=
   congrFun e.2 _
 
-lemma At.keep (e : r.At s i) : r.keep i = s.keep i := by
-  unfold Frame.keep; rw [e.1]
+lemma At.keep (e : r.At s i) : r.keep i = s.keep i :=
+  congrArg (fun b : Fin k => through (n := n) (k := k) (b.val + 1)) e.1
 
 lemma At.pair_zero (e : r.At s 0) : Match 0 r.lab s.lab :=
   ⟨e.lab,e.lab⟩
@@ -143,8 +140,7 @@ lemma Before.mono (e : r.Before s l) (le : l' ≤ l) : r.Before s l' :=
 
 lemma Before.withLab (e : r.Before s i.val) {a b} (eq : a = b) :
     Match i (r.withLab i a) (s.withLab i b) := by
-  subst b
-  have self : r.withLab i a i = s.withLab i a i := by rw [withLab_self, withLab_self]
+  have self := (r.withLab_self i a).trans (eq.trans (s.withLab_self i b).symm)
   refine ⟨?_, self⟩
   by_cases hi : i = 0
   · subst i; exact self
@@ -153,11 +149,11 @@ lemma Before.withLab (e : r.Before s i.val) {a b} (eq : a = b) :
 
 lemma Valid.tags (h : r.Valid) (i) (x) :
     Function.Injective (fun t => Option.elim t (r.lab i) (r.tag i x)) := by
-  rintro (_|t) (_|u) e
+  rintro (_ | t) (_ | u) e
   · rfl
   · cases h i e
   · cases h i e
-  · congr 1; exact Token.pos_injective i x (Option.some.inj (h i e))
+  · exact congrArg some (Token.pos_injective i x (Option.some.inj (h i e)))
 
 end Frame
 
@@ -228,8 +224,8 @@ lemma patch_cases (i x t) : p.patch i x t = p.plan i t.1 x ∨ p.patch i x t = .
   replica_cases ..
 
 lemma patch_congr {p q : Layout g n k L} {i} (x t)
-    (eq : p.plan i t.1 = q.plan i t.1) : p.patch i x t = q.patch i x t := by
-  unfold patch; rw [eq]
+    (eq : p.plan i t.1 = q.plan i t.1) : p.patch i x t = q.patch i x t :=
+  congrArg (fun u => replica k u t.2) (congrFun eq x)
 
 structure Before (p q : Layout g n k L) (l : ℕ) : Prop where
   atlas : p.A = q.A
@@ -271,15 +267,13 @@ lemma setup {r : Frame g n k} (v : r.Valid) : p.Setup r := ⟨h, v⟩
 lemma drawn (d : Draw g n k) : p.Setup d.frame :=
   h.setup (h.draw d)
 
-lemma patch_ok (i x t) : (p.patch i x t).Ok := by
-  rcases p.patch_cases i x t with e|e <;> rw [e]
-  · exact (h.suitable ..).ok
-  · exact Shape.empty_ok
+lemma patch_ok (i x t) : (p.patch i x t).Ok :=
+  (p.patch_cases i x t).elim (fun e => e.symm ▸ (h.suitable i t.1 x).ok)
+    (fun e => e.symm ▸ Shape.empty_ok)
 
-lemma patch_core (i x t) : (p.patch i x t).event ⊆ (p.rule i).core.event := by
-  rcases p.patch_cases i x t with e|e <;> rw [e]
-  · exact (h.suitable ..).core
-  · rw [Shape.empty_event]; exact Set.empty_subset _
+lemma patch_core (i x t) : (p.patch i x t).event ⊆ (p.rule i).core.event :=
+  (p.patch_cases i x t).elim (fun e => e.symm ▸ (h.suitable i t.1 x).core)
+    (fun e => by rw [e, Shape.empty_event]; exact Set.empty_subset _)
 
 lemma serial_lo (i x b) : (1 - 2 * η k) * η k ≤ ∑ s, (p.patch i x (b,s)).amount :=
   ((h.suitable i b x).total h.toEnv).1

@@ -128,9 +128,11 @@ lemma region_cell {i x s y c} (mem : c ∈ p.region r i x s y) (a) :
 open OAI.NumberTheory.HeckeWeil.AR
 variable [RankLat L]
 
+variable {p r}
+
 namespace Valid
 
-variable {p} (h : p.Valid)
+variable (h : p.Valid)
 include h
 
 lemma volume_pos : 0 < p.volume :=
@@ -169,22 +171,6 @@ lemma box_rear (y : Tail k i) :
     specialize mem j.val j.property
     rw [Ruler.cell_event _ (Later.ne_zero j), show digit j.val = _ from dite_eq_left j.property] at mem
     exact mem
-
-end Valid
-
-variable {p r}
-
-lemma Setup.region_box (h : p.Setup r)
-    (x) {s : Shape n i} (ok : s.Ok) (y) :
-    Box Finset.univ (p.region r i x s y) (p.margin i * s.amount) := by
-  have b := ((h.node i x).box.next_shape ok).union (h.box_rear y) disjoint_compl_right
-  rw [h.margin_split, mul_right_comm]
-  simpa [region] using b
-
-namespace Valid
-
-variable (h : p.Valid)
-include h
 
 lemma score_atom {c : Coord g n} {b a} (mem : c ∈ ((p.rule i).cell b a).event) :
     c.u i / width n p.j i ≤ ((a.val:ℝ)+1)/k + 2 * η k :=
@@ -225,8 +211,7 @@ lemma score_core {x s y} (core : s.event ⊆ (p.rule i).core.event)
   by_cases z : i = 0
   · subst i
     exact h.pre_band ((h.ready 0).core_pre r.bin 0 cm) m
-  · have e := mem.1.1 0 (Fin.pos_of_ne_zero z)
-    exact h.pre_band ((p.rule 0).cell_pre _ _ e) m
+  · exact h.pre_band ((p.rule 0).cell_pre _ _ (mem.1.1 0 (Fin.pos_of_ne_zero z))) m
 
 lemma score_marker (b) (on : r.bin ≤ b)
     {t} (pos : 0 < t) (low : t ≤ 1/2) (m : Fin (grids g n)) :
@@ -236,6 +221,13 @@ lemma score_marker (b) (on : r.bin ≤ b)
     h.score_face mem mem.1.2.2 pos (low.trans h.credit_half)⟩
 
 end Valid
+
+lemma Setup.region_box (h : p.Setup r)
+    (x) {s : Shape n i} (ok : s.Ok) (y) :
+    Box Finset.univ (p.region r i x s y) (p.margin i * s.amount) := by
+  have b := ((h.node i x).box.next_shape ok).union (h.box_rear y) disjoint_compl_right
+  rw [h.margin_split, mul_right_comm]
+  simpa [region] using b
 
 open OAI.NumberTheory.ShaFiniteness
 
@@ -281,10 +273,8 @@ lemma tailSum_nn (i : Axis g) (x : Hist k i.val) : 0 ≤ tailSum i x := by
 lemma tailSum_le (i : Axis g) (x : Hist k i.val) : tailSum i x ≤ 1 := by
   have card : Fintype.card (Tail k i) ≤ k ^ g := by
     have c := Face.card i
-    unfold Face at c
-    rw [Fintype.card_sum] at c
-    unfold Tail
-    rw [Fintype.card_fun, Fintype.card_fin]
+    simp only [Face, Fintype.card_sum] at c
+    simp only [Tail, Fintype.card_fun, Fintype.card_fin]
     exact Nat.pow_le_pow_right h.kpos ((Nat.le_add_left ..).trans c.le)
   have s : ∑ y, faceCredit i x y ^ 2 ≤ (k:ℝ)^g := by
     refine (Finset.sum_le_card_nsmul _ _ 1 (fun y _ => ?_)).trans ?_
