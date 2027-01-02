@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Dup
-import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
