@@ -10,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import Mathlib.Tactic.LinearCombination
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Forcing
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Subdivide
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Bridges with slope laws and horizontal jets

@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PPCut
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Prices under strong maps
