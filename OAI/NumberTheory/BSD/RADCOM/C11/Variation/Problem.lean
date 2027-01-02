@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.CellEnergy
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
