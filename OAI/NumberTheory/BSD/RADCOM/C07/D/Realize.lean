@@ -3,7 +3,6 @@ module
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Fold
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Permanent cell finite-batch realization
