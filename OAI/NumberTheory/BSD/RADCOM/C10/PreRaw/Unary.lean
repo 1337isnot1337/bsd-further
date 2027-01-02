@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Slopes
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Unary readout; coefficient action on the letter; lifted spectator actions

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Letter
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Readiness on the gateway letter
