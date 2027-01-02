@@ -54,6 +54,10 @@ def toll (e : QEuler D) (p : Loc D) := e p.1.cov P.Y
 
 set_option linter.unusedSectionVars false
 
+lemma continuous_toll [Finite D] (e) : Continuous (P.toll e) := by
+  unfold toll
+  fun_prop
+
 variable (hc : c.Base)
 include hc
 
@@ -73,11 +77,6 @@ lemma continuous_global (β) : Continuous (P.global β) :=
   (P.continuous_price hc).add <| continuous_const.mul <|
     ((P.continuous_pay hc hc.ebase.bot).add (P.continuous_pay hc hc.ebase.top)).sub
       (continuous_snd.mul continuous_const)
-
-omit hc in
-lemma continuous_toll [Finite D] (e) : Continuous (P.toll e) := by
-  unfold toll
-  fun_prop
 
 lemma global_eq {β : Beta} (hf : c.Fit β) {p : Loc D}
     (hp : p ∈ region β.val⁻¹ P.length) :
@@ -116,17 +115,16 @@ lemma side_eq (n : N) : (P.side h n).state n = Pi.single n (P.length + h + h) :=
 
 lemma single_nn (n k : N) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ (Pi.single n t : N → ℝ) k := by
   rw [Pi.single_apply]
-  split_ifs <;> simp [ht]
+  exact ite_nonneg ht le_rfl
 
 lemma padded_path {h} (hh : 0 < h) : Path (P.padded h) (P.length + h + h) where
   pos := add_pos (add_pos P.path.pos hh) hh
-  ok := by
-    rintro (i|(_|_))
-    · exact ⟨(P.path.ok i).le, (P.path.ok i).pos, fun k =>
+  ok := fun
+    | .inl i => ⟨(P.path.ok i).le, (P.path.ok i).pos, fun k =>
         add_nonneg ((P.path.ok i).nonneg k)
           (add_nonneg (single_nn ⊥ k hh.le) (single_nn ⊤ k hh.le))⟩
-    all_goals
-      exact ⟨bot_le, hh, fun k => single_nn _ k (add_pos P.path.pos hh).le⟩
+    | .inr b => by
+        cases b <;> exact ⟨bot_le, hh, fun k => single_nn _ k (add_pos P.path.pos hh).le⟩
   telescope f := by
     rw [Fintype.sum_sum_type, Fintype.sum_bool]
     change (∑ i, (f ((pad h (P.m i)).state (P.m i).hi) -
@@ -175,9 +173,7 @@ lemma pad_deltaAt (m : Move N) (U) (p) :
   have aux (V) :
       (c.h p.1).P ((pad h m).pen P.B V) (h+p.2) = (c.h p.1).P (m.pen P.B V) p.2 := by
     refine Deg.P_congr (fun _ => Iff.rfl) (fun _ _ => ?_)
-    rw [Deg.pObj, Deg.pObj, Move.pen, Pens.loss_push, Move.pen, Pens.loss_push]
-    dsimp only [pad]
-    rw [loss_extra]
+    simp only [Deg.pObj, Move.pen, Pens.loss_push, pad, loss_extra]
     ring
   exact congrArg₂ (· - ·) (aux U) (aux (P.B m.lo))
 
@@ -201,10 +197,9 @@ def padPet (hc : c.Base) {h : ℝ} (hh : 0 < h) (β : Beta) : Petition c N (I �
   psd := P.psd
   path := P.padded_path hh
   label := P.label
-  offer := by
-    rintro (i | b)
-    · exact P.offer i
-    · exact ⟨fun _ => le_rfl, fun _ => hc.ebase.bot⟩
+  offer := fun
+    | .inl i => P.offer i
+    | .inr _ => ⟨fun _ => le_rfl, fun _ => hc.ebase.bot⟩
 
 lemma ask_gain (m) (t) (p) :
     gain c.h P.B m (ask L J D t) p = t * delta c.h P.B m p := by
@@ -239,8 +234,8 @@ lemma ask_cost {h} (hh : 0 < h) (n) {t a : ℝ}
 lemma pad_price {h} (hh : 0 < h) {p} (hp : rise h p ∈ region β.val⁻¹ (P.length + h + h)) :
     (P.padPet hc hh β).price (rise h p) ≤ P.global β p := by
   rw [price, global, price, Fintype.sum_sum_type, Fintype.sum_bool]
-  simp only [padPet, padded, Sum.elim_inl, Sum.elim_inr, Bool.false_eq_true, ↓reduceIte]
-  simp only [pad_gain, ask_gain]
+  simp only [padPet, padded, Sum.elim_inl, Sum.elim_inr, Bool.false_eq_true, ↓reduceIte,
+    pad_gain, ask_gain]
   apply add_le_add le_rfl
   rw [(P.side_delta hc h hf hp).1, (P.side_delta hc h hf hp).2]
   have nn : 0 ≤ P.cap β :=

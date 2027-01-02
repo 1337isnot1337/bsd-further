@@ -182,11 +182,21 @@ lemma Valid.av_bilinear {M : Match R Λ} (h : M.Valid)
   rw [← h.av_seq, ← av_center _ h.weight_total _ (fun l => ∑ i, f i (l i)),
       h.av_seq]
   simp only [← Finset.sum_sub_distrib]
-  apply h.av_bill B (fun i a => f i a - av M.wt (f i))
-  intro i
+  refine h.av_bill B (fun i a => f i a - av M.wt (f i)) fun i => ?_
   rw [av_sub, h.av_const, sub_self]
 
 end Match
+
+theorem av_euler {D : Type} [Finite Λ] (f : Λ → QEuler D) (X Y : HMat D)
+    : (av w f) X Y = av w (fun l => f l X Y) := by
+  cases nonempty_fintype Λ
+  simp [av_eq_sum]
+
+theorem av_isSymm {D : Type} [Finite Λ] {f : Λ → QEuler D} (h : ∀ i, (f i).IsSymm)
+    : (av w f).IsSymm := by
+  cases nonempty_fintype Λ
+  rw [av_eq_sum]
+  exact QEuler.isSymm_sum (fun i _ => (h i).smul _)
 
 open scoped Quaternion RealInnerProductSpace
 
@@ -212,9 +222,7 @@ private theorem av_pull [Finite Λ] {D E : Type} (w : Λ → ℝ) (A : QMat D E)
 theorem wordMean_eq_av [Finite Λ] [Finite I] (h : M.Valid)
     : P.wordMean M I = av M.weight (P.wordSlope M) := by
   cases nonempty_fintype I
-  simp_rw [wordMean, funext (P.wordSlope_eq_block M), HMat.blockDiag_eq_sum]
-
-  rw [av_sum]
+  simp_rw [wordMean, funext (P.wordSlope_eq_block M), HMat.blockDiag_eq_sum, av_sum]
   simp only [av_pull, h.av_proj, mean_eq_av]
 
 theorem wordMean_eq_sum [Fintype Λ] [Fintype I] [DecidableEq I] (h : M.Valid)
@@ -240,22 +248,7 @@ private theorem half_self {D : Type} (β : ℝ) (X Y g : HMat D)
     : half β X Y g g = QEuler.corr β g X Y := by
   rw [QEuler.corr_apply]; rfl
 
-end PairData
-
-theorem av_euler {D : Type} [Finite Λ] (f : Λ → QEuler D) (X Y : HMat D)
-    : (av w f) X Y = av w (fun l => f l X Y) := by
-  cases nonempty_fintype Λ
-  simp [av_eq_sum]
-
-theorem av_isSymm {D : Type} [Finite Λ] {f : Λ → QEuler D} (h : ∀ i, (f i).IsSymm)
-    : (av w f).IsSymm := by
-  cases nonempty_fintype Λ
-  rw [av_eq_sum]
-  exact QEuler.isSymm_sum (fun i _ => (h i).smul _)
-
-namespace PairData
-
-variable {R Λ I : Type} {β : ℝ} (P : PairData β) [Finite R] (M : Match R Λ) [Finite Λ]
+variable [Finite Λ]
 
 theorem corr_apply (X Y : HMat (R × Bool))
     : P.corr M X Y = av M.wt (fun l => QEuler.corr β (P.centered M l) X Y) :=
@@ -267,14 +260,12 @@ theorem corr_isSymm : (P.corr M).IsSymm := av_isSymm _ (fun _ => QEuler.corr_isS
 theorem variance [Fintype I] (h : M.Valid)
     : av M.weight (fun l => QEuler.corr β (P.wordSlope M l)) - QEuler.corr β (P.wordMean M I)
       = (P.corr M).word I := by
-  apply QEuler.ext
-  intro X Y
+  refine QEuler.ext fun X Y => ?_
   have id := h.av_bilinear (half β X Y) (fun i l => (P.slope M l).pull (QMat.slot _ i))
   simp only [half_self, av_pull, ← HMat.sub_pull, ← HMat.blockDiag_eq_sum, ← wordSlope_eq_block,
       ← mean_eq_av]
     at id
-  rw [sub_apply, sub_apply]
-  rw [av_euler, wordMean, id, QEuler.word_apply]
+  rw [sub_apply, sub_apply, av_euler, wordMean, id, QEuler.word_apply]
   simp only [corr_apply, centered, ← QEuler.pull_corr, QEuler.pull_apply, QMat.slot, HMat.select]
 
 variable [Nonempty R]
@@ -282,8 +273,7 @@ variable [Nonempty R]
 theorem raw_eq [Fintype I] [Nonempty I] (h : M.Valid)
     : P.raw M I
       = (P.corr M).word I + av M.weight (fun l => QEuler.pull (M.proj l) (P.diff (I × R))) := by
-  rw [← variance P M h]
-  unfold raw
+  rw [← variance P M h, raw]
   change av M.weight (fun l => QEuler.pull (M.proj l) (P.hess (I × R))) - _ = _
   have h' (l : I → Λ)
       : QEuler.pull (M.proj l) (P.diff (I × R))
@@ -292,8 +282,8 @@ theorem raw_eq [Fintype I] [Nonempty I] (h : M.Valid)
     exact QEuler.ext fun _ _ => rfl
   simp_rw [h', av_sub]
   refine QEuler.ext fun X Y => ?_
-  rw [sub_apply, sub_apply, add_apply, add_apply, sub_apply, sub_apply, sub_apply, sub_apply,
-    add_comm, sub_add_sub_cancel]
+  simp only [add_apply, sub_apply]
+  abel
 
 theorem raw_cov [Fintype I] [Nonempty I] (h : M.Valid) (x y : QCol (I × R × Bool))
     : P.raw M I x.cov y.cov
