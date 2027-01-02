@@ -59,8 +59,7 @@ lemma tie_port (hd : d.t = 1/2) (hx : R.Pos x) (hy : R.Pos y)
     (h : ∀ u v : R.Point, u.r + v.r = p.r → d.Near p.r u.r → d.Near p.r v.r →
       V (d.tie N p (u.e x) (v.e y))) :
     V (d.tie N p x y) := by
-  refine ((d.tie_form N p).double (d.tie_rate N p) hx hy).port ?_
-  intro i j a b jn
+  refine ((d.tie_form N p).double (d.tie_rate N p) hx hy).port (fun i j a b jn => ?_)
   by_cases hz : d.tie N p (R.slice i x) (R.slice j y) = 0
   · rw [hz]; exact V.zero
   have ha := near hd (jn.left _) (jn.right _) jn.eq hz
@@ -104,19 +103,15 @@ lemma congr (h : d.Tied x y z) {x' y' z' : R.A} (h' : d.Tied x' y' z')
     P.On (z-z') := by
   obtain ⟨N,e,e'⟩ := (h.and h').exists
   intro p
-  have a : P (d.tie N p (x-x') y) :=
-    tie_on hd (hx.sub hx') hy hp Port.top_all hp hi.product_top mx (fun _ => trivial)
-  have b : P (d.tie N p x' (y-y')) :=
-    tie_on hd hx' (hy.sub hy') Port.top_all hp hp hi.product_top.symm (fun _ => trivial) my
-  rw [(d.tie_form ..).sub1] at a
-  rw [(d.tie_form ..).sub2] at b
-  rw [map_sub,e,e', ← sub_add_sub_cancel _ (d.tie N p x' y)]
-  exact a.add b
+  rw [map_sub, e, e', ← sub_add_sub_cancel _ (d.tie N p x' y),
+    ← (d.tie_form N p).sub1, ← (d.tie_form N p).sub2]
+  apply Port.ok.add
+  · exact tie_on hd (hx.sub hx') hy hp Port.top_all hp hi.product_top mx (fun _ => trivial)
+  · exact tie_on hd hx' (hy.sub hy') Port.top_all hp hp hi.product_top.symm (fun _ => trivial) my
 
 lemma scale (h : d.Tied x y z) (a b : K) :
     d.Tied (a • x) (b • y) ((a*b) • z) := by
-  filter_upwards [h] with n e
-  intro p
+  refine h.mono fun n e p => ?_
   rw [map_smul,e,(d.tie_form ..).smul1,(d.tie_form ..).smul2,smul_smul]
 
 end Tied
@@ -138,20 +133,17 @@ private lemma split_diag
   let v := R.above c x
   have e : u+v=x := R.split hc x
   have quv : Q (d.tie N p u v) := by
-    apply tie_on hd (hx.below hc) (hx.above hc) hp hp hq prod
-    · intro s
-      change P (R.slice s.i (R.below c x))
+    refine tie_on hd (hx.below hc) (hx.above hc) hp hp hq prod (fun s => ?_) (fun s => ?_)
+    · change P (R.slice s.i (R.below c x))
       rw [R.slice_below s.i hc x]
       exact (mx s).below hc
-    · intro s
-      change P (R.slice s.i (R.above c x))
+    · change P (R.slice s.i (R.above c x))
       rw [R.slice_above s.i hc x]
       exact (mx s).above hc
   have m := d.tie_form N p
   have sum : V (d.tie N p u u + d.tie N p v v) := by
     rw [← e,m.add1,m.add2,m.add2,d.symmetric N p v u] at h
-    have := h.sub (twice _ quv)
-    convert this using 1
+    convert h.sub (twice _ quv) using 1
     abel
   have lu : R.Lt (c+c) (d.tie N p u u) :=
     m.pass lt_all.hardy lt_all.hardy lt_all.hardy
@@ -173,8 +165,7 @@ theorem diagonal {W : R.Port}
     (hx : R.Pos x) (mx : P.On x) (t : d.Tied x x z) (hz : V.On z) :
     W.On x := by
   obtain ⟨N,e⟩ := t.exists
-  apply W.on_of_slab
-  intro a b ha hab
+  refine W.on_of_slab fun a b ha hab => ?_
   have hb := ha.trans hab
   let y := R.slab a b x
   have py : P y := mx.slab ha hb
@@ -192,10 +183,9 @@ theorem diagonal {W : R.Port}
     simpa only [sub_add_cancel] using got.add (twice _ sel)
   have lo : R.Ge a y := (R.slab_gt _ _ _).ge ha.ne'
   have hi : R.Le b y := (R.slab_lt ha.ne' _ _).le hb.ne'
-  apply strict _ py
+  refine strict _ py ?_
   rw [sq]
-  apply V.of_slice
-  intro i
+  refine V.of_slice fun i => ?_
   by_cases g : R.slice i (y*y) = 0
   · rw [g]; exact V.zero
   obtain ⟨r,l,_,hr⟩ := bounded_slice ((ge_prod lo lo).slice i) ((le_prod hi hi).slice i) g
@@ -222,9 +212,8 @@ theorem tie (hf : Fuel z C) {d : Knife} (hg : 32 ≤ g)
     (G.selector hf hg' hd' hy hx) le_rfl le_rfl).map ?_
   rintro U ⟨⟨u,wu,cu⟩,⟨v,wv,cv⟩⟩
   have := hf.big
-  refine ⟨x*y-u-v, ?_, ?_⟩
+  refine ⟨x*y-u-v, ?_, fun w hw => ?_⟩
   · exact ((((hx.mul hy).mono (by cash)).sub wu).sub (wv.mono (by cash))).mono (by cash)
-  intro w hw
   filter_upwards [cu w hw,cv w hw] with N e f
   intro p
   simp only [map_sub,map_mul,e,f,Knife.tie]

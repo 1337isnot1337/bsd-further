@@ -80,21 +80,16 @@ variable [Algebra K A]
 def lift (f : Index → A →ₗ[K] A) : Big A →ₗ[K] Big A where
   toFun := Germ.map' (fun x i => f i (x i))
     (fun _ _ h => h.mono (fun _ hi => congrArg _ hi))
-  map_add' x y := by
-    induction x using ind with | _ x =>
-    induction y using ind with | _ y =>
-    exact byRow (fun i => map_add (f i) (x i) (y i))
-  map_smul' c x := by
-    induction x using ind with | _ x =>
-    exact byRow (fun i => map_smul (f i) c (x i))
+  map_add' x y := ind x fun x => ind y fun y =>
+    byRow (fun i => map_add (f i) (x i) (y i))
+  map_smul' c x := ind x fun x => byRow (fun i => map_smul (f i) c (x i))
 
 lemma apply (f : Index → A →ₗ[K] A) (x) :
     lift f (mk x) = mk (fun i => f i (x i)) := rfl
 
 lemma commute {f g : Index → A →ₗ[K] A} (h : ∀ i, Function.Commute (f i) (g i)) :
-    Function.Commute (lift f) (lift g) := by
-  intro x
-  induction x using ind with | _ x => exact byRow (fun i => h i (x i))
+    Function.Commute (lift f) (lift g) :=
+  fun x => ind x fun x => byRow (fun i => h i (x i))
 
 end
 
@@ -156,15 +151,9 @@ variable [Algebra K A] {S : Scene} (p : Action S K A)
 
 def action : Action S K (Big A) where
   e F U := lift (fun _ => p.e F U)
-  univ F x := by
-    induction x using ind
-    simp only [apply,p.univ]
-  cut F _ _ _ h x := by
-    induction x using ind
-    simp only [apply,plus,p.cut F h]
-  inter F _ _ hu hv x := by
-    induction x using ind
-    simp only [apply,p.inter F hu hv]
+  univ F x := ind x fun x => byRow (fun i => p.univ F (x i))
+  cut F _ _ _ h x := ind x fun x => byRow (fun i => p.cut F h (x i))
+  inter F _ _ hu hv x := ind x fun x => byRow (fun i => p.inter F hu hv (x i))
   one F _ hu h0 := by simp only [one,apply,p.one F hu h0]
   mul F _ _ _ hu hv hw h := by
     intro a b ha hb
@@ -275,10 +264,9 @@ def pr (j : SliceIndex) (i : Index) := ((row p i).piece (j i)).l
 lemma split_decides (j) {c : ℝ} (hc : c ≠ 0) :
     (∀ x, Below (hdir S) (action p) c (lift (pr p j) x)) ∨
     (∀ x, Below (-hdir S) (action p) (-c) (lift (pr p j) x)) := by
-  have e : ∀ᶠ i in flt, ((row p i).piece (j i)).Decides c := by
-    apply (large ({⟨c,hc⟩}, ⟨1,one_pos⟩)).mono
-    intro i hi
-    exact (row p i).dec _ ⟨c,hc⟩ (hi.1 (Finset.mem_singleton_self _))
+  have e : ∀ᶠ i in flt, ((row p i).piece (j i)).Decides c :=
+    (large ({⟨c, hc⟩}, ⟨1, one_pos⟩)).mono fun i hi =>
+      (row p i).dec _ ⟨c, hc⟩ (hi.1 (Finset.mem_singleton_self _))
   unfold Piece.Decides at e
   exact (Ultrafilter.eventually_or.mp e).imp (lift_bound _ _ hc)
     (lift_bound _ _ (neg_ne_zero.mpr hc))
@@ -290,9 +278,8 @@ lemma eps_pos (i) : 0 < eps i := i.2.2
 def offset (l : Line) (i : Index) := if l.fst < l.snd then eps i else -eps i
 
 lemma offset_ne (l i) : offset l i ≠ 0 := by
-  unfold offset; split
-  · exact (eps_pos i).ne'
-  · exact neg_ne_zero.mpr (eps_pos i).ne'
+  unfold offset
+  split <;> simp [(eps_pos i).ne']
 
 lemma offset_neg (l i) : offset (-l) i = -offset l i := by
   rcases lt_or_gt_of_ne l.ne with h|h <;>
@@ -324,9 +311,8 @@ def lens : Stage K where
   right := total_right
   cell h _ _ := total_map h _
   slice j := lift (pr p j)
-  slices x := by
-    induction x using ind with | _ x =>
-    exact ⟨fun i j => ((row p i).piece j).l (x i), fun _ => rfl,
+  slices x := ind x fun x =>
+    ⟨fun i j => ((row p i).piece j).l (x i), fun _ => rfl,
       byRow (fun _ => ((row p _).total _).symm)⟩
   slice_tot h j := total_map h _
   slice_comm j F U hu := commute (fun i => ((row p i).piece (j i)).comm F U hu)
@@ -342,15 +328,12 @@ def lens : Stage K where
   high_split l t x := by
     induction x using ind
     simp only [apply,plus]
-    apply byRow
-    intro i
+    refine byRow fun i => ?_
     unfold angular
     rw [(l.flip T t).cut_eq p (offset_ne _ i),offset_neg,Normal.split _ _ (offset_ne l i)]
-  high_bound l t x := by
-    intro d hd hd'
-    refine lift_bound _ _ hd' ((offset_small l hd).mono ?_) x
-    intro i hi y
-    exact ((l.tilt T t).below p (offset_ne l i) y).mono hi hd'
+  high_bound l t x := fun _ hd hd' =>
+    lift_bound _ _ hd' ((offset_small l hd).mono fun i hi y =>
+      ((l.tilt T t).below p (offset_ne l i) y).mono hi hd') x
 
 /-! ## Lifting stable subgroups -/
 
@@ -407,9 +390,8 @@ def Stable.port (h : Stable p V) : (lens p T).Port where
     exact fun hx => hx.mono (fun _ a => V.neg_mem a)
   total := total_subgroup V
   slicing hx j := stable_lift (pr p j) (fun i => ((row p i).piece (j i)).mem V h) hx
-  cutting := by
-    intro x n hx _ c hc
-    exact stable_lift (fun _ => n.cut p c) (fun _ => h _ _ (isCell_half _ hc)) hx
+  cutting := fun {_x n} hx _ c hc =>
+    stable_lift (fun _ => n.cut p c) (fun _ => h _ _ (isCell_half _ hc)) hx
 
 namespace Stable
 
