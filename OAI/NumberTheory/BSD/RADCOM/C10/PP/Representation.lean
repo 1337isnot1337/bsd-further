@@ -14,6 +14,8 @@ open Sheet Ob Arr Cut
 variable {s : Kit} {I J : Type} [Fintype I] [Fintype J]
   {P : Pins I} {Q : Pins J} {Y Z : s.N.Ob} {u v : Ctx P → s.N.Cut}
 
+attribute [local wt] Desk.core_le
+
 namespace Represented
 
 theorem congr (hu : Represented s Y u) (e : ∀ c, u c = v c) :
@@ -89,16 +91,14 @@ theorem inf [s.PlugLaw] (hu : Represented s Y u) (hv : Represented s Y v) :
   refine ⟨hu.well.inf hv.well, fun α => ?_⟩
   obtain ⟨x, hx, ex⟩ := hu.formula α
   obtain ⟨y, hy, ey⟩ := hv.formula α
-  exact ⟨_, hx.inf hy, fun c d j => by
-    rw [Pi.inf_apply, Pi.inf_apply, ex c d j, ey c d j]⟩
+  exact ⟨_, hx.inf hy, fun c d j => congrArg₂ (· ⊓ ·) (ex c d j) (ey c d j)⟩
 
 theorem sup (hu : Represented s Y u) (hv : Represented s Y v) :
     Represented s Y (u ⊔ v) := by
   refine ⟨hu.well.sup hv.well, fun α => ?_⟩
   obtain ⟨x, hx, ex⟩ := hu.formula α
   obtain ⟨y, hy, ey⟩ := hv.formula α
-  exact ⟨_, hx.sup hy, fun c d j => by
-    rw [Pi.sup_apply, Pi.sup_apply, ex c d j, ey c d j]⟩
+  exact ⟨_, hx.sup hy, fun c d j => congrArg₂ (· ⊔ ·) (ex c d j) (ey c d j)⟩
 
 theorem amp [s.PlugLaw] (hu : Represented s Y u) (Z : s.N.Ob) :
     Represented s (Y * Z) (fun c => u c * Z.full) := by
@@ -118,7 +118,6 @@ theorem map [s.PlugLaw] (hu : Represented s Y u) {f : s.N.Arr} (hf : f :ₒ Y �
 /-! ## Preimages by graph -/
 
 variable [s.AtomLaw]
-attribute [local wt] Desk.core_le
 
 /-- Relative preimage under a split epi: image under section plus kernel. -/
 private theorem comap_split (hu : Represented s Y u)
@@ -126,9 +125,7 @@ private theorem comap_split (hu : Represented s Y u)
     (h : f ⊚ g = Y.id) :
     Represented s Z (fun c =>
       c.core s * Z.full ⊓ ((c.board s).id * f).comap (u c)) := by
-  have hk : f.ker ≤ Z.full := by wt
-  refine ((external P hk).sup (hu.map hg)).congr fun c => ?_
-  rw [Pi.sup_apply]
+  refine ((external P (show f.ker ≤ Z.full by wt)).sup (hu.map hg)).congr fun c => ?_
   let i := (c.board s).id
   have hpre : (i * f).map ((i * g).map (u c)) = u c := by
     unfold i
@@ -137,7 +134,7 @@ private theorem comap_split (hu : Represented s Y u)
   have hp : (i * f).comap (u c) = (i * f).ker ⊔ (i * g).map (u c) := by
     have hm : (i * g).map (u c) ≤ (i * f).src.full := by unfold i; wt
     exact (congrArg _ hpre.symm).trans (by rw [comap_map, inf_eq_left.mpr hm])
-  rw [hp, ← inf_sup_assoc_of_le _ ((hu.map hg).bound c), Arr.ker,
+  rw [Pi.sup_apply, hp, ← inf_sup_assoc_of_le _ ((hu.map hg).bound c), Arr.ker,
     mul_comap_cut (c.core_le s) bot_le, mul_bot_cut, hf.src]
   rfl
 
@@ -150,8 +147,7 @@ theorem comap (hu : Represented s Y u) {f : s.N.Arr} (hf : f :ₒ Z ⟶ Y) :
   have hq : Z.snd Y :ₒ Z ⊞ Y ⟶ Y := by wt
   have hr : Z.inr Y :ₒ Y ⟶ Z ⊞ Y := by wt
   have h₁ := (external P le_rfl).map ha
-  have h₂ := comap_split hu hq hr (snd_inr ..)
-  refine ((h₁.inf h₂).map hp).congr fun c => ?_
+  refine ((h₁.inf (comap_split hu hq hr (snd_inr ..))).map hp).congr fun c => ?_
   rwₒ [Pi.inf_apply, ← inf_assoc, inf_eq_left.mpr (h₁.bound c),
     ← map_inf_comap, ← comap_comp, ← map_comp,
     ← comp_mul_comp, ← comp_mul_comp, fst_comp_pair, snd_comp_pair,
@@ -178,7 +174,6 @@ end Represented
 /-! ## Packing -/
 
 variable [s.AtomLaw]
-attribute [local wt] Desk.core_le
 
 variable (s) in
 theorem retag_map_bound {a b : Desk} (e : a.Iso b) (Y : s.N.Ob) :
@@ -282,8 +277,7 @@ private theorem exists_promote (t : PinSplit P R L) (α : R.J ↪ ℕ)
   obtain ⟨V, hV⟩ := (hv.cast (plates s (t := t) hγ Y).symm).pack
   refine ⟨V, fun c d j => ?_⟩
   obtain ⟨c', d', g, ⟨j'⟩, hc, hU⟩ := recolor hγ j U
-  have hc' : c'.colors = t.left.pin.trans γ := by rw [j'.colors_left, hc]
-  let k := c'.pairRaw hc'
+  let k := c'.pairRaw (show c'.colors = t.left.pin.trans γ by rw [j'.colors_left, hc])
   rwₒ [(Represented.of_term V).equivariant g,
     hV _ _ (j'.afterAll k hc), ev _ _ k, Mono.map_inf, retag_map_bound, hU]
 
@@ -296,8 +290,7 @@ private theorem exists_demote (t : PinSplit P R L) (α : R.J ↪ ℕ)
   obtain ⟨U, hU⟩ := (hv.cast (plates s (t := t) hγ Y)).pack
   refine ⟨U, fun c d j => ?_⟩
   obtain ⟨c', d', g, ⟨j'⟩, hc, hu⟩ := recolor hγ j U
-  have hc' : c'.colors = t.left.pin.trans γ := by rw [j'.colors_left, hc]
-  let k := c'.pairRaw hc'
+  let k := c'.pairRaw (show c'.colors = t.left.pin.trans γ by rw [j'.colors_left, hc])
   have hb : V.eval d' ≤ c'.core s * (s.plate R (pinTint α) * Y).full := by
     rw [full_mul, ← mul_assoc]
     exact (V.eval_le d').trans (mul_le_mul' (j'.adds.core_le s) le_rfl)

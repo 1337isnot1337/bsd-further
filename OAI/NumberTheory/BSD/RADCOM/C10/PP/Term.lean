@@ -116,16 +116,16 @@ structure Term (s : Kit) {I : Type} [Fintype I] (P : Pins I) (Y : s.N.Ob) where
   eval : Ctx P → s.N.Cut
   generated : PP.Generated s P Y eval
 
-namespace PP
+variable {s : Kit} {I I' : Type} [Fintype I] [Fintype I'] {P : Pins I}
 
-variable {s : Kit} {I : Type} [Fintype I] {P : Pins I}
+namespace PP
 
 theorem Generated.bound {Y u} (h : Generated s P Y u) :
     ∀ c, u c ≤ c.core s * Y.full := by
   induction h with
   | represented h => exact h.bound
   | external h => exact fun _ => mul_le_mul' le_rfl h
-  | inf _ _ ih _ => exact fun c => le_trans inf_le_left (ih c)
+  | inf _ _ ih _ => exact fun c => inf_le_left.trans (ih c)
   | sup _ _ ih jh => exact fun c => sup_le (ih c) (jh c)
   | amp _ Z ih =>
     intro c
@@ -144,8 +144,7 @@ end PP
 
 namespace Term
 
-variable {s : Kit} {I I' : Type} [Fintype I] [Fintype I']
-variable {P : Pins I} {P' : Pins I'} {Y : s.N.Ob}
+variable {P' : Pins I'} {Y : s.N.Ob}
 
 theorem eval_injective : Function.Injective (eval : Term s P Y → _) := by
   rintro ⟨_, _⟩ ⟨_, _⟩ e
@@ -160,8 +159,8 @@ theorem eval_le (U : Term s P Y) (c : Ctx P) :
     U.eval c ≤ c.core s * Y.full := U.generated.bound c
 
 theorem eval_le_full (U : Term s P Y) (c : Ctx P) :
-    U.eval c ≤ (c.board s * Y).full := by
-  exact (U.eval_le c).trans (Cut.mul_le_full (c.core_le s) le_rfl)
+    U.eval c ≤ (c.board s * Y).full :=
+  (U.eval_le c).trans (Cut.mul_le_full (c.core_le s) le_rfl)
 
 instance : Lattice (Term s P Y) where
   __ := PartialOrder.lift eval eval_injective
@@ -244,7 +243,7 @@ def demote (U : Term s Q Y) (t : PinSplit P R Q) (α : R.J ↪ ℕ) :
 
 end Term
 
-variable {s : Kit} {I : Type} [Fintype I] {P R Q : Pins I} {Y : s.N.Ob}
+variable {R Q : Pins I} {Y : s.N.Ob}
 
 /-- Read above installation, clamping. -/
 def PinSplit.promote (t : PinSplit P R Q) (α : R.J ↪ ℕ)

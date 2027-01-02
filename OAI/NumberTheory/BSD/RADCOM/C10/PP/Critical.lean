@@ -95,8 +95,7 @@ variable {Y : s.N.Ob} {u v : s.N.Cut}
 theorem critical_ker (h : d'.P.base.PosDef)
     (hv : v ≤ d'.core s * Y.full) :
     v ⊓ (g * Y.id).ker = ⊥ := by
-  apply le_bot_iff.mp
-  refine (inf_le_inf_right _ hv).trans ?_
+  refine le_bot_iff.mp ((inf_le_inf_right _ hv).trans ?_)
   rw [ker_mul_id, ← inf_mul_cut (k.core_le_src s) (ker_le_full _) le_rfl,
     (k.critical s h).1, bot_mul_cut]
 
@@ -143,8 +142,7 @@ theorem len_div_le (h : d'.P.base.PosDef)
   have hm := len_core_pos s (k.base_pos h)
   rw [div_le_div_iff₀ (len_core_pos s h) hm]
   refine (mul_le_mul_of_nonneg_right (k.len_le s h hu hv hle) hm.le).trans ?_
-  rw [k.len_core s h]
-  exact le_of_eq (by ring)
+  rw [k.len_core s h, mul_assoc, mul_comm _ (len u * len (d.core s)), mul_assoc]
 
 end Adds
 end Desk
@@ -198,8 +196,7 @@ variable [s.PPLaw]
 
 theorem demote_inf_promote (U : Term s P (s.plate R (pinTint α) * Y)) :
     (M ⊓ t.promote α U).demote t α = M.demote t α ⊓ U := by
-  apply ext_pair_left t α
-  intro c d j
+  refine ext_pair_left t α (fun {c d} j => ?_)
   rw [j.eval_demote, eval_inf, eval_inf, j.eval_demote, j.eval_promote, ← inf_assoc,
     inf_eq_left.mpr (inf_le_left.trans (M.eval_le d))]
 
