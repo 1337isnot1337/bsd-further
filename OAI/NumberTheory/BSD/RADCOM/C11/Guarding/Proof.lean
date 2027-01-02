@@ -14,7 +14,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.World.RawGroup
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Grouping
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.HBounds
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Validity of the arithmetic guard
