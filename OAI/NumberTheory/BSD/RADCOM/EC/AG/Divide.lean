@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.H.Atlas
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Bundle
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Divisor
 import OAI.NumberTheory.BSD.RADCOM.EC.H.BoundaryLES
-import OAI.NumberTheory.BSD.RADCOM.EC.H.Zero
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Raw
 
 /-!

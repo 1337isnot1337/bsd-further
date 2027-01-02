@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.C11.Wide
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
 import OAI.NumberTheory.BSD.RADCOM.EC.H.KoszulSections
-import OAI.NumberTheory.BSD.RADCOM.EC.H.Zero
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
 import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
