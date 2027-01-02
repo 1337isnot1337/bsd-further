@@ -23,7 +23,7 @@ open scoped Matrix
 
 /-! ## Twist -/
 
-variable {N : ℕ}
+variable {N : ℕ} {v : Row N}
 
 def diag (u : (ZMod N)ˣ) : Matrix (Fin 2) (Fin 2) (ZMod N) := Matrix.diagonal ![1, u.val]
 
@@ -61,19 +61,14 @@ lemma twist_eq (u : (ZMod N)ˣ) (α β : Deck N) :
     twist u α = β ↔ α.val * diag u = diag u * β.val := by
   constructor
   · rintro rfl; rw [twist_val, ← mul_assoc, ← mul_assoc, diag_inv, one_mul]
-  · intro h
-    apply Subtype.ext
+  · refine fun h => Subtype.ext ?_
     rw [twist_val, mul_assoc, h, ← mul_assoc, inv_diag, one_mul]
 
 lemma twist_one (u : (ZMod N)ˣ) : twist u 1 = 1 := by
   rw [twist_eq]; simp
 
-variable {v : Row N}
-
-lemma diag_ne (hv : v ≠ 0) (u : (ZMod N)ˣ) : v ᵥ* diag u ≠ 0 := by
-  intro h
-  apply hv
-  rw [← Matrix.vecMul_one v, ← diag_inv u, ← Matrix.vecMul_vecMul, h, Matrix.zero_vecMul]
+lemma diag_ne (hv : v ≠ 0) (u : (ZMod N)ˣ) : v ᵥ* diag u ≠ 0 := fun h => hv (by
+  rw [← Matrix.vecMul_one v, ← diag_inv u, ← Matrix.vecMul_vecMul, h, Matrix.zero_vecMul])
 
 lemma diag_zero (u : (ZMod N)ˣ) : (v ᵥ* diag u) 0 = v 0 := by
   simp [diag, Matrix.vecMul_diagonal]
@@ -119,19 +114,18 @@ lemma auto_torsion (σ : ℂ ≃+* ℂ) {k : ℕ} (hk : k = 2 ∨ k = 3) (hv : v
   rw [auto_coeff]
   obtain ⟨p, -, hp⟩ := torsion_coeff hk (v 0) n
   have e := hp _ (diag_ne hv (cyc N σ)) (diag_zero _)
-  rw [diag_one, ← cyc_root] at e
-  have h : ∀ z, aeval (σ z) p = σ (aeval z p) :=
-    fun z => aeval_algHom_apply (σ : ℂ →+* ℂ).toIntAlgHom z p
+  have h (z) : aeval (σ z) p = σ (aeval z p) :=
+    aeval_algHom_apply (σ : ℂ →+* ℂ).toIntAlgHom z p
   have h' (m) (z) : padFactor k m (σ z) = σ (padFactor k m z) := by
     simp [padFactor, apply_ite σ, map_ofNat]
-  rw [h, hp v hv rfl, map_mul, h'] at e
+  rw [diag_one, ← cyc_root, h, hp v hv rfl, map_mul, h'] at e
   exact mul_left_cancel₀ ((map_ne_zero_iff _ σ.injective).mpr (padFactor_ne k hv)) e
 
 /-! ## Conjugation theorem -/
 
 def cuspExp (k : ℤ) (α : Deck N) (f : ℍ → ℂ) : ℂ⸨X⸩ := expansion N (act k α f)
 
-variable {k l : ℤ} {f g : ℍ → ℂ}
+variable {k l : ℤ} {f g : ℍ → ℂ} {σ : ℂ ≃+* ℂ} {γ δ : SL(2, ℤ)}
 
 lemma Weak.cuspExp_sub (hf : Weak N k f) (hg : Weak N k g) (α : Deck N) :
     cuspExp k α (f - g) = cuspExp k α f - cuspExp k α g := by
@@ -176,19 +170,15 @@ theorem Weak.exists_conjugate (hf : Weak N k f) (σ : ℂ ≃+* ℂ)
       ⟨_, .const c, .const (σ c), fun α => by rw [cuspExp_const, cuspExp_const]; exact mapHom_C _ _⟩
   }
   refine hc.generate_torsion ?_ ?_ hf
-  · intro l g hg hr
-    refine ⟨g, hg.of_one, hg.of_one, fun α => ?_⟩
+  · refine fun l g hg hr => ⟨g, hg.of_one, hg.of_one, fun α => ?_⟩
     rw [hg.cuspExp_level, hg.cuspExp_level]
     ext n
-    rw [auto_coeff]
     obtain ⟨z, hz⟩ := Subring.mem_bot.mp (hr.level (N := N) hg n)
-    rw [← hz, map_intCast]
-  · intro l hl v hv
-    refine ⟨_, weak_torsion hl hv, weak_torsion hl (diag_ne hv (cyc N σ)), fun α => ?_⟩
+    rw [auto_coeff, ← hz, map_intCast]
+  · refine fun l hl v hv =>
+      ⟨_, weak_torsion hl hv, weak_torsion hl (diag_ne hv (cyc N σ)), fun α => ?_⟩
     rw [cuspExp, cuspExp, act_torsion hl, act_torsion hl, auto_torsion σ hl (deck_ne hv α),
       Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, (twist_eq _ _ _).mp rfl]
-
-variable {σ : ℂ ≃+* ℂ}
 
 lemma Conjugates.infinity (h : Conjugates N σ k f g) :
     auto σ (expansion N f) = expansion N g := by
@@ -196,8 +186,6 @@ lemma Conjugates.infinity (h : Conjugates N σ k f g) :
 
 def Matches (N : ℕ) [NeZero N] (σ : ℂ ≃+* ℂ) (γ δ : SL(2, ℤ)) : Prop :=
   twist (cyc N σ) (red N γ) = red N δ
-
-variable {γ δ : SL(2, ℤ)}
 
 namespace Conjugates
 

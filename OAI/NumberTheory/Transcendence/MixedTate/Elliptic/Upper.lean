@@ -37,8 +37,7 @@ def stdPair (τ : ℍ) : PeriodPair where
   ω₂ := 1
   indep := by
     rw [LinearIndependent.pair_iff]
-    intro a b e
-    exact indep_real τ (by simpa [Complex.real_smul] using e)
+    exact fun a b e => indep_real τ (by simpa [Complex.real_smul] using e)
 
 @[simp] lemma std_fst (τ : ℍ) : (stdPair τ).ω₁ = τ := rfl
 @[simp] lemma std_snd (τ : ℍ) : (stdPair τ).ω₂ = 1 := rfl
@@ -87,10 +86,10 @@ lemma denom_SL (τ : ℍ) : denom γ τ = (γ 1 0 : ℂ)*τ + γ 1 1 := by
 lemma denom_mul (τ : ℍ) :
     denom γ τ * ((γ • τ : ℍ):ℂ) = (γ 0 0 : ℂ)*τ + γ 0 1 := by
   rw [coe_specialLinearGroup_apply]
-  have e : _ := mul_div_cancel₀ ((γ 0 0 : ℂ)*τ + γ 0 1) (denom_ne_zero γ τ)
-  simpa [denom_SL] using e
+  simpa [denom_SL] using mul_div_cancel₀ ((γ 0 0 : ℂ)*τ + γ 0 1) (denom_ne_zero γ τ)
 
-open Matrix in
+open Matrix
+
 lemma denom_linv (τ : ℍ) (v : Fin 2 → ℤ) :
     denom γ τ * (v 0 * ((γ • τ : ℍ):ℂ) + v 1) =
       (v ᵥ* γ.val) 0 * (τ:ℂ) + (v ᵥ* γ.val) 1 := by
@@ -99,12 +98,10 @@ lemma denom_linv (τ : ℍ) (v : Fin 2 → ℤ) :
   push_cast
   ring
 
-open Matrix in
 lemma denom_latEquiv (τ : ℍ) (v : Fin 2 → ℤ) :
     denom γ τ * (latEquiv (γ • τ) v : ℂ) = (latEquiv τ (v ᵥ* γ.val) : ℂ) := by
   rw [latEquiv_apply, denom_linv, latEquiv_apply]
 
-open Matrix in
 lemma std_scale (τ : ℍ) :
     LatticeScale (stdPair (γ • τ)) (stdPair τ) (denom γ τ) where
   ne := denom_ne_zero _ _
@@ -114,15 +111,13 @@ lemma std_scale (τ : ℍ) :
       obtain ⟨v,hv⟩ := (latEquiv τ).surjective ⟨_,h⟩
       have e : (latEquiv (γ • τ) (v ᵥ* γ⁻¹.val) : ℂ) = z := by
         apply mul_left_cancel₀ (denom_ne_zero γ τ)
-        rw [denom_latEquiv, vecMul_vecMul]
         have hi : γ⁻¹.val * γ.val = 1 :=
           congrArg (fun δ : SL(2, ℤ) => δ.val) (inv_mul_cancel γ)
-        rw [hi, vecMul_one, hv]
+        rw [denom_latEquiv, vecMul_vecMul, hi, vecMul_one, hv]
       exact e ▸ (latEquiv _ _).property
     · intro h
       obtain ⟨v,hv⟩ := (latEquiv (γ • τ)).surjective ⟨_,h⟩
-      have e : (latEquiv (γ • τ) v : ℂ) = z := congrArg Subtype.val hv
-      rw [← e, denom_latEquiv]
+      rw [← show (latEquiv (γ • τ) v : ℂ) = z from congrArg Subtype.val hv, denom_latEquiv]
       exact (latEquiv _ _).property
 
 private lemma det_scale {a b c d : ℤ}
@@ -160,9 +155,8 @@ lemma LatticeScale.modular (s : LatticeScale (stdPair τ') (stdPair τ) t) :
   obtain ⟨a,b,h⟩ := mem_lat.mp ((s.mem _).mpr (tau_mem τ'))
   obtain ⟨c,d,j⟩ := mem_lat.mp ((s.mem _).mpr (one_lat τ'))
   rw [mul_one] at j
-  have e := det_scale h j
   have ed : ((a*d - b*c : ℤ):ℝ) = 1 :=
-    mul_right_cancel₀ τ.im_ne_zero (by rw [e, one_mul, ← s.im_eq])
+    mul_right_cancel₀ τ.im_ne_zero (by rw [det_scale h j, one_mul, ← s.im_eq])
   have ed' : a*d - b*c = 1 := by exact_mod_cast ed
   let γ : SL(2, ℤ) := ⟨!![a,b;c,d], by simpa [Matrix.det_fin_two]⟩
   have hd : denom γ τ = t := by rw [denom_SL]; exact j
@@ -176,16 +170,14 @@ open ModularForm EisensteinSeries
 
 lemma std_G (τ : ℍ) {k : ℕ} (hk : 3 ≤ k) :
     (stdPair τ).G k = 2 * riemannZeta k * E hk τ := by
-  calc
-    _ = ∑' v, eisSummand k v τ := by
-      unfold PeriodPair.G
-      rw [← (latEquiv τ).tsum_eq]
-      refine tsum_congr fun v => ?_
-      rw [latEquiv_apply, eisSummand, zpow_neg, zpow_natCast]
-    _ = _ := by
-      rw [tsum_eisSummand_eq_riemannZeta_mul_eisensteinSeries hk,
-        show E hk τ = 1/2 * eisensteinSeries (N:=1) 0 k τ from rfl]
-      ring
+  trans ∑' v, eisSummand k v τ
+  · unfold PeriodPair.G
+    rw [← (latEquiv τ).tsum_eq]
+    refine tsum_congr fun v => ?_
+    rw [latEquiv_apply, eisSummand, _root_.zpow_neg, zpow_natCast]
+  rw [tsum_eisSummand_eq_riemannZeta_mul_eisensteinSeries hk,
+    show E hk τ = 1/2 * eisensteinSeries (N:=1) 0 k τ from rfl]
+  ring
 
 lemma tate_sq : ω^2 = -4*(Real.pi:ℂ)^2 := by
   rw [tatePeriod, mul_pow, Complex.I_sq]
@@ -259,17 +251,16 @@ lemma surj_j : Function.Surjective j := by
   let f z := 1 / (j z - c)
   have hs (γ : SL(2, ℤ)) : f ∣[(0 : ℤ)] γ = f := by
     funext z
-    rw [SL_slash_apply, show f (γ • z) = f z by simp only [f,j_smul]]
+    rw [SL_slash_apply]
+    unfold f
+    rw [j_smul γ z]
     simp
   let F : CuspForm 𝒮ℒ 0 := {
     toFun := f
     holo' := mdifferentiable_const.div (holo_j.sub mdifferentiable_const)
       (fun z => sub_ne_zero.mpr (h z))
     slash_action_eq' := by rintro _ ⟨γ,rfl⟩; exact hs γ
-    zero_at_cusps' := by
-      intro c' hc
-      rw [OnePoint.isZeroAt_iff_forall_SL2Z hc]
-      intro γ _
+    zero_at_cusps' := fun hc => (OnePoint.isZeroAt_iff_forall_SL2Z hc).mpr fun γ _ => by
       change IsZeroAtImInfty (f ∣[(0:ℤ)] γ)
       rw [hs]
       exact limit_j_inv c

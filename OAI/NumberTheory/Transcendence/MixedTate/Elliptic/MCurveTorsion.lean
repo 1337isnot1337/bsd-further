@@ -44,13 +44,10 @@ def torsion (k : ℕ) (v : Row N) (z : ℍ) : ℂ := coord k (weierX z (arg v z)
 lemma row_ext (h : v 0 = w 0) (h' : v 1 = w 1) : v = w := by
   funext i; fin_cases i <;> assumption
 
-lemma deck_ne (hv : v ≠ 0) (α : Deck N) : v ᵥ* α.val ≠ 0 := by
-  intro h
-  apply hv
-  rw [← Matrix.vecMul_one v]
+lemma deck_ne (hv : v ≠ 0) (α : Deck N) : v ᵥ* α.val ≠ 0 := fun h => hv (by
   have e : α.val * α⁻¹.val = 1 :=
     congrArg (fun α : Deck N => α.val) (mul_inv_cancel α)
-  rw [← e, ← Matrix.vecMul_vecMul, h, Matrix.zero_vecMul]
+  rw [← Matrix.vecMul_one v, ← e, ← Matrix.vecMul_vecMul, h, Matrix.zero_vecMul])
 
 variable [NeZero N]
 
@@ -105,11 +102,9 @@ lemma denom_arg (γ : SL(2, ℤ)) (z : ℍ) :
   have h := denom_linv γ z (fun i => (v i).val)
   simp only [Int.cast_natCast] at h
   rw [arg, ← mul_div_assoc, h, diff_arg]
-  suffices ∀ i, (((((fun j => ((v j).val : ℤ)) ᵥ* γ.val) i) : ℤ) : ZMod N) =
-      (v ᵥ* (red N γ).val) i from ⟨this _, this _⟩
-  intro i
-  simp only [Matrix.vecMul, dotProduct, Int.cast_sum, Int.cast_mul,
-    Int.cast_natCast, ZMod.natCast_zmod_val, red_apply]
+  constructor <;>
+    simp only [Matrix.vecMul, dotProduct, Int.cast_sum, Int.cast_mul,
+      Int.cast_natCast, ZMod.natCast_zmod_val, red_apply]
 
 lemma slash_torsion (hk : k = 2 ∨ k = 3) (v : Row N) (γ : SL(2, ℤ)) :
     torsion k v ∣[(k : ℤ)] γ = torsion k (v ᵥ* (red N γ).val) := by
@@ -144,12 +139,10 @@ lemma holo_torsion (k : ℕ) (hv : v ≠ 0) : MDiff (torsion k v) := by
     rw [ofComplex_apply]
     exact arg_not_mem hv z
   unfold torsion coord
-  by_cases hk : k = 2
-  · simp only [ite_eq_left hk]
-    exact ((analyticAt_weierX hn).comp (f := fun x => (x, arg v (ofComplex x)))
+  by_cases hk : k = 2 <;> simp only [hk, ↓reduceIte]
+  · exact ((analyticAt_weierX hn).comp (f := fun x => (x, arg v (ofComplex x)))
       hpair).differentiableAt
-  · simp only [ite_eq_right hk]
-    exact ((analyticAt_weierY hn).comp (f := fun x => (x, arg v (ofComplex x)))
+  · exact ((analyticAt_weierY hn).comp (f := fun x => (x, arg v (ofComplex x)))
       hpair).differentiableAt
 
 /-! ## Lambert formulas -/
@@ -165,10 +158,8 @@ lemma char_pow (b : ZMod N) : stdAddChar b ^ N = 1 := by
   rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_self, zero_mul,
     AddChar.map_zero_eq_one]
 
-lemma char_ne_one (hv : v ≠ 0) (hm : (v 0).val = 0) : stdAddChar (v 1) ≠ 1 := by
-  intro e
-  apply hv
-  exact row_ext ((ZMod.val_eq_zero _).mp hm)
+lemma char_ne_one (hv : v ≠ 0) (hm : (v 0).val = 0) : stdAddChar (v 1) ≠ 1 :=
+  fun e => hv <| row_ext ((ZMod.val_eq_zero _).mp hm)
     (ZMod.injective_stdAddChar (e.trans (AddChar.map_zero_eq_one _).symm))
 
 lemma padFactor_ne (k : ℕ) (hv : v ≠ 0) :
@@ -282,12 +273,10 @@ theorem Closed.generate_torsion
     (tor : ∀ k : ℕ, k = 2 ∨ k = 3 → ∀ v : Row N, v ≠ 0 → P k (torsion k v))
     {k : ℤ} {f : ℍ → ℂ} (hf : Weak N k f)
     : P k f := by
-  refine h.generate (h.base_int base) ?_ hf
-  intro α hα
+  refine h.generate (h.base_int base) (fun α hα => ?_) hf
   obtain ⟨v, hne⟩ : ∃ v, v ≠ v ᵥ* α.val := by
     by_contra! hab
-    apply hα
-    apply Subtype.ext
+    refine hα (Subtype.ext ?_)
     ext i j
     have e := hab (Pi.single i 1)
     rw [Matrix.single_vecMul, one_smul] at e
@@ -308,8 +297,6 @@ theorem Closed.generate_torsion
 def Small (s : ℂ⸨X⸩) : Prop := ∃ L : Submodule ℤ ℂ, L.FG ∧ ∀ n, s.coeff n ∈ L
 
 variable {s t : ℂ⸨X⸩}
-
-section
 
 lemma Over.small (hs : Over ⊥ s) : Small s := by
   refine ⟨ℤ ∙ (1 : ℂ), Submodule.fg_span_singleton _, fun n => ?_⟩
@@ -339,22 +326,14 @@ lemma Small.mul (hs : Small s) (ht : Small t) : Small (s * t) := by
 
 lemma smallClosed (N : ℕ) [NeZero N] :
     Closed (fun k f => Weak N k f ∧ Small (expansion N f)) where
-  zero := by
-    rw [HasExpansion.zero.eq]
-    exact ⟨Weak.zero, by simpa using Small.C 0⟩
+  zero := ⟨Weak.zero, by rw [HasExpansion.zero.eq]; simpa using Small.C 0⟩
   sub := by
     rintro k f g ⟨hf, hs⟩ ⟨hg, ht⟩
-    rw [(hf.has.sub hg.has).eq]
-    exact ⟨hf.sub hg, hs.sub ht⟩
+    exact ⟨hf.sub hg, (hf.has.sub hg.has).eq.symm ▸ hs.sub ht⟩
   mul := by
     rintro k l f g ⟨hf, hs⟩ ⟨hg, ht⟩
-    rw [(hf.has.mul hg.has).eq]
-    exact ⟨hf.mul hg, hs.mul ht⟩
-  const c := by
-    rw [(HasExpansion.C c).eq]
-    exact ⟨Weak.const _, Small.C c⟩
-
-end
+    exact ⟨hf.mul hg, (hf.has.mul hg.has).eq.symm ▸ hs.mul ht⟩
+  const c := ⟨Weak.const c, (HasExpansion.C (N := N) c).eq.symm ▸ Small.C c⟩
 
 lemma small_torsion (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) :
     Small (expansion N (torsion k v)) := by
