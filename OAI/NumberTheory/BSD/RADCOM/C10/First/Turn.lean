@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Pressure
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Return
 import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Decouple
 
