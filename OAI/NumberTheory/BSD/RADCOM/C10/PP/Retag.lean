@@ -34,15 +34,14 @@ theorem Emb.trans_pinTint (e : a.Emb b) :
 @[expose] def Sum.symm (j : Sum a b c) : Sum b a c :=
   ⟨j.right, j.left, j.anc.symm, j.pin.symm⟩
 
-variable [s.PlugLaw]
-
 local instance desk_atom_K_empty (d : Desk) : IsEmpty d.atom.K := inferInstanceAs (IsEmpty Empty)
 
-omit [s.PlugLaw] in
 theorem board_eq (d : Desk) :
     d.board s = s.anc d.shade * s.plate d.P (pinTint d.paint) := by
   rw [board, Kit.board, Kit.panel, s.tray_empty, mul_one]
   rfl
+
+variable [s.PlugLaw]
 
 theorem apart_plate [Fintype I] (d : Desk) (P : Pins I) (t : P.J ↪ Shade)
     (hs : Sep (pinTint d.paint) t) :
@@ -136,14 +135,14 @@ theorem board : c.board s = a.board s * b.board s := by
     mul_assoc, ← mul_assoc (s.anc b.shade), (s.anc_apart_plate ..).eq,
     mul_assoc, mul_assoc]
 
-omit [s.PlugLaw] in
+omit [s.PlugLaw]
+
 theorem atomSplit : AtomSplit j.left.atom j.right.atom where
   anc := j.anc
   spr := j.pin
   ind := ⟨fun i => Empty.elim i, fun i => Empty.elim i⟩
   cross k := Empty.elim k
 
-omit [s.PlugLaw] in
 theorem core [s.AtomLaw] :
     c.core s = a.core s * b.core s := by
   rw [a.core_eq, b.core_eq, c.core_eq,
@@ -278,17 +277,15 @@ theorem exists_iso_left (g : d.Iso d') :
   have ha : Set.range p.anc ⊆ Set.range j'.anc := fun _ _ => j'.anc_surj _
   have hp : Set.range p.pin ⊆ Set.range j'.pin := by
     rintro _ ⟨i,rfl⟩
-    rcases j'.split.cover (p.pin i) with h | ⟨k,h⟩
-    · exact h
-    · exact False.elim (j.split.disj i k
-        (g.pin.injective ((hright k).trans h).symm))
+    refine (j'.split.cover (p.pin i)).resolve_right ?_
+    rintro ⟨k, h⟩
+    exact j.split.disj i k (g.pin.injective ((hright k).trans h).symm)
   let z := p.lift j'.toPinEmb ha hp
   have hz : z.trans j'.toPinEmb = j.toPinEmb.trans g.toPinEmb :=
     p.lift_trans _ ha hp
   refine ⟨⟨⟨z, ?_, ?_⟩, ?_⟩, hz.symm⟩
   · intro i
-    have hs : Function.Surjective p.anc := g.anc_surj.comp j.anc_surj
-    obtain ⟨k,hk⟩ := hs (j'.anc i)
+    obtain ⟨k, hk⟩ := (g.anc_surj.comp j.anc_surj) (j'.anc i)
     exact ⟨k,j'.anc.injective ((congrArg (fun w => w.anc k) hz).trans hk)⟩
   · intro i
     obtain ⟨k,hk⟩ := g.pin_surj (j'.pin i)

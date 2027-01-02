@@ -41,20 +41,16 @@ theorem panel_pins (P : Pins I) (t : P.J ↪ Shade) : s.panel (P.atom t) = s.pla
   rw [panel, tray_empty, mul_one]
   rfl
 
-variable [s.PlugLaw]
-
+variable [s.PlugLaw] in
 theorem panel_map (B : Atom I) (f : I ↪ J) : s.panel (B.map f) = s.panel B :=
   s.panel_full (B.full_mapEmb f) (B.preserving_mapEmb f)
 
+variable [s.PlugLaw] in
 theorem panel_withPins (B : Atom I) (P : Pins I) (t : P.J ↪ Shade) (hs : Sep t B.tint)
     : s.panel (B.withPins P t) = s.plate P t * s.panel B := by
   have h : AuxSplit (B.inclPins P t) (B.toWithPins P t) :=
     ⟨Split.inl_inr _ _, ⟨fun i => Empty.elim i, fun i => .inr ⟨i, rfl⟩⟩⟩
   rw [s.panel_split h (B.preserving_inclPins ..) (Atom.preserving_toWithPins hs), s.panel_pins]
-
-end Kit
-
-namespace Kit
 
 /-! ## Embedding with a complementary panel -/
 
@@ -171,28 +167,21 @@ private theorem joint_glue_retag
       let z := j.glue l r h (fun _ _ => j'.split.disj _ _)
       s.boardMap d.shade d'.shade z = e.retag s * s.panelMap b := by
   intro l r z
+  have hs : Sep l.spr r.spr := fun _ _ => j'.split.disj _ _
   have hl : s.panelMap (j.desk.trans z) = s.panelMap e.atom := by
     unfold Kit.panelMap
     apply congrArg₂
     · ext i
-      change A'.tint (z.spr (j.desk.spr i)) = d'.atom.tint (e.atom.spr i)
-      unfold z
-      rw [Joint.glue_spr_left]
-      exact j'.desk_colors.tint _
+      exact (congrArg A'.tint (j.glue_spr_left l r h hs i)).trans
+        (j'.desk_colors.tint (e.atom.spr i))
     · ext i; exact Empty.elim i
   have hr : s.panelMap (j.atomEmb.trans z) = s.panelMap b := by
     unfold Kit.panelMap
     apply congrArg₂
     · ext i
-      change A'.tint (z.spr (j.atomEmb.spr i)) = B'.tint (b.spr i)
-      unfold z
-      rw [Joint.glue_spr_right]
-      exact j'.atom_colors.tint _
+      exact (congrArg A'.tint (j.glue_spr_right l r h hs i)).trans (j'.atom_colors.tint (b.spr i))
     · ext i
-      change A'.ink (z.ind (j.atomEmb.ind i)) = B'.ink (b.ind i)
-      unfold z
-      rw [Joint.glue_ind]
-      exact j'.atom_colors.ink _
+      exact (congrArg A'.ink (j.glue_ind l r h hs i)).trans (j'.atom_colors.ink (b.ind i))
   rw [Kit.boardMap, s.panelMap_split z j.auxSplit j.desk_colors j.atom_colors, hl, hr,
     e.retag_boardMap, Kit.boardMap, mul_assoc]
   rfl
@@ -284,8 +273,7 @@ theorem sectionCut_add_le
     ind := ⟨fun _ i => Empty.elim i, fun i => .inl (k.surj_compare j j' h i)⟩
   }
   have := s.atom_le_panel_left d'.shade k.anc_surj sp (k.preserving_compare j j' h) pb
-  rw [k.trans_shade, Kit.panel_pins] at this
-  exact this
+  rwa [k.trans_shade, Kit.panel_pins] at this
 
 end Desk
 
@@ -303,15 +291,13 @@ variable [s.PlugLaw] {g : I ↪ J} {b : AtomEmb g B B'}
 theorem plateOn_atom_map (hb : b.Preserving) (t : Finset B.spr.J)
     : s.plateOn B'.spr B'.tint (t.map b.spr) = s.plateOn B.spr B.tint t := by
   unfold plateOn
-  refine Finset.ten_map_embedding b.spr _ (s.commutePin B'.tint _) ?_
-  intro j _
+  refine Finset.ten_map_embedding b.spr _ (s.commutePin B'.tint _) (fun j _ => ?_)
   rw [hb.tint, b.sprPlug]
 
 theorem trayOn_atom_map (hb : b.Preserving) (t : Finset B.K)
     : s.trayOn B' (t.map b.ind) = s.trayOn B t := by
   unfold trayOn
-  refine Finset.ten_map_embedding b.ind _ (s.commuteTrayFull _) ?_
-  intro k _
+  refine Finset.ten_map_embedding b.ind _ (s.commuteTrayFull _) (fun k _ => ?_)
   rw [hb.ink, b.verts, s.full_map]
 
 end Kit
@@ -332,10 +318,8 @@ theorem Split.offRange_sq
       exact hn ⟨_, hr i⟩
   · rintro ⟨i, hn, rfl⟩ ⟨k, hk⟩
     rcases h.cover k with ⟨k, rfl⟩ | ⟨k, rfl⟩
-    · rw [hl] at hk
-      exact h'.disj _ _ hk
-    · rw [hr] at hk
-      exact hn ⟨k, r'.injective hk⟩
+    · exact h'.disj _ _ ((hl k).symm.trans hk)
+    · exact hn ⟨k, r'.injective ((hr k).symm.trans hk)⟩
 
 namespace Desk
 namespace Joint
@@ -355,15 +339,14 @@ theorem preserving_extendAtom {b : AtomEmb g B B'} (hb : b.Preserving)
 
 theorem boardRest_extendAtom [s.PlugLaw] (b : AtomEmb g B B')
     : s.boardRest d.shade (j.extendAtom j' b) = s.panelRest b := by
-  let z := j.extendAtom j' b
-  have hs : offRange z.spr = (offRange b.spr).map j'.atomEmb.spr := by
+  have hs : offRange (j.extendAtom j' b).spr = (offRange b.spr).map j'.atomEmb.spr := by
     apply j.split.offRange_sq j'.split
-    · intro; rw [show z = j.extendAtom j' b from rfl, extendAtom, glue_spr_left]
-    · intro; rw [show z = j.extendAtom j' b from rfl, extendAtom, glue_spr_right]; rfl
-  have hi : offRange z.ind = (offRange b.ind).map j'.atomEmb.ind := by
+    · intro; rw [extendAtom, glue_spr_left]
+    · intro; rw [extendAtom, glue_spr_right]; rfl
+  have hi : offRange (j.extendAtom j' b).ind = (offRange b.ind).map j'.atomEmb.ind := by
     apply j.auxSplit.ind.offRange_sq j'.auxSplit.ind
     · exact fun i => Empty.elim i
-    · intro; rw [show z = j.extendAtom j' b from rfl, extendAtom, glue_ind]; rfl
+    · intro; rw [extendAtom, glue_ind]; rfl
   rw [Kit.boardRest, offRange_empty (f := .refl d.I) Function.surjective_id, Kit.ancOn,
     Finset.ten_empty, one_mul, Kit.panelRest, Kit.panelRest, hs, hi,
     s.plateOn_atom_map j'.atom_colors, s.trayOn_atom_map j'.atom_colors]

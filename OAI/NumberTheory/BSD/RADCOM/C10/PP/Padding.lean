@@ -120,16 +120,15 @@ theorem pad_sum (c : Ctx P) (f : c.I ↪ J) {σ : J ↪ ℕ} (h : f.trans σ = c
     : ∃ (a : Desk) (u : Desk.Sum a c.toDesk (c.pad f σ).toDesk),
       c.incl.trans u.right.toPinEmb = (c.pad f σ).incl ∧ a.P.base.PosDef := by
   classical
-  let g := offEmb f
   let a : Desk := {
     I := {j // j ∉ Set.range f}
-    shade := g.trans σ
+    shade := (offEmb f).trans σ
     P := .empty _
     paint := show Empty ↪ ℕ from .ofIsEmpty
   }
   let u : Desk.Sum a c.toDesk (c.pad f σ).toDesk := {
     left := {
-      anc := g
+      anc := offEmb f
       pin := show Empty ↪ _ from .ofIsEmpty
       compat := QMat.ext fun _ j => Empty.elim j
       shade_eq _ := rfl
@@ -201,10 +200,6 @@ theorem Pins.Legal.scalable
   obtain ⟨_, c, _, _, wc, e⟩ := w.scale s (div_pos ht hp) ((div_lt_one hp).mpr ht')
   exact ⟨c, wc, e.trans (div_mul_cancel₀ _ hp.ne')⟩
 
-end OAI.NumberTheory.BSD.RADCOM.C10
-
-namespace OAI.NumberTheory.BSD.RADCOM.C10
-
 /-! ## Common padding
 
 Two ambient systems can be padded to the same anchors, identifying the
@@ -213,8 +208,6 @@ For naked contexts that weigh, it ensures that reader matrices extend
 to the common ambient, each killing the other pin matrix (as well as
 display coordinates).
 -/
-
-variable {I J K : Type} [Finite I]
 
 /--
 Put two ambient anchor systems in a common one, meeting exactly on
