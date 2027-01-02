@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Root
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Table
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Through
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Spread
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 /-!
 # Presentations framing word columns
