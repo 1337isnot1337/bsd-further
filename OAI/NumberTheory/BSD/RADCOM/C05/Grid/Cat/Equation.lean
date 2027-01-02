@@ -98,16 +98,10 @@ theorem natural_on (p : Word D F A G B @f) (w : W.Typed D) (v : V.Typed D)
     φ G B ⊚ f W = f V ⊚ φ F A := by
   induction p with
   | edge e => exact he e sg
-  | id n a =>
-    have := ho n a sg
-    rwₒ [id_comp, comp_id]
+  | id n a => rw [id_comp (ho n a sg).tgt, comp_id (ho n a sg).src]
   | sca n a => rw [comp_sca _ (ho n a sg).src, sca_comp _ (ho n a sg).tgt]
   | add p q k l =>
-    have := p.on w
-    have := p.on v
-    have := q.on w
-    have := q.on v
-    rwₒ [comp_add, add_comp, k sg, l sg]
+    rw [comp_add _ ((p.on w).par (q.on w)), add_comp ((p.on v).par (q.on v)), k sg, l sg]
   | comp p q k l =>
     rw [← comp_assoc, k sg, comp_assoc, l (down p.refines sg), comp_assoc]
 
@@ -187,29 +181,22 @@ theorem Laws.of_joint (d : D.Closed) (w : W.Typed D)
       ∀ ⦃X f g⦄, (f :ₒ X ⟶ W.X F A) → (g :ₒ X ⟶ W.X F A) →
       (∀ ⦃V : Grid T C⦄, V.Laws D → ∀ ⦃φ⦄, W.Hom D V φ → φ F A ⊚ f = φ F A ⊚ g) →
       f = g) : W.Laws D := by
-  apply Laws.of_equations d w
-  intro I A J B f g p q eq
-  apply ext (p.tgt d).1 (p.tgt d).2 (p.on w) (q.on w)
-  intro V v φ h
+  refine Laws.of_equations d w fun _ _ _ _ _ _ p q eq => ?_
+  refine ext (p.tgt d).1 (p.tgt d).2 (p.on w) (q.on w) fun _ v _ h => ?_
   rw [p.natural w v.typed h, q.natural w v.typed h, eq v]
 
 theorem Laws.of_mono (d : D.Closed) (w : W.Typed D) (v : V.Laws D)
     {φ} (h : W.Hom D V φ) (m : ∀ ⦃F A⦄, D.Node F → D.Valid A → (φ F A).Mono) :
-    W.Laws D := by
-  apply Laws.of_joint d w
-  intro F A n a _ _ _ tf tg e
-  have := h.on n a
-  exact (m n a).cancel (by wt) (by wt) (e v h)
+    W.Laws D :=
+  Laws.of_joint d w fun _ _ n a _ _ _ tf tg e =>
+    (m n a).cancel (tf.tgt.trans (h.on n a).src.symm) (tg.tgt.trans (h.on n a).src.symm) (e v h)
 
 theorem Laws.of_epi (d : D.Closed) (w : W.Laws D) (v : V.Typed D)
     {φ} (h : W.Hom D V φ) (m : ∀ ⦃F A⦄, D.Node F → D.Valid A → (φ F A).Epi) :
     V.Laws D := by
-  apply Laws.of_equations d v
-  intro I A J B f g p q eq
-  have := h.on p.src.1 p.src.2
-  have := p.on v
-  have := q.on v
-  apply (m p.src.1 p.src.2).cancel (by wt) (by wt)
+  refine Laws.of_equations d v fun _ _ _ _ _ _ p q eq => ?_
+  have t := (h.on p.src.1 p.src.2).tgt
+  apply (m p.src.1 p.src.2).cancel (t.trans (p.on v).src.symm) (t.trans (q.on v).src.symm)
   rw [← p.natural w.typed v h, ← q.natural w.typed v h, eq w]
 
 theorem Iso.laws {φ} (h : W.Iso D V φ) (d : D.Closed) (w : W.Laws D) (v : V.Typed D) :
@@ -261,10 +248,8 @@ theorem Laws.of_anchor (d : D.Closed) (w : W.Typed D)
       ∀ ⦃X f g⦄, (f :ₒ X ⟶ W.X F A) → (g :ₒ X ⟶ W.X F A) →
       (∀ ⦃J⦄, N J → J.Refines F → π F J A ⊚ f = π F J A ⊚ g) → f = g) :
     W.Laws D := by
-  apply Laws.of_equations d w
-  intro F A G B f g p q eq
-  apply ext (p.tgt d).1 (p.tgt d).2 (p.on w) (q.on w)
-  intro J j r
+  refine Laws.of_equations d w fun F A G B _ _ p q eq => ?_
+  refine ext (p.tgt d).1 (p.tgt d).2 (p.on w) (q.on w) fun J j r => ?_
   have vl : (V.atFace J).Laws D := v.atFace j
   have natural {f : EdgeTerm T} (p : Word D F A G B @f) :
       π G J B ⊚ f W = f (V.atFace J) ⊚ π F J A := by

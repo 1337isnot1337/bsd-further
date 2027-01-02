@@ -77,15 +77,12 @@ theorem Hom.resHom {f} (hf : W.Hom D V f) (hA : D.Valid A) :
   on hF := hf.on hF hA
   comm hF hG e := hf.comm (.res hF hG e hA)
 
-section
 variable [C.Linear KB]
 
 theorem Laws.d_resHom (h : W.Laws D) {p : Wall ℤ} (hp : D.Step p) (hA : D.Valid A) :
     ResHom D.Node W A W (A + p.wt) (fun F => W.d F p A) where
   on hF := h.typed.d hF hA hp
   comm hF hG e := (h.res_d hF hG e hA hp).symm
-
-end
 
 end Grid
 
@@ -100,7 +97,7 @@ theorem Valid.freeze {e : Face → Prop} {F : Face} (h : τ.Valid d)
     (τ.freeze F).Valid e where
   src i := g (h.src i)
   tgt j := g (h.tgt j)
-  refines nz := Face.Refines.union (by exact .refl _) (h.refines nz)
+  refines nz := Face.Refines.union (.refl _) (h.refines nz)
 
 section
 variable (τ W A)
@@ -138,7 +135,7 @@ theorem Valid.entry_on (h : τ.Valid D.Node) (w : W.Typed D) (a : D.Valid A) (j 
   cases e : τ.coef j i with
   | zero => wt
   | pos => exact t (by rw [e]; decide)
-  | neg => have := t (by rw [e]; decide); wt
+  | neg => exact (t (by rw [e]; decide)).neg
 
 namespace Valid
 
@@ -196,12 +193,8 @@ theorem Valid.matrix_congr (h : τ.Valid d)
     (x : ∀ ⦃F⦄, d F → W.X F A = V.X F B)
     (r : ∀ ⦃F G⦄, d F → d G → G.Refines F → W.res F G A = V.res F G B) :
     τ.matrix W A = τ.matrix V B := by
-  have ed : τ.domain W A = τ.domain V B :=
-    congrArg stack (funext fun i => x (h.src i))
-  have er : τ.range W A = τ.range V B :=
-    congrArg stack (funext fun i => x (h.tgt i))
-  unfold matrix
-  rw [ed, er]
+  unfold matrix domain range
+  rw [funext (fun i => x (h.src i)), funext (fun i => x (h.tgt i))]
   refine congrArg _ (funext fun j => funext fun i => ?_)
   have t (e : τ.coef j i ≠ .zero) := r (h.src i) (h.tgt j) (h.refines e)
   unfold entry

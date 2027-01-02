@@ -15,11 +15,12 @@ Also a helper for transferring regularity via arbitrary edge squares.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05
 open Sheet
-open scoped Classical
 
+section
+open scoped Classical
 variable {T : Tower} {C : Sheet} {D : GridDom}
-  {W V : Grid T C} {f g : Face → HMat ℕ → C.Arr}
-  {F G : Face} {A B : HMat ℕ} {e : Grid.Edge T} {p : Wall ℤ}
+  {W V : Grid T C} {f : Face → HMat ℕ → C.Arr}
+  {F G : Face} {A B : HMat ℕ} {e : Grid.Edge T}
 
 /-- Active edge with specified endpoints. -/
 inductive GridDom.From (D : GridDom) (e : Grid.Edge T) :
@@ -146,11 +147,8 @@ theorem Hom.functor (h : W.Hom D V f) (d : D.Closed) (w : W.Typed D) (v : V.Type
     (W.map φ).Hom D (V.map φ) (fun F A => φ.arr (f F A)) where
   on n a := φ.arr_on (h.on n a)
   comm a := by
-    have := h.src a
-    have := h.tgt d a
-    have := w a
-    have := v a
-    rwₒ [map_arrow, map_arrow, ← φ.arr_compT, ← φ.arr_compT, h.comm a]
+    rw [map_arrow, map_arrow, ← φ.arr_compT ((w a).tgt.trans (h.tgt d a).src.symm),
+      ← φ.arr_compT ((h.src a).tgt.trans (v a).src.symm), h.comm a]
 
 theorem Iso.functor (h : W.Iso D V f) (d : D.Closed) (w : W.Typed D) (v : V.Typed D) :
     (W.map φ).Iso D (V.map φ) (fun F A => φ.arr (f F A)) where
@@ -170,21 +168,16 @@ theorem Word.eval_map {u : EdgeTerm T} (p : Word D F A G B @u) (w : W.Typed D) :
   | id => exact (φ.arr_idT _).symm
   | sca _ _ x => exact (Map.Linear.sca _ (φ.dom_all _) x).symm
   | add p q k l =>
-    have := p.on w
-    have := q.on w
     dsimp only
-    rwₒ [k, l, φ.arr_addT]
+    rw [k, l, φ.arr_addT ((p.on w).par (q.on w))]
   | comp p q k l =>
-    have := p.on w
-    have := q.on w
     dsimp only
-    rwₒ [k, l, φ.arr_compT]
+    rw [k, l, φ.arr_compT ((q.on w).tgt.trans (p.on w).src.symm)]
 
 variable [T.BasicLaws]
 
 theorem Laws.map (h : W.Laws D) (d : D.Closed) : (W.map φ).Laws D := by
-  apply Laws.of_equations d (h.typed.map φ)
-  intro _ _ _ _ _ _ p q eq
+  refine Laws.of_equations d (h.typed.map φ) fun _ _ _ _ _ _ p q eq => ?_
   rw [p.eval_map φ h.typed, q.eval_map φ h.typed, eq h]
 
 theorem Regular.map [φ.MidExact] (h : W.Regular D) (d : D.Closed) :
@@ -222,12 +215,12 @@ theorem Regular.tensorRight (w : W.Regular D) (d : D.Closed) (X : C.Ob) [Fact X.
     (W.tensorRight X).Regular D := w.map X.tensorRight d
 
 end Grid
-end OAI.NumberTheory.BSD.RADCOM.C05
+end
 
 /-! Stacks preserve regularity -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
-open Sheet Sheet.Arr Sheet.Ob
+namespace Grid
+open Sheet.Arr Sheet.Ob
 
 variable {C : Sheet} {ι : Type*} [Finite ι]
 
@@ -267,8 +260,7 @@ variable [C.Linear KB] [T.BasicLaws]
 
 theorem Stacked.laws (h : W.Stacked D Z S) (d : D.Closed) (w : ∀ i, (Z i).Laws D) :
     W.Laws D := by
-  apply Laws.of_joint d h.typed
-  intro F A _ _ X f g tf tg e
+  refine Laws.of_joint d h.typed fun F A _ _ _ _ _ tf tg e => ?_
   rw [← h.total] at tf tg
   exact (S F A).pr_ext tf tg (fun i => e (w i) (h.pr i))
 
@@ -280,15 +272,14 @@ theorem Stacked.regular (h : W.Stacked D Z S) (d : D.Closed)
       (h.block_from c) (h.block_from k) fun i => pb (w i)
   · intro e F A G B a ze
     rw [← h.total, ← h.total]
-    apply (h.block_from a).eq (.zero _ _)
-    intro i
+    refine (h.block_from a).eq (.zero _ _) fun i => ?_
     rw [h.part, h.part]
     exact ze (w i)
-  · intro e a iso
-    exact (h.block a).iso (fun i => iso (w i))
+  · exact fun _ a iso => (h.block a).iso (fun i => iso (w i))
 
 theorem Regular.stack (s : C.StackShape ι) (d : D.Closed) (w : ∀ i, (Z i).Regular D) :
     (stack s Z).Regular D :=
   (stack_stacked s fun i => (w i).typed).regular d w
 
-end OAI.NumberTheory.BSD.RADCOM.C05.Grid
+end Grid
+end OAI.NumberTheory.BSD.RADCOM.C05

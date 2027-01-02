@@ -99,13 +99,11 @@ theorem Hom.zero (w : W.Typed D) (v : V.Typed D) :
   comm s := by rw [zero_comp, comp_zero, (w s).src, (v s).tgt]
 
 theorem Hom.par (h : W.Hom D V f) (k : W.Hom D V g) (n : D.Node F) (a : D.Valid A) :
-    (f F A).Par (g F A) := by
-  have := h.on n a
-  have := k.on n a
-  wt
+    (f F A).Par (g F A) :=
+  (h.on n a).par (k.on n a)
 
 theorem Hom.neg (h : W.Hom D V f) : W.Hom D V (fun F A => -f F A) where
-  on n a := by have := h.on n a; wt
+  on n a := (h.on n a).neg
   comm s := by rw [neg_comp, comp_neg, h.comm s]
 
 theorem Hom.add (h : W.Hom D V f) (k : W.Hom D V g) (d : D.Closed) :
@@ -128,10 +126,9 @@ theorem Hom.cancel_mono (g' : V.Hom D Z g) (d : D.Closed) (v : V.Typed D)
     W.Hom D V f where
   on n a := t n a
   comm s := by
-    have := t s.tgtF (s.tgtA d)
-    have := g'.tgt d s
-    have := v s
-    apply (m s.tgtF (s.tgtA d)).cancel (by wt) (by wt)
+    have src := (g'.tgt d s).src.symm
+    refine (m s.tgtF (s.tgtA d)).cancel ((t s.tgtF (s.tgtA d)).tgt.trans src)
+      ((v s).tgt.trans src) ?_
     rw [← comp_assoc, h.comm s, ← comp_assoc, ← g'.comm s, comp_assoc]
 
 theorem Hom.cancel_epi (f' : W.Hom D V f) (v : V.Typed D)
@@ -141,10 +138,9 @@ theorem Hom.cancel_epi (f' : W.Hom D V f) (v : V.Typed D)
     V.Hom D Z g where
   on n a := t n a
   comm s := by
-    have := t s.srcF s.srcA
-    have := f'.src s
-    have := v s
-    apply (m s.srcF s.srcA).cancel (by wt) (by wt)
+    have tgt := (f'.src s).tgt
+    refine (m s.srcF s.srcA).cancel (tgt.trans (v s).src.symm)
+      (tgt.trans (t s.srcF s.srcA).src.symm) ?_
     rw [comp_assoc, ← f'.comm s, ← comp_assoc, h.comm s, comp_assoc]
 
 theorem Hom.into (f' : W.Hom D Z f) (g' : V.Hom D Z g) (d : D.Closed) (v : V.Typed D)
@@ -153,13 +149,10 @@ theorem Hom.into (f' : W.Hom D Z f) (g' : V.Hom D Z g) (d : D.Closed) (v : V.Typ
     W.Hom D V (fun F A => (f F A).into (g F A)) := by
   refine g'.cancel_mono d v m ?_ (f'.congr d ?_)
   · intro F A n a
-    have := f'.on n a
-    have := g'.on n a
-    wt
+    exact ⟨(src_into ..).trans (f'.on n a).src,
+      (tgt_into ..).trans (g'.on n a).src⟩
   · intro F A n a
-    have := f'.on n a
-    have := g'.on n a
-    exact (comp_into (m n a) (by wt) (le n a)).symm
+    exact (comp_into (m n a) ((f'.on n a).tgt.trans (g'.on n a).tgt.symm) (le n a)).symm
 
 theorem Hom.outOf (g' : W.Hom D Z g) (f' : W.Hom D V f) (d : D.Closed) (v : V.Typed D)
     (m : ∀ ⦃F A⦄, D.Node F → D.Valid A → (f F A).Epi)
@@ -167,13 +160,10 @@ theorem Hom.outOf (g' : W.Hom D Z g) (f' : W.Hom D V f) (d : D.Closed) (v : V.Ty
     V.Hom D Z (fun F A => (g F A).outOf (f F A)) := by
   refine f'.cancel_epi v m ?_ (g'.congr d ?_)
   · intro F A n a
-    have := f'.on n a
-    have := g'.on n a
-    wt
+    exact ⟨(src_outOf ..).trans (f'.on n a).tgt,
+      (tgt_outOf ..).trans (g'.on n a).tgt⟩
   · intro F A n a
-    have := f'.on n a
-    have := g'.on n a
-    exact (outOf_comp (m n a) (by wt) (le n a)).symm
+    exact (outOf_comp (m n a) ((g'.on n a).src.trans (f'.on n a).src.symm) (le n a)).symm
 
 /-! ## Stable cuts -/
 
@@ -238,22 +228,17 @@ end
 
 /-! ## Tensoring with a fixed object -/
 
-section
 variable [C.Tensor] {X Y : C.Ob} {r : C.Arr}
 
 theorem Typed.tensorLeft (w : W.Typed D) (X) : (W.tensorLeft X).Typed D := by
   intro e s
-  rw [tensorLeft_arrow, tensorLeft_X, tensorLeft_X]
-  have := w s
-  wt
+  rw [tensorLeft_arrow]
+  exact Arr.On.mul (by wt : X.id :ₒ X ⟶ X) (w s)
 
 theorem Hom.tensorLeft (h : W.Hom D V f) (d : D.Closed) (w : W.Typed D) (v : V.Typed D)
     (hr : r :ₒ X ⟶ Y) :
     (W.tensorLeft X).Hom D (V.tensorLeft Y) (fun F A => r * f F A) where
-  on n a := by
-    rw [tensorLeft_X, tensorLeft_X]
-    have := h.on n a
-    wt
+  on n a := hr.mul (h.on n a)
   comm s := by
     have := w s
     have := v s
@@ -278,25 +263,19 @@ theorem Iso.swapLeft (w : W.Typed D) (X : C.Ob) :
 
 theorem tensorLeft_tensorLeft (W : Grid T C) (X Y) :
     (W.tensorLeft Y).tensorLeft X = W.tensorLeft (X * Y) := by
-  apply ext
-  · funext F A
-    simp only [tensorLeft_X, mul_assoc]
-  · funext e
-    simp only [tensorLeft_arrow, Ob.id_mul, mul_assoc]
+  refine ext (funext fun F => funext fun A => ?_) (funext fun e => ?_)
+  · simp only [tensorLeft_X, mul_assoc]
+  · simp only [tensorLeft_arrow, Ob.id_mul, mul_assoc]
 
 theorem Typed.tensorRight (w : W.Typed D) (X) : (W.tensorRight X).Typed D := by
   intro e s
-  rw [tensorRight_arrow, tensorRight_X, tensorRight_X]
-  have := w s
-  wt
+  rw [tensorRight_arrow]
+  exact (w s).mul (by wt : X.id :ₒ X ⟶ X)
 
 theorem Hom.tensorRight (h : W.Hom D V f) (d : D.Closed) (w : W.Typed D) (v : V.Typed D)
     (hr : r :ₒ X ⟶ Y) :
     (W.tensorRight X).Hom D (V.tensorRight Y) (fun F A => f F A * r) where
-  on n a := by
-    rw [tensorRight_X, tensorRight_X]
-    have := h.on n a
-    wt
+  on n a := (h.on n a).mul hr
   comm s := by
     have := w s
     have := v s
@@ -318,28 +297,20 @@ theorem tensorRight_freeze (W : Grid T C) (X F A) :
 
 theorem tensorRight_tensorRight (W : Grid T C) (X Y) :
     (W.tensorRight X).tensorRight Y = W.tensorRight (X * Y) := by
-  apply ext
-  · funext F A
-    simp only [tensorRight_X, mul_assoc]
-  · funext e
-    simp only [tensorRight_arrow, Ob.id_mul, mul_assoc]
+  refine ext (funext fun F => funext fun A => ?_) (funext fun e => ?_)
+  · simp only [tensorRight_X, mul_assoc]
+  · simp only [tensorRight_arrow, Ob.id_mul, mul_assoc]
 
 theorem tensorRight_one (W : Grid T C) : W.tensorRight 1 = W := by
-  apply ext
-  · funext F A
-    simp
-  · funext e
-    simp [tensorRight_arrow, id_one]
+  refine ext (funext fun F => funext fun A => ?_) (funext fun e => ?_)
+  · simp
+  · simp [tensorRight_arrow, id_one]
 
 theorem tensorLeft_tensorRight (W : Grid T C) (X Y) :
     (W.tensorLeft X).tensorRight Y = (W.tensorRight Y).tensorLeft X := by
-  apply ext
-  · funext F A
-    simp only [tensorLeft_X, tensorRight_X, mul_assoc]
-  · funext e
-    simp only [tensorLeft_arrow, tensorRight_arrow, mul_assoc]
-
-end
+  refine ext (funext fun F => funext fun A => ?_) (funext fun e => ?_)
+  · simp only [tensorLeft_X, tensorRight_X, mul_assoc]
+  · simp only [tensorLeft_arrow, tensorRight_arrow, mul_assoc]
 
 end Grid
 end OAI.NumberTheory.BSD.RADCOM.C05
