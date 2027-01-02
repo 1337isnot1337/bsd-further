@@ -37,6 +37,29 @@ namespace Play
 
 variable {s : Play E g}
 
+private lemma color_pinning {c : Color E} (single : c ≠ .all) :
+    Set.Nonempty c.colors ∧ ∀ σ ∈ c.colors, ∀ τ ∈ c.colors,
+      (σ⁻¹).restrictNormal (E.packetField c.depth) =
+      (τ⁻¹).restrictNormal (E.packetField c.depth) := by
+  cases c with
+  | all => contradiction
+  | single k g =>
+    let f := AlgEquiv.restrictNormalHom (E.packetField k) (F := ℚ) (K₁ := KB)
+    refine ⟨AlgEquiv.restrictNormalHom_surjective KB g, ?_⟩
+    intro σ hσ τ hτ
+    change f σ⁻¹ = f τ⁻¹
+    rw [map_inv, map_inv, show f σ = g from hσ, show f τ = g from hτ]
+
+private lemma color_match {c : Color E} (le : c.depth ≤ s.depth) {σ} (mem : σ ∈ c.colors) :
+    s.color.colors ⊆ (c.act σ⁻¹).colors := by
+  cases c with
+  | all => exact Set.subset_univ _
+  | single k g =>
+    rw [Color.auth mem]
+    intro τ hτ
+    exact (NF.restrict_eq_one _ _).mpr
+      (NF.fix_antitone (E.packetField_mono le) ((NF.restrict_eq_one _ _).mp hτ))
+
 /-! ## Auxiliary simplex
 
 Thin in bandwidth, but so thick its box just misses filling
@@ -78,19 +101,15 @@ private lemma aux_zero {c} (hc : s.Legal c) (far : (aux s).box.hi ≤ c.x) :
   · rw [h.aux_prob, h.shape_prob, sub_add, sub_le_self_iff]
     lcash only [h.v_hi 0, h.N_huge] unfold [slack]
 
-variable [LogChebot]
-
-private lemma aux_send :
+private lemma aux_send [LogChebot] :
     ∀ᶠ x in atTop, ∀ c : Cluster E g, c.x = x → s.Legal c →
       s.Sends (exp x * s.W) (1 - slack s.n) (s.S.sim (aux s))
         {f | InCap 0 1 f ∧ ∀ a ∈ s.pool (s.roadDeck c (rest g)), 1 - slack s.n ≤ s.pred f a} := by
   apply (h.send_road h.aux_valid h.aux_dims.ell.ge _).mono
   · rintro _ sent c rfl hc
-    apply sent
-    intro t σ _ band
+    refine sent _ fun t σ _ band => ?_
     have v := mov_valid h.aux_valid t σ⁻¹
-    have thick : 1 / N s.n ≤ ((aux s).translate t σ⁻¹).box.h := by
-      change _ ≤ (aux s).box.h
+    have thick : 1 / N s.n ≤ (aux s).box.h := by
       rw [h.aux_dims.height]; lcash only [h.huge, h.g_le, h.Wbox.1, h.Wbox.2, h.N_lo] unfold [slack]
     exact ⟨h.prices.sim_cap _ v,
       h.road_high hc _ v ⟨band, le_trans (by
@@ -110,9 +129,9 @@ private lemma aux_send :
 variable {deck : Finset (Cluster E g)}
     (ok : s.Usable Finset.univ deck)
     (tor : ∀ d ∈ deck, s.Tor d)
-include ok tor
 
-private lemma enter {β} (hb : s.Fares β) (f : s.A.X)
+include ok tor in
+private lemma enter [LogChebot] {β} (hb : s.Fares β) (f : s.A.X)
     (cap : InCap 0 1 f) (split : Split f) (cheap : ∀ᶠ M in atTop, s.Cheap M f)
     (send : ∀ᶠ x in atTop, ∃ c : Cluster E g, c.x = x ∧ s.Legal c ∧
       s.Sends (exp x * s.W) (β 0)⁻¹ f
@@ -134,36 +153,7 @@ private lemma enter {β} (hb : s.Fares β) (f : s.A.X)
     (fun d md => (member_rest.mp (road_member.mp md)).2)
     (fun d md => (road_member.mp md).1.le)
 
-end Ready
-
 /-! ## Simplex test -/
-
-private lemma color_pinning {c : Color E} (single : c ≠ .all) :
-    Set.Nonempty c.colors ∧ ∀ σ ∈ c.colors, ∀ τ ∈ c.colors,
-      (σ⁻¹).restrictNormal (E.packetField c.depth) =
-      (τ⁻¹).restrictNormal (E.packetField c.depth) := by
-  cases c with
-  | all => contradiction
-  | single k g =>
-    let f := AlgEquiv.restrictNormalHom (E.packetField k) (F := ℚ) (K₁ := KB)
-    refine ⟨AlgEquiv.restrictNormalHom_surjective KB g, ?_⟩
-    intro σ hσ τ hτ
-    change f σ⁻¹ = f τ⁻¹
-    rw [map_inv, map_inv, show f σ = g from hσ, show f τ = g from hτ]
-
-private lemma color_match {c : Color E} (le : c.depth ≤ s.depth) {σ} (mem : σ ∈ c.colors) :
-    s.color.colors ⊆ (c.act σ⁻¹).colors := by
-  cases c with
-  | all => exact Set.subset_univ _
-  | single k g =>
-    rw [Color.auth mem]
-    intro τ hτ
-    exact (NF.restrict_eq_one _ _).mpr
-      (NF.fix_antitone (E.packetField_mono le) ((NF.restrict_eq_one _ _).mp hτ))
-
-namespace Ready
-variable (h : s.Ready)
-include h
 
 private lemma fare_discount {a : ℝ} (ha : 1 ≤ a) (low : a ≤ s.n) :
     (a + 1/s.n)⁻¹ ≤ a⁻¹ - slack s.n / 8 := by
@@ -181,18 +171,13 @@ private lemma road_box (c : Cluster E g) (a) {b : Box}
     exact ⟨le_rfl,le_rfl⟩
   · rw [(h.road_dims ..).height]; lcash only [h.huge, h.g_le, h.N_lo, thick] unfold [slack]
 
-variable [LogChebot] {deck : Finset (Cluster E g)}
-    (ok : s.Usable Finset.univ deck)
-    (tor : ∀ d ∈ deck, s.Tor d)
-include ok tor
-
-private lemma sim_route (f : Sim E g) (good : f.Fixed s.W)
+include ok tor in
+private lemma sim_route [LogChebot] (f : Sim E g) (good : f.Fixed s.W)
     (fits : (Target.sim f).Fits s.depth s.n)
     (bound : ∀ i, (Target.sim f).γ s.W i ≤ s.n) :
     s.Route ((Target.sim f).β s.W s.n) ⟨Finset.univ, deck, s.S.sim f⟩ := by
-  let β := (Target.sim f).β s.W s.n
   have allowed : (Target.sim f).Allowed s.W := good
-  have hb : s.Fares β := allowed.beta_bounds h.Wp h.pos bound
+  have hb : s.Fares ((Target.sim f).β s.W s.n) := allowed.beta_bounds h.Wp h.pos bound
   obtain ⟨le,thick,wide⟩ := fits
   have vf := good.valid.mono (le.trans h.depth_le)
   apply h.enter ok tor hb _ (h.prices.sim_cap _ vf) (h.prices.sim_split _ vf) (h.sim_cheap vf)
@@ -206,8 +191,7 @@ private lemma sim_route (f : Sim E g) (good : f.Fixed s.W)
   intro x sent
   let c : Cluster E g := ⟨x, fun i => E.gal τ⁻¹ (f.P i)⟩
   have legal : s.Legal c := fun i => E.rational_gal _ (vf.rational i) _
-  refine ⟨c,rfl,legal,sent _ ?_⟩
-  intro t σ hσ band
+  refine ⟨c, rfl, legal, sent _ fun t σ hσ band => ?_⟩
   have v := mov_valid vf t σ⁻¹
   exact ⟨h.prices.sim_cap _ v,
     h.sim_le (h.via_valid legal hb) v (h.road_box c _ band thick)
@@ -215,13 +199,9 @@ private lemma sim_route (f : Sim E g) (good : f.Fixed s.W)
       (fun i _ => E.gal_congr (good.valid.rational i) (pin σ hσ τ hτ))
       (fun i => le_sub_iff_add_le.mpr (add_le_add (le_refl (f.c i)) (by lcash only [h.huge, h.g_le])))⟩
 
-end Ready
-
 /-! ## Digit test -/
 
-namespace Ready
-
-private lemma digit_send (h : s.Ready) (p : Nat.Primes)
+private lemma digit_send (p : Nat.Primes)
     (good : E.PGood p) (fits : logPrime p ≤ s.n)
     {β} (hb : s.Fares β) (one : 1 ≤ β 0)
     {c} (hc : s.Legal c) :
@@ -242,8 +222,8 @@ private lemma digit_send (h : s.Ready) (p : Nat.Primes)
   have lo : log 2 ≤ logPrime r :=
     log_le_log (by norm_num) (by exact_mod_cast r.property.two_le)
   let f : Sim E g :=
-    ⟨{ s.span c.x with h := s.W / logPrime r, h_nonneg := by lcash only [h.huge, h.g_le, h.Wbox.1, h.Wbox.2, lo]},
-      .all,0,0⟩
+    ⟨{ s.span c.x with h := s.W / logPrime r, h_nonneg := (div_pos h.Wp (logPrime_pos r)).le },
+      .all, 0, 0⟩
   have d : Dimensions f.box c.x (2*s.radius) (s.W / logPrime r) :=
     ⟨(h.span _).lo, (h.span _).hi, (h.span _).ell, rfl⟩
   have valid : f.Valid s.W s.k :=

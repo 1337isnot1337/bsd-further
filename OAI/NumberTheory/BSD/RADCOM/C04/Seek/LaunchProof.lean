@@ -82,7 +82,7 @@ private lemma hull_dims :
   dimensions_region _ h.wid (mul_pos h.sp (one_div_pos.mpr h.np)).le
 
 private lemma hull_lo : (s.hull x).lo = x + s.step * (-(1/s.n)) := by
-  rw [(h.hull_dims x).lo]; ring
+  rw [(h.hull_dims x).lo, mul_neg, sub_eq_add_neg]
 
 private lemma hull_hi : (s.hull x).hi = x + s.step * (1/s.n) := by
   rw [(h.hull_dims x).hi]; ring
@@ -108,7 +108,7 @@ private lemma exp_mem (a : Coord g s.n) : s.expand x a ∈ s.rect x := by
     (h.hull_dims x).height,Set.mem_Ioc,add_lt_add_iff_left,add_le_add_iff_left,
     mul_lt_mul_iff_right₀ h.sp,mul_le_mul_iff_right₀ h.sp]
   exact ⟨a.xmem,⟨mul_pos h.sp (u_zero a).1,(u_zero a).2⟩,
-    fun i => by constructor <;> lcash only [(u_succ a i).1, (u_succ a i).2, h.Rp]⟩
+    fun i => ⟨mul_pos h.Rp (u_succ a i).1, mul_le_of_le_one_right h.Rp.le (u_succ a i).2⟩⟩
 
 private lemma expand_onto (r : Age (Fin g)) (hr : r ∈ s.rect x) : ∃ a, s.expand x a = r := by
   simp only [rect, Age.mem_rectangle,Band.oc,h.hull_lo,h.hull_hi,h.hull_h] at hr
@@ -119,8 +119,7 @@ private lemma expand_onto (r : Age (Fin g)) (hr : r ∈ s.rect x) : ∃ a, s.exp
   have umem (i) : u i ∈ (uspan s.n i).set := by
     cases i using Fin.cases with
     | zero =>
-      rw [span_zero]
-      rw [show u 0 = _ from Fin.cons_zero ..]
+      rw [span_zero, show u 0 = _ from Fin.cons_zero ..]
       exact ⟨div_pos hr.2.1.1 h.sp, (div_le_iff₀' h.sp).mpr hr.2.1.2⟩
     | succ i =>
       rw [span_succ, show u _ = _ from Fin.cons_succ ..]
@@ -145,8 +144,7 @@ private lemma rect_vol (r : Rect g) (ok : r.Ok s.n) :
     (s.W * s.deg)⁻¹ * (s.law x).real (s.expand x '' r.event) = r.vol := by
   have rz := ok.2 0
   rw [span_zero] at rz
-  have rs (i : Fin g) : (r.u i.succ).Inside ⟨0,1⟩ := by
-    rw [← span_succ s.n i]; exact ok.2 i.succ
+  have rs (i : Fin g) : (r.u i.succ).Inside ⟨0, 1⟩ := span_succ s.n i ▸ ok.2 i.succ
   have ae : (s.expand x '' r.event) =ᵐ[s.law x]
       {a | a.x ∈ Set.Ioc (x+s.step*r.x.lo) (x+s.step*r.x.hi) ∧
         a.u ∈ Set.Ioc (s.step*(r.u 0).lo) (s.step*(r.u 0).hi) ∧
@@ -157,9 +155,7 @@ private lemma rect_vol (r : Rect g) (ok : r.Ok s.n) :
     simp [Rect.event,Seg.set,Fin.forall_fin_succ, expand,Age.x,Age.u,Age.y,
       mul_le_mul_iff_right₀ h.sp, mul_lt_mul_iff_right₀ h.sp,
       mul_le_mul_iff_right₀ h.Rp, mul_lt_mul_iff_right₀ h.Rp]
-  rw [measureReal_congr ae]
-  unfold law
-  rw [Age.law_real_Ioc]
+  rw [measureReal_congr ae, law, Age.law_real_Ioc]
   · rw [add_sub_add_left_eq_sub, Rect.vol, Fin.prod_univ_succ, ← h.sq]
     simp only [← mul_sub, mul_div_cancel_left₀ _ h.Rp.ne', Seg.width]
     rw [inv_mul_eq_iff_eq_mul₀ (mul_pos h.sp h.sp).ne']
@@ -214,7 +210,7 @@ private lemma Basic.strip_spec {s : Stage E g} (h : s.Basic) (x : ℝ) {I : Seg}
       exact mul_le_mul_of_nonneg_left (by linarith only [hi.1,hi.2.2]) h.sp.le
     have d := dimensions_region (x + s.step * I.lo) width (mul_nonneg h.sp.le ht.1)
     have eq : x + s.step * I.lo + s.step * I.width = x + s.step * I.hi := by
-      unfold Seg.width; ring
+      rw [add_assoc, ← mul_add, Seg.width, add_comm I.lo, sub_add_cancel]
     refine ⟨?_,?_,?_⟩
     · rw [Box.le_def,Band.le_def,d.lo,d.hi,eq,d.height,h.hull_lo,h.hull_hi,h.hull_h]
       simp only [add_le_add_iff_left,mul_le_mul_iff_right₀ h.sp]
@@ -273,12 +269,10 @@ private lemma Basic.book (h : s.Basic) (y : ℝ) :
     have : (j.val:ℝ)+1 ≤ i.val := by exact_mod_cast lt
     linarith only [this,h.wid.2]
   obtain ⟨U,c⟩ := h.charts
-  have get (l : Labs g s.n) :=
+  choose d hd using (fun l : Labs g s.n =>
     c.chart _ (h.hull_mass (x (l 0))) (h.hull_pos _) s.color h.depth_le
-      (s.labels l) _ (fun _ => s.label_rat ..) (fun _ => h.seed)
-  choose d hd using get
-  refine ⟨⟨x, ?_, U, c, d, hd⟩, fun i => sub_le_self _ (Nat.cast_nonneg _)⟩
-  intro i j ne
+      (s.labels l) _ (fun _ => s.label_rat ..) (fun _ => h.seed))
+  refine ⟨⟨x, fun {i j} ne => ?_, U, c, d, hd⟩, fun i => sub_le_self _ (Nat.cast_nonneg _)⟩
   exact (lt_or_gt_of_ne ne).elim (fun lt => Or.inr (side lt)) (fun lt => Or.inl (side lt))
 
 namespace Book
@@ -304,8 +298,8 @@ private lemma atlas_ok (h : s.Basic) : b.atlas.Ok where
     simp only [atlas,Set.image_union]
     exact fun a b => a.union b
   mono := by
-    simp only [atlas]; exact fun a d sub => a.le d (Filter.Eventually.of_forall
-      (fun _ he => Set.image_mono sub he))
+    simp only [atlas]
+    exact fun a d sub => a.le d (.of_forall fun _ he => Set.image_mono sub he)
   rect {l} := h.rect_gap (D := b.page l) (b.spec l).scale
   west l I hi t ht := by
     obtain ⟨le,_,eq⟩ := h.strip_spec (b.x (l 0)) hi ht
@@ -400,8 +394,7 @@ private lemma radius_width (s : Play E g) :
 
 private lemma width_pos (i : Fin g) :
     width s.n s.j i.succ = v s.n s.j i.succ := by
-  rw [width,widthOne,ite_eq_right (Fin.succ_ne_zero _)]
-  rfl
+  simp only [width, widthOne, ite_eq_right (Fin.succ_ne_zero i)] <;> rfl
 
 private lemma x_iff (h : s.Ready) {x} {c : Cluster E g}
     (hx : c.x = centerBase s.n x s.radius) (b t : ℕ) (a : Coord g s.n) :
@@ -464,10 +457,10 @@ private lemma input (h : s.Ready) (b : s.Book) {z} (hz : Window s.n z) :
     exact h.small_cap (b.group_legal _ _) _
   level l p t u pu := by
     rw [initial,cut_canonical]
-    have leg : s.Legal (b.seedGroup s.j l) := b.group_legal _ _
-    have in_box : (s.shape (b.seedGroup s.j l) (off g s.n p t)).box ≤ s.hull (b.x (l 0)) :=
-      (h.le_span _ (Set.Ioo_subset_Icc_self (h.off_unit p t))).trans (in_hull h _)
-    have spec := (b.spec l).score _ (h.valid leg _) rfl in_box (fun _ _ => rfl)
+    have leg := b.group_legal s.j l
+    have spec := (b.spec l).score _ (h.valid leg (off g s.n p t)) rfl
+      ((h.le_span _ (Set.Ioo_subset_Icc_self (h.off_unit p t))).trans (in_hull h _))
+      (fun _ _ => rfl)
     exact h.read_event (spec.has_cut pu) (coord_score h leg rfl _ _ pu)
   avg l p t := by
     rw [initial,len_canonical]

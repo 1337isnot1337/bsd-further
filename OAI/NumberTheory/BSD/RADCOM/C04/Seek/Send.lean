@@ -63,7 +63,14 @@ private lemma color_density [LogChebot] {K : NF} (c : Color E)
     rw [← frob_place v h hu]
     rfl
 
+public lemma Color.auth {k} {τ : Gal((E.packetField k)/ℚ)} {σ}
+    (mem : σ ∈ (Color.single k τ).colors) :
+    (Color.single k τ).act σ⁻¹ = .single k 1 := by
+  change Color.single k (AlgEquiv.restrictNormalHom _ σ⁻¹ * τ) = _
+  rw [map_inv, (show AlgEquiv.restrictNormalHom _ σ = τ from mem), inv_mul_cancel]
+
 namespace Play.Ready
+section
 variable [LogChebot] {s : Play E g} (h : s.Ready)
 include h
 
@@ -118,16 +125,7 @@ public lemma send_window {f : Sim E g} (vf : f.Valid s.W s.k)
     use _ (mem _ hp) _ (Finset.mem_filter.mp vpref).2,
     close v _ (frob_place v h.sub hu)⟩
 
-end Play.Ready
-
-public lemma Color.auth {k} {τ : Gal((E.packetField k)/ℚ)} {σ}
-    (mem : σ ∈ (Color.single k τ).colors) :
-    (Color.single k τ).act σ⁻¹ = .single k 1 := by
-  change Color.single k (AlgEquiv.restrictNormalHom _ σ⁻¹ * τ) = _
-  rw [map_inv, (show AlgEquiv.restrictNormalHom _ σ = τ from mem), inv_mul_cancel]
-
-namespace Play.Ready
-variable {s : Play E g}
+end
 
 private lemma null_rim {ι : Type} [Finite ι] (W : ι → Set ℝ)
     (h : ∀ i, volume (frontier (W i)) = 0) :
@@ -141,7 +139,7 @@ private lemma null_rim {ι : Type} [Finite ι] (W : ι → Set ℝ)
 private def slit (s : Play E g) (b : Fin s.n) :=
   Set.Ioc (binL s.n b * s.radius) (binU s.n b * s.radius)
 
-variable (h : s.Ready)
+variable {s : Play E g} (h : s.Ready)
 include h
 
 private lemma volume_slit :
@@ -165,13 +163,11 @@ private lemma in_extra {d} (tor : s.Tor d) {r} {σ}
   obtain ⟨b,lb,ub⟩ := Set.mem_iUnion.mp m
   let e : Cluster E g := ⟨c.x, fun i => E.gal σ⁻¹ (d.P i)⟩
   let u := ((s.shape d r).box.lo + t - c.x) / s.radius
-  have mem : e ∈ s.roadDeck c (rest g) := road_member.mpr (member_rest.mpr
-    ⟨rfl,fun i => (E.gal_grid ..).mpr (tor i)⟩)
-  refine ⟨e,mem,b,u,⟨(lt_div_iff₀ h.radp).mpr lb,(div_le_iff₀ h.radp).mpr ub⟩,
+  refine ⟨e, road_member.mpr (member_rest.mpr ⟨rfl, fun i => (E.gal_grid ..).mpr (tor i)⟩),
+    b, u, ⟨(lt_div_iff₀ h.radp).mpr lb, (div_le_iff₀ h.radp).mpr ub⟩,
     congrArg s.S.sim (Sim.ext ?_ (Color.auth pref).symm rfl rfl)⟩
   have eq : e.x + u * s.radius = (s.shape d r).box.lo + t := by
-    rw [show e.x = c.x from rfl, div_mul_cancel₀ _ h.radp.ne']
-    ring
+    rw [show e.x = c.x from rfl, div_mul_cancel₀ _ h.radp.ne', add_comm c.x, sub_add_cancel]
   refine Box.ext (Band.ext ((h.shape ..).lo.trans eq) ?_)
     ((h.shape ..).height.trans (h.shape d r).height.symm)
   change _ = (s.shape d r).box.hi + t
@@ -217,14 +213,13 @@ public lemma send_road {f : Sim E g} (vf : f.Valid s.W s.k)
         s.S.sim (f.translate t σ⁻¹) ∈ target) →
       s.Sends (exp x * s.W) fee (s.S.sim f) target := by
   have low : -f.box.ell ∈ lowerBounds (Set.Ioc (2*s.radius - f.box.ell) 0) :=
-    fun _ hm => (le_add_of_nonneg_left (by exact mul_nonneg (by norm_num) h.radp.le)).trans hm.1.le
+    fun _ hm => (le_add_of_nonneg_left (mul_nonneg (by norm_num) h.radp.le)).trans hm.1.le
   apply (h.send_window vf measurableSet_Ioc (Metric.isBounded_Ioc ..)
     (LogDensity.null_frontier_interval Set.Ioo_subset_Ioc_self Set.Ioc_subset_Icc_self)
     low _).mono
-  · intro x sent target hit
-    apply sent
-    rintro t ⟨ht,ht'⟩ σ pref
-    apply hit _ _ pref
+  · refine fun x sent target hit => sent target ?_
+    rintro t ⟨ht, ht'⟩ σ pref
+    refine hit _ _ pref ?_
     rw [Band.le_def,(h.span _).lo,(h.span _).hi]
     refine ⟨sub_nonpos.mp ht', ?_⟩
     change _ ≤ f.box.hi + t

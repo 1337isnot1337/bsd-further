@@ -65,10 +65,9 @@ private lemma avg_mul :
 
 private lemma avg_one_sub (hc : 0 < c) (h : Antitone f) :
     avg c (fun t => 1 - f t) u = 1 - avg c f u := by
-  have int := (h.comp_monotone
-    (monotone_const.add (monotone_id.const_mul hc.le) :
-      Monotone (fun t => u+c*t))).intervalIntegrable (μ := volume) (a := 0) (b := 1)
-  rw [avg,integral_sub (integrable_const _) (show Integrable (fun t => f (u+c*t)) Cube.law from int.1)]
+  have int : Integrable (fun t => f (u + c*t)) Cube.law :=
+    (h.comp_monotone (monotone_const.add (monotone_id.const_mul hc.le))).intervalIntegrable.1
+  rw [avg, integral_sub (integrable_const _) int]
   simp [avg]
 
 private lemma avg_comm (hc : 0 < c) (hd : 0 < d) (h : Monotone f) :
@@ -129,6 +128,34 @@ private lemma watch_avg (p : s.Panel) (z : ℝ) :
   rw [avg_eq zero_lt_one, inv_one, one_mul, watch, ← intervalIntegral.integral_div]
   rfl
 
+/-! ## Paying for a sweep -/
+
+private def cost (s : Play E g) (p : s.Panel) (z : ℝ) (b k : ℕ) (U : s.B.L) :=
+  (∑ j ∈ Finset.range k, gap (s.peak p.deck (z + ((j:ℝ)+1)/b)) U) / b
+
+private lemma cost_triangle (p : s.Panel) (z : ℝ) (b k : ℕ) (V U : s.B.L) :
+    cost s p z b k U ≤ cost s p z b k (V ⊔ U) + k * gap V U / b := by
+  rw [cost,cost,← add_div,← nsmul_eq_mul,← Finset.card_range k,← Finset.sum_const]
+  simp only [Finset.card_range]
+  rw [← Finset.sum_add_distrib]
+  refine div_le_div_of_nonneg_right (Finset.sum_le_sum (fun _ _ => ?_)) (by positivity)
+  exact (gap_triangle _ (V ⊔ U) _).trans_eq (by rw [gap_sup])
+
+private lemma cost_succ (p : s.Panel) (z : ℝ) (b k : ℕ) (U : s.B.L) :
+    let V := s.peak p.deck (z + ((k:ℝ)+1)/b)
+    cost s p z b (k+1) U ≤ cost s p z b k (V ⊔ U) + ((k:ℝ)+1)/b * gap V U := by
+  intro V
+  have e := cost_triangle p z b k V U
+  unfold cost at *
+  rw [Finset.sum_range_succ]
+  linear_combination e
+
+private lemma todo_card (p : s.Panel) : p.todo.card ≤ g+1 := by
+  simpa [Axis] using Finset.card_le_univ p.todo
+
+private lemma Route.sound {β} {p : s.Panel} (r : s.Route β p) : s.Sound p := by
+  cases r <;> assumption
+
 variable (h : s.Ready)
 include h
 
@@ -141,30 +168,6 @@ private lemma probe_mono (p : s.Panel) (z) :
 
 private lemma watch_right (p : s.Panel) (z) : Monotone (s.watch p z) :=
   watch_avg p z ▸ avg_mono zero_lt_one (probe_mono h ..)
-
-/-! ## Paying for a sweep -/
-
-private def cost (s : Play E g) (p : s.Panel) (z : ℝ) (b k : ℕ) (U : s.B.L) :=
-  (∑ j ∈ Finset.range k, gap (s.peak p.deck (z + ((j:ℝ)+1)/b)) U) / b
-
-omit h in
-private lemma cost_triangle (p : s.Panel) (z : ℝ) (b k : ℕ) (V U : s.B.L) :
-    cost s p z b k U ≤ cost s p z b k (V ⊔ U) + k * gap V U / b := by
-  rw [cost,cost,← add_div,← nsmul_eq_mul,← Finset.card_range k,← Finset.sum_const]
-  simp only [Finset.card_range]
-  rw [← Finset.sum_add_distrib]
-  refine div_le_div_of_nonneg_right (Finset.sum_le_sum (fun _ _ => ?_)) (by positivity)
-  exact (gap_triangle _ (V ⊔ U) _).trans_eq (by rw [gap_sup])
-
-omit h in
-private lemma cost_succ (p : s.Panel) (z : ℝ) (b k : ℕ) (U : s.B.L) :
-    let V := s.peak p.deck (z + ((k:ℝ)+1)/b)
-    cost s p z b (k+1) U ≤ cost s p z b k (V ⊔ U) + ((k:ℝ)+1)/b * gap V U := by
-  intro V
-  have e := cost_triangle p z b k V U
-  unfold cost at *
-  rw [Finset.sum_range_succ]
-  linear_combination e
 
 namespace Edge
 
@@ -219,35 +222,27 @@ private lemma probe_step (u : ℝ) :
   have loss := (gap_le_len Y Z).trans (h.peak_le good.toUsable hz)
   have a := hb.2.trans (growth h.huge).2
   push_cast
-  apply add_le_halves
+  refine add_le_halves ?_ (add_le_halves ?_ ?_)
   · lcash only [h.Kp i, h.wp r.todo, h.N_huge]
-  · apply add_le_halves
-    · lcash only [h.Kp i, h.wp r.todo, h.N_huge, a, h.n_pow]
-    · lcash only [hb.1, a, h.n_pow, h.huge, h.K_lo i, h.T_lo, h.wp r.todo, loss, h.disc.1, h.disc.2]
+  · lcash only [h.Kp i, h.wp r.todo, h.N_huge, a, h.n_pow]
+  · lcash only [hb.1, a, h.n_pow, h.huge, h.K_lo i, h.T_lo, h.wp r.todo, loss, h.disc.1, h.disc.2]
 
 private lemma watch_step (u : ℝ) :
     discount s.n * sweep b (fun t => s.watch p t u) z ≤
       avg β (s.watch r z) u + N s.n ^ (-0.2:ℝ) := by
-  have pos : 0 < β := (one_div_pos.mpr h.np).trans_le bp
+  have pos := (one_div_pos.mpr h.np).trans_le bp
+  have mono := avg_mono pos (probe_mono h r z)
   simp_rw [watch_avg]
   rw [← avg_sweep zero_lt_one (probe_mono h p), ← avg_mul,
       avg_comm pos zero_lt_one (probe_mono h r z),
-      ← avg_add_const zero_lt_one (avg_mono pos (probe_mono h r z))]
+      ← avg_add_const zero_lt_one mono]
   exact avg_le zero_lt_one ((sweep_right (probe_mono h p)).const_mul h.disc.1)
-    ((avg_mono pos (probe_mono h r z)).add monotone_const)
+    (mono.add monotone_const)
     (fun t _ => e.probe_step h hb ok good hz bp t)
 
 end Edge
 
 /-! ## Iteration along routes -/
-
-omit h in
-private lemma todo_card (p : s.Panel) : p.todo.card ≤ g+1 := by
-  simpa [Axis] using Finset.card_le_univ p.todo
-
-omit h in
-private lemma Route.sound {β} {p : s.Panel} (r : s.Route β p) : s.Sound p := by
-  cases r <;> assumption
 
 private lemma iterate {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
     {β} (hβ : ∀ i, 1 / (s.n:ℝ) ≤ β i) {p : s.Panel} (r : s.Route β p)
@@ -262,11 +257,11 @@ private lemma iterate {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
     exact (h.finish_gap (by lcash only [h.huge, (growth h.huge).2, hz] unfold [Window]) good done pred u hu).trans
       (add_le_add le_rfl (by lcash only [h.huge, h.g_le, h.N_lo] unfold [Window]))
   | @step p r i M y ok e next ih =>
+    have card : (r.todo.card : ℝ) ≤ 2 * (s.n : ℝ) ^ (0.001 : ℝ) :=
+      le_trans (by exact_mod_cast todo_card r : (r.todo.card : ℝ) ≤ (g : ℝ) + 1) (h.log_succ h.g_le)
     have lim {t : ℝ} (ht : t ∈ Set.Icc z (z+r.todo.card*b)) : Window s.n t := by
-      have a : (r.todo.card:ℝ) ≤ 2 * (s.n:ℝ)^(0.001:ℝ) :=
-        le_trans (by exact_mod_cast todo_card r : (r.todo.card:ℝ) ≤ (g:ℝ)+1) (h.log_succ h.g_le)
       have c : (r.todo.card:ℝ)*b ≤ 0.0005 * s.n := by
-        lcash only [a, hb.2.trans (growth h.huge).2, h.huge]
+        lcash only [card, hb.2.trans (growth h.huge).2, h.huge]
       have d : log s.n ≤ 0.0005 * s.n := by lcash only [(growth h.huge).2, h.huge]
       unfold Window
       rw [abs_le]
@@ -294,10 +289,8 @@ private lemma iterate {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
       have b' : (b:ℝ) ^ r.todo.card ≤ N s.n ^ (0.01:ℝ) := by
         have p := zero_lt_one.trans_le hb.1
         rw [← log_le_log_iff (by positivity) (rpow_pos_of_pos h.Np _),log_rpow h.Np,log_pow]
-        have c : (r.todo.card:ℝ) ≤ 2 * (s.n:ℝ)^(0.001:ℝ) :=
-          le_trans (by exact_mod_cast todo_card r : (r.todo.card:ℝ) ≤ (g:ℝ)+1) (h.log_succ h.g_le)
         have d := (log_le_self p.le).trans (hb.2.trans (growth h.huge).2)
-        lcash only [c, d, h.huge, (le_log_iff_exp_le h.Np).mpr h.N_lo]
+        lcash only [card, d, h.huge, (le_log_iff_exp_le h.Np).mpr h.N_lo]
       lcash only [a, b', h.N_huge]
 
 end Play

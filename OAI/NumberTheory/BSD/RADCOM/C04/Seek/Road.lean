@@ -96,13 +96,27 @@ lemma member_rest {c b} :
     s.Member c (rest g) b ↔ b.x = c.x ∧ s.Tor b := by
   simp [rest,Member,Stage.Tor]
 
+private lemma y_strict {f : Sim E g} {R W : ℝ} {k} (hf : f.Valid W k)
+    {i} (ci : 0 < f.c i) {t} (p : 0 < f.score R t) :
+    t.y i / R < (f.c i)⁻¹ := by
+  have mem := f.score_pos p
+  have Rp := (mem.2.2 i).1.trans_le (mem.2.2 i).2
+  rw [Sim.score, Set.indicator_of_mem mem, Age.normScore] at p
+  have lt := sub_pos.mp ((lt_max_iff.mp p).resolve_right (lt_irrefl _))
+  rw [inv_eq_one_div, lt_div_iff₀' ci]
+  apply lt_of_le_of_lt _ (lt.trans_le (sub_le_self _
+    (div_pos mem.2.1.1 hf.pos).le))
+  exact Finset.single_le_sum (f := fun j => f.c j * (t.y j / R))
+    (fun j _ => mul_nonneg (hf.coeff j) (div_pos (mem.2.2 j).1 Rp).le)
+    (Finset.mem_univ i)
+
 namespace Ready
 variable (h : s.Ready)
 include h
 
 lemma road_dims (c a) : Dimensions (s.roadTest c a).box c.x (2*s.radius) (1/N s.n) :=
   dimensions_region _ (by constructor <;> lcash only [h.radp, h.rad.2, h.N_huge])
-    (by exact one_div_nonneg.mpr h.Np.le)
+    (one_div_nonneg.mpr h.Np.le)
 
 lemma span_road (c a) : s.span c.x ≤ (s.roadTest c a).box := by
   rw [Box.le_def,Band.le_def,(h.road_dims ..).lo,(h.road_dims ..).hi,
@@ -131,32 +145,12 @@ lemma road_sound (hc : s.Legal c) (hb : s.Fares β) (todo) :
   ⟨road_usable hc _, h.prices.sim_cap _ (h.via_valid hc hb),
     h.prices.sim_split _ (h.via_valid hc hb)⟩
 
-end Ready
-
 /-! ## Predictions
 
 * Test containing a card (and sufficiently mild) gives high prediction.
 * Two mechanisms for zero prediction: unrelated bands; distinct labels
   with small combined aperture.
 -/
-
-private lemma y_strict {f : Sim E g} {R W : ℝ} {k} (hf : f.Valid W k)
-    {i} (ci : 0 < f.c i) {t} (p : 0 < f.score R t) :
-    t.y i / R < (f.c i)⁻¹ := by
-  have mem := f.score_pos p
-  have Rp := (mem.2.2 i).1.trans_le (mem.2.2 i).2
-  rw [Sim.score, Set.indicator_of_mem mem, Age.normScore] at p
-  have lt := sub_pos.mp ((lt_max_iff.mp p).resolve_right (lt_irrefl _))
-  rw [inv_eq_one_div, lt_div_iff₀' ci]
-  apply lt_of_le_of_lt _ (lt.trans_le (sub_le_self _
-    (div_pos mem.2.1.1 hf.pos).le))
-  exact Finset.single_le_sum (f := fun j => f.c j * (t.y j / R))
-    (fun j _ => mul_nonneg (hf.coeff j) (div_pos (mem.2.2 j).1 Rp).le)
-    (Finset.mem_univ i)
-
-namespace Ready
-variable (h : s.Ready)
-include h
 
 /-- Containment plus sufficiently mild thickness and coefficients. -/
 lemma pred_high {c} (hc : s.Legal c) {r : ℝ} (hr : r ∈ Set.Icc 0 1)
@@ -200,8 +194,7 @@ lemma road_high {c} (hc : s.Legal c) (todo : Finset (Axis g))
   apply h.pred_high (m.legal hc) hr valid (m.1.symm ▸ box) thick color _ bound
   intro i hi
   obtain ⟨eq,out⟩ := labels i hi
-  simp only [eq]
-  exact (by simpa [out] using m.2 i : b.P i = c.P i).symm
+  exact eq.trans (by simpa [out] using m.2 i : b.P i = c.P i).symm
 
 lemma finish {c} (hc : s.Legal c) {β} (hb : s.Fares β) :
     s.Route β (s.road β c ∅) :=
@@ -217,8 +210,7 @@ private lemma dominated (vf : f.Valid s.W s.k)
     (score : D.Score (f.score s.R) (s.S.sim f)) {e u} (has : D.Has e u)
     (hit : ∀ t, 0 < f.score s.R t → t ∈ e) :
     s.S.sim f ≤ ind u := by
-  rw [le_iff_cut]
-  intro t
+  refine le_iff_cut.mpr fun t => ?_
   rw [cut_ind]
   split_ifs with np le
   · exact le_top
@@ -248,17 +240,15 @@ lemma zero_bands (vf : f.Valid s.W s.k) (vg : g'.Valid s.W s.k)
     (disj : f.box.Disj g'.box.band) (small : f.prob s.W + g'.prob s.W ≤ 1) :
     s.pred (s.S.sim f) (s.S.sim g') = 0 := by
   obtain ⟨u,c⟩ := h.charts
-  let a : Bool → Sim E g := fun i => if i then f else g'
+  let a (i : Bool) := if i then f else g'
   have v (i) : (a i).Valid s.W s.k := by unfold a; split <;> assumption
   have e := c.frame_free (fun i => (a i).box) (fun i => (a i).color)
     (fun i => (v i).mass) (fun i => (v i).depth)
     (by
       intro i j ne
-      cases i <;> cases j
-      · contradiction
+      cases i <;> cases j <;> try contradiction
       · exact disj.symm
-      · exact disj
-      · contradiction)
+      · exact disj)
     (by rw [Fintype.sum_bool]; exact small)
   rw [iSup_bool_eq,Fintype.sum_bool] at e
   apply h.zero_of_dom vf vg (h.frame c vf) (h.frame c vg)
@@ -280,9 +270,10 @@ lemma zero_opposite (vf : f.Valid s.W s.k) (vg : g'.Valid s.W s.k)
     rw [← mul_add]; exact mul_le_of_le_one_right h.Rp.le split
   have nn := mul_nonneg h.Rp.le (inv_pos.mpr cf).le
   have nn' := mul_nonneg h.Rp.le (inv_pos.mpr cg).le
+  have vmem : v ∈ Set.Icc 0 s.R := ⟨nn', (le_add_of_nonneg_left nn).trans sum⟩
   have left := d.front i t ⟨nn,(le_add_of_nonneg_right nn').trans sum⟩
-  have right := d.rear i ne v ⟨nn',(le_add_of_nonneg_left nn).trans sum⟩
-  have fwd := d'.front i v ⟨nn',(le_add_of_nonneg_left nn).trans sum⟩
+  have right := d.rear i ne v vmem
+  have fwd := d'.front i v vmem
   apply h.zero_of_dom vf vg
     (h.dominated vf (d.score _ vf rfl le_rfl (fun _ _ => rfl)) left (fun _ p =>
       (div_le_iff₀' h.Rp).mp (y_strict vf cf p).le))
