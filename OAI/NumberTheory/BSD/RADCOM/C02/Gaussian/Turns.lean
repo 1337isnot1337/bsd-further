@@ -87,8 +87,8 @@ variable (h : ∀ n, (g n).Persistent)
 
 @[instance_reducible] def base : Anchored s (stage T) where
   r := r g
-  gen A t := gen g fun _ => anchor t
-  loc v A t := loc g v fun _ => anchor t
+  gen _ t := gen g fun _ => anchor t
+  loc v _ t := loc g v fun _ => anchor t
   gen_laws := AnchorLaws.in_subweb
     (R := fun A => tightSet (Aux.X U (fun i => (T i.down).toBare) A)) (laws_into le_rfl _ _
     (.of_forall fun i => (h i.down).gen)
