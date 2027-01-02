@@ -26,17 +26,15 @@ open Sheet Filter Topology MeasureTheory Gauss
 
 variable {T : Tower} {C : Sheet}
 variable {k : Kinds} {s : Shape k} {A : HMat ℕ}
-
-variable {F : Face} {τ : ResTest}
+  {F : Face} {τ : ResTest}
 
 theorem Shape.IsFace.pleasant_cap (hf : s.IsFace F) : Pleasant (s.cap F) := by
   obtain ⟨K, pos, le⟩ := hf.cap_growth
   apply Pleasant.of_continuous hf.continuous_cap K (s.dim - F.card) pos.le
   intro B
   rw [dist_zero_right, Real.norm_of_nonneg (hf.cap_nonneg B), dist_zero_right]
-  exact (le B).trans
-    (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (norm_nonneg _) (le_add_of_nonneg_left zero_le_one) _) pos.le)
+  refine (le B).trans (mul_le_mul_of_nonneg_left ?_ pos.le)
+  exact pow_le_pow_left₀ (norm_nonneg _) (le_add_of_nonneg_left zero_le_one) _
 
 theorem Shape.IsFace.pleasant_shift (hf : s.IsFace F) (A) : Pleasant (fun B => s.cap F (A + B)) :=
   hf.pleasant_cap.comp (by fun_prop)
@@ -198,7 +196,7 @@ namespace GridCompare
 variable
   {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
   {μ : Measure X} {ν : Measure Y} {g : X → HMat ℕ} {h : Y → HMat ℕ} {L : X → GridSample T}
-  {R : Y → GridSample T} [T.Laws]
+  {R : Y → GridSample T}
 
 private theorem dct
     {u : ℕ → Y → ℝ} {v b : Y → ℝ} (hu : ∀ n, Integrable (u n) ν) (hb : Integrable b ν)
@@ -213,7 +211,6 @@ private theorem dct
   simp only [avg_eq (hu _), avg_eq hv]
   exact tendsto_integral_of_dominated_convergence _ m hb bound lim
 
-omit [T.Laws] in
 theorem dct_vol
     (q : Grid.Exhaust.Sequence s F) (mom : HasMom ν h) (v : ∀ y, s.Valid true (A + h y))
     (w : ∀ y, (R y).grid.IsGrid s true 1)
@@ -221,14 +218,13 @@ theorem dct_vol
     : Integrable (fun y => (R y).grid.vol s F (A + h y)) ν ∧ Tendsto
       (fun n => avg ν fun y => (q.test n).len (R y).grid (A + h y))
       atTop (𝓝 (avg ν fun y => (R y).grid.vol s F (A + h y))) := by
-  refine dct
-    (fun n => i (q.valid n))
-    (mom.integrable_comp (g := fun B => 1 * (q.M * (1 + ‖A+B‖) ^ q.d)) (by fun_prop)) ?_
-    (.of_forall fun y => q.tendsto (w y) (v y))
-  intro n
-  exact .of_forall fun y => by
-    rw [Real.norm_of_nonneg (ResTest.len_nonneg ..)]
-    exact q.len_bound (w y) (v y) n
+  refine dct (fun n => i (q.valid n))
+    (mom.integrable_comp (g := fun B => 1 * (q.M * (1 + ‖A+B‖) ^ q.d)) (by fun_prop))
+    (fun n => .of_forall fun y => ?_) (.of_forall fun y => q.tendsto (w y) (v y))
+  rw [Real.norm_of_nonneg (ResTest.len_nonneg ..)]
+  exact q.len_bound (w y) (v y) n
+
+variable [T.Laws]
 
 theorem deficit_bound
     (z : GridCompare s μ ν g h L R) (mg : HasMom μ g) (mh : HasMom ν h)
@@ -275,15 +271,14 @@ theorem full_ae
   have D := z.comparison law he hf
   obtain ⟨H, hi, hb, h⟩ := D.majorant law he
     (law.delta_limit_orth hp he hf.valid_cost.real.coord hf.cost_nonneg orth)
-  have hn : 0 ≤ᵐ[ν] H := by
-    filter_upwards [h] with y hy using
-      (D.nonneg y hf.valid_cost.real.coord).trans (hy _ hf.valid_cost.real.coord)
+  have hn : 0 ≤ᵐ[ν] H := h.mono fun y hy =>
+    (D.nonneg y hf.valid_cost.real.coord).trans (hy _ hf.valid_cost.real.coord)
   rw [avg_eq hi] at hb
   have zero := (integral_eq_zero_iff_of_nonneg_ae hn hi).mp (hb.antisymm (integral_nonneg_of_ae hn))
   filter_upwards [h, zero] with y hy eq A a
-  have no := ((hy A a.real.coord).trans_eq eq).antisymm (D.nonneg y a.real.coord)
   symm
-  simpa [Grid.deficit, sub_eq_zero] using no
+  simpa [Grid.deficit, sub_eq_zero] using
+    ((hy A a.real.coord).trans_eq eq).antisymm (D.nonneg y a.real.coord)
 
 theorem good_ae : ∀ᵐ y ∂ν, (R y).grid.Good (k.coord e) (p.form n) 1 := by
   have D := z.comparison law he (k.coord e).face_empty
@@ -305,10 +300,7 @@ theorem good_ae : ∀ᵐ y ∂ν, (R y).grid.Good (k.coord e) (p.form n) 1 := by
   refine
     ⟨B, ha.add (((u.valid_self false).mono (k.fits_coord (k.part_subset c e))).nsmul t), hc, ?_, ?_⟩
   · simp only [B, HMat.onSet_add, add_eq_left]
-    apply HMat.ext_apply
-    intro i j
-    apply not_ne_iff.mp
-    intro hne
+    refine HMat.ext_apply fun i j => not_ne_iff.mp fun hne => ?_
     obtain ⟨hi, _, ne⟩ := (HMat.onSet_ne_zero_iff (k ⁻¹' {!c}) _ i j).mp hne
     have hit := ((u.valid_self false).nsmul t).coord.on.1 ne
     have eq : c = !c := (Kinds.mem_part.mp hit).2.symm.trans hi
@@ -329,12 +321,9 @@ theorem pair_cost [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hn : 0 < 
     (z.comparison law he hf).majorant law he
       (law.delta_limit_pair hp he (GridLaw.valid_cost hf.valid_cost.real.coord hf.cost_nonneg)
         hn (by rw [← axes]; exact u.cost_std))
-  refine ⟨cost, i, b, ?_⟩
-  filter_upwards [ae] with y hy
-  exact ⟨
-    ((z.right y).deficit_nonneg hf .zero).trans (hy 0 Shape.Valid.zero.coord),
-    fun A va => hy A va.real.coord
-  ⟩
+  exact ⟨cost, i, b, ae.mono fun y hy =>
+    ⟨((z.right y).deficit_nonneg hf .zero).trans (hy 0 Shape.Valid.zero.coord),
+      fun A va => hy A va.real.coord⟩⟩
 
 end GridCompare
 end OAI.NumberTheory.BSD.RADCOM.C05

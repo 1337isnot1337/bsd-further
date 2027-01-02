@@ -46,13 +46,11 @@ variable {s} {rw : Bool} {f : HMat ℕ → ℝ} {m : ℝ} {F : Face} {A B D : HM
 
 theorem Step.rat_smul (h : s.Step rw w) {r : ℚ} (hr : 0 ≤ r) : s.Step rw (r • w) := by
   have ht : (r • w).t = (r : ℝ) * w.t := by simp [Rat.smul_def]
-  refine ⟨h.ray, ?_, ?_⟩
-  · rw [ht]
-    cases rw
+  refine ⟨h.ray, ?_, ?_⟩ <;> rw [ht]
+  · cases rw
     · exact (RatReal.cast r).mul h.scalar
     · trivial
-  · rw [ht]
-    exact mul_nonneg (by positivity) h.nonneg
+  · exact mul_nonneg (by positivity) h.nonneg
 
 theorem Steps.rat_smul (h : s.Steps rw A) {r : ℚ} (hr : 0 ≤ r) : s.Steps rw (r • A) := by
   induction h with
@@ -116,12 +114,11 @@ theorem chord (h : s.Profile rw f) (hd : s.Steps rw D) :
   | @tail D w hd hw ih =>
     obtain ⟨k, hk⟩ := ih
     refine ⟨k + 1, fun A ha t u ht htu => ?_⟩
-    have hu := ht.trans htu
     have v := ha.add (hd.valid.rat_smul t)
     have c := (h.mid.line v hw 0).chord le_rfl ht htu
     simp only [Rat.cast_zero, zero_smul, add_zero] at c
     have inc := h.steps ha (hd.rat_smul ht)
-    have last := h.steps (ha.add (hd.valid.rat_smul u)) ((hw.rat_smul hu).steps)
+    have last := h.steps (ha.add (hd.valid.rat_smul u)) (hw.rat_smul (ht.trans htu)).steps
     have top := h.steps (v.add (hw.valid_wt.rat_smul u)) (hd.rat_smul (sub_nonneg.mpr htu))
     rw [add_right_comm _ _ ((u - t) • D), add_assoc A _ ((u - t) • D),
       ← add_smul, add_sub_cancel] at top
@@ -184,9 +181,7 @@ namespace TBounded
 
 theorem profile (h : s.TBounded rw f F) (mid : s.Midpoint rw f) : s.Profile rw f where
   mid := mid
-  bounded _ ha := by
-    obtain ⟨K, hk⟩ := h ha
-    exact ⟨K, fun _ hb le => hk hb (.of_le le)⟩
+  bounded _ ha := (h ha).imp fun _ hk _ hb le => hk hb (.of_le le)
 
 theorem eq_steps
     (h : s.TBounded rw f F) (mid : s.Midpoint rw f) (ha : s.Valid rw A) (hd : s.Steps rw D)
@@ -228,9 +223,8 @@ theorem mono_of_step
     (by simpa only [smul_zero, Nat.cast_smul_eq_nsmul] using (F.cost.teq_self_zero.smul n).tle)
   change _ ≤ g (f X) (s.cap F X)
   rw [← eq, ← hf.cap_congr e]
-  refine hn.reach (P := fun Y => g (f A) (s.cap F A) ≤ g (f Y) (s.cap F Y)) le_rfl ?_
-  intro Y w hy hw _ ih
-  exact ih.trans (step (by simpa using ha.add hy.valid) hw)
+  exact hn.reach (P := fun Y => g (f A) (s.cap F A) ≤ g (f Y) (s.cap F Y)) le_rfl
+    fun Y w hy hw _ ih => ih.trans (step (by simpa using ha.add hy.valid) hw)
 
 theorem congr
     (h : s.TBounded rw f F) (mid : s.Midpoint rw f) (hf : s.IsFace F) (ha : s.Valid rw A)
@@ -255,12 +249,9 @@ theorem IsFace.cap_line_pos (h : s.IsFace F) (hw : s.Step rw w) (hp : 0 < s.cap 
 
 namespace CapProfile
 
-theorem tBounded (h : s.CapProfile rw f m F) : s.TBounded rw f F := by
-  intro A _
-  exact ⟨
-    m * s.cap F A,
-    fun _ hb tle => (h.le hb).trans <| mul_le_mul_of_nonneg_left (h.face.cap_mono_tle tle) h.mass
-  ⟩
+theorem tBounded (h : s.CapProfile rw f m F) : s.TBounded rw f F :=
+  fun A _ => ⟨m * s.cap F A, fun _ hb tle =>
+    (h.le hb).trans (mul_le_mul_of_nonneg_left (h.face.cap_mono_tle tle) h.mass)⟩
 
 theorem profile (h : s.CapProfile rw f m F) : s.Profile rw f := h.tBounded.profile h.mid
 
@@ -316,13 +307,11 @@ theorem ratio_step (h : s.CapProfile rw f m F) (ha : s.Valid rw A) (hw : s.Step 
   · rw [← eq]
     exact div_le_div_of_nonneg_right (h.profile.step ha hw) hp.le
   rw [div_le_div_iff₀ hp (hp.trans gt)]
-  let D := s.cap F (A + w.wt) - s.cap F A
-  have pos : 0 < D := sub_pos.mpr gt
+  have pos := sub_pos.mpr gt
   have hl := h.left ha hw (div_neg_of_neg_of_pos (neg_lt_zero.mpr hp) pos)
   rw [h.face.cap_line_pos hw hp, div_mul_cancel₀ _ pos.ne', add_neg_cancel, max_self, mul_zero,
       div_mul_eq_mul_div, add_div_eq_mul_add_div _ _ pos.ne', div_le_iff₀ pos, zero_mul]
     at hl
-  dsimp only [D] at hl
   linarith only [hl]
 
 theorem deficit_mono

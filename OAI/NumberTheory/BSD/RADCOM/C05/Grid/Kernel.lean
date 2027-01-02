@@ -88,9 +88,8 @@ private theorem slope_bound
     (ha : 0 < a) (hc : 0 < c) (h : a = max (b - c) 0) (g : x / a ≤ y / b) (f : y ≤ x + z)
     : x / a ≤ z / c := by
   have ba : a = b - c := by rcases max_choice (b - c) 0 with h' | h' <;> linarith
-  rw [div_le_div_iff₀ ha (show 0 < b by linarith)] at g
+  rw [div_le_div_iff₀ ha (show 0 < b by linarith), show b = a + c by linarith] at g
   rw [div_le_div_iff₀ ha hc]
-  rw [show b = a + c by linarith] at g
   nlinarith
 
 private theorem Rigid.bound
@@ -98,13 +97,13 @@ private theorem Rigid.bound
     (ha : s.Valid false A) (h : 0 < s.cap F A)
     : q s W F A ≤ q s W (insert w F) s.I := by
   have hs := hp.face.step' (Finset.mem_insert_self ..)
-  have hb := ha.add hs.valid_wt
+  have hb := ha.add_wt hs
   rw [← r.point hp hb (s.valid_self _)]
   apply slope_bound h (hp.cap_pos _) _ ((r.profile hf.node).ratio_step ha hs)
   · have on := r.res_on hf.node hp.node (.of_subset (Finset.subset_insert ..)) hb
     have e := (W.res F (insert w F) (A + w.wt)).len_add_ker
-    have hk := r.cuts.len_ker r.toLaws hf.node hp.node hw hs hb (hb.sub hs.valid_wt)
-    rw [hk, on.src, add_sub_cancel_right] at e
+    rw [r.cuts.len_ker r.toLaws hf.node hp.node hw hs hb (hb.sub hs.valid_wt),
+      on.src, add_sub_cancel_right] at e
     rw [← e, add_comm, ← on.tgt]
     exact add_le_add le_rfl (Arr.len_le_tgt _)
   · simpa using hp.face.cap_cut hw (A + w.wt)
@@ -129,8 +128,7 @@ private theorem Rigid.constant (r : Rigid W s m) (hp : s.Point P) (hq : s.Point 
 
 private theorem Rigid.grid (r : Rigid W s m) : ∃ m', W.IsGrid s false m' := by
   obtain ⟨P, hp, -⟩ := s.exists_point
-  refine ⟨q s W P s.I, r.toRegular, r.cuts, ?_⟩
-  intro F A hf ha
+  refine ⟨q s W P s.I, r.toRegular, r.cuts, fun {F A} hf ha => ?_⟩
   rcases (hf.face.cap_nonneg A).eq_or_lt with e | pos
   · rw [← e, mul_zero]
     exact (r.profile hf).eq_zero ha e.symm
@@ -179,8 +177,7 @@ private theorem lift
     {x : C.El} (hx : x ∈ (W.X F A).full) (hz : ∀ i, f i F A x = 0)
     : ∃ y ∈ ((W.sub U).X F A).full, W.incl U F A y = x := by
   have h := (j hf ha x).mpr ⟨hx, hz⟩
-  rw [← Ob.im_incl (j.le hf ha), Arr.mem_im, Ob.src_incl] at h
-  exact h
+  rwa [← Ob.im_incl (j.le hf ha), Arr.mem_im, Ob.src_incl] at h
 
 private theorem rigLex
     (j : Joint W (s.dom false) U f) (t : W.Typed (s.dom false)) (l : W.RigLex s false)
@@ -244,9 +241,8 @@ private theorem iso
   · have m := w.mono.comp (incl_mono ..) (src.tgt.trans (t a).src.symm)
     rw [← v.comm a] at m
     exact m.of_comp
-  · rw [Arr.epi_iff]
-    intro x hx
-    obtain ⟨y, hy, e'⟩ := Arr.epi_iff.mp w.epi (by rw [(t a).tgt]; exact tgt.apply_mem x)
+  · refine Arr.epi_iff.mpr fun x hx => ?_
+    obtain ⟨y, hy, e'⟩ := w.epi.surj (by rw [(t a).tgt]; exact tgt.apply_mem x)
     have zy (i : ι) : f i e.srcF e.srcA y = 0 := by
       apply Arr.mono_iff.mp (r i).mono
       · rw [(z i a).src]
@@ -285,8 +281,9 @@ theorem IsGrid.stableGrid_of_joint
     : ∃ m', W.StableGrid s false m' U := by
   change Joint W (s.dom false) U f at j
   have d := s.dom_closed false
+  have typed i := (z i).typed
   have u := j.stable d g.typed h
-  have l := j.rigLex g.typed g.rigLex (fun i => (z i).typed) (fun i => (z i).rigLex) h
+  have l := j.rigLex g.typed g.rigLex typed (fun i => (z i).rigLex) h
   have r : Rigid (W.sub U) s m := by
     refine
       ⟨l.regular (g.toLaws.sub d u) (g.killsMembers.sub d g.typed u), g.mass_nonneg, l.cuts, ?_, ?_⟩
@@ -294,20 +291,16 @@ theorem IsGrid.stableGrid_of_joint
       rw [sub_X, Ob.rk_sub (u.le hf ha), ← g.rk hf ha]
       exact OAI.NumberTheory.HeckeWeil.AR.len_mono (u.le hf ha)
     · intro F P A hf c ha
-      exact j.iso d g.typed
-        (fun i => (z i).typed)
-        h (.res hf c.point.node c.refines ha) (g.res_iso_node c hf ha)
+      exact j.iso d g.typed typed h (.res hf c.point.node c.refines ha) (g.res_iso_node c hf ha)
         (fun i => (z i).res_iso_node c hf ha)
-  obtain ⟨m', sub⟩ := r.grid
-  exact ⟨m', u, sub⟩
+  exact r.grid.imp fun _ sub => ⟨u, sub⟩
 
 theorem IsGrid.stableGrid_joint
     [C.Complete] [C.HonestMeets]
     (g : W.IsGrid s false m) (z : ∀ i, (Z i).IsGrid s false (n i))
     (h : ∀ i, W.Hom (s.dom false) (Z i) (f i))
     : ∃ m', W.StableGrid s false m' (fun F A => meets (W.X F A).full fun i => (f i F A).ker) := by
-  apply g.stableGrid_of_joint z h
-  intro F A hf ha x
+  refine g.stableGrid_of_joint z h (fun F A hf ha x => ?_)
   rw [Ob.mem_meets_of_honest]
   exact and_congr_right fun hx =>
     forall_congr' fun i => by rw [Arr.mem_ker, ((h i).on hf ha).src, and_iff_right hx]
@@ -317,8 +310,7 @@ theorem Hom.stableGrid_ker
     {Z : Grid T C} {f : Face → HMat ℕ → C.Arr} {n : ℝ} (h : W.Hom (s.dom false) Z f)
     (g : W.IsGrid s false m) (z : Z.IsGrid s false n)
     : ∃ m', W.StableGrid s false m' (fun F A => (f F A).ker) := by
-  apply g.stableGrid_of_joint (fun _ : Unit => z) (fun _ => h)
-  intro F A hf ha x
+  refine g.stableGrid_of_joint (fun _ : Unit => z) (fun _ => h) (fun F A hf ha x => ?_)
   rw [Arr.mem_ker, (h.on hf ha).src, forall_const]
 
 end C05.Grid

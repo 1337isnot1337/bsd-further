@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.ResTest
@@ -18,14 +19,25 @@ open Sheet
 open scoped Classical
 
 variable {T : Tower} {C : Sheet} {W : Grid T C} {A : HMat ℕ}
-variable {d e : Face → Prop} {x y : Face → C.El}
-  {F G : Face} {X Y : C.Ob} {p q : Face → C.Arr}
-
+variable {d e : Face → Prop} {x : Face → C.El} {X Y : C.Ob} {p q : Face → C.Arr}
 
 theorem Compatible.restrict (h : W.Compatible d A x) (s : e ≤ d) :
     W.Compatible e A x where
   mem f := h.mem (s _ f)
   res f g := h.res (s _ f) (s _ g)
+
+/-- Coordinates in `d` determine any compatible tuple on `e`. -/
+def Determines (W : Grid T C) (A : HMat ℕ) (d e : Face → Prop) : Prop :=
+  ∀ ⦃x y⦄, W.Compatible e A x → W.Compatible e A y →
+    (∀ ⦃F⦄, d F → x F = y F) → ∀ ⦃G⦄, e G → x G = y G
+
+theorem Determines.trans {f : Face → Prop}
+    (h : W.Determines A d e) (k : W.Determines A e f) (s : e ≤ f) :
+    W.Determines A d f :=
+  fun _ _ x y j => k x y (h (x.restrict s) (y.restrict s) j)
+
+theorem Determines.refl : W.Determines A d d :=
+  fun _ _ _ _ h => h
 
 namespace IsLimit
 
@@ -56,11 +68,9 @@ theorem of_concrete (b : Finset Face) (sub : ∀ F ∈ b, d F)
       s.pr_lift_apply (fun j => on (sub _ j.2)) i x
     have vq i y : s.pr i (v y) = q i y :=
       s.pr_lift_apply (fun j => qon (sub _ j.2)) i y
-    have mu : u.Mono := by
-      rw [Arr.mono_iff]
-      intro x hx h
-      exact ext hx X.full.zero_mem fun F f => by
-        simpa only [up, map_zero] using congrArg (s.pr ⟨F,f⟩) h
+    have mu : u.Mono := Arr.mono_iff.mpr fun x hx h =>
+      ext hx X.full.zero_mem fun F f => by
+        simpa only [up, map_zero] using congrArg (s.pr ⟨F, f⟩) h
     have lift' y : ∃ x ∈ X.full, (∀ ⦃F⦄, d F → p F x = q F y) ∧ u x = v y := by
       obtain ⟨x, hx, h⟩ := lift ⟨fun f => (qon f).apply_mem y,
         fun f g r => by rw [← Arr.comp_apply, qr f g r]⟩
@@ -75,25 +85,7 @@ theorem of_concrete (b : Finset Face) (sub : ∀ F ∈ b, d F)
     refine ⟨k, ko, fun F f => ((on f).comp ko).ext (qon f) (fun y _ => ?_)⟩
     obtain ⟨x, hx, h, e⟩ := lift' y
     have eq : k y = x := mu.inj (ko.apply_mem y) hx (by rw [← Arr.comp_apply, uk, e])
-    rw [Arr.comp_apply, eq]
-    exact h f
-
-end IsLimit
-
-/-- Coordinates in `d` determine any compatible tuple on `e`. -/
-def Determines (W : Grid T C) (A : HMat ℕ) (d e : Face → Prop) : Prop :=
-  ∀ ⦃x y⦄, W.Compatible e A x → W.Compatible e A y →
-    (∀ ⦃F⦄, d F → x F = y F) → ∀ ⦃G⦄, e G → x G = y G
-
-theorem Determines.trans {f : Face → Prop}
-    (h : W.Determines A d e) (k : W.Determines A e f) (s : e ≤ f) :
-    W.Determines A d f :=
-  fun _ _ x y j => k x y (h (x.restrict s) (y.restrict s) j)
-
-theorem Determines.refl : W.Determines A d d :=
-  fun _ _ _ _ h => h
-
-namespace IsLimit
+    rw [Arr.comp_apply, eq, h f]
 
 theorem ext_of (l : W.IsLimit e A X p) (h : W.Determines A d e)
     {x y : C.El} (hx : x ∈ X.full) (hy : y ∈ X.full)
@@ -146,8 +138,6 @@ theorem valid (h : ∀ F ∈ b, d F) : (equations b).Valid d where
 variable [C.Linear KB] (w : W.Laws D) (h : ∀ F ∈ b, D.Node F) (a : D.Valid A)
 
 local notation "τ" => equations b
-
-
 local notation "S" => ResTest.domain τ W A
 local notation "V" => ResTest.range τ W A
 
@@ -160,9 +150,8 @@ private theorem row (e : (τ).β) (x : C.El) :
   let j : (τ).α := e.val.2
   have ne : i ≠ j := e.property.2
   let := Fintype.ofFinite (τ).α
-  rw [ResTest.matrix, (S).pr_mat_apply (V) ((valid h).entry_on w.typed a)]
-  rw [← Finset.sum_subset (s₁ := {i,j}) (Finset.subset_univ _),
-    Finset.sum_pair ne]
+  rw [ResTest.matrix, (S).pr_mat_apply (V) ((valid h).entry_on w.typed a),
+    ← Finset.sum_subset (s₁ := {i, j}) (Finset.subset_univ _), Finset.sum_pair ne]
   · have ci : (τ).coef e i = .pos := ite_eq_left rfl
     have cj : (τ).coef e j = .neg := (ite_eq_right ne.symm).trans (ite_eq_left rfl)
     simp only [ResTest.entry, ci, cj, Arr.neg_apply]
@@ -195,7 +184,6 @@ private theorem res_pr {x : C.El} (hx : x ∈ U) (i j : b) (r : j.val.Refines i.
   rw [(Arr.mem_ker.mp hx).2, map_zero] at z
   exact sub_eq_zero.mp z.symm
 
-
 /-- Solving a finite compatibility problem via its restriction test. -/
 theorem solve [C.Length] [C.Reg] :
     ∃ X p, W.IsLimit (· ∈ b) A X p ∧ X.rk = (τ).len W A := by
@@ -221,9 +209,8 @@ theorem solve [C.Length] [C.Reg] :
     refine m.inj hx hy ((S).el_ext (ko.apply_mem x) (ko.apply_mem y) (fun i => ?_))
     exact (ev i.2 _).symm.trans ((eq _ i.2).trans (ev i.2 _))
   · intro y hy
-    have pm := pack_mem w h a hy
     have im : k.im = U := Ob.im_incl ((τ).ker_le ..)
-    obtain ⟨x, hx, eq⟩ := Arr.mem_im.mp (im.symm ▸ pm)
+    obtain ⟨x, hx, eq⟩ := Arr.mem_im.mp (im.symm ▸ pack_mem w h a hy)
     refine ⟨x, hx, fun F f => ?_⟩
     rw [ev f, eq]
     exact (S).pr_pack_of_mem (fun i => hy.mem i.2) ⟨_,f⟩
@@ -231,7 +218,6 @@ theorem solve [C.Length] [C.Reg] :
 end Equations
 
 open Filter Topology OAI.NumberTheory.HeckeWeil.AR
-
 
 /-- Limit along a chain of finite sets such that tuples are determined
 by the first stage. -/
@@ -317,15 +303,13 @@ theorem limit_chain [C.Length] [C.Complete] [C.HonestMeets] [C.Reg]
     rwa [local_eq f, local_eq f, base _ f, base _ f] at eq
   · intro y hy
     obtain ⟨z, hz, e⟩ := (lim 0).lift (hy.restrict bd)
-    have im : z ∈ k.im := by
-      rw [ki]
-      exact ((X 0).mem_meets_of_honest).mpr
-        ⟨hz, fun n => project n (hy.restrict bd) hz e⟩
-    obtain ⟨x, hx, kx⟩ := Arr.mem_im.mp im
+    have im : z ∈ U := ((X 0).mem_meets_of_honest).mpr
+      ⟨hz, fun n => project n (hy.restrict bd) hz e⟩
+    obtain ⟨x, hx, kx⟩ := Arr.mem_im.mp (ki.symm ▸ im)
     refine ⟨x, hx, fun F f => ?_⟩
-    obtain ⟨n,g⟩ := (mem _).mp f
+    have g := pick F f
     rw [local_eq g]
-    exact det n ((lim n).compatible _) (hy.restrict bd)
-      (fun B b => by rw [base n b, kx, e b]) g
+    exact det (idx F) ((lim (idx F)).compatible _) (hy.restrict bd)
+      (fun B b => by rw [base (idx F) b, kx, e b]) g
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Grid
