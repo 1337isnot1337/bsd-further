@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Deck actions on literal horizontal rectangles
