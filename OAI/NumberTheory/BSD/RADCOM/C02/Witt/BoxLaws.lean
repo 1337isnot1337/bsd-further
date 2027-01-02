@@ -21,6 +21,7 @@ open PosLat (Same)
 
 variable {p : Nat.Primes} {M : WeightPlan}
 
+section
 variable {s t : ℝ}
 
 /-- Extensive convergence. -/
@@ -124,9 +125,7 @@ lemma safe (hw : Precise p w B t) (ht : 0 ≤ t) :
   exact (hi.2 m j hj).trans (mul_le_mul_of_nonneg_right
     (le_add_of_nonneg_right zero_le_one) (lg_pos p).le)
 
-
-variable [IsGalois ℚ F]
-variable (d : Dim M)
+variable [IsGalois ℚ F] (d : Dim M)
 
 lemma coord_tight (B : Box) (t : ℝ) {i : ℕ} (m : Mesh p i) :
     Tight (boxCoord σ B t m) ⊤ := by
@@ -236,9 +235,7 @@ public lemma pull_box_early (w : ℝ) (ht : 0 ≤ t) (hlt : t < (s - B.h*lg p)*B
   rw [Digit.Pos.le_iff]
   filter_upwards [safe σ (early_precise hlt) ht] with i hi m
   rw [Digit.Pos.val_bot, DigitAPI.val_pull, ambMap_scalar, box_packed]
-  apply packed_scalar_kill
-  intro x
-  apply hi m
+  refine packed_scalar_kill _ fun x => hi m ?_
   rw [code_ker]
   exact ⟨x,rfl⟩
 
@@ -256,8 +253,7 @@ public lemma pull_box_field {G : Type} [Field G] [NumberField G] [IsGalois ℚ G
   refine Eventually.of_forall fun i m => ?_
   rw [DigitAPI.val_pull, box_packed, box_packed]
   refine packed_map C fun j k x hx => ?_
-  rw [Submodule.mem_comap]
-  simp only [boxCoord, Submodule.mem_iInf] at hx ⊢
+  simp only [Submodule.mem_comap, boxCoord, Submodule.mem_iInf] at hx ⊢
   intro l hl
   exact jet_semilinear f τ _ (block_semilinear C f hC j k)
     (DigitAPI.attain_depth m t) (hx l hl)
@@ -301,21 +297,9 @@ public lemma pull_box_deep (C : Mat F d e)
   · rw [Nat.cast_sub (layers_mono hh i), mul_comm _ (Real.log _)]
     exact hbudget m l hl
 
-end BoxLaws
-end OAI.NumberTheory.BSD.RADCOM.Witt
+end
 
 /-! ## Lengths -/
-
-namespace OAI.NumberTheory.BSD.RADCOM.Witt
-namespace BoxLaws
-
-open OAI.NumberTheory.RankCircuits
-open Length Tape NumberField Filter Topology
-open Digit.Pos (pull)
-open PosLat (Same)
-
-
-variable {p : Nat.Primes} {M : WeightPlan}
 
 def HasCost (M : WeightPlan) (f : ∀ i, Mesh p i → ℝ) (a : ℝ) : Prop :=
   Tendsto (fun i => Mesh.avg (f i) / ((n i : ℝ) ^ 2 * M.val i)) limFilter (𝓝 a)
@@ -337,8 +321,7 @@ lemma HasCost.eq (h : HasCost M f a)
   apply tendsto_nhds_unique (DigitAPI.tendsto_nlen x)
   refine h.congr' ?_
   filter_upwards [he] with i hi
-  rw [Digit.Pos.nlen]
-  simp only [hi]
+  simp only [Digit.Pos.nlen, hi]
 
 lemma HasCost.le (h : HasCost M f a)
     (he : ∀ᶠ i in limFilter, ∀ m, f i m ≤ colength (x.val i m)) :
@@ -436,8 +419,7 @@ public lemma len_period (hu : Unram F p) (v : FinEmb F p)
     eventually_all.mpr (fun g => eventually_all.mpr (fun r =>
       (Digit.Pos.le_iff ..).mp (hx g r)))] with i hi hsafe hbox m
   obtain ⟨r,j,hj⟩ := active_period m.r_pos hf
-  have hj' : Active p ((f r).box h).band m.r j := hj
-  have hcoord (g) := boxCoord_active (changeColor v g) t hj'
+  have hcoord (g) := boxCoord_active (B := (f r).box h) (changeColor v g) t hj
   have he : layers B i = layers ((f r).box h) i := by
     simp [layers, B, max_eq_left hh]
   rw [bill, he]

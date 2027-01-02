@@ -81,16 +81,15 @@ lemma read_gen_self (i : Fin c.d) (a : ℝ) :
 
 lemma read_gen_ne {i j : Fin c.d} (h : i ≠ j) (a : ℝ) :
     (c.row i).readLin a (c.gen j) = 0 := by
-  rw [gen, Row.read_tmul, one_mul]
-  rw [show (c.row i).val (c.basis j) = 0 by simp [row, coord_basis,h], map_zero]
+  rw [gen, Row.read_tmul, one_mul,
+    show (c.row i).val (c.basis j) = 0 by simp [row, coord_basis, h], map_zero]
 
 lemma read_sum (s : Fin c.d → Ainf p) (i : Fin c.d) (a : ℝ) :
     (c.row i).readLin a (∑ j, s j • c.gen j) = cell p (c.row i).k a (s i) := by
-  rw [map_sum, Finset.sum_eq_single i]
+  rw [map_sum, Finset.sum_eq_single_of_mem i (Finset.mem_univ i)]
   · rw [map_smul, read_gen_self, ← cell_mul, mul_one]
   · intro j _ h
     rw [map_smul, c.read_gen_ne (Ne.symm h), smul_zero]
-  · exact fun hi => False.elim (hi (Finset.mem_univ i))
 
 lemma ker_rows (a : ℝ) :
     (Rows.uniform c.rows a).ker = ⨅ i, (c.row i).ker a := by
@@ -108,8 +107,7 @@ lemma chain {t : Prop} (ha : t → Attain p a) :
     Chain t (Rows.uniform c.rows a).ker ⊤ (weight p D * max a 0) := by
   rw [ker_rows, c.weight_eq, Finset.sum_mul]
   refine Chain.independent (fun i => (c.row i).readLin a)
-    (fun i => cell_chain (c.row i).k ha) ?_
-  intro i y
+    (fun i => cell_chain (c.row i).k ha) fun i y => ?_
   obtain ⟨s,rfl⟩ := cell_surj y
   refine ⟨s • c.gen i, ?_, ?_⟩
   · rw [map_smul, read_gen_self, ← cell_mul, mul_one, sub_self]
@@ -120,17 +118,14 @@ lemma chain {t : Prop} (ha : t → Attain p a) :
 
 lemma ker_eq (ha : Attain p a) :
     (Rows.uniform c.rows a).ker = shift ⊤ a := by
-  apply le_antisymm
-  · intro z hz
-    obtain ⟨s,rfl⟩ := c.exists_sum z
+  refine le_antisymm (fun z hz => ?_) ?_
+  · obtain ⟨s,rfl⟩ := c.exists_sum z
     rw [mem_ker] at hz
     refine Submodule.sum_mem _ (fun i _ => ?_)
     obtain ⟨u,v,hu⟩ := ha.deep_factor (hz i)
     rw [hu, add_smul, mul_smul, mul_comm _ v, mul_smul, kill_gen, smul_zero, add_zero]
     exact smul_mem_shift trivial
-  · intro z hz
-    rw [Rows.mem_uniform]
-    exact fun r _ => r.shift_le ha le_rfl hz
+  · exact fun z hz => (Rows.mem_uniform c.rows).mpr fun r _ => r.shift_le ha le_rfl hz
 
 lemma separated (z : Amb p D) (hz : ∀ a, z ∈ (Rows.uniform c.rows a).ker) : z = 0 := by
   obtain ⟨s,rfl⟩ := c.exists_sum z
@@ -154,12 +149,9 @@ lemma Primary.shift_inj (hD : Primary p D) (ha : Attain p a) :
     Function.Injective (theta p a • (LinearMap.id : Amb p D →ₗ[Ainf p] Amb p D)) := by
   obtain ⟨c⟩ := hD.exists_cyclic
   intro x y h
-  apply sub_eq_zero.mp
-  apply c.separated
-  intro b
-  rw [← add_sub_cancel_right b a, ← Rows.uniform_smul _ ha, smul_sub]
+  refine sub_eq_zero.mp (c.separated _ fun b => ?_)
   change theta p a • x = theta p a • y at h
-  rw [h, sub_self]
+  rw [← add_sub_cancel_right b a, ← Rows.uniform_smul _ ha, smul_sub, h, sub_self]
   exact Submodule.zero_mem _
 
 lemma Rows.len_full (hD : Primary p D) (a : ℝ) :
@@ -174,7 +166,7 @@ lemma Rows.full_eq (hD : Primary p D) (ha : Attain p a) :
   rw [full, hc]
   exact c.ker_eq ha
 
-variable {L U : Lat p D}
+variable {L : Lat p D}
 
 lemma Length.Chain.shift {t : Prop} {b : ℝ} (h : Chain t L ⊤ b)
     (hD : Primary p D) (ha : Attain p a) :
@@ -199,10 +191,7 @@ lemma full_le (hD : Primary p D) (l : Rows p D) (a : ℝ)
     (full p D a).ker ≤ l.ker := by
   intro z hz
   rw [mem_ker]
-  intro r hr
-  apply r.1.mem_of_lt
-  intro b hb hlt
-  apply r.1.shift_le hb le_rfl
+  refine fun r hr => r.1.mem_of_lt fun b hb hlt => r.1.shift_le hb le_rfl ?_
   rw [← full_eq hD hb]
   exact uniform_anti _ (hlt.le.trans (ha r hr)) hz
 
@@ -249,11 +238,11 @@ lemma mono_ext (p : Nat.Primes) {f g : ℝ → ℝ} (hf : Monotone f)
     (ha : 0 ≤ a) : f a = g a := by
   apply le_antisymm
   · obtain ⟨x,hx,hx'⟩ := tendsto_above p ha
-    apply ge_of_tendsto' (hg.continuousAt.tendsto.comp hx)
-    exact fun n => (hf (hx' n).2).trans (h _ (hx' n).1).le
+    exact ge_of_tendsto' (hg.continuousAt.tendsto.comp hx) fun n =>
+      (hf (hx' n).2).trans (h _ (hx' n).1).le
   · obtain ⟨x,hx,hx'⟩ := tendsto_below p ha
-    apply le_of_tendsto' (hg.continuousAt.tendsto.comp hx)
-    exact fun n => (h _ (hx' n).1).ge.trans (hf (hx' n).2)
+    exact le_of_tendsto' (hg.continuousAt.tendsto.comp hx) fun n =>
+      (h _ (hx' n).1).ge.trans (hf (hx' n).2)
 
 end Attain
 

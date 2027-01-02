@@ -44,14 +44,12 @@ lemma Active.translate (h : Active p I r j) (hr : 0 < r) (k : ℤ) :
 
 lemma Active.eq (h : Active p I r j) (hr : 0 < r) {k : ℤ} (h' : Active p I r k) :
     j = k := by
-  have hup : I.hi ≤ I.lo + lg p := by
-    rw [add_comm, ← sub_le_iff_le_add]
-    exact (ell_lt_lg I p).le
+  have hup : I.hi ≤ I.lo + lg p := sub_le_iff_le_add'.mp (ell_lt_lg I p).le
   have imp (l : ℤ) (hl : Active p I r l) :
       -Real.log r - l • lg p ∈ Ioc I.lo (I.lo + lg p) := by
-    rw [active_iff_log hr] at hl
+    obtain ⟨lo, hi⟩ := (active_iff_log hr).mp hl
     rw [zsmul_eq_mul]
-    exact ⟨hl.1,hl.2.trans hup⟩
+    exact ⟨lo, hi.trans hup⟩
   exact (existsUnique_sub_zsmul_mem_Ioc (lg_pos p) _ _).unique (imp _ h) (imp _ h')
 
 /-- At least one active pair for a period partition. -/
@@ -60,8 +58,7 @@ lemma active_period (hr : 0 < r) {a : ℝ} {ι : Type*} {f : ι → Band}
     ∃ i j, Active p (f i) r j := by
   obtain ⟨j,hj⟩ := (existsUnique_sub_zsmul_mem_Ioc (lg_pos p) (-Real.log r) a).exists
   rw [zsmul_eq_mul, ← hf.union_oc, mem_iUnion] at hj
-  obtain ⟨i,hi⟩ := hj
-  exact ⟨i,j,(active_iff_log hr).mpr hi⟩
+  exact hj.imp fun i hi => ⟨j, (active_iff_log hr).mpr hi⟩
 
 /-- Finite set of shifts covering one shell. -/
 def shifts (p : Nat.Primes) (I : Band) : Finset ℤ := Finset.Icc ⌊(-I.hi-lg p) / lg p⌋ ⌈-I.lo / lg p⌉
@@ -72,14 +69,10 @@ lemma Active.mem_shifts (h : Active p I r j) (hr : r ∈ Icc 1 (p.val : ℝ)) :
   have hlo := Real.log_nonneg hr.1
   have hhi : Real.log r ≤ lg p := Real.log_le_log hp hr.2
   obtain ⟨h₁,h₂⟩ := (active_iff_log hp).mp h
-  rw [shifts, Finset.mem_Icc]
-  constructor
-  · rw [← Int.cast_le (R := ℝ)]
-    exact (Int.floor_le _).trans ((div_le_iff₀ (lg_pos p)).mpr (by linarith))
-  · rw [← Int.cast_le (R := ℝ)]
-    refine le_trans ?_ (Int.le_ceil _)
-    rw [le_div_iff₀ (lg_pos p)]
-    linarith
+  rw [shifts, Finset.mem_Icc, ← Int.cast_le (R := ℝ), ← Int.cast_le (R := ℝ)]
+  refine ⟨(Int.floor_le _).trans ?_, le_trans ?_ (Int.le_ceil _)⟩
+  · exact (div_le_iff₀ (lg_pos p)).mpr (by linarith)
+  · exact (le_div_iff₀ (lg_pos p)).mpr (by linarith)
 
 /-- Box kernel at an active sample. -/
 lemma boxCoord_active {F : Type} [Field F] (σ : F →+* OAI.NumberTheory.RankCircuits.Cp p)
@@ -109,9 +102,8 @@ lemma ae_active_snap (p : Nat.Primes) (I : Band) :
     exact (aux _).and (aux _)
   filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ico,
       MeasureTheory.ae_restrict_of_ae (MeasureTheory.ae_all_iff.mpr hae)] with x hx h
-  have hxp : 0 < x := one_pos.trans_le hx.1
   have ev (j : ℤ) : ∀ᶠ i in atTop, Active p I (Mesh.snap p i x).r j ↔ Active p I x j := by
-    simp only [active_iff (Mesh.r_pos _), active_iff hxp, mem_Ico]
+    simp only [active_iff (Mesh.r_pos _), active_iff (one_pos.trans_le hx.1), mem_Ico]
     have t := (Mesh.tendsto_snap hx).const_mul ((p.val : ℝ)^j)
     rcases lt_or_gt_of_ne (h j).1 with hlo|hlo
     · exact (t.eventually (gt_mem_nhds hlo)).mono fun i hi => by
@@ -122,11 +114,8 @@ lemma ae_active_snap (p : Nat.Primes) (I : Band) :
     · exact (t.eventually (le_mem_nhds hhi)).mono fun i hi => by
         simp [not_lt.mpr hhi.le,not_lt.mpr hi]
   filter_upwards [(eventually_all_finset (shifts p I)).mpr (fun j _ => ev j)] with i hi j
-  constructor
-  · intro h'
-    exact (hi j (h'.mem_shifts (Ico_subset_Icc_self (Mesh.r_mem _)))).mp h'
-  · intro h'
-    exact (hi j (h'.mem_shifts (Ico_subset_Icc_self hx))).mpr h'
+  exact ⟨fun h' => (hi j (h'.mem_shifts (Ico_subset_Icc_self (Mesh.r_mem _)))).mp h',
+    fun h' => (hi j (h'.mem_shifts (Ico_subset_Icc_self hx))).mpr h'⟩
 
 section Precision
 variable {s t : ℝ}
@@ -163,8 +152,7 @@ lemma eventually_depth_mono (p : Nat.Primes) (hst : s ≤ t) :
     exact (by simpa only [add_sub_cancel] using hi m :
       m.depth t = m.depth s + m.depth (t-s)) ▸ le_add_of_nonneg_right (m.depth_nonneg _)
   · refine Eventually.of_forall fun i m => ?_
-    have : m.depth s = m.depth 0 := by simp [Mesh.depth,radixExp,hs]
-    rw [this,m.depth_zero]
+    rw [show m.depth s = m.depth 0 by simp [Mesh.depth, radixExp, hs], m.depth_zero]
     exact m.depth_nonneg _
 
 lemma layers_mono {A B : Box} (h : A.h ≤ B.h) (i : ℕ) : layers A i ≤ layers B i :=
@@ -193,7 +181,7 @@ lemma Active.depth_ge {I : Band} {i : ℕ} {m : Mesh p i} {j : ℤ}
   exact mul_le_mul_of_nonneg_right ((active_iff m.r_pos).mp h).1 (nominal_nonneg ..)
 
 namespace Precise
-variable {A B : Box} {w : ℝ}
+variable {B : Box} {w : ℝ}
 
 lemma width_pos (hw : Precise p w B t) (ht : 0 ≤ t) : 0 < w :=
   lt_of_le_of_lt
@@ -210,7 +198,7 @@ lemma eventually (hw : Precise p w B t) (ht : 0 ≤ t) :
       limFilter (𝓝 (t / B.nuLo)) := by
     have h := ((tendsto_nominal p ht).max (tendsto_const_nhds (x := t))).div_const B.nuLo
     rw [max_self] at h
-    refine h.congr (fun i => ?_)
+    refine h.congr fun i => ?_
     rw [div_right_comm _ B.nuLo, ← max_div_div_right (n_pos_real i).le,
       mul_div_cancel_left₀ _ (n_pos_real i).ne']
   have rhs : Tendsto (fun i => ((radixExp p w i : ℝ) - layers B i) * lg p / n i)

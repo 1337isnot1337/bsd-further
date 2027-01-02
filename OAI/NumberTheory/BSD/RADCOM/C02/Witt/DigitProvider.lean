@@ -11,13 +11,11 @@ open Tape OAI.NumberTheory.HeckeWeil.Ent Filter Topology
 open Digit.Pos (pull)
 open PosLat (Same)
 
-variable {p : Nat.Primes} {M : WeightPlan} {D E : Digit p M} {s t : ℝ}
+variable {p : Nat.Primes} {M : WeightPlan} {D E : Digit p M} {s : ℝ}
 
 lemma Mesh.attain {i : ℕ} (m : Mesh p i) (s : ℝ) : Attain p (m.depth s) := by
-  let x := lg p * radixExp p s i
-  have h : Attain p x := (Attain.log p).mul_nat _
-  change Attain p (m.r * x)
-  rw [r, add_mul, one_mul, mul_comm (_ / _) x, ← mul_div_assoc]
+  have h : Attain p (nominal p s i) := (Attain.log p).mul_nat (radixExp p s i)
+  rw [depth_eq, r, add_mul, one_mul, mul_comm (_ / _) (nominal p s i), ← mul_div_assoc]
   exact h.add ((h.mul_nat _).div_nat _)
 
 namespace Digit.Pos
@@ -73,8 +71,7 @@ lemma val_pull (D : Digit p M) (f : RHom D.reg E.reg)
   refine ⟨s,hs, ?_⟩
   filter_upwards [hy] with j h k
   have := amb_finite p (D.reg j)
-  refine ⟨shift_le_iff.mpr ?_, (h k).2.comap _⟩
-  intro z _
+  refine ⟨shift_le_iff.mpr fun z _ => ?_, (h k).2.comap _⟩
   rw [Submodule.mem_comap, map_smul]
   exact (h k).1 (smul_mem_shift trivial)
 
@@ -161,8 +158,8 @@ lemma tendsto_nlen :
 lemma len_modular :
     PosLat.len (x ⊓ y) + PosLat.len (x ⊔ y) = PosLat.len x + PosLat.len y := by
   rw [add_comm]
-  apply tendsto_nhds_unique ((tendsto_nlen _).add (tendsto_nlen _))
-  refine (x.tendsto_nlen.add y.tendsto_nlen).congr' ?_
+  refine tendsto_nhds_unique ((tendsto_nlen _).add (tendsto_nlen _))
+    ((x.tendsto_nlen.add y.tendsto_nlen).congr' ?_)
   filter_upwards [x.often_tight, y.often_tight] with i hx hy
   simp only [nlen, ← add_div, ← Mesh.avg_add]
   congr 2
@@ -172,11 +169,9 @@ lemma len_modular :
 
 lemma laws (D : Digit p M) : PosLat.Laws D.Pos where
   sup_le_iff x y z := by
-    simp_rw [le_iff]
-    simp only [val_sup, le_inf_iff, forall_and, eventually_and]
+    simp only [le_iff, val_sup, le_inf_iff, forall_and, eventually_and]
   le_inf_iff x y z := by
-    simp_rw [le_iff]
-    simp only [val_inf, sup_le_iff, forall_and, eventually_and]
+    simp only [le_iff, val_inf, sup_le_iff, forall_and, eventually_and]
   shift_zero x := same (Eventually.of_forall (fun i m => by
     rw [val_shift _ le_rfl, m.depth_zero, shift_zero]))
   shift_shift x s t hs ht := same (by
@@ -214,16 +209,10 @@ variable {X Y : Type} [AddCommGroup X] [AddCommGroup Y]
 lemma shear {L K : Lat p X} (h : K ≤ L) (g : X × X →+ X × X)
     (hg : ∀ a b, g (a,b) = (a,b+a)) :
     (prodLat K L).comap (ambMap p g) = prodLat K L := by
-  have e : (fst X X).comp g = fst X X := by
-    apply AddMonoidHom.ext
-    rintro ⟨a,b⟩
-    rw [AddMonoidHom.comp_apply, hg]
-    rfl
-  have e' : (snd X X).comp g = snd X X + fst X X := by
-    apply AddMonoidHom.ext
-    rintro ⟨a,b⟩
-    rw [AddMonoidHom.comp_apply, hg]
-    rfl
+  have e : (fst X X).comp g = fst X X :=
+    AddMonoidHom.ext fun ⟨a, b⟩ => congrArg Prod.fst (hg a b)
+  have e' : (snd X X).comp g = snd X X + fst X X :=
+    AddMonoidHom.ext fun ⟨a, b⟩ => congrArg Prod.snd (hg a b)
   ext z
   rw [Submodule.mem_comap, mem_prodLat, mem_prodLat, ← ambMap_comp_apply, e,
     ← ambMap_comp_apply, e', ambMap_add, LinearMap.add_apply]
@@ -233,16 +222,10 @@ lemma twist (L : Lat p X) (K : Lat p Y) (f : X →+ Y) (g : Y × X →+ X × Y)
     (hg : ∀ b a, g (b,a) = (a,b+f a)) :
     (prodLat L K).comap (ambMap p g) ⊓ prodLat K L =
       prodLat K (L ⊓ K.comap (ambMap p f)) := by
-  have e : (fst X Y).comp g = snd Y X := by
-    apply AddMonoidHom.ext
-    rintro ⟨b,a⟩
-    rw [AddMonoidHom.comp_apply, hg]
-    rfl
-  have e' : (snd X Y).comp g = fst Y X + f.comp (snd Y X) := by
-    apply AddMonoidHom.ext
-    rintro ⟨b,a⟩
-    rw [AddMonoidHom.comp_apply, hg]
-    rfl
+  have e : (fst X Y).comp g = snd Y X :=
+    AddMonoidHom.ext fun ⟨b, a⟩ => congrArg Prod.fst (hg b a)
+  have e' : (snd X Y).comp g = fst Y X + f.comp (snd Y X) :=
+    AddMonoidHom.ext fun ⟨b, a⟩ => congrArg Prod.snd (hg b a)
   ext z
   rw [Submodule.mem_inf, Submodule.mem_comap, mem_prodLat, mem_prodLat, mem_prodLat,
     Submodule.mem_inf, Submodule.mem_comap, ← ambMap_comp_apply, e,
@@ -262,11 +245,9 @@ public instance digitAPI : DigitAPI where
   val_inf := val_inf
   val_shift x _ hs := val_shift x hs
   val_pull D _ f y := val_pull D f y
-  pull_shear h g hg :=
-    same (by
-      filter_upwards [(Digit.Pos.le_iff ..).mp h] with i hi m
-      rw [val_pull, val_prod]
-      exact shear (hi m) (g i) (hg i))
+  pull_shear h g hg := same (((Digit.Pos.le_iff ..).mp h).mono fun i hi m => by
+    rw [val_pull, val_prod]
+    exact shear (hi m) (g i) (hg i))
   twist_sup x y f g hg :=
     same (Eventually.of_forall (fun i m => by
       rw [val_sup, val_pull, val_prod, val_prod, val_prod, val_sup, val_pull]
