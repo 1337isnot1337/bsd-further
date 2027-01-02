@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Clamp
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
-import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
