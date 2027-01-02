@@ -36,6 +36,32 @@ instance (l : Pair S.Site) (x : A) : Token (i.port l x) := token_stock (Aero.sto
 lemma port_weaken (x : A) {l m} (h : Pair.Fits l m) : i.port l x ≤ i.port m x :=
   Aero.port_fit (u:=i.warm l) (v':=i.warm m) _ ⟨h.1, div_le_div_of_nonneg_right h.2 i.t_pos.le⟩ x
 
+variable (D : Book S.Site)
+
+def web := D.pairs.image i.warm
+
+def bank (x : A) := Aero.bank i.price (i.web D) x
+
+instance (x : A) : Token (i.bank D x) := token_stock (Aero.stock_bank ..)
+
+lemma port_bank {l m} (h : Pair.Fits l m) (hm : m ∈ D.pairs) (x : A) :
+    i.port l x ≤ i.bank D x :=
+  (i.port_weaken x h).trans (Aero.port_le_bank (Finset.mem_image_of_mem _ hm))
+
+lemma bank_le {x : A} {r : Aero.Asset i.market A} [Token r]
+    (h : ∀ l ∈ D.pairs, i.port l x ≤ r) :
+    i.bank D x ≤ r := by
+  rw [bank, Aero.bank_sum]
+  have ports : ∀ l ∈ i.web D, Aero.port i.price l x ≤ r := Finset.forall_mem_image.mpr h
+  exact sum_le_token fun l _ => ports l.val l.property
+
+@[simp] lemma issue_bank (φ : A →ₐ[Cp p] B) (x : A) :
+    Aero.issue φ (i.bank D x) = i.bank D (φ x) := by
+  simp only [bank, Aero.bank_sum, map_sum, Aero.issue_port]
+
+@[simp] lemma bank_neg (x : A) : i.bank D (-x) = i.bank D x := by
+  simp only [bank, Aero.bank_sum, Aero.port_neg]
+
 end State
 
 lemma tap_pack (l : Line S.Site) (x : A) :
@@ -89,9 +115,8 @@ lemma State.port_stamp (i : State S p) (l : Pair S.Site) (x : α → Cp p)
     (h : ∀ a, ‖x a‖ ≤ Real.exp (-l.score)) :
     i.port l x ≤ Aero.stamp i.market l.site x := by
   refine Aero.stamp_port fun a ha => ?_
-  rw [State.log_w]
-  change l.score / i.t + _ ≤ 0
-  rw [← add_div]
+  change l.score / i.t + Real.log (i.w (x a)) ≤ 0
+  rw [State.log_w, ← add_div]
   apply div_nonpos_of_nonpos_of_nonneg _ i.t_pos.le
   linarith [(Real.log_le_iff_le_exp (norm_pos_iff.mpr ha)).mpr (h a)]
 
@@ -103,11 +128,10 @@ lemma tap_stamp (s : S.Site) {a : ℝ} (x : α → Cp p)
 lemma State.port_const (i : State S p) (l : Pair S.Site) (c : Cp p)
     (h : ‖c‖ ≤ Real.exp (-l.score)) :
     i.port l (algebraMap _ A c) ≤ 0 := by
-  have h := i.port_stamp l (fun _ : Unit => c) (fun _ => h)
-  have e : Aero.stamp i.market l.site (fun _ : Unit => c) = 0 := by
+  have h : i.port l (fun _ : Unit => c) ≤ 0 := by
+    refine (i.port_stamp l (fun _ : Unit => c) (fun _ => h)).trans_eq ?_
     rw [← Aero.labels_zero]
     exact Aero.labels_eq (by simp)
-  rw [e] at h
   have hh := OrderHomClass.monotone (Aero.issue ((Algebra.ofId (Cp p) A).comp
     (Pi.evalAlgHom (Cp p) (fun _ : Unit => Cp p) ()))) h
   rw [State.port, Aero.issue_port, map_zero] at hh
@@ -138,37 +162,6 @@ lemma flatWeaken {s : S.Site} {a b} (hx : Free (tap p (flat s b) x) r)
     Free (tap p (flat s a) x) r := hx.weaken (tap_flat _ _ h)
 
 end Free
-
-namespace State
-variable (i : State S p) (D : Book S.Site)
-
-def web := D.pairs.image i.warm
-
-def bank (x : A) := Aero.bank i.price (i.web D) x
-
-instance (x : A) : Token (i.bank D x) := token_stock (Aero.stock_bank ..)
-
-lemma port_bank {l m} (h : Pair.Fits l m) (hm : m ∈ D.pairs) (x : A) :
-    i.port l x ≤ i.bank D x :=
-  (i.port_weaken x h).trans (Aero.port_le_bank (Finset.mem_image_of_mem _ hm))
-
-lemma bank_le {x : A} {r : Aero.Asset i.market A} [Token r]
-    (h : ∀ l ∈ D.pairs, i.port l x ≤ r) :
-    i.bank D x ≤ r := by
-  rw [bank, Aero.bank_sum]
-  refine sum_le_token ?_
-  rintro ⟨l,hl⟩ _
-  obtain ⟨m,hm,rfl⟩ := Finset.mem_image.mp hl
-  exact h m hm
-
-@[simp] lemma issue_bank (φ : A →ₐ[Cp p] B) (x : A) :
-    Aero.issue φ (i.bank D x) = i.bank D (φ x) := by
-  simp only [bank, Aero.bank_sum, map_sum, Aero.issue_port]
-
-@[simp] lemma bank_neg (x : A) : i.bank D (-x) = i.bank D x := by
-  simp only [bank, Aero.bank_sum, Aero.port_neg]
-
-end State
 
 abbrev Web (X : Type) := ℕ → Book X
 
@@ -248,9 +241,8 @@ lemma issue_row (φ : A →ₐ[Cp p] B) (r : Aero.Asset i.market A[X]) :
     Aero.issue φ (i.row m r) = i.row m (Aero.issue (mapAlgHom φ) r) := by
   obtain ⟨D,rfl⟩ := Aero.mint_surj _ r
   rw [row_mint, Aero.issue_mint, Aero.issue_mint, row_mint]
-  refine Aero.mint_eq (.refl _) (fun _ _ _ h => h) ?_ (fun _ => rfl)
-  rintro ⟨j,n⟩
-  exact (coeff_map (p:=D.val j) φ.toRingHom n).symm
+  exact Aero.mint_eq (.refl _) (fun _ _ _ h => h)
+    (fun ⟨j, n⟩ => (coeff_map (p := D.val j) φ.toRingHom n).symm) (fun _ => rfl)
 
 end State
 

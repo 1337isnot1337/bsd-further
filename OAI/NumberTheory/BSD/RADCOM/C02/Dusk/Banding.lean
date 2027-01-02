@@ -16,14 +16,11 @@ is always exact here, no pre-warming/substitution step is needed.
 -/
 
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum
-open scoped Classical RealInnerProductSpace
+open Spectrum Virtual
+open scoped Classical RealInnerProductSpace Pointwise
 
 variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-open Spectrum Virtual
-open scoped Pointwise
-
 variable {u : Store S p A}
 
 /-- A chart through the evaluation site, with chosen anchor mapping there. -/
@@ -38,8 +35,6 @@ def Fence.change (f : Fence E) (b : ℝ) : Fence E := ⟨f.u, b, f.ne⟩
 namespace Sat
 
 variable {s : Sat u} {x y : s.R} {t : Gates E} {f : Fence E}
-
-section
 variable {c : E → S.Site} {o : E}
 
 lemma keeps_empty : s.Keeps c o ∅ x := by simp [Keeps]
@@ -90,8 +85,6 @@ lemma Steep.smul (h : s.Steep c o f x) (r : Cp p) :
 lemma Keeps.sub (h : s.Keeps c o t x) (g : s.Keeps c o t y) : s.Keeps c o t (x-y) :=
   fun f hf => (h f hf).sub (g f hf)
 
-end
-
 variable {r : S.Site} (W : Window r E) {U : Set E}
 
 variable (s) in
@@ -106,13 +99,11 @@ def band (W : Window r E) (U : Set E) : Submodule (Cp p) (s.D r) where
       ∃ x, s.Eval r x ∧ (s.yard r).value x = a ∧ s.Keeps W.c W.o t x}
   zero_mem' := fun _ _ =>
     ⟨0, (s.yard _).eval_zero, (s.yard _).val_zero, fun _ _ => ⟨0, s.tapped_zero _⟩⟩
-  add_mem' := by
-    intro a b ha hb t ht
+  add_mem' := fun {a b} ha hb t ht => by
     obtain ⟨x, hx, rfl, gx⟩ := ha t ht
     obtain ⟨y, hy, rfl, gy⟩ := hb t ht
     exact ⟨_, hx.add hy, hx.val_add hy, fun f hf => (gx f hf).add (gy f hf)⟩
-  smul_mem' := by
-    intro z a ha t ht
+  smul_mem' := fun z {a} ha t ht => by
     obtain ⟨x, hx, rfl, gx⟩ := ha t ht
     exact ⟨_, hx.smul z, hx.val_smul z, fun f hf => (gx f hf).smul z⟩
 
@@ -165,7 +156,7 @@ lemma Guards.band_mem (h : s.Guards W.c t x) (plan : Plan U t) (hx : s.Eval r x)
   induction t' using Finset.induction_on with
   | empty => exact ⟨x,hx,rfl,h,keeps_empty⟩
   | @insert f t' _ ih =>
-    simp only [Finset.mem_insert, forall_eq_or_imp] at ht'
+    rw [Finset.forall_mem_insert] at ht'
     obtain ⟨y,e,d,g,k⟩ := ih ht'.2
     obtain ⟨z,w,rfl,⟨ez,gz,kz⟩,⟨ew,gw,_⟩,sz,sw⟩ :=
       ((e.capture_here W).and (g.capture.and k.capture)).split_here W f e
@@ -232,11 +223,9 @@ lemma band_mul {V D : Set E} (hU : IsCell U) (hV : IsCell V) (h : U + V ⊆ D)
   intro t ht
   choose! d hd hd' using fun f hf =>
     Virtual.split_threshold hU.isOpen hV.isOpen nu nv f.ne f.b (h.trans (ht f hf))
-  obtain ⟨x,hx,rfl,kx⟩ := ha (t.image fun f => f.change (d f))
-    (fun g hg => by obtain ⟨f,hf,rfl⟩ := Finset.mem_image.mp hg; exact hd f hf)
-
-  obtain ⟨y,hy,rfl,ky⟩ := hb (t.image fun f => f.change (f.b - d f))
-    (fun g hg => by obtain ⟨f,hf,rfl⟩ := Finset.mem_image.mp hg; exact hd' f hf)
+  obtain ⟨x, hx, rfl, kx⟩ := ha (t.image fun f => f.change (d f)) (Finset.forall_mem_image.mpr hd)
+  obtain ⟨y, hy, rfl, ky⟩ := hb (t.image fun f => f.change (f.b - d f))
+    (Finset.forall_mem_image.mpr hd')
   exact ⟨_,hx.mul hy,hx.val_mul hy,fun f hf =>
     steep_mul (kx _ (Finset.mem_image_of_mem _ hf))
       (ky _ (Finset.mem_image_of_mem _ hf)) (by ring)⟩
@@ -318,9 +307,8 @@ lemma joint {r' : S.Site} (W' : Window r' E) (eq : W'.c = W.c)
     ∃ y, s.Guards W.c t y ∧
       (s.Eval r y ∧ s.proj W U ((s.yard r).value x) = (s.yard r).value y) ∧
       (s.Eval r' y ∧ s.proj W' U ((s.yard r').value x) = (s.yard r').value y) := by
-  have c := hx'.capture_here W'
-  rw [eq] at c
-  obtain ⟨y,e,e',k,l,g,h⟩ := c.pieces W hx plan
+  have c : s.Captures W.c x (s.Eval r') := eq ▸ hx'.capture_here W'
+  obtain ⟨y, e, e', k, l, g, h⟩ := c.pieces W hx plan
   refine ⟨_,k.guards,⟨e,proj_guards W plan e k.guards l g fun z hz => ?_⟩,
     e',proj_guards W' plan e' (eq.symm ▸ k.guards) l g fun z hz => ?_⟩
   · obtain ⟨e,_,_,_,p,d,k⟩ := h z hz
@@ -332,9 +320,8 @@ lemma tap_proj (h : IsCell U) (hx : s.Eval r x)
     {o : E} {b d : ℝ} (src : s.Tapped (flat (W.c o) b) x)
     (dom : ∀ q ∈ U, d + ⟪W.o-o,q⟫ ≤ b) :
     ‖s.proj W U ((s.yard r).value x)‖ ≤ Real.exp (-d) := by
-  cases W with
-  | mk c z hc e =>
-    subst r
-    obtain ⟨t,plan⟩ := exists_plan h
-    obtain ⟨y,e,p,k,g⟩ := src.capture.projection ⟨c,z,hc,rfl⟩ hx plan
-    rw [g]; exact k.guards.move hc plan p e dom
+  obtain ⟨c, z, hc, rfl⟩ := W
+  obtain ⟨t, plan⟩ := exists_plan h
+  obtain ⟨y, e, p, k, g⟩ := src.capture.projection ⟨c, z, hc, rfl⟩ hx plan
+  rw [g]
+  exact k.guards.move hc plan p e dom

@@ -15,8 +15,7 @@ open scoped Classical RealInnerProductSpace
 
 variable {S : Scene} {p : Nat.Primes} {A : Type}
   [CommRing A] [Algebra (Cp p) A]
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
+variable {E : Type}
 
 namespace Round
 
@@ -25,9 +24,6 @@ structure Between (P : Finset (Pair E)) (D : Book E) (a b : ℝ) : Prop where
   back (l) : l ∈ P → ∃ m ∈ D.pairs, l.site = m.site ∧ l.score+a ≤ m.score
   front (m) : m ∈ D.pairs → ∃ l ∈ P, l.site = m.site ∧ m.score ≤ l.score+b
 
-section
-omit [InnerProductSpace ℝ E] [NormedAddCommGroup E]
-
 lemma exists_between (P : Finset (Pair E)) (h : P.Nonempty) {a b : ℝ} (hab : a < b) :
     ∃ D, Between P D a b := by
   obtain ⟨r,hr,top⟩ := P.exists_max_image Pair.score h
@@ -35,10 +31,8 @@ lemma exists_between (P : Finset (Pair E)) (h : P.Nonempty) {a b : ℝ} (hab : a
   let D : Book E := {
     row := f b r
     other := P.image (f a)
-    strict := by
-      intro l hl
-      obtain ⟨m,hm,rfl⟩ := Finset.mem_image.mp hl
-      exact add_lt_add_of_le_of_lt (top m hm) hab }
+    strict := Finset.forall_mem_image.mpr fun m hm =>
+      add_lt_add_of_le_of_lt (top m hm) hab }
   refine ⟨D, ⟨fun l hl => ⟨_, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hl), rfl, le_rfl⟩,
     fun m hm => ?_⟩⟩
   rcases Finset.mem_insert.mp hm with rfl | hm
@@ -58,7 +52,7 @@ lemma row_score {D : Book E} {l} (hl : l ∈ D.pairs) :
   · exact le_rfl
   exact (D.strict _ h).le
 
-end
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 namespace Between
 variable {P : Finset (Pair E)} {D : Book E} {a b : ℝ} (h : Between P D a b)
@@ -103,6 +97,7 @@ end Round
 
 open Round
 
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 omit [BorelSpace E] in
@@ -119,11 +114,9 @@ lemma tap_below (L : Finset (Line E)) {l : Line E}
     {d : ℝ} (hd : 0 < d)
     (low : ∀ᶠ n in atTop, ∀ q, ∃ m ∈ L, (l n).profile q + d ≤ (m n).profile q) :
     Free (tap p (l.map c) x) r := by
-  have hL : L.Nonempty :=
-    let ⟨_,h⟩ := low.exists
-    let ⟨_,hm,_⟩ := h 0; ⟨_,hm⟩
-
-  obtain ⟨w,hw⟩ := down_web L hL (fun _ => d/2) (fun _ => half_pos hd)
+  obtain ⟨_, h⟩ := low.exists
+  obtain ⟨m, hm, _⟩ := h 0
+  obtain ⟨w, hw⟩ := down_web L ⟨m, hm⟩ (fun _ => d/2) (fun _ => half_pos hd)
   refine (free_down hw hx).weaken ?_
   rw [← add_zero (bank ..), ← map_zero cash]
   refine tap_bill hc w x l (low.mono fun n hn => ?_) (bill_zero (low.mono fun n hn => ?_))
@@ -211,12 +204,11 @@ private lemma recipe_exists (P : Finset (Pair E)) (lo hi : Pair E) {b}
     (hmin : ∀ q, min (lo.profile q) (hi.profile q) ≤ b.profile q)
     {e : ℝ} (he : 0 < e) : Nonempty (Recipe P lo hi e) := by
   let U := {q | b.profile q < lo.profile q + 1}
-  have hm : MeasurableSet U := (isOpen_lt
-    (by unfold Pair.profile; fun_prop) (by unfold Pair.profile; fun_prop)).measurableSet
+  have h : Continuous fun q => lo.profile q + 1 := by unfold Pair.profile; fun_prop
+  have g : Continuous fun q => b.profile q := by unfold Pair.profile; fun_prop
+  have hm : MeasurableSet U := (isOpen_lt g h).measurableSet
   have hf : Λ E U < ⊤ := by
     apply finite_away_zero
-    have h := (show Continuous fun q => lo.profile q + 1 by unfold Pair.profile; fun_prop)
-    have g := (show Continuous fun q => b.profile q by unfold Pair.profile; fun_prop)
     exact ((h.tendsto 0).eventually_lt (g.tendsto 0) (by simp [Pair.profile]; linarith)).mono
       fun _ h => not_lt.mpr h.le
   obtain ⟨d,hd,hd1,hde⟩ : ∃ d : ℝ, 0 < d ∧ d ≤ 1 ∧ (Λ E).real U * (2*d) ≤ e := by
@@ -279,18 +271,14 @@ lemma free_tool (L : Finset (Line E)) (lo hi : Line E) {b} (hb : b ∈ L)
   refine ⟨t.map c, ?_, ?_, ?_⟩
   · funext n; exact congrArg (Pair.map c) (z n).low
   · intro l hl n
-    have h : l n ∈ insert (hi n) (slice L n) := by
-      rcases Finset.mem_insert.mp hl with rfl | h
-      · exact Finset.mem_insert_self ..
-      exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ h)
+    have h := Finset.mem_image_of_mem (fun l : Line E => l n) hl
+    rw [Finset.image_insert] at h
     obtain ⟨m,hm,h⟩ := (z n).covers _ h
     change ∃ m ∈ (((t n).upper).map c).pairs, _
     rw [Book.pairs_map]
     exact ⟨_,Finset.mem_image_of_mem _ hm, congrArg c h.1, h.2⟩
   · intro p A _ _ x r hx
-    have h : Free (bank p (w.map c) x) r :=
-      free_down (d:=fun n => (z n).d) (fun n => (z n).old) hx
-    apply h.weaken
+    refine (free_down (w := w) (d := fun n => (z n).d) (fun n => (z n).old) hx).weaken ?_
     rw [← add_zero (bank ..), ← map_zero cash]
     refine mask_bill hc w x t (.of_forall fun n => (z n).fits)
       (.of_forall fun n => (z n).low_lt) (.of_forall fun n => (z n).strict)

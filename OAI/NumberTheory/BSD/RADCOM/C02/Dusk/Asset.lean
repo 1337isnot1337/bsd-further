@@ -80,15 +80,13 @@ lemma eventually_dawn {P : State S p → Prop} :
 lemma tendsto_dawn {X : Type*} {f : State S p → X} {l : Filter X}
     (h : ∀ᶠ n in atTop, ∀ (u : Ultrafilter (Tick S p)), Fast u →
       Tendsto (fun i => f ⟨n,i⟩) u l) :
-    Tendsto f (dawn S p) l := by
-  refine tendsto_def.mpr fun s hs => ?_
-  rw [← eventually_mem_set, eventually_dawn]
-  exact h.mono fun n hn u hu => (hn u hu) hs
+    Tendsto f (dawn S p) l :=
+  tendsto_def.mpr fun s hs => (eventually_dawn S p (P := fun i => f i ∈ s)).mpr
+    (h.mono fun _ hn u hu => (hn u hu) hs)
 
-lemma tendsto_n : Tendsto State.n (dawn S p) atTop := by
-  refine tendsto_def.mpr fun s hs => ?_
-  rw [← eventually_mem_set, eventually_dawn]
-  exact (eventually_mem_set.mpr hs).mono fun n hn _ _ => .of_forall fun _ => hn
+lemma tendsto_n : Tendsto State.n (dawn S p) atTop :=
+  tendsto_atTop.2 fun b => (eventually_dawn S p).mpr
+    ((eventually_ge_atTop b).mono fun _ hn _ _ => .of_forall fun _ => hn)
 
 lemma tendsto_t : Tendsto State.t (dawn S p) atTop :=
   tendsto_dawn S p (.of_forall fun _ _ hu => hu.temp)
@@ -169,8 +167,7 @@ lemma pack_congr (h : ∀ᶠ i in dawn S p, x i = y i) : pack x = pack y :=
 @[simp] lemma pack_coin (r : ℝ) :
     pack (fun _ => Aero.coin r) = (cash r : Asset S p A) := rfl
 
-variable (x y)
-
+variable (x y) in
 lemma pack_add : pack (fun i => x i + y i) = pack x + pack y :=
   Fog.of_add ..
 
@@ -178,8 +175,6 @@ lemma pack_sum {ι : Type*} (s : Finset ι)
     (f : ι → ∀ i : State S p, Aero.Asset i.market A) :
     pack (fun i => ∑ j ∈ s, f j i) = ∑ j ∈ s, pack (f j) :=
   Fog.of_sum ..
-
-variable {x y}
 
 lemma pack_token (h : ∀ᶠ i in dawn S p, Token (x i)) : Token (pack x) :=
   Fog.token_of h
@@ -190,24 +185,17 @@ lemma pack_coin_lim {r : State S p → ℝ} {c : ℝ}
     (h : Tendsto r (dawn S p) (𝓝 c)) :
     pack (fun i => Aero.coin (r i)) = (cash c : Asset S p A) := by
   rw [← pack_coin]
-  apply le_antisymm
-  · refine pack_le.mpr fun ε hε => ?_
-    filter_upwards [h.eventually_le_const (lt_add_of_pos_right _ hε)] with i hi
-    rw [← map_add]
-    exact Aero.coin_mono hi
-  · refine pack_le.mpr fun ε hε => ?_
-    filter_upwards [h.eventually_const_le (sub_lt_self _ hε)] with i hi
-    rw [← map_add]
-    exact Aero.coin_mono (sub_le_iff_le_add.mp hi)
-
-end
+  refine le_antisymm (pack_le.mpr fun ε hε => ?_) (pack_le.mpr fun ε hε => ?_)
+  · exact (h.eventually_le_const (lt_add_of_pos_right _ hε)).mono fun i hi =>
+      (Aero.coin_mono hi).trans_eq (map_add Aero.coin _ _)
+  · exact (h.eventually_const_le (sub_lt_self _ hε)).mono fun i hi =>
+      (Aero.coin_mono (sub_le_iff_le_add.mp hi)).trans_eq (map_add Aero.coin _ _)
 
 variable {B C : Type} [CommRing B] [Algebra (Cp p) B] [CommRing C] [Algebra (Cp p) C]
 
 def issue (g : A →ₐ[Cp p] B) : Asset S p A →+o Asset S p B :=
   Fog.amap _ (fun i => Aero.issue (P := i.market) g) (fun _ _ => Aero.issue_coin ..)
 
-section
 variable (g : A →ₐ[Cp p] B)
 
 @[simp] lemma issue_pack (x) :

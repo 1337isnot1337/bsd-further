@@ -9,17 +9,13 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Splinter
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum Spectrum Virtual
-open Real (exp)
-open scoped Classical RealInnerProductSpace
+open scoped Classical RealInnerProductSpace Pointwise
 
-variable {S : Scene} {p : Nat.Primes} {α X Y : Type}
+variable {S : Scene} {p : Nat.Primes} {α : Type}
 variable [Finite α] [Nonempty α]
 variable {u : Store S p (α → Cp p)}
-variable {r : S.Site} {T : Scene}
-
+variable {r : S.Site}
 variable {F : Frame S} {x : F.M}
-
-open scoped Pointwise
 
 lemma Away.volume_smul {U : Set F.M} (h : Away U) {d : ℝ} (hd : 0 < d) :
     (Λ _).real (d • U) * d = (Λ _).real U := by
@@ -61,7 +57,6 @@ end
 -- Parameters remain separate to match cell statements.
 variable {f : α → Ainf p} {k : ℕ} {U : Set F.M} {a : ℝ}
 variable {u' : Store S p (α → Cp p)} {φ : u.B →ₐ[Cp p] u'.B}
-
 variable {j : ℤ} {g : ℤ → u.B}
 
 section
@@ -92,10 +87,9 @@ lemma post_iff :
     fun ⟨j,g,h,t⟩ => ⟨h.held,j,g,h.small,h.splinter,t⟩⟩
 
 lemma stable : Store.Stable (Post F x f k U a) := by
-  intro u u' φ e
-  rw [post_iff,post_iff]
-  rintro ⟨j,g,h,t⟩
-  exact ⟨_,_,h.push e, by rw [← issue_charge]; exact e.free t⟩
+  intro u u' φ e h
+  obtain ⟨j, g, cert, t⟩ := post_iff.mp h
+  exact post_iff.mpr ⟨_, _, cert.push e, by rw [← issue_charge]; exact e.free t⟩
 
 lemma Cert.buy (h : Cert F x f k U a u j g) :
     Post F x f k U a (u.more (charge p (F.site x) k a j g)) := by
@@ -123,8 +117,7 @@ lemma Cert.exec (hU : Away U) (h : Cert F x f k U a u j g) :
   region := hU
   small := h.small
   reads i hi := by
-    have hf := h.held
-    rw [v.here] at hf
+    have hf : u.Held r f := v.here ▸ h.held
     rw [View.wproj_apply, Model.ghost_e _ v.base hU.cell]
     exact (h.splinter i hi).reads v (s.ghost_symbol_reads _ hf i)
 
@@ -133,7 +126,7 @@ lemma execution (hU : Away U) (hf : u.Held (F.site x) f)
     (hj : scale p j * a ≤ Real.log p.val) :
     ∃ g, Exec v s f k U a j g ∧
       ∀ᶠ i in s.lim, Cert F x f k U a (s.v i) j (s.get i ∘ g) := by
-  have hf' : u.Held r f := by rwa [← v.here]
+  have hf' : u.Held r f := v.here ▸ hf
   choose g hg ev using fun d => (s.ghost_symbol_reads v.place hf' d).splinter v
     ((hU.smul (scale_pos p d)).cell)
   refine ⟨g,⟨hU,hj,fun d _ => ?_⟩,?_⟩
@@ -154,8 +147,7 @@ lemma deep (ht : ∀ᶠ i in s.lim,
     Free (charge p (F.site x) k a j (s.get i ∘ g)) (s.v i).r) :
     W.Deep k a (v.wproj s U f) := by
   rw [v.here] at ht
-  refine (W.deep_ghost h.small).mpr fun n hn => (h.iter hn).le ?_
-  refine ht.mono fun i hi => ?_
+  refine (W.deep_ghost h.small).mpr fun n hn => (h.iter hn).le (ht.mono fun i hi => ?_)
   rw [map_diff_iter_apply]
   exact (free_charge ..).mp hi n hn
 
@@ -215,8 +207,7 @@ lemma Cert.free (hU : Away U) (e : Cert F x f k U a u j g)
 
 lemma Cert.seal (hU : Away U) (e : Cert F x f k U a u j g) :
     u.Seal (Post F x f k U a) (charge p (F.site x) k a j g) := by
-  refine Store.Seal.of_buy stable (token_nn _) ?_ e.buy
-  intro w φ g h
+  refine Store.Seal.of_buy stable (token_nn _) (fun ⦃w φ⦄ g h => ?_) e.buy
   rw [issue_charge]
   exact (e.push g).free hU h
 
@@ -234,10 +225,9 @@ omit [Finite α] [Nonempty α] in
 lemma lower (z) :
     CellLower F x f k U a z ↔ (root 0).Entails (Post F x f k U a) z := by
   constructor
-  · intro h u φ e hp
-    have eq : φ = u.val := e.val
-    rw [eq]
-    exact h _ _ hp.1 hp.2
+  · rintro h u φ e ⟨hf, ht⟩
+    rw [show φ = u.val from e.val]
+    exact h _ _ hf ht
   · intro h B _ _ φ r hf ht
     exact h (Store.mk _ φ r).fromRoot ⟨hf,ht⟩
 
@@ -248,16 +238,14 @@ lemma stamp_entailed : (root 0).Entails (Post F x f k U a) (stamp S p (F.site x)
 lemma root_seal (hU : Away U) :
     (root 0).Seal (Post F x f k U a) (cell F x f k U a) := by
   let m := stamp S p (F.site x) f
-  have ez : ∃ z, (root 0).Seal (Post F x f k U a) z := by
-    have hf : ((root 0).more m).Held (F.site x) f := by
-      simpa [Held,Has] using free_refl m
-    obtain ⟨y,hy⟩ := exists_seal (k:=k) (a:=a) hU hf
-    exact ⟨_,hy.add stable (token_nn m) stamp_entailed⟩
-  obtain ⟨z,hz⟩ := ez
-  have hg : IsGreatest {z | CellLower F x f k U a z} z :=
+  have hf : ((root 0).more m).Held (F.site x) f := by
+    simpa [Held, Has] using free_refl m
+  obtain ⟨y, hy⟩ := exists_seal (k := k) (a := a) hU hf
+  have hz := hy.add stable (token_nn m) stamp_entailed
+  have hg : IsGreatest {z | CellLower F x f k U a z} (m + y) :=
     ⟨(lower _).mpr hz.sound, fun _ h => hz.root_ge ((lower _).mp h)⟩
   have hc : IsGreatest {z | CellLower F x f k U a z} (cell F x f k U a) :=
-    chooseToken_spec ⟨z,hg,hz.token⟩
+    chooseToken_spec ⟨_, hg, hz.token⟩
   rwa [hc.unique hg]
 
 lemma Cert.eq (hU : Away U) (e : Cert F x f k U a u j g) :
@@ -333,8 +321,7 @@ lemma pre_cell {β : Type} [Finite β] [Nonempty β] (i : β → α) (hU : Away 
       let u := Store.mk _ (φ.comp w.val) r
       have e : w.Extends u φ := ⟨rfl,r,by simp [u,w]⟩
       exact h e ⟨hf,ht⟩
-    · intro h u φ e hp
-      obtain ⟨hf,ht⟩ := hp
+    · rintro h u φ e ⟨hf, ht⟩
       rw [Store.Held,Store.Has, ← e.val, ← issue_issue, stamp_map] at hf
       rw [← e.val] at ht
       exact h _ _ hf ht
