@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Add
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Mass
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Signs
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.SymPos
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Positive
 
