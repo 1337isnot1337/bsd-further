@@ -26,9 +26,19 @@ open Sheet Grid
 open scoped Classical
 
 variable {T : Tower} {C : Sheet} [Ambient C]
-  {a b c p : Finset ℕ} {A B D H : HMat ℕ} {P Q : Face} {pencil : Wall ℤ}
+  {a b c : Finset ℕ} {A B D H : HMat ℕ} {P Q : Face} {pencil : Wall ℤ}
 
 variable {Y : World T C} [Y.Good]
+
+/-- A padded running grid and chosen presentation of level shapes. -/
+structure Roof (Y : World T C) where
+  p : Finset ℕ
+  W : PadGrid T C
+  L : Slot Y.k
+  s : Finset ℕ → Shape Y.k
+  has : Y.Has p
+  runs : W.Runs p Y.toPadGrid L
+  shape {a : Finset ℕ} : a ⊆ p → s a = L.shape + Y.k.coord a
 
 namespace Roof
 
@@ -59,26 +69,10 @@ theorem world_sq (ha : Y.Has a) (hb : Y.Has b) (d : Disjoint a b)
   have r := (Y.action.right ha be d).res ae.face ap.face (Face.refines_empty _) ae.valid
   rw [freeze_res, tensorLeft_res, Finset.union_empty] at l
   rw [freeze_res, tensorRight_res, Finset.empty_union, Finset.empty_union, add_comm B] at r
-  have step := g.res_trans (Shape.face_empty _) (p.face.mono ((Shape.fits_add_left ..).wall_le _)) pq
-    (Face.refines_empty _) (by simpa using (Face.Refines.refl P).union (Face.refines_empty Q)) (u.add_add v)
+  have step := g.res_trans (Shape.face_empty _) (p.face.mono ((Shape.fits_add_left ..).wall_le _))
+    pq (Face.refines_empty _) (.of_subset Finset.subset_union_left) (u.add_add v)
   rw [← step, Arr.comp_assoc, ← r, ← Arr.comp_assoc, ← l, Arr.comp_assoc,
     ← Arr.comp_mul_comp x.tgt y.src.symm, Arr.id_comp x.tgt, Arr.comp_id y.src]
-
-end Roof
-
-/-- A padded running grid and chosen presentation of level shapes. -/
-structure Roof (Y : World T C) where
-  p : Finset ℕ
-  W : PadGrid T C
-  L : Slot Y.k
-  s : Finset ℕ → Shape Y.k
-  has : Y.Has p
-  runs : W.Runs p Y.toPadGrid L
-  shape {a : Finset ℕ} : a ⊆ p → s a = L.shape + Y.k.coord a
-
-namespace Roof
-
-local notation "t" => Y.k.coord
 
 variable (r : Roof Y)
 
@@ -131,16 +125,14 @@ theorem acts : ∀ {A B}, (r.s a).Valid false A → (t b).Valid false B →
   change r.Act a b A B _
   apply Classical.epsilon_spec
   obtain ⟨L,R,l,h,g⟩ := r.factors ha hb d
-  unfold Act
-  rw [l,h]
+  simp only [Act, l, h]
   exact g.acts (l ▸ u) (h ▸ v)
 
 variable (u : (r.s a).Valid false A) (v : (Y.k.coord b).Valid false B)
 include u v
 
 theorem on : r.mul a b A B :ₒ (r.V a).X ∅ A * Y.X b ∅ B ⟶ (r.V (a∪b)).X ∅ (A+B) := by
-  unfold V
-  rw [r.union ha hb d]
+  simp only [V, r.union ha hb d]
   exact (r.acts ha hb d u v).on
 
 theorem sq (p : (r.s a).Point P) (q : (t b).Point Q) :
@@ -148,9 +140,7 @@ theorem sq (p : (r.s a).Point P) (q : (t b).Point Q) :
       ((r.V (a∪b)).res ∅ (P∪Q) (A+B)) (r.mul a b A B) (r.W.mul a b P Q A B) := by
   have act := r.acts ha hb d u v
   obtain ⟨L,R,l,h,g⟩ := r.factors ha hb d
-  unfold V
-  rw [r.union ha hb d]
-  simp only [l,h] at u v p q act ⊢
+  simp only [V, r.union ha hb d, l, h] at u v p q act ⊢
   exact g.sq u v act p q
 
 theorem d_left (w : (r.s a).Step false pencil) :
@@ -158,9 +148,7 @@ theorem d_left (w : (r.s a).Step false pencil) :
       (r.V (a∪b)).d ∅ pencil (A+B) ⊚ r.mul a b A B := by
   have act := fun {A B} => r.acts ha hb d (A := A) (B := B)
   obtain ⟨L,R,l,h,g⟩ := r.factors ha hb d
-  unfold V
-  rw [r.union ha hb d]
-  simp only [l,h] at u v w act ⊢
+  simp only [V, r.union ha hb d, l, h] at u v w act ⊢
   exact g.d_left u v (act u v) w (act (u.add_wt w) v)
 
 theorem d_right (w : (t b).Step false pencil) :
@@ -168,9 +156,7 @@ theorem d_right (w : (t b).Step false pencil) :
       (r.V (a∪b)).d ∅ pencil (A+B) ⊚ r.mul a b A B := by
   have act := fun {A B} => r.acts ha hb d (A := A) (B := B)
   obtain ⟨L,R,l,h,g⟩ := r.factors ha hb d
-  unfold V
-  rw [r.union ha hb d]
-  simp only [l,h] at u v w act ⊢
+  simp only [V, r.union ha hb d, l, h] at u v w act ⊢
   exact g.d_right u v (act u v) w (act u (v.add_wt w))
 
 theorem mark_left (w : (r.s a).Allows H) {z} (hz : z ∈ T.H H) :
@@ -178,9 +164,7 @@ theorem mark_left (w : (r.s a).Allows H) {z} (hz : z ∈ T.H H) :
       (r.V (a∪b)).mark ∅ H (A+B) z ⊚ r.mul a b A B := by
   have act := fun {A B} => r.acts ha hb d (A := A) (B := B)
   obtain ⟨L,R,l,h,g⟩ := r.factors ha hb d
-  unfold V
-  rw [r.union ha hb d]
-  simp only [l,h] at u v w act ⊢
+  simp only [V, r.union ha hb d, l, h] at u v w act ⊢
   exact g.mark_left u v (act u v) w hz (act (u.add_mark w) v)
 
 end binary
@@ -207,10 +191,10 @@ theorem assoc (ha : a ⊆ r.p) (hb : b ⊆ r.p) (hc : c ⊆ r.p)
   have abc := Finset.disjoint_union_left.mpr ⟨ac,bc⟩
   have pq := (r.apart ha hb ab).large p q
   have qr := (Y.k.apart_coord bc).large q z
-  rw [← e, Finset.empty_union] at pq
-  rw [← f, Finset.empty_union] at qr
   have uv := u.add_add v
-  rw [← e] at uv
+  rw [Finset.empty_union] at pq qr
+  rw [← e] at pq uv
+  rw [← f] at qr
   have l := (r.sq hab hc abc uv w pq.point z.point).comp
     ((r.sq ha hb ab u v p.point q.point).mul
       (.id ((allGrid (r.has.subset hc)).eval_on z.point.face w)))

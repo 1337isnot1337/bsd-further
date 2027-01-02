@@ -67,6 +67,14 @@ theorem eq (i : Sq v w f F) (j : Sq v w g G) (mono : w.Mono) (e : F = G) :
 end Sq
 end Couple
 
+theorem Grid.IsAllGrid.change [Ambient C]
+    (g : W.IsAllGrid s false m) (h : s.Same t) :
+    W.IsAllGrid t false (m * s.I.relDelta t.I) where
+  toRegular := by rw [← h.all]; exact g.toRegular
+  cuts := by rw [← h.all]; exact g.cuts
+  rk p a := by
+    rw [g.rk (h.face.mpr p) (h.valid.mpr a), h.cap (h.face.mpr p), mul_assoc]
+
 namespace Grid
 
 /-- Specification for section multiplication in a split. -/
@@ -79,6 +87,17 @@ structure Acts [C.Tensor] (W X Y : Grid T C) (s t : Shape k)
     (W.sections (s+t)).res ∅ (P ∪ Q) (A+B) ⊚ f =
       μ P Q A B ⊚ (X.sections s).res ∅ P A * Y.res ∅ Q B
 
+theorem Acts.change [C.Tensor] {f : C.Arr}
+    (act : W.Acts X Y s t μ A B f)
+    {s' t' : Shape k} (l : s.Same s') (r : t.Same t') :
+    W.Acts X Y s' t' μ A B f where
+  on := by rw [← l.sections, ← (l.add r).sections]; exact act.on
+  iso := act.iso
+  comm p q := by
+    rw [← (l.add r).sections, ← l.sections]
+    exact act.comm (l.point.mpr p) (r.point.mpr q)
+
+variable {L' R' : Slot k}
 variable [Ambient C]
 
 /-- Split system in two slots for collapsing. -/
@@ -108,9 +127,9 @@ private theorem Laws.sq_d (g : W.Laws (s.all false)) (p : s.IsFace P)
     ((g.wall s.face_empty).on a h) ((g.wall p).on a h)
     (g.res_d s.face_empty p (Face.refines_empty _) a h)
 
-variable [T.Laws]
-
 namespace IsGrid
+
+variable [T.Laws]
 
 local notation "U" => W.sections s
 variable (g : W.IsGrid s false m) (p : s.Point P) (a : s.Valid false A)
@@ -136,6 +155,8 @@ namespace Factors
 
 local notation "U" => X.sections L.shape
 local notation "V" => W.sections (Slot.shape (L+R))
+section
+variable [T.Laws]
 variable (g : W.Factors X Y L R μ) (a : L.shape.Valid false A)
   (b : R.shape.Valid false B) {f f' : C.Arr}
 include g
@@ -178,8 +199,7 @@ theorem d_left (h : L.shape.Step false pencil)
   rw [add_right_comm A B] at r
   apply l.eq r j
   have e := (g.right q b).d p.node a h
-  rw [freeze_d, Finset.union_comm Q, add_comm B] at e
-  exact e
+  rwa [freeze_d, Finset.union_comm Q, add_comm B] at e
 
 theorem mark_left (h : L.shape.Allows H) {z} (hz : z ∈ T.H H)
     (k' : W.Acts X Y L.shape R.shape μ (A+H) B f') :
@@ -193,8 +213,7 @@ theorem mark_left (h : L.shape.Allows H) {z} (hz : z ∈ T.H H)
   rw [add_right_comm A B] at r
   apply l.eq r j
   have e := (g.right q b).mark p.node a h hz
-  rw [freeze_mark, Finset.union_comm Q, add_comm B] at e
-  exact e
+  rwa [freeze_mark, Finset.union_comm Q, add_comm B] at e
 
 theorem d_right (h : R.shape.Step false pencil)
     (k' : W.Acts X Y L.shape R.shape μ A (B+pencil.wt) f') :
@@ -207,36 +226,22 @@ theorem d_right (h : R.shape.Step false pencil)
   exact ((g.sq a b' k' p q).comp ((Sq.id (g.first.point_on p a)).mul (g.laws.sq_d q.face b h))).eq
     r j ((g.left p a).d q.node b h)
 
-end Factors
-end Grid
+end
 
-theorem Grid.IsAllGrid.change [Ambient C]
-    (g : W.IsAllGrid s false m) (h : s.Same t) :
-    W.IsAllGrid t false (m * s.I.relDelta t.I) where
-  toRegular := by rw [← h.all]; exact g.toRegular
-  cuts := by rw [← h.all]; exact g.cuts
-  rk p a := by
-    rw [g.rk (h.face.mpr p) (h.valid.mpr a), h.cap (h.face.mpr p), mul_assoc]
-
-namespace Grid
-
-variable {L' R' : Slot k}
-
-theorem Acts.change [C.Tensor] {f : C.Arr}
-    (act : W.Acts X Y s t μ A B f)
-    {s' t' : Shape k} (l : s.Same s') (r : t.Same t') :
-    W.Acts X Y s' t' μ A B f where
-  on := by rw [← l.sections, ← (l.add r).sections]; exact act.on
-  iso := act.iso
-  comm p q := by
-    rw [← (l.add r).sections, ← l.sections]
-    exact act.comm (l.point.mpr p) (r.point.mpr q)
-
-namespace Factors
-
-variable [Ambient C]
 variable (g : W.Factors X Y L R μ) (a : L.shape.Valid false A)
   (b : R.shape.Valid false B) {f f' : C.Arr}
+
+private theorem iso_zero {I J : C.Ob} (i : I.rk = 0) (j : J.rk = 0) :
+    (I.zero J).Iso := by
+  rw [Ob.rk_eq_zero] at i j
+  exact ⟨(Arr.ker_le_full _).trans_eq i |>.antisymm bot_le,
+    (Arr.im_le_full _).antisymm (j.le.trans bot_le)⟩
+
+private theorem eq_zero {I J : C.Ob} (i : I.rk = 0) (h : f :ₒ I ⟶ J) (h' : f' :ₒ I ⟶ J) :
+    f = f' := by
+  apply (iso_zero i i).epi.cancel h.src.symm h'.src.symm
+  simp [h.tgt, h'.tgt]
+
 include g
 
 theorem change (l : L.Same L') (r : R.Same R') :
@@ -252,24 +257,7 @@ theorem change (l : L.Same L') (r : R.Same R') :
     rw [← l.shape.dom]
     exact g.right (r.shape.point.mpr q) (r.shape.valid.mpr b)
 
-omit g in
-private theorem iso_zero {I J : C.Ob} (i : I.rk = 0) (j : J.rk = 0) :
-    (I.zero J).Iso := by
-  rw [Ob.rk_eq_zero] at i j
-  exact ⟨(Arr.ker_le_full _).trans_eq i |>.antisymm bot_le,
-    (Arr.im_le_full _).antisymm (j.le.trans bot_le)⟩
-
-omit g in
-private theorem eq_zero {I J : C.Ob} (i : I.rk = 0) (h : f :ₒ I ⟶ J) (h' : f' :ₒ I ⟶ J) :
-    f = f' := by
-  apply (iso_zero i i).epi.cancel h.src.symm h'.src.symm
-  simp [h.tgt, h'.tgt]
-
 variable [T.Laws]
-
-local notation "U" => X.sections L.shape
-local notation "V" => W.sections (Slot.shape (L+R))
-
 include a b
 
 private theorem zero (hz : L.shape.cap ∅ A = 0 ∨ R.shape.cap ∅ B = 0) :

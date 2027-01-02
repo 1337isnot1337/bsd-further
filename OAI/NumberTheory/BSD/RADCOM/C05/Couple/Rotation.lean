@@ -13,7 +13,7 @@ open OAI.NumberTheory.HeckeWeil.AR Sheet
 
 variable
   {k : Kinds} {a b z w : AtomPair k} {s t d : ℚ} {T : Tower} {C : Sheet}
-  {P : Grid T C → Slot k → Prop} {r : Round} {h : ℚ → ℝ} {W : Grid T C} {m : ℝ} {D J Z : Duo T}
+  {P : Grid T C → Slot k → Prop} {r : Round} {h : ℚ → ℝ} {W : Grid T C} {m : ℝ} {D Z : Duo T}
 
 namespace Turn
 
@@ -23,9 +23,9 @@ theorem bright
     {p} (hp : (a.slot 1).shape.Fits (k.coord p)) {col} (hc : ∀ i ∈ p, k i = true → color i = col)
     : Bright a := by
   have on : a.y.Cols p := QMat.rowLE_diagId.mp ((a.le_row 1 true).trans hp)
-  have ray : a.y.Ray col := by
-    refine ⟨fun i j nz => (hc j (on nz) (a.y_graded.color nz).symm).symm, fun i j => ?_⟩
-    exact qRat_le _ (a.y_graded.mem ..)
+  have ray : a.y.Ray col :=
+    ⟨fun i j nz => (hc j (on nz) (a.y_graded.color nz).symm).symm,
+      fun i j => qRat_le _ (a.y_graded.mem ..)⟩
   exact fun {d} hd => ⟨_, _, _, ray, hd, rfl⟩
 
 theorem inc (a : AtomPair k) (hs : 0 < s) (ht : 0 < t) (e : s + d = t)
@@ -75,13 +75,9 @@ theorem turn (rot : Rotation a b z w) (hs : 0 < s)
     : (total a b s s).width = (total z w s s).width := by
   simp only [total, Slot.width_add, AtomPair.slot_width _ hs, rot.width]
 
-section
-variable [C.Length]
-
+variable [C.Length] in
 def V (W : Grid T C) (a b : AtomPair k) (s t : ℚ) : ℝ :=
   W.vol (total a b s t).shape ∅ (total a b s t).width
-
-end
 
 def B (W : Grid T C) (a b : AtomPair k) (s t : ℚ) (D : Duo T) : C.Cut :=
   W.piece (a.slot s) (b.slot t).shape (b.slot t).width (b.slot t).anchor D
@@ -144,10 +140,9 @@ theorem estimate (hs : 0 < s) (ht : t ∈ r.tests)
 theorem vol {u} (hu : 0 < u) (ht : 0 < t) (s)
     : (W.after (b.slot t)).vol (a.slot s).shape ∅ (a.slot u).width
       = (m * (t : ℝ)) * height h u := by
-  rw [(a.same s u).shape.vol]
   have p := f.frozen u t
   have e := (div_eq_iff (f.healthy.runs p).pos.ne').mp (f.healthy.atom a hu p)
-  rw [e, Grid.massAt_after, add_comm (b.slot t), f.massAt hu ht, height]
+  rw [(a.same s u).shape.vol, e, Grid.massAt_after, add_comm (b.slot t), f.massAt hu ht, height]
   ring
 
 variable [T.Laws]
@@ -169,22 +164,16 @@ theorem piece_len (c : Chooses a s d D) (ht : t ∈ r.tests)
 theorem marked_len (c : Chooses a s d D) (t : ℚ)
     : len (R W a b s t D) = 2 * V W a b (s - d) t - V W a b (s - 2 * d) t := by
   rw [R, total, (f.runs s t).len_marked (Slot.valid_width _) (c.mono (Shape.fits_add_left ..)),
-    Slot.width_add, add_sub_right_comm, c.one, add_sub_right_comm, c.two, V, V]
-  rw [((a.same s (s - d)).add_right _).shape.vol]
-  rw [((a.same s (s - 2 * d)).add_right _).shape.vol]
+    Slot.width_add, add_sub_right_comm, c.one, add_sub_right_comm, c.two, V, V,
+    ((a.same s (s - d)).add_right _).shape.vol, ((a.same s (s - 2 * d)).add_right _).shape.vol]
   rfl
 
 omit [T.Laws] in
 theorem error_mono {u} (hs : 0 < s) (ht : t ∈ r.tests) (hsu : s ≤ u) (htu : t ≤ u)
     : m * ((s : ℝ) * t) * r.err ≤ m * (u : ℝ) ^ 2 * r.err := by
-  have ht' := r.pos ht
-  have hu : 0 < u := hs.trans_le hsu
   rw [sq]
-  exact mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left
-      (mul_le_mul (by exact_mod_cast hsu) (by exact_mod_cast htu) (by positivity) (by positivity))
-      f.pos.le)
-    r.err_pos.le
+  refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ f.pos.le) r.err_pos.le
+  exact_mod_cast mul_le_mul hsu htu (r.pos ht).le (hs.trans_le hsu).le
 
 theorem upper (c : Chooses a s d D) (hs : s ∈ r.tests)
     : len (B W a b s s D) - len (R W a b s s D) ≤ 4 * m * (s : ℝ) ^ 2 * r.err := by
@@ -234,13 +223,11 @@ theorem flat
   obtain ⟨Z, cz⟩ :=
     hz.choose T (mul_pos (by decide) hd) (show 2 * (5 * d) < s by linarith only [hd, e, ht'])
   have margin := f.error_mono c.pos ht le_rfl (by linarith only [hd,e])
-  have i := f.compare rot hb hw c cz ht' e
-  have j := (f.rotate rot).upper cz hs
   have v := (abs_le.mp ((f.estimate c.pos ht).trans margin)).1
   have p := (abs_le.mp ((f.piece_len c ht).trans margin)).2
   change (height h s - combo h s d) * height h t ≤ _
   apply le_of_mul_le_mul_left _ f.pos
-  linear_combination i + 2 * j + v + p
+  linear_combination f.compare rot hb hw c cz ht' e + 2 * (f.rotate rot).upper cz hs + v + p
 
 end Frame
 end Turn

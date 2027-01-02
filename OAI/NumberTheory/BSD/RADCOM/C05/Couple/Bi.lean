@@ -30,14 +30,13 @@ open OAI.NumberTheory.HeckeWeil.AR Sheet Couple
 open scoped Classical
 
 variable {k : Kinds} {L R : Slot k}
-  {F G H P Q : Face} {A B : HMat ℕ} {c d : Bool}
+  {F G H P Q : Face} {A B : HMat ℕ}
 
 namespace Grid
 
 variable {T : Tower} {C : Sheet}
-  {W : Grid T C} {x : C.El} {m : ℝ}
+  {W : Grid T C} {x : C.El}
 
-section
 variable {D : GridDom} {W' Z Z' : Grid T C} {f : Face → HMat ℕ → C.Arr}
 
 private theorem AgreeNodes.arrow (h : W.AgreeNodes D.Node W') {e : Edge T} (a : D.Active e) :
@@ -51,8 +50,6 @@ theorem Hom.agreeNodes (h : W.Hom D Z f) (w : W.AgreeNodes D.Node W') (z : Z.Agr
     W'.Hom D Z' f where
   on n a := by rw [← w.X n, ← z.X n]; exact h.on n a
   comm a := by rw [← w.arrow a, ← z.arrow a]; exact h.comm a
-
-end
 
 namespace Barred
 
@@ -79,6 +76,20 @@ theorem bi_dom (hf : L.shape.IsFace F) (ha : L.shape.Valid false A) :
     (R.shape.dom false).Freeze F A ((L+R).shape.all false) :=
   (g.apart.all_freeze hf (ha.mono (Shape.fits_add_left ..))).pre (R.shape.dom_le_all false)
 
+theorem full_add (hf : L.shape.IsFace F) (ho : F.Ortho L.pair)
+    (hh : R.shape.Node H) :
+    W.Full (L+R).shape false (W.massAt (L+R)) (F ∪ H) :=
+  g.full (g.apart.face hf hh.face)
+    ((g.apart.face hf hh.face).ortho_union ho (hh.ortho R.pairing))
+
+theorem bi_rk (hf : L.shape.IsFace F) (ho : F.Ortho L.pair)
+    (ha : L.shape.Valid false A)
+    (hh : R.shape.Node H) (hb : R.shape.Valid false B) :
+    ((V).X (F ∪ H) (A+B)).rk =
+      W.massAt (L+R) * L.shape.cap F A * R.shape.cap H B := by
+  rw [mul_assoc, ← g.apart.cap_union hf hh.face ha hb]
+  exact g.full_add hf ho hh (ha.add_add hb)
+
 variable [T.Laws]
 
 theorem bi_regular (hf : L.shape.IsFace F) (ha : L.shape.Valid false A) :
@@ -91,22 +102,6 @@ theorem bi_hom (hf : L.shape.IsFace F) (hg : L.shape.IsFace G) (r : G.Refines F)
       (fun H B => (V).res (F ∪ H) (G ∪ H) (A+B)) :=
   g.sections_regular.cross_res (g.bi_dom hf ha) (g.bi_dom hg ha) r
 
-omit [T.Laws] in
-theorem full_add (hf : L.shape.IsFace F) (ho : F.Ortho L.pair)
-    (hh : R.shape.Node H) :
-    W.Full (L+R).shape false (W.massAt (L+R)) (F ∪ H) :=
-  g.full (g.apart.face hf hh.face)
-    ((g.apart.face hf hh.face).ortho_union ho (hh.ortho R.pairing))
-
-omit [T.Laws] in
-theorem bi_rk (hf : L.shape.IsFace F) (ho : F.Ortho L.pair)
-    (ha : L.shape.Valid false A)
-    (hh : R.shape.Node H) (hb : R.shape.Valid false B) :
-    ((V).X (F ∪ H) (A+B)).rk =
-      W.massAt (L+R) * L.shape.cap F A * R.shape.cap H B := by
-  rw [mul_assoc, ← g.apart.cap_union hf hh.face ha hb]
-  exact g.full_add hf ho hh (ha.add_add hb)
-
 theorem bi_iso (p : L.Port F P A) :
     ((V).freeze F A).Iso (R.shape.dom false) ((V).freeze P A)
       (fun H B => (V).res (F ∪ H) (P ∪ H) (A+B)) where
@@ -115,9 +110,10 @@ theorem bi_iso (p : L.Port F P A) :
     obtain ⟨_, h⟩ := hh.face.exists_large hb
     have r := p.refines.union (.refl H)
     have t := g.apart.face p.point.face hh.face
-    apply (g.res_mono_sub (g.apart.large p.crit.large h) (p.valid.add_add hb) t r
+    have valid := p.valid.add_add hb
+    apply (g.res_mono_sub (g.apart.large p.crit.large h) valid t r
       ((Face.Refines.refl _).union h.refines)).iso_of_le
-    have on := g.sections_regular.res_on (g.apart.face p.face hh.face) t r (p.valid.add_add hb)
+    have on := g.sections_regular.res_on (g.apart.face p.face hh.face) t r valid
     rw [on.tgt, on.src, g.bi_rk p.face p.ortho p.valid hh hb,
       g.bi_rk p.point.face (p.point.node.ortho L.pairing) p.valid hh hb, p.crit.cap_eq A]
 
@@ -196,8 +192,8 @@ theorem freeze : (W.freeze P A).Barred R where
   full {H} hh ho := by
     rw [g.mass_freeze hp ha]
     intro B hb
-    apply le_antisymm ((g.grid_freeze hp ha).vol_le hh hb)
-    refine le_trans ?_ (g.vol_le_freeze hp ha hh hb)
+    refine le_antisymm ((g.grid_freeze hp ha).vol_le hh hb) (le_trans ?_
+      (g.vol_le_freeze hp ha hh hb))
     have f := g.apart.face hp.face hh
     rw [g.full f (f.ortho_union (hp.node.ortho L.pairing) ho) (ha.add_add hb),
       Slot.shape_add, g.apart.cap_union hp.face hh ha hb, mul_assoc]
@@ -229,9 +225,8 @@ theorem cut_after : W.sectionCut (L+R) ≤ (W.after L).sectionCut R := by
   exact Arr.im_comp_le_im ..
 
 omit [T.Laws] in
-theorem cut_after_left : W.sectionCut (L+R) ≤ (W.after R).sectionCut L := by
-  rw [add_comm]
-  exact g.flip.cut_after
+theorem cut_after_left : W.sectionCut (L+R) ≤ (W.after R).sectionCut L :=
+  add_comm R L ▸ g.flip.cut_after
 
 theorem dens_after : W.dens (L+R) ≤ (W.after L).dens R := by
   rw [dens, dens, massAt_after, ← g.cut_len g.ind, ← g.after.cut_len g.after.ind]
@@ -313,9 +308,7 @@ theorem path_hom (hp : L.shape.Point P) (c) :
         f Q B = (W.freeze Q B).path L c P := by
   obtain ⟨f,hf,ef⟩ := g.trip_hom (g.ind.left.leg₁ (hp.part c))
   obtain ⟨t,ht,et⟩ := g.trip_hom (g.ind.left.leg₂ c hp)
-  refine ⟨_, ht.comp hf, fun _ _ hq hb => ?_⟩
-  rw [ef hq hb, et hq hb]
-  rfl
+  exact ⟨_, ht.comp hf, fun _ _ hq hb => congrArg₂ (· ⊚ ·) (et hq hb) (ef hq hb)⟩
 
 end Barred
 end Grid

@@ -26,7 +26,7 @@ open OAI.NumberTheory.HeckeWeil.AR Sheet Couple
 open scoped Classical
 
 variable {k : Kinds} {L R : Slot k}
-  {F G H P Q : Face} {A B : HMat ℕ} {c d : Bool}
+  {F G H P Q : Face} {A B : HMat ℕ} {c : Bool}
 
 /-! ## Path geometry -/
 
@@ -173,9 +173,8 @@ omit [T.Laws] in
 theorem eval_mono : (W.evalAt L).Mono :=
   g.res_mono i.critical.large (L.valid_width.ofRat rw)
 
-theorem cut_le : W.sectionCut L ≤ (W.anchorOb L).full := by
-  rw [← (g.eval_on i).tgt]
-  exact Arr.im_le_full _
+theorem cut_le : W.sectionCut L ≤ (W.anchorOb L).full :=
+  (g.eval_on i).tgt ▸ (W.evalAt L).im_le_full
 
 theorem cut_len : len (W.sectionCut L) = W.vol L.shape ∅ L.width := by
   change len (W.evalAt L) = _
@@ -195,8 +194,8 @@ theorem port_on (p : L.Port F P A) :
   g.res_node p.face p.point.node p.refines p.valid
 
 theorem trip_src (p : L.Port F P A) (Q) :
-    (W.trip L F P Q A).src = W.X P A := by
-  rw [trip, Arr.src_comp, Arr.src_inv, (g.port_on p).tgt]
+    (W.trip L F P Q A).src = W.X P A :=
+  (Arr.src_inv ((V).res F P A)).trans (g.port_on p).tgt
 
 theorem trip_on_node (p : L.Port F P A) (hq : L.shape.Node Q) (rq : Q.Refines F) :
     W.trip L F P Q A :ₒ W.X P A ⟶ W.X Q A :=
@@ -252,11 +251,9 @@ theorem path_on_node (hf : L.shape.Node F)
 
 theorem path_eval (c) (hf : L.shape.Point F) :
     W.path L c F ⊚ W.evalAt L = (V).res ∅ F L.width := by
-  have p := g.ind.leg₁ (hf.part c)
-  have q := g.ind.leg₂ c hf
-  rw [path, evalAt, Arr.comp_assoc,
-    g.trip_res p.toPort p.target.face p.refines' L.shape.face_empty (Face.refines_empty _),
-    g.trip_res q.toPort q.target.face q.refines' L.shape.face_empty (Face.refines_empty _)]
+  have leg {G P Q} (p : L.Ride G P Q L.width) :=
+    g.trip_res p.toPort p.target.face p.refines' L.shape.face_empty (Face.refines_empty _)
+  rw [path, evalAt, Arr.comp_assoc, leg (g.ind.leg₁ (hf.part c)), leg (g.ind.leg₂ c hf)]
 
 theorem path_anchor (c) : W.path L c L.anchor = (W.anchorOb L).id := by
   rw [path, L.via_anchor, g.trip_loop (g.ind.axis_port _)]
@@ -289,18 +286,14 @@ theorem path_agree (hx : x ∈ W.sectionCut L) (hf : L.shape.Point F) (c d) :
 theorem mem_cut (hx : x ∈ (W.anchorOb L).full)
     (agree : ∀ ⦃F⦄, L.shape.Point F → W.path L false F x = W.path L true F x) :
     x ∈ W.sectionCut L := by
-  let e (F : Face) : Bool := Classical.epsilon (fun c =>
-    (L.shape.part c).Point (k.facePart c F))
-  have he {F} (hf : L.shape.Node F) :
-      (L.shape.part (e F)).Point (k.facePart (e F) F) :=
-    Classical.epsilon_spec hf.exists_point_part
+  choose! e he using fun F (hf : L.shape.Node F) => hf.exists_point_part
   have un {F c d}
       (hc : (L.shape.part c).Point (k.facePart c F))
       (hd : (L.shape.part d).Point (k.facePart d F)) :
       W.path L c F x = W.path L d F x := by
     obtain rfl|ne := eq_or_ne c d
     · rfl
-    obtain rfl : d = !c := by cases c <;> cases d <;> first | rfl | exact (ne rfl).elim
+    obtain rfl : d = !c := Bool.eq_not_of_ne ne.symm
     have hp := hc.parts hd
     rw [k.facePart_union_facePart] at hp
     cases c
@@ -308,10 +301,10 @@ theorem mem_cut (hx : x ∈ (W.anchorOb L).full)
     · exact (agree hp).symm
   have co : W.Compatible (Star L.shape.Node ∅) L.width
       (fun F => W.path L (e F) F x) := by
-    refine ⟨fun h => (g.path_on_node h.1 (he h.1)).apply_mem _, ?_⟩
+    refine ⟨fun h => (g.path_on_node h.1 (he _ h.1)).apply_mem _, ?_⟩
     intro F G h i r
-    rw [← Arr.comp_apply, g.res_path h.1 i.1 r (he h.1)]
-    exact un ((he h.1).of_refines (i.1.face.part _) (k.facePart_refines _ r)) (he i.1)
+    rw [← Arr.comp_apply, g.res_path h.1 i.1 r (he _ h.1)]
+    exact un ((he _ h.1).of_refines (i.1.face.part _) (k.facePart_refines _ r)) (he _ i.1)
   obtain ⟨y, -, hy⟩ := (g.isLimit L.shape.face_empty L.valid_width).lift co
   have hy' := hy ⟨g.ind.node, Face.refines_empty _⟩
   rw [g.path_anchor, Ob.id_apply hx] at hy'
