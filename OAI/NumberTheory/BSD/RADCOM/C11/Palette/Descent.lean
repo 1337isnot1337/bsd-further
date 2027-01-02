@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C12.Nearest.Limit
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
 
 /-!
