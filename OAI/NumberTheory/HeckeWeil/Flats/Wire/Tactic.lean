@@ -2,11 +2,12 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Wire.Deck
 
-namespace OAI.NumberTheory.HeckeWeil.Flats.Wire
+namespace OAI.NumberTheory.HeckeWeil.Flats
 
 open Lean Meta
 
 public meta section
+namespace Wire
 
 initialize registerTraceClass `hw.wire
 initialize registerTraceClass `hw.wire.match
@@ -110,9 +111,9 @@ initialize registerBuiltinAttribute {
     if info.isDefinition then
       ruleExt.add (.unfold name) kind
     else
-      let pr ← match stx with
-        | `(attr| wire_rule $p) => pure p.getNat
-        | _ => pure 1000
+      let pr := match stx with
+        | `(attr| wire_rule $p) => p.getNat
+        | _ => 1000
       let pf := mkConst name (info.levelParams.map mkLevelParam)
       ruleExt.add (.rule (← mkRule info.type pf info.levelParams pr false)) kind
 }
@@ -168,11 +169,9 @@ structure Ctx extends Oom.Normalizer where
 def Ctx.source? (c : Ctx) (t : Task) : MetaM (Option Solution) := do
   let map ← if let some m := (← c.decks.get)[t.deck]? then pure m
     else do
-      let mut m := ∅
-      for s in (sources t.deck).reverse do
-        m := Std.HashMap.insert m (← c.norm s.x) s
-      let mv := m
-      c.decks.modify (·.insert t.deck mv)
+      let m ← (sources t.deck).reverse.foldlM
+        (fun m s => do pure (Std.HashMap.insert m (← c.norm s.x) s)) ∅
+      c.decks.modify (·.insert t.deck m)
       pure m
   return map[← c.norm t.x]?.map ({ · with toTask := t })
 
@@ -194,8 +193,7 @@ Uses unification too, but tries to respect let (our sharing construct).
 For a pattern like ?f s i (distinct locals s,i), try matching directly
 by abstracting and checking syntactic occurrences of the fresh locals. -/
 partial def matchFn (p x : Expr) (locals : Array Expr := #[]) : MetaM Bool := do
-  let p ← instantiateMVars p
-  let p := ph p
+  let p := ph (← instantiateMVars p)
   let x := hb x
   if p == x then return true
   if !p.hasMVar then return ← withConfig (fun cfg => { cfg with zeta := true }) (isDefEq p x)
@@ -209,8 +207,7 @@ partial def matchFn (p x : Expr) (locals : Array Expr := #[]) : MetaM Bool := do
           (v.abstract #[z]) .default
       if v.hasExprMVar || locals.any (fun z => v.containsFVar z.fvarId!) then return false
       -- direct full-abstraction match
-      let m := p.getAppFn.mvarId!
-      return ← isDefEq (.mvar m) v
+      return ← isDefEq p.getAppFn v
     if p.isApp && x.isApp then
       return (← matchFn p.appFn! x.appFn! locals) && (← matchFn p.appArg! x.appArg! locals)
     return false
@@ -237,8 +234,7 @@ partial def matchFn (p x : Expr) (locals : Array Expr := #[]) : MetaM Bool := do
 partial def bundle (σ α f : Expr) : MetaM Expr := do
   -- Syntactic marker, only for the projection-occurrence search.
   let placeholder := mkConst `_bundle_input
-  let used := (bodyOf f).instantiate1 placeholder
-  lam σ <$> go used α placeholder
+  lam σ <$> go ((bodyOf f).instantiate1 placeholder) α placeholder
 where
   go (used a z : Expr) : MetaM Expr := do
     if used.find? (fun e =>
@@ -337,8 +333,8 @@ partial def solve (c : Ctx) (t : Task) : MetaM Solution := withIncRecDepth do
     if c.rules.unfolds.contains key.1 then
       -- delta at head (with loose bvar)
       if let some e ← delta? b.getAppFn then
-        let s ← solve c { t with x := lam t.σ (mkAppN e b.getAppArgs) }
-        return { s with toTask := t }
+        let x := lam t.σ (mkAppN e b.getAppArgs)
+        return { (← solve c { t with x }) with toTask := t }
   if let some m ← matchRule? c t none then return ← solveMatch c t m
   throwError "wire: stuck at{indentExpr t.x}\nDeck:{indentExpr t.deck}"
 
@@ -352,8 +348,7 @@ partial def solveLet (c : Ctx) (t : Task) (n : Name) (a v body : Expr) (args : A
     MetaM Solution := do
   let x z := lam t.σ (mkAppN (body.instantiate1 z) args)
   if !v.hasLooseBVars || !body.hasLooseBVar 0 || a.hasLooseBVars || (← isProp a) then
-    let s ← solve c { t with x := x v }
-    return { s with toTask := t }
+    return { (← solve c { t with x := x v }) with toTask := t }
   unless ← isDefEq (← inferType a) (mkSort .one) do
     throwError "wire: expected let-bound data type in Type"
   let bus ← synthInstance (mkApp (mkConst ``Bus) a)
@@ -389,9 +384,8 @@ partial def solveMatch (c : Ctx) (t : Task) (m : Match) : MetaM Solution := do
     t.done (mkAppN (mkConst ``Cost.map)
       #[t.σ, s.k, k, i.a, t.a, i.bus, t.bus, t.deck, i.x, ← instantiateMVars m.claim.x, s.pf, pf])
   else
-    let mut s : Solution := ⟨{ t with deck := ← instantiateMVars m.claim.deck }, k, pf⟩
-    for e in m.extra do s := s.extend e
-    return { s with toTask := t }
+    let s : Solution := ⟨{ t with deck := ← instantiateMVars m.claim.deck }, k, pf⟩
+    return { m.extra.foldl Solution.extend s with toTask := t }
 
 end
 
@@ -410,14 +404,9 @@ def mkCtx (hints : Array Syntax) : TacticM Ctx := do
     rules := rules.add (.rule (← mkRule ty pf))
   return ⟨← Oom.normalizer, rules, ← IO.mkRef ∅⟩
 
-end
-end OAI.NumberTheory.HeckeWeil.Flats.Wire
+end Wire
 
-namespace OAI.NumberTheory.HeckeWeil.Flats
-
-open Lean Meta Elab Tactic Wire
-
-public meta section
+open Elab Tactic Wire
 
 scoped syntax (name := wireTac) "wire" (" [" term,* "]")? : tactic
 
@@ -425,8 +414,7 @@ scoped syntax (name := wireTac) "wire" (" [" term,* "]")? : tactic
   match stx with
   | `(tactic| wire $[[$args,*]]?) => withMainContext do
     let goal ← getMainGoal
-    let ty ← instantiateMVars (← goal.getType)
-    let some p := claim? ty | throwError "expected Cost/Gates"
+    let some p := claim? (← instantiateMVars (← goal.getType)) | throwError "expected Cost/Gates"
     let s ← solve (← mkCtx ((args.map fun a => a.getElems.map (·.raw)).getD #[])) p.toTask
     let g ← mkFreshExprSyntheticOpaqueMVar (← mkLe s.k p.k)
     Oom.commitProof goal

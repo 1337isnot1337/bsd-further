@@ -108,10 +108,9 @@ instance : Finite (Pin Prop) := inferInstanceAs (Finite Unit)
 lemma Gates.binProp (f : Prop → Prop → Prop) :
     Gates (fun p : Prop × Prop => f p.1 p.2) 1 := by
   change Cost _ (fun p : Prop × Prop => decide (f p.1 p.2)) _
-  have h := Gates.binary (fun b c => decide (f b c))
   have z : Cost (.own (Prop × Prop)) (fun p => (decide p.1, decide p.2)) 0 :=
     Cost.own (Prop × Prop)
-  exact (z.map h).congr (by simp)
+  exact (z.map (Gates.binary fun b c => decide (f b c))).congr (by simp)
 
 lemma Gates.unProp (f : Prop → Prop) : Gates f 1 := by
   have z : Cost (.own Prop) (fun p => (p, p)) 0 := by wire; oom
@@ -168,7 +167,7 @@ variable [Bus α]
 lemma Cost.zero_send {x : σ → α}
     (h : ∀ i, Cost D (fun s => send (x s) i) 0) :
     Cost D x 0 :=
-  Makes.free (by rintro _ ⟨i, rfl⟩; exact Cost.zero_bool.mp (h i))
+  Makes.free (Set.range_subset_iff.mpr fun i => Cost.zero_bool.mp (h i))
 
 lemma Cost.pins [Finite (Pin α)] {x : σ → α}
     (h : ∀ i, Cost D (fun s => send (x s) i) k) :
@@ -182,9 +181,7 @@ lemma Cost.shift {x : σ → α} [Finite (Pin α)] {n : σ → σ}
     Cost D (fun s => x (n s)) (k + width α) := by
   apply h.bind
   rw [← mul_one (width α)]
-  apply pins
-  intro i
-  exact ((Cost.last D x).send_wire.eval i).shiftBit hn
+  exact pins fun i => ((Cost.last D x).send_wire.eval i).shiftBit hn
 
 end Pins
 
@@ -196,9 +193,8 @@ lemma Cost.loop {n : ℕ} [Bus α] (x : σ → Fin (n + 1) → α) {ks : Fin n �
   induction n with
   | zero =>
     simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero]
-    apply h.makes.restrict
-    rintro _ ⟨⟨i, j⟩, rfl⟩
-    obtain rfl : i = 0 := by omega
+    refine h.makes.restrict (Set.range_subset_iff.mpr fun ⟨i, j⟩ => ?_)
+    obtain rfl : i = 0 := Fin.eq_zero i
     exact ⟨j, rfl⟩
   | succ n ih =>
     let y s (i : Fin (n + 1)) := x s i.castSucc
@@ -207,9 +203,8 @@ lemma Cost.loop {n : ℕ} [Bus α] (x : σ → Fin (n + 1) → α) {ks : Fin n �
     apply hy.bind
     have hl : Cost (D.add y) (fun s => x s (Fin.last _)) (ks (Fin.last n)) := by
       apply (g (Fin.last n)).makes.weaken
-      rintro z (hz | ⟨j, rfl⟩)
-      · exact .inl hz
-      · exact .inr ⟨⟨Fin.last n, j⟩, rfl⟩
+      exact Set.union_subset_union_right _ (Set.range_subset_iff.mpr fun j =>
+        ⟨⟨Fin.last n, j⟩, rfl⟩)
     refine (hl.makes.pass (U := signals y) Set.subset_union_right).restrict ?_
     rintro _ ⟨⟨i, j⟩, rfl⟩
     induction i using Fin.lastCases with
@@ -236,8 +231,6 @@ lemma run_succ {n} (init : α) (step : Fin n → α → α) (i : Fin n) :
   loop _ (h.congr (fun _ => (run_zero ..).symm))
     (fun i => (g i).congr (fun _ => (run_succ ..).symm))
 
-section Quant
-
 lemma Gates.allFin [Finite ι] :
     Gates (fun x : ι → Prop => ∀ i, x i) (Nat.card ι) := by
   classical
@@ -260,21 +253,15 @@ attribute [wire_rule] Gates.allFin
   have h : Gates (fun x : ι → Prop => ¬∀ i, ¬x i) (4 * (1 + Nat.card ι)) := by wire; oom
   exact h.congr (by simp)
 
-end Quant
-
-section Eq
-
 @[wire_rule 1] lemma Gates.eq_pin [Bus α] [Finite (Pin α)] :
     Gates (fun p : α × α => p.1 = p.2) (2 * width α) := by
-  have be : Gates (fun p : Bool × Bool => p.1 = p.2) 1 := by
-    classical
-    exact Gates.binary (fun x y => @decide (x = y) (Classical.propDecidable _))
+  have be : Gates (fun p : Bool × Bool => p.1 = p.2) 1 :=
+    Gates.binary (fun x y => @decide (x = y) (Classical.propDecidable _))
   have h : Gates (fun p : α × α => ∀ i, send p.1 i = send p.2 i) (2 * width α) := by
     wire [be]; unfold width; oom
   exact h.congr (fun _ => propext (funext_iff.symm.trans Bus.inj.eq_iff))
 
 attribute [wire_rule] Ne
-end Eq
 
 section Branch
 variable [Bus α] {p : σ → Prop} [∀ s, Decidable (p s)] {x y : σ → α}
@@ -284,8 +271,7 @@ lemma Gates.itePin [Finite (Pin α)] :
       @ite _ u.1 (Classical.propDecidable _) u.2.1 u.2.2) (4 * width α) := by
   classical
   rw [mul_comm]
-  apply Cost.pins
-  intro i
+  refine Cost.pins fun i => ?_
   have h : Gates (fun u : Prop × α × α =>
       decide u.1 && send u.2.1 i || !decide u.1 && send u.2.2 i) 4 := by
     wire; oom
@@ -302,11 +288,10 @@ lemma Cost.extend_send (f : τ → σ) (x : τ → α)
     (h : Cost (D.pull f) x k) :
     ∃ u : σ → Pin α → Bool, Cost D u k ∧ ∀ t, u (f t) = send (x t) := by
   obtain ⟨S, hS, hx⟩ := h.extend
-  have hbit i := hx (Set.mem_range_self i)
-  choose z hz he using hbit
+  choose z hz he using fun i => hx (Set.mem_range_self i)
   refine ⟨fun s i => z i s, hS.restrict ?_, fun t => funext fun i => congrFun (he i) t⟩
   rw [signals_bits]
-  rintro _ ⟨i, rfl⟩; exact hz _
+  exact Set.range_subset_iff.mpr hz
 
 @[wire_rule 1] lemma Cost.ditePin [Finite (Pin α)]
     (a : (s : σ) → p s → α) (b : (s : σ) → ¬p s → α)
@@ -319,11 +304,10 @@ lemma Cost.extend_send (f : τ → σ) (x : τ → α)
   have h := Cost.itePin hp hu hv
   rw [width_fun, width_bool, mul_one] at h
   rw [← cost_send]
-  exact h.congr (by
-    intro s
-    split <;> rename_i hs
-    · exact he ⟨_, hs⟩
-    · exact hf ⟨_, hs⟩)
+  refine h.congr fun s => ?_
+  split <;> rename_i hs
+  · exact he ⟨_, hs⟩
+  · exact hf ⟨_, hs⟩
 
 -- For static condition, only pay for one branch.
 @[wire_rule 100000] lemma Cost.static (q : Prop) [Decidable q]

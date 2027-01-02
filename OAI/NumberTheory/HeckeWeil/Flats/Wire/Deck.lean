@@ -135,26 +135,25 @@ those from the previous derivation. -/
 lemma extend (h : Makes M S T k) (f : σ → τ) {U : Signals τ} {N : Moves τ}
     (hf : ∀ m ∈ M, ∃ n ∈ N, n ∘ f = f ∘ m) (hS : S ⊆ U.pull f) :
     ∃ V, Makes N U V k ∧ T ⊆ V.pull f := by
-  induction h generalizing U with
-  | free hh =>
-    refine ⟨_, .free (Set.Subset.refl _), hh.trans ?_⟩
+  replace hS : S.free ⊆ U.free.pull f := by
     rw [← Signals.pull_free]; exact Set.union_subset_union_left _ hS
-  | @step S T k z hz more ih =>
+  induction h generalizing U with
+  | free hh => exact ⟨_, .free (Set.Subset.refl _), hh.trans hS⟩
+  | @step S T k z hz _ ih =>
     have he : ∃ w, Op N U w ∧ w ∘ f = z := by
-      have ha : S.free ⊆ U.free.pull f := by
-        rw [← Signals.pull_free]; exact Set.union_subset_union_left _ hS
       cases hz with
       | compute g hx hy =>
-        obtain ⟨_, hu, rfl⟩ := ha hx
-        obtain ⟨_, hv, rfl⟩ := ha hy
+        obtain ⟨_, hu, rfl⟩ := hS hx
+        obtain ⟨_, hv, rfl⟩ := hS hy
         exact ⟨_, .compute g hu hv, rfl⟩
       | shift hm hx =>
-        obtain ⟨_, hu, rfl⟩ := ha hx
+        obtain ⟨_, hu, rfl⟩ := hS hx
         obtain ⟨_, hn, hc⟩ := hf _ hm
         exact ⟨_, .shift hn hu, by rw [Function.comp_assoc, hc]; rfl⟩
     obtain ⟨w, hw, rfl⟩ := he
     obtain ⟨V, hV, hT⟩ := ih (U := insert w U) (by
-      unfold Signals.pull; rw [Set.image_insert_eq]; exact Set.insert_subset_insert hS)
+      simp only [Signals.free, Set.insert_union, Signals.pull, Set.image_insert_eq]
+      exact Set.insert_subset_insert hS)
     exact ⟨V, .step hw hV, hT⟩
 
 lemma zero (h : Makes M S T 0) : T ⊆ S.free := by
@@ -210,17 +209,17 @@ lemma le (h : Cost D x k) (hkl : k ≤ l) : Cost D x l :=
   h.makes.le hkl
 
 lemma const (D : Deck σ) (a : α) : Cost D (fun _ => a) 0 :=
-  Makes.free (by rintro _ ⟨i, rfl⟩; exact .inr ⟨_, rfl⟩)
+  Makes.free (Set.range_subset_iff.mpr fun i => .inr ⟨send a i, rfl⟩)
 
 lemma bind (h : Cost D x k) (g : Cost (D.add x) y l) : Cost D y (k + l) :=
   h.makes.bind g
 
 lemma map {f : α → β} (h : Cost D x k) (g : Gates f l) :
     Cost D (fun s => f (x s)) (k + l) := by
-  apply h.makes.trans
-  have := (Makes.pull g x (N := D.moves) (fun _ hm => hm.elim))
-  change Makes _ ((signals id).pull x) _ _ at this
-  rwa [signals_pull, signals_pull] at this
+  have hp : Makes D.moves ((signals id).pull x) ((signals f).pull x) l :=
+    Makes.pull g x (fun _ hm => hm.elim)
+  rw [signals_pull, signals_pull] at hp
+  exact h.makes.trans hp
 
 lemma src (x : σ → α) : Cost (.src x) x 0 :=
   Makes.sub (Set.Subset.refl _)
@@ -253,7 +252,7 @@ lemma Gates.le {f : α → β} (h : Gates f k) (hkl : k ≤ l) : Gates f l :=
   Cost.le h hkl
 
 lemma Gates.congr {f f' : α → β} (h : Gates f k) (he : ∀ a, f a = f' a) :
-    Gates f' k := funext he ▸ h
+    Gates f' k := Cost.congr h he
 
 section Pi
 variable {ι : Type} {A : ι → Type} [∀ i, Bus (A i)]
@@ -268,7 +267,7 @@ instance [Finite ι] [∀ i, Finite (Pin (A i))] : Finite (Pin (∀ i, A i)) :=
 
 lemma Cost.eval {x : σ → ∀ i, A i} (h : Cost D x k) (i : ι) :
     Cost D (fun s => x s i) k :=
-  h.makes.restrict (by rintro _ ⟨j, rfl⟩; exact ⟨⟨i, j⟩, rfl⟩)
+  h.makes.restrict (Set.range_subset_iff.mpr fun j => ⟨⟨i, j⟩, rfl⟩)
 
 /-- Finite sum with only a Finite assumption. -/
 @[oom_hint]
@@ -282,8 +281,8 @@ lemma tally_eq [Fintype ι] (f : ι → ℕ) : tally f = ∑ i, f i := by
 lemma Cost.pi [Fintype ι] {x : σ → ∀ i, A i} {ks : ι → ℕ}
     (h : ∀ i, Cost D (fun s => x s i) (ks i)) :
     Cost D x (∑ i, ks i) :=
-  (Makes.iUnion (fun i => (h i).makes)).restrict (by
-    rintro _ ⟨⟨i, j⟩, rfl⟩; exact Set.mem_iUnion.mpr ⟨i, j, rfl⟩)
+  (Makes.iUnion (fun i => (h i).makes)).restrict
+    (Set.range_subset_iff.mpr fun p => Set.mem_iUnion.mpr ⟨p.1, p.2, rfl⟩)
 
 lemma Cost.pi' [Finite ι] (x : σ → ∀ i, A i) (ks : ι → ℕ)
     (h : ∀ i, Cost D (fun s => x s i) (ks i)) :
@@ -321,17 +320,16 @@ instance [Finite (Pin α)] [Finite (Pin β)] : Finite (Pin (α × β)) :=
 
 lemma Cost.pair (h : Cost D x k) (g : Cost D y l) :
     Cost D (fun s => (x s, y s)) (k + l) :=
-  (h.makes.union g.makes).restrict (by
-    rintro _ ⟨i | j, rfl⟩
-    · exact .inl ⟨i, rfl⟩
-    · exact .inr ⟨j, rfl⟩)
+  (h.makes.union g.makes).restrict (Set.range_subset_iff.mpr fun
+    | .inl i => .inl ⟨i, rfl⟩
+    | .inr j => .inr ⟨j, rfl⟩)
 
 lemma Cost.fst {z : σ → α × β} (h : Cost D z k) :
     Cost D (fun s => (z s).1) k :=
-  h.makes.restrict (by rintro _ ⟨i, rfl⟩; exact ⟨Sum.inl i, rfl⟩)
+  h.makes.restrict (Set.range_subset_iff.mpr fun i => ⟨Sum.inl i, rfl⟩)
 
 lemma Cost.snd {z : σ → α × β} (h : Cost D z k) :
     Cost D (fun s => (z s).2) k :=
-  h.makes.restrict (by rintro _ ⟨j, rfl⟩; exact ⟨Sum.inr j, rfl⟩)
+  h.makes.restrict (Set.range_subset_iff.mpr fun j => ⟨Sum.inr j, rfl⟩)
 
 end OAI.NumberTheory.HeckeWeil.Flats

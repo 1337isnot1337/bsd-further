@@ -77,10 +77,8 @@ lemma Ready.equiv {δ : Type} (e : δ ≃ α) [Ready α] :
     @Ready δ (Bus.equiv e) := by
   let : Bus δ := Bus.equiv e
   have hv : Valid δ = Valid α := by
-    ext u; constructor
-    · rintro ⟨d, rfl⟩; exact ⟨e d, rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨e.symm a, congrArg send (e.apply_symm_apply a)⟩
+    change Set.range (send ∘ e) = Set.range (send (α := α))
+    rw [Set.range_comp, e.surjective.range_eq, Set.image_univ]
   constructor
   unfold updated
   rw [hv]
@@ -94,16 +92,12 @@ instance [Finite (Pin α)] [Finite (Pin β)] [Ready α] [Ready β] : Ready (α �
   have h : Gates f (1024 * width (α × β)) := by
     unfold f
     wire; simp only [tally_zero]; oom
-  apply h.congr
-  rintro ⟨u, p⟩
-  apply Prod.ext
-  · apply propext
-    constructor
+  refine h.congr fun ⟨u, p⟩ => Prod.ext (propext ?_) (propext ?_)
+  · constructor
     · rintro ⟨⟨h, b, hb⟩, a, ha⟩
       exact ⟨h, (a, b), funext (fun | .inl i => congrFun ha i | .inr j => congrFun hb j)⟩
     · rintro ⟨h, ⟨a, b⟩, rfl⟩; exact ⟨⟨h, b, rfl⟩, a, rfl⟩
-  · apply propext
-    exact ⟨fun ⟨⟨h, hb⟩, ha⟩ => ⟨h, fun | .inl i => ha i | .inr j => hb j⟩,
+  · exact ⟨fun ⟨⟨h, hb⟩, ha⟩ => ⟨h, fun | .inl i => ha i | .inr j => hb j⟩,
       fun ⟨h, hz⟩ => ⟨⟨h, fun _ => hz _⟩, fun _ => hz _⟩⟩
 
 instance {A : ι → Type} [∀ i, Bus (A i)] [∀ i, Ready (A i)] [Finite ι]
@@ -127,8 +121,7 @@ instance {A : ι → Type} [∀ i, Bus (A i)] [∀ i, Ready (A i)] [Finite ι]
       exact q.congr (by simp [f, updated, and_assoc, and_comm, and_left_comm])
   constructor
   rw [width_pi, tally_eq]
-  apply (h _).congr
-  rintro ⟨u, p⟩
+  refine (h Finset.univ).congr fun ⟨u, p⟩ => ?_
   have hv : Valid (∀ i, A i) u ↔ ∀ i, Valid (A i) (fun j => u ⟨i, j⟩) := by
     constructor
     · rintro ⟨a, rfl⟩ i; exact ⟨a i, rfl⟩
@@ -139,14 +132,9 @@ instance {A : ι → Type} [∀ i, Bus (A i)] [∀ i, Ready (A i)] [Finite ι]
     ⟨fun h _ _ => h _, fun h ⟨i, j⟩ => h i j⟩
   simp [f, updated, hv, hz]
 
-section Subtype
 variable {p : α → Prop}
 
 instance : Bus {a // p a} := Bus.induce _ Subtype.val_injective
-
-end Subtype
-
-section Option
 
 instance : Bus (Option α) where
   Pin := Option (Pin α)
@@ -167,20 +155,17 @@ instance [Finite (Pin α)] : Finite (Pin (Option α)) :=
 @[oom_hint] lemma width_option [Finite (Pin α)] : width (Option α) = width α + 1 :=
   Finite.card_option
 
-@[wire_rule] lemma Gates.someOpt : Gates (@some α) 0 := by
-  apply Makes.free
-  rintro _ ⟨_ | i, rfl⟩
-  · exact .inr ⟨true, rfl⟩
-  · exact .inl ⟨i, rfl⟩
+@[wire_rule] lemma Gates.someOpt : Gates (@some α) 0 :=
+  Makes.free (Set.range_subset_iff.mpr fun
+    | none => .inr ⟨true, rfl⟩
+    | some i => .inl ⟨i, rfl⟩)
 
 @[wire_rule] lemma Gates.isSome : Gates (fun x : Option α => x.isSome) 0 :=
   Cost.zero_bool.mpr (.inl ⟨none, funext (by intro x; cases x <;> rfl)⟩)
 
 @[wire_rule] lemma Cost.get {x : σ → Option α} (hp : ∀ s, (x s).isSome) (h : Cost D x k) :
     Cost D (fun s => (x s).get (hp s)) k := by
-  apply h.makes.restrict
-  rintro _ ⟨i, rfl⟩
-  refine ⟨some i, funext fun s => ?_⟩
+  refine h.makes.restrict (Set.range_subset_iff.mpr fun i => ⟨some i, funext fun s => ?_⟩)
   suffices ∀ a : Option α, ∀ h, send a (some i) = send (a.get h) i from this _ _
   rintro (_ | a)
   · simp
@@ -200,8 +185,7 @@ instance [Finite (Pin α)] [Ready α] : Ready (Option α) := by
       (p.2.1 ∧ (if p.1 none then q.1 else q.2), p.2.2 ∧ p.1 none = false ∧ q.2))
       (1024 * width (Option α)) := by
     wire; simp only [tally_zero]; oom
-  apply h.congr
-  rintro ⟨u, p⟩
+  refine h.congr fun ⟨u, p⟩ => ?_
   have hz : (∀ i, u i = false) ↔ u none = false ∧ ∀ i, u (some i) = false :=
     ⟨fun h => ⟨h _, fun _ => h _⟩, fun h => fun | none => h.1 | some i => h.2 i⟩
   have hv : Valid (Option α) u ↔
@@ -210,15 +194,11 @@ instance [Finite (Pin α)] [Ready α] : Ready (Option α) := by
     · rintro ⟨_ | a, rfl⟩
       · rw [ite_eq_right (by change false ≠ true; decide)]; intro; rfl
       · rw [ite_eq_left (by rfl)]; exact ⟨a, rfl⟩
-    split
-    · rename_i hn
-      exact fun ⟨a, ha⟩ => ⟨some a, funext (fun | none => hn.symm | some i => congrFun ha i)⟩
-    · rename_i hn
-      simp only [Bool.not_eq_true] at hn
+    split <;> rename_i hn
+    · exact fun ⟨a, ha⟩ => ⟨some a, funext (fun | none => hn.symm | some i => congrFun ha i)⟩
+    · simp only [Bool.not_eq_true] at hn
       exact fun h => ⟨none, funext (fun | none => hn.symm | some i => (h i).symm)⟩
   simp only [updated, true_and, hz, hv]
-
-end Option
 
 /-- Decode a promised valid string. -/
 def decoded (α : Type) [Bus α] (u : Pin α → Bool) (h : Valid α u) : α :=
@@ -230,8 +210,8 @@ lemma send_decoded (u : Pin α → Bool) (h : Valid α u) :
 @[wire_rule] lemma Cost.decoded_wire (x : σ → Pin α → Bool)
     (hv : ∀ s, Valid α (x s)) (h : Cost D x k) :
     Cost D (fun s => decoded α (x s) (hv s)) k := by
-  rwa [← cost_send, show (fun s => send (decoded α (x s) (hv s))) = x
-    from funext (fun _ => send_decoded ..)]
+  rw [← cost_send]
+  exact h.congr fun s => (send_decoded _ (hv s)).symm
 
 /-- Decode if valid. -/
 def decode? (α : Type) [Bus α] (u : Pin α → Bool) : Option α :=

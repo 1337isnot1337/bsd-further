@@ -25,9 +25,7 @@ lemma high_fin (x : Fin n) (i : ℕ) (h : Nat.clog 2 n ≤ i) :
 
 lemma ext_low_fin (x y : Fin n) (b : ℕ) (hb : Nat.clog 2 n ≤ b)
     (h : ∀ i : Fin b, x.val.testBit i = y.val.testBit i) : x = y := by
-  apply Fin.ext
-  apply Nat.eq_of_testBit_eq
-  intro i
+  refine Fin.ext (Nat.eq_of_testBit_eq fun i => ?_)
   rcases lt_or_ge i b with hl | hg
   · exact h ⟨i, hl⟩
   · rw [high_fin x i (hb.trans hg), high_fin y i (hb.trans hg)]
@@ -45,11 +43,10 @@ instance : Finite (Pin (Fin n)) :=
 
 @[wire_rule] lemma Cost.fin {x : σ → ℕ} (hf : ∀ s, x s < n) (h : Cost D x k) :
     Cost D (fun s => (⟨x s, hf s⟩ : Fin n)) k :=
-  h.makes.restrict (by rintro _ ⟨i, rfl⟩; exact ⟨Fin.val i, rfl⟩)
+  h.makes.restrict (Set.range_subset_iff.mpr fun i => ⟨Fin.val i, rfl⟩)
 
 @[wire_rule] lemma Gates.fin_val : Gates (@Fin.val n) 0 := by
-  apply Makes.free
-  rintro _ ⟨(i : ℕ), rfl⟩
+  refine Makes.free (Set.range_subset_iff.mpr fun (i : ℕ) => ?_)
   rcases lt_or_ge i (Nat.clog 2 n) with hl | hg
   · exact .inl ⟨⟨i, hl⟩, rfl⟩
   · exact .inr ⟨false, funext (fun x => (high_fin x i hg).symm)⟩
@@ -61,19 +58,17 @@ lemma Cost.fin_val {x : σ → Fin n} (h : Cost D x k) :
 /-- Shortest bit-length needed (assuming finite domain). -/
 @[oom_hint] def span (x : σ → ℕ) : ℕ := Nat.clog 2 (peak x + 1)
 
-lemma span_lt [Finite σ] (x : σ → ℕ) (s : σ) : x s < 2 ^ span x := by
-  exact (le_peak x s).trans_lt (Nat.lt_of_succ_le (Nat.le_pow_clog (by decide) _))
+lemma span_lt [Finite σ] (x : σ → ℕ) (s : σ) : x s < 2 ^ span x :=
+  (le_peak x s).trans_lt (Nat.lt_of_succ_le (Nat.le_pow_clog (by decide) _))
 
-@[wire_rule] lemma Gates.bit : Gates (fun p : Bool × ℕ => Nat.bit p.1 p.2) 0 := by
-  apply Makes.free
-  rintro _ ⟨_ | i, rfl⟩
-  · exact .inl ⟨Sum.inl (), funext (fun _ => (Nat.testBit_bit_zero ..).symm)⟩
-  · exact .inl ⟨Sum.inr i, funext (fun _ => (Nat.testBit_bit_succ ..).symm)⟩
+@[wire_rule] lemma Gates.bit : Gates (fun p : Bool × ℕ => Nat.bit p.1 p.2) 0 :=
+  Makes.free (Set.range_subset_iff.mpr fun (i : ℕ) => match i with
+    | 0 => .inl ⟨Sum.inl (), funext (fun _ => (Nat.testBit_bit_zero ..).symm)⟩
+    | i + 1 => .inl ⟨Sum.inr i, funext (fun _ => (Nat.testBit_bit_succ ..).symm)⟩)
 
 @[wire_rule 10000] lemma Gates.modTwo (n : ℕ) :
     Gates (fun x : ℕ => x % 2 ^ n) 0 := by
-  apply Makes.free
-  rintro _ ⟨(i : ℕ), rfl⟩
+  refine Makes.free (Set.range_subset_iff.mpr fun (i : ℕ) => ?_)
   change (fun x => (x % 2 ^ n).testBit i) ∈ _
   by_cases h : i < n
   · simp only [Nat.testBit_mod_two_pow, h, decide_true, Bool.true_and]
@@ -82,14 +77,12 @@ lemma span_lt [Finite σ] (x : σ → ℕ) (s : σ) : x s < 2 ^ span x := by
 
 @[wire_rule 10000] lemma Gates.divTwo (n : ℕ) :
     Gates (fun x : ℕ => x / 2 ^ n) 0 := by
-  apply Makes.free
-  rintro _ ⟨(i : ℕ), rfl⟩
+  refine Makes.free (Set.range_subset_iff.mpr fun (i : ℕ) => ?_)
   exact .inl ⟨i + n, funext (fun _ => (Nat.testBit_div_two_pow ..).symm)⟩
 
 @[wire_rule 10000] lemma Gates.twoMul (n : ℕ) :
     Gates (fun x : ℕ => 2 ^ n * x) 0 := by
-  apply Makes.free
-  rintro _ ⟨(i : ℕ), rfl⟩
+  refine Makes.free (Set.range_subset_iff.mpr fun (i : ℕ) => ?_)
   change (fun x => (2 ^ n * x).testBit i) ∈ _
   by_cases h : i ≥ n
   · simp only [Nat.testBit_two_pow_mul, h, decide_true, Bool.true_and]
@@ -107,11 +100,9 @@ namespace ALU
 
 def low (x : ℕ) := x.testBit 0
 
-attribute [local wire_rule] low
-
 def maj (a b c : Bool) := a && b || (a || b) && c
 
-attribute [local wire_rule] maj
+attribute [local wire_rule] low maj
 
 /-- Addition with carry or truncated subtraction with borrow.
 The first output is the final borrow, always false for addition. -/
@@ -183,9 +174,8 @@ variable {x y : σ → ℕ}
 private lemma evalN (d : Bool) (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
     (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => ALU.eval d (x s) (y s) false) (k + l + 16 * n) := by
-  apply (hx.pair hy).bind
   have h := Cost.last D (fun s => (x s, y s))
-  exact ALU.eval_cost d n fx fy h.fst h.snd (Cost.const _ false)
+  exact (hx.pair hy).bind (ALU.eval_cost d n fx fy h.fst h.snd (Cost.const _ false))
 
 private lemma below [Finite σ] {x : σ → ℕ} (h : span x ≤ n) (s : σ) : x s < 2 ^ n :=
   (span_lt x s).trans_le (Nat.pow_le_pow_right (by decide) h)
@@ -201,8 +191,8 @@ lemma addN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
 
 lemma ltN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
     (hx : Cost D x k) (hy : Cost D y l) :
-    Cost D (fun s => x s < y s) (k + l + 16 * n) := by
-  exact ((evalN true n fx fy hx hy).fst.map Gates.true_eq).congr (by simp [ALU.eval])
+    Cost D (fun s => x s < y s) (k + l + 16 * n) :=
+  ((evalN true n fx fy hx hy).fst.map Gates.true_eq).congr (by simp [ALU.eval])
 
 @[wire_rule] lemma ltNat [Finite σ] (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s < y s) (k + l + 16 * max (span x) (span y)) :=
@@ -280,10 +270,9 @@ def bits (n : ℕ) (x : ℕ) : Bits n := fun i => x.testBit i
 
 def bitsEquiv (n : ℕ) : Fin (2 ^ n) ≃ Bits n :=
   Equiv.ofBijective (fun x => bits n x.val) (by
-    have hc : Nat.card (Fin (2 ^ n)) = Nat.card (Bits n) := by oom
+    have hc : Nat.card (Fin (2 ^ n)) = Nat.card (Bits n) := by rw [Nat.card_fin, card_bits]
     refine (Nat.bijective_iff_injective_and_card _).mpr ⟨?_, hc⟩
-    intro x y h
-    exact ext_low_fin x y n (Nat.clog_pow _ _ (by decide)).le (congrFun h))
+    exact fun x y h => ext_low_fin x y n (Nat.clog_pow _ _ (by decide)).le (congrFun h))
 
 /-- Decode natural number. -/
 def ofBits (b : Bits n) : ℕ := ((bitsEquiv n).symm b).val
@@ -300,19 +289,17 @@ lemma ofBits_bits (x : ℕ) (h : x < 2 ^ n) : ofBits (bits n x) = x :=
 @[wire_rule] lemma Gates.fromBits : Gates (@ofBits n) 0 := by
   -- Fin.val supplies the high zeros. Each pin of Fin (2 ^ n) is an input bit.
   apply Cost.fin_val (x := (bitsEquiv n).symm)
-  apply Makes.free
-  rintro _ ⟨(i : Fin (Nat.clog 2 (2 ^ n))), rfl⟩
+  refine Makes.free (Set.range_subset_iff.mpr fun (i : Fin (Nat.clog 2 (2 ^ n))) => ?_)
   let j : Fin n := ⟨i.val, i.isLt.trans_le (Nat.clog_pow 2 n (by decide)).le⟩
   exact .inl ⟨⟨j, ()⟩, funext (fun b => (congrFun (bits_ofBits b) j).symm)⟩
 
 lemma valid_fin_iff (u : Bits (Nat.clog 2 n)) :
     Valid (Fin n) u ↔ ofBits u < n := by
-  constructor
-  · rintro ⟨i, rfl⟩
-    change ofBits (bits (Nat.clog 2 n) i.val) < n
-    rw [ofBits_bits _ (i.isLt.trans_le (Nat.le_pow_clog (b := 2) (by decide) n))]
-    exact i.isLt
-  · exact fun h => ⟨⟨ofBits u, h⟩, bits_ofBits u⟩
+  refine ⟨?_, fun h => ⟨⟨ofBits u, h⟩, bits_ofBits u⟩⟩
+  rintro ⟨i, rfl⟩
+  change ofBits (bits (Nat.clog 2 n) i.val) < n
+  rw [ofBits_bits _ (i.isLt.trans_le (Nat.le_pow_clog (b := 2) (by decide) n))]
+  exact i.isLt
 
 instance : Ready (Fin n) := by
   -- Compare with n if it fits in the pins. Otherwise every bit string is valid.
