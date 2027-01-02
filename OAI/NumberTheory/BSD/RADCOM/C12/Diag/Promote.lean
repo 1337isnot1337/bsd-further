@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Comp
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 
 /-!
