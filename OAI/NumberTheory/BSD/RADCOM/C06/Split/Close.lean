@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Realization
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Transport
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Integral
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Neutral
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Compact
