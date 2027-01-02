@@ -164,6 +164,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 5355648a | 13,278 | 1,750,837 | 67,610,269 | 338,131 (16.19%) |
 | Main, fc847aa1 | 13,278 | 1,750,434 | 67,603,340 | 338,534 (16.21%) |
 | Main, b5ad6e47 | 13,278 | 1,750,120 | 67,598,692 | 338,848 (16.22%) |
+| Main, 1b85127e | 13,278 | 1,750,111 | 67,598,304 | 338,857 (16.22%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -2070,6 +2071,16 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * <https://github.com/1337isnot1337/bsd-further/pull/1849> Removed the direct imports of `HMat.Basic` from `Assembly.Calibration` and `Assembly.Call`. The public paths through `Assembly.Display` and `Assembly.Eval` preserve the same dependencies.
 * <https://github.com/1337isnot1337/bsd-further/pull/1850> Removed the public import of `HMat.Basic` from `Matrix.Lipschitz` and the ordinary import from `First.Lift`. The public routes through `Matrix.Repeat` and `Qry.Law` keep the declarations available.
 
+### 5 pull requests merged through 1b85127e
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1851> Removed the direct imports of `HMat.Basic` from `Assembly.Score` and `Assembly.Variance`. Both files still expose the matrix lemmas through `Assembly.Mixture`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1852> Removed the direct imports of `HMat.Basic` from `Assembly.LaneBox` and `Rec.Witness`. Both modules retain the public import path through `Qry.Law`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1853> Removed the direct imports of `HMat.Basic` from `Dimension` and `Frames.Album`. Both modules still use its lemmas through their private imports of `HMat.Diag`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1855> Removed the direct imports of `HMat.Basic` from `Site.Row` and `Var.Projection`. The public import paths through `Site.Tie` and `Qry.Law` still expose the matrix lemmas.
+* <https://github.com/1337isnot1337/bsd-further/pull/1856> Removed the direct imports of `HMat.Basic` from `First.Turn` and `Var.Path`. The public paths through `First.Lower` and `Var.Clamp` preserve access to the same lemmas.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -2085,6 +2096,16 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 1b85127e
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/1b85127efa4bda1908e63cb4e0f9eb8033c9a79a>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 49 project modules and reused 13,229 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,278 project modules. It checked 382,242 declarations, including 251,023 theorems and 57,437 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,645 distinct direct dependencies matched the sources.
+
+At the time of this update, the solution and challenge had both been exported for this revision. The independent comparison was still pending. Comparator last matched the solution at <https://github.com/1337isnot1337/bsd-further/commit/5355648a5d27f3606239d4fabcf19cae4c8e247c> to the separately compiled challenge using Lean’s built-in kernel. Nanoda was disabled. The exporter ran without Landlock sandboxing.
 
 ### b5ad6e47
 
