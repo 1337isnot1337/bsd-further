@@ -34,15 +34,12 @@ lemma bitloop [Bus α] (x : σ → ℕ) (f : σ → ℕ → α)
       simp only [pow_succ, ← Nat.div_div_eq_div_mul] at h
       rw [Nat.succ_mul, add_comm (i * l), ← add_assoc]
       exact ih _ (h.bind (step i))
-  apply finish (span x) k
-  exact start.congr fun s => by rw [Nat.div_eq_of_lt (span_lt x s)]
+  exact finish (span x) k (start.congr fun s => by rw [Nat.div_eq_of_lt (span_lt x s)])
 
 omit [Finite σ] in
 private lemma mul_rec (a b : ℕ) :
     2 ^ 1 * (a / 2 * b) + (if a.testBit 0 then b else 0) = a * b := by
-  conv =>
-    rhs
-    rw [ALU.recLow a, Nat.bit_val, add_mul, mul_assoc]
+  conv_rhs => rw [ALU.recLow a, Nat.bit_val, add_mul, mul_assoc]
   simp [ALU.low, Bool.toNat, Bool.cond_eq_ite, ite_mul]
 
 @[wire_rule] lemma mulNat (hx : Cost D x k) (hy : Cost D y l) :
@@ -50,9 +47,8 @@ private lemma mul_rec (a b : ℕ) :
       (k + l + span x * (shield 2048 * (1 + span x + span y))) := by
   apply hx.bind₂ hy
   rw [← zero_add (span x * _)]
-  refine bitloop x (fun s a => a * y s) (by simp only [zero_mul]; wire; oom) ?_
-  intro i
-  refine Cost.congr ?_ (fun s => mul_rec ..)
+  refine bitloop x (fun s a => a * y s) (by simp only [zero_mul]; exact Cost.const _ 0)
+    (fun i => Cost.congr ?_ (fun s => mul_rec ..))
   wire; oom
 
 @[oom_hint] lemma bit_le (b : Bool) (x : ℕ) : Nat.bit b x ≤ 2 * x + 1 := by
@@ -90,9 +86,8 @@ lemma qrNat (hx : Cost D x k) (hy : Cost D y l) :
   apply hx.bind₂ hy
   rw [← zero_add (span x * _)]
   refine bitloop x (fun s a => (a / y s, a % y s))
-    (by simp only [Nat.zero_div, Nat.zero_mod]; wire; oom) ?_
-  intro i
-  refine Cost.congr ?_ (fun s => div_rec ..)
+    (by simp only [Nat.zero_div, Nat.zero_mod]; exact Cost.const _ (0, 0))
+    (fun i => Cost.congr ?_ (fun s => div_rec ..))
   wire; oom
 
 @[wire_rule] lemma divNat (hx : Cost D x k) (hy : Cost D y l) :
@@ -136,9 +131,8 @@ lemma sumBounded {β : Type} [AddCommMonoid β] [Bus β] {f : σ → α → β} 
     (t : Finset α) (h : ∀ i, Cost D (fun s => f s i) (ks i)) :
     Cost D (fun s => t.sum (f s))
       (t.sum ks + t.card * (16 * span (fun s => t.sum (f s)))) := by
-  refine sumBounded t h id (fun _ _ => le_rfl) le_rfl ?_
-  intro x y k l hx hy cx cy
-  exact (addNat cx cy).le (Nat.add_le_add_left (Nat.mul_le_mul_left _ (max_le hx hy)) _)
+  exact sumBounded t h id (fun _ _ => le_rfl) le_rfl fun hx hy cx cy =>
+    (addNat cx cy).le (Nat.add_le_add_left (Nat.mul_le_mul_left _ (max_le hx hy)) _)
 
 end Cost
 
