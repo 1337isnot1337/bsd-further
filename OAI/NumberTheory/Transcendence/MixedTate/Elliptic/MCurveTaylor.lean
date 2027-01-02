@@ -37,9 +37,7 @@ lemma C {c : ι → ℂ} (hc : c ∈ T) : TaylorOver T (fun i _ => c i) where
   analytic _ := analyticAt_const
   mem n := by
     simp only [taylorSeries_const, PowerSeries.coeff_C]
-    split
-    · exact hc
-    · exact T.zero_mem
+    split <;> first | exact hc | exact T.zero_mem
 
 lemma one : TaylorOver T 1 := C T.one_mem
 
@@ -50,9 +48,7 @@ lemma X : TaylorOver T (fun _ z => z) where
   analytic _ := analyticAt_id
   mem n := by
     rw [show (fun z : ℂ => z) = id from rfl, taylorSeries_id, map_zero, add_zero, PowerSeries.coeff_X]
-    split
-    · exact T.one_mem
-    · exact T.zero_mem
+    split <;> first | exact T.one_mem | exact T.zero_mem
 
 lemma add (hf : TaylorOver T f) (hg : TaylorOver T g) : TaylorOver T (f + g) where
   analytic i := (hf.analytic i).add (hg.analytic i)
@@ -82,9 +78,9 @@ private lemma mul_coeff (hf : TaylorOver T f) (hg : ∀ i, AnalyticAt ℂ (g i) 
   · convert! T.zero_mem
     ext
     simp [A, h.1, coeff_taylorSeries, h.2]
-  · exact T.mul_mem (hf.mem a) (hm b (by omega) (fun hz => by
-      have : a ≠ 0 := fun e => h ⟨e, hz⟩
-      omega))
+  · refine T.mul_mem (hf.mem a) (hm b (by omega) fun hz => ?_)
+    have : a ≠ 0 := fun e => h ⟨e, hz⟩
+    omega
 
 lemma mul (hf : TaylorOver T f) (hg : TaylorOver T g) : TaylorOver T (f * g) where
   analytic i := (hf.analytic i).mul (hg.analytic i)
@@ -125,7 +121,7 @@ lemma div_one (hf : TaylorOver T f) (hg : TaylorOver T g) (h : ∀ i, g i 0 = 1)
 
 /-! ## Lambert sums -/
 
-variable {q u v : ι → ℂ → ℂ}
+variable {q u : ι → ℂ → ℂ}
 
 lemma small (hf : TaylorOver T f) (h : ∀ i, f i 0 = 0) (i) :
     ∀ᶠ z in 𝓝 0, ‖f i z‖ < 1 :=
@@ -141,8 +137,8 @@ private lemma lambert
   refine recursive (fun f => ∃ u, TaylorOver T u ∧ (∀ i, u i 0 = 0) ∧
     f = fun i z => F (q i z) (u i z)) ?_ ?_ ⟨_, hu, u₀, rfl⟩
   · rintro _ ⟨v, hv, v₀, rfl⟩ i
-    have hp := (hq.analytic i).prod (hv.analytic i)
-    exact AnalyticAt.comp (g := Function.uncurry F) (by simpa [q₀, v₀]) hp
+    exact AnalyticAt.comp (g := Function.uncurry F) (by simpa [q₀, v₀])
+      ((hq.analytic i).prod (hv.analytic i))
   · rintro _ ⟨v, hv, v₀, rfl⟩
     refine ⟨_, _, _, int v hv v₀, hq, q₀, ⟨_, hv.mul hq, fun i => by simp [v₀], rfl⟩, fun i => ?_⟩
     filter_upwards [hq.small q₀ i, hv.small v₀ i] with z h h'
@@ -150,19 +146,17 @@ private lemma lambert
 
 lemma R (L : LambertData) (hq : TaylorOver T q) (hu : TaylorOver T u)
     (q₀ : ∀ i, q i 0 = 0) (u₀ : ∀ i, u i 0 = 0) :
-    TaylorOver T (fun i z => L.R (q i z) (u i z)) := by
-  refine lambert _ (fun u => 1 / (1-u)^2)
-    (L.analytic_R (lambertDomain_zero zero_ne_one)) (fun _ _ => L.recur_R) ?_ hq hu q₀ u₀
-  intro v hv v₀
-  exact one.div_one ((one.sub hv).pow 2) (fun i => by simp [v₀])
+    TaylorOver T (fun i z => L.R (q i z) (u i z)) :=
+  lambert _ (fun u => 1 / (1-u)^2)
+    (L.analytic_R (lambertDomain_zero zero_ne_one)) (fun _ _ => L.recur_R)
+    (fun v hv v₀ => one.div_one ((one.sub hv).pow 2) (fun i => by simp [v₀])) hq hu q₀ u₀
 
 lemma S (L : LambertData) (hq : TaylorOver T q) (hu : TaylorOver T u)
     (q₀ : ∀ i, q i 0 = 0) (u₀ : ∀ i, u i 0 = 0) :
-    TaylorOver T (fun i z => L.S (q i z) (u i z)) := by
-  refine lambert _ (fun u => (1+u) / (1-u)^3)
-    (L.analytic_S (lambertDomain_zero zero_ne_one)) (fun _ _ => L.recur_S) ?_ hq hu q₀ u₀
-  intro v hv v₀
-  exact (one.add hv).div_one ((one.sub hv).pow 3) (fun i => by simp [v₀])
+    TaylorOver T (fun i z => L.S (q i z) (u i z)) :=
+  lambert _ (fun u => (1+u) / (1-u)^3)
+    (L.analytic_S (lambertDomain_zero zero_ne_one)) (fun _ _ => L.recur_S)
+    (fun v hv v₀ => (one.add hv).div_one ((one.sub hv).pow 3) (fun i => by simp [v₀])) hq hu q₀ u₀
 
 end TaylorOver
 
@@ -181,15 +175,10 @@ def regularized (k : ℕ) (q u v : ℂ) : ℂ :=
 lemma regularized_eq {k} (hk : k = 2 ∨ k = 3) {q u v} (h : LambertDomain q u) :
     regularized L k q u v = (1-u)^k * 12 * coord k (L.X q u v) (L.Y q u v) := by
   have hn : 1-u ≠ 0 := sub_ne_zero.mpr (Ne.symm (by simpa using h.2 0))
-  rcases hk with rfl | rfl
-  · simp only [regularized, ↓reduceIte, coord, LambertData.X]
-    rw [L.recur_R h]
-    field_simp
-    ring
-  · simp only [regularized, show (3:ℕ) ≠ 2 by decide, ↓reduceIte, coord, LambertData.Y]
-    rw [L.recur_S h]
-    field_simp
-    ring
+  rcases hk with rfl | rfl <;>
+    simp only [regularized, show (3 : ℕ) ≠ 2 by decide, ↓reduceIte, coord,
+      LambertData.X, LambertData.Y, L.recur_R h, L.recur_S h] <;>
+    field_simp <;> ring
 
 namespace TaylorOver
 
@@ -202,13 +191,11 @@ lemma regularized_integral (k : ℕ) {q u v : ι → ℂ → ℂ}
   have h := hu.mul hq
   have h₀ : ∀ i, (u*q : ι → ℂ → ℂ) i 0 = 0 := fun i => by simp [q₀]
   unfold regularized
-  by_cases hk : k = 2
-  · simp only [ite_eq_left hk]
-    exact (h12.mul hu).add (((one.sub hu).pow 2).mul <| one.add <| h12.mul <|
+  by_cases hk : k = 2 <;> simp only [hk, ↓reduceIte]
+  · exact (h12.mul hu).add (((one.sub hu).pow 2).mul <| one.add <| h12.mul <|
       ((h.mul (R L hq h q₀ h₀)).add (hv.mul (R L hq hv q₀ v₀))).sub <|
       (h2.mul hq).mul (R L hq hq q₀ q₀))
-  · simp only [ite_eq_right hk]
-    exact ((h12.mul hu).mul (one.add hu)).add (((one.sub hu).pow 3).mul <| h12.mul <|
+  · exact ((h12.mul hu).mul (one.add hu)).add (((one.sub hu).pow 3).mul <| h12.mul <|
       (h.mul (S L hq h q₀ h₀)).sub (hv.mul (S L hq hv q₀ v₀)))
 
 end TaylorOver

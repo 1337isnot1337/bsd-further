@@ -18,7 +18,7 @@ noncomputable section
 namespace OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 open Filter Topology PeriodPair UpperHalfPlane
 
-variable {x y z : ℂ} {τ : ℍ} {w : ℂ}
+variable {x y : ℂ} {τ : ℍ} {w : ℂ}
 
 lemma hasDeriv_L (hx : x ∉ lat τ) :
     HasDerivAt (L τ) (- ℘[stdPair τ] x - eta τ) x := by
@@ -74,10 +74,8 @@ lemma reg_zero (hw : w ∉ lat τ) : reg τ w 0 = L τ w := by
   rw [reg, dslope_same]
   refine (d.div (((joint_thetaUnit τ).slice.differentiableAt.hasDerivAt).mul_const (theta τ w))
     (by simp [thetaUnit_zero, theta_ne hw])).deriv.trans ?_
-  rw [e]
-  simp [thetaUnit_zero]
-  have := theta_ne hw
-  field_simp
+  simp [e, thetaUnit_zero]
+  field_simp [theta_ne hw]
 
 lemma regular (hx : x ≠ 0) (hw : w ∉ lat τ) : kron τ x w = 1/x + reg τ w x := by
   have e := sub_smul_dslope (hat τ w) 0 x
@@ -102,8 +100,7 @@ lemma d_eq (hx : x ∉ lat τ) (hw : w ∉ lat τ) :
   have he := ((joint_theta τ (x+w)).slice.differentiableAt.hasDerivAt.comp_const_add x w).div
     ((deriv_theta hw).const_mul (theta τ x)) (mul_ne_zero (theta_ne hx) (theta_ne hw))
   rw [(hasDeriv hx hw).unique he, kron]
-  have := theta_ne hx; have := theta_ne hw
-  field_simp
+  field_simp [theta_ne hx, theta_ne hw]
 
 lemma d_swap (hx : x ∉ lat τ) (hw : w ∉ lat τ) :
     d τ w x = d τ x w + (L τ w - L τ x) * kron τ x w := by
@@ -123,10 +120,9 @@ private lemma kron_shift (τ : ℍ) (x y w p a : ℂ)
 private lemma ext_symmetric {c : ℂ} {f : ℂ → ℂ} (hτ : Per f τ) (h1 : Per f 1)
     (h0 : ExtHol f 0) (hs : ∀ t, f (c-t) = f t)
     (hf : ∀ t, t ∉ lat τ → c-t ∉ lat τ → AnalyticAt ℂ f t) :
-    ∀ t, ExtHol f t := by
+    ∀ t, ExtHol f t := fun t => by
   have h t (ht : t ∈ lat τ) : ExtHol f t :=
     (Per.lattice hτ h1 ht).neg.translate (by simpa)
-  intro t
   by_cases ht : t ∈ lat τ
   · exact h t ht
   by_cases hct : c-t ∈ lat τ
@@ -143,8 +139,7 @@ lemma insert (hx : x ∉ lat τ) (hy : y ∉ lat τ) (hs : x+y ∉ lat τ) (hw :
   have sym t : f (c-t) = f t := by unfold f; rw [sub_sub_cancel, mul_comm, add_comm]
   have hp (p a b : ℂ) (hK : ∀ t, kron τ (t+p) w = a * kron τ t w)
       (hL : ∀ t, t ∉ lat τ → L τ (t+p) = L τ t - b) :
-      Per f p := by
-    intro u
+      Per f p := fun u => by
     have ht : Tendsto (fun t => c-t-p) (𝓝[≠] u) (𝓝[≠] (c-u-p)) :=
       (punct_sub _ _).comp (punct_inj (by fun_prop) sub_right_injective)
     filter_upwards [punct_off (stdPair τ) u, ht.eventually (punct_off (stdPair τ) _)]
@@ -164,6 +159,7 @@ lemma insert (hx : x ∉ lat τ) (hy : y ∉ lat τ) (hs : x+y ∉ lat τ) (hw :
     ((joint ht hw).transp.slice.mul (hk t hct)).sub
       (((L_joint ht).slice.add (hl t hct)).mul analyticAt_const)
   have hc : c-0 ∉ lat τ := by simpa
+  have k₀ : k 0 = kron τ c w := by simp [k]
   let g t := reg τ w t * k t + dslope k 0 t - (L0 τ t + L τ (c-t)) * kron τ c w
   have hg : AnalyticAt ℂ g 0 :=
     (((reg_ana hw).mul (hk _ hc)).add (ana_dslope (hk _ hc))).sub
@@ -172,19 +168,18 @@ lemma insert (hx : x ∉ lat τ) (hy : y ∉ lat τ) (hs : x+y ∉ lat τ) (hw :
     filter_upwards [punct_off (stdPair τ) 0] with t ht
     have hn := ne_of_off ht
     have e := sub_smul_dslope k 0 t
-    rw [sub_zero, smul_eq_mul, show k 0 = kron τ c w by simp [k]] at e
+    rw [sub_zero, smul_eq_mul, k₀] at e
     unfold f g
     rw [regular hn hw, L_regular ht]
     change (_ + _) * k t - _ = _
     field_simp
     linear_combination -e
   have dg : g 0 = -d τ c w := by
-    have dk := ((hasDeriv_swap hc hw).comp (h := (c-·)) 0 ((hasDerivAt_id' (0 : ℂ)).const_sub c))
     have dk' : deriv k 0 = -d τ w c := by
-      simpa using! dk.deriv
+      simpa using! ((hasDeriv_swap hc hw).comp (h := (c-·)) 0
+        ((hasDerivAt_id' (0 : ℂ)).const_sub c)).deriv
     unfold g
-    rw [dslope_same, dk', d_swap hs hw, reg_zero hw, sub_zero, L0_zero,
-      show k 0 = kron τ c w by simp [k]]
+    rw [dslope_same, dk', d_swap hs hw, reg_zero hw, sub_zero, L0_zero, k₀]
     ring
   have e := elliptic_const (stdPair τ) hτ h1
     (ext_symmetric hτ h1 ⟨_,hg,eq⟩ sym hf) x 0
@@ -209,8 +204,8 @@ lemma prod_neg (hx : x ∉ lat τ) (hw : w ∉ lat τ) :
   refine tendsto_nhds_unique (hk.const_mul (kron τ x w)) (hd.congr' ?_)
   filter_upwards [punct_off (stdPair τ) 0, hy.eventually (off_lat hneg),
     (punct_add 0 w).eventually (punct_off (stdPair τ) _)] with t ht hxt hs
-  have e : x + (-x + t) = t := by abel
-  rw [insert hx hxt (by rwa [e]) hw, e, d_log ht hw hs, hat_div, L_neg hx, add_comm w t]
+  rw [insert hx hxt (by rwa [add_neg_cancel_left]) hw, add_neg_cancel_left,
+    d_log ht hw hs, hat_div, L_neg hx, add_comm w t]
   simp only [smul_eq_mul]
   ring
 
@@ -224,7 +219,7 @@ namespace Chord
 def m (τ : ℍ) (x y : ℂ) := 2 * (L τ (x + y) - L τ x - L τ y)
 
 lemma symm (τ : ℍ) (x y : ℂ) : m τ x y = m τ y x := by
-  rw [m,m,add_comm x]; ring
+  rw [m, m, add_comm x, sub_right_comm]
 
 open Kron
 
@@ -301,8 +296,7 @@ lemma IsChord.scale {p x y x' y' x'' y'' m a : ℂ}
     IsChord (p/a^4) (x/a^2) (y/a^3) (x'/a^2) (y'/a^3) (x''/a^2) (y''/a^3) (m/a) where
   slope := by rw [← sub_div, h.slope, ← sub_div]; ring
   tangent he := by
-    have := h.tangent ((div_left_inj' (pow_ne_zero 2 ha)).mp he)
-    linear_combination (norm := ring) this / a^4
+    linear_combination (norm := ring) h.tangent ((div_left_inj' (pow_ne_zero 2 ha)).mp he) / a^4
   X := by rw [h.X]; ring
   Y := by rw [h.Y]; ring
 

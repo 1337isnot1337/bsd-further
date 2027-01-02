@@ -28,12 +28,10 @@ structure Weak (N : ℕ) (k : ℤ) (f : ℍ → ℂ) : Prop where
 
 variable {N M : ℕ} {Γ : Subgroup SL(2, ℤ)} {k l : ℤ} {f g : ℍ → ℂ}
 
-def slashBundle (h : InvAt k Γ f) : SlashInvariantForm Γ k := ⟨
-  f,
-  by
-    rintro _ ⟨γ, hγ, rfl⟩
-    exact h γ hγ
-⟩
+def slashBundle (h : InvAt k Γ f) : SlashInvariantForm Γ k := by
+  refine ⟨f, ?_⟩
+  rintro _ ⟨γ, hγ, rfl⟩
+  exact h γ hγ
 
 lemma period_of_gamma (h : InvAt k Γ(N) f) : Period N f :=
   SlashInvariantFormClass.periodic_comp_ofComplex (slashBundle h)
@@ -69,9 +67,8 @@ lemma hasSum [NeZero N] (hf : Weak N k f) (z : ℍ) :
   hf.has.hasSum hf.period hf.holo z
 
 lemma ext [NeZero N] (hf : Weak N k f) (hg : Weak N l g) (e : expansion N f = expansion N g) :
-    f = g := by
-  funext z
-  exact (hf.hasSum z).unique (e.symm ▸ hg.hasSum z)
+    f = g :=
+  funext fun z => (hf.hasSum z).unique (e.symm ▸ hg.hasSum z)
 
 lemma zero : Weak N k 0 where
   fixed := .zero
@@ -174,13 +171,8 @@ lemma Bounded.infty (hb : Bounded k f) : IsBoundedAtImInfty f := by
   simpa only [SlashAction.slash_one] using hb 1
 
 lemma Bounded.weak [NeZero N] (hb : Bounded k f) (h : InvAt k Γ(N) f) (hd : MDiff f) :
-    Weak N k f where
-  fixed := h
-  holo := hd
-  expansions γ := (hasExpansion_qExpansion (period_of_gamma (h.slash_SL γ))
-    (hd.slash k γ) (hb γ)).expands
-
-section forms
+    Weak N k f :=
+  Weak.mkSlow h hd fun γ => ⟨0, by rw [pow_zero, mul_one]; exact hb γ⟩
 
 variable {F : Type*} [FunLike F ℍ ℂ] {H : Subgroup (GL (Fin 2) ℝ)}
 
@@ -200,8 +192,6 @@ lemma weak_level_one [ModularFormClass F 𝒮ℒ k] (f : F) : Weak 1 k f :=
 lemma has_level_one [ModularFormClass F 𝒮ℒ k] (f : F) :
     HasExpansion 1 f (qExpansion 1 f) :=
   hasExpansion_one (weak_level_one f).period (ModularFormClass.holo f) (bounded f).infty
-
-end forms
 
 def Weak.bundleOne (hf : Weak 1 k f) (hb : IsBoundedAtImInfty f) : ModularForm 𝒮ℒ k :=
   (bundle hf.fixed hf.holo (fun γ => by rw [hf.slash_level_one]; exact hb)).copy f rfl
@@ -248,8 +238,7 @@ end Weak
 
 lemma Weak.trace [NeZero N] (hf : Weak N k f) :
     Weak 1 k (∑ α : Deck N, act k α f) := by
-  apply (sum fun α _ => hf.acted α).level
-  intro γ _
+  refine (sum fun α _ => hf.acted α).level fun γ _ => ?_
   rw [SlashAction.sum_slash]
   simp_rw [← (hf.acted _).act_red, hf.act_act]
   exact Equiv.sum_comp (Equiv.mulRight (red N γ)) (fun α => act k α f)
@@ -332,11 +321,10 @@ theorem generate
         ring
   obtain ⟨w, one, zero, hw⟩ := mask (Finset.univ.erase 1) (by simp)
   have p := hw _ _ hf
-  rw [Finset.sum_eq_single 1] at p
+  rw [Finset.sum_eq_single_of_mem 1 (Finset.mem_univ _)] at p
   · simpa only [one, one_mul, hf.act_one] using p
   · intro β _ hβ
     rw [zero β (by simp [hβ]), zero_mul]
-  · simp
 
 end Closed
 
