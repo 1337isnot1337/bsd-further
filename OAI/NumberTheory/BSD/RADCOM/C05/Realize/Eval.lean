@@ -154,12 +154,12 @@ variable {d : Vertical W} {c : Carrier C} {u : Ev C.Cut}
 lemma Valid.term (h : d.Valid s) (hu : Term W s c u) :
     (d.a c).map (d.src.cut (c.X W) u) ≤ d.tgt.cut (c.X W) u := by
   obtain ⟨b,c',f,g,hf,hg,he⟩ := hu
-  have eq (e : Shot) (v : e.Valid W s) :
+  have eq {e : Shot} (v : e.Valid W s) :
       e.cut (c.X W) u = (e.arr f).comap (e.arr g).im := by
     rw [v.im hg, v.comap hf]
     exact v.eq he
-  rw [eq _ h.source, eq _ h.target]
-  rw [← Arr.map_le_iff_le_comap, ← Arr.map_comp, h.comm hf, Arr.map_comp, Arr.map_comap]
+  rw [eq h.source, eq h.target, ← Arr.map_le_iff_le_comap, ← Arr.map_comp,
+    h.comm hf, Arr.map_comp, Arr.map_comap]
   · apply le_trans ((d.a c').map_mono inf_le_right)
     rw [← Arr.im_comp, ← h.comm hg, Arr.im_comp]
     exact Arr.map_le_im ..
@@ -215,25 +215,6 @@ def post (Q : Patch W) (f : Ev C.Arr) (u : Ev C.Cut) : Ev C.Cut :=
 
 def ker (P : Patch W) (f : Ev C.Arr) (Q : Patch W) : Patch W :=
   P.upto (P.pre f Q.lo)
-
-section
-variable [C.Length]
-
-def wt (P : Patch W) (e : Shot) : ℝ := (P.seg e).w
-
-def h (P : Patch W) (d : Vertical W) : ℝ :=
-  (P.seg d.src).h (d.a P.c) (P.seg d.tgt)
-
-def co (P : Patch W) (d : Vertical W) : ℝ :=
-  (P.seg d.src).c (d.a P.c) (P.seg d.tgt)
-
-def euler (P : Patch W) (d : Vertical W) : ℝ :=
-  P.wt d.src - P.wt d.tgt
-
-def miss (P : Patch W) (d : Vertical W) (u : Ev C.Cut) : ℝ :=
-  P.h d - (P.upto u).euler d
-
-end
 
 variable {P Q : Patch W} {f : Ev C.Arr} {u : Ev C.Cut} {d : Vertical W} {e : Shot}
 
@@ -309,6 +290,20 @@ lemma Sub.high_cut (hu : P.Sub s u) (he : e.Valid W s) :
 
 variable [C.Length]
 
+def wt (P : Patch W) (e : Shot) : ℝ := (P.seg e).w
+
+def h (P : Patch W) (d : Vertical W) : ℝ :=
+  (P.seg d.src).h (d.a P.c) (P.seg d.tgt)
+
+def co (P : Patch W) (d : Vertical W) : ℝ :=
+  (P.seg d.src).c (d.a P.c) (P.seg d.tgt)
+
+def euler (P : Patch W) (d : Vertical W) : ℝ :=
+  P.wt d.src - P.wt d.tgt
+
+def miss (P : Patch W) (d : Vertical W) (u : Ev C.Cut) : ℝ :=
+  P.h d - (P.upto u).euler d
+
 lemma Valid.wt_nonneg (h : P.Valid s) (he : e.Valid W s) :
     0 ≤ P.wt e := sub_nonneg.mpr (len_mono (h.on he).le)
 
@@ -330,14 +325,12 @@ lemma Valid.miss_nonneg (h : P.Valid s) (hd : d.Valid s) (hu : P.Sub s u) :
   (h.seg hd).nonneg (hu.high_cut hd.source) (hu.low_cut hd.target) (hd.term hu.term)
 
 lemma Map.wt_kernel (m : P.Map s f Q) (he : e.Valid W s) :
-    (P.ker f Q).wt e = (P.seg e).h (e.arr f) (Q.seg e) := by
-  rw [wt, m.ker he]; rfl
+    (P.ker f Q).wt e = (P.seg e).h (e.arr f) (Q.seg e) :=
+  congrArg Seg.w (m.ker he)
 
 lemma Map.wt_coker (m : P.Map s f Q) (he : e.Valid W s) :
-    (P.coker f Q).wt e = (P.seg e).c (e.arr f) (Q.seg e) := by
-  dsimp only [wt, Patch.seg, Seg.w, coker]
-  rw [m.post he]
-  rfl
+    (P.coker f Q).wt e = (P.seg e).c (e.arr f) (Q.seg e) :=
+  congrArg (fun v => len (Q.seg e).hi - len v) (m.post (u := P.hi) he)
 
 lemma Map.onto_co (m : P.Map s f Q) (ho : P.Onto s f Q) (hd : d.Valid s) :
     Q.co d ≤ P.co d := by
