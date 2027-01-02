@@ -24,7 +24,7 @@ open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
 variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
   {v : Dims kindBlocks} {G : Grove C v}
-  {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
+  {A : HMat ℕ} {i : G.Tree W}
 
 open scoped Classical
 namespace Spectator
@@ -56,12 +56,11 @@ lemma endpt (l : Loc) (e : S.offset a + p.wt = S.offset d) :
   rw [add_right_comm, e]
 
 lemma step_p (e : a + h = d) :
-    S.offset a + (S.drum h).p.wt = S.offset d := by
-  rw [← e, S.offset_add, Drum.pw]; rfl
+    S.offset a + (S.drum h).p.wt = S.offset d :=
+  (S.offset_add a h).symm.trans (congrArg S.offset e)
 
 lemma step_q (e : a + h = d) :
-    S.offset a + (S.drum h).q.wt = S.offset d := by
-  rw [← e, S.offset_add, Drum.qw]; rfl
+    S.offset a + (S.drum h).q.wt = S.offset d := S.step_p e
 
 lemma slot_valid (k : l.Valid W S.next.axes) (a) :
     (S.slot l a).Valid W i.axes :=
@@ -149,13 +148,12 @@ lemma arrive (t : Term W i.axes c z) (pos : 0 < h) (k : l.Valid W S.next.axes) (
 lemma monic (k : l.Valid W S.next.axes) (hc : c.Valid W i.axes) (a)
     (e : p.v = S.row) (pos : 0 < p.t) :
     (l.read (S.action c a p)).Mono := by
-  have j := S.slot_valid k a
   have hp : W.Step {S.key} p := ⟨by rw [e]; exact Kinds.RayOn.unitRow (by simp),
     trivial,pos.le⟩
   have f := hp.singleton pos hp.ray.ray.1
   have m : S.key ∈ S.next.axes := Finset.mem_insert_self ..
   have dis : Disjoint ({S.key} : Finset ℕ) (l.t \ S.next.axes) := by simp [m]
-  apply hc.mono_fresh j
+  apply hc.mono_fresh (S.slot_valid k a)
   · change W.IsFace (l.t \ i.axes) (insert p l.face)
     rw [← Finset.singleton_union]
     exact (f.kunion k.face dis).kmono (Finset.union_subset
@@ -200,17 +198,13 @@ lemma step_count (hz : Kernel W i.axes c z) (pos : 0 < h) (k : l.Valid W S.next.
     dsimp [slot, Loc.jump] at w
     rw [S.endpt l endp, S.endpt l endq] at w
     exact w
-  have top : (S.slot l (a+n*h)).read (c.X W) = r.src :=
-    ((S.flow hq k endq).on hz.valid).tgt.symm.trans sq.top
-  have bot : (S.slot l a).read (c.X W) = t.src :=
-    ((S.flow hp k endp).on hz.valid).tgt.symm.trans sq.bot
   refine count sq
     (S.monic k hz.valid _ rfl hqpos)
     (S.monic k hz.valid _ rfl hqpos) ?_ (S.arrive hz.term pos k a n) ?_ ?_
   · exact (S.flow hp k endp).kernel_comap (fun _ hc => S.monic k hc _ rfl pos) hz
-  · rw [← top]
+  · rw [← ((S.flow hq k endq).on hz.valid).tgt.symm.trans sq.top]
     exact (S.reach_le hz.term pos k a n).trans (hz.le (S.slot_valid k _))
-  · rw [← bot]
+  · rw [← ((S.flow hp k endp).on hz.valid).tgt.symm.trans sq.bot]
     exact hz.le (S.slot_valid k _)
 
 def image (c : Carrier C) (z : Ev C.Cut) (a h : ℝ) (n : ℕ) : Patch W :=
@@ -223,8 +217,7 @@ lemma raw_step (hz : Kernel W i.axes c z) (pos : 0 < h)
       E.raw S.next (S.image c z a h n) A +
         (E.raw S.next (S.slide P a) A - E.raw S.next (S.slide P (a-h)) A) := by
   simp only [image, Experiment.raw, slide, Patch.shift_term, Patch.wt_term, Shot.cut]
-  rw [S.step_count hz pos (E.valid_start _ w)]
-  rw [mul_add, mul_sub]
+  rw [S.step_count hz pos (E.valid_start _ w), mul_add, mul_sub]
   rfl
 
 end

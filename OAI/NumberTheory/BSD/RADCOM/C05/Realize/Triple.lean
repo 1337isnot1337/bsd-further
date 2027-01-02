@@ -25,7 +25,6 @@ structure Triple (_W : World T C) where
   f : Carrier C → C.Arr
   g : Carrier C → C.Arr
 
-section
 variable [C.Tensor]
 
 lemma Vertical.Valid.kernel_comap {a : Vertical W} (h : a.Valid s)
@@ -43,14 +42,10 @@ lemma Patch.h_term [C.Length] (a : Vertical W) :
     (term W c u).h a = len (a.src.cut (c.X W) u ⊓ (a.a c).ker) := by
   simp [h, Seg.h, seg, term, Seg.ker, Shot.cut_bot]
 
-end
-
 namespace Triple
 
 def fst (r : Triple W) : Vertical W := ⟨r.src,r.mid,r.f⟩
 def snd (r : Triple W) : Vertical W := ⟨r.mid,r.tgt,r.g⟩
-
-variable [C.Tensor]
 
 structure Valid (s : Finset ℕ) (r : Triple W) : Prop where
   fst : r.fst.Valid s
@@ -119,9 +114,7 @@ lemma snd_bound (p : P.Valid s) :
     ∃ Q : Patch W, Q.Valid s ∧
       ∀ ⦃r : Triple W⦄, r.Valid s → P.co r.snd ≤ r.chi Q := by
   obtain ⟨_, _, _, k, m, epi⟩ := p.cover
-  refine ⟨_, m.src, ?_⟩
-  intro r h
-  refine (m.onto_co epi h.snd).trans (sub_nonpos.mp ?_)
+  refine ⟨_, m.src, fun r h => (m.onto_co epi h.snd).trans (sub_nonpos.mp ?_)⟩
   rw [← h.snd_sub m.src, h.kernel k, sub_self]
 
 namespace Valid
@@ -139,7 +132,7 @@ lemma zero_h (h : r.Valid s) (p : P.Valid s)
 
 lemma zero_defect (h : r.Valid s) (p : P.Valid s)
     (z : ∀ ⦃Q : Patch W⦄, Q.Valid s → r.chi Q = 0) : r.defect P = 0 := by
-  rw [h.defect p, h.zero_h p z, h.zero_co p z, z p]; ring
+  simp only [h.defect p, h.zero_h p z, h.zero_co p z, z p, mul_zero, add_zero, sub_zero]
 
 end Valid
 
@@ -188,31 +181,21 @@ lemma pair (h : p.Flow W s a q) (k : p.Flow W s b r) :
     Vertical.Valid (W := W) s ⟨.single p, .pair q r, fun c => (a c).pair (b c)⟩ := by
   refine ⟨h.source, ⟨h.target,k.target⟩, fun hc => (h.on hc).pair (k.on hc), ?_⟩
   intro c d f hf
-  have u := h.on hf.src
-  have v := k.on hf.src
-  have w := h.on hf.tgt
-  have x := k.on hf.tgt
-  have y := h.target.mat_on hf
-  have z := k.target.mat_on hf
-  have e := h.comm hf
-  have g := k.comm hf
-  dsimp [Shot.obj, Shot.arr] at u v w x y z e g ⊢
-  rwₒ [Arr.plus_pair, Arr.pair_comp, e, g]
+  refine (Arr.plus_pair ((h.on hf.src).tgt.trans (h.target.mat_on hf).src.symm)
+    ((k.on hf.src).tgt.trans (k.target.mat_on hf).src.symm)).trans ?_
+  exact (congrArg₂ Arr.pair (h.comm hf) (k.comm hf)).trans
+    (Arr.pair_comp ((h.on hf.tgt).src.trans (k.on hf.tgt).src.symm) _).symm
 
 lemma spin (h : p.Flow W s a r) (k : q.Flow W s b r) :
     Vertical.Valid (W := W) s ⟨.pair p q, .single r, fun c => (-a c).copair (b c)⟩ := by
   refine ⟨⟨h.source,k.source⟩, h.target, fun hc => (h.on hc).neg.copair (k.on hc), ?_⟩
   intro c d f hf
-  have u := h.on hf.src
-  have v := k.on hf.src
-  have w := h.on hf.tgt
-  have x := k.on hf.tgt
-  have y := h.source.mat_on hf
-  have z := k.source.mat_on hf
-  have e := h.comm hf
-  have g := k.comm hf
-  dsimp [Shot.obj, Shot.arr] at u v w x y z e g ⊢
-  rwₒ [Arr.comp_copair, Arr.copair_plus, Arr.comp_neg, Arr.neg_comp, e, g]
+  refine (Arr.comp_copair _ ((h.on hf.src).neg.tgt.trans (k.on hf.src).tgt.symm)).trans ?_
+  refine Eq.trans ?_ (Arr.copair_plus
+    ((h.source.mat_on hf).tgt.trans (h.on hf.tgt).neg.src.symm)
+    ((k.source.mat_on hf).tgt.trans (k.on hf.tgt).src.symm)).symm
+  rw [Arr.comp_neg, Arr.neg_comp]
+  exact congrArg₂ Arr.copair (congrArg Neg.neg (h.comm hf)) (k.comm hf)
 
 end Loc.Flow
 

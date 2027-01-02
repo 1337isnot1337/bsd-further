@@ -9,7 +9,7 @@ open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 variable
   {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
   {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
-  {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
+  {P : Patch W} {A : HMat ℕ} {i : G.Tree W}
 
 /-- Unit-width spectator at stage i. -/
 structure Spectator (E : Experiment W G) (i : G.Tree W) (u : QCol ℕ) (b : ℝ) where
@@ -23,10 +23,8 @@ variable {E : Experiment W G} {u : QCol ℕ} {b : ℝ}
 lemma Experiment.spectator (E : Experiment W G) (nz : E.q ≠ 0)
     (hu : W.k.Pin i.axes E.color u) (b : ℝ) : Nonempty (Spectator E i u b) := by
   obtain ⟨k,⟨mem,hk⟩,fresh⟩ := (E.ok.infinite E.color).exists_notMem_finset i.axes
-  let y := (b / ‖E.q‖ ^ 2) • E.q
-  have hy := E.pin_q.smul (b / ‖E.q‖ ^ 2)
-  refine ⟨k, y, ⟨mem, fresh, by rw [hk]; exact hu, by rw [hk]; exact hy, one_pos⟩, ?_⟩
-  unfold y
+  refine ⟨k, (b / ‖E.q‖ ^ 2) • E.q, ⟨mem, fresh, by rw [hk]; exact hu,
+    by rw [hk]; exact E.pin_q.smul _, one_pos⟩, ?_⟩
   rw [QMat.adj_smul, QMat.smul_mul, QMat.adj_mul_col, smul_smul,
     div_mul_cancel₀ _ (pow_ne_zero _ (norm_ne_zero_iff.mpr nz))]
 
@@ -60,8 +58,8 @@ lemma offset_eq (a) : S.offset a = a • (QMat.unitCol S.key).cov := by
   apply HMat.ext
   simp [offset, Drum.w_eq, drum, row, HMat.mat_sq, HMat.mat_cov]
 
-lemma offset_add (a c) : S.offset (a+c) = S.offset a + S.offset c := by
-  simp only [offset_eq,add_smul]
+lemma offset_add (a c) : S.offset (a+c) = S.offset a + S.offset c :=
+  add_smul a c S.row.sq
 
 lemma offset_zero : S.offset 0 = 0 := by simp [offset_eq]
 
@@ -114,9 +112,8 @@ lemma eliminate {c z} (h : Term W i.axes c z) (w : W.Valid E.r A) {a : ℝ} (pos
     len (z (E.axes S.next) E.F (S.offset a + S.next.border.appendWidth E.Z A)) =
       (1+a) * len (z (E.axes i) E.F ((S.tilt a).appendWidth E.Z A)) := by
   classical
-  have v := h.freeze (E.test i E.curve.face .zero)
-  have r := v.spectator (E.ok.sub S.step.mem) S.not_axes
-    ((E.stage i).border.appendWidth E.cross w) S.pin_ext pos
+  have r := (h.freeze (E.test i E.curve.face .zero)).spectator
+    (E.ok.sub S.step.mem) S.not_axes ((E.stage i).border.appendWidth E.cross w) S.pin_ext pos
   simp only [Ev.freeze_apply, Finset.union_empty, zero_add, mul_one] at r
   rw [S.axes_insert, S.offset_eq, S.border, Border.extend_appendWidth, tilt, Border.plusCov_appendWidth]
   exact r
@@ -239,14 +236,11 @@ lemma cheap (nz : E.q ≠ 0) (h : P.Valid i.axes) (w : W.Valid E.r A)
   obtain ⟨c,z,f,k,m,epi⟩ := h.cover
   let K := Patch.term W c z
   have p := m.src
-  obtain ⟨b,hb⟩ : ∃ b : ℝ,
-      K.profile i.axes i.border E.q (A.quad E.x + 1/(1+1)*b^2) -
-      K.asym i.axes i.border E.q (A.quad E.x + 1/(1+1)*b^2) < ε/(1+1) := by
-    have t : Tendsto (fun b : ℝ => A.quad E.x + 1/(1+1)*b^2) atTop atTop :=
-      tendsto_atTop_add_const_left _ _
-        ((tendsto_pow_atTop (by decide)).const_mul_atTop (by norm_num))
-    exact (((p.profile_inf (E.stage i).border E.pin_q).comp t).eventually
-      (gt_mem_nhds (show 0 < ε/(1+1) by positivity))).exists
+  have t : Tendsto (fun b : ℝ => A.quad E.x + 1/(1+1)*b^2) atTop atTop :=
+    tendsto_atTop_add_const_left _ _
+      ((tendsto_pow_atTop (by decide)).const_mul_atTop (by norm_num))
+  obtain ⟨b, hb⟩ := (((p.profile_inf (E.stage i).border E.pin_q).comp t).eventually
+    (gt_mem_nhds (show 0 < ε/(1+1) by positivity))).exists
   obtain ⟨S⟩ := E.spectator (i := i) nz .zero b
   have lt : E.raw S.next (S.slide K 1) A - E.price S.next (S.slide K 1) A < ε := by
     rw [S.raw p w (by norm_num), S.price p w (by norm_num), S.profile_flat, S.asym_flat p,

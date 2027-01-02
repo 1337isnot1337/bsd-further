@@ -53,8 +53,7 @@ variable {k : Kinds} {d : Drum}
 
 lemma p (h : d.Valid k t) : (k.dom t true).Step d.p := ⟨h.ray, trivial, h.nonneg⟩
 lemma q (h : d.Valid k t) : (k.dom t true).Step d.q := ⟨h.ray, trivial, h.nonneg⟩
-lemma w (h : d.Valid k t) : k.Valid t true d.w := by
-  rw [← pw]; exact Kinds.valid_wt h.p
+lemma w (h : d.Valid k t) : k.Valid t true d.w := Kinds.valid_wt h.p
 
 lemma mono (h : d.Valid k s) (st : s ⊆ t) : d.Valid k t :=
   ⟨h.ray.mono st,h.nonneg⟩
@@ -176,12 +175,7 @@ include hW
 
 lemma Valid.map_α (v : d.Valid W.k s) (h : P.Valid s) :
     P.Map s (d.α W P.c) (P.shift d.w).dup := by
-  apply Patch.map_at h (h.shift v.w).dup
-  · have hp := Mat.wall h.car v.p
-    have hq := Mat.wall h.car v.q
-    rw [d.pw] at hp
-    rw [d.qw] at hq
-    exact hp.pair hq
+  refine Patch.map_at h (h.shift v.w).dup ((Mat.wall h.car v.p).pair (Mat.wall h.car v.q)) ?_
   intro l k
   rw [Patch.seg_dup_shift]
   exact h.seg ((v.mono k.axes.sub).pencil k).fst
@@ -189,12 +183,8 @@ lemma Valid.map_α (v : d.Valid W.k s) (h : P.Valid s) :
 lemma Valid.map_β (v : d.Valid W.k s) (h : P.Valid s) :
     (P.shift d.w).dup.Map s (d.β W P.c) ((P.shift d.w).shift d.w) := by
   apply Patch.map_at (h.shift v.w).dup ((h.shift v.w).shift v.w)
-  · have hp := Mat.wall_shift h.car v.p v.w
-    have hq := Mat.wall_shift h.car v.q v.w
-    rw [d.pw] at hp
-    rw [d.qw] at hq
-    rw [Patch.shift_shift]
-    exact hq.neg.copair hp
+  · rw [Patch.shift_shift]
+    exact (Mat.wall_shift h.car v.q v.w).neg.copair (Mat.wall_shift h.car v.p v.w)
   intro l k
   rw [Patch.seg_dup_shift, Patch.seg_shift, Patch.seg_shift]
   exact h.seg ((v.mono k.axes.sub).pencil k).snd
@@ -231,8 +221,8 @@ lemma seg_glass_pair :
   simp [glass, seg, Shot.cut, Loc.read, Loc.withFace, Carrier.X_freeze]
 
 lemma wt_glass [C.Length] :
-    (P.glass F).wt (.single l) = P.wt (.single (l.withFace F)) := by
-  rw [wt, seg_glass, wt]
+    (P.glass F).wt (.single l) = P.wt (.single (l.withFace F)) :=
+  congrArg Seg.w seg_glass
 
 lemma spin_glass [C.Length] :
     (P.glass F).h (d.pencil W l).snd =
@@ -240,10 +230,6 @@ lemma spin_glass [C.Length] :
   dsimp only [h, Drum.pencil, Triple.snd, Triple.fork]
   rw [seg_glass, seg_glass_pair]
   simp [glass, Loc.jump, Loc.withFace, Loc.wall, wall, Loc.read, Carrier.grid_freeze]
-
-end Patch
-
-namespace Patch
 
 /--
 A reduction template, universally in future pencil.
