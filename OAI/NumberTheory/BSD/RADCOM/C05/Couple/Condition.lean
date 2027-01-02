@@ -23,7 +23,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 open OAI.NumberTheory.HeckeWeil.AR Sheet Couple
 open scoped Classical
 
-variable {k : Kinds} {L R Z : Slot k} {s : Shape k} {T : Tower} {C : Sheet} {m n : ℝ} {D : Duo T}
+variable {k : Kinds} {L R Z : Slot k} {T : Tower} {C : Sheet} {m n : ℝ} {D : Duo T}
 
 namespace Grid
 
@@ -88,8 +88,8 @@ theorem mix (u : W.StableGrid L.shape false n U) (g : W.Runs L)
   left := div_nonneg u.sub.mass_nonneg g.pos.le
   right := sub_nonneg.mpr ((div_le_one g.pos).mpr (sub_nonneg.mp (u.quot g.toIsGrid).mass_nonneg))
   sum := add_sub_cancel ..
-  response h := (u.estimate g (by rw [add_comm]; exact h)).1
-  score h := (u.estimate g (by rw [add_comm]; exact h)).2
+  response h := (u.estimate g (by rwa [add_comm])).1
+  score h := (u.estimate g (by rwa [add_comm])).2
 
 theorem cut_piece (u : W.StableGrid L.shape false n U) (g : W.Runs L)
     : len (W.sectionCut L ⊓ U L.anchor L.width) = n * (W.sub U).dens L := by
@@ -115,10 +115,9 @@ theorem frozen_portion
       ∧ (W.after Z).portion L R D
         = n / (W.after L).massAt (R + Z) * ((W.after L).sub U).response R Z := by
   rw [add_comm R Z] at u g r ⊢
-  have i := g.ind.right
-  have v := u.after i
+  have v := u.after g.ind.right
   rw [after_comm] at v
-  have f := r.freeze i.apart i.left.point Z.valid_width
+  have f := r.freeze g.ind.right.apart g.ind.right.left.point Z.valid_width
   rw [add_left_comm] at g
   have h := v.portion g.after f
   rw [after_comm W Z L, massAt_after] at h
@@ -157,9 +156,9 @@ end Grid
 
 /-! ## Matching across padding levels -/
 
-namespace PadGrid
-
 open Grid
+
+namespace PadGrid
 
 variable
   {W Y : PadGrid T C} {p a b : Finset ℕ} {U : Finset ℕ → Face → HMat ℕ → C.Cut} {P Q : Face}
@@ -189,12 +188,9 @@ theorem matched
     : (W.after L).Match Y U a b P Q A B := by
   have r := g.right ha hb disj hq v
   have hab := Finset.union_subset ha hb
-  have hpq : (R.shape + k.coord (a ∪ b)).Point (P ∪ Q) := by
-    rw [k.coord_union disj, ← add_assoc]
-    exact (g.after.apart.padding ha hb disj).point hp hq
-  have uv : (R.shape + k.coord (a ∪ b)).Valid false (A + B) := by
-    rw [k.coord_union disj, ← add_assoc]
-    exact u.add_add v
+  have hpq := (g.after.apart.padding ha hb disj).point hp hq
+  have uv := u.add_add v
+  rw [add_assoc, ← k.coord_union disj] at hpq uv
   rw [Match, PadGrid.after, freeze_mul, (reads ha).point hp u, (reads hab).point hpq uv,
     Finset.union_comm L.anchor, add_comm L.width]
   obtain ⟨_, e, x⟩ := g.with_level ha
@@ -217,20 +213,19 @@ theorem condition
     obtain ⟨_, _, u, h⟩ := x.flip.exists_reads d
     exact ⟨_, ⟨_, u⟩, h⟩
   choose! U stable reads using level
-  have ex : ∃ n, (W.after L).StableGrid R.shape p Y n U := by
-    refine g.after.stableGrid_of_match g.after.apart g.trail.toTail (fun a ha => stable a ha) ?_
-    intro a b ha hb disj
-    obtain ⟨P, hp, -⟩ := (R.shape + k.coord a).exists_point
-    obtain ⟨Q, hq, -⟩ := (k.coord b).exists_point
-    exact ⟨_, _, _, _, hp, hq, .zero, .zero, g.matched d (reads _ ·) ha hb disj hp hq .zero .zero⟩
-  obtain ⟨_, u⟩ := ex
+  obtain ⟨_, u⟩ := g.after.stableGrid_of_match (U := U) g.after.apart g.trail.toTail
+    (fun a ha => stable a ha) (by
+      intro a b ha hb disj
+      obtain ⟨_, hp, -⟩ := (R.shape + k.coord a).exists_point
+      obtain ⟨_, hq, -⟩ := (k.coord b).exists_point
+      exact ⟨_, _, _, _, hp, hq, .zero, .zero,
+        g.matched d (reads _ ·) ha hb disj hp hq .zero .zero⟩)
   exact ⟨_, _, u, by simpa [ground] using reads _ (Finset.empty_subset p)⟩
 
 end Sound
 end PadGrid
 
 namespace Couple
-open Grid
 
 /-- Take the mixture of a conditioned subgrid and its quotient. -/
 public theorem condition [T.Laws] [Ambient C]
@@ -246,21 +241,13 @@ public theorem condition [T.Laws] [Ambient C]
   rw [Kinds.coord_empty, add_zero] at v
   change (W.ground.after L).StableGrid _ _ _ _ at v
   have t := g.toSound.after
-  refine ⟨
-    (W.after L).sub Y U,
-    (W.after L).quot Y U,
-    _,
-    _,
-    v.mix g.ground.after,
-    ?_,
-    ?_,
-    v.frozen_portion g.ground h
-  ⟩
-  · rw [div_pos_iff_of_pos_right g.ground.after.pos]
+  have pos := g.ground.after.pos
+  refine ⟨(W.after L).sub Y U, (W.after L).quot Y U, _, _, v.mix g.ground.after,
+    ?_, ?_, v.frozen_portion g.ground h⟩
+  · rw [div_pos_iff_of_pos_right pos]
     exact (t.sub t.apart t.trail.toTail u).runs t.ind t.apart t.trail
-  · rw [sub_pos, div_lt_one g.ground.after.pos]
-    intro hn
-    exact (t.quot t.apart t.trail.toTail u).runs t.ind t.apart t.trail (sub_pos.mpr hn)
+  · rw [sub_pos, div_lt_one pos, ← sub_pos]
+    exact (t.quot t.apart t.trail.toTail u).runs t.ind t.apart t.trail
 
 end Couple
 end OAI.NumberTheory.BSD.RADCOM.C05
