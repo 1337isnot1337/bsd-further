@@ -80,19 +80,6 @@ structure Fits (η : Envelope e) : Prop where
   ms (w z) : (d.r.h (d.B * d.mix w z)).slope.ms ≤ η.ms d.δ z
   low (w z y) : η.low d.δ w z y ≤ d.g (d.mix w z).cov (d.T * y).cov
 
-end Deck
-
-structure Splay (c : Cell L D) (β : Beta) (e : QEuler D) where
-  e₀ : QEuler D
-  strong : c.Strong β e₀
-  η : Envelope e
-  d : ℕ → Deck c β
-  fits (n) : (d n).Fits η
-  lim : Tendsto (fun n => (d n).δ) atTop (𝓝 0)
-
-namespace Deck
-variable (d : Deck c β)
-
 lemma mix_S (x) : d.mix 0 (d.δ • x) = d.S * x := by
   rw [mix, QMat.mul_zero, zero_add, QMat.mul_smul, inv_smul_smul₀ d.pos.ne']
 
@@ -125,6 +112,14 @@ lemma split (Y : HMat D) :
   module
 
 end Deck
+
+structure Splay (c : Cell L D) (β : Beta) (e : QEuler D) where
+  e₀ : QEuler D
+  strong : c.Strong β e₀
+  η : Envelope e
+  d : ℕ → Deck c β
+  fits (n) : (d n).Fits η
+  lim : Tendsto (fun n => (d n).δ) atTop (𝓝 0)
 
 variable {Y : HMat D}
 
@@ -173,8 +168,7 @@ lemma aux (hy : 0 ≤ Y) :
     η.aux hy d.δ ≤ d.g (Y.push d.T) (Y.push d.S) := by
   have eq := congrArg (fun X => d.g (Y.push d.T) (X.push d.S)) (factor_spec hy)
   rw [← eq, HMat.sum_push, map_sum]
-  apply Finset.sum_le_sum
-  intro i _
+  refine Finset.sum_le_sum fun i _ => ?_
   rw [d.strong.symm, ← QMat.cov_mul, ← d.mix_S]
   exact h.toll hy _ _
 
@@ -235,8 +229,7 @@ lemma vertical (hy : 0 ≤ Y) (hp : c.Safe p) (t : ℝ) :
   refine (flagLaw.call_dist _ _ _).trans ((d1_le _ _).trans ?_)
   rw [rate_F, ← d.cyl.total_eq]
   refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg (total d.W))
-  rw [d.cyl.peak_lift hc d.strong d.AA hp hy]
-  rw [mul_comm 2]
+  rw [d.cyl.peak_lift hc d.strong d.AA hp hy, mul_comm 2]
   exact Real.le_sqrt_of_sq_le ((div_le_iff₀ (by norm_num : (0:ℝ) < 2)).mp <|
     (d.cyl.gap hc d.strong hp hy (HMat.push_nonneg hy _) (d.proj Y)).trans (h.energy hc hy hp))
 

@@ -32,12 +32,10 @@ def amp (r : ℕ) : ℝ := Real.sqrt ((2 * P.off * Real.sqrt r)⁻¹)
 
 def probe : Vec →ₗ[ℝ] QCol Idx where
   toFun z := QMat.ofMatrix (Matrix.of fun p _ => (P.amp r * side z p.2 p.1) • P.phase p.2)
-  map_add' z u := by
-    apply QMat.ext
-    rintro ⟨i, _ | _⟩ _ <;> simp [side, mul_add, add_smul]
-  map_smul' c z := by
-    apply QMat.ext
-    rintro ⟨i, _ | _⟩ _ <;> simp [side, smul_smul, mul_left_comm]
+  map_add' z u := QMat.ext (by
+    rintro ⟨i, _ | _⟩ _ <;> simp [side, mul_add, add_smul])
+  map_smul' c z := QMat.ext (by
+    rintro ⟨i, _ | _⟩ _ <;> simp [side, smul_smul, mul_left_comm])
 
 lemma probe_apply (z : Vec) (p : Idx) :
     P.probe z p () = (P.amp r * side z p.2 p.1) • P.phase p.2 := rfl
@@ -53,6 +51,15 @@ lemma amp_four : (P.amp r)^4 = (4 * P.off^2 * r)⁻¹ := by
   norm_num
 
 def factor (b c : Bool) : ℍ := star (P.phase b) * P.q b c * P.phase c
+
+def axis : Idx → Vec
+  | (i, false) => (Pi.single i 1, 0)
+  | (i, true) => (0, Pi.single i 1)
+
+lemma probe_axis (P : PairData β) (p q : Idx) :
+    P.probe (axis p) q () = if q = p then P.amp r • P.phase p.2 else 0 := by
+  rcases p with ⟨i, _|_⟩ <;> rcases q with ⟨j, _|_⟩ <;>
+    simp [probe_apply, side, axis, Pi.single_apply]
 
 variable {P} (ho : 0 < P.off)
 include ho
@@ -72,16 +79,6 @@ lemma factor_lr : P.factor false true = P.off := by
 lemma factor_rl : P.factor true false = P.off := by
   rw [← Quaternion.star_coe P.off, ← factor_lr ho]
   simp [factor, mul_assoc, HMat.star_apply]
-
-def axis : Idx → Vec
-  | (i, false) => (Pi.single i 1, 0)
-  | (i, true) => (0, Pi.single i 1)
-
-omit ho in
-lemma probe_axis (P : PairData β) (p q : Idx) :
-    P.probe (axis p) q () = if q = p then P.amp r • P.phase p.2 else 0 := by
-  rcases p with ⟨i, _|_⟩ <;> rcases q with ⟨j, _|_⟩ <;>
-    simp [probe_apply, side, axis, Pi.single_apply]
 
 lemma trace_probe :
     (∑ i : Fin r, (P.probe (Pi.single i 1, 0)).cov) +
@@ -125,10 +122,8 @@ lemma dot_symm (z u : Vec) (l : Λ) (b c : Bool) :
     dotSide M z u l b c = dotSide M u z l c b :=
   Finset.sum_congr rfl fun _ _ => mul_comm ..
 
-lemma size_pos [Nonempty (Fin r)] : 0 < (r : ℝ) := by
-  have h : 0 < Fintype.card (Fin r) := Fintype.card_pos
-  rw [Fintype.card_fin] at h
-  exact_mod_cast h
+lemma size_pos [Nonempty (Fin r)] : 0 < (r : ℝ) :=
+  Nat.cast_pos.mpr (Fin.pos_iff_nonempty.mpr inferInstance)
 
 lemma dot_lr [Nonempty (Fin r)] (z u : Vec) (l : Λ) :
     dotSide M z u l false true = Real.sqrt r * M.laneData.raw (z.1,u.2) l := by
@@ -175,9 +170,8 @@ include ho
 
 lemma amp_norm (t : ℝ) :
     (P.amp r ^ 2 * (Real.sqrt r * t)) • (P.off : ℍ) = ↑(2⁻¹ * t) := by
-  rw [← Quaternion.coe_mul_eq_smul, ← Quaternion.coe_mul]
+  rw [← Quaternion.coe_mul_eq_smul, ← Quaternion.coe_mul, amp_sq]
   congr 1
-  rw [amp_sq]
   have h := Real.sqrt_pos.mpr (size_pos (r := r))
   field_simp
 
@@ -281,9 +275,8 @@ lemma penalty_probe (z u : Vec) (l : Λ) :
     penalty (mp l z) (mp l u) ≤ (P.off^2)⁻¹ *
       ((LaneData.quart z + LaneData.quart u) / r +
         M.laneData.raw (z.1,u.2) l ^ 2 + M.laneData.raw (u.1,z.2) l ^ 2) := by
-  have h : penalty (mp l z) (mp l u) ≤ 4 * penalty (mp l z) (mp l u) := by
-    linarith only [penalty_nonneg (mp l z) (mp l u)]
-  refine h.trans ?_
+  refine (le_mul_of_one_le_left (penalty_nonneg (mp l z) (mp l u))
+    (by norm_num : (1 : ℝ) ≤ 4)).trans ?_
   rw [penalty, transfer_probe ho, transfer_probe ho, dot_symm M z u l true false, dot_lr, dot_lr]
   refine (mul_le_mul_of_nonneg_left (add_le_add (add_le_add (mass_probe ho M z u l)
     le_rfl) le_rfl) (by norm_num)).trans ?_
@@ -313,14 +306,8 @@ end PairData
 public theorem calc_service : Calc := by
   intro C _ _ _ β P hp hc ho Λ _ n _ M hm
   obtain ⟨r, hr⟩ := P.corrected_coverage hp hc hm
-  refine ⟨P.corrected M, r, P.corrected_isSymm M, hr, ?_⟩
-  intro W w d hs
-  exact ⟨
-    P.probe,
-    hs,
-    P.trace_probe ho,
-    fun l z => P.quad_centered ho hm z l,
-    P.corrected_probe ho hp hm
-  ⟩
+  exact ⟨P.corrected M, r, P.corrected_isSymm M, hr, fun {W w d} hs =>
+    ⟨P.probe, hs, P.trace_probe ho, fun l z => P.quad_centered ho hm z l,
+      P.corrected_probe ho hp hm⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Variation
