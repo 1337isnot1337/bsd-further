@@ -77,10 +77,9 @@ theorem point (h : F.Double w G) (hf : s.Point F) : s.Point G :=
 
 theorem union (h : F.Double w G) (du : Disjoint F H) (hf : s.IsFace (F ∪ H)) :
     (F ∪ H).Double w (G ∪ H) := by
-  have nh := Finset.disjoint_left.mp du h.mem
   have hd := mk_of_face hf (Finset.mem_union_left H h.mem)
-  rwa [Finset.erase_union_distrib, Finset.erase_eq_of_notMem nh, ← Finset.insert_union,
-    ← h.eq] at hd
+  rwa [Finset.erase_union_distrib, Finset.erase_eq_of_notMem (Finset.disjoint_left.mp du h.mem),
+    ← Finset.insert_union, ← h.eq] at hd
 
 theorem disjoint (h : F.Double w G) (du : Disjoint F H) (hf : s.IsFace (F ∪ H)) :
     Disjoint G H := by
@@ -116,9 +115,7 @@ theorem trans (h : F.Doubles G) (g : G.Doubles H) : F.Doubles H :=
     (tail : ∀ {G w H}, F.Doubles G → G.Double w H → P G → P H) : P G := by
   induction h with
   | refl => exact refl
-  | tail hg gh ih =>
-    obtain ⟨w, hw⟩ := gh
-    exact tail hg hw ih
+  | tail hg gh ih => exact gh.elim fun _ hw => tail hg hw ih
 
 theorem card (h : F.Doubles G) : G.card = F.card :=
   h.induction rfl fun _ hw => hw.card.trans
@@ -149,8 +146,7 @@ variable {n : ℕ}
 
 theorem scale_mul (F : Face) (m n : ℕ) : F.scale (m * n) = (F.scale n).scale m := by
   rw [scale, scale, scale, Finset.image_image]
-  refine Finset.image_congr fun w _ => ?_
-  exact Wall.ext rfl rfl (mul_smul m n _)
+  exact Finset.image_congr fun w _ => Wall.ext rfl rfl (mul_smul m n _)
 
 theorem scale_insert (F : Face) (w : Wall ℤ) (n : ℕ) :
     scale (insert w F) n = insert (n • w) (F.scale n) :=
@@ -177,14 +173,12 @@ theorem IsFace.doubles_scale_two (h : s.IsFace F) : F.Doubles (F.scale 2) := by
   induction F using Finset.induction_on with
   | empty => rw [Face.scale_empty]; exact .refl _
   | @insert w F hw ih =>
-    have d : Disjoint F {w} := Finset.disjoint_singleton_right.mpr hw
-    have hf : s.IsFace (F ∪ {w}) := by simpa using h
-    obtain ⟨hn, dd⟩ := (ih h.of_insert).union_disjoint d hf
+    obtain ⟨hn, dd⟩ := (ih h.of_insert).union_disjoint
+      (Finset.disjoint_singleton_right.mpr hw) (by simpa using h)
     simp only [Finset.union_singleton] at hn
     have hw' := Face.Double.mk_of_face (hn.face h) (Finset.mem_insert_self ..)
     rw [Finset.erase_insert (Finset.disjoint_singleton_right.mp dd)] at hw'
-    have e : (2 : ℕ) • w = w + w := Wall.ext rfl rfl (two_nsmul _)
-    rw [Face.scale_insert, e]
+    rw [Face.scale_insert, show (2 : ℕ) • w = w + w from Wall.ext rfl rfl (two_nsmul _)]
     exact hn.trans hw'.doubles
 
 theorem IsFace.doubles_scale (h : s.IsFace F) (i : ℕ) : F.Doubles (F.scale (2^i)) := by
@@ -265,16 +259,14 @@ theorem Point.exchange (hp : s.Point P) (hq : s.Point Q) (fp : F ⊆ P) (fq : F 
     have hpt := hg.node.point_insert hv vn
     have lt : (insert v G \ P).card < n := by
       rw [← e]
-      apply Finset.card_lt_card
-      constructor
-      · intro x hx
-        obtain ⟨hx, hn⟩ := Finset.mem_sdiff.mp hx
-        rcases Finset.mem_insert.mp hx with rfl|hx
-        · exact (hn vm).elim
-        exact Finset.mem_sdiff.mpr ⟨Finset.mem_of_mem_erase hx, hn⟩
-      · intro ge
-        have hx := (Finset.mem_sdiff.mp (ge (Finset.mem_sdiff.mpr ⟨wq, np⟩))).1
-        exact np ((Finset.mem_insert.mp hx).resolve_right nw ▸ vm)
+      refine lt_of_le_of_lt (Finset.card_le_card ?_)
+        (Finset.card_erase_lt_of_mem (Finset.mem_sdiff.mpr ⟨wq, np⟩))
+      intro x hx
+      obtain ⟨hx, hn⟩ := Finset.mem_sdiff.mp hx
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · exact (hn vm).elim
+      obtain ⟨ne, mem⟩ := Finset.mem_erase.mp hx
+      exact Finset.mem_erase.mpr ⟨ne, Finset.mem_sdiff.mpr ⟨mem, hn⟩⟩
     rw [← eq]
     exact swap hg fg vn nw hpt (eq.symm ▸ hq)
       (ih _ lt hpt (fg.trans (Finset.subset_insert ..)) rfl)

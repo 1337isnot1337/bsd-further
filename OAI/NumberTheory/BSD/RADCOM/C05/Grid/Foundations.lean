@@ -40,9 +40,8 @@ theorem WallRep.Lex.midpoint {V : WallRep C ℤ} (h : V.Lex (s.wall rw))
   intro A w ha hw
   obtain ⟨j, hj⟩ := exists_ne w.j
   have hle := (h ha hw (hw.retag j) ⟨rfl, hj.symm⟩).rk_bound
-  rw [(g.on ha hw).tgt, (g.on ha (hw.retag j)).tgt, (g.on ha hw).src,
-    (g.on (ha.add hw.valid_wt) (hw.retag j)).tgt] at hle
-  exact hle
+  rwa [(g.on ha hw).tgt, (g.on ha (hw.retag j)).tgt, (g.on ha hw).src,
+    (g.on (ha.add_wt hw) (hw.retag j)).tgt] at hle
 
 namespace C05.Grid
 
@@ -90,12 +89,11 @@ theorem IsGrid.rk_std (g : W.IsGrid s rw m) (hp : s.Point P)
 
 theorem IsGrid.mass_nonneg (g : W.IsGrid s rw m) : 0 ≤ m := by
   obtain ⟨P, hp, hc⟩ := s.exists_point
-  rw [← g.rk_std hp hc (s.valid_self rw)]
-  exact Ob.rk_nonneg _
+  exact (Ob.rk_nonneg (W.X P s.I)).trans_eq (g.rk_std hp hc (s.valid_self rw))
 
 theorem IsGrid.mass_unique (g : W.IsGrid s rw m) (g' : W.IsGrid s rw n) : m = n := by
   obtain ⟨P, hp, hc⟩ := s.exists_point
-  rw [← g.rk_std hp hc (s.valid_self rw), g'.rk_std hp hc (s.valid_self rw)]
+  exact (g.rk_std hp hc (s.valid_self rw)).symm.trans (g'.rk_std hp hc (s.valid_self rw))
 
 /-! ## Cutting costs -/
 
@@ -186,7 +184,7 @@ theorem res_epi (g : W.IsGrid s rw m) (hf : s.Node F) (hg : s.Node (insert w F))
     max_eq_left (sub_nonneg.mpr h), mul_sub] at e
   apply Arr.epi_iff_len.mpr
   rw [on.tgt, g.rk hg ha]
-  linarith
+  linarith only [e]
 
 private theorem ker_high (g : W.IsGrid s rw m)
     (hf : s.Node F) (hp : s.Node (insert w F)) (hq : s.Node (insert (w+w) F))
@@ -198,8 +196,8 @@ private theorem ker_high (g : W.IsGrid s rw m)
   have r : (insert (w+w) F).Refines F := .of_subset (Finset.subset_insert ..)
   have hs := (hp.face.step' (Finset.mem_insert_self ..)).ofRat rw
   have hs' := (hq.face.step' (Finset.mem_insert_self ..)).ofRat rw
-  have hb := ha.add hs.valid_wt
-  obtain ⟨y, hy, rfl⟩ := Arr.epi_iff.mp (g.res_epi hf hq hww ha high)
+  have hb := ha.add_wt hs
+  obtain ⟨y, hy, rfl⟩ := (g.res_epi hf hq hww ha high).surj
     (by rw [(g.res_on hf hq r ha).tgt]; exact hx)
   have im : W.d F w A y ∈ (W.d F (w+w) ((A+w.wt) - (w+w).wt)).im := by
     rw [(g.cuts hf hq hb hs' hww).2.eq, Arr.mem_ker,
@@ -212,11 +210,11 @@ private theorem ker_high (g : W.IsGrid s rw m)
   obtain ⟨z, -, e⟩ := im
   have mono : (W.d F w A).Mono := by simpa using (g.cuts hf hp hb hs hw).1
   have ez : W.d F w (A-w.wt) z = y := by
+    have src : (W.d F w A).src = W.X F A := ((g.wall hf).on ha hs).src
     apply mono.inj _ _ e
-    · rw [show (W.d F w A).src = W.X F A from ((g.wall hf).on ha hs).src]
+    · rw [src]
       simpa using ((g.wall hf).on (ha.sub hs.valid_wt) hs).apply_mem z
-    · rwa [show (W.d F w A).src = W.X F A from ((g.wall hf).on ha hs).src,
-        ← (g.res_on hf hq r ha).src]
+    · rwa [src, ← (g.res_on hf hq r ha).src]
   rw [← Arr.comp_apply, g.res_trans hf hq hp r hr ha]
   apply (Arr.mem_ker.mp _).2
   rw [← (g.cuts hf hp ha hs hw).2.eq, ← ez]
@@ -236,24 +234,22 @@ private theorem ker_half (g : W.IsGrid s rw m)
   have hu : s.Step rw u :=
     (hs'.rat_smul (by exact_mod_cast (le_max_left ..).trans hr'.le)).retag _
   have high : s.cap (insert (w+w) F) (A + u.wt) ≤ s.cap F (A + u.wt) := by
-    rw [hq.cap_const _ A]
     have wt : u.wt = (r : ℝ) • (w+w).wt := by
       rw [Rat.cast_smul_eq_qsmul]
       simp [u]
-    rw [wt, h]
+    rw [hq.cap_const _ A, wt, h]
     have := (le_max_right ..).trans hr'.le
     exact le_mul_of_one_le_right (hq.cap_pos _).le (le_max_of_le_left (by linarith))
   intro x hx
   obtain ⟨hx, hz⟩ := Arr.mem_ker.mp hx
+  rw [show (W.d _ w A).src = W.X _ _ from ((g.wall hq.node).on ha hs).src] at hx
   rw [Arr.mem_ker, (g.res_on hq.node hp hr ha).src]
-  refine ⟨?_, ?_⟩
-  · rwa [show (W.d _ w A).src = W.X _ _ from ((g.wall hq.node).on ha hs).src] at hx
-  · have mono := (g.alt hp ha hs (Finset.mem_insert_self ..) hu ⟨rfl, hj.symm⟩).mono
-    apply Arr.mono_iff.mp mono
+  refine ⟨hx, ?_⟩
+  · apply Arr.mono_iff.mp (g.alt hp ha hs (Finset.mem_insert_self ..) hu ⟨rfl, hj.symm⟩).mono
     · rw [show (W.d _ u A).src = W.X _ _ from ((g.wall hp).on ha hu).src]
       exact (g.res_on hq.node hp hr ha).apply_mem _
     rw [← Arr.comp_apply, ← g.res_d hq.node hp hr ha hu, Arr.comp_apply]
-    apply g.ker_high hf hp hq.node hr hw hww (ha.add hu.valid_wt) high
+    apply g.ker_high hf hp hq.node hr hw hww (ha.add_wt hu) high
     · exact ((g.wall hq.node).on ha hu).apply_mem _
     have comm : W.d _ w _ ⊚ W.d _ u _ = W.d _ u _ ⊚ W.d _ w _ :=
       (g.wall hq.node).comm ha hu hs
@@ -263,10 +259,8 @@ private theorem ker_half (g : W.IsGrid s rw m)
 theorem ker_double (g : W.IsGrid s rw m) (h : F.Double w G)
     (hf : s.Point F) (ha : s.Valid rw A) :
     (W.d G w A).ker ≤ (W.res G F A).ker := by
-  have he : s.Node (F.erase w) := ⟨hf.face.subset (Finset.erase_subset ..), by
-    rw [Finset.card_erase_add_one h.mem, hf.card]⟩
   simpa only [Finset.insert_erase h.mem, ← h.eq] using
-    g.ker_half he
+    g.ker_half (hf.erase h.mem).node
       (by rw [Finset.insert_erase h.mem]; exact hf.node)
       (by rw [← h.eq]; exact h.point hf)
       (by rw [Finset.insert_erase h.mem, ← h.eq]; exact h.refines)
