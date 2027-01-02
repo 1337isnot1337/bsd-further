@@ -19,7 +19,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Find.Search
 open Set OAI.NumberTheory.HeckeWeil.AR
 
-variable {g n k : ℕ} {i : Axis g}
+variable {g n k : ℕ} {i : Axis g} {L : Type 1}
 
 namespace Ruler
 
@@ -38,38 +38,32 @@ namespace Ready
 variable {r} (h : r.Ready)
 include h
 
-lemma padding_apron (s) : r.padding s ⊆ r.apron.event := by
-  intro c hc
-  rcases (r.mem_padding).mp hc with m|⟨b,-,m⟩
-  · exact h.core_apron m
-  · exact h.mark_apron b m
+lemma padding_apron (s) : r.padding s ⊆ r.apron.event :=
+  fun _ hc => (r.mem_padding.mp hc).elim (fun m => h.core_apron m)
+    fun ⟨b, _, m⟩ => h.mark_apron b m
 
 lemma cell_diff (b : Fin n) (a : Fin k) :
     (r.cell b a).event = (r.pre b (a+1)).event \ r.dockage b a := by
   ext c
   constructor
   · intro cc
-    refine ⟨r.cell_pre b a cc, ?_⟩
-    rintro (pad|start)
-    · exact cc.2.1.not_ge ((h.padding_apron _ pad).2.trans (h.tick_mono (Nat.zero_le a)))
-    · exact cc.2.1.not_ge start.2
+    refine ⟨r.cell_pre b a cc, fun m => cc.2.1.not_ge ?_⟩
+    exact Or.elim m (fun pad => (h.padding_apron _ pad).2.trans (h.tick_mono (Nat.zero_le a)))
+      (fun start => start.2)
   · rintro ⟨e,no⟩
     exact ⟨e.1, lt_of_not_ge (fun le => no (.inr ⟨e.1,le⟩)), e.2⟩
 
 lemma not_padding (e : i = 0) (b) {c} (m : c ∈ (r.mark b).event) :
-    c ∉ r.padding (Finset.Iio b) := by
-  intro cc
-  rcases r.mem_padding.mp cc with mem | ⟨d,lt,mem⟩
-  · exact h.mark_not_core e b m mem
-  · exact h.mark_not_before e m (Finset.mem_Iio.mp lt) mem
+    c ∉ r.padding (Finset.Iio b) :=
+  fun cc => (r.mem_padding.mp cc).elim (h.mark_not_core e b m)
+    fun ⟨_, lt, mem⟩ => h.mark_not_before e m (Finset.mem_Iio.mp lt) mem
 
 end Ready
 end Ruler
 
 lemma EnvJ.clear {j : Scale g} (h : EnvJ n k j) (b t) :
     Clear j b ((ruler n k j 0).dockage b t) := by
-  intro c cc m m' col
-  rcases cc with pad|edge
+  rintro c (pad | edge) m m' col
   · rcases (ruler n k j 0).mem_padding.mp pad with core|⟨d,-,mem⟩
     · exact h.pre_band ((h.ready 0).core_pre b t core) m'
     · exact (h.mark_band mem b m').mpr ((h.mark_band mem b m).mp col)
@@ -77,7 +71,7 @@ lemma EnvJ.clear {j : Scale g} (h : EnvJ n k j) (b t) :
 
 namespace Layout
 
-variable {L : Type 1} (p : Layout g n k L) (r : Frame g n k)
+variable (p : Layout g n k L) (r : Frame g n k)
 
 def hub (i : Axis g) : L := p.A.put r.lab (p.rule i).core
 
@@ -152,8 +146,7 @@ lemma dock_mono (i) {t u} (le : t ≤ u) (bound : u ≤ k) :
 
 lemma dock_step (i) (a : Fin k) :
     p.dock r i a ⊔ p.edge r i (a+1) = p.dock r i (a+1) := by
-  unfold dock
-  rw [sup_assoc, sup_eq_right.mpr (h.edge_mono r i (Nat.le_succ a.val) a.isLt)]
+  rw [dock, dock, sup_assoc, sup_eq_right.mpr (h.edge_mono r i (Nat.le_succ a.val) a.isLt)]
 
 lemma dock_apron (i) : p.dock r i 0 ≤ p.A.put r.lab (p.rule i).apron :=
   h.atlas.mono (h.dock_has _ _ k.zero_le) (h.atlas.shape _ (h.ready i).apron_ok)
@@ -218,7 +211,7 @@ lemma Frame.Before.pair {r s : Frame g n k} (e : r.Before s (i.val + 1)) :
 namespace Layout.Before
 
 variable
-  {L : Type 1} {p q : Layout g n k L} {r s : Frame g n k}
+  {p q : Layout g n k L} {r s : Frame g n k}
   (h : p.Before q (i.val + 1)) (e : r.Before s (i.val + 1))
 include h e
 
@@ -237,7 +230,7 @@ end Layout.Before
 namespace Layout.Valid
 
 variable
-  {L : Type 1} [RankLat L]
+  [RankLat L]
   {p : Layout g n k L} {r : Frame g n k} {W : Window L} {c : Set (Coord g n)} {ρ} {E : L}
   (h : p.Valid) (pane : Pane p.A r i.val W c ρ) (room : W.Room E (W.view (p.shield r i)))
 include h pane
@@ -274,8 +267,7 @@ lemma next (a : Fin k) :
       h.atlas.inf (cap e.prev) (h.edge_match r e.pair a.isLt)⟩
   · have start : i.val = 0 := Nat.eq_zero_of_not_pos pos
     have eq : early g (i.val + 1) = {i} := by rw [early_succ, start, early_zero]; rfl
-    refine ⟨_,_, eq ▸ Box.shape ok, ?_⟩
-    intro m e
+    refine ⟨_, _, eq ▸ Box.shape ok, fun {m} e => ?_⟩
     rw [pane.start start]
     simpa only [Window.zoom, Window.root, top_inf_eq] using h.edge_match r e.pair a.isLt
 

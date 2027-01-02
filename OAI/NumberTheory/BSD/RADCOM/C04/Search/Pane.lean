@@ -32,8 +32,7 @@ lemma stack_empty (x : L) (P : ι → L) : stack x P ∅ = x := by simp [stack]
 
 lemma stack_insert [DecidableEq ι] (x : L) (P : ι → L) (i) (s) :
     stack x P (insert i s) = stack x P s ⊔ P i := by
-  rw [stack, Finset.sup_insert, sup_comm (P i), ← sup_assoc]
-  rfl
+  rw [stack, stack, Finset.sup_insert, sup_comm (P i), ← sup_assoc]
 
 lemma stack_univ [Fintype ι] (x : L) (P : ι → L) :
     stack x P Finset.univ = x ⊔ ⨆ i, P i := by simp [stack, Finset.sup_eq_iSup]
@@ -76,9 +75,7 @@ lemma of_rank [Fintype ι] (h : ∀ i, x ≤ P i)
     (full : len (stack x P Finset.univ) - len x = ∑ i, (len (P i) - len x)) :
     Free x P := by
   classical
-  refine ⟨?_⟩
-  intro s i hi
-  symm
+  refine ⟨fun {s i} hi => Eq.symm ?_⟩
   refine eq_of_len (le_inf le_sup_left (h i)) ?_
   have sub : s ⊆ Finset.univ.erase i :=
     Finset.subset_erase.mpr ⟨Finset.subset_univ _,hi⟩
@@ -102,20 +99,17 @@ lemma rank (f : Free x P) (s) :
 lemma bot_iff [Fintype ι] : Free ⊥ P ↔ len (⨆ i, P i) = ∑ i, len (P i) := by
   constructor
   · intro f; simpa [stack_univ] using f.rank Finset.univ
-  · intro eq
-    exact of_rank (fun _ => bot_le) (by simp [stack_univ, eq])
+  · exact fun eq => of_rank (fun _ => bot_le) (by simp [stack_univ, eq])
 
 lemma shrink (f : Free x Q) (h : ∀ i, x ≤ P i) (k : ∀ i, P i ≤ Q i) : Free x P := by
-  refine ⟨?_⟩
-  intro s i m
+  refine ⟨fun {s i} m => ?_⟩
   have sub : stack x P s ≤ stack x Q s :=
     stack_le le_sup_left (fun i hi => (k i).trans (le_stack hi))
   exact ((inf_le_inf sub (k i)).trans_eq (f.meet m)).antisymm (le_inf le_sup_left (h i))
 
 lemma restrict {Q : κ → L} (f : Free x Q) (e : ι ↪ κ) (eq : ∀ i, Q (e i) = P i) :
     Free x P := by
-  refine ⟨?_⟩
-  intro s i m
+  refine ⟨fun {s i} m => ?_⟩
   rw [← stack_map x P e eq, ← eq i]
   exact f.meet (by simpa)
 
@@ -175,9 +169,8 @@ variable {A : Atlas g n L} {r : Frame g n k} {W : Window L} {c : Set (Coord g n)
 
 lemma root (ok : A.Ok) (one : total L = 1) :
     Pane A r 0 .root Set.univ 1 := by
-  refine ⟨fun _ => rfl, early_zero g ▸ Box.empty, ?_, fun _ => root_chart ok,
-    fun pos => False.elim ((lt_irrefl _) pos), by simp⟩
-  simpa [Window.root_step, Step.rank, Step.diff, Step.full] using one
+  refine ⟨fun _ => rfl, early_zero g ▸ Box.empty, ?_, fun _ => root_chart ok, by simp, by simp⟩
+  rw [Window.root_step, Step.full_rank, one]
 
 lemma atlas {l} (h : Pane A r l W c ρ) : A.Ok :=
   (h.chart (r.agrees_lab l)).atlas
@@ -217,7 +210,7 @@ lemma fill (h : Pane A r i.val W c ρ) (hi : i ≠ 0)
   have restricted : Free ⊥ (fun a => W.cap ⊓ A.onLabel r a (s a)) :=
     free.shrink (fun _ => bot_le) (fun _ => inf_le_right)
   have pos := Fin.pos_of_ne_zero hi
-  obtain ⟨d,v,b,cap⟩ := h.shadow pos
+  obtain ⟨_, v, b, cap⟩ := h.shadow pos
   have each (a) : len (W.cap ⊓ A.onLabel r a (s a)) = v * (s a).amount :=
     h.atlas.len_box (h.atlas.inf (cap (r.agrees_with i a)) (h.atlas.onLabel r a (ok a)))
       (b.next_shape (ok a)) (zero_mem_early _ (Nat.zero_lt_succ _))
@@ -245,10 +238,9 @@ lemma enlarge (hi : i ≠ 0)
     ∃ t : Lab n i → Shape n i, (∀ a, (t a).Ok) ∧ ∑ a, (t a).amount = 1 ∧
       ∀ a, (s a).event ⊆ (t a).event := by
   let z : Lab n i := ⟨0, cnt_pos ..⟩
-  have le : ∑ a, (s a).top ≤ 1 := by
-    simpa only [Shape.amount_ne _ hi] using small
+  simp only [Shape.amount_ne _ hi] at small
   let lift (a) := if a = z then 1 - ∑ a, (s a).top else 0
-  have nn (a) : 0 ≤ lift a := by unfold lift; split <;> linarith only [le]
+  have nn (a) : 0 ≤ lift a := ite_nonneg (sub_nonneg.mpr small) le_rfl
   let t (a) : Shape n i := ⟨(s a).x, (s a).top + lift a⟩
   have sum : ∑ a, (t a).top = 1 := by simp [t, lift, Finset.sum_add_distrib]
   have pos (a) : 0 ≤ (t a).top := add_nonneg (ok a).2.1 (nn a)
@@ -278,11 +270,9 @@ lemma free_labels {ι : Type*} [Fintype ι] (h : Pane A r i.val W c ρ)
   have empty (b) (hb : b ∉ Set.range f) : t b = .empty := Function.extend_apply' _ _ _ hb
   have valid (b) : (t b).Ok := by
     by_cases hb : b ∈ Set.range f
-    · obtain ⟨a,rfl⟩ := hb
-      rw [eq]
-      exact ok a
-    · rw [empty b hb]
-      exact Shape.empty_ok
+    · obtain ⟨a, rfl⟩ := hb
+      exact (eq a).symm ▸ ok a
+    · exact (empty b hb).symm ▸ Shape.empty_ok
   have sum : ∑ a, (s a).amount = ∑ b, (t b).amount :=
     Fintype.sum_of_injective f inj _ _ (fun b hb => by rw [empty b hb, Shape.empty_amount])
       (fun a => by rw [eq])
