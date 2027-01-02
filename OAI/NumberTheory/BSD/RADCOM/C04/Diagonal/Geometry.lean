@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Wing
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Grade
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import Mathlib.Tactic.LinearCombination
 
