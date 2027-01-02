@@ -19,56 +19,6 @@ variable {T : Tower} {C : Sheet} [C.Length]
   {ι : Type} {U : Ultrafilter ι}
   {Ω : Set Pos} {p : Finset Pos} {u v : HMat ℕ} {x y : Pos} {F G : ι → Frame T C}
 
-section
-variable [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
-section
-variable (R : C.Ret U)
-
-def ROb (X : ι → C.Ob) := R.φ.ob (UP.ob U X)
-def RArr (f : ι → C.Arr) := R.φ.arr (UP.arr U f)
-
-lemma ROb_eq {X Y} (h : ∀ᶠ i in U, X i = Y i) : ROb R X = ROb R Y :=
-  congrArg R.φ.ob (UP.ob_congr h)
-lemma RArr_eq {f g} (h : ∀ᶠ i in U, f i = g i) : RArr R f = RArr R g :=
-  congrArg R.φ.arr (UP.arr_congr h)
-
-lemma RArr_comp {f g : ι → C.Arr} (hg : UP.FitsArr U g) (hf : UP.FitsArr U f)
-    (e : ∀ᶠ i in U, (f i).tgt = (g i).src) :
-    RArr R g ⊚ RArr R f = RArr R (fun i => g i ⊚ f i) := by
-  unfold RArr
-  rw [UP.arr_comp hg hf, R.φ.arr_comp _ (R.φ.dom_all _) (R.φ.dom_all _) (R.φ.dom_all _)]
-  rw [UP.tgt_arr, UP.src_arr]
-  exact UP.ob_congr e
-
-def ulim (F : ι → Frame T C) : Frame T C where
-  obj u := ROb R (fun i => (F i).obj u)
-  map u v s := RArr R (fun i => (F i).map u v s)
-  sw x y u := RArr R (fun i => (F i).sw x y u)
-  map_on _ _ _ := R.φ.arr_on (UP.arr_on (.of_forall fun i => (F i).map_on ..))
-  sw_on _ _ _ := R.φ.arr_on (UP.arr_on (.of_forall fun i => (F i).sw_on ..))
-
-lemma ulim_obj (u) : (ulim R F).obj u = ROb R (fun i => (F i).obj u) := rfl
-lemma ulim_map (u v s) : (ulim R F).map u v s = RArr R (fun i => (F i).map u v s) := rfl
-lemma ulim_sw (x y u) : (ulim R F).sw x y u = RArr R (fun i => (F i).sw x y u) := rfl
-
-lemma ulim_pen (p) : (ulim R F).pen p =
-    (Pen.ul U (fun i => (F i).pen p) (marks p) (box p)).push R.φ := rfl
-
-end
-
-lemma eventually_ulim_const (U : Ultrafilter ι) (X : Frame T C) :
-    ∀ᶠ R in C.returns U, ulim R (fun _ => X) = X := by
-  filter_upwards [
-    returns_all (fun u => eventually_fixed U (X.obj u)),
-    returns_all (fun u => returns_all (fun v => returns_all
-      (fun s => eventually_keeps U (X.map u v s)))),
-    returns_all (fun x => returns_all (fun y => returns_all
-      (fun u => eventually_keeps U (X.sw x y u))))] with R ho hm hs
-  exact ext_data (fun _ => R.ob_eq (ho _)) (fun _ _ _ => (hm ..).arr_eq)
-    (fun _ _ _ => (hs ..).arr_eq)
-
-end
-
 structure Fits (U : Ultrafilter ι) (F : ι → Frame T C) (Ω : Set Pos) : Prop where
   obj {u : HMat ℕ} : Good Ω u → UP.Fits U (fun i => (F i).obj u)
 
@@ -124,6 +74,47 @@ lemma Covers.fits [T.Laws] [C.Linear KB] (cv : Covers U Ω W)
 
 variable [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
 variable (R : C.Ret U)
+
+def ROb (X : ι → C.Ob) := R.φ.ob (UP.ob U X)
+def RArr (f : ι → C.Arr) := R.φ.arr (UP.arr U f)
+
+lemma ROb_eq {X Y} (h : ∀ᶠ i in U, X i = Y i) : ROb R X = ROb R Y :=
+  congrArg R.φ.ob (UP.ob_congr h)
+lemma RArr_eq {f g} (h : ∀ᶠ i in U, f i = g i) : RArr R f = RArr R g :=
+  congrArg R.φ.arr (UP.arr_congr h)
+
+lemma RArr_comp {f g : ι → C.Arr} (hg : UP.FitsArr U g) (hf : UP.FitsArr U f)
+    (e : ∀ᶠ i in U, (f i).tgt = (g i).src) :
+    RArr R g ⊚ RArr R f = RArr R (fun i => g i ⊚ f i) := by
+  unfold RArr
+  rw [UP.arr_comp hg hf, R.φ.arr_comp _ (R.φ.dom_all _) (R.φ.dom_all _) (R.φ.dom_all _)]
+  rw [UP.tgt_arr, UP.src_arr]
+  exact UP.ob_congr e
+
+def ulim (F : ι → Frame T C) : Frame T C where
+  obj u := ROb R (fun i => (F i).obj u)
+  map u v s := RArr R (fun i => (F i).map u v s)
+  sw x y u := RArr R (fun i => (F i).sw x y u)
+  map_on _ _ _ := R.φ.arr_on (UP.arr_on (.of_forall fun i => (F i).map_on ..))
+  sw_on _ _ _ := R.φ.arr_on (UP.arr_on (.of_forall fun i => (F i).sw_on ..))
+
+lemma ulim_obj (u) : (ulim R F).obj u = ROb R (fun i => (F i).obj u) := rfl
+lemma ulim_map (u v s) : (ulim R F).map u v s = RArr R (fun i => (F i).map u v s) := rfl
+lemma ulim_sw (x y u) : (ulim R F).sw x y u = RArr R (fun i => (F i).sw x y u) := rfl
+
+lemma ulim_pen (p) : (ulim R F).pen p =
+    (Pen.ul U (fun i => (F i).pen p) (marks p) (box p)).push R.φ := rfl
+
+lemma eventually_ulim_const (U : Ultrafilter ι) (X : Frame T C) :
+    ∀ᶠ R in C.returns U, ulim R (fun _ => X) = X := by
+  filter_upwards [
+    returns_all (fun u => eventually_fixed U (X.obj u)),
+    returns_all (fun u => returns_all (fun v => returns_all
+      (fun s => eventually_keeps U (X.map u v s)))),
+    returns_all (fun x => returns_all (fun y => returns_all
+      (fun u => eventually_keeps U (X.sw x y u))))] with R ho hm hs
+  exact ext_data (fun _ => R.ob_eq (ho _)) (fun _ _ _ => (hm ..).arr_eq)
+    (fun _ _ _ => (hs ..).arr_eq)
 
 lemma Fits.rank (h : Fits U F Ω) (hu : Good Ω u) :
     Tendsto (fun i => (F i).r u) U (𝓝 ((ulim R F).r u)) := by
@@ -185,13 +176,11 @@ lemma Fits.valid (h : Fits U F Ω) (cv : Covers U Ω W)
     · apply RArr_eq
       filter_upwards [hf,cv.sw s,cv.good hu,cv.good hv] with i hf s hu hv
       exact hf.sw_nat s hu hv hs
-    · simp
-    · simp
+    all_goals simp
 
 lemma Fits.ready (h : Fits U F Ω) (cv : Covers U Ω W)
     (hf : ∀ᶠ i in U, (F i).Ready (W i)) : (ulim R F).Ready Ω := by
-  refine ⟨h.valid R cv (hf.mono fun _ h => h.valid), ?_⟩
-  intro p hp t ht
+  refine ⟨h.valid R cv (hf.mono fun _ h => h.valid), fun ⦃p⦄ hp t ht => ?_⟩
   refine tendsto_nhds_unique_of_eventuallyEq
     (h.rank R ((ok_radial _ ht).good hp)) ((h.rank R .zero).const_mul _) ?_
   exact (hf.and (cv.sub hp)).mono fun _ h => h.1.tame h.2 t ht
@@ -244,8 +233,7 @@ lemma closed_sample (Ω : Set Pos) :
     simp_rw [e]
     exact ((Sample.continuous_v u).tendsto s).comp (hs.mono_left le)
   have fit : Fits U F Ω := by
-    constructor
-    intro u hu
+    refine ⟨fun {u} hu => ?_⟩
     obtain ⟨b,hb⟩ := exists_gt (s.v u)
     exact ⟨b, ((t u).eventually (gt_mem_nhds hb)).mono fun i hi =>
       ((F i).v_sample hu).symm.le.trans hi.le⟩
@@ -257,11 +245,6 @@ lemma closed_sample (Ω : Set Pos) :
     exact fit.rank R hu
   · simp_rw [supported_sample _ _ hu]
     exact tendsto_const_nhds
-
-end OAI.NumberTheory.BSD.RADCOM.SF.Frame
-
-namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
-open Filter
 
 lemma covers_nat (U : Ultrafilter ℕ) [FreeUl U] (Ω : Set Pos) :
     ∃ p : ℕ → Finset Pos, (∀ n, (↑(p n) : Set Pos) ⊆ Ω) ∧ Covers U Ω (fun n => p n) := by

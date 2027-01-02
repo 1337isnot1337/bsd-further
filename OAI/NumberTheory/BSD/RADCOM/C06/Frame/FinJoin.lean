@@ -18,9 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 open Sheet
 
 variable {T : Tower} {C : Sheet} {p q : Finset Pos} {A B F G : Frame T C}
-  {u v : HMat ℕ} {x y : Pos} {i j : Set Pos}
-
-variable {P : Pen T C}
+  {u : HMat ℕ} {x y : Pos} {i j : Set Pos} {P : Pen T C}
 
 structure Twist (p : Finset Pos) (P : Pen T C) (x y : Pos) (a : HMat ℕ → C.Arr) : Prop where
   on {u : HMat ℕ} : Ok p u → a u :ₒ P.obj u ⟶ P.obj (u.ren (swapAxes x y))
@@ -43,9 +41,8 @@ lemma OnBox.frame (h : OnBox p P) {a : Pos → Pos → HMat ℕ → C.Arr}
     ∃ F : Frame T C, F.Valid p ∧ F.obj = P.obj ∧ F.map = P.map ∧
       ∀ {x y u}, Sw p x y → Ok p u → F.sw x y u = a x y u := by
   let F := Frame.of P.obj P.map a
-  have m : F.map = P.map := by
-    funext u v t
-    exact of_map (P.map_on ..)
+  have m : F.map = P.map := funext fun u => funext fun v => funext fun t =>
+    of_map (P.map_on u v t)
   have sw {x y u} (s : Sw p x y) (hu : Ok p u) : F.sw x y u = a x y u :=
     of_sw ((tw s).on hu)
   have pe : F.pen p = P.over (box p) := by
@@ -92,7 +89,29 @@ lemma box_cofinal (d : Disjoint p q) :
   exact ((box_domain p).cofinal ⟨_, Ok.zero⟩).boxDom
     ((box_domain q).cofinal ⟨_, Ok.zero⟩) (disjoint_marks d)
 
-section
+/-- Split a subpattern between two clouds. -/
+lemma split_pat (hp : (↑p : Set Pos) ⊆ i ∪ j) :
+    ∃ p₁ p₂ : Finset Pos, (↑p₁ : Set Pos) ⊆ i ∧ (↑p₂ : Set Pos) ⊆ j ∧ p₁ ∪ p₂ = p := by
+  classical
+  refine ⟨p.filter (· ∈ i), p.filter (· ∈ j),
+    fun _ h => (Finset.mem_filter.mp h).2, fun _ h => (Finset.mem_filter.mp h).2, ?_⟩
+  ext x
+  simp only [Finset.mem_union, Finset.mem_filter, ← and_or_left]
+  exact and_iff_left_of_imp (fun h => hp h)
+
+private lemma tame_join [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
+    (d : Apart i j) (a : A.Tame i) (b : B.Tame j)
+    (obj : ∀ {u v}, Good i u → Good j v → F.obj (u+v) = A.obj u * B.obj v) :
+    F.Tame (i ∪ j) := by
+  intro p h t ht
+  obtain ⟨p,q,hp,hq,rfl⟩ := split_pat h
+  have dj := d.disj hp hq
+  unfold r
+  rw [radial_union dj, obj ((ok_radial _ ht).good hp) ((ok_radial _ ht).good hq),
+    ← zero_add (0 : HMat ℕ), obj .zero .zero, Ob.rk_mul, Ob.rk_mul,
+    Finset.card_union_of_disjoint dj, pow_add, mul_mul_mul_comm _ _ (A.obj _).rk,
+    ← a hp _ ht, ← b hq _ ht]
+
 variable [T.Laws] [C.Linear KB] [C.Tensor]
 
 private lemma extend_twist (d : Apart p q) (h : OnBox (p ∪ q) P)
@@ -132,33 +151,6 @@ private lemma extend_twist (d : Apart p q) (h : OnBox (p ∪ q) P)
   exact ⟨_, ⟨fun hu => iso.on (ok hu), fun hu hv => iso.natural (ok hu) (ok hv),
     fun hu => iso.isIso (ok hu)⟩, @eq⟩
 
-end
-
-/-- Split a subpattern between two clouds. -/
-lemma split_pat (hp : (↑p : Set Pos) ⊆ i ∪ j) :
-    ∃ p₁ p₂ : Finset Pos, (↑p₁ : Set Pos) ⊆ i ∧ (↑p₂ : Set Pos) ⊆ j ∧ p₁ ∪ p₂ = p := by
-  classical
-  refine ⟨p.filter (· ∈ i), p.filter (· ∈ j),
-    fun _ h => (Finset.mem_filter.mp h).2, fun _ h => (Finset.mem_filter.mp h).2, ?_⟩
-  ext x
-  simp only [Finset.mem_union, Finset.mem_filter, ← and_or_left]
-  exact and_iff_left_of_imp (fun h => hp h)
-
-private lemma tame_join [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
-    (d : Apart i j) (a : A.Tame i) (b : B.Tame j)
-    (obj : ∀ {u v}, Good i u → Good j v → F.obj (u+v) = A.obj u * B.obj v) :
-    F.Tame (i ∪ j) := by
-  intro p h t ht
-  obtain ⟨p,q,hp,hq,rfl⟩ := split_pat h
-  have dj := d.disj hp hq
-  unfold r
-  rw [radial_union dj, obj ((ok_radial _ ht).good hp) ((ok_radial _ ht).good hq),
-    ← zero_add (0 : HMat ℕ), obj .zero .zero, Ob.rk_mul, Ob.rk_mul,
-    Finset.card_union_of_disjoint dj, pow_add, mul_mul_mul_comm _ _ (A.obj _).rk,
-    ← a hp _ ht, ← b hq _ ht]
-
-variable [T.Laws] [C.Linear KB] [C.Tensor]
-
 private lemma fin_pen [C.Biexact] [C.Reg] [C.Compatible KB]
     (d : Disjoint p q) (a : A.Valid p) (b : B.Valid q) :
     ∃ P : Pen T C, OnBox (p ∪ q) P ∧ P.Joint (A.pen p) (B.pen q) := by
@@ -168,8 +160,7 @@ private lemma fin_pen [C.Biexact] [C.Reg] [C.Compatible KB]
   have supp : ((A.pen p).prod (B.pen q)).supp = marks (p ∪ q) := by simp [marks_union]
   have joint := ready.product.toJoint
   have ex := ready.ex (a.ex subset_rfl) (b.ex subset_rfl)
-  refine ⟨_, ⟨supp, ?_, ex, ready.linear⟩, joint⟩
-  intro u hu
+  refine ⟨_, ⟨supp, fun {u} hu => ?_, ex, ready.linear⟩, joint⟩
   obtain ⟨t,ht,e⟩ := hu.pdf.exists_sub_rat_smul (pd_base _).width
   have le : radial (p ∪ q) t ≤ u := sub_le_iff_le_add.mpr (sub_nonneg.mp e.nonneg)
   rw [radial_union d] at le
@@ -205,13 +196,11 @@ lemma fin_join [C.Biexact] [C.Reg] [C.Compatible KB]
   · simp only [good_finset]
     intro x y u v s hu hv
     have su := s.mono (Finset.coe_subset.mpr (Finset.subset_union_left (s₂ := q)))
-    rw [sw su (hu.add hv dj)]
-    exact (eq x y su hu hv).1 s
+    rw [sw su (hu.add hv dj), (eq x y su hu hv).1 s]
   · simp only [good_finset]
     intro x y u v s hu hv
     have su := s.mono (Finset.coe_subset.mpr (Finset.subset_union_right (s₁ := p)))
-    rw [sw su (hu.add hv dj)]
-    exact (eq x y su hu hv).2 s
+    rw [sw su (hu.add hv dj), (eq x y su hu hv).2 s]
 
 omit [C.Tensor] in
 /-- Equivariance can be checked at the default. -/
@@ -226,9 +215,8 @@ lemma hom_finite (hf : F.Valid p) (hg : G.Valid p) {a}
     let R := (G.pen p).ren (marks p) (swapAxes x y)
     have r : R.Lex := (hg.ex subset_rfl).toLex.ren (fun _ _ => s.color _)
       (axisMap_mapsTo s.shift.mapsTo)
-    have ok {u} (hu : Good p u) : u ∈ (F.pen p).dom ∩ R.dom := by
-      have hu := good_finset.mp hu
-      exact ⟨hu, hu.width, hu.swap s⟩
+    have ok {u} (hu : Ok p u) : u ∈ (F.pen p).dom ∩ R.dom :=
+      ⟨hu, hu.width, hu.swap s⟩
     have l : (F.pen p).Hom R (fun u => G.sw x y u ⊚ a u) := by
       refine ⟨fun h => (G.sw_on ..).comp (ha.on ⟨h.1,h.1⟩), ?_⟩
       intro u v t hu hv ht
@@ -242,7 +230,7 @@ lemma hom_finite (hf : F.Valid p) (hg : G.Valid p) {a}
       rw [Pen.ren_map, ← Arr.comp_assoc,
         ha.natural ⟨hu.2.2,hu.2.2⟩ ⟨hv.2.2,hv.2.2⟩ (T.ren_mem_at ht s.color),
         Arr.comp_assoc, (hf.twist s).natural hu.1 hv.1 ht, Arr.comp_assoc]
-    exact l.anchor k (hf.ex subset_rfl) r (ok .zero) (by simp [comm s]) (ok hu)
+    exact l.anchor k (hf.ex subset_rfl) r (ok Ok.zero) (by simp [comm s]) (ok (good_finset.mp hu))
 
 omit [C.Tensor] in
 /-- An equivariant arrow can be given on split patterns with swaps just at default. -/

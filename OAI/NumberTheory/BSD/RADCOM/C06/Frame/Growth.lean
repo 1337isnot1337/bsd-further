@@ -7,10 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Slope
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 open Sheet OAI.NumberTheory.HeckeWeil.AR MeasureTheory Filter Topology
 variable {T : Tower} {C : Sheet} {F G : Frame T C} {Ω : Set Pos}
-  {X : HMat ℕ → C.Cut} {u : HMat ℕ} {U V : C.Cut} {f : C.Arr}
-
-variable {c : Set ℕ} {v w : HMat ℕ} {p q : Finset Pos} {n : ℕ} {t : ℝ}
-
+  {X : HMat ℕ → C.Cut} {u : HMat ℕ} {f : C.Arr}
+  {c : Set ℕ} {v : HMat ℕ} {p : Finset Pos} {n : ℕ} {t : ℝ}
 
 /-- Repeating a probe n times. The individual copies used can vary arbitrarily,
 as long as they are test-equivalent to the model probe. -/
@@ -66,13 +64,9 @@ lemma Slow.of_le (h : G.Slow Ω u t) (hle : ∀ w, Good Ω w → F.r w ≤ G.r w
     F.Slow Ω u t :=
   h.imp fun _ hh _ _ _ hr => (hle _ hr.good).trans (hh hr)
 
-end
-
 /-! ### Propagation of bounds -/
 
-section
-
-variable [C.Linear KB] [C.Length] {P : Frame T C → Prop}
+variable {P : Frame T C → Prop}
 
 omit [C.Linear KB] in
 lemma Fresh.zero {a} (h : F.Fresh Ω p u G a) : G.r 0 = a * F.r u := by
@@ -88,7 +82,7 @@ private lemma upper_bound (ht : 0 ≤ t)
   intro m p' v' hr
   induction hr generalizing F with
   | zero => simp
-  | @cons k _ _ z _ tail hp hok hd he ih =>
+  | cons tail hp hok hd he ih =>
     obtain ⟨G,a,hg,ha,hfr,h'⟩ := hfresh F hf h hp hok
     rw [pow_succ, mul_assoc]
     refine (mul_le_mul_iff_right₀ ha).mp ?_
@@ -117,9 +111,8 @@ lemma slow_of_high_bot (ht : 0 ≤ t) (h : F.high (cloud c) u t = ⊥) :
   refine ⟨_,_,hg,ha,hfr,hdet _ (hg.high_lifts hu t).le ?_⟩
   intro f hfg
   have hm := hfg.map_high hg hh hu t
-  rw [he, Arr.map_le_iff_le_comap (by rw [hfg.on.src]; exact (hg.high_lifts hu t).le),
+  rwa [he, Arr.map_le_iff_le_comap (by rw [hfg.on.src]; exact (hg.high_lifts hu t).le),
     Arr.comap_bot] at hm
-  exact hm
 
 lemma slow_of_low_full (ht : 0 ≤ t) (h : F.low (cloud c) u t = F.full 0) :
     F.Slow (cloud c) u t := by
@@ -258,6 +251,10 @@ lemma len_high_sub (s) :
 
 end Flat
 
+/-- Canonical splitter. -/
+def splitter (F : Frame T C) (Ω : Set Pos) (u : HMat ℕ) (s : ℝ) : C.Arr :=
+  (F.obj 0).project (F.high Ω u s) (F.low Ω u s)
+
 namespace Ready
 
 variable (hf : F.Ready (cloud c)) (hu : Good (cloud c) u)
@@ -285,8 +282,8 @@ lemma slope_eq_low : F.slope (cloud c) u = F.lowSlope (cloud c) u := by
     intro s
     rw [hf.slope_tail hu, hf.lowSlope_tail hu, le_sub_iff_add_le, ← hf.len_sup hu]
     exact len_mono (sup_le (hf.high_lifts hu s).le (hf.low_lifts hu s).le)
-  · rw [hf.slope_mass hu, hf.lowSlope_mass hu]
-  · rw [hf.slope_moment hu, hf.lowSlope_moment hu]
+  · exact (hf.slope_mass hu).trans (hf.lowSlope_mass hu).symm
+  · exact (hf.slope_moment hu).trans (hf.lowSlope_moment hu).symm
 
 lemma high_sup_low (s : ℝ) : F.high (cloud c) u s ⊔ F.low (cloud c) u s = F.full 0 := by
   by_contra h
@@ -295,18 +292,6 @@ lemma high_sup_low (s : ℝ) : F.high (cloud c) u s ⊔ F.low (cloud c) u s = F.
   rw [hf.len_sup hu, ← hf.slope_tail hu, hf.slope_eq_low hu,
     hf.lowSlope_tail hu, sub_add_cancel] at hlt
   exact lt_irrefl _ hlt
-
-end Ready
-
-
-/-- Canonical splitter. -/
-def splitter (F : Frame T C) (Ω : Set Pos) (u : HMat ℕ) (s : ℝ) : C.Arr :=
-  (F.obj 0).project (F.high Ω u s) (F.low Ω u s)
-
-namespace Ready
-
-variable (hf : F.Ready (cloud c)) (hu : Good (cloud c) u)
-include hf hu
 
 lemma projector (s) :
     (F.splitter (cloud c) u s).ProjOn (F.obj 0) (F.high (cloud c) u s) :=
