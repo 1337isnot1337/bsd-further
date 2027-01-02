@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Build
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Route
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
 
 /-!

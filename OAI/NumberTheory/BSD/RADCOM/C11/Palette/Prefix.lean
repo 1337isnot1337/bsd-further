@@ -10,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 /-!
 # Transferring the prefix comparison with a pad spectator
