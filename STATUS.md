@@ -166,6 +166,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, b5ad6e47 | 13,278 | 1,750,120 | 67,598,692 | 338,848 (16.22%) |
 | Main, 1b85127e | 13,278 | 1,750,111 | 67,598,304 | 338,857 (16.22%) |
 | Main, 179b33f2 | 13,278 | 1,750,099 | 67,597,754 | 338,869 (16.22%) |
+| Main, 947ae859 | 13,278 | 1,749,670 | 67,592,313 | 339,298 (16.24%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -2093,6 +2094,22 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * <https://github.com/1337isnot1337/bsd-further/pull/1862> Removed redundant imports of `HMat.Basic` from `Stage.Plane` and `Cal.TicketAPI`. The first path goes through `World.RawGroup` and `World.Guard`, and the second goes through `Cal.Ticket`.
 * <https://github.com/1337isnot1337/bsd-further/pull/1863> Removed direct imports of `HMat.Diag` from `Sweep.Step` and `Var.Jump`. Both files still reach it through public imports, starting with `Sweep.Dup` and `Var.Clamp`.
 
+### 8 pull requests merged through 947ae859
+
+#### trentmeta
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1864> Removed the direct imports of `HMat.Basic` from `Variation.Cylinder` and `Variation.Problem`. The public paths through `Variation.Success` and `Variation.Plan` still expose the matrix lemmas.
+
+#### k-irona
+
+* <https://github.com/1337isnot1337/bsd-further/pull/1865> In `Frame.FinJoin`, split a finite pattern by filtering it against each of two sets. Reused frame parameters in the limit and slope proofs.
+* <https://github.com/1337isnot1337/bsd-further/pull/1866> In `Trials.Decoder`, used measurability of the label to prove the measure-preserving property directly. Scoped the assumptions for the coordinate and rectangle lemmas in `Trials.Moments`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1867> Shortened the proofs of `controls_nil` and `twice_relays` in `Gaussian.Clones` and grouped the round lemmas in `Gaussian.Turns`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1868> Bounded the size of `p.todo` with `Finset.card_le_univ` in `Seek.AdvanceProof`. Kept the readiness hypothesis local to the proofs that use it.
+* <https://github.com/1337isnot1337/bsd-further/pull/1869> In `Search.Plan`, proved `At.keep` by applying `congrArg` to the equality of the block indices. Shared the parameters of the patch lemmas.
+* <https://github.com/1337isnot1337/bsd-further/pull/1870> Grouped the definition of `Determines` with its reflexivity and transitivity proofs in `Grid.Solve`. Narrowed the scope of the tower laws in `Grid.CloudCompare`.
+* <https://github.com/1337isnot1337/bsd-further/pull/1872> Used `eventually_dawn` to prove the limit of `State.n` in `Dusk.Asset` and grouped `issue_bank` with `bank_neg` in `Dusk.Tap`.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -2108,6 +2125,16 @@ In [PR #1802](https://github.com/1337isnot1337/bsd-further/pull/1802), OpenAI Co
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+### 947ae859
+
+Lean 4.34.1 checked `WeierstrassCurve.Affine.Rat.weakBSD` at <https://github.com/1337isnot1337/bsd-further/commit/947ae859b31b0154f3263fedad1c09ff9259440a>. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lake compiled 290 project modules and reused 12,988 with matching sources and dependencies. Both the actual and abstract input checks of `Join.Part24` matched the expanded types and proofs of 31 declarations. Lean repeated the earlier unused-variable warnings in `RankCircuits.Freeze.ClickSlope` and `RankCircuits.Pool.Tiny`.
+
+The axiom scan covered all 13,278 project modules. It checked 382,246 declarations, including 251,025 theorems and 57,438 private entries. These counts overlap. No entries were skipped. Every declaration used only the permitted axioms, and all 35,631 distinct direct dependencies matched the sources.
+
+At the time of this update, the solution and challenge had both been exported for this revision. The independent comparison was still pending. Comparator last matched the solution at <https://github.com/1337isnot1337/bsd-further/commit/5355648a5d27f3606239d4fabcf19cae4c8e247c> to the separately compiled challenge using Lean’s built-in kernel. Nanoda was disabled. The exporter ran without Landlock sandboxing.
 
 ### 179b33f2
 
