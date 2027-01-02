@@ -82,11 +82,11 @@ lemma tendsto_dawn {X : Type*} {f : State S p → X} {l : Filter X}
       Tendsto (fun i => f ⟨n,i⟩) u l) :
     Tendsto f (dawn S p) l :=
   tendsto_def.mpr fun s hs => (eventually_dawn S p (P := fun i => f i ∈ s)).mpr
-    (h.mono fun n hn u hu => (hn u hu) hs)
+    (h.mono fun _ hn u hu => (hn u hu) hs)
 
 lemma tendsto_n : Tendsto State.n (dawn S p) atTop :=
   tendsto_atTop.2 fun b => (eventually_dawn S p).mpr
-    ((eventually_ge_atTop b).mono fun n hn _ _ => .of_forall fun _ => hn)
+    ((eventually_ge_atTop b).mono fun _ hn _ _ => .of_forall fun _ => hn)
 
 lemma tendsto_t : Tendsto State.t (dawn S p) atTop :=
   tendsto_dawn S p (.of_forall fun _ _ hu => hu.temp)
