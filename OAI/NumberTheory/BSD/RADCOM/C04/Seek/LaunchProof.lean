@@ -394,7 +394,8 @@ private lemma radius_width (s : Play E g) :
 
 private lemma width_pos (i : Fin g) :
     width s.n s.j i.succ = v s.n s.j i.succ := by
-  simp only [width, widthOne, ite_eq_right (Fin.succ_ne_zero i)] <;> rfl
+  simp only [width, widthOne, ite_eq_right (Fin.succ_ne_zero i)]
+  rfl
 
 private lemma x_iff (h : s.Ready) {x} {c : Cluster E g}
     (hx : c.x = centerBase s.n x s.radius) (b t : ℕ) (a : Coord g s.n) :
