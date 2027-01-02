@@ -14,14 +14,11 @@ And their preservation in refinement moves.
 @[expose] public section
 noncomputable section
 
-open Filter
-open scoped RealInnerProductSpace Topology
+open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss
-
-universe u v w
 
 scoped notation:72 x:73 " ⬝ " y:73 => Room.dot _ x y
 
@@ -64,17 +61,14 @@ theorem formula (a b : R.F) : a ⬝ b = (‖a‖ ^ 2 + ‖b‖ ^ 2 - dist a b ^ 
 
 @[simp]
 theorem zeroR (a : R.F) : a ⬝ (0 : R.F) = 0 := by
-  rw [formula, norm_zero, dist_zero]
-  ring
+  simp [formula, dist_zero]
 
 @[simp]
 theorem zeroL (a : R.F) : (0 : R.F) ⬝ a = 0 := by rw [symm, zeroR]
 
 theorem ext {a b : R.F} (h : ∀ c, a ⬝ c = b ⬝ c) : a = b := by
-  apply dist_eq_zero.mp
-  apply sq_eq_zero_iff.mp
-  rw [dist_sq]
-  rw [← symm b a, ← h b, h a, symm a b]
+  refine dist_eq_zero.mp (sq_eq_zero_iff.mp ?_)
+  rw [dist_sq, ← symm b a, ← h b, h a, symm a b]
   ring
 
 theorem diff (a b c : R.F) : a ⬝ c - b ⬝ c ≤ dist a b * ‖c‖ := by
@@ -87,9 +81,8 @@ theorem diffR (a b c : R.F) : a ⬝ b - a ⬝ c ≤ ‖a‖ * dist b c := by
 theorem cs (a b : R.F) : a ⬝ b ≤ ‖a‖ * ‖b‖ := by
   simpa only [dist_zero, zeroL, sub_zero] using diff a 0 b
 
-theorem abs_diff (a b c : R.F) : |a ⬝ c - b ⬝ c| ≤ dist a b * ‖c‖ := by
-  rw [abs_sub_le_iff]
-  exact ⟨diff .., dist_comm b a ▸ diff b a c⟩
+theorem abs_diff (a b c : R.F) : |a ⬝ c - b ⬝ c| ≤ dist a b * ‖c‖ :=
+  abs_sub_le_iff.mpr ⟨diff .., dist_comm b a ▸ diff b a c⟩
 
 theorem abs_cs (a b : R.F) : |a ⬝ b| ≤ ‖a‖ * ‖b‖ := by
   simpa only [dist_zero, zeroL, sub_zero] using abs_diff a 0 b
@@ -212,11 +205,15 @@ end Room
 
 /-! ## Refinement moves -/
 
-namespace Arena.Move
+namespace Arena
 
 open Room
 
-variable {κ : Bool → ℝ} {A : Arena κ} {h h' h'' : A.Grade}
+variable {κ : Bool → ℝ}
+
+namespace Move
+
+variable {A : Arena κ} {h h' h'' : A.Grade}
 
 attribute [simp] norm_tr tr_p tr_embed
 
@@ -272,15 +269,11 @@ theorem proj_dist (a : (R).F)
   rw [ip_dist_sq, inner_proj, real_inner_self_eq_norm_sq, norm_inc]
   ring
 
-end Arena.Move
+end Move
 
 /-! ## The comparison flags -/
 
-namespace Arena
-
-open Room
-
-variable {κ : Bool → ℝ} (A : Arena κ) [A.Valid] (h : A.Grade)
+variable (A : Arena κ) [A.Valid] (h : A.Grade)
 
 attribute [simp] Valid.norm_p
 
@@ -290,9 +283,7 @@ theorem dot_p (v w : A.U) : ⟪v, w⟫ ≤ A.p h v ⬝ A.p h w := by
   linear_combination hd / 2
 
 theorem p_scale {t : ℝ} (ht : 0 ≤ t) (v : A.U) : A.p h (t • v) = (A.room h).scale t (A.p h v) := by
-  apply dist_eq_zero.mp
-  apply sq_eq_zero_iff.mp
-  apply le_antisymm _ (sq_nonneg _)
+  refine dist_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm ?_ (sq_nonneg _)))
   rw [sqdist, Valid.norm_p, norm_scale ht, Valid.norm_p, norm_smul, Real.norm_of_nonneg ht,
     scaleR ht]
   have h' := mul_le_mul_of_nonneg_left (A.dot_p h (t • v) v) ht

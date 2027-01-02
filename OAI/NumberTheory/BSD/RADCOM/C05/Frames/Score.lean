@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
 
-universe u v w
-
 /-- Score constants. -/
 structure Weights where
   γ : ℝ
@@ -70,8 +68,8 @@ theorem score_le : p.score r ≤ r.γ * p.B := by
 
 theorem coercive : p.score r + p.S + p.Q4 / 2 + p.tax r ≤ r.cap := by
   rw [score, Weights.cap]
-  have h := mul_le_mul_of_nonneg_left p.B_le r.γ_pos.le
-  linarith [p.D_le, p.S_sq, sq_nonneg (2*r.γ - p.S)]
+  linarith [mul_le_mul_of_nonneg_left p.B_le r.γ_pos.le, p.D_le, p.S_sq,
+    sq_nonneg (2 * r.γ - p.S)]
 
 theorem tax_cap : p.score r + p.tax r ≤ r.cap := by
   linarith [p.coercive r, p.S_nn, p.Q4_nn]
@@ -83,8 +81,8 @@ theorem aug_coercive : p.aug r + p.Q4 / 2 ≤ r.cap := by
   rw [aug]
   linarith [p.coercive r, p.gain_bound, p.tax_nn r]
 
-theorem aug_cap : p.aug r ≤ r.cap := by
-  linarith [p.aug_coercive r, p.Q4_nn]
+theorem aug_cap : p.aug r ≤ r.cap :=
+  (le_add_of_nonneg_right (div_nonneg p.Q4_nn zero_le_two)).trans (p.aug_coercive r)
 
 theorem score_grade {h'} (t : A.Move p.h h') :
     p.score r + ((p.grade h').D - p.D) ≤ (p.grade h').score r := by
@@ -102,8 +100,7 @@ theorem majorize {x y : u.K} (h : x ≼ y) (hy : 0 ≤ y) :
     ∃ c : ℝ, 0 < c ∧ x ≤ u.c c * y := by
   obtain ⟨n,hn⟩ := h
   refine ⟨2^n, by positivity, ?_⟩
-  rw [abs_of_nonneg hy] at hn
-  norm_num at hn
+  norm_num [abs_of_nonneg hy] at hn
   simpa only [g_pull] using (le_abs_self _).trans hn
 
 theorem small_multiple {x : u.K} (h : x ≼ 1) {ε : ℝ} (hε : 0 < ε) :
@@ -115,11 +112,9 @@ theorem weights {f : ℕ → ℕ → ℝ} (hf : ∀ j, u.g (f j) ≼ 1) {ε : �
     ∃ a : ℕ → ℝ, (∀ j, 0 < a j) ∧ ∀ k,
       ∀ᶠ n in u.l, (∑ j ∈ Finset.range k, a j * f j n) ≤ ε := by
   let d (j : ℕ) := ε / 2^j
-  have hd (j) : 0 < d j - d (j+1) := by
-    rw [sub_pos]
-    unfold d
-    exact div_lt_div_of_pos_left hε (by positivity)
-      (pow_lt_pow_right₀ (by norm_num) (by omega))
+  have hd (j) : 0 < d j - d (j+1) :=
+    sub_pos.mpr (div_lt_div_of_pos_left hε (pow_pos zero_lt_two j)
+      (pow_lt_pow_right₀ one_lt_two (Nat.lt_succ_self j)))
   choose a ha h using fun j => u.small_multiple (hf j) (hd j)
   refine ⟨a,ha, fun k => u.le_iff.mp ?_⟩
   simp only [g_pull]
@@ -238,9 +233,8 @@ theorem near (b : Balanced u p) (r : Payment) (hi : 1 ≤ u.g (fun n => (p n).sc
       rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc, Line.c_add]
       have hgap : u.c ε ≤ᵢ u.g (fun n => (q n).S - (q n).gg false) := by
         gtrop u [gap, hq.gg_eq false]
-      have hstep := hgap.mul_left_nonneg (u.c_pos.mpr (pow_pos signCoeff_pos 2)).le
-        (u.c_bound _)
-      simpa only [Plan.target, step, g_pull] using hs.add hstep
+      simpa only [Plan.target, step, g_pull] using
+        hs.add (hgap.mul_left_nonneg (u.c_pos.mpr (pow_pos signCoeff_pos 2)).le (u.c_bound _))
   obtain ⟨j,hj⟩ := exists_nat_gt (r.cap / step)
   obtain ⟨k,q,_,hs⟩ := climb j
   have bound := u.c_ale.mp (hs.trans (.of_le (u.le fun n => (q n).score_cap r)))

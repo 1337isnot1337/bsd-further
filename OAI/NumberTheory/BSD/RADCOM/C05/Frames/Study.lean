@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Resize
@@ -15,21 +16,15 @@ Weighted expected H kernels. Finite estimates and identities.
 @[expose] public section
 noncomputable section
 
-open Filter
-open scoped RealInnerProductSpace Topology
+open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
-open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth
-
-universe u v w
-
+open OAI.NumberTheory.BSD.RADCOM.Gauss
 open Room Arena.Valid
 open scoped Fast
 
-variable {κ : Bool → ℝ}
-
-variable {A : Arena κ} {m l : ℕ}
+variable {κ : Bool → ℝ} {A : Arena κ} {m l : ℕ}
 
 /-- A weight on column choices. -/
 structure Mask (m l : ℕ) where
@@ -83,9 +78,9 @@ theorem IsQuad.inner_l {E V : Type*} [AddCommGroup E] [Module ℝ E]
   rw [show (fun s => ⟪q s, x⟫) = (fun s => ⟪x,q s⟫) from funext fun _ => real_inner_comm ..]
   exact IsQuad.post (innerₛₗ ℝ x) q
 
-namespace Plan
-
 variable (p : Plan A m)
+
+namespace Plan
 
 def H (i j : Bool) (z t : Param m) :=
   ⟪p.g i z, p.g j t⟫ - ⟪p.c z, p.c t⟫
@@ -119,8 +114,7 @@ theorem H_diff [A.Valid] (i j z t) :
   have h : p.center i z ⬝ p.center j t = ⟪p.g i z, p.g j t⟫ := by
     rw [center, dot_embed, center, proj_embed]
   rw [H, ← h, sub_sub_sub_cancel_right, ← p.norm_pc, ← p.norm_center]
-  apply (abs_sub_le _ (p.pc z ⬝ p.center j t) _).trans
-  refine add_le_add (abs_diff ..) ?_
+  refine (abs_sub_le _ (p.pc z ⬝ p.center j t) _).trans (add_le_add (abs_diff ..) ?_)
   rw [Room.symm, Room.symm (p.pc z)]
   exact abs_diff ..
 
@@ -161,13 +155,35 @@ theorem avg_null {s : Param l} (h : J s s = 0)
     (f : Param m → ℝ) (hf : Pleasant f := by fun_prop) :
     avg (gauss _) (fun w => f (eval w s)) =
       avg (gauss _) (fun z => f (rad s.1 • z)) := by
-  rw [avg_eval _ f]
-  rw [← rad, ← rad, rad_null h]
+  rw [avg_eval _ f, ← rad, ← rad, rad_null h]
   rfl
 
-namespace Plan
+open MeasureTheory
 
-variable (p : Plan A m)
+theorem abs_acs2 {X : Type*} [MeasurableSpace X] [PseudoMetricSpace X] [Zero X]
+    (μ : Measure X) [Nice μ] {f a b c d : X → ℝ}
+    (h : ∀ x, |f x| ≤ a x * b x + c x * d x)
+    (hf : Pleasant f := by fun_prop)
+    (ha : Pleasant a := by fun_prop)
+    (hb : Pleasant b := by fun_prop)
+    (hc : Pleasant c := by fun_prop)
+    (hd : Pleasant d := by fun_prop) :
+    |avg μ f| ≤
+      Real.sqrt (avg μ fun x => a x ^ 2) * Real.sqrt (avg μ fun x => b x ^ 2) +
+      Real.sqrt (avg μ fun x => c x ^ 2) * Real.sqrt (avg μ fun x => d x ^ 2) := by
+  apply (abs_amono μ h).trans
+  rw [avg_add]
+  exact add_le_add (acs _ fun _ => le_rfl) (acs _ fun _ => le_rfl)
+
+def toggle (z : Param m) : Param m := (z.1,-z.2)
+
+@[fun_prop] theorem ple_toggle : Pleasant (toggle (m := m)) := by unfold toggle; fun_prop
+
+theorem avg_toggle (f : Param m → ℝ) (hf : Pleasant f := by fun_prop) :
+    avg (gauss _) (fun z => f (toggle z)) = avg (gauss _) f :=
+  avg_comp ((MeasurePreserving.id _).prod (preserving_neg _)) f hf
+
+namespace Plan
 
 abbrev sizeAt (s : Param l) := p.resize (rad s.1) (rad s.2)
 
@@ -189,9 +205,8 @@ theorem study_orth (i j) {s t : Param l} (h : Orth s t) :
 
 theorem meanG_le (i) (s : Param l) :
     ‖p.meanG i s‖ ^ 2 ≤ (p.sizeAt s).gg i := by
-  let k := p.sizeAt s
-  change ‖A.g k.h (k.T i)‖ ^ 2 ≤ k.gg i
-  rw [← k.avg_g]
+  change ‖A.g (p.sizeAt s).h ((p.sizeAt s).T i)‖ ^ 2 ≤ _
+  rw [← (p.sizeAt s).avg_g]
   exact norm_avg_sq_le (by fun_prop)
 
 theorem eval_gg (i) (s : Param l) :
@@ -237,37 +252,6 @@ theorem study_lower (r : Mask m l) (i j s) {t} (ht : J t t = 0) :
     rw [← mul_neg]
     exact r.mul_le w (mul_nonneg (nn _) dist_nonneg) (p.H_lower ..)
 
-end Plan
-
-open MeasureTheory
-
-theorem abs_acs2 {X : Type*} [MeasurableSpace X] [PseudoMetricSpace X] [Zero X]
-    (μ : Measure X) [Nice μ] {f a b c d : X → ℝ}
-    (h : ∀ x, |f x| ≤ a x * b x + c x * d x)
-    (hf : Pleasant f := by fun_prop)
-    (ha : Pleasant a := by fun_prop)
-    (hb : Pleasant b := by fun_prop)
-    (hc : Pleasant c := by fun_prop)
-    (hd : Pleasant d := by fun_prop) :
-    |avg μ f| ≤
-      Real.sqrt (avg μ fun x => a x ^ 2) * Real.sqrt (avg μ fun x => b x ^ 2) +
-      Real.sqrt (avg μ fun x => c x ^ 2) * Real.sqrt (avg μ fun x => d x ^ 2) := by
-  apply (abs_amono μ h).trans
-  rw [avg_add]
-  exact add_le_add (acs _ fun _ => le_rfl) (acs _ fun _ => le_rfl)
-
-def toggle (z : Param m) : Param m := (z.1,-z.2)
-
-@[fun_prop] theorem ple_toggle : Pleasant (toggle (m := m)) := by unfold toggle; fun_prop
-
-theorem avg_toggle (f : Param m → ℝ) (hf : Pleasant f := by fun_prop) :
-    avg (gauss _) (fun z => f (toggle z)) = avg (gauss _) f :=
-  avg_comp ((MeasurePreserving.id _).prod (preserving_neg _)) f hf
-
-namespace Plan
-
-variable (p : Plan A m) [A.Valid]
-
 theorem study_diag (r : Mask m l) (i j) {s} (hs : J s s = 0) :
     |p.study r i j s s| ≤
       Real.sqrt (p.nullCost i s) * Real.sqrt ((p.sizeAt s).gg j) +
@@ -292,8 +276,7 @@ theorem alt_diff (i j) :
     have h := p.H_diff i j z (toggle z)
     unfold pc at *
     rw [hc, inner_neg_right, real_inner_self_eq_norm_sq, sub_neg_eq_add, add_comm] at h
-    rw [hc]
-    exact h
+    rwa [hc]
 
 end Plan
 end OAI.NumberTheory.BSD.RADCOM.Frames
