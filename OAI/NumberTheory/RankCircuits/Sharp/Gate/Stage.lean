@@ -169,10 +169,8 @@ lemma sum (P : R.Port) {J : Type*} {f : J → R.A} {s : Finset J}
 lemma of_slice (P : R.Port) {x : R.A} (h : ∀ i, P (R.slice i x)) : P x :=
   P.total (R.slices x) h
 
-lemma Product.symm (h : P.Product Q V) : Q.Product P V := by
-  intro x y hx hy
-  rw [mul_comm]
-  exact h hy hx
+lemma Product.symm (h : P.Product Q V) : Q.Product P V :=
+  fun x y hx hy => (mul_comm y x) ▸ h hy hx
 
 lemma Ideal.scalar (h : P.Ideal) : P.Scalar := by
   intro x hx c
@@ -185,15 +183,8 @@ instance : Preorder R.Port where
   le_trans _ _ _ h g := fun _ hx => g (h hx)
 
 instance : OrderTop R.Port where
-  top := ⟨
-    fun _ => True,
-    trivial,
-    by intros; trivial,
-    by intros; trivial,
-    by intros; trivial,
-    by intros; trivial,
-    by intros; trivial
-  ⟩
+  top := by
+    refine ⟨fun _ => True, trivial, ?_, ?_, ?_, ?_, ?_⟩ <;> intros <;> trivial
   le_top _ := fun _ _ => trivial
 
 lemma top_all : (⊤ : R.Port).All := fun _ _ _ _ => trivial
@@ -217,13 +208,11 @@ lemma bot_iff : (⊥ : R.Port) x ↔ x = 0 := Iff.rfl
 
 lemma bot_all : (⊥ : R.Port).All := by
   intro _ x hx t
-  rw [bot_iff.mp hx,map_zero]
-  exact zero _
+  rw [bot_iff, bot_iff.mp hx, map_zero]
 
 lemma bot_ideal : (⊥ : R.Port).Ideal := by
   intro x hx y
-  rw [bot_iff.mp hx,zero_mul]
-  exact zero _
+  rw [bot_iff, bot_iff.mp hx, zero_mul]
 
 def meet {J : Sort*} (P : J → R.Port) : R.Port where
   ok x := ∀ j, P j x
@@ -240,7 +229,7 @@ lemma Tot.port (hf : R.Tot f x) (h : ∀ i, P (f i)) : P x := P.total hf h
 
 /-! ## Support ports -/
 
-variable {n : Normal R.S} {c d a b t : ℝ} {l m : Line}
+variable {n : Normal R.S} {c d : ℝ} {m : Line}
 
 def under (R : Stage K) (n : Normal R.S) (c : ℝ) : R.Port where
   ok x := c ≠ 0 → n.cut R.p c x = x
@@ -280,9 +269,8 @@ def cap (R : Stage K) (n : Normal R.S) (c : ℝ) : R.Port where
 lemma cap_prod : (R.cap n c).Product (R.cap n d) (R.cap n (c+d)) :=
   fun _ _ h g => Ceiling.mul h g
 
-lemma cap_scalar : (R.cap n c).Scalar := by
-  intro x h t _ e hd
-  exact ⟨hd,by rw [map_smul,(h e hd).eq]⟩
+lemma cap_scalar : (R.cap n c).Scalar :=
+  fun _ h _ _ e hd => ⟨hd, by rw [map_smul, (h e hd).eq]⟩
 
 lemma cap_safe (hm : ∀ t, (m.tilt R.T t).Compatible n) : (R.cap n c).Safe m :=
   fun _ h t _ e hd => (h e hd).map _ (R.high_cut _ _ (hm t) hd).symm

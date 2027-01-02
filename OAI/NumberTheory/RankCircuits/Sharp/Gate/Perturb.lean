@@ -13,7 +13,7 @@ namespace Lane
 open Real NumberField Module Encoder Stage Token
 
 variable {K : Type} [Field K] {R : Stage K} {Ω : Type}
-    {d : Design K} {m L : ℕ} {ϖ : 𝓞 K} {soft : Bool} {a g : ℝ} {b : Band}
+    {d : Design K} {m L : ℕ} {ϖ : 𝓞 K} {soft : Bool} {a g : ℝ} {b : Band} {l : Layout L d}
 
 /-- Sources of tracking supply: baseline tracking for all message
 codes, and one-token tracking in windows around requested log frequencies
@@ -60,8 +60,6 @@ structure Input (d : Design K) (Ω : Type) where
   msg : Ω → d.M
   x : d.I → Ω → 𝓞 K
   admissible i s : Admissible d i (x i s - d.center i (msg s))
-
-variable {l : Layout L d}
 
 abbrev Input.message (dta : Input d Ω) (w : Watch K Ω) (v : d.M → 𝓞 K) :=
   w.oe (v ∘ dta.msg)
@@ -116,14 +114,10 @@ lemma front (f : Crown.Fuel ϖ) (hs : Scale m L a) (hg : 32 ≤ g)
     cash [f.budget_ok] unfold [frontWidth,Crown.Fuel.B]
 
   intro w hw
-  constructor
-  · intro T o sup
-    refine (h w hw).track T o ?_ (fun j => sup.base (l.p j))
-    intro j
+  refine ⟨fun {T} o sup => ?_, fun c cmp => ?_⟩
+  · refine (h w hw).track T o (fun j => ?_) (fun j => sup.base (l.p j))
     simpa only [log_one,add_zero] using sup.sensor zero_lt_one (supply j)
-  · intro c cmp
-    refine (h w hw).specialize c ?_
-    intro j
+  · refine (h w hw).specialize c (fun j => ?_)
     have eq : liftO (d.center (i j) ∘ dta.msg) =
         (tint ϖ m j : K) • liftO (l.p j ∘ dta.msg) := by
       funext s; simp [liftO,center]
@@ -157,16 +151,14 @@ lemma boost (hA : 1 ≤ A) (hs : Scale m L a)
     fun u : Slot A => valid.booster j u.val u.property.1 u.property.2
   let X : Bool → d.I → G.Ω → 𝓞 K := fun t i =>
     if t then d.goal i ∘ dta.msg else dta.x i
-  have bit : Bit (dta.bit j) := by
-    intro s
-    rcases valid.bits j (dta.msg s) with h|h <;> simp [Input.bit,h]
   have eq (u : Slot A) :
       dta.bit j = c u • liftO (d.center (i u) ∘ dta.msg) :=
     funext fun s => ((hc u).center (dta.msg s)).symm
   let x t u := c u • liftO (X t (i u))
   have req : Request (l.atTok j) (dta.bit j) x := by
-    refine ⟨bit, ?_⟩
-    intro t u s
+    refine ⟨?_, fun t u s => ?_⟩
+    · intro s
+      rcases valid.bits j (dta.msg s) with h | h <;> simp [Input.bit, h]
     have e : x t u s - dta.bit j s =
         c u * ((X t (i u) s - d.center (i u) (dta.msg s) : 𝓞 K) : K) := by
       rw [eq u]
@@ -178,10 +170,8 @@ lemma boost (hA : 1 ≤ A) (hs : Scale m L a)
     · exact (hc u).special _
   refine (vocab G inferInstance _ x req).map ?_
   rintro U ⟨y,sy,g⟩
-  refine ⟨y,sy,fun w hw => ?_⟩
-  constructor
-  · intro T o sup
-    have mb : T.On 0 (w.e (dta.bit j)) := by
+  refine ⟨y, sy, fun w hw => ⟨fun {T} o sup => ?_, fun h cmp => ?_, fun h cmp => ?_⟩⟩
+  · have mb : T.On 0 (w.e (dta.bit j)) := by
       let v (s : d.M) : 𝓞 K := l.bit j s
       have e : dta.bit j = liftO (v ∘ dta.msg) := by
         funext s; simp [Input.bit,liftO,v]
@@ -189,20 +179,15 @@ lemma boost (hA : 1 ≤ A) (hs : Scale m L a)
     refine (g w hw).track (log o.r - log L) mb ?_ o ?_
     · intro u
       have pos : 0 < u.val := (one_div_pos.mpr (by cash : 0 < A)).trans_le u.property.1
-      dsimp only [x]
-      rw [map_smul]
+      simp only [x, map_smul]
       exact ((sup.sensor pos (supplies u)).shrink
         (by lcash only [valid.tokens j])).smul _
     · rw [sub_add_cancel,sub_self,abs_zero]
       exact (radius_pos _ hs.pos).le
-  · intro h cmp
-    apply (g w hw).cross
-    intro u
+  · refine (g w hw).cross (fun u => ?_)
     simp only [x,map_smul]
     exact (cmp (i u)).smul _
-  · intro h cmp
-    apply (g w hw).base
-    intro u
+  · refine (g w hw).base (fun u => ?_)
     rw [eq u]
     simp only [x,map_smul]
     exact (cmp (i u)).smul _
@@ -242,8 +227,7 @@ lemma combine
     Upshot l ϖ soft m a b g (dta.message w) (dta.sensor w) (z false) (z true) where
   track {T} o sup := by
     rw [eq,map_add,map_smul,map_sum]
-    refine (hp.track o sup).add (T.scalar _ _ (Port.sum _ ?_) _)
-    intro j _
+    refine (hp.track o sup).add (T.scalar _ _ (Port.sum _ (fun j _ => ?_)) _)
     rw [map_smul]
     exact T.scalar _ _ ((hy j).track o sup) _
   specialize h cmp := by
@@ -278,8 +262,7 @@ theorem perturb (f : Crown.Fuel ϖ) (hs : Scale m L a) (hA : 32 ≤ A) (hg : A �
   choose y wy hy using k
   choose z wz eq using assemble valid dta p wp y wy
   refine ⟨z,wz,fun w hw => combine valid dta w (h w hw)
-    (fun j => hy j w hw) (z := fun t => w.oe (z t)) ?_⟩
-  intro t
+    (fun j => hy j w hw) (z := fun t => w.oe (z t)) (fun t => ?_)⟩
   simp only [Watch.oe,eq,map_add,map_smul,map_sum]
 
 end Lane

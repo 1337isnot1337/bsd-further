@@ -14,7 +14,7 @@ def spindle : Axis := 6
 namespace Stage
 
 variable
-  {K : Type} [Field K] {R : Stage K} {x y z : R.A} {a b c r s : ℝ} {P Q V : R.Port} {l : Line}
+  {K : Type} [Field K] {R : Stage K} {x y z : R.A} {a b c r : ℝ} {P : R.Port} {l : Line}
 
 structure Lin (R : Stage K) (f : R.A → R.A) : Prop where
   add x y : f (x + y) = f x + f y
@@ -40,9 +40,7 @@ lemma of_map (f : R.A →ₗ[K] R.A) (h : R.Regular f) : R.Lin f :=
 lemma id : R.Lin (fun x => x) := ⟨fun _ _ => rfl,fun _ _ => rfl,fun _ _ h => h⟩
 
 lemma comp (hf : R.Lin f) (hg : R.Lin g) : R.Lin (fun x => f (g x)) :=
-  ⟨fun x y => by simp only [hg.add,hf.add],
-   fun s x => by simp only [hg.smul,hf.smul],
-   fun _ _ h => hf.tot (hg.tot h)⟩
+  of_map (hf.linear.comp hg.linear) (fun _ _ h => hf.tot (hg.tot h))
 
 lemma nul : R.Lin (fun _ => 0) :=
   ⟨fun _ _ => (add_zero _).symm,fun _ _ => (smul_zero _).symm,fun _ _ _ => R.zero⟩
@@ -108,6 +106,28 @@ structure Form (R : Stage K) (f : R.A → R.A → R.A) : Prop where
   lin2 x : R.Lin (f x)
   pass {P Q V : R.Port}
     : P.Hardy → Q.Hardy → V.Hardy → P.Product Q V → ∀ ⦃x y⦄, P x → Q y → V (f x y)
+
+variable {i j : R.I}
+
+lemma input (hx : R.Pos x) (hx' : R.slice i x ≠ 0)
+    (hz : R.Rate r z) (hne : z ≠ 0)
+    (hg : ∀ ⦃c⦄, R.Ge c (R.slice i x) → R.Ge c z) :
+    ∃ a, 0 ≤ a ∧ R.At i a := by
+  obtain ⟨a,ha,_,hi⟩ := locate
+    (fun c h => (hx.slice i).gap (h x) hx')
+    (fun c h => (hg (h x)).gap hz.le hne)
+  exact ⟨a,ha,hi⟩
+
+/-- Slice frequencies making a contribution at rate r. -/
+structure Join (R : Stage K) (i j : R.I) (a b r : ℝ) : Prop where
+  left : R.At i a
+  right : R.At j b
+  nn1 : 0 ≤ a
+  nn2 : 0 ≤ b
+  eq : a + b = r
+
+lemma Join.flip (h : R.Join i j a b r) : R.Join j i b a r :=
+  ⟨h.right,h.left,h.nn2,h.nn1,(add_comm ..).trans h.eq⟩
 
 namespace Form
 
@@ -195,34 +215,6 @@ lemma rate (hf : R.Form f) (hx : R.Rate a x) (hy : R.Rate b y) :
     R.Rate (a+b) (f x y) :=
   ⟨hf.ge hx.ge hy.ge,hf.le hx.le hy.le⟩
 
-end Form
-
-variable {i j : R.I}
-
-lemma input (hx : R.Pos x) (hx' : R.slice i x ≠ 0)
-    (hz : R.Rate r z) (hne : z ≠ 0)
-    (hg : ∀ ⦃c⦄, R.Ge c (R.slice i x) → R.Ge c z) :
-    ∃ a, 0 ≤ a ∧ R.At i a := by
-  obtain ⟨a,ha,_,hi⟩ := locate
-    (fun c h => (hx.slice i).gap (h x) hx')
-    (fun c h => (hg (h x)).gap hz.le hne)
-  exact ⟨a,ha,hi⟩
-
-/-- Slice frequencies making a contribution at rate r. -/
-structure Join (R : Stage K) (i j : R.I) (a b r : ℝ) : Prop where
-  left : R.At i a
-  right : R.At j b
-  nn1 : 0 ≤ a
-  nn2 : 0 ≤ b
-  eq : a + b = r
-
-lemma Join.flip (h : R.Join i j a b r) : R.Join j i b a r :=
-  ⟨h.right,h.left,h.nn2,h.nn1,(add_comm ..).trans h.eq⟩
-
-namespace Form
-
-variable {f : R.A → R.A → R.A}
-
 lemma join (hf : R.Form f) (hx : R.Pos x) (hy : R.Pos y)
     (hr : R.Rate r (f (R.slice i x) (R.slice j y)))
     (ne : f (R.slice i x) (R.slice j y) ≠ 0) : ∃ a b, R.Join i j a b r := by
@@ -255,18 +247,15 @@ lemma eq_of (hf : R.Double r f x) (hg : R.Double r g y)
   obtain ⟨_,p',q'⟩ := hg.total
   refine p.eq_of p' (fun i => (q i).eq_of (q' i) (fun j => ?_))
   by_cases hj : ∃ a b, R.Join i j a b r
-  · obtain ⟨a,b,hj⟩ := hj
-    exact h i j _ _ hj
+  · exact hj.elim fun a ha => ha.elim (h i j a)
   · rw [hf.support i j hj, hg.support i j hj]
 
 lemma port (hf : R.Double r f x) (h : ∀ i j a b, R.Join i j a b r → P (f i j)) : P x := by
   obtain ⟨_,p,q⟩ := hf.total
   refine p.port (fun i => (q i).port (fun j => ?_))
   by_cases hj : ∃ a b, R.Join i j a b r
-  · obtain ⟨a,b,hj⟩ := hj
-    exact h i j _ _ hj
-  · rw [hf.support i j hj]
-    exact P.zero
+  · exact hj.elim fun a ha => ha.elim (h i j a)
+  · exact (hf.support i j hj).symm ▸ P.zero
 
 lemma sum {J : Type*} {f : J → R.I → R.I → R.A} {x : J → R.A}
     (h : ∀ k, R.Double r (f k) (x k)) (s : Finset J) :

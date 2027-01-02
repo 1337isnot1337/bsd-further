@@ -26,10 +26,8 @@ lemma tray_eta (x : Trio α) : tray (x 0) (x 1) (x 2) = x := by
   funext i; fin_cases i <;> rfl
 
 lemma three {P : Fin 3 → Prop} (a : P 0) (b : P 1) (c : P 2) : ∀ i, P i := by
-  intro i; fin_cases i
-  · exact a
-  · exact b
-  · exact c
+  intro i
+  fin_cases i <;> assumption
 
 def Trio.total [Add α] (x : Trio α) := x 0 + (x 1 + x 2)
 
@@ -69,6 +67,10 @@ def tri (X : Trio R.A) :=
       (corner.select n p (X 1) (X 2 * X 0) +
         corner.select n p (X 2) (X 0 * X 1)))
 
+/-- Slicing all three slots. -/
+def diced (i : Trio R.I) (X : Trio R.A) : Trio R.A :=
+  fun j => R.slice (i j) (X j)
+
 namespace tri
 
 lemma sign {x : R.A} (hx : R.Pos x) (sq : x*x = 1) :
@@ -106,10 +108,9 @@ lemma diff (X Y : Trio R.A) :
       tri n p (tray (X 0 - Y 0) (X 1) (X 2)) +
       tri n p (tray (Y 0) (X 1 - Y 1) (X 2)) +
       tri n p (tray (Y 0) (Y 1) (X 2 - Y 2)) := by
-  have a := (lin1 n p (X 1) (X 2)).sub (X 0) (Y 0)
-  have b := (lin2 n p (Y 0) (X 2)).sub (X 1) (Y 1)
-  have c := (lin3 n p (Y 0) (Y 1)).sub (X 2) (Y 2)
-  rw [a,b,c,tray_eq,tray_eq,sub_add_sub_cancel,sub_add_sub_cancel]
+  rw [(lin1 n p (X 1) (X 2)).sub (X 0) (Y 0), (lin2 n p (Y 0) (X 2)).sub (X 1) (Y 1),
+    (lin3 n p (Y 0) (Y 1)).sub (X 2) (Y 2), tray_eq, tray_eq,
+    sub_add_sub_cancel, sub_add_sub_cancel]
 
 lemma rate (X) : R.Rate p.r (tri n p X) := by
   have add : ∀ {x y}, R.Rate p.r x → R.Rate p.r y → R.Rate p.r (x+y) :=
@@ -175,15 +176,7 @@ lemma exclude (hx : ∀ i, R.Rate (d i) (X i)) (h : ∀ i, 0 ≤ d i) (e : d.tot
     simp only [Knife.lo, Knife.hi, corner]
     cash [p.pos,h 1,h 2] unfold [Trio.total]
 
-end tri
-
-/-- Slicing all three slots. -/
-def diced (i : Trio R.I) (X : Trio R.A) : Trio R.A :=
-  fun j => R.slice (i j) (X j)
-
-namespace tri
-
-variable {X : Trio R.A} {i : Trio R.I}
+variable {i : Trio R.I}
 
 lemma locate0 (hx : ∀ j, R.Pos (X j))
     (hne : tri n p (diced i X) ≠ 0) :
@@ -211,8 +204,7 @@ lemma shape (hx : ∀ j, R.Pos (X j)) (hne : tri n p (diced i X) ≠ 0) :
   let Y := diced i X
   have hy j : R.Rate (d j) (Y j) := hi j _
   have e := (graded n p hy).unique (rate n p _) hne
-  refine ⟨fun j => d j / p.r,⟨?_,?_,?_⟩,fun j => ?_⟩
-  · exact fun j => div_nonneg (hd j) p.pos.le
+  refine ⟨fun j => d j / p.r, ⟨fun j => div_nonneg (hd j) p.pos.le, ?_, ?_⟩, fun j => ?_⟩
   · intro j
     rw [div_le_iff₀ p.pos]
     by_contra! h
@@ -220,9 +212,7 @@ lemma shape (hx : ∀ j, R.Pos (X j)) (hne : tri n p (diced i X) ≠ 0) :
     rw [← shift n p Y j]
     exact exclude (d := Trio.shift j d) n p (fun _ => hy _) (fun _ => hd _)
       (by rwa [Trio.total_shift]) (by simpa [Trio.shift])
-  · unfold Trio.total
-    dsimp only
-    rw [← add_div,← add_div]
+  · simp only [Trio.total, ← add_div]
     exact (div_eq_one_iff_eq p.pos.ne').mpr e
   · rw [div_mul_cancel₀ _ p.pos.ne']; exact hi _
 
@@ -233,14 +223,12 @@ lemma rel_of_diced (X Y : Trio R.A) (P : R.A → R.A → Prop)
     (h : ∀ i, P (tri n p (diced i X)) (tri n p (diced i Y))) :
     P (tri n p X) (tri n p Y) := by
   refine sum ((lin1 n p (X 1) (X 2)).tot (R.slices (X 0)))
-    ((lin1 n p (Y 1) (Y 2)).tot (R.slices (Y 0))) ?_
-  intro i
+    ((lin1 n p (Y 1) (Y 2)).tot (R.slices (Y 0))) (fun i => ?_)
   refine sum ((lin2 n p (R.slice i (X 0)) (X 2)).tot (R.slices (X 1)))
-    ((lin2 n p (R.slice i (Y 0)) (Y 2)).tot (R.slices (Y 1))) ?_
-  intro j
-  refine sum ((lin3 n p (R.slice i (X 0)) (R.slice j (X 1))).tot (R.slices (X 2)))
-    ((lin3 n p (R.slice i (Y 0)) (R.slice j (Y 1))).tot (R.slices (Y 2))) ?_
-  exact fun k => h (tray i j k)
+    ((lin2 n p (R.slice i (Y 0)) (Y 2)).tot (R.slices (Y 1))) (fun j => ?_)
+  exact sum ((lin3 n p (R.slice i (X 0)) (R.slice j (X 1))).tot (R.slices (X 2)))
+    ((lin3 n p (R.slice i (Y 0)) (R.slice j (Y 1))).tot (R.slices (Y 2)))
+    (fun k => h (tray i j k))
 
 lemma of_diced (X : Trio R.A) (P : R.A → Prop)
     (sum : ∀ {f x}, R.Tot f x → (∀ i, P (f i)) → P x)
