@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.ConeFold
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 
 /-!
