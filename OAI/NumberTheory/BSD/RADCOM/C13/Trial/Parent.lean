@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Raw
 import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Shift
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-! Diagonal cone matching across the renewal spectator -/
 
