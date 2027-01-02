@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Stamp
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Of
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Pair
 import OAI.NumberTheory.BSD.RADCOM.MRP.PackAPI
