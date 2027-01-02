@@ -36,10 +36,9 @@ theorem Widths.interSupp (h : Widths S D) (h' : Widths S' E) :
 
 theorem Domain.all_inter (h : Domain S D) (hs : S' ⊆ S) :
     Domain S' (all S' ∩ D) := by
-  have e : all S' ∩ D = {u | u.Width S' ∧ u + 0 ∈ D} := by
-    ext; simp
-  rw [e]
-  exact h.slice hs 0
+  have sliced := h.slice hs 0
+  simp only [add_zero] at sliced
+  exact sliced
 
 theorem Domain.interSupp (h : Domain S D) (h' : Domain S' E) :
     Domain (S ∩ S') (D ∩ E) := by
@@ -60,15 +59,13 @@ namespace HomOn
 theorem eq_down (ha : F.HomOn G a D) (hb : F.HomOn G b D)
     (hg : G.Lex) (hd : D ⊆ G.dom) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v)
     (he : a v = b v) : a u = b u := by
-  refine hg.map_ext (hd hu) (hd hv) hle (ha.on hu) (hb.on hu) ?_
-  intro s hs
+  refine hg.map_ext (hd hu) (hd hv) hle (ha.on hu) (hb.on hu) fun s hs => ?_
   rw [ha.natural hu hv hs, he, hb.natural hu hv hs]
 
 theorem eq_up (ha : F.HomOn G a D) (hb : F.HomOn G b D)
     (hf : F.Ex) (hd : D ⊆ F.dom) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v)
     (he : a u = b u) : a v = b v := by
-  refine hf.ext_map (hd hu) (hd hv) hle (ha.on hv) (hb.on hv) ?_
-  intro s hs
+  refine hf.ext_map (hd hu) (hd hv) hle (ha.on hv) (hb.on hv) fun s hs => ?_
   rw [← ha.natural hu hv hs, he, hb.natural hu hv hs]
 
 theorem mono_down (ha : F.HomOn G a D)
@@ -76,8 +73,7 @@ theorem mono_down (ha : F.HomOn G a D)
     (hm : (a v).Mono) : (a u).Mono := by
   rw [Arr.mono_iff, ha.src hu]
   intro x hx he
-  apply hf.eq_zero_of_map (hd hu) (hd hv) hle hx
-  intro s hs
+  refine hf.eq_zero_of_map (hd hu) (hd hv) hle hx fun s hs => ?_
   apply Arr.mono_iff.mp hm
   · rw [ha.src hv]; exact map_mem ..
   · rw [← ha.natural_apply hu hv hs, he, map_zero]
@@ -90,10 +86,8 @@ theorem epi_up (ha : F.HomOn G a D)
   intro y hy
   obtain ⟨ι, _, c, hm, hj⟩ := hg.exists_gen (hd hu) (hd hv) hle
   obtain ⟨x, hx, rfl⟩ := hj y hy
-  apply Cut.sum_mem
-  intro i _
-  have hx' : x i ∈ (a u).tgt.full := by rw [ha.tgt hu]; exact hx i
-  obtain ⟨z, _, ez⟩ := he.surj hx'
+  refine Cut.sum_mem _ fun i _ => ?_
+  obtain ⟨z, _, ez⟩ := he.surj (show x i ∈ (a u).tgt.full by rw [ha.tgt hu]; exact hx i)
   rw [← ez, ha.natural_apply hu hv (hm i)]
   exact Arr.mem_im.mpr ⟨_, by rw [ha.src hv]; exact map_mem .., rfl⟩
 
@@ -123,10 +117,8 @@ theorem mem_im_of_map (ha : F.HomOn G a D)
       mul_comm]
   obtain ⟨z, hz, hz'⟩ := hc.lift hf Finset.inter_subset_left (hd hu).1 rfl x hx hcompat
   have := ha.on hu
-  apply Arr.mem_im.mpr
-  refine ⟨z, by rw [ha.src hu]; exact hz, sub_eq_zero.mp ?_⟩
-  apply hc.inj hg Finset.inter_subset_right (hd hu).2 rfl _ (by wt)
-  intro i
+  refine Arr.mem_im.mpr ⟨z, by rw [ha.src hu]; exact hz, sub_eq_zero.mp ?_⟩
+  refine hc.inj hg Finset.inter_subset_right (hd hu).2 rfl _ (by wt) fun i => ?_
   rw [map_sub, ha.natural_apply hu hv (hc.mem i), hz', eq, sub_self]
 
 theorem iso_down (ha : F.HomOn G a D)
@@ -155,15 +147,13 @@ theorem exact_down (ha : F.HomOn G a D) (hb : G.HomOn H b D)
   · intro y hy
     obtain ⟨x, _, rfl⟩ := Arr.mem_im.mp hy
     refine Arr.mem_ker.mpr ⟨by wt, ?_⟩
-    apply hh.eq_zero_of_map (hd hu).2 (hd hv).2 hle (by wt)
-    intro s hs
+    refine hh.eq_zero_of_map (hd hu).2 (hd hv).2 hle (by wt) fun s hs => ?_
     rw [hb.natural_apply hu hv hs, ha.natural_apply hu hv hs]
     exact he.apply_apply _
   · intro y hy
     obtain ⟨hy, e⟩ := Arr.mem_ker.mp hy
     rw [hb.src hu] at hy
-    apply ha.mem_im_of_map hf hg (hd.trans Set.inter_subset_left) hu hv hle hw hm hy
-    intro s hs
+    refine ha.mem_im_of_map hf hg (hd.trans Set.inter_subset_left) hu hv hle hw hm hy fun s hs => ?_
     rw [he.eq]
     refine Arr.mem_ker.mpr ⟨by rw [hb.src hv]; exact map_mem .., ?_⟩
     rw [← hb.natural_apply hu hv hs, e, map_zero]
@@ -205,12 +195,9 @@ theorem all_epi (ha : F.HomOn G a D)
 theorem iso_of_high (ha : F.HomOn G a D)
     (hf : F.Lex) (hg : G.Lex) (hd : D ⊆ F.dom ∩ G.dom) (hD : Domain S D)
     (hi : ∀ u ∈ D, ∃ v ∈ D, u ≤ v ∧ (a v).Iso) : F.IsoOn G a D := by
-  have hm := ha.all_mono hf (hd.trans Set.inter_subset_left) (by
-    intro u hu
-    obtain ⟨v, hv, hle, hi⟩ := hi u hu
-    exact ⟨v, hv, hle, hi.mono⟩)
-  refine ⟨ha, ?_⟩
-  intro u hu
+  have hm := ha.all_mono hf (hd.trans Set.inter_subset_left) fun u hu =>
+    (hi u hu).imp fun _ ⟨hv, hle, iso⟩ => ⟨hv, hle, iso.mono⟩
+  refine ⟨ha, fun {u} hu => ?_⟩
   obtain ⟨v, hv, hle, hi⟩ := hi u hu
   have hw := hD.add hv ((hD.width hv).sub (hD.width hu)) (sub_nonneg.mpr hle)
   exact ha.iso_down hf hg hd hu hv hle hw (hm _ hw) hi.epi
@@ -220,10 +207,8 @@ theorem leftExact_of_high (ha : F.HomOn G a D) (hb : G.HomOn H b D)
     (hd : D ⊆ (F.dom ∩ G.dom) ∩ H.dom) (hD : Domain S D)
     (hi : ∀ u ∈ D, ∃ v ∈ D, u ≤ v ∧ (a v).Mono ∧ Exact (a v) (b v)) :
     ∀ u ∈ D, (a u).Mono ∧ Exact (a u) (b u) := by
-  have hm := ha.all_mono hf (fun _ hu => (hd hu).1.1) (by
-    intro u hu
-    obtain ⟨v, hv, hle, hm, _⟩ := hi u hu
-    exact ⟨v, hv, hle, hm⟩)
+  have hm := ha.all_mono hf (fun _ hu => (hd hu).1.1) fun u hu =>
+    (hi u hu).imp fun _ ⟨hv, hle, mono, _⟩ => ⟨hv, hle, mono⟩
   intro u hu
   obtain ⟨v, hv, hle, _, he⟩ := hi u hu
   have hw := hD.add hv ((hD.width hv).sub (hD.width hu)) (sub_nonneg.mpr hle)
@@ -260,8 +245,7 @@ theorem anchor (ha : F.Hom G a) (hb : F.Hom G b)
 theorem iso_of_cofinal (ha : F.Hom G a)
     (hf : F.Lex) (hg : G.Lex) (hd : D ⊆ F.dom ∩ G.dom) (hc : Cofinal G.supp D)
     (hi : ∀ u ∈ D, (a u).Iso) : F.Iso G a := by
-  apply ha.iso_of_high hf hg (Set.Subset.refl _) (hf.interSupp hg.toDomain)
-  intro u hu
+  refine ha.iso_of_high hf hg (Set.Subset.refl _) (hf.interSupp hg.toDomain) fun u hu => ?_
   obtain ⟨v, hv, _, hle⟩ := hc _ (hg.width hu.2)
   exact ⟨v, hd hv, hle, hi v hv⟩
 

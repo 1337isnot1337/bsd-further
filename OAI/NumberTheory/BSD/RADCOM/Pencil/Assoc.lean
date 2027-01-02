@@ -43,10 +43,9 @@ theorem assoc_supp : H.supp = K.supp := by
 
 theorem assoc_inter :
     boxDom (boxDom F.dom G.dom) I.dom ⊆ H.dom ∩ K.dom := by
-  apply Set.subset_inter
-  · exact (boxDom_mono fg.subset Set.Subset.rfl).trans l.subset
-  · rw [boxDom_assoc]
-    exact (boxDom_mono Set.Subset.rfl gi.subset).trans r.subset
+  refine Set.subset_inter ((boxDom_mono fg.subset Set.Subset.rfl).trans l.subset) ?_
+  rw [boxDom_assoc]
+  exact (boxDom_mono Set.Subset.rfl gi.subset).trans r.subset
 
 theorem assoc_eqOn [T.BasicLaws]
     (hh : H.Act) (hk : K.Act)
@@ -56,8 +55,7 @@ theorem assoc_eqOn [T.BasicLaws]
     rintro _ ⟨_,⟨u,hu,v,hv,rfl⟩,w,hw,rfl⟩
     rw [l.obj (fg.mem hu hv) hw, fg.obj hu hv, add_assoc, r.obj hu (gi.mem hv hw),
       gi.obj hv hw, mul_assoc]
-  map := by
-    intro x x' p hx hx' hp
+  map hx hx' hp := by
     have d := l.assoc_inter fg r gi hx
     have d' := l.assoc_inter fg r gi hx'
     obtain ⟨_,⟨u,hu,v,hv,rfl⟩,w,hw,rfl⟩ := hx
@@ -152,11 +150,10 @@ theorem IsoOn.splice (i : H.IsoOn K a E) (he : Set.EqOn a H.id (D ∩ E)) :
     · exact ⟨rfl, Ob.iso_id _⟩
   refine ⟨H.relabel c, _, rfl, rfl,
     (H.isoOn_relabel (fun u _ => (hi u).1) (fun u _ => (hi u).2)).symm, ?_, ?_⟩
-  · refine ((IsoOn.refl H D).congr ?_).eqOn_relabel
-    intro u hu
+  · refine ((IsoOn.refl H D).congr fun u hu => ?_).eqOn_relabel
     unfold c
     split
-    · rename_i h; exact (he ⟨hu,h⟩).symm
+    · rename_i h; exact (he ⟨hu, h⟩).symm
     · rfl
   · exact (i.congr fun _ hu => (ite_eq_left hu).symm).eqOn_relabel
 

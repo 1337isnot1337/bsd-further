@@ -32,9 +32,7 @@ theorem Colors.apart (hf : F.Colors c) (hg : G.Colors d) (hd : Disjoint c d) : F
   fun _ _ hu hv => (hf hu).apart (hg hv) hd
 
 theorem IsOne.colors [C.Linear KB] (h : F.IsOne) (c : Set ℝ) : F.Colors c := by
-  intro u hu
-  rw [h.dom, Set.mem_singleton_iff] at hu
-  rw [hu, h.obj]
+  simp only [Colors, All, h.dom, Set.forall_mem_singleton, h.obj]
   exact .one _
 
 /-- Decorate a pen by a color. -/
@@ -79,9 +77,7 @@ theorem ready (hv : WordClosed V) (hf : F.Sound V) (hg : G.Sound V) (hd : Disjoi
 
 theorem sound_one (hv : WordClosed V) (h : F.IsOne) : F.Sound V := by
   refine ⟨⟨h.toEx, h.toLinear, by rw [h.dom]; exact Set.singleton_nonempty _⟩, ?_⟩
-  intro u hu
-  rw [h.dom, Set.mem_singleton_iff] at hu
-  rw [hu, h.obj]
+  simp only [All, h.dom, Set.forall_mem_singleton, h.obj]
   exact hv.one
 
 theorem sound
@@ -134,8 +130,7 @@ theorem congr (h : WordInput P color S V) (e : Q ∅ = P ∅) (s : ∀ i ∈ S, 
 
 theorem disjoint_biUnion (h : WordInput P color S V) (ha : a ⊆ S) (hb : b ⊆ S) (hd : Disjoint a b)
     : Disjoint (a.biUnion fun i => (P {i}).supp) (b.biUnion fun i => (P {i}).supp) := by
-  rw [Finset.disjoint_left]
-  intro x hx hx'
+  refine Finset.disjoint_left.mpr fun x hx hx' => ?_
   obtain ⟨i, hi, hx⟩ := Finset.mem_biUnion.mp hx
   obtain ⟨j, hj, hx'⟩ := Finset.mem_biUnion.mp hx'
   exact Finset.disjoint_left.mp
@@ -154,14 +149,12 @@ theorem inter_biUnion [DecidableEq ι] (h : WordInput P color S V) (ha : a ⊆ S
       = (a.biUnion fun i => (P {i}).supp) ∩ (b.biUnion fun i => (P {i}).supp) := by
   ext x
   simp only [Finset.mem_biUnion, Finset.mem_inter]
-  constructor
-  · rintro ⟨i, ⟨hi, hi'⟩, hx⟩; exact ⟨⟨i, hi, hx⟩, ⟨i, hi', hx⟩⟩
-  · rintro ⟨⟨i, hi, hx⟩, ⟨j, hj, hx'⟩⟩
-    have : i = j := by
-      by_contra ne
-      exact Finset.disjoint_left.mp (h.disjoint (ha hi) (hb hj) ne) hx hx'
-    subst j
-    exact ⟨i, ⟨hi, hj⟩, hx⟩
+  refine ⟨fun ⟨i, ⟨hi, hi'⟩, hx⟩ => ⟨⟨i, hi, hx⟩, ⟨i, hi', hx⟩⟩, ?_⟩
+  rintro ⟨⟨i, hi, hx⟩, ⟨j, hj, hx'⟩⟩
+  obtain rfl : i = j := by
+    by_contra ne
+    exact Finset.disjoint_left.mp (h.disjoint (ha hi) (hb hj) ne) hx hx'
+  exact ⟨_, ⟨hi, hj⟩, hx⟩
 
 end WordInput
 
@@ -257,11 +250,11 @@ theorem WordInput.strict_small
     have hi := Finset.singleton_subset_iff.mp ha
     exact ⟨h.ex hi, h.linear hi, by simpa using h.colors hi⟩
   · intro a b ha hb hd na nb
-    have e := Finset.card_union_of_disjoint hd
-    have := Finset.card_pos.mpr na
-    have := Finset.card_pos.mpr nb
-    have := Finset.card_le_card (Finset.union_subset ha hb)
-    omega
+    have bound := (Finset.card_le_card (Finset.union_subset ha hb)).trans hs
+    rw [Finset.card_union_of_disjoint hd] at bound
+    have lower : 2 ≤ a.card + b.card :=
+      Nat.add_le_add (Finset.card_pos.mpr na) (Finset.card_pos.mpr nb)
+    exact (Nat.not_succ_le_self 1 (lower.trans bound)).elim
 
 /-! ## Canonical word -/
 

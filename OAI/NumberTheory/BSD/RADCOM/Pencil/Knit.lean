@@ -145,8 +145,7 @@ private theorem model :
   have obj {u v} (hu : u ∈ D) (hv : v ∈ E) : K.obj (u+v) = (X v).obj u := by
     have wu := ((h.widths_left hv).width hu).on
     have wv := ((h.widths_right hu).width hv).on
-    change Z _ = _
-    unfold Z
+    change (X ((u + v).onSet U)).obj ((u + v).onSet S) = _
     rw [onSet_add_left wu wv h.disjoint, onSet_add_right wu wv h.disjoint]
   have mul {u u' v v'} (hu : u ∈ D) (hu' : u' ∈ D) (hv : v ∈ E) (hv' : v' ∈ E)
       {s t} (hs : s ∈ T.H (u'-u)) (ht : t ∈ T.H (v'-v)) :
@@ -286,42 +285,36 @@ include p
 open HMat
 
 omit p in
-private theorem step_once (hd : Grid S D) {i} (hi : i ∈ S) (hu : u ∈ D) :
-    u + diagId {i} ∈ D := by
-  simpa using hd.step hu hi (show (0:ℚ) ≤ 1 by decide)
+private theorem axis_steps (h : Match S U D E X Y) (hv : v ∈ E)
+    (hx : Grid (X v).supp (X v).dom)
+    {i} (hi : i ∈ S) (hu : u ∈ D) :
+    u + diagId {i} ∈ D ∧ u + diagId {i} + diagId {i} ∈ D ∧ (diagId {i}).On (X v).supp := by
+  have step {w} (hw : w ∈ D) : w + diagId {i} ∈ D := by
+    simpa using (h.grid_left hv hx).step hw hi (show (0 : ℚ) ≤ 1 by decide)
+  refine ⟨step hu, step (step hu), ?_⟩
+  rw [h.supp_left hv]
+  exact (on_diagId _).mono (Finset.singleton_subset_iff.mpr hi)
 
 private theorem axis_lex (h : Match S U D E X Y) {i} (hi : i ∈ S)
     (hu : u ∈ D) (hv : v ∈ E) (hp : T.Pencil (diagId {i}) s t)
     (hx : (X v).RawLex) : H.LexAt (u+v) (diagId {i}) s t := by
-  have g := h.grid_left hv hx.toGrid
-  have hu' := step_once g hi hu
-  have hu'' := step_once g hi hu'
+  obtain ⟨hu', hu'', hon⟩ := axis_steps h hv hx.toGrid hi hu
   rw [← H.slice_lexAt S, (p.slice_left S hv).lexAt hu hu' hu'' hp]
-  have hon : (diagId {i}).On (X v).supp := by
-    rw [h.supp_left hv]
-    exact (on_diagId _).mono (by simpa)
   exact hx.lexAt (h.mem_left hu hv) (h.mem_left hu' hv) (h.mem_left hu'' hv) hon (.axis i) hp
 
 private theorem axis_ex (h : Match S U D E X Y) {i} (hi : i ∈ S)
     (hu : u ∈ D) (hv : v ∈ E) (hp : T.Pencil (diagId {i}) s t)
     (hx : (X v).RawEx) : H.ExAt (u+v) (diagId {i}) s t := by
-  have g := h.grid_left hv hx.toGrid
-  have hu' := step_once g hi hu
-  have hu'' := step_once g hi hu'
+  obtain ⟨hu', hu'', hon⟩ := axis_steps h hv hx.toGrid hi hu
   rw [← H.slice_exAt S, (p.slice_left S hv).exAt hu hu' hu'' hp]
-  have hon : (diagId {i}).On (X v).supp := by
-    rw [h.supp_left hv]
-    exact (on_diagId _).mono (by simpa)
   exact hx.exAt (h.mem_left hu hv) (h.mem_left hu' hv) (h.mem_left hu'' hv) hon (.axis i) hp
 
 theorem rawLex (h : Match S U D E X Y)
     (ha : H.Act) (hs : H.supp = S ∪ U) (hd : H.dom = boxDom D E)
     (hx : ∀ v ∈ E, (X v).RawLex) (hy : ∀ u ∈ D, (Y u).RawLex) : H.RawLex := by
-  refine .of_axis ?_ ha ?_
-  · rw [hs,hd]
-    exact h.grid (fun _ hv => (hx _ hv).toGrid) (fun _ hu => (hy _ hu).toGrid)
-  · rw [hs,hd]
-    rintro i hi _ ⟨u,hu,v,hv,rfl⟩ s t hp
+  refine .of_axis ?_ ha ?_ <;> rw [hs, hd]
+  · exact h.grid (fun _ hv => (hx _ hv).toGrid) (fun _ hu => (hy _ hu).toGrid)
+  · rintro i hi _ ⟨u, hu, v, hv, rfl⟩ s t hp
     rcases Finset.mem_union.mp hi with hi|hi
     · exact p.axis_lex h hi hu hv hp (hx _ hv)
     · rw [add_comm u v]
@@ -330,11 +323,9 @@ theorem rawLex (h : Match S U D E X Y)
 theorem rawEx (h : Match S U D E X Y)
     (ha : H.Act) (hs : H.supp = S ∪ U) (hd : H.dom = boxDom D E)
     (hx : ∀ v ∈ E, (X v).RawEx) (hy : ∀ u ∈ D, (Y u).RawEx) : H.RawEx := by
-  refine .of_axis ?_ ha ?_
-  · rw [hs,hd]
-    exact h.grid (fun _ hv => (hx _ hv).toGrid) (fun _ hu => (hy _ hu).toGrid)
-  · rw [hs,hd]
-    rintro i hi _ ⟨u,hu,v,hv,rfl⟩ s t hp
+  refine .of_axis ?_ ha ?_ <;> rw [hs, hd]
+  · exact h.grid (fun _ hv => (hx _ hv).toGrid) (fun _ hu => (hy _ hu).toGrid)
+  · rintro i hi _ ⟨u, hu, v, hv, rfl⟩ s t hp
     rcases Finset.mem_union.mp hi with hi|hi
     · exact p.axis_ex h hi hu hv hp (hx _ hv)
     · rw [add_comm u v]
