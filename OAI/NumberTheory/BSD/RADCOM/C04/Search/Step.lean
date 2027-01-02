@@ -89,8 +89,8 @@ lemma clean_low (hx : x ≤ s.lo) (y) : s.Clean x y := by
 
 lemma Valid.clean_high (h : s.Valid) (hx : s.lo ≤ x) (y) : s.Clean x y := by
   rw [Clean, grade, grade, sup_eq_right.mpr (le_inf h hx), grade,
-    inf_comm _ (s.lo ⊔ _), sup_inf_assoc_of_le _ (le_inf h hx)]
-  rw [inf_comm (s.hi ⊓ y), inf_assoc, inf_left_comm x s.hi, ← inf_assoc s.hi s.hi, inf_idem]
+    inf_comm _ (s.lo ⊔ _), sup_inf_assoc_of_le _ (le_inf h hx), inf_comm (s.hi ⊓ y),
+    inf_assoc, inf_left_comm x s.hi, ← inf_assoc s.hi s.hi, inf_idem]
 
 lemma Valid.len_grade (h : s.Valid) (x) :
     len (s.grade x) - len s.lo = len (s.hi ⊓ x) - len (s.lo ⊓ x) := by
@@ -104,8 +104,7 @@ lemma Clean.len_sub (h : s.Clean x y) (v : s.Valid) :
     len (s.hi ⊓ x ⊓ y) - len (s.lo ⊓ x ⊓ y) := by
   have e := v.len_grade (s.grade x ⊓ y)
   rw [v.clean_high (s.lo_grade x) y, v.grade_comp (inside_self _) x,
-    ← h, v.len_grade] at e
-  rw [← inf_assoc _ (s.grade x), inf_eq_right.mpr (v.grade_hi _),
+    ← h, v.len_grade, ← inf_assoc _ (s.grade x), inf_eq_right.mpr (v.grade_hi _),
     ← inf_assoc _ (s.grade x), inf_eq_left.mpr (s.lo_grade _)] at e
   rw [← e, inf_assoc, inf_assoc]
 
@@ -116,12 +115,12 @@ variable [FlagTheory.{u}] {L : Type u} [RankLat L]
 def bill (f : F L) (x : L) : ℝ := pair (indic x) f
 
 lemma bill_bot (f : F L) : bill f ⊥ = 0 := by
-  change pair (ind ⊥) f = 0
-  rw [ind_bot]; simp
+  have h : indic (⊥ : L) = 0 := ind_bot
+  rw [bill, h, pair_comm, pair_zero_right]
 
 lemma bill_top (f : F L) : bill f ⊤ = len f := by
-  change pair (ind ⊤) f = _
-  rw [ind_top]; simp
+  have h : indic (⊤ : L) = anchor 1 := ind_top
+  rw [bill, h, pair_anchor_left, one_mul]
 
 lemma bill_anchor (a : ℝ) (x : L) : bill (anchor a) x = a * len x := by
   simp [bill, indic]
@@ -131,10 +130,9 @@ lemma bill_indic (y x : L) : bill (indic y) x = len (x ⊓ y) :=
 
 lemma bill_sup (f : F L) (x y : L) :
     bill f x + bill f y ≤ bill f (x ⊓ y) + bill f (x ⊔ y) := by
-  have := pair_supermod (indic x) (indic y) f
-  unfold indic at this
-  rw [← ind_inf, ← ind_sup] at this
-  exact this
+  unfold bill indic
+  rw [ind_inf, ind_sup]
+  exact pair_supermod _ _ _
 
 abbrev B01 (f : F L) := InCap 0 1 f
 
@@ -147,15 +145,13 @@ abbrev UnitBand : Set ℝ := Set.Ioc 0 1
 lemma cut_indic (x : L) {t} (ht : t ∈ UnitBand) : cut (indic x) t = x := by
   simp [indic, cut_ind, not_le.mpr ht.1, ht.2]
 
-variable {s r : Step L} {f g : F L}
+variable {s : Step L} {f g : F L}
 
 lemma B01.low (h : B01 f) {t} (ht : t ≤ 0) : cut f t = ⊤ := by
-  have := le_iff_cut.mp h.1 t
-  simpa only [cut_anchor, ite_eq_left ht, top_le_iff] using this
+  simpa only [cut_anchor, ite_eq_left ht, top_le_iff] using le_iff_cut.mp h.1 t
 
 lemma B01.high (h : B01 f) {t} (ht : ¬t ≤ 1) : cut f t = ⊥ := by
-  have := le_iff_cut.mp h.2 t
-  simpa only [cut_anchor, ite_eq_right ht, le_bot_iff] using this
+  simpa only [cut_anchor, ite_eq_right ht, le_bot_iff] using le_iff_cut.mp h.2 t
 
 /-- A small unit-interval integration notation. -/
 def Area (f : ℝ → ℝ) (x : ℝ) : Prop := IntegrableOn f UnitBand volume ∧ (∫ t in UnitBand, f t) = x
@@ -168,7 +164,7 @@ variable {p q : ℝ → ℝ} {a b : ℝ}
 
 lemma eq (h : Area p a) (k : Area q b) (same : ∀ t ∈ UnitBand, p t = q t) : a = b := by
   rw [← h.2, ← k.2]
-  exact setIntegral_congr_fun measurableSet_Ioc (fun t => same t)
+  exact setIntegral_congr_fun measurableSet_Ioc same
 
 lemma le (h : Area p a) (k : Area q b) (cmp : ∀ t ∈ UnitBand, p t ≤ q t) : a ≤ b := by
   rw [← h.2, ← k.2]
@@ -193,11 +189,9 @@ lemma layers (hf : B01 f) (g : F L) : Area (fun t => bill g (cut f t)) (pair f g
       UnitBand.indicator (fun t => bill g (cut f t)) := by
     funext t
     unfold layer
-    split
-    · rename_i ht
-      rw [Set.indicator_of_notMem (fun h => (not_lt.mpr ht) h.1), hf.low ht, sub_self]
-    · rename_i ht
-      rw [sub_zero]
+    split_ifs with ht
+    · rw [Set.indicator_of_notMem (fun h => (not_lt.mpr ht) h.1), hf.low ht, sub_self]
+    · rw [sub_zero]
       by_cases h : t ≤ 1
       · rw [Set.indicator_of_mem (show t ∈ UnitBand from ⟨lt_of_not_ge ht, h⟩)]; rfl
       · rw [Set.indicator_of_notMem (fun k => h k.2), hf.high h]
@@ -211,10 +205,7 @@ lemma layers (hf : B01 f) (g : F L) : Area (fun t => bill g (cut f t)) (pair f g
 lemma stake (hf : B01 f) (x : L) :
     Area (fun t => len (x ⊓ cut f t)) (bill f x) := by
   rw [bill, pair_comm]
-  have e : (fun t => len (x ⊓ cut f t)) = (fun t => bill (indic x) (cut f t)) := by
-    funext t
-    rw [bill_indic, inf_comm x]
-  rw [e]
+  simp_rw [inf_comm x, ← bill_indic]
   exact layers hf _
 
 lemma diff (hf : B01 f) (s : Step L) :
@@ -230,8 +221,7 @@ lemma Valid.diff_mono (v : s.Valid) (h : f ≤ g) :
   pair_mono_diff (ind_mono (X := F L) v) h
 
 lemma diff_anchor (s : Step L) (a : ℝ) : s.diff (bill (anchor a)) = a * s.rank := by
-  rw [rank, diff, bill_anchor, bill_anchor, ← mul_sub]
-  rfl
+  rw [rank, diff, diff, bill_anchor, bill_anchor, ← mul_sub]
 
 lemma full_diff (f : F L) : full.diff (bill f) = len f := by
   simp [full, diff, bill_top, bill_bot]
@@ -265,9 +255,8 @@ lemma Dark.diff (h : s.Dark f) (v : s.Valid) (hf : B01 f) :
     s.diff (bill f) = 0 := by
   rw [← (Area.diff hf s).2]
   calc
-    _ = ∫ _ in UnitBand, (0 : ℝ) := by
-      exact setIntegral_congr_fun measurableSet_Ioc (fun t ht => by
-        rw [← v.len_grade, h _ ht, sub_self])
+    _ = ∫ _ in UnitBand, (0 : ℝ) :=
+      setIntegral_congr_fun measurableSet_Ioc fun t ht => by rw [← v.len_grade, h _ ht, sub_self]
     _ = 0 := by simp
 
 /-- A graded flag, with a high score inserted at the bottom. -/
@@ -278,8 +267,7 @@ lemma b01_piece (s : Step L) (hf : B01 f) : B01 (s.piece f) :=
 
 lemma cut_piece (s : Step L) (f) {t} (ht : t ∈ UnitBand) :
     cut (s.piece f) t = s.grade (cut f t) := by
-  rw [piece, cut_sup, cut_inf, cut_indic _ ht, cut_indic _ ht]
-  rfl
+  rw [piece, cut_sup, cut_inf, cut_indic _ ht, cut_indic _ ht, grade]
 
 /-- Covariance with the increment of the graded score. -/
 def earn (s : Step L) (f g : F L) : ℝ := pair (s.piece f) g - bill g s.lo
@@ -295,9 +283,7 @@ def Sorted (s : Step L) (g : F L) : Prop := ∀ t ∈ UnitBand, s.lo ≤ cut g t
 
 lemma exact_sorted (v : s.Valid) (h : s.Sorted g) (f) : s.Exact f g := by
   intro _ _ u hu
-  rcases h u hu with hi | lo
-  · exact (v.clean_high hi _).symm
-  · exact (clean_low lo _).symm
+  exact (h u hu).elim (fun hi => (v.clean_high hi _).symm) (fun lo => (clean_low lo _).symm)
 
 /-- Telescoping formula under exactness. -/
 lemma Exact.earn (h : s.Exact f g) (v : s.Valid) (hf : B01 f) (hg : B01 g) :
@@ -308,8 +294,7 @@ lemma Exact.earn (h : s.Exact f g) (v : s.Valid) (hf : B01 f) (hg : B01 g) :
   rw [cut_piece _ _ ht, cut_inf, cut_inf, cut_indic _ ht, cut_indic _ ht]
   apply ((Area.stake hg _).sub (Area.stake hg _)).eq
     ((Area.stake hg _).sub (Area.stake hg _))
-  intro u hu
-  exact (h t ht u hu).len_sub v
+  exact fun u hu => (h t ht u hu).len_sub v
 
 /-- Save a piece of the deficit wherever a lower bound on the grade score is known. -/
 lemma Solid.earn {a b : ℝ} (h : s.Solid f a) (ha : a ∈ Set.Icc (0 : ℝ) 1)
@@ -322,8 +307,7 @@ lemma Solid.earn {a b : ℝ} (h : s.Solid f a) (ha : a ∈ Set.Icc (0 : ℝ) 1)
   by_cases k : t ∈ Set.Iic a
   · rw [Set.indicator_of_mem k, h _ ht k]
     exact le_of_eq (by unfold rank Step.diff; ring)
-  · rw [Set.indicator_of_notMem k, sub_zero]
-    rw [mul_sub, ← bill_anchor, ← bill_anchor]
+  · rw [Set.indicator_of_notMem k, sub_zero, mul_sub, ← bill_anchor, ← bill_anchor]
     exact pair_mono_diff (ind_mono (X := F L) (lo_grade ..)) hg
 
 lemma earn_le {b : ℝ} (v : s.Valid) (hf : B01 f) (hg : g ≤ anchor b) :

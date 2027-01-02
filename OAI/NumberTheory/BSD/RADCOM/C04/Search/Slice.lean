@@ -69,9 +69,8 @@ def amount : ℝ := transverse i s.x * s.u.width
 
 def full (n : ℕ) (i : Axis g) : Slice n i := ⟨xspan n, uspan n i⟩
 
-lemma full_ok (n) (i : Axis g) : (full n i).Ok := by
-  refine ⟨fun _ => ⟨le_rfl, ?_,le_rfl⟩, le_rfl, bound_nonneg .., le_rfl⟩
-  exact neg_le_self (by positivity)
+lemma full_ok (n) (i : Axis g) : (full n i).Ok :=
+  ⟨fun _ => ⟨le_rfl, neg_le_self (by positivity), le_rfl⟩, le_rfl, bound_nonneg .., le_rfl⟩
 
 lemma full_mem (c : Coord g n) (i) : c ∈ (full n i).event :=
   ⟨fun _ => c.xmem, c.umem i⟩
@@ -138,7 +137,6 @@ lemma empty_event : (empty : Shape n i).event = ∅ :=
 
 lemma empty_amount : (empty : Shape n i).amount = 0 := mul_zero _
 
-section
 variable {r : Shape n (0 : Axis g)}
 
 lemma event_zero (r : Shape n (0 : Axis g)) :
@@ -151,7 +149,6 @@ lemma amount_zero (r : Shape n (0 : Axis g)) :
 
 lemma Ok.height_zero (h : r.Ok) : r.top ∈ Icc 0 (1 / (n : ℝ)) := by
   simpa [bound] using h.2
-end
 
 end Shape
 
@@ -210,6 +207,26 @@ def Box (I : Finset (Axis g)) (d : Set (Coord g n)) (v : ℝ) : Prop :=
 
 variable {I J : Finset (Axis g)} {d e : Set (Coord g n)} {v w : ℝ}
 
+/-- Axes in the first l places. -/
+def early (g l : ℕ) : Finset (Axis g) := Finset.univ.filter (·.val < l)
+
+lemma mem_early {l : ℕ} : i ∈ early g l ↔ i.val < l := by simp [early]
+
+lemma zero_mem_early (g) {l : ℕ} (pos : 0 < l) : 0 ∈ early g l := mem_early.mpr pos
+
+lemma not_mem_early (i : Axis g) : i ∉ early g i.val := by simp [mem_early]
+
+lemma early_zero (g) : early g 0 = ∅ := by ext; simp [mem_early]
+
+lemma early_all (g) : early g (g+1) = Finset.univ :=
+  Finset.eq_univ_of_forall fun a => mem_early.mpr a.isLt
+
+lemma early_succ (i : Axis g) :
+    early g (i.val + 1) = insert i (early g i.val) := by
+  ext
+  simp only [Finset.mem_insert, mem_early, Fin.ext_iff]
+  omega
+
 namespace Box
 
 lemma empty : Box ∅ (univ : Set (Coord g n)) 1 :=
@@ -262,9 +279,17 @@ lemma rect (h : Box I d v) (z : 0 ∈ I) :
   · simp only [Rect.vol, Slice.amount, Finset.prod_mul_distrib]
     simp [transverse]
 
+lemma next (h : Box (early g i.val) d v) (k : Box {i} e w) :
+    Box (early g (i.val+1)) (d ∩ e) (v * w) := by
+  rw [early_succ]
+  exact h.insert k (not_mem_early i)
+
+lemma next_shape (h : Box (early g i.val) d v) {s : Shape n i} (hs : s.Ok) :
+    Box (early g (i.val+1)) (d ∩ s.event) (v * s.amount) :=
+  h.next (shape hs)
+
 end Box
 
-section
 variable [RankLat L] {X : L} {W : Window L} {c : Set (Coord g n)}
 
 lemma Atlas.Ok.len_box (h : A.Ok) (hx : A.Has l e X) (b : Box I e v)
@@ -282,40 +307,4 @@ lemma Descent.rank_box {Z W'} (h : Descent A l W Z W' c) (b : Box I c v)
   obtain ⟨_,ok,eq,rfl⟩ := b.rect z
   exact h.rank ok eq
 
-end
-
-/-- Axes in the first l places. -/
-def early (g l : ℕ) : Finset (Axis g) := Finset.univ.filter (·.val < l)
-
-lemma mem_early {l : ℕ} : i ∈ early g l ↔ i.val < l := by simp [early]
-
-lemma zero_mem_early (g) {l : ℕ} (pos : 0 < l) : 0 ∈ early g l := mem_early.mpr pos
-
-lemma not_mem_early (i : Axis g) : i ∉ early g i.val := by simp [mem_early]
-
-lemma early_zero (g) : early g 0 = ∅ := by ext; simp [mem_early]
-
-lemma early_all (g) : early g (g+1) = Finset.univ := by
-  ext a
-  simp only [Finset.mem_univ, mem_early, iff_true]
-  exact a.isLt
-
-lemma early_succ (i : Axis g) :
-    early g (i.val + 1) = insert i (early g i.val) := by
-  ext
-  simp only [Finset.mem_insert, mem_early, Fin.ext_iff]
-  omega
-
-namespace Box
-
-lemma next (h : Box (early g i.val) d v) (k : Box {i} e w) :
-    Box (early g (i.val+1)) (d ∩ e) (v * w) := by
-  rw [early_succ]
-  exact h.insert k (not_mem_early i)
-
-lemma next_shape (h : Box (early g i.val) d v) {s : Shape n i} (hs : s.Ok) :
-    Box (early g (i.val+1)) (d ∩ s.event) (v * s.amount) :=
-  h.next (shape hs)
-
-end Box
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

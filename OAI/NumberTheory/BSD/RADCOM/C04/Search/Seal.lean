@@ -33,11 +33,10 @@ lemma Splits.step (le : X ≤ Y) (tr : (Step.mk X Y).Tracks t) : Splits t X Y :=
 
 lemma Splits.tail (low : ∀ f ∈ t, ∀ x ∈ UnitBand, cut f x ≤ X) :
     Splits t X ⊤ := by
-  refine .step le_top ⟨?_, ?_⟩
-  · exact fun f hf g _ x hx y _ => Step.clean_low (low _ hf _ hx) _
-  · intro f hf g _ x hx y _
-    rw [Step.grade_low (low _ hf _ hx)]
-    exact .inl (Step.lo_grade ..)
+  refine .step le_top ⟨fun _ hf _ _ _ hx _ _ => Step.clean_low (low _ hf _ hx) _, ?_⟩
+  intro f hf g _ x hx y _
+  rw [Step.grade_low (low _ hf _ hx)]
+  exact .inl (Step.lo_grade ..)
 
 structure Seal (t : Set (F L)) (U : L) : Prop where
   cap : ∀ f ∈ t, B01 f
@@ -46,8 +45,7 @@ structure Seal (t : Set (F L)) (U : L) : Prop where
 
 omit [FlagTheory] in
 lemma Step.grade_above (s : Step L) (le : s.hi ≤ X) (Y) : s.grade (X ⊓ Y) = s.grade Y := by
-  rw [Step.grade, ← inf_assoc, inf_eq_left.mpr le]
-  rfl
+  rw [Step.grade, Step.grade, ← inf_assoc, inf_eq_left.mpr le]
 
 namespace Seal
 variable {U} (h : Seal t U)
@@ -67,9 +65,8 @@ lemma tracks (s : Step L) (le : s.hi ≤ U) : s.Tracks t := by
   · intro f hf g hg x hx y hy
     have c : s.Clean (U ⊓ cut f x) (U ⊓ cut g y) :=
       (h.comparable hf hg x hy).elim Step.clean_le (fun e => (Step.clean_le e).symm)
-    unfold Step.Clean at c
-    rw [s.grade_above le _, s.grade_above le _] at c
-    rw [show (U ⊓ cut f x) ⊓ (U ⊓ cut g y) = U ⊓ (cut f x ⊓ cut g y) by ac_rfl,
+    rw [Step.Clean, s.grade_above le _, s.grade_above le _,
+      show (U ⊓ cut f x) ⊓ (U ⊓ cut g y) = U ⊓ (cut f x ⊓ cut g y) by ac_rfl,
       s.grade_above le] at c
     exact c
   · intro f hf g hg x _ y hy
@@ -146,12 +143,10 @@ lemma tracks {d u} (hx : A.Has l d X) (hy : A.Has l u Y) (le : X ≤ Y) (yz : Y 
   have direct m x (hx : x ∈ UnitBand) := go.direct (h.law.level l b m hx) (Window.root_direct _)
     (by rw [Window.root_view]; exact h.cover m hx)
   rw [← eq]
-  constructor
-  · rintro _ ⟨m,rfl⟩ _ ⟨m',rfl⟩ x hx y hy
-    exact go.chart.direct_clean (h.law.level l b m hx) (h.law.level l b m' hy)
+  constructor <;> rintro _ ⟨m, rfl⟩ _ ⟨m', rfl⟩ x hx y hy
+  · exact go.chart.direct_clean (h.law.level l b m hx) (h.law.level l b m' hy)
       (direct m x hx) (direct m' y hy)
-  · rintro _ ⟨m,rfl⟩ _ ⟨m',rfl⟩ x hx y hy
-    rw [direct m x hx, direct m' y hy]
+  · rw [direct m x hx, direct m' y hy]
     exact Or.imp (go.chart.mono (h.law.level l b m hx) (h.law.level l b m' hy))
       (go.chart.mono (h.law.level l b m' hy) (h.law.level l b m hx))
       (simplex_chain (unif m) (unif m') x y)
@@ -169,15 +164,13 @@ lemma split (s : Finset (Fin (grids g n)))
     have bound : X ⊔ (Y ⊓ P) ≤ Y := sup_le le inf_le_left
     refine (ih hx mid le_sup_left (bound.trans yz) ?_).trans (ih mid hy bound yz ?_)
     · intro m hm
-      by_cases e : m = i
-      · subst m
-        exact fun _ _ _ _ mem => (mem.1.resolve_left mem.2).2
+      rcases eq_or_ne m i with rfl | e
+      · exact fun _ _ _ _ mem => (mem.1.resolve_left mem.2).2
       · exact (unif m (by simp [e, hm])).mono
           (fun _ mem => ⟨(mem.1.resolve_left mem.2).1,mem.2⟩)
     · intro m hm
-      by_cases e : m = i
-      · subst m
-        exact fun _ mem yes => (mem.2 (.inr ⟨mem.1,yes⟩)).elim
+      rcases eq_or_ne m i with rfl | e
+      · exact fun _ mem yes => (mem.2 (.inr ⟨mem.1, yes⟩)).elim
       · exact (unif m (by simp [e, hm])).mono
           (fun _ mem => ⟨mem.1, fun hd => mem.2 (.inl hd)⟩)
 
@@ -237,8 +230,7 @@ lemma inj (pos : ∀ x, 0 < (B.central r x).rank) : Function.Injective (B.centra
   intro x y e
   by_contra ne
   have k := e ▸ h.cc ne
-  specialize pos y
-  exact pos.not_ge (sub_nonpos.mpr (len_mono (or_self_iff.mp k)))
+  exact (pos y).not_ge (sub_nonpos.mpr (len_mono (or_self_iff.mp k)))
 
 lemma same {t} (s : Seal t U) {i p a} (d : D i p a) {f g} (hf : f ∈ t) (hg : g ∈ t) :
     (B.probe r i p a).Same f g :=

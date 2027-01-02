@@ -93,9 +93,7 @@ lemma inf {x : L} (b : W.base ≤ x) (h : x ≤ z) : E ⊓ x = W.base :=
 
 lemma len {x : L} (b : W.base ≤ x) (h : x ≤ z) :
     len (E ⊔ x) = len E + len x - len W.base := by
-  have t := len_val E x
-  rw [r.inf b h] at t
-  linarith
+  rw [← len_val, r.inf b h, add_comm, add_sub_cancel_right]
 
 lemma inf_sup {x y : L} (b : W.base ≤ y) (h : x ≤ z) (k : y ≤ z) :
     x ⊓ (E ⊔ y) = x ⊓ y := by
@@ -142,8 +140,7 @@ def Full (A : Atlas g n L) (l : Labs g n) (W : Window L) (c : Set (Coord g n)) :
 variable {A : Atlas g n L} {l : Labs g n} {W : Window L} {c : Set (Coord g n)}
 
 lemma root_chart (h : A.Ok) : Chart A l .root univ := by
-  constructor
-  · exact h
+  refine ⟨h, ?_, ?_, ?_, ?_⟩
   · intro _ _ _ _ hx hy
     simpa only [univ_inter, Window.root_view] using h.mono hx hy
   · intros; simp only [Window.root_view]
@@ -155,16 +152,14 @@ lemma root_chart (h : A.Ok) : Chart A l .root univ := by
 lemma Chart.len {e X} (h : Chart A l W c) (hx : A.Has l e X)
     {b : Rect g} (ok : b.Ok n) (eq : c ∩ e = b.event) :
     len (W.view X) - len W.base = b.vol := by
-  have t := h.rect hx (h.atlas.bot l) ok (by simpa)
-  rw [W.view_bot, gap_eq, inf_eq_right.mpr (W.le_view X)] at t
-  exact t
+  rw [← inf_eq_right.mpr (W.le_view X), ← gap_eq, ← W.view_bot]
+  exact h.rect hx (h.atlas.bot l) ok (by simpa)
 
 lemma Chart.view_empty {e X} (h : Chart A l W c) (hx : A.Has l e X)
     (none : ∀ x ∈ c, x ∉ e) :
-    W.view X = W.base := by
-  apply (W.le_view _).antisymm'
-  rw [← W.view_bot]
-  exact h.mono hx (h.atlas.bot l) (fun x p => none x p.1 p.2)
+    W.view X = W.base :=
+  le_antisymm
+    ((h.mono hx (h.atlas.bot l) (fun x p => none x p.1 p.2)).trans_eq W.view_bot) (W.le_view X)
 
 lemma Full.high {e X} (h : Full A l W c) (hx : A.Has l e X) (inc : c ⊆ e) :
     W.step.grade X = W.roof :=
