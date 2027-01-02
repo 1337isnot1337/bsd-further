@@ -47,6 +47,16 @@ theorem cofinal (h : H.Joint F G)
   rw [h.supp]
   exact hf.boxDom hg h.disjoint
 
+/-! ## The left slice of a joint -/
+
+theorem supp_left (h : H.Joint F G) : F.supp ⊆ H.supp := by
+  rw [h.supp]
+  exact Finset.subset_union_left
+
+theorem subset_slice_left (h : H.Joint F G) (hf : Widths F.supp F.dom)
+    (hv : v ∈ G.dom) : F.dom ⊆ (H.slice F.supp v).dom :=
+  fun _ hu => ⟨hf.width hu, h.mem hu hv⟩
+
 variable [T.BasicLaws]
 
 theorem map_left (h : H.Joint F G) (hg : G.Act)
@@ -60,6 +70,10 @@ theorem map_right (h : H.Joint F G) (hf : F.Act)
     (ht : t ∈ T.H (v'-v)) :
     H.map (u+v) (u+v') t = (F.obj u).id * G.map v v' t := by
   simpa [hf.map_one hu] using h.map hu hu hv hv' (T.one_at u) ht
+
+theorem slice_left (h : H.Joint F G) (hg : G.Act) (hv : v ∈ G.dom) :
+    (H.slice F.supp v).EqOn (F.tensR (G.obj v)) F.dom :=
+  ⟨fun hu => h.obj hu hv, fun hu hu' hs => h.map_left hg hu hu' hv hs⟩
 
 theorem eqOn (h : H.Joint F G) (k : K.Joint F G)
     (hh : H.Act) (hk : K.Act) (hf : Widths F.supp F.dom) (hg : Widths G.supp G.dom) :
@@ -98,10 +112,9 @@ namespace Product
 
 theorem nonempty_iff (h : H.Product F G) :
     H.dom.Nonempty ↔ F.dom.Nonempty ∧ G.dom.Nonempty := by
-  refine ⟨?_, fun ⟨nf,ng⟩ => h.nonempty nf ng⟩
+  refine ⟨?_, fun ⟨nf, ng⟩ => h.nonempty nf ng⟩
   rw [h.dom]
-  rintro ⟨_, -, _, hx, -⟩
-  exact boxDom_nonempty_iff.mp ⟨_,hx⟩
+  exact fun ⟨_, _, _, hx, _⟩ => boxDom_nonempty_iff.mp ⟨_, hx⟩
 
 theorem domain (h : H.Product F G)
     (hf : Domain F.supp F.dom) (hg : Domain G.supp G.dom) : Domain H.supp H.dom := by
@@ -221,7 +234,6 @@ end Ready
 
 /-! ## Valuedness -/
 
-section
 variable [T.Laws]
 
 theorem Joint.all (h : H.Joint F G) (hh : H.Lex)
@@ -258,25 +270,5 @@ theorem Ready.all_mul (h : F.Ready G) (hp : KClosed P) (hf : F.All Q) (hg : G.Al
     (hm : ∀ ⦃X Y⦄, Q X → R Y → P (X*Y)) :
     (F.prod G).All P :=
   h.all hp fun _ hu _ hv => hm (hf hu) (hg hv)
-
-end
-
-/-! ## The left slice of a joint -/
-
-namespace Joint
-
-theorem supp_left (h : H.Joint F G) : F.supp ⊆ H.supp := by rw [h.supp]; exact Finset.subset_union_left
-
-theorem subset_slice_left (h : H.Joint F G) (hf : Widths F.supp F.dom)
-    (hv : v ∈ G.dom) : F.dom ⊆ (H.slice F.supp v).dom :=
-  fun _ hu => ⟨hf.width hu, h.mem hu hv⟩
-
-variable [T.BasicLaws]
-
-theorem slice_left (h : H.Joint F G) (hg : G.Act) (hv : v ∈ G.dom) :
-    (H.slice F.supp v).EqOn (F.tensR (G.obj v)) F.dom :=
-  ⟨fun hu => h.obj hu hv, fun hu hu' hs => h.map_left hg hu hu' hv hs⟩
-
-end Joint
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

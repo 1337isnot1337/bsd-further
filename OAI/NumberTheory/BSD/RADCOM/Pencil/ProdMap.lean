@@ -67,7 +67,15 @@ theorem Located.of_subset (h' : Board F'.supp F'.dom) (hd : F'.dom ⊆ F.dom) :
     F.Located F' := by
   rwa [Located, Set.inter_eq_right.mpr hd]
 
+theorem IsoOn.of_vacuous (h : ¬ D.Nonempty) : F.IsoOn G a D where
+  on hu := (h ⟨_,hu⟩).elim
+  natural hu := (h ⟨_,hu⟩).elim
+  isIso hu := (h ⟨_,hu⟩).elim
+
 variable [C.Tensor]
+
+def jointMap (H K F G F' G' : Pen T C) (a b : HMat ℕ → C.Arr) : HMat ℕ → C.Arr :=
+  H.extendBox K (fun u v => a u * b v) (F.dom ∩ F'.dom) (G.dom ∩ G'.dom)
 
 namespace Joint
 
@@ -80,21 +88,13 @@ theorem inter (j : H.Joint F G) (k : K.Joint F' G') :
   rintro _ ⟨u,hu,v,hv,rfl⟩
   exact ⟨j.mem hu.1 hv.1, k.mem hu.2 hv.2⟩
 
-end Joint
-
 /-! ## Products of maps -/
-
-def jointMap (H K F G F' G' : Pen T C) (a b : HMat ℕ → C.Arr) : HMat ℕ → C.Arr :=
-  H.extendBox K (fun u v => a u * b v) (F.dom ∩ F'.dom) (G.dom ∩ G'.dom)
-
-namespace Joint
 
 theorem mulHomBox [T.BasicLaws] (j : H.Joint F G) (k : K.Joint F' G')
     (ha : F.Hom F' a) (hb : G.Hom G' b) :
     H.HomBox K (fun u v => a u * b v) (F.dom ∩ F'.dom) (G.dom ∩ G'.dom) := by
-  apply HomBox.of_mul
-  · intro _ _ hu hv
-    rw [j.obj hu.1 hv.1, k.obj hu.2 hv.2]
+  refine HomBox.of_mul (fun {u v} hu hv => ?_) ?_
+  · rw [j.obj hu.1 hv.1, k.obj hu.2 hv.2]
     exact (ha.on hu).mul (hb.on hv)
   · intro _ _ _ _ _ _ hu hu' hv hv' hs ht
     have := ha.on hu; have := ha.on hu'; have := hb.on hv; have := hb.on hv'
@@ -135,20 +135,12 @@ theorem compare (j : H.Joint F G) (k : K.Joint F G)
 
 end Joint
 
-omit [C.Tensor] in
-theorem IsoOn.of_vacuous (h : ¬ D.Nonempty) : F.IsoOn G a D where
-  on hu := (h ⟨_,hu⟩).elim
-  natural hu := (h ⟨_,hu⟩).elim
-  isIso hu := (h ⟨_,hu⟩).elim
-
 namespace Product
 variable (p : H.Product F G) (q : K.Product F' G')
-include p q
-
-variable (hf : Domain F.supp F.dom) (hg : Domain G.supp G.dom)
+  (hf : Domain F.supp F.dom) (hg : Domain G.supp G.dom)
   (hf' : Domain F'.supp F'.dom) (hg' : Domain G'.supp G'.dom)
   (sf : F.supp = F'.supp) (sg : G.supp = G'.supp)
-include hf hg hf' hg' sf sg
+include p q hf hg hf' hg' sf sg
 
 theorem factors_located (n : (H.dom ∩ K.dom).Nonempty) :
     F.Located F' ∧ G.Located G' := by
@@ -229,7 +221,6 @@ theorem Product.symm (j : H.Product F G) (p : F.Apart G) : H.Product G F :=
 def jointSwap (H K F G : Pen T C) : HMat ℕ → C.Arr :=
   H.extendBox K (fun u v => (F.obj u).swap (G.obj v)) F.dom G.dom
 
-section
 variable [T.Laws]
 
 theorem Joint.swap (j : H.Joint F G) (k : K.Joint G F)
@@ -237,19 +228,17 @@ theorem Joint.swap (j : H.Joint F G) (k : K.Joint G F)
     H.Iso K (H.jointSwap K F G) ∧
       ∀ ⦃u v⦄, u ∈ F.dom → v ∈ G.dom →
       H.jointSwap K F G (u+v) = (F.obj u).swap (G.obj v) := by
-  have i : H.IsoBox K (fun u v => (F.obj u).swap (G.obj v)) F.dom G.dom := by
-    refine ⟨.of_mul ?_ ?_, fun _ _ => Ob.iso_swap ..⟩
-    · intro u v hu hv
-      rw [j.obj hu hv, add_comm, k.obj hv hu]
-      exact Ob.swap_on ..
-    · intro u u' v v' s t hu hu' hv hv' hs ht
-      rw [j.map hu hu' hv hv' hs ht, add_comm u, add_comm u',
-        mul_comm s, k.map hv hv' hu hu' ht hs]
-      exact (Ob.swap_nat_on (F.map_on ..) (G.map_on ..)).symm
-  exact i.extend hf.toWidths hg.toWidths j.disjoint hh hk
+  refine IsoBox.extend (F := H) (G := K) (a := fun u v => (F.obj u).swap (G.obj v)) ?_
+    hf.toWidths hg.toWidths j.disjoint hh hk
     (Set.subset_inter j.subset (by rw [boxDom_comm]; exact k.subset))
     (by rw [boxDom_comm]; exact (k.board hg hf).cofinal)
-
-end
+  refine ⟨.of_mul ?_ ?_, fun _ _ => Ob.iso_swap ..⟩
+  · intro u v hu hv
+    rw [j.obj hu hv, add_comm, k.obj hv hu]
+    exact Ob.swap_on ..
+  · intro u u' v v' s t hu hu' hv hv' hs ht
+    rw [j.map hu hu' hv hv' hs ht, add_comm u, add_comm u',
+      mul_comm s, k.map hv hv' hu hu' ht hs]
+    exact (Ob.swap_nat_on (F.map_on ..) (G.map_on ..)).symm
 
 end OAI.NumberTheory.BSD.RADCOM.Pen
