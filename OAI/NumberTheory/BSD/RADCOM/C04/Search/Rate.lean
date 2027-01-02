@@ -27,10 +27,8 @@ lemma Env.bin_exists (h : Env g n k) : Nonempty (Bin n) := ⟨⟨0,h.pos⟩⟩
 
 lemma Fine.block_exists (h : Fine g k) : Nonempty (Fin k) := ⟨⟨0,h.kpos⟩⟩
 
-lemma Env.draw_exists (h : Env g n k) : Nonempty (Draw g n k) := by
-  have := h.bin_exists
-  have := h.block_exists
-  infer_instance
+lemma Env.draw_exists (h : Env g n k) : Nonempty (Draw g n k) :=
+  ⟨((⟨0, h.pos⟩, fun _ => ⟨0, h.kpos⟩), 1)⟩
 
 /-- The increment for the join is bounded by the rank available even without
 freeness. -/
@@ -40,6 +38,17 @@ lemma Rent.marginal_cap {c : L → ℝ} {w} (h : Rent c w) {x y z}
   refine (h.marginal le z).trans ?_
   rw [sup_eq_right.mpr below]
   exact h.cap (s := ⟨x,z⟩) below
+
+lemma Rent.marginal_stack {c : L → ℝ} {w} (h : Rent c w)
+    {ι : Type*} (x : L) (P : ι → L) (s : Finset ι) :
+    c (stack x P s) - c x ≤ ∑ i ∈ s, (c (x ⊔ P i) - c x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [stack_empty]
+  | @insert i s m ih =>
+    rw [stack_insert, Finset.sum_insert m]
+    exact (sub_add_sub_cancel _ (c (stack x P s)) _).symm.trans_le
+      (add_le_add (h.marginal (show x ≤ stack x P s from le_sup_left) _) ih)
 
 lemma quotient_rule {r y w : ℝ} (w0 : 0 ≤ w) (r0 : 0 ≤ r)
     (lo : 0 ≤ y) (hi : y ≤ w * r) :
@@ -93,8 +102,8 @@ lemma onMargin (h : p.Before q i.val) {r r' : Frame g n k} (e : r.Before r' i.va
     {a a'} (eq : a = a') (s) :
     p.onMargin c i x b s r a = q.onMargin c i x b s r' a' := by
   unfold Layout.onMargin pileB Atlas.onLabel
-  rw [h.pile e x _ (fun _ m => plan _ (mem_through.mp m)) tag, h.win e x, h.atlas]
-  rw [(e.withLab eq).put s]
+  rw [h.pile e x _ (fun _ m => plan _ (mem_through.mp m)) tag, h.win e x, h.atlas,
+    (e.withLab eq).put s]
 
 lemma rate (h : p.Before q i.val)
     (b : ℕ) (plan : ∀ a : Fin k, a.val < b → p.plan i a = q.plan i a) :
@@ -152,8 +161,7 @@ lemma Layout.exchange (p : Layout g n k L) (h : Env g n k) (c : L → ℝ)
   refine Before.onMargin c x (p := p) .refl (d.exchange_before _) _ (fun _ _ => rfl) ?_
     (d.exchange_lab (t.pos i x)) _
   intro u mem
-  apply d.exchange_extra _ h
-  apply (Token.pos_injective i x).ne
+  refine d.exchange_extra _ h ((Token.pos_injective i x).ne ?_)
   rintro rfl
   exact (mem_through.mp mem).false
 
@@ -215,29 +223,11 @@ lemma resample (h : Env g n k) (t : ℕ) :
     by_cases e : i = 0
     · simp only [Draw.switch, ite_eq_left e]; rfl
     · exact (p.rule i).pre_const e ..
-  dsimp only [actualAsk]
-  rw [eq]
+  rw [actualAsk, eq]
   exact Before.onMargin c x .refl (Draw.replace_before i d z b) _ (fun _ _ => rfl)
     (fun _ _ => rfl) rfl _
 
-end Layout
-
 /-! ### Paying for a block -/
-
-lemma Rent.marginal_stack {c : L → ℝ} {w} (h : Rent c w)
-    {ι : Type*} (x : L) (P : ι → L) (s : Finset ι) :
-    c (stack x P s) - c x ≤ ∑ i ∈ s, (c (x ⊔ P i) - c x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [stack_empty]
-  | @insert i s m ih =>
-    rw [stack_insert, Finset.sum_insert m]
-    exact (sub_add_sub_cancel _ (c (stack x P s)) _).symm.trans_le
-      (add_le_add (h.marginal (show x ≤ stack x P s from le_sup_left) _) ih)
-
-namespace Layout
-
-variable (p : Layout g n k L) (c : L → ℝ) (i : Axis g) (x : Hist k i.val)
 
 /-- Rate for the actual block probe shape. -/
 def price (b : Fin k) : ℝ := p.rate c i x b (p.plan i b x)
@@ -248,8 +238,7 @@ def balance (b : ℕ) : ℝ := 𝔼 d : Draw g n k, c (p.pileB i x b d.frame)
 lemma pileB_le (r : Frame g n k) (b : Fin k) :
     p.pileB i x (b.val+1) r ≤
       stack (p.pileB i x b r) (fun s => p.showToken r i x (b,s)) Finset.univ := by
-  have base := p.base_pile r i x (through b)
-  refine stack_le (base.trans le_sup_left) ?_
+  refine stack_le ((p.base_pile r i x (through b)).trans le_sup_left) ?_
   rintro ⟨a,s⟩ m
   rcases (show a ≤ b from Nat.le_of_lt_succ (mem_through.mp m)).eq_or_lt with rfl|lt
   · exact le_stack (P := fun s => p.showToken r i x (a,s)) (Finset.mem_univ s)
@@ -282,8 +271,7 @@ lemma token_pays (t : Token n k) :
 /-- Each block's cost increment is at most its price, times η times the node rank. -/
 lemma block_pays (b : Fin k) :
     p.balance c i x (b.val+1) - p.balance c i x b ≤ p.price c i x b * (p.ρ i.val * η k) := by
-  unfold balance
-  rw [← Finset.expect_sub_distrib]
+  rw [balance, balance, ← Finset.expect_sub_distrib]
   refine (Finset.expect_le_expect (fun d _ => p.block_diff i x rent d.frame b)).trans ?_
   refine le_trans ?_ (mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left (h.block_mass i x b) (h.ρ_pos _).le) (h.price_mem i x rent b).1)

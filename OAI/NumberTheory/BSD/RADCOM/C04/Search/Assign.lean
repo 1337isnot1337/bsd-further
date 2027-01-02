@@ -54,17 +54,13 @@ lemma pop_pos (i) : 0 < pop n k j i := by
   lcash only [h.pop_lo i, h.big, K_pos h.pos j i] unfold [η, δ]
 
 lemma labels : Nonempty (Labels n k j) := by
-  apply Classical.nonempty_pi.mpr
-  intro i
-  apply Function.Embedding.nonempty_of_card_le
+  refine Classical.nonempty_pi.mpr fun i => Function.Embedding.nonempty_of_card_le ?_
   unfold Cand Lab
   rw [Fintype.card_sum, Fintype.card_lex, Fintype.card_prod,
     Fintype.card_fin, Fintype.card_fin, Fintype.card_fin]
   apply Nat.cast_le (α := ℝ) |>.mp
   push_cast
-  have a : (n:ℝ)^3 * K n j i ≤ cnt g n i := (le_div_iff₀ (K_pos h.pos j i)).mp (h.ratio_lo i)
-  apply le_trans _ a
-  apply add_le_halves
+  refine le_trans (add_le_halves ?_ ?_) ((le_div_iff₀ (K_pos h.pos j i)).mp (h.ratio_lo i))
   · lcash only [h.big, h.gap, h.pop_hi i, K_pos h.pos j i]
   · lcash only [h.T_huge, h.pos_size i, h.K_lo i, h.three]
 
@@ -103,8 +99,8 @@ lemma seat_blocks {α : Type*} [Fintype α] [LinearOrder α] (w : (Fin k ×ₗ �
     apply Fintype.card_le_of_injective (fun c => ⟨(t c.val).2, by rw [← congrArg w c.prop]; exact hf ..⟩)
     rintro ⟨⟨b,i⟩,rfl⟩ ⟨⟨d,j⟩,e⟩ z
     obtain ⟨(rfl : b = d), eq⟩ := Prod.mk.inj (toLex.injective e.symm)
-    have ij : i = j := (f b).injective (ofLex.injective (Prod.ext eq (congrArg Fin.val z)))
-    subst j; rfl
+    obtain rfl := (f b).injective (ofLex.injective (Prod.ext eq (congrArg Fin.val z)))
+    rfl
 
 variable {L : Type 1}
 
@@ -186,12 +182,10 @@ instance (t : s.Time) : Decidable (s.Fit a t) :=
   by unfold Fit; infer_instance
 
 lemma pool_card (i p) : (s.pool a i p).card ≤ Fintype.card {c // a.pos i c = p} := by
-  unfold pool
-  rw [Finset.card_map, ← Fintype.card_coe]
-  apply Fintype.card_le_of_injective
+  rw [pool, Finset.card_map, ← Fintype.card_coe]
+  exact Fintype.card_le_of_injective
     (fun c => ⟨c.val.val, (Finset.mem_filter.mp c.property).2⟩)
-  intro c d e
-  exact Subtype.ext (Subtype.ext (Subtype.mk.inj e))
+    (fun _ _ e => Subtype.ext (Subtype.ext (Subtype.mk.inj e)))
 
 variable (B : Book L g n k)
 
@@ -207,8 +201,8 @@ lemma total_prob_ge [FlagTheory.{1}] [RankLat L] {f} (ok : B.Ok j f)
     (fun p => s.pool a p.1 p.2) (fun p => B.info p.1 p.2) ?_
     (fun p => (s.pool_card a p.1 p.2).trans (cap _ _)) (s.Fit a)
     (fun _ e i p => e ⟨i, p⟩)
-  rintro ⟨i,p⟩ d hd
-  obtain ⟨c, hc, rfl⟩ := Finset.mem_map.mp hd
+  rintro ⟨i, p⟩ d hd
+  obtain ⟨_, hc, rfl⟩ := Finset.mem_map.mp hd
   exact congrArg (B.info i) (Finset.mem_filter.mp hc).2
 
 end Select
@@ -250,7 +244,7 @@ lemma pass_iff (i c) : horizon g n < u.signal i c ↔ c = u.win i := by
 
 lemma win_eq (v : Log a) (i) (e : u.signal i = v.signal i) :
     u.win i = v.win i :=
-  (v.pass_iff _ _).mp (by rw [← e, signal_win]; omega)
+  (v.pass_iff _ _).mp (by rw [← e, signal_win]; exact Nat.lt_succ_self _)
 
 lemma ext (v : Log a) (e : u.signal = v.signal) (b : u.bin = v.bin) : u = v := by
   have w i := u.win_eq v i (congrFun e i)
@@ -273,11 +267,9 @@ def who : u.Trials → (i : Axis g) × Cand n k j i
   | .inr ⟨i,c⟩ => ⟨i,c.val⟩
 
 lemma who_inj : Function.Injective u.who := by
-  rintro (i|⟨i,c,h⟩) (i'|⟨i',c',h'⟩) e <;> cases e
-  · rfl
+  rintro (i | ⟨i, c, h⟩) (i' | ⟨i', c', h'⟩) e <;> cases e <;> try rfl
   · exact (lt_irrefl _ h').elim
   · exact (lt_irrefl _ h).elim
-  · rfl
 
 lemma tried (i c) (le : c ≤ u.win i) : ∃ d, u.who d = ⟨i,c⟩ := by
   rcases le.eq_or_lt with rfl|lt
@@ -296,15 +288,13 @@ def Used (i : Axis g) (c : Cand n k j i) (q : ℕ) : Prop :=
 
 lemma used (d q) (hq : q ∈ ticks (span u.time d)) :
     u.Used (u.who d).1 (u.who d).2 q := by
-  unfold Used
-  rw [who_signal]
+  rw [Used, who_signal]
   rcases d with i | c
   · exact ⟨hq,(tick_le hq).trans (Nat.le_succ _)⟩
   · exact ⟨ticks_mono (tick_le (u.time c).prop) hq, tick_le hq⟩
 
-lemma Used.le {u : Log a} {i c q} (h : u.Used i c q) : c ≤ u.win i := by
-  by_contra! gt
-  exact (tick_pos h.1).not_ge (h.2.trans_eq (u.signal_after gt))
+lemma Used.le {u : Log a} {i c q} (h : u.Used i c q) : c ≤ u.win i :=
+  le_of_not_gt fun gt => (tick_pos h.1).not_ge (h.2.trans_eq (u.signal_after gt))
 
 end Log
 end OAI.NumberTheory.BSD.RADCOM.Find.Search
