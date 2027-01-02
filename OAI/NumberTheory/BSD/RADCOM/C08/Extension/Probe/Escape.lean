@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Arrows
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 
